@@ -1,0 +1,282 @@
+import React, { useState, useRef, useCallback, useEffect } from "react";
+import {
+  View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ScrollView,
+} from "react-native";
+import { Stack, useLocalSearchParams } from "expo-router";
+import { Image } from "expo-image";
+import { Send, Mic, ImagePlus, Smile, Phone, Video, MoreVertical, Shield, Languages, CheckCheck, Check, Sparkles, Gift } from "lucide-react-native";
+import { useTheme } from "@/contexts/ThemeContext";
+import { mockChatMessages, ChatMessage } from "@/mocks/chatMessages";
+import { useAppData } from "@/contexts/AppDataContext";
+
+const QUICK_REPLIES = ["Hey! How are you? 😊", "What are your plans this weekend?", "Tell me about yourself!", "That's awesome! 🔥", "Would love to chat more!"];
+const SHARED_INTERESTS = ["Photography", "Kurdish Music", "Travel"];
+
+function QuickReplySuggestions({ onSelect }: { onSelect: (text: string) => void }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.quickReplySection, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
+      <View style={styles.quickReplyHeader}>
+        <Sparkles size={12} color={colors.accent} />
+        <Text style={[styles.quickReplyLabel, { color: colors.mutedForeground }]}>Suggested</Text>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quickReplyScroll}>
+        {QUICK_REPLIES.map((reply) => (
+          <TouchableOpacity key={reply} style={[styles.quickReplyChip, { backgroundColor: colors.card }]} onPress={() => onSelect(reply)} activeOpacity={0.7}>
+            <Text style={[styles.quickReplyText, { color: colors.textSecondary }]}>{reply}</Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+function TypingIndicator() {
+  const { colors } = useTheme();
+  const dot1 = useRef(new Animated.Value(0)).current;
+  const dot2 = useRef(new Animated.Value(0)).current;
+  const dot3 = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const animate = (dot: Animated.Value, delay: number) => Animated.loop(Animated.sequence([Animated.delay(delay), Animated.timing(dot, { toValue: 1, duration: 300, useNativeDriver: true }), Animated.timing(dot, { toValue: 0, duration: 300, useNativeDriver: true }), Animated.delay(600 - delay)]));
+    const a1 = animate(dot1, 0); const a2 = animate(dot2, 200); const a3 = animate(dot3, 400);
+    a1.start(); a2.start(); a3.start();
+    return () => { a1.stop(); a2.stop(); a3.stop(); };
+  }, [dot1, dot2, dot3]);
+
+  const translateY = (dot: Animated.Value) => dot.interpolate({ inputRange: [0, 1], outputRange: [0, -4] });
+
+  return (
+    <View style={styles.typingRow}>
+      <View style={[styles.typingBubble, { backgroundColor: colors.card }]}>
+        {[dot1, dot2, dot3].map((d, i) => (
+          <Animated.View key={i} style={[styles.typingDot, { backgroundColor: colors.mutedForeground, transform: [{ translateY: translateY(d) }] }]} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function MatchBanner({ name, avatar }: { name: string; avatar: string }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.matchBanner}>
+      <View style={styles.matchBannerContent}>
+        <Image source={{ uri: avatar }} style={[styles.matchBannerAvatar, { backgroundColor: colors.secondary, borderColor: colors.accent }]} contentFit="cover" />
+        <View style={styles.matchBannerText}>
+          <Text style={[styles.matchBannerTitle, { color: colors.foreground }]}>You matched with {name}!</Text>
+          <Text style={[styles.matchBannerSub, { color: colors.mutedForeground }]}>Say hi and start the conversation</Text>
+        </View>
+      </View>
+      <View style={[styles.matchBannerDivider, { backgroundColor: colors.border }]} />
+    </View>
+  );
+}
+
+export default function ChatScreen() {
+  const { userId, userName } = useLocalSearchParams<{ userId: string; userName: string }>();
+  const [messages] = useState<ChatMessage[]>(mockChatMessages);
+  const [inputText, setInputText] = useState("");
+  const [isTyping] = useState(true);
+  const flatListRef = useRef<FlatList>(null);
+  const sendScale = useRef(new Animated.Value(1)).current;
+  const { colors } = useTheme();
+  const { getUserById } = useAppData();
+
+  const resolvedUserId = Array.isArray(userId) ? userId[0] : userId;
+  const resolvedUserName = Array.isArray(userName) ? userName[0] : userName;
+  const profile = resolvedUserId ? getUserById(resolvedUserId) : undefined;
+  const displayName = resolvedUserName ?? profile?.name ?? "Chat";
+  const avatarUri = profile?.avatar ?? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face";
+  const isOnline = profile?.online ?? false;
+
+  const handleSend = useCallback(() => {
+    if (!inputText.trim()) return;
+    Animated.sequence([
+      Animated.timing(sendScale, { toValue: 0.8, duration: 60, useNativeDriver: true }),
+      Animated.timing(sendScale, { toValue: 1, duration: 60, useNativeDriver: true }),
+    ]).start();
+    console.log("Send message:", inputText);
+    setInputText("");
+  }, [inputText, sendScale]);
+
+  const renderMessage = useCallback(({ item, index }: { item: ChatMessage; index: number }) => {
+    const isMe = item.senderId === "me";
+    const prevMsg = index > 0 ? messages[index - 1] : null;
+    const showDate = !prevMsg || prevMsg.timestamp !== item.timestamp;
+    const isConsecutive = prevMsg && prevMsg.senderId === item.senderId && !showDate;
+
+    return (
+      <View>
+        {showDate && index === 0 && (
+          <View style={styles.dateSeparator}>
+            <View style={[styles.dateLine, { backgroundColor: colors.border }]} />
+            <View style={[styles.datePill, { backgroundColor: colors.card }]}>
+              <Text style={[styles.dateText, { color: colors.mutedForeground }]}>Today</Text>
+            </View>
+            <View style={[styles.dateLine, { backgroundColor: colors.border }]} />
+          </View>
+        )}
+        <View style={[styles.messageBubbleRow, isMe ? styles.messageBubbleRowMe : styles.messageBubbleRowOther, isConsecutive ? styles.consecutiveMsg : undefined]}>
+          {!isMe && !isConsecutive && <Image source={{ uri: avatarUri }} style={[styles.bubbleAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" />}
+          {!isMe && isConsecutive && <View style={styles.bubbleAvatarPlaceholder} />}
+          <View style={[styles.bubble, isMe ? [styles.bubbleMe, { backgroundColor: colors.primary }] : [styles.bubbleOther, { backgroundColor: colors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.cardBorder }], isConsecutive && isMe && styles.bubbleMeConsecutive, isConsecutive && !isMe && styles.bubbleOtherConsecutive]}>
+            <Text style={[styles.bubbleText, isMe ? { color: colors.primaryButtonText } : { color: colors.foreground }]}>{item.text}</Text>
+            <View style={styles.bubbleMeta}>
+              <Text style={[styles.bubbleTime, isMe ? { color: colors.isDark ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.6)' } : { color: colors.mutedForeground }]}>{item.timestamp}</Text>
+              {isMe && (item.read ? <CheckCheck size={12} color={colors.isDark ? 'rgba(255,255,255,0.65)' : 'rgba(255,255,255,0.7)'} /> : <Check size={12} color={colors.isDark ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.45)'} />)}
+            </View>
+          </View>
+        </View>
+      </View>
+    );
+  }, [avatarUri, messages, colors]);
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <Stack.Screen options={{
+        title: "",
+        headerLeft: () => (
+          <View style={styles.headerLeft}>
+            <View style={styles.headerUserInfo}>
+              <View style={styles.headerAvatarWrap}>
+                <Image source={{ uri: avatarUri }} style={[styles.headerAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
+                {isOnline && <View style={[styles.headerOnlineDot, { backgroundColor: colors.onlineGreen, borderColor: colors.background }]} />}
+              </View>
+              <View>
+                <Text style={[styles.headerName, { color: colors.foreground }]}>{displayName}</Text>
+                <Text style={[styles.headerStatus, { color: colors.mutedForeground }, isOnline && { color: colors.onlineGreen }]}>{isOnline ? "Online now" : "Last seen recently"}</Text>
+              </View>
+            </View>
+          </View>
+        ),
+        headerRight: () => (
+          <View style={styles.headerActions}>
+            {[Phone, Video, MoreVertical].map((Icon, i) => (
+              <TouchableOpacity key={i} style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7}>
+                <Icon size={17} color={colors.primary} />
+              </TouchableOpacity>
+            ))}
+          </View>
+        ),
+        headerStyle: { backgroundColor: colors.background },
+        headerShadowVisible: false,
+        headerBackTitle: " ",
+      }} />
+
+      <View style={[styles.safetyBanner, { backgroundColor: colors.info + "0D" }]}>
+        <Shield size={13} color={colors.info} />
+        <Text style={[styles.safetyText, { color: colors.info }]}>Never share personal info early. Report anything suspicious.</Text>
+        <TouchableOpacity style={[styles.translateBtn, { backgroundColor: colors.accent + "14" }]} activeOpacity={0.7}>
+          <Languages size={14} color={colors.accent} />
+        </TouchableOpacity>
+      </View>
+
+      {profile && (
+        <View style={[styles.sharedInterestsBar, { borderBottomColor: colors.border }]}>
+          <Text style={[styles.sharedLabel, { color: colors.mutedForeground }]}>You both like:</Text>
+          {SHARED_INTERESTS.map((interest) => (
+            <View key={interest} style={[styles.sharedChip, { backgroundColor: colors.accent + "14" }]}>
+              <Text style={[styles.sharedChipText, { color: colors.accent }]}>{interest}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+
+      <KeyboardAvoidingView style={styles.chatArea} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={100}>
+        <FlatList ref={flatListRef} data={messages} renderItem={renderMessage} keyExtractor={(item) => item.id} contentContainerStyle={styles.messagesList} showsVerticalScrollIndicator={false} inverted={false}
+          ListHeaderComponent={profile ? <MatchBanner name={displayName} avatar={avatarUri} /> : null}
+          ListFooterComponent={isTyping ? <TypingIndicator /> : null}
+        />
+
+        {!inputText.trim() && messages.length > 0 && messages.length < 6 && <QuickReplySuggestions onSelect={(text) => setInputText(text)} />}
+
+        <View style={[styles.composerContainer, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
+          <View style={styles.composerRow}>
+            <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
+            <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6}><Gift size={19} color={colors.warning} /></TouchableOpacity>
+            <View style={[styles.inputWrapper, { backgroundColor: colors.card }]}>
+              <TextInput style={[styles.textInput, { color: colors.foreground }]} placeholder="Type a message..." placeholderTextColor={colors.mutedForeground} value={inputText} onChangeText={setInputText} multiline maxLength={2000} />
+              <TouchableOpacity activeOpacity={0.6}><Smile size={19} color={colors.mutedForeground} /></TouchableOpacity>
+            </View>
+            {inputText.trim() ? (
+              <Animated.View style={{ transform: [{ scale: sendScale }] }}>
+                <TouchableOpacity style={[styles.sendButton, { backgroundColor: colors.primary }]} onPress={handleSend} activeOpacity={0.7}>
+                  <Send size={17} color={colors.primaryButtonText} />
+                </TouchableOpacity>
+              </Animated.View>
+            ) : (
+              <TouchableOpacity style={[styles.micButton, { backgroundColor: colors.card }]} activeOpacity={0.7}>
+                <Mic size={19} color={colors.primary} />
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  headerLeft: { flexDirection: "row", alignItems: "center" },
+  headerUserInfo: { flexDirection: "row", alignItems: "center", gap: 10 },
+  headerAvatarWrap: { position: "relative" },
+  headerAvatar: { width: 36, height: 36, borderRadius: 18 },
+  headerOnlineDot: { position: "absolute", bottom: 0, right: 0, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
+  headerName: { fontSize: 15, fontWeight: "700" as const },
+  headerStatus: { fontSize: 11, fontWeight: "500" as const },
+  headerActions: { flexDirection: "row", gap: 4 },
+  headerActionBtn: { width: 32, height: 32, borderRadius: 16, justifyContent: "center", alignItems: "center" },
+  safetyBanner: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 16, marginTop: 2, marginBottom: 4, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
+  safetyText: { fontSize: 11, flex: 1, fontWeight: "500" as const },
+  translateBtn: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center" },
+  chatArea: { flex: 1 },
+  messagesList: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 8 },
+  dateSeparator: { flexDirection: "row", alignItems: "center", marginVertical: 14, paddingHorizontal: 8 },
+  dateLine: { flex: 1, height: StyleSheet.hairlineWidth },
+  datePill: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 4 },
+  dateText: { fontSize: 11, fontWeight: "600" as const },
+  matchBanner: { alignItems: "center", paddingVertical: 14 },
+  matchBannerContent: { alignItems: "center", gap: 8 },
+  matchBannerAvatar: { width: 60, height: 60, borderRadius: 30, borderWidth: 2.5 },
+  matchBannerText: { alignItems: "center" },
+  matchBannerTitle: { fontSize: 14, fontWeight: "700" as const },
+  matchBannerSub: { fontSize: 12, marginTop: 2 },
+  matchBannerDivider: { width: 40, height: 2, borderRadius: 1, marginTop: 12 },
+  messageBubbleRow: { flexDirection: "row", marginBottom: 6, maxWidth: "82%" },
+  consecutiveMsg: { marginBottom: 2 },
+  messageBubbleRowMe: { alignSelf: "flex-end" },
+  messageBubbleRowOther: { alignSelf: "flex-start" },
+  bubbleAvatar: { width: 28, height: 28, borderRadius: 14, marginRight: 8, marginTop: 2 },
+  bubbleAvatarPlaceholder: { width: 28, marginRight: 8 },
+  bubble: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 9, maxWidth: "100%" },
+  bubbleMe: { borderBottomRightRadius: 6 },
+  bubbleMeConsecutive: { borderTopRightRadius: 6 },
+  bubbleOther: { borderBottomLeftRadius: 6 },
+  bubbleOtherConsecutive: { borderTopLeftRadius: 6 },
+  bubbleText: { fontSize: 14, lineHeight: 20 },
+  bubbleMeta: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", marginTop: 3, gap: 4 },
+  bubbleTime: { fontSize: 10 },
+  bubbleTimeMe: { color: "rgba(255,255,255,0.6)" },
+  typingRow: { flexDirection: "row", alignSelf: "flex-start", marginTop: 4, marginLeft: 36 },
+  typingBubble: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 10 },
+  typingDot: { width: 7, height: 7, borderRadius: 3.5 },
+  sharedInterestsBar: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 6, gap: 6, borderBottomWidth: StyleSheet.hairlineWidth },
+  sharedLabel: { fontSize: 11, fontWeight: "500" as const },
+  sharedChip: { borderRadius: 12, paddingHorizontal: 8, paddingVertical: 3 },
+  sharedChipText: { fontSize: 10, fontWeight: "600" as const },
+  quickReplySection: { paddingBottom: 6, borderTopWidth: StyleSheet.hairlineWidth },
+  quickReplyHeader: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 },
+  quickReplyLabel: { fontSize: 11, fontWeight: "600" as const },
+  quickReplyScroll: { paddingHorizontal: 12, gap: 6, paddingBottom: 4 },
+  quickReplyChip: { borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
+  quickReplyText: { fontSize: 12, fontWeight: "500" as const },
+  composerContainer: { paddingHorizontal: 12, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth },
+  composerRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
+  composerIcon: { width: 38, height: 38, justifyContent: "center", alignItems: "center" },
+  inputWrapper: { flex: 1, flexDirection: "row", alignItems: "flex-end", borderRadius: 24, paddingHorizontal: 16, paddingVertical: 10, gap: 8, minHeight: 44 },
+  textInput: { flex: 1, fontSize: 14, maxHeight: 100, paddingTop: 0, paddingBottom: 0 },
+  sendButton: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
+  micButton: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
+});

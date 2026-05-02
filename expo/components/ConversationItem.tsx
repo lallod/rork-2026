@@ -1,0 +1,75 @@
+import React, { useRef, useEffect } from "react";
+import { View, Text, StyleSheet, TouchableOpacity, Animated } from "react-native";
+import * as Haptics from "expo-haptics";
+import { Image } from "expo-image";
+import { BadgeCheck, VolumeX } from "lucide-react-native";
+import { useTheme } from "@/contexts/ThemeContext";
+import { Conversation } from "@/mocks/conversations";
+
+interface ConversationItemProps {
+  conversation: Conversation;
+  onPress: () => void;
+  index?: number;
+}
+
+export default React.memo(function ConversationItem({ conversation, onPress, index = 0 }: ConversationItemProps) {
+  const { colors } = useTheme();
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(16)).current;
+
+  useEffect(() => {
+    const delay = Math.min(index * 60, 300);
+    Animated.parallel([
+      Animated.timing(fadeAnim, { toValue: 1, duration: 300, delay, useNativeDriver: true }),
+      Animated.timing(slideAnim, { toValue: 0, duration: 300, delay, useNativeDriver: true }),
+    ]).start();
+  }, [fadeAnim, slideAnim, index]);
+
+  return (
+    <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
+    <TouchableOpacity style={styles.container} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onPress(); }} activeOpacity={0.6} testID={`conversation-${conversation.id}`}>
+      <View style={styles.avatarContainer}>
+        <Image source={{ uri: conversation.userAvatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+        {conversation.online && <View style={[styles.onlineDot, { backgroundColor: colors.onlineGreen, borderColor: colors.background }]} />}
+      </View>
+      <View style={styles.content}>
+        <View style={styles.topRow}>
+          <View style={styles.nameRow}>
+            <Text style={[styles.name, { color: colors.foreground }, conversation.unreadCount > 0 && styles.nameUnread]} numberOfLines={1}>{conversation.userName}</Text>
+            {conversation.verified && <BadgeCheck size={14} color={colors.info} />}
+            {conversation.muted && <VolumeX size={13} color={colors.mutedForeground} />}
+          </View>
+          <Text style={[styles.time, { color: colors.mutedForeground }]}>{conversation.lastMessageTime}</Text>
+        </View>
+        <View style={styles.bottomRow}>
+          <Text style={[styles.message, { color: colors.mutedForeground }, conversation.unreadCount > 0 && { color: colors.textSecondary, fontWeight: "500" as const }]} numberOfLines={1}>
+            {conversation.isTyping ? "typing..." : conversation.lastMessage}
+          </Text>
+          {conversation.unreadCount > 0 && (
+            <View style={[styles.unreadBadge, { backgroundColor: colors.primary }]}>
+              <Text style={[styles.unreadText, { color: colors.primaryButtonText }]}>{conversation.unreadCount}</Text>
+            </View>
+          )}
+        </View>
+      </View>
+    </TouchableOpacity>
+    </Animated.View>
+  );
+});
+
+const styles = StyleSheet.create({
+  container: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 10 },
+  avatarContainer: { position: "relative" },
+  avatar: { width: 50, height: 50, borderRadius: 25 },
+  onlineDot: { position: "absolute", bottom: 1, right: 1, width: 14, height: 14, borderRadius: 7, borderWidth: 2.5 },
+  content: { flex: 1, marginLeft: 12 },
+  topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 4 },
+  nameRow: { flexDirection: "row", alignItems: "center", gap: 5, flex: 1, marginRight: 8 },
+  name: { fontSize: 15, fontWeight: "500" as const },
+  nameUnread: { fontWeight: "700" as const },
+  time: { fontSize: 12 },
+  bottomRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  message: { fontSize: 13, flex: 1, marginRight: 8 },
+  unreadBadge: { borderRadius: 10, minWidth: 20, height: 20, justifyContent: "center", alignItems: "center", paddingHorizontal: 6 },
+  unreadText: { fontSize: 11, fontWeight: "700" as const },
+});

@@ -1,0 +1,117 @@
+import React, { useState, useCallback } from "react";
+import {
+  View, Text, StyleSheet, SectionList, TouchableOpacity, RefreshControl, Platform,
+} from "react-native";
+import { Bell, Settings, CheckCheck, Sparkles } from "lucide-react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BlurView } from "expo-blur";
+import { useTheme } from "@/contexts/ThemeContext";
+import { mockNotifications, AppNotification } from "@/mocks/notifications";
+import NotificationItem from "@/components/NotificationItem";
+
+type FilterType = "all" | "unread" | "matches" | "social";
+const FILTERS: { label: string; value: FilterType }[] = [
+  { label: "All", value: "all" }, { label: "Unread", value: "unread" }, { label: "Matches", value: "matches" }, { label: "Social", value: "social" },
+];
+
+function groupNotifications(notifications: AppNotification[]) {
+  const today: AppNotification[] = []; const yesterday: AppNotification[] = []; const earlier: AppNotification[] = [];
+  notifications.forEach((n) => {
+    const t = n.timeAgo.toLowerCase();
+    if (t.includes("m") || t.includes("h") || t === "just now") today.push(n);
+    else if (t.includes("1d") || t.includes("1 day")) yesterday.push(n);
+    else earlier.push(n);
+  });
+  const sections: { title: string; data: AppNotification[] }[] = [];
+  if (today.length > 0) sections.push({ title: "Today", data: today });
+  if (yesterday.length > 0) sections.push({ title: "Yesterday", data: yesterday });
+  if (earlier.length > 0) sections.push({ title: "Earlier", data: earlier });
+  if (sections.length === 0 && notifications.length > 0) sections.push({ title: "Recent", data: notifications });
+  return sections;
+}
+
+export default function NotificationsScreen() {
+  const [activeFilter, setActiveFilter] = useState<FilterType>("all");
+  const [notifications, setNotifications] = useState(mockNotifications);
+  const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+
+  const filteredNotifications = notifications.filter((n) => {
+    if (activeFilter === "unread") return !n.read;
+    if (activeFilter === "matches") return n.type === "match" || n.type === "superlike";
+    if (activeFilter === "social") return n.type === "like" || n.type === "comment" || n.type === "follow";
+    return true;
+  });
+
+  const sections = groupNotifications(filteredNotifications);
+  const unreadCount = notifications.filter((n) => !n.read).length;
+  const markAllRead = useCallback(() => { setNotifications((prev) => prev.map((n) => ({ ...n, read: true }))); }, []);
+
+  const headerContent = (
+    <>
+      <View style={styles.headerLeft}>
+        <Bell size={20} color={colors.accent} />
+        <Text style={[styles.headerTitle, { color: colors.foreground }]}>Notifications</Text>
+        {unreadCount > 0 && <View style={[styles.countBadge, { backgroundColor: colors.accent }]}><Text style={[styles.countText, { color: "#FFFFFF" }]}>{unreadCount}</Text></View>}
+      </View>
+      <View style={styles.headerRight}>
+        {unreadCount > 0 && <TouchableOpacity style={[styles.markReadButton, { backgroundColor: colors.accent + "14" }]} onPress={markAllRead} activeOpacity={0.7}><CheckCheck size={16} color={colors.accent} /></TouchableOpacity>}
+        <TouchableOpacity style={[styles.settingsButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7}><Settings size={17} color={colors.primary} /></TouchableOpacity>
+      </View>
+    </>
+  );
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      {Platform.OS === "web" ? (
+        <View style={[styles.customHeader, { paddingTop: insets.top + 4, backgroundColor: colors.glass }]}>{headerContent}</View>
+      ) : (
+        <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: insets.top + 4 }]}>{headerContent}</BlurView>
+      )}
+
+      <View style={styles.filterRow}>
+        {FILTERS.map((filter) => (
+          <TouchableOpacity key={filter.value} style={[styles.filterChip, { backgroundColor: colors.card }, activeFilter === filter.value && { backgroundColor: colors.primary }]} onPress={() => setActiveFilter(filter.value)} activeOpacity={0.7}>
+            <Text style={[styles.filterText, { color: colors.mutedForeground }, activeFilter === filter.value && { color: colors.primaryButtonText }]}>{filter.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      <SectionList sections={sections}
+        renderItem={({ item, index }) => <NotificationItem notification={item} index={index} onPress={() => console.log("Notification pressed:", item.id)} />}
+        renderSectionHeader={({ section }) => <View style={[styles.sectionHeader, { backgroundColor: colors.background }]}><Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>{section.title}</Text></View>}
+        keyExtractor={(item) => item.id} showsVerticalScrollIndicator={false} contentContainerStyle={styles.list} stickySectionHeadersEnabled={false}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={() => console.log("Refresh")} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.card} />}
+        ListEmptyComponent={
+          <View style={styles.emptyState}>
+            <View style={[styles.emptyIconWrap, { backgroundColor: colors.card }]}><Sparkles size={32} color={colors.mutedForeground} /></View>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No notifications</Text>
+            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>We{"'ll"} let you know when something happens</Text>
+          </View>
+        }
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  customHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 6, zIndex: 10 },
+  headerLeft: { flexDirection: "row", alignItems: "center", gap: 8 },
+  headerTitle: { fontSize: 18, fontWeight: "800" as const },
+  countBadge: { borderRadius: 10, minWidth: 20, height: 20, justifyContent: "center", alignItems: "center", paddingHorizontal: 6 },
+  countText: { fontSize: 11, fontWeight: "700" as const },
+  headerRight: { flexDirection: "row", gap: 8 },
+  markReadButton: { width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center" },
+  settingsButton: { width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center" },
+  filterRow: { flexDirection: "row", paddingHorizontal: 16, paddingVertical: 8, gap: 6 },
+  filterChip: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: 20 },
+  filterText: { fontSize: 13, fontWeight: "600" as const },
+  sectionHeader: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
+  sectionTitle: { fontSize: 12, fontWeight: "700" as const, textTransform: "uppercase" as const, letterSpacing: 0.8 },
+  list: { paddingBottom: 100 },
+  emptyState: { alignItems: "center", paddingTop: 60, paddingHorizontal: 32 },
+  emptyIconWrap: { width: 64, height: 64, borderRadius: 32, justifyContent: "center", alignItems: "center", marginBottom: 16 },
+  emptyTitle: { fontSize: 18, fontWeight: "700" as const },
+  emptySubtitle: { fontSize: 14, textAlign: "center" as const, marginTop: 6 },
+});

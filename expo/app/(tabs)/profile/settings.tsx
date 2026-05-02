@@ -1,0 +1,629 @@
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Switch,
+} from "react-native";
+import * as Haptics from "expo-haptics";
+import { Stack, router } from "expo-router";
+import {
+  Bell,
+  Lock,
+  Eye,
+  Moon,
+  HelpCircle,
+  FileText,
+  LogOut,
+  ChevronRight,
+  Shield,
+  CreditCard,
+  Trash2,
+  Languages,
+  MapPin,
+  Heart,
+  Sun,
+  Globe,
+  Crown,
+  UserCircle,
+  Database,
+  Sparkles,
+  ShieldCheck,
+  UserCog,
+} from "lucide-react-native";
+import { useTheme } from "@/contexts/ThemeContext";
+import { ThemeName } from "@/constants/colors";
+import { ProfileVisibility } from "@/mocks/users";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { useAppData } from "@/contexts/AppDataContext";
+import { DATA_SOURCE_LABELS, ROLE_LABELS } from "@/constants/access-control";
+import { getProfileHealthReport } from "@/constants/profile-health";
+
+const THEME_OPTIONS: { label: string; value: ThemeName; icon: typeof Sun; description: string }[] = [
+  { label: "Friendzy", value: "friendzy", icon: Sun, description: "Soft pink & lavender" },
+  { label: "Midnight Rose", value: "midnight", icon: Moon, description: "Dark & warm" },
+];
+
+const VISIBILITY_OPTIONS: { label: string; value: ProfileVisibility; icon: typeof Globe; description: string }[] = [
+  { label: "Everyone", value: "everyone", icon: Globe, description: "All users can see your full profile" },
+  { label: "Premium Only", value: "premium", icon: Crown, description: "Only Premium users can see details" },
+  { label: "Nobody", value: "none", icon: Lock, description: "Hide full profile from everyone" },
+];
+
+export default function SettingsScreen() {
+  const { colors, themeName, setTheme } = useTheme();
+  const { role, dataSourceMode, isAdmin, isSuperAdmin, cycleAdminRole, setDataSourceMode } = useAppAccess();
+  const { currentUser, profiles, updateCurrentUserVisibility } = useAppData();
+  const [profileVisibility, setProfileVisibility] = useState<ProfileVisibility>(currentUser.profileVisibility);
+  const currentUserHealth = useMemo(() => getProfileHealthReport(currentUser), [currentUser]);
+  const communityHealth = useMemo(() => profiles.map((profile) => ({ profile, report: getProfileHealthReport(profile) })), [profiles]);
+  const profilesWithIssues = useMemo(() => communityHealth.filter((entry) => entry.report.hasIssues), [communityHealth]);
+  const totalOpenIssues = useMemo(() => communityHealth.reduce((sum, entry) => sum + entry.report.issues.length, 0), [communityHealth]);
+
+  const [toggles, setToggles] = useState<Record<string, boolean>>({
+    "Push Notifications": true,
+    "Email Notifications": false,
+    "Message Sounds": true,
+    "Show Online Status": true,
+    "Show Read Receipts": true,
+  });
+
+  useEffect(() => {
+    setProfileVisibility(currentUser.profileVisibility);
+  }, [currentUser.profileVisibility]);
+
+  const handleToggle = (label: string) => {
+    setToggles((prev) => ({ ...prev, [label]: !prev[label] }));
+  };
+
+  const SECTIONS = [
+    {
+      title: "Theme",
+      items: [] as never[],
+      custom: true,
+    },
+    {
+      title: "Account",
+      items: [
+        { label: "Subscription", subtitle: "Premium Active", icon: CreditCard, iconColor: colors.warning, type: "navigate" as const },
+        { label: "Verification", subtitle: "Fully verified", icon: Shield, iconColor: colors.info, type: "navigate" as const },
+        { label: "Privacy & Safety", subtitle: "Manage blocking & visibility", icon: Lock, iconColor: colors.accent, type: "navigate" as const },
+      ],
+    },
+    {
+      title: "Profile Visibility",
+      items: [] as never[],
+      custom: true,
+    },
+    {
+      title: "Preferences",
+      items: [
+        { label: "Language", subtitle: "English", icon: Languages, iconColor: "#8B7BAF", type: "navigate" as const },
+        { label: "Location", subtitle: "Oslo, Norway", icon: MapPin, iconColor: colors.success, type: "navigate" as const },
+        { label: "Dating Preferences", subtitle: "Age, distance, gender", icon: Heart, iconColor: colors.accent, type: "navigate" as const },
+      ],
+    },
+    {
+      title: "Notifications",
+      items: [
+        { label: "Push Notifications", icon: Bell, iconColor: colors.warning, type: "toggle" as const, value: true },
+        { label: "Email Notifications", icon: Bell, iconColor: colors.info, type: "toggle" as const, value: false },
+        { label: "Message Sounds", icon: Bell, iconColor: colors.accent, type: "toggle" as const, value: true },
+      ],
+    },
+    {
+      title: "Display",
+      items: [
+        { label: "Show Online Status", icon: Eye, iconColor: colors.onlineGreen, type: "toggle" as const, value: true },
+        { label: "Show Read Receipts", icon: Eye, iconColor: colors.mutedForeground, type: "toggle" as const, value: true },
+      ],
+    },
+    {
+      title: "Data & Access",
+      items: [] as never[],
+      custom: true,
+    },
+    {
+      title: "Support",
+      items: [
+        { label: "Help Center", icon: HelpCircle, iconColor: colors.info, type: "navigate" as const },
+        { label: "Community Guidelines", icon: FileText, iconColor: "#8B7BAF", type: "navigate" as const },
+        { label: "Privacy Policy", icon: FileText, iconColor: colors.mutedForeground, type: "navigate" as const },
+        { label: "Terms of Service", icon: FileText, iconColor: colors.mutedForeground, type: "navigate" as const },
+      ],
+    },
+    {
+      title: "",
+      items: [
+        { label: "Log Out", icon: LogOut, iconColor: colors.destructive, type: "action" as const, destructive: false },
+        { label: "Delete Account", icon: Trash2, iconColor: colors.destructive, type: "action" as const, destructive: true },
+      ],
+    },
+  ];
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <Stack.Screen
+        options={{
+          title: "Settings",
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.foreground,
+          headerShadowVisible: false,
+          headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
+          headerRight: () => isAdmin ? (
+            <TouchableOpacity
+              testID="settings-admin-dashboard-nav"
+              style={[styles.headerAction, { backgroundColor: colors.secondary }]}
+              activeOpacity={0.7}
+              onPress={() => router.push("/admin-dashboard")}
+            >
+              <ShieldCheck size={15} color={colors.primary} />
+              <Text style={[styles.headerActionText, { color: colors.foreground }]}>Dashboard</Text>
+            </TouchableOpacity>
+          ) : null,
+        }}
+      />
+
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        <View style={styles.versionHeader}>
+          <Text style={[styles.appName, { color: colors.primary }]}>KurdLove</Text>
+          <Text style={[styles.version, { color: colors.mutedForeground }]}>Version 1.0.0</Text>
+        </View>
+
+        {SECTIONS.map((section, sIdx) => (
+          <View key={sIdx} style={styles.section}>
+            {section.title ? (
+              <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>{section.title}</Text>
+            ) : null}
+
+            {section.title === "Theme" || section.title === "Profile Visibility" || section.title === "Data & Access" ? (
+              section.title === "Profile Visibility" ? (
+                <View style={[styles.sectionCard, { backgroundColor: colors.card }]}>
+                  <View style={styles.visibilityHeader}>
+                    <View style={[styles.iconBox, { backgroundColor: colors.accent + "14" }]}>
+                      <UserCircle size={17} color={colors.accent} />
+                    </View>
+                    <View style={styles.rowContent}>
+                      <Text style={[styles.rowLabel, { color: colors.foreground }]}>Full Profile Visibility</Text>
+                      <Text style={[styles.rowSubtitle, { color: colors.mutedForeground }]}>Control who sees your dating & culture info</Text>
+                    </View>
+                  </View>
+                  <View style={styles.visibilityRow}>
+                    {VISIBILITY_OPTIONS.map((opt) => (
+                      <TouchableOpacity
+                        key={opt.value}
+                        style={[
+                          styles.visibilityOption,
+                          {
+                            backgroundColor: profileVisibility === opt.value ? colors.primary + "0D" : colors.secondary,
+                            borderColor: profileVisibility === opt.value ? colors.primary : "transparent",
+                          },
+                        ]}
+                        activeOpacity={0.7}
+                        onPress={() => {
+                          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                          setProfileVisibility(opt.value);
+                          updateCurrentUserVisibility(opt.value);
+                        }}
+                      >
+                        <View style={[styles.visibilityIconWrap, { backgroundColor: profileVisibility === opt.value ? colors.primary + "18" : colors.glassLight }]}>
+                          <opt.icon size={18} color={profileVisibility === opt.value ? colors.primary : colors.mutedForeground} />
+                        </View>
+                        <Text style={[styles.visibilityLabel, { color: profileVisibility === opt.value ? colors.primary : colors.foreground }]}>{opt.label}</Text>
+                        <Text style={[styles.visibilityDesc, { color: colors.mutedForeground }]} numberOfLines={2}>{opt.description}</Text>
+                        {profileVisibility === opt.value && (
+                          <View style={[styles.themeActiveIndicator, { backgroundColor: colors.primary }]} />
+                        )}
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+              ) : section.title === "Data & Access" ? (
+                <View style={[styles.sectionCard, { backgroundColor: colors.card }]}> 
+                  {isAdmin ? (
+                    <>
+                      <View style={styles.visibilityHeader}>
+                        <View style={[styles.iconBox, { backgroundColor: (dataSourceMode === "live" ? colors.success : colors.warning) + "14" }]}>
+                          <Database size={17} color={dataSourceMode === "live" ? colors.success : colors.warning} />
+                        </View>
+                        <View style={styles.rowContent}>
+                          <Text style={[styles.rowLabel, { color: colors.foreground }]}>Data source status</Text>
+                          <Text style={[styles.rowSubtitle, { color: colors.mutedForeground }]}>Current mode: {DATA_SOURCE_LABELS[dataSourceMode]}</Text>
+                        </View>
+                      </View>
+
+                      <View style={styles.adminModeRow}>
+                        <TouchableOpacity
+                          testID="admin-mode-demo"
+                          style={[
+                            styles.adminModeButton,
+                            {
+                              backgroundColor: dataSourceMode === "demo" ? colors.warning + "18" : colors.secondary,
+                              borderColor: dataSourceMode === "demo" ? colors.warning : "transparent",
+                            },
+                          ]}
+                          activeOpacity={0.7}
+                          onPress={() => {
+                            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                            console.log("[Settings] switching data mode", { from: dataSourceMode, to: "demo" });
+                            setDataSourceMode("demo");
+                          }}
+                        >
+                          <Sparkles size={15} color={dataSourceMode === "demo" ? colors.warning : colors.mutedForeground} />
+                          <Text style={[styles.adminModeLabel, { color: dataSourceMode === "demo" ? colors.warning : colors.foreground }]}>Demo</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                          testID="admin-mode-live"
+                          style={[
+                            styles.adminModeButton,
+                            {
+                              backgroundColor: dataSourceMode === "live" ? colors.success + "18" : colors.secondary,
+                              borderColor: dataSourceMode === "live" ? colors.success : "transparent",
+                            },
+                          ]}
+                          activeOpacity={0.7}
+                          onPress={() => {
+                            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                            console.log("[Settings] switching data mode", { from: dataSourceMode, to: "live" });
+                            setDataSourceMode("live");
+                          }}
+                        >
+                          <ShieldCheck size={15} color={dataSourceMode === "live" ? colors.success : colors.mutedForeground} />
+                          <Text style={[styles.adminModeLabel, { color: dataSourceMode === "live" ? colors.success : colors.foreground }]}>Live DB</Text>
+                        </TouchableOpacity>
+                      </View>
+
+                      <TouchableOpacity
+                        testID="settings-open-admin-dashboard"
+                        style={[styles.adminDashboardButton, { backgroundColor: colors.primary }]}
+                        activeOpacity={0.7}
+                        onPress={() => {
+                          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                          console.log("[Settings] open admin dashboard");
+                          router.push("/admin-dashboard");
+                        }}
+                      >
+                        <ShieldCheck size={17} color={colors.primaryButtonText} />
+                        <View style={styles.rowContent}>
+                          <Text style={[styles.rowLabel, { color: colors.primaryButtonText }]}>Open admin dashboard</Text>
+                          <Text style={[styles.adminDashboardSubtitle, { color: colors.primaryButtonText }]}>Review groups, events, roles and live-data readiness</Text>
+                        </View>
+                        <ChevronRight size={17} color={colors.primaryButtonText} />
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        testID="admin-role-cycle"
+                        style={[styles.adminRoleButton, { backgroundColor: colors.secondary }]}
+                        activeOpacity={0.7}
+                        onPress={() => {
+                          if (!isSuperAdmin) {
+                            console.log("[Settings] role cycle blocked for non-super-admin", { role });
+                            return;
+                          }
+                          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                          cycleAdminRole();
+                        }}
+                      >
+                        <UserCog size={17} color={colors.primary} />
+                        <View style={styles.rowContent}>
+                          <Text style={[styles.rowLabel, { color: colors.foreground }]}>Access role: {ROLE_LABELS[role]}</Text>
+                          <Text style={[styles.rowSubtitle, { color: colors.mutedForeground }]}>
+                            {isSuperAdmin ? "Tap to cycle permissions for mobile admin planning" : "Only super admin can change roles"}
+                          </Text>
+                        </View>
+                        <ChevronRight size={17} color={colors.mutedForeground} />
+                      </TouchableOpacity>
+
+                      <View style={styles.adminInsightsWrap}>
+                        <View style={styles.adminInsightsHeader}>
+                          <View style={[styles.iconBox, { backgroundColor: colors.primary + "14" }]}>
+                            <ShieldCheck size={17} color={colors.primary} />
+                          </View>
+                          <View style={styles.rowContent}>
+                            <Text style={[styles.rowLabel, { color: colors.foreground }]}>Admin readiness snapshot</Text>
+                            <Text style={[styles.rowSubtitle, { color: colors.mutedForeground }]}>Track which profiles still need real or completed data</Text>
+                          </View>
+                        </View>
+
+                        <View style={styles.healthStatsRow}>
+                          <View style={[styles.healthStatCard, { backgroundColor: colors.secondary }]}>
+                            <Text style={[styles.healthStatValue, { color: colors.foreground }]}>{currentUserHealth.completionScore}%</Text>
+                            <Text style={[styles.healthStatLabel, { color: colors.mutedForeground }]}>Your profile ready</Text>
+                          </View>
+                          <View style={[styles.healthStatCard, { backgroundColor: colors.secondary }]}>
+                            <Text style={[styles.healthStatValue, { color: colors.foreground }]}>{profilesWithIssues.length}</Text>
+                            <Text style={[styles.healthStatLabel, { color: colors.mutedForeground }]}>Profiles to review</Text>
+                          </View>
+                          <View style={[styles.healthStatCard, { backgroundColor: colors.secondary }]}>
+                            <Text style={[styles.healthStatValue, { color: colors.foreground }]}>{totalOpenIssues}</Text>
+                            <Text style={[styles.healthStatLabel, { color: colors.mutedForeground }]}>Open data gaps</Text>
+                          </View>
+                        </View>
+
+                        {profilesWithIssues.slice(0, 3).map(({ profile, report }) => (
+                          <View key={profile.id} style={[styles.reviewCard, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
+                            <View style={styles.reviewCardTop}>
+                              <Text style={[styles.reviewName, { color: colors.foreground }]}>{profile.name}</Text>
+                              <Text style={[styles.reviewScore, { color: colors.accent }]}>{report.completionScore}%</Text>
+                            </View>
+                            <Text style={[styles.reviewMeta, { color: colors.mutedForeground }]}>Needs review before admin launch · {report.issues.length} issue{report.issues.length === 1 ? "" : "s"}</Text>
+                            <View style={styles.reviewChipsRow}>
+                              {report.issues.slice(0, 2).map((issue) => (
+                                <View key={issue.key} style={[styles.reviewChip, { backgroundColor: issue.severity === "warning" ? colors.warning + "18" : colors.info + "18" }]}>
+                                  <Text style={[styles.reviewChipText, { color: issue.severity === "warning" ? colors.warning : colors.info }]}>{issue.label}</Text>
+                                </View>
+                              ))}
+                            </View>
+                          </View>
+                        ))}
+                      </View>
+                    </>
+                  ) : (
+                    <View style={styles.adminLockedWrap}>
+                      <Lock size={17} color={colors.mutedForeground} />
+                      <Text style={[styles.rowSubtitle, { color: colors.mutedForeground }]}>Admin-only panel. Ask a super admin for access.</Text>
+                    </View>
+                  )}
+                </View>
+              ) :
+              <View style={[styles.sectionCard, { backgroundColor: colors.card }]}>
+                <View style={styles.themeRow}>
+                  {THEME_OPTIONS.map((theme) => (
+                    <TouchableOpacity
+                      key={theme.value}
+                      style={[
+                        styles.themeOption,
+                        {
+                          backgroundColor: themeName === theme.value ? colors.primary + "0D" : colors.secondary,
+                          borderColor: themeName === theme.value ? colors.primary : "transparent",
+                        },
+                      ]}
+                      activeOpacity={0.7}
+                      onPress={() => { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setTheme(theme.value); }}
+                    >
+                      <View style={[styles.themeIconWrap, { backgroundColor: themeName === theme.value ? colors.primary + "18" : colors.glassLight }]}>
+                        <theme.icon size={20} color={themeName === theme.value ? colors.primary : colors.mutedForeground} />
+                      </View>
+                      <Text style={[styles.themeLabel, { color: themeName === theme.value ? colors.primary : colors.foreground }]}>{theme.label}</Text>
+                      <Text style={[styles.themeDesc, { color: colors.mutedForeground }]}>{theme.description}</Text>
+                      {themeName === theme.value && (
+                        <View style={[styles.themeActiveIndicator, { backgroundColor: colors.primary }]} />
+                      )}
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            ) : (
+              <View style={[styles.sectionCard, { backgroundColor: colors.card }]}>
+                {section.items.map((item, iIdx) => (
+                  <TouchableOpacity
+                    key={item.label}
+                    style={[styles.row, iIdx < section.items.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border }]}
+                    activeOpacity={item.type === "toggle" ? 1 : 0.6}
+                    onPress={() => {
+                      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      if (item.type === "toggle") handleToggle(item.label);
+                      else console.log("Tap:", item.label);
+                    }}
+                  >
+                    <View style={[styles.iconBox, { backgroundColor: item.iconColor + "14" }]}>
+                      <item.icon size={17} color={item.iconColor} />
+                    </View>
+                    <View style={styles.rowContent}>
+                      <Text style={[styles.rowLabel, { color: colors.foreground }, 'destructive' in item && item.destructive && { color: colors.destructive }]}>{item.label}</Text>
+                      {'subtitle' in item && item.subtitle && (
+                        <Text style={[styles.rowSubtitle, { color: colors.mutedForeground }]}>{item.subtitle}</Text>
+                      )}
+                    </View>
+                    {item.type === "toggle" ? (
+                      <Switch
+                        value={toggles[item.label] ?? ('value' in item ? item.value : false) ?? false}
+                        onValueChange={() => handleToggle(item.label)}
+                        trackColor={{ false: colors.border, true: colors.accent }}
+                        thumbColor="#FFFFFF"
+                      />
+                    ) : item.type === "navigate" ? (
+                      <ChevronRight size={17} color={colors.mutedForeground} />
+                    ) : null}
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
+          </View>
+        ))}
+
+        <View style={styles.footer}>
+          <Text style={[styles.footerText, { color: colors.mutedForeground }]}>Made with ❤️ for the Kurdish community</Text>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  scrollContent: { paddingBottom: 40 },
+  versionHeader: { alignItems: "center", paddingVertical: 12 },
+  appName: { fontSize: 20, fontWeight: "800" as const, letterSpacing: -0.3 },
+  headerAction: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 7 },
+  headerActionText: { fontSize: 12, fontWeight: "700" as const },
+  version: { fontSize: 12, marginTop: 3 },
+  section: { marginBottom: 14 },
+  sectionTitle: { fontSize: 12, fontWeight: "600" as const, textTransform: "uppercase" as const, letterSpacing: 1, paddingHorizontal: 20, marginBottom: 6 },
+  sectionCard: { marginHorizontal: 16, borderRadius: 18, overflow: "hidden" },
+  row: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12 },
+  iconBox: { width: 34, height: 34, borderRadius: 10, justifyContent: "center", alignItems: "center", marginRight: 12 },
+  rowContent: { flex: 1 },
+  rowLabel: { fontSize: 15, fontWeight: "600" as const },
+  rowSubtitle: { fontSize: 12, marginTop: 1 },
+  footer: { alignItems: "center", paddingVertical: 16 },
+  footerText: { fontSize: 12 },
+  themeRow: { flexDirection: "row", padding: 12, gap: 10 },
+  themeOption: {
+    flex: 1,
+    borderRadius: 18,
+    padding: 14,
+    alignItems: "center",
+    borderWidth: 1.5,
+    position: "relative",
+    overflow: "hidden",
+  },
+  themeIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+  themeLabel: { fontSize: 14, fontWeight: "700" as const, marginBottom: 2 },
+  themeDesc: { fontSize: 11 },
+  themeActiveIndicator: {
+    position: "absolute",
+    bottom: 0,
+    left: "25%",
+    right: "25%",
+    height: 3,
+    borderTopLeftRadius: 3,
+    borderTopRightRadius: 3,
+  },
+  visibilityHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 6,
+  },
+  visibilityRow: { flexDirection: "row", padding: 12, gap: 8 },
+  visibilityOption: {
+    flex: 1,
+    borderRadius: 16,
+    padding: 12,
+    alignItems: "center",
+    borderWidth: 1.5,
+    position: "relative" as const,
+    overflow: "hidden" as const,
+  },
+  visibilityIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: "center" as const,
+    alignItems: "center" as const,
+    marginBottom: 6,
+  },
+  visibilityLabel: { fontSize: 13, fontWeight: "700" as const, marginBottom: 2, textAlign: "center" as const },
+  visibilityDesc: { fontSize: 10, textAlign: "center" as const, lineHeight: 14 },
+  adminModeRow: { flexDirection: "row", paddingHorizontal: 12, paddingBottom: 10, gap: 8 },
+  adminModeButton: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    borderRadius: 14,
+    paddingVertical: 10,
+    borderWidth: 1.3,
+  },
+  adminModeLabel: { fontSize: 13, fontWeight: "700" as const },
+  adminDashboardButton: {
+    marginHorizontal: 12,
+    marginBottom: 10,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  adminDashboardSubtitle: { fontSize: 12, lineHeight: 17, opacity: 0.84 },
+  adminRoleButton: {
+    marginHorizontal: 12,
+    marginBottom: 12,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  adminLockedWrap: {
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  adminInsightsWrap: {
+    paddingHorizontal: 12,
+    paddingBottom: 12,
+    gap: 10,
+  },
+  adminInsightsHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingTop: 2,
+  },
+  healthStatsRow: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  healthStatCard: {
+    flex: 1,
+    borderRadius: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+  },
+  healthStatValue: {
+    fontSize: 18,
+    fontWeight: "800" as const,
+  },
+  healthStatLabel: {
+    fontSize: 11,
+    marginTop: 3,
+    lineHeight: 14,
+  },
+  reviewCard: {
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    borderWidth: 1,
+  },
+  reviewCardTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  reviewName: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: "700" as const,
+  },
+  reviewScore: {
+    fontSize: 13,
+    fontWeight: "800" as const,
+  },
+  reviewMeta: {
+    fontSize: 11,
+    marginTop: 4,
+  },
+  reviewChipsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    marginTop: 8,
+  },
+  reviewChip: {
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+  },
+  reviewChipText: {
+    fontSize: 10,
+    fontWeight: "700" as const,
+  },
+});

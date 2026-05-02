@@ -1,0 +1,190 @@
+import React, { useMemo, useState } from "react";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Platform } from "react-native";
+import * as Haptics from "expo-haptics";
+import { Calendar, MapPin, Users, DollarSign, CheckCircle2, AlertTriangle, Filter, Eye, EyeOff } from "lucide-react-native";
+import { useTheme } from "@/contexts/ThemeContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { mockEvents } from "@/mocks/events";
+import AdminLockedView from "@/components/AdminLockedView";
+
+type EventFilter = "all" | "rsvp" | "free" | "paid" | "near_full";
+
+export default function AdminEventsScreen() {
+  const { colors } = useTheme();
+  const { isAdmin, dataSourceMode } = useAppAccess();
+  const [filter, setFilter] = useState<EventFilter>("all");
+
+  const filtered = useMemo(() => {
+    return mockEvents.filter((e) => {
+      if (filter === "rsvp") return e.isRsvp;
+      if (filter === "free") return e.price === "Free";
+      if (filter === "paid") return e.price !== "Free";
+      if (filter === "near_full") return e.attendees / e.maxAttendees > 0.7;
+      return true;
+    });
+  }, [filter]);
+
+  const totalAttendees = useMemo(() => mockEvents.reduce((acc, e) => acc + e.attendees, 0), []);
+  const paidCount = useMemo(() => mockEvents.filter((e) => e.price !== "Free").length, []);
+
+  const triggerHaptic = () => {
+    if (Platform.OS !== "web") void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  };
+
+  const handleAction = (eventId: string, action: string) => {
+    triggerHaptic();
+    console.log("[AdminEvents] action", { eventId, action, dataSourceMode });
+  };
+
+  const filters: { id: EventFilter; label: string }[] = [
+    { id: "all", label: "All" },
+    { id: "rsvp", label: "RSVP'd" },
+    { id: "free", label: "Free" },
+    { id: "paid", label: "Paid" },
+    { id: "near_full", label: "Near full" },
+  ];
+
+  if (!isAdmin) return <AdminLockedView />;
+
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={styles.content}>
+      <View style={styles.statsRow}>
+        <View style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <Text style={[styles.statValue, { color: colors.foreground }]}>{mockEvents.length}</Text>
+          <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>Events</Text>
+        </View>
+        <View style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <Text style={[styles.statValue, { color: colors.foreground }]}>{totalAttendees.toLocaleString()}</Text>
+          <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>Attendees</Text>
+        </View>
+        <View style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <Text style={[styles.statValue, { color: colors.foreground }]}>{paidCount}</Text>
+          <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>Paid</Text>
+        </View>
+      </View>
+
+      <View style={styles.filterRow}>
+        <Filter size={14} color={colors.mutedForeground} />
+        {filters.map((f) => {
+          const active = filter === f.id;
+          return (
+            <TouchableOpacity
+              key={f.id}
+              testID={`admin-events-filter-${f.id}`}
+              onPress={() => { triggerHaptic(); setFilter(f.id); }}
+              style={[styles.filterChip, { backgroundColor: active ? colors.primary : colors.card, borderColor: active ? colors.primary : colors.cardBorder }]}
+              activeOpacity={0.7}
+            >
+              <Text style={[styles.filterChipText, { color: active ? colors.primaryButtonText : colors.foreground }]}>{f.label}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+
+      <View style={styles.list}>
+        {filtered.map((event) => {
+          const fillRatio = event.attendees / event.maxAttendees;
+          const fillPct = Math.round(fillRatio * 100);
+          const fillColor = fillRatio > 0.85 ? colors.destructive : fillRatio > 0.6 ? colors.warning : colors.success;
+          return (
+            <View key={event.id} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} testID={`admin-event-${event.id}`}>
+              <Image source={{ uri: event.cover }} style={styles.cover} />
+              <View style={styles.cardBody}>
+                <View style={styles.titleRow}>
+                  <Text style={[styles.title, { color: colors.foreground }]} numberOfLines={1}>{event.title}</Text>
+                  {event.isRsvp ? (
+                    <View style={[styles.pill, { backgroundColor: colors.success + "18" }]}>
+                      <CheckCircle2 size={11} color={colors.success} />
+                      <Text style={[styles.pillText, { color: colors.success }]}>Going</Text>
+                    </View>
+                  ) : null}
+                </View>
+                <View style={styles.metaRow}>
+                  <View style={styles.metaItem}><Calendar size={12} color={colors.mutedForeground} /><Text style={[styles.metaText, { color: colors.mutedForeground }]}>{event.date} · {event.time}</Text></View>
+                </View>
+                <View style={styles.metaRow}>
+                  <View style={styles.metaItem}><MapPin size={12} color={colors.mutedForeground} /><Text style={[styles.metaText, { color: colors.mutedForeground }]}>{event.location}, {event.city}</Text></View>
+                </View>
+
+                <View style={styles.capacityRow}>
+                  <Users size={13} color={colors.mutedForeground} />
+                  <Text style={[styles.capacityText, { color: colors.foreground }]}>{event.attendees}/{event.maxAttendees}</Text>
+                  <View style={[styles.capacityBar, { backgroundColor: colors.secondary }]}>
+                    <View style={[styles.capacityFill, { width: `${fillPct}%`, backgroundColor: fillColor }]} />
+                  </View>
+                  <Text style={[styles.capacityPct, { color: fillColor }]}>{fillPct}%</Text>
+                </View>
+
+                <View style={styles.priceRow}>
+                  <View style={[styles.pricePill, { backgroundColor: event.price === "Free" ? colors.success + "18" : colors.accent + "18" }]}>
+                    <DollarSign size={11} color={event.price === "Free" ? colors.success : colors.accent} />
+                    <Text style={[styles.pillText, { color: event.price === "Free" ? colors.success : colors.accent }]}>{event.price}</Text>
+                  </View>
+                  {fillRatio > 0.85 && (
+                    <View style={[styles.warnPill, { backgroundColor: colors.destructive + "14" }]}>
+                      <AlertTriangle size={11} color={colors.destructive} />
+                      <Text style={[styles.pillText, { color: colors.destructive }]}>Near full</Text>
+                    </View>
+                  )}
+                </View>
+
+                <View style={styles.actionRow}>
+                  <TouchableOpacity testID={`admin-event-publish-${event.id}`} style={[styles.actionBtn, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => handleAction(event.id, "publish")}>
+                    <Eye size={13} color={colors.primaryButtonText} />
+                    <Text style={[styles.actionText, { color: colors.primaryButtonText }]}>Publish</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity testID={`admin-event-hide-${event.id}`} style={[styles.actionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => handleAction(event.id, "hide")}>
+                    <EyeOff size={13} color={colors.foreground} />
+                    <Text style={[styles.actionText, { color: colors.foreground }]}>Hide</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          );
+        })}
+        {filtered.length === 0 && (
+          <View style={[styles.empty, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No events match</Text>
+            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Try a different filter to see admin lanes.</Text>
+          </View>
+        )}
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { padding: 16, paddingBottom: 32, gap: 14 },
+  statsRow: { flexDirection: "row", gap: 10 },
+  statCard: { flex: 1, borderRadius: 18, borderWidth: 1, padding: 12 },
+  statValue: { fontSize: 18, fontWeight: "800" as const, marginBottom: 4 },
+  statLabel: { fontSize: 11, fontWeight: "600" as const },
+  filterRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
+  filterChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1 },
+  filterChipText: { fontSize: 12, fontWeight: "700" as const },
+  list: { gap: 12 },
+  card: { borderRadius: 20, borderWidth: 1, overflow: "hidden" },
+  cover: { width: "100%", height: 120 },
+  cardBody: { padding: 14, gap: 8 },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  title: { flex: 1, fontSize: 15, fontWeight: "700" as const },
+  pill: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
+  pillText: { fontSize: 11, fontWeight: "700" as const },
+  metaRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  metaItem: { flexDirection: "row", alignItems: "center", gap: 5 },
+  metaText: { fontSize: 12 },
+  capacityRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
+  capacityText: { fontSize: 12, fontWeight: "700" as const },
+  capacityBar: { flex: 1, height: 6, borderRadius: 3, overflow: "hidden" },
+  capacityFill: { height: "100%", borderRadius: 3 },
+  capacityPct: { fontSize: 11, fontWeight: "700" as const, minWidth: 32, textAlign: "right" },
+  priceRow: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
+  pricePill: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
+  warnPill: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
+  actionRow: { flexDirection: "row", gap: 8, marginTop: 4 },
+  actionBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, paddingVertical: 9, borderRadius: 12 },
+  actionText: { fontSize: 12, fontWeight: "700" as const },
+  empty: { borderRadius: 18, borderWidth: 1, padding: 18, alignItems: "center" },
+  emptyTitle: { fontSize: 14, fontWeight: "700" as const, marginBottom: 4 },
+  emptySubtitle: { fontSize: 12, lineHeight: 17, textAlign: "center" },
+});

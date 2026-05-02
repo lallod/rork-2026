@@ -1,0 +1,307 @@
+import React, { useState, useRef, useEffect } from "react";
+import {
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, Platform, Animated,
+} from "react-native";
+import * as Haptics from "expo-haptics";
+import { router } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BlurView } from "expo-blur";
+import { Image } from "expo-image";
+import { BadgeCheck, Crown, Grid3x3, Bookmark, Heart, Menu, Plus, ChevronDown, UserPlus, ShieldCheck, Settings, Users, Calendar, ChevronRight, CircleAlert } from "lucide-react-native";
+import { useTheme } from "@/contexts/ThemeContext";
+import { useAppData } from "@/contexts/AppDataContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { getProfileHealthReport } from "@/constants/profile-health";
+import { mockPosts } from "@/mocks/posts";
+
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
+const GRID_GAP = 2;
+const GRID_COLS = 3;
+const PHOTO_SIZE = (SCREEN_WIDTH - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS;
+
+const EXTRA_PROFILE_PHOTOS = [
+  "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&h=400&fit=crop",
+  "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=400&h=400&fit=crop",
+  "https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=400&h=400&fit=crop",
+  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&h=400&fit=crop",
+];
+
+type TabKey = "grid" | "saved" | "tagged";
+
+export default function ProfileScreen() {
+  const insets = useSafeAreaInsets();
+  const { currentUser } = useAppData();
+  const { isAdmin, dataSourceMode } = useAppAccess();
+  const [activeTab, setActiveTab] = useState<TabKey>("grid");
+  const allPhotos = [
+    ...currentUser.photos,
+    ...EXTRA_PROFILE_PHOTOS,
+    ...mockPosts.filter((p) => p.media).map((p) => p.media as string),
+  ];
+  const healthReport = getProfileHealthReport(currentUser);
+  const topIssues = healthReport.issues.slice(0, 3);
+  const { colors } = useTheme();
+  const headerFade = useRef(new Animated.Value(0)).current;
+  const contentSlide = useRef(new Animated.Value(20)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(headerFade, { toValue: 1, duration: 400, useNativeDriver: true }),
+      Animated.timing(contentSlide, { toValue: 0, duration: 400, useNativeDriver: true }),
+    ]).start();
+  }, [headerFade, contentSlide]);
+
+  const headerContent = (
+    <>
+      <View style={styles.headerLeft}>
+        <Text style={[styles.username, { color: colors.foreground }]}>{currentUser.name.replace(" ", ".").toLowerCase()}</Text>
+        {currentUser.verified && <BadgeCheck size={17} color={colors.info} />}
+        {currentUser.premium && <Crown size={15} color={colors.gold} />}
+        <ChevronDown size={15} color={colors.mutedForeground} />
+      </View>
+      <View style={styles.headerRight}>
+        <TouchableOpacity style={styles.headerBtn} onPress={() => router.push("/create-post")} activeOpacity={0.7}><Plus size={22} color={colors.foreground} /></TouchableOpacity>
+        <TouchableOpacity style={styles.headerBtn} onPress={() => router.push("/profile/settings")} activeOpacity={0.7}><Menu size={22} color={colors.foreground} /></TouchableOpacity>
+      </View>
+    </>
+  );
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      {Platform.OS === "web" ? (
+        <View style={[styles.header, { paddingTop: insets.top + 6, backgroundColor: colors.glass }]}>{headerContent}</View>
+      ) : (
+        <BlurView tint={colors.blurTint} intensity={60} style={[styles.header, { paddingTop: insets.top + 6 }]}>{headerContent}</BlurView>
+      )}
+
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        <Animated.View style={[styles.profileInfoSection, { opacity: headerFade, transform: [{ translateY: contentSlide }] }]}>
+          <View style={styles.avatarContainer}>
+            <View style={[styles.avatarRing, { borderColor: colors.accent }]}>
+              <Image source={{ uri: currentUser.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+            </View>
+            <TouchableOpacity style={[styles.addStoryBadge, { backgroundColor: colors.primary, borderColor: colors.background }]} activeOpacity={0.7}>
+              <Plus size={12} color="#FFFFFF" />
+            </TouchableOpacity>
+          </View>
+          <View style={styles.statsContainer}>
+            {[{ num: allPhotos.length, label: "posts" }, { num: "1.2K", label: "followers" }, { num: "348", label: "following" }].map((s) => (
+              <TouchableOpacity key={s.label} style={styles.statItem} activeOpacity={0.7}>
+                <Text style={[styles.statNumber, { color: colors.foreground }]}>{s.num}</Text>
+                <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>{s.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </Animated.View>
+
+        <View style={styles.bioSection}>
+          <Text style={[styles.displayName, { color: colors.foreground }]}>{currentUser.name}</Text>
+          <Text style={[styles.bioCategory, { color: colors.mutedForeground }]}>{currentUser.occupation}</Text>
+          <Text style={[styles.bioText, { color: colors.textSecondary }]}>{currentUser.bio}</Text>
+          <Text style={[styles.bioLocation, { color: colors.mutedForeground }]}>📍 {currentUser.location} · From {currentUser.region}</Text>
+        </View>
+
+        <View style={styles.actionRow}>
+          <TouchableOpacity testID="profile-edit-button" style={[styles.editProfileBtn, { backgroundColor: colors.primary }]} onPress={() => { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/edit-profile"); }} activeOpacity={0.7}>
+            <Text style={[styles.editProfileText, { color: colors.primaryButtonText }]}>Edit profile</Text>
+          </TouchableOpacity>
+          <TouchableOpacity testID="profile-premium-button" style={[styles.shareProfileBtn, { backgroundColor: colors.card }]} onPress={() => { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/premium"); }} activeOpacity={0.7}>
+            <Text style={[styles.shareProfileText, { color: colors.foreground }]}>Premium</Text>
+          </TouchableOpacity>
+          <TouchableOpacity testID="profile-discover-button" style={[styles.discoverBtn, { backgroundColor: colors.card }]} activeOpacity={0.7} onPress={() => router.push("/swipe")}>
+            <UserPlus size={16} color={colors.primary} />
+          </TouchableOpacity>
+        </View>
+
+        <View style={[styles.healthCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}> 
+          <View style={styles.healthHeader}>
+            <View style={[styles.healthIconWrap, { backgroundColor: (healthReport.hasIssues ? colors.warning : colors.success) + "18" }]}> 
+              {healthReport.hasIssues ? <CircleAlert size={18} color={colors.warning} /> : <ShieldCheck size={18} color={colors.success} />}
+            </View>
+            <View style={styles.healthContent}>
+              <Text style={[styles.healthTitle, { color: colors.foreground }]}>Profile readiness</Text>
+              <Text style={[styles.healthSubtitle, { color: colors.mutedForeground }]}>{healthReport.completionScore}% complete · {healthReport.hasIssues ? "finish missing fields before admin review" : "ready for stronger visibility and matching"}</Text>
+            </View>
+            <TouchableOpacity testID="profile-health-settings-nav" style={[styles.healthAction, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/profile/settings")}>
+              <Settings size={15} color={colors.primary} />
+            </TouchableOpacity>
+          </View>
+          <View style={styles.healthStatsRow}>
+            <View style={[styles.healthStatCard, { backgroundColor: colors.secondary }]}> 
+              <Text style={[styles.healthStatValue, { color: colors.foreground }]}>{healthReport.completionScore}%</Text>
+              <Text style={[styles.healthStatLabel, { color: colors.mutedForeground }]}>Completion</Text>
+            </View>
+            <View style={[styles.healthStatCard, { backgroundColor: colors.secondary }]}> 
+              <Text style={[styles.healthStatValue, { color: colors.foreground }]}>{currentUser.photos.length}</Text>
+              <Text style={[styles.healthStatLabel, { color: colors.mutedForeground }]}>Profile photos</Text>
+            </View>
+            <View style={[styles.healthStatCard, { backgroundColor: colors.secondary }]}> 
+              <Text style={[styles.healthStatValue, { color: colors.foreground }]}>{topIssues.length}</Text>
+              <Text style={[styles.healthStatLabel, { color: colors.mutedForeground }]}>Open priorities</Text>
+            </View>
+          </View>
+          {topIssues.length > 0 ? (
+            <View style={styles.issueRow}>
+              {topIssues.map((issue) => (
+                <View key={issue.key} style={[styles.issueChip, { backgroundColor: (issue.severity === "warning" ? colors.warning : colors.info) + "18" }]}> 
+                  <Text style={[styles.issueChipText, { color: issue.severity === "warning" ? colors.warning : colors.info }]}>{issue.label}</Text>
+                </View>
+              ))}
+            </View>
+          ) : (
+            <Text style={[styles.healthSuccessText, { color: colors.success }]}>All essential profile sections are in place.</Text>
+          )}
+        </View>
+
+        <View style={styles.quickLinkRow}>
+          <TouchableOpacity testID="profile-quick-groups" style={[styles.quickLinkCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/groups")}>
+            <Users size={16} color={colors.primary} />
+            <Text style={[styles.quickLinkText, { color: colors.foreground }]}>Groups</Text>
+            <ChevronRight size={15} color={colors.mutedForeground} />
+          </TouchableOpacity>
+          <TouchableOpacity testID="profile-quick-events" style={[styles.quickLinkCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/events")}>
+            <Calendar size={16} color={colors.primary} />
+            <Text style={[styles.quickLinkText, { color: colors.foreground }]}>Events</Text>
+            <ChevronRight size={15} color={colors.mutedForeground} />
+          </TouchableOpacity>
+        </View>
+
+        {isAdmin && (
+          <TouchableOpacity testID="profile-admin-overview-nav" style={[styles.adminCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/admin-dashboard")}>
+            <View style={[styles.adminIconWrap, { backgroundColor: (dataSourceMode === "live" ? colors.success : colors.warning) + "18" }]}> 
+              <ShieldCheck size={17} color={dataSourceMode === "live" ? colors.success : colors.warning} />
+            </View>
+            <View style={styles.adminCardContent}>
+              <Text style={[styles.adminCardTitle, { color: colors.foreground }]}>{dataSourceMode === "live" ? "Admin dashboard is live-ready" : "Admin dashboard still uses fallback data"}</Text>
+              <Text style={[styles.adminCardSubtitle, { color: colors.mutedForeground }]}>Review roles, groups, events and connection status from one control center.</Text>
+            </View>
+            <ChevronRight size={16} color={colors.mutedForeground} />
+          </TouchableOpacity>
+        )}
+
+        <View style={styles.highlightsRow}>
+          <TouchableOpacity style={styles.highlightItem} activeOpacity={0.7}>
+            <View style={[styles.highlightCircle, { borderColor: colors.border, backgroundColor: colors.secondary }]}><Plus size={20} color={colors.mutedForeground} /></View>
+            <Text style={[styles.highlightLabel, { color: colors.foreground }]}>New</Text>
+          </TouchableOpacity>
+          {[
+            { label: "Travel", img: "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=200&h=200&fit=crop" },
+            { label: "Food", img: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=200&h=200&fit=crop" },
+            { label: "Music", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=200&h=200&fit=crop" },
+            { label: "Art", img: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=200&h=200&fit=crop" },
+          ].map((item) => (
+            <TouchableOpacity key={item.label} style={styles.highlightItem} activeOpacity={0.7}>
+              <View style={[styles.highlightCircleActive, { borderColor: colors.accent }]}>
+                <Image source={{ uri: item.img }} style={styles.highlightImage} contentFit="cover" />
+              </View>
+              <Text style={[styles.highlightLabel, { color: colors.foreground }]}>{item.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <View style={[styles.tabBar, { borderTopColor: colors.border, borderBottomColor: colors.border }]}>
+          {([["grid", Grid3x3], ["saved", Bookmark], ["tagged", Heart]] as const).map(([key, Icon]) => (
+            <TouchableOpacity key={key} style={[styles.tabItem, activeTab === key && { borderBottomColor: colors.primary }]} onPress={() => setActiveTab(key as TabKey)} activeOpacity={0.7}>
+              <Icon size={21} color={activeTab === key ? colors.primary : colors.mutedForeground} />
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {activeTab === "grid" && (
+          <View style={styles.photoGrid}>
+            {allPhotos.map((photo, index) => (
+              <TouchableOpacity key={index} activeOpacity={0.85}>
+                <Image source={{ uri: photo }} style={[styles.gridPhoto, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+
+        {activeTab === "saved" && (
+          <View style={styles.emptyTabState}>
+            <Bookmark size={40} color={colors.mutedForeground} />
+            <Text style={[styles.emptyTabTitle, { color: colors.foreground }]}>Saved Posts</Text>
+            <Text style={[styles.emptyTabSub, { color: colors.mutedForeground }]}>Posts you save will appear here</Text>
+          </View>
+        )}
+
+        {activeTab === "tagged" && (
+          <View style={styles.emptyTabState}>
+            <Heart size={40} color={colors.mutedForeground} />
+            <Text style={[styles.emptyTabTitle, { color: colors.foreground }]}>Liked Posts</Text>
+            <Text style={[styles.emptyTabSub, { color: colors.mutedForeground }]}>Posts you like will appear here</Text>
+          </View>
+        )}
+
+        <View style={styles.bottomSpacer} />
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 8, zIndex: 10 },
+  headerLeft: { flexDirection: "row", alignItems: "center", gap: 5 },
+  username: { fontSize: 20, fontWeight: "800" as const, letterSpacing: -0.3 },
+  headerRight: { flexDirection: "row", alignItems: "center", gap: 14 },
+  headerBtn: { padding: 2 },
+  scrollContent: { paddingBottom: 100 },
+  profileInfoSection: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 },
+  avatarContainer: { position: "relative", marginRight: 22 },
+  avatarRing: { width: 84, height: 84, borderRadius: 42, borderWidth: 2.5, padding: 2.5, justifyContent: "center", alignItems: "center" },
+  avatar: { width: 74, height: 74, borderRadius: 37 },
+  addStoryBadge: { position: "absolute", bottom: 0, right: 0, width: 24, height: 24, borderRadius: 12, justifyContent: "center", alignItems: "center", borderWidth: 2.5 },
+  statsContainer: { flex: 1, flexDirection: "row", justifyContent: "space-around" },
+  statItem: { alignItems: "center" },
+  statNumber: { fontSize: 17, fontWeight: "700" as const },
+  statLabel: { fontSize: 12, marginTop: 1 },
+  bioSection: { paddingHorizontal: 16, paddingBottom: 10 },
+  displayName: { fontSize: 14, fontWeight: "700" as const },
+  bioCategory: { fontSize: 13, marginTop: 1 },
+  bioText: { fontSize: 14, lineHeight: 20, marginTop: 4 },
+  bioLocation: { fontSize: 13, marginTop: 4 },
+  actionRow: { flexDirection: "row", paddingHorizontal: 16, gap: 6, paddingBottom: 12 },
+  editProfileBtn: { flex: 1, borderRadius: 22, paddingVertical: 9, alignItems: "center" },
+  editProfileText: { fontSize: 14, fontWeight: "600" as const },
+  shareProfileBtn: { flex: 1, borderRadius: 22, paddingVertical: 9, alignItems: "center" },
+  shareProfileText: { fontSize: 14, fontWeight: "600" as const },
+  discoverBtn: { borderRadius: 22, paddingHorizontal: 12, paddingVertical: 9, justifyContent: "center", alignItems: "center" },
+  healthCard: { marginHorizontal: 16, marginBottom: 12, borderRadius: 22, borderWidth: 1, padding: 14, gap: 12 },
+  healthHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
+  healthIconWrap: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
+  healthContent: { flex: 1 },
+  healthTitle: { fontSize: 15, fontWeight: "800" as const },
+  healthSubtitle: { fontSize: 12, lineHeight: 17, marginTop: 3 },
+  healthAction: { width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center" },
+  healthStatsRow: { flexDirection: "row", gap: 8 },
+  healthStatCard: { flex: 1, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 11 },
+  healthStatValue: { fontSize: 16, fontWeight: "800" as const },
+  healthStatLabel: { fontSize: 11, marginTop: 3, lineHeight: 14 },
+  issueRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  issueChip: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 5 },
+  issueChipText: { fontSize: 10, fontWeight: "700" as const },
+  healthSuccessText: { fontSize: 12, fontWeight: "700" as const },
+  quickLinkRow: { flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingBottom: 12 },
+  quickLinkCard: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 18, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 12 },
+  quickLinkText: { flex: 1, fontSize: 13, fontWeight: "700" as const },
+  adminCard: { marginHorizontal: 16, marginBottom: 12, borderRadius: 20, borderWidth: 1, padding: 14, flexDirection: "row", alignItems: "center", gap: 12 },
+  adminIconWrap: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
+  adminCardContent: { flex: 1 },
+  adminCardTitle: { fontSize: 14, fontWeight: "700" as const, marginBottom: 4 },
+  adminCardSubtitle: { fontSize: 12, lineHeight: 17 },
+  highlightsRow: { flexDirection: "row", paddingHorizontal: 10, gap: 10, paddingBottom: 12 },
+  highlightItem: { alignItems: "center", width: 66 },
+  highlightCircle: { width: 62, height: 62, borderRadius: 31, borderWidth: 1.5, justifyContent: "center", alignItems: "center" },
+  highlightCircleActive: { width: 62, height: 62, borderRadius: 31, borderWidth: 2, padding: 2, overflow: "hidden" },
+  highlightImage: { width: "100%", height: "100%", borderRadius: 30 },
+  highlightLabel: { fontSize: 11, marginTop: 4, textAlign: "center" as const },
+  tabBar: { flexDirection: "row", borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
+  tabItem: { flex: 1, alignItems: "center", paddingVertical: 10, borderBottomWidth: 1.5, borderBottomColor: "transparent" },
+  photoGrid: { flexDirection: "row", flexWrap: "wrap", gap: GRID_GAP },
+  gridPhoto: { width: PHOTO_SIZE, height: PHOTO_SIZE },
+  emptyTabState: { alignItems: "center", justifyContent: "center", paddingVertical: 50, gap: 8 },
+  emptyTabTitle: { fontSize: 17, fontWeight: "700" as const },
+  emptyTabSub: { fontSize: 14 },
+  bottomSpacer: { height: 16 },
+});
