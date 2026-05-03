@@ -75,7 +75,7 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
           <Animated.View style={[styles.heroWrap, { transform: [{ scale: scaleAnim }], opacity: scaleAnim }]}>
             <View style={[styles.heroGlow, { backgroundColor: colors.accent + "20" }]} />
             <LinearGradient colors={[colors.primary, colors.accent, colors.primary]} style={styles.heroIcon}>
-              <Sparkles size={26} color="#FFFFFF" />
+              <PartyPopper size={26} color="#FFFFFF" />
             </LinearGradient>
           </Animated.View>
 
@@ -143,13 +143,13 @@ const styles = StyleSheet.create({
   closeBtn: { position: "absolute", top: 12, right: 12, width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center", zIndex: 10 },
   heroWrap: { alignItems: "center", marginTop: 14, marginBottom: 12, position: "relative" },
   heroGlow: { position: "absolute", width: 118, height: 118, borderRadius: 59, opacity: 1 },
-  heroIcon: { width: 82, height: 82, borderRadius: 41, justifyContent: "center", alignItems: "center", shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 18, elevation: 5 },
+  heroIcon: { width: 84, height: 84, borderRadius: 42, justifyContent: "center", alignItems: "center", shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 18, elevation: 5 },
   iconRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 4 },
   smallIconChip: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center" },
   avatarsRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 14, marginTop: 8, marginBottom: 8, width: "100%" },
   avatarContainer: { alignItems: "center" },
-  avatarRing: { width: 104, height: 104, borderRadius: 52, borderWidth: 2, padding: 4, shadowColor: "#000", shadowOpacity: 0.08, shadowRadius: 12, elevation: 2 },
-  avatar: { width: "100%", height: "100%", borderRadius: 48 },
+  avatarRing: { width: 116, height: 116, borderRadius: 58, borderWidth: 2, padding: 4, shadowColor: "#000", shadowOpacity: 0.08, shadowRadius: 12, elevation: 2 },
+  avatar: { width: "100%", height: "100%", borderRadius: 54 },
   nameRow: { flexDirection: "row", justifyContent: "space-between", width: 204, marginBottom: 12 },
   avatarName: { fontSize: 13, fontWeight: "700" as const },
   heartCircle: { width: 50, height: 50, borderRadius: 25, justifyContent: "center", alignItems: "center", zIndex: 5, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 6, elevation: 3 },
