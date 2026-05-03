@@ -1,9 +1,9 @@
-import React, { useState, useCallback } from "react";
+import React, { useCallback } from "react";
 import {
-  View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, ScrollView, Platform, RefreshControl,
+  View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, Platform, RefreshControl,
 } from "react-native";
 import { router } from "expo-router";
-import { Search, PenSquare, MessageCircle, Sparkles, X } from "lucide-react-native";
+import { MessageCircle, Sparkles } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
@@ -13,7 +13,6 @@ import ConversationItem from "@/components/ConversationItem";
 import { useAppData } from "@/contexts/AppDataContext";
 
 export default function MessagesScreen() {
-  const [searchQuery, setSearchQuery] = useState("");
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { profiles } = useAppData();
@@ -26,8 +25,6 @@ export default function MessagesScreen() {
     isNew: true,
     compatibility: profile.compatibility,
   }));
-
-  const filteredConversations = searchQuery ? mockConversations.filter((c) => c.userName.toLowerCase().includes(searchQuery.toLowerCase())) : mockConversations;
 
   const renderItem = useCallback(({ item, index }: { item: Conversation; index: number }) => (
     <ConversationItem conversation={item} index={index} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: item.userId, userName: item.userName } })} />
@@ -69,39 +66,24 @@ export default function MessagesScreen() {
     </View>
   ), [colors, newMatches]);
 
-  function HeaderContent() {
-    return (
-      <>
-        <View style={styles.headerLeft}>
-          <MessageCircle size={20} color={colors.accent} />
-          <Text style={[styles.headerTitle, { color: colors.foreground }]}>Messages</Text>
-        </View>
-        <TouchableOpacity style={[styles.newChatButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7}>
-          <PenSquare size={17} color={colors.primary} />
-        </TouchableOpacity>
-      </>
-    );
-  }
-
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       {Platform.OS === "web" ? (
         <View style={[styles.customHeader, { paddingTop: insets.top + 4, backgroundColor: colors.glass }]}>
-          <HeaderContent />
+          <View style={styles.headerLeft}>
+            <MessageCircle size={20} color={colors.accent} />
+            <Text style={[styles.headerTitle, { color: colors.foreground }]}>Messages</Text>
+          </View>
         </View>
       ) : (
         <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: insets.top + 4 }]}>
-          <HeaderContent />
+          <View style={styles.headerLeft}>
+            <MessageCircle size={20} color={colors.accent} />
+            <Text style={[styles.headerTitle, { color: colors.foreground }]}>Messages</Text>
+          </View>
         </BlurView>
       )}
-      <View style={styles.searchContainer}>
-        <View style={[styles.searchBar, { backgroundColor: colors.card }]}>
-          <Search size={17} color={colors.mutedForeground} />
-          <TextInput style={[styles.searchInput, { color: colors.foreground }]} placeholder="Search conversations..." placeholderTextColor={colors.mutedForeground} value={searchQuery} onChangeText={setSearchQuery} />
-          {searchQuery.length > 0 && <TouchableOpacity onPress={() => setSearchQuery("")} activeOpacity={0.6}><X size={16} color={colors.mutedForeground} /></TouchableOpacity>}
-        </View>
-      </View>
-      <FlatList data={filteredConversations} renderItem={renderItem} keyExtractor={keyExtractor} ItemSeparatorComponent={renderSeparator} ListHeaderComponent={ListHeader} showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}
+      <FlatList data={mockConversations} renderItem={renderItem} keyExtractor={keyExtractor} ItemSeparatorComponent={renderSeparator} ListHeaderComponent={ListHeader} showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={false} onRefresh={() => console.log("Refresh messages")} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.card} />}
         ListEmptyComponent={<View style={styles.emptyState}><MessageCircle size={40} color={colors.border} /><Text style={[styles.emptyTitle, { color: colors.foreground }]}>No conversations yet</Text><Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Match with someone to start chatting</Text></View>}
       />
@@ -111,14 +93,10 @@ export default function MessagesScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  customHeader: { paddingHorizontal: 16, paddingBottom: 0, zIndex: 10 },
+  customHeader: { paddingHorizontal: 16, paddingBottom: 10, zIndex: 10 },
   headerContent: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   headerLeft: { flexDirection: "row", alignItems: "center", gap: 8 },
   headerTitle: { fontSize: 18, fontWeight: "800" as const },
-  newChatButton: { width: 36, height: 36, borderRadius: 18, justifyContent: "center", alignItems: "center" },
-  searchContainer: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 4 },
-  searchBar: { flexDirection: "row", alignItems: "center", borderRadius: 22, paddingHorizontal: 14, paddingVertical: 10, gap: 8 },
-  searchInput: { flex: 1, fontSize: 14 },
   matchesSection: { paddingTop: 4, paddingBottom: 6 },
   matchesHeader: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 16, marginBottom: 10 },
   sectionLabel: { fontSize: 14, fontWeight: "700" as const, flex: 1 },
