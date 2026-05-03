@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/contexts/ThemeContext";
 
@@ -28,6 +28,15 @@ export default function KurdLoveHeader({ right }: Props) {
       </View>
       {right ? <View style={styles.rightSlot}>{right}</View> : null}
     </View>
+  );
+}
+
+export function HeaderActionButton({ children, onPress }: { children: React.ReactNode; onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <TouchableOpacity style={[styles.actionButton, { backgroundColor: colors.primary }]} onPress={onPress} activeOpacity={0.85}>
+      {children}
+    </TouchableOpacity>
   );
 }
 
@@ -61,5 +70,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
+  },
+  actionButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

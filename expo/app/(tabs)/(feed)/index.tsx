@@ -9,9 +9,9 @@ import {
   RefreshControl,
 } from "react-native";
 import { router } from "expo-router";
-import { PenSquare } from "lucide-react-native";
+import { Bell, PenSquare } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
-import KurdLoveHeader from "@/components/KurdLoveHeader";
+import KurdLoveHeader, { HeaderActionButton } from "@/components/KurdLoveHeader";
 import { mockStories } from "@/mocks/stories";
 import { mockPosts, Post } from "@/mocks/posts";
 import StoryCircle from "@/components/StoryCircle";
@@ -84,7 +84,6 @@ function ComposerShortcut({ colors }: { colors: ThemeColors }) {
   );
 }
 
-
 export default function FeedScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [page, setPage] = useState(1);
@@ -120,83 +119,35 @@ export default function FeedScreen() {
       base.map((item, index) => ({
         ...item,
         id: `${item.id}-${round}-${index}`,
-        ...(item.type === "post" ? { post: { ...item.post, id: `${item.post.id}-${round}-${index}`, timeAgo: round === 0 ? item.post.timeAgo : `• ${round + 1} more` } } : {}),
       }))
     ).flat();
   }, [page]);
 
-  const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 1500);
+  const renderItem = useCallback(({ item }: { item: FeedItem }) => {
+    if (item.type === "post") return <PostCard post={item.post} />;
+    return null;
   }, []);
-
-  const loadMore = useCallback(() => {
-    setPage((current) => current + 1);
-  }, []);
-
-  const renderItem = useCallback(({ item, index }: { item: FeedItem; index: number }) => {
-    if (item.type === "event") {
-      return (
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={() => router.push("/events")}
-          style={[s.inlineEventCard, { backgroundColor: colors.card, borderColor: colors.cardBorder, shadowColor: colors.shadowColor }]}
-        >
-          <View style={[s.inlineEventThumbWrap, { backgroundColor: colors.secondary }]}> 
-            <Image source={{ uri: item.event.cover }} style={s.inlineEventThumb} contentFit="cover" transition={200} />
-          </View>
-          <View style={s.inlineEventBody}>
-            <Text style={[s.inlineEventTitle, { color: colors.foreground }]} numberOfLines={1}>{item.event.title}</Text>
-            <Text style={[s.inlineEventSubtext, { color: colors.mutedForeground }]} numberOfLines={1}>{item.event.date} · {item.event.location}</Text>
-          </View>
-        </TouchableOpacity>
-      );
-    }
-    if (item.type === "market") {
-      return (
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={() => router.push({ pathname: "/user-profile", params: { userId: item.market.sellerId, source: "feed" } })}
-          style={[s.inlineMarketCard, { backgroundColor: colors.card, borderColor: colors.cardBorder, shadowColor: colors.shadowColor }]}
-        >
-          <View style={[s.inlineEventThumbWrap, { backgroundColor: colors.secondary }]}> 
-            <Image source={{ uri: item.market.image }} style={s.inlineEventThumb} contentFit="cover" transition={200} />
-          </View>
-          <View style={s.inlineEventBody}>
-            <Text style={[s.inlineEventTitle, { color: colors.foreground }]} numberOfLines={1}>{item.market.title}</Text>
-            <Text style={[s.inlineEventSubtext, { color: colors.mutedForeground }]} numberOfLines={1}>{item.market.price}</Text>
-          </View>
-        </TouchableOpacity>
-      );
-    }
-    return <PostCard post={item.post} index={index} />;
-  }, []);
-
-  const keyExtractor = useCallback((item: FeedItem) => item.id, []);
-
-  const ListHeader = useCallback(() => (
-    <View>
-      <StoriesRow />
-      <ComposerShortcut colors={colors} />
-    </View>
-  ), [colors]);
 
   return (
     <View style={[s.screen, { backgroundColor: colors.background }]}> 
-      <KurdLoveHeader />
+      <KurdLoveHeader
+        right={
+          <HeaderActionButton onPress={() => router.push("/(tabs)/messages")}>
+            <Bell size={16} color="#fff" />
+          </HeaderActionButton>
+        }
+      />
       <FlatList
         data={feedItems}
         renderItem={renderItem}
-        keyExtractor={keyExtractor}
-        ListHeaderComponent={ListHeader}
+        keyExtractor={(item) => item.id}
+        ListHeaderComponent={StoriesRow}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={s.feedList}
-        onEndReachedThreshold={0.5}
-        onEndReached={loadMore}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            onRefresh={onRefresh}
+            onRefresh={() => setRefreshing(false)}
             tintColor={colors.accent}
             colors={[colors.accent]}
             progressBackgroundColor={colors.card}
@@ -209,115 +160,11 @@ export default function FeedScreen() {
 
 const s = StyleSheet.create({
   screen: { flex: 1 },
-  feedTabsWrap: {
-    flexDirection: "row",
-    borderRadius: 18,
-    padding: 2,
-  },
-  feedTab: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 16,
-  },
-  feedTabActive: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 16,
-  },
-  feedTabText: { fontSize: 12, fontWeight: "600" as const },
-  feedTabTextActive: { fontSize: 12, fontWeight: "700" as const },
-  searchButton: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    justifyContent: "center",
-    alignItems: "center",
-    position: "relative",
-  },
-  alertDot: {
-    position: "absolute",
-    top: 7,
-    right: 7,
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-  },
-  storiesContainer: { paddingTop: 8, paddingBottom: 0 },
-  storiesScroll: { paddingHorizontal: 12, paddingTop: 0, marginTop: 0 },
-  composer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginHorizontal: 16,
-    marginTop: 10,
-    marginBottom: 10,
-    borderRadius: 18,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderWidth: StyleSheet.hairlineWidth,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    elevation: 2,
-  },
-  composerAvatar: { width: 30, height: 30, borderRadius: 15 },
-  composerPlaceholder: { flex: 1, fontSize: 13, marginLeft: 8, fontWeight: "600" as const },
-  composerButton: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  feedList: { paddingBottom: 16 },
-  footerSection: { paddingHorizontal: 16, gap: 10 },
-  sectionCard: {
-    borderRadius: 18,
-    padding: 14,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    elevation: 2,
-  },
-  sectionHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    marginBottom: 10,
-  },
-  sectionTitle: { fontSize: 15, fontWeight: "700" as const },
-  inlineEventCard: {
-    marginHorizontal: 16,
-    marginBottom: 12,
-    borderRadius: 18,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: "hidden",
-    flexDirection: "row",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  inlineMarketCard: {
-    marginHorizontal: 16,
-    marginBottom: 12,
-    borderRadius: 18,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: "hidden",
-    flexDirection: "row",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  inlineEventThumbWrap: { width: 96, minHeight: 96 },
-  inlineEventThumb: { width: "100%", height: "100%" },
-  inlineEventBody: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, justifyContent: "center" },
-  inlineEventTitle: { fontSize: 14, fontWeight: "700" as const, marginBottom: 3 },
-  inlineEventSubtext: { fontSize: 11 },
+  feedList: { paddingBottom: 24 },
+  storiesContainer: { paddingTop: 8 },
+  storiesScroll: { paddingHorizontal: 12 },
+  composer: { flexDirection: "row" },
+  composerAvatar: { width: 36, height: 36, borderRadius: 18 },
+  composerPlaceholder: { flex: 1 },
+  composerButton: { width: 30, height: 30, borderRadius: 15 },
 });
