@@ -1,1 +1,1 @@
-export { default } from "./events/index";
+export { default } from "../events";
