@@ -65,7 +65,7 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
         </View>
       )}
 
-      <View style={[styles.infoContainer, compact && styles.infoContainerCompact, { paddingBottom: bottomOffset - 34 }]}>
+      <View style={[styles.infoContainer, compact && styles.infoContainerCompact, { paddingBottom: bottomOffset - 18 }]}>
         {isNewMember && (
           <View style={[styles.newBadge, { backgroundColor: colors.primary + "0E", borderColor: colors.primary + "1A" }]}>
             <Text style={[styles.newBadgeText, { color: colors.primary }]}>New Member</Text>
@@ -88,7 +88,7 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
           </View>
           <View style={styles.metaDot} />
           <View style={styles.metaItem}>
-            <Text style={styles.metaText}>{profile.kurdishDialect}</Text>
+            <Text style={styles.metaText}>Kurdisk: {profile.kurdishDialect}</Text>
           </View>
           {profile.languages?.length ? (
             <>
