@@ -75,7 +75,7 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
           <Animated.View style={[styles.heroWrap, { transform: [{ scale: scaleAnim }], opacity: scaleAnim }]}>
             <View style={[styles.heroGlow, { backgroundColor: colors.accent + "20" }]} />
             <LinearGradient colors={[colors.primary, colors.accent, colors.primary]} style={styles.heroIcon}>
-              <PartyPopper size={28} color="#FFFFFF" />
+              <Sparkles size={26} color="#FFFFFF" />
             </LinearGradient>
           </Animated.View>
 
@@ -84,19 +84,34 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
             <Text style={[styles.matchSubtitle, { color: subtitleColor }]}>You and {matchedUser.name.split(" ")[0]} liked each other. Start the conversation now.</Text>
           </Animated.View>
 
+          <View style={styles.iconRow}>
+            <View style={[styles.smallIconChip, { backgroundColor: colors.primary + "10" }]}>
+              <Sparkles size={12} color={colors.primary} />
+            </View>
+            <View style={[styles.smallIconChip, { backgroundColor: colors.accent + "10" }]}>
+              <PartyPopper size={12} color={colors.accent} />
+            </View>
+            <View style={[styles.smallIconChip, { backgroundColor: colors.secondary }]}>
+              <Heart size={12} color={colors.primary} />
+            </View>
+            <View style={[styles.smallIconChip, { backgroundColor: colors.primary + "10" }]}>
+              <Sparkles size={12} color={colors.accent} />
+            </View>
+          </View>
+
           <View style={styles.avatarsRow}>
             <Animated.View style={[styles.avatarContainer, { transform: [{ translateX: avatar1Anim }] }]}>
-              <View style={[styles.avatarRing, { borderColor: colors.accent, backgroundColor: colors.isDark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.8)" }]}>
+              <View style={[styles.avatarRing, { borderColor: colors.accent, backgroundColor: colors.isDark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.9)" }]}>
                 <Image source={{ uri: currentUser.avatar }} style={styles.avatar} contentFit="cover" />
               </View>
             </Animated.View>
 
             <Animated.View style={[styles.heartCircle, { transform: [{ scale: heartScale }], backgroundColor: colors.accent, shadowColor: colors.accent }]}>
-              <Heart size={20} color="#FFFFFF" fill="#FFFFFF" />
+              <PartyPopper size={18} color="#FFFFFF" />
             </Animated.View>
 
             <Animated.View style={[styles.avatarContainer, { transform: [{ translateX: avatar2Anim }] }]}>
-              <View style={[styles.avatarRing, { borderColor: colors.primary, backgroundColor: colors.isDark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.8)" }]}>
+              <View style={[styles.avatarRing, { borderColor: colors.primary, backgroundColor: colors.isDark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.9)" }]}>
                 <Image source={{ uri: matchedUser.avatar }} style={styles.avatar} contentFit="cover" />
               </View>
             </Animated.View>
@@ -127,17 +142,19 @@ const styles = StyleSheet.create({
   panel: { width: "88%", maxWidth: 340, borderRadius: 34, borderWidth: 1, paddingVertical: 20, paddingHorizontal: 18, alignItems: "center", shadowOpacity: 0.18, shadowRadius: 20, elevation: 6 },
   closeBtn: { position: "absolute", top: 12, right: 12, width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center", zIndex: 10 },
   heroWrap: { alignItems: "center", marginTop: 14, marginBottom: 12, position: "relative" },
-  heroGlow: { position: "absolute", width: 104, height: 104, borderRadius: 52, opacity: 1 },
-  heroIcon: { width: 76, height: 76, borderRadius: 38, justifyContent: "center", alignItems: "center", shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 18, elevation: 5 },
-  avatarsRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 10, marginBottom: 8, width: "100%" },
+  heroGlow: { position: "absolute", width: 118, height: 118, borderRadius: 59, opacity: 1 },
+  heroIcon: { width: 82, height: 82, borderRadius: 41, justifyContent: "center", alignItems: "center", shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 18, elevation: 5 },
+  iconRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 4 },
+  smallIconChip: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center" },
+  avatarsRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 14, marginTop: 8, marginBottom: 8, width: "100%" },
   avatarContainer: { alignItems: "center" },
-  avatarRing: { width: 82, height: 82, borderRadius: 41, borderWidth: 2, padding: 3 },
-  avatar: { width: "100%", height: "100%", borderRadius: 37 },
-  nameRow: { flexDirection: "row", justifyContent: "space-between", width: 176, marginBottom: 12 },
+  avatarRing: { width: 104, height: 104, borderRadius: 52, borderWidth: 2, padding: 4, shadowColor: "#000", shadowOpacity: 0.08, shadowRadius: 12, elevation: 2 },
+  avatar: { width: "100%", height: "100%", borderRadius: 48 },
+  nameRow: { flexDirection: "row", justifyContent: "space-between", width: 204, marginBottom: 12 },
   avatarName: { fontSize: 13, fontWeight: "700" as const },
-  heartCircle: { width: 42, height: 42, borderRadius: 21, justifyContent: "center", alignItems: "center", zIndex: 5, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 6, elevation: 3 },
+  heartCircle: { width: 50, height: 50, borderRadius: 25, justifyContent: "center", alignItems: "center", zIndex: 5, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 6, elevation: 3 },
   textSection: { alignItems: "center", position: "relative", width: "100%" },
-  matchTitle: { fontSize: 31, fontWeight: "900" as const, letterSpacing: -0.8, marginBottom: 8, textAlign: "center" as const },
+  matchTitle: { fontSize: 29, fontWeight: "900" as const, letterSpacing: -0.8, marginBottom: 8, textAlign: "center" as const },
   matchSubtitle: { fontSize: 15, lineHeight: 22, marginBottom: 14, textAlign: "center" as const, maxWidth: 260 },
   messageBtn: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 30, paddingVertical: 15, borderRadius: 24, minWidth: 220, justifyContent: "center", marginBottom: 8 },
   messageBtnText: { fontSize: 15, fontWeight: "800" as const, letterSpacing: 0.2 },
