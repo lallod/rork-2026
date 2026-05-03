@@ -5,7 +5,7 @@ import {
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
-import { X, Heart, Star, RotateCcw, Zap, SlidersHorizontal, MessageCircle } from "lucide-react-native";
+import { X, Heart, Star, RotateCcw, Zap, MessageCircle } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile } from "@/mocks/users";
 import { useAppData } from "@/contexts/AppDataContext";
@@ -61,8 +61,8 @@ export default function SwipeScreen() {
   });
   const likeOpacity = position.x.interpolate({ inputRange: [0, SCREEN_WIDTH * 0.15], outputRange: [0, 1], extrapolate: "clamp" });
   const nopeOpacity = position.x.interpolate({ inputRange: [-SCREEN_WIDTH * 0.15, 0], outputRange: [1, 0], extrapolate: "clamp" });
-  const nextScale = position.x.interpolate({ inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH], outputRange: [1, 0.94, 1], extrapolate: "clamp" });
-  const nextOpacity = position.x.interpolate({ inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH], outputRange: [1, 0.6, 1], extrapolate: "clamp" });
+  const nextScale = position.x.interpolate({ inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH], outputRange: [0.97, 0.98, 0.97], extrapolate: "clamp" });
+  const nextOpacity = position.x.interpolate({ inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH], outputRange: [0.82, 0.9, 0.82], extrapolate: "clamp" });
 
   const swipeCard = useCallback((direction: "left" | "right" | "up") => {
     const toValue = direction === "left"
@@ -157,14 +157,6 @@ export default function SwipeScreen() {
       {hasProfiles && (
         <>
           <View style={[styles.topOverlay, { paddingTop: topInset + 10 }]}>
-            <TouchableOpacity
-              style={styles.glassBtn}
-              activeOpacity={0.8}
-              onPress={() => router.push("/swipe-filters")}
-            >
-              <SlidersHorizontal size={18} color="#fff" />
-            </TouchableOpacity>
-
             <View style={styles.titleWrap}>
               <Heart size={14} color={colors.accent} fill={colors.accent} />
               <Text style={styles.titleText}>Discover</Text>
