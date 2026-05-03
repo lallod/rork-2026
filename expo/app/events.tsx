@@ -147,6 +147,12 @@ export default function EventsScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}> 
       <Stack.Screen options={{ headerShown: true, title: "", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false }} />
+      <View style={[styles.brandHeader, { backgroundColor: colors.background, borderBottomColor: colors.cardBorder }]}>
+        <View style={styles.brandRow}>
+          <Text style={[styles.brandKurd, { color: colors.primary }]}>Kurd</Text>
+          <Text style={[styles.brandLove, { color: colors.accent }]}>Love</Text>
+        </View>
+      </View>
       <FlatList
         data={regularEvents}
         keyExtractor={(item) => item.id}
@@ -328,6 +334,15 @@ const styles = StyleSheet.create({
   featuredRsvpText: { color: "#F0EDE8", fontSize: 13, fontWeight: "700" as const },
   upcomingHeader: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 16, paddingBottom: 10 },
   upcomingTitle: { fontSize: 16, fontWeight: "700" as const },
+  brandHeader: {
+    paddingHorizontal: 16,
+    paddingTop: 6,
+    paddingBottom: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  brandRow: { flexDirection: "row", alignItems: "baseline", gap: 1 },
+  brandKurd: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
+  brandLove: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
   list: { paddingBottom: 24 },
   eventCard: { marginHorizontal: 16, marginBottom: 10, borderRadius: 16, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", height: 110 },
   eventCoverSmall: { width: 100, height: "100%" },
