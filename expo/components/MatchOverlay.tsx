@@ -80,7 +80,6 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
           <Animated.View style={[styles.titleWrap, { opacity: scaleAnim }]}> 
             <Text style={[styles.matchTitle, { color: colors.foreground }]}>It{"'"}s a Match!</Text>
             <View style={[styles.pirozeBadge, { backgroundColor: colors.secondary, borderColor: colors.cardBorder, shadowColor: colors.shadowColor }]}>
-              <Sparkles size={12} color={colors.primary} />
               <Text style={[styles.pirozeText, { color: colors.primary }]}>Piroze!</Text>
             </View>
             <Text style={[styles.matchSubtitle, { color: subtitleColor }]}>You and {matchedUser.name.split(" ")[0]} liked each other.</Text>
@@ -90,7 +89,7 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
             <Animated.View style={[styles.avatarContainer, { transform: [{ translateX: avatar1Anim }] }]}>
               <View style={[styles.avatarRing, { borderColor: colors.glassBorder, backgroundColor: colors.cardAlt }]}>
                 <Image source={{ uri: currentUser.avatar }} style={styles.avatar} contentFit="cover" />
-                <View style={[styles.avatarMark, { backgroundColor: colors.primary }]}><Heart size={10} color="#fff" fill="#fff" /></View>
+            <View style={[styles.avatarMark, { backgroundColor: colors.primary }]} />
               </View>
             </Animated.View>
 
@@ -101,7 +100,7 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
             <Animated.View style={[styles.avatarContainer, { transform: [{ translateX: avatar2Anim }] }]}>
               <View style={[styles.avatarRing, { borderColor: colors.glassBorder, backgroundColor: colors.cardAlt }]}>
                 <Image source={{ uri: matchedUser.avatar }} style={styles.avatar} contentFit="cover" />
-            <View style={[styles.avatarMark, { backgroundColor: colors.accent }]}><Heart size={10} color="#fff" fill="#fff" /></View>
+            <View style={[styles.avatarMark, { backgroundColor: colors.accent }]} />
               </View>
             </Animated.View>
           </View>
