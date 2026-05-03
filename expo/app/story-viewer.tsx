@@ -59,7 +59,7 @@ export default function StoryViewerScreen() {
       Animated.spring(heartScale, { toValue: 1, speed: 15, bounciness: 10, useNativeDriver: true }),
     ]).start();
   }, [heartScale]);
-  const handleReply = useCallback(() => { if (!replyText.trim()) return; console.log("Reply:", replyText); setReplyText(""); }, [replyText]);
+  const handleReply = useCallback(() => { if (!replyText.trim()) return; setReplyText(""); }, [replyText]);
 
   if (!currentStory) {
     return (

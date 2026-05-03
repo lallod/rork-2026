@@ -161,10 +161,8 @@ export default function UserProfileScreen() {
 
   const handleDatingAction = useCallback((action: "pass" | "superlike" | "like") => {
     if (!canUseSwipeActions) {
-      console.log("[UserProfile] blocked dating action outside swipe source", { action, userId, source });
       return;
     }
-    console.log("[UserProfile] dating action", { action, userId, source });
     void Haptics.impactAsync(
       action === "like" ? Haptics.ImpactFeedbackStyle.Medium :
       action === "superlike" ? Haptics.ImpactFeedbackStyle.Heavy :

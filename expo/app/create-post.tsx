@@ -37,7 +37,6 @@ export default function CreatePostScreen() {
   const cycleVisibility = useCallback(() => { const next = (visibilityIdx + 1) % VISIBILITY_OPTIONS.length; setVisibilityIdx(next); setVisibility(VISIBILITY_OPTIONS[next].label); }, [visibilityIdx]);
   const handlePost = useCallback(() => {
     if (!content.trim()) { Alert.alert("Empty Post", "Write something before posting."); return; }
-    console.log("Creating post:", { content, tags: selectedTags, visibility, mood: selectedMood });
     Alert.alert("Posted!", "Your post has been shared.", [{ text: "OK", onPress: () => router.back() }]);
   }, [content, selectedTags, visibility, selectedMood]);
 

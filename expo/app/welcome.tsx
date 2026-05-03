@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Stack, router } from "expo-router";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -7,6 +7,10 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 export default function WelcomeScreen() {
   const { colors } = useTheme();
   const { completeOnboarding } = useAppAccess();
+  const handleContinue = useCallback(() => {
+    completeOnboarding();
+    router.replace("/(tabs)/profile");
+  }, [completeOnboarding]);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -17,10 +21,7 @@ export default function WelcomeScreen() {
         <TouchableOpacity
           style={[styles.button, { backgroundColor: colors.primary }]}
           activeOpacity={0.8}
-          onPress={() => {
-            completeOnboarding();
-            router.replace("/(tabs)/profile");
-          }}
+          onPress={handleContinue}
         >
           <Text style={[styles.buttonText, { color: colors.primaryButtonText }]}>Get started</Text>
         </TouchableOpacity>
