@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Pressable } from "react-native";
 import { Image } from "expo-image";
 import { MapPin, BadgeCheck, Crown, ChevronUp } from "lucide-react-native";
 import { router } from "expo-router";
@@ -31,7 +31,14 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
   const isNewMember = profile.lastActive === "Now" || profile.lastActive?.includes("m ago");
 
   return (
-    <View style={styles.card} testID={`swipe-card-${profile.id}`}>
+    <Pressable
+      style={styles.card}
+      testID={`swipe-card-${profile.id}`}
+      onPress={() => {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "swipe" } });
+      }}
+    >
       <Image source={{ uri: photos[activePhotoIdx] }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
 
       {isTop && photos.length > 1 && (
@@ -117,7 +124,7 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
           </TouchableOpacity>
         )}
       </View>
-    </View>
+    </Pressable>
   );
 });
 
