@@ -77,6 +77,11 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
             {profile.name.split(" ")[0]}, {profile.age}
           </Text>
           {profile.verified && <BadgeCheck size={22} color={colors.primary} style={styles.badge} />}
+          {isNewMember && (
+            <View style={[styles.newBadge, { backgroundColor: "rgba(255,255,255,0.14)", borderColor: "rgba(255,255,255,0.2)", marginLeft: 6, marginBottom: 0 }]}>
+              <Text style={styles.newBadgeText}>New Member</Text>
+            </View>
+          )}
           {profile.premium && <Crown size={18} color={colors.gold} style={styles.badge} />}
         </View>
 
@@ -90,15 +95,6 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
           <View style={styles.metaItem}>
             <Text style={styles.dialectText}>{profile.kurdishDialect}</Text>
           </View>
-          {profile.online && (
-            <>
-              <View style={styles.metaDot} />
-              <View style={styles.metaItem}>
-                <View style={[styles.onlineDot, { backgroundColor: colors.success }]} />
-                <Text style={[styles.metaText, { color: colors.success }]}>Online now</Text>
-              </View>
-            </>
-          )}
         </View>
 
         <View style={styles.metaRow}>
@@ -118,6 +114,15 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
               </View>
             </>
           ) : null}
+          {profile.online && (
+            <>
+              <View style={styles.metaDot} />
+              <View style={styles.metaItem}>
+                <View style={[styles.onlineDot, { backgroundColor: "#FFFFFF" }]} />
+                <Text style={styles.onlineText}>Online now</Text>
+              </View>
+            </>
+          )}
         </View>
 
         <View style={styles.interestRow}>
@@ -151,7 +156,7 @@ const styles = StyleSheet.create({
   infoContainer: { position: "absolute", bottom: 0, left: 0, right: 0, paddingHorizontal: 16, paddingTop: 10, zIndex: 6 },
   infoContainerCompact: { paddingTop: 8 },
   newBadge: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, alignSelf: "flex-start", marginBottom: 8 },
-  newBadgeText: { fontSize: 10, fontWeight: "700" as const, letterSpacing: 0.3 },
+  newBadgeText: { fontSize: 9, fontWeight: "700" as const, letterSpacing: 0.2, color: "#FFFFFF" },
   nameRow: { flexDirection: "row", alignItems: "center", marginBottom: 4, flexWrap: "wrap" },
   name: { color: "#2F1D2E", fontSize: 27, fontWeight: "800" as const, letterSpacing: -0.5, flexShrink: 1 },
   badge: { marginLeft: 6 },
@@ -159,8 +164,10 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: "row", alignItems: "center", marginBottom: 3, flexWrap: "wrap" },
   metaItem: { flexDirection: "row", alignItems: "center", gap: 5 },
   metaText: { color: "#6A5669", fontSize: 12, fontWeight: "500" as const },
+  dialectText: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" as const },
   metaDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: "rgba(76,25,76,0.20)", marginHorizontal: 8 },
   onlineDot: { width: 8, height: 8, borderRadius: 4 },
+  onlineText: { color: "#FFFFFF", fontSize: 12, fontWeight: "500" as const },
   interestRow: { flexDirection: "row", flexWrap: "wrap", gap: 5, marginBottom: 0 },
   chip: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
   chipText: { fontSize: 11, fontWeight: "600" as const },
