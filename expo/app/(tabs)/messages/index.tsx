@@ -3,7 +3,7 @@ import {
   View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, Platform, RefreshControl,
 } from "react-native";
 import { router } from "expo-router";
-import { Sparkles, MessageCircleMore } from "lucide-react-native";
+import { Sparkles } from "lucide-react-native";
 import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -145,9 +145,6 @@ export default function MessagesScreen() {
       {Platform.OS === "web" ? (
         <View style={[styles.customHeader, { backgroundColor: colors.glass }]}>
           <View style={styles.headerLeft}>
-            <View style={[styles.logoIcon, { backgroundColor: colors.primary + "22", borderColor: colors.primary + "30" }]}>
-              <MessageCircleMore size={16} color={colors.primary} />
-            </View>
             <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
             <Text style={[styles.logoAccent, { color: colors.accent }]}>Love</Text>
           </View>
@@ -155,9 +152,6 @@ export default function MessagesScreen() {
       ) : (
         <BlurView tint={colors.blurTint} intensity={60} style={styles.customHeader}>
           <View style={styles.headerLeft}>
-            <View style={[styles.logoIcon, { backgroundColor: colors.primary + "22", borderColor: colors.primary + "30" }]}>
-              <MessageCircleMore size={16} color={colors.primary} />
-            </View>
             <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
             <Text style={[styles.logoAccent, { color: colors.accent }]}>Love</Text>
           </View>
@@ -188,15 +182,13 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   customHeader: {
     paddingHorizontal: 16,
-    paddingTop: 0,
-    paddingBottom: 0,
-    marginTop: -32,
+    paddingTop: 6,
+    paddingBottom: 8,
     zIndex: 10,
   },
-  headerLeft: { flexDirection: "row", alignItems: "center" },
-  logoIcon: { width: 30, height: 30, borderRadius: 15, justifyContent: "center", alignItems: "center", marginRight: 9, borderWidth: StyleSheet.hairlineWidth },
-  logoText: { fontSize: 25, fontWeight: "800" as const, letterSpacing: -1 },
-  logoAccent: { fontSize: 25, fontWeight: "800" as const, letterSpacing: -1, marginLeft: 2 },
+  headerLeft: { flexDirection: "row", alignItems: "baseline", gap: 1 },
+  logoText: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
+  logoAccent: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
   matchesSection: { paddingTop: 4, paddingBottom: 6 },
   matchesHeader: {
     flexDirection: "row",
