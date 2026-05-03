@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { BlurView } from "expo-blur";
 import {
-  Search, X, Users, Calendar, Flame, MapPin, Music, Utensils,
+  Search, X, Calendar, Flame, MapPin, Music, Utensils,
   Camera as CameraIcon, Dumbbell, Palette, BookOpen, Newspaper,
   Heart, Crown, Compass,
 } from "lucide-react-native";
@@ -29,14 +29,23 @@ const FEATURED_EVENTS = [
   { id: "fe2", title: "Newroz Festival 2026", date: "Mar 21, 2026", location: "Berlin Tempelhof", image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600&h=400&fit=crop", attendees: 892 },
 ];
 
-const FEATURED_GROUPS = [
-  { id: "fg1", name: "Kurdish Artists Worldwide", members: "2.1k", avatar: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=200&h=200&fit=crop", description: "Share and connect" },
-  { id: "fg2", name: "Kurdish Cuisine Hub", members: "1.4k", avatar: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=200&h=200&fit=crop", description: "Food & recipes" },
-  { id: "fg3", name: "Kurds in Scandinavia", members: "3.2k", avatar: "https://images.unsplash.com/photo-1507272931001-fc06c17e4f43?w=200&h=200&fit=crop", description: "Nordic community" },
-];
+const COUNTRY_OPTIONS = ["All", "Norway", "Germany", "Sweden", "UK", "Turkey", "Iraq", "France", "Canada", "USA", "Australia"];
+const CITY_OPTIONS = ["All", "Oslo", "Erbil", "Duhok", "Sulaymaniyah", "Berlin", "London", "Stockholm", "Toronto", "Paris", "Istanbul"];
+const DISTANCE_OPTIONS = ["5 km", "15 km", "30 km", "50 km", "100 km", "Anywhere"];
+const TRAIT_LABELS = ["All profile data", "Verified", "Online", "With photos", "Premium", "Language", "Region", "Hometown", "Occupation", "Interests", "Religion", "Goal"];
+
+function getCountryFromLocation(location: string) {
+  const parts = location.split(",").map((part) => part.trim());
+  return parts[parts.length - 1] ?? location;
+}
 
 export default function DiscoverScreen() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCountry, setSelectedCountry] = useState("All");
+  const [selectedCity, setSelectedCity] = useState("All");
+  const [selectedDistance, setSelectedDistance] = useState("Anywhere");
+  const [selectedTrait, setSelectedTrait] = useState("All profile data");
+  const [showNearMe, setShowNearMe] = useState(false);
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { profiles } = useAppData();
@@ -45,7 +54,6 @@ export default function DiscoverScreen() {
   const NAV_TILES = [
     { label: "People", icon: Heart, color: colors.primary, bg: colors.primary + "18", route: null, subLabel: "Find matches" },
     { label: "Events", icon: Calendar, color: colors.warning, bg: colors.warning + "18", route: "/events", subLabel: "What's on" },
-    { label: "Groups", icon: Users, color: colors.info, bg: colors.info + "18", route: "/groups", subLabel: "Communities" },
     { label: "Nearby", icon: MapPin, color: colors.success, bg: colors.success + "18", route: null, subLabel: "Around you" },
     { label: "Trending", icon: Flame, color: colors.accent, bg: colors.accent + "18", route: null, subLabel: "Hot now" },
     { label: "Premium", icon: Crown, color: colors.gold, bg: colors.gold + "18", route: "/premium", subLabel: "Unlock all" },
@@ -60,6 +68,61 @@ export default function DiscoverScreen() {
     { label: "Art", icon: Palette, color: colors.accent },
   ];
 
+  const filteredProfiles = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return profiles.filter((profile) => {
+      const profileCountry = getCountryFromLocation(profile.location);
+      const profileCity = profile.location.split(",")[0]?.trim() ?? profile.location;
+      const haystack = [
+        profile.name,
+        profile.location,
+        profile.region,
+        profile.hometown ?? "",
+        profile.bio,
+        profile.occupation,
+        profile.education,
+        profile.zodiacSign ?? "",
+        profile.personalityType ?? "",
+        profile.dating.lookingFor,
+        profile.dating.relationshipStatus,
+        profile.dating.religion,
+        profile.dating.loveLanguage,
+        profile.kurdishCulture.dialect,
+        profile.kurdishCulture.traditionalDance.join(" "),
+        profile.kurdishCulture.favoriteKurdishFood.join(" "),
+        profile.kurdishCulture.favoriteKurdishMusic.join(" "),
+        profile.kurdishCulture.kurdishValues.join(" "),
+        profile.kurdishCulture.otherLanguages.join(" "),
+        profile.interests.join(" "),
+      ].join(" ").toLowerCase();
+
+      const matchesSearch = !q || haystack.includes(q);
+      const matchesCountry = selectedCountry === "All" || profileCountry === selectedCountry;
+      const matchesCity = selectedCity === "All" || profileCity === selectedCity || (profile.hometown ?? "").toLowerCase().includes(selectedCity.toLowerCase());
+      const matchesDistance = selectedDistance === "Anywhere" || (() => {
+        const distance = Number.parseInt(profile.distance.replace(/[^0-9]/g, ""), 10);
+        const max = Number.parseInt(selectedDistance, 10);
+        return Number.isFinite(distance) && Number.isFinite(max) ? distance <= max : true;
+      })();
+      const matchesNearMe = !showNearMe || profile.distance === "0 km" || profile.distance === "3 km" || profile.distance === "1 km" || profile.distance === "5 km" || profile.distance === "10 km";
+      const matchesTrait = selectedTrait === "All profile data" || (
+        (selectedTrait === "Verified" && profile.verified) ||
+        (selectedTrait === "Online" && profile.online) ||
+        (selectedTrait === "With photos" && profile.photos.length > 0) ||
+        (selectedTrait === "Premium" && profile.premium) ||
+        (selectedTrait === "Language" && profile.kurdishCulture.otherLanguages.length > 0) ||
+        (selectedTrait === "Region" && Boolean(profile.region)) ||
+        (selectedTrait === "Hometown" && Boolean(profile.hometown)) ||
+        (selectedTrait === "Occupation" && Boolean(profile.occupation)) ||
+        (selectedTrait === "Interests" && profile.interests.length > 0) ||
+        (selectedTrait === "Religion" && Boolean(profile.dating.religion)) ||
+        (selectedTrait === "Goal" && Boolean(profile.dating.lookingFor))
+      );
+
+      return matchesSearch && matchesCountry && matchesCity && matchesDistance && matchesNearMe && matchesTrait;
+    });
+  }, [profiles, searchQuery, selectedCountry, selectedCity, selectedDistance, selectedTrait, showNearMe]);
+
   function HeaderContent() {
     return (
       <>
@@ -70,7 +133,7 @@ export default function DiscoverScreen() {
           </View>
         </View>
         <View style={styles.headerCenter}>
-          <View style={[styles.feedTabsWrap, { backgroundColor: colors.secondary }]}>
+          <View style={[styles.feedTabsWrap, { backgroundColor: colors.secondary }]}> 
             <TouchableOpacity style={styles.feedTab} activeOpacity={0.7} onPress={() => router.push("/(tabs)/(feed)")}>
               <Newspaper size={13} color={colors.mutedForeground} />
               <Text style={[styles.feedTabText, { color: colors.mutedForeground }]}>Feed</Text>
@@ -87,24 +150,24 @@ export default function DiscoverScreen() {
   }
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+    <View style={[styles.screen, { backgroundColor: colors.background }]}> 
       {Platform.OS === "web" ? (
-        <View style={[styles.customHeader, { paddingTop: topInset + 4, backgroundColor: colors.glass }]}>
+        <View style={[styles.customHeader, { paddingTop: topInset + 4, backgroundColor: colors.glass }]}> 
           <HeaderContent />
         </View>
       ) : (
-        <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: topInset + 4 }]}>
+        <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: topInset + 4 }]}> 
           <HeaderContent />
         </BlurView>
       )}
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        <View style={[styles.searchContainer]}>
-          <View style={[styles.searchBar, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}>
+        <View style={styles.searchContainer}>
+          <View style={[styles.searchBar, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}> 
             <Search size={17} color={colors.mutedForeground} />
             <TextInput
               style={[styles.searchInput, { color: colors.foreground }]}
-              placeholder="Search people, groups, events..."
+              placeholder="Search people, cities, countries, interests..."
               placeholderTextColor={colors.mutedForeground}
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -127,7 +190,7 @@ export default function DiscoverScreen() {
                 activeOpacity={0.75}
                 onPress={() => tile.route ? router.push(tile.route as any) : undefined}
               >
-                <View style={[styles.navTileIcon, { backgroundColor: tile.bg }]}>
+                <View style={[styles.navTileIcon, { backgroundColor: tile.bg }]}> 
                   <tile.icon size={28} color={tile.color} />
                 </View>
                 <Text style={[styles.navTileLabel, { color: colors.foreground }]}>{tile.label}</Text>
@@ -155,84 +218,105 @@ export default function DiscoverScreen() {
 
         <View style={styles.section}>
           <View style={styles.sectionRow}>
-            <Calendar size={16} color={colors.warning} />
-            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Featured Events</Text>
-            <TouchableOpacity onPress={() => router.push("/events")} activeOpacity={0.7} style={styles.seeAllBtn}>
-              <Text style={[styles.seeAll, { color: colors.primary }]}>See all</Text>
-            </TouchableOpacity>
+            <Heart size={16} color={colors.accent} />
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Discovery filters</Text>
           </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.eventsScroll}>
-            {FEATURED_EVENTS.map((event) => (
-              <TouchableOpacity key={event.id} style={styles.eventCard} activeOpacity={0.85}>
-                <Image source={{ uri: event.image }} style={styles.eventImage} contentFit="cover" transition={200} />
-                <LinearGradient colors={["transparent", "rgba(30,10,30,0.9)"]} style={styles.eventGradient}>
-                  <Text style={styles.eventTitle} numberOfLines={2}>{event.title}</Text>
-                  <Text style={styles.eventMeta}>{event.date}</Text>
-                  <View style={styles.eventRow}>
-                    <MapPin size={10} color="rgba(255,255,255,0.7)" />
-                    <Text style={styles.eventLocation} numberOfLines={1}>{event.location}</Text>
-                  </View>
-                  <View style={styles.eventRow}>
-                    <Users size={10} color={colors.accent} />
-                    <Text style={[styles.eventAttendees, { color: colors.accent }]}>{event.attendees} attending</Text>
-                  </View>
-                </LinearGradient>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
+          <Text style={[styles.helperText, { color: colors.mutedForeground }]}>Use these to narrow people by distance, country, city, and any profile detail we already have.</Text>
         </View>
 
         <View style={styles.section}>
           <View style={styles.sectionRow}>
-            <Users size={16} color={colors.info} />
-            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Popular Groups</Text>
-            <TouchableOpacity onPress={() => router.push("/groups")} activeOpacity={0.7} style={styles.seeAllBtn}>
-              <Text style={[styles.seeAll, { color: colors.primary }]}>See all</Text>
-            </TouchableOpacity>
+            <MapPin size={16} color={colors.success} />
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Quick distance</Text>
           </View>
-          {FEATURED_GROUPS.map((group) => (
-            <TouchableOpacity
-              key={group.id}
-              style={[styles.groupCard, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}
-              activeOpacity={0.75}
-            >
-              <Image source={{ uri: group.avatar }} style={[styles.groupAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
-              <View style={styles.groupInfo}>
-                <Text style={[styles.groupName, { color: colors.foreground }]} numberOfLines={1}>{group.name}</Text>
-                <Text style={[styles.groupDesc, { color: colors.mutedForeground }]} numberOfLines={1}>{group.description}</Text>
-                <View style={styles.groupMeta}>
-                  <Users size={11} color={colors.mutedForeground} />
-                  <Text style={[styles.groupMembers, { color: colors.mutedForeground }]}>{group.members} members</Text>
-                </View>
-              </View>
-              <TouchableOpacity style={[styles.joinBtn, { backgroundColor: colors.primary }]} activeOpacity={0.7}>
-                <Text style={[styles.joinBtnText, { color: colors.primaryButtonText }]}>Join</Text>
+          <View style={styles.filterRow}>
+            {DISTANCE_OPTIONS.map((opt) => (
+              <TouchableOpacity key={opt} style={[styles.filterChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedDistance === opt && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }]} activeOpacity={0.7} onPress={() => setSelectedDistance(opt)}>
+                <Text style={[styles.filterChipText, { color: colors.mutedForeground }, selectedDistance === opt && { color: colors.primary }]}>{opt}</Text>
               </TouchableOpacity>
-            </TouchableOpacity>
-          ))}
+            ))}
+          </View>
         </View>
 
-        <View style={styles.bottomSpacer} />
+        <View style={styles.section}>
+          <View style={styles.sectionRow}>
+            <Globe size={16} color={colors.info} />
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Country & city</Text>
+          </View>
+          <Text style={[styles.helperText, { color: colors.mutedForeground }]}>Find people from a specific country or city.</Text>
+          <View style={styles.filterRow}>
+            <TouchableOpacity style={[styles.togglePill, { backgroundColor: showNearMe ? colors.success + "20" : colors.card, borderColor: showNearMe ? colors.success : colors.cardBorder }]} onPress={() => setShowNearMe((prev) => !prev)} activeOpacity={0.7}>
+              <MapPin size={13} color={showNearMe ? colors.success : colors.mutedForeground} />
+              <Text style={[styles.filterChipText, { color: showNearMe ? colors.success : colors.mutedForeground }]}>Near me</Text>
+            </TouchableOpacity>
+            {COUNTRY_OPTIONS.map((opt) => (
+              <TouchableOpacity key={opt} style={[styles.filterChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedCountry === opt && { backgroundColor: colors.success + "20", borderColor: colors.success }]} activeOpacity={0.7} onPress={() => setSelectedCountry(opt)}>
+                <Text style={[styles.filterChipText, { color: colors.mutedForeground }, selectedCountry === opt && { color: colors.success }]}>{opt}</Text>
+              </TouchableOpacity>
+            ))}
+            {CITY_OPTIONS.map((opt) => (
+              <TouchableOpacity key={opt} style={[styles.filterChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedCity === opt && { backgroundColor: colors.info + "20", borderColor: colors.info }]} activeOpacity={0.7} onPress={() => setSelectedCity(opt)}>
+                <Text style={[styles.filterChipText, { color: colors.mutedForeground }, selectedCity === opt && { color: colors.info }]}>{opt}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <View style={styles.sectionRow}>
+            <BadgeInfo size={16} color={colors.primary} />
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Any profile data</Text>
+          </View>
+          <Text style={[styles.helperText, { color: colors.mutedForeground }]}>Choose any trait from the user profile: region, hometown, language, occupation, education, religion, interests, relationship goal, and more.</Text>
+          <View style={styles.filterRow}>
+            {TRAIT_LABELS.map((opt) => (
+              <TouchableOpacity key={opt} style={[styles.filterChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedTrait === opt && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }]} activeOpacity={0.7} onPress={() => setSelectedTrait(opt)}>
+                <Text style={[styles.filterChipText, { color: colors.mutedForeground }, selectedTrait === opt && { color: colors.primary }]}>{opt}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        <View style={[styles.premiumBanner, { backgroundColor: colors.warning + "14", borderColor: colors.warning + "33" }]}> 
+          <Crown size={20} color={colors.warning} />
+          <View style={styles.premiumInfo}><Text style={[styles.premiumTitle, { color: colors.warning }]}>More matching power</Text><Text style={[styles.premiumDesc, { color: colors.mutedForeground }]}>Use backend-controlled filters for future monetization without app updates.</Text></View>
+          <TouchableOpacity style={[styles.premiumBtn, { backgroundColor: colors.warning }]} activeOpacity={0.7} onPress={() => router.push("/premium")}><Text style={[styles.premiumBtnText, { color: colors.background }]}>Upgrade</Text></TouchableOpacity>
+        </View>
+
+        <View style={styles.section}>
+          <View style={styles.sectionRow}>
+            <Heart size={16} color={colors.accent} />
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Live results</Text>
+          </View>
+          <Text style={[styles.helperText, { color: colors.mutedForeground }]}>Showing {filteredProfiles.length} matching profiles.</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.previewRow}>
+            {filteredProfiles.slice(0, 6).map((profile) => (
+              <TouchableOpacity key={profile.id} style={[styles.previewCard, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]} activeOpacity={0.85} onPress={() => router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "discover" } })}>
+                <Text style={[styles.previewName, { color: colors.foreground }]} numberOfLines={1}>{profile.name}, {profile.age}</Text>
+                <Text style={[styles.previewMeta, { color: colors.mutedForeground }]} numberOfLines={1}>{profile.location}</Text>
+                <Text style={[styles.previewMeta, { color: colors.mutedForeground }]} numberOfLines={1}>{profile.distance} · {profile.interests.slice(0, 2).join(" · ")}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
       </ScrollView>
     </View>
   );
 }
 
-const TILE_SIZE = (SCREEN_WIDTH - 32 - 12) / 3;
-
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   customHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 8, zIndex: 10 },
-  headerLeft: { flexDirection: "row", alignItems: "center" },
+  headerLeft: { width: 84, alignItems: "flex-start" },
+  headerCenter: { flex: 1, alignItems: "center" },
+  headerSpacer: { width: 84 },
   logoBadge: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 7 },
   logoBadgeText: { fontSize: 12, fontWeight: "700" as const },
-  headerCenter: { flex: 1, alignItems: "center", marginHorizontal: 12 },
   feedTabsWrap: { flexDirection: "row", borderRadius: 24, padding: 3 },
   feedTab: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 21 },
   feedTabActive: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 21 },
   feedTabText: { fontSize: 12, fontWeight: "600" as const },
   feedTabTextActive: { fontSize: 12, fontWeight: "700" as const },
-  headerSpacer: { width: 76 },
   scrollContent: { paddingBottom: 40 },
   searchContainer: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 },
   searchBar: { flexDirection: "row", alignItems: "center", borderRadius: 22, paddingHorizontal: 14, paddingVertical: 11, gap: 8, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 },
@@ -240,51 +324,27 @@ const styles = StyleSheet.create({
   section: { paddingHorizontal: 16, paddingTop: 20 },
   sectionRow: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 12 },
   sectionTitle: { fontSize: 16, fontWeight: "700" as const, flex: 1 },
-  seeAllBtn: { paddingVertical: 2 },
-  seeAll: { fontSize: 13, fontWeight: "600" as const },
+  helperText: { fontSize: 12, lineHeight: 18, marginTop: -4 },
   navGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  navTile: {
-    width: TILE_SIZE,
-    borderRadius: 20,
-    padding: 14,
-    alignItems: "center",
-    gap: 6,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.07,
-    shadowRadius: 8,
-    elevation: 2,
-  },
+  navTile: { width: (SCREEN_WIDTH - 32 - 20) / 2, borderRadius: 20, padding: 14, alignItems: "center", gap: 6, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.07, shadowRadius: 8, elevation: 2 },
   navTileIcon: { width: 56, height: 56, borderRadius: 18, justifyContent: "center", alignItems: "center" },
   navTileLabel: { fontSize: 13, fontWeight: "700" as const, textAlign: "center" as const },
   navTileSub: { fontSize: 11, textAlign: "center" as const },
   interestGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  interestTile: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderWidth: 1,
-  },
+  interestTile: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 12, borderWidth: 1 },
   interestLabel: { fontSize: 13, fontWeight: "600" as const },
-  eventsScroll: { gap: 12 },
-  eventCard: { width: SCREEN_WIDTH * 0.7, height: 180, borderRadius: 22, overflow: "hidden" },
-  eventImage: { width: "100%", height: "100%" },
-  eventGradient: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, justifyContent: "flex-end", padding: 14 },
-  eventTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" as const, marginBottom: 4 },
-  eventMeta: { color: "rgba(255,255,255,0.7)", fontSize: 11, marginBottom: 3 },
-  eventRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 },
-  eventLocation: { color: "rgba(255,255,255,0.7)", fontSize: 11, flex: 1 },
-  eventAttendees: { fontSize: 11, fontWeight: "600" as const },
-  groupCard: { flexDirection: "row", alignItems: "center", borderRadius: 18, padding: 14, marginBottom: 10, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 },
-  groupAvatar: { width: 52, height: 52, borderRadius: 16 },
-  groupInfo: { flex: 1, marginLeft: 12 },
-  groupName: { fontSize: 14, fontWeight: "700" as const },
-  groupDesc: { fontSize: 12, marginTop: 2 },
-  groupMeta: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
-  groupMembers: { fontSize: 11 },
-  joinBtn: { borderRadius: 20, paddingHorizontal: 18, paddingVertical: 9 },
-  joinBtnText: { fontSize: 13, fontWeight: "700" as const },
-  bottomSpacer: { height: 60 },
+  filterRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  filterChip: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1 },
+  filterChipText: { fontSize: 13, fontWeight: "600" as const },
+  togglePill: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1 },
+  premiumBanner: { flexDirection: "row", alignItems: "center", marginHorizontal: 16, marginTop: 22, borderRadius: 16, padding: 16, borderWidth: 1 },
+  premiumInfo: { flex: 1, marginLeft: 12 },
+  premiumTitle: { fontSize: 14, fontWeight: "700" as const },
+  premiumDesc: { fontSize: 11, marginTop: 2, lineHeight: 15 },
+  premiumBtn: { borderRadius: 16, paddingHorizontal: 16, paddingVertical: 8 },
+  premiumBtnText: { fontSize: 12, fontWeight: "700" as const },
+  previewRow: { gap: 10, paddingHorizontal: 16, paddingTop: 2 },
+  previewCard: { width: 154, borderRadius: 18, padding: 14, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 },
+  previewName: { fontSize: 14, fontWeight: "700" as const, marginBottom: 4 },
+  previewMeta: { fontSize: 11, marginTop: 2 },
 });
