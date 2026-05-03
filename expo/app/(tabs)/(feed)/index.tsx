@@ -77,22 +77,7 @@ function ComposerShortcut({ colors }: { colors: ThemeColors }) {
 }
 
 function QuickActions({ colors }: { colors: ThemeColors }) {
-  return (
-    <View style={s.quickActionsRow}>
-      <TouchableOpacity style={[s.quickAction, { backgroundColor: colors.card }]} activeOpacity={0.7}>
-        <View style={[s.quickActionIcon, { backgroundColor: colors.primary + "12" }]}>
-          <TrendingUp size={15} color={colors.primary} />
-        </View>
-        <Text style={[s.quickActionLabel, { color: colors.foreground }]}>Trending</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={[s.quickAction, { backgroundColor: colors.card }]} activeOpacity={0.7} onPress={() => router.push("/events")}>
-        <View style={[s.quickActionIcon, { backgroundColor: colors.warning + "12" }]}>
-          <Calendar size={15} color={colors.warning} />
-        </View>
-        <Text style={[s.quickActionLabel, { color: colors.foreground }]}>Events</Text>
-      </TouchableOpacity>
-    </View>
-  );
+  return null;
 }
 
 function TrendingSection({ colors }: { colors: ThemeColors }) {
@@ -209,7 +194,6 @@ export default function FeedScreen() {
     <View>
       <StoriesRow />
       <ComposerShortcut colors={colors} />
-      <QuickActions colors={colors} />
     </View>
   ), [colors]);
 
@@ -318,35 +302,6 @@ const s = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  quickActionsRow: {
-    flexDirection: "row",
-    paddingHorizontal: 16,
-    gap: 8,
-    marginTop: 2,
-    marginBottom: 8,
-  },
-  quickAction: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    borderRadius: 14,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    shadowColor: "rgba(76,25,76,0.06)",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 1,
-    shadowRadius: 4,
-    elevation: 1,
-  },
-  quickActionIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  quickActionLabel: { fontSize: 12, fontWeight: "600" as const },
   feedList: { paddingBottom: 16 },
   footerSection: { paddingHorizontal: 16, gap: 10 },
   sectionCard: {
