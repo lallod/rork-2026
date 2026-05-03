@@ -129,6 +129,7 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
 
 export default function FeedScreen() {
   const [refreshing, setRefreshing] = useState(false);
+  const [page, setPage] = useState(1);
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const feedItems = useMemo<FeedItem[]>(() => {
@@ -141,20 +142,30 @@ export default function FeedScreen() {
       const bScore = (b.city === currentCity ? 18 : 0) + (b.city === "Berlin" ? 8 : 0) + (b.isRsvp ? 6 : 0);
       return bScore - aScore;
     });
-    const items: FeedItem[] = [];
+    const base: FeedItem[] = [];
     posts.forEach((post, index) => {
-      items.push({ type: "post", id: post.id, post });
+      base.push({ type: "post", id: post.id, post });
       if (index === 0 || index === 2) {
         const event = events.shift();
-        if (event) items.push({ type: "event", id: `event-${event.id}-${index}`, event });
+        if (event) base.push({ type: "event", id: `event-${event.id}-${index}`, event });
       }
     });
-    return items;
-  }, []);
+    return Array.from({ length: Math.max(page, 1) }, (_, round) =>
+      base.map((item, index) => ({
+        ...item,
+        id: `${item.id}-${round}-${index}`,
+        ...(item.type === "post" ? { post: { ...item.post, id: `${item.post.id}-${round}-${index}`, timeAgo: round === 0 ? item.post.timeAgo : `• ${round + 1} more` } } : {}),
+      }))
+    ).flat();
+  }, [page]);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     setTimeout(() => setRefreshing(false), 1500);
+  }, []);
+
+  const loadMore = useCallback(() => {
+    setPage((current) => current + 1);
   }, []);
 
   const renderItem = useCallback(({ item, index }: { item: FeedItem; index: number }) => {
@@ -200,6 +211,8 @@ export default function FeedScreen() {
         ListHeaderComponent={ListHeader}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={s.feedList}
+        onEndReachedThreshold={0.5}
+        onEndReached={loadMore}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
