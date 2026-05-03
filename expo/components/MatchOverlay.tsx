@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Animated, Modal } from "react-native";
 import { Image } from "expo-image";
-import { Heart, MessageCircle, X } from "lucide-react-native";
+import { Heart, MessageCircle, PartyPopper, Sparkles, X } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile, currentUser } from "@/mocks/users";
@@ -66,7 +66,21 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
       <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
-        <LinearGradient colors={[overlayBg, colors.accent + "10", overlayBg]} style={styles.gradient} />
+        <LinearGradient colors={[overlayBg, colors.accent + "16", overlayBg]} style={styles.gradient} />
+        <View pointerEvents="none" style={styles.confettiLayer}>
+          <View style={[styles.confettiItem, styles.confettiTopLeft, { backgroundColor: colors.accent + "55" }]}>
+            <Sparkles size={16} color="#FFFFFF" />
+          </View>
+          <View style={[styles.confettiItem, styles.confettiTopRight, { backgroundColor: colors.primary + "55" }]}>
+            <PartyPopper size={16} color="#FFFFFF" />
+          </View>
+          <View style={[styles.confettiItem, styles.confettiMidLeft, { backgroundColor: colors.warning + "55" }]}>
+            <Heart size={15} color="#FFFFFF" fill="#FFFFFF" />
+          </View>
+          <View style={[styles.confettiItem, styles.confettiBottomRight, { backgroundColor: colors.accent + "40" }]}>
+            <Sparkles size={14} color="#FFFFFF" />
+          </View>
+        </View>
 
         <TouchableOpacity style={[styles.closeBtn, { backgroundColor: closeBtnBg }]} onPress={onClose} activeOpacity={0.7}>
           <X size={22} color="#FFFFFF" />
@@ -119,6 +133,12 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
 const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: "center", alignItems: "center" },
   gradient: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
+  confettiLayer: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
+  confettiItem: { position: "absolute", width: 36, height: 36, borderRadius: 18, justifyContent: "center", alignItems: "center", shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 12, elevation: 2 },
+  confettiTopLeft: { top: 92, left: 28, transform: [{ rotate: "-18deg" }] },
+  confettiTopRight: { top: 126, right: 30, transform: [{ rotate: "14deg" }] },
+  confettiMidLeft: { top: 340, left: 18, transform: [{ rotate: "-10deg" }] },
+  confettiBottomRight: { bottom: 154, right: 24, transform: [{ rotate: "18deg" }] },
   closeBtn: { position: "absolute", top: 56, right: 20, width: 40, height: 40, borderRadius: 20, justifyContent: "center", alignItems: "center", zIndex: 10 },
   content: { alignItems: "center", paddingHorizontal: 24, width: "100%" },
   avatarsRow: { alignItems: "center", marginBottom: 24, width: "100%" },
