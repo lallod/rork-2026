@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { Stack, router } from "expo-router";
-import { ShieldCheck, Database, Sparkles, Calendar, ChevronRight, UserCog, Languages, CircleAlert, CheckCircle2, Settings, RefreshCcw, BadgeAlert, Globe2, ShieldAlert } from "lucide-react-native";
+import { ShieldCheck, Database, Sparkles, Calendar, ChevronRight, UserCog, Languages, CircleAlert, CheckCircle2, Settings, RefreshCcw, BadgeAlert, Globe2, ShieldAlert, ListFilter } from "lucide-react-native";
 import { mockModerationQueue } from "@/mocks/moderation";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
@@ -142,6 +142,15 @@ export default function AdminDashboardScreen() {
               <Text style={[styles.heroActionText, { color: colors.foreground }]}>Events</Text>
             </TouchableOpacity>
             <TouchableOpacity
+              testID="admin-dashboard-quick-categories"
+              style={[styles.heroActionButton, { backgroundColor: colors.secondary }]}
+              activeOpacity={0.7}
+              onPress={() => router.push("/admin/categories")}
+            >
+              <ListFilter size={16} color={colors.primary} />
+              <Text style={[styles.heroActionText, { color: colors.foreground }]}>Categories</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
               testID="admin-dashboard-quick-settings"
               style={[styles.heroActionButton, { backgroundColor: colors.secondary }]}
               activeOpacity={0.7}
@@ -211,6 +220,22 @@ export default function AdminDashboardScreen() {
                 <Text style={[styles.badgeText, { color: colors.primaryButtonText }]}>{openModerationCount}</Text>
               </View>
             )}
+            <ChevronRight size={18} color={colors.mutedForeground} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            testID="admin-dashboard-categories-nav"
+            style={[styles.panelCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
+            activeOpacity={0.7}
+            onPress={() => router.push("/admin/categories")}
+          >
+            <View style={[styles.panelIcon, { backgroundColor: colors.accent + "18" }]}>
+              <ListFilter size={18} color={colors.accent} />
+            </View>
+            <View style={styles.panelContent}>
+              <Text style={[styles.panelTitle, { color: colors.foreground }]}>Category Manager</Text>
+              <Text style={[styles.panelSubtitle, { color: colors.mutedForeground }]}>Super admin · manage profile option lists, add/edit/remove choices, multi-language prep</Text>
+            </View>
             <ChevronRight size={18} color={colors.mutedForeground} />
           </TouchableOpacity>
         </View>

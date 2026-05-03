@@ -36,6 +36,7 @@ export interface UserProfile {
   id: string;
   name: string;
   age: number;
+  birthday?: string;
   gender: 'male' | 'female' | 'non-binary';
   location: string;
   region: string;
@@ -64,6 +65,7 @@ export const currentUser: UserProfile = {
   id: 'me',
   name: 'Shilan Amedi',
   age: 27,
+  birthday: '1998-03-14',
   gender: 'female',
   location: 'Oslo, Norway',
   region: 'Erbil',

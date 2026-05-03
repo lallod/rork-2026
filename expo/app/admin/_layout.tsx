@@ -19,6 +19,7 @@ export default function AdminLayout() {
       <Stack.Screen name="events" options={{ title: "Admin · Events" }} />
       <Stack.Screen name="users" options={{ title: "Admin · Users" }} />
       <Stack.Screen name="moderation" options={{ title: "Admin · Moderation" }} />
+      <Stack.Screen name="categories" options={{ headerShown: false }} />
     </Stack>
   );
 }
