@@ -88,7 +88,7 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
           </View>
           <View style={styles.metaDot} />
           <View style={styles.metaItem}>
-            <Text style={styles.metaText}>Kurdisk: {profile.kurdishDialect}</Text>
+            <Text style={styles.metaText}>{profile.kurdishDialect}</Text>
           </View>
           {profile.languages?.length ? (
             <>
