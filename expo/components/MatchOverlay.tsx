@@ -89,7 +89,7 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
 
           <Animated.View style={[styles.textSection, { transform: [{ scale: scaleAnim }], opacity: scaleAnim }]}>
             <Text style={[styles.matchTitle, { color: colors.foreground }]}>It{"'s"} a Match!</Text>
-            <Text style={[styles.matchSubtitle, { color: subtitleColor }]}>Piroze! You and {matchedUser.name.split(" ")[0]} liked each other. Start the conversation now.</Text>
+            <Text style={[styles.matchSubtitle, { color: subtitleColor }]}>You and {matchedUser.name.split(" ")[0]} liked each other. Start the conversation now.</Text>
           </Animated.View>
 
           <View style={styles.iconRow}>
@@ -115,7 +115,7 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
             </Animated.View>
 
             <Animated.View style={[styles.heartCircle, { transform: [{ scale: heartScale }], backgroundColor: colors.accent, shadowColor: colors.accent }]}>
-              <PartyPopper size={18} color="#FFFFFF" />
+              <Text style={styles.pirozeText}>Piroze!</Text>
             </Animated.View>
 
             <Animated.View style={[styles.avatarContainer, { transform: [{ translateX: avatar2Anim }] }]}>
@@ -162,7 +162,8 @@ const styles = StyleSheet.create({
   avatar: { width: "100%", height: "100%", borderRadius: 54 },
   nameRow: { flexDirection: "row", justifyContent: "space-between", width: 204, marginBottom: 12 },
   avatarName: { fontSize: 13, fontWeight: "700" as const },
-  heartCircle: { width: 50, height: 50, borderRadius: 25, justifyContent: "center", alignItems: "center", zIndex: 5, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 6, elevation: 3 },
+  heartCircle: { width: 72, height: 42, borderRadius: 21, justifyContent: "center", alignItems: "center", zIndex: 5, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 6, elevation: 3, paddingHorizontal: 12 },
+  pirozeText: { color: "#FFFFFF", fontSize: 13, fontWeight: "900" as const, letterSpacing: 0.4 },
   textSection: { alignItems: "center", position: "relative", width: "100%" },
   matchTitle: { fontSize: 29, fontWeight: "900" as const, letterSpacing: -0.8, marginBottom: 8, textAlign: "center" as const },
   matchSubtitle: { fontSize: 15, lineHeight: 22, marginBottom: 14, textAlign: "center" as const, maxWidth: 260 },
