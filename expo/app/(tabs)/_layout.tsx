@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { Home, Heart, ShoppingBag, Calendar, User, Bell } from "lucide-react-native";
+import { Home, Heart, ShoppingBag, Calendar, User } from "lucide-react-native";
 import React, { useRef, useEffect, useMemo } from "react";
 import { Platform, View, StyleSheet, Animated } from "react-native";
 import { BlurView } from "expo-blur";
@@ -147,7 +147,6 @@ export default function TabLayout() {
       <Tabs.Screen name="swipe" options={{ title: "Swipe", tabBarIcon: ({ color, size, focused }) => <AnimatedTabIcon IconComponent={Heart} color={color} size={size} focused={focused} accentColor={colors.accent + "12"} primaryColor={colors.primary} /> }} />
       <Tabs.Screen name="marketplace" options={{ title: "Marketplace", tabBarIcon: ({ color, size, focused }) => <AnimatedTabIcon IconComponent={ShoppingBag} color={color} size={size} focused={focused} accentColor={colors.accent + "12"} primaryColor={colors.primary} /> }} />
       <Tabs.Screen name="events" options={{ title: "Events", tabBarIcon: ({ color, size, focused }) => <AnimatedTabIcon IconComponent={Calendar} color={color} size={size} focused={focused} accentColor={colors.accent + "12"} primaryColor={colors.primary} /> }} />
-      <Tabs.Screen name="notifications" options={{ title: "Alerts", tabBarIcon: ({ color, size, focused }) => <AnimatedTabIcon IconComponent={Bell} color={color} size={size} focused={focused} accentColor={colors.accent + "12"} primaryColor={colors.primary} /> }} />
       <Tabs.Screen name="profile" options={{ title: "Profile", tabBarIcon: ({ color, size, focused }) => <AnimatedTabIcon IconComponent={User} color={color} size={size} focused={focused} accentColor={colors.accent + "12"} primaryColor={colors.primary} /> }} />
     </Tabs>
   );
