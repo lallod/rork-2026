@@ -142,10 +142,8 @@ export default function MessagesScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={[styles.customHeader, { backgroundColor: colors.glass }]}>
-        <View style={styles.headerLeft}>
-          <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
-          <Text style={[styles.logoAccent, { color: colors.accent }]}>Love</Text>
-        </View>
+        <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
+        <Text style={[styles.logoAccent, { color: colors.accent }]}>Love</Text>
       </View>
 
       <FlatList
