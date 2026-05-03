@@ -177,23 +177,6 @@ export default function UserProfileScreen() {
 
   const isOwnProfile = profile?.id === "me";
   const showDatingTab = isOwnProfile || isFromSwipe;
-  const canShowProfileActions = !!profile && profile.id !== "me";
-
-  const handleReportProfile = useCallback(() => {
-    if (profile.id === "me") return;
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    removeProfileById(profile.id);
-    setShowProfileMenu(false);
-    router.back();
-  }, [profile.id, removeProfileById]);
-
-  const handleBlockProfile = useCallback(() => {
-    if (profile.id === "me") return;
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    removeProfileById(profile.id);
-    setShowProfileMenu(false);
-    router.back();
-  }, [profile.id, removeProfileById]);
 
   useEffect(() => {
     if (!showDatingTab && activeTab === "dating") {
@@ -207,13 +190,32 @@ export default function UserProfileScreen() {
         <Stack.Screen options={{ headerShown: false }} />
         <View style={styles.errorState}>
           <Text style={[styles.errorTitle, { color: colors.foreground }]}>Profile not found</Text>
-          <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.primary }]} onPress={() => router.back()}>
+          <TouchableOpacity
+            style={[styles.backBtn, { backgroundColor: colors.primary }]}
+            onPress={() => router.replace("/(tabs)/profile")}
+          >
             <Text style={[styles.backBtnText, { color: colors.primaryButtonText }]}>Go Back</Text>
           </TouchableOpacity>
         </View>
       </View>
     );
   }
+
+  const canShowProfileActions = profile.id !== "me";
+
+  const handleReportProfile = useCallback(() => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    removeProfileById(profile.id);
+    setShowProfileMenu(false);
+    router.back();
+  }, [profile.id, removeProfileById]);
+
+  const handleBlockProfile = useCallback(() => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    removeProfileById(profile.id);
+    setShowProfileMenu(false);
+    router.back();
+  }, [profile.id, removeProfileById]);
 
   const isPremiumLocked = profile.profileVisibility === 'premium' && !currentUser.premium && !isOwnProfile;
   const isHidden = profile.profileVisibility === 'none' && !isOwnProfile;
