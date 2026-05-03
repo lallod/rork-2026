@@ -3,7 +3,7 @@ import {
   View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, Platform, RefreshControl,
 } from "react-native";
 import { router } from "expo-router";
-import { Sparkles } from "lucide-react-native";
+import { Sparkles, MessageCircleMore } from "lucide-react-native";
 import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -145,6 +145,9 @@ export default function MessagesScreen() {
       {Platform.OS === "web" ? (
         <View style={[styles.customHeader, { backgroundColor: colors.glass }]}>
           <View style={styles.headerLeft}>
+            <View style={[styles.logoIcon, { backgroundColor: colors.primary + "18" }]}>
+              <MessageCircleMore size={16} color={colors.primary} />
+            </View>
             <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
             <Text style={[styles.logoAccent, { color: colors.accent }]}>Love</Text>
           </View>
@@ -152,6 +155,9 @@ export default function MessagesScreen() {
       ) : (
         <BlurView tint={colors.blurTint} intensity={60} style={styles.customHeader}>
           <View style={styles.headerLeft}>
+            <View style={[styles.logoIcon, { backgroundColor: colors.primary + "18" }]}>
+              <MessageCircleMore size={16} color={colors.primary} />
+            </View>
             <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
             <Text style={[styles.logoAccent, { color: colors.accent }]}>Love</Text>
           </View>
@@ -188,6 +194,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   headerLeft: { flexDirection: "row", alignItems: "center" },
+  logoIcon: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center", marginRight: 8 },
   logoText: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.8 },
   logoAccent: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.8, marginLeft: 1 },
   matchesSection: { paddingTop: 4, paddingBottom: 6 },
