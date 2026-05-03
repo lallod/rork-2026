@@ -3,7 +3,7 @@ import {
   View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, Platform, RefreshControl,
 } from "react-native";
 import { router } from "expo-router";
-import { MessageCircle, Sparkles } from "lucide-react-native";
+import { Search, PenSquare, Bell } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
@@ -69,17 +69,33 @@ export default function MessagesScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       {Platform.OS === "web" ? (
-        <View style={[styles.customHeader, { paddingTop: 0, backgroundColor: colors.glass }]} className="pt-[20px]">
+        <View style={[styles.customHeader, { paddingTop: 0, backgroundColor: colors.glass }]}>
           <View style={styles.headerLeft}>
-            <MessageCircle size={20} color={colors.accent} />
-            <Text style={[styles.headerTitle, { color: colors.foreground }]}>Messages</Text>
+            <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
+            <Text style={[styles.logoAccent, { color: colors.accent }]}>Love</Text>
+          </View>
+          <View style={styles.headerActions}>
+            <TouchableOpacity style={[styles.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/search")}>
+              <Search size={18} color={colors.primary} />
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/notifications")}>
+              <Bell size={18} color={colors.primary} />
+            </TouchableOpacity>
           </View>
         </View>
       ) : (
-        <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: 0 }]} className="pt-[20px]">
+        <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: 0 }]}>
           <View style={styles.headerLeft}>
-            <MessageCircle size={20} color={colors.accent} />
-            <Text style={[styles.headerTitle, { color: colors.foreground }]}>Messages</Text>
+            <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
+            <Text style={[styles.logoAccent, { color: colors.accent }]}>Love</Text>
+          </View>
+          <View style={styles.headerActions}>
+            <TouchableOpacity style={[styles.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/search")}>
+              <Search size={18} color={colors.primary} />
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/notifications")}>
+              <Bell size={18} color={colors.primary} />
+            </TouchableOpacity>
           </View>
         </BlurView>
       )}
@@ -93,10 +109,12 @@ export default function MessagesScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  customHeader: { paddingHorizontal: 16, paddingTop: 0, paddingBottom: 0, marginTop: -6, zIndex: 10 },
-  headerContent: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  headerLeft: { flexDirection: "row", alignItems: "center", gap: 8 },
-  headerTitle: { fontSize: 18, fontWeight: "800" as const },
+  customHeader: { paddingHorizontal: 16, paddingTop: 0, paddingBottom: 0, marginTop: -32, zIndex: 10 },
+  headerLeft: { flexDirection: "row", alignItems: "center" },
+  logoText: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.8 },
+  logoAccent: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.8, marginLeft: 1 },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
+  searchButton: { width: 36, height: 36, borderRadius: 18, justifyContent: "center", alignItems: "center" },
   matchesSection: { paddingTop: 4, paddingBottom: 6 },
   matchesHeader: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 16, marginBottom: 10 },
   sectionLabel: { fontSize: 14, fontWeight: "700" as const, flex: 1 },
