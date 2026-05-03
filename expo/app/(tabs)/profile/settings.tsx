@@ -40,6 +40,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import { DATA_SOURCE_LABELS, ROLE_LABELS } from "@/constants/access-control";
 import { getProfileHealthReport } from "@/constants/profile-health";
+import AdminLockedView from "@/components/AdminLockedView";
 
 const THEME_OPTIONS: { label: string; value: ThemeName; icon: typeof Sun; description: string }[] = [
   { label: "Friendzy", value: "friendzy", icon: Sun, description: "Soft pink & lavender" },
@@ -362,10 +363,7 @@ export default function SettingsScreen() {
                       </View>
                     </>
                   ) : (
-                    <View style={styles.adminLockedWrap}>
-                      <Lock size={17} color={colors.mutedForeground} />
-                      <Text style={[styles.rowSubtitle, { color: colors.mutedForeground }]}>Admin-only panel. Ask a super admin for access.</Text>
-                    </View>
+                    <AdminLockedView title="Admin access required" subtitle="Ask a super admin to unlock this panel." />
                   )}
                 </View>
               ) :
