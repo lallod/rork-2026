@@ -153,18 +153,6 @@ export default function EventsScreen() {
           <Text style={[styles.brandLove, { color: colors.accent }]}>Love</Text>
         </View>
       </View>
-      <View style={styles.navBarWrap}>
-        <TouchableOpacity style={[styles.navPill, { backgroundColor: colors.primary + "18", borderColor: colors.primary }]} activeOpacity={0.7}>
-          <Calendar size={15} color={colors.primary} />
-          <Text style={[styles.navPillText, { color: colors.primary }]}>Events</Text>
-        </TouchableOpacity>
-        {isAdmin && (
-          <TouchableOpacity onPress={() => setCreateOpen(true)} style={[styles.navPill, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7}>
-            <Plus size={15} color={colors.foreground} />
-            <Text style={[styles.navPillText, { color: colors.foreground }]}>Create event</Text>
-          </TouchableOpacity>
-        )}
-      </View>
       <FlatList
         data={regularEvents}
         keyExtractor={(item) => item.id}
@@ -355,9 +343,6 @@ const styles = StyleSheet.create({
   brandRow: { flexDirection: "row", alignItems: "baseline", gap: 1 },
   brandKurd: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
   brandLove: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
-  navBarWrap: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8 },
-  navPill: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8 },
-  navPillText: { fontSize: 13, fontWeight: "700" as const },
   list: { paddingBottom: 24 },
   eventCard: { marginHorizontal: 16, marginBottom: 10, borderRadius: 16, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", height: 110 },
   eventCoverSmall: { width: 100, height: "100%" },
