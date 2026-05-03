@@ -50,9 +50,9 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
       )}
 
       <LinearGradient
-        colors={["rgba(47,29,46,0)", "rgba(47,29,46,0.08)", "rgba(47,29,46,0.22)", "rgba(47,29,46,0.58)", "rgba(47,29,46,0.92)"]}
+        colors={["rgba(47,29,46,0)", "rgba(47,29,46,0.14)", "rgba(47,29,46,0.34)", "rgba(47,29,46,0.72)", "rgba(47,29,46,0.98)"]}
         locations={[0, 0.15, 0.4, 0.7, 1]}
-        style={[styles.bottomGradient, { height: bottomOffset + 180 }]}
+        style={[styles.bottomGradient, { height: bottomOffset + 280 }]}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
       />
