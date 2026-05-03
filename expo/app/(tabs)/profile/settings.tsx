@@ -158,7 +158,7 @@ export default function SettingsScreen() {
               testID="settings-admin-dashboard-nav"
               style={[styles.headerAction, { backgroundColor: colors.secondary }]}
               activeOpacity={0.7}
-              onPress={() => router.push("/admin-dashboard")}
+              onPress={() => router.push("/(tabs)/profile/settings")}
             >
               <ShieldCheck size={15} color={colors.primary} />
               <Text style={[styles.headerActionText, { color: colors.foreground }]}>Dashboard</Text>
