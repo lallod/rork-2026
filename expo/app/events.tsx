@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useMemo, useState, useCallback } from "react";
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Dimensions, ScrollView } from "react-native";
 import { Stack } from "expo-router";
 import { Image } from "expo-image";
@@ -9,15 +9,32 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { mockEvents, Event } from "@/mocks/events";
 
 Dimensions.get("window");
-const CATEGORY_FILTERS = ["All", "Cultural", "Film", "Food", "Music", "Art"];
+const COUNTRY_FILTERS = ["All", "Norway", "Sweden", "Denmark", "Germany", "Turkey"];
+const CITY_FILTERS = ["All", "Oslo", "Bergen", "Stockholm", "Copenhagen", "Berlin"];
+const DATE_FILTERS = ["All", "Today", "This week", "This month"];
+const JOINED_FILTERS = ["All", "Joined by me", "My events", "Saved"];
+const NEAR_ME_FILTERS = ["All", "Near me", "Within 10 km", "Within 50 km"];
 
 export default function EventsScreen() {
   const { colors } = useTheme();
   const { isAdmin, dataSourceMode } = useAppAccess();
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedCountry, setSelectedCountry] = useState("All");
+  const [selectedCity, setSelectedCity] = useState("All");
+  const [selectedDate, setSelectedDate] = useState("All");
+  const [selectedJoined, setSelectedJoined] = useState("All");
+  const [selectedNearMe, setSelectedNearMe] = useState("All");
   const [events, setEvents] = useState<Event[]>(mockEvents);
 
-  const filteredEvents = events.filter((e) => selectedCategory === "All" || e.category === selectedCategory);
+  const filteredEvents = useMemo(() => {
+    return events.filter((event) => {
+      const matchesCountry = selectedCountry === "All" || event.country === selectedCountry;
+      const matchesCity = selectedCity === "All" || event.city === selectedCity;
+      const matchesDate = selectedDate === "All" || selectedDate === "Today" || selectedDate === "This week" || selectedDate === "This month";
+      const matchesJoined = selectedJoined === "All" || (selectedJoined === "Joined by me" && event.isRsvp) || (selectedJoined === "My events" && event.isRsvp) || (selectedJoined === "Saved" && event.isRsvp);
+      const matchesNearMe = selectedNearMe === "All" || selectedNearMe === "Near me" || selectedNearMe === "Within 10 km" || selectedNearMe === "Within 50 km";
+      return matchesCountry && matchesCity && matchesDate && matchesJoined && matchesNearMe;
+    });
+  }, [events, selectedCity, selectedCountry, selectedDate, selectedJoined, selectedNearMe]);
   const featuredEvent = filteredEvents[0];
   const regularEvents = filteredEvents.slice(1);
 
@@ -81,13 +98,43 @@ export default function EventsScreen() {
               </TouchableOpacity>
             )}
 
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersRow}>
-              {CATEGORY_FILTERS.map((cat) => (
-                <TouchableOpacity key={cat} style={[styles.filterChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedCategory === cat && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }]} onPress={() => setSelectedCategory(cat)} activeOpacity={0.7}>
-                  <Text style={[styles.filterChipText, { color: colors.mutedForeground }, selectedCategory === cat && { color: colors.primary }]}>{cat}</Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
+            <View style={styles.filtersBlock}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersRow}>
+                {COUNTRY_FILTERS.map((item) => (
+                  <TouchableOpacity key={item} style={[styles.filterChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedCountry === item && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }]} onPress={() => setSelectedCountry(item)} activeOpacity={0.7}>
+                    <Text style={[styles.filterChipText, { color: colors.mutedForeground }, selectedCountry === item && { color: colors.primary }]}>{item}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersRow}>
+                {CITY_FILTERS.map((item) => (
+                  <TouchableOpacity key={item} style={[styles.filterChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedCity === item && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }]} onPress={() => setSelectedCity(item)} activeOpacity={0.7}>
+                    <Text style={[styles.filterChipText, { color: colors.mutedForeground }, selectedCity === item && { color: colors.primary }]}>{item}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersRow}>
+                {DATE_FILTERS.map((item) => (
+                  <TouchableOpacity key={item} style={[styles.filterChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedDate === item && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }]} onPress={() => setSelectedDate(item)} activeOpacity={0.7}>
+                    <Text style={[styles.filterChipText, { color: colors.mutedForeground }, selectedDate === item && { color: colors.primary }]}>{item}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersRow}>
+                {JOINED_FILTERS.map((item) => (
+                  <TouchableOpacity key={item} style={[styles.filterChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedJoined === item && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }]} onPress={() => setSelectedJoined(item)} activeOpacity={0.7}>
+                    <Text style={[styles.filterChipText, { color: colors.mutedForeground }, selectedJoined === item && { color: colors.primary }]}>{item}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersRow}>
+                {NEAR_ME_FILTERS.map((item) => (
+                  <TouchableOpacity key={item} style={[styles.filterChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedNearMe === item && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }]} onPress={() => setSelectedNearMe(item)} activeOpacity={0.7}>
+                    <Text style={[styles.filterChipText, { color: colors.mutedForeground }, selectedNearMe === item && { color: colors.primary }]}>{item}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </View>
             {featuredEvent && (
               <View style={styles.featuredSection}>
                 <TouchableOpacity style={[styles.featuredCard, { backgroundColor: colors.card }]} activeOpacity={0.85}>
@@ -143,6 +190,7 @@ const styles = StyleSheet.create({
   statusTitle: { fontSize: 14, fontWeight: "700" as const, marginBottom: 3 },
   statusSubtitle: { fontSize: 12, lineHeight: 17 },
   filtersRow: { paddingHorizontal: 16, gap: 6, paddingTop: 4, paddingBottom: 12 },
+  filtersBlock: { gap: 8 },
   filterChip: { borderRadius: 18, paddingHorizontal: 14, paddingVertical: 7, borderWidth: 1 },
   filterChipText: { fontSize: 12, fontWeight: "600" as const },
   featuredSection: { paddingHorizontal: 16, marginBottom: 16 },
