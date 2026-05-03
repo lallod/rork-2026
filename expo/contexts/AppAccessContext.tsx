@@ -1,6 +1,9 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import createContextHook from '@nkzw/create-context-hook';
 import { AppRole, DataSourceMode, ROLE_DEFINITIONS, ROLE_LABELS } from '@/constants/access-control';
+
+const ACCESS_STORAGE_KEY = 'kurdlove.app-access';
 
 interface AccessState {
   role: AppRole;
@@ -16,6 +19,28 @@ interface AccessState {
 export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(() => {
   const [role, setRoleState] = useState<AppRole>('super_admin');
   const [dataSourceMode, setDataSourceModeState] = useState<DataSourceMode>('demo');
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    const hydrate = async () => {
+      try {
+        const raw = await AsyncStorage.getItem(ACCESS_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as Partial<{ role: AppRole; dataSourceMode: DataSourceMode }>;
+        if (parsed.role) setRoleState(parsed.role);
+        if (parsed.dataSourceMode) setDataSourceModeState(parsed.dataSourceMode);
+      } catch (error) {
+        console.warn('[AppAccess] hydrate failed', error);
+      } finally {
+        if (mounted) setHydrated(true);
+      }
+    };
+    void hydrate();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const isAdmin = role === 'admin' || role === 'super_admin';
   const isSuperAdmin = role === 'super_admin';
@@ -37,6 +62,11 @@ export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(
     console.log('[AppAccess] cycleAdminRole', { previousRole: role, nextRole, nextLabel: ROLE_LABELS[nextRole] });
     setRoleState(nextRole);
   }, [role]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    void AsyncStorage.setItem(ACCESS_STORAGE_KEY, JSON.stringify({ role, dataSourceMode }));
+  }, [dataSourceMode, hydrated, role]);
 
   return useMemo(() => ({
     role,
