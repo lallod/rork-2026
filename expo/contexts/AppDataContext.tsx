@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import createContextHook from "@nkzw/create-context-hook";
 import { useQuery } from "@tanstack/react-query";
 import Constants from "expo-constants";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { currentUser as mockCurrentUser, mockProfiles, UserProfile } from "@/mocks/users";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 
@@ -28,6 +29,12 @@ interface LiveCurrentUserResponse {
 }
 
 const API_TIMEOUT_MS = 12_000;
+const APP_DATA_STORAGE_KEY = "kurdlove.app-data";
+
+type PersistedAppData = {
+  currentUser?: UserProfile;
+  profiles?: UserProfile[];
+};
 
 function getApiBaseUrl(): string | null {
   const envBaseUrl = process.env.EXPO_PUBLIC_RORK_API_BASE_URL ?? null;
@@ -130,6 +137,7 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
   const usingLiveData = dataSourceMode === "live";
   const [currentUserOverride, setCurrentUserOverride] = useState<UserProfile | null>(null);
   const [profileOverrides, setProfileOverrides] = useState<UserProfile[] | null>(null);
+  const [hydrated, setHydrated] = useState(false);
 
   const liveProfilesQuery = useQuery({
     queryKey: ["profiles", "live"],
@@ -152,8 +160,42 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
   const liveOrMockCurrentUser = usingLiveData ? (liveCurrentUserQuery.data ?? mockCurrentUser) : mockCurrentUser;
 
   useEffect(() => {
-    setCurrentUserOverride(liveOrMockCurrentUser);
-  }, [liveOrMockCurrentUser]);
+    let mounted = true;
+    void AsyncStorage.getItem(APP_DATA_STORAGE_KEY).then((raw) => {
+      if (!mounted || !raw) {
+        setHydrated(true);
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(raw) as PersistedAppData;
+        if (parsed.currentUser) {
+          setCurrentUserOverride(parsed.currentUser);
+        }
+        if (parsed.profiles) {
+          setProfileOverrides(parsed.profiles);
+        }
+      } catch (error) {
+        console.log("[AppData] failed to hydrate persisted data", {
+          message: error instanceof Error ? error.message : "Unknown error",
+        });
+      } finally {
+        if (mounted) {
+          setHydrated(true);
+        }
+      }
+    });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (hydrated && currentUserOverride === null) {
+      setCurrentUserOverride(liveOrMockCurrentUser);
+    }
+  }, [currentUserOverride, hydrated, liveOrMockCurrentUser]);
 
   const currentUser = currentUserOverride ?? liveOrMockCurrentUser;
   const allProfiles = useMemo(() => [currentUser, ...profiles], [currentUser, profiles]);
@@ -202,6 +244,20 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
       return sourceProfiles.filter((profile) => profile.id !== profileId);
     });
   }, [baseProfiles]);
+
+  useEffect(() => {
+    if (!hydrated) {
+      return;
+    }
+
+    void AsyncStorage.setItem(
+      APP_DATA_STORAGE_KEY,
+      JSON.stringify({
+        currentUser: currentUserOverride ?? undefined,
+        profiles: profileOverrides ?? undefined,
+      })
+    );
+  }, [currentUserOverride, profileOverrides, hydrated]);
 
   return useMemo(() => ({
     currentUser,

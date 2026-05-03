@@ -184,6 +184,22 @@ export default function UserProfileScreen() {
     }
   }, [activeTab, showDatingTab]);
 
+  const handleReportProfile = useCallback(() => {
+    if (!profile) return;
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    removeProfileById(profile.id);
+    setShowProfileMenu(false);
+    router.back();
+  }, [profile, removeProfileById]);
+
+  const handleBlockProfile = useCallback(() => {
+    if (!profile) return;
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    removeProfileById(profile.id);
+    setShowProfileMenu(false);
+    router.back();
+  }, [profile, removeProfileById]);
+
   if (!profile) {
     return (
       <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -202,20 +218,6 @@ export default function UserProfileScreen() {
   }
 
   const canShowProfileActions = profile.id !== "me";
-
-  const handleReportProfile = useCallback(() => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    removeProfileById(profile.id);
-    setShowProfileMenu(false);
-    router.back();
-  }, [profile.id, removeProfileById]);
-
-  const handleBlockProfile = useCallback(() => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    removeProfileById(profile.id);
-    setShowProfileMenu(false);
-    router.back();
-  }, [profile.id, removeProfileById]);
 
   const isPremiumLocked = profile.profileVisibility === 'premium' && !currentUser.premium && !isOwnProfile;
   const isHidden = profile.profileVisibility === 'none' && !isOwnProfile;
