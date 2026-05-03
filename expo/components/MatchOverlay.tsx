@@ -57,15 +57,15 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
 
   if (!matchedUser) return null;
 
-  const overlayBg = colors.isDark ? "rgba(8,8,12,0.9)" : "rgba(255,248,252,0.9)";
-  const panelBg = colors.isDark ? "rgba(24,24,32,0.94)" : "rgba(255,255,255,0.9)";
-  const subtitleColor = colors.isDark ? "rgba(248,245,242,0.76)" : "rgba(48,24,46,0.76)";
-  const keepTextColor = colors.isDark ? "rgba(248,245,242,0.68)" : "rgba(47,29,46,0.62)";
+  const overlayBg = colors.isDark ? colors.overlay : colors.glass;
+  const panelBg = colors.isDark ? colors.cardAlt : colors.card;
+  const subtitleColor = colors.isDark ? colors.textSecondary : colors.textSecondary;
+  const keepTextColor = colors.isDark ? colors.mutedForeground : colors.mutedForeground;
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
       <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
-        <LinearGradient colors={[overlayBg, colors.accent + "14", overlayBg]} style={styles.gradient} />
+        <LinearGradient colors={[overlayBg, colors.glassMedium, overlayBg]} style={styles.gradient} />
 
         <View style={[styles.panel, { backgroundColor: panelBg, borderColor: colors.cardBorder, shadowColor: colors.shadowColor }]}>
           <TouchableOpacity style={styles.closeBtn} onPress={onClose} activeOpacity={0.7}>
@@ -73,7 +73,7 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
           </TouchableOpacity>
 
           <Animated.View style={[styles.heroWrap, { transform: [{ scale: scaleAnim }], opacity: scaleAnim }]}>
-            <View style={[styles.heroGlow, { backgroundColor: colors.accent + "20" }]} />
+            <View style={[styles.heroGlow, { backgroundColor: colors.accent + "18" }]} />
             <LinearGradient colors={[colors.primary, colors.accent, colors.primary]} style={styles.heroIcon}>
               <Heart size={30} color="#FFFFFF" fill="#FFFFFF" />
             </LinearGradient>
@@ -85,33 +85,33 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
           </Animated.View>
 
           <View style={styles.iconRow}>
-            <View style={[styles.smallIconChip, { backgroundColor: colors.primary + "10" }]}>
+            <View style={[styles.smallIconChip, { backgroundColor: colors.glassLight }]}>
               <Sparkles size={12} color={colors.primary} />
             </View>
-            <View style={[styles.smallIconChip, { backgroundColor: colors.accent + "10" }]}>
+            <View style={[styles.smallIconChip, { backgroundColor: colors.glassLight }]}>
               <PartyPopper size={12} color={colors.accent} />
             </View>
             <View style={[styles.smallIconChip, { backgroundColor: colors.secondary }]}>
-              <Heart size={12} color={colors.primary} />
+              <Heart size={12} color={colors.accent} />
             </View>
-            <View style={[styles.smallIconChip, { backgroundColor: colors.primary + "10" }]}>
-              <Sparkles size={12} color={colors.accent} />
+            <View style={[styles.smallIconChip, { backgroundColor: colors.glassLight }]}>
+              <Sparkles size={12} color={colors.primary} />
             </View>
           </View>
 
           <View style={styles.avatarsRow}>
             <Animated.View style={[styles.avatarContainer, { transform: [{ translateX: avatar1Anim }] }]}>
-              <View style={[styles.avatarRing, { borderColor: colors.accent, backgroundColor: colors.isDark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.9)" }]}>
+              <View style={[styles.avatarRing, { borderColor: colors.glassBorder, backgroundColor: colors.cardAlt }]}>
                 <Image source={{ uri: currentUser.avatar }} style={styles.avatar} contentFit="cover" />
               </View>
             </Animated.View>
 
-            <Animated.View style={[styles.heartCircle, { transform: [{ scale: heartScale }], backgroundColor: colors.accent, shadowColor: colors.accent }]}>
+            <Animated.View style={[styles.heartCircle, { transform: [{ scale: heartScale }], backgroundColor: colors.primary, shadowColor: colors.shadowColor }]}>
               <Text style={styles.pirozeText}>Piroze!</Text>
             </Animated.View>
 
             <Animated.View style={[styles.avatarContainer, { transform: [{ translateX: avatar2Anim }] }]}>
-              <View style={[styles.avatarRing, { borderColor: colors.primary, backgroundColor: colors.isDark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.9)" }]}>
+              <View style={[styles.avatarRing, { borderColor: colors.glassBorder, backgroundColor: colors.cardAlt }]}>
                 <Image source={{ uri: matchedUser.avatar }} style={styles.avatar} contentFit="cover" />
               </View>
             </Animated.View>
