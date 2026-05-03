@@ -147,12 +147,6 @@ export default function EventsScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}> 
       <Stack.Screen options={{ headerShown: true, title: "", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false }} />
-      <View style={[styles.brandHeader, { backgroundColor: colors.background, borderBottomColor: colors.cardBorder }]}>
-        <View style={styles.brandRow}>
-          <Text style={[styles.brandKurd, { color: colors.primary }]}>Kurd</Text>
-          <Text style={[styles.brandLove, { color: colors.accent }]}>Love</Text>
-        </View>
-      </View>
       <FlatList
         data={regularEvents}
         keyExtractor={(item) => item.id}
@@ -332,15 +326,6 @@ const styles = StyleSheet.create({
   featuredAttendeesText: { color: "#8A8690", fontSize: 12 },
   featuredRsvpBtn: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 18, paddingHorizontal: 18, paddingVertical: 8 },
   featuredRsvpText: { color: "#F0EDE8", fontSize: 13, fontWeight: "700" as const },
-  brandHeader: {
-    paddingHorizontal: 16,
-    paddingTop: 6,
-    paddingBottom: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  brandRow: { flexDirection: "row", alignItems: "baseline", gap: 1 },
-  brandKurd: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
-  brandLove: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
   upcomingHeader: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 16, paddingBottom: 10 },
   upcomingTitle: { fontSize: 16, fontWeight: "700" as const },
   list: { paddingBottom: 24 },

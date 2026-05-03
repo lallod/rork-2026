@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   customHeader: {
     paddingHorizontal: 16,
     paddingTop: 6,
-    paddingBottom: 8,
+    paddingBottom: 10,
     zIndex: 10,
   },
   headerLeft: { flexDirection: "row", alignItems: "baseline", gap: 1 },
