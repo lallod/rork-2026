@@ -5,7 +5,7 @@ import {
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
-import { X, Heart, Star, RotateCcw, SlidersHorizontal, Flag, Ban } from "lucide-react-native";
+import { X, Heart, Star, RotateCcw, SlidersHorizontal } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile } from "@/mocks/users";
 import { useAppData } from "@/contexts/AppDataContext";
@@ -125,14 +125,6 @@ export default function SwipeScreen() {
               {...panResponder.panHandlers}
             >
               <SwipeCard profile={currentProfile} isTop bottomOffset={cardInfoBottomOffset} />
-              <View style={[styles.topRightActions, { top: topInset + 10 }]}> 
-                <TouchableOpacity style={[styles.photoActionBtn, { backgroundColor: colors.background + "CC" }]} onPress={() => console.log("Report profile", currentProfile.id)} activeOpacity={0.85}>
-                  <Flag size={15} color={colors.foreground} />
-                </TouchableOpacity>
-                <TouchableOpacity style={[styles.photoActionBtn, { backgroundColor: colors.background + "CC" }]} onPress={() => console.log("Block profile", currentProfile.id)} activeOpacity={0.85}>
-                  <Ban size={15} color={colors.foreground} />
-                </TouchableOpacity>
-              </View>
               <Animated.View style={[styles.stamp, styles.stampLike, { opacity: likeOpacity }]}> 
                 <Text style={styles.stampLikeText}>LIKE</Text>
               </Animated.View>
@@ -196,20 +188,6 @@ export default function SwipeScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#FBF7FA" },
-  topRightActions: {
-    position: "absolute",
-    right: 14,
-    flexDirection: "row",
-    gap: 8,
-    zIndex: 30,
-  },
-  photoActionBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   actionBar: {
     position: "absolute",
     left: 0,
@@ -247,6 +225,7 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   btnBase: {},
+
   stamp: {
     position: "absolute",
     top: "20%",
@@ -259,6 +238,7 @@ const styles = StyleSheet.create({
   stampLikeText: { fontSize: 32, fontWeight: "900" as const, color: "#22c55e", letterSpacing: 3 },
   stampNope: { right: 30, transform: [{ rotate: "18deg" }], borderColor: "#ef4444" },
   stampNopeText: { fontSize: 32, fontWeight: "900" as const, color: "#ef4444", letterSpacing: 3 },
+
   emptyState: {
     flex: 1,
     alignItems: "center",
