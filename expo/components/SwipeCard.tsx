@@ -34,11 +34,12 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
 
   const isNewMember = profile.lastActive === "Now" || profile.lastActive?.includes("m ago");
 
-  const gradientBottom: readonly [string, string, string, string] = [
-    "transparent",
-    "rgba(0,0,0,0.2)",
-    "rgba(0,0,0,0.78)",
-    "rgba(0,0,0,0.96)",
+  const gradientBottom: readonly [string, string, string, string, string] = [
+    "rgba(0,0,0,0)",
+    "rgba(0,0,0,0.08)",
+    "rgba(0,0,0,0.24)",
+    "rgba(0,0,0,0.66)",
+    "rgba(0,0,0,0.92)",
   ];
 
   return (
@@ -58,16 +59,17 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
       )}
 
       <LinearGradient
-        colors={["rgba(0,0,0,0.52)", "transparent"]}
+        colors={["rgba(0,0,0,0.06)", "rgba(0,0,0,0.02)", "transparent"]}
+        locations={[0, 0.45, 1]}
         style={styles.topGradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
       />
-      <BlurView intensity={35} tint="dark" style={[styles.bottomBlur, { height: bottomOffset + 230 }]} />
+      <BlurView intensity={22} tint="dark" style={[styles.bottomBlur, { height: bottomOffset + 210 }]} />
       <LinearGradient
         colors={gradientBottom}
-        locations={[0, 0.28, 0.65, 1]}
-        style={[styles.bottomGradient, { height: bottomOffset + 270 }]}
+        locations={[0, 0.22, 0.5, 0.78, 1]}
+        style={[styles.bottomGradient, { height: bottomOffset + 255 }]}
       />
 
       {photos.length > 1 && (
@@ -207,8 +209,8 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    paddingHorizontal: 22,
-    paddingTop: 20,
+    paddingHorizontal: 20,
+    paddingTop: 16,
     zIndex: 6,
   },
   newBadge: {
@@ -220,7 +222,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 20,
     alignSelf: "flex-start",
-    marginBottom: 10,
+    marginBottom: 8,
   },
   newBadgeText: {
     fontSize: 11,
@@ -230,7 +232,7 @@ const styles = StyleSheet.create({
   nameRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 6,
+    marginBottom: 5,
     flexWrap: "wrap",
   },
   name: {
@@ -245,12 +247,12 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 14,
     lineHeight: 20,
-    marginBottom: 10,
+    marginBottom: 8,
   },
   metaRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 10,
+    marginBottom: 8,
     flexWrap: "wrap",
   },
   metaItem: { flexDirection: "row", alignItems: "center", gap: 5 },
