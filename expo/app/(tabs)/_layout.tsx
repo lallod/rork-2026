@@ -135,7 +135,8 @@ export default function TabLayout() {
         tabBarLabelStyle: {
           fontSize: 10,
           fontWeight: "600" as const,
-          marginTop: 0,
+          marginTop: -2,
+          marginBottom: 0,
         },
       }}
     >
