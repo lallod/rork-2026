@@ -10,7 +10,7 @@ type Props = {
 export default function KurdLoveHeader({ right }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const topPad = Math.max(insets.top, 10);
+  const topPad = Math.max(insets.top, 4);
 
   return (
     <View
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingBottom: 10,
+    paddingBottom: 6,
     zIndex: 10,
   },
   logoRow: {
