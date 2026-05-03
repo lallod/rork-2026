@@ -6,7 +6,7 @@ import {
 import { router, useLocalSearchParams } from "expo-router";
 import {
   ArrowLeft, Bookmark, Share2, Star, MapPin, Package,
-  CheckCircle, Truck, Store, Clock, MessageCircle, Phone, Flag,
+  CheckCircle, Truck, Store, Clock, MessageCircle, Phone, Flag, ThumbsUp, ThumbsDown,
 } from "lucide-react-native";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -26,6 +26,7 @@ export default function ListingDetailScreen() {
   const insets = useSafeAreaInsets();
   const [saved, setSaved] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
+  const [feedback, setFeedback] = useState<"like" | "dislike" | null>(null);
 
   const listing = mockListings.find((l) => l.id === id);
   if (!listing) {
@@ -210,6 +211,28 @@ export default function ListingDetailScreen() {
             <Flag size={14} color={colors.mutedForeground} />
             <Text style={[styles.reportText, { color: colors.mutedForeground }]}>Rapporter annonse</Text>
           </TouchableOpacity>
+
+          <View style={styles.feedbackSection}>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Tilbakemelding</Text>
+            <View style={styles.feedbackRow}>
+              <TouchableOpacity
+                style={[styles.feedbackBtn, { backgroundColor: feedback === "like" ? colors.success + "20" : colors.secondary, borderColor: feedback === "like" ? colors.success : colors.border }]}
+                onPress={() => setFeedback((v) => (v === "like" ? null : "like"))}
+                activeOpacity={0.8}
+              >
+                <ThumbsUp size={15} color={feedback === "like" ? colors.success : colors.foreground} />
+                <Text style={[styles.feedbackText, { color: feedback === "like" ? colors.success : colors.foreground }]}>Lik</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.feedbackBtn, { backgroundColor: feedback === "dislike" ? colors.destructive + "20" : colors.secondary, borderColor: feedback === "dislike" ? colors.destructive : colors.border }]}
+                onPress={() => setFeedback((v) => (v === "dislike" ? null : "dislike"))}
+                activeOpacity={0.8}
+              >
+                <ThumbsDown size={15} color={feedback === "dislike" ? colors.destructive : colors.foreground} />
+                <Text style={[styles.feedbackText, { color: feedback === "dislike" ? colors.destructive : colors.foreground }]}>Dislike</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         </View>
       </ScrollView>
 
@@ -275,6 +298,10 @@ const styles = StyleSheet.create({
   statText: { fontSize: 13 },
   reportRow: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 4 },
   reportText: { fontSize: 13 },
+  feedbackSection: { marginTop: 12 },
+  feedbackRow: { flexDirection: "row", gap: 10, marginTop: 8 },
+  feedbackBtn: { flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth },
+  feedbackText: { fontSize: 13, fontWeight: "700" as const },
   bottomBar: {
     position: "absolute",
     left: 0,
