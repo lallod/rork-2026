@@ -37,7 +37,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingBottom: 2,
+    paddingBottom: 10,
+    marginTop: 10,
+    marginBottom: 10,
     zIndex: 10,
   },
   logoRow: {
