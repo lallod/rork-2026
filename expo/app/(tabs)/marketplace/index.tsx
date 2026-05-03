@@ -1,12 +1,12 @@
 import React, { useState, useCallback, useMemo } from "react";
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
-  ScrollView, Platform, TextInput, RefreshControl,
+  ScrollView, TextInput, RefreshControl,
 } from "react-native";
+import KurdLoveHeader from "@/components/KurdLoveHeader";
 import { router } from "expo-router";
 import { Search, Plus, SlidersHorizontal, MapPin, Star, Heart, Bookmark } from "lucide-react-native";
 import { Image } from "expo-image";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockListings, CATEGORIES, MarketplaceListing, ListingCategory } from "@/mocks/marketplace";
 
@@ -88,7 +88,6 @@ function ListingCard({ item, onSave, saved }: { item: MarketplaceListing; onSave
 
 export default function MarketplaceScreen() {
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   const [activeType, setActiveType] = useState<"all" | "product" | "service">("all");
   const [activeCategory, setActiveCategory] = useState<ListingCategory | "all">("all");
   const [searchText, setSearchText] = useState("");
@@ -176,24 +175,21 @@ export default function MarketplaceScreen() {
     </View>
   ), [colors, featured, savedIds, toggleSave, activeCategory, filtered.length]);
 
-  const paddingTop = Platform.OS === "ios" ? insets.top : insets.top + 8;
-
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      {/* Header */}
-      <View style={[styles.header, { paddingTop: paddingTop - 32, backgroundColor: colors.glass }]}>
-        <View style={styles.headerBrand}>
-          <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
-          <Text style={[styles.logoAccent, { color: colors.accent }]}>Love</Text>
-        </View>
-        <TouchableOpacity
-          style={[styles.postBtn, { backgroundColor: colors.primary }]}
-          onPress={() => router.push("/(tabs)/marketplace/post")}
-          activeOpacity={0.85}
-        >
-          <Plus size={16} color="#fff" strokeWidth={2.5} />
-          <Text style={styles.postBtnText}>Legg ut</Text>
-        </TouchableOpacity>
+      <KurdLoveHeader
+        right={
+          <TouchableOpacity
+            style={[styles.postBtn, { backgroundColor: colors.primary }]}
+            onPress={() => router.push("/(tabs)/marketplace/post")}
+            activeOpacity={0.85}
+          >
+            <Plus size={16} color="#fff" strokeWidth={2.5} />
+            <Text style={styles.postBtnText}>Legg ut</Text>
+          </TouchableOpacity>
+        }
+      />
+      <View style={[styles.subHeader, { backgroundColor: colors.glass }]}>
         <View style={[styles.searchRow, { backgroundColor: colors.secondary }]}>
           <Search size={16} color={colors.mutedForeground} />
           <TextInput
@@ -250,10 +246,7 @@ export default function MarketplaceScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 10, zIndex: 10, flexDirection: "row", alignItems: "baseline", gap: 1 },
-  headerBrand: { flexDirection: "row", alignItems: "baseline", gap: 1 },
-  logoText: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9, lineHeight: 24 },
-  logoAccent: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9, lineHeight: 24 },
+  subHeader: { paddingHorizontal: 16, paddingBottom: 10, zIndex: 10 },
   postBtn: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20 },
   postBtnText: { color: "#fff", fontSize: 13, fontWeight: "700" as const },
   searchRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14, marginBottom: 10 },

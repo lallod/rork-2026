@@ -7,12 +7,11 @@ import {
   TouchableOpacity,
   ScrollView,
   RefreshControl,
-  Platform,
 } from "react-native";
 import { router } from "expo-router";
-import { Search, PenSquare, Bell } from "lucide-react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PenSquare } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
+import KurdLoveHeader from "@/components/KurdLoveHeader";
 import { mockStories } from "@/mocks/stories";
 import { mockPosts, Post } from "@/mocks/posts";
 import StoryCircle from "@/components/StoryCircle";
@@ -85,19 +84,10 @@ function ComposerShortcut({ colors }: { colors: ThemeColors }) {
   );
 }
 
-function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: ThemeColors }) {
-  return (
-    <View style={[s.customHeader, { paddingTop: paddingTop - 32, backgroundColor: colors.glass }]}> 
-      <Text style={[s.logoText, { color: colors.primary }]}>Kurd</Text>
-      <Text style={[s.logoAccent, { color: colors.accent }]}>Love</Text>
-    </View>
-  );
-}
 
 export default function FeedScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [page, setPage] = useState(1);
-  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const feedItems = useMemo<FeedItem[]>(() => {
     const posts = [...mockPosts].sort((a, b) => {
@@ -193,7 +183,7 @@ export default function FeedScreen() {
 
   return (
     <View style={[s.screen, { backgroundColor: colors.background }]}> 
-      <GlassHeader paddingTop={insets.top} colors={colors} />
+      <KurdLoveHeader />
       <FlatList
         data={feedItems}
         renderItem={renderItem}
@@ -219,18 +209,6 @@ export default function FeedScreen() {
 
 const s = StyleSheet.create({
   screen: { flex: 1 },
-  customHeader: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingTop: 6,
-    paddingBottom: 10,
-    zIndex: 10,
-  },
-  headerLeft: { flexDirection: "row", alignItems: "baseline", gap: 1 },
-  headerCenter: { flex: 1, alignItems: "center", marginHorizontal: 6 },
-  headerActions: { flexDirection: "row", gap: 8, alignItems: "center" },
   feedTabsWrap: {
     flexDirection: "row",
     borderRadius: 18,
@@ -254,8 +232,6 @@ const s = StyleSheet.create({
   },
   feedTabText: { fontSize: 12, fontWeight: "600" as const },
   feedTabTextActive: { fontSize: 12, fontWeight: "700" as const },
-  logoText: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9, lineHeight: 24 },
-  logoAccent: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9, lineHeight: 24 },
   searchButton: {
     width: 34,
     height: 34,

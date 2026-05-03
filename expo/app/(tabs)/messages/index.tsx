@@ -1,7 +1,8 @@
 import React, { useCallback, useState } from "react";
 import {
-  View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, Platform, RefreshControl,
+  View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, RefreshControl,
 } from "react-native";
+import KurdLoveHeader from "@/components/KurdLoveHeader";
 import { router } from "expo-router";
 import { Sparkles } from "lucide-react-native";
 import { Image } from "expo-image";
@@ -141,10 +142,7 @@ export default function MessagesScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <View style={[styles.customHeader, { backgroundColor: colors.glass }]}>
-        <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
-        <Text style={[styles.logoAccent, { color: colors.accent }]}>Love</Text>
-      </View>
+      <KurdLoveHeader />
 
       <FlatList
         data={[]}
@@ -168,17 +166,6 @@ export default function MessagesScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  customHeader: {
-    paddingHorizontal: 16,
-    paddingTop: 6,
-    paddingBottom: 10,
-    flexDirection: "row",
-    alignItems: "baseline",
-    gap: 1,
-    zIndex: 10,
-  },
-  logoText: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9, lineHeight: 24 },
-  logoAccent: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9, lineHeight: 24 },
   matchesSection: { paddingTop: 4, paddingBottom: 6 },
   matchesHeader: {
     flexDirection: "row",

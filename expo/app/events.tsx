@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useCallback } from "react";
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, Alert, TextInput, Modal } from "react-native";
-import { Stack, router } from "expo-router";
+import { router } from "expo-router";
+import KurdLoveHeader from "@/components/KurdLoveHeader";
 import { Image } from "expo-image";
 import { Calendar, MapPin, Clock, Users, Check, Ticket, Star, ChevronRight, Database, ShieldCheck, Sparkles, Plus, X, UserCheck, Filter } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -146,11 +147,7 @@ export default function EventsScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}> 
-      <Stack.Screen options={{ headerShown: true, title: "", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false }} />
-      <View style={[styles.brandHeader, { backgroundColor: colors.glass }]}>
-        <Text style={[styles.brandKurd, { color: colors.primary }]}>Kurd</Text>
-        <Text style={[styles.brandLove, { color: colors.accent }]}>Love</Text>
-      </View>
+      <KurdLoveHeader />
       <FlatList
         data={regularEvents}
         keyExtractor={(item) => item.id}
@@ -332,17 +329,6 @@ const styles = StyleSheet.create({
   featuredRsvpText: { color: "#F0EDE8", fontSize: 13, fontWeight: "700" as const },
   upcomingHeader: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 16, paddingBottom: 10 },
   upcomingTitle: { fontSize: 16, fontWeight: "700" as const },
-  brandHeader: {
-    paddingHorizontal: 16,
-    paddingTop: 6,
-    paddingBottom: 10,
-    flexDirection: "row",
-    alignItems: "baseline",
-    gap: 1,
-    zIndex: 10,
-  },
-  brandKurd: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9, lineHeight: 24 },
-  brandLove: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9, lineHeight: 24 },
   list: { paddingBottom: 24 },
   eventCard: { marginHorizontal: 16, marginBottom: 10, borderRadius: 16, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", height: 110 },
   eventCoverSmall: { width: 100, height: "100%" },

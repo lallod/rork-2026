@@ -54,6 +54,10 @@ The Replit preview pane connects to port 5000.
 - **Themes**: Multiple color themes (Friendzy, etc.)
 - **Roles**: Role-based access (member, editor, admin, super_admin)
 
+## Shared Components
+
+- **`expo/components/KurdLoveHeader.tsx`** — Unified header used on Feed, Messages, Marketplace, and Events. Handles safe-area insets internally. Accepts an optional `right` prop for action buttons (used by Marketplace for the "Legg ut" button). All per-page header variants have been removed.
+
 ## Development Notes
 
 - Hot Module Reloading (HMR) is enabled — code changes auto-reload in browser
