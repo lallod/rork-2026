@@ -10,7 +10,7 @@ import {
   Platform,
 } from "react-native";
 import { router } from "expo-router";
-import { Search, PenSquare, Flame, TrendingUp, Users, Calendar, Compass } from "lucide-react-native";
+import { Search, PenSquare, Flame, TrendingUp, Calendar, Compass } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -28,11 +28,6 @@ const TRENDING_TAGS = [
   { tag: "KurdishMusic", count: "956", hot: false },
   { tag: "Erbil", count: "743", hot: false },
   { tag: "KurdishFood", count: "621", hot: false },
-];
-
-const SUGGESTED_GROUPS = [
-  { id: "g1", name: "Kurdish Artists", members: "2.1k", avatar: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=200&h=200&fit=crop" },
-  { id: "g2", name: "Newroz Planning", members: "856", avatar: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=200&h=200&fit=crop" },
 ];
 
 const UPCOMING_EVENTS = [
@@ -90,12 +85,6 @@ function QuickActions({ colors }: { colors: ThemeColors }) {
         </View>
         <Text style={[s.quickActionLabel, { color: colors.foreground }]}>Trending</Text>
       </TouchableOpacity>
-      <TouchableOpacity style={[s.quickAction, { backgroundColor: colors.card }]} activeOpacity={0.7} onPress={() => router.push("/groups")}>
-        <View style={[s.quickActionIcon, { backgroundColor: colors.info + "12" }]}>
-          <Users size={15} color={colors.info} />
-        </View>
-        <Text style={[s.quickActionLabel, { color: colors.foreground }]}>Groups</Text>
-      </TouchableOpacity>
       <TouchableOpacity style={[s.quickAction, { backgroundColor: colors.card }]} activeOpacity={0.7} onPress={() => router.push("/events")}>
         <View style={[s.quickActionIcon, { backgroundColor: colors.warning + "12" }]}>
           <Calendar size={15} color={colors.warning} />
@@ -125,29 +114,6 @@ function TrendingSection({ colors }: { colors: ThemeColors }) {
               <Text style={[s.hotText, { color: colors.accent }]}>Hot</Text>
             </View>
           )}
-        </TouchableOpacity>
-      ))}
-    </View>
-  );
-}
-
-function SuggestedGroupsSection({ colors }: { colors: ThemeColors }) {
-  return (
-    <View style={[s.sectionCard, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}>
-      <View style={s.sectionHeader}>
-        <Users size={15} color={colors.info} />
-        <Text style={[s.sectionTitle, { color: colors.foreground }]}>Suggested Groups</Text>
-      </View>
-      {SUGGESTED_GROUPS.map((group) => (
-        <TouchableOpacity key={group.id} style={s.groupItem} activeOpacity={0.7}>
-          <Image source={{ uri: group.avatar }} style={[s.groupAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
-          <View style={s.groupInfo}>
-            <Text style={[s.groupName, { color: colors.foreground }]}>{group.name}</Text>
-            <Text style={[s.groupMembers, { color: colors.mutedForeground }]}>{group.members} members</Text>
-          </View>
-          <TouchableOpacity style={[s.joinButton, { backgroundColor: colors.primary }]} activeOpacity={0.7}>
-            <Text style={[s.joinButtonText, { color: colors.primaryButtonText }]}>Join</Text>
-          </TouchableOpacity>
         </TouchableOpacity>
       ))}
     </View>
@@ -250,7 +216,6 @@ export default function FeedScreen() {
   const ListFooter = useCallback(() => (
     <View style={s.footerSection}>
       <TrendingSection colors={colors} />
-      <SuggestedGroupsSection colors={colors} />
       <UpcomingEventsSection colors={colors} />
       <View style={s.endMessage}>
         <Text style={[s.endText, { color: colors.foreground }]}>You{"'re"} all caught up!</Text>
@@ -291,7 +256,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingBottom: 8,
+      paddingBottom: 4,
     zIndex: 10,
   },
   headerLeft: { flexDirection: "row", alignItems: "baseline" },
@@ -328,13 +293,13 @@ const s = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  storiesContainer: { paddingTop: 6, paddingBottom: 8 },
+  storiesContainer: { paddingTop: 0, paddingBottom: 4 },
   storiesScroll: { paddingHorizontal: 16 },
   composer: {
     flexDirection: "row",
     alignItems: "center",
     marginHorizontal: 16,
-    marginBottom: 10,
+    marginBottom: 6,
     borderRadius: 24,
     paddingHorizontal: 14,
     paddingVertical: 10,
@@ -356,7 +321,7 @@ const s = StyleSheet.create({
     flexDirection: "row",
     paddingHorizontal: 16,
     gap: 8,
-    marginBottom: 10,
+    marginBottom: 6,
   },
   quickAction: {
     flex: 1,
@@ -380,7 +345,7 @@ const s = StyleSheet.create({
     alignItems: "center",
   },
   quickActionLabel: { fontSize: 12, fontWeight: "600" as const },
-  feedList: { paddingBottom: 100 },
+  feedList: { paddingBottom: 72 },
   footerSection: { paddingHorizontal: 16, gap: 12 },
   sectionCard: {
     borderRadius: 20,
@@ -415,13 +380,6 @@ const s = StyleSheet.create({
     paddingVertical: 3,
   },
   hotText: { fontSize: 10, fontWeight: "700" as const },
-  groupItem: { flexDirection: "row", alignItems: "center", paddingVertical: 8 },
-  groupAvatar: { width: 40, height: 40, borderRadius: 20 },
-  groupInfo: { flex: 1, marginLeft: 12 },
-  groupName: { fontSize: 14, fontWeight: "600" as const },
-  groupMembers: { fontSize: 11, marginTop: 1 },
-  joinButton: { borderRadius: 20, paddingHorizontal: 16, paddingVertical: 7 },
-  joinButtonText: { fontSize: 12, fontWeight: "700" as const },
   eventItem: { flexDirection: "row", alignItems: "center", paddingVertical: 8 },
   eventDate: {
     width: 44,

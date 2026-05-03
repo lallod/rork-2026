@@ -34,7 +34,6 @@ function ThemedStack() {
         <Stack.Screen name="edit-profile" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="premium" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="swipe-filters" options={{ presentation: "modal", headerShown: false }} />
-        <Stack.Screen name="groups" options={{ headerShown: false }} />
         <Stack.Screen name="events" options={{ headerShown: false }} />
         <Stack.Screen name="admin-dashboard" options={{ headerShown: false }} />
         <Stack.Screen name="admin" options={{ headerShown: false }} />
