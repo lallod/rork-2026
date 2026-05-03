@@ -120,7 +120,7 @@ export default function PostListingScreen() {
           <TouchableOpacity style={[styles.photoPlaceholder, { backgroundColor: colors.secondary, borderColor: colors.border }]} activeOpacity={0.8}>
             <Camera size={28} color={colors.mutedForeground} />
             <Text style={[styles.photoLabel, { color: colors.mutedForeground }]}>Trykk for å legge til bilder</Text>
-            <Text style={[styles.photoSub, { color: colors.mutedForeground }]}>Maks 5 bilder</Text>
+            <Text style={[styles.photoSub, { color: colors.mutedForeground }]}>Maks 2 bilder</Text>
           </TouchableOpacity>
 
           {/* Tittel */}
