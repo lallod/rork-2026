@@ -13,9 +13,11 @@ interface SwipeCardProps {
   isTop?: boolean;
   bottomOffset?: number;
   compact?: boolean;
+  onReport?: (profileId: string) => void;
+  onBlock?: (profileId: string) => void;
 }
 
-export default React.memo(function SwipeCard({ profile, isTop = false, bottomOffset = 120, compact = false }: SwipeCardProps) {
+export default React.memo(function SwipeCard({ profile, isTop = false, bottomOffset = 120, compact = false, onReport, onBlock }: SwipeCardProps) {
   const { colors } = useTheme();
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const photos = profile.photos.length > 0 ? profile.photos : [profile.avatar];
@@ -51,10 +53,10 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
 
       {isTop && (
         <View style={[styles.photoActions, { top: 12 }]}>
-          <TouchableOpacity style={[styles.photoActionBtn, { backgroundColor: "rgba(255,255,255,0.88)" }]} onPress={() => console.log("Report profile", profile.id)} activeOpacity={0.85}>
+          <TouchableOpacity style={[styles.photoActionBtn, { backgroundColor: "rgba(255,255,255,0.88)" }]} onPress={() => onReport?.(profile.id)} activeOpacity={0.85}>
             <Flag size={14} color={colors.foreground} />
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.photoActionBtn, { backgroundColor: "rgba(255,255,255,0.88)" }]} onPress={() => console.log("Block profile", profile.id)} activeOpacity={0.85}>
+          <TouchableOpacity style={[styles.photoActionBtn, { backgroundColor: "rgba(255,255,255,0.88)" }]} onPress={() => onBlock?.(profile.id)} activeOpacity={0.85}>
             <Ban size={14} color={colors.foreground} />
           </TouchableOpacity>
         </View>

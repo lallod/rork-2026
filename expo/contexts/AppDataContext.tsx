@@ -16,6 +16,7 @@ interface AppDataState {
   getUserById: (userId: string) => UserProfile | undefined;
   updateCurrentUser: (updates: Partial<UserProfile>) => void;
   updateCurrentUserVisibility: (visibility: UserProfile['profileVisibility']) => void;
+  removeProfileById: (profileId: string) => void;
 }
 
 interface LiveProfilesResponse {
@@ -128,6 +129,7 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
   const { dataSourceMode } = useAppAccess();
   const usingLiveData = dataSourceMode === "live";
   const [currentUserOverride, setCurrentUserOverride] = useState<UserProfile | null>(null);
+  const [profileOverrides, setProfileOverrides] = useState<UserProfile[] | null>(null);
 
   const liveProfilesQuery = useQuery({
     queryKey: ["profiles", "live"],
@@ -145,7 +147,8 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
     retry: 1,
   });
 
-  const profiles = usingLiveData ? (liveProfilesQuery.data ?? mockProfiles) : mockProfiles;
+  const baseProfiles = usingLiveData ? (liveProfilesQuery.data ?? mockProfiles) : mockProfiles;
+  const profiles = profileOverrides ?? baseProfiles;
   const liveOrMockCurrentUser = usingLiveData ? (liveCurrentUserQuery.data ?? mockCurrentUser) : mockCurrentUser;
 
   useEffect(() => {
@@ -192,6 +195,14 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
     updateCurrentUser({ profileVisibility: visibility });
   }, [updateCurrentUser]);
 
+  const removeProfileById = useCallback((profileId: string) => {
+    console.log("[AppData] removeProfileById", { profileId });
+    setProfileOverrides((previousProfiles) => {
+      const sourceProfiles = previousProfiles ?? baseProfiles;
+      return sourceProfiles.filter((profile) => profile.id !== profileId);
+    });
+  }, [baseProfiles]);
+
   return useMemo(() => ({
     currentUser,
     profiles,
@@ -203,5 +214,6 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
     getUserById,
     updateCurrentUser,
     updateCurrentUserVisibility,
-  }), [currentUser, profiles, allProfiles, isLoading, isError, errorMessage, usingLiveData, getUserById, updateCurrentUser, updateCurrentUserVisibility]);
+    removeProfileById,
+  }), [currentUser, profiles, allProfiles, isLoading, isError, errorMessage, usingLiveData, getUserById, updateCurrentUser, updateCurrentUserVisibility, removeProfileById]);
 });

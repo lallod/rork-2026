@@ -49,7 +49,7 @@ export default function SwipeScreen() {
   const position = useRef(new Animated.ValueXY()).current;
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const { profiles: mockProfiles } = useAppData();
+  const { profiles: mockProfiles, removeProfileById } = useAppData();
 
   const topInset = Platform.OS === "web" ? (insets.top || 0) : insets.top;
   const bottomInset = Platform.OS === "web" ? TAB_BAR_HEIGHT : (insets.bottom + 49);
@@ -101,6 +101,24 @@ export default function SwipeScreen() {
     else if (action === "superlike") swipeCard("up");
   }, [swipeCard]);
 
+  const handleReportProfile = useCallback((profileId: string) => {
+    console.log("[Swipe] report profile", { profileId });
+    removeProfileById(profileId);
+    if (currentProfile?.id === profileId) {
+      setCurrentIndex((prev) => prev + 1);
+      position.setValue({ x: 0, y: 0 });
+    }
+  }, [currentProfile?.id, position, removeProfileById]);
+
+  const handleBlockProfile = useCallback((profileId: string) => {
+    console.log("[Swipe] block profile", { profileId });
+    removeProfileById(profileId);
+    if (currentProfile?.id === profileId) {
+      setCurrentIndex((prev) => prev + 1);
+      position.setValue({ x: 0, y: 0 });
+    }
+  }, [currentProfile?.id, position, removeProfileById]);
+
   const currentProfile = mockProfiles[currentIndex];
   const nextProfile = mockProfiles[currentIndex + 1];
   const hasProfiles = currentIndex < mockProfiles.length;
@@ -124,7 +142,7 @@ export default function SwipeScreen() {
               style={[StyleSheet.absoluteFill, { transform: [{ translateX: position.x }, { translateY: position.y }, { rotate }] }]}
               {...panResponder.panHandlers}
             >
-              <SwipeCard profile={currentProfile} isTop bottomOffset={cardInfoBottomOffset} />
+              <SwipeCard profile={currentProfile} isTop bottomOffset={cardInfoBottomOffset} onReport={handleReportProfile} onBlock={handleBlockProfile} />
               <Animated.View style={[styles.stamp, styles.stampLike, { opacity: likeOpacity }]}> 
                 <Text style={styles.stampLikeText}>LIKE</Text>
               </Animated.View>
