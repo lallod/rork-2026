@@ -142,7 +142,7 @@ export default function SwipeFiltersScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}> 
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={[styles.navHeader, { paddingTop: topInset, backgroundColor: colors.background, borderBottomColor: colors.border }]}> 
+      <View style={[styles.navHeader, { paddingTop: topInset, backgroundColor: colors.glass, borderBottomColor: colors.border }]}> 
         <TouchableOpacity style={styles.navBackBtn} onPress={() => router.back()} activeOpacity={0.7}>
           <ChevronLeft size={24} color={colors.foreground} />
         </TouchableOpacity>
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   scrollContent: { paddingBottom: 24 },
   resetText: { fontSize: 14, fontWeight: "600" as const },
-  navHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  navHeader: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 6, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   navBackBtn: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
   navTitle: { fontSize: 17, fontWeight: "700" as const },
   headerLeft: { width: 84, alignItems: "flex-start" },

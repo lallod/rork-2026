@@ -5,7 +5,6 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { Search, Plus, SlidersHorizontal, MapPin, Star, Heart, Bookmark } from "lucide-react-native";
-import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -182,89 +181,46 @@ export default function MarketplaceScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       {/* Header */}
-      {Platform.OS === "web" ? (
-        <View style={[styles.header, { paddingTop: paddingTop - 32, backgroundColor: colors.glass }]}>
-          <View style={styles.headerTop}>
-            <View style={styles.headerLeft}>
-              <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
-              <Text style={[styles.logoAccent, { color: colors.accent }]}>Market</Text>
-            </View>
-            <TouchableOpacity
-              style={[styles.postBtn, { backgroundColor: colors.primary }]}
-              onPress={() => router.push("/(tabs)/marketplace/post")}
-              activeOpacity={0.85}
-            >
-              <Plus size={16} color="#fff" strokeWidth={2.5} />
-              <Text style={styles.postBtnText}>Legg ut</Text>
-            </TouchableOpacity>
+      <View style={[styles.header, { paddingTop: paddingTop - 32, backgroundColor: colors.glass }]}>
+        <View style={styles.headerTop}>
+          <View style={styles.headerLeft}>
+            <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
+            <Text style={[styles.logoAccent, { color: colors.accent }]}>Love</Text>
           </View>
-          <View style={[styles.searchRow, { backgroundColor: colors.secondary }]}>
-            <Search size={16} color={colors.mutedForeground} />
-            <TextInput
-              style={[styles.searchInput, { color: colors.foreground }]}
-              placeholder="Søk etter produkter, tjenester..."
-              placeholderTextColor={colors.mutedForeground}
-              value={searchText}
-              onChangeText={setSearchText}
-            />
-          </View>
-          <View style={styles.typeTabs}>
-            {TYPE_TABS.map((tab) => (
-              <TouchableOpacity
-                key={tab.key}
-                style={[styles.typeTab, activeType === tab.key && { backgroundColor: colors.primary }]}
-                onPress={() => setActiveType(tab.key as "all" | "product" | "service")}
-                activeOpacity={0.8}
-              >
-                <Text style={[styles.typeTabText, { color: activeType === tab.key ? "#fff" : colors.mutedForeground }]}>
-                  {tab.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <TouchableOpacity
+            style={[styles.postBtn, { backgroundColor: colors.primary }]}
+            onPress={() => router.push("/(tabs)/marketplace/post")}
+            activeOpacity={0.85}
+          >
+            <Plus size={16} color="#fff" strokeWidth={2.5} />
+            <Text style={styles.postBtnText}>Legg ut</Text>
+          </TouchableOpacity>
         </View>
-      ) : (
-        <BlurView tint={colors.blurTint} intensity={70} style={[styles.header, { paddingTop: paddingTop - 32 }]}>
-          <View style={styles.headerTop}>
-            <View style={styles.headerLeft}>
-              <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
-              <Text style={[styles.logoAccent, { color: colors.accent }]}>Market</Text>
-            </View>
+        <View style={[styles.searchRow, { backgroundColor: colors.secondary }]}>
+          <Search size={16} color={colors.mutedForeground} />
+          <TextInput
+            style={[styles.searchInput, { color: colors.foreground }]}
+            placeholder="Søk etter produkter, tjenester..."
+            placeholderTextColor={colors.mutedForeground}
+            value={searchText}
+            onChangeText={setSearchText}
+          />
+        </View>
+        <View style={styles.typeTabs}>
+          {TYPE_TABS.map((tab) => (
             <TouchableOpacity
-              style={[styles.postBtn, { backgroundColor: colors.primary }]}
-              onPress={() => router.push("/(tabs)/marketplace/post")}
-              activeOpacity={0.85}
+              key={tab.key}
+              style={[styles.typeTab, activeType === tab.key && { backgroundColor: colors.primary }]}
+              onPress={() => setActiveType(tab.key as "all" | "product" | "service")}
+              activeOpacity={0.8}
             >
-              <Plus size={16} color="#fff" strokeWidth={2.5} />
-              <Text style={styles.postBtnText}>Legg ut</Text>
+              <Text style={[styles.typeTabText, { color: activeType === tab.key ? "#fff" : colors.mutedForeground }]}>
+                {tab.label}
+              </Text>
             </TouchableOpacity>
-          </View>
-          <View style={[styles.searchRow, { backgroundColor: colors.secondary }]}>
-            <Search size={16} color={colors.mutedForeground} />
-            <TextInput
-              style={[styles.searchInput, { color: colors.foreground }]}
-              placeholder="Søk etter produkter, tjenester..."
-              placeholderTextColor={colors.mutedForeground}
-              value={searchText}
-              onChangeText={setSearchText}
-            />
-          </View>
-          <View style={styles.typeTabs}>
-            {TYPE_TABS.map((tab) => (
-              <TouchableOpacity
-                key={tab.key}
-                style={[styles.typeTab, activeType === tab.key && { backgroundColor: colors.primary }]}
-                onPress={() => setActiveType(tab.key as "all" | "product" | "service")}
-                activeOpacity={0.8}
-              >
-                <Text style={[styles.typeTabText, { color: activeType === tab.key ? "#fff" : colors.mutedForeground }]}>
-                  {tab.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </BlurView>
-      )}
+          ))}
+        </View>
+      </View>
 
       <FlatList
         data={regular}
@@ -297,7 +253,7 @@ export default function MarketplaceScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 10, zIndex: 10 },
-  headerTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 },
+  headerTop: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginBottom: 10 },
   headerLeft: { flexDirection: "row", alignItems: "baseline", gap: 1 },
   logoText: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
   logoAccent: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },

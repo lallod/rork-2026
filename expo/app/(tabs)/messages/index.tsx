@@ -4,7 +4,6 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { Sparkles } from "lucide-react-native";
-import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockConversations, Conversation } from "@/mocks/conversations";
@@ -142,21 +141,12 @@ export default function MessagesScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      {Platform.OS === "web" ? (
-        <View style={[styles.customHeader, { backgroundColor: colors.glass }]}>
-          <View style={styles.headerLeft}>
-            <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
-            <Text style={[styles.logoAccent, { color: colors.accent }]}>Love</Text>
-          </View>
+      <View style={[styles.customHeader, { backgroundColor: colors.glass }]}>
+        <View style={styles.headerLeft}>
+          <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
+          <Text style={[styles.logoAccent, { color: colors.accent }]}>Love</Text>
         </View>
-      ) : (
-        <BlurView tint={colors.blurTint} intensity={60} style={styles.customHeader}>
-          <View style={styles.headerLeft}>
-            <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
-            <Text style={[styles.logoAccent, { color: colors.accent }]}>Love</Text>
-          </View>
-        </BlurView>
-      )}
+      </View>
 
       <FlatList
         data={[]}

@@ -12,7 +12,6 @@ import {
 import { router } from "expo-router";
 import { Search, PenSquare, Bell } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BlurView } from "expo-blur";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockStories } from "@/mocks/stories";
 import { mockPosts, Post } from "@/mocks/posts";
@@ -87,35 +86,13 @@ function ComposerShortcut({ colors }: { colors: ThemeColors }) {
 }
 
 function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: ThemeColors }) {
-  const content = (
-    <>
+  return (
+    <View style={[s.customHeader, { paddingTop: paddingTop - 32, backgroundColor: colors.glass }]}> 
       <View style={s.headerLeft}>
         <Text style={[s.logoText, { color: colors.primary }]}>Kurd</Text>
         <Text style={[s.logoAccent, { color: colors.accent }]}>Love</Text>
       </View>
-      <View style={s.headerActions}>
-        <TouchableOpacity style={[s.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/search")}>
-          <Search size={18} color={colors.primary} />
-        </TouchableOpacity>
-        <TouchableOpacity style={[s.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/notifications")}>
-          <Bell size={18} color={colors.primary} />
-        </TouchableOpacity>
-      </View>
-    </>
-  );
-
-  if (Platform.OS === "web") {
-    return (
-      <View style={[s.customHeader, { paddingTop: paddingTop - 32, backgroundColor: colors.glass }]}> 
-        {content}
-      </View>
-    );
-  }
-
-  return (
-    <BlurView tint={colors.blurTint} intensity={60} style={[s.customHeader, { paddingTop: paddingTop - 32 }]}> 
-      {content}
-    </BlurView>
+    </View>
   );
 }
 
@@ -246,15 +223,16 @@ const s = StyleSheet.create({
   screen: { flex: 1 },
   customHeader: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "baseline",
     justifyContent: "space-between",
     paddingHorizontal: 16,
+    paddingTop: 6,
     paddingBottom: 10,
     zIndex: 10,
   },
   headerLeft: { flexDirection: "row", alignItems: "baseline", gap: 1 },
   headerCenter: { flex: 1, alignItems: "center", marginHorizontal: 6 },
-  headerActions: { flexDirection: "row", gap: 8 },
+  headerActions: { flexDirection: "row", gap: 8, alignItems: "center" },
   feedTabsWrap: {
     flexDirection: "row",
     borderRadius: 18,
