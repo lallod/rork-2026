@@ -165,11 +165,6 @@ export default function SwipeScreen() {
               <SlidersHorizontal size={18} color="#fff" />
             </TouchableOpacity>
 
-            <View style={styles.titleWrap}>
-              <Heart size={14} color={colors.accent} fill={colors.accent} />
-              <Text style={styles.titleText}>Discover</Text>
-            </View>
-
             <TouchableOpacity
               style={styles.glassBtn}
               activeOpacity={0.8}
@@ -233,24 +228,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderWidth: 1,
   },
-  titleWrap: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    backgroundColor: "rgba(0,0,0,0.35)",
-    paddingHorizontal: 18,
-    paddingVertical: 9,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.18)",
-  },
-  titleText: {
-    color: "#fff",
-    fontSize: 15,
-    fontWeight: "700" as const,
-    letterSpacing: 0.2,
-  },
-
   actionBar: {
     position: "absolute",
     left: 0,
