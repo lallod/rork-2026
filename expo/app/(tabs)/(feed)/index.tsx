@@ -116,30 +116,30 @@ function FeedCard({ item, colors }: { item: FeedItem; colors: ThemeColors }) {
           <Image source={{ uri: item.author.avatar }} style={[s.authorAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
           <View style={s.authorMeta}>
             <View style={s.authorTitleRow}>
-              <Text style={[s.authorName, { color: colors.foreground }]}>{item.author.name}</Text>
+              <Text style={[s.feedText, { color: colors.foreground }]}>{item.author.name}</Text>
               {item.author.verified && <Sparkles size={13} color={colors.info} />}
               {item.author.premium && <Sparkles size={13} color={colors.primary} />}
             </View>
-            <Text style={[s.authorSub, { color: colors.mutedForeground }]} numberOfLines={1}>{item.location} · {item.createdAt}</Text>
+            <Text style={[s.feedText, { color: colors.mutedForeground }]} numberOfLines={1}>{item.location} · {item.createdAt}</Text>
           </View>
         </View>
         <View style={[s.typeBadge, { backgroundColor: badgeColor + "18" }]}>
-          <Text style={[s.typeBadgeText, { color: badgeColor }]}>{badgeLabel}</Text>
+          <Text style={[s.feedText, { color: badgeColor }]}>{badgeLabel}</Text>
         </View>
       </View>
 
-      {item.title ? <Text style={[s.cardTitle, { color: colors.foreground }]} numberOfLines={2}>{item.title}</Text> : null}
-      {item.text ? <Text style={[s.cardText, { color: colors.foreground }]} numberOfLines={4}>{item.text}</Text> : null}
+      {item.title ? <Text style={[s.feedText, { color: colors.foreground }]} numberOfLines={2}>{item.title}</Text> : null}
+      {item.text ? <Text style={[s.feedText, { color: colors.foreground }]} numberOfLines={4}>{item.text}</Text> : null}
 
       {(item.hashtags.length > 0 || item.languageTags.length > 0) && (
         <View style={s.tagRow}>
           {item.hashtags.slice(0, 3).map((tag) => (
-            <Text key={tag} style={[s.tag, { color: colors.primary }]}>
+          <Text key={tag} style={[s.feedText, { color: colors.primary }]}>
               #{tag}
             </Text>
           ))}
           {item.languageTags.slice(0, 2).map((tag) => (
-            <Text key={tag} style={[s.langTag, { color: colors.mutedForeground }]}>
+            <Text key={tag} style={[s.feedText, { color: colors.mutedForeground }]}>
               {tag}
             </Text>
           ))}
@@ -149,10 +149,10 @@ function FeedCard({ item, colors }: { item: FeedItem; colors: ThemeColors }) {
       {item.image && <Image source={{ uri: item.image }} style={[s.cardMedia, { backgroundColor: colors.secondary }]} contentFit="cover" transition={250} />}
 
       <View style={[s.metaRow, { borderTopColor: colors.border }]}>
-        <Text style={[s.metaText, { color: colors.mutedForeground }]}>{item.likes} likes</Text>
-        <Text style={[s.metaText, { color: colors.mutedForeground }]}>{item.comments} comments</Text>
-        <Text style={[s.metaText, { color: colors.mutedForeground }]}>{item.saves} saves</Text>
-        <Text style={[s.metaText, { color: colors.mutedForeground }]}>{item.views} views</Text>
+        <Text style={[s.feedText, { color: colors.mutedForeground }]}>{item.likes} likes</Text>
+        <Text style={[s.feedText, { color: colors.mutedForeground }]}>{item.comments} comments</Text>
+        <Text style={[s.feedText, { color: colors.mutedForeground }]}>{item.saves} saves</Text>
+        <Text style={[s.feedText, { color: colors.mutedForeground }]}>{item.views} views</Text>
       </View>
     </View>
   );
@@ -371,12 +371,8 @@ const s = StyleSheet.create({
   authorAvatar: { width: 38, height: 38, borderRadius: 19 },
   authorMeta: { flex: 1 },
   authorTitleRow: { flexDirection: "row", alignItems: "center", gap: 5 },
-  authorName: { fontSize: 13, fontWeight: "700" as const },
-  authorSub: { fontSize: 10, marginTop: 1 },
   typeBadge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
-  typeBadgeText: { fontSize: 10, fontWeight: "800" as const, letterSpacing: 0.2 },
-  cardTitle: { fontSize: 15, fontWeight: "800" as const, lineHeight: 20, paddingHorizontal: 13 },
-  cardText: { fontSize: 13, lineHeight: 18, paddingHorizontal: 13, marginTop: 5 },
+  feedText: { fontSize: 13, lineHeight: 18, paddingHorizontal: 13, marginTop: 5, fontWeight: "600" as const },
   tagRow: { flexDirection: "row", flexWrap: "wrap", gap: 5, paddingHorizontal: 13, paddingTop: 7 },
   tag: { fontSize: 10, fontWeight: "700" as const },
   langTag: { fontSize: 9, fontWeight: "700" as const, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 3, overflow: "hidden" },
