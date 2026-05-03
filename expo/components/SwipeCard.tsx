@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Pressable } from "react-native";
 import { Image } from "expo-image";
-import { MapPin, BadgeCheck, Crown } from "lucide-react-native";
+import { BadgeCheck, Crown, Globe2 } from "lucide-react-native";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -65,7 +65,7 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
         </View>
       )}
 
-      <View style={[styles.infoContainer, compact && styles.infoContainerCompact, { paddingBottom: bottomOffset - 18 }]}>
+      <View style={[styles.infoContainer, compact && styles.infoContainerCompact, { paddingBottom: bottomOffset - 6 }]}>
         {isNewMember && (
           <View style={[styles.newBadge, { backgroundColor: colors.primary + "0E", borderColor: colors.primary + "1A" }]}>
             <Text style={[styles.newBadgeText, { color: colors.primary }]}>New Member</Text>
@@ -107,6 +107,17 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
               </View>
             </>
           )}
+        </View>
+
+        <View style={styles.metaRow}>
+          <View style={styles.metaItem}>
+            <Globe2 size={12} color={colors.accent} />
+            <Text style={styles.metaText}>{profile.dating.lookingFor}</Text>
+          </View>
+          <View style={styles.metaDot} />
+          <View style={styles.metaItem}>
+            <Text style={styles.metaText} numberOfLines={1}>{profile.distance}</Text>
+          </View>
         </View>
 
         <View style={styles.interestRow}>
