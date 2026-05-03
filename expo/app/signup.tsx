@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import {
   View, Text, StyleSheet, TextInput, TouchableOpacity,
   KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator, Alert,
@@ -38,6 +38,12 @@ const SOCIAL_OPTIONS = [
   },
 ];
 
+const EMAIL_HINTS = [
+  { label: 'Gmail', value: '@gmail.com' },
+  { label: 'Hotmail', value: '@hotmail.com' },
+  { label: 'Outlook', value: '@outlook.com' },
+];
+
 export default function SignupScreen() {
   const { colors } = useTheme();
   const { signUp } = useAuth();
@@ -46,6 +52,11 @@ export default function SignupScreen() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const emailSuffix = useMemo(() => {
+    const hasAt = email.includes('@');
+    return hasAt ? '' : '';
+  }, [email]);
 
   const handleSignUp = useCallback(async () => {
     setError(null);
@@ -69,6 +80,11 @@ export default function SignupScreen() {
     }
   };
 
+  const applyEmailHint = (suffix: string) => {
+    const prefix = email.split('@')[0] ?? '';
+    setEmail(`${prefix}${suffix}`);
+  };
+
   return (
     <KeyboardAvoidingView
       style={[styles.flex, { backgroundColor: colors.background }]}
@@ -89,12 +105,9 @@ export default function SignupScreen() {
 
         <View style={styles.header}>
           <Text style={[styles.title, { color: colors.foreground }]}>Create account</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-            Join KurdLove — free and always will be.
-          </Text>
+          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>Join KurdLove — free and always will be.</Text>
         </View>
 
-        {/* Social sign-up options */}
         <View style={styles.socialColumn}>
           {SOCIAL_OPTIONS.map((opt) => {
             const isPhone = opt.id === 'phone';
@@ -129,14 +142,13 @@ export default function SignupScreen() {
           })}
         </View>
 
-        {/* Divider */}
         <View style={styles.dividerRow}>
           <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
           <Text style={[styles.dividerText, { color: colors.mutedForeground }]}>or sign up with email</Text>
           <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
         </View>
 
-        <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+        <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}> 
           <Text style={[styles.label, { color: colors.mutedForeground }]}>Your name</Text>
           <TextInput
             style={[styles.input, { backgroundColor: colors.secondary, borderColor: colors.border, color: colors.foreground }]}
@@ -161,6 +173,15 @@ export default function SignupScreen() {
             autoComplete="email"
             returnKeyType="next"
           />
+
+          <View style={styles.emailHintsRow}>
+            {EMAIL_HINTS.map((hint) => (
+              <TouchableOpacity key={hint.value} style={[styles.emailHintChip, { borderColor: colors.border, backgroundColor: colors.secondary }]} onPress={() => applyEmailHint(hint.value)}>
+                <Text style={[styles.emailHintText, { color: colors.mutedForeground }]}>{hint.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          {emailSuffix ? <Text style={[styles.emailPreview, { color: colors.mutedForeground }]}>Using {emailSuffix}</Text> : null}
 
           <Text style={[styles.label, { color: colors.mutedForeground }]}>Password</Text>
           <TextInput
@@ -192,15 +213,11 @@ export default function SignupScreen() {
             )}
           </TouchableOpacity>
 
-          <Text style={[styles.legal, { color: colors.mutedForeground }]}>
-            By continuing you agree to our Terms of Service and Privacy Policy.
-          </Text>
+          <Text style={[styles.legal, { color: colors.mutedForeground }]}>By continuing you agree to our Terms of Service and Privacy Policy.</Text>
         </View>
 
         <View style={styles.footer}>
-          <Text style={[styles.footerText, { color: colors.mutedForeground }]}>
-            Already have an account?{' '}
-          </Text>
+          <Text style={[styles.footerText, { color: colors.mutedForeground }]}>Already have an account?{' '}</Text>
           <TouchableOpacity onPress={() => router.replace('/login')}>
             <Text style={[styles.link, { color: colors.primary }]}>Sign in</Text>
           </TouchableOpacity>
@@ -219,11 +236,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, fontWeight: '800' as const },
   subtitle: { fontSize: 15, lineHeight: 21 },
   socialColumn: { gap: 10 },
-  socialBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    borderRadius: 14, borderWidth: 1.5,
-    paddingHorizontal: 16, paddingVertical: 13,
-  },
+  socialBtn: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 14, borderWidth: 1.5, paddingHorizontal: 16, paddingVertical: 13 },
   socialIconWrap: { width: 24, alignItems: 'center' },
   socialIcon: { fontSize: 17, fontWeight: '700' as const },
   socialBtnText: { flex: 1, fontSize: 15, fontWeight: '600' as const },
@@ -243,4 +256,8 @@ const styles = StyleSheet.create({
   footer: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap' },
   footerText: { fontSize: 14 },
   link: { fontSize: 14, fontWeight: '700' as const },
+  emailHintsRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 2 },
+  emailHintChip: { borderRadius: 999, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 7 },
+  emailHintText: { fontSize: 12, fontWeight: '600' as const },
+  emailPreview: { fontSize: 12, marginTop: -2 },
 });
