@@ -61,7 +61,7 @@ export default function ProfileScreen() {
       </View>
       <View style={styles.headerRight}>
         <TouchableOpacity style={styles.headerBtn} onPress={() => router.push("/create-post")} activeOpacity={0.7}><Plus size={22} color={colors.foreground} /></TouchableOpacity>
-        <TouchableOpacity style={styles.headerBtn} onPress={() => router.push("/profile/settings")} activeOpacity={0.7}><Menu size={22} color={colors.foreground} /></TouchableOpacity>
+        <TouchableOpacity style={styles.headerBtn} onPress={() => router.push("/(tabs)/profile/settings")} activeOpacity={0.7}><Menu size={22} color={colors.foreground} /></TouchableOpacity>
       </View>
     </>
   );
@@ -122,7 +122,7 @@ export default function ProfileScreen() {
               <Text style={[styles.healthTitle, { color: colors.foreground }]}>Profile readiness</Text>
               <Text style={[styles.healthSubtitle, { color: colors.mutedForeground }]}>{healthReport.completionScore}% complete · {healthReport.hasIssues ? "finish missing fields before admin review" : "ready for stronger visibility and matching"}</Text>
             </View>
-            <TouchableOpacity testID="profile-health-settings-nav" style={[styles.healthAction, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/profile/settings")}>
+            <TouchableOpacity testID="profile-health-settings-nav" style={[styles.healthAction, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/(tabs)/profile/settings")}>
               <Settings size={15} color={colors.primary} />
             </TouchableOpacity>
           </View>
