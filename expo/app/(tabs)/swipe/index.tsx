@@ -208,7 +208,7 @@ export default function SwipeScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#000" },
+  screen: { flex: 1, backgroundColor: "#FBF7FA" },
 
   topOverlay: {
     position: "absolute",

@@ -35,11 +35,11 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
   const isNewMember = profile.lastActive === "Now" || profile.lastActive?.includes("m ago");
 
   const gradientBottom: readonly [string, string, string, string, string] = [
-    "rgba(0,0,0,0)",
-    "rgba(0,0,0,0.08)",
-    "rgba(0,0,0,0.24)",
-    "rgba(0,0,0,0.66)",
-    "rgba(0,0,0,0.92)",
+    "rgba(251,247,250,0)",
+    "rgba(251,247,250,0.08)",
+    "rgba(251,247,250,0.24)",
+    "rgba(47,29,46,0.66)",
+    "rgba(47,29,46,0.92)",
   ];
 
   return (
@@ -59,13 +59,13 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
       )}
 
       <LinearGradient
-        colors={["rgba(0,0,0,0.06)", "rgba(0,0,0,0.02)", "transparent"]}
+        colors={["rgba(251,247,250,0.06)", "rgba(251,247,250,0.02)", "transparent"]}
         locations={[0, 0.45, 1]}
         style={styles.topGradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
       />
-      <BlurView intensity={22} tint="dark" style={[styles.bottomBlur, { height: bottomOffset + 210 }]} />
+      <BlurView intensity={22} tint={colors.isDark ? "dark" : "light"} style={[styles.bottomBlur, { height: bottomOffset + 210 }]} />
       <LinearGradient
         colors={gradientBottom}
         locations={[0, 0.22, 0.5, 0.78, 1]}
@@ -98,7 +98,7 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
           <Text style={styles.name} numberOfLines={1}>
             {profile.name.split(" ")[0]}, {profile.age}
           </Text>
-          {profile.verified && <BadgeCheck size={22} color="#fff" style={styles.badge} />}
+          {profile.verified && <BadgeCheck size={22} color={colors.primary} style={styles.badge} />}
           {profile.premium && <Crown size={18} color={colors.gold} style={styles.badge} />}
         </View>
 
@@ -138,14 +138,14 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
 
         {isTop && (
           <TouchableOpacity
-            style={[styles.viewProfileBtn, { backgroundColor: "rgba(255,255,255,0.14)", borderColor: "rgba(255,255,255,0.25)" }]}
+            style={[styles.viewProfileBtn, { backgroundColor: colors.cardAlt, borderColor: colors.cardBorder }]}
             activeOpacity={0.75}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "swipe" } });
             }}
           >
-            <ChevronUp size={14} color="rgba(255,255,255,0.9)" />
+            <ChevronUp size={14} color={colors.primary} />
             <Text style={styles.viewProfileText}>View Full Profile</Text>
           </TouchableOpacity>
         )}
@@ -157,7 +157,7 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
 const styles = StyleSheet.create({
   card: {
     flex: 1,
-    backgroundColor: "#1a1a1a",
+    backgroundColor: "#FBF7FA",
   },
   topGradient: {
     position: "absolute",
@@ -202,8 +202,8 @@ const styles = StyleSheet.create({
     zIndex: 6,
   },
   photoDot: { flex: 1, height: 3, borderRadius: 2 },
-  photoDotActive: { backgroundColor: "rgba(255,255,255,0.95)" },
-  photoDotInactive: { backgroundColor: "rgba(255,255,255,0.28)" },
+  photoDotActive: { backgroundColor: "rgba(76,25,76,0.95)" },
+  photoDotInactive: { backgroundColor: "rgba(76,25,76,0.28)" },
   infoContainer: {
     position: "absolute",
     bottom: 0,
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
   name: {
-    color: "#fff",
+    color: "#2F1D2E",
     fontSize: 30,
     fontWeight: "800" as const,
     letterSpacing: -0.5,
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
   },
   badge: { marginLeft: 6 },
   bio: {
-    color: "#fff",
+    color: "#2F1D2E",
     fontSize: 14,
     lineHeight: 20,
     marginBottom: 8,
@@ -256,8 +256,8 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
   metaItem: { flexDirection: "row", alignItems: "center", gap: 5 },
-  metaText: { color: "#fff", fontSize: 13, fontWeight: "500" as const },
-  metaDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: "rgba(255,255,255,0.55)", marginHorizontal: 8 },
+  metaText: { color: "#6A5669", fontSize: 13, fontWeight: "500" as const },
+  metaDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: "rgba(76,25,76,0.20)", marginHorizontal: 8 },
   onlineDot: { width: 8, height: 8, borderRadius: 4 },
   interestRow: {
     flexDirection: "row",
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   viewProfileText: {
-    color: "#fff",
+    color: "#2F1D2E",
     fontSize: 13,
     fontWeight: "600" as const,
   },
