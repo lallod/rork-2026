@@ -182,20 +182,18 @@ export default function MarketplaceScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       {/* Header */}
       <View style={[styles.header, { paddingTop: paddingTop - 32, backgroundColor: colors.glass }]}>
-        <View style={styles.headerTop}>
-          <View style={styles.headerLeft}>
-            <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
-            <Text style={[styles.logoAccent, { color: colors.accent }]}>Love</Text>
-          </View>
-          <TouchableOpacity
-            style={[styles.postBtn, { backgroundColor: colors.primary }]}
-            onPress={() => router.push("/(tabs)/marketplace/post")}
-            activeOpacity={0.85}
-          >
-            <Plus size={16} color="#fff" strokeWidth={2.5} />
-            <Text style={styles.postBtnText}>Legg ut</Text>
-          </TouchableOpacity>
+        <View style={styles.headerBrand}>
+          <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
+          <Text style={[styles.logoAccent, { color: colors.accent }]}>Love</Text>
         </View>
+        <TouchableOpacity
+          style={[styles.postBtn, { backgroundColor: colors.primary }]}
+          onPress={() => router.push("/(tabs)/marketplace/post")}
+          activeOpacity={0.85}
+        >
+          <Plus size={16} color="#fff" strokeWidth={2.5} />
+          <Text style={styles.postBtnText}>Legg ut</Text>
+        </TouchableOpacity>
         <View style={[styles.searchRow, { backgroundColor: colors.secondary }]}>
           <Search size={16} color={colors.mutedForeground} />
           <TextInput
@@ -253,8 +251,7 @@ export default function MarketplaceScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 10, zIndex: 10 },
-  headerTop: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginBottom: 10 },
-  headerLeft: { flexDirection: "row", alignItems: "baseline", gap: 1 },
+  headerBrand: { flexDirection: "row", alignItems: "baseline", gap: 1 },
   logoText: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
   logoAccent: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
   postBtn: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20 },

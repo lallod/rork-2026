@@ -88,10 +88,8 @@ function ComposerShortcut({ colors }: { colors: ThemeColors }) {
 function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: ThemeColors }) {
   return (
     <View style={[s.customHeader, { paddingTop: paddingTop - 32, backgroundColor: colors.glass }]}> 
-      <View style={s.headerLeft}>
-        <Text style={[s.logoText, { color: colors.primary }]}>Kurd</Text>
-        <Text style={[s.logoAccent, { color: colors.accent }]}>Love</Text>
-      </View>
+      <Text style={[s.logoText, { color: colors.primary }]}>Kurd</Text>
+      <Text style={[s.logoAccent, { color: colors.accent }]}>Love</Text>
     </View>
   );
 }
