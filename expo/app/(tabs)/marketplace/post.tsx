@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  TextInput, Platform, Alert, KeyboardAvoidingView,
+  KeyboardAvoidingView, Platform, Alert,
 } from "react-native";
 import { router } from "expo-router";
-import { ArrowLeft, Camera, ChevronDown, CheckCircle } from "lucide-react-native";
+import { Camera, ChevronDown, CheckCircle, ArrowLeft } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/contexts/ThemeContext";
 import { CATEGORIES, ListingCategory } from "@/mocks/marketplace";
@@ -24,10 +24,19 @@ function SectionLabel({ label }: { label: string }) {
 }
 
 function FieldInput({
-  label, value, onChangeText, placeholder, multiline, keyboardType,
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  multiline,
+  keyboardType,
 }: {
-  label: string; value: string; onChangeText: (t: string) => void;
-  placeholder: string; multiline?: boolean; keyboardType?: "default" | "numeric";
+  label: string;
+  value: string;
+  onChangeText: (v: string) => void;
+  placeholder: string;
+  multiline?: boolean;
+  keyboardType?: React.ComponentProps<typeof TextInput>["keyboardType"];
 }) {
   const { colors } = useTheme();
   return (
@@ -36,25 +45,23 @@ function FieldInput({
       <TextInput
         style={[
           styles.input,
-          { backgroundColor: colors.secondary, color: colors.foreground, borderColor: colors.border },
           multiline && styles.textarea,
+          { backgroundColor: colors.secondary, borderColor: colors.border, color: colors.foreground },
         ]}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor={colors.mutedForeground}
         multiline={multiline}
-        keyboardType={keyboardType ?? "default"}
-        textAlignVertical={multiline ? "top" : "center"}
+        keyboardType={keyboardType}
       />
     </View>
   );
 }
 
-export default function PostListingScreen() {
+export default function MarketplacePostScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-
   const [type, setType] = useState<ListingType>("product");
   const [title, setTitle] = useState("");
   const [titleKu, setTitleKu] = useState("");
@@ -129,7 +136,7 @@ export default function PostListingScreen() {
             label="Title in Kurdish (optional)"
             value={titleKu}
             onChangeText={setTitleKu}
-            placeholder="e.g. Gilim destçêkirî"
+            placeholder="e.g. Handwoven rug title in Kurdish"
           />
 
           <View style={styles.fieldWrap}>
@@ -139,7 +146,7 @@ export default function PostListingScreen() {
               onPress={() => setShowCategories((v) => !v)}
               activeOpacity={0.8}
             >
-              <Text style={[styles.selectBtnText, { color: selectedCategory ? colors.foreground : colors.mutedForeground }]}>
+              <Text style={[styles.selectBtnText, { color: selectedCategory ? colors.foreground : colors.mutedForeground }] }>
                 {selectedCategory ? `${selectedCategory.emoji} ${selectedCategory.label}` : "Choose a category"}
               </Text>
               <ChevronDown size={16} color={colors.mutedForeground} />
@@ -180,7 +187,7 @@ export default function PostListingScreen() {
             </View>
           )}
 
-          <FieldInput label="Price" value={price} onChangeText={setPrice} placeholder="e.g. $120" keyboardType="default" />
+          <FieldInput label="Price" value={price} onChangeText={setPrice} placeholder="e.g. 1200 kr" keyboardType="default" />
           <FieldInput
             label="Price note (optional)"
             value={priceNote}
@@ -193,7 +200,7 @@ export default function PostListingScreen() {
             onChangeText={setDescription}
             placeholder={
               type === "product"
-                ? "Describe the item: material, size, condition, details..."
+                ? "Describe the product: material, size, condition, details..."
                 : "Describe the service: experience, what is included, availability..."
             }
             multiline
@@ -224,7 +231,7 @@ export default function PostListingScreen() {
 
           <View style={[styles.notice, { backgroundColor: colors.accent + "14", borderColor: colors.accent + "30" }]}>
             <Text style={[styles.noticeText, { color: colors.textSecondary }]}>
-              🛡  Never share personal information like bank details or passwords. KurdLove is committed to a safe marketplace.
+              🛡 Never share personal information like bank details or passwords. KurdLove is committed to a safe marketplace.
             </Text>
           </View>
         </ScrollView>
