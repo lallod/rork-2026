@@ -13,10 +13,11 @@
 - Add offline-safe loading and fallback behavior.
 
 ## Phase 3: Real authentication and identity
-- Add sign-in/sign-up flow.
+- Add onboarding/login entry screens.
 - Persist session and restore on app launch.
 - Protect authenticated routes.
 - Replace static `currentUser` with real identity.
+- Connect auth state to app access and profile data.
 
 ## Phase 4: Core user journeys
 - Swipe: like, pass, superlike, match.
@@ -53,7 +54,7 @@
 ## Suggested order
 1. Crashes and route safety
 2. Persistence
-3. Auth/session
+3. Auth/session and onboarding
 4. Swipe/profile/messages/feed
 5. Moderation
 6. Profile editing/media
