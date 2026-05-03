@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Animated, Modal } from "react-native";
 import { Image } from "expo-image";
-import { Heart, MessageCircle, Sparkles, X, Sparkles as SoftSparkles, HeartHandshake, Flower2, SunMedium } from "lucide-react-native";
+import { Heart, MessageCircle, X } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile, currentUser } from "@/mocks/users";
@@ -22,7 +22,6 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const glowAnim = useRef(new Animated.Value(0)).current;
   const pulseAnim = useRef(new Animated.Value(0)).current;
-  const confettiAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (!visible) return;
@@ -33,7 +32,6 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
     fadeAnim.setValue(0);
     glowAnim.setValue(0);
     pulseAnim.setValue(0);
-    confettiAnim.setValue(0);
 
     Animated.sequence([
       Animated.timing(fadeAnim, { toValue: 1, duration: 220, useNativeDriver: true }),
@@ -53,11 +51,8 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
           Animated.timing(pulseAnim, { toValue: 0, duration: 900, useNativeDriver: true }),
         ])
       ).start();
-      Animated.loop(
-        Animated.timing(confettiAnim, { toValue: 1, duration: 1600, useNativeDriver: true })
-      ).start();
     });
-  }, [visible, scaleAnim, heartScale, avatar1Anim, avatar2Anim, fadeAnim, glowAnim, pulseAnim, confettiAnim]);
+  }, [visible, scaleAnim, heartScale, avatar1Anim, avatar2Anim, fadeAnim, glowAnim, pulseAnim]);
 
   if (!visible || !matchedUser) return null;
 
@@ -65,34 +60,10 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
   const panelBg = colors.isDark ? colors.cardAlt : colors.card;
   const subtitleColor = colors.textSecondary;
   const keepTextColor = colors.mutedForeground;
-  const confettiColors = [colors.primary + "55", colors.accent + "55", colors.gold + "44", colors.success + "44"];
-
   return (
     <Modal visible transparent animationType="none" onRequestClose={onClose}>
       <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}> 
         <LinearGradient colors={[overlayBg, colors.glassMedium, overlayBg]} style={StyleSheet.absoluteFill} />
-
-        <Animated.View style={[styles.confettiLayer, { opacity: fadeAnim }]}> 
-          {Array.from({ length: 14 }).map((_, i) => (
-            <Animated.View
-              key={i}
-              style={[
-                styles.confetti,
-                {
-                  backgroundColor: confettiColors[i % confettiColors.length],
-                  left: `${7 + (i * 6) % 86}%`,
-                  top: `${8 + (i % 5) * 14}%`,
-                  transform: [
-                    { rotate: confettiAnim.interpolate({ inputRange: [0, 1], outputRange: ["0deg", `${120 + i * 18}deg`] }) },
-                    { translateY: confettiAnim.interpolate({ inputRange: [0, 1], outputRange: [0, i % 2 === 0 ? -22 : 22] }) },
-                    { scale: confettiAnim.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1.15] }) },
-                  ],
-                  opacity: 0.8,
-                },
-              ]}
-            />
-          ))}
-        </Animated.View>
 
         <Animated.View style={[styles.panel, { backgroundColor: panelBg, borderColor: colors.cardBorder, shadowColor: colors.shadowColor, transform: [{ scale: scaleAnim }] }]}> 
           <TouchableOpacity style={styles.closeBtn} onPress={onClose} activeOpacity={0.7}>
@@ -101,7 +72,7 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
 
           <Animated.View style={[styles.heroWrap, { transform: [{ scale: heartScale }, { rotate: pulseAnim.interpolate({ inputRange: [0, 1], outputRange: ["-4deg", "4deg"] }) }], opacity: glowAnim }]}> 
             <View style={[styles.heroGlow, { backgroundColor: colors.accent + "22" }]} />
-            <LinearGradient colors={[colors.primary, colors.accent, colors.gold]} style={styles.heroIcon}>
+            <LinearGradient colors={[colors.primary, colors.accent]} style={styles.heroIcon}>
               <Heart size={34} color="#FFFFFF" fill="#FFFFFF" />
             </LinearGradient>
           </Animated.View>
@@ -114,15 +85,6 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
             </View>
             <Text style={[styles.matchSubtitle, { color: subtitleColor }]}>You and {matchedUser.name.split(" ")[0]} liked each other.</Text>
           </Animated.View>
-
-          <View style={styles.iconRow}>
-            <View style={[styles.iconChip, { backgroundColor: colors.glassLight }]}><SoftSparkles size={11} color={colors.accent} /></View>
-            <View style={[styles.iconChip, { backgroundColor: colors.secondary }]}><Heart size={11} color={colors.primary} fill={colors.primary} /></View>
-            <View style={[styles.iconChip, { backgroundColor: colors.glassLight }]}><Flower2 size={11} color={colors.premiumPurple} /></View>
-            <View style={[styles.iconChip, { backgroundColor: colors.secondary }]}><HeartHandshake size={11} color={colors.gold} /></View>
-            <View style={[styles.iconChip, { backgroundColor: colors.glassLight }]}><SunMedium size={11} color={colors.primary} /></View>
-            <View style={[styles.iconChip, { backgroundColor: colors.secondary }]}><SoftSparkles size={11} color={colors.accent} /></View>
-          </View>
 
           <View style={styles.avatarRow}>
             <Animated.View style={[styles.avatarContainer, { transform: [{ translateX: avatar1Anim }] }]}>
@@ -139,7 +101,7 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
             <Animated.View style={[styles.avatarContainer, { transform: [{ translateX: avatar2Anim }] }]}>
               <View style={[styles.avatarRing, { borderColor: colors.glassBorder, backgroundColor: colors.cardAlt }]}>
                 <Image source={{ uri: matchedUser.avatar }} style={styles.avatar} contentFit="cover" />
-                <View style={[styles.avatarMark, { backgroundColor: colors.accent }]}><Sparkles size={10} color="#fff" /></View>
+            <View style={[styles.avatarMark, { backgroundColor: colors.accent }]}><Heart size={10} color="#fff" fill="#fff" /></View>
               </View>
             </Animated.View>
           </View>
@@ -147,15 +109,6 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
           <View style={styles.nameRow}>
             <Text style={[styles.name, { color: colors.foreground }]}>{currentUser.name.split(" ")[0]}</Text>
             <Text style={[styles.name, { color: colors.foreground }]}>{matchedUser.name.split(" ")[0]}</Text>
-          </View>
-
-          <View style={styles.likeHoldPanel}>
-            <View style={[styles.likeHoldIcon, { backgroundColor: colors.glassLight }]}><SoftSparkles size={11} color={colors.accent} /></View>
-            <View style={[styles.likeHoldIcon, { backgroundColor: colors.secondary }]}><Heart size={11} color={colors.primary} fill={colors.primary} /></View>
-            <View style={[styles.likeHoldIcon, { backgroundColor: colors.glassLight }]}><Flower2 size={11} color={colors.premiumPurple} /></View>
-            <View style={[styles.likeHoldIcon, { backgroundColor: colors.secondary }]}><HeartHandshake size={11} color={colors.gold} /></View>
-            <View style={[styles.likeHoldIcon, { backgroundColor: colors.glassLight }]}><SunMedium size={11} color={colors.primary} /></View>
-            <View style={[styles.likeHoldIcon, { backgroundColor: colors.secondary }]}><SoftSparkles size={11} color={colors.accent} /></View>
           </View>
 
           <TouchableOpacity style={[styles.messageBtn, { backgroundColor: colors.primary, shadowColor: colors.shadowColor }]} onPress={onMessage} activeOpacity={0.7}>
@@ -176,8 +129,6 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: "center", alignItems: "center" },
   panel: { width: "88%", maxWidth: 360, borderRadius: 34, borderWidth: 1, paddingVertical: 18, paddingHorizontal: 18, alignItems: "center", shadowOpacity: 0.18, shadowRadius: 20, elevation: 6 },
   closeBtn: { position: "absolute", top: 12, right: 12, width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center", zIndex: 10 },
-  confettiLayer: { ...StyleSheet.absoluteFillObject },
-  confetti: { position: "absolute", width: 8, height: 14, borderRadius: 4 },
   heroWrap: { alignItems: "center", marginTop: 18, marginBottom: 10, position: "relative" },
   heroGlow: { position: "absolute", width: 132, height: 132, borderRadius: 66 },
   heroIcon: { width: 90, height: 90, borderRadius: 45, justifyContent: "center", alignItems: "center", shadowOpacity: 0.22, shadowRadius: 18, elevation: 5 },
@@ -186,10 +137,6 @@ const styles = StyleSheet.create({
   pirozeBadge: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8, marginBottom: 8, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 18, borderWidth: 1, shadowOpacity: 0.12, shadowRadius: 10, elevation: 2 },
   pirozeText: { fontSize: 13, fontWeight: "900" as const, letterSpacing: 0.4 },
   matchSubtitle: { fontSize: 14, lineHeight: 20, textAlign: "center" as const, maxWidth: 280 },
-  iconRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 8, marginBottom: 10 },
-  iconChip: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center" },
-  likeHoldPanel: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 2, marginBottom: 10, flexWrap: "wrap" },
-  likeHoldIcon: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center" },
   avatarRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 6, marginBottom: 10 },
   avatarContainer: { alignItems: "center" },
   avatarRing: { width: 122, height: 122, borderRadius: 61, borderWidth: 2, padding: 4, shadowOpacity: 0.08, shadowRadius: 12, elevation: 2 },
