@@ -5,6 +5,11 @@ export interface Post {
   userAvatar: string;
   userVerified: boolean;
   userPremium: boolean;
+  country: string;
+  city: string;
+  relationship: "local" | "mutual" | "interest";
+  mutualFollowers: number;
+  sharedInterests: string[];
   content: string;
   media?: string;
   hashtags: string[];
@@ -25,6 +30,11 @@ export const mockPosts: Post[] = [
     userAvatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face',
     userVerified: true,
     userPremium: true,
+    country: "Iraq",
+    city: "Erbil",
+    relationship: "local",
+    mutualFollowers: 12,
+    sharedInterests: ["heritage", "travel"],
     content: 'The citadel of Erbil at sunset is something else entirely. 6,000 years of history painted in gold light. This is home.',
     media: 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=800&h=600&fit=crop',
     hashtags: ['Kurdistan', 'Erbil', 'Heritage', 'Sunset'],
@@ -47,6 +57,11 @@ export const mockPosts: Post[] = [
     userAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face',
     userVerified: true,
     userPremium: false,
+    country: "Iraq",
+    city: "Sulaymaniyah",
+    relationship: "mutual",
+    mutualFollowers: 8,
+    sharedInterests: ["music", "culture"],
     content: 'Just finished recording a new track blending traditional Kurdish instruments with electronic beats. The tanbur meets the synthesizer. Stay tuned for the release!',
     hashtags: ['KurdishMusic', 'Fusion', 'Tanbur', 'Electronic'],
     likes: 156,
@@ -68,6 +83,11 @@ export const mockPosts: Post[] = [
     userAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face',
     userVerified: true,
     userPremium: true,
+    country: "Iraq",
+    city: "Duhok",
+    relationship: "interest",
+    mutualFollowers: 4,
+    sharedInterests: ["architecture", "design"],
     content: 'My thesis project: reimagining Kurdish architecture for modern cities. How do we honor tradition while building for tomorrow?',
     media: 'https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=800&h=600&fit=crop',
     hashtags: ['Architecture', 'Kurdish', 'Design', 'ModernTradition'],
@@ -90,6 +110,11 @@ export const mockPosts: Post[] = [
     userAvatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face',
     userVerified: true,
     userPremium: false,
+    country: "Germany",
+    city: "Berlin",
+    relationship: "mutual",
+    mutualFollowers: 10,
+    sharedInterests: ["food", "community"],
     content: 'Tonight\'s special: Kubba Mosul reimagined with saffron foam and pomegranate reduction. Kurdish flavors deserve a spot on the world stage.',
     media: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&h=600&fit=crop',
     hashtags: ['KurdishFood', 'FusionCuisine', 'Kubba', 'ChefLife'],

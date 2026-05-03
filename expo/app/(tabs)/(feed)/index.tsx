@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -15,25 +15,21 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockStories } from "@/mocks/stories";
-import { mockPosts } from "@/mocks/posts";
+import { mockPosts, Post } from "@/mocks/posts";
 import StoryCircle from "@/components/StoryCircle";
 import PostCard from "@/components/PostCard";
 import { Image } from "expo-image";
 import { useAppData } from "@/contexts/AppDataContext";
 import { ThemeColors } from "@/constants/colors";
+import { mockEvents } from "@/mocks/events";
 
-const TRENDING_TAGS = [
-  { tag: "Kurdistan", count: "2.4k", hot: true },
-  { tag: "Newroz", count: "1.8k", hot: true },
-  { tag: "KurdishMusic", count: "956", hot: false },
-  { tag: "Erbil", count: "743", hot: false },
-  { tag: "KurdishFood", count: "621", hot: false },
-];
+type FeedItem =
+  | { type: "post"; id: string; post: Post }
+  | { type: "event"; id: string; event: (typeof mockEvents)[number] };
 
-const UPCOMING_EVENTS = [
-  { id: "e1", title: "Kurdish Film Night", date: "Mar 8", location: "Oslo" },
-  { id: "e2", title: "Newroz Celebration", date: "Mar 21", location: "Berlin" },
-];
+const currentCountry = "Iraq";
+const currentCity = "Erbil";
+const currentInterests = ["music", "culture", "architecture", "food", "heritage"];
 
 function StoriesRow() {
   return (
@@ -76,57 +72,14 @@ function ComposerShortcut({ colors }: { colors: ThemeColors }) {
   );
 }
 
-function QuickActions({ colors }: { colors: ThemeColors }) {
-  return null;
-}
-
-function TrendingSection({ colors }: { colors: ThemeColors }) {
+function MomentumCard({ colors }: { colors: ThemeColors }) {
   return (
     <View style={[s.sectionCard, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}>
       <View style={s.sectionHeader}>
         <Flame size={15} color={colors.accent} />
-        <Text style={[s.sectionTitle, { color: colors.foreground }]}>Trending Now</Text>
+        <Text style={[s.sectionTitle, { color: colors.foreground }]}>Why this feed</Text>
       </View>
-      {TRENDING_TAGS.map((item) => (
-        <TouchableOpacity key={item.tag} style={s.trendingItem} activeOpacity={0.7}>
-          <View style={s.trendingLeft}>
-            <Text style={[s.trendingTag, { color: colors.primary }]}>#{item.tag}</Text>
-            <Text style={[s.trendingCount, { color: colors.mutedForeground }]}>{item.count} posts</Text>
-          </View>
-          {item.hot && (
-            <View style={[s.hotBadge, { backgroundColor: colors.accent + "18" }]}>
-              <Flame size={10} color={colors.accent} />
-              <Text style={[s.hotText, { color: colors.accent }]}>Hot</Text>
-            </View>
-          )}
-        </TouchableOpacity>
-      ))}
-    </View>
-  );
-}
-
-function UpcomingEventsSection({ colors }: { colors: ThemeColors }) {
-  return (
-    <View style={[s.sectionCard, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}>
-      <View style={s.sectionHeader}>
-        <Calendar size={15} color={colors.warning} />
-        <Text style={[s.sectionTitle, { color: colors.foreground }]}>Upcoming Events</Text>
-      </View>
-      {UPCOMING_EVENTS.map((event) => (
-        <TouchableOpacity key={event.id} style={s.eventItem} activeOpacity={0.7}>
-          <View style={[s.eventDate, { backgroundColor: colors.warning + "12" }]}>
-            <Text style={[s.eventDateText, { color: colors.warning }]}>{event.date.split(" ")[0]}</Text>
-            <Text style={[s.eventDateNum, { color: colors.warning }]}>{event.date.split(" ")[1]}</Text>
-          </View>
-          <View style={s.eventInfo}>
-            <Text style={[s.eventTitle, { color: colors.foreground }]}>{event.title}</Text>
-            <Text style={[s.eventLocation, { color: colors.mutedForeground }]}>{event.location}</Text>
-          </View>
-          <TouchableOpacity style={[s.rsvpButton, { backgroundColor: colors.warning + "12" }]} activeOpacity={0.7}>
-            <Text style={[s.rsvpText, { color: colors.warning }]}>RSVP</Text>
-          </TouchableOpacity>
-        </TouchableOpacity>
-      ))}
+      <Text style={[s.momentumText, { color: colors.mutedForeground }]}>Local people first, then mutuals and shared interests. Event cards are woven in near the top of the queue.</Text>
     </View>
   );
 }
@@ -178,33 +131,62 @@ export default function FeedScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const feedItems = useMemo<FeedItem[]>(() => {
+    const posts = [...mockPosts].sort((a, b) => {
+      const score = (post: Post) => (post.country === currentCountry ? 30 : 0) + (post.city === currentCity ? 10 : 0) + (post.relationship === "local" ? 20 : post.relationship === "mutual" ? 12 : 6) + post.mutualFollowers;
+      return score(b) - score(a);
+    });
+    const events = [...mockEvents].sort((a, b) => {
+      const aScore = (a.city === currentCity ? 18 : 0) + (a.city === "Berlin" ? 8 : 0) + (a.isRsvp ? 6 : 0);
+      const bScore = (b.city === currentCity ? 18 : 0) + (b.city === "Berlin" ? 8 : 0) + (b.isRsvp ? 6 : 0);
+      return bScore - aScore;
+    });
+    const items: FeedItem[] = [];
+    posts.forEach((post, index) => {
+      items.push({ type: "post", id: post.id, post });
+      if (index === 0 || index === 2) {
+        const event = events.shift();
+        if (event) items.push({ type: "event", id: `event-${event.id}-${index}`, event });
+      }
+    });
+    return items;
+  }, []);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     setTimeout(() => setRefreshing(false), 1500);
   }, []);
 
-  const renderItem = useCallback(({ item, index }: { item: typeof mockPosts[0]; index: number }) => {
-    return <PostCard post={item} index={index} />;
+  const renderItem = useCallback(({ item, index }: { item: FeedItem; index: number }) => {
+    if (item.type === "event") {
+      const event = item.event;
+      const isSoon = event.city === currentCity;
+      return (
+        <View style={[s.inlineEventCard, { backgroundColor: colors.card, borderColor: colors.cardBorder, shadowColor: colors.shadowColor }]}>
+          <View style={[s.inlineEventThumbWrap, { backgroundColor: colors.secondary }]}>
+            <Image source={{ uri: event.cover }} style={s.inlineEventThumb} contentFit="cover" transition={200} />
+          </View>
+          <View style={s.inlineEventBody}>
+            <View style={s.inlineEventMetaRow}>
+              <Calendar size={12} color={colors.warning} />
+              <Text style={[s.inlineEventMeta, { color: colors.warning }]}>{isSoon ? "Nearby event soon" : "Next event in your network"}</Text>
+            </View>
+            <Text style={[s.inlineEventTitle, { color: colors.foreground }]} numberOfLines={1}>{event.title}</Text>
+            <Text style={[s.inlineEventSubtext, { color: colors.mutedForeground }]} numberOfLines={1}>{event.city} · {event.date} · {event.time}</Text>
+          </View>
+        </View>
+      );
+    }
+    return <PostCard post={item.post} index={index} />;
   }, []);
 
-  const keyExtractor = useCallback((item: typeof mockPosts[0]) => item.id, []);
+  const keyExtractor = useCallback((item: FeedItem) => item.id, []);
 
   const ListHeader = useCallback(() => (
     <View>
       <StoriesRow />
       <ComposerShortcut colors={colors} />
-    </View>
-  ), [colors]);
-
-  const ListFooter = useCallback(() => (
-    <View style={s.footerSection}>
-      <TrendingSection colors={colors} />
-      <UpcomingEventsSection colors={colors} />
-      <View style={s.endMessage}>
-        <Text style={[s.endText, { color: colors.foreground }]}>You{"'re"} all caught up!</Text>
-        <Text style={[s.endSubtext, { color: colors.mutedForeground }]}>Check back later for new posts</Text>
-      </View>
+      <MomentumCard colors={colors} />
     </View>
   ), [colors]);
 
@@ -212,11 +194,10 @@ export default function FeedScreen() {
     <View style={[s.screen, { backgroundColor: colors.background }]}>
       <GlassHeader paddingTop={insets.top} colors={colors} />
       <FlatList
-        data={mockPosts}
+        data={feedItems}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         ListHeaderComponent={ListHeader}
-        ListFooterComponent={ListFooter}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={s.feedList}
         refreshControl={
@@ -319,40 +300,24 @@ const s = StyleSheet.create({
     marginBottom: 10,
   },
   sectionTitle: { fontSize: 15, fontWeight: "700" as const },
-  trendingItem: {
+  momentumText: { fontSize: 12, lineHeight: 17 },
+  inlineEventCard: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+    borderRadius: 18,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: "hidden",
     flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 7,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
   },
-  trendingLeft: { flex: 1 },
-  trendingTag: { fontSize: 14, fontWeight: "600" as const },
-  trendingCount: { fontSize: 11, marginTop: 1 },
-  hotBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-    borderRadius: 12,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  hotText: { fontSize: 10, fontWeight: "700" as const },
-  eventItem: { flexDirection: "row", alignItems: "center", paddingVertical: 7 },
-  eventDate: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  eventDateText: { fontSize: 10, fontWeight: "600" as const, textTransform: "uppercase" as const },
-  eventDateNum: { fontSize: 16, fontWeight: "800" as const },
-  eventInfo: { flex: 1, marginLeft: 12 },
-  eventTitle: { fontSize: 14, fontWeight: "600" as const },
-  eventLocation: { fontSize: 11, marginTop: 1 },
-  rsvpButton: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 7 },
-  rsvpText: { fontSize: 12, fontWeight: "700" as const },
-  endMessage: { alignItems: "center", paddingVertical: 6 },
-  endText: { fontSize: 15, fontWeight: "600" as const },
-  endSubtext: { fontSize: 13, marginTop: 4 },
+  inlineEventThumbWrap: { width: 96, minHeight: 96 },
+  inlineEventThumb: { width: "100%", height: "100%" },
+  inlineEventBody: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, justifyContent: "center" },
+  inlineEventMetaRow: { flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 4 },
+  inlineEventMeta: { fontSize: 11, fontWeight: "700" as const },
+  inlineEventTitle: { fontSize: 14, fontWeight: "700" as const, marginBottom: 3 },
+  inlineEventSubtext: { fontSize: 11 },
 });
