@@ -69,14 +69,14 @@ export default function MessagesScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       {Platform.OS === "web" ? (
-        <View style={[styles.customHeader, { paddingTop: insets.top, backgroundColor: colors.glass }]}>
+        <View style={[styles.customHeader, { paddingTop: 0, backgroundColor: colors.glass }]}>
           <View style={styles.headerLeft}>
             <MessageCircle size={20} color={colors.accent} />
             <Text style={[styles.headerTitle, { color: colors.foreground }]}>Messages</Text>
           </View>
         </View>
       ) : (
-        <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: insets.top }]}>
+        <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: 0 }]}>
           <View style={styles.headerLeft}>
             <MessageCircle size={20} color={colors.accent} />
             <Text style={[styles.headerTitle, { color: colors.foreground }]}>Messages</Text>
@@ -93,7 +93,7 @@ export default function MessagesScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  customHeader: { paddingHorizontal: 16, paddingBottom: 4, zIndex: 10 },
+  customHeader: { paddingHorizontal: 16, paddingTop: 0, paddingBottom: 0, marginTop: -6, zIndex: 10 },
   headerContent: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   headerLeft: { flexDirection: "row", alignItems: "center", gap: 8 },
   headerTitle: { fontSize: 18, fontWeight: "800" as const },
