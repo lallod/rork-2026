@@ -63,7 +63,10 @@ export default function ListingDetailScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 190 }}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 220 }}
+      >
         {/* Image gallery */}
         <View style={styles.gallery}>
           <Image
@@ -210,7 +213,6 @@ export default function ListingDetailScreen() {
         </View>
       </ScrollView>
 
-      {/* CTA Bottom bar */}
       <View style={[styles.bottomBar, { backgroundColor: colors.background, borderTopColor: colors.border, paddingBottom: insets.bottom + 8 }]}>
         <View style={styles.bottomPrice}>
           <Text style={[styles.bottomPriceLabel, { color: colors.mutedForeground }]}>Pris</Text>
@@ -273,7 +275,19 @@ const styles = StyleSheet.create({
   statText: { fontSize: 13 },
   reportRow: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 4 },
   reportText: { fontSize: 13 },
-  bottomBar: { position: "absolute", bottom: 0, left: 0, right: 0, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  bottomBar: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
   bottomPrice: { gap: 2 },
   bottomPriceLabel: { fontSize: 11 },
   bottomPriceVal: { fontSize: 18, fontWeight: "800" as const },
