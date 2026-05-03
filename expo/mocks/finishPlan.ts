@@ -65,7 +65,7 @@ export const finishPlan: PlanPhase[] = [
         id: 'onboarding-auth',
         title: 'Polish onboarding and auth',
         description:
-          'Finish welcome/auth/profile setup with clear CTA hierarchy and fast completion.',
+          'Finish welcome/auth/profile setup with clear primary CTA, skip path, and session restore.',
         owner: 'frontend',
         priority: 'high',
         status: 'pending',

@@ -13,12 +13,13 @@
 - Add offline-safe loading and fallback behavior.
 
 ## Phase 3: Real authentication and identity
-- Add onboarding/login entry screens.
-- Keep a temporary skip path until real login exists.
-- Persist session and restore on app launch.
-- Protect authenticated routes.
-- Replace static `currentUser` with real identity.
-- Connect auth state to app access and profile data.
+- Add onboarding entry screen with one primary CTA and one skip CTA.
+- Add login/signup entry screens after welcome.
+- Persist onboarding completion and session separately.
+- Restore session on app launch before rendering protected tabs.
+- Protect profile, feed, messages, and swipe routes when session is missing.
+- Replace static `currentUser` with authenticated identity.
+- Connect auth state to app access, onboarding, and profile data.
 
 ## Phase 4: Core user journeys
 - Swipe: like, pass, superlike, match.
