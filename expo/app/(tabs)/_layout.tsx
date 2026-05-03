@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { Home, Heart, ShoppingBag, Calendar, User } from "lucide-react-native";
+import { Home, Heart, ShoppingBag, Calendar, User, Bell } from "lucide-react-native";
 import React, { useRef, useEffect, useMemo } from "react";
 import { Platform, View, StyleSheet, Animated } from "react-native";
 import { BlurView } from "expo-blur";
