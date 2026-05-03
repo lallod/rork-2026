@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Animated, Modal } from "react-native";
 import { Image } from "expo-image";
-import { Heart, MessageCircle, PartyPopper, Sparkles, X } from "lucide-react-native";
+import { Heart, MessageCircle, Sparkles, X } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile, currentUser } from "@/mocks/users";
@@ -57,73 +57,65 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
 
   if (!matchedUser) return null;
 
-  const overlayBg = colors.isDark ? "rgba(12,12,16,0.94)" : "rgba(55,27,49,0.94)";
-  const subtitleColor = colors.isDark ? "rgba(248,245,242,0.82)" : "rgba(255,255,255,0.82)";
-  const avatarRingBg = colors.isDark ? "rgba(26,26,34,0.3)" : "rgba(0,0,0,0.2)";
-  const closeBtnBg = colors.isDark ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.14)";
-  const keepTextColor = colors.isDark ? "rgba(248,245,242,0.72)" : "rgba(255,255,255,0.72)";
+  const overlayBg = colors.isDark ? "rgba(8,8,12,0.88)" : "rgba(255,255,255,0.84)";
+  const panelBg = colors.isDark ? "rgba(24,24,32,0.92)" : "rgba(255,255,255,0.86)";
+  const subtitleColor = colors.isDark ? "rgba(248,245,242,0.74)" : "rgba(48,24,46,0.74)";
+  const keepTextColor = colors.isDark ? "rgba(248,245,242,0.68)" : "rgba(47,29,46,0.62)";
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
       <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
-        <LinearGradient colors={[overlayBg, colors.accent + "16", overlayBg]} style={styles.gradient} />
-        <View pointerEvents="none" style={styles.confettiLayer}>
-          <View style={[styles.confettiItem, styles.confettiTopLeft, { backgroundColor: colors.accent + "55" }]}>
-            <Sparkles size={16} color="#FFFFFF" />
-          </View>
-          <View style={[styles.confettiItem, styles.confettiTopRight, { backgroundColor: colors.primary + "55" }]}>
-            <PartyPopper size={16} color="#FFFFFF" />
-          </View>
-          <View style={[styles.confettiItem, styles.confettiMidLeft, { backgroundColor: colors.warning + "55" }]}>
-            <Heart size={15} color="#FFFFFF" fill="#FFFFFF" />
-          </View>
-          <View style={[styles.confettiItem, styles.confettiBottomRight, { backgroundColor: colors.accent + "40" }]}>
-            <Sparkles size={14} color="#FFFFFF" />
-          </View>
-        </View>
+        <LinearGradient colors={[overlayBg, colors.accent + "10", overlayBg]} style={styles.gradient} />
 
-        <TouchableOpacity style={[styles.closeBtn, { backgroundColor: closeBtnBg }]} onPress={onClose} activeOpacity={0.7}>
-          <X size={22} color="#FFFFFF" />
-        </TouchableOpacity>
+        <View style={[styles.panel, { backgroundColor: panelBg, borderColor: colors.cardBorder, shadowColor: colors.shadowColor }]}>
+          <TouchableOpacity style={styles.closeBtn} onPress={onClose} activeOpacity={0.7}>
+            <X size={20} color={colors.foreground} />
+          </TouchableOpacity>
 
-        <View style={styles.content}>
+          <Animated.View style={[styles.heroWrap, { transform: [{ scale: scaleAnim }], opacity: scaleAnim }]}>
+            <View style={[styles.heroGlow, { backgroundColor: colors.accent + "18" }]} />
+            <LinearGradient colors={[colors.accent, colors.primary]} style={styles.heroIcon}>
+              <Sparkles size={30} color="#FFFFFF" />
+            </LinearGradient>
+            <View style={styles.heroLine} />
+          </Animated.View>
+
+          <Animated.View style={[styles.textSection, { transform: [{ scale: scaleAnim }], opacity: scaleAnim }]}>
+            <Text style={[styles.matchTitle, { color: colors.foreground }]}>It{"'s"} a Match!</Text>
+            <Text style={[styles.matchSubtitle, { color: subtitleColor }]}>You and {matchedUser.name.split(" ")[0]} liked each other. Start the conversation now.</Text>
+          </Animated.View>
+
           <View style={styles.avatarsRow}>
-            <View style={[styles.sparklePill, { backgroundColor: colors.accent + "22" }]}>
-              <Text style={[styles.sparklePillText, { color: colors.primaryButtonText }]}>✨ New connection</Text>
-            </View>
             <Animated.View style={[styles.avatarContainer, { transform: [{ translateX: avatar1Anim }] }]}>
-              <View style={[styles.avatarRing, { borderColor: colors.accent, backgroundColor: avatarRingBg }]}>
-                <Image source={{ uri: currentUser.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
+              <View style={[styles.avatarRing, { borderColor: colors.accent, backgroundColor: colors.isDark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.8)" }]}>
+                <Image source={{ uri: currentUser.avatar }} style={styles.avatar} contentFit="cover" />
               </View>
-              <Text style={styles.avatarName}>{currentUser.name.split(" ")[0]}</Text>
             </Animated.View>
 
             <Animated.View style={[styles.heartCircle, { transform: [{ scale: heartScale }], backgroundColor: colors.accent, shadowColor: colors.accent }]}>
-              <Heart size={24} color="#FFFFFF" fill="#FFFFFF" />
+              <Heart size={20} color="#FFFFFF" fill="#FFFFFF" />
             </Animated.View>
 
             <Animated.View style={[styles.avatarContainer, { transform: [{ translateX: avatar2Anim }] }]}>
-              <View style={[styles.avatarRing, { borderColor: colors.accent, backgroundColor: avatarRingBg }]}>
-                <Image source={{ uri: matchedUser.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
+              <View style={[styles.avatarRing, { borderColor: colors.primary, backgroundColor: colors.isDark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.8)" }]}>
+                <Image source={{ uri: matchedUser.avatar }} style={styles.avatar} contentFit="cover" />
               </View>
-              <Text style={styles.avatarName}>{matchedUser.name.split(" ")[0]}</Text>
             </Animated.View>
           </View>
 
-          <Animated.View style={[styles.textSection, { transform: [{ scale: scaleAnim }], opacity: scaleAnim }]}>
-            <Animated.View style={[styles.accentGlow, { opacity: Animated.add(glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.04] }), glowPulse.interpolate({ inputRange: [0, 1], outputRange: [0, 0.03] })), backgroundColor: colors.accent }]} />
-            <Text style={styles.matchTitle}>It{"'s"} a Match!</Text>
-            <Text style={[styles.matchSubtitle, { color: subtitleColor }]}>You and {matchedUser.name.split(" ")[0]} liked each other. Say hi and keep the moment going.</Text>
+          <View style={styles.nameRow}>
+            <Text style={[styles.avatarName, { color: colors.foreground }]}>{currentUser.name.split(" ")[0]}</Text>
+            <Text style={[styles.avatarName, { color: colors.foreground }]}>{matchedUser.name.split(" ")[0]}</Text>
+          </View>
 
-            <TouchableOpacity style={[styles.messageBtn, { backgroundColor: colors.primary }]} onPress={onMessage} activeOpacity={0.7}>
-              <MessageCircle size={18} color={colors.primaryButtonText} />
-              <Text style={[styles.messageBtnText, { color: colors.primaryButtonText }]}>Send a Message</Text>
-            </TouchableOpacity>
+          <TouchableOpacity style={[styles.messageBtn, { backgroundColor: colors.primary }]} onPress={onMessage} activeOpacity={0.7}>
+            <MessageCircle size={18} color={colors.primaryButtonText} />
+            <Text style={[styles.messageBtnText, { color: colors.primaryButtonText }]}>Send a Message</Text>
+          </TouchableOpacity>
 
-            <TouchableOpacity style={styles.keepBtn} onPress={onClose} activeOpacity={0.7}>
-              <Text style={[styles.keepBtnText, { color: keepTextColor }]}>Keep Swiping</Text>
-            </TouchableOpacity>
-          </Animated.View>
+          <TouchableOpacity style={styles.keepBtn} onPress={onClose} activeOpacity={0.7}>
+            <Text style={[styles.keepBtnText, { color: keepTextColor }]}>Keep Swiping</Text>
+          </TouchableOpacity>
         </View>
       </Animated.View>
     </Modal>
@@ -133,28 +125,24 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
 const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: "center", alignItems: "center" },
   gradient: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
-  confettiLayer: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
-  confettiItem: { position: "absolute", width: 36, height: 36, borderRadius: 18, justifyContent: "center", alignItems: "center", shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 12, elevation: 2 },
-  confettiTopLeft: { top: 92, left: 28, transform: [{ rotate: "-18deg" }] },
-  confettiTopRight: { top: 126, right: 30, transform: [{ rotate: "14deg" }] },
-  confettiMidLeft: { top: 340, left: 18, transform: [{ rotate: "-10deg" }] },
-  confettiBottomRight: { bottom: 154, right: 24, transform: [{ rotate: "18deg" }] },
-  closeBtn: { position: "absolute", top: 56, right: 20, width: 40, height: 40, borderRadius: 20, justifyContent: "center", alignItems: "center", zIndex: 10 },
-  content: { alignItems: "center", paddingHorizontal: 24, width: "100%" },
-  avatarsRow: { alignItems: "center", marginBottom: 24, width: "100%" },
-  sparklePill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, marginBottom: 18 },
-  sparklePillText: { fontSize: 12, fontWeight: "700" as const, letterSpacing: 0.2 },
+  panel: { width: "88%", maxWidth: 340, borderRadius: 34, borderWidth: 1, paddingVertical: 20, paddingHorizontal: 18, alignItems: "center", shadowOpacity: 0.18, shadowRadius: 20, elevation: 6 },
+  closeBtn: { position: "absolute", top: 12, right: 12, width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center", zIndex: 10 },
+  heroWrap: { alignItems: "center", marginTop: 14, marginBottom: 10, position: "relative" },
+  heroGlow: { position: "absolute", width: 98, height: 98, borderRadius: 49, opacity: 1 },
+  heroIcon: { width: 72, height: 72, borderRadius: 36, justifyContent: "center", alignItems: "center" },
+  heroLine: { width: 54, height: 1, backgroundColor: "rgba(255,255,255,0.22)", marginTop: 10 },
+  avatarsRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 14, marginBottom: 10, width: "100%" },
   avatarContainer: { alignItems: "center" },
-  avatarRing: { width: 108, height: 108, borderRadius: 54, borderWidth: 2.5, padding: 4 },
-  avatar: { width: "100%", height: "100%", borderRadius: 52 },
-  avatarName: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" as const, marginTop: 8 },
-  heartCircle: { width: 50, height: 50, borderRadius: 25, justifyContent: "center", alignItems: "center", marginVertical: 14, zIndex: 5, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4 },
+  avatarRing: { width: 80, height: 80, borderRadius: 40, borderWidth: 2, padding: 3 },
+  avatar: { width: "100%", height: "100%", borderRadius: 37 },
+  nameRow: { flexDirection: "row", justifyContent: "space-between", width: 176, marginBottom: 12 },
+  avatarName: { fontSize: 13, fontWeight: "700" as const },
+  heartCircle: { width: 42, height: 42, borderRadius: 21, justifyContent: "center", alignItems: "center", zIndex: 5, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 6, elevation: 3 },
   textSection: { alignItems: "center", position: "relative", width: "100%" },
-  accentGlow: { position: "absolute", width: 240, height: 240, borderRadius: 120, top: -88 },
-  matchTitle: { color: "#FFFFFF", fontSize: 34, fontWeight: "900" as const, letterSpacing: -0.8, marginBottom: 10, textAlign: "center" as const },
-  matchSubtitle: { fontSize: 16, lineHeight: 23, marginBottom: 28, textAlign: "center" as const, maxWidth: 280 },
-  messageBtn: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 34, paddingVertical: 16, borderRadius: 26, minWidth: 230, justifyContent: "center", marginBottom: 14 },
-  messageBtnText: { fontSize: 16, fontWeight: "800" as const, letterSpacing: 0.2 },
+  matchTitle: { fontSize: 31, fontWeight: "900" as const, letterSpacing: -0.8, marginBottom: 8, textAlign: "center" as const },
+  matchSubtitle: { fontSize: 15, lineHeight: 22, marginBottom: 14, textAlign: "center" as const, maxWidth: 260 },
+  messageBtn: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 30, paddingVertical: 15, borderRadius: 24, minWidth: 220, justifyContent: "center", marginBottom: 8 },
+  messageBtnText: { fontSize: 15, fontWeight: "800" as const, letterSpacing: 0.2 },
   keepBtn: { paddingHorizontal: 24, paddingVertical: 12 },
   keepBtnText: { fontSize: 14, fontWeight: "600" as const },
 });
