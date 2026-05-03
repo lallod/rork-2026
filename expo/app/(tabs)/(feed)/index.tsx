@@ -176,14 +176,14 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
 
   if (Platform.OS === "web") {
     return (
-      <View style={[s.customHeader, { paddingTop: paddingTop + 2, backgroundColor: colors.glass }]}>
+      <View style={[s.customHeader, { paddingTop: paddingTop, backgroundColor: colors.glass }]}>
         {content}
       </View>
     );
   }
 
   return (
-    <BlurView tint={colors.blurTint} intensity={60} style={[s.customHeader, { paddingTop: paddingTop + 2 }]}>
+    <BlurView tint={colors.blurTint} intensity={60} style={[s.customHeader, { paddingTop: paddingTop }]}>
       {content}
     </BlurView>
   );
@@ -256,7 +256,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 14,
-    paddingBottom: 6,
+    paddingBottom: 4,
     zIndex: 10,
   },
   headerLeft: { flexDirection: "row", alignItems: "baseline" },
@@ -294,15 +294,15 @@ const s = StyleSheet.create({
     alignItems: "center",
   },
   storiesContainer: { paddingTop: 0, paddingBottom: 0 },
-  storiesScroll: { paddingHorizontal: 12, paddingTop: 2 },
+  storiesScroll: { paddingHorizontal: 12, paddingTop: 0 },
   composer: {
     flexDirection: "row",
     alignItems: "center",
     marginHorizontal: 16,
-    marginBottom: 8,
+    marginBottom: 12,
     borderRadius: 20,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 10,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 10,
@@ -321,7 +321,7 @@ const s = StyleSheet.create({
     flexDirection: "row",
     paddingHorizontal: 16,
     gap: 8,
-    marginBottom: 6,
+    marginBottom: 10,
   },
   quickAction: {
     flex: 1,
