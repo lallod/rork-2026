@@ -174,6 +174,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 6,
     paddingBottom: 10,
+    alignItems: "baseline",
     zIndex: 10,
   },
   headerLeft: { flexDirection: "row", alignItems: "baseline", gap: 1 },
