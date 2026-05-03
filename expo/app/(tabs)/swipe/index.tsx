@@ -175,19 +175,19 @@ export default function SwipeScreen() {
           </View>
 
           <View style={[styles.actionBar, { bottom: actionBarBottom }]}>
-            <ActionBtn onPress={() => handleAction("rewind")} style={[styles.btnBase, { borderColor: colors.warning + "66", backgroundColor: colors.warning + "18" }]}>
+            <ActionBtn onPress={() => handleAction("rewind")} style={[styles.btnBase, { borderColor: colors.warning + "88", backgroundColor: colors.warning + "22", shadowColor: colors.warning, shadowOpacity: 0.38 }]}>
               <RotateCcw size={22} color={colors.warning} />
             </ActionBtn>
-            <ActionBtn onPress={() => handleAction("nope")} style={[styles.btnBase, { borderColor: colors.nope + "88", backgroundColor: colors.nope + "22" }]} large>
+            <ActionBtn onPress={() => handleAction("nope")} style={[styles.btnBase, { borderColor: colors.nope + "CC", backgroundColor: colors.nope + "28", shadowColor: colors.nope, shadowOpacity: 0.5 }]} large>
               <X size={28} color={colors.nope} />
             </ActionBtn>
-            <ActionBtn onPress={() => handleAction("superlike")} style={[styles.btnBase, { borderColor: colors.gold + "88", backgroundColor: colors.gold + "22" }]} large>
+            <ActionBtn onPress={() => handleAction("superlike")} style={[styles.btnBase, { borderColor: colors.gold + "CC", backgroundColor: colors.gold + "26", shadowColor: colors.gold, shadowOpacity: 0.5 }]} large>
               <Star size={26} color={colors.gold} fill={colors.gold} />
             </ActionBtn>
-            <ActionBtn onPress={() => handleAction("like")} style={[styles.btnBase, { borderColor: colors.primary, backgroundColor: colors.primary, shadowColor: colors.primary, shadowOpacity: 0.45 }]} large>
+            <ActionBtn onPress={() => handleAction("like")} style={[styles.btnBase, { borderColor: colors.primary, backgroundColor: colors.primary, shadowColor: colors.primary, shadowOpacity: 0.6 }]} large>
               <Heart size={28} color={colors.primaryButtonText} fill={colors.primaryButtonText} />
             </ActionBtn>
-            <ActionBtn onPress={() => {}} style={[styles.btnBase, { borderColor: colors.accent + "66", backgroundColor: colors.accent + "18" }]}>
+            <ActionBtn onPress={() => {}} style={[styles.btnBase, { borderColor: colors.accent + "88", backgroundColor: colors.accent + "22", shadowColor: colors.accent, shadowOpacity: 0.38 }]}>
               <MessageCircle size={22} color={colors.accent} />
             </ActionBtn>
           </View>
