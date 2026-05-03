@@ -176,14 +176,14 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
 
   if (Platform.OS === "web") {
     return (
-      <View style={[s.customHeader, { paddingTop: paddingTop - 24, backgroundColor: colors.glass }]}>
+      <View style={[s.customHeader, { paddingTop: paddingTop - 32, backgroundColor: colors.glass }]}>
         {content}
       </View>
     );
   }
 
   return (
-    <BlurView tint={colors.blurTint} intensity={60} style={[s.customHeader, { paddingTop: paddingTop - 24 }]}>
+    <BlurView tint={colors.blurTint} intensity={60} style={[s.customHeader, { paddingTop: paddingTop - 32 }]}>
       {content}
     </BlurView>
   );
@@ -256,7 +256,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 12,
-    paddingBottom: 4,
+    paddingBottom: 2,
     zIndex: 10,
   },
   headerLeft: { flexDirection: "row", alignItems: "center" },
