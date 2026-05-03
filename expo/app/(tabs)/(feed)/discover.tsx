@@ -14,9 +14,23 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { BlurView } from "expo-blur";
 import {
-  Search, X, Calendar, Flame, MapPin, Music, Utensils,
-  Camera as CameraIcon, Dumbbell, Palette, BookOpen, Newspaper,
-  Heart, Crown, Compass, Globe, BadgeInfo,
+  Search,
+  X,
+  Calendar,
+  Flame,
+  MapPin,
+  Music,
+  Utensils,
+  Camera as CameraIcon,
+  Dumbbell,
+  Palette,
+  BookOpen,
+  Newspaper,
+  Heart,
+  Crown,
+  Compass,
+  Globe,
+  BadgeInfo,
 } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -127,7 +141,7 @@ export default function DiscoverScreen() {
     return (
       <>
         <View style={styles.headerLeft}>
-          <View style={[styles.logoBadge, { backgroundColor: colors.primary + "1A" }]}> 
+          <View style={[styles.logoBadge, { backgroundColor: colors.primary + "1A" }]}>
             <Compass size={14} color={colors.primary} />
             <Text style={[styles.logoBadgeText, { color: colors.primary }]}>KurdLove</Text>
           </View>
@@ -190,7 +204,7 @@ export default function DiscoverScreen() {
                 activeOpacity={0.75}
                 onPress={() => tile.route ? router.push(tile.route as any) : undefined}
               >
-                <View style={[styles.navTileIcon, { backgroundColor: tile.bg }]}> 
+                <View style={[styles.navTileIcon, { backgroundColor: tile.bg }]}>
                   <tile.icon size={28} color={tile.color} />
                 </View>
                 <Text style={[styles.navTileLabel, { color: colors.foreground }]}>{tile.label}</Text>
@@ -277,7 +291,7 @@ export default function DiscoverScreen() {
           </View>
         </View>
 
-        <View style={[styles.premiumBanner, { backgroundColor: colors.warning + "14", borderColor: colors.warning + "33" }]}> 
+        <View style={[styles.premiumBanner, { backgroundColor: colors.warning + "14", borderColor: colors.warning + "33" }]}>
           <Crown size={20} color={colors.warning} />
           <View style={styles.premiumInfo}><Text style={[styles.premiumTitle, { color: colors.warning }]}>More matching power</Text><Text style={[styles.premiumDesc, { color: colors.mutedForeground }]}>Use backend-controlled filters for future monetization without app updates.</Text></View>
           <TouchableOpacity style={[styles.premiumBtn, { backgroundColor: colors.warning }]} activeOpacity={0.7} onPress={() => router.push("/premium")}><Text style={[styles.premiumBtnText, { color: colors.background }]}>Upgrade</Text></TouchableOpacity>
