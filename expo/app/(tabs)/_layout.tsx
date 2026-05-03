@@ -128,26 +128,26 @@ export default function TabLayout() {
           shadowOffset: { width: 0, height: -8 },
           shadowOpacity: 0.15,
           shadowRadius: 20,
-          height: 64,
-          paddingTop: 6,
-          paddingBottom: 6,
+          height: 58,
+          paddingTop: 4,
+          paddingBottom: 4,
         },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.mutedForeground,
         sceneStyle: { backgroundColor: colors.background },
         tabBarLabelStyle: {
-          fontSize: 10,
+          fontSize: 9,
           fontWeight: "600" as const,
-          marginTop: -4,
+          marginTop: -6,
           marginBottom: 0,
         },
       }}
     >
       <Tabs.Screen name="(feed)" options={{ title: "Feed", tabBarIcon: ({ color, size, focused }) => <AnimatedTabIcon IconComponent={Home} color={color} size={size} focused={focused} accentColor={colors.accent + "12"} primaryColor={colors.primary} /> }} />
       <Tabs.Screen name="swipe" options={{ title: "Swipe", tabBarIcon: ({ color, size, focused }) => <AnimatedTabIcon IconComponent={Heart} color={color} size={size} focused={focused} accentColor={colors.accent + "12"} primaryColor={colors.primary} /> }} />
-      <Tabs.Screen name="marketplace" options={{ title: "Marketplace", tabBarIcon: ({ color, size, focused }) => <AnimatedTabIcon IconComponent={ShoppingBag} color={color} size={size} focused={focused} accentColor={colors.accent + "12"} primaryColor={colors.primary} /> }} />
+      <Tabs.Screen name="marketplace" options={{ title: "Market", tabBarIcon: ({ color, size, focused }) => <AnimatedTabIcon IconComponent={ShoppingBag} color={color} size={size} focused={focused} accentColor={colors.accent + "12"} primaryColor={colors.primary} /> }} />
       <Tabs.Screen name="events" options={{ title: "Events", tabBarIcon: ({ color, size, focused }) => <AnimatedTabIcon IconComponent={Calendar} color={color} size={size} focused={focused} accentColor={colors.accent + "12"} primaryColor={colors.primary} /> }} />
-      <Tabs.Screen name="profile" options={{ title: "Profile", tabBarIcon: ({ color, size, focused }) => <AnimatedTabIcon IconComponent={User} color={color} size={size} focused={focused} accentColor={colors.accent + "12"} primaryColor={colors.primary} /> }} />
+      <Tabs.Screen name="profile" options={{ title: "Me", tabBarIcon: ({ color, size, focused }) => <AnimatedTabIcon IconComponent={User} color={color} size={size} focused={focused} accentColor={colors.accent + "12"} primaryColor={colors.primary} /> }} />
     </Tabs>
   );
 }
