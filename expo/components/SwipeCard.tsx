@@ -64,7 +64,7 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
         </View>
       )}
 
-      <View style={[styles.infoContainer, { paddingBottom: bottomOffset + 14 }]}>
+      <View style={[styles.infoContainer, { paddingBottom: bottomOffset - 18 }]}>
         {isNewMember && (
           <View style={[styles.newBadge, { backgroundColor: colors.primary + "0E", borderColor: colors.primary + "1A" }]}>
             <Text style={[styles.newBadgeText, { color: colors.primary }]}>New Member</Text>
@@ -125,19 +125,19 @@ const styles = StyleSheet.create({
   photoDot: { flex: 1, height: 3, borderRadius: 2 },
   photoDotActive: { backgroundColor: "rgba(76,25,76,0.95)" },
   photoDotInactive: { backgroundColor: "rgba(76,25,76,0.28)" },
-  infoContainer: { position: "absolute", bottom: 0, left: 0, right: 0, paddingHorizontal: 16, paddingTop: 12, zIndex: 6 },
+  infoContainer: { position: "absolute", bottom: 0, left: 0, right: 0, paddingHorizontal: 16, paddingTop: 10, zIndex: 6 },
   newBadge: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, alignSelf: "flex-start", marginBottom: 8 },
   newBadgeText: { fontSize: 10, fontWeight: "700" as const, letterSpacing: 0.3 },
   nameRow: { flexDirection: "row", alignItems: "center", marginBottom: 4, flexWrap: "wrap" },
   name: { color: "#2F1D2E", fontSize: 27, fontWeight: "800" as const, letterSpacing: -0.5, flexShrink: 1 },
   badge: { marginLeft: 6 },
-  bio: { color: "#2F1D2E", fontSize: 13, lineHeight: 18, marginBottom: 6 },
-  metaRow: { flexDirection: "row", alignItems: "center", marginBottom: 6, flexWrap: "wrap" },
+  bio: { color: "#2F1D2E", fontSize: 13, lineHeight: 18, marginBottom: 4 },
+  metaRow: { flexDirection: "row", alignItems: "center", marginBottom: 4, flexWrap: "wrap" },
   metaItem: { flexDirection: "row", alignItems: "center", gap: 5 },
   metaText: { color: "#6A5669", fontSize: 12, fontWeight: "500" as const },
   metaDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: "rgba(76,25,76,0.20)", marginHorizontal: 8 },
   onlineDot: { width: 8, height: 8, borderRadius: 4 },
-  interestRow: { flexDirection: "row", flexWrap: "wrap", gap: 5, marginBottom: 10 },
+  interestRow: { flexDirection: "row", flexWrap: "wrap", gap: 5, marginBottom: 0 },
   chip: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
   chipText: { fontSize: 11, fontWeight: "600" as const },
 });
