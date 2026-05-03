@@ -144,7 +144,7 @@ export default function UserProfileScreen() {
     }, 300);
   }, [canUseSwipeActions, source, userId]);
 
-  const isOwnProfile = profile?.id === 'me';
+  const isOwnProfile = profile?.id === "me";
   const showDatingTab = isOwnProfile || isFromSwipe;
 
   useEffect(() => {
