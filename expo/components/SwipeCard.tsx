@@ -110,19 +110,6 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
           )}
         </View>
 
-        {isTop && (
-          <TouchableOpacity
-            style={[styles.viewProfileBtn, { backgroundColor: colors.cardAlt, borderColor: colors.cardBorder }]}
-            activeOpacity={0.75}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "swipe" } });
-            }}
-          >
-            <ChevronUp size={14} color={colors.primary} />
-            <Text style={styles.viewProfileText}>View Full Profile</Text>
-          </TouchableOpacity>
-        )}
       </View>
     </Pressable>
   );
@@ -153,6 +140,4 @@ const styles = StyleSheet.create({
   interestRow: { flexDirection: "row", flexWrap: "wrap", gap: 5, marginBottom: 10 },
   chip: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
   chipText: { fontSize: 11, fontWeight: "600" as const },
-  viewProfileBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 18, paddingVertical: 8, paddingHorizontal: 16, borderWidth: 1, alignSelf: "center" },
-  viewProfileText: { color: "#2F1D2E", fontSize: 13, fontWeight: "600" as const },
 });
