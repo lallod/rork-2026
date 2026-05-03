@@ -237,7 +237,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 14,
     zIndex: 20,
-    height: ACTION_BAR_H,
+    height: ACTION_BAR_H - 18,
+    paddingVertical: 0,
   },
   btnSmall: {
     width: 50,
