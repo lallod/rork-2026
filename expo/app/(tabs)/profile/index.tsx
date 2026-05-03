@@ -162,7 +162,7 @@ export default function ProfileScreen() {
         </View>
 
         {isAdmin && (
-          <TouchableOpacity testID="profile-admin-overview-nav" style={[styles.adminCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/admin-dashboard")}>
+          <TouchableOpacity testID="profile-admin-overview-nav" style={[styles.adminCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/(tabs)/profile/settings")}>
             <View style={[styles.adminIconWrap, { backgroundColor: (dataSourceMode === "live" ? colors.success : colors.warning) + "18" }]}> 
               <ShieldCheck size={17} color={dataSourceMode === "live" ? colors.success : colors.warning} />
             </View>
