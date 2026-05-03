@@ -27,6 +27,7 @@ function ThemedStack() {
           headerShadowVisible: false,
         }}
       >
+        <Stack.Screen name="welcome" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="user-profile" options={{ headerShown: false }} />
         <Stack.Screen name="story-viewer" options={{ headerShown: false, animation: "fade" }} />

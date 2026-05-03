@@ -8,17 +8,20 @@ const ACCESS_STORAGE_KEY = 'kurdlove.app-access';
 interface AccessState {
   role: AppRole;
   dataSourceMode: DataSourceMode;
+  hasCompletedOnboarding: boolean;
   isAdmin: boolean;
   isSuperAdmin: boolean;
   availableRoles: { id: AppRole; label: string; description: string }[];
   setRole: (nextRole: AppRole) => void;
   setDataSourceMode: (nextMode: DataSourceMode) => void;
+  completeOnboarding: () => void;
   cycleAdminRole: () => void;
 }
 
 export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(() => {
   const [role, setRoleState] = useState<AppRole>('super_admin');
   const [dataSourceMode, setDataSourceModeState] = useState<DataSourceMode>('demo');
+  const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -27,9 +30,10 @@ export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(
       try {
         const raw = await AsyncStorage.getItem(ACCESS_STORAGE_KEY);
         if (!raw) return;
-        const parsed = JSON.parse(raw) as Partial<{ role: AppRole; dataSourceMode: DataSourceMode }>;
+        const parsed = JSON.parse(raw) as Partial<{ role: AppRole; dataSourceMode: DataSourceMode; hasCompletedOnboarding: boolean }>;
         if (parsed.role) setRoleState(parsed.role);
         if (parsed.dataSourceMode) setDataSourceModeState(parsed.dataSourceMode);
+        if (typeof parsed.hasCompletedOnboarding === "boolean") setHasCompletedOnboarding(parsed.hasCompletedOnboarding);
       } catch (error) {
         console.warn('[AppAccess] hydrate failed', error);
       } finally {
@@ -55,6 +59,10 @@ export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(
     setDataSourceModeState(nextMode);
   }, [dataSourceMode]);
 
+  const completeOnboarding = useCallback(() => {
+    setHasCompletedOnboarding(true);
+  }, []);
+
   const cycleAdminRole = useCallback(() => {
     const roleOrder: AppRole[] = ['member', 'editor', 'admin', 'super_admin'];
     const currentIndex = roleOrder.indexOf(role);
@@ -65,17 +73,19 @@ export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(
 
   useEffect(() => {
     if (!hydrated) return;
-    void AsyncStorage.setItem(ACCESS_STORAGE_KEY, JSON.stringify({ role, dataSourceMode }));
-  }, [dataSourceMode, hydrated, role]);
+    void AsyncStorage.setItem(ACCESS_STORAGE_KEY, JSON.stringify({ role, dataSourceMode, hasCompletedOnboarding }));
+  }, [dataSourceMode, hasCompletedOnboarding, hydrated, role]);
 
   return useMemo(() => ({
     role,
     dataSourceMode,
+    hasCompletedOnboarding,
     isAdmin,
     isSuperAdmin,
     availableRoles: ROLE_DEFINITIONS,
     setRole,
     setDataSourceMode,
+    completeOnboarding,
     cycleAdminRole,
-  }), [role, dataSourceMode, isAdmin, isSuperAdmin, setRole, setDataSourceMode, cycleAdminRole]);
+  }), [role, dataSourceMode, hasCompletedOnboarding, isAdmin, isSuperAdmin, setRole, setDataSourceMode, completeOnboarding, cycleAdminRole]);
 });
