@@ -176,14 +176,14 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
 
   if (Platform.OS === "web") {
     return (
-      <View style={[s.customHeader, { paddingTop: paddingTop + 4, backgroundColor: colors.glass }]}>
+      <View style={[s.customHeader, { paddingTop: paddingTop + 2, backgroundColor: colors.glass }]}>
         {content}
       </View>
     );
   }
 
   return (
-    <BlurView tint={colors.blurTint} intensity={60} style={[s.customHeader, { paddingTop: paddingTop + 4 }]}>
+    <BlurView tint={colors.blurTint} intensity={60} style={[s.customHeader, { paddingTop: paddingTop + 2 }]}>
       {content}
     </BlurView>
   );
@@ -256,7 +256,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingBottom: 0,
+    paddingBottom: 6,
     zIndex: 10,
   },
   headerLeft: { flexDirection: "row", alignItems: "baseline" },
@@ -294,26 +294,26 @@ const s = StyleSheet.create({
     alignItems: "center",
   },
   storiesContainer: { paddingTop: 0, paddingBottom: 0 },
-  storiesScroll: { paddingHorizontal: 16 },
+  storiesScroll: { paddingHorizontal: 12, paddingTop: 2 },
   composer: {
     flexDirection: "row",
     alignItems: "center",
     marginHorizontal: 16,
-    marginBottom: 4,
-    borderRadius: 24,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    marginBottom: 8,
+    borderRadius: 22,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 10,
     elevation: 2,
   },
-  composerAvatar: { width: 34, height: 34, borderRadius: 17 },
-  composerPlaceholder: { flex: 1, fontSize: 14, marginLeft: 10 },
+  composerAvatar: { width: 30, height: 30, borderRadius: 15 },
+  composerPlaceholder: { flex: 1, fontSize: 13, marginLeft: 8 },
   composerButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -321,16 +321,16 @@ const s = StyleSheet.create({
     flexDirection: "row",
     paddingHorizontal: 16,
     gap: 8,
-    marginBottom: 4,
+    marginBottom: 8,
   },
   quickAction: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    borderRadius: 16,
+    borderRadius: 14,
     paddingHorizontal: 10,
-    paddingVertical: 8,
+    paddingVertical: 7,
     shadowColor: "rgba(76,25,76,0.06)",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 1,
@@ -346,10 +346,10 @@ const s = StyleSheet.create({
   },
   quickActionLabel: { fontSize: 12, fontWeight: "600" as const },
   feedList: { paddingBottom: 16 },
-  footerSection: { paddingHorizontal: 16, gap: 12 },
+  footerSection: { paddingHorizontal: 16, gap: 10 },
   sectionCard: {
-    borderRadius: 20,
-    padding: 16,
+    borderRadius: 18,
+    padding: 14,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 10,
@@ -359,14 +359,14 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    marginBottom: 12,
+    marginBottom: 10,
   },
   sectionTitle: { fontSize: 15, fontWeight: "700" as const },
   trendingItem: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 8,
+    paddingVertical: 7,
   },
   trendingLeft: { flex: 1 },
   trendingTag: { fontSize: 14, fontWeight: "600" as const },
@@ -380,7 +380,7 @@ const s = StyleSheet.create({
     paddingVertical: 3,
   },
   hotText: { fontSize: 10, fontWeight: "700" as const },
-  eventItem: { flexDirection: "row", alignItems: "center", paddingVertical: 8 },
+  eventItem: { flexDirection: "row", alignItems: "center", paddingVertical: 7 },
   eventDate: {
     width: 44,
     height: 44,
@@ -395,7 +395,7 @@ const s = StyleSheet.create({
   eventLocation: { fontSize: 11, marginTop: 1 },
   rsvpButton: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 7 },
   rsvpText: { fontSize: 12, fontWeight: "700" as const },
-  endMessage: { alignItems: "center", paddingVertical: 8 },
+  endMessage: { alignItems: "center", paddingVertical: 6 },
   endText: { fontSize: 15, fontWeight: "600" as const },
   endSubtext: { fontSize: 13, marginTop: 4 },
 });
