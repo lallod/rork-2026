@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Animated, Modal } from "react-native";
 import { Image } from "expo-image";
-import { Heart, MessageCircle, PartyPopper, Sparkles, X, Flame, Star, Zap } from "lucide-react-native";
+import { Heart, MessageCircle, Sparkles, X, Diamond, BadgeCheck, Wand2, Circle } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile, currentUser } from "@/mocks/users";
@@ -65,7 +65,7 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
   const panelBg = colors.isDark ? colors.cardAlt : colors.card;
   const subtitleColor = colors.textSecondary;
   const keepTextColor = colors.mutedForeground;
-  const confettiColors = [colors.primary, colors.accent, colors.gold, colors.success];
+  const confettiColors = [colors.primary, colors.accent, colors.primary + "88", colors.gold + "66"];
 
   return (
     <Modal visible transparent animationType="none" onRequestClose={onClose}>
@@ -116,12 +116,12 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
           </Animated.View>
 
           <View style={styles.iconRow}>
-            <View style={[styles.iconChip, { backgroundColor: colors.glassLight }]}><PartyPopper size={12} color={colors.accent} /></View>
+            <View style={[styles.iconChip, { backgroundColor: colors.glassLight }]}><Diamond size={12} color={colors.premiumPurple} /></View>
             <View style={[styles.iconChip, { backgroundColor: colors.secondary }]}><Heart size={12} color={colors.primary} /></View>
-            <View style={[styles.iconChip, { backgroundColor: colors.glassLight }]}><Sparkles size={12} color={colors.primary} /></View>
-            <View style={[styles.iconChip, { backgroundColor: colors.secondary }]}><Flame size={12} color={colors.gold} /></View>
-            <View style={[styles.iconChip, { backgroundColor: colors.glassLight }]}><Star size={12} color={colors.gold} fill={colors.gold} /></View>
-            <View style={[styles.iconChip, { backgroundColor: colors.secondary }]}><Zap size={12} color={colors.accent} /></View>
+            <View style={[styles.iconChip, { backgroundColor: colors.glassLight }]}><Sparkles size={12} color={colors.accent} /></View>
+            <View style={[styles.iconChip, { backgroundColor: colors.secondary }]}><BadgeCheck size={12} color={colors.gold} /></View>
+            <View style={[styles.iconChip, { backgroundColor: colors.glassLight }]}><Circle size={12} color={colors.premiumPurple} /></View>
+            <View style={[styles.iconChip, { backgroundColor: colors.secondary }]}><Wand2 size={12} color={colors.primary} /></View>
           </View>
 
           <View style={styles.avatarRow}>
@@ -150,12 +150,12 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
           </View>
 
           <View style={styles.likeHoldPanel}>
-            <View style={[styles.likeHoldIcon, { backgroundColor: colors.secondary }]}><PartyPopper size={12} color={colors.accent} /></View>
-            <View style={[styles.likeHoldIcon, { backgroundColor: colors.glassLight }]}><Heart size={12} color={colors.primary} fill={colors.primary} /></View>
-            <View style={[styles.likeHoldIcon, { backgroundColor: colors.secondary }]}><Sparkles size={12} color={colors.primary} /></View>
-            <View style={[styles.likeHoldIcon, { backgroundColor: colors.glassLight }]}><Flame size={12} color={colors.gold} /></View>
-            <View style={[styles.likeHoldIcon, { backgroundColor: colors.secondary }]}><Star size={12} color={colors.gold} fill={colors.gold} /></View>
-            <View style={[styles.likeHoldIcon, { backgroundColor: colors.glassLight }]}><Zap size={12} color={colors.accent} /></View>
+            <View style={[styles.likeHoldIcon, { backgroundColor: colors.glassLight }]}><Diamond size={12} color={colors.premiumPurple} /></View>
+            <View style={[styles.likeHoldIcon, { backgroundColor: colors.secondary }]}><Heart size={12} color={colors.primary} fill={colors.primary} /></View>
+            <View style={[styles.likeHoldIcon, { backgroundColor: colors.glassLight }]}><Sparkles size={12} color={colors.accent} /></View>
+            <View style={[styles.likeHoldIcon, { backgroundColor: colors.secondary }]}><BadgeCheck size={12} color={colors.gold} /></View>
+            <View style={[styles.likeHoldIcon, { backgroundColor: colors.glassLight }]}><Circle size={12} color={colors.premiumPurple} /></View>
+            <View style={[styles.likeHoldIcon, { backgroundColor: colors.secondary }]}><Wand2 size={12} color={colors.primary} /></View>
           </View>
 
           <TouchableOpacity style={[styles.messageBtn, { backgroundColor: colors.primary, shadowColor: colors.shadowColor }]} onPress={onMessage} activeOpacity={0.7}>
