@@ -10,7 +10,7 @@ import {
   Platform,
 } from "react-native";
 import { router } from "expo-router";
-import { Search, PenSquare, Flame, TrendingUp, Calendar, Compass } from "lucide-react-native";
+import { Search, PenSquare, Calendar, Compass } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -25,11 +25,27 @@ import { mockEvents } from "@/mocks/events";
 
 type FeedItem =
   | { type: "post"; id: string; post: Post }
-  | { type: "event"; id: string; event: (typeof mockEvents)[number] };
+  | { type: "event"; id: string; event: (typeof mockEvents)[number] }
+  | {
+      type: "market";
+      id: string;
+      market: {
+        title: string;
+        image: string;
+        price: string;
+        sellerId: string;
+      };
+    };
 
 const currentCountry = "Iraq";
 const currentCity = "Erbil";
 const currentInterests = ["music", "culture", "architecture", "food", "heritage"];
+
+const MARKET_ITEMS = [
+  { title: "Handmade Kurdish rug", image: "https://images.unsplash.com/photo-1541123356219-284ebe98ae3b?w=800&h=600&fit=crop", price: "$120", sellerId: "2" },
+  { title: "Ceramic tea set", image: "https://images.unsplash.com/photo-1517705008128-361805f42e86?w=800&h=600&fit=crop", price: "$38", sellerId: "5" },
+  { title: "Vintage camera bag", image: "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=800&h=600&fit=crop", price: "$55", sellerId: "4" },
+];
 
 function StoriesRow() {
   return (
@@ -69,18 +85,6 @@ function ComposerShortcut({ colors }: { colors: ThemeColors }) {
         <PenSquare size={16} color={colors.primaryButtonText} />
       </View>
     </TouchableOpacity>
-  );
-}
-
-function MomentumCard({ colors }: { colors: ThemeColors }) {
-  return (
-    <View style={[s.sectionCard, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}>
-      <View style={s.sectionHeader}>
-        <Flame size={15} color={colors.accent} />
-        <Text style={[s.sectionTitle, { color: colors.foreground }]}>Why this feed</Text>
-      </View>
-      <Text style={[s.momentumText, { color: colors.mutedForeground }]}>Local people first, then mutuals and shared interests. Event cards are woven in near the top of the queue.</Text>
-    </View>
   );
 }
 
@@ -134,7 +138,12 @@ export default function FeedScreen() {
   const { colors } = useTheme();
   const feedItems = useMemo<FeedItem[]>(() => {
     const posts = [...mockPosts].sort((a, b) => {
-      const score = (post: Post) => (post.country === currentCountry ? 30 : 0) + (post.city === currentCity ? 10 : 0) + (post.relationship === "local" ? 20 : post.relationship === "mutual" ? 12 : 6) + post.mutualFollowers;
+      const score = (post: Post) =>
+        (post.country === currentCountry ? 30 : 0) +
+        (post.city === currentCity ? 10 : 0) +
+        (post.relationship === "local" ? 20 : post.relationship === "mutual" ? 12 : 6) +
+        post.mutualFollowers +
+        post.sharedInterests.filter((interest) => currentInterests.includes(interest)).length * 5;
       return score(b) - score(a);
     });
     const events = [...mockEvents].sort((a, b) => {
@@ -145,9 +154,13 @@ export default function FeedScreen() {
     const base: FeedItem[] = [];
     posts.forEach((post, index) => {
       base.push({ type: "post", id: post.id, post });
-      if (index === 0 || index === 2) {
+      if (index === 1 || index === 3) {
         const event = events.shift();
         if (event) base.push({ type: "event", id: `event-${event.id}-${index}`, event });
+      }
+      if (index === 2) {
+        const market = MARKET_ITEMS[index % MARKET_ITEMS.length];
+        base.push({ type: "market", id: `market-${market.title}-${index}`, market });
       }
     });
     return Array.from({ length: Math.max(page, 1) }, (_, round) =>
@@ -170,22 +183,37 @@ export default function FeedScreen() {
 
   const renderItem = useCallback(({ item, index }: { item: FeedItem; index: number }) => {
     if (item.type === "event") {
-      const event = item.event;
-      const isSoon = event.city === currentCity;
       return (
-        <View style={[s.inlineEventCard, { backgroundColor: colors.card, borderColor: colors.cardBorder, shadowColor: colors.shadowColor }]}>
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() => router.push("/events")}
+          style={[s.inlineEventCard, { backgroundColor: colors.card, borderColor: colors.cardBorder, shadowColor: colors.shadowColor }]}
+        >
           <View style={[s.inlineEventThumbWrap, { backgroundColor: colors.secondary }]}>
-            <Image source={{ uri: event.cover }} style={s.inlineEventThumb} contentFit="cover" transition={200} />
+            <Image source={{ uri: item.event.cover }} style={s.inlineEventThumb} contentFit="cover" transition={200} />
           </View>
           <View style={s.inlineEventBody}>
-            <View style={s.inlineEventMetaRow}>
-              <Calendar size={12} color={colors.warning} />
-              <Text style={[s.inlineEventMeta, { color: colors.warning }]}>{isSoon ? "Nearby event soon" : "Next event in your network"}</Text>
-            </View>
-            <Text style={[s.inlineEventTitle, { color: colors.foreground }]} numberOfLines={1}>{event.title}</Text>
-            <Text style={[s.inlineEventSubtext, { color: colors.mutedForeground }]} numberOfLines={1}>{event.city} · {event.date} · {event.time}</Text>
+            <Text style={[s.inlineEventTitle, { color: colors.foreground }]} numberOfLines={1}>{item.event.title}</Text>
+            <Text style={[s.inlineEventSubtext, { color: colors.mutedForeground }]} numberOfLines={1}>{item.event.date} · {item.event.location}</Text>
           </View>
-        </View>
+        </TouchableOpacity>
+      );
+    }
+    if (item.type === "market") {
+      return (
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() => router.push({ pathname: "/user-profile", params: { userId: item.market.sellerId, source: "feed" } })}
+          style={[s.inlineMarketCard, { backgroundColor: colors.card, borderColor: colors.cardBorder, shadowColor: colors.shadowColor }]}
+        >
+          <View style={[s.inlineEventThumbWrap, { backgroundColor: colors.secondary }]}>
+            <Image source={{ uri: item.market.image }} style={s.inlineEventThumb} contentFit="cover" transition={200} />
+          </View>
+          <View style={s.inlineEventBody}>
+            <Text style={[s.inlineEventTitle, { color: colors.foreground }]} numberOfLines={1}>{item.market.title}</Text>
+            <Text style={[s.inlineEventSubtext, { color: colors.mutedForeground }]} numberOfLines={1}>{item.market.price}</Text>
+          </View>
+        </TouchableOpacity>
       );
     }
     return <PostCard post={item.post} index={index} />;
@@ -197,7 +225,6 @@ export default function FeedScreen() {
     <View>
       <StoriesRow />
       <ComposerShortcut colors={colors} />
-      <MomentumCard colors={colors} />
     </View>
   ), [colors]);
 
@@ -313,8 +340,19 @@ const s = StyleSheet.create({
     marginBottom: 10,
   },
   sectionTitle: { fontSize: 15, fontWeight: "700" as const },
-  momentumText: { fontSize: 12, lineHeight: 17 },
   inlineEventCard: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+    borderRadius: 18,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: "hidden",
+    flexDirection: "row",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  inlineMarketCard: {
     marginHorizontal: 16,
     marginBottom: 12,
     borderRadius: 18,
@@ -329,8 +367,6 @@ const s = StyleSheet.create({
   inlineEventThumbWrap: { width: 96, minHeight: 96 },
   inlineEventThumb: { width: "100%", height: "100%" },
   inlineEventBody: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, justifyContent: "center" },
-  inlineEventMetaRow: { flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 4 },
-  inlineEventMeta: { fontSize: 11, fontWeight: "700" as const },
   inlineEventTitle: { fontSize: 14, fontWeight: "700" as const, marginBottom: 3 },
   inlineEventSubtext: { fontSize: 11 },
 });
