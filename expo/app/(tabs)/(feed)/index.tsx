@@ -10,7 +10,7 @@ import {
   Platform,
 } from "react-native";
 import { router } from "expo-router";
-import { Search, PenSquare, Calendar, Compass } from "lucide-react-native";
+import { Search, PenSquare, Bell } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -100,19 +100,20 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
           <TouchableOpacity style={[s.feedTabActive, { backgroundColor: colors.primary }]} activeOpacity={0.7}>
             <Text style={[s.feedTabTextActive, { color: colors.primaryButtonText }]}>Feed</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            style={s.feedTab}
-            activeOpacity={0.7}
-            onPress={() => router.push("/(tabs)/(feed)/discover")}
-          >
-            <Compass size={13} color={colors.mutedForeground} />
-            <Text style={[s.feedTabText, { color: colors.mutedForeground }]}>Discover</Text>
+          <TouchableOpacity style={s.feedTab} activeOpacity={0.7} onPress={() => router.push("/swipe")}>
+            <Text style={[s.feedTabText, { color: colors.mutedForeground }]}>Swipe</Text>
           </TouchableOpacity>
         </View>
       </View>
-      <TouchableOpacity style={[s.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7}>
-        <Search size={18} color={colors.primary} />
-      </TouchableOpacity>
+      <View style={s.headerActions}>
+        <TouchableOpacity style={[s.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/search")}>
+          <Search size={18} color={colors.primary} />
+        </TouchableOpacity>
+        <TouchableOpacity style={[s.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/notifications")}>
+          <Bell size={18} color={colors.primary} />
+          <View style={[s.alertDot, { backgroundColor: colors.accent }]} />
+        </TouchableOpacity>
+      </View>
     </>
   );
 
@@ -266,6 +267,7 @@ const s = StyleSheet.create({
   },
   headerLeft: { flexDirection: "row", alignItems: "center" },
   headerCenter: { flex: 1, alignItems: "center", marginHorizontal: 6 },
+  headerActions: { flexDirection: "row", gap: 8 },
   feedTabsWrap: {
     flexDirection: "row",
     borderRadius: 18,
@@ -297,6 +299,15 @@ const s = StyleSheet.create({
     borderRadius: 17,
     justifyContent: "center",
     alignItems: "center",
+    position: "relative",
+  },
+  alertDot: {
+    position: "absolute",
+    top: 7,
+    right: 7,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
   },
   storiesContainer: { paddingTop: 8, paddingBottom: 0 },
   storiesScroll: { paddingHorizontal: 12, paddingTop: 0, marginTop: 0 },

@@ -191,7 +191,7 @@ export default function SwipeFiltersScreen() {
             <Hash size={16} color={colors.accent} />
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Matching rules</Text>
           </View>
-          <Text style={[styles.helperText, { color: colors.mutedForeground }]}>Choose which profile traits should be emphasized while discovering people.</Text>
+          <Text style={[styles.helperText, { color: colors.mutedForeground }]}>Choose which profile traits should be emphasized.</Text>
         </View>
 
         <View style={[styles.toggleSection, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}> 
@@ -232,7 +232,7 @@ export default function SwipeFiltersScreen() {
           <Text style={[styles.helperText, { color: colors.mutedForeground }]}>Showing {filteredProfiles.length} matching profiles.</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.previewRow}>
             {filteredProfiles.slice(0, 6).map((profile) => (
-              <TouchableOpacity key={profile.id} style={[styles.previewCard, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]} activeOpacity={0.85} onPress={() => router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "discover" } })}>
+              <TouchableOpacity key={profile.id} style={[styles.previewCard, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]} activeOpacity={0.85} onPress={() => router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "swipe" } })}>
                 <Text style={[styles.previewName, { color: colors.foreground }]} numberOfLines={1}>{profile.name}, {profile.age}</Text>
                 <Text style={[styles.previewMeta, { color: colors.mutedForeground }]} numberOfLines={1}>{profile.location}</Text>
                 <Text style={[styles.previewMeta, { color: colors.mutedForeground }]} numberOfLines={1}>{profile.distance} · {profile.interests.slice(0, 2).join(" · ")}</Text>
