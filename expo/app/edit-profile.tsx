@@ -12,7 +12,7 @@ const ALL_INTERESTS = ["Poetry", "Hiking", "Photography", "Cooking", "Music", "T
 export default function EditProfileScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const topInset = Platform.OS === "web" ? 67 : insets.top;
+  const topInset = insets.top;
   const { currentUser, updateCurrentUser } = useAppData();
   const [name, setName] = useState(currentUser.name);
   const [bio, setBio] = useState(currentUser.bio);

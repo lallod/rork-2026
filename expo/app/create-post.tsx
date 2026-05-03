@@ -23,7 +23,7 @@ const MOODS = [
 export default function CreatePostScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const topInset = Platform.OS === "web" ? 67 : insets.top;
+  const topInset = insets.top;
   const { currentUser } = useAppData();
   const [content, setContent] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);

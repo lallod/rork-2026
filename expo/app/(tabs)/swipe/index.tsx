@@ -1,41 +1,41 @@
 import React, { useState, useRef, useCallback } from "react";
 import {
-  View, Text, StyleSheet, TouchableOpacity, Animated, PanResponder, Dimensions, Platform,
+  View, Text, StyleSheet, TouchableOpacity, Animated, PanResponder, Dimensions, Platform, StatusBar,
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
-import { X, Heart, Star, RotateCcw, Zap, SlidersHorizontal, Crown } from "lucide-react-native";
+import { X, Heart, Star, RotateCcw, Zap, SlidersHorizontal, MessageCircle } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile } from "@/mocks/users";
 import { useAppData } from "@/contexts/AppDataContext";
 import SwipeCard from "@/components/SwipeCard";
 import MatchOverlay from "@/components/MatchOverlay";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.25;
-
-const DAILY_LIMITS = { likes: { used: 7, max: 10 }, superlikes: { used: 1, max: 3 }, boosts: { used: 0, max: 1 } };
-
-const HEADER_HEIGHT = 52;
-const ACTION_BAR_HEIGHT = 80;
 const TAB_BAR_HEIGHT = Platform.OS === "web" ? 84 : 0;
+const ACTION_BAR_H = 88;
 
-function AnimatedActionButton({ onPress, style, children, large = false }: { onPress: () => void; style: object; children: React.ReactNode; large?: boolean }) {
-  const scaleAnim = useRef(new Animated.Value(1)).current;
-  const handlePress = useCallback(() => {
+function ActionBtn({ onPress, style, children, large = false }: {
+  onPress: () => void; style?: object; children: React.ReactNode; large?: boolean;
+}) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const handle = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     Animated.sequence([
-      Animated.timing(scaleAnim, { toValue: 0.88, duration: 80, useNativeDriver: true }),
-      Animated.spring(scaleAnim, { toValue: 1, speed: 18, bounciness: 10, useNativeDriver: true }),
+      Animated.timing(scale, { toValue: 0.85, duration: 70, useNativeDriver: true }),
+      Animated.spring(scale, { toValue: 1, speed: 20, bounciness: 12, useNativeDriver: true }),
     ]).start();
     onPress();
-  }, [onPress, scaleAnim]);
-
+  }, [onPress, scale]);
   return (
-    <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-      <TouchableOpacity style={[large ? styles.actionLarge : styles.actionSmall, style]} onPress={handlePress} activeOpacity={0.7}>
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <TouchableOpacity
+        style={[large ? styles.btnLarge : styles.btnSmall, style]}
+        onPress={handle}
+        activeOpacity={0.8}
+      >
         {children}
       </TouchableOpacity>
     </Animated.View>
@@ -44,6 +44,7 @@ function AnimatedActionButton({ onPress, style, children, large = false }: { onP
 
 export default function SwipeScreen() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [activeTab, setActiveTab] = useState<"foryou" | "doubledate">("foryou");
   const [showMatch, setShowMatch] = useState(false);
   const [matchedProfile, setMatchedProfile] = useState<UserProfile | null>(null);
   const position = useRef(new Animated.ValueXY()).current;
@@ -51,17 +52,25 @@ export default function SwipeScreen() {
   const { colors } = useTheme();
   const { profiles: mockProfiles } = useAppData();
 
-  const topInset = Platform.OS === "web" ? 67 : insets.top;
-  const bottomInset = Platform.OS === "web" ? TAB_BAR_HEIGHT : insets.bottom;
+  const topInset = Platform.OS === "web" ? (insets.top || 0) : insets.top;
+  const bottomInset = Platform.OS === "web" ? TAB_BAR_HEIGHT : (insets.bottom + 49);
 
-  const rotate = position.x.interpolate({ inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH], outputRange: ["-10deg", "0deg", "10deg"], extrapolate: "clamp" });
+  const rotate = position.x.interpolate({
+    inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH],
+    outputRange: ["-10deg", "0deg", "10deg"],
+    extrapolate: "clamp",
+  });
   const likeOpacity = position.x.interpolate({ inputRange: [0, SCREEN_WIDTH * 0.15], outputRange: [0, 1], extrapolate: "clamp" });
   const nopeOpacity = position.x.interpolate({ inputRange: [-SCREEN_WIDTH * 0.15, 0], outputRange: [1, 0], extrapolate: "clamp" });
-  const nextCardScale = position.x.interpolate({ inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH], outputRange: [1, 0.95, 1], extrapolate: "clamp" });
-  const nextCardOpacity = position.x.interpolate({ inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH], outputRange: [1, 0.7, 1], extrapolate: "clamp" });
+  const nextScale = position.x.interpolate({ inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH], outputRange: [1, 0.94, 1], extrapolate: "clamp" });
+  const nextOpacity = position.x.interpolate({ inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH], outputRange: [1, 0.6, 1], extrapolate: "clamp" });
 
   const swipeCard = useCallback((direction: "left" | "right" | "up") => {
-    const toValue = direction === "left" ? { x: -SCREEN_WIDTH * 1.5, y: 0 } : direction === "right" ? { x: SCREEN_WIDTH * 1.5, y: 0 } : { x: 0, y: -SCREEN_WIDTH * 1.5 };
+    const toValue = direction === "left"
+      ? { x: -SCREEN_WIDTH * 1.5, y: 0 }
+      : direction === "right"
+        ? { x: SCREEN_WIDTH * 1.5, y: 0 }
+        : { x: 0, y: -SCREEN_HEIGHT };
     const currentProfile = mockProfiles[currentIndex];
     Animated.spring(position, { toValue, useNativeDriver: true, speed: 20, bounciness: 0 }).start(() => {
       setCurrentIndex((prev) => prev + 1);
@@ -97,122 +106,246 @@ export default function SwipeScreen() {
   const nextProfile = mockProfiles[currentIndex + 1];
   const hasProfiles = currentIndex < mockProfiles.length;
 
-  const headerContent = (
-    <>
-      <View style={styles.headerLeft}>
-        <View style={[styles.brandDot, { backgroundColor: colors.accent + "1F" }]}>
-          <Heart size={16} color={colors.accent} fill={colors.accent} />
-        </View>
-      </View>
-      <View style={styles.limitsRow}>
-        <View style={styles.limitItem}><Heart size={13} color={colors.accent} /><Text style={[styles.limitText, { color: colors.mutedForeground }]}>{DAILY_LIMITS.likes.used}/{DAILY_LIMITS.likes.max}</Text></View>
-        <View style={styles.limitItem}><Star size={13} color={colors.gold} /><Text style={[styles.limitText, { color: colors.mutedForeground }]}>{DAILY_LIMITS.superlikes.used}/{DAILY_LIMITS.superlikes.max}</Text></View>
-      </View>
-      <View style={styles.headerRight}>
-        <TouchableOpacity style={[styles.premiumPill, { backgroundColor: colors.accent + "18" }]} activeOpacity={0.7} onPress={() => router.push("/premium")}>
-          <Crown size={12} color={colors.accent} /><Text style={[styles.premiumText, { color: colors.accent }]}>Premium</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={[styles.filterButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/swipe-filters")}>
-          <SlidersHorizontal size={17} color={colors.primary} />
-        </TouchableOpacity>
-      </View>
-    </>
-  );
+  const actionBarBottom = bottomInset + 12;
+  const cardInfoBottomOffset = actionBarBottom + ACTION_BAR_H + 8;
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      {Platform.OS === "web" ? (
-        <View style={[styles.customHeader, { paddingTop: topInset, backgroundColor: colors.glass }]}>{headerContent}</View>
-      ) : (
-        <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: insets.top + 4 }]}>{headerContent}</BlurView>
-      )}
+    <View style={styles.screen}>
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
-      <View style={styles.cardContainer}>
-        {!hasProfiles ? (
-          <View style={styles.emptyState}>
-            <View style={[styles.emptyIconWrap, { backgroundColor: colors.accent + "14" }]}><Heart size={36} color={colors.accent} /></View>
-            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No more profiles</Text>
-            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Try expanding your search radius or adjusting filters</Text>
-            <TouchableOpacity style={[styles.adjustButton, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/swipe-filters")}>
-              <SlidersHorizontal size={16} color={colors.primaryButtonText} /><Text style={[styles.adjustButtonText, { color: colors.primaryButtonText }]}>Adjust Filters</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <>
-            {nextProfile && <Animated.View style={[styles.cardWrapper, { transform: [{ scale: nextCardScale }], opacity: nextCardOpacity }]}><SwipeCard profile={nextProfile} /></Animated.View>}
-            {currentProfile && (
-              <Animated.View style={[styles.cardWrapper, { transform: [{ translateX: position.x }, { translateY: position.y }, { rotate }] }]} {...panResponder.panHandlers}>
-                <SwipeCard profile={currentProfile} isTop />
-                <Animated.View style={[styles.stamp, styles.stampLike, { opacity: likeOpacity, borderColor: colors.accent }]}><Text style={[styles.stampLikeText, { color: colors.accent }]}>LIKE</Text></Animated.View>
-                <Animated.View style={[styles.stamp, styles.stampNope, { opacity: nopeOpacity, borderColor: colors.nope }]}><Text style={[styles.stampNopeText, { color: colors.nope }]}>NOPE</Text></Animated.View>
+      {hasProfiles ? (
+        <>
+          {nextProfile && (
+            <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ scale: nextScale }], opacity: nextOpacity }]}>
+              <SwipeCard profile={nextProfile} bottomOffset={cardInfoBottomOffset} />
+            </Animated.View>
+          )}
+          {currentProfile && (
+            <Animated.View
+              style={[StyleSheet.absoluteFill, { transform: [{ translateX: position.x }, { translateY: position.y }, { rotate }] }]}
+              {...panResponder.panHandlers}
+            >
+              <SwipeCard profile={currentProfile} isTop bottomOffset={cardInfoBottomOffset} />
+              <Animated.View style={[styles.stamp, styles.stampLike, { opacity: likeOpacity }]}>
+                <Text style={styles.stampLikeText}>LIKE</Text>
               </Animated.View>
-            )}
-          </>
-        )}
-      </View>
-
-      <MatchOverlay visible={showMatch} matchedUser={matchedProfile} onClose={() => setShowMatch(false)} onMessage={() => { setShowMatch(false); if (matchedProfile) router.push({ pathname: "/messages/chat", params: { userId: matchedProfile.id, userName: matchedProfile.name } }); }} />
-
-      {hasProfiles && (
-        <View style={[styles.actionBar, { paddingBottom: bottomInset + 12 }]} testID="swipe-action-bar">
-          <AnimatedActionButton onPress={() => handleAction("rewind")} style={[styles.actionRewindStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}><RotateCcw size={20} color={colors.warning} /></AnimatedActionButton>
-          <AnimatedActionButton onPress={() => handleAction("nope")} style={[styles.actionNopeStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]} large><X size={26} color={colors.nope} /></AnimatedActionButton>
-          <AnimatedActionButton onPress={() => handleAction("superlike")} style={[styles.actionSuperlikeStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]} large><Star size={24} color={colors.gold} /></AnimatedActionButton>
-          <AnimatedActionButton onPress={() => handleAction("like")} style={[styles.actionLikeStyle, { backgroundColor: colors.primary, shadowColor: colors.primary }]} large><Heart size={26} color="#FFFFFF" fill="#FFFFFF" /></AnimatedActionButton>
-          <AnimatedActionButton onPress={() => handleAction("boost")} style={[styles.actionBoostStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}><Zap size={20} color={colors.accent} /></AnimatedActionButton>
+              <Animated.View style={[styles.stamp, styles.stampNope, { opacity: nopeOpacity }]}>
+                <Text style={styles.stampNopeText}>NOPE</Text>
+              </Animated.View>
+            </Animated.View>
+          )}
+        </>
+      ) : (
+        <View style={[styles.emptyState, { backgroundColor: colors.background }]}>
+          <View style={[styles.emptyIconWrap, { backgroundColor: colors.accent + "14" }]}>
+            <Heart size={36} color={colors.accent} />
+          </View>
+          <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No more profiles</Text>
+          <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>
+            Try expanding your search radius or adjusting filters
+          </Text>
+          <TouchableOpacity
+            style={[styles.adjustButton, { backgroundColor: colors.primary }]}
+            activeOpacity={0.7}
+            onPress={() => router.push("/swipe-filters")}
+          >
+            <SlidersHorizontal size={16} color="#fff" />
+            <Text style={styles.adjustButtonText}>Adjust Filters</Text>
+          </TouchableOpacity>
         </View>
       )}
+
+      {hasProfiles && (
+        <>
+          <View style={[styles.topOverlay, { paddingTop: topInset + 10 }]}>
+            <TouchableOpacity
+              style={styles.glassBtn}
+              activeOpacity={0.8}
+              onPress={() => router.push("/swipe-filters")}
+            >
+              <SlidersHorizontal size={18} color="#fff" />
+            </TouchableOpacity>
+
+            <View style={styles.tabPill}>
+              <TouchableOpacity
+                style={[styles.tabItem, activeTab === "foryou" && styles.tabItemActive]}
+                onPress={() => setActiveTab("foryou")}
+                activeOpacity={0.8}
+              >
+                <Text style={[styles.tabText, activeTab === "foryou" && styles.tabTextActive]}>For You</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.tabItem, activeTab === "doubledate" && styles.tabItemActive]}
+                onPress={() => setActiveTab("doubledate")}
+                activeOpacity={0.8}
+              >
+                <Text style={[styles.tabText, activeTab === "doubledate" && styles.tabTextActive]}>Double Date</Text>
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity
+              style={styles.glassBtn}
+              activeOpacity={0.8}
+              onPress={() => router.push("/premium")}
+            >
+              <Zap size={18} color="#FFD700" />
+            </TouchableOpacity>
+          </View>
+
+          <View style={[styles.actionBar, { bottom: actionBarBottom }]}>
+            <ActionBtn onPress={() => handleAction("rewind")} style={styles.btnRewind}>
+              <RotateCcw size={22} color="#F59E0B" />
+            </ActionBtn>
+            <ActionBtn onPress={() => handleAction("nope")} style={styles.btnNope} large>
+              <X size={28} color="#EF4444" />
+            </ActionBtn>
+            <ActionBtn onPress={() => handleAction("superlike")} style={styles.btnSuper} large>
+              <Star size={26} color="#FFD700" fill="#FFD700" />
+            </ActionBtn>
+            <ActionBtn onPress={() => handleAction("like")} style={styles.btnLike} large>
+              <Heart size={28} color="#fff" fill="#fff" />
+            </ActionBtn>
+            <ActionBtn onPress={() => {}} style={styles.btnMessage}>
+              <MessageCircle size={22} color="#8B5CF6" />
+            </ActionBtn>
+          </View>
+        </>
+      )}
+
+      <MatchOverlay
+        visible={showMatch}
+        matchedUser={matchedProfile}
+        onClose={() => setShowMatch(false)}
+        onMessage={() => {
+          setShowMatch(false);
+          if (matchedProfile) router.push({ pathname: "/messages/chat", params: { userId: matchedProfile.id, userName: matchedProfile.name } });
+        }}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  customHeader: {
+  screen: { flex: 1, backgroundColor: "#000" },
+
+  topOverlay: {
+    position: "absolute",
+    top: 0, left: 0, right: 0,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingBottom: 10,
-    height: Platform.OS === "web" ? 67 + HEADER_HEIGHT : undefined,
-    zIndex: 10,
+    paddingHorizontal: 20,
+    paddingBottom: 12,
+    zIndex: 20,
   },
-  headerLeft: { flexDirection: "row", alignItems: "center", gap: 6 },
-  brandDot: { width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center" },
-  headerRight: { flexDirection: "row", alignItems: "center", gap: 8 },
-  limitsRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  limitItem: { flexDirection: "row", alignItems: "center", gap: 3 },
-  limitText: { fontSize: 11, fontWeight: "600" as const },
-  premiumPill: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5 },
-  premiumText: { fontSize: 11, fontWeight: "700" as const },
-  filterButton: { width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center" },
-  cardContainer: { flex: 1, alignItems: "center", paddingHorizontal: 10, paddingTop: 6, paddingBottom: 4 },
-  cardWrapper: { position: "absolute", top: 0, left: 10, right: 10, bottom: 0, alignItems: "center" },
-  stamp: { position: "absolute", top: 50, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 3, borderRadius: 12, transform: [{ rotate: "-18deg" }] },
-  stampLike: { left: 30 },
-  stampLikeText: { fontSize: 30, fontWeight: "900" as const, letterSpacing: 2 },
-  stampNope: { right: 30, transform: [{ rotate: "18deg" }] },
-  stampNopeText: { fontSize: 30, fontWeight: "900" as const, letterSpacing: 2 },
+  glassBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "rgba(255,255,255,0.18)",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.25)",
+  },
+  tabPill: {
+    flexDirection: "row",
+    backgroundColor: "rgba(0,0,0,0.4)",
+    borderRadius: 24,
+    padding: 3,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.2)",
+  },
+  tabItem: {
+    paddingHorizontal: 18,
+    paddingVertical: 7,
+    borderRadius: 20,
+  },
+  tabItemActive: {
+    backgroundColor: "rgba(255,255,255,0.22)",
+  },
+  tabText: {
+    color: "rgba(255,255,255,0.55)",
+    fontSize: 13,
+    fontWeight: "600" as const,
+  },
+  tabTextActive: {
+    color: "#fff",
+    fontWeight: "700" as const,
+  },
+
   actionBar: {
+    position: "absolute",
+    left: 0,
+    right: 0,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    paddingTop: 10,
-    paddingHorizontal: 8,
     gap: 14,
-    height: ACTION_BAR_HEIGHT + (Platform.OS === "web" ? TAB_BAR_HEIGHT : 0),
+    zIndex: 20,
+    height: ACTION_BAR_H,
   },
-  actionSmall: { width: 46, height: 46, borderRadius: 23, justifyContent: "center", alignItems: "center", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 2 },
-  actionLarge: { width: 60, height: 60, borderRadius: 30, justifyContent: "center", alignItems: "center", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.15, shadowRadius: 10, elevation: 3 },
-  actionRewindStyle: {},
-  actionNopeStyle: {},
-  actionSuperlikeStyle: {},
-  actionLikeStyle: {},
-  actionBoostStyle: {},
-  emptyState: { alignItems: "center", justifyContent: "center", flex: 1, paddingHorizontal: 32 },
+  btnSmall: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: "rgba(255,255,255,0.12)",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1.5,
+    borderColor: "rgba(255,255,255,0.2)",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  btnLarge: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: "rgba(255,255,255,0.12)",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1.5,
+    borderColor: "rgba(255,255,255,0.2)",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  btnRewind: { borderColor: "rgba(245,158,11,0.4)", backgroundColor: "rgba(245,158,11,0.1)" },
+  btnNope: { borderColor: "rgba(239,68,68,0.5)", backgroundColor: "rgba(239,68,68,0.12)" },
+  btnSuper: { borderColor: "rgba(255,215,0,0.5)", backgroundColor: "rgba(255,215,0,0.12)" },
+  btnLike: { borderColor: "rgba(139,92,246,0.6)", backgroundColor: "rgba(139,92,246,0.8)", shadowColor: "#8B5CF6", shadowOpacity: 0.5 },
+  btnMessage: { borderColor: "rgba(139,92,246,0.4)", backgroundColor: "rgba(139,92,246,0.1)" },
+
+  stamp: {
+    position: "absolute",
+    top: "20%",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderWidth: 3,
+    borderRadius: 12,
+  },
+  stampLike: { left: 30, transform: [{ rotate: "-18deg" }], borderColor: "#22c55e" },
+  stampLikeText: { fontSize: 32, fontWeight: "900" as const, color: "#22c55e", letterSpacing: 3 },
+  stampNope: { right: 30, transform: [{ rotate: "18deg" }], borderColor: "#ef4444" },
+  stampNopeText: { fontSize: 32, fontWeight: "900" as const, color: "#ef4444", letterSpacing: 3 },
+
+  emptyState: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 32,
+  },
   emptyIconWrap: { width: 80, height: 80, borderRadius: 40, justifyContent: "center", alignItems: "center" },
   emptyTitle: { fontSize: 22, fontWeight: "800" as const, marginTop: 20, letterSpacing: -0.3 },
-  emptySubtitle: { fontSize: 14, textAlign: "center", marginTop: 8, lineHeight: 20 },
-  adjustButton: { marginTop: 24, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 24, flexDirection: "row", alignItems: "center", gap: 8 },
-  adjustButtonText: { fontSize: 15, fontWeight: "700" as const },
+  emptySubtitle: { fontSize: 14, textAlign: "center" as const, marginTop: 8, lineHeight: 20 },
+  adjustButton: {
+    marginTop: 24, paddingHorizontal: 28, paddingVertical: 14,
+    borderRadius: 24, flexDirection: "row", alignItems: "center", gap: 8,
+  },
+  adjustButtonText: { fontSize: 15, fontWeight: "700" as const, color: "#fff" },
 });

@@ -12,7 +12,7 @@ const REGIONS = ["All", "Erbil", "Sulaymaniyah", "Duhok", "Kirkuk", "Diaspora"];
 export default function SwipeFiltersScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const topInset = Platform.OS === "web" ? 67 : insets.top;
+  const topInset = insets.top;
   const [selectedAge, setSelectedAge] = useState("25-30");
   const [selectedDistance, setSelectedDistance] = useState("50 km");
   const [selectedRegion, setSelectedRegion] = useState("All");

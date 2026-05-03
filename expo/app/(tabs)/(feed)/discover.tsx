@@ -40,7 +40,7 @@ export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { profiles } = useAppData();
-  const topInset = Platform.OS === "web" ? 67 : insets.top;
+  const topInset = insets.top;
 
   const NAV_TILES = [
     { label: "People", icon: Heart, color: colors.primary, bg: colors.primary + "18", route: null, subLabel: "Find matches" },

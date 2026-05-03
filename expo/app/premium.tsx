@@ -28,7 +28,7 @@ export default function PremiumScreen() {
   const insets = useSafeAreaInsets();
   const [selectedPlan, setSelectedPlan] = useState("premium");
   const glowAnim = useRef(new Animated.Value(0)).current;
-  const topInset = Platform.OS === "web" ? 67 : insets.top;
+  const topInset = insets.top;
 
   const PLANS = [
     { id: "premium", name: "Premium", price: "$14.99", period: "/month", color: colors.primary, popular: true },
