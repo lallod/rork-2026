@@ -145,7 +145,7 @@ export default function MessagesScreen() {
       {Platform.OS === "web" ? (
         <View style={[styles.customHeader, { backgroundColor: colors.glass }]}>
           <View style={styles.headerLeft}>
-            <View style={[styles.logoIcon, { backgroundColor: colors.primary + "18" }]}>
+            <View style={[styles.logoIcon, { backgroundColor: colors.primary + "22", borderColor: colors.primary + "30" }]}>
               <MessageCircleMore size={16} color={colors.primary} />
             </View>
             <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
@@ -155,7 +155,7 @@ export default function MessagesScreen() {
       ) : (
         <BlurView tint={colors.blurTint} intensity={60} style={styles.customHeader}>
           <View style={styles.headerLeft}>
-            <View style={[styles.logoIcon, { backgroundColor: colors.primary + "18" }]}>
+            <View style={[styles.logoIcon, { backgroundColor: colors.primary + "22", borderColor: colors.primary + "30" }]}>
               <MessageCircleMore size={16} color={colors.primary} />
             </View>
             <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
@@ -194,9 +194,9 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   headerLeft: { flexDirection: "row", alignItems: "center" },
-  logoIcon: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center", marginRight: 8 },
-  logoText: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.8 },
-  logoAccent: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.8, marginLeft: 1 },
+  logoIcon: { width: 30, height: 30, borderRadius: 15, justifyContent: "center", alignItems: "center", marginRight: 9, borderWidth: StyleSheet.hairlineWidth },
+  logoText: { fontSize: 25, fontWeight: "800" as const, letterSpacing: -1 },
+  logoAccent: { fontSize: 25, fontWeight: "800" as const, letterSpacing: -1, marginLeft: 2 },
   matchesSection: { paddingTop: 4, paddingBottom: 6 },
   matchesHeader: {
     flexDirection: "row",
