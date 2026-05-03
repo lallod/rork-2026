@@ -57,11 +57,11 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
 
   if (!matchedUser) return null;
 
-  const overlayBg = colors.isDark ? "rgba(15,15,20,0.92)" : "rgba(47,29,46,0.92)";
-  const subtitleColor = colors.isDark ? "rgba(240,237,232,0.6)" : "rgba(255,255,255,0.6)";
+  const overlayBg = colors.isDark ? "rgba(12,12,16,0.94)" : "rgba(55,27,49,0.94)";
+  const subtitleColor = colors.isDark ? "rgba(248,245,242,0.82)" : "rgba(255,255,255,0.82)";
   const avatarRingBg = colors.isDark ? "rgba(26,26,34,0.3)" : "rgba(0,0,0,0.2)";
-  const closeBtnBg = colors.isDark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.1)";
-  const keepTextColor = colors.isDark ? "rgba(240,237,232,0.5)" : "rgba(255,255,255,0.5)";
+  const closeBtnBg = colors.isDark ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.14)";
+  const keepTextColor = colors.isDark ? "rgba(248,245,242,0.72)" : "rgba(255,255,255,0.72)";
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
@@ -74,6 +74,9 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
 
         <View style={styles.content}>
           <View style={styles.avatarsRow}>
+            <View style={[styles.sparklePill, { backgroundColor: colors.accent + "22" }]}>
+              <Text style={[styles.sparklePillText, { color: colors.primaryButtonText }]}>✨ New connection</Text>
+            </View>
             <Animated.View style={[styles.avatarContainer, { transform: [{ translateX: avatar1Anim }] }]}>
               <View style={[styles.avatarRing, { borderColor: colors.accent, backgroundColor: avatarRingBg }]}>
                 <Image source={{ uri: currentUser.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
@@ -96,7 +99,7 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
           <Animated.View style={[styles.textSection, { transform: [{ scale: scaleAnim }], opacity: scaleAnim }]}>
             <Animated.View style={[styles.accentGlow, { opacity: Animated.add(glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.04] }), glowPulse.interpolate({ inputRange: [0, 1], outputRange: [0, 0.03] })), backgroundColor: colors.accent }]} />
             <Text style={styles.matchTitle}>It{"'s"} a Match!</Text>
-            <Text style={[styles.matchSubtitle, { color: subtitleColor }]}>You and {matchedUser.name.split(" ")[0]} liked each other</Text>
+            <Text style={[styles.matchSubtitle, { color: subtitleColor }]}>You and {matchedUser.name.split(" ")[0]} liked each other. Say hi and keep the moment going.</Text>
 
             <TouchableOpacity style={[styles.messageBtn, { backgroundColor: colors.primary }]} onPress={onMessage} activeOpacity={0.7}>
               <MessageCircle size={18} color={colors.primaryButtonText} />
@@ -117,19 +120,21 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: "center", alignItems: "center" },
   gradient: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   closeBtn: { position: "absolute", top: 56, right: 20, width: 40, height: 40, borderRadius: 20, justifyContent: "center", alignItems: "center", zIndex: 10 },
-  content: { alignItems: "center", paddingHorizontal: 24 },
-  avatarsRow: { flexDirection: "row", alignItems: "center", gap: 0, marginBottom: 32 },
+  content: { alignItems: "center", paddingHorizontal: 24, width: "100%" },
+  avatarsRow: { alignItems: "center", marginBottom: 24, width: "100%" },
+  sparklePill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, marginBottom: 18 },
+  sparklePillText: { fontSize: 12, fontWeight: "700" as const, letterSpacing: 0.2 },
   avatarContainer: { alignItems: "center" },
-  avatarRing: { width: 110, height: 110, borderRadius: 55, borderWidth: 2.5, padding: 4 },
+  avatarRing: { width: 108, height: 108, borderRadius: 54, borderWidth: 2.5, padding: 4 },
   avatar: { width: "100%", height: "100%", borderRadius: 52 },
-  avatarName: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" as const, marginTop: 8 },
-  heartCircle: { width: 48, height: 48, borderRadius: 24, justifyContent: "center", alignItems: "center", marginHorizontal: -14, zIndex: 5, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4 },
-  textSection: { alignItems: "center", position: "relative" },
-  accentGlow: { position: "absolute", width: 200, height: 200, borderRadius: 100, top: -80 },
-  matchTitle: { color: "#FFFFFF", fontSize: 32, fontWeight: "900" as const, letterSpacing: -0.5, marginBottom: 8 },
-  matchSubtitle: { fontSize: 15, marginBottom: 32, textAlign: "center" as const },
-  messageBtn: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 36, paddingVertical: 16, borderRadius: 26, minWidth: 220, justifyContent: "center", marginBottom: 14 },
-  messageBtnText: { fontSize: 16, fontWeight: "700" as const },
+  avatarName: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" as const, marginTop: 8 },
+  heartCircle: { width: 50, height: 50, borderRadius: 25, justifyContent: "center", alignItems: "center", marginVertical: 14, zIndex: 5, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4 },
+  textSection: { alignItems: "center", position: "relative", width: "100%" },
+  accentGlow: { position: "absolute", width: 240, height: 240, borderRadius: 120, top: -88 },
+  matchTitle: { color: "#FFFFFF", fontSize: 34, fontWeight: "900" as const, letterSpacing: -0.8, marginBottom: 10, textAlign: "center" as const },
+  matchSubtitle: { fontSize: 16, lineHeight: 23, marginBottom: 28, textAlign: "center" as const, maxWidth: 280 },
+  messageBtn: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 34, paddingVertical: 16, borderRadius: 26, minWidth: 230, justifyContent: "center", marginBottom: 14 },
+  messageBtnText: { fontSize: 16, fontWeight: "800" as const, letterSpacing: 0.2 },
   keepBtn: { paddingHorizontal: 24, paddingVertical: 12 },
   keepBtnText: { fontSize: 14, fontWeight: "600" as const },
 });
