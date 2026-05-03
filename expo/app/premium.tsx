@@ -1,9 +1,10 @@
 import React, { useState, useRef, useEffect } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, Dimensions } from "react-native";
-import { Stack } from "expo-router";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, Dimensions, Platform } from "react-native";
+import { Stack, router } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
-import { Crown, Heart, Star, Zap, RotateCcw, Eye, Shield, Check, X } from "lucide-react-native";
+import { Crown, Heart, Star, Zap, RotateCcw, Eye, Shield, Check, X, ChevronLeft } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -24,8 +25,10 @@ const FEATURES: PlanFeature[] = [
 
 export default function PremiumScreen() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const [selectedPlan, setSelectedPlan] = useState("premium");
   const glowAnim = useRef(new Animated.Value(0)).current;
+  const topInset = Platform.OS === "web" ? 67 : insets.top;
 
   const PLANS = [
     { id: "premium", name: "Premium", price: "$14.99", period: "/month", color: colors.primary, popular: true },
@@ -50,7 +53,14 @@ export default function PremiumScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <Stack.Screen options={{ title: "", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false }} />
+      <Stack.Screen options={{ headerShown: false }} />
+      <View style={[styles.navHeader, { paddingTop: topInset, backgroundColor: colors.background, borderBottomColor: colors.border }]}>
+        <TouchableOpacity style={styles.navBackBtn} onPress={() => router.back()} activeOpacity={0.7}>
+          <ChevronLeft size={24} color={colors.foreground} />
+        </TouchableOpacity>
+        <Text style={[styles.navTitle, { color: colors.foreground }]}>Premium</Text>
+        <View style={styles.navBackBtn} />
+      </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         <View style={styles.heroSection}>
           <Animated.View style={[styles.glowCircle, { backgroundColor: colors.gold, opacity: glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0.3, 0.6] }) }]} />
@@ -118,6 +128,9 @@ export default function PremiumScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 }, scrollContent: { paddingBottom: 40 },
+  navHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  navBackBtn: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
+  navTitle: { fontSize: 17, fontWeight: "700" as const },
   heroSection: { alignItems: "center", paddingTop: 12, paddingBottom: 24, position: "relative" },
   glowCircle: { position: "absolute", width: 120, height: 120, borderRadius: 60, top: 0 },
   heroTitle: { fontSize: 26, fontWeight: "800" as const, marginTop: 16, letterSpacing: -0.5 },

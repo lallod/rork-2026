@@ -4,9 +4,10 @@ import {
 } from "react-native";
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
-import { ImagePlus, Hash, MapPin, Users, Globe, X, Smile, Camera, Video, Lock, ChevronDown, Sparkles } from "lucide-react-native";
+import { ImagePlus, Hash, MapPin, Users, Globe, X, Smile, Camera, Video, Lock, ChevronDown, Sparkles, ChevronLeft } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const SUGGESTED_TAGS = ["Kurdistan", "Newroz", "KurdishMusic", "Culture", "Erbil", "ChefLife", "Diaspora", "Art"];
 const VISIBILITY_OPTIONS = [
@@ -21,6 +22,8 @@ const MOODS = [
 
 export default function CreatePostScreen() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const topInset = Platform.OS === "web" ? 67 : insets.top;
   const { currentUser } = useAppData();
   const [content, setContent] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -44,14 +47,16 @@ export default function CreatePostScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <Stack.Screen options={{
-        title: "Create Post", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
-        headerRight: () => (
-          <TouchableOpacity style={[styles.postButton, { backgroundColor: colors.primary }, !content.trim() && { backgroundColor: colors.border }]} onPress={handlePost} activeOpacity={0.7} disabled={!content.trim()}>
-            <Text style={[styles.postButtonText, { color: colors.primaryButtonText }, !content.trim() && { color: colors.mutedForeground }]}>Post</Text>
-          </TouchableOpacity>
-        ),
-      }} />
+      <Stack.Screen options={{ headerShown: false }} />
+      <View style={[styles.navHeader, { paddingTop: topInset, backgroundColor: colors.background, borderBottomColor: colors.border }]}>
+        <TouchableOpacity style={styles.navBackBtn} onPress={() => router.back()} activeOpacity={0.7}>
+          <ChevronLeft size={24} color={colors.foreground} />
+        </TouchableOpacity>
+        <Text style={[styles.navTitle, { color: colors.foreground }]}>Create Post</Text>
+        <TouchableOpacity style={[styles.postButton, { backgroundColor: colors.primary }, !content.trim() && { backgroundColor: colors.border }]} onPress={handlePost} activeOpacity={0.7} disabled={!content.trim()}>
+          <Text style={[styles.postButtonText, { color: colors.primaryButtonText }, !content.trim() && { color: colors.mutedForeground }]}>Post</Text>
+        </TouchableOpacity>
+      </View>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={100}>
         <ScrollView style={styles.flex} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
           <View style={styles.composerSection}>
@@ -159,7 +164,10 @@ export default function CreatePostScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 }, flex: { flex: 1 }, scrollContent: { paddingBottom: 20 },
-  postButton: { paddingHorizontal: 20, paddingVertical: 8, borderRadius: 20 },
+  navHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  navBackBtn: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
+  navTitle: { fontSize: 17, fontWeight: "700" as const },
+  postButton: { paddingHorizontal: 20, paddingVertical: 8, borderRadius: 20, marginRight: 8 },
   postButtonText: { fontSize: 14, fontWeight: "700" as const },
   composerSection: { paddingHorizontal: 16, paddingTop: 12 },
   userRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 },

@@ -1,15 +1,18 @@
 import React, { useState, useCallback } from "react";
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Alert } from "react-native";
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Alert, Platform } from "react-native";
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
-import { X, Plus } from "lucide-react-native";
+import { X, Plus, ChevronLeft } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const ALL_INTERESTS = ["Poetry", "Hiking", "Photography", "Cooking", "Music", "Travel", "Art", "Film", "Dance", "Fitness", "Reading", "Gaming", "Yoga", "Fashion", "History", "Science", "Language", "Culture", "Sports", "Technology"];
 
 export default function EditProfileScreen() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const topInset = Platform.OS === "web" ? 67 : insets.top;
   const { currentUser, updateCurrentUser } = useAppData();
   const [name, setName] = useState(currentUser.name);
   const [bio, setBio] = useState(currentUser.bio);
@@ -36,10 +39,16 @@ export default function EditProfileScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <Stack.Screen options={{
-        title: "Edit Profile", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
-        headerRight: () => (<TouchableOpacity style={[styles.saveBtn, { backgroundColor: colors.primary }]} onPress={handleSave} activeOpacity={0.7}><Text style={[styles.saveBtnText, { color: colors.primaryButtonText }]}>Save</Text></TouchableOpacity>),
-      }} />
+      <Stack.Screen options={{ headerShown: false }} />
+      <View style={[styles.navHeader, { paddingTop: topInset, backgroundColor: colors.background, borderBottomColor: colors.border }]}>
+        <TouchableOpacity style={styles.navBackBtn} onPress={() => router.back()} activeOpacity={0.7}>
+          <ChevronLeft size={24} color={colors.foreground} />
+        </TouchableOpacity>
+        <Text style={[styles.navTitle, { color: colors.foreground }]}>Edit Profile</Text>
+        <TouchableOpacity style={[styles.saveBtn, { backgroundColor: colors.primary }]} onPress={handleSave} activeOpacity={0.7}>
+          <Text style={[styles.saveBtnText, { color: colors.primaryButtonText }]}>Save</Text>
+        </TouchableOpacity>
+      </View>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.photosSection}>
           <Text style={[styles.sectionLabel, { color: colors.foreground }]}>Photos</Text>
@@ -101,7 +110,10 @@ export default function EditProfileScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 }, scrollContent: { paddingBottom: 40 },
-  saveBtn: { paddingHorizontal: 20, paddingVertical: 8, borderRadius: 20 },
+  navHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  navBackBtn: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
+  navTitle: { fontSize: 17, fontWeight: "700" as const },
+  saveBtn: { paddingHorizontal: 20, paddingVertical: 8, borderRadius: 20, marginRight: 8 },
   saveBtnText: { fontSize: 14, fontWeight: "700" as const },
   photosSection: { paddingHorizontal: 16, paddingTop: 12 },
   sectionLabel: { fontSize: 16, fontWeight: "700" as const, marginBottom: 10 },

@@ -1,8 +1,9 @@
 import React, { useState, useCallback } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch, Platform } from "react-native";
 import { Stack, router } from "expo-router";
-import { MapPin, Calendar, Heart, Globe, Sparkles, Crown } from "lucide-react-native";
+import { MapPin, Calendar, Heart, Globe, Sparkles, Crown, ChevronLeft } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const AGE_RANGES = ["18-24", "25-30", "31-35", "36-40", "40+"];
 const DISTANCE_OPTIONS = ["5 km", "15 km", "30 km", "50 km", "100 km", "Anywhere"];
@@ -10,6 +11,8 @@ const REGIONS = ["All", "Erbil", "Sulaymaniyah", "Duhok", "Kirkuk", "Diaspora"];
 
 export default function SwipeFiltersScreen() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const topInset = Platform.OS === "web" ? 67 : insets.top;
   const [selectedAge, setSelectedAge] = useState("25-30");
   const [selectedDistance, setSelectedDistance] = useState("50 km");
   const [selectedRegion, setSelectedRegion] = useState("All");
@@ -22,10 +25,16 @@ export default function SwipeFiltersScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <Stack.Screen options={{
-        title: "Filters", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
-        headerRight: () => <TouchableOpacity onPress={handleReset} activeOpacity={0.7}><Text style={[styles.resetText, { color: colors.primary }]}>Reset</Text></TouchableOpacity>,
-      }} />
+      <Stack.Screen options={{ headerShown: false }} />
+      <View style={[styles.navHeader, { paddingTop: topInset, backgroundColor: colors.background, borderBottomColor: colors.border }]}>
+        <TouchableOpacity style={styles.navBackBtn} onPress={() => router.back()} activeOpacity={0.7}>
+          <ChevronLeft size={24} color={colors.foreground} />
+        </TouchableOpacity>
+        <Text style={[styles.navTitle, { color: colors.foreground }]}>Filters</Text>
+        <TouchableOpacity style={styles.navBackBtn} onPress={handleReset} activeOpacity={0.7}>
+          <Text style={[styles.resetText, { color: colors.primary }]}>Reset</Text>
+        </TouchableOpacity>
+      </View>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {[
           { title: "Age Range", icon: Calendar, iconColor: colors.accent, options: AGE_RANGES, selected: selectedAge, setter: setSelectedAge },
@@ -81,6 +90,9 @@ export default function SwipeFiltersScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 }, scrollContent: { paddingBottom: 100 }, resetText: { fontSize: 14, fontWeight: "600" as const },
+  navHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  navBackBtn: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
+  navTitle: { fontSize: 17, fontWeight: "700" as const },
   section: { paddingHorizontal: 16, paddingTop: 20 },
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 },
   sectionTitle: { fontSize: 16, fontWeight: "700" as const },
