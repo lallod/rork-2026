@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Pressable } from "react-native";
 import { Image } from "expo-image";
-import { MapPin, BadgeCheck, Crown, ChevronUp } from "lucide-react-native";
+import { MapPin, BadgeCheck, Crown } from "lucide-react-native";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -12,9 +12,10 @@ interface SwipeCardProps {
   profile: UserProfile;
   isTop?: boolean;
   bottomOffset?: number;
+  compact?: boolean;
 }
 
-export default React.memo(function SwipeCard({ profile, isTop = false, bottomOffset = 120 }: SwipeCardProps) {
+export default React.memo(function SwipeCard({ profile, isTop = false, bottomOffset = 120, compact = false }: SwipeCardProps) {
   const { colors } = useTheme();
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const photos = profile.photos.length > 0 ? profile.photos : [profile.avatar];
@@ -64,7 +65,7 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
         </View>
       )}
 
-      <View style={[styles.infoContainer, { paddingBottom: bottomOffset - 18 }]}>
+      <View style={[styles.infoContainer, compact && styles.infoContainerCompact, { paddingBottom: bottomOffset - 34 }]}>
         {isNewMember && (
           <View style={[styles.newBadge, { backgroundColor: colors.primary + "0E", borderColor: colors.primary + "1A" }]}>
             <Text style={[styles.newBadgeText, { color: colors.primary }]}>New Member</Text>
@@ -83,9 +84,20 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
 
         <View style={styles.metaRow}>
           <View style={styles.metaItem}>
-            <MapPin size={13} color={colors.accent} />
             <Text style={styles.metaText}>{profile.location}</Text>
           </View>
+          <View style={styles.metaDot} />
+          <View style={styles.metaItem}>
+            <Text style={styles.metaText}>{profile.kurdishDialect}</Text>
+          </View>
+          {profile.languages?.length ? (
+            <>
+              <View style={styles.metaDot} />
+              <View style={styles.metaItem}>
+                <Text style={styles.metaText} numberOfLines={1}>{profile.languages.slice(0, 2).join(" • ")}</Text>
+              </View>
+            </>
+          ) : null}
           {profile.online && (
             <>
               <View style={styles.metaDot} />
@@ -98,16 +110,16 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
         </View>
 
         <View style={styles.interestRow}>
-          {profile.interests.slice(0, 3).map((interest) => (
+          {profile.interests.slice(0, 2).map((interest) => (
             <View key={interest} style={[styles.chip, { backgroundColor: colors.primary + "0C" }]}>
               <Text style={[styles.chipText, { color: colors.primary }]}>{interest}</Text>
             </View>
           ))}
-          {profile.compatibility >= 85 && (
+          {profile.relationshipGoal ? (
             <View style={[styles.chip, { backgroundColor: colors.accent + "0E", borderColor: colors.accent + "18", borderWidth: 1 }]}>
-              <Text style={[styles.chipText, { color: colors.accent }]}>{profile.compatibility}% match</Text>
+              <Text style={[styles.chipText, { color: colors.accent }]}>{profile.relationshipGoal}</Text>
             </View>
-          )}
+          ) : null}
         </View>
 
       </View>
@@ -126,13 +138,14 @@ const styles = StyleSheet.create({
   photoDotActive: { backgroundColor: "rgba(76,25,76,0.95)" },
   photoDotInactive: { backgroundColor: "rgba(76,25,76,0.28)" },
   infoContainer: { position: "absolute", bottom: 0, left: 0, right: 0, paddingHorizontal: 16, paddingTop: 10, zIndex: 6 },
+  infoContainerCompact: { paddingTop: 8 },
   newBadge: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, alignSelf: "flex-start", marginBottom: 8 },
   newBadgeText: { fontSize: 10, fontWeight: "700" as const, letterSpacing: 0.3 },
   nameRow: { flexDirection: "row", alignItems: "center", marginBottom: 4, flexWrap: "wrap" },
   name: { color: "#2F1D2E", fontSize: 27, fontWeight: "800" as const, letterSpacing: -0.5, flexShrink: 1 },
   badge: { marginLeft: 6 },
-  bio: { color: "#2F1D2E", fontSize: 13, lineHeight: 18, marginBottom: 4 },
-  metaRow: { flexDirection: "row", alignItems: "center", marginBottom: 4, flexWrap: "wrap" },
+  bio: { color: "#2F1D2E", fontSize: 13, lineHeight: 18, marginBottom: 3 },
+  metaRow: { flexDirection: "row", alignItems: "center", marginBottom: 3, flexWrap: "wrap" },
   metaItem: { flexDirection: "row", alignItems: "center", gap: 5 },
   metaText: { color: "#6A5669", fontSize: 12, fontWeight: "500" as const },
   metaDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: "rgba(76,25,76,0.20)", marginHorizontal: 8 },
