@@ -69,14 +69,14 @@ export default function MessagesScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       {Platform.OS === "web" ? (
-        <View style={[styles.customHeader, { paddingTop: 0, backgroundColor: colors.glass }]} className="pt-[15px]">
+        <View style={[styles.customHeader, { paddingTop: 0, backgroundColor: colors.glass }]} className="pt-[20px]">
           <View style={styles.headerLeft}>
             <MessageCircle size={20} color={colors.accent} />
             <Text style={[styles.headerTitle, { color: colors.foreground }]}>Messages</Text>
           </View>
         </View>
       ) : (
-        <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: 0 }]} className="pt-[15px]">
+        <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: 0 }]} className="pt-[20px]">
           <View style={styles.headerLeft}>
             <MessageCircle size={20} color={colors.accent} />
             <Text style={[styles.headerTitle, { color: colors.foreground }]}>Messages</Text>
