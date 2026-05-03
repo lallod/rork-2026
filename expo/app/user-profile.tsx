@@ -86,6 +86,37 @@ function DatingActionButton({ onPress, style, children, large = false }: { onPre
   );
 }
 
+function ProfileActionMenu({
+  visible,
+  onReport,
+  onBlock,
+  colors,
+  top,
+  right,
+}: {
+  visible: boolean;
+  onReport: () => void;
+  onBlock: () => void;
+  colors: any;
+  top: number;
+  right: number;
+}) {
+  if (!visible) return null;
+  return (
+    <View style={[styles.profileMenu, { top, right, backgroundColor: colors.glass }]}>
+      <TouchableOpacity style={styles.profileMenuItem} onPress={onReport} activeOpacity={0.75}>
+        <Flag size={16} color={colors.foreground} />
+        <Text style={[styles.profileMenuText, { color: colors.foreground }]}>Report</Text>
+      </TouchableOpacity>
+      <View style={[styles.profileMenuDivider, { backgroundColor: colors.border }]} />
+      <TouchableOpacity style={styles.profileMenuItem} onPress={onBlock} activeOpacity={0.75}>
+        <Ban size={16} color={colors.destructive} />
+        <Text style={[styles.profileMenuText, { color: colors.destructive }]}>Block</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
 export default function UserProfileScreen() {
   const { userId, source } = useLocalSearchParams<{ userId: string; source?: string }>();
   const entrySource = getProfileEntrySource(source);
@@ -146,6 +177,23 @@ export default function UserProfileScreen() {
 
   const isOwnProfile = profile?.id === "me";
   const showDatingTab = isOwnProfile || isFromSwipe;
+  const canShowProfileActions = !!profile && profile.id !== "me";
+
+  const handleReportProfile = useCallback(() => {
+    if (profile.id === "me") return;
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    removeProfileById(profile.id);
+    setShowProfileMenu(false);
+    router.back();
+  }, [profile.id, removeProfileById]);
+
+  const handleBlockProfile = useCallback(() => {
+    if (profile.id === "me") return;
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    removeProfileById(profile.id);
+    setShowProfileMenu(false);
+    router.back();
+  }, [profile.id, removeProfileById]);
 
   useEffect(() => {
     if (!showDatingTab && activeTab === "dating") {
@@ -166,22 +214,6 @@ export default function UserProfileScreen() {
       </View>
     );
   }
-
-  const handleReportProfile = useCallback(() => {
-    if (profile.id === "me") return;
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    removeProfileById(profile.id);
-    setShowProfileMenu(false);
-    router.back();
-  }, [profile.id, removeProfileById]);
-
-  const handleBlockProfile = useCallback(() => {
-    if (profile.id === "me") return;
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    removeProfileById(profile.id);
-    setShowProfileMenu(false);
-    router.back();
-  }, [profile.id, removeProfileById]);
 
   const isPremiumLocked = profile.profileVisibility === 'premium' && !currentUser.premium && !isOwnProfile;
   const isHidden = profile.profileVisibility === 'none' && !isOwnProfile;
@@ -229,19 +261,14 @@ export default function UserProfileScreen() {
           <MoreHorizontal size={22} color={colors.foreground} />
         </TouchableOpacity>
       </Animated.View>
-      {showProfileMenu && (
-        <View style={[styles.profileMenu, { top: insets.top + 54, right: 12, backgroundColor: colors.glass }]}>
-          <TouchableOpacity style={styles.profileMenuItem} onPress={handleReportProfile} activeOpacity={0.75}>
-            <Flag size={16} color={colors.foreground} />
-            <Text style={[styles.profileMenuText, { color: colors.foreground }]}>Report</Text>
-          </TouchableOpacity>
-          <View style={[styles.profileMenuDivider, { backgroundColor: colors.border }]} />
-          <TouchableOpacity style={styles.profileMenuItem} onPress={handleBlockProfile} activeOpacity={0.75}>
-            <Ban size={16} color={colors.destructive} />
-            <Text style={[styles.profileMenuText, { color: colors.destructive }]}>Block</Text>
-          </TouchableOpacity>
-        </View>
-      )}
+      <ProfileActionMenu
+        visible={showProfileMenu && canShowProfileActions}
+        onReport={handleReportProfile}
+        onBlock={handleBlockProfile}
+        colors={colors}
+        top={insets.top + 54}
+        right={12}
+      />
 
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
