@@ -6,7 +6,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
-interface Comment {
+type Comment = {
   id: string;
   userId: string;
   userName: string;
@@ -16,7 +16,7 @@ interface Comment {
   likes: number;
   liked: boolean;
   replies: Comment[];
-}
+};
 
 const MOCK_COMMENTS: Comment[] = [
   { id: "cm1", userId: "4", userName: "Naz Barzani", userAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face", text: "This is absolutely beautiful! The golden hour light on the citadel is magical ✨", timeAgo: "1h", likes: 24, liked: true, replies: [{ id: "cm1r1", userId: "2", userName: "Lana Barwari", userAvatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face", text: "Right? I could stare at this all day", timeAgo: "45m", likes: 8, liked: false, replies: [] }] },
@@ -46,7 +46,7 @@ function CommentItem({ comment, isReply = false }: { comment: Comment; isReply?:
     <View style={[styles.commentItem, isReply && styles.replyItem]}>
       <Image source={{ uri: comment.userAvatar }} style={[isReply ? styles.replyAvatar : styles.commentAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
       <View style={styles.commentContent}>
-        <View style={[styles.commentBubble, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+        <View style={[styles.commentBubble, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}> 
           <Text style={[styles.commentUser, { color: colors.foreground }]}>{comment.userName}</Text>
           <Text style={[styles.commentText, { color: colors.textSecondary }]}>{comment.text}</Text>
         </View>
@@ -72,7 +72,7 @@ function CommentItem({ comment, isReply = false }: { comment: Comment; isReply?:
                 <Text style={[styles.viewRepliesText, { color: colors.accent }]}>View {comment.replies.length} {comment.replies.length === 1 ? "reply" : "replies"}</Text>
               </TouchableOpacity>
             ) : (
-              comment.replies.map((reply) => <CommentItem key={reply.id} comment={reply} isReply />)
+              comment.replies.map((reply) => <CommentItem key={reply.id} comment={reply} isReply={true} />)
             )}
           </View>
         )}
@@ -97,7 +97,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
         <TouchableOpacity style={[styles.overlayBg, { backgroundColor: colors.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(47,29,46,0.45)' }]} onPress={onClose} activeOpacity={1} />
         <KeyboardAvoidingView style={[styles.sheet, { backgroundColor: colors.background }]} behavior={Platform.OS === "ios" ? "padding" : undefined}>
           <View style={[styles.handle, { backgroundColor: colors.border }]} />
-          <View style={[styles.sheetHeader, { borderBottomColor: colors.border }]}>
+          <View style={[styles.sheetHeader, { borderBottomColor: colors.border }]}> 
             <Text style={[styles.sheetTitle, { color: colors.foreground }]}>Comments</Text>
             <TouchableOpacity onPress={onClose} style={[styles.closeBtn, { backgroundColor: colors.card }]} activeOpacity={0.7}>
               <X size={20} color={colors.foreground} />
@@ -116,7 +116,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
               </View>
             }
           />
-          <View style={[styles.inputSection, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
+          <View style={[styles.inputSection, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}> 
             <View style={styles.inputRow}>
               <TextInput
                 style={[styles.textInput, { backgroundColor: colors.card, color: colors.foreground, borderColor: colors.cardBorder }]}

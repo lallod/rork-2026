@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useCallback } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch, Platform } from "react-native";
 import { Stack, router } from "expo-router";
-import { MapPin, Calendar, Heart, Globe, Sparkles, Crown, ChevronLeft, LocateFixed, BadgeInfo, Filter, Building2, Radius, Languages, Hash } from "lucide-react-native";
+import { Calendar, Heart, Globe, Sparkles, Crown, ChevronLeft, BadgeInfo, Filter, Building2, Radius, Languages, Hash } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppData } from "@/contexts/AppDataContext";
@@ -67,7 +67,6 @@ export default function SwipeFiltersScreen() {
   const [showPremiumOnly, setShowPremiumOnly] = useState(false);
   const [showSameLanguage, setShowSameLanguage] = useState(false);
 
-  const handleApply = useCallback(() => { router.back(); }, []);
   const handleReset = useCallback(() => {
     setSelectedAge("25-30");
     setSelectedDistance("50 km");
@@ -141,7 +140,7 @@ export default function SwipeFiltersScreen() {
   }
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.background }]}> 
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={[styles.navHeader, { paddingTop: topInset, backgroundColor: colors.background, borderBottomColor: colors.border }]}> 
         <TouchableOpacity style={styles.navBackBtn} onPress={() => router.back()} activeOpacity={0.7}>
@@ -186,7 +185,7 @@ export default function SwipeFiltersScreen() {
           </View>
         ))}
 
-        <View style={[styles.section, { marginTop: 4 }]}> 
+        <View style={[styles.section, { marginTop: 4 }]}>
           <View style={styles.sectionHeader}>
             <Hash size={16} color={colors.accent} />
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Matching rules</Text>
@@ -194,7 +193,7 @@ export default function SwipeFiltersScreen() {
           <Text style={[styles.helperText, { color: colors.mutedForeground }]}>Choose which profile traits should be emphasized.</Text>
         </View>
 
-        <View style={[styles.toggleSection, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}> 
+        <View style={[styles.toggleSection, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           {[
             { label: "Verified Only", desc: "Show only verified profiles", icon: <Sparkles size={16} color={colors.info} />, value: showVerifiedOnly, setter: setShowVerifiedOnly },
             { label: "Online Now", desc: "Show only people who are online", icon: <View style={[styles.onlineDot, { backgroundColor: colors.success }]} />, value: showOnlineOnly, setter: setShowOnlineOnly },

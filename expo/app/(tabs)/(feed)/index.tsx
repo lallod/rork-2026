@@ -73,14 +73,12 @@ function ComposerShortcut({ colors }: { colors: ThemeColors }) {
   const { currentUser } = useAppData();
   return (
     <TouchableOpacity
-      style={[s.composer, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}
+      style={[s.composer, { backgroundColor: colors.card, shadowColor: colors.shadowColor, borderColor: colors.cardBorder }]}
       activeOpacity={0.7}
       onPress={() => router.push("/create-post")}
     >
       <Image source={{ uri: currentUser.avatar }} style={[s.composerAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
-      <Text style={[s.composerPlaceholder, { color: colors.mutedForeground }]}>
-        What{"'s"} on your mind?
-      </Text>
+      <Text style={[s.composerPlaceholder, { color: colors.mutedForeground }]}>Hva skjer hos deg i dag?</Text>
       <View style={[s.composerButton, { backgroundColor: colors.primary }]}>
         <PenSquare size={16} color={colors.primaryButtonText} />
       </View>
@@ -108,7 +106,7 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
 
   if (Platform.OS === "web") {
     return (
-      <View style={[s.customHeader, { paddingTop: paddingTop - 32, backgroundColor: colors.glass }]}>
+      <View style={[s.customHeader, { paddingTop: paddingTop - 32, backgroundColor: colors.glass }]}> 
         {content}
       </View>
     );
@@ -219,7 +217,7 @@ export default function FeedScreen() {
   ), [colors]);
 
   return (
-    <View style={[s.screen, { backgroundColor: colors.background }]}>
+    <View style={[s.screen, { backgroundColor: colors.background }]}> 
       <GlassHeader paddingTop={insets.top} colors={colors} />
       <FlatList
         data={feedItems}
@@ -250,8 +248,8 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 12,
-    paddingBottom: 2,
+    paddingHorizontal: 14,
+    paddingBottom: 4,
     zIndex: 10,
   },
   headerLeft: { flexDirection: "row", alignItems: "center" },
@@ -308,14 +306,15 @@ const s = StyleSheet.create({
     marginBottom: 10,
     borderRadius: 18,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 10,
+    borderWidth: StyleSheet.hairlineWidth,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 10,
     elevation: 2,
   },
   composerAvatar: { width: 30, height: 30, borderRadius: 15 },
-  composerPlaceholder: { flex: 1, fontSize: 13, marginLeft: 8 },
+  composerPlaceholder: { flex: 1, fontSize: 13, marginLeft: 8, fontWeight: "600" as const },
   composerButton: {
     width: 30,
     height: 30,

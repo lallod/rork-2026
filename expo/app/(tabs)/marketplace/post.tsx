@@ -67,7 +67,6 @@ export default function PostListingScreen() {
   const [delivery, setDelivery] = useState(false);
   const [pickup, setPickup] = useState(false);
   const [showCategories, setShowCategories] = useState(false);
-  const [showConditions, setShowConditions] = useState(false);
 
   const paddingTop = Platform.OS === "ios" ? insets.top : insets.top + 8;
 
@@ -87,8 +86,7 @@ export default function PostListingScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <View style={[styles.screen, { backgroundColor: colors.background }]}>
-        {/* Header */}
+      <View style={[styles.screen, { backgroundColor: colors.background }]}> 
         <View style={[styles.header, { paddingTop: paddingTop - 24, backgroundColor: colors.background, borderBottomColor: colors.border }]}>
           <TouchableOpacity onPress={() => router.back()} activeOpacity={0.7} style={styles.backBtn}>
             <ArrowLeft size={22} color={colors.foreground} />
@@ -98,7 +96,6 @@ export default function PostListingScreen() {
         </View>
 
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingBottom: 100 }]}>
-          {/* Type selector */}
           <SectionLabel label="Type annonse" />
           <View style={[styles.typeRow, { backgroundColor: colors.secondary }]}>
             {(["product", "service"] as ListingType[]).map((t) => (
@@ -115,7 +112,6 @@ export default function PostListingScreen() {
             ))}
           </View>
 
-          {/* Photos */}
           <SectionLabel label="Bilder" />
           <TouchableOpacity style={[styles.photoPlaceholder, { backgroundColor: colors.secondary, borderColor: colors.border }]} activeOpacity={0.8}>
             <Camera size={28} color={colors.mutedForeground} />
@@ -123,7 +119,6 @@ export default function PostListingScreen() {
             <Text style={[styles.photoSub, { color: colors.mutedForeground }]}>Maks 2 bilder</Text>
           </TouchableOpacity>
 
-          {/* Tittel */}
           <FieldInput
             label="Tittel"
             value={title}
@@ -137,7 +132,6 @@ export default function PostListingScreen() {
             placeholder="F.eks. Gilim destçêkirî"
           />
 
-          {/* Kategori */}
           <View style={styles.fieldWrap}>
             <Text style={[styles.fieldLabel, { color: colors.foreground }]}>Kategori</Text>
             <TouchableOpacity
@@ -168,7 +162,6 @@ export default function PostListingScreen() {
             )}
           </View>
 
-          {/* Condition – only for products */}
           {type === "product" && (
             <View style={styles.fieldWrap}>
               <Text style={[styles.fieldLabel, { color: colors.foreground }]}>Stand</Text>
@@ -187,7 +180,6 @@ export default function PostListingScreen() {
             </View>
           )}
 
-          {/* Pris */}
           <FieldInput label="Pris" value={price} onChangeText={setPrice} placeholder="F.eks. 1200 kr" keyboardType="default" />
           <FieldInput
             label="Prisnotat (valgfritt)"
@@ -195,8 +187,6 @@ export default function PostListingScreen() {
             onChangeText={setPriceNote}
             placeholder={type === "service" ? "F.eks. per time" : "F.eks. inkl. frakt"}
           />
-
-          {/* Beskrivelse */}
           <FieldInput
             label="Beskrivelse"
             value={description}
@@ -208,11 +198,8 @@ export default function PostListingScreen() {
             }
             multiline
           />
-
-          {/* Sted */}
           <FieldInput label="By" value={city} onChangeText={setCity} placeholder="F.eks. Oslo, Berlin, Stockholm" />
 
-          {/* Levering/henting */}
           <SectionLabel label="Frakt og levering" />
           <View style={styles.toggleRow}>
             <TouchableOpacity
@@ -235,7 +222,6 @@ export default function PostListingScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Safety notice */}
           <View style={[styles.notice, { backgroundColor: colors.accent + "14", borderColor: colors.accent + "30" }]}>
             <Text style={[styles.noticeText, { color: colors.textSecondary }]}>
               🛡  Aldri del personlig informasjon som bankdetaljer eller passord. KurdLove er ansvarlig for en trygg markedsplass.
@@ -243,7 +229,6 @@ export default function PostListingScreen() {
           </View>
         </ScrollView>
 
-        {/* Submit button */}
         <View style={[styles.footer, { backgroundColor: colors.background, borderTopColor: colors.border, paddingBottom: insets.bottom + 8 }]}>
           <TouchableOpacity style={[styles.submitBtn, { backgroundColor: colors.primary }]} onPress={handleSubmit} activeOpacity={0.88}>
             <Text style={styles.submitText}>Publiser annonse</Text>
