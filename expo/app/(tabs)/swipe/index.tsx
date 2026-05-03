@@ -5,7 +5,7 @@ import {
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
-import { X, Heart, Star, RotateCcw, Zap, SlidersHorizontal, MessageSquarePen } from "lucide-react-native";
+import { X, Heart, Star, RotateCcw, Zap, SlidersHorizontal } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile } from "@/mocks/users";
 import { useAppData } from "@/contexts/AppDataContext";
@@ -186,9 +186,6 @@ export default function SwipeScreen() {
             </ActionBtn>
             <ActionBtn onPress={() => handleAction("like")} style={[styles.btnBase, { borderColor: "#F7B7D8", backgroundColor: "#FFF2F8", shadowColor: "#F7B7D8", shadowOpacity: 0.18 }]} large>
               <Heart size={28} color="#E58AB7" fill="#E58AB7" />
-            </ActionBtn>
-            <ActionBtn onPress={() => {}} style={[styles.btnBase, { borderColor: "#B7E8E3", backgroundColor: "#F1FBFA", shadowColor: "#B7E8E3", shadowOpacity: 0.18 }]}>
-              <MessageSquarePen size={22} color="#72BEB6" />
             </ActionBtn>
           </View>
         </>
