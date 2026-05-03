@@ -25,6 +25,7 @@ interface AuthState {
   sessionStatus: SessionStatus;
   signIn: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   signUp: (name: string, email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  signInWithPhone: (phone: string, name?: string) => Promise<{ ok: boolean; error?: string }>;
   signOut: () => Promise<void>;
 }
 
@@ -121,6 +122,28 @@ export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
     return { ok: true };
   }, []);
 
+  const signInWithPhone = useCallback(async (phone: string, name?: string): Promise<{ ok: boolean; error?: string }> => {
+    const phoneKey = `phone:${phone.replace(/\s/g, '')}`;
+    const users = await loadUsers();
+    let found = users.find((u) => u.email === phoneKey);
+    if (!found) {
+      const displayName = name?.trim() || `User ${phone.slice(-4)}`;
+      const newUser: StoredUser = {
+        userId: `user_${Date.now()}`,
+        name: displayName,
+        email: phoneKey,
+        passwordHash: simpleHash(phoneKey),
+      };
+      await saveUsers([...users, newUser]);
+      found = newUser;
+    }
+    const sess: AuthSession = { userId: found.userId, name: found.name, email: found.email };
+    await AsyncStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(sess));
+    setSession(sess);
+    setSessionStatus('authenticated');
+    return { ok: true };
+  }, []);
+
   const signOut = useCallback(async () => {
     await AsyncStorage.removeItem(AUTH_STORAGE_KEY);
     setSession(null);
@@ -132,6 +155,7 @@ export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
     sessionStatus,
     signIn,
     signUp,
+    signInWithPhone,
     signOut,
-  }), [session, sessionStatus, signIn, signUp, signOut]);
+  }), [session, sessionStatus, signIn, signUp, signInWithPhone, signOut]);
 });
