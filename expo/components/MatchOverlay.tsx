@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Animated, Modal } from "react-native";
 import { Image } from "expo-image";
-import { Heart, MessageCircle, PartyPopper, Sparkles, X } from "lucide-react-native";
+import { Heart, MessageCircle, PartyPopper, Sparkles, X, Flame, Star, Zap } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile, currentUser } from "@/mocks/users";
@@ -117,9 +117,11 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
 
           <View style={styles.iconRow}>
             <View style={[styles.iconChip, { backgroundColor: colors.glassLight }]}><PartyPopper size={12} color={colors.accent} /></View>
-            <View style={[styles.iconChip, { backgroundColor: colors.glassLight }]}><Sparkles size={12} color={colors.primary} /></View>
             <View style={[styles.iconChip, { backgroundColor: colors.secondary }]}><Heart size={12} color={colors.primary} /></View>
-            <View style={[styles.iconChip, { backgroundColor: colors.glassLight }]}><PartyPopper size={12} color={colors.gold} /></View>
+            <View style={[styles.iconChip, { backgroundColor: colors.glassLight }]}><Sparkles size={12} color={colors.primary} /></View>
+            <View style={[styles.iconChip, { backgroundColor: colors.secondary }]}><Flame size={12} color={colors.gold} /></View>
+            <View style={[styles.iconChip, { backgroundColor: colors.glassLight }]}><Star size={12} color={colors.gold} fill={colors.gold} /></View>
+            <View style={[styles.iconChip, { backgroundColor: colors.secondary }]}><Zap size={12} color={colors.accent} /></View>
           </View>
 
           <View style={styles.avatarRow}>
@@ -145,6 +147,15 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
           <View style={styles.nameRow}>
             <Text style={[styles.name, { color: colors.foreground }]}>{currentUser.name.split(" ")[0]}</Text>
             <Text style={[styles.name, { color: colors.foreground }]}>{matchedUser.name.split(" ")[0]}</Text>
+          </View>
+
+          <View style={styles.likeHoldPanel}>
+            <View style={[styles.likeHoldIcon, { backgroundColor: colors.secondary }]}><PartyPopper size={12} color={colors.accent} /></View>
+            <View style={[styles.likeHoldIcon, { backgroundColor: colors.glassLight }]}><Heart size={12} color={colors.primary} fill={colors.primary} /></View>
+            <View style={[styles.likeHoldIcon, { backgroundColor: colors.secondary }]}><Sparkles size={12} color={colors.primary} /></View>
+            <View style={[styles.likeHoldIcon, { backgroundColor: colors.glassLight }]}><Flame size={12} color={colors.gold} /></View>
+            <View style={[styles.likeHoldIcon, { backgroundColor: colors.secondary }]}><Star size={12} color={colors.gold} fill={colors.gold} /></View>
+            <View style={[styles.likeHoldIcon, { backgroundColor: colors.glassLight }]}><Zap size={12} color={colors.accent} /></View>
           </View>
 
           <TouchableOpacity style={[styles.messageBtn, { backgroundColor: colors.primary, shadowColor: colors.shadowColor }]} onPress={onMessage} activeOpacity={0.7}>
@@ -177,6 +188,8 @@ const styles = StyleSheet.create({
   matchSubtitle: { fontSize: 14, lineHeight: 20, textAlign: "center" as const, maxWidth: 280 },
   iconRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 8, marginBottom: 10 },
   iconChip: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center" },
+  likeHoldPanel: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 2, marginBottom: 10, flexWrap: "wrap" },
+  likeHoldIcon: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center" },
   avatarRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 6, marginBottom: 10 },
   avatarContainer: { alignItems: "center" },
   avatarRing: { width: 122, height: 122, borderRadius: 61, borderWidth: 2, padding: 4, shadowOpacity: 0.08, shadowRadius: 12, elevation: 2 },
