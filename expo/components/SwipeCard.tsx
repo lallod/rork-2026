@@ -88,16 +88,8 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
           </View>
           <View style={styles.metaDot} />
           <View style={styles.metaItem}>
-            <Text style={styles.metaText}>{profile.kurdishDialect}</Text>
+            <Text style={styles.dialectText}>{profile.kurdishDialect}</Text>
           </View>
-          {profile.languages?.length ? (
-            <>
-              <View style={styles.metaDot} />
-              <View style={styles.metaItem}>
-                <Text style={styles.metaText} numberOfLines={1}>{profile.languages.slice(0, 2).join(" • ")}</Text>
-              </View>
-            </>
-          ) : null}
           {profile.online && (
             <>
               <View style={styles.metaDot} />
@@ -118,6 +110,14 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
           <View style={styles.metaItem}>
             <Text style={styles.metaText} numberOfLines={1}>{profile.distance}</Text>
           </View>
+          {profile.languages?.length ? (
+            <>
+              <View style={styles.metaDot} />
+              <View style={styles.metaItem}>
+                <Text style={styles.metaText} numberOfLines={1}>{profile.languages.slice(0, 2).join(" • ")}</Text>
+              </View>
+            </>
+          ) : null}
         </View>
 
         <View style={styles.interestRow}>
