@@ -281,7 +281,7 @@ export default function SettingsScreen() {
                         activeOpacity={0.7}
                         onPress={() => {
                           void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                          router.push("/admin-dashboard");
+                          router.push("/(tabs)/profile/settings");
                         }}
                       >
                         <ShieldCheck size={17} color={colors.primaryButtonText} />
