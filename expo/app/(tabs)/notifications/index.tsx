@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
   sectionHeader: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 },
   sectionTitle: { fontSize: 12, fontWeight: "700" as const, textTransform: "uppercase" as const, letterSpacing: 0.8 },
   list: { paddingBottom: 28 },
-  emptyState: { alignItems: "center", paddingTop: 60, paddingHorizontal: 32 },
+  emptyState: { alignItems: "center", paddingTop: 36, paddingHorizontal: 32 },
   emptyIconWrap: { width: 64, height: 64, borderRadius: 32, justifyContent: "center", alignItems: "center", marginBottom: 16 },
   emptyTitle: { fontSize: 18, fontWeight: "700" as const },
   emptySubtitle: { fontSize: 14, textAlign: "center" as const, marginTop: 6 },

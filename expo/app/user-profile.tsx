@@ -199,7 +199,7 @@ export default function UserProfileScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
 
-      <Animated.View style={[styles.stickyHeader, { paddingTop: insets.top + 4, opacity: headerOpacity, backgroundColor: colors.glass }]}>
+      <Animated.View style={[styles.stickyHeader, { paddingTop: insets.top, opacity: headerOpacity, backgroundColor: colors.glass }]}>
         <TouchableOpacity style={styles.headerBackBtn} onPress={() => router.back()} activeOpacity={0.7}>
           <ChevronLeft size={24} color={colors.foreground} />
         </TouchableOpacity>
@@ -249,7 +249,7 @@ export default function UserProfileScreen() {
             style={styles.heroGradient}
           />
           <TouchableOpacity
-            style={[styles.floatingBack, { top: insets.top + 8 }]}
+            style={[styles.floatingBack, { top: insets.top + 4 }]}
             onPress={() => router.back()}
             activeOpacity={0.7}
           >
@@ -418,7 +418,7 @@ export default function UserProfileScreen() {
             </>
           )}
 
-          <View style={{ height: insets.bottom + (isFromSwipe ? 100 : 40) }} />
+        <View style={{ height: insets.bottom + (isFromSwipe ? 72 : 20) }} />
         </Animated.View>
       </Animated.ScrollView>
 
@@ -718,7 +718,7 @@ const styles = StyleSheet.create({
     position: "absolute", left: 12, width: 36, height: 36, borderRadius: 18,
     backgroundColor: "rgba(0,0,0,0.35)", justifyContent: "center", alignItems: "center", zIndex: 10,
   },
-  heroInfo: { position: "absolute", bottom: 0, left: 0, right: 0, paddingHorizontal: 16, paddingBottom: 16 },
+  heroInfo: { position: "absolute", bottom: 0, left: 0, right: 0, paddingHorizontal: 16, paddingBottom: 12 },
   heroModeRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10, flexWrap: "wrap" },
   entryBadge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
   entryBadgeText: { fontSize: 11, fontWeight: "800" as const, letterSpacing: 0.2 },
@@ -727,7 +727,7 @@ const styles = StyleSheet.create({
   heroDetailRow: { flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 4, flexWrap: "wrap" },
   heroDetailText: { fontSize: 13 },
   detailDot: { width: 3, height: 3, borderRadius: 1.5 },
-  statsAndActions: { paddingHorizontal: 16, paddingTop: 14 },
+  statsAndActions: { paddingHorizontal: 16, paddingTop: 10 },
   statsRow: { flexDirection: "row", justifyContent: "space-around", paddingBottom: 14 },
   statItem: { alignItems: "center" },
   statNumber: { fontSize: 17, fontWeight: "700" as const },
@@ -843,7 +843,7 @@ const datingStyles = StyleSheet.create({
 });
 
 const sectionStyles = StyleSheet.create({
-  tabContent: { paddingHorizontal: 16, paddingTop: 14, gap: 12 },
+  tabContent: { paddingHorizontal: 16, paddingTop: 10, gap: 12 },
   card: {
     borderRadius: 18, overflow: "hidden", borderWidth: 1, padding: 16,
   },

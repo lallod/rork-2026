@@ -109,13 +109,13 @@ export default function EditProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 }, scrollContent: { paddingBottom: 40 },
-  navHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  screen: { flex: 1 }, scrollContent: { paddingBottom: 12 },
+  navHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   navBackBtn: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
   navTitle: { fontSize: 17, fontWeight: "700" as const },
   saveBtn: { paddingHorizontal: 20, paddingVertical: 8, borderRadius: 20, marginRight: 8 },
   saveBtnText: { fontSize: 14, fontWeight: "700" as const },
-  photosSection: { paddingHorizontal: 16, paddingTop: 12 },
+  photosSection: { paddingHorizontal: 16, paddingTop: 10 },
   sectionLabel: { fontSize: 16, fontWeight: "700" as const, marginBottom: 10 },
   photosGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   photoWrapper: { width: 100, height: 130, borderRadius: 14, overflow: "hidden", position: "relative" },
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   primaryLabelText: { color: "#FFFFFF", fontSize: 9, fontWeight: "700" as const },
   addPhoto: { width: 100, height: 130, borderRadius: 14, borderWidth: 2, borderStyle: "dashed", justifyContent: "center", alignItems: "center", gap: 4 },
   addPhotoText: { fontSize: 11, fontWeight: "600" as const },
-  fieldSection: { paddingHorizontal: 16, paddingTop: 22 },
+  fieldSection: { paddingHorizontal: 16, paddingTop: 14 },
   fieldCard: { borderRadius: 16, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth },
   field: { paddingHorizontal: 16, paddingVertical: 12 },
   fieldDivider: { height: StyleSheet.hairlineWidth },
@@ -133,10 +133,10 @@ const styles = StyleSheet.create({
   fieldInput: { fontSize: 15, padding: 0 },
   fieldInputMultiline: { minHeight: 60, textAlignVertical: "top" },
   charHint: { fontSize: 11, marginTop: 4, alignSelf: "flex-end" },
-  interestsSection: { paddingHorizontal: 16, paddingTop: 22 },
+  interestsSection: { paddingHorizontal: 16, paddingTop: 14 },
   interestsHint: { fontSize: 12, marginBottom: 12, marginTop: -8 },
   interestsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   interestChip: { borderRadius: 20, paddingHorizontal: 16, paddingVertical: 9, borderWidth: 1 },
   interestChipText: { fontSize: 13, fontWeight: "500" as const },
-  bottomSpacer: { height: 40 },
+  bottomSpacer: { height: 12 },
 });

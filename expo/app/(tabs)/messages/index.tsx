@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   requestsLink: { fontSize: 13, fontWeight: "600" as const },
   list: { paddingBottom: 28 },
   separator: { height: StyleSheet.hairlineWidth, marginLeft: 80 },
-  emptyState: { alignItems: "center", paddingTop: 60, paddingHorizontal: 32 },
+  emptyState: { alignItems: "center", paddingTop: 36, paddingHorizontal: 32 },
   emptyTitle: { fontSize: 18, fontWeight: "700" as const, marginTop: 16 },
   emptySubtitle: { fontSize: 14, textAlign: "center" as const, marginTop: 6 },
 });

@@ -345,7 +345,7 @@ const s = StyleSheet.create({
     alignItems: "center",
   },
   quickActionLabel: { fontSize: 12, fontWeight: "600" as const },
-  feedList: { paddingBottom: 28 },
+  feedList: { paddingBottom: 16 },
   footerSection: { paddingHorizontal: 16, gap: 12 },
   sectionCard: {
     borderRadius: 20,
@@ -395,7 +395,7 @@ const s = StyleSheet.create({
   eventLocation: { fontSize: 11, marginTop: 1 },
   rsvpButton: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 7 },
   rsvpText: { fontSize: 12, fontWeight: "700" as const },
-  endMessage: { alignItems: "center", paddingVertical: 20 },
+  endMessage: { alignItems: "center", paddingVertical: 8 },
   endText: { fontSize: 15, fontWeight: "600" as const },
   endSubtext: { fontSize: 13, marginTop: 4 },
 });
