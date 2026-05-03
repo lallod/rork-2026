@@ -175,20 +175,20 @@ export default function SwipeScreen() {
           </View>
 
           <View style={[styles.actionBar, { bottom: actionBarBottom }]}>
-            <ActionBtn onPress={() => handleAction("rewind")} style={[styles.btnBase, { borderColor: "#C4B5FD", backgroundColor: "#C4B5FD14", shadowColor: "#C4B5FD", shadowOpacity: 0.22 }]}>
-              <RotateCcw size={22} color="#C4B5FD" />
+            <ActionBtn onPress={() => handleAction("rewind")} style={[styles.btnBase, { borderColor: "#1D4ED8", backgroundColor: "#1D4ED8", shadowColor: "#1D4ED8", shadowOpacity: 0.28 }]}>
+              <RotateCcw size={22} color="#FFFFFF" />
             </ActionBtn>
-            <ActionBtn onPress={() => handleAction("nope")} style={[styles.btnBase, { borderColor: "#E879F9", backgroundColor: "#E879F914", shadowColor: "#E879F9", shadowOpacity: 0.24 }]} large>
-              <X size={28} color="#E879F9" />
+            <ActionBtn onPress={() => handleAction("nope")} style={[styles.btnBase, { borderColor: "#EF4444", backgroundColor: "#EF4444", shadowColor: "#EF4444", shadowOpacity: 0.28 }]} large>
+              <X size={28} color="#FFFFFF" />
             </ActionBtn>
-            <ActionBtn onPress={() => handleAction("superlike")} style={[styles.btnBase, { borderColor: "#FCD34D", backgroundColor: "#FCD34D14", shadowColor: "#FCD34D", shadowOpacity: 0.24 }]} large>
-              <Star size={26} color="#FCD34D" fill="#FCD34D" />
+            <ActionBtn onPress={() => handleAction("superlike")} style={[styles.btnBase, { borderColor: "#F59E0B", backgroundColor: "#F59E0B", shadowColor: "#F59E0B", shadowOpacity: 0.28 }]} large>
+              <Star size={26} color="#FFFFFF" fill="#FFFFFF" />
             </ActionBtn>
-            <ActionBtn onPress={() => handleAction("like")} style={[styles.btnBase, { borderColor: "#F9A8D4", backgroundColor: "#F9A8D414", shadowColor: "#F9A8D4", shadowOpacity: 0.28 }]} large>
-              <Heart size={28} color="#F9A8D4" fill="#F9A8D4" />
+            <ActionBtn onPress={() => handleAction("like")} style={[styles.btnBase, { borderColor: "#E11D48", backgroundColor: "#E11D48", shadowColor: "#E11D48", shadowOpacity: 0.28 }]} large>
+              <Heart size={28} color="#FFFFFF" fill="#FFFFFF" />
             </ActionBtn>
-            <ActionBtn onPress={() => {}} style={[styles.btnBase, { borderColor: "#A7F3D0", backgroundColor: "#A7F3D014", shadowColor: "#A7F3D0", shadowOpacity: 0.22 }]}>
-              <MessageCircle size={22} color="#A7F3D0" />
+            <ActionBtn onPress={() => {}} style={[styles.btnBase, { borderColor: "#0284C7", backgroundColor: "#0284C7", shadowColor: "#0284C7", shadowOpacity: 0.26 }]}>
+              <MessageCircle size={22} color="#FFFFFF" />
             </ActionBtn>
           </View>
         </>
