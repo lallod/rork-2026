@@ -17,112 +17,137 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
   const { colors } = useTheme();
   const scaleAnim = useRef(new Animated.Value(0)).current;
   const heartScale = useRef(new Animated.Value(0)).current;
-  const avatar1Anim = useRef(new Animated.Value(-100)).current;
-  const avatar2Anim = useRef(new Animated.Value(100)).current;
+  const avatar1Anim = useRef(new Animated.Value(-120)).current;
+  const avatar2Anim = useRef(new Animated.Value(120)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const glowAnim = useRef(new Animated.Value(0)).current;
-  const glowPulse = useRef(new Animated.Value(0)).current;
+  const pulseAnim = useRef(new Animated.Value(0)).current;
+  const confettiAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    if (visible) {
-      scaleAnim.setValue(0);
-      heartScale.setValue(0);
-      avatar1Anim.setValue(-100);
-      avatar2Anim.setValue(100);
-      fadeAnim.setValue(0);
-      glowAnim.setValue(0);
-      glowPulse.setValue(0);
+    if (!visible) return;
+    scaleAnim.setValue(0);
+    heartScale.setValue(0);
+    avatar1Anim.setValue(-120);
+    avatar2Anim.setValue(120);
+    fadeAnim.setValue(0);
+    glowAnim.setValue(0);
+    pulseAnim.setValue(0);
+    confettiAnim.setValue(0);
 
-      Animated.sequence([
-        Animated.timing(fadeAnim, { toValue: 1, duration: 400, useNativeDriver: true }),
-        Animated.parallel([
-          Animated.spring(avatar1Anim, { toValue: 0, speed: 8, bounciness: 8, useNativeDriver: true }),
-          Animated.spring(avatar2Anim, { toValue: 0, speed: 8, bounciness: 8, useNativeDriver: true }),
-        ]),
-        Animated.parallel([
-          Animated.spring(heartScale, { toValue: 1, speed: 6, bounciness: 10, useNativeDriver: true }),
-          Animated.timing(glowAnim, { toValue: 1, duration: 600, useNativeDriver: true }),
-        ]),
-        Animated.spring(scaleAnim, { toValue: 1, speed: 8, bounciness: 6, useNativeDriver: true }),
-      ]).start(() => {
-        Animated.loop(
-          Animated.sequence([
-            Animated.timing(glowPulse, { toValue: 1, duration: 2000, useNativeDriver: true }),
-            Animated.timing(glowPulse, { toValue: 0, duration: 2000, useNativeDriver: true }),
-          ])
-        ).start();
-      });
-    }
-  }, [visible, scaleAnim, heartScale, avatar1Anim, avatar2Anim, fadeAnim, glowAnim, glowPulse]);
+    Animated.sequence([
+      Animated.timing(fadeAnim, { toValue: 1, duration: 220, useNativeDriver: true }),
+      Animated.parallel([
+        Animated.spring(avatar1Anim, { toValue: 0, speed: 9, bounciness: 10, useNativeDriver: true }),
+        Animated.spring(avatar2Anim, { toValue: 0, speed: 9, bounciness: 10, useNativeDriver: true }),
+      ]),
+      Animated.parallel([
+        Animated.spring(heartScale, { toValue: 1, speed: 8, bounciness: 12, useNativeDriver: true }),
+        Animated.timing(glowAnim, { toValue: 1, duration: 500, useNativeDriver: true }),
+      ]),
+      Animated.spring(scaleAnim, { toValue: 1, speed: 8, bounciness: 8, useNativeDriver: true }),
+    ]).start(() => {
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(pulseAnim, { toValue: 1, duration: 900, useNativeDriver: true }),
+          Animated.timing(pulseAnim, { toValue: 0, duration: 900, useNativeDriver: true }),
+        ])
+      ).start();
+      Animated.loop(
+        Animated.timing(confettiAnim, { toValue: 1, duration: 1600, useNativeDriver: true })
+      ).start();
+    });
+  }, [visible, scaleAnim, heartScale, avatar1Anim, avatar2Anim, fadeAnim, glowAnim, pulseAnim, confettiAnim]);
 
-  if (!matchedUser) return null;
+  if (!visible || !matchedUser) return null;
 
   const overlayBg = colors.isDark ? colors.overlay : colors.glass;
   const panelBg = colors.isDark ? colors.cardAlt : colors.card;
-  const subtitleColor = colors.isDark ? colors.textSecondary : colors.textSecondary;
-  const keepTextColor = colors.isDark ? colors.mutedForeground : colors.mutedForeground;
+  const subtitleColor = colors.textSecondary;
+  const keepTextColor = colors.mutedForeground;
+  const confettiColors = [colors.primary, colors.accent, colors.gold, colors.success];
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
-        <LinearGradient colors={[overlayBg, colors.glassMedium, overlayBg]} style={styles.gradient} />
+    <Modal visible transparent animationType="none" onRequestClose={onClose}>
+      <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}> 
+        <LinearGradient colors={[overlayBg, colors.glassMedium, overlayBg]} style={StyleSheet.absoluteFill} />
 
-        <View style={[styles.panel, { backgroundColor: panelBg, borderColor: colors.cardBorder, shadowColor: colors.shadowColor }]}>
+        <Animated.View style={[styles.confettiLayer, { opacity: fadeAnim }]}> 
+          {Array.from({ length: 14 }).map((_, i) => (
+            <Animated.View
+              key={i}
+              style={[
+                styles.confetti,
+                {
+                  backgroundColor: confettiColors[i % confettiColors.length],
+                  left: `${7 + (i * 6) % 86}%`,
+                  top: `${8 + (i % 5) * 14}%`,
+                  transform: [
+                    { rotate: confettiAnim.interpolate({ inputRange: [0, 1], outputRange: ["0deg", `${120 + i * 18}deg`] }) },
+                    { translateY: confettiAnim.interpolate({ inputRange: [0, 1], outputRange: [0, i % 2 === 0 ? -22 : 22] }) },
+                    { scale: confettiAnim.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1.15] }) },
+                  ],
+                  opacity: 0.8,
+                },
+              ]}
+            />
+          ))}
+        </Animated.View>
+
+        <Animated.View style={[styles.panel, { backgroundColor: panelBg, borderColor: colors.cardBorder, shadowColor: colors.shadowColor, transform: [{ scale: scaleAnim }] }]}> 
           <TouchableOpacity style={styles.closeBtn} onPress={onClose} activeOpacity={0.7}>
             <X size={20} color={colors.foreground} />
           </TouchableOpacity>
 
-          <Animated.View style={[styles.heroWrap, { transform: [{ scale: scaleAnim }], opacity: scaleAnim }]}>
-            <View style={[styles.heroGlow, { backgroundColor: colors.accent + "18" }]} />
-            <LinearGradient colors={[colors.primary, colors.accent, colors.primary]} style={styles.heroIcon}>
-              <Heart size={30} color="#FFFFFF" fill="#FFFFFF" />
+          <Animated.View style={[styles.heroWrap, { transform: [{ scale: heartScale }, { rotate: pulseAnim.interpolate({ inputRange: [0, 1], outputRange: ["-4deg", "4deg"] }) }], opacity: glowAnim }]}> 
+            <View style={[styles.heroGlow, { backgroundColor: colors.accent + "22" }]} />
+            <LinearGradient colors={[colors.primary, colors.accent, colors.gold]} style={styles.heroIcon}>
+              <Heart size={34} color="#FFFFFF" fill="#FFFFFF" />
             </LinearGradient>
           </Animated.View>
 
-          <Animated.View style={[styles.textSection, { transform: [{ scale: scaleAnim }], opacity: scaleAnim }]}>
-            <Text style={[styles.matchTitle, { color: colors.foreground }]}>It{"'s"} a Match!</Text>
-            <Text style={[styles.matchSubtitle, { color: subtitleColor }]}>You and {matchedUser.name.split(" ")[0]} liked each other. Start the conversation now.</Text>
+          <Animated.View style={[styles.titleWrap, { opacity: scaleAnim }]}> 
+            <Text style={[styles.matchTitle, { color: colors.foreground }]}>It{"'"}s a Match!</Text>
+            <View style={[styles.pirozeBadge, { backgroundColor: colors.secondary, borderColor: colors.cardBorder, shadowColor: colors.shadowColor }]}>
+              <Sparkles size={12} color={colors.primary} />
+              <Text style={[styles.pirozeText, { color: colors.primary }]}>Piroze!</Text>
+            </View>
+            <Text style={[styles.matchSubtitle, { color: subtitleColor }]}>You and {matchedUser.name.split(" ")[0]} liked each other.</Text>
           </Animated.View>
 
           <View style={styles.iconRow}>
-            <View style={[styles.smallIconChip, { backgroundColor: colors.glassLight }]}>
-              <Sparkles size={12} color={colors.primary} />
-            </View>
-            <View style={[styles.smallIconChip, { backgroundColor: colors.glassLight }]}>
-              <PartyPopper size={12} color={colors.accent} />
-            </View>
-            <View style={[styles.smallIconChip, { backgroundColor: colors.secondary }]}>
-              <Heart size={12} color={colors.accent} />
-            </View>
-            <View style={[styles.smallIconChip, { backgroundColor: colors.glassLight }]}>
-              <Sparkles size={12} color={colors.primary} />
-            </View>
+            <View style={[styles.iconChip, { backgroundColor: colors.glassLight }]}><PartyPopper size={12} color={colors.accent} /></View>
+            <View style={[styles.iconChip, { backgroundColor: colors.glassLight }]}><Sparkles size={12} color={colors.primary} /></View>
+            <View style={[styles.iconChip, { backgroundColor: colors.secondary }]}><Heart size={12} color={colors.primary} /></View>
+            <View style={[styles.iconChip, { backgroundColor: colors.glassLight }]}><PartyPopper size={12} color={colors.gold} /></View>
           </View>
 
-          <View style={styles.avatarsRow}>
+          <View style={styles.avatarRow}>
             <Animated.View style={[styles.avatarContainer, { transform: [{ translateX: avatar1Anim }] }]}>
               <View style={[styles.avatarRing, { borderColor: colors.glassBorder, backgroundColor: colors.cardAlt }]}>
                 <Image source={{ uri: currentUser.avatar }} style={styles.avatar} contentFit="cover" />
+                <View style={[styles.avatarMark, { backgroundColor: colors.primary }]}><Heart size={10} color="#fff" fill="#fff" /></View>
               </View>
             </Animated.View>
 
-            <Animated.View style={[styles.heartCircle, { transform: [{ scale: heartScale }], backgroundColor: colors.primary, shadowColor: colors.shadowColor }]}>
-              <Text style={styles.pirozeText}>Piroze!</Text>
+            <Animated.View style={[styles.centerBadge, { backgroundColor: colors.primary, transform: [{ scale: heartScale }], shadowColor: colors.shadowColor }]}> 
+              <Heart size={22} color="#fff" fill="#fff" />
             </Animated.View>
 
             <Animated.View style={[styles.avatarContainer, { transform: [{ translateX: avatar2Anim }] }]}>
               <View style={[styles.avatarRing, { borderColor: colors.glassBorder, backgroundColor: colors.cardAlt }]}>
                 <Image source={{ uri: matchedUser.avatar }} style={styles.avatar} contentFit="cover" />
+                <View style={[styles.avatarMark, { backgroundColor: colors.accent }]}><Sparkles size={10} color="#fff" /></View>
               </View>
             </Animated.View>
           </View>
 
           <View style={styles.nameRow}>
-            <Text style={[styles.avatarName, { color: colors.foreground }]}>{currentUser.name.split(" ")[0]}</Text>
-            <Text style={[styles.avatarName, { color: colors.foreground }]}>{matchedUser.name.split(" ")[0]}</Text>
+            <Text style={[styles.name, { color: colors.foreground }]}>{currentUser.name.split(" ")[0]}</Text>
+            <Text style={[styles.name, { color: colors.foreground }]}>{matchedUser.name.split(" ")[0]}</Text>
           </View>
 
-          <TouchableOpacity style={[styles.messageBtn, { backgroundColor: colors.primary }]} onPress={onMessage} activeOpacity={0.7}>
+          <TouchableOpacity style={[styles.messageBtn, { backgroundColor: colors.primary, shadowColor: colors.shadowColor }]} onPress={onMessage} activeOpacity={0.7}>
             <MessageCircle size={18} color={colors.primaryButtonText} />
             <Text style={[styles.messageBtnText, { color: colors.primaryButtonText }]}>Send a Message</Text>
           </TouchableOpacity>
@@ -130,7 +155,7 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
           <TouchableOpacity style={styles.keepBtn} onPress={onClose} activeOpacity={0.7}>
             <Text style={[styles.keepBtnText, { color: keepTextColor }]}>Keep Swiping</Text>
           </TouchableOpacity>
-        </View>
+        </Animated.View>
       </Animated.View>
     </Modal>
   );
@@ -138,25 +163,28 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
 
 const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: "center", alignItems: "center" },
-  gradient: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
-  panel: { width: "88%", maxWidth: 340, borderRadius: 34, borderWidth: 1, paddingVertical: 20, paddingHorizontal: 18, alignItems: "center", shadowOpacity: 0.18, shadowRadius: 20, elevation: 6 },
+  panel: { width: "88%", maxWidth: 360, borderRadius: 34, borderWidth: 1, paddingVertical: 18, paddingHorizontal: 18, alignItems: "center", shadowOpacity: 0.18, shadowRadius: 20, elevation: 6 },
   closeBtn: { position: "absolute", top: 12, right: 12, width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center", zIndex: 10 },
-  heroWrap: { alignItems: "center", marginTop: 14, marginBottom: 12, position: "relative" },
-  heroGlow: { position: "absolute", width: 118, height: 118, borderRadius: 59, opacity: 1 },
-  heroIcon: { width: 84, height: 84, borderRadius: 42, justifyContent: "center", alignItems: "center", shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 18, elevation: 5 },
-  iconRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 4 },
-  smallIconChip: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center" },
-  avatarsRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 14, marginTop: 8, marginBottom: 8, width: "100%" },
+  confettiLayer: { ...StyleSheet.absoluteFillObject },
+  confetti: { position: "absolute", width: 8, height: 14, borderRadius: 4 },
+  heroWrap: { alignItems: "center", marginTop: 18, marginBottom: 10, position: "relative" },
+  heroGlow: { position: "absolute", width: 132, height: 132, borderRadius: 66 },
+  heroIcon: { width: 90, height: 90, borderRadius: 45, justifyContent: "center", alignItems: "center", shadowOpacity: 0.22, shadowRadius: 18, elevation: 5 },
+  titleWrap: { alignItems: "center", marginBottom: 8 },
+  matchTitle: { fontSize: 30, fontWeight: "900" as const, letterSpacing: -0.9, textAlign: "center" as const },
+  pirozeBadge: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8, marginBottom: 8, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 18, borderWidth: 1, shadowOpacity: 0.12, shadowRadius: 10, elevation: 2 },
+  pirozeText: { fontSize: 13, fontWeight: "900" as const, letterSpacing: 0.4 },
+  matchSubtitle: { fontSize: 14, lineHeight: 20, textAlign: "center" as const, maxWidth: 280 },
+  iconRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 8, marginBottom: 10 },
+  iconChip: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center" },
+  avatarRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 6, marginBottom: 10 },
   avatarContainer: { alignItems: "center" },
-  avatarRing: { width: 116, height: 116, borderRadius: 58, borderWidth: 2, padding: 4, shadowColor: "#000", shadowOpacity: 0.08, shadowRadius: 12, elevation: 2 },
-  avatar: { width: "100%", height: "100%", borderRadius: 54 },
-  nameRow: { flexDirection: "row", justifyContent: "space-between", width: 204, marginBottom: 12 },
-  avatarName: { fontSize: 13, fontWeight: "700" as const },
-  heartCircle: { width: 72, height: 42, borderRadius: 21, justifyContent: "center", alignItems: "center", zIndex: 5, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 6, elevation: 3, paddingHorizontal: 12 },
-  pirozeText: { color: "#FFFFFF", fontSize: 13, fontWeight: "900" as const, letterSpacing: 0.4 },
-  textSection: { alignItems: "center", position: "relative", width: "100%" },
-  matchTitle: { fontSize: 29, fontWeight: "900" as const, letterSpacing: -0.8, marginBottom: 8, textAlign: "center" as const },
-  matchSubtitle: { fontSize: 15, lineHeight: 22, marginBottom: 14, textAlign: "center" as const, maxWidth: 260 },
+  avatarRing: { width: 122, height: 122, borderRadius: 61, borderWidth: 2, padding: 4, shadowOpacity: 0.08, shadowRadius: 12, elevation: 2 },
+  avatar: { width: "100%", height: "100%", borderRadius: 57 },
+  avatarMark: { position: "absolute", right: 3, bottom: 3, width: 24, height: 24, borderRadius: 12, justifyContent: "center", alignItems: "center", borderWidth: 2, borderColor: "#fff" },
+  centerBadge: { width: 76, height: 46, borderRadius: 23, justifyContent: "center", alignItems: "center", shadowOpacity: 0.22, shadowRadius: 8, elevation: 3 },
+  nameRow: { flexDirection: "row", justifyContent: "space-between", width: 216, marginBottom: 12 },
+  name: { fontSize: 13, fontWeight: "700" as const },
   messageBtn: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 30, paddingVertical: 15, borderRadius: 24, minWidth: 220, justifyContent: "center", marginBottom: 8 },
   messageBtnText: { fontSize: 15, fontWeight: "800" as const, letterSpacing: 0.2 },
   keepBtn: { paddingHorizontal: 24, paddingVertical: 12 },
