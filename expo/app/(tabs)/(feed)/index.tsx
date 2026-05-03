@@ -293,8 +293,8 @@ const s = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  storiesContainer: { paddingTop: 0, paddingBottom: 0 },
-  storiesScroll: { paddingHorizontal: 12, paddingTop: 0, marginTop: -2 },
+  storiesContainer: { paddingTop: 8, paddingBottom: 0 },
+  storiesScroll: { paddingHorizontal: 12, paddingTop: 0, marginTop: 0 },
   composer: {
     flexDirection: "row",
     alignItems: "center",
