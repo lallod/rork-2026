@@ -10,7 +10,7 @@ type Props = {
 export default function KurdLoveHeader({ right }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const topPad = Math.max(insets.top - 12, 0);
+  const topPad = Math.max(insets.top - 16, 0);
 
   return (
     <View
