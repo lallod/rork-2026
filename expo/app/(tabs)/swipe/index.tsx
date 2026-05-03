@@ -158,11 +158,11 @@ export default function SwipeScreen() {
         <>
           <View style={[styles.topOverlay, { paddingTop: topInset + 10 }]}>
             <TouchableOpacity
-              style={styles.glassBtn}
+              style={[styles.glassBtn, { backgroundColor: colors.primary + "22", borderColor: colors.primary + "44" }]}
               activeOpacity={0.8}
               onPress={() => router.push("/swipe-filters")}
             >
-              <SlidersHorizontal size={18} color="#fff" />
+              <SlidersHorizontal size={18} color={colors.primary} />
             </TouchableOpacity>
 
             <View style={styles.titleWrap}>
@@ -171,7 +171,7 @@ export default function SwipeScreen() {
             </View>
 
             <TouchableOpacity
-              style={styles.glassBtn}
+              style={[styles.glassBtn, { backgroundColor: colors.gold + "22", borderColor: colors.gold + "44" }]}
               activeOpacity={0.8}
               onPress={() => router.push("/premium")}
             >
@@ -229,11 +229,9 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: "rgba(255,255,255,0.16)",
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.22)",
   },
   titleWrap: {
     flexDirection: "row",
