@@ -64,9 +64,9 @@ export default function NotificationsScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       {Platform.OS === "web" ? (
-        <View style={[styles.customHeader, { paddingTop: insets.top + 4, backgroundColor: colors.glass }]}>{headerContent}</View>
+        <View style={[styles.customHeader, { paddingTop: insets.top + 2, backgroundColor: colors.glass }]}>{headerContent}</View>
       ) : (
-        <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: insets.top + 4 }]}>{headerContent}</BlurView>
+        <BlurView tint={colors.blurTint} intensity={48} style={[styles.customHeader, { paddingTop: insets.top + 2 }]}>{headerContent}</BlurView>
       )}
 
       <View style={styles.filterRow}>

@@ -86,11 +86,11 @@ export default function MessagesScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       {Platform.OS === "web" ? (
-        <View style={[styles.customHeader, { paddingTop: insets.top + 4, backgroundColor: colors.glass }]}>
+        <View style={[styles.customHeader, { paddingTop: insets.top + 2, backgroundColor: colors.glass }]}>
           <HeaderContent />
         </View>
       ) : (
-        <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: insets.top + 4 }]}>
+        <BlurView tint={colors.blurTint} intensity={48} style={[styles.customHeader, { paddingTop: insets.top + 2 }]}>
           <HeaderContent />
         </BlurView>
       )}
