@@ -229,7 +229,7 @@ export default React.memo(function ConversationItem({
 });
 
 const styles = StyleSheet.create({
-  container: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 10 },
+  container: { flexDirection: "row", alignItems: "center", paddingLeft: 12, paddingRight: 16, paddingVertical: 10 },
   avatarContainer: { position: "relative" },
   avatar: { width: 50, height: 50, borderRadius: 25 },
   onlineDot: { position: "absolute", bottom: 1, right: 1, width: 14, height: 14, borderRadius: 7, borderWidth: 2.5 },
