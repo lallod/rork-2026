@@ -65,7 +65,7 @@ export default function ListingDetailScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 220 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 320 }}
       >
         {/* Image gallery */}
         <View style={styles.gallery}>
