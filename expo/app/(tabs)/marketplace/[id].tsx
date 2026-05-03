@@ -213,7 +213,7 @@ export default function ListingDetailScreen() {
         </View>
       </ScrollView>
 
-      <View style={[styles.bottomBar, { backgroundColor: colors.background, borderTopColor: colors.border, paddingBottom: insets.bottom + 8 }]}>
+      <View style={[styles.bottomBar, { backgroundColor: colors.background, borderTopColor: "#000000", paddingBottom: 64 }]}>
         <View style={styles.bottomPrice}>
           <Text style={[styles.bottomPriceLabel, { color: colors.mutedForeground }]}>Pris</Text>
           <Text style={[styles.bottomPriceVal, { color: colors.primary }]}>{listing.price}</Text>
