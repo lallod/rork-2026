@@ -158,7 +158,7 @@ export default function SettingsScreen() {
               testID="settings-admin-dashboard-nav"
               style={[styles.headerAction, { backgroundColor: colors.secondary }]}
               activeOpacity={0.7}
-              onPress={() => router.push("/(tabs)/profile/settings")}
+              onPress={() => router.push("/admin-dashboard")}
             >
               <ShieldCheck size={15} color={colors.primary} />
               <Text style={[styles.headerActionText, { color: colors.foreground }]}>Dashboard</Text>
@@ -248,7 +248,6 @@ export default function SettingsScreen() {
                           activeOpacity={0.7}
                           onPress={() => {
                             void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                            console.log("[Settings] switching data mode", { from: dataSourceMode, to: "demo" });
                             setDataSourceMode("demo");
                           }}
                         >
@@ -268,7 +267,6 @@ export default function SettingsScreen() {
                           activeOpacity={0.7}
                           onPress={() => {
                             void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                            console.log("[Settings] switching data mode", { from: dataSourceMode, to: "live" });
                             setDataSourceMode("live");
                           }}
                         >
@@ -283,8 +281,7 @@ export default function SettingsScreen() {
                         activeOpacity={0.7}
                         onPress={() => {
                           void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                          console.log("[Settings] open admin dashboard");
-                          router.push("/(tabs)/profile/settings");
+                          router.push("/admin-dashboard");
                         }}
                       >
                         <ShieldCheck size={17} color={colors.primaryButtonText} />
@@ -300,10 +297,7 @@ export default function SettingsScreen() {
                         style={[styles.adminRoleButton, { backgroundColor: colors.secondary }]}
                         activeOpacity={0.7}
                         onPress={() => {
-                          if (!isSuperAdmin) {
-                            console.log("[Settings] role cycle blocked for non-super-admin", { role });
-                            return;
-                          }
+                          if (!isSuperAdmin) return;
                           void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                           cycleAdminRole();
                         }}
@@ -404,7 +398,7 @@ export default function SettingsScreen() {
                     onPress={() => {
                       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                       if (item.type === "toggle") handleToggle(item.label);
-                      else console.log("Tap:", item.label);
+                      else return;
                     }}
                   >
                     <View style={[styles.iconBox, { backgroundColor: item.iconColor + "14" }]}>
