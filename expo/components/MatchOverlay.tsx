@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Animated, Modal } from "react-native";
 import { Image } from "expo-image";
-import { Heart, MessageCircle, Sparkles, X } from "lucide-react-native";
+import { Heart, MessageCircle, PartyPopper, Sparkles, X } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile, currentUser } from "@/mocks/users";
@@ -57,15 +57,15 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
 
   if (!matchedUser) return null;
 
-  const overlayBg = colors.isDark ? "rgba(8,8,12,0.88)" : "rgba(255,255,255,0.84)";
-  const panelBg = colors.isDark ? "rgba(24,24,32,0.92)" : "rgba(255,255,255,0.86)";
-  const subtitleColor = colors.isDark ? "rgba(248,245,242,0.74)" : "rgba(48,24,46,0.74)";
+  const overlayBg = colors.isDark ? "rgba(8,8,12,0.9)" : "rgba(255,248,252,0.9)";
+  const panelBg = colors.isDark ? "rgba(24,24,32,0.94)" : "rgba(255,255,255,0.9)";
+  const subtitleColor = colors.isDark ? "rgba(248,245,242,0.76)" : "rgba(48,24,46,0.76)";
   const keepTextColor = colors.isDark ? "rgba(248,245,242,0.68)" : "rgba(47,29,46,0.62)";
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
       <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
-        <LinearGradient colors={[overlayBg, colors.accent + "10", overlayBg]} style={styles.gradient} />
+        <LinearGradient colors={[overlayBg, colors.accent + "14", overlayBg]} style={styles.gradient} />
 
         <View style={[styles.panel, { backgroundColor: panelBg, borderColor: colors.cardBorder, shadowColor: colors.shadowColor }]}>
           <TouchableOpacity style={styles.closeBtn} onPress={onClose} activeOpacity={0.7}>
@@ -73,11 +73,10 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
           </TouchableOpacity>
 
           <Animated.View style={[styles.heroWrap, { transform: [{ scale: scaleAnim }], opacity: scaleAnim }]}>
-            <View style={[styles.heroGlow, { backgroundColor: colors.accent + "18" }]} />
-            <LinearGradient colors={[colors.accent, colors.primary]} style={styles.heroIcon}>
-              <Sparkles size={30} color="#FFFFFF" />
+            <View style={[styles.heroGlow, { backgroundColor: colors.accent + "20" }]} />
+            <LinearGradient colors={[colors.primary, colors.accent, colors.primary]} style={styles.heroIcon}>
+              <PartyPopper size={28} color="#FFFFFF" />
             </LinearGradient>
-            <View style={styles.heroLine} />
           </Animated.View>
 
           <Animated.View style={[styles.textSection, { transform: [{ scale: scaleAnim }], opacity: scaleAnim }]}>
@@ -127,13 +126,12 @@ const styles = StyleSheet.create({
   gradient: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   panel: { width: "88%", maxWidth: 340, borderRadius: 34, borderWidth: 1, paddingVertical: 20, paddingHorizontal: 18, alignItems: "center", shadowOpacity: 0.18, shadowRadius: 20, elevation: 6 },
   closeBtn: { position: "absolute", top: 12, right: 12, width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center", zIndex: 10 },
-  heroWrap: { alignItems: "center", marginTop: 14, marginBottom: 10, position: "relative" },
-  heroGlow: { position: "absolute", width: 98, height: 98, borderRadius: 49, opacity: 1 },
-  heroIcon: { width: 72, height: 72, borderRadius: 36, justifyContent: "center", alignItems: "center" },
-  heroLine: { width: 54, height: 1, backgroundColor: "rgba(255,255,255,0.22)", marginTop: 10 },
-  avatarsRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 14, marginBottom: 10, width: "100%" },
+  heroWrap: { alignItems: "center", marginTop: 14, marginBottom: 12, position: "relative" },
+  heroGlow: { position: "absolute", width: 104, height: 104, borderRadius: 52, opacity: 1 },
+  heroIcon: { width: 76, height: 76, borderRadius: 38, justifyContent: "center", alignItems: "center", shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 18, elevation: 5 },
+  avatarsRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 10, marginBottom: 8, width: "100%" },
   avatarContainer: { alignItems: "center" },
-  avatarRing: { width: 80, height: 80, borderRadius: 40, borderWidth: 2, padding: 3 },
+  avatarRing: { width: 82, height: 82, borderRadius: 41, borderWidth: 2, padding: 3 },
   avatar: { width: "100%", height: "100%", borderRadius: 37 },
   nameRow: { flexDirection: "row", justifyContent: "space-between", width: 176, marginBottom: 12 },
   avatarName: { fontSize: 13, fontWeight: "700" as const },
