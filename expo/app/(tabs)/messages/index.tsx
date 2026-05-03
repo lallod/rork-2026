@@ -1,10 +1,9 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useState } from "react";
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, Platform, RefreshControl,
 } from "react-native";
 import { router } from "expo-router";
-import { MessageCircle, Sparkles } from "lucide-react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Sparkles } from "lucide-react-native";
 import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -13,9 +12,21 @@ import ConversationItem from "@/components/ConversationItem";
 import { useAppData } from "@/contexts/AppDataContext";
 
 export default function MessagesScreen() {
-  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { profiles } = useAppData();
+  const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set());
+
+  const handleDelete = useCallback((id: string) => {
+    setDeletedIds((prev) => new Set([...prev, id]));
+  }, []);
+
+  const handleReport = useCallback((_id: string) => {
+    // server call would go here
+  }, []);
+
+  const handleBlock = useCallback((_id: string) => {
+    // server call would go here
+  }, []);
 
   const newMatches = profiles.slice(0, 5).map((profile) => ({
     id: profile.id,
@@ -25,74 +36,143 @@ export default function MessagesScreen() {
     isNew: true,
     compatibility: profile.compatibility,
   }));
-  const matchConversations = mockConversations.filter((conversation) => conversation.category === "match");
-  const marketplaceConversations = mockConversations.filter((conversation) => conversation.category === "marketplace");
 
-  const renderConversation = useCallback((item: Conversation, index: number) => (
-    <ConversationItem conversation={item} index={index} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: item.userId, userName: item.userName } })} />
-  ), []);
+  const matchConversations = mockConversations.filter(
+    (c) => c.category === "match" && !deletedIds.has(c.id)
+  );
+  const marketplaceConversations = mockConversations.filter(
+    (c) => c.category === "marketplace" && !deletedIds.has(c.id)
+  );
 
-  const ListHeader = useCallback(() => (
-    <View>
-      <View style={styles.matchesSection}>
-        <View style={styles.matchesHeader}>
-          <Sparkles size={14} color={colors.accent} />
-          <Text style={[styles.sectionLabel, { color: colors.foreground }]}>New Matches</Text>
-          <View style={[styles.matchCountPill, { backgroundColor: colors.accent + "18" }]}>
-            <Text style={[styles.matchCountText, { color: colors.accent }]}>{newMatches.length}</Text>
+  const renderConversation = useCallback(
+    (item: Conversation, index: number) => (
+      <ConversationItem
+        key={item.id}
+        conversation={item}
+        index={index}
+        onPress={() =>
+          router.push({
+            pathname: "/messages/chat",
+            params: { userId: item.userId, userName: item.userName },
+          })
+        }
+        onDelete={handleDelete}
+        onReport={handleReport}
+        onBlock={handleBlock}
+      />
+    ),
+    [handleDelete, handleReport, handleBlock]
+  );
+
+  const ListHeader = useCallback(
+    () => (
+      <View>
+        {/* New Matches row */}
+        <View style={styles.matchesSection}>
+          <View style={styles.matchesHeader}>
+            <Sparkles size={14} color={colors.accent} />
+            <Text style={[styles.sectionLabel, { color: colors.foreground }]}>New Matches</Text>
+            <View style={[styles.matchCountPill, { backgroundColor: colors.accent + "18" }]}>
+              <Text style={[styles.matchCountText, { color: colors.accent }]}>{newMatches.length}</Text>
+            </View>
           </View>
-        </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.matchesScroll}>
-          {newMatches.map((match) => (
-            <TouchableOpacity key={match.id} style={styles.matchItem} activeOpacity={0.7} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: match.id, userName: match.name } })}>
-              <View style={[styles.matchCardInner, { backgroundColor: colors.card }]}>
-                <View style={[styles.matchRing, { borderColor: colors.accent }]}>
-                  <Image source={{ uri: match.avatar }} style={[styles.matchAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
-                  {match.online && <View style={[styles.matchOnlineDot, { backgroundColor: colors.onlineGreen, borderColor: colors.card }]} />}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.matchesScroll}>
+            {newMatches.map((match) => (
+              <TouchableOpacity
+                key={match.id}
+                style={styles.matchItem}
+                activeOpacity={0.7}
+                onPress={() =>
+                  router.push({
+                    pathname: "/messages/chat",
+                    params: { userId: match.id, userName: match.name },
+                  })
+                }
+              >
+                <View style={[styles.matchCardInner, { backgroundColor: colors.card }]}>
+                  <View style={[styles.matchRing, { borderColor: colors.accent }]}>
+                    <Image
+                      source={{ uri: match.avatar }}
+                      style={[styles.matchAvatar, { backgroundColor: colors.secondary }]}
+                      contentFit="cover"
+                      transition={200}
+                    />
+                    {match.online && (
+                      <View style={[styles.matchOnlineDot, { backgroundColor: colors.onlineGreen, borderColor: colors.card }]} />
+                    )}
+                  </View>
+                  <Text style={[styles.matchName, { color: colors.foreground }]} numberOfLines={1}>
+                    {match.name}
+                  </Text>
+                  <Text style={[styles.matchCompat, { color: colors.accent }]}>{match.compatibility}%</Text>
                 </View>
-                <Text style={[styles.matchName, { color: colors.foreground }]} numberOfLines={1}>{match.name}</Text>
-                <Text style={[styles.matchCompat, { color: colors.accent }]}>{match.compatibility}%</Text>
-              </View>
-              {match.isNew && <View style={[styles.newDot, { backgroundColor: colors.accent, borderColor: colors.background }]} />}
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+                {match.isNew && (
+                  <View style={[styles.newDot, { backgroundColor: colors.accent, borderColor: colors.background }]} />
+                )}
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+
+        {/* Match Messages section */}
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Match Messages</Text>
+        </View>
+        {matchConversations.length === 0 ? (
+          <Text style={[styles.emptySection, { color: colors.mutedForeground }]}>No match messages yet</Text>
+        ) : (
+          matchConversations.map((item, index) => renderConversation(item, index))
+        )}
+
+        {/* Marketplace section */}
+        <View style={[styles.sectionHeader, styles.sectionHeaderTop]}>
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Marketplace</Text>
+        </View>
+        {marketplaceConversations.length === 0 ? (
+          <Text style={[styles.emptySection, { color: colors.mutedForeground }]}>No marketplace messages</Text>
+        ) : (
+          marketplaceConversations.map((item, index) =>
+            renderConversation(item, index + matchConversations.length)
+          )
+        )}
       </View>
-      <View style={styles.conversationsHeader}>
-        <Text style={[styles.conversationsLabel, { color: colors.foreground }]}>Match Messages</Text>
-      </View>
-      {matchConversations.map((item, index) => renderConversation(item, index))}
-      <View style={styles.conversationsHeader}>
-        <Text style={[styles.conversationsLabel, { color: colors.foreground }]}>Marketplace</Text>
-      </View>
-      {marketplaceConversations.map((item, index) => renderConversation(item, index + matchConversations.length))}
-    </View>
-  ), [colors, newMatches, matchConversations, marketplaceConversations, renderConversation]);
+    ),
+    [colors, newMatches, matchConversations, marketplaceConversations, renderConversation]
+  );
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       {Platform.OS === "web" ? (
-        <View style={[styles.customHeader, { paddingTop: 0, backgroundColor: colors.glass }]}>
+        <View style={[styles.customHeader, { backgroundColor: colors.glass }]}>
           <View style={styles.headerLeft}>
             <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
             <Text style={[styles.logoAccent, { color: colors.accent }]}>Love</Text>
           </View>
         </View>
       ) : (
-        <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: 0 }]}>
+        <BlurView tint={colors.blurTint} intensity={60} style={styles.customHeader}>
           <View style={styles.headerLeft}>
             <Text style={[styles.logoText, { color: colors.primary }]}>Kurd</Text>
             <Text style={[styles.logoAccent, { color: colors.accent }]}>Love</Text>
           </View>
         </BlurView>
       )}
+
       <FlatList
         data={[]}
         renderItem={() => null}
         ListHeaderComponent={ListHeader}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.list}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={() => console.log("Refresh messages")} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.card} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={false}
+            onRefresh={() => {}}
+            tintColor={colors.accent}
+            colors={[colors.accent]}
+            progressBackgroundColor={colors.card}
+          />
+        }
       />
     </View>
   );
@@ -100,30 +180,93 @@ export default function MessagesScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  customHeader: { paddingHorizontal: 16, paddingTop: 0, paddingBottom: 0, marginTop: -32, zIndex: 10 },
+  customHeader: {
+    paddingHorizontal: 16,
+    paddingTop: 0,
+    paddingBottom: 0,
+    marginTop: -32,
+    zIndex: 10,
+  },
   headerLeft: { flexDirection: "row", alignItems: "center" },
   logoText: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.8 },
   logoAccent: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.8, marginLeft: 1 },
   matchesSection: { paddingTop: 4, paddingBottom: 6 },
-  matchesHeader: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 16, marginBottom: 10 },
+  matchesHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 16,
+    marginBottom: 10,
+  },
   sectionLabel: { fontSize: 14, fontWeight: "700" as const, flex: 1 },
-  matchCountPill: { borderRadius: 10, minWidth: 22, height: 22, justifyContent: "center", alignItems: "center", paddingHorizontal: 6 },
+  matchCountPill: {
+    borderRadius: 10,
+    minWidth: 22,
+    height: 22,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 6,
+  },
   matchCountText: { fontSize: 11, fontWeight: "700" as const },
   matchesScroll: { paddingHorizontal: 16, gap: 10 },
   matchItem: { alignItems: "center", position: "relative" },
-  matchCardInner: { alignItems: "center", borderRadius: 18, paddingVertical: 10, paddingHorizontal: 12, minWidth: 76 },
-  matchRing: { width: 52, height: 52, borderRadius: 26, borderWidth: 2, justifyContent: "center", alignItems: "center", padding: 2 },
+  matchCardInner: {
+    alignItems: "center",
+    borderRadius: 18,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    minWidth: 76,
+  },
+  matchRing: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    borderWidth: 2,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 2,
+  },
   matchAvatar: { width: 42, height: 42, borderRadius: 21 },
-  matchOnlineDot: { position: "absolute", bottom: 0, right: 0, width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
-  matchName: { fontSize: 11, marginTop: 6, fontWeight: "600" as const, maxWidth: 60, textAlign: "center" as const },
+  matchOnlineDot: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    borderWidth: 2,
+  },
+  matchName: {
+    fontSize: 11,
+    marginTop: 6,
+    fontWeight: "600" as const,
+    maxWidth: 60,
+    textAlign: "center" as const,
+  },
   matchCompat: { fontSize: 10, fontWeight: "700" as const, marginTop: 2 },
-  newDot: { position: "absolute", top: 4, right: 4, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
-  conversationsHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, paddingTop: 6, paddingBottom: 4 },
-  conversationsLabel: { fontSize: 14, fontWeight: "700" as const },
-  requestsLink: { fontSize: 13, fontWeight: "600" as const },
+  newDot: {
+    position: "absolute",
+    top: 4,
+    right: 4,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    borderWidth: 2,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingTop: 6,
+    paddingBottom: 4,
+  },
+  sectionHeaderTop: { marginTop: 8 },
+  sectionTitle: { fontSize: 14, fontWeight: "700" as const },
+  emptySection: {
+    fontSize: 13,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
   list: { paddingBottom: 28 },
-  separator: { height: StyleSheet.hairlineWidth, marginLeft: 80 },
-  emptyState: { alignItems: "center", paddingTop: 36, paddingHorizontal: 32 },
-  emptyTitle: { fontSize: 18, fontWeight: "700" as const, marginTop: 16 },
-  emptySubtitle: { fontSize: 14, textAlign: "center" as const, marginTop: 6 },
 });
