@@ -166,11 +166,11 @@ export default function DiscoverScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}> 
       {Platform.OS === "web" ? (
-        <View style={[styles.customHeader, { paddingTop: topInset + 4, backgroundColor: colors.glass }]}> 
+        <View style={[styles.customHeader, { paddingTop: topInset, backgroundColor: colors.glass }]}> 
           <HeaderContent />
         </View>
       ) : (
-        <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: topInset + 4 }]}> 
+        <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: topInset }]}> 
           <HeaderContent />
         </BlurView>
       )}
@@ -320,7 +320,7 @@ export default function DiscoverScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  customHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 8, zIndex: 10 },
+  customHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 0, zIndex: 10 },
   headerLeft: { width: 84, alignItems: "flex-start" },
   headerCenter: { flex: 1, alignItems: "center" },
   headerSpacer: { width: 84 },
@@ -331,11 +331,11 @@ const styles = StyleSheet.create({
   feedTabActive: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 21 },
   feedTabText: { fontSize: 12, fontWeight: "600" as const },
   feedTabTextActive: { fontSize: 12, fontWeight: "700" as const },
-  scrollContent: { paddingBottom: 40 },
+  scrollContent: { paddingBottom: 24 },
   searchContainer: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 },
   searchBar: { flexDirection: "row", alignItems: "center", borderRadius: 22, paddingHorizontal: 14, paddingVertical: 11, gap: 8, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 },
   searchInput: { flex: 1, fontSize: 14 },
-  section: { paddingHorizontal: 16, paddingTop: 20 },
+  section: { paddingHorizontal: 16, paddingTop: 12 },
   sectionRow: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 12 },
   sectionTitle: { fontSize: 16, fontWeight: "700" as const, flex: 1 },
   helperText: { fontSize: 12, lineHeight: 18, marginTop: -4 },
