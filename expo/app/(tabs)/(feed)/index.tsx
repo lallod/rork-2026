@@ -176,14 +176,14 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
 
   if (Platform.OS === "web") {
     return (
-      <View style={[s.customHeader, { paddingTop: paddingTop - 18, backgroundColor: colors.glass }]}>
+      <View style={[s.customHeader, { paddingTop: paddingTop - 24, backgroundColor: colors.glass }]}>
         {content}
       </View>
     );
   }
 
   return (
-    <BlurView tint={colors.blurTint} intensity={60} style={[s.customHeader, { paddingTop: paddingTop - 18 }]}>
+    <BlurView tint={colors.blurTint} intensity={60} style={[s.customHeader, { paddingTop: paddingTop - 24 }]}>
       {content}
     </BlurView>
   );
@@ -256,14 +256,14 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 12,
-    paddingBottom: 0,
+    paddingBottom: 4,
     zIndex: 10,
   },
   headerLeft: { flexDirection: "row", alignItems: "center" },
-  headerCenter: { flex: 1, alignItems: "center", marginHorizontal: 8 },
+  headerCenter: { flex: 1, alignItems: "center", marginHorizontal: 6 },
   feedTabsWrap: {
     flexDirection: "row",
-    borderRadius: 20,
+    borderRadius: 18,
     padding: 2,
   },
   feedTab: {
@@ -294,13 +294,13 @@ const s = StyleSheet.create({
     alignItems: "center",
   },
   storiesContainer: { paddingTop: 0, paddingBottom: 0 },
-  storiesScroll: { paddingHorizontal: 12, paddingTop: 0, marginTop: 0 },
+  storiesScroll: { paddingHorizontal: 12, paddingTop: 0, marginTop: -2 },
   composer: {
     flexDirection: "row",
     alignItems: "center",
     marginHorizontal: 16,
-    marginTop: 8,
-    marginBottom: 8,
+    marginTop: 10,
+    marginBottom: 10,
     borderRadius: 18,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -322,8 +322,8 @@ const s = StyleSheet.create({
     flexDirection: "row",
     paddingHorizontal: 16,
     gap: 8,
-    marginTop: 0,
-    marginBottom: 6,
+    marginTop: 2,
+    marginBottom: 8,
   },
   quickAction: {
     flex: 1,
