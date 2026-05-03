@@ -18,6 +18,8 @@
 - Persist onboarding completion and session separately.
 - Restore session on app launch before rendering protected tabs.
 - Add a lightweight auth gate that redirects to welcome when no session exists.
+- Add explicit signed-in vs guest state in app access.
+- Add profile bootstrap after auth restore.
 - Protect profile, feed, messages, and swipe routes when session is missing.
 - Replace static `currentUser` with authenticated identity.
 - Connect auth state to app access, onboarding, and profile data.
