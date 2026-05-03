@@ -11,6 +11,9 @@ export default function WelcomeScreen() {
     completeOnboarding();
     router.replace("/(tabs)/profile");
   }, [completeOnboarding]);
+  const handleSkip = useCallback(() => {
+    router.replace("/(tabs)/profile");
+  }, []);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -25,6 +28,9 @@ export default function WelcomeScreen() {
         >
           <Text style={[styles.buttonText, { color: colors.primaryButtonText }]}>Get started</Text>
         </TouchableOpacity>
+        <TouchableOpacity style={styles.skipButton} activeOpacity={0.8} onPress={handleSkip}>
+          <Text style={[styles.skipText, { color: colors.mutedForeground }]}>Continue later</Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -37,4 +43,6 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 15, lineHeight: 21 },
   button: { marginTop: 8, borderRadius: 18, paddingVertical: 14, alignItems: "center" },
   buttonText: { fontSize: 15, fontWeight: "700" as const },
+  skipButton: { alignItems: "center", paddingVertical: 6 },
+  skipText: { fontSize: 13, fontWeight: "600" as const },
 });

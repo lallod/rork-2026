@@ -14,6 +14,7 @@
 
 ## Phase 3: Real authentication and identity
 - Add onboarding/login entry screens.
+- Keep a temporary skip path until real login exists.
 - Persist session and restore on app launch.
 - Protect authenticated routes.
 - Replace static `currentUser` with real identity.
