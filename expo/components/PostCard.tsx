@@ -85,7 +85,6 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
       setLiked(true);
       setLikeCount((prev) => prev + 1);
     }
-    console.log("Reacted with:", type);
   }, [liked]);
 
   const handleSave = useCallback(() => {

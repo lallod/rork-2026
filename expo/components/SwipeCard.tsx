@@ -25,10 +25,6 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
     else if (side === "left" && activePhotoIdx > 0) setActivePhotoIdx((prev) => prev - 1);
   }, [activePhotoIdx, photos.length]);
 
-  useEffect(() => {
-    console.log("[SwipeCard] render", { profileId: profile.id, isTop, activePhotoIdx });
-  }, [activePhotoIdx, isTop, profile.id]);
-
   const isNewMember = profile.lastActive === "Now" || profile.lastActive?.includes("m ago");
 
   return (

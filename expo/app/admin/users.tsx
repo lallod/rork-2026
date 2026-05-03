@@ -49,7 +49,6 @@ export default function AdminUsersScreen() {
 
   const handleAction = (userId: string, action: string) => {
     triggerHaptic();
-    console.log("[AdminUsers] action", { userId, action, dataSourceMode });
   };
 
   const filters: { id: UserFilter; label: string }[] = [

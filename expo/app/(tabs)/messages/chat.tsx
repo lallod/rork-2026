@@ -96,7 +96,6 @@ export default function ChatScreen() {
       Animated.timing(sendScale, { toValue: 0.8, duration: 60, useNativeDriver: true }),
       Animated.timing(sendScale, { toValue: 1, duration: 60, useNativeDriver: true }),
     ]).start();
-    console.log("Send message:", inputText);
     setInputText("");
   }, [inputText, sendScale]);
 

@@ -106,7 +106,6 @@ export default function SwipeScreen() {
   const hasProfiles = currentIndex < mockProfiles.length;
 
   const handleReportProfile = useCallback((profileId: string) => {
-    console.log("[Swipe] report profile", { profileId });
     removeProfileById(profileId);
     if (currentProfile?.id === profileId) {
       setCurrentIndex((prev) => prev + 1);
@@ -115,7 +114,6 @@ export default function SwipeScreen() {
   }, [currentProfile?.id, position, removeProfileById]);
 
   const handleBlockProfile = useCallback((profileId: string) => {
-    console.log("[Swipe] block profile", { profileId });
     removeProfileById(profileId);
     if (currentProfile?.id === profileId) {
       setCurrentIndex((prev) => prev + 1);

@@ -37,7 +37,6 @@ export default function AdminModerationScreen() {
 
   const handleResolve = (id: string, action: "resolve" | "dismiss") => {
     triggerHaptic(Haptics.ImpactFeedbackStyle.Medium);
-    console.log("[AdminModeration] action", { id, action, dataSourceMode });
     setItems((prev) => prev.map((m) => m.id === id ? { ...m, status: action === "resolve" ? "resolved" as const : "dismissed" as const } : m));
   };
 

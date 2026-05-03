@@ -33,7 +33,6 @@ export default function AdminEventsScreen() {
 
   const handleAction = (eventId: string, action: string) => {
     triggerHaptic();
-    console.log("[AdminEvents] action", { eventId, action, dataSourceMode });
   };
 
   const filters: { id: EventFilter; label: string }[] = [

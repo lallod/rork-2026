@@ -54,9 +54,7 @@ function StoriesRow() {
             key={story.id}
             story={story}
             onPress={() => {
-              if (story.isOwn) {
-                console.log("Open story creator");
-              } else {
+              if (!story.isOwn) {
                 router.push({ pathname: "/story-viewer", params: { storyId: story.id } });
               }
             }}
