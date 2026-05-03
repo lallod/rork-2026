@@ -44,7 +44,6 @@ function ActionBtn({ onPress, style, children, large = false }: {
 
 export default function SwipeScreen() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [activeTab, setActiveTab] = useState<"foryou" | "doubledate">("foryou");
   const [showMatch, setShowMatch] = useState(false);
   const [matchedProfile, setMatchedProfile] = useState<UserProfile | null>(null);
   const position = useRef(new Animated.ValueXY()).current;
@@ -96,7 +95,7 @@ export default function SwipeScreen() {
     })
   ).current;
 
-  const handleAction = useCallback((action: "nope" | "like" | "superlike" | "rewind" | "boost") => {
+  const handleAction = useCallback((action: "nope" | "like" | "superlike" | "rewind") => {
     if (action === "nope") swipeCard("left");
     else if (action === "like") swipeCard("right");
     else if (action === "superlike") swipeCard("up");
@@ -137,7 +136,7 @@ export default function SwipeScreen() {
         </>
       ) : (
         <View style={[styles.emptyState, { backgroundColor: colors.background }]}>
-          <View style={[styles.emptyIconWrap, { backgroundColor: colors.accent + "14" }]}>
+          <View style={[styles.emptyIconWrap, { backgroundColor: colors.accent + "22" }]}>
             <Heart size={36} color={colors.accent} />
           </View>
           <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No more profiles</Text>
@@ -149,8 +148,8 @@ export default function SwipeScreen() {
             activeOpacity={0.7}
             onPress={() => router.push("/swipe-filters")}
           >
-            <SlidersHorizontal size={16} color="#fff" />
-            <Text style={styles.adjustButtonText}>Adjust Filters</Text>
+            <SlidersHorizontal size={16} color={colors.primaryButtonText} />
+            <Text style={[styles.adjustButtonText, { color: colors.primaryButtonText }]}>Adjust Filters</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -166,21 +165,9 @@ export default function SwipeScreen() {
               <SlidersHorizontal size={18} color="#fff" />
             </TouchableOpacity>
 
-            <View style={styles.tabPill}>
-              <TouchableOpacity
-                style={[styles.tabItem, activeTab === "foryou" && styles.tabItemActive]}
-                onPress={() => setActiveTab("foryou")}
-                activeOpacity={0.8}
-              >
-                <Text style={[styles.tabText, activeTab === "foryou" && styles.tabTextActive]}>For You</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.tabItem, activeTab === "doubledate" && styles.tabItemActive]}
-                onPress={() => setActiveTab("doubledate")}
-                activeOpacity={0.8}
-              >
-                <Text style={[styles.tabText, activeTab === "doubledate" && styles.tabTextActive]}>Double Date</Text>
-              </TouchableOpacity>
+            <View style={styles.titleWrap}>
+              <Heart size={14} color={colors.accent} fill={colors.accent} />
+              <Text style={styles.titleText}>Discover</Text>
             </View>
 
             <TouchableOpacity
@@ -188,25 +175,25 @@ export default function SwipeScreen() {
               activeOpacity={0.8}
               onPress={() => router.push("/premium")}
             >
-              <Zap size={18} color="#FFD700" />
+              <Zap size={18} color={colors.gold} />
             </TouchableOpacity>
           </View>
 
           <View style={[styles.actionBar, { bottom: actionBarBottom }]}>
-            <ActionBtn onPress={() => handleAction("rewind")} style={styles.btnRewind}>
-              <RotateCcw size={22} color="#F59E0B" />
+            <ActionBtn onPress={() => handleAction("rewind")} style={[styles.btnBase, { borderColor: colors.warning + "66", backgroundColor: colors.warning + "18" }]}>
+              <RotateCcw size={22} color={colors.warning} />
             </ActionBtn>
-            <ActionBtn onPress={() => handleAction("nope")} style={styles.btnNope} large>
-              <X size={28} color="#EF4444" />
+            <ActionBtn onPress={() => handleAction("nope")} style={[styles.btnBase, { borderColor: colors.nope + "88", backgroundColor: colors.nope + "22" }]} large>
+              <X size={28} color={colors.nope} />
             </ActionBtn>
-            <ActionBtn onPress={() => handleAction("superlike")} style={styles.btnSuper} large>
-              <Star size={26} color="#FFD700" fill="#FFD700" />
+            <ActionBtn onPress={() => handleAction("superlike")} style={[styles.btnBase, { borderColor: colors.gold + "88", backgroundColor: colors.gold + "22" }]} large>
+              <Star size={26} color={colors.gold} fill={colors.gold} />
             </ActionBtn>
-            <ActionBtn onPress={() => handleAction("like")} style={styles.btnLike} large>
-              <Heart size={28} color="#fff" fill="#fff" />
+            <ActionBtn onPress={() => handleAction("like")} style={[styles.btnBase, { borderColor: colors.primary, backgroundColor: colors.primary, shadowColor: colors.primary, shadowOpacity: 0.45 }]} large>
+              <Heart size={28} color={colors.primaryButtonText} fill={colors.primaryButtonText} />
             </ActionBtn>
-            <ActionBtn onPress={() => {}} style={styles.btnMessage}>
-              <MessageCircle size={22} color="#8B5CF6" />
+            <ActionBtn onPress={() => {}} style={[styles.btnBase, { borderColor: colors.accent + "66", backgroundColor: colors.accent + "18" }]}>
+              <MessageCircle size={22} color={colors.accent} />
             </ActionBtn>
           </View>
         </>
@@ -242,36 +229,28 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: "rgba(255,255,255,0.18)",
+    backgroundColor: "rgba(255,255,255,0.16)",
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.25)",
+    borderColor: "rgba(255,255,255,0.22)",
   },
-  tabPill: {
+  titleWrap: {
     flexDirection: "row",
-    backgroundColor: "rgba(0,0,0,0.4)",
-    borderRadius: 24,
-    padding: 3,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.2)",
-  },
-  tabItem: {
+    alignItems: "center",
+    gap: 7,
+    backgroundColor: "rgba(0,0,0,0.35)",
     paddingHorizontal: 18,
-    paddingVertical: 7,
-    borderRadius: 20,
+    paddingVertical: 9,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.18)",
   },
-  tabItemActive: {
-    backgroundColor: "rgba(255,255,255,0.22)",
-  },
-  tabText: {
-    color: "rgba(255,255,255,0.55)",
-    fontSize: 13,
-    fontWeight: "600" as const,
-  },
-  tabTextActive: {
+  titleText: {
     color: "#fff",
+    fontSize: 15,
     fontWeight: "700" as const,
+    letterSpacing: 0.2,
   },
 
   actionBar: {
@@ -289,14 +268,11 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: "rgba(255,255,255,0.12)",
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1.5,
-    borderColor: "rgba(255,255,255,0.2)",
-    shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.2,
     shadowRadius: 8,
     elevation: 4,
   },
@@ -304,22 +280,15 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: "rgba(255,255,255,0.12)",
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1.5,
-    borderColor: "rgba(255,255,255,0.2)",
-    shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.2,
     shadowRadius: 8,
     elevation: 4,
   },
-  btnRewind: { borderColor: "rgba(245,158,11,0.4)", backgroundColor: "rgba(245,158,11,0.1)" },
-  btnNope: { borderColor: "rgba(239,68,68,0.5)", backgroundColor: "rgba(239,68,68,0.12)" },
-  btnSuper: { borderColor: "rgba(255,215,0,0.5)", backgroundColor: "rgba(255,215,0,0.12)" },
-  btnLike: { borderColor: "rgba(139,92,246,0.6)", backgroundColor: "rgba(139,92,246,0.8)", shadowColor: "#8B5CF6", shadowOpacity: 0.5 },
-  btnMessage: { borderColor: "rgba(139,92,246,0.4)", backgroundColor: "rgba(139,92,246,0.1)" },
+  btnBase: {},
 
   stamp: {
     position: "absolute",
@@ -347,5 +316,5 @@ const styles = StyleSheet.create({
     marginTop: 24, paddingHorizontal: 28, paddingVertical: 14,
     borderRadius: 24, flexDirection: "row", alignItems: "center", gap: 8,
   },
-  adjustButtonText: { fontSize: 15, fontWeight: "700" as const, color: "#fff" },
+  adjustButtonText: { fontSize: 15, fontWeight: "700" as const },
 });
