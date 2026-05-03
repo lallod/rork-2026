@@ -96,11 +96,11 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
         <Text style={[s.logoAccent, { color: colors.accent }]}>Love</Text>
       </View>
       <View style={s.headerActions}>
-        <TouchableOpacity style={[s.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/notifications")}>
-          <Bell size={18} color={colors.primary} />
-        </TouchableOpacity>
         <TouchableOpacity style={[s.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/search")}>
           <Search size={18} color={colors.primary} />
+        </TouchableOpacity>
+        <TouchableOpacity style={[s.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/notifications")}>
+          <Bell size={18} color={colors.primary} />
         </TouchableOpacity>
       </View>
     </>
