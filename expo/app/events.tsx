@@ -2,17 +2,11 @@ import React, { useMemo, useState, useCallback } from "react";
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, Alert, TextInput, Modal } from "react-native";
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
-import { Calendar, MapPin, Clock, Users, Check, Ticket, Star, ChevronRight, Database, ShieldCheck, Sparkles, Plus, X, UserCheck } from "lucide-react-native";
+import { Calendar, MapPin, Clock, Users, Check, Ticket, Star, ChevronRight, Database, ShieldCheck, Sparkles, Plus, X, UserCheck, Filter } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { Event, mockEvents } from "@/mocks/events";
-
-const COUNTRY_FILTERS = ["All", "Norway", "Sweden", "Denmark", "Germany", "Turkey"];
-const CITY_FILTERS = ["All", "Oslo", "Bergen", "Stockholm", "Copenhagen", "Berlin"];
-const DATE_FILTERS = ["All", "Today", "This week", "This month"];
-const JOINED_FILTERS = ["All", "Joined by me", "My events", "Saved"];
-const NEAR_ME_FILTERS = ["All", "Near me", "Within 10 km", "Within 50 km"];
 
 type NewEventForm = {
   title: string;
@@ -24,28 +18,59 @@ type NewEventForm = {
   price: string;
   category: string;
   description: string;
+  images: string[];
 };
+
+type FilterGroup = {
+  label: string;
+  value: string;
+  items: string[];
+};
+
+const FILTER_GROUPS: FilterGroup[] = [
+  { label: "Country", value: "country", items: ["All", "Norway", "Sweden", "Denmark", "Germany", "Turkey"] },
+  { label: "City", value: "city", items: ["All", "Oslo", "Bergen", "Stockholm", "Copenhagen", "Berlin"] },
+  { label: "Date", value: "date", items: ["All", "Today", "This week", "This month"] },
+  { label: "Mine", value: "joined", items: ["All", "Joined by me", "My events", "Saved"] },
+  { label: "Near me", value: "near", items: ["All", "Near me", "Within 10 km", "Within 50 km"] },
+];
 
 export default function EventsScreen() {
   const { colors } = useTheme();
   const { isAdmin, dataSourceMode } = useAppAccess();
-  const [selectedCountry, setSelectedCountry] = useState("All");
-  const [selectedCity, setSelectedCity] = useState("All");
-  const [selectedDate, setSelectedDate] = useState("All");
-  const [selectedJoined, setSelectedJoined] = useState("All");
-  const [selectedNearMe, setSelectedNearMe] = useState("All");
+  const [selectedGroup, setSelectedGroup] = useState<FilterGroup["value"]>("country");
+  const [selectedValues, setSelectedValues] = useState<Record<string, string>>({
+    country: "All",
+    city: "All",
+    date: "All",
+    joined: "All",
+    near: "All",
+  });
   const [events, setEvents] = useState<Event[]>(mockEvents);
   const [createOpen, setCreateOpen] = useState(false);
-  const [newEvent, setNewEvent] = useState<NewEventForm>({ title: "", city: "", country: "Norway", date: "", time: "", location: "", price: "Free", category: "", description: "" });
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [newEvent, setNewEvent] = useState<NewEventForm>({
+    title: "",
+    city: "",
+    country: "Norway",
+    date: "",
+    time: "",
+    location: "",
+    price: "Free",
+    category: "",
+    description: "",
+    images: ["", ""],
+  });
 
   const filteredEvents = useMemo(() => events.filter((event) => {
-    const matchesCountry = selectedCountry === "All" || event.country === selectedCountry;
-    const matchesCity = selectedCity === "All" || event.city === selectedCity;
-    const matchesDate = selectedDate === "All" || selectedDate === "Today" || selectedDate === "This week" || selectedDate === "This month";
-    const matchesJoined = selectedJoined === "All" || (selectedJoined === "Joined by me" && event.isRsvp) || (selectedJoined === "My events" && event.joined) || (selectedJoined === "Saved" && event.saved);
-    const matchesNearMe = selectedNearMe === "All" || selectedNearMe === "Near me" || selectedNearMe === "Within 10 km" || selectedNearMe === "Within 50 km";
-    return event.status !== "pending" && matchesCountry && matchesCity && matchesDate && matchesJoined && matchesNearMe;
-  }), [events, selectedCity, selectedCountry, selectedDate, selectedJoined, selectedNearMe]);
+    if (event.status === "pending") return false;
+    const matchesCountry = selectedValues.country === "All" || event.country === selectedValues.country;
+    const matchesCity = selectedValues.city === "All" || event.city === selectedValues.city;
+    const matchesDate = selectedValues.date === "All" || selectedValues.date === "Today" || selectedValues.date === "This week" || selectedValues.date === "This month";
+    const matchesJoined = selectedValues.joined === "All" || (selectedValues.joined === "Joined by me" && event.isRsvp) || (selectedValues.joined === "My events" && event.joined) || (selectedValues.joined === "Saved" && event.saved);
+    const matchesNearMe = selectedValues.near === "All" || selectedValues.near === "Near me" || selectedValues.near === "Within 10 km" || selectedValues.near === "Within 50 km";
+    return matchesCountry && matchesCity && matchesDate && matchesJoined && matchesNearMe;
+  }), [events, selectedValues]);
 
   const featuredEvent = filteredEvents[0];
   const regularEvents = filteredEvents.slice(1);
@@ -65,7 +90,8 @@ export default function EventsScreen() {
       status: "pending",
       title: newEvent.title,
       description: newEvent.description || "Pending admin approval.",
-      cover: "https://images.unsplash.com/photo-1511578314322-379afb476865?w=800&h=400&fit=crop",
+      cover: newEvent.images[0] || "https://images.unsplash.com/photo-1511578314322-379afb476865?w=800&h=400&fit=crop",
+      images: newEvent.images.filter(Boolean),
       date: newEvent.date,
       time: newEvent.time,
       location: newEvent.location,
@@ -119,7 +145,7 @@ export default function EventsScreen() {
   }, [toggleRsvp, colors]);
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+    <View style={[styles.screen, { backgroundColor: colors.background }]}> 
       <Stack.Screen options={{ headerShown: true, title: "Events", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 } }} />
       <FlatList
         data={regularEvents}
@@ -141,6 +167,13 @@ export default function EventsScreen() {
                 </TouchableOpacity>
               )}
             </View>
+
+            <TouchableOpacity onPress={() => setFiltersOpen(true)} style={[styles.filterLauncher, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.8}>
+              <Filter size={15} color={colors.foreground} />
+              <Text style={[styles.filterLauncherText, { color: colors.foreground }]}>Quick filters</Text>
+              <Text style={[styles.filterLauncherHint, { color: colors.mutedForeground }]}>Faster filtering</Text>
+            </TouchableOpacity>
+
             {isAdmin && (
               <TouchableOpacity style={[styles.statusCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/admin-dashboard")}>
                 <View style={[styles.statusIconWrap, { backgroundColor: (dataSourceMode === "live" ? colors.success : colors.warning) + "18" }]}>
@@ -153,19 +186,14 @@ export default function EventsScreen() {
                 <Database size={16} color={dataSourceMode === "live" ? colors.success : colors.warning} />
               </TouchableOpacity>
             )}
+
             {pendingCount > 0 && (
               <View style={[styles.pendingCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 <UserCheck size={16} color={colors.warning} />
                 <Text style={[styles.pendingText, { color: colors.foreground }]}>{pendingCount} event(s) waiting for admin approval</Text>
               </View>
             )}
-            <View style={styles.filtersBlock}>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersRow}>{COUNTRY_FILTERS.map((item) => <TouchableOpacity key={item} style={[styles.filterChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedCountry === item && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }]} onPress={() => setSelectedCountry(item)} activeOpacity={0.7}><Text style={[styles.filterChipText, { color: colors.mutedForeground }, selectedCountry === item && { color: colors.primary }]}>{item}</Text></TouchableOpacity>)}</ScrollView>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersRow}>{CITY_FILTERS.map((item) => <TouchableOpacity key={item} style={[styles.filterChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedCity === item && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }]} onPress={() => setSelectedCity(item)} activeOpacity={0.7}><Text style={[styles.filterChipText, { color: colors.mutedForeground }, selectedCity === item && { color: colors.primary }]}>{item}</Text></TouchableOpacity>)}</ScrollView>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersRow}>{DATE_FILTERS.map((item) => <TouchableOpacity key={item} style={[styles.filterChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedDate === item && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }]} onPress={() => setSelectedDate(item)} activeOpacity={0.7}><Text style={[styles.filterChipText, { color: colors.mutedForeground }, selectedDate === item && { color: colors.primary }]}>{item}</Text></TouchableOpacity>)}</ScrollView>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersRow}>{JOINED_FILTERS.map((item) => <TouchableOpacity key={item} style={[styles.filterChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedJoined === item && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }]} onPress={() => setSelectedJoined(item)} activeOpacity={0.7}><Text style={[styles.filterChipText, { color: colors.mutedForeground }, selectedJoined === item && { color: colors.primary }]}>{item}</Text></TouchableOpacity>)}</ScrollView>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersRow}>{NEAR_ME_FILTERS.map((item) => <TouchableOpacity key={item} style={[styles.filterChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedNearMe === item && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }]} onPress={() => setSelectedNearMe(item)} activeOpacity={0.7}><Text style={[styles.filterChipText, { color: colors.mutedForeground }, selectedNearMe === item && { color: colors.primary }]}>{item}</Text></TouchableOpacity>)}</ScrollView>
-            </View>
+
             {featuredEvent && (
               <View style={styles.featuredSection}>
                 <TouchableOpacity style={[styles.featuredCard, { backgroundColor: colors.card }]} activeOpacity={0.85}>
@@ -201,9 +229,40 @@ export default function EventsScreen() {
         ListEmptyComponent={<View style={styles.emptyState}><Calendar size={40} color={colors.border} /><Text style={[styles.emptyTitle, { color: colors.foreground }]}>No events found</Text><Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Check back later for upcoming events</Text></View>}
       />
 
+      <Modal visible={filtersOpen} transparent animationType="fade" onRequestClose={() => setFiltersOpen(false)}>
+        <TouchableOpacity style={styles.modalBackdrop} activeOpacity={1} onPress={() => setFiltersOpen(false)}>
+          <TouchableOpacity activeOpacity={1} style={[styles.filterSheet, { backgroundColor: colors.background, borderColor: colors.cardBorder }]}>
+            <View style={styles.filterSheetHeader}>
+              <Text style={[styles.filterSheetTitle, { color: colors.foreground }]}>Quick filters</Text>
+              <TouchableOpacity onPress={() => setFiltersOpen(false)}><X size={18} color={colors.foreground} /></TouchableOpacity>
+            </View>
+            {FILTER_GROUPS.map((group) => (
+              <View key={group.value} style={styles.filterGroup}>
+                <Text style={[styles.filterGroupLabel, { color: colors.mutedForeground }]}>{group.label}</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
+                  {group.items.map((item) => {
+                    const active = selectedValues[group.value] === item;
+                    return (
+                      <TouchableOpacity
+                        key={item}
+                        onPress={() => setSelectedValues((prev) => ({ ...prev, [group.value]: item }))}
+                        style={[styles.filterChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, active && { backgroundColor: colors.primary, borderColor: colors.primary }]}
+                        activeOpacity={0.8}
+                      >
+                        <Text style={[styles.filterChipText, { color: active ? colors.primaryButtonText : colors.foreground }]}>{item}</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>
+              </View>
+            ))}
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
+
       <Modal visible={createOpen} animationType="slide" transparent onRequestClose={() => setCreateOpen(false)}>
         <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: colors.background, borderColor: colors.cardBorder }]}>
+          <View style={[styles.modalCard, { backgroundColor: colors.background, borderColor: colors.cardBorder }]}> 
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: colors.foreground }]}>Create event</Text>
               <TouchableOpacity onPress={() => setCreateOpen(false)}><X size={18} color={colors.foreground} /></TouchableOpacity>
@@ -218,6 +277,10 @@ export default function EventsScreen() {
             <TextInput value={newEvent.price} onChangeText={(t) => setNewEvent((p) => ({ ...p, price: t }))} placeholder="Price" placeholderTextColor={colors.mutedForeground} style={[styles.input, { color: colors.foreground, backgroundColor: colors.secondary, borderColor: colors.border }]} />
             <TextInput value={newEvent.category} onChangeText={(t) => setNewEvent((p) => ({ ...p, category: t }))} placeholder="Category" placeholderTextColor={colors.mutedForeground} style={[styles.input, { color: colors.foreground, backgroundColor: colors.secondary, borderColor: colors.border }]} />
             <TextInput value={newEvent.description} onChangeText={(t) => setNewEvent((p) => ({ ...p, description: t }))} placeholder="Description" placeholderTextColor={colors.mutedForeground} style={[styles.input, { color: colors.foreground, backgroundColor: colors.secondary, borderColor: colors.border, minHeight: 88 }]} multiline />
+            <Text style={[styles.photoLabel, { color: colors.foreground }]}>Photos</Text>
+            <Text style={[styles.modalNote, { color: colors.mutedForeground }]}>Up to 2 photos.</Text>
+            <TextInput value={newEvent.images[0]} onChangeText={(t) => setNewEvent((p) => ({ ...p, images: [t, p.images[1]] }))} placeholder="Photo URL 1" placeholderTextColor={colors.mutedForeground} style={[styles.input, { color: colors.foreground, backgroundColor: colors.secondary, borderColor: colors.border }]} />
+            <TextInput value={newEvent.images[1]} onChangeText={(t) => setNewEvent((p) => ({ ...p, images: [p.images[0], t] }))} placeholder="Photo URL 2" placeholderTextColor={colors.mutedForeground} style={[styles.input, { color: colors.foreground, backgroundColor: colors.secondary, borderColor: colors.border }]} />
             <TouchableOpacity onPress={submitEvent} style={[styles.submitBtn, { backgroundColor: colors.primary }]} activeOpacity={0.85}>
               <Text style={styles.submitText}>Submit for approval</Text>
             </TouchableOpacity>
@@ -233,6 +296,9 @@ const styles = StyleSheet.create({
   topNavWrap: { flexDirection: "row", paddingHorizontal: 16, gap: 10, marginBottom: 12 },
   topNavButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 1 },
   topNavButtonText: { fontSize: 13, fontWeight: "700" as const },
+  filterLauncher: { marginHorizontal: 16, marginBottom: 12, borderRadius: 18, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 12, flexDirection: "row", alignItems: "center", gap: 8 },
+  filterLauncherText: { fontSize: 13, fontWeight: "700" as const },
+  filterLauncherHint: { marginLeft: "auto", fontSize: 11 },
   statusCard: { marginHorizontal: 16, marginBottom: 12, borderRadius: 18, borderWidth: 1, padding: 14, flexDirection: "row", alignItems: "center", gap: 12 },
   statusIconWrap: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
   statusContent: { flex: 1 },
@@ -240,10 +306,6 @@ const styles = StyleSheet.create({
   statusSubtitle: { fontSize: 12, lineHeight: 17 },
   pendingCard: { marginHorizontal: 16, marginBottom: 12, borderRadius: 16, borderWidth: 1, padding: 12, flexDirection: "row", alignItems: "center", gap: 8 },
   pendingText: { fontSize: 12, fontWeight: "700" as const },
-  filtersRow: { paddingHorizontal: 16, gap: 6, paddingTop: 4, paddingBottom: 12 },
-  filtersBlock: { gap: 8 },
-  filterChip: { borderRadius: 18, paddingHorizontal: 14, paddingVertical: 7, borderWidth: 1 },
-  filterChipText: { fontSize: 12, fontWeight: "600" as const },
   featuredSection: { paddingHorizontal: 16, marginBottom: 16 },
   featuredCard: { borderRadius: 20, overflow: "hidden", height: 220 },
   featuredImage: { width: "100%", height: "100%" },
@@ -288,11 +350,20 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 18, fontWeight: "700" as const, marginTop: 16 },
   emptySubtitle: { fontSize: 14, textAlign: "center", marginTop: 6 },
   modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.35)" },
+  filterSheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, padding: 16, gap: 12, maxHeight: "80%" },
+  filterSheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  filterSheetTitle: { fontSize: 18, fontWeight: "800" as const },
+  filterGroup: { gap: 8 },
+  filterGroupLabel: { fontSize: 12, fontWeight: "700" as const, textTransform: "uppercase" as const },
+  filterRow: { gap: 8, paddingBottom: 4 },
+  filterChip: { borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9, borderWidth: 1 },
+  filterChipText: { fontSize: 12, fontWeight: "700" as const },
   modalCard: { borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, padding: 16, gap: 10, maxHeight: "85%" },
   modalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   modalTitle: { fontSize: 18, fontWeight: "800" as const },
   modalNote: { fontSize: 12, lineHeight: 17 },
   input: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 11, fontSize: 13 },
+  photoLabel: { fontSize: 13, fontWeight: "700" as const, marginTop: 4 },
   submitBtn: { borderRadius: 16, alignItems: "center", paddingVertical: 13, marginTop: 4 },
   submitText: { color: "#fff", fontSize: 14, fontWeight: "700" as const },
 });

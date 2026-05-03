@@ -15,6 +15,7 @@ export interface Event {
   category: string;
   isRsvp: boolean;
   price: string;
+  images?: string[];
   country?: string;
   region?: string;
   joined?: boolean;
