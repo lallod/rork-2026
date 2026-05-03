@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from "react";
-import { View, Text, StyleSheet, Dimensions, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Image } from "expo-image";
 import { MapPin, BadgeCheck, Crown, Sparkles, Briefcase, ChevronUp } from "lucide-react-native";
 import { router } from "expo-router";
@@ -7,10 +7,6 @@ import * as Haptics from "expo-haptics";
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile } from "@/mocks/users";
 import { LinearGradient } from "expo-linear-gradient";
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
-const CARD_WIDTH = SCREEN_WIDTH - 20;
-const CARD_HEIGHT = SCREEN_HEIGHT * 0.74;
 
 interface SwipeCardProps {
   profile: UserProfile;
@@ -38,14 +34,21 @@ export default React.memo(function SwipeCard({ profile, isTop = false }: SwipeCa
   const badgeBgCompat = colors.isDark ? "rgba(232,168,124,0.22)" : "rgba(214,133,198,0.2)";
   const chipBg = colors.isDark ? "rgba(232,168,124,0.22)" : "rgba(214,133,198,0.2)";
 
-
   useEffect(() => {
     console.log("[SwipeCard] render", { profileId: profile.id, isTop, activePhotoIdx });
   }, [activePhotoIdx, isTop, profile.id]);
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.card }, !isTop && styles.cardBehind]} testID={`swipe-card-${profile.id}`}>
-      <Image source={{ uri: photos[activePhotoIdx] }} style={[styles.photo, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+    <View
+      style={[styles.card, { backgroundColor: colors.card }, !isTop && styles.cardBehind]}
+      testID={`swipe-card-${profile.id}`}
+    >
+      <Image
+        source={{ uri: photos[activePhotoIdx] }}
+        style={[styles.photo, { backgroundColor: colors.secondary }]}
+        contentFit="cover"
+        transition={200}
+      />
       {isTop && photos.length > 1 && (
         <View style={styles.photoNavZones}>
           <TouchableOpacity style={styles.photoNavLeft} activeOpacity={1} onPress={() => handlePhotoTap("left")} />
@@ -121,13 +124,18 @@ export default React.memo(function SwipeCard({ profile, isTop = false }: SwipeCa
 });
 
 const styles = StyleSheet.create({
-  card: { width: CARD_WIDTH, height: CARD_HEIGHT, borderRadius: 24, overflow: "hidden", position: "absolute", alignSelf: "center" },
+  card: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 24,
+    overflow: "hidden",
+  },
   cardBehind: { transform: [{ scale: 0.95 }], opacity: 0.7 },
   photo: { width: "100%", height: "100%" },
   photoNavZones: { position: "absolute", top: 0, left: 0, right: 0, height: "55%", flexDirection: "row", zIndex: 5 },
   photoNavLeft: { flex: 1 },
   photoNavRight: { flex: 1 },
-  photoDots: { position: "absolute", top: 10, left: 12, right: 12, flexDirection: "row", gap: 4, zIndex: 6 },
+  photoDots: { position: "absolute", top: 12, left: 12, right: 12, flexDirection: "row", gap: 4, zIndex: 6 },
   photoDot: { flex: 1, height: 3, borderRadius: 1.5, backgroundColor: "rgba(255,255,255,0.3)" },
   photoDotActive: { backgroundColor: "rgba(255,255,255,0.9)" },
   gradient: { position: "absolute", bottom: 0, left: 0, right: 0, height: "55%" },
@@ -145,7 +153,7 @@ const styles = StyleSheet.create({
   detailItem: { flexDirection: "row", alignItems: "center", gap: 4 },
   detailText: { color: "rgba(255,255,255,0.8)", fontSize: 13 },
   detailDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: "rgba(255,255,255,0.4)", marginHorizontal: 8 },
-  bio: { color: "rgba(255,255,255,0.75)", fontSize: 14, lineHeight: 20, marginBottom: 12 },
+  bio: { color: "rgba(255,255,255,0.75)", fontSize: 14, lineHeight: 20, marginBottom: 10 },
   interestRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   interestChip: { borderRadius: 20, paddingHorizontal: 12, paddingVertical: 5 },
   interestText: { fontSize: 12, fontWeight: "500" as const },
@@ -153,7 +161,7 @@ const styles = StyleSheet.create({
   moreChipText: { color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "600" as const },
   viewProfileBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5,
-    marginTop: 10, borderRadius: 20, paddingVertical: 7, paddingHorizontal: 16,
+    marginTop: 8, borderRadius: 20, paddingVertical: 7, paddingHorizontal: 16,
     alignSelf: "center",
   },
   viewProfileText: { color: "rgba(255,255,255,0.9)", fontSize: 12, fontWeight: "600" as const },

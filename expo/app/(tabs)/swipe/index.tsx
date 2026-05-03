@@ -18,6 +18,10 @@ const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.25;
 
 const DAILY_LIMITS = { likes: { used: 7, max: 10 }, superlikes: { used: 1, max: 3 }, boosts: { used: 0, max: 1 } };
 
+const HEADER_HEIGHT = 52;
+const ACTION_BAR_HEIGHT = 80;
+const TAB_BAR_HEIGHT = Platform.OS === "web" ? 84 : 0;
+
 function AnimatedActionButton({ onPress, style, children, large = false }: { onPress: () => void; style: object; children: React.ReactNode; large?: boolean }) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const handlePress = useCallback(() => {
@@ -46,6 +50,9 @@ export default function SwipeScreen() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { profiles: mockProfiles } = useAppData();
+
+  const topInset = Platform.OS === "web" ? 67 : insets.top;
+  const bottomInset = Platform.OS === "web" ? TAB_BAR_HEIGHT : insets.bottom;
 
   const rotate = position.x.interpolate({ inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH], outputRange: ["-10deg", "0deg", "10deg"], extrapolate: "clamp" });
   const likeOpacity = position.x.interpolate({ inputRange: [0, SCREEN_WIDTH * 0.15], outputRange: [0, 1], extrapolate: "clamp" });
@@ -115,7 +122,7 @@ export default function SwipeScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       {Platform.OS === "web" ? (
-        <View style={[styles.customHeader, { paddingTop: insets.top + 4, backgroundColor: colors.glass }]}>{headerContent}</View>
+        <View style={[styles.customHeader, { paddingTop: topInset, backgroundColor: colors.glass }]}>{headerContent}</View>
       ) : (
         <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: insets.top + 4 }]}>{headerContent}</BlurView>
       )}
@@ -147,7 +154,7 @@ export default function SwipeScreen() {
       <MatchOverlay visible={showMatch} matchedUser={matchedProfile} onClose={() => setShowMatch(false)} onMessage={() => { setShowMatch(false); if (matchedProfile) router.push({ pathname: "/messages/chat", params: { userId: matchedProfile.id, userName: matchedProfile.name } }); }} />
 
       {hasProfiles && (
-        <View style={[styles.actionBar, { paddingBottom: insets.bottom + 10 }]} testID="swipe-action-bar">
+        <View style={[styles.actionBar, { paddingBottom: bottomInset + 12 }]} testID="swipe-action-bar">
           <AnimatedActionButton onPress={() => handleAction("rewind")} style={[styles.actionRewindStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}><RotateCcw size={20} color={colors.warning} /></AnimatedActionButton>
           <AnimatedActionButton onPress={() => handleAction("nope")} style={[styles.actionNopeStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]} large><X size={26} color={colors.nope} /></AnimatedActionButton>
           <AnimatedActionButton onPress={() => handleAction("superlike")} style={[styles.actionSuperlikeStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]} large><Star size={24} color={colors.gold} /></AnimatedActionButton>
@@ -161,7 +168,15 @@ export default function SwipeScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  customHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 6, zIndex: 10 },
+  customHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingBottom: 10,
+    height: Platform.OS === "web" ? 67 + HEADER_HEIGHT : undefined,
+    zIndex: 10,
+  },
   headerLeft: { flexDirection: "row", alignItems: "center", gap: 6 },
   brandDot: { width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center" },
   headerRight: { flexDirection: "row", alignItems: "center", gap: 8 },
@@ -171,16 +186,24 @@ const styles = StyleSheet.create({
   premiumPill: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5 },
   premiumText: { fontSize: 11, fontWeight: "700" as const },
   filterButton: { width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center" },
-  cardContainer: { flex: 1, alignItems: "center", paddingHorizontal: 8, paddingTop: 2 },
-  cardWrapper: { position: "absolute", width: "100%", alignItems: "center" },
+  cardContainer: { flex: 1, alignItems: "center", paddingHorizontal: 10, paddingTop: 6, paddingBottom: 4 },
+  cardWrapper: { position: "absolute", top: 0, left: 10, right: 10, bottom: 0, alignItems: "center" },
   stamp: { position: "absolute", top: 50, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 3, borderRadius: 12, transform: [{ rotate: "-18deg" }] },
   stampLike: { left: 30 },
   stampLikeText: { fontSize: 30, fontWeight: "900" as const, letterSpacing: 2 },
   stampNope: { right: 30, transform: [{ rotate: "18deg" }] },
   stampNopeText: { fontSize: 30, fontWeight: "900" as const, letterSpacing: 2 },
-  actionBar: { flexDirection: "row", justifyContent: "center", alignItems: "center", paddingTop: 10, gap: 14 },
-  actionSmall: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 2 },
-  actionLarge: { width: 56, height: 56, borderRadius: 28, justifyContent: "center", alignItems: "center", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.12, shadowRadius: 10, elevation: 3 },
+  actionBar: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingTop: 10,
+    paddingHorizontal: 8,
+    gap: 14,
+    height: ACTION_BAR_HEIGHT + (Platform.OS === "web" ? TAB_BAR_HEIGHT : 0),
+  },
+  actionSmall: { width: 46, height: 46, borderRadius: 23, justifyContent: "center", alignItems: "center", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 2 },
+  actionLarge: { width: 60, height: 60, borderRadius: 30, justifyContent: "center", alignItems: "center", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.15, shadowRadius: 10, elevation: 3 },
   actionRewindStyle: {},
   actionNopeStyle: {},
   actionSuperlikeStyle: {},
