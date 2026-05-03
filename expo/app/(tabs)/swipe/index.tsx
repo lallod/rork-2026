@@ -101,6 +101,10 @@ export default function SwipeScreen() {
     else if (action === "superlike") swipeCard("up");
   }, [swipeCard]);
 
+  const currentProfile = mockProfiles[currentIndex];
+  const nextProfile = mockProfiles[currentIndex + 1];
+  const hasProfiles = currentIndex < mockProfiles.length;
+
   const handleReportProfile = useCallback((profileId: string) => {
     console.log("[Swipe] report profile", { profileId });
     removeProfileById(profileId);
@@ -118,10 +122,6 @@ export default function SwipeScreen() {
       position.setValue({ x: 0, y: 0 });
     }
   }, [currentProfile?.id, position, removeProfileById]);
-
-  const currentProfile = mockProfiles[currentIndex];
-  const nextProfile = mockProfiles[currentIndex + 1];
-  const hasProfiles = currentIndex < mockProfiles.length;
 
   const actionBarBottom = bottomInset - 2;
   const cardInfoBottomOffset = actionBarBottom + ACTION_BAR_H + 2;
