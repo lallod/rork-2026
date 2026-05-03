@@ -126,7 +126,7 @@ export default function SwipeFiltersScreen() {
     return (
       <>
         <View style={styles.headerLeft}>
-          <View style={[styles.logoBadge, { backgroundColor: colors.primary + "1A" }]}>
+          <View style={[styles.logoBadge, { backgroundColor: colors.primary + "1A" }]}> 
             <Filter size={14} color={colors.primary} />
             <Text style={[styles.logoBadgeText, { color: colors.primary }]}>KurdLove</Text>
           </View>
@@ -140,7 +140,7 @@ export default function SwipeFiltersScreen() {
   }
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+    <View style={[styles.screen, { backgroundColor: colors.background }]}> 
       <Stack.Screen options={{ headerShown: false }} />
       <View style={[styles.navHeader, { paddingTop: topInset, backgroundColor: colors.background, borderBottomColor: colors.border }]}> 
         <TouchableOpacity style={styles.navBackBtn} onPress={() => router.back()} activeOpacity={0.7}>
@@ -185,7 +185,7 @@ export default function SwipeFiltersScreen() {
           </View>
         ))}
 
-        <View style={[styles.section, { marginTop: 4 }]}>
+        <View style={[styles.section, { marginTop: 4 }]}> 
           <View style={styles.sectionHeader}>
             <Hash size={16} color={colors.accent} />
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Matching rules</Text>
@@ -193,7 +193,7 @@ export default function SwipeFiltersScreen() {
           <Text style={[styles.helperText, { color: colors.mutedForeground }]}>Choose which profile traits should be emphasized.</Text>
         </View>
 
-        <View style={[styles.toggleSection, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+        <View style={[styles.toggleSection, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}> 
           {[
             { label: "Verified Only", desc: "Show only verified profiles", icon: <Sparkles size={16} color={colors.info} />, value: showVerifiedOnly, setter: setShowVerifiedOnly },
             { label: "Online Now", desc: "Show only people who are online", icon: <View style={[styles.onlineDot, { backgroundColor: colors.success }]} />, value: showOnlineOnly, setter: setShowOnlineOnly },
@@ -231,7 +231,7 @@ export default function SwipeFiltersScreen() {
           <Text style={[styles.helperText, { color: colors.mutedForeground }]}>Showing {filteredProfiles.length} matching profiles.</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.previewRow}>
             {filteredProfiles.slice(0, 6).map((profile) => (
-              <TouchableOpacity key={profile.id} style={[styles.previewCard, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]} activeOpacity={0.85} onPress={() => router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "swipe" } })}>
+              <TouchableOpacity key={profile.id} style={[styles.previewCard, { backgroundColor: colors.card }]} activeOpacity={0.85} onPress={() => router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "swipe" } })}>
                 <Text style={[styles.previewName, { color: colors.foreground }]} numberOfLines={1}>{profile.name}, {profile.age}</Text>
                 <Text style={[styles.previewMeta, { color: colors.mutedForeground }]} numberOfLines={1}>{profile.location}</Text>
                 <Text style={[styles.previewMeta, { color: colors.mutedForeground }]} numberOfLines={1}>{profile.distance} · {profile.interests.slice(0, 2).join(" · ")}</Text>
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
   premiumBtn: { borderRadius: 16, paddingHorizontal: 16, paddingVertical: 8 },
   premiumBtnText: { fontSize: 12, fontWeight: "700" as const },
   previewRow: { gap: 10, paddingHorizontal: 16, paddingTop: 2 },
-  previewCard: { width: 154, borderRadius: 18, padding: 14, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 },
+  previewCard: { width: 154, borderRadius: 18, padding: 14 },
   previewName: { fontSize: 14, fontWeight: "700" as const, marginBottom: 4 },
   previewMeta: { fontSize: 11, marginTop: 2 },
 });

@@ -79,7 +79,7 @@ function ComposerShortcut({ colors }: { colors: ThemeColors }) {
     >
       <Image source={{ uri: currentUser.avatar }} style={[s.composerAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
       <Text style={[s.composerPlaceholder, { color: colors.mutedForeground }]}>Hva skjer hos deg i dag?</Text>
-      <View style={[s.composerButton, { backgroundColor: colors.primary }]}>
+      <View style={[s.composerButton, { backgroundColor: colors.primary }]}> 
         <PenSquare size={16} color={colors.primaryButtonText} />
       </View>
     </TouchableOpacity>
@@ -113,7 +113,7 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
   }
 
   return (
-    <BlurView tint={colors.blurTint} intensity={60} style={[s.customHeader, { paddingTop: paddingTop - 32 }]}>
+    <BlurView tint={colors.blurTint} intensity={60} style={[s.customHeader, { paddingTop: paddingTop - 32 }]}> 
       {content}
     </BlurView>
   );
@@ -177,7 +177,7 @@ export default function FeedScreen() {
           onPress={() => router.push("/events")}
           style={[s.inlineEventCard, { backgroundColor: colors.card, borderColor: colors.cardBorder, shadowColor: colors.shadowColor }]}
         >
-          <View style={[s.inlineEventThumbWrap, { backgroundColor: colors.secondary }]}>
+          <View style={[s.inlineEventThumbWrap, { backgroundColor: colors.secondary }]}> 
             <Image source={{ uri: item.event.cover }} style={s.inlineEventThumb} contentFit="cover" transition={200} />
           </View>
           <View style={s.inlineEventBody}>
@@ -194,7 +194,7 @@ export default function FeedScreen() {
           onPress={() => router.push({ pathname: "/user-profile", params: { userId: item.market.sellerId, source: "feed" } })}
           style={[s.inlineMarketCard, { backgroundColor: colors.card, borderColor: colors.cardBorder, shadowColor: colors.shadowColor }]}
         >
-          <View style={[s.inlineEventThumbWrap, { backgroundColor: colors.secondary }]}>
+          <View style={[s.inlineEventThumbWrap, { backgroundColor: colors.secondary }]}> 
             <Image source={{ uri: item.market.image }} style={s.inlineEventThumb} contentFit="cover" transition={200} />
           </View>
           <View style={s.inlineEventBody}>
