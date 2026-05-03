@@ -5,7 +5,7 @@ import {
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
-import { X, Heart, Star, RotateCcw, Zap, SlidersHorizontal } from "lucide-react-native";
+import { X, Heart, Star, RotateCcw, SlidersHorizontal, Flag, Ban } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile } from "@/mocks/users";
 import { useAppData } from "@/contexts/AppDataContext";
@@ -115,7 +115,7 @@ export default function SwipeScreen() {
       {hasProfiles ? (
         <>
           {nextProfile && (
-            <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ scale: nextScale }], opacity: nextOpacity }]}>
+            <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ scale: nextScale }], opacity: nextOpacity }]}> 
               <SwipeCard profile={nextProfile} bottomOffset={cardInfoBottomOffset} />
             </Animated.View>
           )}
@@ -125,22 +125,30 @@ export default function SwipeScreen() {
               {...panResponder.panHandlers}
             >
               <SwipeCard profile={currentProfile} isTop bottomOffset={cardInfoBottomOffset} />
-              <Animated.View style={[styles.stamp, styles.stampLike, { opacity: likeOpacity }]}>
+              <View style={[styles.topRightActions, { top: topInset + 10 }]}> 
+                <TouchableOpacity style={[styles.photoActionBtn, { backgroundColor: colors.background + "CC" }]} onPress={() => console.log("Report profile", currentProfile.id)} activeOpacity={0.85}>
+                  <Flag size={15} color={colors.foreground} />
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.photoActionBtn, { backgroundColor: colors.background + "CC" }]} onPress={() => console.log("Block profile", currentProfile.id)} activeOpacity={0.85}>
+                  <Ban size={15} color={colors.foreground} />
+                </TouchableOpacity>
+              </View>
+              <Animated.View style={[styles.stamp, styles.stampLike, { opacity: likeOpacity }]}> 
                 <Text style={styles.stampLikeText}>LIKE</Text>
               </Animated.View>
-              <Animated.View style={[styles.stamp, styles.stampNope, { opacity: nopeOpacity }]}>
+              <Animated.View style={[styles.stamp, styles.stampNope, { opacity: nopeOpacity }]}> 
                 <Text style={styles.stampNopeText}>NOPE</Text>
               </Animated.View>
             </Animated.View>
           )}
         </>
       ) : (
-        <View style={[styles.emptyState, { backgroundColor: colors.background }]}>
-          <View style={[styles.emptyIconWrap, { backgroundColor: colors.accent + "22" }]}>
+        <View style={[styles.emptyState, { backgroundColor: colors.background }]}> 
+          <View style={[styles.emptyIconWrap, { backgroundColor: colors.accent + "22" }]}> 
             <Heart size={36} color={colors.accent} />
           </View>
           <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No more profiles</Text>
-          <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>
+          <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}> 
             Try expanding your search radius or adjusting filters
           </Text>
           <TouchableOpacity
@@ -156,8 +164,8 @@ export default function SwipeScreen() {
 
       {hasProfiles && (
         <>
-          <View style={[styles.actionBar, { bottom: actionBarBottom }]}>
-            <ActionBtn onPress={() => handleAction("rewind")} style={[styles.btnBase, { borderColor: "#B8B5FF", backgroundColor: "#F2F0FF", shadowColor: "#B8B5FF", shadowOpacity: 0.18 }]}>
+          <View style={[styles.actionBar, { bottom: actionBarBottom }]}> 
+            <ActionBtn onPress={() => handleAction("rewind")} style={[styles.btnBase, { borderColor: "#B8B5FF", backgroundColor: "#F2F0FF", shadowColor: "#B8B5FF", shadowOpacity: 0.18 }]}> 
               <RotateCcw size={22} color="#8E87E8" />
             </ActionBtn>
             <ActionBtn onPress={() => handleAction("nope")} style={[styles.btnBase, { borderColor: "#F6B3C2", backgroundColor: "#FFF1F4", shadowColor: "#F6B3C2", shadowOpacity: 0.18 }]} large>
@@ -188,6 +196,20 @@ export default function SwipeScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#FBF7FA" },
+  topRightActions: {
+    position: "absolute",
+    right: 14,
+    flexDirection: "row",
+    gap: 8,
+    zIndex: 30,
+  },
+  photoActionBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   actionBar: {
     position: "absolute",
     left: 0,
@@ -225,7 +247,6 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   btnBase: {},
-
   stamp: {
     position: "absolute",
     top: "20%",
@@ -238,7 +259,6 @@ const styles = StyleSheet.create({
   stampLikeText: { fontSize: 32, fontWeight: "900" as const, color: "#22c55e", letterSpacing: 3 },
   stampNope: { right: 30, transform: [{ rotate: "18deg" }], borderColor: "#ef4444" },
   stampNopeText: { fontSize: 32, fontWeight: "900" as const, color: "#ef4444", letterSpacing: 3 },
-
   emptyState: {
     flex: 1,
     alignItems: "center",
