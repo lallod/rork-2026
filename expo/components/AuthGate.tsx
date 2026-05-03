@@ -15,22 +15,18 @@ export default function AuthGate({ children, message = 'Sign in to continue' }: 
   const { colors } = useTheme();
 
   if (sessionStatus === 'loading') {
-    return (
-      <View style={[styles.screen, { backgroundColor: colors.background }]} />
-    );
+    return <View style={[styles.screen, { backgroundColor: colors.background }]} />;
   }
 
   if (sessionStatus === 'guest') {
     return (
-      <View style={[styles.screen, { backgroundColor: colors.background }]}>
-        <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-          <View style={[styles.iconWrap, { backgroundColor: colors.primary + '18' }]}>
+      <View style={[styles.screen, { backgroundColor: colors.background }]}> 
+        <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}> 
+          <View style={[styles.iconWrap, { backgroundColor: colors.primary + '18' }]}> 
             <Lock size={28} color={colors.primary} />
           </View>
           <Text style={[styles.title, { color: colors.foreground }]}>{message}</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-            Create a free account or sign in to access this feature.
-          </Text>
+          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>Create a free account or sign in to access this feature.</Text>
           <TouchableOpacity
             style={[styles.button, { backgroundColor: colors.primary }]}
             activeOpacity={0.8}
