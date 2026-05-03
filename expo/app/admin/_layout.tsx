@@ -16,7 +16,6 @@ export default function AdminLayout() {
         headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
       }}
     >
-      <Stack.Screen name="groups" options={{ title: "Admin · Groups" }} />
       <Stack.Screen name="events" options={{ title: "Admin · Events" }} />
       <Stack.Screen name="users" options={{ title: "Admin · Users" }} />
       <Stack.Screen name="moderation" options={{ title: "Admin · Moderation" }} />

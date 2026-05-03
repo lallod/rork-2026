@@ -1,8 +1,8 @@
 import React, { useState, useCallback } from "react";
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Dimensions, ScrollView } from "react-native";
-import { Stack, router } from "expo-router";
+import { Stack } from "expo-router";
 import { Image } from "expo-image";
-import { Calendar, MapPin, Clock, Users, Check, Ticket, Star, ChevronRight, ArrowRight, Database, ShieldCheck, Sparkles } from "lucide-react-native";
+import { Calendar, MapPin, Clock, Users, Check, Ticket, Star, ChevronRight, Database, ShieldCheck, Sparkles } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
@@ -57,21 +57,11 @@ export default function EventsScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <Stack.Screen options={{ headerShown: true, title: "Events", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 }, headerRight: () => (
-        <TouchableOpacity testID="events-header-groups-nav" style={[styles.headerAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/groups")}>
-          <Users size={15} color={colors.primary} />
-          <Text style={[styles.headerActionText, { color: colors.foreground }]}>Groups</Text>
-        </TouchableOpacity>
-      ) }} />
+      <Stack.Screen options={{ headerShown: true, title: "Events", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 } }} />
       <FlatList data={regularEvents} keyExtractor={(item) => item.id} renderItem={renderEvent} contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <View>
             <View style={styles.topNavWrap}>
-              <TouchableOpacity testID="events-nav-groups" style={[styles.topNavButton, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/groups")}>
-                <Users size={15} color={colors.mutedForeground} />
-                <Text style={[styles.topNavButtonText, { color: colors.foreground }]}>Groups</Text>
-                <ArrowRight size={14} color={colors.mutedForeground} />
-              </TouchableOpacity>
               <TouchableOpacity testID="events-nav-events" style={[styles.topNavButton, { backgroundColor: colors.primary + "18", borderColor: colors.primary }]} activeOpacity={0.7}>
                 <Calendar size={15} color={colors.primary} />
                 <Text style={[styles.topNavButtonText, { color: colors.primary }]}>Events</Text>
@@ -144,8 +134,6 @@ export default function EventsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  headerAction: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 7, borderWidth: 1 },
-  headerActionText: { fontSize: 12, fontWeight: "700" as const },
   topNavWrap: { flexDirection: "row", paddingHorizontal: 16, gap: 10, marginBottom: 12 },
   topNavButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 1 },
   topNavButtonText: { fontSize: 13, fontWeight: "700" as const },

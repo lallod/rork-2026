@@ -154,11 +154,6 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.quickLinkRow}>
-          <TouchableOpacity testID="profile-quick-groups" style={[styles.quickLinkCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/groups")}>
-            <Users size={16} color={colors.primary} />
-            <Text style={[styles.quickLinkText, { color: colors.foreground }]}>Groups</Text>
-            <ChevronRight size={15} color={colors.mutedForeground} />
-          </TouchableOpacity>
           <TouchableOpacity testID="profile-quick-events" style={[styles.quickLinkCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/events")}>
             <Calendar size={16} color={colors.primary} />
             <Text style={[styles.quickLinkText, { color: colors.foreground }]}>Events</Text>
@@ -173,7 +168,7 @@ export default function ProfileScreen() {
             </View>
             <View style={styles.adminCardContent}>
               <Text style={[styles.adminCardTitle, { color: colors.foreground }]}>{dataSourceMode === "live" ? "Admin dashboard is live-ready" : "Admin dashboard still uses fallback data"}</Text>
-              <Text style={[styles.adminCardSubtitle, { color: colors.mutedForeground }]}>Review roles, groups, events and connection status from one control center.</Text>
+              <Text style={[styles.adminCardSubtitle, { color: colors.mutedForeground }]}>Review roles, events and connection status from one control center.</Text>
             </View>
             <ChevronRight size={16} color={colors.mutedForeground} />
           </TouchableOpacity>

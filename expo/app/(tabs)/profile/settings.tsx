@@ -289,7 +289,7 @@ export default function SettingsScreen() {
                         <ShieldCheck size={17} color={colors.primaryButtonText} />
                         <View style={styles.rowContent}>
                           <Text style={[styles.rowLabel, { color: colors.primaryButtonText }]}>Open admin dashboard</Text>
-                          <Text style={[styles.adminDashboardSubtitle, { color: colors.primaryButtonText }]}>Review groups, events, roles and live-data readiness</Text>
+                          <Text style={[styles.adminDashboardSubtitle, { color: colors.primaryButtonText }]}>Review events, roles and live-data readiness</Text>
                         </View>
                         <ChevronRight size={17} color={colors.primaryButtonText} />
                       </TouchableOpacity>

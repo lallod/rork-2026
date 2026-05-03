@@ -1,13 +1,12 @@
 import React, { useMemo } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { Stack, router } from "expo-router";
-import { ShieldCheck, Database, Sparkles, Users, Calendar, ChevronRight, UserCog, Languages, CircleAlert, CheckCircle2, Settings, RefreshCcw, BadgeAlert, Globe2, ShieldAlert } from "lucide-react-native";
+import { ShieldCheck, Database, Sparkles, Calendar, ChevronRight, UserCog, Languages, CircleAlert, CheckCircle2, Settings, RefreshCcw, BadgeAlert, Globe2, ShieldAlert } from "lucide-react-native";
 import { mockModerationQueue } from "@/mocks/moderation";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import { ROLE_LABELS, DATA_SOURCE_LABELS } from "@/constants/access-control";
-import { mockGroups } from "@/mocks/groups";
 import { mockEvents } from "@/mocks/events";
 
 export default function AdminDashboardScreen() {
@@ -15,8 +14,6 @@ export default function AdminDashboardScreen() {
   const { isAdmin, isSuperAdmin, role, dataSourceMode } = useAppAccess();
   const { profiles, usingLiveData, isLoading, isError, errorMessage } = useAppData();
 
-  const joinedGroups = useMemo(() => mockGroups.filter((group) => group.isJoined).length, []);
-  const privateGroups = useMemo(() => mockGroups.filter((group) => group.isPrivate).length, []);
   const rsvpEvents = useMemo(() => mockEvents.filter((event) => event.isRsvp).length, []);
   const paidEvents = useMemo(() => mockEvents.filter((event) => event.price !== "Free").length, []);
   const profilesMissingBio = useMemo(() => profiles.filter((profile) => !profile.bio?.trim()).length, [profiles]);
@@ -26,16 +23,6 @@ export default function AdminDashboardScreen() {
 
   const connectionItems = useMemo(() => {
     return [
-      {
-        id: "groups",
-        title: "Groups mapping",
-        description: dataSourceMode === "live" ? "Membership and moderation can now be wired to the database layer." : "Still using demo memberships and fake community counts.",
-        statusLabel: dataSourceMode === "live" ? "Ready for live" : "Demo only",
-        tone: dataSourceMode === "live" ? colors.success : colors.warning,
-        icon: Users,
-        route: "/admin/groups",
-        testID: "admin-audit-groups",
-      },
       {
         id: "events",
         title: "Events publishing",
@@ -132,28 +119,19 @@ export default function AdminDashboardScreen() {
             <Text style={[styles.heroBadgeText, { color: dataSourceMode === "live" ? colors.success : colors.warning }]}>{DATA_SOURCE_LABELS[dataSourceMode]}</Text>
           </View>
           <Text style={[styles.heroTitle, { color: colors.foreground }]}>Mobile-first admin control center</Text>
-          <Text style={[styles.heroSubtitle, { color: colors.mutedForeground }]}>Continue the plan from groups and events with role control, live-data readiness and future multilingual preparation.</Text>
+          <Text style={[styles.heroSubtitle, { color: colors.mutedForeground }]}>Continue the plan from events with role control, live-data readiness and future multilingual preparation.</Text>
           <View style={styles.heroStatsRow}>
             <View style={[styles.heroStat, { backgroundColor: colors.secondary }]}> 
               <Text style={[styles.heroStatValue, { color: colors.foreground }]}>{ROLE_LABELS[role]}</Text>
               <Text style={[styles.heroStatLabel, { color: colors.mutedForeground }]}>Current role</Text>
             </View>
             <View style={[styles.heroStat, { backgroundColor: colors.secondary }]}> 
-              <Text style={[styles.heroStatValue, { color: colors.foreground }]}>{mockGroups.length + mockEvents.length}</Text>
+              <Text style={[styles.heroStatValue, { color: colors.foreground }]}>{mockEvents.length}</Text>
               <Text style={[styles.heroStatLabel, { color: colors.mutedForeground }]}>Records in audit</Text>
             </View>
           </View>
 
           <View style={styles.heroQuickActions}>
-            <TouchableOpacity
-              testID="admin-dashboard-quick-groups"
-              style={[styles.heroActionButton, { backgroundColor: colors.secondary }]}
-              activeOpacity={0.7}
-              onPress={() => router.push("/admin/groups")}
-            >
-              <Users size={16} color={colors.primary} />
-              <Text style={[styles.heroActionText, { color: colors.foreground }]}>Groups</Text>
-            </TouchableOpacity>
             <TouchableOpacity
               testID="admin-dashboard-quick-events"
               style={[styles.heroActionButton, { backgroundColor: colors.secondary }]}
@@ -198,17 +176,6 @@ export default function AdminDashboardScreen() {
 
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>Ready now</Text>
-          <TouchableOpacity testID="admin-dashboard-groups-nav" style={[styles.panelCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/admin/groups")}>
-            <View style={[styles.panelIcon, { backgroundColor: colors.info + "18" }]}>
-              <Users size={18} color={colors.info} />
-            </View>
-            <View style={styles.panelContent}>
-              <Text style={[styles.panelTitle, { color: colors.foreground }]}>Groups</Text>
-              <Text style={[styles.panelSubtitle, { color: colors.mutedForeground }]}>{joinedGroups} joined · {privateGroups} private · open admin tools for membership and moderation</Text>
-            </View>
-            <ChevronRight size={18} color={colors.mutedForeground} />
-          </TouchableOpacity>
-
           <TouchableOpacity testID="admin-dashboard-events-nav" style={[styles.panelCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/admin/events")}>
             <View style={[styles.panelIcon, { backgroundColor: colors.warning + "18" }]}>
               <Calendar size={18} color={colors.warning} />
