@@ -27,6 +27,9 @@
 - Protect profile, feed, messages, and swipe routes when session is missing.
 - Replace static `currentUser` with authenticated identity.
 - Connect auth state to app access, onboarding, and profile data.
+- Next step: add auth shell screens and wire them to session state.
+- Next step: show guest fallback messaging on protected routes.
+- Next step: load profile data only after auth state is ready.
 
 ## Phase 4: Core user journeys
 - Swipe: like, pass, superlike, match.
