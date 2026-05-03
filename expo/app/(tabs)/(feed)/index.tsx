@@ -95,16 +95,6 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
         <Text style={[s.logoText, { color: colors.primary }]}>Kurd</Text>
         <Text style={[s.logoAccent, { color: colors.accent }]}>Love</Text>
       </View>
-      <View style={s.headerCenter}>
-        <View style={[s.feedTabsWrap, { backgroundColor: colors.secondary }]}>
-          <TouchableOpacity style={[s.feedTabActive, { backgroundColor: colors.primary }]} activeOpacity={0.7}>
-            <Text style={[s.feedTabTextActive, { color: colors.primaryButtonText }]}>Feed</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={s.feedTab} activeOpacity={0.7} onPress={() => router.push("/swipe")}>
-            <Text style={[s.feedTabText, { color: colors.mutedForeground }]}>Swipe</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
       <View style={s.headerActions}>
         <TouchableOpacity style={[s.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/notifications")}>
           <Bell size={18} color={colors.primary} />
