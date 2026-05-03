@@ -128,6 +128,9 @@ export default function TabLayout() {
           shadowOffset: { width: 0, height: -8 },
           shadowOpacity: 0.15,
           shadowRadius: 20,
+          height: 64,
+          paddingTop: 6,
+          paddingBottom: 6,
         },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.tabInactive,
@@ -135,7 +138,7 @@ export default function TabLayout() {
         tabBarLabelStyle: {
           fontSize: 10,
           fontWeight: "600" as const,
-          marginTop: -2,
+          marginTop: -4,
           marginBottom: 0,
         },
       }}
