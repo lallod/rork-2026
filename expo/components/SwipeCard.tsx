@@ -7,6 +7,7 @@ import * as Haptics from "expo-haptics";
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile } from "@/mocks/users";
 import { LinearGradient } from "expo-linear-gradient";
+import { BlurView } from "expo-blur";
 
 interface SwipeCardProps {
   profile: UserProfile;
@@ -62,6 +63,7 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
       />
+      <BlurView intensity={35} tint="dark" style={[styles.bottomBlur, { height: bottomOffset + 230 }]} />
       <LinearGradient
         colors={gradientBottom}
         locations={[0, 0.28, 0.65, 1]}
@@ -170,6 +172,13 @@ const styles = StyleSheet.create({
     right: 0,
     zIndex: 1,
   },
+  bottomBlur: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    zIndex: 0,
+  },
   photoNavZones: {
     position: "absolute",
     top: 0,
@@ -233,7 +242,7 @@ const styles = StyleSheet.create({
   },
   badge: { marginLeft: 6 },
   bio: {
-    color: "rgba(255,255,255,0.78)",
+    color: "#fff",
     fontSize: 14,
     lineHeight: 20,
     marginBottom: 10,
@@ -245,8 +254,8 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
   metaItem: { flexDirection: "row", alignItems: "center", gap: 5 },
-  metaText: { color: "rgba(255,255,255,0.75)", fontSize: 13, fontWeight: "500" as const },
-  metaDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: "rgba(255,255,255,0.35)", marginHorizontal: 8 },
+  metaText: { color: "#fff", fontSize: 13, fontWeight: "500" as const },
+  metaDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: "rgba(255,255,255,0.55)", marginHorizontal: 8 },
   onlineDot: { width: 8, height: 8, borderRadius: 4 },
   interestRow: {
     flexDirection: "row",
@@ -278,7 +287,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   viewProfileText: {
-    color: "rgba(255,255,255,0.9)",
+    color: "#fff",
     fontSize: 13,
     fontWeight: "600" as const,
   },
