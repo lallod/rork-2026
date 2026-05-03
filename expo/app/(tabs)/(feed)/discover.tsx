@@ -16,7 +16,7 @@ import { BlurView } from "expo-blur";
 import {
   Search, X, Users, Calendar, Flame, MapPin, Music, Utensils,
   Camera as CameraIcon, Dumbbell, Palette, BookOpen, Newspaper,
-  BadgeCheck, Heart, Sparkles, Crown, Compass,
+  Heart, Crown, Compass,
 } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -59,8 +59,6 @@ export default function DiscoverScreen() {
     { label: "Fitness", icon: Dumbbell, color: colors.primary },
     { label: "Art", icon: Palette, color: colors.accent },
   ];
-
-  const trendingPeople = profiles.slice(0, 4);
 
   function HeaderContent() {
     return (
@@ -157,45 +155,6 @@ export default function DiscoverScreen() {
 
         <View style={styles.section}>
           <View style={styles.sectionRow}>
-            <Flame size={16} color={colors.accent} />
-            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Trending People</Text>
-          </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.trendingScroll}>
-            {trendingPeople.map((profile) => (
-              <TouchableOpacity
-                key={profile.id}
-                style={[styles.personCard, { shadowColor: colors.shadowColor }]}
-                activeOpacity={0.85}
-                onPress={() => router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "discover" } })}
-              >
-                <Image source={{ uri: profile.photos[0] }} style={styles.personImage} contentFit="cover" transition={200} />
-                <LinearGradient
-                  colors={["transparent", "rgba(30,10,30,0.85)"]}
-                  style={styles.personGradient}
-                >
-                  {profile.premium && (
-                    <View style={styles.crownBadge}>
-                      <Crown size={11} color={colors.gold} />
-                    </View>
-                  )}
-                  <View style={styles.personInfo}>
-                    <View style={styles.personNameRow}>
-                      <Text style={styles.personName} numberOfLines={1}>{profile.name.split(" ")[0]}, {profile.age}</Text>
-                      {profile.verified && <BadgeCheck size={12} color="#fff" />}
-                    </View>
-                    <View style={styles.personCompatRow}>
-                      <Sparkles size={9} color={colors.accent} />
-                      <Text style={[styles.personCompat, { color: colors.accent }]}>{profile.compatibility}% match</Text>
-                    </View>
-                  </View>
-                </LinearGradient>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
-
-        <View style={styles.section}>
-          <View style={styles.sectionRow}>
             <Calendar size={16} color={colors.warning} />
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Featured Events</Text>
             <TouchableOpacity onPress={() => router.push("/events")} activeOpacity={0.7} style={styles.seeAllBtn}>
@@ -260,7 +219,6 @@ export default function DiscoverScreen() {
 }
 
 const TILE_SIZE = (SCREEN_WIDTH - 32 - 12) / 3;
-const PERSON_CARD_W = SCREEN_WIDTH * 0.44;
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
@@ -310,16 +268,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   interestLabel: { fontSize: 13, fontWeight: "600" as const },
-  trendingScroll: { gap: 10 },
-  personCard: { width: PERSON_CARD_W, height: PERSON_CARD_W * 1.35, borderRadius: 22, overflow: "hidden", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.1, shadowRadius: 10, elevation: 3 },
-  personImage: { width: "100%", height: "100%" },
-  personGradient: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, justifyContent: "flex-end", padding: 12 },
-  crownBadge: { position: "absolute", top: 10, right: 10, backgroundColor: "rgba(0,0,0,0.4)", borderRadius: 10, padding: 4 },
-  personInfo: {},
-  personNameRow: { flexDirection: "row", alignItems: "center", gap: 4 },
-  personName: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" as const },
-  personCompatRow: { flexDirection: "row", alignItems: "center", gap: 3, marginTop: 3 },
-  personCompat: { fontSize: 11, fontWeight: "600" as const },
   eventsScroll: { gap: 12 },
   eventCard: { width: SCREEN_WIDTH * 0.7, height: 180, borderRadius: 22, overflow: "hidden" },
   eventImage: { width: "100%", height: "100%" },
