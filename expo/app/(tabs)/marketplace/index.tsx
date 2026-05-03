@@ -250,10 +250,10 @@ export default function MarketplaceScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 10, zIndex: 10 },
+  header: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 10, zIndex: 10, flexDirection: "row", alignItems: "baseline", gap: 1 },
   headerBrand: { flexDirection: "row", alignItems: "baseline", gap: 1 },
-  logoText: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
-  logoAccent: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
+  logoText: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9, lineHeight: 24 },
+  logoAccent: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9, lineHeight: 24 },
   postBtn: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20 },
   postBtnText: { color: "#fff", fontSize: 13, fontWeight: "700" as const },
   searchRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14, marginBottom: 10 },

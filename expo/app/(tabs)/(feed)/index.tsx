@@ -254,8 +254,8 @@ const s = StyleSheet.create({
   },
   feedTabText: { fontSize: 12, fontWeight: "600" as const },
   feedTabTextActive: { fontSize: 12, fontWeight: "700" as const },
-  logoText: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
-  logoAccent: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
+  logoText: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9, lineHeight: 24 },
+  logoAccent: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9, lineHeight: 24 },
   searchButton: {
     width: 34,
     height: 34,

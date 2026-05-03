@@ -177,8 +177,8 @@ const styles = StyleSheet.create({
     gap: 1,
     zIndex: 10,
   },
-  logoText: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
-  logoAccent: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
+  logoText: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9, lineHeight: 24 },
+  logoAccent: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9, lineHeight: 24 },
   matchesSection: { paddingTop: 4, paddingBottom: 6 },
   matchesHeader: {
     flexDirection: "row",
