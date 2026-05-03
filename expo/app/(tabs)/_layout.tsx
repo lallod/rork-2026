@@ -133,7 +133,7 @@ export default function TabLayout() {
           paddingBottom: 6,
         },
         tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.tabInactive,
+        tabBarInactiveTintColor: colors.mutedForeground,
         sceneStyle: { backgroundColor: colors.background },
         tabBarLabelStyle: {
           fontSize: 10,
