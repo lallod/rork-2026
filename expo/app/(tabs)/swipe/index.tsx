@@ -156,24 +156,6 @@ export default function SwipeScreen() {
 
       {hasProfiles && (
         <>
-          <View style={[styles.topOverlay, { paddingTop: topInset + 10 }]}>
-            <TouchableOpacity
-              style={styles.glassBtn}
-              activeOpacity={0.8}
-              onPress={() => router.push("/swipe-filters")}
-            >
-              <SlidersHorizontal size={18} color="#fff" />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.glassBtn}
-              activeOpacity={0.8}
-              onPress={() => router.push("/premium")}
-            >
-              <Zap size={18} color="#fff" />
-            </TouchableOpacity>
-          </View>
-
           <View style={[styles.actionBar, { bottom: actionBarBottom }]}>
             <ActionBtn onPress={() => handleAction("rewind")} style={[styles.btnBase, { borderColor: "#B8B5FF", backgroundColor: "#F2F0FF", shadowColor: "#B8B5FF", shadowOpacity: 0.18 }]}>
               <RotateCcw size={22} color="#8E87E8" />
@@ -206,25 +188,6 @@ export default function SwipeScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#FBF7FA" },
-
-  topOverlay: {
-    position: "absolute",
-    top: 0, left: 0, right: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 14,
-    paddingBottom: 8,
-    zIndex: 20,
-  },
-  glassBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 1,
-  },
   actionBar: {
     position: "absolute",
     left: 0,
