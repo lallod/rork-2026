@@ -10,7 +10,7 @@ import {
   Platform,
 } from "react-native";
 import { router } from "expo-router";
-import { Search, PenSquare, Calendar, Compass, Newspaper } from "lucide-react-native";
+import { Search, PenSquare, Calendar, Compass } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -91,16 +91,13 @@ function ComposerShortcut({ colors }: { colors: ThemeColors }) {
 function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: ThemeColors }) {
   const content = (
     <>
-      <TouchableOpacity style={s.headerLeft} activeOpacity={0.8} onPress={() => router.push("/(tabs)/(feed)")}>
-        <View style={[s.logoPill, { backgroundColor: colors.primary + "14" }]}>
-          <Compass size={14} color={colors.primary} />
-          <Text style={[s.logoText, { color: colors.primary }]}>KurdLove</Text>
-        </View>
-      </TouchableOpacity>
+      <View style={s.headerLeft}>
+        <Text style={[s.logoText, { color: colors.primary }]}>Kurd</Text>
+        <Text style={[s.logoAccent, { color: colors.accent }]}>Love</Text>
+      </View>
       <View style={s.headerCenter}>
         <View style={[s.feedTabsWrap, { backgroundColor: colors.secondary }]}>
-          <TouchableOpacity style={[s.feedTabActive, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/(tabs)/(feed)")}>
-            <Newspaper size={13} color={colors.primaryButtonText} />
+          <TouchableOpacity style={[s.feedTabActive, { backgroundColor: colors.primary }]} activeOpacity={0.7}>
             <Text style={[s.feedTabTextActive, { color: colors.primaryButtonText }]}>Feed</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -268,7 +265,6 @@ const s = StyleSheet.create({
     zIndex: 10,
   },
   headerLeft: { flexDirection: "row", alignItems: "center" },
-  logoPill: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 7 },
   headerCenter: { flex: 1, alignItems: "center", marginHorizontal: 6 },
   feedTabsWrap: {
     flexDirection: "row",
@@ -293,7 +289,8 @@ const s = StyleSheet.create({
   },
   feedTabText: { fontSize: 12, fontWeight: "600" as const },
   feedTabTextActive: { fontSize: 12, fontWeight: "700" as const },
-  logoText: { fontSize: 12, fontWeight: "700" as const },
+  logoText: { fontSize: 22, fontWeight: "800" as const, letterSpacing: -0.5 },
+  logoAccent: { fontSize: 22, fontWeight: "800" as const, letterSpacing: -0.5 },
   searchButton: {
     width: 34,
     height: 34,
