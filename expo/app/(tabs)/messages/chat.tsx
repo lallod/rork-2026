@@ -4,7 +4,7 @@ import {
 } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
-import { Send, Mic, ImagePlus, Smile, Phone, Video, MoreVertical, Shield, Languages, CheckCheck, Check, Sparkles, Gift } from "lucide-react-native";
+import { Send, Mic, ImagePlus, Smile, MoreVertical, Shield, Languages, CheckCheck, Check, Sparkles, Gift } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockChatMessages, ChatMessage } from "@/mocks/chatMessages";
 import { useAppData } from "@/contexts/AppDataContext";
@@ -15,7 +15,7 @@ const SHARED_INTERESTS = ["Photography", "Kurdish Music", "Travel"];
 function QuickReplySuggestions({ onSelect }: { onSelect: (text: string) => void }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.quickReplySection, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
+    <View style={[styles.quickReplySection, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}> 
       <View style={styles.quickReplyHeader}>
         <Sparkles size={12} color={colors.accent} />
         <Text style={[styles.quickReplyLabel, { color: colors.mutedForeground }]}>Suggested</Text>
@@ -152,11 +152,9 @@ export default function ChatScreen() {
         ),
         headerRight: () => (
           <View style={styles.headerActions}>
-            {[Phone, Video, MoreVertical].map((Icon, i) => (
-              <TouchableOpacity key={i} style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7}>
-                <Icon size={17} color={colors.primary} />
-              </TouchableOpacity>
-            ))}
+            <TouchableOpacity style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7}>
+              <MoreVertical size={17} color={colors.primary} />
+            </TouchableOpacity>
           </View>
         ),
         headerStyle: { backgroundColor: colors.background },
@@ -164,7 +162,7 @@ export default function ChatScreen() {
         headerBackTitle: " ",
       }} />
 
-      <View style={[styles.safetyBanner, { backgroundColor: colors.info + "0D" }]}>
+      <View style={[styles.safetyBanner, { backgroundColor: colors.info + "0D" }]}> 
         <Shield size={13} color={colors.info} />
         <Text style={[styles.safetyText, { color: colors.info }]}>Never share personal info early. Report anything suspicious.</Text>
         <TouchableOpacity style={[styles.translateBtn, { backgroundColor: colors.accent + "14" }]} activeOpacity={0.7}>
@@ -173,10 +171,10 @@ export default function ChatScreen() {
       </View>
 
       {profile && (
-        <View style={[styles.sharedInterestsBar, { borderBottomColor: colors.border }]}>
+        <View style={[styles.sharedInterestsBar, { borderBottomColor: colors.border }]}> 
           <Text style={[styles.sharedLabel, { color: colors.mutedForeground }]}>You both like:</Text>
           {SHARED_INTERESTS.map((interest) => (
-            <View key={interest} style={[styles.sharedChip, { backgroundColor: colors.accent + "14" }]}>
+            <View key={interest} style={[styles.sharedChip, { backgroundColor: colors.accent + "14" }]}> 
               <Text style={[styles.sharedChipText, { color: colors.accent }]}>{interest}</Text>
             </View>
           ))}
@@ -191,11 +189,11 @@ export default function ChatScreen() {
 
         {!inputText.trim() && messages.length > 0 && messages.length < 6 && <QuickReplySuggestions onSelect={(text) => setInputText(text)} />}
 
-        <View style={[styles.composerContainer, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
+        <View style={[styles.composerContainer, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}> 
           <View style={styles.composerRow}>
             <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
             <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6}><Gift size={19} color={colors.warning} /></TouchableOpacity>
-            <View style={[styles.inputWrapper, { backgroundColor: colors.card }]}>
+            <View style={[styles.inputWrapper, { backgroundColor: colors.card }]}> 
               <TextInput style={[styles.textInput, { color: colors.foreground }]} placeholder="Type a message..." placeholderTextColor={colors.mutedForeground} value={inputText} onChangeText={setInputText} multiline maxLength={2000} />
               <TouchableOpacity activeOpacity={0.6}><Smile size={19} color={colors.mutedForeground} /></TouchableOpacity>
             </View>
@@ -258,25 +256,24 @@ const styles = StyleSheet.create({
   bubbleText: { fontSize: 14, lineHeight: 20 },
   bubbleMeta: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", marginTop: 3, gap: 4 },
   bubbleTime: { fontSize: 10 },
-  bubbleTimeMe: { color: "rgba(255,255,255,0.6)" },
-  typingRow: { flexDirection: "row", alignSelf: "flex-start", marginTop: 4, marginLeft: 36 },
-  typingBubble: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 10 },
-  typingDot: { width: 7, height: 7, borderRadius: 3.5 },
-  sharedInterestsBar: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 6, gap: 6, borderBottomWidth: StyleSheet.hairlineWidth },
-  sharedLabel: { fontSize: 11, fontWeight: "500" as const },
-  sharedChip: { borderRadius: 12, paddingHorizontal: 8, paddingVertical: 3 },
-  sharedChipText: { fontSize: 10, fontWeight: "600" as const },
-  quickReplySection: { paddingBottom: 6, borderTopWidth: StyleSheet.hairlineWidth },
-  quickReplyHeader: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 },
+  quickReplySection: { borderTopWidth: StyleSheet.hairlineWidth, paddingVertical: 10 },
+  quickReplyHeader: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 16, marginBottom: 8 },
   quickReplyLabel: { fontSize: 11, fontWeight: "600" as const },
-  quickReplyScroll: { paddingHorizontal: 12, gap: 6, paddingBottom: 4 },
-  quickReplyChip: { borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
-  quickReplyText: { fontSize: 12, fontWeight: "500" as const },
-  composerContainer: { paddingHorizontal: 12, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth },
+  quickReplyScroll: { paddingHorizontal: 16, gap: 8 },
+  quickReplyChip: { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 9 },
+  quickReplyText: { fontSize: 12 },
+  typingRow: { paddingHorizontal: 16, paddingBottom: 8 },
+  typingBubble: { alignSelf: "flex-start", flexDirection: "row", gap: 5, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 10 },
+  typingDot: { width: 7, height: 7, borderRadius: 3.5 },
+  composerContainer: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, paddingTop: 10, paddingBottom: Platform.OS === "ios" ? 28 : 12 },
   composerRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
-  composerIcon: { width: 38, height: 38, justifyContent: "center", alignItems: "center" },
-  inputWrapper: { flex: 1, flexDirection: "row", alignItems: "flex-end", borderRadius: 24, paddingHorizontal: 16, paddingVertical: 10, gap: 8, minHeight: 44 },
-  textInput: { flex: 1, fontSize: 14, maxHeight: 100, paddingTop: 0, paddingBottom: 0 },
+  composerIcon: { width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center" },
+  inputWrapper: { flex: 1, borderRadius: 20, flexDirection: "row", alignItems: "flex-end", paddingLeft: 14, paddingRight: 10, paddingVertical: 9, gap: 8, minHeight: 44 },
+  textInput: { flex: 1, fontSize: 14, maxHeight: 120, paddingTop: 0, paddingBottom: 0 },
   sendButton: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
   micButton: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
+  sharedInterestsBar: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
+  sharedLabel: { fontSize: 11, fontWeight: "600" as const },
+  sharedChip: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  sharedChipText: { fontSize: 11, fontWeight: "600" as const },
 });

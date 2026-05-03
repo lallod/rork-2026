@@ -16,7 +16,7 @@ import { BlurView } from "expo-blur";
 import {
   Search, X, Calendar, Flame, MapPin, Music, Utensils,
   Camera as CameraIcon, Dumbbell, Palette, BookOpen, Newspaper,
-  Heart, Crown, Compass,
+  Heart, Crown, Compass, Globe, BadgeInfo,
 } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -127,7 +127,7 @@ export default function DiscoverScreen() {
     return (
       <>
         <View style={styles.headerLeft}>
-          <View style={[styles.logoBadge, { backgroundColor: colors.primary + "1A" }]}>
+          <View style={[styles.logoBadge, { backgroundColor: colors.primary + "1A" }]}> 
             <Compass size={14} color={colors.primary} />
             <Text style={[styles.logoBadgeText, { color: colors.primary }]}>KurdLove</Text>
           </View>
