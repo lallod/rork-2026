@@ -93,12 +93,12 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
   }, []);
 
   const getReactionEmoji = (type: string): string => {
-    const map: Record<string, string> = { love: "\u2764\uFE0F", fire: "\uD83D\uDD25", wow: "\uD83D\uDE2E", applause: "\uD83D\uDC4F", thoughtful: "\uD83E\uDD14", haha: "\uD83D\uDE02", sad: "\uD83D\uDE22" };
-    return map[type] ?? "\u2764\uFE0F";
+    const map: Record<string, string> = { love: "❤️", fire: "🔥", wow: "😮", applause: "👏", thoughtful: "🤔", haha: "😂", sad: "😢" };
+    return map[type] ?? "❤️";
   };
 
   return (
-    <Animated.View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, shadowColor: colors.shadowColor, opacity: entranceAnim, transform: [{ translateY: entranceSlide }] }]} testID={`post-${post.id}`}>
+    <Animated.View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, opacity: entranceAnim, transform: [{ translateY: entranceSlide }] }]} testID={`post-${post.id}`}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.userRow} activeOpacity={0.7} onPress={() => router.push({ pathname: "/user-profile", params: { userId: post.userId, source: "feed" } })}>
           <Image source={{ uri: post.userAvatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
@@ -197,9 +197,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     overflow: "hidden",
     borderWidth: StyleSheet.hairlineWidth,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
     elevation: 2,
   },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, paddingTop: 12, paddingBottom: 8 },
@@ -227,7 +224,7 @@ const styles = StyleSheet.create({
   selectedReactionEmoji: { fontSize: 18 },
   reactionPopup: {
     position: "absolute", bottom: 48, left: 8, flexDirection: "row", borderRadius: 26, paddingHorizontal: 6, paddingVertical: 6, borderWidth: 1,
-    shadowColor: "#000", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.25, shadowRadius: 12, elevation: 10, gap: 2, zIndex: 100,
+    elevation: 10, gap: 2, zIndex: 100,
   },
   reactionEmojiBtn: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
   reactionEmojiLarge: { fontSize: 22 },

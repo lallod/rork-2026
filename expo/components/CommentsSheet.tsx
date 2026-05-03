@@ -1,129 +1,157 @@
-import React, { useState, useCallback, useRef } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, Modal, Animated, KeyboardAvoidingView, Platform, Dimensions } from "react-native";
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Modal,
+  TouchableOpacity,
+  TextInput,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Dimensions,
+} from "react-native";
+import { X, Send, Heart, MessageCircle, ChevronDown } from "lucide-react-native";
 import { Image } from "expo-image";
-import { Heart, Send, X, CornerDownRight } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
+import { mockModerationQueue } from "@/mocks/moderation";
 
-const { height: SCREEN_HEIGHT } = Dimensions.get("window");
+type CommentReply = {
+  id: string;
+  userName: string;
+  userAvatar: string;
+  text: string;
+  timeAgo: string;
+  likes: number;
+};
 
 type Comment = {
   id: string;
+  postId: string;
   userId: string;
   userName: string;
   userAvatar: string;
   text: string;
   timeAgo: string;
   likes: number;
-  liked: boolean;
-  replies: Comment[];
+  replies: CommentReply[];
 };
 
-const MOCK_COMMENTS: Comment[] = [
-  { id: "cm1", userId: "4", userName: "Naz Barzani", userAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face", text: "This is absolutely beautiful! The golden hour light on the citadel is magical ✨", timeAgo: "1h", likes: 24, liked: true, replies: [{ id: "cm1r1", userId: "2", userName: "Lana Barwari", userAvatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face", text: "Right? I could stare at this all day", timeAgo: "45m", likes: 8, liked: false, replies: [] }] },
-  { id: "cm2", userId: "1", userName: "Dara Hawrami", userAvatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face", text: "6,000 years of history in one frame. Our ancestors built something truly remarkable.", timeAgo: "2h", likes: 31, liked: false, replies: [] },
-  { id: "cm3", userId: "5", userName: "Karwan Soran", userAvatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face", text: "Makes me miss home so much 🏔️", timeAgo: "3h", likes: 15, liked: false, replies: [{ id: "cm3r1", userId: "3", userName: "Rezan Khalid", userAvatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face", text: "Same here brother. We need to plan a trip back!", timeAgo: "2h", likes: 5, liked: false, replies: [] }] },
-];
+const SCREEN_HEIGHT = Dimensions.get("window").height;
 
-interface CommentsSheetProps { visible: boolean; onClose: () => void; postId: string; }
+const mockComments: Comment[] = mockModerationQueue.map((item, index) => ({
+  id: item.id,
+  postId: `post-${(index % 4) + 1}`,
+  userId: `user-${index + 1}`,
+  userName: item.reportedBy,
+  userAvatar: `https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&sig=${index + 1}`,
+  text: item.reason,
+  timeAgo: item.reportedAt,
+  likes: index + 1,
+  replies: [],
+}));
 
-function CommentItem({ comment, isReply = false }: { comment: Comment; isReply?: boolean }) {
-  const { colors } = useTheme();
-  const [liked, setLiked] = useState(comment.liked);
-  const [likeCount, setLikeCount] = useState(comment.likes);
-  const [showReplies, setShowReplies] = useState(false);
-  const scaleAnim = useRef(new Animated.Value(1)).current;
-
-  const handleLike = useCallback(() => {
-    Animated.sequence([
-      Animated.timing(scaleAnim, { toValue: 1.3, duration: 80, useNativeDriver: true }),
-      Animated.timing(scaleAnim, { toValue: 1, duration: 80, useNativeDriver: true }),
-    ]).start();
-    setLiked((prev) => !prev);
-    setLikeCount((prev) => (liked ? prev - 1 : prev + 1));
-  }, [liked, scaleAnim]);
-
-  return (
-    <View style={[styles.commentItem, isReply && styles.replyItem]}>
-      <Image source={{ uri: comment.userAvatar }} style={[isReply ? styles.replyAvatar : styles.commentAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
-      <View style={styles.commentContent}>
-        <View style={[styles.commentBubble, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}> 
-          <Text style={[styles.commentUser, { color: colors.foreground }]}>{comment.userName}</Text>
-          <Text style={[styles.commentText, { color: colors.textSecondary }]}>{comment.text}</Text>
-        </View>
-        <View style={styles.commentActions}>
-          <Text style={[styles.commentTime, { color: colors.mutedForeground }]}>{comment.timeAgo}</Text>
-          <TouchableOpacity onPress={handleLike} activeOpacity={0.6}>
-            <View style={styles.commentLikeRow}>
-              <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-                <Heart size={12} color={liked ? colors.primary : colors.mutedForeground} fill={liked ? colors.primary : "none"} />
-              </Animated.View>
-              <Text style={[styles.commentLikeCount, { color: liked ? colors.primary : colors.mutedForeground }]}>{likeCount}</Text>
-            </View>
-          </TouchableOpacity>
-          <TouchableOpacity activeOpacity={0.6}>
-            <Text style={[styles.commentReplyBtn, { color: colors.mutedForeground }]}>Reply</Text>
-          </TouchableOpacity>
-        </View>
-        {comment.replies.length > 0 && !isReply && (
-          <View>
-            {!showReplies ? (
-              <TouchableOpacity onPress={() => setShowReplies(true)} style={styles.viewRepliesBtn} activeOpacity={0.7}>
-                <CornerDownRight size={12} color={colors.accent} />
-                <Text style={[styles.viewRepliesText, { color: colors.accent }]}>View {comment.replies.length} {comment.replies.length === 1 ? "reply" : "replies"}</Text>
-              </TouchableOpacity>
-            ) : (
-              comment.replies.map((reply) => <CommentItem key={reply.id} comment={reply} isReply={true} />)
-            )}
-          </View>
-        )}
-      </View>
-    </View>
-  );
+interface CommentsSheetProps {
+  visible: boolean;
+  onClose: () => void;
+  postId: string;
 }
 
 export default React.memo(function CommentsSheet({ visible, onClose, postId }: CommentsSheetProps) {
   const { colors } = useTheme();
   const [inputText, setInputText] = useState("");
+  const [comments, setComments] = useState<Comment[]>(mockComments);
+  const [showRepliesFor, setShowRepliesFor] = useState<string | null>(null);
 
-  const handleSend = useCallback(() => {
-    if (!inputText.trim()) return;
-    console.log("Send comment on post", postId, ":", inputText);
+  useEffect(() => {
+    if (!visible) setInputText("");
+  }, [visible]);
+
+  const postComments = useMemo(() => comments.filter((comment) => comment.postId === postId), [comments, postId]);
+
+  const handleSend = () => {
+    const text = inputText.trim();
+    if (!text) return;
+    setComments((current) => [
+      {
+        id: `new-${Date.now()}`,
+        postId,
+        userId: "me",
+        userName: "You",
+        userAvatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop",
+        text,
+        timeAgo: "now",
+        likes: 0,
+        replies: [],
+      },
+      ...current,
+    ]);
     setInputText("");
-  }, [inputText, postId]);
+  };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <TouchableOpacity style={[styles.overlayBg, { backgroundColor: colors.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(47,29,46,0.45)' }]} onPress={onClose} activeOpacity={1} />
-        <KeyboardAvoidingView style={[styles.sheet, { backgroundColor: colors.background }]} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={[styles.overlay, { backgroundColor: "rgba(0,0,0,0.45)" }]}>
+        <TouchableOpacity style={styles.overlayBg} activeOpacity={1} onPress={onClose} />
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={[styles.sheet, { backgroundColor: colors.background }]}>
           <View style={[styles.handle, { backgroundColor: colors.border }]} />
-          <View style={[styles.sheetHeader, { borderBottomColor: colors.border }]}> 
+          <View style={[styles.sheetHeader, { borderBottomColor: colors.border }]}>
             <Text style={[styles.sheetTitle, { color: colors.foreground }]}>Comments</Text>
-            <TouchableOpacity onPress={onClose} style={[styles.closeBtn, { backgroundColor: colors.card }]} activeOpacity={0.7}>
-              <X size={20} color={colors.foreground} />
+            <TouchableOpacity style={styles.closeBtn} onPress={onClose} activeOpacity={0.7}>
+              <X size={18} color={colors.foreground} />
             </TouchableOpacity>
           </View>
+
           <FlatList
-            data={MOCK_COMMENTS}
+            data={postComments}
             keyExtractor={(item) => item.id}
-            renderItem={({ item }) => <CommentItem comment={item} />}
             contentContainerStyle={styles.commentsList}
-            showsVerticalScrollIndicator={false}
+            renderItem={({ item }) => (
+              <View>
+                <View style={styles.commentItem}>
+                  <Image source={{ uri: item.userAvatar }} style={styles.commentAvatar} contentFit="cover" />
+                  <View style={styles.commentContent}>
+                    <View style={[styles.commentBubble, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}> 
+                      <Text style={[styles.commentUser, { color: colors.foreground }]}>{item.userName}</Text>
+                      <Text style={[styles.commentText, { color: colors.foreground }]}>{item.text}</Text>
+                    </View>
+                    <View style={styles.commentActions}>
+                      <Text style={[styles.commentTime, { color: colors.mutedForeground }]}>{item.timeAgo}</Text>
+                      <View style={styles.commentLikeRow}>
+                        <Heart size={12} color={colors.mutedForeground} />
+                        <Text style={[styles.commentLikeCount, { color: colors.mutedForeground }]}>{item.likes}</Text>
+                      </View>
+                      <TouchableOpacity activeOpacity={0.7}>
+                        <Text style={[styles.commentReplyBtn, { color: colors.primary }]}>Reply</Text>
+                      </TouchableOpacity>
+                    </View>
+                    {item.replies.length > 0 && (
+                      <TouchableOpacity style={styles.viewRepliesBtn} activeOpacity={0.7} onPress={() => setShowRepliesFor((current) => (current === item.id ? null : item.id))}>
+                        <ChevronDown size={12} color={colors.primary} />
+                        <Text style={[styles.viewRepliesText, { color: colors.primary }]}>{showRepliesFor === item.id ? "Hide replies" : `View ${item.replies.length} replies`}</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                </View>
+              </View>
+            )}
             ListEmptyComponent={
               <View style={styles.emptyState}>
+                <MessageCircle size={34} color={colors.mutedForeground} />
                 <Text style={[styles.emptyText, { color: colors.foreground }]}>No comments yet</Text>
-                <Text style={[styles.emptySubtext, { color: colors.mutedForeground }]}>Be the first to comment</Text>
+                <Text style={[styles.emptySubtext, { color: colors.mutedForeground }]}>Be the first to say something kind.</Text>
               </View>
             }
           />
-          <View style={[styles.inputSection, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}> 
+
+          <View style={[styles.inputSection, { borderTopColor: colors.border }]}> 
             <View style={styles.inputRow}>
               <TextInput
-                style={[styles.textInput, { backgroundColor: colors.card, color: colors.foreground, borderColor: colors.cardBorder }]}
-                placeholder="Add a comment..."
-                placeholderTextColor={colors.mutedForeground}
                 value={inputText}
                 onChangeText={setInputText}
+                placeholder="Write a comment..."
+                placeholderTextColor={colors.mutedForeground}
+                style={[styles.textInput, { color: colors.foreground, backgroundColor: colors.card, borderColor: colors.cardBorder }]}
                 multiline
                 maxLength={500}
               />
@@ -153,9 +181,7 @@ const styles = StyleSheet.create({
   closeBtn: { width: 32, height: 32, borderRadius: 16, justifyContent: "center", alignItems: "center" },
   commentsList: { paddingHorizontal: 16, paddingVertical: 12 },
   commentItem: { flexDirection: "row", marginBottom: 16 },
-  replyItem: { marginTop: 10, marginLeft: 8 },
   commentAvatar: { width: 36, height: 36, borderRadius: 18, marginRight: 10 },
-  replyAvatar: { width: 28, height: 28, borderRadius: 14, marginRight: 8 },
   commentContent: { flex: 1 },
   commentBubble: { borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, borderWidth: StyleSheet.hairlineWidth },
   commentUser: { fontSize: 13, fontWeight: "700" as const, marginBottom: 3 },
