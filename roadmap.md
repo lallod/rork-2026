@@ -19,6 +19,9 @@
 - Restore session on app launch before rendering protected tabs.
 - Add a lightweight auth gate that redirects to welcome when no session exists.
 - Add explicit signed-in vs guest state in app access.
+- Add session loading, session saved, and session cleared states.
+- Add route guard behavior for direct deep links into protected screens.
+- Add auth-aware profile bootstrap after session restore.
 - Add profile bootstrap after auth restore.
 - Protect profile, feed, messages, and swipe routes when session is missing.
 - Replace static `currentUser` with authenticated identity.
