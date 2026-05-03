@@ -95,7 +95,7 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
               <View style={styles.metaDot} />
               <View style={styles.metaItem}>
                 <View style={[styles.onlineDot, { backgroundColor: colors.success }]} />
-                <Text style={[styles.metaText, { color: colors.success }]}>Online now</Text>
+                <Text style={[styles.metaText, { color: "#FFFFFF" }]}>Online now</Text>
               </View>
             </>
           )}
@@ -159,6 +159,7 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: "row", alignItems: "center", marginBottom: 3, flexWrap: "wrap" },
   metaItem: { flexDirection: "row", alignItems: "center", gap: 5 },
   metaText: { color: "#6A5669", fontSize: 12, fontWeight: "500" as const },
+  dialectText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" as const },
   metaDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: "rgba(76,25,76,0.20)", marginHorizontal: 8 },
   onlineDot: { width: 8, height: 8, borderRadius: 4 },
   interestRow: { flexDirection: "row", flexWrap: "wrap", gap: 5, marginBottom: 0 },
