@@ -176,14 +176,14 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
 
   if (Platform.OS === "web") {
     return (
-      <View style={[s.customHeader, { paddingTop: paddingTop - 10, backgroundColor: colors.glass }]}>
+      <View style={[s.customHeader, { paddingTop: paddingTop - 18, backgroundColor: colors.glass }]}>
         {content}
       </View>
     );
   }
 
   return (
-    <BlurView tint={colors.blurTint} intensity={60} style={[s.customHeader, { paddingTop: paddingTop - 10 }]}>
+    <BlurView tint={colors.blurTint} intensity={60} style={[s.customHeader, { paddingTop: paddingTop - 18 }]}>
       {content}
     </BlurView>
   );
@@ -255,32 +255,32 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingBottom: 0,
     zIndex: 10,
   },
-  headerLeft: { flexDirection: "row", alignItems: "baseline" },
-  headerCenter: { flex: 1, alignItems: "center", marginHorizontal: 10 },
+  headerLeft: { flexDirection: "row", alignItems: "center" },
+  headerCenter: { flex: 1, alignItems: "center", marginHorizontal: 8 },
   feedTabsWrap: {
     flexDirection: "row",
-    borderRadius: 22,
+    borderRadius: 20,
     padding: 2,
   },
   feedTab: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 18,
+    borderRadius: 16,
   },
   feedTabActive: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 18,
+    borderRadius: 16,
   },
   feedTabText: { fontSize: 12, fontWeight: "600" as const },
   feedTabTextActive: { fontSize: 12, fontWeight: "700" as const },
@@ -294,16 +294,16 @@ const s = StyleSheet.create({
     alignItems: "center",
   },
   storiesContainer: { paddingTop: 0, paddingBottom: 0 },
-  storiesScroll: { paddingHorizontal: 12, paddingTop: 0, marginTop: -4 },
+  storiesScroll: { paddingHorizontal: 12, paddingTop: 0, marginTop: 0 },
   composer: {
     flexDirection: "row",
     alignItems: "center",
     marginHorizontal: 16,
-    marginTop: 4,
-    marginBottom: 10,
-    borderRadius: 20,
+    marginTop: 8,
+    marginBottom: 8,
+    borderRadius: 18,
     paddingHorizontal: 12,
-    paddingVertical: 9,
+    paddingVertical: 8,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 10,
@@ -323,7 +323,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
     gap: 8,
     marginTop: 0,
-    marginBottom: 4,
+    marginBottom: 6,
   },
   quickAction: {
     flex: 1,
