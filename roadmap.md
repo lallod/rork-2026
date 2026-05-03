@@ -22,7 +22,8 @@
 - Add session loading, session saved, and session cleared states.
 - Add route guard behavior for direct deep links into protected screens.
 - Add auth-aware profile bootstrap after session restore.
-- Add profile bootstrap after auth restore.
+- Add session refresh handling for expired or missing sessions.
+- Add guest fallback copy for protected routes.
 - Protect profile, feed, messages, and swipe routes when session is missing.
 - Replace static `currentUser` with authenticated identity.
 - Connect auth state to app access, onboarding, and profile data.
