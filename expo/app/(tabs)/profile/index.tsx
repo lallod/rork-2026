@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, Platform, Animated,
 } from "react-native";
+import AuthGate from "@/components/AuthGate";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -67,6 +68,7 @@ export default function ProfileScreen() {
   );
 
   return (
+    <AuthGate message="Sign in to view your profile">
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       {Platform.OS === "web" ? (
         <View style={[styles.header, { paddingTop: insets.top + 6, backgroundColor: colors.glass }]}>{headerContent}</View>
@@ -231,6 +233,7 @@ export default function ProfileScreen() {
         <View style={styles.bottomSpacer} />
       </ScrollView>
     </View>
+    </AuthGate>
   );
 }
 

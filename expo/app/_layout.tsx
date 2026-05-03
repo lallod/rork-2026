@@ -7,6 +7,7 @@ import { StatusBar } from "expo-status-bar";
 import { ThemeProvider, useTheme } from "@/contexts/ThemeContext";
 import { AppAccessProvider } from "@/contexts/AppAccessContext";
 import { AppDataProvider } from "@/contexts/AppDataContext";
+import { AuthProvider } from "@/contexts/AuthContext";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -28,6 +29,8 @@ function ThemedStack() {
         }}
       >
         <Stack.Screen name="welcome" options={{ headerShown: false }} />
+        <Stack.Screen name="login" options={{ headerShown: false }} />
+        <Stack.Screen name="signup" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="user-profile" options={{ headerShown: false }} />
         <Stack.Screen name="story-viewer" options={{ headerShown: false, animation: "fade" }} />
@@ -47,11 +50,13 @@ function ThemedStack() {
 function RootLayoutNav() {
   return (
     <ThemeProvider>
-      <AppAccessProvider>
-        <AppDataProvider>
-          <ThemedStack />
-        </AppDataProvider>
-      </AppAccessProvider>
+      <AuthProvider>
+        <AppAccessProvider>
+          <AppDataProvider>
+            <ThemedStack />
+          </AppDataProvider>
+        </AppAccessProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }

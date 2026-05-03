@@ -7,33 +7,39 @@
 - lucide-react-native icons
 - Theme via `expo/contexts/ThemeContext` + `expo/constants/colors.ts`
 
+## Auth / Session
+- `expo/contexts/AuthContext.tsx` – session state (loading/guest/authenticated), signIn, signUp, signOut, AsyncStorage persistence
+- `expo/app/index.tsx` – root entry, redirects to `/welcome`
+- `expo/app/welcome.tsx` – Create account / Sign in / Browse as guest
+- `expo/app/login.tsx` – email + password login form
+- `expo/app/signup.tsx` – name + email + password signup form
+- `expo/components/AuthGate.tsx` – wraps protected screens; shows sign-in prompt for guests
+
+## Protected tabs (require auth)
+- **swipe**, **messages**, **profile** – wrapped with `<AuthGate>`, show sign-in prompt to guests
+- **feed**, **marketplace**, **events** – accessible as guest
+
 ## Screens (tabs)
 - **(feed)** – Social feed, stories, post cards, events inline
 - **swipe** – Swipe-to-match profiles (SwipeCard component)
 - **messages** – Match messages + Marketplace messages, separate sections
   - Swipe-left (delete/report/block) on each conversation
-  - Long-press action sheet
 - **marketplace** – Kurdish marketplace (products + services)
 - **events** – Kurdish events
 - **profile** – User profile + settings
 
-## Marketplace (new – full build)
-Structure: `expo/app/(tabs)/marketplace/`
-- `index.tsx` – Home: glass header with "KurdMarket", search bar, Produkt/Tjeneste tabs, category chips, featured horizontal scroll, 2-column grid
-- `[id].tsx` – Detail: image gallery, price, meta chips, description, seller card, "Send melding" CTA → opens chat
-- `post.tsx` – Post listing: type selector, photo upload placeholder, title (+ Kurdish title), category picker, condition, price, description, city, delivery toggles, safety notice
-
-## Mock data
-- `expo/mocks/marketplace.ts` – 8 Kurdish listings (teppe, mat, fotograf, smykker, oversetter, DJ, festdrakt, event-planlegging), bilingual titles, categories, prices in NOK/EUR
+## Persistence
+- `expo/contexts/AppAccessContext.tsx` – persists role, dataSourceMode, hasCompletedOnboarding via AsyncStorage
+- `expo/contexts/AppDataContext.tsx` – persists currentUser edits and profile overrides via AsyncStorage
+- `expo/contexts/AuthContext.tsx` – persists session and registered users via AsyncStorage
 
 ## Design
 - Soft purple/pink palette (Friendzy theme) or dark (MidnightRose)
 - Glass headers (BlurView on iOS, solid glass color on web)
 - Safe area aware, tab bar at bottom (58px height)
-- Warm Kurdish-culturally relevant content
 
 ## Key files
-- `expo/constants/colors.ts` – Theme colors
+- `expo/constants/colors.ts` – Theme colors (no `colors.input`, use `colors.secondary` for input bg)
 - `expo/contexts/ThemeContext.tsx` – Theme provider
 - `expo/app/(tabs)/_layout.tsx` – Tab bar with animated icons
 - `expo/components/ConversationItem.tsx` – Swipeable conversation item

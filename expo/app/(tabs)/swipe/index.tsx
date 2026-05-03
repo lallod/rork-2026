@@ -2,6 +2,7 @@ import React, { useState, useRef, useCallback } from "react";
 import {
   View, Text, StyleSheet, TouchableOpacity, Animated, PanResponder, Dimensions, Platform, StatusBar,
 } from "react-native";
+import AuthGate from "@/components/AuthGate";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
@@ -125,6 +126,7 @@ export default function SwipeScreen() {
   const cardInfoBottomOffset = actionBarBottom + ACTION_BAR_H + 2;
 
   return (
+    <AuthGate message="Sign in to start swiping">
     <View style={styles.screen}>
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
@@ -199,6 +201,7 @@ export default function SwipeScreen() {
         }}
       />
     </View>
+    </AuthGate>
   );
 }
 

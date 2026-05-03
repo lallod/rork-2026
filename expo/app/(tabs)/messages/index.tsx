@@ -2,6 +2,7 @@ import React, { useCallback, useState } from "react";
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, RefreshControl,
 } from "react-native";
+import AuthGate from "@/components/AuthGate";
 import KurdLoveHeader from "@/components/KurdLoveHeader";
 import { router } from "expo-router";
 import { Sparkles } from "lucide-react-native";
@@ -141,6 +142,7 @@ export default function MessagesScreen() {
   );
 
   return (
+    <AuthGate message="Sign in to view your messages">
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <KurdLoveHeader />
 
@@ -161,6 +163,7 @@ export default function MessagesScreen() {
         }
       />
     </View>
+    </AuthGate>
   );
 }
 

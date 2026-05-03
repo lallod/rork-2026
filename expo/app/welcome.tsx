@@ -1,35 +1,67 @@
-import React, { useCallback } from "react";
+import React, { useEffect } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Stack, router } from "expo-router";
 import { useTheme } from "@/contexts/ThemeContext";
-import { useAppAccess } from "@/contexts/AppAccessContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function WelcomeScreen() {
   const { colors } = useTheme();
-  const { completeOnboarding } = useAppAccess();
-  const handleContinue = useCallback(() => {
-    completeOnboarding();
-    router.replace("/(tabs)/profile");
-  }, [completeOnboarding]);
-  const handleSkip = useCallback(() => {
-    router.replace("/(tabs)/profile");
-  }, []);
+  const { sessionStatus } = useAuth();
+
+  useEffect(() => {
+    if (sessionStatus === "authenticated") {
+      router.replace("/(tabs)/profile");
+    }
+  }, [sessionStatus]);
+
+  if (sessionStatus === "loading") {
+    return <View style={[styles.screen, { backgroundColor: colors.background }]} />;
+  }
+
+  if (sessionStatus === "authenticated") {
+    return null;
+  }
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
+
+      <View style={styles.top}>
+        <Text style={[styles.logo, { color: colors.primary }]}>KurdLove</Text>
+        <Text style={[styles.tagline, { color: colors.mutedForeground }]}>
+          Connect with Kurds around the world
+        </Text>
+      </View>
+
       <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-        <Text style={[styles.title, { color: colors.foreground }]}>Welcome to KurdLove</Text>
-        <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>A simple start for your profile, feed, swipe, and chat.</Text>
         <TouchableOpacity
-          style={[styles.button, { backgroundColor: colors.primary }]}
+          style={[styles.primaryButton, { backgroundColor: colors.primary }]}
           activeOpacity={0.8}
-          onPress={handleContinue}
+          onPress={() => router.push("/signup")}
         >
-          <Text style={[styles.buttonText, { color: colors.primaryButtonText }]}>Get started</Text>
+          <Text style={[styles.primaryButtonText, { color: colors.primaryButtonText }]}>
+            Create account
+          </Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.skipButton} activeOpacity={0.8} onPress={handleSkip}>
-          <Text style={[styles.skipText, { color: colors.mutedForeground }]}>Continue later</Text>
+
+        <TouchableOpacity
+          style={[styles.secondaryButton, { borderColor: colors.border }]}
+          activeOpacity={0.8}
+          onPress={() => router.push("/login")}
+        >
+          <Text style={[styles.secondaryButtonText, { color: colors.foreground }]}>
+            Sign in
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.guestButton}
+          activeOpacity={0.8}
+          onPress={() => router.replace("/(tabs)/(feed)")}
+        >
+          <Text style={[styles.guestText, { color: colors.mutedForeground }]}>
+            Browse as guest
+          </Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -37,12 +69,15 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, padding: 20, justifyContent: "center" },
-  card: { borderWidth: 1, borderRadius: 24, padding: 22, gap: 12 },
-  title: { fontSize: 26, fontWeight: "800" as const },
-  subtitle: { fontSize: 15, lineHeight: 21 },
-  button: { marginTop: 8, borderRadius: 18, paddingVertical: 14, alignItems: "center" },
-  buttonText: { fontSize: 15, fontWeight: "700" as const },
-  skipButton: { alignItems: "center", paddingVertical: 6 },
-  skipText: { fontSize: 13, fontWeight: "600" as const },
+  screen: { flex: 1, padding: 24, justifyContent: "center", gap: 32 },
+  top: { alignItems: "center", gap: 10 },
+  logo: { fontSize: 42, fontWeight: "900" as const, letterSpacing: -1 },
+  tagline: { fontSize: 16, textAlign: "center", lineHeight: 22 },
+  card: { borderWidth: 1, borderRadius: 24, padding: 20, gap: 10 },
+  primaryButton: { borderRadius: 18, paddingVertical: 15, alignItems: "center" },
+  primaryButtonText: { fontSize: 16, fontWeight: "700" as const },
+  secondaryButton: { borderRadius: 18, borderWidth: 1, paddingVertical: 14, alignItems: "center" },
+  secondaryButtonText: { fontSize: 16, fontWeight: "600" as const },
+  guestButton: { alignItems: "center", paddingVertical: 6 },
+  guestText: { fontSize: 13, fontWeight: "500" as const },
 });

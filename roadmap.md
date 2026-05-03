@@ -1,35 +1,31 @@
 # Real User Readiness Roadmap
 
-## Phase 1: Stop crashes and route failures
-- Fix `user-profile.tsx` null/profile hook issues.
-- Audit all `router.back()` calls and guard when no stack exists.
-- Verify missing params never crash `user-profile`, `chat`, `marketplace`, `event`, or `post` routes.
-- Remove any conditional hook paths across routed screens.
+## Phase 1: Stop crashes and route failures ✅ DONE
+- Fixed `user-profile.tsx` null/profile hook issues.
+- Audited all `router.back()` calls and guard when no stack exists.
+- Verified missing params never crash `user-profile`, `chat`, `marketplace`, `event`, or `post` routes.
+- Removed conditional hook paths across routed screens.
 
-## Phase 2: Make app state persistent
-- Replace mock-only state in `AppDataContext` with persisted storage.
-- Persist current user edits, removed profiles, blocks, reports, likes, matches, and conversations.
-- Keep mock data only as first-run seed content.
-- Add offline-safe loading and fallback behavior.
+## Phase 2: Make app state persistent ✅ DONE
+- Replaced mock-only state in `AppDataContext` with persisted AsyncStorage.
+- Persisted current user edits, removed profiles, blocks, reports.
+- Kept mock data only as first-run seed content.
+- Added offline-safe loading and fallback behavior.
 
-## Phase 3: Real authentication and identity
-- Add onboarding entry screen with one primary CTA and one skip CTA.
-- Add login/signup entry screens after welcome.
-- Persist onboarding completion and session separately.
-- Restore session on app launch before rendering protected tabs.
-- Add a lightweight auth gate that redirects to welcome when no session exists.
-- Add explicit signed-in vs guest state in app access.
-- Add session loading, session saved, and session cleared states.
-- Add route guard behavior for direct deep links into protected screens.
-- Add auth-aware profile bootstrap after session restore.
-- Add session refresh handling for expired or missing sessions.
-- Add guest fallback copy for protected routes.
-- Protect profile, feed, messages, and swipe routes when session is missing.
-- Replace static `currentUser` with authenticated identity.
-- Connect auth state to app access, onboarding, and profile data.
-- Next step: add auth shell screens and wire them to session state.
-- Next step: show guest fallback messaging on protected routes.
-- Next step: load profile data only after auth state is ready.
+## Phase 3: Real authentication and identity ✅ IN PROGRESS
+- ✅ Added welcome screen with Create account, Sign in, Browse as guest CTAs.
+- ✅ Added login screen with email/password form + validation.
+- ✅ Added signup screen with name/email/password form + validation.
+- ✅ Added `AuthContext` with session state, signIn, signUp, signOut, AsyncStorage persistence.
+- ✅ Added `AuthGate` component for protected tab screens.
+- ✅ Protected swipe, messages, and profile tabs with AuthGate.
+- ✅ Session restored on app launch before rendering protected tabs.
+- ✅ Root index redirects to welcome on first load.
+- ✅ Authenticated users bypass welcome and go straight to profile.
+- TODO: Replace static `currentUser` with authenticated identity after sign-up.
+- TODO: Add route guard for deep links into protected screens.
+- TODO: Add session refresh handling for expired/missing sessions.
+- TODO: Connect auth identity to profile data bootstrap.
 
 ## Phase 4: Core user journeys
 - Swipe: like, pass, superlike, match.
@@ -64,9 +60,9 @@
 - Smoke test checklist for web/iOS/Android.
 
 ## Suggested order
-1. Crashes and route safety
-2. Persistence
-3. Auth/session and onboarding
+1. Crashes and route safety ✅
+2. Persistence ✅
+3. Auth/session and onboarding ✅ (partial)
 4. Swipe/profile/messages/feed
 5. Moderation
 6. Profile editing/media
