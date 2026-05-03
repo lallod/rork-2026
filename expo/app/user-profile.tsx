@@ -9,10 +9,10 @@ import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
 import {
-  MapPin, BadgeCheck, Crown, Heart, ChevronLeft, Grid3x3, MoreHorizontal,
+  MapPin, BadgeCheck, Crown, Heart, ChevronLeft, Grid3x3, MoreHorizontal, Flag, Ban,
   Sparkles, Briefcase, GraduationCap, Ruler, Cigarette, Wine, Baby, BookHeart,
   Globe, Music, ChefHat, Flame, Church, Users, MessageCircle, Shield, Star,
-  Languages, Mountain, Calendar, Flag, HeartHandshake, CircleDot, Brain,
+  Languages, Mountain, Calendar, HeartHandshake, CircleDot, Brain,
   Lock, Gem, Send, X, LucideIcon,
 } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -94,6 +94,7 @@ export default function UserProfileScreen() {
   const [activeTab, setActiveTab] = useState<TabKey>("about");
   const [isFollowing, setIsFollowing] = useState(false);
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
   const followScale = useRef(new Animated.Value(1)).current;
   const scrollY = useRef(new Animated.Value(0)).current;
   const fadeIn = useRef(new Animated.Value(0)).current;
@@ -101,7 +102,7 @@ export default function UserProfileScreen() {
   const actionBarSlide = useRef(new Animated.Value(100)).current;
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const { currentUser, profiles: mockProfiles } = useAppData();
+  const { currentUser, profiles: mockProfiles, removeProfileById } = useAppData();
   const allProfiles = [currentUser, ...mockProfiles];
   const profile = allProfiles.find((p) => p.id === userId);
 
@@ -166,6 +167,22 @@ export default function UserProfileScreen() {
     );
   }
 
+  const handleReportProfile = useCallback(() => {
+    if (profile.id === "me") return;
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    removeProfileById(profile.id);
+    setShowProfileMenu(false);
+    router.back();
+  }, [profile.id, removeProfileById]);
+
+  const handleBlockProfile = useCallback(() => {
+    if (profile.id === "me") return;
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    removeProfileById(profile.id);
+    setShowProfileMenu(false);
+    router.back();
+  }, [profile.id, removeProfileById]);
+
   const isPremiumLocked = profile.profileVisibility === 'premium' && !currentUser.premium && !isOwnProfile;
   const isHidden = profile.profileVisibility === 'none' && !isOwnProfile;
   const profileModeLabel = isFromSwipe ? "Dating profile" : "Community profile";
@@ -204,10 +221,27 @@ export default function UserProfileScreen() {
           <ChevronLeft size={24} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={[styles.stickyHeaderName, { color: colors.foreground }]} numberOfLines={1}>{profile.name}</Text>
-        <TouchableOpacity style={styles.headerMoreBtn} activeOpacity={0.7}>
+        <TouchableOpacity
+          style={styles.headerMoreBtn}
+          activeOpacity={0.7}
+          onPress={() => setShowProfileMenu((prev) => !prev)}
+        >
           <MoreHorizontal size={22} color={colors.foreground} />
         </TouchableOpacity>
       </Animated.View>
+      {showProfileMenu && (
+        <View style={[styles.profileMenu, { top: insets.top + 54, right: 12, backgroundColor: colors.glass }]}>
+          <TouchableOpacity style={styles.profileMenuItem} onPress={handleReportProfile} activeOpacity={0.75}>
+            <Flag size={16} color={colors.foreground} />
+            <Text style={[styles.profileMenuText, { color: colors.foreground }]}>Report</Text>
+          </TouchableOpacity>
+          <View style={[styles.profileMenuDivider, { backgroundColor: colors.border }]} />
+          <TouchableOpacity style={styles.profileMenuItem} onPress={handleBlockProfile} activeOpacity={0.75}>
+            <Ban size={16} color={colors.destructive} />
+            <Text style={[styles.profileMenuText, { color: colors.destructive }]}>Block</Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
@@ -706,6 +740,28 @@ const styles = StyleSheet.create({
   headerBackBtn: { padding: 6 },
   stickyHeaderName: { fontSize: 16, fontWeight: "700" as const, flex: 1, textAlign: "center" as const },
   headerMoreBtn: { padding: 6 },
+  profileMenu: {
+    position: "absolute",
+    zIndex: 30,
+    borderRadius: 16,
+    overflow: "hidden",
+    minWidth: 150,
+    borderWidth: 1,
+  },
+  profileMenuItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  profileMenuText: {
+    fontSize: 14,
+    fontWeight: "600" as const,
+  },
+  profileMenuDivider: {
+    height: 1,
+  },
   heroImage: { width: "100%", height: "100%", position: "absolute" },
   heroGradient: { position: "absolute", bottom: 0, left: 0, right: 0, height: "60%" },
   heroDotsRow: { position: "absolute", top: 10, left: 12, right: 12, flexDirection: "row", gap: 4, zIndex: 6 },

@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Pressable } from "react-native";
 import { Image } from "expo-image";
-import { BadgeCheck, Crown, Globe2, Flag, Ban } from "lucide-react-native";
+import { BadgeCheck, Crown, Globe2 } from "lucide-react-native";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -13,11 +13,9 @@ interface SwipeCardProps {
   isTop?: boolean;
   bottomOffset?: number;
   compact?: boolean;
-  onReport?: (profileId: string) => void;
-  onBlock?: (profileId: string) => void;
 }
 
-export default React.memo(function SwipeCard({ profile, isTop = false, bottomOffset = 120, compact = false, onReport, onBlock }: SwipeCardProps) {
+export default React.memo(function SwipeCard({ profile, isTop = false, bottomOffset = 120, compact = false }: SwipeCardProps) {
   const { colors } = useTheme();
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const photos = profile.photos.length > 0 ? profile.photos : [profile.avatar];
@@ -48,17 +46,6 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
         <View style={styles.photoNavZones}>
           <TouchableOpacity style={styles.photoNavLeft} activeOpacity={1} onPress={() => handlePhotoTap("left")} />
           <TouchableOpacity style={styles.photoNavRight} activeOpacity={1} onPress={() => handlePhotoTap("right")} />
-        </View>
-      )}
-
-      {isTop && (
-        <View style={[styles.photoActions, { top: 12 }]}>
-          <TouchableOpacity style={[styles.photoActionBtn, { backgroundColor: "rgba(255,255,255,0.88)" }]} onPress={() => onReport?.(profile.id)} activeOpacity={0.85}>
-            <Flag size={14} color={colors.foreground} />
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.photoActionBtn, { backgroundColor: "rgba(255,255,255,0.88)" }]} onPress={() => onBlock?.(profile.id)} activeOpacity={0.85}>
-            <Ban size={14} color={colors.foreground} />
-          </TouchableOpacity>
         </View>
       )}
 
@@ -157,8 +144,6 @@ const styles = StyleSheet.create({
   photoNavZones: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, flexDirection: "row", zIndex: 5 },
   photoNavLeft: { flex: 1 },
   photoNavRight: { flex: 1 },
-  photoActions: { position: "absolute", right: 12, flexDirection: "row", gap: 8, zIndex: 8 },
-  photoActionBtn: { width: 30, height: 30, borderRadius: 15, justifyContent: "center", alignItems: "center" },
   photoDots: { position: "absolute", top: 12, left: 12, right: 12, flexDirection: "row", gap: 4, zIndex: 6 },
   photoDot: { flex: 1, height: 3, borderRadius: 2 },
   photoDotActive: { backgroundColor: "rgba(76,25,76,0.95)" },
