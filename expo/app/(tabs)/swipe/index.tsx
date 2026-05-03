@@ -105,8 +105,8 @@ export default function SwipeScreen() {
   const nextProfile = mockProfiles[currentIndex + 1];
   const hasProfiles = currentIndex < mockProfiles.length;
 
-  const actionBarBottom = bottomInset + 12;
-  const cardInfoBottomOffset = actionBarBottom + ACTION_BAR_H + 8;
+  const actionBarBottom = bottomInset - 2;
+  const cardInfoBottomOffset = actionBarBottom + ACTION_BAR_H + 2;
 
   return (
     <View style={styles.screen}>
