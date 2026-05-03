@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Animated, Modal } from "react-native";
 import { Image } from "expo-image";
-import { Heart, MessageCircle, PartyPopper, Sparkles, X } from "lucide-react-native";
+import { Heart, MessageCircle, Sparkles, X } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile, currentUser } from "@/mocks/users";
@@ -75,15 +75,7 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
           <Animated.View style={[styles.heroWrap, { transform: [{ scale: scaleAnim }], opacity: scaleAnim }]}>
             <View style={[styles.heroGlow, { backgroundColor: colors.accent + "20" }]} />
             <LinearGradient colors={[colors.primary, colors.accent, colors.primary]} style={styles.heroIcon}>
-              <View style={styles.heroConfettiTop}>
-                <Sparkles size={12} color="#FFFFFF" />
-                <Sparkles size={12} color="#FFFFFF" />
-              </View>
-              <PartyPopper size={28} color="#FFFFFF" />
-              <View style={styles.heroConfettiBottom}>
-                <Sparkles size={12} color="#FFFFFF" />
-                <Sparkles size={12} color="#FFFFFF" />
-              </View>
+              <Heart size={30} color="#FFFFFF" fill="#FFFFFF" />
             </LinearGradient>
           </Animated.View>
 
@@ -152,8 +144,6 @@ const styles = StyleSheet.create({
   heroWrap: { alignItems: "center", marginTop: 14, marginBottom: 12, position: "relative" },
   heroGlow: { position: "absolute", width: 118, height: 118, borderRadius: 59, opacity: 1 },
   heroIcon: { width: 84, height: 84, borderRadius: 42, justifyContent: "center", alignItems: "center", shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 18, elevation: 5 },
-  heroConfettiTop: { position: "absolute", top: 10, flexDirection: "row", gap: 4 },
-  heroConfettiBottom: { position: "absolute", bottom: 10, flexDirection: "row", gap: 4 },
   iconRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 4 },
   smallIconChip: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center" },
   avatarsRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 14, marginTop: 8, marginBottom: 8, width: "100%" },
