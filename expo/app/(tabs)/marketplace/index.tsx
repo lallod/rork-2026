@@ -296,11 +296,11 @@ export default function MarketplaceScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: { paddingHorizontal: 14, paddingBottom: 10, zIndex: 10 },
+  header: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 10, zIndex: 10 },
   headerTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 },
-  headerLeft: { flexDirection: "row", alignItems: "center" },
-  logoText: { fontSize: 22, fontWeight: "800" as const, letterSpacing: -0.5 },
-  logoAccent: { fontSize: 22, fontWeight: "800" as const, letterSpacing: -0.5, marginLeft: 2 },
+  headerLeft: { flexDirection: "row", alignItems: "baseline", gap: 1 },
+  logoText: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
+  logoAccent: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
   postBtn: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20 },
   postBtnText: { color: "#fff", fontSize: 13, fontWeight: "700" as const },
   searchRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14, marginBottom: 10 },

@@ -147,7 +147,7 @@ export default function EventsScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}> 
       <Stack.Screen options={{ headerShown: true, title: "", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false }} />
-      <View style={[styles.brandHeader, { backgroundColor: colors.background, borderBottomColor: colors.cardBorder }]}>
+      <View style={[styles.brandHeader, { backgroundColor: colors.glass }]}>
         <View style={styles.brandRow}>
           <Text style={[styles.brandKurd, { color: colors.primary }]}>Kurd</Text>
           <Text style={[styles.brandLove, { color: colors.accent }]}>Love</Text>
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 6,
     paddingBottom: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    zIndex: 10,
   },
   brandRow: { flexDirection: "row", alignItems: "baseline", gap: 1 },
   brandKurd: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.9 },
