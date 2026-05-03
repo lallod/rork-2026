@@ -5,10 +5,13 @@ import createContextHook from '@nkzw/create-context-hook';
 const AUTH_STORAGE_KEY = 'kurdlove.auth';
 const USERS_STORAGE_KEY = 'kurdlove.users';
 
+type AuthProviderType = 'email' | 'google' | 'phone';
+
 export interface AuthSession {
   userId: string;
   name: string;
   email: string;
+  provider: AuthProviderType;
 }
 
 interface StoredUser {
@@ -16,6 +19,7 @@ interface StoredUser {
   name: string;
   email: string;
   passwordHash: string;
+  provider: AuthProviderType;
 }
 
 export type SessionStatus = 'loading' | 'guest' | 'authenticated';
@@ -23,8 +27,8 @@ export type SessionStatus = 'loading' | 'guest' | 'authenticated';
 interface AuthState {
   session: AuthSession | null;
   sessionStatus: SessionStatus;
-  signIn: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
-  signUp: (name: string, email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  signIn: (identifier: string, password: string, provider?: AuthProviderType) => Promise<{ ok: boolean; error?: string }>;
+  signUp: (name: string, identifier: string, password: string, provider?: AuthProviderType) => Promise<{ ok: boolean; error?: string }>;
   signOut: () => Promise<void>;
 }
 
@@ -52,6 +56,14 @@ async function saveUsers(users: StoredUser[]): Promise<void> {
   await AsyncStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
 }
 
+function normalizeIdentifier(identifier: string, provider: AuthProviderType): string {
+  const trimmed = identifier.trim();
+  if (provider === 'phone') {
+    return trimmed.replace(/\s+/g, '').replace(/-/g, '');
+  }
+  return trimmed.toLowerCase();
+}
+
 export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
   const [session, setSession] = useState<AuthSession | null>(null);
   const [sessionStatus, setSessionStatus] = useState<SessionStatus>('loading');
@@ -77,44 +89,45 @@ export const [AuthProvider, useAuth] = createContextHook<AuthState>(() => {
     return () => { mounted = false; };
   }, []);
 
-  const signIn = useCallback(async (email: string, password: string): Promise<{ ok: boolean; error?: string }> => {
-    const trimmedEmail = email.trim().toLowerCase();
-    if (!trimmedEmail || !password) {
-      return { ok: false, error: 'Email and password are required.' };
+  const signIn = useCallback(async (identifier: string, password: string, provider: AuthProviderType = 'email'): Promise<{ ok: boolean; error?: string }> => {
+    const normalized = normalizeIdentifier(identifier, provider);
+    if (!normalized || !password) {
+      return { ok: false, error: 'All required fields must be filled in.' };
     }
     const users = await loadUsers();
-    const found = users.find((u) => u.email === trimmedEmail);
+    const found = users.find((u) => u.email === normalized);
     if (!found) {
-      return { ok: false, error: 'No account found with this email.' };
+      return { ok: false, error: 'No account found with this login.' };
     }
     if (found.passwordHash !== simpleHash(password)) {
       return { ok: false, error: 'Incorrect password.' };
     }
-    const sess: AuthSession = { userId: found.userId, name: found.name, email: found.email };
+    const sess: AuthSession = { userId: found.userId, name: found.name, email: found.email, provider: found.provider };
     await AsyncStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(sess));
     setSession(sess);
     setSessionStatus('authenticated');
     return { ok: true };
   }, []);
 
-  const signUp = useCallback(async (name: string, email: string, password: string): Promise<{ ok: boolean; error?: string }> => {
-    const trimmedEmail = email.trim().toLowerCase();
+  const signUp = useCallback(async (name: string, identifier: string, password: string, provider: AuthProviderType = 'email'): Promise<{ ok: boolean; error?: string }> => {
+    const normalized = normalizeIdentifier(identifier, provider);
     const trimmedName = name.trim();
     if (!trimmedName) return { ok: false, error: 'Name is required.' };
-    if (!trimmedEmail) return { ok: false, error: 'Email is required.' };
+    if (!normalized) return { ok: false, error: 'Email or phone number is required.' };
     if (!password || password.length < 6) return { ok: false, error: 'Password must be at least 6 characters.' };
     const users = await loadUsers();
-    if (users.find((u) => u.email === trimmedEmail)) {
-      return { ok: false, error: 'An account with this email already exists.' };
+    if (users.find((u) => u.email === normalized)) {
+      return { ok: false, error: 'An account with this login already exists.' };
     }
     const newUser: StoredUser = {
       userId: `user_${Date.now()}`,
       name: trimmedName,
-      email: trimmedEmail,
+      email: normalized,
       passwordHash: simpleHash(password),
+      provider,
     };
     await saveUsers([...users, newUser]);
-    const sess: AuthSession = { userId: newUser.userId, name: newUser.name, email: newUser.email };
+    const sess: AuthSession = { userId: newUser.userId, name: newUser.name, email: newUser.email, provider: newUser.provider };
     await AsyncStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(sess));
     setSession(sess);
     setSessionStatus('authenticated');
