@@ -12,10 +12,10 @@ import { CATEGORIES, ListingCategory } from "@/mocks/marketplace";
 type ListingType = "product" | "service";
 
 const CONDITIONS = [
-  { key: "ny", label: "Ny" },
-  { key: "som_ny", label: "Som ny" },
-  { key: "god", label: "God stand" },
-  { key: "brukt", label: "Brukt" },
+  { key: "ny", label: "New" },
+  { key: "som_ny", label: "Like New" },
+  { key: "god", label: "Good" },
+  { key: "brukt", label: "Used" },
 ];
 
 function SectionLabel({ label }: { label: string }) {
@@ -71,14 +71,14 @@ export default function PostListingScreen() {
   const paddingTop = Platform.OS === "ios" ? insets.top : insets.top + 8;
 
   const handleSubmit = () => {
-    if (!title.trim()) return Alert.alert("Mangler tittel", "Legg til en tittel for annonsen.");
-    if (!price.trim()) return Alert.alert("Mangler pris", "Oppgi en pris.");
-    if (!city.trim()) return Alert.alert("Mangler sted", "Oppgi hvilken by du er i.");
-    if (!category) return Alert.alert("Mangler kategori", "Velg en kategori.");
+    if (!title.trim()) return Alert.alert("Missing title", "Please add a title for your listing.");
+    if (!price.trim()) return Alert.alert("Missing price", "Please enter a price.");
+    if (!city.trim()) return Alert.alert("Missing city", "Please enter your city.");
+    if (!category) return Alert.alert("Missing category", "Please choose a category.");
     Alert.alert(
-      "Annonse publisert! 🎉",
-      "Din annonse er nå synlig på KurdMarket.",
-      [{ text: "Tilbake til markedet", onPress: () => router.back() }]
+      "Listing published! 🎉",
+      "Your listing is now visible on KurdMarket.",
+      [{ text: "Back to market", onPress: () => router.back() }]
     );
   };
 
@@ -91,12 +91,12 @@ export default function PostListingScreen() {
           <TouchableOpacity onPress={() => router.back()} activeOpacity={0.7} style={styles.backBtn}>
             <ArrowLeft size={22} color={colors.foreground} />
           </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: colors.foreground }]}>Legg ut annonse</Text>
+          <Text style={[styles.headerTitle, { color: colors.foreground }]}>Post a Listing</Text>
           <View style={{ width: 40 }} />
         </View>
 
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingBottom: 100 }]}>
-          <SectionLabel label="Type annonse" />
+          <SectionLabel label="Listing Type" />
           <View style={[styles.typeRow, { backgroundColor: colors.secondary }]}>
             {(["product", "service"] as ListingType[]).map((t) => (
               <TouchableOpacity
@@ -106,41 +106,41 @@ export default function PostListingScreen() {
                 activeOpacity={0.8}
               >
                 <Text style={[styles.typeBtnText, { color: type === t ? "#fff" : colors.mutedForeground }]}>
-                  {t === "product" ? "🛍  Produkt" : "🤝  Tjeneste"}
+                  {t === "product" ? "🛍  Product" : "🤝  Service"}
                 </Text>
               </TouchableOpacity>
             ))}
           </View>
 
-          <SectionLabel label="Bilder" />
+          <SectionLabel label="Photos" />
           <TouchableOpacity style={[styles.photoPlaceholder, { backgroundColor: colors.secondary, borderColor: colors.border }]} activeOpacity={0.8}>
             <Camera size={28} color={colors.mutedForeground} />
-            <Text style={[styles.photoLabel, { color: colors.mutedForeground }]}>Trykk for å legge til bilder</Text>
-            <Text style={[styles.photoSub, { color: colors.mutedForeground }]}>Maks 2 bilder</Text>
+            <Text style={[styles.photoLabel, { color: colors.mutedForeground }]}>Tap to add photos</Text>
+            <Text style={[styles.photoSub, { color: colors.mutedForeground }]}>Up to 2 photos</Text>
           </TouchableOpacity>
 
           <FieldInput
-            label="Tittel"
+            label="Title"
             value={title}
             onChangeText={setTitle}
-            placeholder={type === "product" ? "F.eks. Håndvevd kurdisk teppe" : "F.eks. Bryllupsfotograf – Newroz-spesialist"}
+            placeholder={type === "product" ? "e.g. Handwoven Kurdish rug" : "e.g. Wedding photographer – Newroz specialist"}
           />
           <FieldInput
-            label="Tittel på kurdisk (valgfritt)"
+            label="Title in Kurdish (optional)"
             value={titleKu}
             onChangeText={setTitleKu}
-            placeholder="F.eks. Gilim destçêkirî"
+            placeholder="e.g. Gilim destçêkirî"
           />
 
           <View style={styles.fieldWrap}>
-            <Text style={[styles.fieldLabel, { color: colors.foreground }]}>Kategori</Text>
+            <Text style={[styles.fieldLabel, { color: colors.foreground }]}>Category</Text>
             <TouchableOpacity
               style={[styles.input, styles.selectBtn, { backgroundColor: colors.secondary, borderColor: colors.border }]}
               onPress={() => setShowCategories((v) => !v)}
               activeOpacity={0.8}
             >
               <Text style={[styles.selectBtnText, { color: selectedCategory ? colors.foreground : colors.mutedForeground }]}>
-                {selectedCategory ? `${selectedCategory.emoji} ${selectedCategory.label}` : "Velg kategori"}
+                {selectedCategory ? `${selectedCategory.emoji} ${selectedCategory.label}` : "Choose a category"}
               </Text>
               <ChevronDown size={16} color={colors.mutedForeground} />
             </TouchableOpacity>
@@ -164,7 +164,7 @@ export default function PostListingScreen() {
 
           {type === "product" && (
             <View style={styles.fieldWrap}>
-              <Text style={[styles.fieldLabel, { color: colors.foreground }]}>Stand</Text>
+              <Text style={[styles.fieldLabel, { color: colors.foreground }]}>Condition</Text>
               <View style={styles.conditionRow}>
                 {CONDITIONS.map((c) => (
                   <TouchableOpacity
@@ -180,27 +180,27 @@ export default function PostListingScreen() {
             </View>
           )}
 
-          <FieldInput label="Pris" value={price} onChangeText={setPrice} placeholder="F.eks. 1200 kr" keyboardType="default" />
+          <FieldInput label="Price" value={price} onChangeText={setPrice} placeholder="e.g. $120" keyboardType="default" />
           <FieldInput
-            label="Prisnotat (valgfritt)"
+            label="Price note (optional)"
             value={priceNote}
             onChangeText={setPriceNote}
-            placeholder={type === "service" ? "F.eks. per time" : "F.eks. inkl. frakt"}
+            placeholder={type === "service" ? "e.g. per hour" : "e.g. incl. shipping"}
           />
           <FieldInput
-            label="Beskrivelse"
+            label="Description"
             value={description}
             onChangeText={setDescription}
             placeholder={
               type === "product"
-                ? "Beskriv produktet: materiale, størrelse, tilstand, detaljer..."
-                : "Beskriv tjenesten: erfaring, hva er inkludert, tilgjengelighet..."
+                ? "Describe the item: material, size, condition, details..."
+                : "Describe the service: experience, what is included, availability..."
             }
             multiline
           />
-          <FieldInput label="By" value={city} onChangeText={setCity} placeholder="F.eks. Oslo, Berlin, Stockholm" />
+          <FieldInput label="City" value={city} onChangeText={setCity} placeholder="e.g. Oslo, Berlin, Stockholm" />
 
-          <SectionLabel label="Frakt og levering" />
+          <SectionLabel label="Shipping & Pickup" />
           <View style={styles.toggleRow}>
             <TouchableOpacity
               style={[styles.toggleChip, { borderColor: colors.border, backgroundColor: delivery ? colors.success + "20" : colors.secondary }]}
@@ -208,7 +208,7 @@ export default function PostListingScreen() {
               activeOpacity={0.8}
             >
               <Text style={{ fontSize: 16 }}>🚚</Text>
-              <Text style={[styles.toggleLabel, { color: delivery ? colors.success : colors.foreground }]}>Sender med post</Text>
+              <Text style={[styles.toggleLabel, { color: delivery ? colors.success : colors.foreground }]}>Ships by mail</Text>
               {delivery && <CheckCircle size={15} color={colors.success} />}
             </TouchableOpacity>
             <TouchableOpacity
@@ -217,21 +217,21 @@ export default function PostListingScreen() {
               activeOpacity={0.8}
             >
               <Text style={{ fontSize: 16 }}>🏠</Text>
-              <Text style={[styles.toggleLabel, { color: pickup ? colors.info : colors.foreground }]}>Hentes hos meg</Text>
+              <Text style={[styles.toggleLabel, { color: pickup ? colors.info : colors.foreground }]}>Local pickup</Text>
               {pickup && <CheckCircle size={15} color={colors.info} />}
             </TouchableOpacity>
           </View>
 
           <View style={[styles.notice, { backgroundColor: colors.accent + "14", borderColor: colors.accent + "30" }]}>
             <Text style={[styles.noticeText, { color: colors.textSecondary }]}>
-              🛡  Aldri del personlig informasjon som bankdetaljer eller passord. KurdLove er ansvarlig for en trygg markedsplass.
+              🛡  Never share personal information like bank details or passwords. KurdLove is committed to a safe marketplace.
             </Text>
           </View>
         </ScrollView>
 
         <View style={[styles.footer, { backgroundColor: colors.background, borderTopColor: colors.border, paddingBottom: insets.bottom + 8 }]}>
           <TouchableOpacity style={[styles.submitBtn, { backgroundColor: colors.primary }]} onPress={handleSubmit} activeOpacity={0.88}>
-            <Text style={styles.submitText}>Publiser annonse</Text>
+            <Text style={styles.submitText}>Publish Listing</Text>
           </TouchableOpacity>
         </View>
       </View>

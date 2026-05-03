@@ -4,7 +4,8 @@ import { Image } from "expo-image";
 import { Heart, MessageCircle, X } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/contexts/ThemeContext";
-import { UserProfile, currentUser } from "@/mocks/users";
+import { UserProfile } from "@/mocks/users";
+import { useAppData } from "@/contexts/AppDataContext";
 
 interface MatchOverlayProps {
   visible: boolean;
@@ -15,6 +16,7 @@ interface MatchOverlayProps {
 
 export default React.memo(function MatchOverlay({ visible, matchedUser, onClose, onMessage }: MatchOverlayProps) {
   const { colors } = useTheme();
+  const { currentUser } = useAppData();
   const scaleAnim = useRef(new Animated.Value(0)).current;
   const heartScale = useRef(new Animated.Value(0)).current;
   const avatar1Anim = useRef(new Animated.Value(-120)).current;

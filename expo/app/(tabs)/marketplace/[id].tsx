@@ -14,10 +14,10 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { mockListings } from "@/mocks/marketplace";
 
 const CONDITION_LABELS: Record<string, string> = {
-  ny: "Ny",
-  som_ny: "Som ny",
-  god: "God stand",
-  brukt: "Brukt",
+  ny: "New",
+  som_ny: "Like New",
+  god: "Good",
+  brukt: "Used",
 };
 
 export default function ListingDetailScreen() {
@@ -32,9 +32,9 @@ export default function ListingDetailScreen() {
   if (!listing) {
     return (
       <View style={[styles.screen, { backgroundColor: colors.background, justifyContent: "center", alignItems: "center" }]}>
-        <Text style={{ color: colors.foreground }}>Annonse ikke funnet</Text>
+        <Text style={{ color: colors.foreground }}>Listing not found</Text>
         <TouchableOpacity onPress={() => router.back()} style={{ marginTop: 16 }}>
-          <Text style={{ color: colors.accent }}>Gå tilbake</Text>
+          <Text style={{ color: colors.accent }}>Go back</Text>
         </TouchableOpacity>
       </View>
     );
@@ -48,15 +48,15 @@ export default function ListingDetailScreen() {
   }, [listing]);
 
   const handleShare = useCallback(async () => {
-    await Share.share({ message: `Se denne annonsen på KurdLove: ${listing.title} – ${listing.price}` });
+    await Share.share({ message: `Check out this listing on KurdLove: ${listing.title} – ${listing.price}` });
   }, [listing]);
 
   const handleReport = useCallback(() => {
-    Alert.alert("Rapporter annonse", "Hva vil du rapportere?", [
-      { text: "Falsk annonse", onPress: () => Alert.alert("Takk", "Vi har mottatt rapporten din.") },
-      { text: "Upassende innhold", onPress: () => Alert.alert("Takk", "Vi har mottatt rapporten din.") },
-      { text: "Svindel", onPress: () => Alert.alert("Takk", "Vi har mottatt rapporten din.") },
-      { text: "Avbryt", style: "cancel" },
+    Alert.alert("Report listing", "What would you like to report?", [
+      { text: "Fake listing", onPress: () => Alert.alert("Thanks", "We've received your report.") },
+      { text: "Inappropriate content", onPress: () => Alert.alert("Thanks", "We've received your report.") },
+      { text: "Scam", onPress: () => Alert.alert("Thanks", "We've received your report.") },
+      { text: "Cancel", style: "cancel" },
     ]);
   }, []);
 
@@ -107,7 +107,7 @@ export default function ListingDetailScreen() {
           )}
           {/* Type badge */}
           <View style={[styles.typeBadge, { backgroundColor: listing.type === "service" ? colors.accent : colors.primary }]}>
-            <Text style={styles.typeBadgeText}>{listing.type === "service" ? "Tjeneste" : "Produkt"}</Text>
+            <Text style={styles.typeBadgeText}>{listing.type === "service" ? "Service" : "Product"}</Text>
           </View>
         </View>
 
@@ -133,7 +133,7 @@ export default function ListingDetailScreen() {
             </View>
             <View style={[styles.chip, { backgroundColor: colors.secondary }]}>
               <Clock size={12} color={colors.mutedForeground} />
-              <Text style={[styles.chipText, { color: colors.mutedForeground }]}>{listing.postedAt} siden</Text>
+              <Text style={[styles.chipText, { color: colors.mutedForeground }]}>{listing.postedAt} ago</Text>
             </View>
             {listing.condition && (
               <View style={[styles.chip, { backgroundColor: colors.secondary }]}>
@@ -148,20 +148,20 @@ export default function ListingDetailScreen() {
             {listing.delivery && (
               <View style={[styles.logChip, { backgroundColor: colors.success + "18" }]}>
                 <Truck size={13} color={colors.success} />
-                <Text style={[styles.logText, { color: colors.success }]}>Levering</Text>
+                <Text style={[styles.logText, { color: colors.success }]}>Delivery</Text>
               </View>
             )}
             {listing.pickup && (
               <View style={[styles.logChip, { backgroundColor: colors.info + "18" }]}>
                 <Store size={13} color={colors.info} />
-                <Text style={[styles.logText, { color: colors.info }]}>Henting</Text>
+                <Text style={[styles.logText, { color: colors.info }]}>Pickup</Text>
               </View>
             )}
           </View>
 
           {/* Description */}
           <View style={[styles.section, { borderTopColor: colors.border }]}>
-            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Beskrivelse</Text>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Description</Text>
             <Text style={[styles.description, { color: colors.textSecondary }]}>{listing.description}</Text>
           </View>
 
@@ -178,7 +178,7 @@ export default function ListingDetailScreen() {
 
           {/* Seller card */}
           <View style={[styles.sellerCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Selger</Text>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Seller</Text>
             <TouchableOpacity
               style={styles.sellerRow}
               onPress={() => router.push({ pathname: "/user-profile", params: { userId: listing.sellerId, source: "marketplace" } })}
@@ -193,27 +193,27 @@ export default function ListingDetailScreen() {
                 <View style={styles.ratingRow}>
                   <Star size={13} color={colors.gold} fill={colors.gold} />
                   <Text style={[styles.ratingVal, { color: colors.foreground }]}>{listing.sellerRating}</Text>
-                  <Text style={[styles.ratingCount, { color: colors.mutedForeground }]}>({listing.sellerReviews} anmeldelser)</Text>
+                  <Text style={[styles.ratingCount, { color: colors.mutedForeground }]}>({listing.sellerReviews} reviews)</Text>
                 </View>
               </View>
-              <Text style={[styles.viewProfile, { color: colors.accent }]}>Se profil</Text>
+              <Text style={[styles.viewProfile, { color: colors.accent }]}>View profile</Text>
             </TouchableOpacity>
           </View>
 
           {/* Stats */}
           <View style={[styles.statsRow, { borderTopColor: colors.border }]}>
-            <Text style={[styles.statText, { color: colors.mutedForeground }]}>👁 {listing.views} visninger</Text>
-            <Text style={[styles.statText, { color: colors.mutedForeground }]}>🔖 {listing.savedCount} lagret</Text>
+            <Text style={[styles.statText, { color: colors.mutedForeground }]}>👁 {listing.views} views</Text>
+            <Text style={[styles.statText, { color: colors.mutedForeground }]}>🔖 {listing.savedCount} saved</Text>
           </View>
 
           {/* Report */}
           <TouchableOpacity style={styles.reportRow} onPress={handleReport} activeOpacity={0.7}>
             <Flag size={14} color={colors.mutedForeground} />
-            <Text style={[styles.reportText, { color: colors.mutedForeground }]}>Rapporter annonse</Text>
+            <Text style={[styles.reportText, { color: colors.mutedForeground }]}>Report listing</Text>
           </TouchableOpacity>
 
           <View style={styles.feedbackSection}>
-            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Tilbakemelding</Text>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Feedback</Text>
             <View style={styles.feedbackRow}>
               <TouchableOpacity
                 style={[styles.feedbackBtn, { backgroundColor: feedback === "like" ? colors.success + "20" : colors.secondary, borderColor: feedback === "like" ? colors.success : colors.border }]}
@@ -221,7 +221,7 @@ export default function ListingDetailScreen() {
                 activeOpacity={0.8}
               >
                 <ThumbsUp size={15} color={feedback === "like" ? colors.success : colors.foreground} />
-                <Text style={[styles.feedbackText, { color: feedback === "like" ? colors.success : colors.foreground }]}>Lik</Text>
+                <Text style={[styles.feedbackText, { color: feedback === "like" ? colors.success : colors.foreground }]}>Like</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.feedbackBtn, { backgroundColor: feedback === "dislike" ? colors.destructive + "20" : colors.secondary, borderColor: feedback === "dislike" ? colors.destructive : colors.border }]}
@@ -238,7 +238,7 @@ export default function ListingDetailScreen() {
 
       <View style={[styles.bottomBar, { backgroundColor: colors.background, borderTopColor: "#000000", paddingBottom: 64 }]}>
         <View style={styles.bottomPrice}>
-          <Text style={[styles.bottomPriceLabel, { color: colors.mutedForeground }]}>Pris</Text>
+          <Text style={[styles.bottomPriceLabel, { color: colors.mutedForeground }]}>Price</Text>
           <Text style={[styles.bottomPriceVal, { color: colors.primary }]}>{listing.price}</Text>
         </View>
         <TouchableOpacity
@@ -247,7 +247,7 @@ export default function ListingDetailScreen() {
           activeOpacity={0.88}
         >
           <MessageCircle size={18} color="#fff" />
-          <Text style={styles.contactBtnText}>Send melding</Text>
+          <Text style={styles.contactBtnText}>Send Message</Text>
         </TouchableOpacity>
       </View>
     </View>

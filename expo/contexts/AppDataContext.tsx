@@ -5,6 +5,7 @@ import Constants from "expo-constants";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { currentUser as mockCurrentUser, mockProfiles, UserProfile } from "@/mocks/users";
 import { useAppAccess } from "@/contexts/AppAccessContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface AppDataState {
   currentUser: UserProfile;
@@ -42,7 +43,6 @@ function getApiBaseUrl(): string | null {
   const baseUrl = envBaseUrl ?? extraBaseUrl;
 
   if (!baseUrl) {
-    console.log("[AppData] Missing EXPO_PUBLIC_RORK_API_BASE_URL. Falling back to demo data.");
     return null;
   }
 
@@ -71,7 +71,6 @@ async function requestJson<T>(endpoint: string): Promise<T> {
   }, API_TIMEOUT_MS);
 
   const url = `${baseUrl}${endpoint}`;
-  console.log("[AppData] request start", { url });
 
   try {
     const response = await fetch(url, {
@@ -87,7 +86,6 @@ async function requestJson<T>(endpoint: string): Promise<T> {
     }
 
     const data = (await response.json()) as T;
-    console.log("[AppData] request success", { url });
     return data;
   } finally {
     clearTimeout(timeout);
@@ -95,45 +93,32 @@ async function requestJson<T>(endpoint: string): Promise<T> {
 }
 
 async function fetchLiveProfiles(): Promise<UserProfile[]> {
-  console.log("[AppData] fetchLiveProfiles start");
-
   try {
     const payload = await requestJson<LiveProfilesResponse>("/api/profiles");
     if (!Array.isArray(payload.profiles) || payload.profiles.some((profile) => !isUserProfile(profile))) {
       throw new Error("Invalid live profiles payload");
     }
-
-    console.log("[AppData] fetchLiveProfiles success", { count: payload.profiles.length });
     return payload.profiles;
   } catch (error) {
-    console.log("[AppData] fetchLiveProfiles fallback to demo data", {
-      message: error instanceof Error ? error.message : "Unknown error",
-    });
     throw error;
   }
 }
 
 async function fetchLiveCurrentUser(): Promise<UserProfile> {
-  console.log("[AppData] fetchLiveCurrentUser start");
-
   try {
     const payload = await requestJson<LiveCurrentUserResponse>("/api/current-user");
     if (!isUserProfile(payload.user)) {
       throw new Error("Invalid live current user payload");
     }
-
-    console.log("[AppData] fetchLiveCurrentUser success", { id: payload.user.id });
     return payload.user;
   } catch (error) {
-    console.log("[AppData] fetchLiveCurrentUser fallback to demo data", {
-      message: error instanceof Error ? error.message : "Unknown error",
-    });
     throw error;
   }
 }
 
 export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() => {
   const { dataSourceMode } = useAppAccess();
+  const { session } = useAuth();
   const usingLiveData = dataSourceMode === "live";
   const [currentUserOverride, setCurrentUserOverride] = useState<UserProfile | null>(null);
   const [profileOverrides, setProfileOverrides] = useState<UserProfile[] | null>(null);
@@ -175,10 +160,8 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
         if (parsed.profiles) {
           setProfileOverrides(parsed.profiles);
         }
-      } catch (error) {
-        console.log("[AppData] failed to hydrate persisted data", {
-          message: error instanceof Error ? error.message : "Unknown error",
-        });
+      } catch {
+        // ignore parse errors
       } finally {
         if (mounted) {
           setHydrated(true);
@@ -196,6 +179,18 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
       setCurrentUserOverride(liveOrMockCurrentUser);
     }
   }, [currentUserOverride, hydrated, liveOrMockCurrentUser]);
+
+  // When a real auth session exists, overlay the session name/email onto currentUser
+  // so the profile tab always shows the signed-in user's real identity.
+  useEffect(() => {
+    if (!session || !hydrated) return;
+    setCurrentUserOverride((prev) => {
+      const base = prev ?? liveOrMockCurrentUser;
+      // Only patch if name/email differ so we don't cause infinite loops
+      if (base.name === session.name) return prev;
+      return { ...base, name: session.name };
+    });
+  }, [session, hydrated, liveOrMockCurrentUser]);
 
   const currentUser = currentUserOverride ?? liveOrMockCurrentUser;
   const allProfiles = useMemo(() => [currentUser, ...profiles], [currentUser, profiles]);
@@ -227,18 +222,15 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
         ...baseUser,
         ...updates,
       };
-      console.log("[AppData] updateCurrentUser", { updates, nextUserId: nextUser.id });
       return nextUser;
     });
   }, [liveOrMockCurrentUser]);
 
   const updateCurrentUserVisibility = useCallback((visibility: UserProfile['profileVisibility']) => {
-    console.log("[AppData] updateCurrentUserVisibility", { visibility });
     updateCurrentUser({ profileVisibility: visibility });
   }, [updateCurrentUser]);
 
   const removeProfileById = useCallback((profileId: string) => {
-    console.log("[AppData] removeProfileById", { profileId });
     setProfileOverrides((previousProfiles) => {
       const sourceProfiles = previousProfiles ?? baseProfiles;
       return sourceProfiles.filter((profile) => profile.id !== profileId);

@@ -11,9 +11,9 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { mockListings, CATEGORIES, MarketplaceListing, ListingCategory } from "@/mocks/marketplace";
 
 const TYPE_TABS = [
-  { key: "all", label: "Alle" },
-  { key: "product", label: "Produkter" },
-  { key: "service", label: "Tjenester" },
+  { key: "all", label: "All" },
+  { key: "product", label: "Products" },
+  { key: "service", label: "Services" },
 ];
 
 function FeaturedCard({ item, onSave, saved }: { item: MarketplaceListing; onSave: () => void; saved: boolean }) {
@@ -27,7 +27,7 @@ function FeaturedCard({ item, onSave, saved }: { item: MarketplaceListing; onSav
       <View style={styles.featuredImageWrap}>
         <Image source={{ uri: item.images[0] }} style={styles.featuredImage} contentFit="cover" transition={250} />
         <View style={[styles.typePill, { backgroundColor: item.type === "service" ? colors.accent + "EE" : colors.primary + "EE" }]}>
-          <Text style={styles.typePillText}>{item.type === "service" ? "Tjeneste" : "Produkt"}</Text>
+          <Text style={styles.typePillText}>{item.type === "service" ? "Service" : "Product"}</Text>
         </View>
         <TouchableOpacity style={[styles.saveBtn, { backgroundColor: colors.card }]} onPress={onSave} activeOpacity={0.8}>
           <Bookmark size={16} color={saved ? colors.accent : colors.mutedForeground} fill={saved ? colors.accent : "none"} />
@@ -129,7 +129,7 @@ export default function MarketplaceScreen() {
       {featured.length > 0 && (
         <View style={styles.featuredSection}>
           <View style={styles.sectionTitleRow}>
-            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>⭐ Fremhevet</Text>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>⭐ Featured</Text>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.featuredScroll}>
             {featured.map((item) => (
@@ -141,7 +141,7 @@ export default function MarketplaceScreen() {
 
       {/* Category chips */}
       <View style={styles.sectionTitleRow}>
-        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Kategorier</Text>
+        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Categories</Text>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catScroll}>
         <TouchableOpacity
@@ -149,7 +149,7 @@ export default function MarketplaceScreen() {
           onPress={() => setActiveCategory("all")}
         >
           <Text style={[styles.catChipText, { color: activeCategory === "all" ? "#fff" : colors.foreground }]}>
-            Alle
+            All
           </Text>
         </TouchableOpacity>
         {CATEGORIES.map((cat) => (
@@ -169,7 +169,7 @@ export default function MarketplaceScreen() {
       {/* Grid header */}
       <View style={styles.sectionTitleRow}>
         <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
-          {filtered.length} annonser
+          {filtered.length} listing{filtered.length !== 1 ? "s" : ""}
         </Text>
       </View>
     </View>
@@ -185,7 +185,7 @@ export default function MarketplaceScreen() {
             activeOpacity={0.85}
           >
             <Plus size={16} color="#fff" strokeWidth={2.5} />
-            <Text style={styles.postBtnText}>Legg ut</Text>
+            <Text style={styles.postBtnText}>Post</Text>
           </TouchableOpacity>
         }
       />
@@ -194,7 +194,7 @@ export default function MarketplaceScreen() {
           <Search size={16} color={colors.mutedForeground} />
           <TextInput
             style={[styles.searchInput, { color: colors.foreground }]}
-            placeholder="Søk etter produkter, tjenester..."
+            placeholder="Search products, services..."
             placeholderTextColor={colors.mutedForeground}
             value={searchText}
             onChangeText={setSearchText}
@@ -236,7 +236,7 @@ export default function MarketplaceScreen() {
         }
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>Ingen annonser funnet</Text>
+            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>No listings found</Text>
           </View>
         }
       />

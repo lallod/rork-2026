@@ -47,16 +47,16 @@ export interface MarketplaceListing {
 }
 
 export const CATEGORIES: { key: ListingCategory; label: string; emoji: string }[] = [
-  { key: "klær", label: "Klær", emoji: "👗" },
-  { key: "smykker", label: "Smykker", emoji: "💍" },
-  { key: "hjemmeartikler", label: "Hjem", emoji: "🏠" },
-  { key: "mat_drikke", label: "Mat", emoji: "🍽️" },
-  { key: "bøker_musikk", label: "Musikk", emoji: "🎶" },
-  { key: "håndlaget", label: "Håndlaget", emoji: "🪡" },
-  { key: "frisør", label: "Frisør", emoji: "✂️" },
-  { key: "fotograf", label: "Fotograf", emoji: "📸" },
-  { key: "oversetter", label: "Oversetter", emoji: "🌐" },
-  { key: "musikk_dj", label: "DJ / Musikk", emoji: "🎧" },
+  { key: "klær", label: "Clothing", emoji: "👗" },
+  { key: "smykker", label: "Jewelry", emoji: "💍" },
+  { key: "hjemmeartikler", label: "Home", emoji: "🏠" },
+  { key: "mat_drikke", label: "Food", emoji: "🍽️" },
+  { key: "bøker_musikk", label: "Music", emoji: "🎶" },
+  { key: "håndlaget", label: "Handmade", emoji: "🪡" },
+  { key: "frisør", label: "Hairdresser", emoji: "✂️" },
+  { key: "fotograf", label: "Photography", emoji: "📸" },
+  { key: "oversetter", label: "Translator", emoji: "🌐" },
+  { key: "musikk_dj", label: "DJ / Music", emoji: "🎧" },
   { key: "event", label: "Event", emoji: "🎉" },
   { key: "transport", label: "Transport", emoji: "🚗" },
 ];

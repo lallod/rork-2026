@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Switch,
+  Alert,
 } from "react-native";
 import * as Haptics from "expo-haptics";
 import { Stack, router } from "expo-router";
@@ -38,6 +39,7 @@ import { ThemeName } from "@/constants/colors";
 import { ProfileVisibility } from "@/mocks/users";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { DATA_SOURCE_LABELS, ROLE_LABELS } from "@/constants/access-control";
 import { getProfileHealthReport } from "@/constants/profile-health";
 import AdminLockedView from "@/components/AdminLockedView";
@@ -57,6 +59,7 @@ export default function SettingsScreen() {
   const { colors, themeName, setTheme } = useTheme();
   const { role, dataSourceMode, isAdmin, isSuperAdmin, cycleAdminRole, setDataSourceMode } = useAppAccess();
   const { currentUser, profiles, updateCurrentUserVisibility } = useAppData();
+  const { signOut } = useAuth();
   const [profileVisibility, setProfileVisibility] = useState<ProfileVisibility>(currentUser.profileVisibility);
   const currentUserHealth = useMemo(() => getProfileHealthReport(currentUser), [currentUser]);
   const communityHealth = useMemo(() => profiles.map((profile) => ({ profile, report: getProfileHealthReport(profile) })), [profiles]);
@@ -78,6 +81,44 @@ export default function SettingsScreen() {
   const handleToggle = (label: string) => {
     setToggles((prev) => ({ ...prev, [label]: !prev[label] }));
   };
+
+  const handleLogOut = useCallback(() => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Alert.alert(
+      "Sign out",
+      "Are you sure you want to sign out?",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Sign out",
+          style: "destructive",
+          onPress: async () => {
+            await signOut();
+            router.replace("/welcome");
+          },
+        },
+      ]
+    );
+  }, [signOut]);
+
+  const handleDeleteAccount = useCallback(() => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    Alert.alert(
+      "Delete account",
+      "This will permanently delete your account and all data. This cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            await signOut();
+            router.replace("/welcome");
+          },
+        },
+      ]
+    );
+  }, [signOut]);
 
   const SECTIONS = [
     {
@@ -398,7 +439,10 @@ export default function SettingsScreen() {
                     onPress={() => {
                       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                       if (item.type === "toggle") handleToggle(item.label);
-                      else return;
+                      else if (item.type === "action") {
+                        if (item.label === "Log Out") handleLogOut();
+                        else if (item.label === "Delete Account") handleDeleteAccount();
+                      }
                     }}
                   >
                     <View style={[styles.iconBox, { backgroundColor: item.iconColor + "14" }]}>

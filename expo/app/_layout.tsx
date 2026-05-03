@@ -40,6 +40,7 @@ function ThemedStack() {
         <Stack.Screen name="premium" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="swipe-filters" options={{ presentation: "modal", headerShown: false }} />
         <Stack.Screen name="events" options={{ headerShown: false }} />
+        <Stack.Screen name="event-detail" options={{ headerShown: false }} />
         <Stack.Screen name="admin-dashboard" options={{ headerShown: false }} />
         <Stack.Screen name="admin" options={{ headerShown: false }} />
         <Stack.Screen name="modal" options={{ presentation: "modal", headerShown: false }} />

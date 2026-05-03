@@ -118,7 +118,7 @@ export default function EventsScreen() {
   const renderEvent = useCallback(({ item }: { item: Event }) => {
     const fillPercent = item.maxAttendees > 0 ? Math.min((item.attendees / item.maxAttendees) * 100, 100) : 0;
     return (
-      <TouchableOpacity style={[styles.eventCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.8}>
+      <TouchableOpacity style={[styles.eventCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.8} onPress={() => router.push({ pathname: "/event-detail", params: { eventId: item.id } })}>
         <Image source={{ uri: item.cover }} style={[styles.eventCoverSmall, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
         <View style={styles.eventBody}>
           <View style={[styles.eventDateColumn, { backgroundColor: colors.accent + "14" }]}>
@@ -197,7 +197,7 @@ export default function EventsScreen() {
 
             {featuredEvent && (
               <View style={styles.featuredSection}>
-                <TouchableOpacity style={[styles.featuredCard, { backgroundColor: colors.card }]} activeOpacity={0.85}>
+                <TouchableOpacity style={[styles.featuredCard, { backgroundColor: colors.card }]} activeOpacity={0.85} onPress={() => router.push({ pathname: "/event-detail", params: { eventId: featuredEvent.id } })}>
                   <Image source={{ uri: featuredEvent.cover }} style={[styles.featuredImage, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
                   <LinearGradient colors={["transparent", "rgba(23,15,33,0.4)", "rgba(23,15,33,0.95)"]} locations={[0, 0.4, 1]} style={styles.featuredGradient} />
                   <View style={styles.featuredTopBadges}>
