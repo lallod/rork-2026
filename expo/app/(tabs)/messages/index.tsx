@@ -3,7 +3,7 @@ import {
   View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, Platform, RefreshControl,
 } from "react-native";
 import { router } from "expo-router";
-import { Search, PenSquare, Bell } from "lucide-react-native";
+import { Search, Bell, MessageCircle } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
