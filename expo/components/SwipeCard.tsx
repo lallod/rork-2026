@@ -58,16 +58,16 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
       )}
 
       <LinearGradient
-        colors={["rgba(0,0,0,0.28)", "rgba(0,0,0,0.04)", "transparent"]}
+        colors={["rgba(0,0,0,0.52)", "transparent"]}
         style={styles.topGradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
       />
-      <BlurView intensity={18} tint="dark" style={[styles.bottomBlur, { height: bottomOffset + 150 }]} />
+      <BlurView intensity={35} tint="dark" style={[styles.bottomBlur, { height: bottomOffset + 230 }]} />
       <LinearGradient
-        colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.08)", "rgba(0,0,0,0.4)", "rgba(0,0,0,0.82)"]}
-        locations={[0, 0.18, 0.52, 1]}
-        style={[styles.bottomGradient, { height: bottomOffset + 200 }]}
+        colors={gradientBottom}
+        locations={[0, 0.28, 0.65, 1]}
+        style={[styles.bottomGradient, { height: bottomOffset + 270 }]}
       />
 
       {photos.length > 1 && (

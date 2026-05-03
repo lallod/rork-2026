@@ -183,7 +183,7 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
   }
 
   return (
-    <BlurView tint={colors.blurTint} intensity={48} style={[s.customHeader, { paddingTop: paddingTop + 2 }]}>
+    <BlurView tint={colors.blurTint} intensity={60} style={[s.customHeader, { paddingTop: paddingTop + 4 }]}>
       {content}
     </BlurView>
   );
@@ -345,7 +345,7 @@ const s = StyleSheet.create({
     alignItems: "center",
   },
   quickActionLabel: { fontSize: 12, fontWeight: "600" as const },
-  feedList: { paddingBottom: 24 },
+  feedList: { paddingBottom: 28 },
   footerSection: { paddingHorizontal: 16, gap: 12 },
   sectionCard: {
     borderRadius: 20,

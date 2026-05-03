@@ -166,11 +166,11 @@ export default function DiscoverScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}> 
       {Platform.OS === "web" ? (
-        <View style={[styles.customHeader, { paddingTop: topInset + 2, backgroundColor: colors.glass }]}> 
+        <View style={[styles.customHeader, { paddingTop: topInset, backgroundColor: colors.glass }]}> 
           <HeaderContent />
         </View>
       ) : (
-        <BlurView tint={colors.blurTint} intensity={48} style={[styles.customHeader, { paddingTop: topInset + 2 }]}> 
+        <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: topInset }]}> 
           <HeaderContent />
         </BlurView>
       )}
