@@ -10,6 +10,8 @@ export interface Conversation {
   isTyping: boolean;
   muted: boolean;
   verified: boolean;
+  category: "match" | "marketplace";
+  categoryLabel: string;
 }
 
 export const mockConversations: Conversation[] = [
@@ -25,6 +27,8 @@ export const mockConversations: Conversation[] = [
     isTyping: false,
     muted: false,
     verified: true,
+    category: "match",
+    categoryLabel: "Match",
   },
   {
     id: 'c2',
@@ -38,6 +42,8 @@ export const mockConversations: Conversation[] = [
     isTyping: true,
     muted: false,
     verified: true,
+    category: "match",
+    categoryLabel: "Match",
   },
   {
     id: 'c3',
@@ -51,6 +57,8 @@ export const mockConversations: Conversation[] = [
     isTyping: false,
     muted: false,
     verified: true,
+    category: "match",
+    categoryLabel: "Match",
   },
   {
     id: 'c4',
@@ -64,6 +72,8 @@ export const mockConversations: Conversation[] = [
     isTyping: false,
     muted: true,
     verified: true,
+    category: "marketplace",
+    categoryLabel: "Marketplace",
   },
   {
     id: 'c5',
@@ -77,5 +87,22 @@ export const mockConversations: Conversation[] = [
     isTyping: false,
     muted: false,
     verified: false,
+    category: "marketplace",
+    categoryLabel: "Marketplace",
+  },
+  {
+    id: 'c6',
+    userId: '2',
+    userName: 'Lana Barwari',
+    userAvatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face',
+    lastMessage: 'Still available? I can pick it up today.',
+    lastMessageTime: '25m',
+    unreadCount: 2,
+    online: true,
+    isTyping: false,
+    muted: false,
+    verified: true,
+    category: "marketplace",
+    categoryLabel: "Marketplace",
   },
 ];

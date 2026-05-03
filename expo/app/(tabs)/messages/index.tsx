@@ -25,13 +25,12 @@ export default function MessagesScreen() {
     isNew: true,
     compatibility: profile.compatibility,
   }));
+  const matchConversations = mockConversations.filter((conversation) => conversation.category === "match");
+  const marketplaceConversations = mockConversations.filter((conversation) => conversation.category === "marketplace");
 
-  const renderItem = useCallback(({ item, index }: { item: Conversation; index: number }) => (
+  const renderConversation = useCallback((item: Conversation, index: number) => (
     <ConversationItem conversation={item} index={index} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: item.userId, userName: item.userName } })} />
   ), []);
-
-  const keyExtractor = useCallback((item: Conversation) => item.id, []);
-  const renderSeparator = useCallback(() => <View style={[styles.separator, { backgroundColor: colors.border }]} />, [colors]);
 
   const ListHeader = useCallback(() => (
     <View>
@@ -60,11 +59,15 @@ export default function MessagesScreen() {
         </ScrollView>
       </View>
       <View style={styles.conversationsHeader}>
-        <Text style={[styles.conversationsLabel, { color: colors.foreground }]}>Messages</Text>
-        <TouchableOpacity activeOpacity={0.7}><Text style={[styles.requestsLink, { color: colors.accent }]}>Requests (2)</Text></TouchableOpacity>
+        <Text style={[styles.conversationsLabel, { color: colors.foreground }]}>Match Messages</Text>
       </View>
+      {matchConversations.map((item, index) => renderConversation(item, index))}
+      <View style={styles.conversationsHeader}>
+        <Text style={[styles.conversationsLabel, { color: colors.foreground }]}>Marketplace</Text>
+      </View>
+      {marketplaceConversations.map((item, index) => renderConversation(item, index + matchConversations.length))}
     </View>
-  ), [colors, newMatches]);
+  ), [colors, newMatches, matchConversations, marketplaceConversations, renderConversation]);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -83,9 +86,13 @@ export default function MessagesScreen() {
           </View>
         </BlurView>
       )}
-      <FlatList data={mockConversations} renderItem={renderItem} keyExtractor={keyExtractor} ItemSeparatorComponent={renderSeparator} ListHeaderComponent={ListHeader} showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}
+      <FlatList
+        data={[]}
+        renderItem={() => null}
+        ListHeaderComponent={ListHeader}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={false} onRefresh={() => console.log("Refresh messages")} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.card} />}
-        ListEmptyComponent={<View style={styles.emptyState}><MessageCircle size={40} color={colors.border} /><Text style={[styles.emptyTitle, { color: colors.foreground }]}>No conversations yet</Text><Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Match with someone to start chatting</Text></View>}
       />
     </View>
   );
