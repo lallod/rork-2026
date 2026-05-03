@@ -10,7 +10,7 @@ import {
   Platform,
 } from "react-native";
 import { router } from "expo-router";
-import { Search, PenSquare, Bell } from "lucide-react-native";
+import { Search, PenSquare } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -109,9 +109,6 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
         <TouchableOpacity style={[s.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/search")}>
           <Search size={18} color={colors.primary} />
         </TouchableOpacity>
-        <View style={[s.searchButton, { backgroundColor: colors.secondary }]}>
-          <Bell size={18} color={colors.primary} />
-        </View>
       </View>
     </>
   );
