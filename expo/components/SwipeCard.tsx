@@ -84,7 +84,7 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
 
         <View style={styles.metaRow}>
           <View style={styles.metaItem}>
-            <Text style={styles.metaText}>{profile.location}</Text>
+            <Text style={[styles.metaText, styles.locationText]}>{profile.location}</Text>
           </View>
           <View style={styles.metaDot} />
           <View style={styles.metaItem}>
@@ -95,7 +95,7 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
               <View style={styles.metaDot} />
               <View style={styles.metaItem}>
                 <View style={[styles.onlineDot, { backgroundColor: colors.success }]} />
-                <Text style={[styles.metaText, { color: "#FFFFFF" }]}>Online now</Text>
+                <Text style={[styles.metaText, styles.onlineText]}>Online now</Text>
               </View>
             </>
           )}
@@ -104,17 +104,17 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
         <View style={styles.metaRow}>
           <View style={styles.metaItem}>
             <Globe2 size={12} color={colors.accent} />
-            <Text style={styles.metaText}>{profile.dating.lookingFor}</Text>
+            <Text style={[styles.metaText, styles.lookingForText]}>{profile.dating.lookingFor}</Text>
           </View>
           <View style={styles.metaDot} />
           <View style={styles.metaItem}>
-            <Text style={styles.metaText} numberOfLines={1}>{profile.distance}</Text>
+            <Text style={[styles.metaText, styles.distanceText]} numberOfLines={1}>{profile.distance}</Text>
           </View>
           {profile.languages?.length ? (
             <>
               <View style={styles.metaDot} />
               <View style={styles.metaItem}>
-                <Text style={styles.metaText} numberOfLines={1}>{profile.languages.slice(0, 2).join(" • ")}</Text>
+                <Text style={[styles.metaText, styles.languagesText]} numberOfLines={1}>{profile.languages.slice(0, 2).join(" • ")}</Text>
               </View>
             </>
           ) : null}
@@ -122,13 +122,13 @@ export default React.memo(function SwipeCard({ profile, isTop = false, bottomOff
 
         <View style={styles.interestRow}>
           {profile.interests.slice(0, 2).map((interest) => (
-            <View key={interest} style={[styles.chip, { backgroundColor: colors.primary + "0C" }]}>
-              <Text style={[styles.chipText, { color: colors.primary }]}>{interest}</Text>
+            <View key={interest} style={[styles.chip, { backgroundColor: colors.primary + "12", borderColor: colors.primary + "22", borderWidth: 1 }]}>
+              <Text style={[styles.chipText, styles.chipPrimaryText]}>{interest}</Text>
             </View>
           ))}
           {profile.relationshipGoal ? (
-            <View style={[styles.chip, { backgroundColor: colors.accent + "0E", borderColor: colors.accent + "18", borderWidth: 1 }]}>
-              <Text style={[styles.chipText, { color: colors.accent }]}>{profile.relationshipGoal}</Text>
+            <View style={[styles.chip, { backgroundColor: colors.accent + "12", borderColor: colors.accent + "22", borderWidth: 1 }]}>
+              <Text style={[styles.chipText, styles.chipAccentText]}>{profile.relationshipGoal}</Text>
             </View>
           ) : null}
         </View>
@@ -160,9 +160,16 @@ const styles = StyleSheet.create({
   metaItem: { flexDirection: "row", alignItems: "center", gap: 5 },
   metaText: { color: "#FFF7FC", fontSize: 12, fontWeight: "500" as const },
   dialectText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" as const },
+  locationText: { color: "#FDE8F5" },
+  onlineText: { color: "#FFFDFE" },
+  lookingForText: { color: "#F7D7FF" },
+  distanceText: { color: "#FCE7D7" },
+  languagesText: { color: "#D9F8F1" },
   metaDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: "rgba(76,25,76,0.20)", marginHorizontal: 8 },
   onlineDot: { width: 8, height: 8, borderRadius: 4 },
   interestRow: { flexDirection: "row", flexWrap: "wrap", gap: 5, marginBottom: 0 },
   chip: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
-  chipText: { fontSize: 11, fontWeight: "600" as const, color: "#FFFFFF" },
+  chipText: { fontSize: 11, fontWeight: "600" as const },
+  chipPrimaryText: { color: "#FFF5FC" },
+  chipAccentText: { color: "#FFF2E8" },
 });
