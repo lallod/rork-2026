@@ -99,7 +99,14 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
           </TouchableOpacity>
         </View>
       </View>
-      <TouchableOpacity style={[s.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Open search" onPress={() => router.push("/search")}>
+      <TouchableOpacity
+        style={[s.searchButton, { backgroundColor: colors.secondary }]}
+        activeOpacity={0.7}
+        accessibilityLabel="Open search"
+        testID="feed-search-button"
+        hitSlop={{ top: 10, right: 10, bottom: 10, left: 10 }}
+        onPress={() => router.push("/search")}
+      >
         <Search size={18} color={colors.primary} />
       </TouchableOpacity>
     </>

@@ -2,13 +2,15 @@ import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
-import { Calendar, Hash, MapPin, Search, Sparkles, User } from "lucide-react-native";
+import { Calendar, Hash, MapPin, Search, Sparkles, User, X } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockPosts } from "@/mocks/posts";
 import { currentUser, mockProfiles } from "@/mocks/users";
 import { serviceProviders } from "@/mocks/services";
 import { mockEvents } from "@/mocks/events";
 import AppBottomNav from "@/components/AppBottomNav";
+
+type SearchFilter = "top" | "accounts" | "hashtags" | "services" | "events";
 
 type ResultItem = {
   id: string;
@@ -18,6 +20,16 @@ type ResultItem = {
   image?: string;
   route: () => void;
 };
+
+const FILTERS: { key: SearchFilter; label: string }[] = [
+  { key: "top", label: "Top" },
+  { key: "accounts", label: "Accounts" },
+  { key: "hashtags", label: "Hashtags" },
+  { key: "services", label: "Services" },
+  { key: "events", label: "Events" },
+];
+
+const suggestedTags = ["Kurdistan", "Newroz", "Erbil", "KurdishMusic", "Beauty", "Barber", "Events", "Oslo"];
 
 function normalize(value: string) {
   return value.replace(/^#/, "").trim().toLowerCase();
@@ -32,17 +44,19 @@ export default function SearchScreen() {
   const { query } = useLocalSearchParams<{ query?: string }>();
   const { colors } = useTheme();
   const [searchQuery, setSearchQuery] = useState(query ?? "");
+  const [activeFilter, setActiveFilter] = useState<SearchFilter>("top");
 
   const results = useMemo<ResultItem[]>(() => {
     const needle = normalize(searchQuery);
     const isHashtagSearch = searchQuery.trim().startsWith("#");
+
     const postResults = mockPosts.map<ResultItem>((post) => ({
       id: `post-${post.id}`,
       type: "post",
       title: post.userName,
-      subtitle: `${post.hashtags.map((tag) => `#${tag}`).join(" ")} · ${post.content.slice(0, 86)}${post.content.length > 86 ? "..." : ""}`,
+      subtitle: `${post.hashtags.map((tag) => `#${tag}`).join(" ")} - ${post.content.slice(0, 86)}${post.content.length > 86 ? "..." : ""}`,
       image: post.userAvatar,
-      route: () => router.push({ pathname: "/user-profile", params: { userId: post.userId, source: "hashtag" } }),
+      route: () => router.push({ pathname: "/user-profile", params: { userId: post.userId, source: "search-post" } }),
     }));
 
     if (isHashtagSearch) {
@@ -57,32 +71,40 @@ export default function SearchScreen() {
       id: `person-${profile.id}`,
       type: "person",
       title: profile.name,
-      subtitle: `${profile.location} · ${profile.interests.slice(0, 2).join(", ")}`,
+      subtitle: `${profile.location} - ${profile.interests.slice(0, 2).join(", ")}`,
       image: profile.avatar,
       route: () => router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "search" } }),
     }));
+
     const services = serviceProviders.map<ResultItem>((provider) => ({
       id: `service-${provider.id}`,
       type: "service",
       title: provider.businessName,
-      subtitle: `${provider.category} · ${provider.location} · ${provider.rating} rating`,
+      subtitle: `${provider.category} - ${provider.location} - ${provider.rating} rating`,
       image: provider.profileImage,
       route: () => router.push({ pathname: "/service-profile", params: { providerId: provider.id } }),
     }));
+
     const events = mockEvents.map<ResultItem>((event) => ({
       id: `event-${event.id}`,
       type: "event",
       title: event.title,
-      subtitle: `${event.city} · ${event.date} · ${event.price}`,
+      subtitle: `${event.city} - ${event.date} - ${event.price}`,
       image: event.cover,
       route: () => router.push("/events"),
     }));
-    const all = [...people, ...postResults, ...services, ...events];
-    if (!needle) return all.slice(0, 18);
-    return all.filter((item) => normalize(`${item.title} ${item.subtitle}`).includes(needle)).slice(0, 24);
-  }, [searchQuery]);
 
-  const suggestedTags = ["Kurdistan", "Newroz", "Erbil", "KurdishMusic", "Beauty", "Barber", "Events", "Oslo"];
+    const scopedResults = {
+      top: [...people, ...postResults, ...services, ...events],
+      accounts: people,
+      hashtags: postResults,
+      services,
+      events,
+    }[activeFilter];
+
+    if (!needle) return scopedResults.slice(0, 18);
+    return scopedResults.filter((item) => normalize(`${item.title} ${item.subtitle}`).includes(needle)).slice(0, 24);
+  }, [activeFilter, searchQuery]);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -92,13 +114,36 @@ export default function SearchScreen() {
           <Search size={18} color={colors.primary} />
           <TextInput
             style={[styles.input, { color: colors.foreground }]}
-            placeholder="Search people, posts, services or events"
+            placeholder="Search"
             placeholderTextColor={colors.mutedForeground}
             value={searchQuery}
             onChangeText={setSearchQuery}
             autoFocus={!query}
+            returnKeyType="search"
+            testID="global-search-input"
           />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity activeOpacity={0.7} accessibilityLabel="Clear search" onPress={() => setSearchQuery("")}>
+              <X size={17} color={colors.mutedForeground} />
+            </TouchableOpacity>
+          )}
         </View>
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersRow}>
+          {FILTERS.map((filter) => {
+            const active = activeFilter === filter.key;
+            return (
+              <TouchableOpacity
+                key={filter.key}
+                style={[styles.filterPill, { backgroundColor: active ? colors.primary : colors.secondary }]}
+                activeOpacity={0.75}
+                onPress={() => setActiveFilter(filter.key)}
+              >
+                <Text style={[styles.filterText, { color: active ? colors.primaryButtonText : colors.primary }]}>{filter.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
 
         <View style={styles.tagsRow}>
           {suggestedTags.map((tag) => (
@@ -132,6 +177,14 @@ export default function SearchScreen() {
               <MapPin size={15} color={colors.mutedForeground} />
             </TouchableOpacity>
           ))}
+
+          {results.length === 0 && (
+            <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+              <Search size={24} color={colors.mutedForeground} />
+              <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No results</Text>
+              <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>Try another name, hashtag, location, service or event.</Text>
+            </View>
+          )}
         </View>
       </ScrollView>
       <AppBottomNav active="feed" />
@@ -144,6 +197,9 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 96, gap: 14 },
   searchBox: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: StyleSheet.hairlineWidth, borderRadius: 22, paddingHorizontal: 14, paddingVertical: 11 },
   input: { flex: 1, fontSize: 15 },
+  filtersRow: { gap: 8, paddingRight: 12 },
+  filterPill: { borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
+  filterText: { fontSize: 12, fontWeight: "900" as const },
   tagsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   tagPill: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 7 },
   tagText: { fontSize: 12, fontWeight: "800" as const },
@@ -158,4 +214,7 @@ const styles = StyleSheet.create({
   resultType: { fontSize: 10, fontWeight: "800" as const, textTransform: "uppercase" },
   resultTitle: { fontSize: 14, fontWeight: "900" as const },
   resultSubtitle: { fontSize: 12, lineHeight: 16 },
+  emptyState: { alignItems: "center", borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, gap: 6, padding: 22 },
+  emptyTitle: { fontSize: 15, fontWeight: "900" as const },
+  emptyText: { fontSize: 12, lineHeight: 17, textAlign: "center" },
 });
