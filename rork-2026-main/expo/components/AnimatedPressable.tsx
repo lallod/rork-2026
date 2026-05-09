@@ -1,0 +1,77 @@
+import React, { useRef, useCallback } from "react";
+import { Animated, TouchableOpacity, StyleSheet, ViewStyle } from "react-native";
+import * as Haptics from "expo-haptics";
+
+interface AnimatedPressableProps {
+  onPress: () => void;
+  style?: ViewStyle | ViewStyle[];
+  children: React.ReactNode;
+  activeOpacity?: number;
+  scaleDown?: number;
+  haptic?: boolean;
+  disabled?: boolean;
+  testID?: string;
+}
+
+export default React.memo(function AnimatedPressable({
+  onPress,
+  style,
+  children,
+  activeOpacity = 0.85,
+  scaleDown = 0.97,
+  haptic = true,
+  disabled = false,
+  testID,
+}: AnimatedPressableProps) {
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+
+  const handlePressIn = useCallback(() => {
+    Animated.spring(scaleAnim, {
+      toValue: scaleDown,
+      speed: 50,
+      bounciness: 0,
+      useNativeDriver: true,
+    }).start();
+  }, [scaleAnim, scaleDown]);
+
+  const handlePressOut = useCallback(() => {
+    Animated.spring(scaleAnim, {
+      toValue: 1,
+      speed: 18,
+      bounciness: 6,
+      useNativeDriver: true,
+    }).start();
+  }, [scaleAnim]);
+
+  const handlePress = useCallback(() => {
+    if (haptic) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    onPress();
+  }, [onPress, haptic]);
+
+  return (
+    <Animated.View style={[{ transform: [{ scale: scaleAnim }] }, style && StyleSheet.flatten(style)]}>
+      <TouchableOpacity
+        onPress={handlePress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        activeOpacity={activeOpacity}
+        disabled={disabled}
+        testID={testID}
+        style={styles.inner}
+      >
+        {children}
+      </TouchableOpacity>
+    </Animated.View>
+  );
+});
+
+const styles = StyleSheet.create({
+  inner: {
+    width: "100%",
+    height: "100%",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+});

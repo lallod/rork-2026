@@ -1,0 +1,38 @@
+{
+  "name": "kurdconnect-monorepo",
+  "private": true,
+  "packageManager": "pnpm@9.12.0",
+  "scripts": {
+    "dev": "pnpm --filter @kurdconnect/mobile dev",
+    "check": "pnpm mobile:typecheck && pnpm api:build && pnpm web:build && pnpm rork:check",
+    "ready": "pnpm check && pnpm mobile:web:smoke && pnpm api:smoke",
+    "mobile:typecheck": "pnpm --filter @kurdconnect/mobile typecheck",
+    "mobile:web:smoke": "pnpm --filter @kurdconnect/mobile web:smoke",
+    "web:build": "pnpm --filter @kurdconnect/web build",
+    "api:dev": "pnpm --filter @kurdconnect/api dev",
+    "api:build": "pnpm --filter @kurdconnect/api build",
+    "api:smoke": "pnpm --filter @kurdconnect/api smoke",
+    "api:db:generate": "pnpm --filter @kurdconnect/api db:generate",
+    "api:db:push": "pnpm --filter @kurdconnect/api db:push",
+    "api:db:seed": "pnpm --filter @kurdconnect/api db:seed",
+    "api:db:studio": "pnpm --filter @kurdconnect/api db:studio",
+    "rork:web": "cd rork-2026-main/expo && npx expo start --web --port 8091 --localhost",
+    "rork:check": "cd rork-2026-main/expo && npx tsc --noEmit && npm run lint",
+    "android": "pnpm --filter @kurdconnect/mobile android",
+    "ios": "pnpm --filter @kurdconnect/mobile ios",
+    "start": "pnpm --filter @kurdconnect/mobile dev",
+    "web:smoke": "pnpm mobile:web:smoke"
+  },
+  "devDependencies": {
+    "@expo/ngrok": "^4.1.0",
+    "typescript": "^5.6.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "@xmldom/xmldom": "^0.8.13",
+      "effect": "^3.20.0",
+      "postcss": "^8.5.10",
+      "protobufjs": "^7.5.5"
+    }
+  }
+}

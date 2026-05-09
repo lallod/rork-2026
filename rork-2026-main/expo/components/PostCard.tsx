@@ -1,0 +1,278 @@
+import React, { useState, useCallback, useRef, useEffect } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Animated,
+} from "react-native";
+import * as Haptics from "expo-haptics";
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
+import {
+  Heart,
+  MessageCircle,
+  Share2,
+  Bookmark,
+  MoreHorizontal,
+  BadgeCheck,
+  Crown,
+  ImageIcon,
+} from "lucide-react-native";
+import { useTheme } from "@/contexts/ThemeContext";
+import { Post } from "@/mocks/posts";
+import CommentsSheet from "@/components/CommentsSheet";
+import { router } from "expo-router";
+
+interface PostCardProps {
+  post: Post;
+  index?: number;
+}
+
+const REACTION_EMOJIS = [
+  { type: "love", emoji: "❤️" },
+  { type: "fire", emoji: "🔥" },
+  { type: "haha", emoji: "😂" },
+  { type: "wow", emoji: "😮" },
+  { type: "sad", emoji: "😢" },
+  { type: "applause", emoji: "👏" },
+  { type: "thoughtful", emoji: "🤔" },
+];
+
+const CLEAN_REACTION_EMOJIS = REACTION_EMOJIS.map((reaction) => ({
+  ...reaction,
+  emoji: ({
+    love: "\u2764\uFE0F",
+    fire: "\uD83D\uDD25",
+    haha: "\uD83D\uDE02",
+    wow: "\uD83D\uDE2E",
+    sad: "\uD83D\uDE22",
+    applause: "\uD83D\uDC4F",
+    thoughtful: "\uD83E\uDD14",
+  } as Record<string, string>)[reaction.type] ?? reaction.emoji,
+}));
+
+export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) {
+  const { colors } = useTheme();
+  const [liked, setLiked] = useState(post.liked);
+  const [saved, setSaved] = useState(post.saved);
+  const [likeCount, setLikeCount] = useState(post.likes);
+  const [showComments, setShowComments] = useState(false);
+  const [showReactions, setShowReactions] = useState(false);
+  const [selectedReaction, setSelectedReaction] = useState<string | null>(null);
+  const [mediaFailed, setMediaFailed] = useState(false);
+  const scaleAnim = React.useRef(new Animated.Value(1)).current;
+  const reactionAnims = useRef(CLEAN_REACTION_EMOJIS.map(() => new Animated.Value(0))).current;
+  const entranceAnim = useRef(new Animated.Value(0)).current;
+  const entranceSlide = useRef(new Animated.Value(20)).current;
+
+  useEffect(() => {
+    const delay = Math.min(index * 80, 400);
+    Animated.parallel([
+      Animated.timing(entranceAnim, { toValue: 1, duration: 350, delay, useNativeDriver: true }),
+      Animated.timing(entranceSlide, { toValue: 0, duration: 350, delay, useNativeDriver: true }),
+    ]).start();
+  }, [entranceAnim, entranceSlide, index]);
+
+  const handleLike = useCallback(() => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    Animated.sequence([
+      Animated.timing(scaleAnim, { toValue: 1.3, duration: 100, useNativeDriver: true }),
+      Animated.timing(scaleAnim, { toValue: 1, duration: 100, useNativeDriver: true }),
+    ]).start();
+    setLiked((prev) => !prev);
+    setLikeCount((prev) => (liked ? prev - 1 : prev + 1));
+  }, [liked, scaleAnim]);
+
+  const openReactions = useCallback(() => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setShowReactions(true);
+    reactionAnims.forEach((anim, idx) => {
+      anim.setValue(0);
+      Animated.spring(anim, { toValue: 1, speed: 14, bounciness: 10, delay: idx * 40, useNativeDriver: true }).start();
+    });
+  }, [reactionAnims]);
+
+  const selectReaction = useCallback((type: string) => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setSelectedReaction(type);
+    setShowReactions(false);
+    if (!liked) {
+      setLiked(true);
+      setLikeCount((prev) => prev + 1);
+    }
+    console.log("Reacted with:", type);
+  }, [liked]);
+
+  const handleSave = useCallback(() => {
+    setSaved((prev) => !prev);
+  }, []);
+
+  const getReactionEmoji = (type: string): string => {
+    const map: Record<string, string> = { love: "\u2764\uFE0F", fire: "\uD83D\uDD25", wow: "\uD83D\uDE2E", applause: "\uD83D\uDC4F", thoughtful: "\uD83E\uDD14", haha: "\uD83D\uDE02", sad: "\uD83D\uDE22" };
+    return map[type] ?? "\u2764\uFE0F";
+  };
+
+  return (
+    <Animated.View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, shadowColor: colors.shadowColor, opacity: entranceAnim, transform: [{ translateY: entranceSlide }] }]} testID={`post-${post.id}`}>
+      <View style={styles.header}>
+        <TouchableOpacity style={styles.userRow} activeOpacity={0.7} onPress={() => router.push({ pathname: "/user-profile", params: { userId: post.userId, source: "feed" } })}>
+          <Image source={{ uri: post.userAvatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+          <View style={styles.userInfo}>
+            <View style={styles.nameRow}>
+              <Text style={[styles.userName, { color: colors.foreground }]}>{post.userName}</Text>
+              {post.userVerified && <BadgeCheck size={14} color={colors.info} style={styles.badge} />}
+              {post.userPremium && <Crown size={13} color={colors.gold} style={styles.badge} />}
+            </View>
+            <Text style={[styles.time, { color: colors.mutedForeground }]}>{post.timeAgo}</Text>
+          </View>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.moreButton} activeOpacity={0.6}>
+          <MoreHorizontal size={20} color={colors.mutedForeground} />
+        </TouchableOpacity>
+      </View>
+
+      <Text style={[styles.content, { color: colors.foreground }]}>{post.content}</Text>
+
+      {post.hashtags.length > 0 && (
+        <View style={styles.hashtagRow}>
+          {post.hashtags.map((tag) => (
+            <TouchableOpacity key={tag} activeOpacity={0.7}>
+              <Text style={[styles.hashtag, { color: colors.accent }]}>#{tag}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
+
+      {post.media && (
+        <View style={[styles.mediaFrame, { backgroundColor: colors.secondary }]}>
+          <LinearGradient
+            colors={[colors.secondary, colors.accent + "18", colors.info + "16"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+          {!mediaFailed && (
+            <Image
+              source={{ uri: post.media }}
+              style={styles.media}
+              contentFit="cover"
+              transition={300}
+              onError={() => setMediaFailed(true)}
+            />
+          )}
+          {mediaFailed && (
+            <View style={styles.mediaFallback}>
+              <View style={[styles.mediaFallbackIcon, { backgroundColor: colors.cardAlt }]}>
+                <ImageIcon size={22} color={colors.info} />
+              </View>
+              <Text style={[styles.mediaFallbackText, { color: colors.textSecondary }]}>Media preview unavailable</Text>
+            </View>
+          )}
+        </View>
+      )}
+
+      {post.reactions.length > 0 && (
+        <View style={styles.reactionsBar}>
+          <View style={styles.reactionsList}>
+            {post.reactions.slice(0, 3).map((r) => (
+              <Text key={r.type} style={styles.reactionEmoji}>{getReactionEmoji(r.type)}</Text>
+            ))}
+            <Text style={[styles.reactionCount, { color: colors.mutedForeground }]}>{post.reactions.reduce((sum, r) => sum + r.count, 0)}</Text>
+          </View>
+          <Text style={[styles.commentCount, { color: colors.mutedForeground }]}>{post.comments} comments</Text>
+        </View>
+      )}
+
+      <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+      <View style={styles.actions}>
+        <TouchableOpacity style={styles.actionButton} onPress={handleLike} onLongPress={openReactions} activeOpacity={0.6} testID={`like-${post.id}`}>
+          <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+            {selectedReaction ? (
+              <Text style={styles.selectedReactionEmoji}>{CLEAN_REACTION_EMOJIS.find((r) => r.type === selectedReaction)?.emoji ?? "\u2764\uFE0F"}</Text>
+            ) : (
+              <Heart size={20} color={liked ? colors.primary : colors.mutedForeground} fill={liked ? colors.primary : "none"} />
+            )}
+          </Animated.View>
+          <Text style={[styles.actionText, { color: colors.mutedForeground }, liked && { color: colors.primary }]}>{likeCount}</Text>
+        </TouchableOpacity>
+
+        {showReactions && (
+          <View style={[styles.reactionPopup, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            {CLEAN_REACTION_EMOJIS.map((r, idx) => (
+              <Animated.View key={r.type} style={{ transform: [{ scale: reactionAnims[idx] }, { translateY: reactionAnims[idx].interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
+                <TouchableOpacity style={styles.reactionEmojiBtn} onPress={() => selectReaction(r.type)} activeOpacity={0.7}>
+                  <Text style={styles.reactionEmojiLarge}>{r.emoji}</Text>
+                </TouchableOpacity>
+              </Animated.View>
+            ))}
+          </View>
+        )}
+
+        <TouchableOpacity style={styles.actionButton} activeOpacity={0.6} onPress={() => setShowComments(true)}>
+          <MessageCircle size={20} color={colors.mutedForeground} />
+          <Text style={[styles.actionText, { color: colors.mutedForeground }]}>{post.comments}</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.actionButton} activeOpacity={0.6}>
+          <Share2 size={20} color={colors.mutedForeground} />
+          <Text style={[styles.actionText, { color: colors.mutedForeground }]}>{post.shares}</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.actionButton} onPress={handleSave} activeOpacity={0.6}>
+          <Bookmark size={20} color={saved ? colors.gold : colors.mutedForeground} fill={saved ? colors.gold : "none"} />
+        </TouchableOpacity>
+      </View>
+
+      <CommentsSheet visible={showComments} onClose={() => setShowComments(false)} postId={post.id} />
+    </Animated.View>
+  );
+});
+
+const styles = StyleSheet.create({
+  card: {
+    borderRadius: 18,
+    marginHorizontal: 16,
+    marginBottom: 12,
+    overflow: "hidden",
+    borderWidth: StyleSheet.hairlineWidth,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, paddingTop: 12, paddingBottom: 8 },
+  userRow: { flexDirection: "row", alignItems: "center", flex: 1 },
+  avatar: { width: 40, height: 40, borderRadius: 20 },
+  userInfo: { marginLeft: 10, flex: 1 },
+  nameRow: { flexDirection: "row", alignItems: "center" },
+  userName: { fontSize: 14, fontWeight: "700" as const },
+  badge: { marginLeft: 4 },
+  time: { fontSize: 12, marginTop: 1 },
+  moreButton: { padding: 4 },
+  content: { fontSize: 14, lineHeight: 20, paddingHorizontal: 14, marginBottom: 6 },
+  hashtagRow: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 14, marginBottom: 8, gap: 6 },
+  hashtag: { fontSize: 13, fontWeight: "500" as const },
+  mediaFrame: { width: "100%", height: 210, overflow: "hidden" },
+  media: { width: "100%", height: "100%" },
+  mediaFallback: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8 },
+  mediaFallbackIcon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },
+  mediaFallbackText: { fontSize: 12, fontWeight: "600" as const },
+  reactionsBar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 14, paddingVertical: 8 },
+  reactionsList: { flexDirection: "row", alignItems: "center", gap: 2 },
+  reactionEmoji: { fontSize: 14 },
+  reactionCount: { fontSize: 12, marginLeft: 6 },
+  commentCount: { fontSize: 12 },
+  divider: { height: StyleSheet.hairlineWidth, marginHorizontal: 14 },
+  actions: { flexDirection: "row", justifyContent: "space-around", paddingVertical: 8, paddingHorizontal: 6 },
+  actionButton: { flexDirection: "row", alignItems: "center", paddingVertical: 6, paddingHorizontal: 10, gap: 6 },
+  actionText: { fontSize: 13, fontWeight: "500" as const },
+  selectedReactionEmoji: { fontSize: 18 },
+  reactionPopup: {
+    position: "absolute", bottom: 48, left: 8, flexDirection: "row", borderRadius: 26, paddingHorizontal: 6, paddingVertical: 6, borderWidth: 1,
+    shadowColor: "#000", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.25, shadowRadius: 12, elevation: 10, gap: 2, zIndex: 100,
+  },
+  reactionEmojiBtn: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
+  reactionEmojiLarge: { fontSize: 22 },
+});

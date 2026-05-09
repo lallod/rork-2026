@@ -1,0 +1,16 @@
+node_modules
+.next
+.turbo
+dist
+build
+coverage
+apps/api/data/
+apps/web/package-lock.json
+kurdmatch2025/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+expo-env.d.ts
+

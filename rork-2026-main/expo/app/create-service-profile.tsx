@@ -1,0 +1,251 @@
+import React, { useMemo, useState } from "react";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Platform, Alert } from "react-native";
+import { Stack, router } from "expo-router";
+import { Image } from "expo-image";
+import { ArrowLeft, BadgeCheck, Camera, Check, ChevronRight, MapPin, Plus, Sparkles } from "lucide-react-native";
+import { useTheme } from "@/contexts/ThemeContext";
+import { serviceCategories, ServiceCategoryId } from "@/mocks/services";
+import AppBottomNav from "@/components/AppBottomNav";
+import AppBrandBadge from "@/components/AppBrandBadge";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { createLiveServiceProfile } from "@/lib/api/services";
+
+type ListingPeriod = "day" | "week" | "month" | "year";
+
+const LISTING_PERIODS: { id: ListingPeriod; label: string; price: string }[] = [
+  { id: "day", label: "Day", price: "$4.99" },
+  { id: "week", label: "Week", price: "$14.99" },
+  { id: "month", label: "Month", price: "$39.99" },
+  { id: "year", label: "Year", price: "$249" },
+];
+
+const SAMPLE_COVER = "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=900&h=540&fit=crop";
+const SAMPLE_LOGO = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face";
+
+export default function CreateServiceProfileScreen() {
+  const { colors } = useTheme();
+  const { dataSourceMode } = useAppAccess();
+  const [businessName, setBusinessName] = useState("Narin Glow Studio");
+  const [location, setLocation] = useState("Oslo");
+  const [price, setPrice] = useState("$65 - $120");
+  const [bio, setBio] = useState("Premium self-care services for dates, events and everyday confidence.");
+  const [selectedCategory, setSelectedCategory] = useState<ServiceCategoryId>("wellness");
+  const [selectedPeriod, setSelectedPeriod] = useState<ListingPeriod>("week");
+  const [isSaving, setIsSaving] = useState(false);
+
+  const categoryOptions = useMemo(() => serviceCategories.filter((category) => category.id !== "all"), []);
+  const selectedCategoryData = categoryOptions.find((category) => category.id === selectedCategory) ?? categoryOptions[0];
+  const selectedSubcategories = selectedCategoryData?.subcategories.slice(0, 2) ?? [];
+
+  const handleSave = async () => {
+    if (!businessName.trim() || !location.trim() || !bio.trim()) {
+      Alert.alert("Missing details", "Add provider name, location and about text before saving.");
+      return;
+    }
+
+    const payload = {
+      businessName: businessName.trim(),
+      category: selectedCategory,
+      subcategories: selectedSubcategories,
+      location: location.trim(),
+      bio: bio.trim(),
+      priceIndication: price.trim(),
+      listingPeriod: selectedPeriod,
+    };
+
+    if (dataSourceMode !== "live") {
+      console.log("[CreateServiceProfile] demo save", payload);
+      Alert.alert("Preview saved", "This listing is ready for backend storage.", [{ text: "OK", onPress: () => router.back() }]);
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      await createLiveServiceProfile(payload);
+      Alert.alert("Service profile created", "Your live service profile has been saved.", [{ text: "OK", onPress: () => router.back() }]);
+    } catch (error) {
+      console.log("[CreateServiceProfile] live save failed", { message: error instanceof Error ? error.message : "Unknown error" });
+      Alert.alert("Could not save", "Live backend is not ready yet. Demo preview is still available.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <View style={[styles.header, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
+        <TouchableOpacity style={[styles.headerButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.back()}>
+          <ArrowLeft size={20} color={colors.foreground} />
+        </TouchableOpacity>
+        <View style={styles.headerTitleWrap}>
+          <AppBrandBadge />
+          <Text style={[styles.headerTitle, { color: colors.foreground }]}>Create Service Profile</Text>
+          <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>Frontend preview only</Text>
+        </View>
+        <View style={styles.headerButtonPlaceholder} />
+      </View>
+
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <View style={[styles.previewCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <Image source={{ uri: SAMPLE_COVER }} style={[styles.previewCover, { backgroundColor: colors.secondary }]} contentFit="cover" />
+          <View style={styles.previewBody}>
+            <Image source={{ uri: SAMPLE_LOGO }} style={[styles.previewLogo, { backgroundColor: colors.secondary, borderColor: colors.card }]} contentFit="cover" />
+            <View style={styles.previewCopy}>
+              <View style={styles.previewNameRow}>
+                <Text style={[styles.previewName, { color: colors.foreground }]} numberOfLines={1}>{businessName || "Business name"}</Text>
+                <BadgeCheck size={16} color={colors.info} />
+              </View>
+              <Text style={[styles.previewCategory, { color: colors.mutedForeground }]} numberOfLines={1}>{selectedCategoryData?.label ?? "Category"} / {price || "Price indication"}</Text>
+              <View style={styles.previewMeta}>
+                <MapPin size={12} color={colors.accent} />
+                <Text style={[styles.previewMetaText, { color: colors.textSecondary }]}>{location || "Location"}</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Provider details</Text>
+          <Field label="Business or provider name" value={businessName} onChangeText={setBusinessName} placeholder="Your service name" />
+          <Field label="Location" value={location} onChangeText={setLocation} placeholder="City or online" />
+          <Field label="Price indication" value={price} onChangeText={setPrice} placeholder="From $65" />
+          <Field label="About" value={bio} onChangeText={setBio} placeholder="Short description" multiline />
+        </View>
+
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <View style={styles.sectionHeader}>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Category</Text>
+            <Text style={[styles.sectionHint, { color: colors.mutedForeground }]}>All categories stay accessible</Text>
+          </View>
+          <View style={styles.categoryGrid}>
+            {categoryOptions.map((category) => {
+              const selected = selectedCategory === category.id;
+              const Icon = category.icon;
+              return (
+                <TouchableOpacity key={category.id} style={[styles.categoryChip, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }, selected && { backgroundColor: colors.primary, borderColor: colors.primary }]} activeOpacity={0.75} onPress={() => setSelectedCategory(category.id)}>
+                  <Icon size={14} color={selected ? colors.primaryButtonText : colors.primary} />
+                  <Text style={[styles.categoryText, { color: selected ? colors.primaryButtonText : colors.foreground }]}>{category.label}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          <View style={styles.subcategoryWrap}>
+            {selectedCategoryData?.subcategories.map((subcategory) => (
+              <View key={subcategory} style={[styles.subcategoryPill, { backgroundColor: colors.accent + "12" }]}>
+                <Text style={[styles.subcategoryText, { color: colors.accent }]}>{subcategory}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <View style={styles.sectionHeader}>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Listing period</Text>
+            <Text style={[styles.sectionHint, { color: colors.mutedForeground }]}>Payment comes later</Text>
+          </View>
+          <View style={styles.periodGrid}>
+            {LISTING_PERIODS.map((period) => {
+              const selected = selectedPeriod === period.id;
+              return (
+                <TouchableOpacity key={period.id} style={[styles.periodCard, { borderColor: colors.cardBorder, backgroundColor: colors.background }, selected && { borderColor: colors.primary, backgroundColor: colors.primary + "0F" }]} activeOpacity={0.75} onPress={() => setSelectedPeriod(period.id)}>
+                  <View style={styles.periodTop}>
+                    <Text style={[styles.periodLabel, { color: selected ? colors.primary : colors.foreground }]}>{period.label}</Text>
+                    {selected ? <Check size={14} color={colors.primary} /> : null}
+                  </View>
+                  <Text style={[styles.periodPrice, { color: colors.foreground }]}>{period.price}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+
+        <View style={[styles.mediaPanel, { backgroundColor: colors.secondary }]}>
+          <View style={[styles.mediaIcon, { backgroundColor: colors.card }]}>
+            <Camera size={19} color={colors.primary} />
+          </View>
+          <View style={styles.mediaCopy}>
+            <Text style={[styles.mediaTitle, { color: colors.foreground }]}>Gallery and portfolio</Text>
+            <Text style={[styles.mediaText, { color: colors.mutedForeground }]}>Add cover, logo and work photos when backend storage is connected.</Text>
+          </View>
+          <Plus size={19} color={colors.primary} />
+        </View>
+      </ScrollView>
+
+      <View style={[styles.footer, { backgroundColor: colors.background, borderTopColor: colors.border }]}>
+        <TouchableOpacity style={[styles.footerButton, { backgroundColor: isSaving ? colors.border : colors.primary }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving}>
+          <Sparkles size={17} color={colors.primaryButtonText} />
+          <Text style={[styles.footerButtonText, { color: colors.primaryButtonText }]}>{isSaving ? "Saving..." : dataSourceMode === "live" ? "Create live listing" : "Save preview listing"}</Text>
+          <ChevronRight size={17} color={colors.primaryButtonText} />
+        </TouchableOpacity>
+      </View>
+      <AppBottomNav active="feed" />
+    </View>
+  );
+}
+
+function Field({ label, value, onChangeText, placeholder, multiline = false }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; multiline?: boolean }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.field}>
+      <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{label}</Text>
+      <TextInput
+        style={[styles.fieldInput, { color: colors.foreground, backgroundColor: colors.background, borderColor: colors.border }, multiline && styles.fieldInputMultiline]}
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={colors.mutedForeground}
+        multiline={multiline}
+        textAlignVertical={multiline ? "top" : "center"}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  header: { flexDirection: "row", alignItems: "center", paddingTop: Platform.OS === "web" ? 16 : 52, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  headerButton: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  headerButtonPlaceholder: { width: 38 },
+  headerTitleWrap: { flex: 1, alignItems: "center" },
+  headerTitle: { fontSize: 16, fontWeight: "900" as const, marginTop: 5 },
+  headerSubtitle: { fontSize: 11, fontWeight: "700" as const, marginTop: 2 },
+  content: { padding: 16, paddingBottom: 190 },
+  previewCard: { borderRadius: 22, borderWidth: 1, overflow: "hidden", marginBottom: 14 },
+  previewCover: { width: "100%", height: 142 },
+  previewBody: { flexDirection: "row", alignItems: "center", gap: 11, padding: 13 },
+  previewLogo: { width: 54, height: 54, borderRadius: 18, borderWidth: 2 },
+  previewCopy: { flex: 1 },
+  previewNameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  previewName: { flex: 1, fontSize: 17, fontWeight: "900" as const },
+  previewCategory: { fontSize: 12, fontWeight: "700" as const, marginTop: 3 },
+  previewMeta: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 6 },
+  previewMetaText: { fontSize: 12, fontWeight: "700" as const },
+  section: { borderRadius: 20, borderWidth: 1, padding: 14, marginBottom: 14 },
+  sectionHeader: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginBottom: 10 },
+  sectionTitle: { fontSize: 16, fontWeight: "900" as const },
+  sectionHint: { fontSize: 11, fontWeight: "700" as const },
+  field: { marginTop: 11 },
+  fieldLabel: { fontSize: 11, fontWeight: "800" as const, marginBottom: 6 },
+  fieldInput: { minHeight: 44, borderRadius: 15, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, fontSize: 14, fontWeight: "600" as const },
+  fieldInputMultiline: { minHeight: 92, paddingTop: 11, lineHeight: 20 },
+  categoryGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  categoryChip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, paddingHorizontal: 11, paddingVertical: 8 },
+  categoryText: { fontSize: 12, fontWeight: "800" as const },
+  subcategoryWrap: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 12 },
+  subcategoryPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  subcategoryText: { fontSize: 11, fontWeight: "800" as const },
+  periodGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  periodCard: { width: "48.8%", borderRadius: 16, borderWidth: 1, padding: 12 },
+  periodTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  periodLabel: { fontSize: 13, fontWeight: "900" as const },
+  periodPrice: { fontSize: 18, fontWeight: "900" as const, marginTop: 7 },
+  mediaPanel: { flexDirection: "row", alignItems: "center", gap: 11, borderRadius: 18, padding: 14 },
+  mediaIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  mediaCopy: { flex: 1 },
+  mediaTitle: { fontSize: 14, fontWeight: "900" as const },
+  mediaText: { fontSize: 12, lineHeight: 17, marginTop: 2 },
+  footer: { position: "absolute", left: 0, right: 0, bottom: 70, padding: 16, borderTopWidth: StyleSheet.hairlineWidth },
+  footerButton: { minHeight: 50, borderRadius: 25, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
+  footerButtonText: { fontSize: 14, fontWeight: "900" as const },
+});

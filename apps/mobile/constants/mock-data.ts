@@ -1,0 +1,462 @@
+import type {
+  AppLanguage,
+  CommunityAnswer,
+  CommunityQuestion,
+  DatingProfile,
+  EventItem,
+  FeedPost,
+  Group,
+  HomeFilter,
+  HomePayload,
+  HomeQuickAction,
+  InterestTag,
+  MatchThread,
+  PersonCard,
+  PostComment,
+  QuestionCategory,
+  ServiceCategory,
+  ServiceItem,
+  UserProfile
+} from "@/types";
+
+export const APP_NAME = "Hevra";
+export const APP_VERSION = "0.1 Beta";
+export const APP_CHANNEL = "Community beta";
+
+export const supportedLanguages: { code: AppLanguage; label: string }[] = [
+  { code: "kurmanji", label: "Kurmanji" },
+  { code: "sorani", label: "Sorani" },
+  { code: "norwegian", label: "Norwegian" },
+  { code: "swedish", label: "Swedish" },
+  { code: "english", label: "English" }
+];
+
+export const onboardingLocationOptions = [
+  { city: "Oslo", country: "Norway" },
+  { city: "Stockholm", country: "Sweden" },
+  { city: "Copenhagen", country: "Denmark" }
+];
+
+export const onboardingPurposeOptions = [
+  "Meet people",
+  "Find events",
+  "Ask the community",
+  "Discover services",
+  "Build connections"
+];
+
+export const interests: InterestTag[] = [
+  { id: "culture", label: "Culture" },
+  { id: "food", label: "Food" },
+  { id: "business", label: "Business" },
+  { id: "family", label: "Family" },
+  { id: "language", label: "Language" },
+  { id: "events", label: "Events" },
+  { id: "community", label: "Community" },
+  { id: "music", label: "Music" }
+];
+
+export const currentUser: UserProfile = {
+  id: "self",
+  name: "Roshna Amin",
+  age: 28,
+  city: "Oslo",
+  country: "Norway",
+  origin: "Sulaymaniyah",
+  bio: "Building warm Kurdish spaces in Oslo. I use Hevra for community questions, events, and discovering people nearby.",
+  avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=900&q=80",
+  languages: ["sorani", "norwegian", "english"],
+  interests: [interests[0], interests[4], interests[5], interests[6]],
+  kind: "member",
+  verified: true
+};
+
+const azad: UserProfile = {
+  id: "u-azad",
+  name: "Azad Karim",
+  city: "Stockholm",
+  country: "Sweden",
+  origin: "Duhok",
+  bio: "Helping organize Kurdish business and culture events across Stockholm.",
+  avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=80",
+  languages: ["kurmanji", "swedish", "english"],
+  interests: [interests[2], interests[5], interests[7]],
+  kind: "member",
+  verified: true
+};
+
+const sara: UserProfile = {
+  id: "u-sara",
+  name: "Sara Hassan",
+  city: "Copenhagen",
+  country: "Denmark",
+  origin: "Erbil",
+  bio: "Community volunteer sharing practical help around language, family life, and local events.",
+  avatar: "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=900&q=80",
+  languages: ["sorani", "english"],
+  interests: [interests[3], interests[4], interests[6]],
+  kind: "member"
+};
+
+const rojinCollective: UserProfile = {
+  id: "org-rojin",
+  name: "Rojin Collective",
+  city: "Stockholm",
+  country: "Sweden",
+  origin: "Diaspora",
+  bio: "Verified Kurdish cultural organization spotlighting public gatherings, art, and language nights.",
+  avatar: "https://images.unsplash.com/photo-1515169067868-5387ec356754?auto=format&fit=crop&w=900&q=80",
+  languages: ["kurmanji", "english"],
+  interests: [interests[0], interests[5]],
+  kind: "organization",
+  verified: true
+};
+
+export const homeQuickActions: HomeQuickAction[] = [
+  { id: "ask", label: "Ask", icon: "help-circle-outline", tint: "#E9EEFF", iconColor: "#4F6EF7" },
+  { id: "services", label: "Services", icon: "storefront-outline", tint: "#E4F6EE", iconColor: "#1EA672" },
+  { id: "events", label: "Events", icon: "calendar-outline", tint: "#F2E9FF", iconColor: "#7B57E8" },
+  { id: "people", label: "People", icon: "people-outline", tint: "#FFE8F1", iconColor: "#D75A8B" }
+];
+
+export const homeFilters: HomeFilter[] = [
+  { id: "for-you", label: "For You", active: true },
+  { id: "nearby", label: "Nearby" },
+  { id: "questions", label: "Questions" },
+  { id: "services", label: "Services" },
+  { id: "events", label: "Events" }
+];
+
+export const questionCategories: QuestionCategory[] = [
+  { id: "immigration", label: "Immigration" },
+  { id: "jobs", label: "Jobs" },
+  { id: "language", label: "Language" },
+  { id: "housing", label: "Housing" },
+  { id: "family", label: "Family" },
+  { id: "business", label: "Business" }
+];
+
+export const communityQuestions: CommunityQuestion[] = [
+  {
+    id: "q1",
+    author: currentUser,
+    title: "Best Kurdish restaurants in Oslo?",
+    body: "Just moved to Oslo and looking for authentic Kurdish food. Any recommendations near Gronland or Toyen?",
+    category: questionCategories[3],
+    city: "Oslo",
+    country: "Norway",
+    createdAtLabel: "Recently",
+    answersCount: 18,
+    featured: true
+  },
+  {
+    id: "q2",
+    author: sara,
+    title: "How do I apply for Danish citizenship?",
+    body: "I have been in Denmark for 8 years. Can someone explain the naturalization process and language requirements?",
+    category: questionCategories[0],
+    city: "Copenhagen",
+    country: "Denmark",
+    createdAtLabel: "3h ago",
+    answersCount: 32
+  },
+  {
+    id: "q3",
+    author: azad,
+    title: "Any Kurdish founders in Stockholm looking to network?",
+    body: "I am planning a small business breakfast next month and would love to gather Kurdish builders and freelancers.",
+    category: questionCategories[5],
+    city: "Stockholm",
+    country: "Sweden",
+    createdAtLabel: "Today",
+    answersCount: 9
+  }
+];
+
+export const communityAnswers: CommunityAnswer[] = [
+  {
+    id: "a1",
+    questionId: "q1",
+    author: sara,
+    body: "For a warm family-style meal, try the Kurdish kitchens around Gronland first. A few places there have stronger homemade dishes than the bigger chains.",
+    createdAtLabel: "45m ago",
+    likes: 22,
+    isBestAnswer: true
+  },
+  {
+    id: "a2",
+    questionId: "q1",
+    author: {
+      id: "u-dilan",
+      name: "Dilan Saeed",
+      age: 27,
+      city: "Oslo",
+      country: "Norway",
+      origin: "Kirkuk",
+      bio: "Love food guides, community dinners, and helping new people settle into Oslo.",
+      avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=900&q=80",
+      languages: ["sorani", "english", "norwegian"],
+      interests: [interests[1], interests[5], interests[6]],
+      kind: "member"
+    },
+    body: "If you want somewhere more casual, look near Toyen and ask for the Kurdish grill spots locals already use. The quality is usually better than the places aimed only at tourists.",
+    createdAtLabel: "28m ago",
+    likes: 11
+  },
+  {
+    id: "a3",
+    questionId: "q2",
+    author: currentUser,
+    body: "Start with the official citizenship requirements, then check language proof and residence history. It helps a lot to prepare your document timeline before you submit anything.",
+    createdAtLabel: "1h ago",
+    likes: 9,
+    isBestAnswer: true
+  },
+  {
+    id: "a4",
+    questionId: "q3",
+    author: rojinCollective,
+    body: "We can share your breakfast event in our Stockholm community calendar. Send the date and a short description, and we will help you get the word out.",
+    createdAtLabel: "Just now",
+    likes: 4
+  }
+];
+
+export const serviceCategories: ServiceCategory[] = [
+  { id: "restaurants", label: "Restaurants", icon: "restaurant-outline", tint: "#FFF1E2", iconColor: "#FF8A00" },
+  { id: "barber", label: "Barber", icon: "cut-outline", tint: "#E8F7EF", iconColor: "#22A36D" },
+  { id: "lawyer", label: "Lawyers", icon: "document-text-outline", tint: "#EDF0FF", iconColor: "#5872FF" },
+  { id: "translator", label: "Translators", icon: "language-outline", tint: "#FFF0F4", iconColor: "#CE5A8A" }
+];
+
+export const services: ServiceItem[] = [
+  {
+    id: "s1",
+    name: "Kurdish-Norwegian Translation",
+    description: "Certified translator for official documents, legal papers, and family immigration forms.",
+    category: "Translator",
+    city: "Oslo",
+    country: "Norway",
+    rating: 4.9,
+    reviews: 47,
+    verified: true
+  },
+  {
+    id: "s2",
+    name: "Amed Barber Studio",
+    description: "Premium Kurdish barber with classic and modern cuts near the city center.",
+    category: "Barber",
+    city: "Stockholm",
+    country: "Sweden",
+    rating: 4.8,
+    reviews: 123
+  },
+  {
+    id: "s3",
+    name: "Roj Legal Advisory",
+    description: "Support with family immigration, citizenship applications, and business registration.",
+    category: "Lawyer",
+    city: "Copenhagen",
+    country: "Denmark",
+    rating: 4.7,
+    reviews: 31,
+    verified: true
+  }
+];
+
+export const events: EventItem[] = [
+  {
+    id: "e1",
+    title: "Newroz Festival 2026",
+    description: "A full evening of music, dance, family activities, and Kurdish food stands.",
+    city: "Oslo",
+    country: "Norway",
+    dateLabel: "21 March",
+    dayLabel: "21",
+    monthLabel: "MAR",
+    attendees: 342,
+    coverImage: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1200&q=80",
+    category: "Culture"
+  },
+  {
+    id: "e2",
+    title: "Business Networking Night",
+    description: "An evening for Kurdish founders, creatives, and professionals in Stockholm.",
+    city: "Stockholm",
+    country: "Sweden",
+    dateLabel: "05 April",
+    dayLabel: "05",
+    monthLabel: "APR",
+    attendees: 56,
+    coverImage: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80",
+    category: "Business"
+  },
+  {
+    id: "e3",
+    title: "Family Picnic by the Water",
+    description: "Relaxed outdoor gathering with food, games, and music for families.",
+    city: "Copenhagen",
+    country: "Denmark",
+    dateLabel: "16 May",
+    dayLabel: "16",
+    monthLabel: "MAY",
+    attendees: 88,
+    coverImage: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80",
+    category: "Family"
+  }
+];
+
+export const peopleCards: PersonCard[] = [
+  {
+    id: "person-1",
+    profile: {
+      ...azad,
+      age: 30
+    },
+    distanceLabel: "Nearby in Stockholm",
+    sharedReason: "Shared interest: business"
+  },
+  {
+    id: "person-2",
+    profile: {
+      ...sara,
+      age: 29
+    },
+    distanceLabel: "Recently active",
+    sharedReason: "Speaks Sorani"
+  },
+  {
+    id: "person-3",
+    profile: {
+      id: "u-hemin",
+      name: "Hemin Jalal",
+      age: 31,
+      city: "Oslo",
+      country: "Norway",
+      origin: "Hawler",
+      bio: "Interested in food, local events, and meeting more Kurdish families in Oslo.",
+      avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=80",
+      languages: ["sorani", "norwegian"],
+      interests: [interests[1], interests[3], interests[5]],
+      kind: "member"
+    },
+    distanceLabel: "2 km away",
+    sharedReason: "Shared interest: events"
+  }
+];
+
+export const feedPosts: FeedPost[] = [
+  {
+    id: "p1",
+    author: azad,
+    media: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=80",
+    caption: "Organizing a Newroz celebration in Stockholm this March. Everyone is welcome. Bring your families.",
+    createdAt: "2026-03-29T18:40:00.000Z",
+    likes: 128,
+    comments: 32,
+    type: "image"
+  },
+  {
+    id: "p2",
+    author: rojinCollective,
+    caption: "Language night this Friday: Sorani conversation tables and a short Kurdish film screening.",
+    createdAt: "2026-03-30T09:20:00.000Z",
+    likes: 84,
+    comments: 14,
+    type: "text"
+  }
+];
+
+export const postComments: PostComment[] = [
+  {
+    id: "pc1",
+    postId: "p1",
+    author: currentUser,
+    body: "This looks beautiful. Please share the final program when it is ready.",
+    likes: 16,
+    createdAtLabel: "18m ago"
+  },
+  {
+    id: "pc2",
+    postId: "p1",
+    author: rojinCollective,
+    body: "We can help spread this through our cultural calendar too.",
+    likes: 9,
+    createdAtLabel: "10m ago"
+  },
+  {
+    id: "pc3",
+    postId: "p2",
+    author: azad,
+    body: "Language nights like this usually create a really good atmosphere for newcomers.",
+    likes: 7,
+    createdAtLabel: "Yesterday"
+  }
+];
+
+export const homePayload: HomePayload = {
+  quickActions: homeQuickActions,
+  filters: homeFilters,
+  nearYouQuestion: communityQuestions[0],
+  recommendedServices: services,
+  upcomingEvents: events,
+  communityFeed: feedPosts
+};
+
+export function getQuestionById(id: string) {
+  return communityQuestions.find((item) => item.id === id);
+}
+
+export function getAnswersForQuestionId(questionId: string) {
+  return communityAnswers.filter((item) => item.questionId === questionId);
+}
+
+export function getServiceById(id: string) {
+  return services.find((item) => item.id === id);
+}
+
+export function getEventById(id: string) {
+  return events.find((item) => item.id === id);
+}
+
+export function getPersonById(id: string) {
+  return peopleCards.find((item) => item.id === id);
+}
+
+export function getPostById(id: string) {
+  return feedPosts.find((item) => item.id === id);
+}
+
+export function getCommentsForPostId(postId: string) {
+  return postComments.filter((item) => item.postId === postId);
+}
+
+// Legacy exports kept temporarily so older files continue to typecheck while the app is migrated.
+export const datingProfiles: DatingProfile[] = peopleCards.map((item, index) => ({
+  ...item.profile,
+  age: item.profile.age ?? 28,
+  matchIntent: index === 0 ? "community" : "friendship",
+  distanceKm: index === 2 ? 2 : 12
+}));
+
+export const groups: Group[] = [
+  {
+    id: "g1",
+    name: "Kurdish Creators Europe",
+    description: "Photo, film, writing, and portfolio feedback across the diaspora.",
+    privacy: "public",
+    category: "Culture",
+    membersCount: 842,
+    coverColor: "#BE613D"
+  }
+];
+
+export const chatThreads: MatchThread[] = [
+  {
+    id: "m1",
+    withUser: peopleCards[0].profile,
+    lastMessage: "Let me know if you are coming to the networking night.",
+    lastSeenAt: "2m ago",
+    unreadCount: 2
+  }
+];

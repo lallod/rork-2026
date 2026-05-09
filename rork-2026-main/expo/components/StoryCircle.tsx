@@ -1,0 +1,141 @@
+import React, { useEffect, useRef } from "react";
+import { View, Text, StyleSheet, TouchableOpacity, Animated } from "react-native";
+import { Image } from "expo-image";
+import { Plus } from "lucide-react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { useTheme } from "@/contexts/ThemeContext";
+import { Story } from "@/mocks/stories";
+
+interface StoryCircleProps {
+  story: Story;
+  onPress: () => void;
+}
+
+export default React.memo(function StoryCircle({ story, onPress }: StoryCircleProps) {
+  const { colors } = useTheme();
+  const pulseAnim = useRef(new Animated.Value(1)).current;
+
+  const hasUnseenStory = !story.seen && !story.isOwn;
+
+  useEffect(() => {
+    if (hasUnseenStory) {
+      const anim = Animated.loop(
+        Animated.sequence([
+          Animated.timing(pulseAnim, { toValue: 1.06, duration: 1800, useNativeDriver: true }),
+          Animated.timing(pulseAnim, { toValue: 1, duration: 1800, useNativeDriver: true }),
+        ])
+      );
+      anim.start();
+      return () => anim.stop();
+    }
+  }, [hasUnseenStory, pulseAnim]);
+
+  const ringContent = hasUnseenStory ? (
+    <LinearGradient
+      colors={[colors.primary, colors.accent, colors.primary]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={styles.gradientRing}
+    >
+      <View style={[styles.innerRing, { backgroundColor: colors.background }]}>
+        <Image
+          source={{ uri: story.userAvatar }}
+          style={[styles.avatar, { backgroundColor: colors.card }]}
+          contentFit="cover"
+          transition={200}
+        />
+      </View>
+    </LinearGradient>
+  ) : (
+    <View style={[styles.ring, { borderColor: story.isOwn ? colors.border : colors.border }]}>
+      <Image
+        source={{ uri: story.userAvatar }}
+        style={[styles.avatar, { backgroundColor: colors.card }]}
+        contentFit="cover"
+        transition={200}
+      />
+    </View>
+  );
+
+  return (
+    <TouchableOpacity
+      style={styles.container}
+      onPress={onPress}
+      activeOpacity={0.7}
+      testID={`story-${story.id}`}
+    >
+      <Animated.View style={hasUnseenStory ? { transform: [{ scale: pulseAnim }] } : undefined}>
+        {ringContent}
+        {story.isOwn && (
+          <View style={[styles.addButton, { backgroundColor: colors.primary, borderColor: colors.background }]}>
+            <Plus size={12} color={colors.primaryButtonText} strokeWidth={3} />
+          </View>
+        )}
+      </Animated.View>
+      <Text
+        style={[
+          styles.name,
+          { color: colors.mutedForeground },
+          hasUnseenStory && { color: colors.foreground, fontWeight: "600" as const },
+        ]}
+        numberOfLines={1}
+      >
+        {story.userName}
+      </Text>
+    </TouchableOpacity>
+  );
+});
+
+const styles = StyleSheet.create({
+  container: {
+    alignItems: "center",
+    marginRight: 12,
+    width: 66,
+  },
+  gradientRing: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    padding: 2.5,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  innerRing: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 29,
+    padding: 2,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  ring: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    borderWidth: 2.5,
+    padding: 2,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  avatar: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 26,
+  },
+  addButton: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 2,
+  },
+  name: {
+    marginTop: 4,
+    fontSize: 10,
+    textAlign: "center",
+  },
+});

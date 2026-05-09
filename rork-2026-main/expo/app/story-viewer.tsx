@@ -1,0 +1,147 @@
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Dimensions, TextInput, Platform } from "react-native";
+import { Stack, useLocalSearchParams, router } from "expo-router";
+import { Image } from "expo-image";
+import { X, Heart, Send } from "lucide-react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import * as Haptics from "expo-haptics";
+import { useTheme } from "@/contexts/ThemeContext";
+import { mockStories } from "@/mocks/stories";
+
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
+const STORY_IMAGES = [
+  "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=800&h=1200&fit=crop",
+  "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=800&h=1200&fit=crop",
+  "https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=800&h=1200&fit=crop",
+  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&h=1200&fit=crop",
+  "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800&h=1200&fit=crop",
+];
+const STORY_DURATION = 5000;
+
+export default function StoryViewerScreen() {
+  const { storyId } = useLocalSearchParams<{ storyId: string }>();
+  const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const stories = mockStories.filter((s) => !s.isOwn);
+  const initialIndex = stories.findIndex((s) => s.id === storyId);
+  const [currentStoryIdx, setCurrentStoryIdx] = useState(Math.max(0, initialIndex));
+  const [replyText, setReplyText] = useState("");
+  const [liked, setLiked] = useState(false);
+  const progressAnim = useRef(new Animated.Value(0)).current;
+  const animRef = useRef<Animated.CompositeAnimation | null>(null);
+  const heartScale = useRef(new Animated.Value(1)).current;
+
+  const currentStory = stories[currentStoryIdx];
+  const storyImage = STORY_IMAGES[currentStoryIdx % STORY_IMAGES.length];
+
+  const goNext = useCallback(() => {
+    if (currentStoryIdx < stories.length - 1) setCurrentStoryIdx((prev) => prev + 1);
+    else router.back();
+  }, [currentStoryIdx, stories.length]);
+
+  const startProgress = useCallback(() => {
+    progressAnim.setValue(0);
+    animRef.current = Animated.timing(progressAnim, { toValue: 1, duration: STORY_DURATION, useNativeDriver: false });
+    animRef.current.start(({ finished }) => { if (finished) goNext(); });
+  }, [goNext, progressAnim]);
+
+  const goPrev = useCallback(() => { if (currentStoryIdx > 0) setCurrentStoryIdx((prev) => prev - 1); }, [currentStoryIdx]);
+
+  useEffect(() => { startProgress(); return () => { animRef.current?.stop(); }; }, [currentStoryIdx, startProgress]);
+
+  const handleTap = useCallback((side: "left" | "right") => { animRef.current?.stop(); if (side === "right") goNext(); else goPrev(); }, [goNext, goPrev]);
+  const handleLike = useCallback(() => {
+    setLiked((prev) => !prev);
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    Animated.sequence([
+      Animated.timing(heartScale, { toValue: 1.4, duration: 100, useNativeDriver: true }),
+      Animated.spring(heartScale, { toValue: 1, speed: 15, bounciness: 10, useNativeDriver: true }),
+    ]).start();
+  }, [heartScale]);
+  const handleReply = useCallback(() => { if (!replyText.trim()) return; console.log("Reply:", replyText); setReplyText(""); }, [replyText]);
+
+  if (!currentStory) {
+    return (
+      <View style={styles.screen}><Stack.Screen options={{ headerShown: false }} />
+        <View style={styles.errorState}><Text style={styles.errorText}>No stories available</Text>
+          <TouchableOpacity onPress={() => router.back()} style={[styles.closeBtn, { backgroundColor: colors.primary }]}><Text style={styles.closeBtnText}>Close</Text></TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.screen}><Stack.Screen options={{ headerShown: false }} />
+      <Image source={{ uri: storyImage }} style={styles.storyImage} contentFit="cover" transition={200} />
+      <LinearGradient colors={[colors.isDark ? "rgba(15,15,20,0.75)" : "rgba(47,29,46,0.7)", "transparent", "transparent", colors.isDark ? "rgba(15,15,20,0.65)" : "rgba(47,29,46,0.6)"]} locations={[0, 0.2, 0.8, 1]} style={styles.overlay} />
+      <View style={styles.tapZones}>
+        <TouchableOpacity style={styles.tapLeft} activeOpacity={1} onPress={() => handleTap("left")} />
+        <TouchableOpacity style={styles.tapRight} activeOpacity={1} onPress={() => handleTap("right")} />
+      </View>
+      <View style={[styles.topSection, { top: Math.max(insets.top + 8, 20) }]}>
+        <View style={styles.progressRow}>
+          {stories.map((_, idx) => (
+            <View key={idx} style={styles.progressTrack}>
+              <View style={[styles.progressFill, idx < currentStoryIdx && styles.progressDone, idx > currentStoryIdx && styles.progressEmpty]} />
+              {idx === currentStoryIdx && <Animated.View style={[styles.progressFillAnimated, { width: progressAnim.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }) }]} />}
+            </View>
+          ))}
+        </View>
+        <View style={styles.userRow}>
+          <Image source={{ uri: currentStory.userAvatar }} style={[styles.userAvatar, { borderColor: colors.primary }]} contentFit="cover" />
+          <View style={styles.userInfo}>
+            <Text style={styles.userName}>{currentStory.userName}</Text>
+            <Text style={styles.storyTime}>2h ago</Text>
+          </View>
+          <TouchableOpacity style={styles.closeButton} onPress={() => router.back()} activeOpacity={0.7}><X size={22} color="#F0EDE8" /></TouchableOpacity>
+        </View>
+      </View>
+      <View style={[styles.bottomSection, { bottom: Math.max(insets.bottom + 8, 20) }]}>
+        <View style={styles.replyRow}>
+          <View style={[styles.replyInputWrap, { borderColor: colors.isDark ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.2)' }]}>
+            <TextInput style={styles.replyInput} placeholder={`Reply to ${currentStory.userName}...`} placeholderTextColor="rgba(255,255,255,0.4)" value={replyText} onChangeText={setReplyText} returnKeyType="send" onSubmitEditing={handleReply} />
+          </View>
+          <Animated.View style={{ transform: [{ scale: heartScale }] }}>
+            <TouchableOpacity style={styles.replyAction} activeOpacity={0.7} onPress={handleLike}>
+              <Heart size={22} color={liked ? colors.primary : "#F0EDE8"} fill={liked ? colors.primary : "none"} />
+            </TouchableOpacity>
+          </Animated.View>
+          <TouchableOpacity style={styles.replyAction} activeOpacity={0.7} onPress={handleReply}>
+            <Send size={22} color={replyText.trim() ? colors.primary : "#F0EDE8"} />
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#000" },
+  storyImage: { position: "absolute", width: SCREEN_WIDTH, height: SCREEN_HEIGHT, backgroundColor: "#1A1A22" },
+  overlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
+  tapZones: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, flexDirection: "row" },
+  tapLeft: { flex: 1 }, tapRight: { flex: 2 },
+  topSection: { position: "absolute", top: 54, left: 12, right: 12, zIndex: 10 },
+  progressRow: { flexDirection: "row", gap: 3, marginBottom: 12 },
+  progressTrack: { flex: 1, height: 2.5, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.25)", overflow: "hidden" },
+  progressFill: { position: "absolute", top: 0, left: 0, bottom: 0 },
+  progressDone: { right: 0, backgroundColor: "#F0EDE8" },
+  progressEmpty: { width: 0 },
+  progressFillAnimated: { position: "absolute", top: 0, left: 0, bottom: 0, backgroundColor: "#F0EDE8", borderRadius: 2 },
+  userRow: { flexDirection: "row", alignItems: "center" },
+  userAvatar: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, backgroundColor: "#1A1A22" },
+  userInfo: { flex: 1, marginLeft: 10 },
+  userName: { color: "#F0EDE8", fontSize: 15, fontWeight: "700" as const },
+  storyTime: { color: "rgba(255,255,255,0.6)", fontSize: 11 },
+  closeButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(23,15,33,0.5)", justifyContent: "center", alignItems: "center" },
+  bottomSection: { position: "absolute", bottom: 40, left: 12, right: 12 },
+  replyRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  replyInputWrap: { flex: 1, backgroundColor: "rgba(255,255,255,0.12)", borderRadius: 24, borderWidth: 1, overflow: "hidden" },
+  replyInput: { color: "#F0EDE8", fontSize: 14, paddingHorizontal: 18, paddingVertical: Platform.OS === "ios" ? 12 : 10 },
+  replyAction: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
+  errorState: { flex: 1, justifyContent: "center", alignItems: "center", gap: 16 },
+  errorText: { color: "#F0EDE8", fontSize: 16 },
+  closeBtn: { paddingHorizontal: 24, paddingVertical: 10, borderRadius: 20 },
+  closeBtnText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" as const },
+});

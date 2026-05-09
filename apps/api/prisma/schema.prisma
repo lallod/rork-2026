@@ -1,0 +1,194 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  MEMBER
+  ORGANIZATION
+  BUSINESS
+  ADMIN
+}
+
+enum ContentStatus {
+  PUBLISHED
+  HIDDEN
+  REPORTED
+}
+
+enum SavedItemType {
+  POST
+  QUESTION
+  SERVICE
+  EVENT
+}
+
+enum NotificationType {
+  ANSWER
+  FOLLOW
+  EVENT
+  SERVICE
+  LIKE
+}
+
+model User {
+  id            String          @id @default(cuid())
+  email         String          @unique
+  passwordHash  String?
+  displayName   String
+  role          UserRole        @default(MEMBER)
+  profile       Profile?
+  settings      UserSettings?
+  posts         Post[]
+  questions     Question[]
+  services      Service[]
+  events        Event[]
+  savedItems    SavedItem[]
+  notifications Notification[]
+  reports       Report[]        @relation("ReportCreator")
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model Profile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  bio         String?
+  avatarUrl   String?
+  city        String?
+  country     String?
+  origin      String?
+  isVerified  Boolean  @default(false)
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model UserSettings {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  preferredLanguage   String
+  secondaryLanguages  String[]
+  city                String?
+  country             String?
+  notificationsOn     Boolean  @default(true)
+  peopleDiscoveryOn   Boolean  @default(true)
+  user                User     @relation(fields: [userId], references: [id])
+}
+
+model Post {
+  id          String        @id @default(cuid())
+  authorId    String
+  caption     String
+  mediaUrl    String?
+  mediaType   String        @default("status")
+  city        String?
+  country     String?
+  language    String
+  status      ContentStatus @default(PUBLISHED)
+  author      User          @relation(fields: [authorId], references: [id])
+  createdAt   DateTime      @default(now())
+}
+
+model Question {
+  id          String        @id @default(cuid())
+  authorId    String
+  title       String
+  body        String
+  category    String
+  city        String?
+  country     String?
+  language    String
+  isAnonymous Boolean       @default(false)
+  status      ContentStatus @default(PUBLISHED)
+  author      User          @relation(fields: [authorId], references: [id])
+  answers     Answer[]
+  createdAt   DateTime      @default(now())
+}
+
+model Answer {
+  id          String        @id @default(cuid())
+  questionId  String
+  authorId    String
+  body        String
+  isBest      Boolean       @default(false)
+  status      ContentStatus @default(PUBLISHED)
+  question    Question      @relation(fields: [questionId], references: [id])
+  createdAt   DateTime      @default(now())
+}
+
+model Service {
+  id          String        @id @default(cuid())
+  ownerId     String
+  name        String
+  category    String
+  description String
+  city        String?
+  country     String?
+  language    String
+  isVerified  Boolean       @default(false)
+  status      ContentStatus @default(PUBLISHED)
+  owner       User          @relation(fields: [ownerId], references: [id])
+  createdAt   DateTime      @default(now())
+}
+
+model Event {
+  id            String        @id @default(cuid())
+  organizerId   String
+  title         String
+  description   String
+  category      String
+  city          String?
+  country       String?
+  language      String
+  coverImageUrl String?
+  startsAt      DateTime
+  status        ContentStatus @default(PUBLISHED)
+  organizer     User          @relation(fields: [organizerId], references: [id])
+  attendees     EventAttendee[]
+  createdAt     DateTime      @default(now())
+}
+
+model EventAttendee {
+  id        String   @id @default(cuid())
+  eventId    String
+  userId     String
+  status     String   @default("interested")
+  event      Event    @relation(fields: [eventId], references: [id])
+  createdAt  DateTime @default(now())
+
+  @@unique([eventId, userId])
+}
+
+model SavedItem {
+  id         String        @id @default(cuid())
+  userId     String
+  entityType SavedItemType
+  entityId   String
+  user       User          @relation(fields: [userId], references: [id])
+  createdAt  DateTime      @default(now())
+}
+
+model Notification {
+  id         String           @id @default(cuid())
+  userId     String
+  type       NotificationType
+  title      String
+  body       String
+  isRead     Boolean          @default(false)
+  user       User             @relation(fields: [userId], references: [id])
+  createdAt  DateTime         @default(now())
+}
+
+model Report {
+  id          String   @id @default(cuid())
+  reporterId  String
+  entityType  String
+  entityId    String
+  reason      String
+  status      String   @default("open")
+  reporter    User     @relation("ReportCreator", fields: [reporterId], references: [id])
+  createdAt   DateTime @default(now())
+}

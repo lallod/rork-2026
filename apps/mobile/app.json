@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Hevra",
+    "slug": "hevra",
+    "version": "1.0.0",
+    "scheme": "hevra",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "backgroundColor": "#F8F6F3"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-image-picker"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.hevra.app"
+    },
+    "android": {
+      "package": "com.hevra.app"
+    }
+  }
+}

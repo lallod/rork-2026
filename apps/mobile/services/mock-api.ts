@@ -1,0 +1,766 @@
+import { chatThreads, communityQuestions, datingProfiles, events, feedPosts, getAnswersForQuestionId, getCommentsForPostId, getPostById, groups, homePayload, peopleCards, questionCategories, services } from "@/constants/mock-data";
+import {
+  createFeedPostInApi,
+  createPostCommentInApi,
+  createAnswerInApi,
+  createEventInApi,
+  createQuestionInApi,
+  createServiceInApi,
+  likePostInApi,
+  followProfileInApi,
+  connectProfileInApi,
+  saveItemInApi,
+  resetDemoDataInApi,
+  fetchApiHealth,
+  fetchDemoSummaryInApi,
+  fetchDemoInspectorInApi,
+  applyDemoPresetInApi,
+  hasConfiguredApi,
+  fetchEventFromApi,
+  fetchEventsFromApi,
+  fetchFeedPostFromApi,
+  fetchHomeFromApi,
+  fetchNotificationsFromApi,
+  fetchPostCommentsFromApi,
+  fetchProfileFromApi,
+  fetchQuestionAnswersFromApi,
+  fetchQuestionFromApi,
+  fetchPeopleFromApi,
+  fetchQuestionsFromApi,
+  fetchSavedFromApi,
+  fetchServiceFromApi,
+  fetchServicesFromApi,
+  getCurrentFilters
+} from "@/services/api";
+import { useAppStore } from "@/store/app-store";
+import { sortEventsForDemo, sortFeedForDemo, sortPeopleForDemo, sortQuestionsForDemo, sortServicesForDemo } from "@/lib/demo-relevance";
+import { resolveNotification, resolveSavedEntry } from "@/lib/entity-resolution";
+import type { CommunityAnswer, CommunityQuestion, EventItem, FeedPost, PersonCard, PostComment, ServiceItem } from "@/types";
+
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export async function fetchHome() {
+  await delay(120);
+  const { city, country } = getCurrentFilters();
+  try {
+    return await fetchHomeFromApi(city, country);
+  } catch {
+    return {
+      ...homePayload,
+      nearYouQuestion: sortQuestionsForDemo(communityQuestions, city)[0] ?? homePayload.nearYouQuestion,
+      recommendedServices: sortServicesForDemo(services, city).slice(0, homePayload.recommendedServices.length),
+      upcomingEvents: sortEventsForDemo(events, city).slice(0, homePayload.upcomingEvents.length),
+      communityFeed: sortFeedForDemo(feedPosts, city, country).slice(0, homePayload.communityFeed.length)
+    };
+  }
+}
+
+export async function fetchFeed() {
+  await delay(120);
+  return feedPosts;
+}
+
+export async function fetchQuestions() {
+  await delay(120);
+  const { city, language } = getCurrentFilters();
+  try {
+    return await fetchQuestionsFromApi(city, language);
+  } catch {
+    return sortQuestionsForDemo(communityQuestions, city, language);
+  }
+}
+
+export async function fetchServices() {
+  await delay(120);
+  const { city } = getCurrentFilters();
+  try {
+    return await fetchServicesFromApi(city);
+  } catch {
+    return sortServicesForDemo(services, city);
+  }
+}
+
+export async function fetchEvents() {
+  await delay(120);
+  const { city } = getCurrentFilters();
+  try {
+    return await fetchEventsFromApi(city);
+  } catch {
+    return sortEventsForDemo(events, city);
+  }
+}
+
+export async function fetchPeople() {
+  await delay(120);
+  const { city, language } = getCurrentFilters();
+  try {
+    return await fetchPeopleFromApi(city, language);
+  } catch {
+    return sortPeopleForDemo(peopleCards, city, language);
+  }
+}
+
+export async function fetchNotifications() {
+  await delay(120);
+  try {
+    return await fetchNotificationsFromApi();
+  } catch {
+    return [
+      resolveNotification({
+        id: "n1",
+        type: "answer",
+        entityType: "question",
+        entityId: "q1",
+        title: "Sara answered your question",
+        body: "A new answer was added to your Oslo restaurant question.",
+        createdAt: "2026-03-31T11:20:00.000Z",
+        read: false
+      }),
+      resolveNotification({
+        id: "n2",
+        type: "event",
+        entityType: "event",
+        entityId: "e3",
+        title: "New event near you",
+        body: "A Kurdish family picnic was added in Copenhagen.",
+        createdAt: "2026-03-31T12:00:00.000Z",
+        read: true
+      })
+    ];
+  }
+}
+
+export async function fetchSavedItems() {
+  await delay(120);
+  try {
+    return await fetchSavedFromApi();
+  } catch {
+    return [
+      resolveSavedEntry({ id: "save-1", userId: "self", entityType: "event", entityId: "e1", createdAt: "2026-03-31T10:00:00.000Z" }),
+      resolveSavedEntry({ id: "save-2", userId: "self", entityType: "service", entityId: "s1", createdAt: "2026-03-31T10:10:00.000Z" })
+    ];
+  }
+}
+
+function toCategory(label: string) {
+  const existing = questionCategories.find((item) => item.label.toLowerCase() === label.toLowerCase() || item.id === label.toLowerCase());
+  return existing ?? { id: label.toLowerCase().replace(/\s+/g, "-"), label };
+}
+
+function toEventDateParts(dateLabel: string) {
+  const [day, month] = dateLabel.split(" ");
+  if (!day || !month) {
+    return { dayLabel: "--", monthLabel: "NOW" };
+  }
+
+  return {
+    dayLabel: day,
+    monthLabel: month.slice(0, 3).toUpperCase()
+  };
+}
+
+export async function createQuestion(input: {
+  title: string;
+  body: string;
+  categoryLabel: string;
+}): Promise<CommunityQuestion> {
+  await delay(120);
+  const state = useAppStore.getState();
+
+  try {
+    const data = await createQuestionInApi({
+      title: input.title,
+      body: input.body,
+      category: input.categoryLabel,
+      city: state.city,
+      country: state.country,
+      language: state.language
+    });
+
+    return {
+      id: data.id,
+      author: state.profile,
+      title: data.title,
+      body: data.body,
+      category: toCategory(data.category),
+      city: data.city,
+      country: data.country,
+      createdAtLabel: "Just now",
+      answersCount: data.answersCount ?? 0
+    };
+  } catch {
+    return {
+      id: `draft-question-${Date.now()}`,
+      author: state.profile,
+      title: input.title,
+      body: input.body,
+      category: toCategory(input.categoryLabel),
+      city: state.city,
+      country: state.country,
+      createdAtLabel: "Just now",
+      answersCount: 0
+    };
+  }
+}
+
+export async function createPost(input: {
+  caption: string;
+  mediaUrl?: string;
+}): Promise<FeedPost> {
+  await delay(120);
+  const state = useAppStore.getState();
+
+  try {
+    const data = await createFeedPostInApi({
+      caption: input.caption,
+      mediaUrl: input.mediaUrl ?? null,
+      type: input.mediaUrl ? "image" : "status",
+      city: state.city,
+      country: state.country,
+      language: state.language
+    });
+
+    return {
+      id: data.id,
+      author: state.profile,
+      media: data.mediaUrl ?? undefined,
+      caption: data.caption,
+      createdAt: data.createdAt ?? new Date().toISOString(),
+      likes: data.likes ?? 0,
+      comments: data.comments ?? 0,
+      type: data.type === "status" ? "text" : "image"
+    };
+  } catch {
+    return {
+      id: `draft-post-${Date.now()}`,
+      author: state.profile,
+      media: input.mediaUrl,
+      caption: input.caption,
+      createdAt: new Date().toISOString(),
+      likes: 0,
+      comments: 0,
+      type: input.mediaUrl ? "image" : "text"
+    };
+  }
+}
+
+export async function createEvent(input: {
+  title: string;
+  description: string;
+  category: string;
+}): Promise<EventItem> {
+  await delay(120);
+  const state = useAppStore.getState();
+
+  try {
+    const data = await createEventInApi({
+      title: input.title,
+      description: input.description,
+      category: input.category,
+      city: state.city,
+      country: state.country,
+      language: state.language
+    });
+
+    const dateLabel = data.dateLabel ?? "Coming soon";
+    return {
+      id: data.id,
+      title: data.title,
+      description: data.description,
+      city: data.city,
+      country: data.country,
+      dateLabel,
+      attendees: data.attendees ?? 1,
+      coverImage: data.coverImage ?? events[0]?.coverImage ?? "",
+      category: data.category ?? input.category,
+      ...toEventDateParts(dateLabel)
+    };
+  } catch {
+    return {
+      id: `draft-event-${Date.now()}`,
+      title: input.title,
+      description: input.description,
+      city: state.city,
+      country: state.country,
+      dateLabel: "Coming soon",
+      dayLabel: "--",
+      monthLabel: "NOW",
+      attendees: 1,
+      coverImage: events[0]?.coverImage ?? "",
+      category: input.category
+    };
+  }
+}
+
+export async function createService(input: {
+  name: string;
+  description: string;
+  category: string;
+}): Promise<ServiceItem> {
+  await delay(120);
+  const state = useAppStore.getState();
+
+  try {
+    const data = await createServiceInApi({
+      name: input.name,
+      description: input.description,
+      category: input.category,
+      city: state.city,
+      country: state.country,
+      language: state.language
+    });
+
+    return {
+      id: data.id,
+      name: data.name,
+      description: data.description,
+      category: data.category,
+      city: data.city,
+      country: data.country,
+      rating: data.rating ?? 5,
+      reviews: data.reviews ?? 0,
+      verified: data.verified ?? false
+    };
+  } catch {
+    return {
+      id: `draft-service-${Date.now()}`,
+      name: input.name,
+      description: input.description,
+      category: input.category,
+      city: state.city,
+      country: state.country,
+      rating: 5,
+      reviews: 0,
+      verified: false
+    };
+  }
+}
+
+export async function fetchQuestionAnswers(questionId: string): Promise<CommunityAnswer[]> {
+  await delay(120);
+  try {
+    const data = await fetchQuestionAnswersFromApi(questionId);
+    const profile = useAppStore.getState().profile;
+    return data.map((answer) => ({
+      id: answer.id,
+      questionId,
+      author: answer.author ?? profile,
+      body: answer.body,
+      createdAtLabel: "Just now",
+      likes: answer.likes ?? 0,
+      isBestAnswer: answer.isBestAnswer
+    }));
+  } catch {
+    return getAnswersForQuestionId(questionId);
+  }
+}
+
+export async function fetchFeedPostDetail(postId: string): Promise<FeedPost | undefined> {
+  await delay(120);
+  const state = useAppStore.getState();
+  const local = state.draftedPosts.find((item) => item.id === postId);
+  if (local) {
+    return local;
+  }
+
+  try {
+    const data = await fetchFeedPostFromApi(postId);
+    return {
+      id: data.id,
+      author: data.author ?? state.profile,
+      media: data.mediaUrl ?? undefined,
+      caption: data.caption,
+      createdAt: data.createdAt,
+      likes: data.likes ?? 0,
+      comments: data.comments ?? 0,
+      type: data.type === "status" ? "text" : "image"
+    };
+  } catch {
+    return getPostById(postId);
+  }
+}
+
+export async function fetchFeedPostComments(postId: string): Promise<PostComment[]> {
+  await delay(120);
+  try {
+    const data = await fetchPostCommentsFromApi(postId);
+    const profile = useAppStore.getState().profile;
+    return data.map((comment) => ({
+      id: comment.id,
+      postId,
+      author: comment.author ?? profile,
+      body: comment.body,
+      likes: comment.likes ?? 0,
+      createdAtLabel: "Just now"
+    }));
+  } catch {
+    return getCommentsForPostId(postId);
+  }
+}
+
+export async function fetchQuestionDetail(questionId: string): Promise<CommunityQuestion | undefined> {
+  await delay(120);
+  const state = useAppStore.getState();
+  const local = state.draftedQuestions.find((item) => item.id === questionId);
+  if (local) {
+    return local;
+  }
+
+  try {
+    const data = await fetchQuestionFromApi(questionId);
+    return {
+      id: data.id,
+      author: data.author ?? state.profile,
+      title: data.title,
+      body: data.body,
+      category: toCategory(data.category),
+      city: data.city,
+      country: data.country,
+      createdAtLabel: "Just now",
+      answersCount: data.answersCount ?? 0
+    };
+  } catch {
+    return communityQuestions.find((item) => item.id === questionId);
+  }
+}
+
+export async function fetchServiceDetail(serviceId: string): Promise<ServiceItem | undefined> {
+  await delay(120);
+  const state = useAppStore.getState();
+  const local = state.draftedServices.find((item) => item.id === serviceId);
+  if (local) {
+    return local;
+  }
+
+  try {
+    const data = await fetchServiceFromApi(serviceId);
+    return {
+      id: data.id,
+      name: data.name,
+      description: data.description,
+      category: data.category,
+      city: data.city,
+      country: data.country,
+      rating: data.rating ?? 5,
+      reviews: data.reviews ?? 0,
+      verified: data.verified ?? false
+    };
+  } catch {
+    return services.find((item) => item.id === serviceId);
+  }
+}
+
+export async function fetchEventDetail(eventId: string): Promise<EventItem | undefined> {
+  await delay(120);
+  const state = useAppStore.getState();
+  const local = state.draftedEvents.find((item) => item.id === eventId);
+  if (local) {
+    return local;
+  }
+
+  try {
+    const data = await fetchEventFromApi(eventId);
+    const dateLabel = data.dateLabel ?? "Coming soon";
+    return {
+      id: data.id,
+      title: data.title,
+      description: data.description,
+      city: data.city,
+      country: data.country,
+      dateLabel,
+      attendees: data.attendees ?? 1,
+      coverImage: data.coverImage ?? events[0]?.coverImage ?? "",
+      category: data.category,
+      ...toEventDateParts(dateLabel)
+    };
+  } catch {
+    return events.find((item) => item.id === eventId);
+  }
+}
+
+export async function fetchPersonDetail(personId: string): Promise<PersonCard | undefined> {
+  await delay(120);
+  const local = peopleCards.find((item) => item.id === personId);
+  if (local) {
+    return local;
+  }
+
+  const state = useAppStore.getState();
+  try {
+    const profile = await fetchProfileFromApi(personId.replace(/^api-person-/, ""));
+    return {
+      id: personId,
+      profile: {
+        id: profile.id,
+        name: profile.name,
+        age: 29,
+        city: profile.city,
+        country: profile.country,
+        origin: profile.origin,
+        bio: profile.bio,
+        avatar: profile.avatar,
+        languages: profile.languages,
+        interests: profile.interests.map((label: string) => ({ id: label.toLowerCase().replace(/\s+/g, "-"), label })),
+        kind: profile.role === "organization" ? "organization" : "member",
+        verified: profile.verified
+      },
+      distanceLabel: profile.city === state.city ? `Nearby in ${profile.city}` : "Community member",
+      sharedReason: profile.languages.includes(state.language) ? `Speaks ${state.language}` : "Shared community interests"
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+export async function createQuestionAnswer(questionId: string, body: string): Promise<CommunityAnswer> {
+  await delay(120);
+  const state = useAppStore.getState();
+
+  try {
+    const data = await createAnswerInApi(questionId, { body });
+    return {
+      id: data.id,
+      questionId,
+      author: state.profile,
+      body: data.body,
+      createdAtLabel: "Just now",
+      likes: data.likes ?? 0,
+      isBestAnswer: false
+    };
+  } catch {
+    return {
+      id: `draft-answer-${Date.now()}`,
+      questionId,
+      author: state.profile,
+      body,
+      createdAtLabel: "Just now",
+      likes: 0,
+      isBestAnswer: false
+    };
+  }
+}
+
+export async function createFeedPostComment(postId: string, body: string): Promise<PostComment> {
+  await delay(120);
+  const state = useAppStore.getState();
+
+  try {
+    const data = await createPostCommentInApi(postId, { body });
+    return {
+      id: data.id,
+      postId,
+      author: state.profile,
+      body: data.body,
+      likes: data.likes ?? 0,
+      createdAtLabel: "Just now"
+    };
+  } catch {
+    return {
+      id: `draft-post-comment-${Date.now()}`,
+      postId,
+      author: state.profile,
+      body,
+      likes: 0,
+      createdAtLabel: "Just now"
+    };
+  }
+}
+
+export async function togglePostLikeAction(postId: string) {
+  await delay(80);
+  try {
+    await likePostInApi(postId);
+  } catch {
+    // Local-first fallback stays in the app store.
+  }
+
+  useAppStore.getState().toggleLikedPost(postId);
+}
+
+export async function toggleProfileFollowAction(profileId: string) {
+  await delay(80);
+  try {
+    await followProfileInApi(profileId);
+  } catch {
+    // Local-first fallback stays in the app store.
+  }
+
+  useAppStore.getState().toggleFollowProfile(profileId);
+}
+
+export async function toggleProfileConnectAction(profileId: string) {
+  await delay(80);
+  try {
+    await connectProfileInApi(profileId);
+  } catch {
+    // Local-first fallback stays in the app store.
+  }
+
+  useAppStore.getState().toggleConnectProfile(profileId);
+}
+
+export async function saveEntityAction(entry: { userId: string; entityType: string; entityId: string }) {
+  await delay(80);
+  try {
+    await saveItemInApi(entry);
+  } catch {
+    // Local-first fallback stays in the app store.
+  }
+
+  useAppStore.getState().toggleSavedEntry(entry as any);
+}
+
+export async function resetDemoData() {
+  await delay(80);
+  try {
+    await resetDemoDataInApi();
+  } catch {
+    // Local reset in settings remains the primary fallback.
+  }
+}
+
+export async function getApiStatus() {
+  await delay(80);
+
+  if (!hasConfiguredApi()) {
+    return {
+      configured: false,
+      reachable: false,
+      service: "hevra-api",
+      modeLabel: "Local fallback only",
+      counts: null
+    };
+  }
+
+  try {
+    const health = await fetchApiHealth();
+    const summary = await fetchDemoSummaryInApi();
+    return {
+      configured: true,
+      reachable: true,
+      service: health.service,
+      modeLabel: "API + local fallback",
+      timestamp: health.timestamp,
+      demoStoreFile: health.demoStoreFile,
+      counts: summary.counts
+    };
+  } catch {
+    return {
+      configured: true,
+      reachable: false,
+      service: "hevra-api",
+      modeLabel: "API configured, fallback active",
+      counts: null
+    };
+  }
+}
+
+export async function applyDemoPreset(scenario: "fresh-user" | "busy-community" | "events-heavy" | "services-heavy") {
+  await delay(80);
+  try {
+    await applyDemoPresetInApi(scenario);
+  } catch {
+    // Local scenario application in the app store remains the fallback.
+  }
+}
+
+export async function fetchDemoInspector() {
+  await delay(80);
+  try {
+    return await fetchDemoInspectorInApi();
+  } catch {
+    return {
+      feedPosts: feedPosts.slice(0, 6).map((item) => ({
+        id: item.id,
+        caption: item.caption,
+        city: "Oslo",
+        country: "Norway",
+        likes: item.likes,
+        comments: item.comments,
+        createdAt: item.createdAt
+      })),
+      questions: communityQuestions.slice(0, 6).map((item) => ({
+        id: item.id,
+        title: item.title,
+        category: item.category.label,
+        city: item.city,
+        country: item.country,
+        answersCount: item.answersCount,
+        createdAt: item.createdAtLabel
+      })),
+      events: events.slice(0, 6).map((item) => ({
+        id: item.id,
+        title: item.title,
+        category: item.category,
+        city: item.city,
+        country: item.country,
+        attendees: item.attendees,
+        dateLabel: item.dateLabel
+      })),
+      services: services.slice(0, 6).map((item) => ({
+        id: item.id,
+        name: item.name,
+        category: item.category,
+        city: item.city,
+        country: item.country,
+        rating: item.rating,
+        reviews: item.reviews,
+        verified: item.verified
+      })),
+      notifications: [
+        resolveNotification({
+          id: "n1",
+          type: "answer",
+          entityType: "question",
+          entityId: "q1",
+          title: "Sara answered your question",
+          body: "A new answer was added to your Oslo restaurant question.",
+          read: false,
+          createdAt: "2026-03-31T11:20:00.000Z"
+        }),
+        resolveNotification({
+          id: "n2",
+          type: "event",
+          entityType: "event",
+          entityId: "e3",
+          title: "New event near you",
+          body: "A Kurdish family picnic was added in Copenhagen.",
+          read: true,
+          createdAt: "2026-03-31T12:00:00.000Z"
+        })
+      ],
+      savedItems: [
+        resolveSavedEntry({
+          id: "save-1",
+          userId: "self",
+          entityType: "event",
+          entityId: "e1",
+          createdAt: "2026-03-31T10:00:00.000Z"
+        }),
+        resolveSavedEntry({
+          id: "save-2",
+          userId: "self",
+          entityType: "service",
+          entityId: "s1",
+          createdAt: "2026-03-31T10:10:00.000Z"
+        })
+      ]
+    };
+  }
+}
+
+// Legacy APIs kept temporarily while migration is in progress.
+export async function fetchDatingProfiles() {
+  await delay(120);
+  return datingProfiles;
+}
+
+export async function fetchGroups() {
+  await delay(120);
+  return groups;
+}
+
+export async function fetchThreads() {
+  await delay(120);
+  return chatThreads;
+}

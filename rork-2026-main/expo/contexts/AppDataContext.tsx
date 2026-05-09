@@ -1,0 +1,102 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import createContextHook from "@nkzw/create-context-hook";
+import { useQuery } from "@tanstack/react-query";
+import { currentUser as mockCurrentUser, mockProfiles, UserProfile } from "@/mocks/users";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { fetchLiveCurrentUser, fetchLiveProfiles } from "@/lib/api/profiles";
+import { queryKeys } from "@/lib/api/queryKeys";
+
+interface AppDataState {
+  currentUser: UserProfile;
+  profiles: UserProfile[];
+  allProfiles: UserProfile[];
+  isLoading: boolean;
+  isError: boolean;
+  errorMessage: string | null;
+  usingLiveData: boolean;
+  getUserById: (userId: string) => UserProfile | undefined;
+  updateCurrentUser: (updates: Partial<UserProfile>) => void;
+  updateCurrentUserVisibility: (visibility: UserProfile['profileVisibility']) => void;
+}
+
+export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() => {
+  const { dataSourceMode } = useAppAccess();
+  const usingLiveData = dataSourceMode === "live";
+  const [currentUserOverride, setCurrentUserOverride] = useState<UserProfile | null>(null);
+
+  const liveProfilesQuery = useQuery({
+    queryKey: queryKeys.profiles.live,
+    queryFn: fetchLiveProfiles,
+    enabled: usingLiveData,
+    staleTime: 30_000,
+    retry: 1,
+  });
+
+  const liveCurrentUserQuery = useQuery({
+    queryKey: queryKeys.profiles.currentUser,
+    queryFn: fetchLiveCurrentUser,
+    enabled: usingLiveData,
+    staleTime: 30_000,
+    retry: 1,
+  });
+
+  const profiles = usingLiveData ? (liveProfilesQuery.data ?? mockProfiles) : mockProfiles;
+  const liveOrMockCurrentUser = usingLiveData ? (liveCurrentUserQuery.data ?? mockCurrentUser) : mockCurrentUser;
+
+  useEffect(() => {
+    setCurrentUserOverride(liveOrMockCurrentUser);
+  }, [liveOrMockCurrentUser]);
+
+  const currentUser = currentUserOverride ?? liveOrMockCurrentUser;
+  const allProfiles = useMemo(() => [currentUser, ...profiles], [currentUser, profiles]);
+  const isLoading = usingLiveData && (liveProfilesQuery.isLoading || liveCurrentUserQuery.isLoading);
+  const isError = usingLiveData && (liveProfilesQuery.isError || liveCurrentUserQuery.isError);
+
+  const errorMessage = useMemo(() => {
+    if (!isError) {
+      return null;
+    }
+
+    const profileError = liveProfilesQuery.error instanceof Error ? liveProfilesQuery.error.message : null;
+    const currentUserError = liveCurrentUserQuery.error instanceof Error ? liveCurrentUserQuery.error.message : null;
+    return currentUserError ?? profileError ?? "Could not load live data. Using demo data fallback.";
+  }, [isError, liveCurrentUserQuery.error, liveProfilesQuery.error]);
+
+  const getUserById = useCallback((userId: string): UserProfile | undefined => {
+    if (userId === "me") {
+      return currentUser;
+    }
+
+    return profiles.find((profile) => profile.id === userId);
+  }, [currentUser, profiles]);
+
+  const updateCurrentUser = useCallback((updates: Partial<UserProfile>) => {
+    setCurrentUserOverride((previousUser) => {
+      const baseUser = previousUser ?? liveOrMockCurrentUser;
+      const nextUser: UserProfile = {
+        ...baseUser,
+        ...updates,
+      };
+      console.log("[AppData] updateCurrentUser", { updates, nextUserId: nextUser.id });
+      return nextUser;
+    });
+  }, [liveOrMockCurrentUser]);
+
+  const updateCurrentUserVisibility = useCallback((visibility: UserProfile['profileVisibility']) => {
+    console.log("[AppData] updateCurrentUserVisibility", { visibility });
+    updateCurrentUser({ profileVisibility: visibility });
+  }, [updateCurrentUser]);
+
+  return useMemo(() => ({
+    currentUser,
+    profiles,
+    allProfiles,
+    isLoading,
+    isError,
+    errorMessage,
+    usingLiveData,
+    getUserById,
+    updateCurrentUser,
+    updateCurrentUserVisibility,
+  }), [currentUser, profiles, allProfiles, isLoading, isError, errorMessage, usingLiveData, getUserById, updateCurrentUser, updateCurrentUserVisibility]);
+});

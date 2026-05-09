@@ -1,0 +1,177 @@
+import React, { useState, useCallback, useRef } from "react";
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, Modal, Animated, KeyboardAvoidingView, Platform, Dimensions } from "react-native";
+import { Image } from "expo-image";
+import { Heart, Send, X, CornerDownRight } from "lucide-react-native";
+import { useTheme } from "@/contexts/ThemeContext";
+
+const { height: SCREEN_HEIGHT } = Dimensions.get("window");
+
+interface Comment {
+  id: string;
+  userId: string;
+  userName: string;
+  userAvatar: string;
+  text: string;
+  timeAgo: string;
+  likes: number;
+  liked: boolean;
+  replies: Comment[];
+}
+
+const MOCK_COMMENTS: Comment[] = [
+  { id: "cm1", userId: "4", userName: "Naz Barzani", userAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face", text: "This is absolutely beautiful! The golden hour light on the citadel is magical ✨", timeAgo: "1h", likes: 24, liked: true, replies: [{ id: "cm1r1", userId: "2", userName: "Lana Barwari", userAvatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face", text: "Right? I could stare at this all day", timeAgo: "45m", likes: 8, liked: false, replies: [] }] },
+  { id: "cm2", userId: "1", userName: "Dara Hawrami", userAvatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face", text: "6,000 years of history in one frame. Our ancestors built something truly remarkable.", timeAgo: "2h", likes: 31, liked: false, replies: [] },
+  { id: "cm3", userId: "5", userName: "Karwan Soran", userAvatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face", text: "Makes me miss home so much 🏔️", timeAgo: "3h", likes: 15, liked: false, replies: [{ id: "cm3r1", userId: "3", userName: "Rezan Khalid", userAvatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face", text: "Same here brother. We need to plan a trip back!", timeAgo: "2h", likes: 5, liked: false, replies: [] }] },
+];
+
+interface CommentsSheetProps { visible: boolean; onClose: () => void; postId: string; }
+
+function CommentItem({ comment, isReply = false }: { comment: Comment; isReply?: boolean }) {
+  const { colors } = useTheme();
+  const [liked, setLiked] = useState(comment.liked);
+  const [likeCount, setLikeCount] = useState(comment.likes);
+  const [showReplies, setShowReplies] = useState(false);
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+
+  const handleLike = useCallback(() => {
+    Animated.sequence([
+      Animated.timing(scaleAnim, { toValue: 1.3, duration: 80, useNativeDriver: true }),
+      Animated.timing(scaleAnim, { toValue: 1, duration: 80, useNativeDriver: true }),
+    ]).start();
+    setLiked((prev) => !prev);
+    setLikeCount((prev) => (liked ? prev - 1 : prev + 1));
+  }, [liked, scaleAnim]);
+
+  return (
+    <View style={[styles.commentItem, isReply && styles.replyItem]}>
+      <Image source={{ uri: comment.userAvatar }} style={[isReply ? styles.replyAvatar : styles.commentAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
+      <View style={styles.commentContent}>
+        <View style={[styles.commentBubble, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <Text style={[styles.commentUser, { color: colors.foreground }]}>{comment.userName}</Text>
+          <Text style={[styles.commentText, { color: colors.textSecondary }]}>{comment.text}</Text>
+        </View>
+        <View style={styles.commentActions}>
+          <Text style={[styles.commentTime, { color: colors.mutedForeground }]}>{comment.timeAgo}</Text>
+          <TouchableOpacity onPress={handleLike} activeOpacity={0.6}>
+            <View style={styles.commentLikeRow}>
+              <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+                <Heart size={12} color={liked ? colors.primary : colors.mutedForeground} fill={liked ? colors.primary : "none"} />
+              </Animated.View>
+              <Text style={[styles.commentLikeCount, { color: liked ? colors.primary : colors.mutedForeground }]}>{likeCount}</Text>
+            </View>
+          </TouchableOpacity>
+          <TouchableOpacity activeOpacity={0.6}>
+            <Text style={[styles.commentReplyBtn, { color: colors.mutedForeground }]}>Reply</Text>
+          </TouchableOpacity>
+        </View>
+        {comment.replies.length > 0 && !isReply && (
+          <View>
+            {!showReplies ? (
+              <TouchableOpacity onPress={() => setShowReplies(true)} style={styles.viewRepliesBtn} activeOpacity={0.7}>
+                <CornerDownRight size={12} color={colors.accent} />
+                <Text style={[styles.viewRepliesText, { color: colors.accent }]}>View {comment.replies.length} {comment.replies.length === 1 ? "reply" : "replies"}</Text>
+              </TouchableOpacity>
+            ) : (
+              comment.replies.map((reply) => <CommentItem key={reply.id} comment={reply} isReply />)
+            )}
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}
+
+export default React.memo(function CommentsSheet({ visible, onClose, postId }: CommentsSheetProps) {
+  const { colors } = useTheme();
+  const [inputText, setInputText] = useState("");
+
+  const handleSend = useCallback(() => {
+    if (!inputText.trim()) return;
+    console.log("Send comment on post", postId, ":", inputText);
+    setInputText("");
+  }, [inputText, postId]);
+
+  return (
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+      <View style={styles.overlay}>
+        <TouchableOpacity style={[styles.overlayBg, { backgroundColor: colors.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(47,29,46,0.45)' }]} onPress={onClose} activeOpacity={1} />
+        <KeyboardAvoidingView style={[styles.sheet, { backgroundColor: colors.background }]} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+          <View style={[styles.handle, { backgroundColor: colors.border }]} />
+          <View style={[styles.sheetHeader, { borderBottomColor: colors.border }]}>
+            <Text style={[styles.sheetTitle, { color: colors.foreground }]}>Comments</Text>
+            <TouchableOpacity onPress={onClose} style={[styles.closeBtn, { backgroundColor: colors.card }]} activeOpacity={0.7}>
+              <X size={20} color={colors.foreground} />
+            </TouchableOpacity>
+          </View>
+          <FlatList
+            data={MOCK_COMMENTS}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => <CommentItem comment={item} />}
+            contentContainerStyle={styles.commentsList}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={
+              <View style={styles.emptyState}>
+                <Text style={[styles.emptyText, { color: colors.foreground }]}>No comments yet</Text>
+                <Text style={[styles.emptySubtext, { color: colors.mutedForeground }]}>Be the first to comment</Text>
+              </View>
+            }
+          />
+          <View style={[styles.inputSection, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
+            <View style={styles.inputRow}>
+              <TextInput
+                style={[styles.textInput, { backgroundColor: colors.card, color: colors.foreground, borderColor: colors.cardBorder }]}
+                placeholder="Add a comment..."
+                placeholderTextColor={colors.mutedForeground}
+                value={inputText}
+                onChangeText={setInputText}
+                multiline
+                maxLength={500}
+              />
+              <TouchableOpacity
+                style={[styles.sendBtn, { backgroundColor: inputText.trim() ? colors.primary : colors.card }]}
+                onPress={handleSend}
+                activeOpacity={0.7}
+                disabled={!inputText.trim()}
+              >
+                <Send size={16} color={inputText.trim() ? colors.primaryButtonText : colors.mutedForeground} />
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </View>
+    </Modal>
+  );
+});
+
+const styles = StyleSheet.create({
+  overlay: { flex: 1, justifyContent: "flex-end" },
+  overlayBg: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
+  sheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: SCREEN_HEIGHT * 0.75, minHeight: SCREEN_HEIGHT * 0.5 },
+  handle: { width: 40, height: 4, borderRadius: 2, alignSelf: "center", marginTop: 10, marginBottom: 8 },
+  sheetHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  sheetTitle: { fontSize: 17, fontWeight: "700" as const },
+  closeBtn: { width: 32, height: 32, borderRadius: 16, justifyContent: "center", alignItems: "center" },
+  commentsList: { paddingHorizontal: 16, paddingVertical: 12 },
+  commentItem: { flexDirection: "row", marginBottom: 16 },
+  replyItem: { marginTop: 10, marginLeft: 8 },
+  commentAvatar: { width: 36, height: 36, borderRadius: 18, marginRight: 10 },
+  replyAvatar: { width: 28, height: 28, borderRadius: 14, marginRight: 8 },
+  commentContent: { flex: 1 },
+  commentBubble: { borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, borderWidth: StyleSheet.hairlineWidth },
+  commentUser: { fontSize: 13, fontWeight: "700" as const, marginBottom: 3 },
+  commentText: { fontSize: 13, lineHeight: 19 },
+  commentActions: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 6, paddingLeft: 4 },
+  commentTime: { fontSize: 11 },
+  commentLikeRow: { flexDirection: "row", alignItems: "center", gap: 3 },
+  commentLikeCount: { fontSize: 11, fontWeight: "600" as const },
+  commentReplyBtn: { fontSize: 11, fontWeight: "600" as const },
+  viewRepliesBtn: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 8, paddingLeft: 4 },
+  viewRepliesText: { fontSize: 12, fontWeight: "600" as const },
+  emptyState: { alignItems: "center", paddingTop: 40 },
+  emptyText: { fontSize: 16, fontWeight: "600" as const },
+  emptySubtext: { fontSize: 13, marginTop: 4 },
+  inputSection: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, paddingVertical: 10, paddingBottom: 30 },
+  inputRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
+  textInput: { flex: 1, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 10, fontSize: 14, maxHeight: 80, borderWidth: StyleSheet.hairlineWidth },
+  sendBtn: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
+});

@@ -1,0 +1,13 @@
+export const queryKeys = {
+  profiles: {
+    live: ["profiles", "live"] as const,
+    currentUser: ["current-user", "live"] as const,
+  },
+  services: {
+    providers: ["service-providers", "live"] as const,
+    categories: ["service-categories", "live"] as const,
+  },
+  events: {
+    live: ["events", "live"] as const,
+  },
+};

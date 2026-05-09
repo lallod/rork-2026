@@ -1,0 +1,118 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { create, createJSONStorage, persist } from "@/lib/zustand-runtime";
+import type { AuthUser } from "@/types";
+import { signInWithEmail, signOutUser, signUpWithEmail } from "@/services/firebase/auth";
+
+type AuthState = {
+  user: AuthUser | null;
+  loading: boolean;
+  error: string | null;
+  signIn: (email: string, password: string) => Promise<void>;
+  signUp: (email: string, displayName: string, password: string) => Promise<void>;
+  signOut: () => Promise<void>;
+  clearError: () => void;
+  completeOnboarding: () => void;
+  restartOnboarding: () => void;
+  startDemoSession: (displayName?: string) => void;
+  resetDemoSession: () => void;
+};
+
+function getAuthErrorMessage(error: unknown) {
+  if (error instanceof Error && error.message.trim().length > 0) {
+    return error.message;
+  }
+
+  return "We could not complete sign-in. Check your details and try again.";
+}
+
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set) => ({
+      user: null,
+      loading: false,
+      error: null,
+      async signIn(email, password) {
+        set({ loading: true, error: null });
+        try {
+          const user = await signInWithEmail(email, password);
+          set({ user, error: null });
+        } catch (error) {
+          set({ error: getAuthErrorMessage(error) });
+          throw error;
+        } finally {
+          set({ loading: false });
+        }
+      },
+      async signUp(email, displayName, password) {
+        set({ loading: true, error: null });
+        try {
+          const user = await signUpWithEmail(email, displayName, password);
+          set({ user, error: null });
+        } catch (error) {
+          set({ error: getAuthErrorMessage(error) });
+          throw error;
+        } finally {
+          set({ loading: false });
+        }
+      },
+      async signOut() {
+        set({ loading: true, error: null });
+        try {
+          await signOutUser();
+          set({ user: null, error: null });
+        } finally {
+          set({ loading: false });
+        }
+      },
+      clearError() {
+        set({ error: null });
+      },
+      completeOnboarding() {
+        set((state) => ({
+          user: state.user
+            ? {
+                ...state.user,
+                onboardingComplete: true
+              }
+            : null
+        }));
+      },
+      restartOnboarding() {
+        set((state) => ({
+          user: state.user
+            ? {
+                ...state.user,
+                onboardingComplete: false
+              }
+            : null
+        }));
+      },
+      startDemoSession(displayName = "Roshna Amin") {
+        set({
+          user: {
+            uid: "demo-user",
+            email: "demo@hevra.app",
+            displayName,
+            onboardingComplete: true
+          },
+          loading: false,
+          error: null
+        });
+      },
+      resetDemoSession() {
+        set({
+          user: null,
+          loading: false,
+          error: null
+        });
+      }
+    }),
+    {
+      name: "hevra-auth-store",
+      storage: createJSONStorage(() => AsyncStorage),
+      partialize: (state) => ({
+        user: state.user
+      })
+    }
+  )
+);

@@ -1,0 +1,127 @@
+export type Locale = "kurmanji" | "sorani" | "english" | "norwegian" | "swedish";
+export type UserRole = "member" | "organization" | "business" | "admin";
+export type Visibility = "public" | "private";
+export type ContentStatus = "published" | "hidden" | "reported";
+
+export interface Profile {
+  id: string;
+  name: string;
+  city: string;
+  country: string;
+  origin: string;
+  languages: Locale[];
+  bio: string;
+  interests: string[];
+  role: UserRole;
+  avatar: string;
+  verified?: boolean;
+}
+
+export interface FeedPost {
+  id: string;
+  authorId: string;
+  caption: string;
+  mediaUrl?: string;
+  likes: number;
+  comments: number;
+  createdAt: string;
+  type: "image" | "video" | "status";
+  city: string;
+  country: string;
+  language: Locale;
+}
+
+export interface PostComment {
+  id: string;
+  postId: string;
+  authorId: string;
+  body: string;
+  likes: number;
+  createdAt: string;
+  status: ContentStatus;
+}
+
+export interface Question {
+  id: string;
+  authorId: string;
+  title: string;
+  body: string;
+  category: string;
+  city: string;
+  country: string;
+  language: Locale;
+  answersCount: number;
+  createdAt: string;
+  isAnonymous?: boolean;
+  status: ContentStatus;
+}
+
+export interface Answer {
+  id: string;
+  questionId: string;
+  authorId: string;
+  body: string;
+  likes: number;
+  createdAt: string;
+  isBestAnswer?: boolean;
+  status: ContentStatus;
+}
+
+export interface Service {
+  id: string;
+  ownerId?: string;
+  name: string;
+  category: string;
+  description: string;
+  city: string;
+  country: string;
+  language: Locale;
+  rating: number;
+  reviews: number;
+  verified?: boolean;
+  status: ContentStatus;
+}
+
+export interface Event {
+  id: string;
+  organizerId?: string;
+  title: string;
+  description: string;
+  category: string;
+  city: string;
+  country: string;
+  language: Locale;
+  dateLabel: string;
+  attendees: number;
+  coverImage: string;
+  status: ContentStatus;
+}
+
+export interface SavedItem {
+  id: string;
+  userId: string;
+  entityType: "post" | "question" | "service" | "event" | "person";
+  entityId: string;
+  createdAt: string;
+}
+
+export interface NotificationItem {
+  id: string;
+  userId: string;
+  type: "answer" | "follow" | "connect" | "event" | "service" | "like" | "comment" | "question" | "post";
+  entityType?: "question" | "event" | "service" | "profile" | "post";
+  entityId?: string;
+  title: string;
+  body: string;
+  createdAt: string;
+  read: boolean;
+}
+
+export interface Report {
+  id: string;
+  reporterId: string;
+  entityType: "post" | "question" | "service" | "event" | "profile";
+  entityId: string;
+  reason: string;
+  status: "open" | "reviewing" | "resolved";
+}

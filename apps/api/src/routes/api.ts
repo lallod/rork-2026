@@ -1,0 +1,2077 @@
+import { Request, Response, Router } from "express";
+import { createToken, getRequestUser, hashPassword, requireAuth, verifyPassword } from "../lib/auth.js";
+import { getDemoStore, getDemoStoreFilePath, mutateDemoStore, resetDemoStore, saveDemoStore } from "../lib/demo-store.js";
+import { isDatabaseConfigured } from "../lib/env.js";
+import { withDatabase } from "../lib/prisma.js";
+import { sortEventsByRelevance, sortFeedByRelevance, sortProfilesByRelevance, sortQuestionsByRelevance, sortServicesByRelevance } from "../lib/relevance.js";
+
+export const apiRouter = Router();
+
+function nowIso() {
+  return new Date().toISOString();
+}
+
+function normalizeUserId(input: unknown) {
+  if (typeof input !== "string" || !input.length || input === "self") {
+    return "u1";
+  }
+
+  return input;
+}
+
+function normalizeRole(role?: string | null) {
+  const lower = String(role ?? "MEMBER").toLowerCase();
+  if (lower === "organization") return "organization";
+  if (lower === "business") return "business";
+  if (lower === "admin") return "admin";
+  return "member";
+}
+
+function dbUserToSharedProfile(user: {
+  id: string;
+  displayName: string;
+  role: string;
+  profile?: {
+    bio?: string | null;
+    avatarUrl?: string | null;
+    city?: string | null;
+    country?: string | null;
+    origin?: string | null;
+    isVerified?: boolean | null;
+  } | null;
+  settings?: {
+    preferredLanguage?: string | null;
+    secondaryLanguages?: string[] | null;
+  } | null;
+}) {
+  const preferredLanguage = user.settings?.preferredLanguage ?? "english";
+  const secondaryLanguages = user.settings?.secondaryLanguages ?? [];
+
+  return {
+    id: user.id,
+    name: user.displayName,
+    city: user.profile?.city ?? "Oslo",
+    country: user.profile?.country ?? "Norway",
+    origin: user.profile?.origin ?? "Diaspora",
+    languages: [preferredLanguage, ...secondaryLanguages].filter(Boolean),
+    bio: user.profile?.bio ?? "",
+    interests: ["Community", "Culture"],
+    role: normalizeRole(user.role),
+    avatar: user.profile?.avatarUrl ?? "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80",
+    verified: Boolean(user.profile?.isVerified)
+  } as ReturnType<typeof getDemoStore>["profiles"][number];
+}
+
+function dbStatusToShared(status?: string | null) {
+  const lower = String(status ?? "PUBLISHED").toLowerCase();
+  if (lower === "hidden") return "hidden";
+  if (lower === "reported") return "reported";
+  return "published";
+}
+
+function dbPostToShared(post: {
+  id: string;
+  authorId: string;
+  caption: string;
+  mediaUrl?: string | null;
+  mediaType?: string | null;
+  city?: string | null;
+  country?: string | null;
+  language: string;
+  createdAt: Date;
+}) {
+  return {
+    id: post.id,
+    authorId: post.authorId,
+    caption: post.caption,
+    mediaUrl: post.mediaUrl ?? undefined,
+    likes: 0,
+    comments: 0,
+    createdAt: post.createdAt.toISOString(),
+    type: post.mediaType === "video" ? "video" : post.mediaType === "image" ? "image" : "status",
+    city: post.city ?? "Oslo",
+    country: post.country ?? "Norway",
+    language: post.language
+  } as ReturnType<typeof getDemoStore>["feedPosts"][number];
+}
+
+function dbServiceToShared(service: {
+  id: string;
+  ownerId: string;
+  name: string;
+  category: string;
+  description: string;
+  city?: string | null;
+  country?: string | null;
+  language: string;
+  isVerified: boolean;
+  status: string;
+}) {
+  return {
+    id: service.id,
+    ownerId: service.ownerId,
+    name: service.name,
+    category: service.category,
+    description: service.description,
+    city: service.city ?? "Oslo",
+    country: service.country ?? "Norway",
+    language: service.language,
+    rating: service.isVerified ? 4.9 : 5,
+    reviews: service.isVerified ? 24 : 0,
+    verified: service.isVerified,
+    status: dbStatusToShared(service.status)
+  } as ReturnType<typeof getDemoStore>["services"][number];
+}
+
+function dbEventToShared(event: {
+  id: string;
+  organizerId: string;
+  title: string;
+  description: string;
+  category: string;
+  city?: string | null;
+  country?: string | null;
+  language: string;
+  coverImageUrl?: string | null;
+  startsAt: Date;
+  status: string;
+  _count?: { attendees?: number };
+}) {
+  return {
+    id: event.id,
+    organizerId: event.organizerId,
+    title: event.title,
+    description: event.description,
+    category: event.category,
+    city: event.city ?? "Oslo",
+    country: event.country ?? "Norway",
+    language: event.language,
+    dateLabel: event.startsAt.toLocaleDateString("en-GB", { day: "2-digit", month: "long" }),
+    attendees: event._count?.attendees ?? 0,
+    coverImage: event.coverImageUrl ?? "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80",
+    status: dbStatusToShared(event.status)
+  } as ReturnType<typeof getDemoStore>["events"][number];
+}
+
+function dbQuestionToShared(question: {
+  id: string;
+  authorId: string;
+  title: string;
+  body: string;
+  category: string;
+  city?: string | null;
+  country?: string | null;
+  language: string;
+  isAnonymous: boolean;
+  status: string;
+  createdAt: Date;
+  answers?: unknown[];
+  _count?: { answers?: number };
+}) {
+  return {
+    id: question.id,
+    authorId: question.authorId,
+    title: question.title,
+    body: question.body,
+    category: question.category,
+    city: question.city ?? "Oslo",
+    country: question.country ?? "Norway",
+    language: question.language,
+    answersCount: question._count?.answers ?? question.answers?.length ?? 0,
+    createdAt: question.createdAt.toISOString(),
+    isAnonymous: question.isAnonymous,
+    status: dbStatusToShared(question.status)
+  } as ReturnType<typeof getDemoStore>["questions"][number];
+}
+
+function dbAnswerToShared(answer: {
+  id: string;
+  questionId: string;
+  authorId: string;
+  body: string;
+  isBest: boolean;
+  status: string;
+  createdAt: Date;
+}) {
+  return {
+    id: answer.id,
+    questionId: answer.questionId,
+    authorId: answer.authorId,
+    body: answer.body,
+    likes: 0,
+    createdAt: answer.createdAt.toISOString(),
+    isBestAnswer: answer.isBest,
+    status: dbStatusToShared(answer.status)
+  } as ReturnType<typeof getDemoStore>["answers"][number];
+}
+
+function dbSavedItemToShared(saved: {
+  id: string;
+  userId: string;
+  entityType: string;
+  entityId: string;
+  createdAt: Date;
+}) {
+  return {
+    id: saved.id,
+    userId: saved.userId,
+    entityType: saved.entityType.toLowerCase(),
+    entityId: saved.entityId,
+    createdAt: saved.createdAt.toISOString()
+  } as ReturnType<typeof getDemoStore>["savedItems"][number];
+}
+
+function dbNotificationToShared(notification: {
+  id: string;
+  userId: string;
+  type: string;
+  title: string;
+  body: string;
+  isRead: boolean;
+  createdAt: Date;
+}) {
+  return {
+    id: notification.id,
+    userId: notification.userId,
+    type: notification.type.toLowerCase(),
+    title: notification.title,
+    body: notification.body,
+    createdAt: notification.createdAt.toISOString(),
+    read: notification.isRead
+  } as ReturnType<typeof getDemoStore>["notifications"][number];
+}
+
+function toDbSavedItemType(entityType: string) {
+  const upper = entityType.toUpperCase();
+  if (upper === "POST" || upper === "QUESTION" || upper === "SERVICE" || upper === "EVENT") {
+    return upper as "POST" | "QUESTION" | "SERVICE" | "EVENT";
+  }
+  return null;
+}
+
+function createNotification(
+  input: Omit<ReturnType<typeof getDemoStore>["notifications"][number], "id" | "createdAt" | "read" | "userId"> & { userId?: string }
+) {
+  const item = {
+    id: `n-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    userId: normalizeUserId(input.userId),
+    createdAt: nowIso(),
+    read: false,
+    ...input
+  };
+  getDemoStore().notifications.unshift(item);
+  saveDemoStore();
+  return item;
+}
+
+function applyDemoPresetToStore(
+  scenario: "fresh-user" | "busy-community" | "events-heavy" | "services-heavy"
+) {
+  const store = resetDemoStore();
+
+  if (scenario === "fresh-user") {
+    saveDemoStore();
+    return store;
+  }
+
+  if (scenario === "busy-community") {
+    store.feedPosts.unshift({
+      id: `preset-post-${Date.now()}`,
+      authorId: "u2",
+      caption: "Stockholm is moving fast this week. Founder breakfast, language night, and a cultural planning session are all filling up.",
+      type: "status",
+      likes: 24,
+      comments: 7,
+      city: "Stockholm",
+      country: "Sweden",
+      language: "english",
+      createdAt: nowIso()
+    });
+    store.questions.unshift({
+      id: `preset-question-${Date.now()}`,
+      authorId: "u2",
+      title: "Who is free for a Kurdish builder meetup this Thursday in Stockholm?",
+      body: "I want to gather founders, organizers, and creatives for a tight working session.",
+      category: "Business",
+      city: "Stockholm",
+      country: "Sweden",
+      language: "english",
+      answersCount: 3,
+      createdAt: nowIso(),
+      status: "published"
+    });
+    store.savedItems.unshift({
+      id: `preset-save-${Date.now()}`,
+      userId: "u1",
+      entityType: "event",
+      entityId: "e2",
+      createdAt: nowIso()
+    });
+    store.notifications.unshift({
+      id: `preset-notification-${Date.now()}`,
+      userId: "u1",
+      type: "follow",
+      entityType: "profile",
+      entityId: "u2",
+      title: "Azad followed your activity",
+      body: "Your Stockholm community activity is starting to draw attention.",
+      createdAt: nowIso(),
+      read: false
+    });
+  }
+
+  if (scenario === "events-heavy") {
+    store.events.unshift(
+      {
+        id: `preset-event-${Date.now()}-1`,
+        organizerId: "u3",
+        title: "Women in Community Dinner",
+        description: "An intimate dinner and conversation night for Kurdish women organizers and builders.",
+        category: "Community",
+        city: "Oslo",
+        country: "Norway",
+        language: "norwegian",
+        dateLabel: "12 April",
+        attendees: 42,
+        coverImage: store.events[0]?.coverImage ?? "",
+        status: "published"
+      },
+      {
+        id: `preset-event-${Date.now()}-2`,
+        organizerId: "u3",
+        title: "Sunday Family Picnic",
+        description: "Food, games, and relaxed conversation for Kurdish families by the water.",
+        category: "Family",
+        city: "Oslo",
+        country: "Norway",
+        language: "norwegian",
+        dateLabel: "20 April",
+        attendees: 73,
+        coverImage: store.events[0]?.coverImage ?? "",
+        status: "published"
+      }
+    );
+    store.notifications.unshift({
+      id: `preset-notification-${Date.now()}`,
+      userId: "u1",
+      type: "event",
+      entityType: "event",
+      entityId: "e1",
+      title: "Oslo events are surging",
+      body: "This week is packed with local Kurdish gatherings and family moments.",
+      createdAt: nowIso(),
+      read: false
+    });
+  }
+
+  if (scenario === "services-heavy") {
+    store.services.unshift({
+      id: `preset-service-${Date.now()}`,
+      ownerId: "u3",
+      name: "Hevra Family Support Desk",
+      category: "Translator",
+      description: "Practical help with forms, translation, and local systems for new families in Copenhagen.",
+      city: "Copenhagen",
+      country: "Denmark",
+      language: "english",
+      rating: 4.8,
+      reviews: 12,
+      verified: true,
+      status: "published"
+    });
+    store.savedItems.unshift({
+      id: `preset-save-${Date.now()}`,
+      userId: "u1",
+      entityType: "service",
+      entityId: "s3",
+      createdAt: nowIso()
+    });
+    store.notifications.unshift({
+      id: `preset-notification-${Date.now()}`,
+      userId: "u1",
+      type: "service",
+      entityType: "service",
+      entityId: "s3",
+      title: "Trusted services are trending",
+      body: "Copenhagen is showing strong demand for Kurdish translation and legal help.",
+      createdAt: nowIso(),
+      read: false
+    });
+  }
+
+  saveDemoStore();
+  return store;
+}
+
+function enrichFeedPost(post: ReturnType<typeof getDemoStore>["feedPosts"][number]) {
+  const store = getDemoStore();
+  return {
+    ...post,
+    author: store.profiles.find((profile) => profile.id === post.authorId)
+  };
+}
+
+function enrichPostComment(comment: ReturnType<typeof getDemoStore>["postComments"][number]) {
+  const store = getDemoStore();
+  return {
+    ...comment,
+    author: store.profiles.find((profile) => profile.id === comment.authorId)
+  };
+}
+
+function enrichQuestion(question: ReturnType<typeof getDemoStore>["questions"][number]) {
+  const store = getDemoStore();
+  return {
+    ...question,
+    author: store.profiles.find((profile) => profile.id === question.authorId)
+  };
+}
+
+function enrichAnswer(answer: ReturnType<typeof getDemoStore>["answers"][number]) {
+  const store = getDemoStore();
+  return {
+    ...answer,
+    author: store.profiles.find((profile) => profile.id === answer.authorId)
+  };
+}
+
+function resolveEntityPreview(entityType?: string, entityId?: string) {
+  const store = getDemoStore();
+
+  if (!entityType || !entityId) {
+    return {};
+  }
+
+  if (entityType === "question") {
+    const question = store.questions.find((item) => item.id === entityId);
+    return { entityTitle: question?.title ?? "Question", entityMeta: "Question", route: "/question/[id]" };
+  }
+
+  if (entityType === "event") {
+    const event = store.events.find((item) => item.id === entityId);
+    return { entityTitle: event?.title ?? "Event", entityMeta: "Event", route: "/event/[id]" };
+  }
+
+  if (entityType === "service") {
+    const service = store.services.find((item) => item.id === entityId);
+    return { entityTitle: service?.name ?? "Service", entityMeta: "Service", route: "/service/[id]" };
+  }
+
+  if (entityType === "profile" || entityType === "person") {
+    const profile = store.profiles.find((item) => item.id === entityId);
+    return { entityTitle: profile?.name ?? "Person", entityMeta: "Person", route: "/person/[id]" };
+  }
+
+  if (entityType === "post") {
+    const post = store.feedPosts.find((item) => item.id === entityId);
+    return { entityTitle: post?.caption ?? "Post", entityMeta: "Post", route: "/post/[id]" };
+  }
+
+  return {};
+}
+
+function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][number], index = 0) {
+  const isSelf = profile.id === "u1";
+  const gender = index % 2 === 0 ? "female" : "male";
+  return {
+    id: isSelf ? "me" : profile.id.replace(/^u/, ""),
+    name: profile.name,
+    age: isSelf ? 27 : 26 + index,
+    gender,
+    location: `${profile.city}, ${profile.country}`,
+    region: profile.origin,
+    hometown: profile.origin,
+    bio: profile.bio,
+    aboutMe: profile.bio,
+    avatar: profile.avatar,
+    photos: [profile.avatar, profile.avatar],
+    verified: Boolean(profile.verified),
+    premium: isSelf || index % 2 === 0,
+    online: index % 2 === 0,
+    lastActive: index % 2 === 0 ? "Now" : "Recently",
+    interests: profile.interests,
+    distance: isSelf ? "0 km" : `${8 + index * 5} km`,
+    compatibility: isSelf ? 100 : 88 - index * 4,
+    occupation: profile.role === "organization" ? "Community Organizer" : "Creative Professional",
+    education: "Community verified",
+    zodiacSign: "Pisces",
+    personalityType: "INFJ",
+    profileVisibility: "everyone",
+    kurdishCulture: {
+      dialect: profile.languages.includes("kurmanji") ? "Kurmanji" : "Sorani",
+      tribe: profile.origin,
+      traditionalDance: ["Govend"],
+      favoriteKurdishFood: ["Dolma", "Biryani"],
+      favoriteKurdishMusic: ["Traditional", "Modern Kurdish"],
+      kurdishValues: ["Family", "Hospitality", "Community"],
+      motherTongueLevel: "fluent",
+      otherLanguages: profile.languages,
+      diasporaGeneration: profile.country === "Norway" ? "1st" : "2nd",
+      connectionToHomeland: `Connected to ${profile.origin}`
+    },
+    dating: {
+      lookingFor: "serious",
+      relationshipStatus: "single",
+      height: gender === "female" ? "168 cm" : "180 cm",
+      bodyType: "Athletic",
+      smoking: "never",
+      drinking: "socially",
+      religion: "Muslim",
+      religiousLevel: "moderate",
+      wantsChildren: "maybe",
+      familyOriented: true,
+      loveLanguage: "Quality Time",
+      idealDate: "Coffee, a walk, and honest conversation",
+      greenFlags: ["Kind", "Family-oriented", "Ambitious"]
+    }
+  };
+}
+
+function toRorkServiceProvider(service: ReturnType<typeof getDemoStore>["services"][number]) {
+  const category = service.category.toLowerCase().includes("barber") ? "barber" : service.category.toLowerCase().includes("photo") ? "photographers" : "online";
+  const subcategories = category === "barber" ? ["Haircut", "Beard trim"] : category === "photographers" ? ["Portraits", "Events"] : [service.category, "Consulting"];
+  return {
+    id: service.id,
+    businessName: service.name,
+    category,
+    subcategories,
+    location: service.city,
+    bio: service.description,
+    profileImage: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face",
+    coverImage: category === "barber"
+      ? "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=900&h=540&fit=crop"
+      : "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=900&h=540&fit=crop",
+    gallery: [
+      "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: service.category, price: "From $45", duration: "60 min" }
+    ],
+    priceIndication: "$45 - $120",
+    rating: service.rating,
+    reviews: service.reviews,
+    verified: Boolean(service.verified),
+    featured: Boolean(service.verified),
+    trending: service.reviews > 20,
+    tags: [`#${service.category.toLowerCase().replace(/\s+/g, "")}`, `#${service.city.toLowerCase()}`],
+    audience: category === "barber" ? "men" : "all"
+  };
+}
+
+function getRorkServiceCategories() {
+  return [
+    { id: "all", label: "All", audience: "all", subcategories: [] },
+    { id: "date_ideas", label: "Date Places", audience: "men", subcategories: ["Romantic cafes", "Dinner spots", "Activity dates", "Weekend ideas"] },
+    { id: "beauty_selfcare", label: "Beauty / Self-care", audience: "women", subcategories: ["Facial cleanse", "Skin glow", "Self-care packages"] },
+    { id: "photographers", label: "Photographers", audience: "all", subcategories: ["Portraits", "Couples", "Engagement", "Events"] },
+    { id: "wedding", label: "Wedding Services", audience: "all", subcategories: ["Hair", "Makeup", "Photography", "Decoration"] },
+    { id: "events", label: "Event Services", audience: "all", subcategories: ["Decor", "DJ", "Catering", "Planning"] },
+    { id: "online", label: "Online Services", audience: "all", subcategories: ["Coaching", "Design", "Consulting", "Lessons"] },
+    { id: "hair", label: "Hair", audience: "women", subcategories: ["Haircut", "Coloring", "Styling", "Extensions", "Keratin"] },
+    { id: "brows", label: "Brows", audience: "women", subcategories: ["Brow lift", "Microblading", "Henna brows", "Threading"] },
+    { id: "lashes", label: "Lashes", audience: "women", subcategories: ["Lash extensions", "Lash refill", "Lash lift"] },
+    { id: "nails", label: "Nails", audience: "women", subcategories: ["Gel nails", "Acrylic nails", "Manicure", "Pedicure"] },
+    { id: "barber", label: "Barber", audience: "men", subcategories: ["Haircut", "Beard trim", "Fade", "Grooming"] },
+    { id: "feet", label: "Feet", audience: "women", subcategories: ["Pedicure", "Foot care", "Spa treatment"] },
+    { id: "face", label: "Face", audience: "women", subcategories: ["Facial", "Skin care", "Cleanse", "Glow treatment"] },
+    { id: "wellness", label: "Wellness", audience: "all", subcategories: ["Facial cleanse", "Self-care", "Relaxation", "Skin care"] },
+    { id: "makeup", label: "Makeup", audience: "women", subcategories: ["Daily glam", "Wedding makeup", "Event makeup"] },
+    { id: "hair_removal", label: "Hair Removal", audience: "women", subcategories: ["Waxing", "Threading", "Laser"] },
+    { id: "massage", label: "Massage", audience: "all", subcategories: ["Sports massage", "Deep tissue", "Hot stone", "Couples massage"] },
+    { id: "aesthetic", label: "Aesthetic Beauty", audience: "women", subcategories: ["Fillers", "Botox", "Teeth whitening", "Permanent makeup"] },
+    { id: "coaching", label: "Coaching", audience: "men", subcategories: ["Dating coaching", "Fitness coaching", "Confidence"] }
+  ];
+}
+
+function toRorkEvent(event: ReturnType<typeof getDemoStore>["events"][number]) {
+  return {
+    id: event.id,
+    title: event.title,
+    description: event.description,
+    cover: event.coverImage,
+    date: event.dateLabel.includes(",") ? event.dateLabel : `${event.dateLabel}, 2026`,
+    time: "7:00 PM",
+    location: `${event.city} community venue`,
+    city: event.city,
+    attendees: event.attendees,
+    maxAttendees: Math.max(event.attendees + 40, 120),
+    organizer: event.organizerId ?? "KurdLove",
+    organizerAvatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face",
+    category: event.category === "Culture" ? "Cultural" : event.category,
+    isRsvp: false,
+    price: "Free"
+  };
+}
+
+apiRouter.get("/health", async (_req: Request, res: Response) => {
+  const databaseReachable = await withDatabase(async (db) => {
+    await db.$queryRaw`SELECT 1`;
+    return true;
+  });
+
+  res.json({
+    status: "ok",
+    service: "hevra-api",
+    timestamp: new Date().toISOString(),
+    databaseConfigured: isDatabaseConfigured(),
+    databaseReachable: Boolean(databaseReachable),
+    demoStoreFile: getDemoStoreFilePath()
+  });
+});
+
+apiRouter.post("/auth/register", async (req: Request, res: Response) => {
+  const email = String(req.body?.email ?? "").trim().toLowerCase();
+  const password = String(req.body?.password ?? "");
+  const displayName = String(req.body?.displayName ?? req.body?.name ?? "New Member").trim();
+
+  if (!email || !email.includes("@") || password.length < 8) {
+    return res.status(400).json({ message: "Valid email and password with at least 8 characters are required" });
+  }
+
+  const created = await withDatabase(async (db) => {
+    const user = await db.user.create({
+      data: {
+        email,
+        passwordHash: hashPassword(password),
+        displayName,
+        profile: {
+          create: {
+            bio: "",
+            city: "Oslo",
+            country: "Norway",
+            origin: "Diaspora",
+            isVerified: false
+          }
+        },
+        settings: {
+          create: {
+            preferredLanguage: "english",
+            secondaryLanguages: []
+          }
+        }
+      },
+      include: { profile: true, settings: true }
+    });
+    const token = createToken({ userId: user.id, email: user.email, role: user.role });
+    return {
+      token,
+      user: {
+        id: user.id,
+        email: user.email,
+        displayName: user.displayName,
+        onboardingComplete: false
+      }
+    };
+  });
+
+  if (created) {
+    return res.status(201).json(created);
+  }
+
+  return res.status(201).json({
+    token: "demo-jwt-token",
+    user: {
+      id: "u-new",
+      email,
+      displayName,
+      onboardingComplete: false
+    }
+  });
+});
+
+apiRouter.post("/auth/login", async (req: Request, res: Response) => {
+  const email = String(req.body?.email ?? "").trim().toLowerCase();
+  const password = String(req.body?.password ?? "");
+
+  const sessionResult = await withDatabase(async (db) => {
+    const user = await db.user.findUnique({ where: { email }, include: { profile: true, settings: true } });
+    if (!user || !verifyPassword(password, user.passwordHash)) {
+      return { session: null };
+    }
+
+    return {
+      session: {
+        token: createToken({ userId: user.id, email: user.email, role: user.role }),
+        user: {
+          id: user.id,
+          email: user.email,
+          displayName: user.displayName,
+          onboardingComplete: true
+        }
+      }
+    };
+  });
+
+  if (sessionResult?.session) {
+    return res.json(sessionResult.session);
+  }
+
+  if (sessionResult && !sessionResult.session) {
+    return res.status(401).json({ message: "Invalid email or password" });
+  }
+
+  return res.json({
+    token: "demo-jwt-token",
+    user: {
+      id: "u1",
+      email: email || "demo@hevra.app",
+      displayName: "Roshna Amin",
+      onboardingComplete: true
+    }
+  });
+});
+
+apiRouter.get("/auth/me", requireAuth, async (_req: Request, res: Response) => {
+  const authUser = res.locals.authUser as { userId: string };
+  const user = await withDatabase((db) => db.user.findUnique({
+    where: { id: authUser.userId },
+    include: { profile: true, settings: true }
+  }));
+
+  if (!user) {
+    return res.status(404).json({ message: "User not found" });
+  }
+  const dbUser = user as Parameters<typeof dbUserToSharedProfile>[0] & { email: string };
+
+  return res.json({
+    user: {
+      id: dbUser.id,
+      email: dbUser.email,
+      displayName: dbUser.displayName,
+      onboardingComplete: true,
+      profile: dbUserToSharedProfile(dbUser)
+    }
+  });
+});
+
+apiRouter.get("/current-user", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  if (authUser) {
+    const user = await withDatabase((db) => db.user.findUnique({
+      where: { id: authUser.userId },
+      include: { profile: true, settings: true }
+    }));
+
+    if (user) {
+      return res.json({ user: toRorkProfile(dbUserToSharedProfile(user as Parameters<typeof dbUserToSharedProfile>[0]), 0) });
+    }
+  }
+
+  const profile = getDemoStore().profiles.find((item) => item.id === "u1") ?? getDemoStore().profiles[0];
+  res.json({ user: toRorkProfile(profile, 0) });
+});
+
+apiRouter.patch("/current-user", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  if (authUser) {
+    const updated = await withDatabase(async (db) => {
+      const location = typeof req.body?.location === "string"
+        ? req.body.location.split(",").map((part: string) => part.trim())
+        : [];
+
+      const user = await db.user.update({
+        where: { id: authUser.userId },
+        data: {
+          displayName: req.body?.name,
+          profile: {
+            upsert: {
+              create: {
+                bio: req.body?.bio ?? "",
+                city: location[0] ?? "Oslo",
+                country: location[1] ?? "Norway",
+                origin: "Diaspora"
+              },
+              update: {
+                bio: req.body?.bio,
+                city: location[0],
+                country: location[1]
+              }
+            }
+          }
+        },
+        include: { profile: true, settings: true }
+      });
+      return dbUserToSharedProfile(user);
+    });
+
+    if (updated) {
+      return res.json({ user: toRorkProfile(updated, 0) });
+    }
+  }
+
+  const updated = mutateDemoStore((store) => {
+    const profile = store.profiles.find((item) => item.id === "u1") ?? store.profiles[0];
+    profile.name = req.body?.name ?? profile.name;
+    profile.bio = req.body?.bio ?? profile.bio;
+    if (typeof req.body?.location === "string") {
+      const [city, country] = req.body.location.split(",").map((part: string) => part.trim());
+      profile.city = city || profile.city;
+      profile.country = country || profile.country;
+    }
+    if (Array.isArray(req.body?.interests)) {
+      profile.interests = req.body.interests;
+    }
+    return profile;
+  });
+
+  res.json({ user: toRorkProfile(updated, 0) });
+});
+
+apiRouter.get("/profiles", async (_req: Request, res: Response) => {
+  const dbProfiles = await withDatabase(async (db) => {
+    const users = await db.user.findMany({
+      where: { role: { not: "ADMIN" } },
+      include: { profile: true, settings: true },
+      orderBy: { createdAt: "desc" }
+    });
+
+    return (users as Parameters<typeof dbUserToSharedProfile>[0][])
+      .map((user, index) => toRorkProfile(dbUserToSharedProfile(user), index))
+      .filter((profile) => profile.id !== "me");
+  });
+
+  if (dbProfiles) {
+    return res.json({ profiles: dbProfiles });
+  }
+
+  const profiles = getDemoStore().profiles.map((profile, index) => toRorkProfile(profile, index)).filter((profile) => profile.id !== "me");
+  return res.json({ profiles });
+});
+
+apiRouter.post("/posts", (req: Request, res: Response) => {
+  const createdPost = mutateDemoStore((store) => {
+    const item = {
+      id: `p-new-${Date.now()}`,
+      authorId: "u1",
+      caption: req.body?.content ?? "Fresh post",
+      mediaUrl: undefined,
+      type: "status" as const,
+      likes: 0,
+      comments: 0,
+      city: "Oslo",
+      country: "Norway",
+      language: "english" as const,
+      createdAt: nowIso()
+    };
+    store.feedPosts.unshift(item);
+    return item;
+  });
+
+  res.status(201).json({ postId: createdPost.id });
+});
+
+apiRouter.post("/messages", (req: Request, res: Response) => {
+  const messageId = `m-new-${Date.now()}`;
+  createNotification({
+    type: "connect",
+    entityType: req.body?.sharedServiceId ? "service" : "profile",
+    entityId: req.body?.sharedServiceId ?? req.body?.recipientId,
+    title: "Message sent",
+    body: req.body?.text ?? "New message",
+    userId: "u1"
+  });
+  res.status(201).json({ messageId });
+});
+
+apiRouter.get("/home", (req: Request, res: Response) => {
+  const store = getDemoStore();
+  const city = typeof req.query.city === "string" ? req.query.city : "Oslo";
+  const country = typeof req.query.country === "string" ? req.query.country : "Norway";
+  const recommendedServices = sortServicesByRelevance(store.services, city).slice(0, 6);
+  const upcomingEvents = sortEventsByRelevance(store.events, city).slice(0, 6);
+  const communityFeed = sortFeedByRelevance(store.feedPosts, city, country).map(enrichFeedPost).slice(0, 8);
+  const sortedQuestions = sortQuestionsByRelevance(store.questions, city);
+  const nearYouQuestion = enrichQuestion(sortedQuestions.find((item) => item.city === city) ?? sortedQuestions[0]);
+
+  res.json({
+    data: {
+      nearYouQuestion,
+      recommendedServices,
+      upcomingEvents,
+      communityFeed
+    }
+  });
+});
+
+apiRouter.get("/profiles/discover", async (req: Request, res: Response) => {
+  const store = getDemoStore();
+  const language = req.query.language;
+  const city = req.query.city;
+
+  const dbProfiles = await withDatabase(async (db) => {
+    const users = await db.user.findMany({
+      where: {
+        role: { not: "ADMIN" },
+        profile: typeof city === "string" ? { city } : undefined
+      },
+      include: { profile: true, settings: true },
+      orderBy: { createdAt: "desc" }
+    });
+    return sortProfilesByRelevance(
+      users.map(dbUserToSharedProfile),
+      typeof city === "string" ? city : undefined,
+      typeof language === "string" ? language : undefined
+    );
+  });
+
+  if (dbProfiles) {
+    return res.json({ data: dbProfiles });
+  }
+
+  const filtered = sortProfilesByRelevance(
+    store.profiles.filter((profile) => profile.role !== "admin"),
+    typeof city === "string" ? city : undefined,
+    typeof language === "string" ? language : undefined
+  );
+
+  return res.json({ data: filtered });
+});
+
+apiRouter.get("/profiles/:id", async (req: Request, res: Response) => {
+  const dbProfile = await withDatabase(async (db) => {
+    const user = await db.user.findUnique({
+      where: { id: req.params.id },
+      include: { profile: true, settings: true }
+    });
+    return user ? dbUserToSharedProfile(user) : null;
+  });
+
+  if (dbProfile) {
+    return res.json({ data: dbProfile });
+  }
+
+  const profile = getDemoStore().profiles.find((item) => item.id === req.params.id);
+  if (!profile) {
+    return res.status(404).json({ message: "Profile not found" });
+  }
+
+  return res.json({ data: profile });
+});
+
+apiRouter.post("/profiles/:id/follow", (req: Request, res: Response) => {
+  const store = getDemoStore();
+  const target = store.profiles.find((item) => item.id === req.params.id);
+  const actor = store.profiles.find((item) => item.id === normalizeUserId(req.body?.userId));
+
+  createNotification({
+    type: "follow",
+    entityType: "profile",
+    entityId: req.params.id,
+    title: "Follow saved",
+    body: `${actor?.name ?? "A member"} followed ${target?.name ?? "a community member"}.`,
+    userId: req.body?.userId
+  });
+
+  res.status(201).json({
+    data: {
+      profileId: req.params.id,
+      following: true,
+      actorId: req.body?.userId ?? "u1"
+    }
+  });
+});
+
+apiRouter.post("/profiles/:id/connect", (req: Request, res: Response) => {
+  const store = getDemoStore();
+  const target = store.profiles.find((item) => item.id === req.params.id);
+  const actor = store.profiles.find((item) => item.id === normalizeUserId(req.body?.userId));
+
+  createNotification({
+    type: "connect",
+    entityType: "profile",
+    entityId: req.params.id,
+    title: "Connection started",
+    body: `${actor?.name ?? "A member"} connected with ${target?.name ?? "a community member"}.`,
+    userId: req.body?.userId
+  });
+
+  res.status(201).json({
+    data: {
+      profileId: req.params.id,
+      connected: true,
+      actorId: req.body?.userId ?? "u1"
+    }
+  });
+});
+
+apiRouter.get("/feed", async (_req: Request, res: Response) => {
+  const dbFeed = await withDatabase(async (db) => {
+    const posts = await db.post.findMany({
+      where: { status: "PUBLISHED" },
+      include: { author: { include: { profile: true, settings: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 50
+    });
+
+    return posts.map((post) => ({
+      ...dbPostToShared(post),
+      author: post.author ? dbUserToSharedProfile(post.author) : undefined
+    }));
+  });
+
+  if (dbFeed) {
+    return res.json({ data: dbFeed });
+  }
+
+  const store = getDemoStore();
+  const feed = store.feedPosts.map((post) => ({
+    ...post,
+    author: store.profiles.find((profile) => profile.id === post.authorId)
+  }));
+
+  return res.json({ data: feed });
+});
+
+apiRouter.get("/feed/:id", async (req: Request, res: Response) => {
+  const dbPost = await withDatabase(async (db) => {
+    const post = await db.post.findUnique({
+      where: { id: req.params.id },
+      include: { author: { include: { profile: true, settings: true } } }
+    });
+
+    return post ? { ...dbPostToShared(post), author: post.author ? dbUserToSharedProfile(post.author) : undefined } : null;
+  });
+
+  if (dbPost) {
+    return res.json({ data: dbPost });
+  }
+
+  const store = getDemoStore();
+  const post = store.feedPosts.find((item) => item.id === req.params.id);
+  if (!post) {
+    return res.status(404).json({ message: "Post not found" });
+  }
+
+  return res.json({
+    data: {
+      ...enrichFeedPost(post)
+    }
+  });
+});
+
+apiRouter.get("/feed/:id/comments", (req: Request, res: Response) => {
+  res.json({
+    data: getDemoStore().postComments.filter((item) => item.postId === req.params.id).map(enrichPostComment)
+  });
+});
+
+apiRouter.post("/feed", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const dbPost = await withDatabase(async (db) => {
+    const created = await db.post.create({
+      data: {
+        authorId: authUser?.userId ?? "u1",
+        caption: req.body?.caption ?? "Fresh post",
+        mediaUrl: req.body?.mediaUrl ?? null,
+        mediaType: req.body?.type ?? "status",
+        city: req.body?.city ?? "Oslo",
+        country: req.body?.country ?? "Norway",
+        language: req.body?.language ?? "english",
+        status: "PUBLISHED"
+      }
+    });
+    return dbPostToShared(created);
+  });
+
+  if (dbPost) {
+    return res.status(201).json({ data: dbPost });
+  }
+
+  const createdPost = mutateDemoStore((store) => {
+    const item = {
+      id: `p-new-${Date.now()}`,
+      authorId: "u1",
+      caption: req.body?.caption ?? "Fresh post",
+      mediaUrl: req.body?.mediaUrl ?? null,
+      type: req.body?.type ?? "status",
+      likes: 0,
+      comments: 0,
+      city: req.body?.city ?? "Oslo",
+      country: req.body?.country ?? "Norway",
+      language: req.body?.language ?? "english",
+      createdAt: nowIso()
+    };
+    store.feedPosts.unshift(item);
+    return item;
+  });
+  createNotification({
+    type: "post",
+    entityType: "post",
+    entityId: createdPost.id,
+    title: "Post published",
+    body: `${createdPost.caption.slice(0, 72)}${createdPost.caption.length > 72 ? "..." : ""}`,
+    userId: "u1"
+  });
+
+  res.status(201).json({
+    data: createdPost
+  });
+});
+
+apiRouter.post("/feed/:id/comments", (req: Request, res: Response) => {
+  const createdComment = mutateDemoStore((store) => {
+    const item = {
+      id: `pc-new-${Date.now()}`,
+      postId: req.params.id,
+      authorId: "u1",
+      body: req.body?.body ?? "New comment",
+      likes: 0,
+      createdAt: nowIso(),
+      status: "published" as const
+    };
+    store.postComments.unshift(item);
+    const post = store.feedPosts.find((existing) => existing.id === req.params.id);
+    if (post) {
+      post.comments += 1;
+    }
+    return item;
+  });
+  const post = getDemoStore().feedPosts.find((item) => item.id === req.params.id);
+  if (post) {
+    createNotification({
+      type: "comment",
+      entityType: "post",
+      entityId: post.id,
+      title: "Comment published",
+      body: `${createdComment.body.slice(0, 72)}${createdComment.body.length > 72 ? "..." : ""}`,
+      userId: "u1"
+    });
+  }
+
+  res.status(201).json({
+    data: createdComment
+  });
+});
+
+apiRouter.post("/feed/:id/like", (req: Request, res: Response) => {
+  const post = mutateDemoStore((store) => {
+    const item = store.feedPosts.find((existing) => existing.id === req.params.id);
+    if (item) {
+      item.likes += 1;
+    }
+    return item;
+  });
+  if (post) {
+    createNotification({
+      type: "like",
+      entityType: "post",
+      entityId: post.id,
+      title: "Post liked",
+      body: `${post.caption.slice(0, 72)}${post.caption.length > 72 ? "..." : ""}`,
+      userId: req.body?.userId
+    });
+  }
+
+  res.status(201).json({
+    data: {
+      postId: req.params.id,
+      liked: true,
+      actorId: req.body?.userId ?? "u1"
+    }
+  });
+});
+
+apiRouter.get("/questions", async (req: Request, res: Response) => {
+  const store = getDemoStore();
+  const city = req.query.city;
+  const language = req.query.language;
+
+  const dbQuestions = await withDatabase(async (db) => {
+    const questions = await db.question.findMany({
+      where: {
+        status: "PUBLISHED",
+        city: typeof city === "string" ? city : undefined,
+        language: typeof language === "string" ? language : undefined
+      },
+      include: {
+        author: { include: { profile: true, settings: true } },
+        _count: { select: { answers: true } }
+      },
+      orderBy: { createdAt: "desc" }
+    });
+
+    return questions.map((question) => ({
+      ...dbQuestionToShared(question),
+      author: question.author ? dbUserToSharedProfile(question.author) : undefined
+    }));
+  });
+
+  if (dbQuestions) {
+    return res.json({ data: dbQuestions });
+  }
+
+  const filtered = sortQuestionsByRelevance(
+    store.questions,
+    typeof city === "string" ? city : undefined,
+    typeof language === "string" ? language : undefined
+  ).map(enrichQuestion);
+
+  return res.json({ data: filtered });
+});
+
+apiRouter.get("/questions/:id", async (req: Request, res: Response) => {
+  const dbQuestion = await withDatabase(async (db) => {
+    const question = await db.question.findUnique({
+      where: { id: req.params.id },
+      include: {
+        author: { include: { profile: true, settings: true } },
+        _count: { select: { answers: true } }
+      }
+    });
+    return question ? { ...dbQuestionToShared(question), author: question.author ? dbUserToSharedProfile(question.author) : undefined } : null;
+  });
+
+  if (dbQuestion) {
+    return res.json({ data: dbQuestion });
+  }
+
+  const question = getDemoStore().questions.find((item) => item.id === req.params.id);
+  if (!question) {
+    return res.status(404).json({ message: "Question not found" });
+  }
+
+  return res.json({ data: enrichQuestion(question) });
+});
+
+apiRouter.get("/questions/:id/answers", async (req: Request, res: Response) => {
+  const dbAnswers = await withDatabase(async (db) => {
+    const answers = await db.answer.findMany({
+      where: { questionId: req.params.id, status: "PUBLISHED" },
+      orderBy: [{ isBest: "desc" }, { createdAt: "asc" }]
+    });
+    return answers.map(dbAnswerToShared);
+  });
+
+  if (dbAnswers) {
+    return res.json({ data: dbAnswers });
+  }
+
+  return res.json({
+    data: getDemoStore().answers.filter((item) => item.questionId === req.params.id).map(enrichAnswer)
+  });
+});
+
+apiRouter.post("/questions", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const dbQuestion = await withDatabase(async (db) => {
+    const question = await db.question.create({
+      data: {
+        authorId: authUser?.userId ?? "u1",
+        title: req.body?.title ?? "New question",
+        body: req.body?.body ?? "Question body",
+        category: req.body?.category ?? "Community",
+        city: req.body?.city ?? "Oslo",
+        country: req.body?.country ?? "Norway",
+        language: req.body?.language ?? "english",
+        isAnonymous: Boolean(req.body?.isAnonymous),
+        status: "PUBLISHED"
+      },
+      include: { _count: { select: { answers: true } } }
+    });
+    return dbQuestionToShared(question);
+  });
+
+  if (dbQuestion) {
+    return res.status(201).json({ data: dbQuestion });
+  }
+
+  const createdQuestion = mutateDemoStore((store) => {
+    const item = {
+      id: `q-new-${Date.now()}`,
+      authorId: "u1",
+      title: req.body?.title ?? "New question",
+      body: req.body?.body ?? "Question body",
+      category: req.body?.category ?? "Community",
+      city: req.body?.city ?? "Oslo",
+      country: req.body?.country ?? "Norway",
+      language: req.body?.language ?? "english",
+      answersCount: 0,
+      createdAt: nowIso(),
+      status: "published" as const
+    };
+    store.questions.unshift(item);
+    return item;
+  });
+  createNotification({
+    type: "question",
+    entityType: "question",
+    entityId: createdQuestion.id,
+    title: "Question published",
+    body: createdQuestion.title,
+    userId: "u1"
+  });
+
+  res.status(201).json({
+    data: createdQuestion
+  });
+});
+
+apiRouter.post("/questions/:id/answers", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const dbAnswer = await withDatabase(async (db) => {
+    const answer = await db.answer.create({
+      data: {
+        questionId: req.params.id,
+        authorId: authUser?.userId ?? "u1",
+        body: req.body?.body ?? "New answer",
+        status: "PUBLISHED"
+      }
+    });
+    return dbAnswerToShared(answer);
+  });
+
+  if (dbAnswer) {
+    return res.status(201).json({ data: dbAnswer });
+  }
+
+  const createdAnswer = mutateDemoStore((store) => {
+    const item = {
+      id: `a-new-${Date.now()}`,
+      questionId: req.params.id,
+      authorId: "u1",
+      body: req.body?.body ?? "New answer",
+      likes: 0,
+      createdAt: nowIso(),
+      status: "published" as const
+    };
+    store.answers.unshift(item);
+    const question = store.questions.find((existing) => existing.id === req.params.id);
+    if (question) {
+      question.answersCount += 1;
+    }
+    return item;
+  });
+  const question = getDemoStore().questions.find((item) => item.id === req.params.id);
+  if (question) {
+    createNotification({
+      type: "answer",
+      entityType: "question",
+      entityId: question.id,
+      title: "Answer published",
+      body: question.title,
+      userId: "u1"
+    });
+  }
+
+  res.status(201).json({
+    data: createdAnswer
+  });
+});
+
+apiRouter.get("/services", async (req: Request, res: Response) => {
+  const city = req.query.city;
+  const dbServices = await withDatabase(async (db) => {
+    const services = await db.service.findMany({
+      where: {
+        status: "PUBLISHED",
+        city: typeof city === "string" ? city : undefined
+      },
+      orderBy: { createdAt: "desc" }
+    });
+    return services.map(dbServiceToShared);
+  });
+
+  if (dbServices) {
+    return res.json({ data: dbServices, providers: dbServices.map(toRorkServiceProvider) });
+  }
+
+  const store = getDemoStore();
+  const filtered = sortServicesByRelevance(store.services, typeof city === "string" ? city : undefined);
+  return res.json({ data: filtered, providers: filtered.map(toRorkServiceProvider) });
+});
+
+apiRouter.get("/services/providers", async (_req: Request, res: Response) => {
+  const dbProviders = await withDatabase(async (db) => {
+    const services = await db.service.findMany({
+      where: { status: "PUBLISHED" },
+      orderBy: { createdAt: "desc" }
+    });
+    return services.map(dbServiceToShared).map(toRorkServiceProvider);
+  });
+
+  if (dbProviders) {
+    return res.json({ providers: dbProviders });
+  }
+
+  const providers = getDemoStore().services.map(toRorkServiceProvider);
+  return res.json({ providers });
+});
+
+apiRouter.get("/services/categories", (_req: Request, res: Response) => {
+  res.json({ categories: getRorkServiceCategories() });
+});
+
+apiRouter.post("/services/providers", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const dbService = await withDatabase(async (db) => {
+    const service = await db.service.create({
+      data: {
+        ownerId: authUser?.userId ?? "u1",
+        name: req.body?.businessName ?? "New service",
+        category: req.body?.category ?? "Service",
+        description: req.body?.bio ?? "Service description",
+        city: req.body?.location ?? "Oslo",
+        country: "Norway",
+        language: "english",
+        isVerified: false,
+        status: "PUBLISHED"
+      }
+    });
+    return dbServiceToShared(service);
+  });
+
+  if (dbService) {
+    return res.status(201).json({ provider: toRorkServiceProvider(dbService) });
+  }
+
+  const createdService = mutateDemoStore((store) => {
+    const item = {
+      id: `s-new-${Date.now()}`,
+      ownerId: "u1",
+      name: req.body?.businessName ?? "New service",
+      category: req.body?.category ?? "Service",
+      description: req.body?.bio ?? "Service description",
+      city: req.body?.location ?? "Oslo",
+      country: "Norway",
+      language: "english" as const,
+      rating: 5,
+      reviews: 0,
+      verified: false,
+      status: "published" as const
+    };
+    store.services.unshift(item);
+    return item;
+  });
+
+  return res.status(201).json({ provider: toRorkServiceProvider(createdService) });
+});
+
+apiRouter.get("/services/:id", async (req: Request, res: Response) => {
+  const dbService = await withDatabase(async (db) => {
+    const service = await db.service.findUnique({ where: { id: req.params.id } });
+    return service ? dbServiceToShared(service) : null;
+  });
+
+  if (dbService) {
+    return res.json({ data: dbService });
+  }
+
+  const service = getDemoStore().services.find((item) => item.id === req.params.id);
+  if (!service) {
+    return res.status(404).json({ message: "Service not found" });
+  }
+
+  return res.json({ data: service });
+});
+
+apiRouter.post("/services", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const dbService = await withDatabase(async (db) => {
+    const service = await db.service.create({
+      data: {
+        ownerId: authUser?.userId ?? "u1",
+        name: req.body?.name ?? "New service",
+        category: req.body?.category ?? "Community",
+        description: req.body?.description ?? "Service description",
+        city: req.body?.city ?? "Oslo",
+        country: req.body?.country ?? "Norway",
+        language: req.body?.language ?? "english",
+        isVerified: false,
+        status: "PUBLISHED"
+      }
+    });
+    return dbServiceToShared(service);
+  });
+
+  if (dbService) {
+    return res.status(201).json({ data: dbService });
+  }
+
+  const createdService = mutateDemoStore((store) => {
+    const item = {
+      id: `s-new-${Date.now()}`,
+      ownerId: "u1",
+      name: req.body?.name ?? "New service",
+      category: req.body?.category ?? "Community",
+      description: req.body?.description ?? "Service description",
+      city: req.body?.city ?? "Oslo",
+      country: req.body?.country ?? "Norway",
+      language: req.body?.language ?? "english",
+      rating: 5,
+      reviews: 0,
+      verified: false,
+      status: "published" as const
+    };
+    store.services.unshift(item);
+    return item;
+  });
+  createNotification({
+    type: "service",
+    entityType: "service",
+    entityId: createdService.id,
+    title: "Service published",
+    body: createdService.name,
+    userId: "u1"
+  });
+
+  res.status(201).json({
+    data: createdService
+  });
+});
+
+apiRouter.get("/events", async (req: Request, res: Response) => {
+  const city = req.query.city;
+  const dbEvents = await withDatabase(async (db) => {
+    const events = await db.event.findMany({
+      where: {
+        status: "PUBLISHED",
+        city: typeof city === "string" ? city : undefined
+      },
+      include: { _count: { select: { attendees: true } } },
+      orderBy: { startsAt: "asc" }
+    });
+    return events.map(dbEventToShared);
+  });
+
+  if (dbEvents) {
+    return res.json({ data: dbEvents, events: dbEvents.map(toRorkEvent) });
+  }
+
+  const store = getDemoStore();
+  const filtered = sortEventsByRelevance(store.events, typeof city === "string" ? city : undefined);
+  return res.json({ data: filtered, events: filtered.map(toRorkEvent) });
+});
+
+apiRouter.patch("/events/:id/rsvp", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const dbEvent = await withDatabase(async (db) => {
+    const userId = authUser?.userId ?? "u1";
+    if (req.body?.isRsvp) {
+      await db.eventAttendee.upsert({
+        where: { eventId_userId: { eventId: req.params.id, userId } },
+        update: { status: "going" },
+        create: { eventId: req.params.id, userId, status: "going" }
+      });
+    } else {
+      await db.eventAttendee.deleteMany({ where: { eventId: req.params.id, userId } });
+    }
+
+    const event = await db.event.findUnique({
+      where: { id: req.params.id },
+      include: { _count: { select: { attendees: true } } }
+    });
+    return event ? dbEventToShared(event) : null;
+  });
+
+  if (dbEvent) {
+    return res.json({ event: { ...toRorkEvent(dbEvent), isRsvp: Boolean(req.body?.isRsvp) } });
+  }
+
+  const updated = mutateDemoStore((store) => {
+    const event = store.events.find((item) => item.id === req.params.id);
+    if (!event) return null;
+    event.attendees = req.body?.isRsvp ? event.attendees + 1 : Math.max(0, event.attendees - 1);
+    return event;
+  });
+
+  if (!updated) {
+    return res.status(404).json({ message: "Event not found" });
+  }
+
+  return res.json({ event: { ...toRorkEvent(updated), isRsvp: Boolean(req.body?.isRsvp) } });
+});
+
+apiRouter.get("/events/:id", async (req: Request, res: Response) => {
+  const dbEvent = await withDatabase(async (db) => {
+    const event = await db.event.findUnique({
+      where: { id: req.params.id },
+      include: { _count: { select: { attendees: true } } }
+    });
+    return event ? dbEventToShared(event) : null;
+  });
+
+  if (dbEvent) {
+    return res.json({ data: dbEvent });
+  }
+
+  const event = getDemoStore().events.find((item) => item.id === req.params.id);
+  if (!event) {
+    return res.status(404).json({ message: "Event not found" });
+  }
+
+  return res.json({ data: event });
+});
+
+apiRouter.post("/events", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const dbEvent = await withDatabase(async (db) => {
+    const event = await db.event.create({
+      data: {
+        organizerId: authUser?.userId ?? "u1",
+        title: req.body?.title ?? "New event",
+        description: req.body?.description ?? "Event description",
+        category: req.body?.category ?? "Community",
+        city: req.body?.city ?? "Oslo",
+        country: req.body?.country ?? "Norway",
+        language: req.body?.language ?? "english",
+        coverImageUrl: req.body?.coverImageUrl ?? null,
+        startsAt: req.body?.startsAt ? new Date(req.body.startsAt) : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        status: "PUBLISHED"
+      },
+      include: { _count: { select: { attendees: true } } }
+    });
+    return dbEventToShared(event);
+  });
+
+  if (dbEvent) {
+    return res.status(201).json({ data: dbEvent });
+  }
+
+  const createdEvent = mutateDemoStore((store) => {
+    const item = {
+      id: `e-new-${Date.now()}`,
+      organizerId: "u1",
+      title: req.body?.title ?? "New event",
+      description: req.body?.description ?? "Event description",
+      category: req.body?.category ?? "Community",
+      city: req.body?.city ?? "Oslo",
+      country: req.body?.country ?? "Norway",
+      language: req.body?.language ?? "english",
+      dateLabel: "Coming soon",
+      attendees: 1,
+      coverImage: store.events[0]?.coverImage ?? "",
+      status: "published" as const
+    };
+    store.events.unshift(item);
+    return item;
+  });
+  createNotification({
+    type: "event",
+    entityType: "event",
+    entityId: createdEvent.id,
+    title: "Event published",
+    body: createdEvent.title,
+    userId: "u1"
+  });
+
+  res.status(201).json({
+    data: createdEvent
+  });
+});
+
+apiRouter.get("/saved", async (req: Request, res: Response) => {
+  const userId = typeof req.query.userId === "string" ? req.query.userId : "u1";
+
+  const dbSaved = await withDatabase(async (db) => {
+    const items = await db.savedItem.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" }
+    });
+    return items.map((item) => ({
+      ...dbSavedItemToShared(item),
+      ...resolveEntityPreview(item.entityType.toLowerCase(), item.entityId)
+    }));
+  });
+
+  if (dbSaved) {
+    return res.json({ data: dbSaved });
+  }
+
+  return res.json({
+    data: getDemoStore().savedItems
+      .filter((item) => item.userId === userId)
+      .map((item) => ({
+        ...item,
+        ...resolveEntityPreview(item.entityType, item.entityId)
+      }))
+  });
+});
+
+apiRouter.post("/saved", async (req: Request, res: Response) => {
+  const userId = normalizeUserId(req.body?.userId);
+  const entityType = req.body?.entityType ?? "event";
+  const entityId = req.body?.entityId ?? "e1";
+
+  const dbResult = await withDatabase(async (db) => {
+    const dbType = toDbSavedItemType(entityType);
+    if (!dbType) {
+      return null;
+    }
+
+    const existing = await db.savedItem.findFirst({
+      where: { userId, entityType: dbType, entityId }
+    });
+
+    if (existing) {
+      await db.savedItem.delete({ where: { id: existing.id } });
+      return {
+        statusCode: 200,
+        data: {
+          ...dbSavedItemToShared(existing),
+          removed: true
+        }
+      };
+    }
+
+    const created = await db.savedItem.create({
+      data: { userId, entityType: dbType, entityId }
+    });
+
+    return {
+      statusCode: 201,
+      data: dbSavedItemToShared(created)
+    };
+  });
+
+  if (dbResult) {
+    return res.status(dbResult.statusCode).json({ data: dbResult.data });
+  }
+
+  const result = mutateDemoStore((store) => {
+    const existingIndex = store.savedItems.findIndex((item) => item.userId === userId && item.entityType === entityType && item.entityId === entityId);
+
+    if (existingIndex >= 0) {
+      const [removed] = store.savedItems.splice(existingIndex, 1);
+      return {
+        statusCode: 200,
+        data: {
+          ...removed,
+          removed: true
+        }
+      };
+    }
+
+    const createdSavedItem = {
+      id: `saved-new-${Date.now()}`,
+      userId,
+      entityType,
+      entityId,
+      createdAt: nowIso()
+    };
+    store.savedItems.unshift(createdSavedItem);
+
+    return {
+      statusCode: 201,
+      data: createdSavedItem
+    };
+  });
+
+  res.status(result.statusCode).json({ data: result.data });
+});
+
+apiRouter.get("/notifications", async (req: Request, res: Response) => {
+  const userId = typeof req.query.userId === "string" ? req.query.userId : "u1";
+
+  const dbNotifications = await withDatabase(async (db) => {
+    const notifications = await db.notification.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" }
+    });
+    return notifications.map(dbNotificationToShared);
+  });
+
+  if (dbNotifications) {
+    return res.json({ data: dbNotifications });
+  }
+
+  return res.json({
+    data: getDemoStore().notifications
+      .filter((item) => item.userId === userId)
+      .map((item) => ({
+        ...item,
+        ...resolveEntityPreview(item.entityType, item.entityId)
+      }))
+  });
+});
+
+apiRouter.post("/reports", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const dbReport = await withDatabase(async (db) => {
+    const report = await db.report.create({
+      data: {
+        reporterId: authUser?.userId ?? req.body?.reporterId ?? "u1",
+        entityType: req.body?.entityType ?? "post",
+        entityId: req.body?.entityId ?? "p1",
+        reason: req.body?.reason ?? "unsafe-content",
+        status: "open"
+      }
+    });
+    return report;
+  });
+
+  if (dbReport) {
+    return res.status(201).json({ data: dbReport });
+  }
+
+  const createdReport = mutateDemoStore((store) => {
+    const item = {
+      id: `r-new-${Date.now()}`,
+      reporterId: req.body?.reporterId ?? "u1",
+      entityType: req.body?.entityType ?? "post",
+      entityId: req.body?.entityId ?? "p1",
+      reason: req.body?.reason ?? "unsafe-content",
+      status: "open" as const
+    };
+    store.reports.unshift(item);
+    return item;
+  });
+
+  res.status(201).json({ data: createdReport });
+});
+
+apiRouter.get("/reports", async (_req: Request, res: Response) => {
+  const dbReports = await withDatabase((db) => db.report.findMany({ orderBy: { createdAt: "desc" } }));
+
+  if (dbReports) {
+    return res.json({ data: dbReports });
+  }
+
+  return res.json({ data: getDemoStore().reports });
+});
+
+apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
+  const dbUser = await withDatabase(async (db) => {
+    const existing = await db.user.findFirst({
+      where: { OR: [{ id: req.params.id }, { id: `u${req.params.id}` }] },
+      include: { profile: true, settings: true }
+    });
+
+    if (!existing) {
+      return null;
+    }
+
+    if (req.body?.action === "verify" || req.body?.action === "suspend") {
+      return db.user.update({
+        where: { id: existing.id },
+        data: {
+          profile: {
+            upsert: {
+              create: { isVerified: req.body?.action === "verify" },
+              update: { isVerified: req.body?.action === "verify" }
+            }
+          }
+        },
+        include: { profile: true, settings: true }
+      });
+    }
+
+    if (req.body?.action === "role" && typeof req.body?.role === "string") {
+      const role = req.body.role.toUpperCase();
+      return db.user.update({
+        where: { id: existing.id },
+        data: {
+          role: role === "ADMIN" || role === "BUSINESS" || role === "ORGANIZATION" ? role : "MEMBER"
+        },
+        include: { profile: true, settings: true }
+      });
+    }
+
+    return existing;
+  });
+
+  if (dbUser) {
+    return res.json({ user: toRorkProfile(dbUserToSharedProfile(dbUser), 0) });
+  }
+
+  const updated = mutateDemoStore((store) => {
+    const profile = store.profiles.find((item) => item.id === req.params.id || item.id === `u${req.params.id}`);
+    if (!profile) return null;
+    if (req.body?.action === "verify") profile.verified = true;
+    if (req.body?.action === "suspend") profile.verified = false;
+    return profile;
+  });
+
+  if (!updated) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  return res.json({ user: toRorkProfile(updated, 0) });
+});
+
+apiRouter.patch("/admin/moderation/:id", async (req: Request, res: Response) => {
+  const dbReport = await withDatabase(async (db) => {
+    const report = await db.report.findUnique({ where: { id: req.params.id } });
+    if (!report) {
+      return null;
+    }
+
+    return db.report.update({
+      where: { id: req.params.id },
+      data: { status: req.body?.action === "review" ? "reviewing" : "resolved" }
+    });
+  });
+
+  if (dbReport) {
+    return res.json({
+      item: {
+        id: dbReport.id,
+        category: dbReport.entityType,
+        title: dbReport.reason,
+        target: dbReport.entityId,
+        reason: dbReport.reason,
+        reportedBy: dbReport.reporterId,
+        reportedAt: dbReport.createdAt.toISOString(),
+        severity: "medium",
+        status: dbReport.status
+      }
+    });
+  }
+
+  const updated = mutateDemoStore((store) => {
+    const report = store.reports.find((item) => item.id === req.params.id);
+    if (!report) return null;
+    report.status = req.body?.action === "dismiss" ? "resolved" : "resolved";
+    return report;
+  });
+
+  if (!updated) {
+    return res.status(404).json({ message: "Moderation item not found" });
+  }
+
+  return res.json({
+    item: {
+      id: updated.id,
+      category: updated.entityType,
+      title: updated.reason,
+      target: updated.entityId,
+      reason: updated.reason,
+      reportedBy: updated.reporterId,
+      reportedAt: nowIso(),
+      severity: "medium",
+      status: updated.status
+    }
+  });
+});
+
+apiRouter.patch("/admin/events/:id", async (req: Request, res: Response) => {
+  const dbEvent = await withDatabase(async (db) => {
+    const event = await db.event.findUnique({ where: { id: req.params.id } });
+    if (!event) {
+      return null;
+    }
+
+    const updated = await db.event.update({
+      where: { id: req.params.id },
+      data: { status: req.body?.action === "hide" ? "HIDDEN" : "PUBLISHED" },
+      include: { _count: { select: { attendees: true } } }
+    });
+    return dbEventToShared(updated);
+  });
+
+  if (dbEvent) {
+    return res.json({ event: toRorkEvent(dbEvent) });
+  }
+
+  const updated = mutateDemoStore((store) => {
+    const event = store.events.find((item) => item.id === req.params.id);
+    if (!event) return null;
+    event.status = req.body?.action === "hide" ? "hidden" : "published";
+    return event;
+  });
+
+  if (!updated) {
+    return res.status(404).json({ message: "Event not found" });
+  }
+
+  return res.json({ event: toRorkEvent(updated) });
+});
+
+apiRouter.post("/demo/reset", (_req: Request, res: Response) => {
+  const store = resetDemoStore();
+  res.status(200).json({
+    data: {
+      reset: true,
+      counts: {
+        profiles: store.profiles.length,
+        feedPosts: store.feedPosts.length,
+        questions: store.questions.length,
+        services: store.services.length,
+        events: store.events.length,
+        notifications: store.notifications.length
+      }
+    }
+  });
+});
+
+apiRouter.get("/demo/summary", (_req: Request, res: Response) => {
+  const store = getDemoStore();
+  res.status(200).json({
+    data: {
+      counts: {
+        profiles: store.profiles.length,
+        feedPosts: store.feedPosts.length,
+        postComments: store.postComments.length,
+        questions: store.questions.length,
+        answers: store.answers.length,
+        services: store.services.length,
+        events: store.events.length,
+        savedItems: store.savedItems.length,
+        notifications: store.notifications.length,
+        reports: store.reports.length
+      }
+    }
+  });
+});
+
+apiRouter.get("/demo/inspector", (_req: Request, res: Response) => {
+  const store = getDemoStore();
+
+  res.status(200).json({
+    data: {
+      feedPosts: store.feedPosts.slice(0, 6),
+      questions: store.questions.slice(0, 6),
+      events: store.events.slice(0, 6),
+      services: store.services.slice(0, 6),
+      notifications: store.notifications.slice(0, 8),
+      savedItems: store.savedItems.slice(0, 8)
+    }
+  });
+});
+
+apiRouter.post("/demo/preset", (req: Request, res: Response) => {
+  const scenario = req.body?.scenario;
+
+  if (
+    scenario !== "fresh-user" &&
+    scenario !== "busy-community" &&
+    scenario !== "events-heavy" &&
+    scenario !== "services-heavy"
+  ) {
+    return res.status(400).json({ message: "Unsupported demo preset" });
+  }
+
+  const store = applyDemoPresetToStore(scenario);
+
+  return res.status(200).json({
+    data: {
+      scenario,
+      counts: {
+        profiles: store.profiles.length,
+        feedPosts: store.feedPosts.length,
+        postComments: store.postComments.length,
+        questions: store.questions.length,
+        answers: store.answers.length,
+        services: store.services.length,
+        events: store.events.length,
+        savedItems: store.savedItems.length,
+        notifications: store.notifications.length,
+        reports: store.reports.length
+      }
+    }
+  });
+});
+
+apiRouter.post("/moderation/check-text", (req: Request, res: Response) => {
+  const text = String(req.body?.text ?? "");
+  const flagged = /(hate|violence)/i.test(text);
+
+  res.json({
+    data: {
+      flagged,
+      category: flagged ? "unsafe-language" : "clean",
+      confidence: flagged ? 0.93 : 0.04
+    }
+  });
+});

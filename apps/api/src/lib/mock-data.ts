@@ -1,0 +1,288 @@
+import type { Answer, Event, FeedPost, NotificationItem, PostComment, Profile, Question, Report, SavedItem, Service } from "@kurdconnect/shared";
+
+export type DemoStore = {
+  profiles: Profile[];
+  feedPosts: FeedPost[];
+  postComments: PostComment[];
+  questions: Question[];
+  answers: Answer[];
+  services: Service[];
+  events: Event[];
+  savedItems: SavedItem[];
+  notifications: NotificationItem[];
+  reports: Report[];
+};
+
+export const initialProfiles: Profile[] = [
+  {
+    id: "u1",
+    name: "Roshna Amin",
+    city: "Oslo",
+    country: "Norway",
+    origin: "Sulaymaniyah",
+    languages: ["sorani", "norwegian", "english"],
+    bio: "Building warmer Kurdish community spaces in Oslo through events, food, and practical support.",
+    interests: ["Culture", "Events", "Language", "Community"],
+    role: "member",
+    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80",
+    verified: true
+  },
+  {
+    id: "u2",
+    name: "Azad Karim",
+    city: "Stockholm",
+    country: "Sweden",
+    origin: "Duhok",
+    languages: ["kurmanji", "swedish", "english"],
+    bio: "Helping organize Kurdish business and culture events across Stockholm.",
+    interests: ["Business", "Events", "Community"],
+    role: "member",
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
+    verified: true
+  },
+  {
+    id: "u3",
+    name: "Rojin Collective",
+    city: "Stockholm",
+    country: "Sweden",
+    origin: "Diaspora",
+    languages: ["kurmanji", "english"],
+    bio: "Verified Kurdish cultural organization spotlighting public gatherings, film, and language nights.",
+    interests: ["Culture", "Events", "Art"],
+    role: "organization",
+    avatar: "https://images.unsplash.com/photo-1515169067868-5387ec356754?auto=format&fit=crop&w=800&q=80",
+    verified: true
+  }
+];
+
+export const initialFeedPosts: FeedPost[] = [
+  {
+    id: "p1",
+    authorId: "u2",
+    caption: "Organizing a Newroz celebration in Stockholm this March. Everyone is welcome. Bring your families.",
+    mediaUrl: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=80",
+    likes: 128,
+    comments: 32,
+    createdAt: "2026-03-29T18:40:00.000Z",
+    type: "image",
+    city: "Stockholm",
+    country: "Sweden",
+    language: "kurmanji"
+  },
+  {
+    id: "p2",
+    authorId: "u3",
+    caption: "Language night this Friday: Sorani conversation tables and a short Kurdish film screening.",
+    likes: 84,
+    comments: 14,
+    createdAt: "2026-03-30T09:20:00.000Z",
+    type: "status",
+    city: "Stockholm",
+    country: "Sweden",
+    language: "english"
+  }
+];
+
+export const initialPostComments: PostComment[] = [
+  {
+    id: "pc1",
+    postId: "p1",
+    authorId: "u1",
+    body: "This looks beautiful. Please share the final program when it is ready.",
+    likes: 16,
+    createdAt: "2026-03-29T19:10:00.000Z",
+    status: "published"
+  },
+  {
+    id: "pc2",
+    postId: "p1",
+    authorId: "u3",
+    body: "We can help spread this through our cultural calendar as well.",
+    likes: 9,
+    createdAt: "2026-03-29T19:22:00.000Z",
+    status: "published"
+  },
+  {
+    id: "pc3",
+    postId: "p2",
+    authorId: "u2",
+    body: "Love this format. Language nights always bring in a good mix of new and familiar faces.",
+    likes: 7,
+    createdAt: "2026-03-30T10:00:00.000Z",
+    status: "published"
+  }
+];
+
+export const initialQuestions: Question[] = [
+  {
+    id: "q1",
+    authorId: "u1",
+    title: "Best Kurdish restaurants in Oslo?",
+    body: "Just moved to Oslo and looking for authentic Kurdish food. Any recommendations near Gronland or Toyen?",
+    category: "Housing",
+    city: "Oslo",
+    country: "Norway",
+    language: "english",
+    answersCount: 18,
+    createdAt: "2026-03-31T09:20:00.000Z",
+    status: "published"
+  },
+  {
+    id: "q2",
+    authorId: "u2",
+    title: "Any Kurdish founders in Stockholm looking to network?",
+    body: "Planning a small breakfast next month for Kurdish builders and freelancers.",
+    category: "Business",
+    city: "Stockholm",
+    country: "Sweden",
+    language: "english",
+    answersCount: 9,
+    createdAt: "2026-03-31T08:00:00.000Z",
+    status: "published"
+  }
+];
+
+export const initialAnswers: Answer[] = [
+  {
+    id: "a1",
+    questionId: "q1",
+    authorId: "u2",
+    body: "Check the Kurdish spots around Gronland first. The smaller family-run places there usually have the best rice dishes and stews.",
+    likes: 22,
+    createdAt: "2026-03-31T10:40:00.000Z",
+    isBestAnswer: true,
+    status: "published"
+  },
+  {
+    id: "a2",
+    questionId: "q1",
+    authorId: "u3",
+    body: "If you want something more social, try a place that also hosts community dinners. Those often have the warmest atmosphere for newcomers.",
+    likes: 11,
+    createdAt: "2026-03-31T11:05:00.000Z",
+    status: "published"
+  },
+  {
+    id: "a3",
+    questionId: "q2",
+    authorId: "u1",
+    body: "A breakfast format is a strong idea. If you set the date early, I think you will get a good mix of freelancers and founders.",
+    likes: 8,
+    createdAt: "2026-03-31T09:30:00.000Z",
+    status: "published"
+  }
+];
+
+export const initialServices: Service[] = [
+  {
+    id: "s1",
+    ownerId: "u3",
+    name: "Kurdish-Norwegian Translation",
+    category: "Translator",
+    description: "Certified translator for official documents, legal papers, and family immigration forms.",
+    city: "Oslo",
+    country: "Norway",
+    language: "norwegian",
+    rating: 4.9,
+    reviews: 47,
+    verified: true,
+    status: "published"
+  },
+  {
+    id: "s2",
+    name: "Amed Barber Studio",
+    category: "Barber",
+    description: "Premium Kurdish barber with classic and modern cuts near the city center.",
+    city: "Stockholm",
+    country: "Sweden",
+    language: "swedish",
+    rating: 4.8,
+    reviews: 123,
+    status: "published"
+  }
+];
+
+export const initialEvents: Event[] = [
+  {
+    id: "e1",
+    organizerId: "u3",
+    title: "Newroz Festival 2026",
+    description: "A full evening of music, dance, family activities, and Kurdish food stands.",
+    category: "Culture",
+    city: "Oslo",
+    country: "Norway",
+    language: "norwegian",
+    dateLabel: "21 March",
+    attendees: 342,
+    coverImage: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1200&q=80",
+    status: "published"
+  },
+  {
+    id: "e2",
+    organizerId: "u2",
+    title: "Business Networking Night",
+    description: "An evening for Kurdish founders, creatives, and professionals in Stockholm.",
+    category: "Business",
+    city: "Stockholm",
+    country: "Sweden",
+    language: "english",
+    dateLabel: "05 April",
+    attendees: 56,
+    coverImage: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80",
+    status: "published"
+  }
+];
+
+export const initialSavedItems: SavedItem[] = [
+  { id: "save-1", userId: "u1", entityType: "event", entityId: "e1", createdAt: "2026-03-31T10:00:00.000Z" },
+  { id: "save-2", userId: "u1", entityType: "service", entityId: "s1", createdAt: "2026-03-31T10:10:00.000Z" }
+];
+
+export const initialNotifications: NotificationItem[] = [
+  {
+    id: "n1",
+    userId: "u1",
+    type: "answer",
+    entityType: "question",
+    entityId: "q1",
+    title: "Sara answered your question",
+    body: "A new answer was added to your Oslo restaurant question.",
+    createdAt: "2026-03-31T11:20:00.000Z",
+    read: false
+  },
+  {
+    id: "n2",
+    userId: "u1",
+    type: "event",
+    entityType: "event",
+    entityId: "e1",
+    title: "Newroz Festival is trending near you",
+    body: "The Oslo community is saving this event quickly.",
+    createdAt: "2026-03-31T13:00:00.000Z",
+    read: true
+  }
+];
+
+export const initialReports: Report[] = [
+  {
+    id: "r1",
+    reporterId: "u1",
+    entityType: "profile",
+    entityId: "u2",
+    reason: "spam",
+    status: "open"
+  }
+];
+
+export const initialDemoStore: DemoStore = {
+  profiles: initialProfiles,
+  feedPosts: initialFeedPosts,
+  postComments: initialPostComments,
+  questions: initialQuestions,
+  answers: initialAnswers,
+  services: initialServices,
+  events: initialEvents,
+  savedItems: initialSavedItems,
+  notifications: initialNotifications,
+  reports: initialReports
+};
