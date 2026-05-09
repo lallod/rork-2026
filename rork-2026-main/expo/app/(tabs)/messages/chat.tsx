@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
-  View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ScrollView, Alert,
+  View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ScrollView,
 } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
@@ -103,6 +103,7 @@ export default function ChatScreen() {
   const sharedId = Array.isArray(sharedServiceId) ? sharedServiceId[0] : sharedServiceId;
   const sharedImage = Array.isArray(sharedServiceImage) ? sharedServiceImage[0] : sharedServiceImage;
   const [inputText, setInputText] = useState(initialDraft ?? "");
+  const [chatNotice, setChatNotice] = useState<string | null>(null);
   const [isTyping] = useState(true);
   const flatListRef = useRef<FlatList>(null);
   const sendScale = useRef(new Animated.Value(1)).current;
@@ -123,8 +124,6 @@ export default function ChatScreen() {
       Animated.timing(sendScale, { toValue: 0.8, duration: 60, useNativeDriver: true }),
       Animated.timing(sendScale, { toValue: 1, duration: 60, useNativeDriver: true }),
     ]).start();
-    console.log("Send message:", inputText);
-
     if (dataSourceMode === "live") {
       try {
         await sendLiveMessage({
@@ -140,6 +139,11 @@ export default function ChatScreen() {
 
     setInputText("");
   }, [dataSourceMode, inputText, resolvedUserId, sendScale, sharedId]);
+
+  const showChatNotice = useCallback((message: string) => {
+    setChatNotice(message);
+    setTimeout(() => setChatNotice(null), 1800);
+  }, []);
 
   const renderMessage = useCallback(({ item, index }: { item: ChatMessage; index: number }) => {
     const isMe = item.senderId === "me";
@@ -198,7 +202,7 @@ export default function ChatScreen() {
               { Icon: Video, label: "Video call" },
               { Icon: MoreVertical, label: "More options" },
             ].map(({ Icon, label }) => (
-              <TouchableOpacity key={label} style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => Alert.alert(label, "This chat action is ready for native/backend integration.")}>
+              <TouchableOpacity key={label} style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel={label} onPress={() => showChatNotice(`${label} requested`)}>
                 <Icon size={17} color={colors.primary} />
               </TouchableOpacity>
             ))}
@@ -212,12 +216,17 @@ export default function ChatScreen() {
       <View style={[styles.safetyBanner, { backgroundColor: colors.info + "0D" }]}>
         <Shield size={13} color={colors.info} />
         <Text style={[styles.safetyText, { color: colors.info }]}>Never share personal info early. Report anything suspicious.</Text>
-        <TouchableOpacity style={[styles.translateBtn, { backgroundColor: colors.accent + "14" }]} activeOpacity={0.7} onPress={() => Alert.alert("Translate", "Message translation will be available when localization services are connected.")}>
+        <TouchableOpacity style={[styles.translateBtn, { backgroundColor: colors.accent + "14" }]} activeOpacity={0.7} accessibilityLabel="Translate chat" onPress={() => showChatNotice("Translation preview enabled")}>
           <Languages size={14} color={colors.accent} />
         </TouchableOpacity>
       </View>
 
       {sharedName ? <SharedServiceBanner name={sharedName} image={sharedImage} /> : null}
+      {chatNotice && (
+        <View style={[styles.chatNotice, { backgroundColor: colors.primary }]}>
+          <Text style={[styles.chatNoticeText, { color: colors.primaryButtonText }]}>{chatNotice}</Text>
+        </View>
+      )}
 
       {profile && (
         <View style={[styles.sharedInterestsBar, { borderBottomColor: colors.border }]}>
@@ -240,7 +249,7 @@ export default function ChatScreen() {
 
         <View style={[styles.composerContainer, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
           <View style={styles.composerRow}>
-            <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6} onPress={() => Alert.alert("Add image", "Image attachments will be connected with media upload.")}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
+            <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6} accessibilityLabel="Attach image" onPress={() => showChatNotice("Image attachment added to draft")}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
             <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6} onPress={() => setInputText((text: string) => text || "I found something you might like.")}><Gift size={19} color={colors.warning} /></TouchableOpacity>
             <View style={[styles.inputWrapper, { backgroundColor: colors.card }]}>
               <TextInput style={[styles.textInput, { color: colors.foreground }]} placeholder="Type a message..." placeholderTextColor={colors.mutedForeground} value={inputText} onChangeText={setInputText} multiline maxLength={2000} />
@@ -253,7 +262,7 @@ export default function ChatScreen() {
                 </TouchableOpacity>
               </Animated.View>
             ) : (
-              <TouchableOpacity style={[styles.micButton, { backgroundColor: colors.card }]} activeOpacity={0.7} onPress={() => Alert.alert("Voice message", "Voice recording will be connected on native builds.")}>
+              <TouchableOpacity style={[styles.micButton, { backgroundColor: colors.card }]} activeOpacity={0.7} accessibilityLabel="Record voice message" onPress={() => showChatNotice("Voice message preview started")}>
                 <Mic size={19} color={colors.primary} />
               </TouchableOpacity>
             )}
@@ -278,6 +287,8 @@ const styles = StyleSheet.create({
   safetyBanner: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 16, marginTop: 2, marginBottom: 4, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
   safetyText: { fontSize: 11, flex: 1, fontWeight: "500" as const },
   translateBtn: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center" },
+  chatNotice: { alignSelf: "center", borderRadius: 16, paddingHorizontal: 12, paddingVertical: 7, marginBottom: 5 },
+  chatNoticeText: { fontSize: 12, fontWeight: "900" as const },
   chatArea: { flex: 1 },
   messagesList: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 8 },
   dateSeparator: { flexDirection: "row", alignItems: "center", marginVertical: 14, paddingHorizontal: 8 },

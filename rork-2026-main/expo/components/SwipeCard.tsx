@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback } from "react";
 import { View, Text, StyleSheet, Dimensions, TouchableOpacity } from "react-native";
 import { Image } from "expo-image";
 import { MapPin, BadgeCheck, Crown, Sparkles, Briefcase, ChevronUp } from "lucide-react-native";
@@ -38,11 +38,6 @@ export default React.memo(function SwipeCard({ profile, isTop = false }: SwipeCa
   const badgeBgOnline = colors.isDark ? "rgba(74,158,110,0.22)" : "rgba(39,174,96,0.18)";
   const badgeBgCompat = colors.isDark ? "rgba(232,168,124,0.22)" : "rgba(214,133,198,0.2)";
   const chipBg = colors.isDark ? "rgba(232,168,124,0.22)" : "rgba(214,133,198,0.2)";
-
-
-  useEffect(() => {
-    console.log("[SwipeCard] render", { profileId: profile.id, isTop, activePhotoIdx });
-  }, [activePhotoIdx, isTop, profile.id]);
 
   return (
     <View style={[styles.card, { backgroundColor: colors.card }, !isTop && styles.cardBehind]} testID={`swipe-card-${profile.id}`}>

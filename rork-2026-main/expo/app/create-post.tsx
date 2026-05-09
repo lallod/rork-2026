@@ -19,8 +19,19 @@ const VISIBILITY_OPTIONS = [
   { label: "Private", icon: Lock, desc: "Only you" },
 ];
 const MOODS = [
-  { emoji: "😊", label: "Happy" }, { emoji: "🎉", label: "Celebrating" }, { emoji: "❤️", label: "Loved" }, { emoji: "🔥", label: "Fired Up" },
-  { emoji: "🎵", label: "Musical" }, { emoji: "📸", label: "Creative" }, { emoji: "✈️", label: "Traveling" }, { emoji: "🍽️", label: "Foodie" },
+  { emoji: "\uD83D\uDE0A", label: "Happy" },
+  { emoji: "\uD83C\uDF89", label: "Celebrating" },
+  { emoji: "\u2764\uFE0F", label: "Loved" },
+  { emoji: "\uD83D\uDD25", label: "Fired Up" },
+  { emoji: "\uD83C\uDFB5", label: "Musical" },
+  { emoji: "\uD83D\uDCF8", label: "Creative" },
+  { emoji: "\u2708\uFE0F", label: "Traveling" },
+  { emoji: "\uD83C\uDF7D\uFE0F", label: "Foodie" },
+];
+const SAMPLE_MEDIA = [
+  "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=900&h=700&fit=crop",
+  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900&h=700&fit=crop",
+  "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&h=700&fit=crop",
 ];
 const WEB_TEXT_INPUT_STYLE = Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : undefined;
 
@@ -35,13 +46,50 @@ export default function CreatePostScreen() {
   const [showTagSuggestions, setShowTagSuggestions] = useState(false);
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [showMoods, setShowMoods] = useState(false);
+  const [mediaAttachments, setMediaAttachments] = useState<string[]>([]);
+  const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
 
-  const toggleTag = useCallback((tag: string) => { setSelectedTags((prev) => prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]); }, []);
-  const cycleVisibility = useCallback(() => { const next = (visibilityIdx + 1) % VISIBILITY_OPTIONS.length; setVisibilityIdx(next); setVisibility(VISIBILITY_OPTIONS[next].label); }, [visibilityIdx]);
+  const toggleTag = useCallback((tag: string) => {
+    setSelectedTags((prev) => prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag]);
+  }, []);
+
+  const cycleVisibility = useCallback(() => {
+    const next = (visibilityIdx + 1) % VISIBILITY_OPTIONS.length;
+    setVisibilityIdx(next);
+    setVisibility(VISIBILITY_OPTIONS[next].label);
+  }, [visibilityIdx]);
+
+  const addMedia = useCallback(() => {
+    setMediaAttachments((prev) => {
+      const nextMedia = SAMPLE_MEDIA.find((item) => !prev.includes(item));
+      return nextMedia ? [...prev, nextMedia] : prev;
+    });
+  }, []);
+
+  const toggleLocation = useCallback(() => {
+    setSelectedLocation((prev) => prev ? null : currentUser.location);
+  }, [currentUser.location]);
+
+  const applyAiDraft = useCallback(() => {
+    const firstName = currentUser.name.split(" ")[0];
+    setContent((prev) => prev.trim() ? prev : `A small update from ${firstName}: grateful for good people, good conversations and moments worth sharing.`);
+    setSelectedTags((prev) => Array.from(new Set([...prev, "Kurdistan", "Culture"])));
+  }, [currentUser.name]);
+
   const handlePost = useCallback(async () => {
-    if (!content.trim()) { Alert.alert("Empty Post", "Write something before posting."); return; }
-    const payload = { content: content.trim(), tags: selectedTags, visibility, mood: selectedMood };
-    console.log("Creating post:", payload);
+    if (!content.trim()) {
+      Alert.alert("Empty Post", "Write something before posting.");
+      return;
+    }
+
+    const payload = {
+      content: content.trim(),
+      tags: selectedTags,
+      visibility,
+      mood: selectedMood,
+      media: mediaAttachments,
+      location: selectedLocation,
+    };
 
     if (dataSourceMode === "live") {
       try {
@@ -54,11 +102,12 @@ export default function CreatePostScreen() {
     }
 
     Alert.alert("Posted!", "Your post has been shared.", [{ text: "OK", onPress: () => router.back() }]);
-  }, [content, dataSourceMode, selectedTags, visibility, selectedMood]);
+  }, [content, dataSourceMode, mediaAttachments, selectedLocation, selectedMood, selectedTags, visibility]);
 
   const charCount = content.length;
   const maxChars = 500;
   const VisIcon = VISIBILITY_OPTIONS[visibilityIdx].icon;
+  const selectedMoodEmoji = MOODS.find((mood) => mood.label === selectedMood)?.emoji;
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -86,8 +135,14 @@ export default function CreatePostScreen() {
                   </TouchableOpacity>
                   {selectedMood && (
                     <View style={[styles.moodBadge, { backgroundColor: colors.warning + "18" }]}>
-                      <Text style={styles.moodBadgeEmoji}>{selectedMood.slice(0, 1)}</Text>
+                      <Text style={styles.moodBadgeEmoji}>{selectedMoodEmoji}</Text>
                       <Text style={[styles.moodBadgeText, { color: colors.warning }]}>{selectedMood}</Text>
+                    </View>
+                  )}
+                  {selectedLocation && (
+                    <View style={[styles.moodBadge, { backgroundColor: colors.success + "18" }]}>
+                      <MapPin size={11} color={colors.success} />
+                      <Text style={[styles.moodBadgeText, { color: colors.success }]}>{selectedLocation}</Text>
                     </View>
                   )}
                 </View>
@@ -115,14 +170,26 @@ export default function CreatePostScreen() {
           )}
 
           <View style={styles.mediaPreviewArea}>
-            <TouchableOpacity style={[styles.addMediaCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => Alert.alert("Media picker", "Photo/video upload will be connected for native builds.")}>
+            {mediaAttachments.length > 0 && (
+              <View style={styles.mediaGrid}>
+                {mediaAttachments.map((media) => (
+                  <View key={media} style={[styles.mediaTile, { backgroundColor: colors.secondary }]}>
+                    <Image source={{ uri: media }} style={styles.mediaTileImage} contentFit="cover" />
+                    <TouchableOpacity style={styles.mediaRemove} activeOpacity={0.7} onPress={() => setMediaAttachments((prev) => prev.filter((item) => item !== media))}>
+                      <X size={12} color="#FFFFFF" />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+            )}
+            <TouchableOpacity style={[styles.addMediaCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }, mediaAttachments.length >= SAMPLE_MEDIA.length && { opacity: 0.45 }]} activeOpacity={0.7} onPress={addMedia} disabled={mediaAttachments.length >= SAMPLE_MEDIA.length}>
               <View style={styles.addMediaIconRow}>
                 <View style={[styles.addMediaIconCircle, { backgroundColor: colors.primary + "18" }]}><Camera size={20} color={colors.primary} /></View>
                 <View style={[styles.addMediaIconCircle, { backgroundColor: colors.info + "18" }]}><Video size={20} color={colors.info} /></View>
                 <View style={[styles.addMediaIconCircle, { backgroundColor: colors.success + "18" }]}><ImagePlus size={20} color={colors.success} /></View>
               </View>
               <Text style={[styles.addMediaText, { color: colors.foreground }]}>Add photos or videos</Text>
-              <Text style={[styles.addMediaHint, { color: colors.mutedForeground }]}>Tap to browse your gallery</Text>
+              <Text style={[styles.addMediaHint, { color: colors.mutedForeground }]}>Preview media before posting</Text>
             </TouchableOpacity>
           </View>
 
@@ -151,7 +218,7 @@ export default function CreatePostScreen() {
               <View style={styles.moodGrid}>
                 {MOODS.map((mood) => (
                   <TouchableOpacity key={mood.label} style={[styles.moodChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedMood === mood.label && { backgroundColor: colors.warning + "1F", borderColor: colors.warning + "4D" }]} onPress={() => setSelectedMood(selectedMood === mood.label ? null : mood.label)} activeOpacity={0.7}>
-                    <Text style={styles.moodEmoji}>{mood.label.slice(0, 1)}</Text>
+                    <Text style={styles.moodEmoji}>{mood.emoji}</Text>
                     <Text style={[styles.moodLabel, { color: colors.mutedForeground }, selectedMood === mood.label && { color: colors.warning, fontWeight: "600" as const }]}>{mood.label}</Text>
                   </TouchableOpacity>
                 ))}
@@ -162,11 +229,11 @@ export default function CreatePostScreen() {
 
         <View style={[styles.toolbar, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
           {[
-            { icon: ImagePlus, color: colors.accent, label: "Photo" },
-            { icon: MapPin, color: colors.success, label: "Location" },
+            { icon: ImagePlus, color: colors.accent, label: "Photo", onPress: addMedia },
+            { icon: MapPin, color: colors.success, label: selectedLocation ? "Remove" : "Location", onPress: toggleLocation },
             { icon: Smile, color: colors.warning, label: "Feeling", onPress: () => setShowMoods(true) },
-            { icon: Users, color: colors.info, label: "Tag" },
-            { icon: Sparkles, color: "#A78BFA", label: "AI Write" },
+            { icon: Users, color: colors.info, label: "Tag", onPress: () => setShowTagSuggestions(true) },
+            { icon: Sparkles, color: "#A78BFA", label: "AI Write", onPress: applyAiDraft },
           ].map((item) => (
             <TouchableOpacity key={item.label} style={styles.toolbarItem} activeOpacity={0.7} onPress={item.onPress}>
               <item.icon size={20} color={item.color} /><Text style={[styles.toolbarLabel, { color: colors.mutedForeground }]}>{item.label}</Text>
@@ -189,7 +256,7 @@ const styles = StyleSheet.create({
   avatar: { width: 44, height: 44, borderRadius: 22 },
   userMeta: { flex: 1 },
   userName: { fontSize: 15, fontWeight: "700" as const },
-  metaRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 3 },
+  metaRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 3, flexWrap: "wrap" },
   visibilityPill: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
   visibilityText: { fontSize: 11, fontWeight: "600" as const },
   moodBadge: { flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
@@ -205,6 +272,10 @@ const styles = StyleSheet.create({
   selectedTag: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 5, borderWidth: 1 },
   selectedTagText: { fontSize: 12, fontWeight: "600" as const },
   mediaPreviewArea: { paddingHorizontal: 16, paddingTop: 16 },
+  mediaGrid: { flexDirection: "row", gap: 8, marginBottom: 10 },
+  mediaTile: { flex: 1, aspectRatio: 1, borderRadius: 14, overflow: "hidden" },
+  mediaTileImage: { width: "100%", height: "100%" },
+  mediaRemove: { position: "absolute", top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: "rgba(239,68,68,0.88)", justifyContent: "center", alignItems: "center" },
   addMediaCard: { borderRadius: 16, borderWidth: 1.5, borderStyle: "dashed", paddingVertical: 24, alignItems: "center", gap: 8 },
   addMediaIconRow: { flexDirection: "row", gap: 12, marginBottom: 4 },
   addMediaIconCircle: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },

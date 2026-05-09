@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, Dimensions, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, Dimensions } from "react-native";
 import { Stack } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Crown, Heart, Star, Zap, RotateCcw, Eye, Shield, Check, X } from "lucide-react-native";
@@ -28,6 +28,7 @@ const FEATURES: PlanFeature[] = [
 export default function PremiumScreen() {
   const { colors } = useTheme();
   const [selectedPlan, setSelectedPlan] = useState("premium");
+  const [purchaseStatus, setPurchaseStatus] = useState<"idle" | "checkout" | "active" | "restored">("idle");
   const glowAnim = useRef(new Animated.Value(0)).current;
 
   const PLANS = [
@@ -109,12 +110,20 @@ export default function PremiumScreen() {
           </View>
         </View>
 
-        <TouchableOpacity style={[styles.subscribeButton, { shadowColor: colors.primary }]} activeOpacity={0.7} onPress={() => Alert.alert("Subscription preview", `${selectedPlan === "gold" ? "Gold" : "Premium"} checkout will open when payments are connected.`)}>
+        {purchaseStatus !== "idle" && (
+          <View style={[styles.purchaseStateCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Check size={17} color={colors.success} />
+            <Text style={[styles.purchaseStateText, { color: colors.foreground }]}>
+              {purchaseStatus === "active" ? `${selectedPlan === "gold" ? "Gold" : "Premium"} preview active` : purchaseStatus === "restored" ? "Purchase restored locally" : "Checkout ready"}
+            </Text>
+          </View>
+        )}
+        <TouchableOpacity style={[styles.subscribeButton, { shadowColor: colors.primary }]} activeOpacity={0.7} onPress={() => setPurchaseStatus("active")}>
           <LinearGradient colors={[colors.primary, colors.primary + "CC"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.subscribeGradient}>
             <Crown size={18} color={colors.primaryButtonText} /><Text style={[styles.subscribeText, { color: colors.primaryButtonText }]}>Subscribe Now</Text>
           </LinearGradient>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.restoreBtn} activeOpacity={0.7} onPress={() => Alert.alert("Restore purchase", "App Store / Play Store restore will be connected in native builds.")}><Text style={[styles.restoreText, { color: colors.mutedForeground }]}>Restore Purchase</Text></TouchableOpacity>
+        <TouchableOpacity style={styles.restoreBtn} activeOpacity={0.7} onPress={() => setPurchaseStatus("restored")}><Text style={[styles.restoreText, { color: colors.mutedForeground }]}>Restore Purchase</Text></TouchableOpacity>
         <Text style={[styles.legalText, { color: colors.mutedForeground }]}>Payment will be charged to your account. Subscription automatically renews unless cancelled at least 24 hours before the end of the current period.</Text>
         <View style={styles.bottomSpacer} />
       </ScrollView>
@@ -156,6 +165,8 @@ const styles = StyleSheet.create({
   subscribeText: { fontSize: 16, fontWeight: "700" as const },
   restoreBtn: { alignItems: "center", paddingVertical: 12 },
   restoreText: { fontSize: 13, fontWeight: "500" as const },
+  purchaseStateCard: { marginHorizontal: 16, marginBottom: 12, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  purchaseStateText: { fontSize: 13, fontWeight: "900" as const },
   legalText: { fontSize: 10, lineHeight: 15, textAlign: "center", paddingHorizontal: 24, marginTop: 8 },
   bottomSpacer: { height: 90 },
 });

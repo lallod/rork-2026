@@ -54,7 +54,6 @@ export default function CreateServiceProfileScreen() {
     };
 
     if (dataSourceMode !== "live") {
-      console.log("[CreateServiceProfile] demo save", payload);
       Alert.alert("Preview saved", "This listing is ready for backend storage.", [{ text: "OK", onPress: () => router.back() }]);
       return;
     }

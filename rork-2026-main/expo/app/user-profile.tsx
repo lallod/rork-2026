@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
-  View, Text, StyleSheet, TouchableOpacity, Dimensions, Animated, Platform, Alert,
+  View, Text, StyleSheet, TouchableOpacity, Dimensions, Animated, Platform,
 } from "react-native";
 import { Stack, useLocalSearchParams, router } from "expo-router";
 import { Image } from "expo-image";
@@ -106,6 +106,9 @@ export default function UserProfileScreen() {
   const [activeTab, setActiveTab] = useState<TabKey>("about");
   const [isFollowing, setIsFollowing] = useState(false);
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
+  const [showProfileOptions, setShowProfileOptions] = useState(false);
+  const [isBlocked, setIsBlocked] = useState(false);
+  const [isHiddenFromProfile, setIsHiddenFromProfile] = useState(false);
   const followScale = useRef(new Animated.Value(1)).current;
   const scrollY = useRef(new Animated.Value(0)).current;
   const fadeIn = useRef(new Animated.Value(0)).current;
@@ -143,10 +146,8 @@ export default function UserProfileScreen() {
 
   const handleDatingAction = useCallback((action: "pass" | "superlike" | "like") => {
     if (!canUseSwipeActions) {
-      console.log("[UserProfile] blocked dating action outside swipe source", { action, userId, source });
       return;
     }
-    console.log("[UserProfile] dating action", { action, userId, source });
     void Haptics.impactAsync(
       action === "like" ? Haptics.ImpactFeedbackStyle.Medium :
       action === "superlike" ? Haptics.ImpactFeedbackStyle.Heavy :
@@ -155,7 +156,7 @@ export default function UserProfileScreen() {
     setTimeout(() => {
       router.back();
     }, 300);
-  }, [canUseSwipeActions, source, userId]);
+  }, [canUseSwipeActions]);
 
   const isOwnProfile = profile?.id === 'me';
   const showDatingTab = isOwnProfile || isFromSwipe;
@@ -218,10 +219,35 @@ export default function UserProfileScreen() {
           <ChevronLeft size={24} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={[styles.stickyHeaderName, { color: colors.foreground }]} numberOfLines={1}>{profile.name}</Text>
-        <TouchableOpacity style={styles.headerMoreBtn} activeOpacity={0.7} onPress={() => Alert.alert("Profile options", "Report, block, share and hide controls will be connected here.")}>
+        <TouchableOpacity style={styles.headerMoreBtn} activeOpacity={0.7} accessibilityLabel="Profile options" onPress={() => setShowProfileOptions((value) => !value)}>
           <MoreHorizontal size={22} color={colors.foreground} />
         </TouchableOpacity>
       </Animated.View>
+
+      {showProfileOptions && (
+        <View style={[styles.profileOptionsMenu, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <TouchableOpacity style={styles.profileOptionItem} activeOpacity={0.75} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: profile.id, userName: profile.name, draftMessage: `Check out ${profile.name}'s profile.` } })}>
+            <Text style={[styles.profileOptionText, { color: colors.foreground }]}>Share in chat</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.profileOptionItem} activeOpacity={0.75} onPress={() => setIsHiddenFromProfile((value) => !value)}>
+            <Text style={[styles.profileOptionText, { color: colors.foreground }]}>{isHiddenFromProfile ? "Show profile again" : "Hide this profile"}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.profileOptionItem} activeOpacity={0.75} onPress={() => setIsBlocked((value) => !value)}>
+            <Text style={[styles.profileOptionText, { color: colors.destructive }]}>{isBlocked ? "Unblock user" : "Block user"}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.profileOptionItem} activeOpacity={0.75} onPress={() => router.push({ pathname: "/report", params: { targetType: "profile", targetId: profile.id } })}>
+            <Text style={[styles.profileOptionText, { color: colors.destructive }]}>Report profile</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {(isHiddenFromProfile || isBlocked) && (
+        <View style={[styles.profileStateBanner, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <Text style={[styles.profileStateText, { color: isBlocked ? colors.destructive : colors.foreground }]}>
+            {isBlocked ? "User blocked in this preview" : "Profile hidden in this preview"}
+          </Text>
+        </View>
+      )}
 
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
@@ -723,6 +749,34 @@ const styles = StyleSheet.create({
   headerBackBtn: { padding: 6 },
   stickyHeaderName: { fontSize: 16, fontWeight: "700" as const, flex: 1, textAlign: "center" as const },
   headerMoreBtn: { padding: 6 },
+  profileOptionsMenu: {
+    position: "absolute",
+    top: 58,
+    right: 12,
+    zIndex: 30,
+    width: 190,
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: "hidden",
+  },
+  profileOptionItem: { paddingHorizontal: 14, paddingVertical: 11 },
+  profileOptionText: { fontSize: 13, fontWeight: "800" as const },
+  profileStateBanner: {
+    position: "absolute",
+    top: 112,
+    right: 16,
+    zIndex: 29,
+    borderRadius: 14,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.12,
+    shadowRadius: 14,
+    elevation: 8,
+  },
+  profileStateText: { fontSize: 12, fontWeight: "900" as const },
   heroImage: { width: "100%", height: "100%", position: "absolute" },
   heroGradient: { position: "absolute", bottom: 0, left: 0, right: 0, height: "60%" },
   heroDotsRow: { position: "absolute", top: 10, left: 12, right: 12, flexDirection: "row", gap: 4, zIndex: 6 },

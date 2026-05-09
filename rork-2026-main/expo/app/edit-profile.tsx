@@ -11,6 +11,12 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { updateLiveCurrentUserProfile } from "@/lib/api/profiles";
 
 const ALL_INTERESTS = ["Poetry", "Hiking", "Photography", "Cooking", "Music", "Travel", "Art", "Film", "Dance", "Fitness", "Reading", "Gaming", "Yoga", "Fashion", "History", "Science", "Language", "Culture", "Sports", "Technology"];
+const SAMPLE_PROFILE_PHOTOS = [
+  "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600&h=800&fit=crop&crop=face",
+  "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=600&h=800&fit=crop&crop=face",
+  "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=600&h=800&fit=crop&crop=face",
+  "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=600&h=800&fit=crop&crop=face",
+];
 
 export default function EditProfileScreen() {
   const { colors } = useTheme();
@@ -22,8 +28,18 @@ export default function EditProfileScreen() {
   const [education, setEducation] = useState(currentUser.education);
   const [location, setLocation] = useState(currentUser.location);
   const [interests, setInterests] = useState<string[]>(currentUser.interests);
+  const [photos, setPhotos] = useState<string[]>(currentUser.photos);
 
   const toggleInterest = useCallback((interest: string) => { setInterests((prev) => prev.includes(interest) ? prev.filter((i) => i !== interest) : [...prev, interest]); }, []);
+  const removePhoto = useCallback((photo: string) => {
+    setPhotos((prev) => prev.length <= 1 ? prev : prev.filter((item) => item !== photo));
+  }, []);
+  const addPhoto = useCallback(() => {
+    setPhotos((prev) => {
+      const nextPhoto = SAMPLE_PROFILE_PHOTOS.find((photo) => !prev.includes(photo));
+      return nextPhoto ? [...prev, nextPhoto] : prev;
+    });
+  }, []);
   const handleSave = useCallback(async () => {
     if (!name.trim()) { Alert.alert("Error", "Name is required"); return; }
 
@@ -34,6 +50,8 @@ export default function EditProfileScreen() {
       education: education.trim(),
       location: location.trim(),
       interests,
+      photos,
+      avatar: photos[0] ?? currentUser.avatar,
     };
 
     if (dataSourceMode === "live") {
@@ -50,7 +68,7 @@ export default function EditProfileScreen() {
     }
 
     Alert.alert("Saved", "Your profile has been updated.", [{ text: "OK", onPress: () => router.back() }]);
-  }, [name, bio, occupation, education, location, interests, dataSourceMode, updateCurrentUser]);
+  }, [name, bio, occupation, education, location, interests, photos, currentUser.avatar, dataSourceMode, updateCurrentUser]);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -65,14 +83,14 @@ export default function EditProfileScreen() {
         <View style={styles.photosSection}>
           <Text style={[styles.sectionLabel, { color: colors.foreground }]}>Photos</Text>
           <View style={styles.photosGrid}>
-            {currentUser.photos.map((photo, idx) => (
-              <View key={idx} style={styles.photoWrapper}>
+            {photos.map((photo, idx) => (
+              <View key={photo} style={styles.photoWrapper}>
                 <Image source={{ uri: photo }} style={[styles.photoImg, { backgroundColor: colors.secondary }]} contentFit="cover" />
-                <TouchableOpacity style={styles.photoRemove} activeOpacity={0.7} onPress={() => Alert.alert("Remove photo", "Photo removal will be connected when profile media storage is live.")}><X size={12} color="#FFFFFF" /></TouchableOpacity>
+                <TouchableOpacity style={[styles.photoRemove, photos.length <= 1 && styles.photoRemoveDisabled]} activeOpacity={0.7} onPress={() => removePhoto(photo)} disabled={photos.length <= 1}><X size={12} color="#FFFFFF" /></TouchableOpacity>
                 {idx === 0 && <View style={[styles.primaryLabel, { backgroundColor: colors.primary + "D9" }]}><Text style={styles.primaryLabelText}>Primary</Text></View>}
               </View>
             ))}
-            <TouchableOpacity style={[styles.addPhoto, { borderColor: colors.border }]} activeOpacity={0.7} onPress={() => Alert.alert("Add photo", "Photo picker and upload will be connected for native builds.")}>
+            <TouchableOpacity style={[styles.addPhoto, { borderColor: colors.border }, photos.length >= currentUser.photos.length + SAMPLE_PROFILE_PHOTOS.length && { opacity: 0.45 }]} activeOpacity={0.7} onPress={addPhoto} disabled={photos.length >= currentUser.photos.length + SAMPLE_PROFILE_PHOTOS.length}>
               <Plus size={24} color={colors.mutedForeground} /><Text style={[styles.addPhotoText, { color: colors.mutedForeground }]}>Add</Text>
             </TouchableOpacity>
           </View>
@@ -132,6 +150,7 @@ const styles = StyleSheet.create({
   photoWrapper: { width: 100, height: 130, borderRadius: 14, overflow: "hidden", position: "relative" },
   photoImg: { width: "100%", height: "100%" },
   photoRemove: { position: "absolute", top: 6, right: 6, width: 22, height: 22, borderRadius: 11, backgroundColor: "rgba(239,68,68,0.85)", justifyContent: "center", alignItems: "center" },
+  photoRemoveDisabled: { opacity: 0.35 },
   primaryLabel: { position: "absolute", bottom: 6, left: 6, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   primaryLabelText: { color: "#FFFFFF", fontSize: 9, fontWeight: "700" as const },
   addPhoto: { width: 100, height: 130, borderRadius: 14, borderWidth: 2, borderStyle: "dashed", justifyContent: "center", alignItems: "center", gap: 4 },

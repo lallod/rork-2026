@@ -5,7 +5,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   Animated,
-  Alert,
 } from "react-native";
 import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
@@ -104,7 +103,6 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
       setLiked(true);
       setLikeCount((prev) => prev + 1);
     }
-    console.log("Reacted with:", type);
   }, [liked]);
 
   const handleSave = useCallback(() => {
@@ -159,7 +157,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
           <TouchableOpacity style={styles.optionItem} activeOpacity={0.7} onPress={() => setHidden(true)}>
             <Text style={[styles.optionText, { color: colors.foreground }]}>Hide this post</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.optionItem} activeOpacity={0.7} onPress={() => Alert.alert("Report post", "This will be connected to moderation review in backend.")}>
+          <TouchableOpacity style={styles.optionItem} activeOpacity={0.7} onPress={() => router.push({ pathname: "/report", params: { targetType: "post", targetId: post.id } })}>
             <Text style={[styles.optionText, { color: colors.destructive }]}>Report post</Text>
           </TouchableOpacity>
         </View>
