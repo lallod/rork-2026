@@ -243,7 +243,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
           </View>
         )}
 
-        <TouchableOpacity style={styles.actionButton} activeOpacity={0.6} onPress={() => setShowComments(true)}>
+        <TouchableOpacity style={styles.actionButton} activeOpacity={0.6} accessibilityLabel="Open comments" testID={`comments-${post.id}`} onPress={() => setShowComments(true)}>
           <MessageCircle size={20} color={colors.mutedForeground} />
           <Text style={[styles.actionText, { color: colors.mutedForeground }]}>{post.comments}</Text>
         </TouchableOpacity>

@@ -5,6 +5,7 @@ import { Heart, Send, X, CornerDownRight } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
+const WEB_APP_MAX_WIDTH = 430;
 
 interface Comment {
   id: string;
@@ -95,7 +96,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
         <TouchableOpacity style={[styles.overlayBg, { backgroundColor: colors.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(47,29,46,0.45)' }]} onPress={onClose} activeOpacity={1} />
-        <KeyboardAvoidingView style={[styles.sheet, { backgroundColor: colors.background }]} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <KeyboardAvoidingView style={[styles.sheet, { backgroundColor: colors.background }]} behavior={Platform.OS === "ios" ? "padding" : undefined} testID="comments-sheet">
           <View style={[styles.handle, { backgroundColor: colors.border }]} />
           <View style={[styles.sheetHeader, { borderBottomColor: colors.border }]}>
             <Text style={[styles.sheetTitle, { color: colors.foreground }]}>Comments</Text>
@@ -107,6 +108,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
             data={MOCK_COMMENTS}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => <CommentItem comment={item} />}
+            style={styles.commentsListWrap}
             contentContainerStyle={styles.commentsList}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
@@ -144,14 +146,23 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
 });
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: "flex-end" },
+  overlay: { flex: 1, justifyContent: "flex-end", alignItems: "center" },
   overlayBg: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
-  sheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: SCREEN_HEIGHT * 0.75, minHeight: SCREEN_HEIGHT * 0.5 },
+  sheet: {
+    width: "100%",
+    maxWidth: WEB_APP_MAX_WIDTH,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    maxHeight: SCREEN_HEIGHT * 0.72,
+    minHeight: Math.min(SCREEN_HEIGHT * 0.62, 560),
+    overflow: "hidden",
+  },
   handle: { width: 40, height: 4, borderRadius: 2, alignSelf: "center", marginTop: 10, marginBottom: 8 },
   sheetHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   sheetTitle: { fontSize: 17, fontWeight: "700" as const },
   closeBtn: { width: 32, height: 32, borderRadius: 16, justifyContent: "center", alignItems: "center" },
-  commentsList: { paddingHorizontal: 16, paddingVertical: 12 },
+  commentsListWrap: { flex: 1 },
+  commentsList: { paddingHorizontal: 14, paddingVertical: 12, paddingBottom: 18 },
   commentItem: { flexDirection: "row", marginBottom: 16 },
   replyItem: { marginTop: 10, marginLeft: 8 },
   commentAvatar: { width: 36, height: 36, borderRadius: 18, marginRight: 10 },
@@ -170,7 +181,7 @@ const styles = StyleSheet.create({
   emptyState: { alignItems: "center", paddingTop: 40 },
   emptyText: { fontSize: 16, fontWeight: "600" as const },
   emptySubtext: { fontSize: 13, marginTop: 4 },
-  inputSection: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, paddingVertical: 10, paddingBottom: 30 },
+  inputSection: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, paddingTop: 10, paddingBottom: Platform.OS === "web" ? 12 : 30 },
   inputRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
   textInput: { flex: 1, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 10, fontSize: 14, maxHeight: 80, borderWidth: StyleSheet.hairlineWidth },
   sendBtn: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
