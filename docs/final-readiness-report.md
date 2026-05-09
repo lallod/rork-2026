@@ -82,6 +82,8 @@ Primary repository:
 - Repository: `https://github.com/lallod/rork-2026`
 - Branch: `codex/full-app-ready`
 - Pull request URL: `https://github.com/lallod/rork-2026/pull/new/codex/full-app-ready`
+- CI workflow: `.github/workflows/ci.yml`
+- PR template: `.github/pull_request_template.md`
 
 Legacy repository:
 
@@ -99,3 +101,9 @@ These require production accounts, credentials, or manual owner decisions:
 - Configure app store signing credentials.
 - Configure EAS/Expo production builds.
 - Decide whether any legacy `kurdmatch2025` code should be migrated into the active Hevra app.
+
+## Handoff Docs
+
+- `docs/technical-readiness.md`
+- `docs/environment-and-deployment.md`
+- `docs/final-readiness-report.md`
