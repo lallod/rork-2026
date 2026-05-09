@@ -23,6 +23,11 @@ function normalize(value: string) {
   return value.replace(/^#/, "").trim().toLowerCase();
 }
 
+function hasExactHashtag(tags: string[], queryValue: string) {
+  const normalizedTag = normalize(queryValue);
+  return tags.some((tag) => normalize(tag) === normalizedTag);
+}
+
 export default function SearchScreen() {
   const { query } = useLocalSearchParams<{ query?: string }>();
   const { colors } = useTheme();
@@ -30,6 +35,24 @@ export default function SearchScreen() {
 
   const results = useMemo<ResultItem[]>(() => {
     const needle = normalize(searchQuery);
+    const isHashtagSearch = searchQuery.trim().startsWith("#");
+    const postResults = mockPosts.map<ResultItem>((post) => ({
+      id: `post-${post.id}`,
+      type: "post",
+      title: post.userName,
+      subtitle: `${post.hashtags.map((tag) => `#${tag}`).join(" ")} · ${post.content.slice(0, 86)}${post.content.length > 86 ? "..." : ""}`,
+      image: post.userAvatar,
+      route: () => router.push({ pathname: "/user-profile", params: { userId: post.userId, source: "hashtag" } }),
+    }));
+
+    if (isHashtagSearch) {
+      if (!needle) return [];
+      return postResults.filter((item) => {
+        const post = mockPosts.find((candidate) => `post-${candidate.id}` === item.id);
+        return post ? hasExactHashtag(post.hashtags, searchQuery) : false;
+      });
+    }
+
     const people = [currentUser, ...mockProfiles].map<ResultItem>((profile) => ({
       id: `person-${profile.id}`,
       type: "person",
@@ -37,14 +60,6 @@ export default function SearchScreen() {
       subtitle: `${profile.location} · ${profile.interests.slice(0, 2).join(", ")}`,
       image: profile.avatar,
       route: () => router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "search" } }),
-    }));
-    const posts = mockPosts.map<ResultItem>((post) => ({
-      id: `post-${post.id}`,
-      type: "post",
-      title: post.userName,
-      subtitle: `${post.content.slice(0, 86)}${post.content.length > 86 ? "..." : ""}`,
-      image: post.userAvatar,
-      route: () => router.push({ pathname: "/search", params: { query: post.hashtags[0] ? `#${post.hashtags[0]}` : searchQuery } }),
     }));
     const services = serviceProviders.map<ResultItem>((provider) => ({
       id: `service-${provider.id}`,
@@ -62,7 +77,7 @@ export default function SearchScreen() {
       image: event.cover,
       route: () => router.push("/events"),
     }));
-    const all = [...people, ...posts, ...services, ...events];
+    const all = [...people, ...postResults, ...services, ...events];
     if (!needle) return all.slice(0, 18);
     return all.filter((item) => normalize(`${item.title} ${item.subtitle}`).includes(needle)).slice(0, 24);
   }, [searchQuery]);
@@ -95,7 +110,7 @@ export default function SearchScreen() {
         </View>
 
         <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{searchQuery.trim() ? "Results" : "Explore"}</Text>
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{searchQuery.trim().startsWith("#") ? `Posts with ${searchQuery.trim()}` : searchQuery.trim() ? "Results" : "Explore"}</Text>
           <Text style={[styles.resultCount, { color: colors.mutedForeground }]}>{results.length}</Text>
         </View>
 
