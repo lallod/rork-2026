@@ -81,7 +81,7 @@ export default function NotificationsScreen() {
         <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>Activity and updates</Text>
       </View>
       <View style={styles.headerRight}>
-        {unreadCount > 0 && <TouchableOpacity style={[styles.markReadButton, { backgroundColor: colors.accent + "14" }]} onPress={markAllRead} activeOpacity={0.7}><CheckCheck size={16} color={colors.accent} /></TouchableOpacity>}
+        {unreadCount > 0 && <TouchableOpacity style={[styles.markReadButton, { backgroundColor: colors.accent + "14" }]} accessibilityLabel="Mark all notifications read" onPress={markAllRead} activeOpacity={0.7}><CheckCheck size={16} color={colors.accent} /></TouchableOpacity>}
         <TouchableOpacity
           testID="notifications-settings-button"
           style={[styles.settingsButton, { backgroundColor: colors.secondary }]}

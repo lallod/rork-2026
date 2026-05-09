@@ -255,7 +255,7 @@ export default function DiscoverScreen() {
               <View style={[styles.searchBar, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 <Search size={17} color={colors.mutedForeground} />
                 <TextInput style={[styles.searchInput, { color: colors.foreground }]} placeholder="Search services, location or #tag..." placeholderTextColor={colors.mutedForeground} value={searchQuery} onChangeText={setSearchQuery} />
-                {searchQuery.length > 0 && <TouchableOpacity onPress={() => setSearchQuery("")} activeOpacity={0.6}><X size={17} color={colors.mutedForeground} /></TouchableOpacity>}
+                {searchQuery.length > 0 && <TouchableOpacity accessibilityLabel="Clear service search" onPress={() => setSearchQuery("")} activeOpacity={0.6}><X size={17} color={colors.mutedForeground} /></TouchableOpacity>}
               </View>
             </View>
 

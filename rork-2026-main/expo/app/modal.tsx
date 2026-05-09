@@ -51,7 +51,7 @@ export default function ModalScreen() {
         <Pressable style={styles.overlayBg} onPress={handleClose} />
         <Animated.View style={[styles.modal, { borderColor: colors.glassBorder, transform: [{ translateY: slideAnim }] }]}>
           <LinearGradient colors={[colors.isDark ? "rgba(42,30,61,0.98)" : "rgba(255,255,255,0.98)", colors.isDark ? "rgba(23,15,33,0.99)" : "rgba(248,232,248,0.99)"]} style={styles.modalGradient} />
-          <TouchableOpacity style={styles.closeBtn} onPress={handleClose} activeOpacity={0.7}><X size={18} color={colors.mutedForeground} /></TouchableOpacity>
+          <TouchableOpacity style={styles.closeBtn} accessibilityLabel="Close modal" onPress={handleClose} activeOpacity={0.7}><X size={18} color={colors.mutedForeground} /></TouchableOpacity>
           <Animated.View style={[styles.crownWrap, { transform: [{ scale: crownScale }] }]}>
             <LinearGradient colors={[colors.warning + "33", colors.primary + "26"]} style={styles.crownGlow} />
             <Crown size={36} color={colors.warning} />

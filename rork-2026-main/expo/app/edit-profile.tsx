@@ -85,7 +85,7 @@ export default function EditProfileScreen() {
             {photos.map((photo, idx) => (
               <View key={photo} style={styles.photoWrapper}>
                 <Image source={{ uri: photo }} style={[styles.photoImg, { backgroundColor: colors.secondary }]} contentFit="cover" />
-                <TouchableOpacity style={[styles.photoRemove, photos.length <= 1 && styles.photoRemoveDisabled]} activeOpacity={0.7} onPress={() => removePhoto(photo)} disabled={photos.length <= 1}><X size={12} color="#FFFFFF" /></TouchableOpacity>
+                <TouchableOpacity style={[styles.photoRemove, photos.length <= 1 && styles.photoRemoveDisabled]} activeOpacity={0.7} accessibilityLabel="Remove profile photo" onPress={() => removePhoto(photo)} disabled={photos.length <= 1}><X size={12} color="#FFFFFF" /></TouchableOpacity>
                 {idx === 0 && <View style={[styles.primaryLabel, { backgroundColor: colors.primary + "D9" }]}><Text style={styles.primaryLabelText}>Primary</Text></View>}
               </View>
             ))}

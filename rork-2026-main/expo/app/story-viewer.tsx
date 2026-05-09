@@ -20,11 +20,13 @@ const STORY_IMAGES = [
 const STORY_DURATION = 5000;
 
 export default function StoryViewerScreen() {
-  const { storyId } = useLocalSearchParams<{ storyId: string }>();
+  const { storyId, photo } = useLocalSearchParams<{ storyId: string; photo?: string }>();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const stories = mockStories.filter((s) => !s.isOwn);
   const initialIndex = stories.findIndex((s) => s.id === storyId);
+  const profilePhoto = Array.isArray(photo) ? photo[0] : photo;
+  const isProfilePhotoStory = storyId === "profile-photo" && Boolean(profilePhoto);
   const [currentStoryIdx, setCurrentStoryIdx] = useState(Math.max(0, initialIndex));
   const [replyText, setReplyText] = useState("");
   const [sentReply, setSentReply] = useState<string | null>(null);
@@ -33,13 +35,19 @@ export default function StoryViewerScreen() {
   const animRef = useRef<Animated.CompositeAnimation | null>(null);
   const heartScale = useRef(new Animated.Value(1)).current;
 
-  const currentStory = stories[currentStoryIdx];
-  const storyImage = STORY_IMAGES[currentStoryIdx % STORY_IMAGES.length];
+  const currentStory = isProfilePhotoStory
+    ? { id: "profile-photo", userName: "Profile photo", userAvatar: profilePhoto ?? STORY_IMAGES[0] }
+    : stories[currentStoryIdx];
+  const storyImage = isProfilePhotoStory ? profilePhoto ?? STORY_IMAGES[0] : STORY_IMAGES[currentStoryIdx % STORY_IMAGES.length];
 
   const goNext = useCallback(() => {
+    if (isProfilePhotoStory) {
+      router.back();
+      return;
+    }
     if (currentStoryIdx < stories.length - 1) setCurrentStoryIdx((prev) => prev + 1);
     else router.back();
-  }, [currentStoryIdx, stories.length]);
+  }, [currentStoryIdx, isProfilePhotoStory, stories.length]);
 
   const startProgress = useCallback(() => {
     progressAnim.setValue(0);
@@ -47,7 +55,7 @@ export default function StoryViewerScreen() {
     animRef.current.start(({ finished }) => { if (finished) goNext(); });
   }, [goNext, progressAnim]);
 
-  const goPrev = useCallback(() => { if (currentStoryIdx > 0) setCurrentStoryIdx((prev) => prev - 1); }, [currentStoryIdx]);
+  const goPrev = useCallback(() => { if (!isProfilePhotoStory && currentStoryIdx > 0) setCurrentStoryIdx((prev) => prev - 1); }, [currentStoryIdx, isProfilePhotoStory]);
 
   useEffect(() => { startProgress(); return () => { animRef.current?.stop(); }; }, [currentStoryIdx, startProgress]);
 
@@ -87,7 +95,7 @@ export default function StoryViewerScreen() {
       </View>
       <View style={[styles.topSection, { top: Math.max(insets.top + 8, 20) }]}>
         <View style={styles.progressRow}>
-          {stories.map((_, idx) => (
+          {(isProfilePhotoStory ? [currentStory] : stories).map((_, idx) => (
             <View key={idx} style={styles.progressTrack}>
               <View style={[styles.progressFill, idx < currentStoryIdx && styles.progressDone, idx > currentStoryIdx && styles.progressEmpty]} />
               {idx === currentStoryIdx && <Animated.View style={[styles.progressFillAnimated, { width: progressAnim.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }) }]} />}
@@ -100,7 +108,7 @@ export default function StoryViewerScreen() {
             <Text style={styles.userName}>{currentStory.userName}</Text>
             <Text style={styles.storyTime}>2h ago</Text>
           </View>
-          <TouchableOpacity style={styles.closeButton} onPress={() => router.back()} activeOpacity={0.7}><X size={22} color="#F0EDE8" /></TouchableOpacity>
+          <TouchableOpacity style={styles.closeButton} accessibilityLabel="Close story" onPress={() => router.back()} activeOpacity={0.7}><X size={22} color="#F0EDE8" /></TouchableOpacity>
         </View>
       </View>
       <View style={[styles.bottomSection, { bottom: Math.max(insets.bottom + 8, 20) }]}>
@@ -114,11 +122,11 @@ export default function StoryViewerScreen() {
             <TextInput style={styles.replyInput} placeholder={`Reply to ${currentStory.userName}...`} placeholderTextColor="rgba(255,255,255,0.4)" value={replyText} onChangeText={setReplyText} returnKeyType="send" onSubmitEditing={handleReply} />
           </View>
           <Animated.View style={{ transform: [{ scale: heartScale }] }}>
-            <TouchableOpacity style={styles.replyAction} activeOpacity={0.7} onPress={handleLike}>
+            <TouchableOpacity style={styles.replyAction} activeOpacity={0.7} accessibilityLabel={liked ? "Unlike story" : "Like story"} onPress={handleLike}>
               <Heart size={22} color={liked ? colors.primary : "#F0EDE8"} fill={liked ? colors.primary : "none"} />
             </TouchableOpacity>
           </Animated.View>
-          <TouchableOpacity style={styles.replyAction} activeOpacity={0.7} onPress={handleReply}>
+          <TouchableOpacity style={styles.replyAction} activeOpacity={0.7} accessibilityLabel="Send story reply" onPress={handleReply}>
             <Send size={22} color={replyText.trim() ? colors.primary : "#F0EDE8"} />
           </TouchableOpacity>
         </View>

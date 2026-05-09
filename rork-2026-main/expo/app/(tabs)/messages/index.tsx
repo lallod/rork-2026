@@ -112,7 +112,7 @@ export default function MessagesScreen() {
         <View style={[styles.searchBar, { backgroundColor: colors.card }]}>
           <Search size={17} color={colors.mutedForeground} />
           <TextInput style={[styles.searchInput, { color: colors.foreground }]} placeholder="Search conversations..." placeholderTextColor={colors.mutedForeground} value={searchQuery} onChangeText={setSearchQuery} />
-          {searchQuery.length > 0 && <TouchableOpacity onPress={() => setSearchQuery("")} activeOpacity={0.6}><X size={16} color={colors.mutedForeground} /></TouchableOpacity>}
+          {searchQuery.length > 0 && <TouchableOpacity accessibilityLabel="Clear message search" onPress={() => setSearchQuery("")} activeOpacity={0.6}><X size={16} color={colors.mutedForeground} /></TouchableOpacity>}
         </View>
       </View>
       <FlatList data={filteredConversations} renderItem={renderItem} keyExtractor={keyExtractor} ItemSeparatorComponent={renderSeparator} ListHeaderComponent={ListHeader} showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}

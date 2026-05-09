@@ -250,10 +250,10 @@ export default function ChatScreen() {
         <View style={[styles.composerContainer, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
           <View style={styles.composerRow}>
             <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6} accessibilityLabel="Attach image" onPress={() => showChatNotice("Image attachment added to draft")}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
-            <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6} onPress={() => setInputText((text: string) => text || "I found something you might like.")}><Gift size={19} color={colors.warning} /></TouchableOpacity>
+            <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6} accessibilityLabel="Insert gift message" onPress={() => setInputText((text: string) => text || "I found something you might like.")}><Gift size={19} color={colors.warning} /></TouchableOpacity>
             <View style={[styles.inputWrapper, { backgroundColor: colors.card }]}>
               <TextInput style={[styles.textInput, { color: colors.foreground }]} placeholder="Type a message..." placeholderTextColor={colors.mutedForeground} value={inputText} onChangeText={setInputText} multiline maxLength={2000} />
-              <TouchableOpacity activeOpacity={0.6} onPress={() => setInputText((text: string) => `${text}${text ? " " : ""}:)`)}><Smile size={19} color={colors.mutedForeground} /></TouchableOpacity>
+              <TouchableOpacity activeOpacity={0.6} accessibilityLabel="Insert smile" onPress={() => setInputText((text: string) => `${text}${text ? " " : ""}:)`)}><Smile size={19} color={colors.mutedForeground} /></TouchableOpacity>
             </View>
             {inputText.trim() ? (
               <Animated.View style={{ transform: [{ scale: sendScale }] }}>
