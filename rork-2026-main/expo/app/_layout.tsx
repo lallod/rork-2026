@@ -40,6 +40,7 @@ function ThemedStack() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="user-profile" options={{ headerShown: false }} />
           <Stack.Screen name="service-profile" options={{ headerShown: false }} />
+          <Stack.Screen name="search" options={{ headerShown: true }} />
           <Stack.Screen name="story-viewer" options={{ headerShown: false, animation: "fade" }} />
           <Stack.Screen name="create-post" options={{ presentation: "modal", headerShown: true }} />
           <Stack.Screen name="edit-profile" options={{ presentation: "modal", headerShown: true }} />

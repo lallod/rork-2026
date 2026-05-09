@@ -1,0 +1,146 @@
+import React, { useMemo, useState } from "react";
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Stack, router, useLocalSearchParams } from "expo-router";
+import { Image } from "expo-image";
+import { Calendar, Hash, MapPin, Search, Sparkles, User } from "lucide-react-native";
+import { useTheme } from "@/contexts/ThemeContext";
+import { mockPosts } from "@/mocks/posts";
+import { currentUser, mockProfiles } from "@/mocks/users";
+import { serviceProviders } from "@/mocks/services";
+import { mockEvents } from "@/mocks/events";
+import AppBottomNav from "@/components/AppBottomNav";
+
+type ResultItem = {
+  id: string;
+  type: "person" | "post" | "service" | "event";
+  title: string;
+  subtitle: string;
+  image?: string;
+  route: () => void;
+};
+
+function normalize(value: string) {
+  return value.replace(/^#/, "").trim().toLowerCase();
+}
+
+export default function SearchScreen() {
+  const { query } = useLocalSearchParams<{ query?: string }>();
+  const { colors } = useTheme();
+  const [searchQuery, setSearchQuery] = useState(query ?? "");
+
+  const results = useMemo<ResultItem[]>(() => {
+    const needle = normalize(searchQuery);
+    const people = [currentUser, ...mockProfiles].map<ResultItem>((profile) => ({
+      id: `person-${profile.id}`,
+      type: "person",
+      title: profile.name,
+      subtitle: `${profile.location} · ${profile.interests.slice(0, 2).join(", ")}`,
+      image: profile.avatar,
+      route: () => router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "search" } }),
+    }));
+    const posts = mockPosts.map<ResultItem>((post) => ({
+      id: `post-${post.id}`,
+      type: "post",
+      title: post.userName,
+      subtitle: `${post.content.slice(0, 86)}${post.content.length > 86 ? "..." : ""}`,
+      image: post.userAvatar,
+      route: () => router.push({ pathname: "/search", params: { query: post.hashtags[0] ? `#${post.hashtags[0]}` : searchQuery } }),
+    }));
+    const services = serviceProviders.map<ResultItem>((provider) => ({
+      id: `service-${provider.id}`,
+      type: "service",
+      title: provider.businessName,
+      subtitle: `${provider.category} · ${provider.location} · ${provider.rating} rating`,
+      image: provider.profileImage,
+      route: () => router.push({ pathname: "/service-profile", params: { providerId: provider.id } }),
+    }));
+    const events = mockEvents.map<ResultItem>((event) => ({
+      id: `event-${event.id}`,
+      type: "event",
+      title: event.title,
+      subtitle: `${event.city} · ${event.date} · ${event.price}`,
+      image: event.cover,
+      route: () => router.push("/events"),
+    }));
+    const all = [...people, ...posts, ...services, ...events];
+    if (!needle) return all.slice(0, 18);
+    return all.filter((item) => normalize(`${item.title} ${item.subtitle}`).includes(needle)).slice(0, 24);
+  }, [searchQuery]);
+
+  const suggestedTags = ["Kurdistan", "Newroz", "Erbil", "KurdishMusic", "Beauty", "Barber", "Events", "Oslo"];
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <Stack.Screen options={{ title: "Search", headerShown: true }} />
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <View style={[styles.searchBox, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <Search size={18} color={colors.primary} />
+          <TextInput
+            style={[styles.input, { color: colors.foreground }]}
+            placeholder="Search people, posts, services or events"
+            placeholderTextColor={colors.mutedForeground}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            autoFocus={!query}
+          />
+        </View>
+
+        <View style={styles.tagsRow}>
+          {suggestedTags.map((tag) => (
+            <TouchableOpacity key={tag} style={[styles.tagPill, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => setSearchQuery(`#${tag}`)}>
+              <Hash size={12} color={colors.primary} />
+              <Text style={[styles.tagText, { color: colors.primary }]}>{tag}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{searchQuery.trim() ? "Results" : "Explore"}</Text>
+          <Text style={[styles.resultCount, { color: colors.mutedForeground }]}>{results.length}</Text>
+        </View>
+
+        <View style={styles.resultsList}>
+          {results.map((item) => (
+            <TouchableOpacity key={item.id} style={[styles.resultCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={item.route}>
+              {item.image ? <Image source={{ uri: item.image }} style={[styles.resultImage, { backgroundColor: colors.secondary }]} contentFit="cover" /> : <View style={[styles.resultImage, { backgroundColor: colors.secondary }]} />}
+              <View style={styles.resultBody}>
+                <View style={styles.resultTopRow}>
+                  {item.type === "person" && <User size={13} color={colors.info} />}
+                  {item.type === "post" && <Hash size={13} color={colors.accent} />}
+                  {item.type === "service" && <Sparkles size={13} color={colors.primary} />}
+                  {item.type === "event" && <Calendar size={13} color={colors.warning} />}
+                  <Text style={[styles.resultType, { color: colors.mutedForeground }]}>{item.type}</Text>
+                </View>
+                <Text style={[styles.resultTitle, { color: colors.foreground }]} numberOfLines={1}>{item.title}</Text>
+                <Text style={[styles.resultSubtitle, { color: colors.mutedForeground }]} numberOfLines={2}>{item.subtitle}</Text>
+              </View>
+              <MapPin size={15} color={colors.mutedForeground} />
+            </TouchableOpacity>
+          ))}
+        </View>
+      </ScrollView>
+      <AppBottomNav active="feed" />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  content: { padding: 16, paddingBottom: 96, gap: 14 },
+  searchBox: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: StyleSheet.hairlineWidth, borderRadius: 22, paddingHorizontal: 14, paddingVertical: 11 },
+  input: { flex: 1, fontSize: 15 },
+  tagsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  tagPill: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 7 },
+  tagText: { fontSize: 12, fontWeight: "800" as const },
+  sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 2 },
+  sectionTitle: { fontSize: 18, fontWeight: "900" as const },
+  resultCount: { fontSize: 12, fontWeight: "800" as const },
+  resultsList: { gap: 10 },
+  resultCard: { flexDirection: "row", alignItems: "center", borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 10, gap: 10 },
+  resultImage: { width: 52, height: 52, borderRadius: 16 },
+  resultBody: { flex: 1, gap: 3 },
+  resultTopRow: { flexDirection: "row", alignItems: "center", gap: 4 },
+  resultType: { fontSize: 10, fontWeight: "800" as const, textTransform: "uppercase" },
+  resultTitle: { fontSize: 14, fontWeight: "900" as const },
+  resultSubtitle: { fontSize: 12, lineHeight: 16 },
+});

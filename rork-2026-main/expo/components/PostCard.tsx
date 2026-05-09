@@ -58,8 +58,10 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
   const [liked, setLiked] = useState(post.liked);
   const [saved, setSaved] = useState(post.saved);
   const [likeCount, setLikeCount] = useState(post.likes);
+  const [hidden, setHidden] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [showReactions, setShowReactions] = useState(false);
+  const [showOptions, setShowOptions] = useState(false);
   const [selectedReaction, setSelectedReaction] = useState<string | null>(null);
   const [mediaFailed, setMediaFailed] = useState(false);
   const scaleAnim = React.useRef(new Animated.Value(1)).current;
@@ -109,10 +111,23 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
     setSaved((prev) => !prev);
   }, []);
 
+  const handleShare = useCallback(() => {
+    router.push({
+      pathname: "/messages/chat",
+      params: {
+        userId: post.userId,
+        userName: post.userName,
+        draftMessage: `I wanted to share this post from ${post.userName}: ${post.content.slice(0, 80)}`,
+      },
+    });
+  }, [post.content, post.userId, post.userName]);
+
   const getReactionEmoji = (type: string): string => {
     const map: Record<string, string> = { love: "\u2764\uFE0F", fire: "\uD83D\uDD25", wow: "\uD83D\uDE2E", applause: "\uD83D\uDC4F", thoughtful: "\uD83E\uDD14", haha: "\uD83D\uDE02", sad: "\uD83D\uDE22" };
     return map[type] ?? "\u2764\uFE0F";
   };
+
+  if (hidden) return null;
 
   return (
     <Animated.View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, shadowColor: colors.shadowColor, opacity: entranceAnim, transform: [{ translateY: entranceSlide }] }]} testID={`post-${post.id}`}>
@@ -128,17 +143,34 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
             <Text style={[styles.time, { color: colors.mutedForeground }]}>{post.timeAgo}</Text>
           </View>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.moreButton} activeOpacity={0.6} onPress={() => Alert.alert("Post options", "Report, hide, follow and share controls will be connected here.")}>
+        <TouchableOpacity style={styles.moreButton} activeOpacity={0.6} accessibilityLabel="Post options" onPress={() => setShowOptions((value) => !value)}>
           <MoreHorizontal size={20} color={colors.mutedForeground} />
         </TouchableOpacity>
       </View>
+
+      {showOptions && (
+        <View style={[styles.optionsMenu, { backgroundColor: colors.cardAlt, borderColor: colors.cardBorder }]}>
+          <TouchableOpacity style={styles.optionItem} activeOpacity={0.7} onPress={() => router.push({ pathname: "/user-profile", params: { userId: post.userId, source: "feed-options" } })}>
+            <Text style={[styles.optionText, { color: colors.foreground }]}>View profile</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.optionItem} activeOpacity={0.7} onPress={handleSave}>
+            <Text style={[styles.optionText, { color: colors.foreground }]}>{saved ? "Remove saved post" : "Save post"}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.optionItem} activeOpacity={0.7} onPress={() => setHidden(true)}>
+            <Text style={[styles.optionText, { color: colors.foreground }]}>Hide this post</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.optionItem} activeOpacity={0.7} onPress={() => Alert.alert("Report post", "This will be connected to moderation review in backend.")}>
+            <Text style={[styles.optionText, { color: colors.destructive }]}>Report post</Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <Text style={[styles.content, { color: colors.foreground }]}>{post.content}</Text>
 
       {post.hashtags.length > 0 && (
         <View style={styles.hashtagRow}>
           {post.hashtags.map((tag) => (
-            <TouchableOpacity key={tag} activeOpacity={0.7} onPress={() => router.push("/discover")}>
+            <TouchableOpacity key={tag} activeOpacity={0.7} onPress={() => router.push({ pathname: "/search", params: { query: `#${tag}` } })}>
               <Text style={[styles.hashtag, { color: colors.accent }]}>#{tag}</Text>
             </TouchableOpacity>
           ))}
@@ -216,7 +248,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
           <Text style={[styles.actionText, { color: colors.mutedForeground }]}>{post.comments}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.actionButton} activeOpacity={0.6} onPress={() => Alert.alert("Share post", "Native sharing and chat sharing will be connected here.")}>
+        <TouchableOpacity style={styles.actionButton} activeOpacity={0.6} accessibilityLabel="Share post" onPress={handleShare}>
           <Share2 size={20} color={colors.mutedForeground} />
           <Text style={[styles.actionText, { color: colors.mutedForeground }]}>{post.shares}</Text>
         </TouchableOpacity>
@@ -252,6 +284,18 @@ const styles = StyleSheet.create({
   badge: { marginLeft: 4 },
   time: { fontSize: 12, marginTop: 1 },
   moreButton: { padding: 4 },
+  optionsMenu: {
+    marginHorizontal: 14,
+    marginBottom: 10,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 14,
+    overflow: "hidden",
+  },
+  optionItem: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  optionText: { fontSize: 13, fontWeight: "800" as const },
   content: { fontSize: 14, lineHeight: 20, paddingHorizontal: 14, marginBottom: 6 },
   hashtagRow: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 14, marginBottom: 8, gap: 6 },
   hashtag: { fontSize: 13, fontWeight: "500" as const },

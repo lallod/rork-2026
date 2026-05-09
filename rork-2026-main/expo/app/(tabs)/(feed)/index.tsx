@@ -11,7 +11,7 @@ import {
   Alert,
 } from "react-native";
 import { router } from "expo-router";
-import { Search, PenSquare, Flame, TrendingUp, MapPin, Calendar, Compass } from "lucide-react-native";
+import { Search, PenSquare, Flame, Calendar, Compass } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -47,7 +47,7 @@ function StoriesRow() {
             story={story}
             onPress={() => {
               if (story.isOwn) {
-                console.log("Open story creator");
+                router.push({ pathname: "/create-post", params: { mode: "story" } });
               } else {
                 router.push({ pathname: "/story-viewer", params: { storyId: story.id } });
               }
@@ -78,31 +78,6 @@ function ComposerShortcut({ colors }: { colors: ThemeColors }) {
   );
 }
 
-function QuickActions({ colors }: { colors: ThemeColors }) {
-  return (
-    <View style={s.quickActionsRow}>
-      <TouchableOpacity style={[s.quickAction, { backgroundColor: colors.card }]} activeOpacity={0.7} onPress={() => router.push("/discover")}>
-        <View style={[s.quickActionIcon, { backgroundColor: colors.primary + "12" }]}>
-          <TrendingUp size={15} color={colors.primary} />
-        </View>
-        <Text style={[s.quickActionLabel, { color: colors.foreground }]}>Trending</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={[s.quickAction, { backgroundColor: colors.card }]} activeOpacity={0.7} onPress={() => router.push("/(tabs)/(feed)/discover")}>
-        <View style={[s.quickActionIcon, { backgroundColor: colors.info + "12" }]}>
-          <MapPin size={15} color={colors.info} />
-        </View>
-        <Text style={[s.quickActionLabel, { color: colors.foreground }]}>Services</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={[s.quickAction, { backgroundColor: colors.card }]} activeOpacity={0.7} onPress={() => router.push("/events")}>
-        <View style={[s.quickActionIcon, { backgroundColor: colors.warning + "12" }]}>
-          <Calendar size={15} color={colors.warning} />
-        </View>
-        <Text style={[s.quickActionLabel, { color: colors.foreground }]}>Events</Text>
-      </TouchableOpacity>
-    </View>
-  );
-}
-
 function TrendingSection({ colors }: { colors: ThemeColors }) {
   return (
     <View style={[s.sectionCard, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}>
@@ -111,7 +86,7 @@ function TrendingSection({ colors }: { colors: ThemeColors }) {
         <Text style={[s.sectionTitle, { color: colors.foreground }]}>Trending Now</Text>
       </View>
       {TRENDING_TAGS.map((item) => (
-        <TouchableOpacity key={item.tag} style={s.trendingItem} activeOpacity={0.7} onPress={() => router.push("/discover")}>
+        <TouchableOpacity key={item.tag} style={s.trendingItem} activeOpacity={0.7} onPress={() => router.push({ pathname: "/search", params: { query: `#${item.tag}` } })}>
           <View style={s.trendingLeft}>
             <Text style={[s.trendingTag, { color: colors.primary }]}>#{item.tag}</Text>
             <Text style={[s.trendingCount, { color: colors.mutedForeground }]}>{item.count} posts</Text>
@@ -168,6 +143,7 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
           <TouchableOpacity
             style={s.feedTab}
             activeOpacity={0.7}
+            accessibilityLabel="Open services"
             onPress={() => router.push("/(tabs)/(feed)/discover")}
           >
             <Compass size={13} color={colors.mutedForeground} />
@@ -175,7 +151,7 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
           </TouchableOpacity>
         </View>
       </View>
-      <TouchableOpacity style={[s.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/discover")}>
+      <TouchableOpacity style={[s.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Open search" onPress={() => router.push("/search")}>
         <Search size={18} color={colors.primary} />
       </TouchableOpacity>
     </>
@@ -216,7 +192,6 @@ export default function FeedScreen() {
     <View>
       <StoriesRow />
       <ComposerShortcut colors={colors} />
-      <QuickActions colors={colors} />
     </View>
   ), [colors]);
 
@@ -322,34 +297,6 @@ const s = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  quickActionsRow: {
-    flexDirection: "row",
-    paddingHorizontal: 16,
-    gap: 8,
-    marginBottom: 10,
-  },
-  quickAction: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    borderRadius: 16,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    shadowColor: "rgba(76,25,76,0.06)",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 1,
-    shadowRadius: 4,
-    elevation: 1,
-  },
-  quickActionIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  quickActionLabel: { fontSize: 12, fontWeight: "600" as const },
   feedList: { paddingBottom: 100 },
   footerSection: { paddingHorizontal: 16, gap: 12 },
   sectionCard: {
