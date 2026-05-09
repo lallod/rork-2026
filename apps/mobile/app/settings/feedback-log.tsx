@@ -278,7 +278,9 @@ export default function FeedbackLogScreen() {
                 <SelectionChip
                   label={categoryLabels[item.category]}
                   selected
-                  onPress={() => {}}
+                  onPress={() => {
+                    setActiveCategoryFilter(item.category);
+                  }}
                   backgroundColor={colors.background}
                   borderColor={colors.border}
                   selectedBackgroundColor={item.reviewed ? colors.accentAlt : colors.accent}

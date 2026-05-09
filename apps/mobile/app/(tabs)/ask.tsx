@@ -158,7 +158,15 @@ export default function ForumScreen() {
                 key={tag}
                 label={`#${tag}`}
                 selected={false}
-                onPress={() => {}}
+                onPress={() => {
+                  const matchingCategory = questionCategories.find((category) => category.id === tag || category.label.toLowerCase().replace(/\s+/g, "") === tag);
+                  if (matchingCategory) {
+                    setSelectedCategoryId(matchingCategory.id);
+                    return;
+                  }
+
+                  setSelectedMode("hot");
+                }}
                 backgroundColor={colors.card}
                 borderColor={colors.border}
                 selectedBackgroundColor={colors.accent}

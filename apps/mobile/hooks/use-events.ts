@@ -13,6 +13,6 @@ export function useEvents() {
 
   return {
     ...query,
-    data: [...draftedEvents, ...(query.data ?? [])]
+    data: [...draftedEvents, ...(query.data ?? [])].filter((event, index, events) => events.findIndex((item) => item.id === event.id) === index)
   };
 }

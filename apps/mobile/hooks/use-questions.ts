@@ -16,6 +16,9 @@ export function useQuestions() {
 
   return {
     ...query,
-    data: [...draftedQuestions, ...(query.data ?? [])].filter((question) => !isBlockedQuestion(blockedUserIds, question))
+    data: [...draftedQuestions, ...(query.data ?? [])].filter((question, index, questions) => {
+      const firstIndex = questions.findIndex((item) => item.id === question.id);
+      return firstIndex === index && !isBlockedQuestion(blockedUserIds, question);
+    })
   };
 }

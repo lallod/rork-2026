@@ -43,6 +43,7 @@ export interface ServiceProvider {
   coverImage: string;
   gallery: string[];
   servicesOffered: { name: string; price: string; duration?: string }[];
+  reviewHighlights?: { id: string; author: string; rating: number; body: string; date: string }[];
   priceIndication: string;
   rating: number;
   reviews: number;
@@ -94,6 +95,11 @@ export const serviceProviders: ServiceProvider[] = [
     servicesOffered: [
       { name: "Deep facial cleanse", price: "From $65", duration: "60 min" },
       { name: "Glow care package", price: "From $95", duration: "90 min" },
+      { name: "Date night skin prep", price: "From $120", duration: "105 min" },
+    ],
+    reviewHighlights: [
+      { id: "r-p1-1", author: "Lana", rating: 5, body: "Very calm studio and the cleanse made my skin feel fresh for days.", date: "2 weeks ago" },
+      { id: "r-p1-2", author: "Sara", rating: 5, body: "Professional, soft and easy to message before visiting.", date: "1 month ago" },
     ],
     priceIndication: "$65 - $120",
     rating: 4.9,
@@ -121,6 +127,11 @@ export const serviceProviders: ServiceProvider[] = [
     servicesOffered: [
       { name: "Haircut and fade", price: "From $45", duration: "45 min" },
       { name: "Haircut and beard", price: "From $65", duration: "60 min" },
+      { name: "Grooming package", price: "From $80", duration: "75 min" },
+    ],
+    reviewHighlights: [
+      { id: "r-p2-1", author: "Dara", rating: 5, body: "Clean fade, on time, and easy to book through chat.", date: "1 week ago" },
+      { id: "r-p2-2", author: "Hemin", rating: 4, body: "Good beard work and nice Kurdish atmosphere.", date: "3 weeks ago" },
     ],
     priceIndication: "$45 - $80",
     rating: 4.8,
@@ -147,6 +158,10 @@ export const serviceProviders: ServiceProvider[] = [
     servicesOffered: [
       { name: "Event hair styling", price: "From $90", duration: "75 min" },
       { name: "Lash extensions", price: "From $110", duration: "120 min" },
+      { name: "Hair and lashes package", price: "From $180", duration: "150 min" },
+    ],
+    reviewHighlights: [
+      { id: "r-p3-1", author: "Avin", rating: 5, body: "The styling lasted all evening and lashes looked natural.", date: "4 days ago" },
     ],
     priceIndication: "$90 - $180",
     rating: 4.8,

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
-  View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ScrollView,
+  View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ScrollView, Alert,
 } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
@@ -193,8 +193,12 @@ export default function ChatScreen() {
         ),
         headerRight: () => (
           <View style={styles.headerActions}>
-            {[Phone, Video, MoreVertical].map((Icon, i) => (
-              <TouchableOpacity key={i} style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7}>
+            {[
+              { Icon: Phone, label: "Voice call" },
+              { Icon: Video, label: "Video call" },
+              { Icon: MoreVertical, label: "More options" },
+            ].map(({ Icon, label }) => (
+              <TouchableOpacity key={label} style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => Alert.alert(label, "This chat action is ready for native/backend integration.")}>
                 <Icon size={17} color={colors.primary} />
               </TouchableOpacity>
             ))}
@@ -208,7 +212,7 @@ export default function ChatScreen() {
       <View style={[styles.safetyBanner, { backgroundColor: colors.info + "0D" }]}>
         <Shield size={13} color={colors.info} />
         <Text style={[styles.safetyText, { color: colors.info }]}>Never share personal info early. Report anything suspicious.</Text>
-        <TouchableOpacity style={[styles.translateBtn, { backgroundColor: colors.accent + "14" }]} activeOpacity={0.7}>
+        <TouchableOpacity style={[styles.translateBtn, { backgroundColor: colors.accent + "14" }]} activeOpacity={0.7} onPress={() => Alert.alert("Translate", "Message translation will be available when localization services are connected.")}>
           <Languages size={14} color={colors.accent} />
         </TouchableOpacity>
       </View>
@@ -232,15 +236,15 @@ export default function ChatScreen() {
           ListFooterComponent={isTyping ? <TypingIndicator /> : null}
         />
 
-        {!inputText.trim() && messages.length > 0 && messages.length < 6 && <QuickReplySuggestions onSelect={(text) => setInputText(text)} />}
+        {!inputText.trim() && messages.length > 0 && messages.length < 6 && <QuickReplySuggestions onSelect={(text: string) => setInputText(text)} />}
 
         <View style={[styles.composerContainer, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
           <View style={styles.composerRow}>
-            <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
-            <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6}><Gift size={19} color={colors.warning} /></TouchableOpacity>
+            <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6} onPress={() => Alert.alert("Add image", "Image attachments will be connected with media upload.")}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
+            <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6} onPress={() => setInputText((text: string) => text || "I found something you might like.")}><Gift size={19} color={colors.warning} /></TouchableOpacity>
             <View style={[styles.inputWrapper, { backgroundColor: colors.card }]}>
               <TextInput style={[styles.textInput, { color: colors.foreground }]} placeholder="Type a message..." placeholderTextColor={colors.mutedForeground} value={inputText} onChangeText={setInputText} multiline maxLength={2000} />
-              <TouchableOpacity activeOpacity={0.6}><Smile size={19} color={colors.mutedForeground} /></TouchableOpacity>
+              <TouchableOpacity activeOpacity={0.6} onPress={() => setInputText((text: string) => `${text}${text ? " " : ""}:)`)}><Smile size={19} color={colors.mutedForeground} /></TouchableOpacity>
             </View>
             {inputText.trim() ? (
               <Animated.View style={{ transform: [{ scale: sendScale }] }}>
@@ -249,7 +253,7 @@ export default function ChatScreen() {
                 </TouchableOpacity>
               </Animated.View>
             ) : (
-              <TouchableOpacity style={[styles.micButton, { backgroundColor: colors.card }]} activeOpacity={0.7}>
+              <TouchableOpacity style={[styles.micButton, { backgroundColor: colors.card }]} activeOpacity={0.7} onPress={() => Alert.alert("Voice message", "Voice recording will be connected on native builds.")}>
                 <Mic size={19} color={colors.primary} />
               </TouchableOpacity>
             )}

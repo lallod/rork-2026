@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   Animated,
+  Alert,
 } from "react-native";
 import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
@@ -127,7 +128,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
             <Text style={[styles.time, { color: colors.mutedForeground }]}>{post.timeAgo}</Text>
           </View>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.moreButton} activeOpacity={0.6}>
+        <TouchableOpacity style={styles.moreButton} activeOpacity={0.6} onPress={() => Alert.alert("Post options", "Report, hide, follow and share controls will be connected here.")}>
           <MoreHorizontal size={20} color={colors.mutedForeground} />
         </TouchableOpacity>
       </View>
@@ -137,7 +138,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
       {post.hashtags.length > 0 && (
         <View style={styles.hashtagRow}>
           {post.hashtags.map((tag) => (
-            <TouchableOpacity key={tag} activeOpacity={0.7}>
+            <TouchableOpacity key={tag} activeOpacity={0.7} onPress={() => router.push("/discover")}>
               <Text style={[styles.hashtag, { color: colors.accent }]}>#{tag}</Text>
             </TouchableOpacity>
           ))}
@@ -215,7 +216,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
           <Text style={[styles.actionText, { color: colors.mutedForeground }]}>{post.comments}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.actionButton} activeOpacity={0.6}>
+        <TouchableOpacity style={styles.actionButton} activeOpacity={0.6} onPress={() => Alert.alert("Share post", "Native sharing and chat sharing will be connected here.")}>
           <Share2 size={20} color={colors.mutedForeground} />
           <Text style={[styles.actionText, { color: colors.mutedForeground }]}>{post.shares}</Text>
         </TouchableOpacity>

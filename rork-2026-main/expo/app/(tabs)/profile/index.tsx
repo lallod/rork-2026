@@ -13,6 +13,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { getProfileHealthReport } from "@/constants/profile-health";
 import { mockPosts } from "@/mocks/posts";
+import { mockStories } from "@/mocks/stories";
 import AppBrandBadge from "@/components/AppBrandBadge";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -85,13 +86,13 @@ export default function ProfileScreen() {
             <View style={[styles.avatarRing, { borderColor: colors.accent }]}>
               <Image source={{ uri: currentUser.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
             </View>
-            <TouchableOpacity style={[styles.addStoryBadge, { backgroundColor: colors.primary, borderColor: colors.background }]} activeOpacity={0.7}>
+            <TouchableOpacity style={[styles.addStoryBadge, { backgroundColor: colors.primary, borderColor: colors.background }]} activeOpacity={0.7} onPress={() => router.push("/create-post")}>
               <Plus size={12} color="#FFFFFF" />
             </TouchableOpacity>
           </View>
           <View style={styles.statsContainer}>
             {[{ num: allPhotos.length, label: "posts" }, { num: "1.2K", label: "followers" }, { num: "348", label: "following" }].map((s) => (
-              <TouchableOpacity key={s.label} style={styles.statItem} activeOpacity={0.7}>
+              <TouchableOpacity key={s.label} style={styles.statItem} activeOpacity={0.7} onPress={() => setActiveTab(s.label === "posts" ? "grid" : s.label === "followers" ? "tagged" : "saved")}>
                 <Text style={[styles.statNumber, { color: colors.foreground }]}>{s.num}</Text>
                 <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>{s.label}</Text>
               </TouchableOpacity>
@@ -183,7 +184,7 @@ export default function ProfileScreen() {
         )}
 
         <View style={styles.highlightsRow}>
-          <TouchableOpacity style={styles.highlightItem} activeOpacity={0.7}>
+          <TouchableOpacity style={styles.highlightItem} activeOpacity={0.7} onPress={() => router.push("/create-post")}>
             <View style={[styles.highlightCircle, { borderColor: colors.border, backgroundColor: colors.secondary }]}><Plus size={20} color={colors.mutedForeground} /></View>
             <Text style={[styles.highlightLabel, { color: colors.foreground }]}>New</Text>
           </TouchableOpacity>
@@ -193,7 +194,7 @@ export default function ProfileScreen() {
             { label: "Music", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=200&h=200&fit=crop" },
             { label: "Art", img: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=200&h=200&fit=crop" },
           ].map((item) => (
-            <TouchableOpacity key={item.label} style={styles.highlightItem} activeOpacity={0.7}>
+            <TouchableOpacity key={item.label} style={styles.highlightItem} activeOpacity={0.7} onPress={() => setActiveTab("grid")}>
               <View style={[styles.highlightCircleActive, { borderColor: colors.accent }]}>
                 <Image source={{ uri: item.img }} style={styles.highlightImage} contentFit="cover" />
               </View>
@@ -213,7 +214,7 @@ export default function ProfileScreen() {
         {activeTab === "grid" && (
           <View style={styles.photoGrid}>
             {allPhotos.map((photo, index) => (
-              <TouchableOpacity key={index} activeOpacity={0.85}>
+              <TouchableOpacity key={index} activeOpacity={0.85} onPress={() => router.push({ pathname: "/story-viewer", params: { storyId: mockStories[0]?.id ?? "s1" } })}>
                 <Image source={{ uri: photo }} style={[styles.gridPhoto, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
               </TouchableOpacity>
             ))}

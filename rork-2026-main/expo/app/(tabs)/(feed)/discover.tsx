@@ -58,7 +58,7 @@ function HeaderContent() {
             <Newspaper size={13} color={colors.mutedForeground} />
             <Text style={[styles.feedTabText, { color: colors.mutedForeground }]}>Feed</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.feedTabActive, { backgroundColor: colors.primary }]} activeOpacity={0.7}>
+          <TouchableOpacity style={[styles.feedTabActive, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.replace("/discover")}>
             <Sparkles size={13} color={colors.primaryButtonText} />
             <Text style={[styles.feedTabTextActive, { color: colors.primaryButtonText }]}>Services</Text>
           </TouchableOpacity>
@@ -228,9 +228,7 @@ export default function DiscoverScreen() {
 
   const visibleProviders = hasActiveFilters || searchQuery.trim() ? filteredProviders : orderedProviders;
   const recommendedProviders = visibleProviders.slice(0, 3);
-  const trendingProviders = visibleProviders.filter((provider) => provider.trending || provider.featured).slice(0, 4);
-  const nearbyProviders = visibleProviders.filter((provider) => provider.location === "Oslo" || provider.location === currentUser.location.split(",")[0]).slice(0, 4);
-  const resultTitle = hasActiveFilters ? selectedCategory.label : "Featured providers";
+  const resultTitle = hasActiveFilters ? `${selectedCategory.label} providers` : "Service provider directory";
   const categoryColumns = useMemo(() => chunkCategories([serviceCategories[0], ...personalizedCategories]), [personalizedCategories]);
 
   return (
@@ -258,6 +256,24 @@ export default function DiscoverScreen() {
                 <Search size={17} color={colors.mutedForeground} />
                 <TextInput style={[styles.searchInput, { color: colors.foreground }]} placeholder="Search services, location or #tag..." placeholderTextColor={colors.mutedForeground} value={searchQuery} onChangeText={setSearchQuery} />
                 {searchQuery.length > 0 && <TouchableOpacity onPress={() => setSearchQuery("")} activeOpacity={0.6}><X size={17} color={colors.mutedForeground} /></TouchableOpacity>}
+              </View>
+            </View>
+
+            <View style={[styles.marketHero, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+              <View style={styles.marketHeroCopy}>
+                <Text style={[styles.marketEyebrow, { color: colors.primary }]}>Service marketplace</Text>
+                <Text style={[styles.marketTitle, { color: colors.foreground }]}>Find trusted services, then contact providers in chat.</Text>
+                <Text style={[styles.marketBody, { color: colors.mutedForeground }]}>No booking or payment yet. Each provider can list several services and collect ratings.</Text>
+              </View>
+              <View style={styles.marketStats}>
+                <View style={[styles.marketStat, { backgroundColor: colors.secondary }]}>
+                  <Text style={[styles.marketStatValue, { color: colors.foreground }]}>{providers.length}</Text>
+                  <Text style={[styles.marketStatLabel, { color: colors.mutedForeground }]}>Providers</Text>
+                </View>
+                <View style={[styles.marketStat, { backgroundColor: colors.secondary }]}>
+                  <Text style={[styles.marketStatValue, { color: colors.foreground }]}>{providers.reduce((sum, item) => sum + item.servicesOffered.length, 0)}</Text>
+                  <Text style={[styles.marketStatLabel, { color: colors.mutedForeground }]}>Services</Text>
+                </View>
               </View>
             </View>
 
@@ -327,22 +343,6 @@ export default function DiscoverScreen() {
             </View>
 
             <View style={styles.sectionHeaderRow}>
-              <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Trending services</Text>
-              <Text style={[styles.sectionCount, { color: colors.primary }]}>{trendingProviders.length}</Text>
-            </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalList}>
-              {trendingProviders.map((provider) => <ProviderCard key={provider.id} item={provider} compact />)}
-            </ScrollView>
-
-            <View style={styles.sectionHeaderRow}>
-              <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Nearby providers</Text>
-              <Text style={[styles.sectionCount, { color: colors.primary }]}>{nearbyProviders.length}</Text>
-            </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalList}>
-              {nearbyProviders.map((provider) => <ProviderCard key={provider.id} item={provider} compact />)}
-            </ScrollView>
-
-            <View style={styles.sectionHeaderRow}>
               <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{resultTitle}</Text>
               <View style={[styles.countPill, { backgroundColor: colors.secondary }]}><Clock size={12} color={colors.primary} /><Text style={[styles.countText, { color: colors.primary }]}>{filteredProviders.length}</Text></View>
             </View>
@@ -375,6 +375,15 @@ const styles = StyleSheet.create({
   searchContainer: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 10 },
   searchBar: { flexDirection: "row", alignItems: "center", borderRadius: 22, paddingHorizontal: 14, paddingVertical: 10, gap: 8, borderWidth: StyleSheet.hairlineWidth },
   searchInput: { flex: 1, fontSize: 14 },
+  marketHero: { marginHorizontal: 16, marginBottom: 14, borderRadius: 24, borderWidth: 1, padding: 16, gap: 14 },
+  marketHeroCopy: { gap: 5 },
+  marketEyebrow: { fontSize: 11, fontWeight: "900" as const, letterSpacing: 0.8, textTransform: "uppercase" as const },
+  marketTitle: { fontSize: 20, lineHeight: 25, fontWeight: "900" as const },
+  marketBody: { fontSize: 13, lineHeight: 18 },
+  marketStats: { flexDirection: "row", gap: 8 },
+  marketStat: { flex: 1, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 11 },
+  marketStatValue: { fontSize: 20, fontWeight: "900" as const },
+  marketStatLabel: { fontSize: 11, fontWeight: "700" as const, marginTop: 2 },
   visualCategoryScroll: { paddingHorizontal: 16, gap: 9, paddingBottom: 12 },
   visualCategoryColumn: { gap: 8 },
   visualCategoryCard: { width: 104, height: 74, borderRadius: 18, overflow: "hidden", borderWidth: 2, borderColor: "transparent", position: "relative" },

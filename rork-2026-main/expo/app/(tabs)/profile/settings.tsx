@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Switch,
+  Alert,
 } from "react-native";
 import * as Haptics from "expo-haptics";
 import { Stack, router } from "expo-router";
@@ -78,6 +79,48 @@ export default function SettingsScreen() {
   const handleToggle = (label: string) => {
     setToggles((prev) => ({ ...prev, [label]: !prev[label] }));
   };
+
+  const settingsRoutes: Record<string, string> = {
+    "Subscription": "subscription",
+    "Verification": "verification",
+    "Privacy & Safety": "safety",
+    "Language": "language",
+    "Location": "location",
+    "Dating Preferences": "dating",
+    "Help Center": "help",
+    "Community Guidelines": "guidelines",
+    "Privacy Policy": "privacy",
+    "Terms of Service": "terms",
+  };
+
+  function handleSettingsItemPress(label: string, type: "navigate" | "toggle" | "action") {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
+    if (type === "toggle") {
+      handleToggle(label);
+      return;
+    }
+
+    if (label === "Log Out") {
+      Alert.alert("Log out?", "You will return to the feed preview and can sign in again when auth is connected.", [
+        { text: "Cancel", style: "cancel" },
+        { text: "Log Out", style: "destructive", onPress: () => router.replace("/(tabs)/(feed)") },
+      ]);
+      return;
+    }
+
+    if (label === "Delete Account") {
+      Alert.alert("Delete account?", "This is disabled in preview. Backend account deletion must be connected before production.", [
+        { text: "OK" },
+      ]);
+      return;
+    }
+
+    const section = settingsRoutes[label];
+    if (section) {
+      router.push({ pathname: "/settings-detail", params: { section } } as never);
+    }
+  }
 
   const SECTIONS = [
     {
@@ -402,12 +445,11 @@ export default function SettingsScreen() {
                 {section.items.map((item, iIdx) => (
                   <TouchableOpacity
                     key={item.label}
+                    testID={`settings-row-${item.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
                     style={[styles.row, iIdx < section.items.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border }]}
                     activeOpacity={item.type === "toggle" ? 1 : 0.6}
                     onPress={() => {
-                      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      if (item.type === "toggle") handleToggle(item.label);
-                      else console.log("Tap:", item.label);
+                      handleSettingsItemPress(item.label, item.type);
                     }}
                   >
                     <View style={[styles.iconBox, { backgroundColor: item.iconColor + "14" }]}>

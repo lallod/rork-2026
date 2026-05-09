@@ -68,11 +68,11 @@ export default function EditProfileScreen() {
             {currentUser.photos.map((photo, idx) => (
               <View key={idx} style={styles.photoWrapper}>
                 <Image source={{ uri: photo }} style={[styles.photoImg, { backgroundColor: colors.secondary }]} contentFit="cover" />
-                <TouchableOpacity style={styles.photoRemove} activeOpacity={0.7}><X size={12} color="#FFFFFF" /></TouchableOpacity>
+                <TouchableOpacity style={styles.photoRemove} activeOpacity={0.7} onPress={() => Alert.alert("Remove photo", "Photo removal will be connected when profile media storage is live.")}><X size={12} color="#FFFFFF" /></TouchableOpacity>
                 {idx === 0 && <View style={[styles.primaryLabel, { backgroundColor: colors.primary + "D9" }]}><Text style={styles.primaryLabelText}>Primary</Text></View>}
               </View>
             ))}
-            <TouchableOpacity style={[styles.addPhoto, { borderColor: colors.border }]} activeOpacity={0.7}>
+            <TouchableOpacity style={[styles.addPhoto, { borderColor: colors.border }]} activeOpacity={0.7} onPress={() => Alert.alert("Add photo", "Photo picker and upload will be connected for native builds.")}>
               <Plus size={24} color={colors.mutedForeground} /><Text style={[styles.addPhotoText, { color: colors.mutedForeground }]}>Add</Text>
             </TouchableOpacity>
           </View>

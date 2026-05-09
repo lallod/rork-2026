@@ -3,6 +3,7 @@ import {
   View, Text, StyleSheet, SectionList, TouchableOpacity, RefreshControl, Platform,
 } from "react-native";
 import { Settings, CheckCheck, Sparkles } from "lucide-react-native";
+import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -62,7 +63,14 @@ export default function NotificationsScreen() {
       </View>
       <View style={styles.headerRight}>
         {unreadCount > 0 && <TouchableOpacity style={[styles.markReadButton, { backgroundColor: colors.accent + "14" }]} onPress={markAllRead} activeOpacity={0.7}><CheckCheck size={16} color={colors.accent} /></TouchableOpacity>}
-        <TouchableOpacity style={[styles.settingsButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7}><Settings size={17} color={colors.primary} /></TouchableOpacity>
+        <TouchableOpacity
+          testID="notifications-settings-button"
+          style={[styles.settingsButton, { backgroundColor: colors.secondary }]}
+          activeOpacity={0.7}
+          onPress={() => router.push({ pathname: "/settings-detail", params: { section: "notifications" } } as never)}
+        >
+          <Settings size={17} color={colors.primary} />
+        </TouchableOpacity>
       </View>
     </>
   );

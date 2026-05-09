@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, Dimensions } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, Dimensions, Alert } from "react-native";
 import { Stack } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Crown, Heart, Star, Zap, RotateCcw, Eye, Shield, Check, X } from "lucide-react-native";
@@ -109,12 +109,12 @@ export default function PremiumScreen() {
           </View>
         </View>
 
-        <TouchableOpacity style={[styles.subscribeButton, { shadowColor: colors.primary }]} activeOpacity={0.7}>
+        <TouchableOpacity style={[styles.subscribeButton, { shadowColor: colors.primary }]} activeOpacity={0.7} onPress={() => Alert.alert("Subscription preview", `${selectedPlan === "gold" ? "Gold" : "Premium"} checkout will open when payments are connected.`)}>
           <LinearGradient colors={[colors.primary, colors.primary + "CC"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.subscribeGradient}>
             <Crown size={18} color={colors.primaryButtonText} /><Text style={[styles.subscribeText, { color: colors.primaryButtonText }]}>Subscribe Now</Text>
           </LinearGradient>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.restoreBtn} activeOpacity={0.7}><Text style={[styles.restoreText, { color: colors.mutedForeground }]}>Restore Purchase</Text></TouchableOpacity>
+        <TouchableOpacity style={styles.restoreBtn} activeOpacity={0.7} onPress={() => Alert.alert("Restore purchase", "App Store / Play Store restore will be connected in native builds.")}><Text style={[styles.restoreText, { color: colors.mutedForeground }]}>Restore Purchase</Text></TouchableOpacity>
         <Text style={[styles.legalText, { color: colors.mutedForeground }]}>Payment will be charged to your account. Subscription automatically renews unless cancelled at least 24 hours before the end of the current period.</Text>
         <View style={styles.bottomSpacer} />
       </ScrollView>

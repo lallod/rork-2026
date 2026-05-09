@@ -8,6 +8,7 @@ import {
   ScrollView,
   RefreshControl,
   Platform,
+  Alert,
 } from "react-native";
 import { router } from "expo-router";
 import { Search, PenSquare, Flame, TrendingUp, MapPin, Calendar, Compass } from "lucide-react-native";
@@ -80,7 +81,7 @@ function ComposerShortcut({ colors }: { colors: ThemeColors }) {
 function QuickActions({ colors }: { colors: ThemeColors }) {
   return (
     <View style={s.quickActionsRow}>
-      <TouchableOpacity style={[s.quickAction, { backgroundColor: colors.card }]} activeOpacity={0.7}>
+      <TouchableOpacity style={[s.quickAction, { backgroundColor: colors.card }]} activeOpacity={0.7} onPress={() => router.push("/discover")}>
         <View style={[s.quickActionIcon, { backgroundColor: colors.primary + "12" }]}>
           <TrendingUp size={15} color={colors.primary} />
         </View>
@@ -110,7 +111,7 @@ function TrendingSection({ colors }: { colors: ThemeColors }) {
         <Text style={[s.sectionTitle, { color: colors.foreground }]}>Trending Now</Text>
       </View>
       {TRENDING_TAGS.map((item) => (
-        <TouchableOpacity key={item.tag} style={s.trendingItem} activeOpacity={0.7}>
+        <TouchableOpacity key={item.tag} style={s.trendingItem} activeOpacity={0.7} onPress={() => router.push("/discover")}>
           <View style={s.trendingLeft}>
             <Text style={[s.trendingTag, { color: colors.primary }]}>#{item.tag}</Text>
             <Text style={[s.trendingCount, { color: colors.mutedForeground }]}>{item.count} posts</Text>
@@ -135,7 +136,7 @@ function UpcomingEventsSection({ colors }: { colors: ThemeColors }) {
         <Text style={[s.sectionTitle, { color: colors.foreground }]}>Upcoming Events</Text>
       </View>
       {UPCOMING_EVENTS.map((event) => (
-        <TouchableOpacity key={event.id} style={s.eventItem} activeOpacity={0.7}>
+        <TouchableOpacity key={event.id} style={s.eventItem} activeOpacity={0.7} onPress={() => router.push("/events")}>
           <View style={[s.eventDate, { backgroundColor: colors.warning + "12" }]}>
             <Text style={[s.eventDateText, { color: colors.warning }]}>{event.date.split(" ")[0]}</Text>
             <Text style={[s.eventDateNum, { color: colors.warning }]}>{event.date.split(" ")[1]}</Text>
@@ -144,7 +145,7 @@ function UpcomingEventsSection({ colors }: { colors: ThemeColors }) {
             <Text style={[s.eventTitle, { color: colors.foreground }]}>{event.title}</Text>
             <Text style={[s.eventLocation, { color: colors.mutedForeground }]}>{event.location}</Text>
           </View>
-          <TouchableOpacity style={[s.rsvpButton, { backgroundColor: colors.warning + "12" }]} activeOpacity={0.7}>
+          <TouchableOpacity style={[s.rsvpButton, { backgroundColor: colors.warning + "12" }]} activeOpacity={0.7} onPress={() => Alert.alert("RSVP preview", "Event RSVP will be connected to backend later. Open Events to view the event list.")}>
             <Text style={[s.rsvpText, { color: colors.warning }]}>RSVP</Text>
           </TouchableOpacity>
         </TouchableOpacity>
@@ -161,7 +162,7 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
       </View>
       <View style={s.headerCenter}>
         <View style={[s.feedTabsWrap, { backgroundColor: colors.secondary }]}>
-          <TouchableOpacity style={[s.feedTabActive, { backgroundColor: colors.primary }]} activeOpacity={0.7}>
+          <TouchableOpacity style={[s.feedTabActive, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.replace("/")}>
             <Text style={[s.feedTabTextActive, { color: colors.primaryButtonText }]}>Feed</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -174,7 +175,7 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
           </TouchableOpacity>
         </View>
       </View>
-      <TouchableOpacity style={[s.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7}>
+      <TouchableOpacity style={[s.searchButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/discover")}>
         <Search size={18} color={colors.primary} />
       </TouchableOpacity>
     </>

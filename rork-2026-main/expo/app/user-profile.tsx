@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
-  View, Text, StyleSheet, TouchableOpacity, Dimensions, Animated, Platform,
+  View, Text, StyleSheet, TouchableOpacity, Dimensions, Animated, Platform, Alert,
 } from "react-native";
 import { Stack, useLocalSearchParams, router } from "expo-router";
 import { Image } from "expo-image";
@@ -218,7 +218,7 @@ export default function UserProfileScreen() {
           <ChevronLeft size={24} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={[styles.stickyHeaderName, { color: colors.foreground }]} numberOfLines={1}>{profile.name}</Text>
-        <TouchableOpacity style={styles.headerMoreBtn} activeOpacity={0.7}>
+        <TouchableOpacity style={styles.headerMoreBtn} activeOpacity={0.7} onPress={() => Alert.alert("Profile options", "Report, block, share and hide controls will be connected here.")}>
           <MoreHorizontal size={22} color={colors.foreground} />
         </TouchableOpacity>
       </Animated.View>
@@ -699,7 +699,7 @@ function renderPhotosTab(userPhotos: string[], colors: any) {
       ) : (
         <View style={sectionStyles.photoGrid}>
           {userPhotos.map((photo, index) => (
-            <TouchableOpacity key={index} activeOpacity={0.85}>
+            <TouchableOpacity key={index} activeOpacity={0.85} onPress={() => router.push({ pathname: "/story-viewer", params: { storyId: "profile-photo", photo } })}>
               <Image source={{ uri: photo }} style={[sectionStyles.gridPhoto, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
             </TouchableOpacity>
           ))}

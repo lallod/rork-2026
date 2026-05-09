@@ -1,9 +1,9 @@
-import React from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, Linking } from "react-native";
+import React, { useMemo, useState } from "react";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, Linking, TextInput } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { ArrowLeft, BadgeCheck, Camera, HeartHandshake, MapPin, MessageCircle, Navigation, Send, Star } from "lucide-react-native";
+import { ArrowLeft, BadgeCheck, Camera, HeartHandshake, MapPin, MessageCircle, Navigation, Send, Star, Store, ThumbsUp } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { serviceProviders } from "@/mocks/services";
 import AppBottomNav from "@/components/AppBottomNav";
@@ -24,6 +24,14 @@ export default function ServiceProfileScreen() {
   const { providerId } = useLocalSearchParams<{ providerId?: string }>();
   const { colors } = useTheme();
   const provider = serviceProviders.find((item) => item.id === providerId) ?? serviceProviders[0];
+  const relatedProviders = useMemo(
+    () => serviceProviders.filter((item) => item.id !== provider.id && (item.businessName === provider.businessName || item.category === provider.category)).slice(0, 3),
+    [provider]
+  );
+  const [feedbackText, setFeedbackText] = useState("");
+  const [localFeedback, setLocalFeedback] = useState<{ id: string; author: string; rating: number; body: string; date: string }[]>([]);
+  const canSubmitFeedback = feedbackText.trim().length >= 4;
+  const visibleReviews = [...localFeedback, ...(provider.reviewHighlights ?? [])];
   const mapInfo = getMapInfo(provider.location);
   const openProviderMessage = () => {
     router.push({ pathname: "/messages/chat", params: { userId: provider.id, userName: provider.businessName } });
@@ -45,6 +53,21 @@ export default function ServiceProfileScreen() {
     if (provider.location === "Online") return;
     const encodedQuery = encodeURIComponent(`${provider.businessName}, ${mapInfo.query}`);
     void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodedQuery}`);
+  };
+  const submitFeedback = () => {
+    const body = feedbackText.trim();
+    if (body.length < 4) return;
+    setLocalFeedback((items) => [
+      {
+        id: `local-review-${Date.now()}`,
+        author: "You",
+        rating: 5,
+        body,
+        date: "Just now",
+      },
+      ...items,
+    ]);
+    setFeedbackText("");
   };
 
   return (
@@ -105,16 +128,47 @@ export default function ServiceProfileScreen() {
 
         <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <Text style={[styles.cardTitle, { color: colors.foreground }]}>Services offered</Text>
+          <Text style={[styles.cardSubtitle, { color: colors.mutedForeground }]}>All services from this provider. Booking is not active yet; contact happens through in-app messages.</Text>
           {provider.servicesOffered.map((service, index) => (
             <View key={service.name} style={[styles.serviceRow, index > 0 && { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
               <View style={styles.serviceInfo}>
                 <Text style={[styles.serviceName, { color: colors.foreground }]}>{service.name}</Text>
                 {service.duration && <Text style={[styles.serviceDuration, { color: colors.mutedForeground }]}>{service.duration}</Text>}
               </View>
-              <Text style={[styles.servicePrice, { color: colors.primary }]}>{service.price}</Text>
+              <View style={styles.serviceActionWrap}>
+                <Text style={[styles.servicePrice, { color: colors.primary }]}>{service.price}</Text>
+                <TouchableOpacity style={[styles.serviceMessageButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={openProviderMessage}>
+                  <MessageCircle size={13} color={colors.primary} />
+                  <Text style={[styles.serviceMessageText, { color: colors.primary }]}>Ask</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           ))}
         </View>
+
+        {relatedProviders.length > 0 ? (
+          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <View style={styles.cardHeader}>
+              <Store size={17} color={colors.accent} />
+              <Text style={[styles.cardTitle, { color: colors.foreground }]}>More from similar providers</Text>
+            </View>
+            {relatedProviders.map((item) => (
+              <TouchableOpacity
+                key={item.id}
+                style={[styles.relatedRow, { borderTopColor: colors.border }]}
+                activeOpacity={0.75}
+                onPress={() => router.push({ pathname: "/service-profile", params: { providerId: item.id } })}
+              >
+                <Image source={{ uri: item.coverImage }} style={[styles.relatedImage, { backgroundColor: colors.secondary }]} contentFit="cover" />
+                <View style={styles.relatedCopy}>
+                  <Text style={[styles.relatedName, { color: colors.foreground }]} numberOfLines={1}>{item.businessName}</Text>
+                  <Text style={[styles.relatedMeta, { color: colors.mutedForeground }]} numberOfLines={1}>{item.subcategories.slice(0, 2).join(" / ")}</Text>
+                </View>
+                <Text style={[styles.relatedPrice, { color: colors.primary }]}>{item.priceIndication}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : null}
 
         <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <View style={styles.cardHeader}>
@@ -160,9 +214,57 @@ export default function ServiceProfileScreen() {
           </View>
         </View>
 
-        <View style={[styles.reviewCard, { backgroundColor: colors.secondary }]}>
-          <Star size={18} color={colors.warning} fill={colors.warning} />
-          <Text style={[styles.reviewText, { color: colors.foreground }]}>{provider.rating} average from {provider.reviews} reviews</Text>
+        <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <View style={styles.ratingSummary}>
+            <View style={[styles.ratingScoreBox, { backgroundColor: colors.secondary }]}>
+              <Text style={[styles.ratingScore, { color: colors.foreground }]}>{provider.rating}</Text>
+              <View style={styles.ratingStars}>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star key={star} size={12} color={colors.warning} fill={star <= Math.round(provider.rating) ? colors.warning : "transparent"} />
+                ))}
+              </View>
+              <Text style={[styles.ratingCount, { color: colors.mutedForeground }]}>{provider.reviews + localFeedback.length} reviews</Text>
+            </View>
+            <View style={styles.ratingCopy}>
+              <Text style={[styles.cardTitle, { color: colors.foreground }]}>Rating and feedback</Text>
+              <Text style={[styles.cardSubtitle, { color: colors.mutedForeground }]}>Users can leave feedback after contacting or trying a service. Full moderation and verified-purchase labels can be added with backend.</Text>
+            </View>
+          </View>
+
+          <View style={styles.feedbackComposer}>
+            <TextInput
+              style={[styles.feedbackInput, { backgroundColor: colors.secondary, color: colors.foreground }]}
+              value={feedbackText}
+              onChangeText={setFeedbackText}
+              placeholder="Write feedback for this provider..."
+              placeholderTextColor={colors.mutedForeground}
+              multiline
+            />
+            <TouchableOpacity
+              style={[styles.feedbackButton, { backgroundColor: canSubmitFeedback ? colors.primary : colors.border }]}
+              activeOpacity={0.75}
+              disabled={!canSubmitFeedback}
+              onPress={submitFeedback}
+            >
+              <ThumbsUp size={15} color={colors.primaryButtonText} />
+              <Text style={[styles.feedbackButtonText, { color: colors.primaryButtonText }]}>Post feedback</Text>
+            </TouchableOpacity>
+          </View>
+
+          {visibleReviews.map((review, index) => (
+            <View key={review.id} style={[styles.reviewRow, index > 0 && { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
+              <View style={styles.reviewHeader}>
+                <Text style={[styles.reviewAuthor, { color: colors.foreground }]}>{review.author}</Text>
+                <View style={styles.reviewStars}>
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star key={star} size={11} color={colors.warning} fill={star <= review.rating ? colors.warning : "transparent"} />
+                  ))}
+                </View>
+              </View>
+              <Text style={[styles.reviewBody, { color: colors.textSecondary }]}>{review.body}</Text>
+              <Text style={[styles.reviewDate, { color: colors.mutedForeground }]}>{review.date}</Text>
+            </View>
+          ))}
         </View>
       </ScrollView>
       <AppBottomNav active="feed" />
@@ -193,6 +295,7 @@ const styles = StyleSheet.create({
   card: { marginHorizontal: 16, marginBottom: 12, borderRadius: 20, borderWidth: 1, padding: 15 },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 },
   cardTitle: { fontSize: 16, fontWeight: "900" as const },
+  cardSubtitle: { fontSize: 12, lineHeight: 18, marginTop: 5, marginBottom: 4 },
   bio: { fontSize: 14, lineHeight: 21 },
   tagRow: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 12 },
   tag: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
@@ -201,7 +304,16 @@ const styles = StyleSheet.create({
   serviceInfo: { flex: 1 },
   serviceName: { fontSize: 14, fontWeight: "800" as const },
   serviceDuration: { fontSize: 12, marginTop: 3 },
+  serviceActionWrap: { alignItems: "flex-end", gap: 7, marginLeft: 10 },
   servicePrice: { fontSize: 13, fontWeight: "900" as const },
+  serviceMessageButton: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  serviceMessageText: { fontSize: 11, fontWeight: "900" as const },
+  relatedRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 11, borderTopWidth: StyleSheet.hairlineWidth },
+  relatedImage: { width: 54, height: 54, borderRadius: 14 },
+  relatedCopy: { flex: 1 },
+  relatedName: { fontSize: 14, fontWeight: "900" as const },
+  relatedMeta: { fontSize: 12, marginTop: 2 },
+  relatedPrice: { fontSize: 12, fontWeight: "900" as const },
   mapPreview: { height: 132, borderRadius: 18, overflow: "hidden", position: "relative", marginTop: 2 },
   mapGridLineHorizontal: { position: "absolute", left: 0, right: 0, top: 38, height: StyleSheet.hairlineWidth, opacity: 0.55 },
   mapGridLineHorizontalAlt: { position: "absolute", left: 0, right: 0, bottom: 34, height: StyleSheet.hairlineWidth, opacity: 0.55 },
@@ -221,6 +333,20 @@ const styles = StyleSheet.create({
   openMapText: { fontSize: 12, fontWeight: "900" as const },
   gallery: { flexDirection: "row", gap: 7 },
   galleryImage: { flex: 1, height: 104, borderRadius: 14 },
-  reviewCard: { marginHorizontal: 16, borderRadius: 18, padding: 14, flexDirection: "row", alignItems: "center", gap: 8 },
-  reviewText: { fontSize: 14, fontWeight: "800" as const },
+  ratingSummary: { flexDirection: "row", gap: 12, alignItems: "center" },
+  ratingScoreBox: { width: 104, borderRadius: 18, padding: 12, alignItems: "center" },
+  ratingScore: { fontSize: 28, fontWeight: "900" as const },
+  ratingStars: { flexDirection: "row", gap: 2, marginTop: 4 },
+  ratingCount: { fontSize: 11, fontWeight: "700" as const, marginTop: 5 },
+  ratingCopy: { flex: 1 },
+  feedbackComposer: { marginTop: 15, gap: 9 },
+  feedbackInput: { minHeight: 78, borderRadius: 16, paddingHorizontal: 13, paddingVertical: 11, fontSize: 14, textAlignVertical: "top" as const },
+  feedbackButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 18, paddingVertical: 11 },
+  feedbackButtonText: { fontSize: 13, fontWeight: "900" as const },
+  reviewRow: { paddingTop: 13, marginTop: 13 },
+  reviewHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  reviewAuthor: { fontSize: 14, fontWeight: "900" as const },
+  reviewStars: { flexDirection: "row", gap: 2 },
+  reviewBody: { fontSize: 13, lineHeight: 19, marginTop: 6 },
+  reviewDate: { fontSize: 11, fontWeight: "700" as const, marginTop: 5 },
 });

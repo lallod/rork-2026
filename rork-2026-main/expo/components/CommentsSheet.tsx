@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, Modal, Animated, KeyboardAvoidingView, Platform, Dimensions } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, Modal, Animated, KeyboardAvoidingView, Platform, Dimensions, Alert } from "react-native";
 import { Image } from "expo-image";
 import { Heart, Send, X, CornerDownRight } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -60,7 +60,7 @@ function CommentItem({ comment, isReply = false }: { comment: Comment; isReply?:
               <Text style={[styles.commentLikeCount, { color: liked ? colors.primary : colors.mutedForeground }]}>{likeCount}</Text>
             </View>
           </TouchableOpacity>
-          <TouchableOpacity activeOpacity={0.6}>
+          <TouchableOpacity activeOpacity={0.6} onPress={() => Alert.alert("Reply", "Threaded replies will be connected to the comment composer.")}>
             <Text style={[styles.commentReplyBtn, { color: colors.mutedForeground }]}>Reply</Text>
           </TouchableOpacity>
         </View>

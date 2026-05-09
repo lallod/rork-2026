@@ -13,6 +13,6 @@ export function useServices() {
 
   return {
     ...query,
-    data: [...draftedServices, ...(query.data ?? [])]
+    data: [...draftedServices, ...(query.data ?? [])].filter((service, index, services) => services.findIndex((item) => item.id === service.id) === index)
   };
 }

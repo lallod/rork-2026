@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from "react";
 import {
-  View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, ScrollView, Platform, RefreshControl,
+  View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, ScrollView, Platform, RefreshControl, Alert,
 } from "react-native";
 import { router } from "expo-router";
 import { Search, PenSquare, MessageCircle, Sparkles, X } from "lucide-react-native";
@@ -65,7 +65,7 @@ export default function MessagesScreen() {
       </View>
       <View style={styles.conversationsHeader}>
         <Text style={[styles.conversationsLabel, { color: colors.foreground }]}>Messages</Text>
-        <TouchableOpacity activeOpacity={0.7}><Text style={[styles.requestsLink, { color: colors.accent }]}>Requests (2)</Text></TouchableOpacity>
+        <TouchableOpacity activeOpacity={0.7} onPress={() => Alert.alert("Message requests", "Message request review will be connected when moderation inbox is live.")}><Text style={[styles.requestsLink, { color: colors.accent }]}>Requests (2)</Text></TouchableOpacity>
       </View>
     </View>
   ), [colors, newMatches]);
@@ -80,7 +80,12 @@ export default function MessagesScreen() {
           <Text style={[styles.headerTitle, { color: colors.foreground }]}>Messages</Text>
           <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>Chats and matches</Text>
         </View>
-        <TouchableOpacity style={[styles.newChatButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7}>
+        <TouchableOpacity style={[styles.newChatButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => {
+          const firstProfile = profiles[0];
+          if (firstProfile) {
+            router.push({ pathname: "/messages/chat", params: { userId: firstProfile.id, userName: firstProfile.name } });
+          }
+        }}>
           <PenSquare size={17} color={colors.primary} />
         </TouchableOpacity>
       </>

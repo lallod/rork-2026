@@ -115,7 +115,7 @@ export default function CreatePostScreen() {
           )}
 
           <View style={styles.mediaPreviewArea}>
-            <TouchableOpacity style={[styles.addMediaCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7}>
+            <TouchableOpacity style={[styles.addMediaCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => Alert.alert("Media picker", "Photo/video upload will be connected for native builds.")}>
               <View style={styles.addMediaIconRow}>
                 <View style={[styles.addMediaIconCircle, { backgroundColor: colors.primary + "18" }]}><Camera size={20} color={colors.primary} /></View>
                 <View style={[styles.addMediaIconCircle, { backgroundColor: colors.info + "18" }]}><Video size={20} color={colors.info} /></View>
