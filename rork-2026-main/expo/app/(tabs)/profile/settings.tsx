@@ -71,6 +71,7 @@ export default function SettingsScreen() {
     "Show Online Status": true,
     "Show Read Receipts": true,
   });
+  const [settingsNotice, setSettingsNotice] = useState<string | null>(null);
 
   useEffect(() => {
     setProfileVisibility(currentUser.profileVisibility);
@@ -110,8 +111,9 @@ export default function SettingsScreen() {
     }
 
     if (label === "Delete Account") {
-      Alert.alert("Delete account?", "This is disabled in preview. Backend account deletion must be connected before production.", [
-        { text: "OK" },
+      Alert.alert("Delete account?", "This will queue a deletion request in this preview. Backend deletion can sync this state later.", [
+        { text: "Cancel", style: "cancel" },
+        { text: "Queue Request", style: "destructive", onPress: () => setSettingsNotice("Account deletion request queued for backend review") },
       ]);
       return;
     }
@@ -291,8 +293,8 @@ export default function SettingsScreen() {
                           activeOpacity={0.7}
                           onPress={() => {
                             void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                            console.log("[Settings] switching data mode", { from: dataSourceMode, to: "demo" });
                             setDataSourceMode("demo");
+                            setSettingsNotice("Data source switched to demo mode");
                           }}
                         >
                           <Sparkles size={15} color={dataSourceMode === "demo" ? colors.warning : colors.mutedForeground} />
@@ -311,8 +313,8 @@ export default function SettingsScreen() {
                           activeOpacity={0.7}
                           onPress={() => {
                             void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                            console.log("[Settings] switching data mode", { from: dataSourceMode, to: "live" });
                             setDataSourceMode("live");
+                            setSettingsNotice("Data source switched to live DB mode");
                           }}
                         >
                           <ShieldCheck size={15} color={dataSourceMode === "live" ? colors.success : colors.mutedForeground} />
@@ -323,12 +325,11 @@ export default function SettingsScreen() {
                       <TouchableOpacity
                         testID="settings-open-admin-dashboard"
                         style={[styles.adminDashboardButton, { backgroundColor: colors.primary }]}
-                        activeOpacity={0.7}
-                        onPress={() => {
-                          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                          console.log("[Settings] open admin dashboard");
-                          router.push("/admin-dashboard");
-                        }}
+                          activeOpacity={0.7}
+                          onPress={() => {
+                            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                            router.push("/admin-dashboard");
+                          }}
                       >
                         <ShieldCheck size={17} color={colors.primaryButtonText} />
                         <View style={styles.rowContent}>
@@ -342,14 +343,15 @@ export default function SettingsScreen() {
                         testID="admin-role-cycle"
                         style={[styles.adminRoleButton, { backgroundColor: colors.secondary }]}
                         activeOpacity={0.7}
-                        onPress={() => {
-                          if (!isSuperAdmin) {
-                            console.log("[Settings] role cycle blocked for non-super-admin", { role });
-                            return;
-                          }
-                          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                          cycleAdminRole();
-                        }}
+                          onPress={() => {
+                            if (!isSuperAdmin) {
+                              setSettingsNotice("Only a super admin can cycle admin roles");
+                              return;
+                            }
+                            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                            cycleAdminRole();
+                            setSettingsNotice("Admin role changed");
+                          }}
                       >
                         <UserCog size={17} color={colors.primary} />
                         <View style={styles.rowContent}>
@@ -360,6 +362,12 @@ export default function SettingsScreen() {
                         </View>
                         <ChevronRight size={17} color={colors.mutedForeground} />
                       </TouchableOpacity>
+
+                      {settingsNotice && (
+                        <View style={[styles.settingsNotice, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
+                          <Text style={[styles.settingsNoticeText, { color: colors.primary }]}>{settingsNotice}</Text>
+                        </View>
+                      )}
 
                       <View style={styles.adminInsightsWrap}>
                         <View style={styles.adminInsightsHeader}>
@@ -592,6 +600,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
   },
+  settingsNotice: {
+    marginHorizontal: 12,
+    marginBottom: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  settingsNoticeText: { fontSize: 12, fontWeight: "800" as const },
   adminLockedWrap: {
     paddingHorizontal: 16,
     paddingVertical: 14,

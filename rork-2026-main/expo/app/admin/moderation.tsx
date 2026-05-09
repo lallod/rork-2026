@@ -24,6 +24,7 @@ export default function AdminModerationScreen() {
   const { isAdmin, dataSourceMode } = useAppAccess();
   const [filter, setFilter] = useState<StatusFilter>("open");
   const [items, setItems] = useState(mockModerationQueue);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     return items.filter((m) => filter === "all" ? true : m.status === filter);
@@ -39,13 +40,13 @@ export default function AdminModerationScreen() {
 
   const handleResolve = (id: string, action: "resolve" | "dismiss") => {
     triggerHaptic(Haptics.ImpactFeedbackStyle.Medium);
-    console.log("[AdminModeration] action", { id, action, dataSourceMode });
     const previousItems = items;
     setItems((prev) => prev.map((m) => m.id === id ? { ...m, status: action === "resolve" ? "resolved" as const : "dismissed" as const } : m));
+    setActionNotice(action === "resolve" ? `Resolved moderation item ${id}` : `Dismissed moderation item ${id}`);
     if (dataSourceMode === "live") {
-      void updateLiveModerationItem(id, action).catch((error) => {
-        console.log("[AdminModeration] live action failed", { id, action, message: error instanceof Error ? error.message : "Unknown error" });
+      void updateLiveModerationItem(id, action).catch(() => {
         setItems(previousItems);
+        setActionNotice(`Live moderation update failed for ${id}`);
       });
     }
   };
@@ -97,6 +98,12 @@ export default function AdminModerationScreen() {
           );
         })}
       </View>
+
+      {actionNotice && (
+        <View style={[styles.noticeCard, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
+          <Text style={[styles.noticeText, { color: colors.primary }]}>{actionNotice}</Text>
+        </View>
+      )}
 
       <View style={styles.list}>
         {filtered.map((item) => {
@@ -176,6 +183,8 @@ const styles = StyleSheet.create({
   filterRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
   filterChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1 },
   filterChipText: { fontSize: 12, fontWeight: "700" as const },
+  noticeCard: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10 },
+  noticeText: { fontSize: 12, fontWeight: "800" as const },
   list: { gap: 12 },
   card: { borderRadius: 20, borderWidth: 1, padding: 14, gap: 10 },
   cardHeader: { flexDirection: "row", gap: 12, alignItems: "center" },

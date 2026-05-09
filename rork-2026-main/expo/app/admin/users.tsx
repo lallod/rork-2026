@@ -28,6 +28,8 @@ export default function AdminUsersScreen() {
   const { isAdmin, dataSourceMode } = useAppAccess();
   const { allProfiles, isLoading } = useAppData();
   const [filter, setFilter] = useState<UserFilter>("all");
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [localStatus, setLocalStatus] = useState<Record<string, string>>({});
 
   const enriched = useMemo(() => {
     return allProfiles.map((p) => ({ profile: p, completion: getCompletion(p) }));
@@ -52,10 +54,12 @@ export default function AdminUsersScreen() {
 
   const handleAction = (userId: string, action: string) => {
     triggerHaptic();
-    console.log("[AdminUsers] action", { userId, action, dataSourceMode });
+    const label = action === "verify" ? "Verification marked" : action === "role" ? "Role review queued" : "Suspension marked";
+    setLocalStatus((prev) => ({ ...prev, [userId]: label }));
+    setActionNotice(`${label} for user ${userId}`);
     if (dataSourceMode === "live" && (action === "verify" || action === "role" || action === "suspend")) {
-      void updateLiveUserStatus(userId, action).catch((error) => {
-        console.log("[AdminUsers] live action failed", { userId, action, message: error instanceof Error ? error.message : "Unknown error" });
+      void updateLiveUserStatus(userId, action).catch(() => {
+        setActionNotice(`Live update failed for user ${userId}`);
       });
     }
   };
@@ -115,6 +119,12 @@ export default function AdminUsersScreen() {
         </View>
       )}
 
+      {actionNotice && (
+        <View style={[styles.noticeCard, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
+          <Text style={[styles.noticeText, { color: colors.primary }]}>{actionNotice}</Text>
+        </View>
+      )}
+
       <View style={styles.list}>
         {filtered.map(({ profile, completion }) => {
           const completionColor = completion >= 80 ? colors.success : completion >= 50 ? colors.warning : colors.destructive;
@@ -149,6 +159,13 @@ export default function AdminUsersScreen() {
                 <View style={[styles.warnRow, { backgroundColor: colors.warning + "14" }]}>
                   <AlertTriangle size={12} color={colors.warning} />
                   <Text style={[styles.warnText, { color: colors.warning }]}>Profile needs review before launch</Text>
+                </View>
+              )}
+
+              {localStatus[profile.id] && (
+                <View style={[styles.warnRow, { backgroundColor: colors.info + "14" }]}>
+                  <ShieldCheck size={12} color={colors.info} />
+                  <Text style={[styles.warnText, { color: colors.info }]}>{localStatus[profile.id]}</Text>
                 </View>
               )}
 
@@ -194,6 +211,8 @@ const styles = StyleSheet.create({
   filterChipText: { fontSize: 12, fontWeight: "700" as const },
   loadingCard: { borderRadius: 16, borderWidth: 1, padding: 14, alignItems: "center" },
   loadingText: { fontSize: 12 },
+  noticeCard: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10 },
+  noticeText: { fontSize: 12, fontWeight: "800" as const },
   list: { gap: 12 },
   card: { borderRadius: 20, borderWidth: 1, padding: 14, gap: 10 },
   cardHeader: { flexDirection: "row", gap: 12, alignItems: "center" },

@@ -62,8 +62,7 @@ export default function CreateServiceProfileScreen() {
     try {
       await createLiveServiceProfile(payload);
       Alert.alert("Service profile created", "Your live service profile has been saved.", [{ text: "OK", onPress: () => router.back() }]);
-    } catch (error) {
-      console.log("[CreateServiceProfile] live save failed", { message: error instanceof Error ? error.message : "Unknown error" });
+    } catch {
       Alert.alert("Could not save", "Live backend is not ready yet. Demo preview is still available.");
     } finally {
       setIsSaving(false);

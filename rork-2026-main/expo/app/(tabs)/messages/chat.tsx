@@ -118,6 +118,11 @@ export default function ChatScreen() {
   const avatarUri = profile?.avatar ?? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face";
   const isOnline = profile?.online ?? false;
 
+  const showChatNotice = useCallback((message: string) => {
+    setChatNotice(message);
+    setTimeout(() => setChatNotice(null), 1800);
+  }, []);
+
   const handleSend = useCallback(async () => {
     if (!inputText.trim()) return;
     Animated.sequence([
@@ -131,19 +136,14 @@ export default function ChatScreen() {
           text: inputText.trim(),
           sharedServiceId: sharedId,
         });
-      } catch (error) {
-        console.log("[Chat] live send failed", { message: error instanceof Error ? error.message : "Unknown error" });
+      } catch {
+        showChatNotice("Live message failed. Draft is still here.");
         return;
       }
     }
 
     setInputText("");
-  }, [dataSourceMode, inputText, resolvedUserId, sendScale, sharedId]);
-
-  const showChatNotice = useCallback((message: string) => {
-    setChatNotice(message);
-    setTimeout(() => setChatNotice(null), 1800);
-  }, []);
+  }, [dataSourceMode, inputText, resolvedUserId, sendScale, sharedId, showChatNotice]);
 
   const renderMessage = useCallback(({ item, index }: { item: ChatMessage; index: number }) => {
     const isMe = item.senderId === "me";

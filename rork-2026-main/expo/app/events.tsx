@@ -85,6 +85,7 @@ export default function EventsScreen() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [events, setEvents] = useState<Event[]>(mockEvents);
+  const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const usingLiveEvents = dataSourceMode === "live";
   const liveEventsQuery = useQuery({
     queryKey: queryKeys.events.live,
@@ -122,8 +123,8 @@ export default function EventsScreen() {
     setEvents((prev) => prev.map((event) => event.id === eventId ? { ...event, isRsvp: nextIsRsvp, attendees: nextIsRsvp ? event.attendees + 1 : event.attendees - 1 } : event));
 
     if (usingLiveEvents) {
-      void rsvpLiveEvent(eventId, nextIsRsvp).catch((error) => {
-        console.log("[Events] live RSVP failed, reverting optimistic state", { eventId, message: error instanceof Error ? error.message : "Unknown error" });
+      void rsvpLiveEvent(eventId, nextIsRsvp).catch(() => {
+        setStatusNotice("Live RSVP failed. Demo state restored.");
         setEvents((prev) => prev.map((event) => event.id === eventId ? currentEvent : event));
       });
     }
@@ -173,6 +174,12 @@ export default function EventsScreen() {
                 </View>
                 <Database size={16} color={dataSourceMode === "live" ? colors.success : colors.warning} />
               </TouchableOpacity>
+            )}
+
+            {statusNotice && (
+              <View style={[styles.statusNotice, { backgroundColor: colors.destructive + "12", borderColor: colors.destructive + "33" }]}>
+                <Text style={[styles.statusNoticeText, { color: colors.destructive }]}>{statusNotice}</Text>
+              </View>
             )}
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersRow}>
@@ -259,6 +266,8 @@ const styles = StyleSheet.create({
   statusContent: { flex: 1 },
   statusTitle: { fontSize: 13, fontWeight: "900" as const, marginBottom: 2 },
   statusSubtitle: { fontSize: 11, lineHeight: 15 },
+  statusNotice: { marginHorizontal: 16, marginBottom: 12, borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10 },
+  statusNoticeText: { fontSize: 12, fontWeight: "800" as const },
   filtersRow: { paddingHorizontal: 16, gap: 7, paddingBottom: 12 },
   filterChip: { borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1 },
   filterChipText: { fontSize: 12, fontWeight: "800" as const },

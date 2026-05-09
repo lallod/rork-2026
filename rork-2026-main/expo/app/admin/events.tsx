@@ -16,6 +16,8 @@ export default function AdminEventsScreen() {
   const { colors } = useTheme();
   const { isAdmin, dataSourceMode } = useAppAccess();
   const [filter, setFilter] = useState<EventFilter>("all");
+  const [publishState, setPublishState] = useState<Record<string, "published" | "hidden">>({});
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     return mockEvents.filter((e) => {
@@ -36,10 +38,12 @@ export default function AdminEventsScreen() {
 
   const handleAction = (eventId: string, action: string) => {
     triggerHaptic();
-    console.log("[AdminEvents] action", { eventId, action, dataSourceMode });
+    const nextState = action === "hide" ? "hidden" : "published";
+    setPublishState((prev) => ({ ...prev, [eventId]: nextState }));
+    setActionNotice(`Event ${eventId} marked ${nextState}`);
     if (dataSourceMode === "live" && (action === "publish" || action === "hide")) {
-      void updateLiveEventPublishState(eventId, action).catch((error) => {
-        console.log("[AdminEvents] live action failed", { eventId, action, message: error instanceof Error ? error.message : "Unknown error" });
+      void updateLiveEventPublishState(eventId, action).catch(() => {
+        setActionNotice(`Live event update failed for ${eventId}`);
       });
     }
   };
@@ -93,6 +97,12 @@ export default function AdminEventsScreen() {
         })}
       </View>
 
+      {actionNotice && (
+        <View style={[styles.noticeCard, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
+          <Text style={[styles.noticeText, { color: colors.primary }]}>{actionNotice}</Text>
+        </View>
+      )}
+
       <View style={styles.list}>
         {filtered.map((event) => {
           const fillRatio = event.attendees / event.maxAttendees;
@@ -138,6 +148,11 @@ export default function AdminEventsScreen() {
                       <Text style={[styles.pillText, { color: colors.destructive }]}>Near full</Text>
                     </View>
                   )}
+                  {publishState[event.id] && (
+                    <View style={[styles.warnPill, { backgroundColor: publishState[event.id] === "published" ? colors.success + "18" : colors.destructive + "14" }]}>
+                      <Text style={[styles.pillText, { color: publishState[event.id] === "published" ? colors.success : colors.destructive }]}>{publishState[event.id]}</Text>
+                    </View>
+                  )}
                 </View>
 
                 <View style={styles.actionRow}>
@@ -177,6 +192,8 @@ const styles = StyleSheet.create({
   filterRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
   filterChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1 },
   filterChipText: { fontSize: 12, fontWeight: "700" as const },
+  noticeCard: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10 },
+  noticeText: { fontSize: 12, fontWeight: "800" as const },
   list: { gap: 12 },
   card: { borderRadius: 20, borderWidth: 1, overflow: "hidden" },
   cover: { width: "100%", height: 120 },

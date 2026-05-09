@@ -58,8 +58,7 @@ export default function EditProfileScreen() {
       try {
         const savedUser = await updateLiveCurrentUserProfile(updates);
         updateCurrentUser(savedUser);
-      } catch (error) {
-        console.log("[EditProfile] live save failed", { message: error instanceof Error ? error.message : "Unknown error" });
+      } catch {
         Alert.alert("Could not save", "Live backend is not ready yet. Your local edits were not applied.");
         return;
       }

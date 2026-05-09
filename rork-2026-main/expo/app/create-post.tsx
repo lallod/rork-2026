@@ -94,8 +94,7 @@ export default function CreatePostScreen() {
     if (dataSourceMode === "live") {
       try {
         await createLivePost(payload);
-      } catch (error) {
-        console.log("[CreatePost] live create failed", { message: error instanceof Error ? error.message : "Unknown error" });
+      } catch {
         Alert.alert("Could not post", "Live backend is not ready yet. Your draft is still here.");
         return;
       }
