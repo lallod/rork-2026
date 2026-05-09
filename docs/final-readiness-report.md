@@ -50,6 +50,7 @@ pnpm --dir mobile typecheck
 
 - Added direct `expo-font` and `expo-constants` dependencies to `apps/mobile` because Expo Doctor reported them as required native peer dependencies.
 - Added an override for `expo-location` in `rork-2026-main/expo` to deduplicate the native module version pulled through `@rork-ai/toolkit-sdk`.
+- Removed remaining unused group models/mock APIs from the active mobile app and updated old shell copy to the Hevra direction.
 - Kept generated logs, local env files, package-manager leftovers, and the nested legacy repo out of the primary Git commit.
 
 ## Runtime Checks
@@ -98,4 +99,3 @@ These require production accounts, credentials, or manual owner decisions:
 - Configure app store signing credentials.
 - Configure EAS/Expo production builds.
 - Decide whether any legacy `kurdmatch2025` code should be migrated into the active Hevra app.
-

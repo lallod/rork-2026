@@ -35,18 +35,3 @@ export const feedEntries = [
     stats: "84 likes · 14 comments"
   }
 ];
-
-export const groups = [
-  {
-    id: "g1",
-    name: "Kurdish Creators Europe",
-    privacy: "Public",
-    summary: "Photo, film, writing, and portfolio feedback."
-  },
-  {
-    id: "g2",
-    name: "Kurmanji Daily Practice",
-    privacy: "Private",
-    summary: "Voice notes, accountability, and gentle correction."
-  }
-];

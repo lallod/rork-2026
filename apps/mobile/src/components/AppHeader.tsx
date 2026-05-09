@@ -4,8 +4,8 @@ export function AppHeader() {
   return (
     <View style={styles.header}>
       <View>
-        <Text style={styles.kicker}>KurdConnect</Text>
-        <Text style={styles.title}>Dating, feed and groups in one Kurdish network</Text>
+        <Text style={styles.kicker}>Hevra</Text>
+        <Text style={styles.title}>People, events, services, and Kurdish community in one app</Text>
       </View>
       <View style={styles.pill}>
         <Text style={styles.pillText}>MVP</Text>

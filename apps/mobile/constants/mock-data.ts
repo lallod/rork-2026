@@ -5,7 +5,6 @@ import type {
   DatingProfile,
   EventItem,
   FeedPost,
-  Group,
   HomeFilter,
   HomePayload,
   HomeQuickAction,
@@ -438,18 +437,6 @@ export const datingProfiles: DatingProfile[] = peopleCards.map((item, index) => 
   matchIntent: index === 0 ? "community" : "friendship",
   distanceKm: index === 2 ? 2 : 12
 }));
-
-export const groups: Group[] = [
-  {
-    id: "g1",
-    name: "Kurdish Creators Europe",
-    description: "Photo, film, writing, and portfolio feedback across the diaspora.",
-    privacy: "public",
-    category: "Culture",
-    membersCount: 842,
-    coverColor: "#BE613D"
-  }
-];
 
 export const chatThreads: MatchThread[] = [
   {

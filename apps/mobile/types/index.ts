@@ -1,6 +1,5 @@
 export type AppLanguage = "kurmanji" | "sorani" | "english" | "norwegian" | "swedish";
 export type ThemeMode = "light" | "dark" | "system";
-export type GroupPrivacy = "public" | "private";
 export type UserKind = "member" | "organization" | "business";
 export type DemoScenario = "fresh-user" | "busy-community" | "events-heavy" | "services-heavy" | null;
 export type DemoGuideFlow = "community" | "events" | "services" | null;
@@ -84,16 +83,6 @@ export interface PostComment {
   body: string;
   likes: number;
   createdAtLabel: string;
-}
-
-export interface Group {
-  id: string;
-  name: string;
-  description: string;
-  privacy: GroupPrivacy;
-  category: string;
-  membersCount: number;
-  coverColor: string;
 }
 
 export interface DatingProfile extends UserProfile {

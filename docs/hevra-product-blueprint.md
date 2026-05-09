@@ -4,7 +4,7 @@
 
 This document translates the Hevra product strategy into an actionable build plan for the current repository.
 
-The repo already contains a mobile MVP under `apps/mobile`, but it is still oriented around `KurdConnect` themes such as dating, groups, and a generic diaspora feed. Hevra shifts the product toward a Kurdish community platform centered on:
+The repo contains an active mobile MVP under `apps/mobile`. The current implementation has been moved toward the Hevra direction: local community, services, events, people discovery, and profile flows. Older KurdConnect/dating/group material is retained only in legacy docs or the separate `kurdmatch2025` legacy repository.
 
 - Home
 - Ask
@@ -30,22 +30,25 @@ The existing mobile app uses:
 Current bottom tabs:
 
 - Home
-- Dating
-- Groups
-- Chat
+- Ask
+- Services
+- Events
+- People
 - Profile
 
 ### Backend today
 
-The API/Prisma layer is heavily shaped around:
+The API/Prisma layer now supports:
 
-- dating preferences
-- swipes
-- matches
-- groups
-- posts
-
-This does not yet reflect the Hevra product model for questions, services, events, and people discovery by language and location.
+- auth and bearer token checks
+- local user/profile data
+- questions and answers
+- services and providers
+- events and RSVP
+- saved items
+- notifications
+- reports/admin moderation
+- Postgres persistence with demo fallback
 
 ## Target Product Direction
 
@@ -96,38 +99,27 @@ We should not treat this as a full rewrite first. The current repository already
 - Zustand auth/app state patterns
 - React Query data-fetching layer
 
-### Replace or repurpose
+### Replaced or repurposed
 
-- `Dating` tab -> `People`
-- `Groups` tab -> `Services` or `Events` depending on rollout order
-- `Chat` tab removed from MVP tab bar and moved to phase 2
-- feed copy and mock data rewritten to local Kurdish community use cases
-- Prisma schema reshaped around users, profiles, questions, services, events, saved items, notifications, and reports
+- `Dating` tab became `People`
+- `Groups` tab was removed from the active app surface
+- `Chat` was removed from the MVP tab bar and remains outside the primary tab flow
+- feed copy and mock data were rewritten to local Kurdish community use cases
+- Prisma schema was reshaped around users, profiles, questions, services, events, saved items, notifications, and reports
 
 ## Recommended Build Order
 
 ### Phase 1: Product and shell alignment
 
-1. Rename product references from KurdConnect to Hevra
-2. Replace README and product docs
-3. Update theme tokens toward Hevra visual identity
-4. Replace tab architecture to match Hevra navigation
+Status: complete for the active app.
 
 ### Phase 2: MVP surface conversion
 
-1. Home
-2. Ask
-3. Events
-4. Services
-5. People
-6. Profile polish
+Status: complete for local MVP readiness.
 
 ### Phase 3: Data and backend alignment
 
-1. Replace dating/group Prisma models with Hevra models
-2. Add language and location-first entities
-3. Add questions, services, events, and saved items
-4. Add reports and moderation status
+Status: local API is aligned enough for MVP smoke and backend hardening. Production data modeling still needs review before deployment.
 
 ### Phase 4: Phase 2 product features
 
@@ -161,9 +153,9 @@ We should not treat this as a full rewrite first. The current repository already
 ### Existing screen mapping
 
 - current Home feed can become the Hevra Home shell
-- current Dating screen should be replaced by People discovery
-- current Groups screen can be retired
-- current Chat should be deferred to phase 2
+- People discovery replaces the old dating-first surface in the active MVP navigation
+- Groups are retired from the active MVP scope
+- Chat should be developed as a focused phase 2 feature
 - current Profile remains but needs a stronger Hevra identity
 
 ### Existing domain mapping
@@ -201,7 +193,7 @@ This keeps momentum while staying honest about the current codebase.
 
 ### Deliverable 1
 
-Refactor the mobile tab structure and create placeholder screens for:
+Completed: refactor the mobile tab structure and create MVP screens for:
 
 - Ask
 - Services
