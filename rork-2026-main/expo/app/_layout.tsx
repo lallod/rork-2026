@@ -44,6 +44,8 @@ function ThemedStack() {
           <Stack.Screen name="story-viewer" options={{ headerShown: false, animation: "fade" }} />
           <Stack.Screen name="create-post" options={{ presentation: "modal", headerShown: true }} />
           <Stack.Screen name="edit-profile" options={{ presentation: "modal", headerShown: true }} />
+          <Stack.Screen name="event-detail" options={{ headerShown: false }} />
+          <Stack.Screen name="message-requests" options={{ headerShown: true }} />
           <Stack.Screen name="premium" options={{ presentation: "modal", headerShown: true }} />
           <Stack.Screen name="settings-detail" options={{ headerShown: true }} />
           <Stack.Screen name="swipe-filters" options={{ presentation: "modal", headerShown: true }} />

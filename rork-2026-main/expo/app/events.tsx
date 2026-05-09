@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, TextInput, Platform, Alert } from "react-native";
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, TextInput, Platform } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
@@ -26,7 +26,7 @@ function HeaderContent() {
         <Text style={[styles.headerTitle, { color: colors.foreground }]}>Events</Text>
         <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>Meet people around real plans</Text>
       </View>
-      <TouchableOpacity style={[styles.headerIconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => Alert.alert("Event calendar", "Calendar view will be connected after event scheduling is added.")}>
+      <TouchableOpacity style={[styles.headerIconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/search", params: { query: "event" } })}>
         <Calendar size={18} color={colors.primary} />
       </TouchableOpacity>
     </>
@@ -38,7 +38,7 @@ function EventCard({ item, onToggleRsvp }: { item: Event; onToggleRsvp: (id: str
   const fillPercent = Math.min((item.attendees / item.maxAttendees) * 100, 100);
 
   return (
-    <TouchableOpacity style={[styles.eventCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.84} onPress={() => Alert.alert(item.title, `${item.description}\n\n${item.date} at ${item.time}\n${item.location}`)}>
+    <TouchableOpacity style={[styles.eventCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.84} onPress={() => router.push({ pathname: "/event-detail", params: { eventId: item.id } })}>
       <Image source={{ uri: item.cover }} style={[styles.eventCoverSmall, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
       <View style={styles.eventBody}>
         <View style={styles.eventTopRow}>
@@ -185,7 +185,7 @@ export default function EventsScreen() {
 
             {featuredEvent && (
               <View style={styles.featuredSection}>
-                <TouchableOpacity style={styles.featuredCard} activeOpacity={0.86} onPress={() => Alert.alert(featuredEvent.title, `${featuredEvent.description}\n\n${featuredEvent.date} at ${featuredEvent.time}\n${featuredEvent.location}`)}>
+                <TouchableOpacity style={styles.featuredCard} activeOpacity={0.86} onPress={() => router.push({ pathname: "/event-detail", params: { eventId: featuredEvent.id } })}>
                   <Image source={{ uri: featuredEvent.cover }} style={[styles.featuredImage, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
                   <LinearGradient colors={["transparent", "rgba(23,15,33,0.34)", "rgba(23,15,33,0.96)"]} locations={[0, 0.42, 1]} style={styles.featuredGradient} />
                   <View style={styles.featuredTopBadges}>

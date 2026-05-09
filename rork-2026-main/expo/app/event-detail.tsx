@@ -1,0 +1,133 @@
+import React, { useMemo, useState } from "react";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Stack, router, useLocalSearchParams } from "expo-router";
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
+import { ArrowLeft, BadgeCheck, Calendar, Check, Clock, MapPin, MessageCircle, Share2, Ticket, Users } from "lucide-react-native";
+import { useTheme } from "@/contexts/ThemeContext";
+import { mockEvents } from "@/mocks/events";
+import AppBottomNav from "@/components/AppBottomNav";
+
+export default function EventDetailScreen() {
+  const { eventId } = useLocalSearchParams<{ eventId?: string }>();
+  const { colors } = useTheme();
+  const event = useMemo(() => mockEvents.find((item) => item.id === eventId) ?? mockEvents[0], [eventId]);
+  const [isGoing, setIsGoing] = useState(event.isRsvp);
+  const attendeeCount = event.attendees + (isGoing && !event.isRsvp ? 1 : 0) - (!isGoing && event.isRsvp ? 1 : 0);
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <View style={styles.hero}>
+          <Image source={{ uri: event.cover }} style={[styles.cover, { backgroundColor: colors.secondary }]} contentFit="cover" />
+          <LinearGradient colors={["rgba(0,0,0,0.08)", "rgba(0,0,0,0.72)"]} style={styles.heroOverlay} />
+          <TouchableOpacity style={styles.backButton} activeOpacity={0.75} onPress={() => router.back()}>
+            <ArrowLeft size={21} color="#FFFFFF" />
+          </TouchableOpacity>
+          <View style={styles.heroContent}>
+            <View style={styles.priceBadge}>
+              <Ticket size={13} color="#FFFFFF" />
+              <Text style={styles.priceText}>{event.price}</Text>
+            </View>
+            <Text style={styles.title}>{event.title}</Text>
+            <View style={styles.metaRow}>
+              <Calendar size={14} color="#FFFFFF" />
+              <Text style={styles.metaText}>{event.date}</Text>
+              <View style={styles.metaDot} />
+              <Clock size={14} color="#FFFFFF" />
+              <Text style={styles.metaText}>{event.time}</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.body}>
+          <View style={[styles.infoCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <View style={styles.infoRow}>
+              <MapPin size={18} color={colors.primary} />
+              <View style={styles.infoTextWrap}>
+                <Text style={[styles.infoTitle, { color: colors.foreground }]}>{event.location}</Text>
+                <Text style={[styles.infoSubtitle, { color: colors.mutedForeground }]}>{event.city}</Text>
+              </View>
+            </View>
+            <View style={styles.infoRow}>
+              <Users size={18} color={colors.primary} />
+              <View style={styles.infoTextWrap}>
+                <Text style={[styles.infoTitle, { color: colors.foreground }]}>{attendeeCount}/{event.maxAttendees} attending</Text>
+                <Text style={[styles.infoSubtitle, { color: colors.mutedForeground }]}>{Math.max(event.maxAttendees - attendeeCount, 0)} spots left</Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={[styles.organizerCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Image source={{ uri: event.organizerAvatar }} style={[styles.organizerAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
+            <View style={styles.organizerInfo}>
+              <View style={styles.organizerNameRow}>
+                <Text style={[styles.organizerName, { color: colors.foreground }]}>{event.organizer}</Text>
+                <BadgeCheck size={14} color={colors.info} />
+              </View>
+              <Text style={[styles.organizerRole, { color: colors.mutedForeground }]}>Organizer</Text>
+            </View>
+            <TouchableOpacity style={[styles.messageButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: event.id, userName: event.organizer } })}>
+              <MessageCircle size={17} color={colors.primary} />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>About this event</Text>
+            <Text style={[styles.description, { color: colors.textSecondary }]}>{event.description}</Text>
+          </View>
+
+          <View style={styles.actionRow}>
+            <TouchableOpacity style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: "1", userName: "Dara Hawrami", draftMessage: `Want to go to ${event.title} together?` } })}>
+              <Share2 size={17} color={colors.primary} />
+              <Text style={[styles.secondaryActionText, { color: colors.primary }]}>Share</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.primaryAction, { backgroundColor: isGoing ? colors.success : colors.primary }]} activeOpacity={0.78} onPress={() => setIsGoing((value) => !value)}>
+              {isGoing && <Check size={17} color="#FFFFFF" />}
+              <Text style={styles.primaryActionText}>{isGoing ? "Going" : "RSVP"}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </ScrollView>
+      <AppBottomNav active="feed" />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  content: { paddingBottom: 96 },
+  hero: { height: 330, position: "relative" },
+  cover: { ...StyleSheet.absoluteFillObject },
+  heroOverlay: { ...StyleSheet.absoluteFillObject },
+  backButton: { position: "absolute", top: 16, left: 16, width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(0,0,0,0.34)", alignItems: "center", justifyContent: "center" },
+  heroContent: { position: "absolute", left: 18, right: 18, bottom: 20, gap: 10 },
+  priceBadge: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.2)", paddingHorizontal: 10, paddingVertical: 6 },
+  priceText: { color: "#FFFFFF", fontSize: 12, fontWeight: "900" as const },
+  title: { color: "#FFFFFF", fontSize: 28, lineHeight: 33, fontWeight: "900" as const },
+  metaRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  metaText: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" as const },
+  metaDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.75)" },
+  body: { padding: 16, gap: 16 },
+  infoCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 14, gap: 13 },
+  infoRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  infoTextWrap: { flex: 1 },
+  infoTitle: { fontSize: 14, fontWeight: "900" as const },
+  infoSubtitle: { fontSize: 12, fontWeight: "700" as const, marginTop: 2 },
+  organizerCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 12, flexDirection: "row", alignItems: "center", gap: 11 },
+  organizerAvatar: { width: 48, height: 48, borderRadius: 18 },
+  organizerInfo: { flex: 1 },
+  organizerNameRow: { flexDirection: "row", alignItems: "center", gap: 5 },
+  organizerName: { fontSize: 15, fontWeight: "900" as const },
+  organizerRole: { fontSize: 12, fontWeight: "700" as const, marginTop: 2 },
+  messageButton: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  section: { gap: 7 },
+  sectionTitle: { fontSize: 18, fontWeight: "900" as const },
+  description: { fontSize: 14, lineHeight: 22 },
+  actionRow: { flexDirection: "row", gap: 10 },
+  secondaryAction: { flex: 1, borderWidth: StyleSheet.hairlineWidth, borderRadius: 19, paddingVertical: 13, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 7 },
+  secondaryActionText: { fontSize: 14, fontWeight: "900" as const },
+  primaryAction: { flex: 1.4, borderRadius: 19, paddingVertical: 13, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 7 },
+  primaryActionText: { color: "#FFFFFF", fontSize: 14, fontWeight: "900" as const },
+});

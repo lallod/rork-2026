@@ -1,8 +1,9 @@
 import React, { useState, useCallback, useRef } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, Modal, Animated, KeyboardAvoidingView, Platform, Dimensions, Alert } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, Modal, Animated, KeyboardAvoidingView, Platform, Dimensions } from "react-native";
 import { Image } from "expo-image";
 import { Heart, Send, X, CornerDownRight } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useAppData } from "@/contexts/AppDataContext";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const WEB_APP_MAX_WIDTH = 430;
@@ -27,7 +28,7 @@ const MOCK_COMMENTS: Comment[] = [
 
 interface CommentsSheetProps { visible: boolean; onClose: () => void; postId: string; }
 
-function CommentItem({ comment, isReply = false }: { comment: Comment; isReply?: boolean }) {
+function CommentItem({ comment, isReply = false, onReply }: { comment: Comment; isReply?: boolean; onReply: (comment: Comment) => void }) {
   const { colors } = useTheme();
   const [liked, setLiked] = useState(comment.liked);
   const [likeCount, setLikeCount] = useState(comment.likes);
@@ -61,7 +62,7 @@ function CommentItem({ comment, isReply = false }: { comment: Comment; isReply?:
               <Text style={[styles.commentLikeCount, { color: liked ? colors.primary : colors.mutedForeground }]}>{likeCount}</Text>
             </View>
           </TouchableOpacity>
-          <TouchableOpacity activeOpacity={0.6} onPress={() => Alert.alert("Reply", "Threaded replies will be connected to the comment composer.")}>
+          <TouchableOpacity activeOpacity={0.6} onPress={() => onReply(comment)}>
             <Text style={[styles.commentReplyBtn, { color: colors.mutedForeground }]}>Reply</Text>
           </TouchableOpacity>
         </View>
@@ -73,7 +74,7 @@ function CommentItem({ comment, isReply = false }: { comment: Comment; isReply?:
                 <Text style={[styles.viewRepliesText, { color: colors.accent }]}>View {comment.replies.length} {comment.replies.length === 1 ? "reply" : "replies"}</Text>
               </TouchableOpacity>
             ) : (
-              comment.replies.map((reply) => <CommentItem key={reply.id} comment={reply} isReply />)
+              comment.replies.map((reply) => <CommentItem key={reply.id} comment={reply} isReply onReply={onReply} />)
             )}
           </View>
         )}
@@ -84,13 +85,33 @@ function CommentItem({ comment, isReply = false }: { comment: Comment; isReply?:
 
 export default React.memo(function CommentsSheet({ visible, onClose, postId }: CommentsSheetProps) {
   const { colors } = useTheme();
+  const { currentUser } = useAppData();
   const [inputText, setInputText] = useState("");
+  const [comments, setComments] = useState<Comment[]>(MOCK_COMMENTS);
+  const [replyTo, setReplyTo] = useState<Comment | null>(null);
 
   const handleSend = useCallback(() => {
     if (!inputText.trim()) return;
-    console.log("Send comment on post", postId, ":", inputText);
+    const newComment: Comment = {
+      id: `local-comment-${postId}-${Date.now()}`,
+      userId: currentUser.id,
+      userName: currentUser.name,
+      userAvatar: currentUser.avatar,
+      text: replyTo ? `@${replyTo.userName} ${inputText.trim()}` : inputText.trim(),
+      timeAgo: "Now",
+      likes: 0,
+      liked: false,
+      replies: [],
+    };
+    setComments((items) => [newComment, ...items]);
     setInputText("");
-  }, [inputText, postId]);
+    setReplyTo(null);
+  }, [currentUser.avatar, currentUser.id, currentUser.name, inputText, postId, replyTo]);
+
+  const handleReply = useCallback((comment: Comment) => {
+    setReplyTo(comment);
+    setInputText((value) => value || `@${comment.userName} `);
+  }, []);
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
@@ -105,9 +126,9 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
             </TouchableOpacity>
           </View>
           <FlatList
-            data={MOCK_COMMENTS}
+            data={comments}
             keyExtractor={(item) => item.id}
-            renderItem={({ item }) => <CommentItem comment={item} />}
+            renderItem={({ item }) => <CommentItem comment={item} onReply={handleReply} />}
             style={styles.commentsListWrap}
             contentContainerStyle={styles.commentsList}
             showsVerticalScrollIndicator={false}
@@ -119,6 +140,14 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
             }
           />
           <View style={[styles.inputSection, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
+            {replyTo && (
+              <View style={styles.replyComposerRow}>
+                <Text style={[styles.replyComposerText, { color: colors.mutedForeground }]}>Replying to {replyTo.userName}</Text>
+                <TouchableOpacity activeOpacity={0.7} onPress={() => { setReplyTo(null); setInputText(""); }}>
+                  <X size={14} color={colors.mutedForeground} />
+                </TouchableOpacity>
+              </View>
+            )}
             <View style={styles.inputRow}>
               <TextInput
                 style={[styles.textInput, { backgroundColor: colors.card, color: colors.foreground, borderColor: colors.cardBorder }]}
@@ -134,6 +163,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
                 onPress={handleSend}
                 activeOpacity={0.7}
                 disabled={!inputText.trim()}
+                testID="comment-send-button"
               >
                 <Send size={16} color={inputText.trim() ? colors.primaryButtonText : colors.mutedForeground} />
               </TouchableOpacity>
@@ -182,6 +212,8 @@ const styles = StyleSheet.create({
   emptyText: { fontSize: 16, fontWeight: "600" as const },
   emptySubtext: { fontSize: 13, marginTop: 4 },
   inputSection: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, paddingTop: 10, paddingBottom: Platform.OS === "web" ? 12 : 30 },
+  replyComposerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 4, paddingBottom: 8 },
+  replyComposerText: { fontSize: 12, fontWeight: "700" as const },
   inputRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
   textInput: { flex: 1, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 10, fontSize: 14, maxHeight: 80, borderWidth: StyleSheet.hairlineWidth },
   sendBtn: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },

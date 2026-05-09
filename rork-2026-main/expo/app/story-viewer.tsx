@@ -27,6 +27,7 @@ export default function StoryViewerScreen() {
   const initialIndex = stories.findIndex((s) => s.id === storyId);
   const [currentStoryIdx, setCurrentStoryIdx] = useState(Math.max(0, initialIndex));
   const [replyText, setReplyText] = useState("");
+  const [sentReply, setSentReply] = useState<string | null>(null);
   const [liked, setLiked] = useState(false);
   const progressAnim = useRef(new Animated.Value(0)).current;
   const animRef = useRef<Animated.CompositeAnimation | null>(null);
@@ -59,7 +60,12 @@ export default function StoryViewerScreen() {
       Animated.spring(heartScale, { toValue: 1, speed: 15, bounciness: 10, useNativeDriver: true }),
     ]).start();
   }, [heartScale]);
-  const handleReply = useCallback(() => { if (!replyText.trim()) return; console.log("Reply:", replyText); setReplyText(""); }, [replyText]);
+  const handleReply = useCallback(() => {
+    if (!replyText.trim()) return;
+    setSentReply(replyText.trim());
+    setReplyText("");
+    setTimeout(() => setSentReply(null), 1800);
+  }, [replyText]);
 
   if (!currentStory) {
     return (
@@ -98,6 +104,11 @@ export default function StoryViewerScreen() {
         </View>
       </View>
       <View style={[styles.bottomSection, { bottom: Math.max(insets.bottom + 8, 20) }]}>
+        {sentReply && (
+          <View style={styles.sentReplyToast}>
+            <Text style={styles.sentReplyText}>Reply sent</Text>
+          </View>
+        )}
         <View style={styles.replyRow}>
           <View style={[styles.replyInputWrap, { borderColor: colors.isDark ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.2)' }]}>
             <TextInput style={styles.replyInput} placeholder={`Reply to ${currentStory.userName}...`} placeholderTextColor="rgba(255,255,255,0.4)" value={replyText} onChangeText={setReplyText} returnKeyType="send" onSubmitEditing={handleReply} />
@@ -136,6 +147,8 @@ const styles = StyleSheet.create({
   storyTime: { color: "rgba(255,255,255,0.6)", fontSize: 11 },
   closeButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(23,15,33,0.5)", justifyContent: "center", alignItems: "center" },
   bottomSection: { position: "absolute", bottom: 40, left: 12, right: 12 },
+  sentReplyToast: { alignSelf: "center", backgroundColor: "rgba(255,255,255,0.18)", borderRadius: 16, paddingHorizontal: 12, paddingVertical: 7, marginBottom: 10 },
+  sentReplyText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" as const },
   replyRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   replyInputWrap: { flex: 1, backgroundColor: "rgba(255,255,255,0.12)", borderRadius: 24, borderWidth: 1, overflow: "hidden" },
   replyInput: { color: "#F0EDE8", fontSize: 14, paddingHorizontal: 18, paddingVertical: Platform.OS === "ios" ? 12 : 10 },

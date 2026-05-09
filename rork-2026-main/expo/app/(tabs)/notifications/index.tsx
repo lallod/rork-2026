@@ -48,6 +48,25 @@ export default function NotificationsScreen() {
   const sections = sectionNotifications(filteredNotifications);
   const unreadCount = notifications.filter((n) => !n.read).length;
   const markAllRead = useCallback(() => { setNotifications((prev) => prev.map((n) => ({ ...n, read: true }))); }, []);
+  const handleRefresh = useCallback(() => {
+    setNotifications((prev) => [...prev]);
+  }, []);
+  const handleNotificationPress = useCallback((notification: AppNotification) => {
+    setNotifications((prev) => prev.map((item) => item.id === notification.id ? { ...item, read: true } : item));
+    if (notification.type === "match" || notification.type === "superlike") {
+      router.push({ pathname: "/messages/chat", params: { userId: notification.userId, userName: notification.userName } });
+      return;
+    }
+    if (notification.type === "event") {
+      router.push({ pathname: "/event-detail", params: { eventId: "e1" } });
+      return;
+    }
+    if (notification.type === "comment" || notification.type === "like" || notification.type === "mention") {
+      router.push({ pathname: "/user-profile", params: { userId: notification.userId, source: "notification" } });
+      return;
+    }
+    router.push({ pathname: "/user-profile", params: { userId: notification.userId, source: "notification" } });
+  }, []);
 
   const headerContent = (
     <>
@@ -92,10 +111,10 @@ export default function NotificationsScreen() {
       </View>
 
       <SectionList sections={sections}
-        renderItem={({ item, index }) => <NotificationItem notification={item} index={index} onPress={() => console.log("Notification pressed:", item.id)} />}
+        renderItem={({ item, index }) => <NotificationItem notification={item} index={index} onPress={() => handleNotificationPress(item)} />}
         renderSectionHeader={({ section }) => <View style={[styles.sectionHeader, { backgroundColor: colors.background }]}><Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>{section.title}</Text></View>}
         keyExtractor={(item) => item.id} showsVerticalScrollIndicator={false} contentContainerStyle={styles.list} stickySectionHeadersEnabled={false}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={() => console.log("Refresh")} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.card} />}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={handleRefresh} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.card} />}
         ListEmptyComponent={
           <View style={styles.emptyState}>
             <View style={[styles.emptyIconWrap, { backgroundColor: colors.card }]}><Sparkles size={32} color={colors.mutedForeground} /></View>

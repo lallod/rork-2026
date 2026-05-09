@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from "react";
 import {
-  View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, ScrollView, Platform, RefreshControl, Alert,
+  View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, ScrollView, Platform, RefreshControl,
 } from "react-native";
 import { router } from "expo-router";
 import { Search, PenSquare, MessageCircle, Sparkles, X } from "lucide-react-native";
@@ -15,6 +15,7 @@ import AppBrandBadge from "@/components/AppBrandBadge";
 
 export default function MessagesScreen() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { profiles } = useAppData();
@@ -36,6 +37,10 @@ export default function MessagesScreen() {
 
   const keyExtractor = useCallback((item: Conversation) => item.id, []);
   const renderSeparator = useCallback(() => <View style={[styles.separator, { backgroundColor: colors.border }]} />, [colors]);
+  const handleRefresh = useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => setRefreshing(false), 500);
+  }, []);
 
   const ListHeader = useCallback(() => (
     <View>
@@ -65,7 +70,7 @@ export default function MessagesScreen() {
       </View>
       <View style={styles.conversationsHeader}>
         <Text style={[styles.conversationsLabel, { color: colors.foreground }]}>Messages</Text>
-        <TouchableOpacity activeOpacity={0.7} onPress={() => Alert.alert("Message requests", "Message request review will be connected when moderation inbox is live.")}><Text style={[styles.requestsLink, { color: colors.accent }]}>Requests (2)</Text></TouchableOpacity>
+        <TouchableOpacity activeOpacity={0.7} onPress={() => router.push("/message-requests")}><Text style={[styles.requestsLink, { color: colors.accent }]}>Requests (2)</Text></TouchableOpacity>
       </View>
     </View>
   ), [colors, newMatches]);
@@ -111,7 +116,7 @@ export default function MessagesScreen() {
         </View>
       </View>
       <FlatList data={filteredConversations} renderItem={renderItem} keyExtractor={keyExtractor} ItemSeparatorComponent={renderSeparator} ListHeaderComponent={ListHeader} showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={() => console.log("Refresh messages")} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.card} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.card} />}
         ListEmptyComponent={<View style={styles.emptyState}><MessageCircle size={40} color={colors.border} /><Text style={[styles.emptyTitle, { color: colors.foreground }]}>No conversations yet</Text><Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Match with someone to start chatting</Text></View>}
       />
     </View>

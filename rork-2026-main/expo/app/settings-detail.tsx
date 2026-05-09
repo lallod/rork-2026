@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Bell, CheckCircle2, CreditCard, FileText, Heart, HelpCircle, Languages, Lock, MapPin, Shield } from "lucide-react-native";
@@ -116,8 +116,21 @@ const detailContent: Record<string, DetailConfig> = {
 export default function SettingsDetailScreen() {
   const { colors } = useTheme();
   const params = useLocalSearchParams<{ section?: string }>();
-  const config = useMemo(() => detailContent[params.section ?? "help"] ?? detailContent.help, [params.section]);
+  const sectionKey = params.section ?? "help";
+  const config = useMemo(() => detailContent[sectionKey] ?? detailContent.help, [sectionKey]);
   const Icon = config.icon;
+  const [language, setLanguage] = useState("English");
+  const [city, setCity] = useState("Oslo, Norway");
+  const [visibility, setVisibility] = useState("Everyone");
+  const [ageRange, setAgeRange] = useState("24-34");
+  const [distance, setDistance] = useState("50 km");
+  const [intent, setIntent] = useState("Serious");
+  const [notificationPrefs, setNotificationPrefs] = useState<Record<string, boolean>>({
+    Push: true,
+    Email: false,
+    Sounds: true,
+    "Read receipts": true,
+  });
 
   function handleAction(label?: string) {
     if (label === "Open Premium") {
@@ -133,6 +146,63 @@ export default function SettingsDetailScreen() {
     }
   }
 
+  function renderOptionGroup(label: string, options: string[], value: string, onChange: (next: string) => void) {
+    return (
+      <View style={styles.controlGroup}>
+        <Text style={[styles.controlLabel, { color: colors.foreground }]}>{label}</Text>
+        <View style={styles.optionRow}>
+          {options.map((option) => {
+            const selected = option === value;
+            return (
+              <TouchableOpacity key={option} style={[styles.optionPill, { backgroundColor: selected ? colors.primary : colors.secondary }]} activeOpacity={0.75} onPress={() => onChange(option)}>
+                <Text style={[styles.optionText, { color: selected ? colors.primaryButtonText : colors.primary }]}>{option}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+    );
+  }
+
+  function renderEditableControls() {
+    if (sectionKey === "language") {
+      return renderOptionGroup("App language", ["English", "Kurdish", "Norwegian", "Arabic"], language, setLanguage);
+    }
+    if (sectionKey === "location") {
+      return renderOptionGroup("Discovery city", ["Oslo, Norway", "Berlin, Germany", "Erbil, Kurdistan", "Stockholm, Sweden"], city, setCity);
+    }
+    if (sectionKey === "safety") {
+      return renderOptionGroup("Full profile visibility", ["Everyone", "Premium Only", "Nobody"], visibility, setVisibility);
+    }
+    if (sectionKey === "dating") {
+      return (
+        <View style={[styles.controlsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          {renderOptionGroup("Age range", ["18-24", "24-34", "35-45", "45+"], ageRange, setAgeRange)}
+          {renderOptionGroup("Distance", ["10 km", "25 km", "50 km", "Worldwide"], distance, setDistance)}
+          {renderOptionGroup("Intent", ["Serious", "Marriage", "Friendship", "Open"], intent, setIntent)}
+          <TouchableOpacity style={[styles.actionButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.push("/swipe-filters")}>
+            <Text style={[styles.actionText, { color: colors.primaryButtonText }]}>Open advanced filters</Text>
+          </TouchableOpacity>
+        </View>
+      );
+    }
+    if (sectionKey === "notifications") {
+      return (
+        <View style={[styles.controlsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          {Object.entries(notificationPrefs).map(([label, value]) => (
+            <TouchableOpacity key={label} style={styles.toggleRow} activeOpacity={0.75} onPress={() => setNotificationPrefs((prefs) => ({ ...prefs, [label]: !prefs[label] }))}>
+              <Text style={[styles.controlLabel, { color: colors.foreground }]}>{label}</Text>
+              <View style={[styles.toggleTrack, { backgroundColor: value ? colors.primary : colors.border }]}>
+                <View style={[styles.toggleThumb, value && styles.toggleThumbOn]} />
+              </View>
+            </TouchableOpacity>
+          ))}
+        </View>
+      );
+    }
+    return null;
+  }
+
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ title: config.title, headerShown: true, headerShadowVisible: false, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground }} />
@@ -144,6 +214,8 @@ export default function SettingsDetailScreen() {
           <Text style={[styles.title, { color: colors.foreground }]}>{config.title}</Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{config.subtitle}</Text>
         </View>
+
+        {renderEditableControls()}
 
         {config.sections.map((section) => (
           <View key={section.title} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -177,4 +249,14 @@ const styles = StyleSheet.create({
   cardBody: { fontSize: 14, lineHeight: 20, marginTop: 8 },
   actionButton: { marginTop: 14, borderRadius: 16, paddingVertical: 12, alignItems: "center" },
   actionText: { fontSize: 14, fontWeight: "800" as const },
+  controlsCard: { borderRadius: 18, borderWidth: 1, padding: 16, gap: 14 },
+  controlGroup: { gap: 9 },
+  controlLabel: { fontSize: 14, fontWeight: "900" as const },
+  optionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  optionPill: { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 },
+  optionText: { fontSize: 12, fontWeight: "900" as const },
+  toggleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 6 },
+  toggleTrack: { width: 44, height: 26, borderRadius: 13, padding: 3 },
+  toggleThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: "#FFFFFF" },
+  toggleThumbOn: { transform: [{ translateX: 18 }] },
 });
