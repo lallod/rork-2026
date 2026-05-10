@@ -1,4 +1,4 @@
-import { feedPosts, groups, swipeCards } from "./data";
+import { feedPosts, serviceHighlights, swipeCards } from "./data";
 
 export function ProductShowcase() {
   return (
@@ -21,8 +21,8 @@ export function ProductShowcase() {
           </article>
           <article>
             <span>03</span>
-            <h3>Groups</h3>
-            <p>Build around language, humor, politics, business, and local communities with moderation controls.</p>
+            <h3>Services</h3>
+            <p>Find providers by category, subcategory, location, and hashtag, then contact them in chat.</p>
           </article>
         </div>
       </section>
@@ -37,7 +37,7 @@ export function ProductShowcase() {
                 <div className="profile-card-header">
                   <div>
                     <h3>{card.name}, {card.age}</h3>
-                    <p>{card.city} · from {card.origin}</p>
+                    <p>{card.city} - from {card.origin}</p>
                   </div>
                   <div className="pill-row">
                     {card.tags.map((tag) => <span key={tag}>{tag}</span>)}
@@ -70,20 +70,20 @@ export function ProductShowcase() {
         </div>
       </section>
 
-      <section className="section-grid groups-grid">
+      <section className="section-grid services-grid">
         <div>
-          <p className="section-label">Groups</p>
-          <h2>Private circles and public movements can live side by side.</h2>
+          <p className="section-label">Services</p>
+          <h2>Service profiles replace group discovery.</h2>
           <p className="lede compact">
-            The MVP includes creation, listing, and joining flows with clear privacy states and moderation hooks.
+            Providers can show portfolios, services offered, price indication, reviews, and a message-first contact flow.
           </p>
         </div>
-        <div className="group-list">
-          {groups.map((group) => (
-            <article key={group.name}>
-              <strong>{group.name}</strong>
-              <span>{group.type}</span>
-              <p>{group.detail}</p>
+        <div className="service-list">
+          {serviceHighlights.map((item) => (
+            <article key={item.name}>
+              <strong>{item.name}</strong>
+              <span>{item.type}</span>
+              <p>{item.detail}</p>
             </article>
           ))}
         </div>

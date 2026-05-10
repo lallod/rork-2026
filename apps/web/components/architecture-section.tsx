@@ -1,4 +1,4 @@
-import { endpointGroups } from "./data";
+import { endpointSections } from "./data";
 
 export function ArchitectureSection() {
   return (
@@ -11,11 +11,11 @@ export function ArchitectureSection() {
         </p>
       </div>
       <div className="endpoint-grid">
-        {endpointGroups.map((group) => (
-          <article key={group.title}>
-            <h3>{group.title}</h3>
+        {endpointSections.map((section) => (
+          <article key={section.title}>
+            <h3>{section.title}</h3>
             <ul>
-              {group.items.map((item) => <li key={item}>{item}</li>)}
+              {section.items.map((item) => <li key={item}>{item}</li>)}
             </ul>
           </article>
         ))}

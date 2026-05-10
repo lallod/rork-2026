@@ -7,7 +7,7 @@ export function HeroSection() {
         <p className="eyebrow">KurdConnect</p>
         <h1>One place for Kurdish dating, culture, and community.</h1>
         <p className="lede">
-          An MVP that blends swipe discovery, a visual social feed, and interest-based groups for people across Kurdistan and the diaspora.
+          An MVP that blends swipe discovery, a visual social feed, services, events, and hashtag/location search for people across Kurdistan and the diaspora.
         </p>
         <div className="cta-row">
           <a href="#product" className="primary-link">Explore MVP</a>
@@ -35,7 +35,7 @@ export function HeroSection() {
                 <article className="mini-card" key={card.name}>
                   <div>
                     <h3>{card.name}, {card.age}</h3>
-                    <p>{card.city} · {card.origin}</p>
+                    <p>{card.city} - {card.origin}</p>
                   </div>
                   <p>{card.bio}</p>
                   <ul>
@@ -46,7 +46,7 @@ export function HeroSection() {
             </div>
           </div>
         </div>
-        <div className="floating-note note-bottom">Kurmanji · Sorani · English · Norwegian</div>
+        <div className="floating-note note-bottom">Kurmanji - Sorani - English - Norwegian</div>
       </div>
     </section>
   );

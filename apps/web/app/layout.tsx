@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "KurdConnect",
-  description: "A Kurdish social network MVP for dating, social sharing, and community groups."
+  description: "A Kurdish social network MVP for dating, social sharing, services, events, and community discovery."
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

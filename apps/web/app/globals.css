@@ -65,7 +65,7 @@ body {
 .hero-panel,
 .showcase-panel,
 .endpoint-grid article,
-.group-list article,
+.service-list article,
 .surface-list article {
   border: 1px solid var(--line);
   backdrop-filter: blur(24px);
@@ -77,7 +77,7 @@ body {
   .hero-panel,
   .showcase-panel,
   .endpoint-grid article,
-  .group-list article,
+  .service-list article,
   .surface-list article {
     border-color: var(--line-dark);
     background: var(--surface-dark);
@@ -129,7 +129,7 @@ body {
   .lede,
   .feed-item span,
   .feed-item small,
-  .group-list span,
+  .service-list span,
   .surface-list p,
   .profile-card p,
   .endpoint-grid li {
@@ -241,7 +241,7 @@ body {
 
 .mini-card-stack,
 .feed-list,
-.group-list,
+.service-list,
 .stacked-cards,
 .endpoint-grid,
 .surface-list {
@@ -266,7 +266,7 @@ body {
 .mini-card p,
 .profile-card p,
 .surface-list p,
-.group-list p,
+.service-list p,
 .endpoint-grid li,
 .feed-item p {
   line-height: 1.6;
@@ -320,7 +320,7 @@ body {
 }
 
 .surface-list article,
-.group-list article,
+.service-list article,
 .endpoint-grid article,
 .showcase-panel,
 .profile-card,
@@ -378,13 +378,13 @@ body {
   gap: 16px;
 }
 
-.group-list,
+.service-list,
 .endpoint-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .feed-item strong,
-.group-list strong {
+.service-list strong {
   display: block;
 }
 
@@ -393,7 +393,7 @@ body {
   .section-grid,
   .showcase,
   .surface-list,
-  .group-list,
+  .service-list,
   .endpoint-grid {
     grid-template-columns: 1fr;
   }
