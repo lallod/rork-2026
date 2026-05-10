@@ -60,6 +60,34 @@ export const initialProfiles: Profile[] = [
     avatar: "https://images.unsplash.com/photo-1515169067868-5387ec356754?auto=format&fit=crop&w=800&q=80",
     verified: true,
     profileVisibility: "everyone"
+  },
+  {
+    id: "u4",
+    name: "Naz Barzani",
+    city: "Oslo",
+    country: "Norway",
+    origin: "Erbil",
+    languages: ["kurmanji", "norwegian", "english"],
+    bio: "Architect dreaming in curves and light. Kurdish roots, Nordic soul.",
+    interests: ["Architecture", "Design", "Art", "Yoga", "Nature"],
+    role: "member",
+    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face",
+    verified: true,
+    profileVisibility: "everyone"
+  },
+  {
+    id: "u5",
+    name: "Karwan Soran",
+    city: "London",
+    country: "UK",
+    origin: "Sulaymaniyah",
+    languages: ["sorani", "english", "norwegian"],
+    bio: "Chef specializing in Kurdish fusion cuisine. The way to my heart is through food.",
+    interests: ["Cooking", "Food", "Travel", "Culture", "Business"],
+    role: "member",
+    avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face",
+    verified: true,
+    profileVisibility: "everyone"
   }
 ];
 

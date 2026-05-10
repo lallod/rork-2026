@@ -1,5 +1,20 @@
 import { PrismaClient } from "@prisma/client";
-import { initialAnswers, initialEvents, initialFeedPosts, initialPostComments, initialProfiles, initialQuestions, initialSavedItems, initialServices } from "./lib/mock-data.js";
+import {
+  initialAnswers,
+  initialEvents,
+  initialFeedPosts,
+  initialMemberships,
+  initialMessageRequests,
+  initialMessages,
+  initialNotifications,
+  initialPostComments,
+  initialProfiles,
+  initialQuestions,
+  initialReports,
+  initialSavedItems,
+  initialServiceReviews,
+  initialServices
+} from "./lib/mock-data.js";
 import { hashPassword } from "./lib/auth.js";
 
 const prisma = new PrismaClient();
@@ -15,6 +30,18 @@ function toStatus(status: string) {
   if (status === "hidden") return "HIDDEN";
   if (status === "reported") return "REPORTED";
   return "PUBLISHED";
+}
+
+function toNotificationType(type: string) {
+  if (type === "answer") return "ANSWER";
+  if (type === "follow") return "FOLLOW";
+  if (type === "connect") return "CONNECT";
+  if (type === "event") return "EVENT";
+  if (type === "service") return "SERVICE";
+  if (type === "like") return "LIKE";
+  if (type === "comment") return "COMMENT";
+  if (type === "question") return "QUESTION";
+  return "POST";
 }
 
 function getSeedEmail(profileId: string) {
@@ -238,17 +265,156 @@ async function main() {
   }
 
   for (const comment of initialPostComments) {
-    await prisma.report.upsert({
-      where: { id: `seed-comment-shadow-${comment.id}` },
-      update: {},
+    await prisma.postComment.upsert({
+      where: { id: comment.id },
+      update: {
+        body: comment.body,
+        likes: comment.likes,
+        status: toStatus(comment.status)
+      },
       create: {
-        id: `seed-comment-shadow-${comment.id}`,
-        reporterId: comment.authorId,
-        entityType: "post-comment",
-        entityId: comment.postId,
-        reason: "Seed comment preserved in demo store until comment table is added",
-        status: "resolved",
+        id: comment.id,
+        postId: comment.postId,
+        authorId: comment.authorId,
+        body: comment.body,
+        likes: comment.likes,
+        status: toStatus(comment.status),
         createdAt: new Date(comment.createdAt)
+      }
+    });
+  }
+
+  await prisma.report.deleteMany({ where: { id: { startsWith: "seed-comment-shadow-" } } });
+
+  for (const message of initialMessages) {
+    await prisma.message.upsert({
+      where: { id: message.id },
+      update: {
+        senderId: message.senderId,
+        recipientId: message.recipientId,
+        text: message.text,
+        sharedServiceId: message.sharedServiceId,
+        type: message.type,
+        isRead: Boolean(message.read)
+      },
+      create: {
+        id: message.id,
+        senderId: message.senderId,
+        recipientId: message.recipientId,
+        text: message.text,
+        sharedServiceId: message.sharedServiceId,
+        type: message.type,
+        isRead: Boolean(message.read),
+        createdAt: new Date(message.createdAt)
+      }
+    });
+  }
+
+  for (const request of initialMessageRequests) {
+    await prisma.messageRequest.upsert({
+      where: { id: request.id },
+      update: {
+        userId: request.userId,
+        recipientId: request.recipientId,
+        name: request.name,
+        avatar: request.avatar,
+        message: request.message,
+        status: request.status
+      },
+      create: {
+        id: request.id,
+        userId: request.userId,
+        recipientId: request.recipientId,
+        name: request.name,
+        avatar: request.avatar,
+        message: request.message,
+        status: request.status,
+        createdAt: new Date(request.createdAt)
+      }
+    });
+  }
+
+  for (const review of initialServiceReviews) {
+    await prisma.serviceReview.upsert({
+      where: { id: review.id },
+      update: {
+        rating: review.rating,
+        body: review.body,
+        status: toStatus(review.status)
+      },
+      create: {
+        id: review.id,
+        serviceId: review.serviceId,
+        authorId: review.authorId,
+        rating: review.rating,
+        body: review.body,
+        status: toStatus(review.status),
+        createdAt: new Date(review.createdAt)
+      }
+    });
+  }
+
+  for (const membership of initialMemberships) {
+    await prisma.membership.upsert({
+      where: { id: membership.id },
+      update: {
+        plan: membership.plan,
+        status: membership.status,
+        renewsAt: membership.renewsAt ? new Date(membership.renewsAt) : null
+      },
+      create: {
+        id: membership.id,
+        userId: membership.userId,
+        plan: membership.plan,
+        status: membership.status,
+        renewsAt: membership.renewsAt ? new Date(membership.renewsAt) : null,
+        createdAt: new Date(membership.createdAt),
+        updatedAt: new Date(membership.updatedAt)
+      }
+    });
+  }
+
+  for (const notification of initialNotifications) {
+    await prisma.notification.upsert({
+      where: { id: notification.id },
+      update: {
+        type: toNotificationType(notification.type),
+        entityType: notification.entityType,
+        entityId: notification.entityId,
+        title: notification.title,
+        body: notification.body,
+        isRead: Boolean(notification.read)
+      },
+      create: {
+        id: notification.id,
+        userId: notification.userId,
+        type: toNotificationType(notification.type),
+        entityType: notification.entityType,
+        entityId: notification.entityId,
+        title: notification.title,
+        body: notification.body,
+        isRead: Boolean(notification.read),
+        createdAt: new Date(notification.createdAt)
+      }
+    });
+  }
+
+  for (const report of initialReports) {
+    await prisma.report.upsert({
+      where: { id: report.id },
+      update: {
+        entityType: report.entityType,
+        entityId: report.entityId,
+        reason: report.reason,
+        status: report.status
+      },
+      create: {
+        id: report.id,
+        reporterId: report.reporterId,
+        entityType: report.entityType,
+        entityId: report.entityId,
+        reason: report.reason,
+        status: report.status
       }
     });
   }

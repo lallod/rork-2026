@@ -157,7 +157,7 @@ export default function StoryViewerScreen() {
       <View style={[styles.bottomSection, { bottom: Math.max(insets.bottom + 8, 20) }]}>
         {sentReply && (
           <View style={styles.sentReplyToast}>
-            <Text style={styles.sentReplyText}>Reply sent</Text>
+            <Text style={styles.sentReplyText}>{sentReply}</Text>
           </View>
         )}
         <View style={styles.replyRow}>

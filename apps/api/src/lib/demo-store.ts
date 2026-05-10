@@ -15,6 +15,15 @@ function createInitialStore() {
   return cloneStore(initialDemoStore);
 }
 
+function mergeFallbackById<T extends { id: string }>(loadedItems: T[] | undefined, fallbackItems: T[]) {
+  if (!loadedItems) {
+    return fallbackItems;
+  }
+
+  const loadedIds = new Set(loadedItems.map((item) => item.id));
+  return [...loadedItems, ...fallbackItems.filter((item) => !loadedIds.has(item.id))];
+}
+
 function ensureStoreFile(store: DemoStore) {
   if (!existsSync(dataDirectory)) {
     mkdirSync(dataDirectory, { recursive: true });
@@ -27,7 +36,7 @@ function normalizeLoadedStore(store: Partial<DemoStore> | null | undefined): Dem
   const fallback = createInitialStore();
 
   return {
-    profiles: store?.profiles ?? fallback.profiles,
+    profiles: mergeFallbackById(store?.profiles, fallback.profiles),
     feedPosts: store?.feedPosts ?? fallback.feedPosts,
     postComments: store?.postComments ?? fallback.postComments,
     messages: store?.messages ?? fallback.messages,
