@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   Platform,
 } from "react-native";
 import { router } from "expo-router";
+import { useQuery } from "@tanstack/react-query";
 import { Search, PenSquare, Compass } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
@@ -20,10 +21,50 @@ import StoryCircle from "@/components/StoryCircle";
 import PostCard from "@/components/PostCard";
 import { Image } from "expo-image";
 import { useAppData } from "@/contexts/AppDataContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
 import { ThemeColors } from "@/constants/colors";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import { fetchLiveFeedPosts, LiveFeedPost } from "@/lib/api/social";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 type FeedPost = typeof mockPosts[number];
+
+function extractHashtags(text: string) {
+  return Array.from(text.matchAll(/#([\p{L}\p{N}_]+)/gu)).map((match) => match[1]);
+}
+
+function formatLivePostTime(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Just now";
+  const minutes = Math.max(1, Math.round((Date.now() - date.getTime()) / 60_000));
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.round(hours / 24)}d ago`;
+}
+
+function liveFeedPostToPost(post: LiveFeedPost): FeedPost {
+  const author = post.author;
+  const hashtags = extractHashtags(post.caption);
+  return {
+    id: post.id,
+    userId: author?.id ?? post.authorId,
+    userName: author?.name ?? "Community member",
+    userAvatar: author?.avatar ?? "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face",
+    userVerified: Boolean(author?.verified),
+    userPremium: Boolean(author?.premium),
+    content: post.caption,
+    media: post.mediaUrl,
+    hashtags,
+    likes: post.likes,
+    comments: post.comments,
+    shares: 0,
+    reactions: post.likes > 0 ? [{ type: "love", count: post.likes }] : [],
+    timeAgo: formatLivePostTime(post.createdAt),
+    saved: false,
+    liked: false,
+  };
+}
 
 function buildFeedPage(page: number): FeedPost[] {
   if (page === 0) return mockPosts;
@@ -133,20 +174,38 @@ export default function FeedScreen() {
   const pageRef = useRef(0);
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const { dataSourceMode } = useAppAccess();
+  const usingLiveFeed = dataSourceMode === "live";
+  const liveFeedQuery = useQuery({
+    queryKey: queryKeys.feed.live,
+    queryFn: fetchLiveFeedPosts,
+    enabled: usingLiveFeed,
+    staleTime: 30_000,
+    retry: 1,
+  });
+  const liveFeedPosts = useMemo(() => liveFeedQuery.data?.map(liveFeedPostToPost) ?? [], [liveFeedQuery.data]);
+  const visibleFeedPosts = usingLiveFeed && liveFeedPosts.length > 0 ? liveFeedPosts : feedPosts;
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
+    if (usingLiveFeed) {
+      void liveFeedQuery.refetch().finally(() => setRefreshing(false));
+      return;
+    }
     setTimeout(() => {
       pageRef.current = 0;
       setFeedPosts(buildFeedPage(0));
       setRefreshing(false);
     }, 700);
-  }, []);
+  }, [liveFeedQuery, usingLiveFeed]);
 
   const loadMorePosts = useCallback(() => {
+    if (usingLiveFeed) {
+      return;
+    }
     pageRef.current += 1;
     setFeedPosts((items) => [...items, ...buildFeedPage(pageRef.current)]);
-  }, []);
+  }, [usingLiveFeed]);
 
   const renderItem = useCallback(({ item, index }: { item: FeedPost; index: number }) => {
     return <PostCard post={item} index={index} />;
@@ -165,7 +224,7 @@ export default function FeedScreen() {
     <View style={[s.screen, { backgroundColor: colors.background }]}>
       <GlassHeader paddingTop={insets.top} colors={colors} />
       <FlatList
-        data={feedPosts}
+        data={visibleFeedPosts}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         ListHeaderComponent={ListHeader}

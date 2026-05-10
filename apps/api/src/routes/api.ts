@@ -976,12 +976,15 @@ apiRouter.get("/profiles", async (_req: Request, res: Response) => {
 apiRouter.post("/posts", async (req: Request, res: Response) => {
   const media = Array.isArray(req.body?.media) ? req.body.media.filter((item: unknown) => typeof item === "string") : [];
   const location = typeof req.body?.location === "string" ? req.body.location.split(",").map((part: string) => part.trim()) : [];
+  const tags = Array.isArray(req.body?.tags) ? req.body.tags.filter((item: unknown) => typeof item === "string") as string[] : [];
+  const tagSuffix = tags.length > 0 ? `\n\n${tags.map((tag) => `#${tag.replace(/^#/, "")}`).join(" ")}` : "";
+  const caption = `${req.body?.content ?? "Fresh post"}${tagSuffix}`;
   const dbPost = await withDatabase(async (db) => {
     const authUser = getRequestUser(req);
     const post = await db.post.create({
       data: {
         authorId: authUser?.userId ?? "u1",
-        caption: req.body?.content ?? "Fresh post",
+        caption,
         mediaUrl: media[0],
         mediaType: media[0] ? "image" : "status",
         city: location[0] || "Oslo",
@@ -1001,7 +1004,7 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
     const item = {
       id: `p-new-${Date.now()}`,
       authorId: "u1",
-      caption: req.body?.content ?? "Fresh post",
+      caption,
       mediaUrl: media[0],
       type: media[0] ? "image" as const : "status" as const,
       likes: 0,
