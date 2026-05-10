@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/api/client";
+import { UserProfile } from "@/mocks/users";
 
 export interface CreatePostPayload {
   content: string;
@@ -52,6 +53,21 @@ export interface LivePostComment {
   };
 }
 
+export interface LiveFeedPost {
+  id: string;
+  authorId: string;
+  caption: string;
+  mediaUrl?: string;
+  likes: number;
+  comments: number;
+  createdAt: string;
+  type: "image" | "video" | "status";
+  city?: string;
+  country?: string;
+  language?: string;
+  author?: UserProfile;
+}
+
 interface CreatePostResponse {
   postId: string;
 }
@@ -75,6 +91,10 @@ interface MessageRequestActionResponse {
 
 interface PostCommentsResponse {
   data: LivePostComment[];
+}
+
+interface FeedResponse {
+  data: LiveFeedPost[];
 }
 
 interface CreatePostCommentResponse {
@@ -105,6 +125,15 @@ export async function createLivePost(payload: CreatePostPayload): Promise<string
   }
 
   return response.postId;
+}
+
+export async function fetchLiveFeedPosts(): Promise<LiveFeedPost[]> {
+  const response = await apiClient.get<FeedResponse>("/api/feed");
+  if (!Array.isArray(response.data)) {
+    throw new Error("Invalid live feed payload");
+  }
+
+  return response.data;
 }
 
 export async function sendLiveMessage(payload: SendMessagePayload): Promise<LiveMessage> {

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
+import { useQuery } from "@tanstack/react-query";
 import { Calendar, Hash, MapPin, Search, Sparkles, User, X } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockPosts } from "@/mocks/posts";
@@ -9,6 +10,12 @@ import { currentUser, mockProfiles } from "@/mocks/users";
 import { serviceProviders } from "@/mocks/services";
 import { mockEvents } from "@/mocks/events";
 import AppBottomNav from "@/components/AppBottomNav";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { fetchLiveCurrentUser, fetchLiveProfiles } from "@/lib/api/profiles";
+import { fetchLiveServiceProviders } from "@/lib/api/services";
+import { fetchLiveEvents } from "@/lib/api/events";
+import { fetchLiveFeedPosts, LiveFeedPost } from "@/lib/api/social";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 type SearchFilter = "top" | "accounts" | "hashtags" | "services" | "events";
 
@@ -40,17 +47,89 @@ function hasExactHashtag(tags: string[], queryValue: string) {
   return tags.some((tag) => normalize(tag) === normalizedTag);
 }
 
+function extractHashtags(text: string) {
+  return Array.from(text.matchAll(/#([\p{L}\p{N}_]+)/gu)).map((match) => match[1]);
+}
+
+function livePostToResult(post: LiveFeedPost): ResultItem {
+  const authorName = post.author?.name ?? "Community post";
+  const authorAvatar = post.author?.avatar;
+  const tags = extractHashtags(post.caption);
+  const location = [post.city, post.country].filter(Boolean).join(", ");
+  const tagText = tags.length > 0 ? `${tags.map((tag) => `#${tag}`).join(" ")} - ` : "";
+  const locationText = location ? `${location} - ` : "";
+
+  return {
+    id: `post-${post.id}`,
+    type: "post",
+    title: authorName,
+    subtitle: `${tagText}${locationText}${post.caption.slice(0, 86)}${post.caption.length > 86 ? "..." : ""}`,
+    image: authorAvatar ?? post.mediaUrl,
+    route: () => router.push({ pathname: "/user-profile", params: { userId: post.author?.id ?? post.authorId, source: "search-post" } }),
+  };
+}
+
 export default function SearchScreen() {
   const { query } = useLocalSearchParams<{ query?: string }>();
   const { colors } = useTheme();
+  const { dataSourceMode } = useAppAccess();
+  const usingLiveData = dataSourceMode === "live";
   const [searchQuery, setSearchQuery] = useState(query ?? "");
   const [activeFilter, setActiveFilter] = useState<SearchFilter>("top");
+
+  const liveFeedQuery = useQuery({
+    queryKey: queryKeys.feed.live,
+    queryFn: fetchLiveFeedPosts,
+    enabled: usingLiveData,
+    staleTime: 30_000,
+    retry: 1,
+  });
+
+  const liveProfilesQuery = useQuery({
+    queryKey: queryKeys.profiles.live,
+    queryFn: fetchLiveProfiles,
+    enabled: usingLiveData,
+    staleTime: 30_000,
+    retry: 1,
+  });
+
+  const liveCurrentUserQuery = useQuery({
+    queryKey: queryKeys.profiles.currentUser,
+    queryFn: fetchLiveCurrentUser,
+    enabled: usingLiveData,
+    staleTime: 30_000,
+    retry: 1,
+  });
+
+  const liveServicesQuery = useQuery({
+    queryKey: queryKeys.services.providers,
+    queryFn: fetchLiveServiceProviders,
+    enabled: usingLiveData,
+    staleTime: 30_000,
+    retry: 1,
+  });
+
+  const liveEventsQuery = useQuery({
+    queryKey: queryKeys.events.live,
+    queryFn: fetchLiveEvents,
+    enabled: usingLiveData,
+    staleTime: 30_000,
+    retry: 1,
+  });
 
   const results = useMemo<ResultItem[]>(() => {
     const needle = normalize(searchQuery);
     const isHashtagSearch = searchQuery.trim().startsWith("#");
+    const liveFeed = usingLiveData ? (liveFeedQuery.data ?? []) : [];
+    const liveCurrentUser = usingLiveData ? liveCurrentUserQuery.data : undefined;
+    const liveProfiles = usingLiveData ? (liveProfilesQuery.data ?? []) : [];
+    const peopleSource = usingLiveData && (liveCurrentUser || liveProfiles.length > 0)
+      ? [liveCurrentUser ?? currentUser, ...liveProfiles]
+      : [currentUser, ...mockProfiles];
+    const servicesSource = usingLiveData && liveServicesQuery.data ? liveServicesQuery.data : serviceProviders;
+    const eventsSource = usingLiveData && liveEventsQuery.data ? liveEventsQuery.data : mockEvents;
 
-    const postResults = mockPosts.map<ResultItem>((post) => ({
+    const mockPostResults = mockPosts.map<ResultItem>((post) => ({
       id: `post-${post.id}`,
       type: "post",
       title: post.userName,
@@ -58,16 +137,23 @@ export default function SearchScreen() {
       image: post.userAvatar,
       route: () => router.push({ pathname: "/user-profile", params: { userId: post.userId, source: "search-post" } }),
     }));
+    const livePostResults = liveFeed.map(livePostToResult);
+    const postResults = usingLiveData && livePostResults.length > 0 ? livePostResults : mockPostResults;
 
     if (isHashtagSearch) {
       if (!needle) return [];
       return postResults.filter((item) => {
-        const post = mockPosts.find((candidate) => `post-${candidate.id}` === item.id);
-        return post ? hasExactHashtag(post.hashtags, searchQuery) : false;
+        const mockPost = mockPosts.find((candidate) => `post-${candidate.id}` === item.id);
+        if (mockPost) {
+          return hasExactHashtag(mockPost.hashtags, searchQuery);
+        }
+
+        const livePost = liveFeed.find((candidate) => `post-${candidate.id}` === item.id);
+        return livePost ? hasExactHashtag(extractHashtags(livePost.caption), searchQuery) : false;
       });
     }
 
-    const people = [currentUser, ...mockProfiles].map<ResultItem>((profile) => ({
+    const people = peopleSource.map<ResultItem>((profile) => ({
       id: `person-${profile.id}`,
       type: "person",
       title: profile.name,
@@ -76,7 +162,7 @@ export default function SearchScreen() {
       route: () => router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "search" } }),
     }));
 
-    const services = serviceProviders.map<ResultItem>((provider) => ({
+    const services = servicesSource.map<ResultItem>((provider) => ({
       id: `service-${provider.id}`,
       type: "service",
       title: provider.businessName,
@@ -85,7 +171,7 @@ export default function SearchScreen() {
       route: () => router.push({ pathname: "/service-profile", params: { providerId: provider.id } }),
     }));
 
-    const events = mockEvents.map<ResultItem>((event) => ({
+    const events = eventsSource.map<ResultItem>((event) => ({
       id: `event-${event.id}`,
       type: "event",
       title: event.title,
@@ -104,7 +190,16 @@ export default function SearchScreen() {
 
     if (!needle) return scopedResults.slice(0, 18);
     return scopedResults.filter((item) => normalize(`${item.title} ${item.subtitle}`).includes(needle)).slice(0, 24);
-  }, [activeFilter, searchQuery]);
+  }, [
+    activeFilter,
+    liveCurrentUserQuery.data,
+    liveEventsQuery.data,
+    liveFeedQuery.data,
+    liveProfilesQuery.data,
+    liveServicesQuery.data,
+    searchQuery,
+    usingLiveData,
+  ]);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
