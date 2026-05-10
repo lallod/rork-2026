@@ -13,6 +13,7 @@ import { serviceCategories, serviceProviders, ServiceCategoryId, ServiceProvider
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveServiceProviders } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { isSameLiveUserId } from "@/lib/api/userIds";
 
 const CATEGORY_IMAGES: Record<ServiceCategoryId, string> = {
   all: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=300&h=220&fit=crop",
@@ -45,6 +46,14 @@ function chunkCategories(categories: typeof serviceCategories) {
   return columns;
 }
 
+function useFirstShareMatch() {
+  const { currentUser, profiles } = useAppData();
+  return useMemo(
+    () => profiles.find((profile) => !isSameLiveUserId(profile.id, currentUser.id)) ?? profiles[0] ?? currentUser,
+    [currentUser, profiles]
+  );
+}
+
 function HeaderContent() {
   const { colors } = useTheme();
   return (
@@ -71,6 +80,7 @@ function HeaderContent() {
 
 function ProviderCard({ item, compact = false }: { item: ServiceProvider; compact?: boolean }) {
   const { colors } = useTheme();
+  const shareTarget = useFirstShareMatch();
   const providerMessageUserId = item.ownerId ?? item.id;
   const openProviderMessage = (event?: GestureResponderEvent) => {
     event?.stopPropagation();
@@ -81,8 +91,8 @@ function ProviderCard({ item, compact = false }: { item: ServiceProvider; compac
     router.push({
       pathname: "/messages/chat",
       params: {
-        userId: "1",
-        userName: "Dara Hawrami",
+        userId: shareTarget.id,
+        userName: shareTarget.name,
         sharedServiceId: item.id,
         sharedServiceName: item.businessName,
         sharedServiceImage: item.coverImage,
@@ -168,6 +178,7 @@ export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { currentUser } = useAppData();
+  const shareTarget = useFirstShareMatch();
   const { dataSourceMode } = useAppAccess();
   const usingLiveProviders = dataSourceMode === "live";
   const [providers, setProviders] = useState<ServiceProvider[]>(serviceProviders);
@@ -347,8 +358,8 @@ export default function DiscoverScreen() {
                   router.push({
                     pathname: "/messages/chat",
                     params: {
-                      userId: "1",
-                      userName: "Dara Hawrami",
+                      userId: shareTarget.id,
+                      userName: shareTarget.name,
                       sharedServiceId: shareSuggestion.id,
                       sharedServiceName: shareSuggestion.businessName,
                       sharedServiceImage: shareSuggestion.coverImage,

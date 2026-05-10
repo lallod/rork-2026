@@ -12,7 +12,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { fetchLiveEvent, rsvpLiveEvent } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
-import { toLiveUserId } from "@/lib/api/userIds";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
 
 export default function EventDetailScreen() {
@@ -20,9 +20,13 @@ export default function EventDetailScreen() {
   const eventId = firstParam(params.eventId);
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser } = useAppData();
+  const { currentUser, profiles } = useAppData();
   const queryClient = useQueryClient();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const shareTarget = useMemo(
+    () => profiles.find((profile) => !isSameLiveUserId(profile.id, currentUser.id)) ?? profiles[0] ?? currentUser,
+    [currentUser, profiles]
+  );
   const usingLiveEvents = dataSourceMode === "live";
   const liveEventQuery = useQuery({
     queryKey: queryKeys.events.detail(eventId ?? "unknown"),
@@ -148,7 +152,7 @@ export default function EventDetailScreen() {
           ) : null}
 
           <View style={styles.actionRow}>
-            <TouchableOpacity style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: "1", userName: "Dara Hawrami", draftMessage: `Want to go to ${event.title} together?` } })}>
+            <TouchableOpacity style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: shareTarget.id, userName: shareTarget.name, draftMessage: `Want to go to ${event.title} together?` } })}>
               <Share2 size={17} color={colors.primary} />
               <Text style={[styles.secondaryActionText, { color: colors.primary }]}>Share</Text>
             </TouchableOpacity>

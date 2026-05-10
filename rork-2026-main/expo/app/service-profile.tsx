@@ -13,7 +13,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { createLiveServiceReview, fetchLiveServiceProvider, fetchLiveServiceProviders, fetchLiveServiceReviews, LiveServiceReview } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
-import { toLiveUserId } from "@/lib/api/userIds";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
 
 const CITY_MAP_INFO: Record<string, { area: string; address: string; coordinates: string; query: string }> = {
@@ -54,8 +54,12 @@ export default function ServiceProfileScreen() {
   const providerId = firstParam(params.providerId);
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser } = useAppData();
+  const { currentUser, profiles } = useAppData();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const shareTarget = useMemo(
+    () => profiles.find((profile) => !isSameLiveUserId(profile.id, currentUser.id)) ?? profiles[0] ?? currentUser,
+    [currentUser, profiles]
+  );
   const queryClient = useQueryClient();
   const usingLiveProviders = dataSourceMode === "live";
   const liveProviderQuery = useQuery({
@@ -121,8 +125,8 @@ export default function ServiceProfileScreen() {
     router.push({
       pathname: "/messages/chat",
       params: {
-        userId: "1",
-        userName: "Dara Hawrami",
+        userId: shareTarget.id,
+        userName: shareTarget.name,
         sharedServiceId: provider.id,
         sharedServiceName: provider.businessName,
         sharedServiceImage: provider.coverImage,
