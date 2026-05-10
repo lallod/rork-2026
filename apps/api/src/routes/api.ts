@@ -2718,7 +2718,7 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
 apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const authorId = authUser?.userId ?? normalizeUserId(req.body?.userId);
-  const body = String(req.body?.body ?? "New comment").trim();
+  const body = trimmedString(req.body?.body);
   if (!body) {
     return res.status(400).json({ message: "Comment body is required" });
   }
