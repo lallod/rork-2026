@@ -40,7 +40,7 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
     retry: 1,
   });
 
-  const profiles = usingLiveData ? (liveProfilesQuery.data ?? mockProfiles) : mockProfiles;
+  const profiles = usingLiveData ? (liveProfilesQuery.data ?? []) : mockProfiles;
   const liveOrMockCurrentUser = usingLiveData ? (liveCurrentUserQuery.data ?? mockCurrentUser) : mockCurrentUser;
 
   useEffect(() => {
@@ -59,7 +59,7 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
 
     const profileError = liveProfilesQuery.error instanceof Error ? liveProfilesQuery.error.message : null;
     const currentUserError = liveCurrentUserQuery.error instanceof Error ? liveCurrentUserQuery.error.message : null;
-    return currentUserError ?? profileError ?? "Could not load live data. Using demo data fallback.";
+    return currentUserError ?? profileError ?? "Could not load live data.";
   }, [isError, liveCurrentUserQuery.error, liveProfilesQuery.error]);
 
   const getUserById = useCallback((userId: string): UserProfile | undefined => {

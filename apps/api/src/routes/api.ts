@@ -1376,15 +1376,16 @@ apiRouter.get("/profiles/:id", async (req: Request, res: Response) => {
   });
 
   if (dbProfile) {
-    return res.json({ data: dbProfile });
+    return res.json({ data: toRorkProfile(dbProfile, 0) });
   }
 
-  const profile = getDemoStore().profiles.find((item) => item.id === req.params.id);
+  const lookupIds = [req.params.id, normalizeParticipantId(req.params.id), req.params.id.replace(/^u/, "")];
+  const profile = getDemoStore().profiles.find((item) => lookupIds.includes(item.id) || lookupIds.includes(item.id.replace(/^u/, "")));
   if (!profile) {
     return res.status(404).json({ message: "Profile not found" });
   }
 
-  return res.json({ data: profile });
+  return res.json({ data: toRorkProfile(profile, getDemoStore().profiles.findIndex((item) => item.id === profile.id)) });
 });
 
 apiRouter.post("/profiles/:id/follow", (req: Request, res: Response) => {

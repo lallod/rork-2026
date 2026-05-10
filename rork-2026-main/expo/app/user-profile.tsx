@@ -23,7 +23,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { mockPosts } from "@/mocks/posts";
 import { PROFILE_ENTRY_SOURCE_LABELS, getProfileEntrySource } from "@/constants/profile-source";
 import AppBottomNav from "@/components/AppBottomNav";
-import { connectLiveProfile, followLiveProfile } from "@/lib/api/profiles";
+import { connectLiveProfile, fetchLiveProfile, followLiveProfile } from "@/lib/api/profiles";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
@@ -133,9 +133,18 @@ export default function UserProfileScreen() {
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const allProfiles = [currentUser, ...mockProfiles];
   const profileLookupIds = getProfileLookupIds(userId);
-  const profile = profileLookupIds.map((id) => getUserById(id)).find(Boolean)
-    ?? allProfiles.find((p) => profileLookupIds.includes(p.id));
   const isLiveMode = dataSourceMode === "live";
+  const liveProfileId = userId === "me" ? liveCurrentUserId : toLiveUserId(userId);
+  const liveProfileQuery = useQuery({
+    queryKey: queryKeys.profiles.detail(liveProfileId),
+    queryFn: () => fetchLiveProfile(liveProfileId),
+    enabled: isLiveMode && Boolean(liveProfileId),
+    staleTime: 30_000,
+    retry: 1,
+  });
+  const localProfile = profileLookupIds.map((id) => getUserById(id)).find(Boolean)
+    ?? allProfiles.find((p) => profileLookupIds.includes(p.id));
+  const profile = isLiveMode ? (liveProfileQuery.data ?? (!liveProfileQuery.isError ? localProfile : undefined)) : localProfile;
 
   const preferencesQuery = useQuery({
     queryKey: queryKeys.settings.preferences(liveCurrentUserId),
@@ -270,7 +279,12 @@ export default function UserProfileScreen() {
       <View style={[styles.screen, { backgroundColor: colors.background }]}>
         <Stack.Screen options={{ headerShown: false }} />
         <View style={styles.errorState}>
-          <Text style={[styles.errorTitle, { color: colors.foreground }]}>Profile not found</Text>
+          <Text style={[styles.errorTitle, { color: colors.foreground }]}>
+            {liveProfileQuery.isLoading ? "Loading profile..." : "Profile not found"}
+          </Text>
+          <Text style={[styles.errorSubtitle, { color: colors.mutedForeground }]}>
+            {liveProfileQuery.isError ? "Check that the API is running, then go back and try again." : "This profile may have been removed or is not available."}
+          </Text>
           <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.primary }]} onPress={() => router.back()}>
             <Text style={[styles.backBtnText, { color: colors.primaryButtonText }]}>Go Back</Text>
           </TouchableOpacity>
@@ -842,8 +856,9 @@ function renderPhotosTab(userPhotos: string[], colors: any) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  errorState: { flex: 1, justifyContent: "center", alignItems: "center", gap: 16 },
-  errorTitle: { fontSize: 18, fontWeight: "700" as const },
+  errorState: { flex: 1, justifyContent: "center", alignItems: "center", gap: 12, paddingHorizontal: 32 },
+  errorTitle: { fontSize: 18, fontWeight: "700" as const, textAlign: "center" as const },
+  errorSubtitle: { fontSize: 14, lineHeight: 20, textAlign: "center" as const },
   backBtn: { paddingHorizontal: 24, paddingVertical: 12, borderRadius: 24 },
   backBtnText: { fontSize: 14, fontWeight: "700" as const },
   stickyHeader: {

@@ -114,7 +114,10 @@ export default function MessagesScreen() {
           const firstProfile = profiles[0];
           if (firstProfile) {
             router.push({ pathname: "/messages/chat", params: { userId: firstProfile.id, userName: firstProfile.name } });
+            return;
           }
+
+          router.push({ pathname: "/search", params: { query: "" } });
         }}>
           <PenSquare size={17} color={colors.primary} />
         </TouchableOpacity>
@@ -150,7 +153,7 @@ export default function MessagesScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  customHeader: { paddingHorizontal: 16, paddingBottom: 6, zIndex: 10 },
+  customHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 6, zIndex: 10 },
   headerContent: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   headerLeft: { flexDirection: "row", alignItems: "center" },
   headerCenter: { flex: 1, alignItems: "center", marginHorizontal: 12 },

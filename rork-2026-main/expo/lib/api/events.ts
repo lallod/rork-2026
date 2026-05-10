@@ -6,7 +6,8 @@ interface LiveEventsResponse {
 }
 
 interface LiveEventResponse {
-  event: Event;
+  event?: Event;
+  data?: Event;
 }
 
 export async function fetchLiveEvents(): Promise<Event[]> {
@@ -20,18 +21,20 @@ export async function fetchLiveEvents(): Promise<Event[]> {
 
 export async function fetchLiveEvent(eventId: string): Promise<Event> {
   const payload = await apiClient.get<LiveEventResponse>(`/api/events/${encodeURIComponent(eventId)}`);
-  if (!payload.event?.id) {
+  const event = payload.event ?? payload.data;
+  if (!event?.id) {
     throw new Error("Invalid live event payload");
   }
 
-  return payload.event;
+  return event;
 }
 
 export async function rsvpLiveEvent(eventId: string, isRsvp: boolean, userId = "u1"): Promise<Event> {
   const payload = await apiClient.patch<LiveEventResponse>(`/api/events/${encodeURIComponent(eventId)}/rsvp`, { isRsvp, userId });
-  if (!payload.event?.id) {
+  const event = payload.event ?? payload.data;
+  if (!event?.id) {
     throw new Error("Invalid live event RSVP payload");
   }
 
-  return payload.event;
+  return event;
 }

@@ -9,6 +9,11 @@ interface LiveCurrentUserResponse {
   user: UserProfile;
 }
 
+interface LiveProfileResponse {
+  profile?: UserProfile;
+  data?: UserProfile;
+}
+
 interface FollowProfileResponse {
   data?: {
     profileId: string;
@@ -50,6 +55,16 @@ export async function fetchLiveCurrentUser(): Promise<UserProfile> {
   }
 
   return payload.user;
+}
+
+export async function fetchLiveProfile(profileId: string): Promise<UserProfile> {
+  const payload = await apiClient.get<LiveProfileResponse>(`/api/profiles/${encodeURIComponent(profileId)}`);
+  const profile = payload.profile ?? payload.data;
+  if (!isUserProfile(profile)) {
+    throw new Error("Invalid live profile payload");
+  }
+
+  return profile;
 }
 
 export async function updateLiveCurrentUserProfile(updates: Partial<UserProfile>): Promise<UserProfile> {
