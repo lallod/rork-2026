@@ -349,6 +349,15 @@ function toDbSavedItemType(entityType: string) {
   return null;
 }
 
+function demoEntityExists(entityType: string, entityId: string) {
+  const store = getDemoStore();
+  if (entityType === "post") return store.feedPosts.some((item) => item.id === entityId);
+  if (entityType === "question") return store.questions.some((item) => item.id === entityId);
+  if (entityType === "service") return store.services.some((item) => item.id === entityId);
+  if (entityType === "event") return store.events.some((item) => item.id === entityId);
+  return false;
+}
+
 function createNotification(
   input: Omit<ReturnType<typeof getDemoStore>["notifications"][number], "id" | "createdAt" | "read" | "userId"> & { userId?: string }
 ) {
@@ -2372,9 +2381,30 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
       where: { userId },
       orderBy: { createdAt: "desc" }
     });
-    return items.map((item) => ({
-      ...dbSavedItemToShared(item),
-      ...resolveEntityPreview(item.entityType.toLowerCase(), item.entityId)
+
+    return Promise.all(items.map(async (item) => {
+      const entityType = item.entityType.toLowerCase();
+      let preview = {};
+
+      if (item.entityType === "POST") {
+        const post = await db.post.findUnique({ where: { id: item.entityId }, select: { caption: true } });
+        preview = { entityTitle: post?.caption ?? "Post", entityMeta: "Post", route: "/post/[id]" };
+      } else if (item.entityType === "QUESTION") {
+        const question = await db.question.findUnique({ where: { id: item.entityId }, select: { title: true } });
+        preview = { entityTitle: question?.title ?? "Question", entityMeta: "Question", route: "/question/[id]" };
+      } else if (item.entityType === "SERVICE") {
+        const service = await db.service.findUnique({ where: { id: item.entityId }, select: { name: true } });
+        preview = { entityTitle: service?.name ?? "Service", entityMeta: "Service", route: "/service/[id]" };
+      } else if (item.entityType === "EVENT") {
+        const event = await db.event.findUnique({ where: { id: item.entityId }, select: { title: true } });
+        preview = { entityTitle: event?.title ?? "Event", entityMeta: "Event", route: "/event/[id]" };
+      }
+
+      return {
+        ...dbSavedItemToShared(item),
+        entityType,
+        ...preview
+      };
     }));
   });
 
@@ -2394,42 +2424,58 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
 
 apiRouter.post("/saved", async (req: Request, res: Response) => {
   const userId = normalizeUserId(req.body?.userId);
-  const entityType = req.body?.entityType ?? "event";
-  const entityId = req.body?.entityId ?? "e1";
+  const entityType = String(req.body?.entityType ?? "event").toLowerCase();
+  const entityId = String(req.body?.entityId ?? "e1");
+  const dbType = toDbSavedItemType(entityType);
 
-  const dbResult = await withDatabase(async (db) => {
-    const dbType = toDbSavedItemType(entityType);
-    if (!dbType) {
-      return null;
+  if (!dbType) {
+    return res.status(400).json({ message: "Unsupported saved item type" });
+  }
+  const savedEntityType = entityType as "post" | "question" | "service" | "event";
+
+  const db = getPrisma();
+  if (db) {
+    try {
+      const [user, existing] = await Promise.all([
+        db.user.findUnique({ where: { id: userId }, select: { id: true } }),
+        db.savedItem.findFirst({ where: { userId, entityType: dbType, entityId } })
+      ]);
+
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      if (existing) {
+        await db.savedItem.delete({ where: { id: existing.id } });
+        return res.status(200).json({
+          data: {
+            ...dbSavedItemToShared(existing),
+            removed: true
+          }
+        });
+      }
+
+      const entityExists = dbType === "POST"
+        ? await db.post.count({ where: { id: entityId } })
+        : dbType === "QUESTION"
+          ? await db.question.count({ where: { id: entityId } })
+          : dbType === "SERVICE"
+            ? await db.service.count({ where: { id: entityId } })
+            : await db.event.count({ where: { id: entityId } });
+
+      if (!entityExists) {
+        return res.status(404).json({ message: "Saved item target not found" });
+      }
+
+      const created = await db.savedItem.create({
+        data: { userId, entityType: dbType, entityId }
+      });
+
+      return res.status(201).json({ data: dbSavedItemToShared(created) });
+    } catch (error) {
+      console.warn("[database] Saved item update failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not update saved item" });
     }
-
-    const existing = await db.savedItem.findFirst({
-      where: { userId, entityType: dbType, entityId }
-    });
-
-    if (existing) {
-      await db.savedItem.delete({ where: { id: existing.id } });
-      return {
-        statusCode: 200,
-        data: {
-          ...dbSavedItemToShared(existing),
-          removed: true
-        }
-      };
-    }
-
-    const created = await db.savedItem.create({
-      data: { userId, entityType: dbType, entityId }
-    });
-
-    return {
-      statusCode: 201,
-      data: dbSavedItemToShared(created)
-    };
-  });
-
-  if (dbResult) {
-    return res.status(dbResult.statusCode).json({ data: dbResult.data });
   }
 
   const result = mutateDemoStore((store) => {
@@ -2446,10 +2492,17 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
       };
     }
 
+    if (!demoEntityExists(entityType, entityId)) {
+      return {
+        statusCode: 404,
+        data: null
+      };
+    }
+
     const createdSavedItem = {
       id: `saved-new-${Date.now()}`,
       userId,
-      entityType,
+      entityType: savedEntityType,
       entityId,
       createdAt: nowIso()
     };
@@ -2460,6 +2513,10 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
       data: createdSavedItem
     };
   });
+
+  if (!result.data) {
+    return res.status(result.statusCode).json({ message: "Saved item target not found" });
+  }
 
   res.status(result.statusCode).json({ data: result.data });
 });
