@@ -201,7 +201,7 @@ export default function SettingsScreen() {
           onPress: () => {
             void logoutLiveUser().finally(() => {
               queryClient.clear();
-              router.replace("/(auth)" as never);
+              router.replace("/auth");
             });
           },
         },
