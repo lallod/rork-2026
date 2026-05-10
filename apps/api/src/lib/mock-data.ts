@@ -180,6 +180,8 @@ export const initialUserPreferences: UserPreference[] = [
       Sounds: true,
       "Read receipts": true
     },
+    hiddenProfileIds: [],
+    blockedProfileIds: [],
     updatedAt: "2026-03-31T10:00:00.000Z"
   }
 ];

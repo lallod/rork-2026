@@ -2,6 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
   View, Text, StyleSheet, TouchableOpacity, Dimensions, Animated, Platform,
 } from "react-native";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, router } from "expo-router";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -23,6 +24,8 @@ import { mockPosts } from "@/mocks/posts";
 import { PROFILE_ENTRY_SOURCE_LABELS, getProfileEntrySource } from "@/constants/profile-source";
 import AppBottomNav from "@/components/AppBottomNav";
 import { connectLiveProfile, followLiveProfile } from "@/lib/api/profiles";
+import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
@@ -122,10 +125,28 @@ export default function UserProfileScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser, profiles: mockProfiles, getUserById } = useAppData();
+  const queryClient = useQueryClient();
   const allProfiles = [currentUser, ...mockProfiles];
   const profileLookupIds = getProfileLookupIds(userId);
   const profile = profileLookupIds.map((id) => getUserById(id)).find(Boolean)
     ?? allProfiles.find((p) => profileLookupIds.includes(p.id));
+  const isLiveMode = dataSourceMode === "live";
+
+  const preferencesQuery = useQuery({
+    queryKey: queryKeys.settings.preferences,
+    queryFn: () => fetchLiveUserPreferences(currentUser.id),
+    enabled: isLiveMode,
+  });
+
+  const preferencesMutation = useMutation({
+    mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, currentUser.id),
+    onSuccess: (preferences) => {
+      queryClient.setQueryData(queryKeys.settings.preferences, preferences);
+    },
+    onError: () => {
+      setActionNotice("Could not sync profile action to live backend");
+    },
+  });
 
   useEffect(() => {
     if (isFromSwipe) {
@@ -139,6 +160,15 @@ export default function UserProfileScreen() {
       Animated.timing(slideUp, { toValue: 0, duration: 500, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start();
   }, [fadeIn, slideUp]);
+
+  useEffect(() => {
+    if (!profile || !preferencesQuery.data) {
+      return;
+    }
+
+    setIsHiddenFromProfile(Boolean(preferencesQuery.data.hiddenProfileIds?.includes(profile.id)));
+    setIsBlocked(Boolean(preferencesQuery.data.blockedProfileIds?.includes(profile.id)));
+  }, [preferencesQuery.data, profile]);
 
   const handleFollow = useCallback(async () => {
     if (!profile) return;
@@ -184,6 +214,42 @@ export default function UserProfileScreen() {
       router.back();
     }, 300);
   }, [canUseSwipeActions, currentUser.id, dataSourceMode, profile]);
+
+  const syncProfileListPreference = useCallback((key: "hiddenProfileIds" | "blockedProfileIds", nextEnabled: boolean) => {
+    if (!profile) return;
+
+    if (!isLiveMode) {
+      setActionNotice(nextEnabled ? "Profile action saved locally" : "Profile action removed locally");
+      return;
+    }
+
+    const current = preferencesQuery.data?.[key] ?? [];
+    const next = nextEnabled
+      ? [...new Set([...current, profile.id])]
+      : current.filter((id) => id !== profile.id);
+
+    queryClient.setQueryData<LiveUserPreference | undefined>(queryKeys.settings.preferences, (previous) => previous ? {
+      ...previous,
+      [key]: next,
+    } : previous);
+    preferencesMutation.mutate({ [key]: next });
+  }, [isLiveMode, preferencesMutation, preferencesQuery.data, profile, queryClient]);
+
+  const handleHideProfile = useCallback(() => {
+    const nextHidden = !isHiddenFromProfile;
+    setIsHiddenFromProfile(nextHidden);
+    setShowProfileOptions(false);
+    setActionNotice(nextHidden ? "Profile hidden" : "Profile visible again");
+    syncProfileListPreference("hiddenProfileIds", nextHidden);
+  }, [isHiddenFromProfile, syncProfileListPreference]);
+
+  const handleBlockProfile = useCallback(() => {
+    const nextBlocked = !isBlocked;
+    setIsBlocked(nextBlocked);
+    setShowProfileOptions(false);
+    setActionNotice(nextBlocked ? "User blocked" : "User unblocked");
+    syncProfileListPreference("blockedProfileIds", nextBlocked);
+  }, [isBlocked, syncProfileListPreference]);
 
   const isOwnProfile = profile?.id === 'me';
   const showDatingTab = isOwnProfile || isFromSwipe;
@@ -256,10 +322,10 @@ export default function UserProfileScreen() {
           <TouchableOpacity style={styles.profileOptionItem} activeOpacity={0.75} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: profile.id, userName: profile.name, draftMessage: `Check out ${profile.name}'s profile.` } })}>
             <Text style={[styles.profileOptionText, { color: colors.foreground }]}>Share in chat</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.profileOptionItem} activeOpacity={0.75} onPress={() => setIsHiddenFromProfile((value) => !value)}>
+          <TouchableOpacity style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleHideProfile}>
             <Text style={[styles.profileOptionText, { color: colors.foreground }]}>{isHiddenFromProfile ? "Show profile again" : "Hide this profile"}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.profileOptionItem} activeOpacity={0.75} onPress={() => setIsBlocked((value) => !value)}>
+          <TouchableOpacity style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleBlockProfile}>
             <Text style={[styles.profileOptionText, { color: colors.destructive }]}>{isBlocked ? "Unblock user" : "Block user"}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.profileOptionItem} activeOpacity={0.75} onPress={() => router.push({ pathname: "/report", params: { targetType: "profile", targetId: profile.id } })}>
@@ -271,7 +337,7 @@ export default function UserProfileScreen() {
       {(isHiddenFromProfile || isBlocked) && (
         <View style={[styles.profileStateBanner, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <Text style={[styles.profileStateText, { color: isBlocked ? colors.destructive : colors.foreground }]}>
-            {isBlocked ? "User blocked in this preview" : "Profile hidden in this preview"}
+            {isBlocked ? "User blocked" : "Profile hidden"}
           </Text>
         </View>
       )}

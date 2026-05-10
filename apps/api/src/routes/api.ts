@@ -1136,6 +1136,8 @@ function getOrCreateUserPreference(userId: string) {
         Sounds: true,
         "Read receipts": true
       },
+      hiddenProfileIds: [],
+      blockedProfileIds: [],
       updatedAt: nowIso()
     };
     store.userPreferences.push(created);
@@ -1167,6 +1169,8 @@ apiRouter.patch("/settings/preferences", (req: Request, res: Response) => {
           Sounds: true,
           "Read receipts": true
         },
+        hiddenProfileIds: [],
+        blockedProfileIds: [],
         updatedAt: nowIso()
       };
       store.userPreferences.push(preference);
@@ -1186,6 +1190,14 @@ apiRouter.patch("/settings/preferences", (req: Request, res: Response) => {
     if (typeof req.body?.intent === "string") preference.intent = req.body.intent;
     if (req.body?.notifications && typeof req.body.notifications === "object") {
       preference.notifications = { ...preference.notifications, ...req.body.notifications };
+    }
+    if (Array.isArray(req.body?.hiddenProfileIds)) {
+      const hiddenProfileIds: string[] = req.body.hiddenProfileIds.filter((id: unknown): id is string => typeof id === "string");
+      preference.hiddenProfileIds = Array.from(new Set(hiddenProfileIds));
+    }
+    if (Array.isArray(req.body?.blockedProfileIds)) {
+      const blockedProfileIds: string[] = req.body.blockedProfileIds.filter((id: unknown): id is string => typeof id === "string");
+      preference.blockedProfileIds = Array.from(new Set(blockedProfileIds));
     }
     preference.updatedAt = nowIso();
     return preference;

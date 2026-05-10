@@ -125,3 +125,17 @@ export interface Report {
   reason: string;
   status: "open" | "reviewing" | "resolved";
 }
+
+export interface UserPreference {
+  userId: string;
+  language: string;
+  city: string;
+  profileVisibility: "everyone" | "premium" | "none";
+  ageRange: string;
+  distance: string;
+  intent: string;
+  notifications: Record<string, boolean>;
+  hiddenProfileIds?: string[];
+  blockedProfileIds?: string[];
+  updatedAt: string;
+}

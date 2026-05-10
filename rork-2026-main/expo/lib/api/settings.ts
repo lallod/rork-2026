@@ -9,6 +9,8 @@ export interface LiveUserPreference {
   distance: string;
   intent: string;
   notifications: Record<string, boolean>;
+  hiddenProfileIds?: string[];
+  blockedProfileIds?: string[];
   updatedAt: string;
 }
 
