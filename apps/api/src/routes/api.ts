@@ -2973,7 +2973,7 @@ apiRouter.post("/questions/:id/answers", async (req: Request, res: Response) => 
   if (db) {
     try {
       const [question, author] = await Promise.all([
-        db.question.findUnique({ where: { id: req.params.id }, select: { id: true, title: true } }),
+        db.question.findUnique({ where: { id: req.params.id }, select: { id: true, title: true, authorId: true } }),
         db.user.findUnique({ where: { id: authorId }, select: { id: true } })
       ]);
 
@@ -2994,16 +2994,18 @@ apiRouter.post("/questions/:id/answers", async (req: Request, res: Response) => 
         }
       });
 
-      await db.notification.create({
-        data: {
-          userId: authorId,
-          type: "ANSWER",
-          entityType: "question",
-          entityId: question.id,
-          title: "Answer published",
-          body: question.title
-        }
-      });
+      if (question.authorId !== authorId) {
+        await db.notification.create({
+          data: {
+            userId: question.authorId,
+            type: "ANSWER",
+            entityType: "question",
+            entityId: question.id,
+            title: "New answer",
+            body: question.title
+          }
+        });
+      }
 
       return res.status(201).json({ data: dbAnswerToShared(answer) });
     } catch (error) {
