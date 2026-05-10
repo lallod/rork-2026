@@ -103,7 +103,15 @@ export default function ReportScreen() {
               textAlignVertical="top"
             />
             {submitError ? <Text style={[styles.errorText, { color: colors.destructive }]}>{submitError}</Text> : null}
-            <TouchableOpacity testID="report-submit" accessibilityLabel="Submit report" style={[styles.primaryButton, { backgroundColor: isSubmitting || !hasValidTarget ? colors.border : colors.destructive }]} activeOpacity={0.75} onPress={handleSubmit} disabled={isSubmitting}>
+            <TouchableOpacity
+              testID="report-submit"
+              accessibilityLabel="Submit report"
+              accessibilityState={{ disabled: isSubmitting || !hasValidTarget }}
+              style={[styles.primaryButton, { backgroundColor: isSubmitting || !hasValidTarget ? colors.border : colors.destructive }]}
+              activeOpacity={0.75}
+              onPress={handleSubmit}
+              disabled={isSubmitting || !hasValidTarget}
+            >
               <Flag size={16} color="#FFFFFF" />
               <Text style={styles.primaryText}>{isSubmitting ? "Submitting..." : "Submit report"}</Text>
             </TouchableOpacity>
