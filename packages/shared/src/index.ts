@@ -108,6 +108,7 @@ export interface Event {
   attendees: number;
   coverImage: string;
   status: ContentStatus;
+  isRsvp?: boolean;
 }
 
 export interface SavedItem {

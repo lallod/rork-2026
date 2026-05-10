@@ -30,7 +30,7 @@ export default function EventDetailScreen() {
   const usingLiveEvents = dataSourceMode === "live";
   const liveEventQuery = useQuery({
     queryKey: queryKeys.events.detail(eventId ?? "unknown"),
-    queryFn: () => fetchLiveEvent(eventId ?? ""),
+    queryFn: () => fetchLiveEvent(eventId ?? "", liveCurrentUserId),
     enabled: usingLiveEvents && Boolean(eventId),
     staleTime: 30_000,
     retry: 1,

@@ -22,7 +22,7 @@ export default function AdminDashboardScreen() {
   const isLiveMode = dataSourceMode === "live";
   const liveEventsQuery = useQuery({
     queryKey: queryKeys.events.live,
-    queryFn: fetchLiveEvents,
+    queryFn: () => fetchLiveEvents(),
     enabled: isLiveMode,
     staleTime: 30_000,
     retry: 1,

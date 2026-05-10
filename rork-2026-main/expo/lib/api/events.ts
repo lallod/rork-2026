@@ -10,8 +10,9 @@ interface LiveEventResponse {
   data?: Event;
 }
 
-export async function fetchLiveEvents(): Promise<Event[]> {
-  const payload = await apiClient.get<LiveEventsResponse>("/api/events");
+export async function fetchLiveEvents(userId?: string): Promise<Event[]> {
+  const query = userId ? `?userId=${encodeURIComponent(userId)}` : "";
+  const payload = await apiClient.get<LiveEventsResponse>(`/api/events${query}`);
   if (!Array.isArray(payload.events)) {
     throw new Error("Invalid live events payload");
   }
@@ -28,8 +29,9 @@ export async function fetchLiveAdminEvents(): Promise<Event[]> {
   return payload.events;
 }
 
-export async function fetchLiveEvent(eventId: string): Promise<Event> {
-  const payload = await apiClient.get<LiveEventResponse>(`/api/events/${encodeURIComponent(eventId)}`);
+export async function fetchLiveEvent(eventId: string, userId?: string): Promise<Event> {
+  const query = userId ? `?userId=${encodeURIComponent(userId)}` : "";
+  const payload = await apiClient.get<LiveEventResponse>(`/api/events/${encodeURIComponent(eventId)}${query}`);
   const event = payload.event ?? payload.data;
   if (!event?.id) {
     throw new Error("Invalid live event payload");

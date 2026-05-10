@@ -969,7 +969,7 @@ function getRorkServiceCategories() {
   ];
 }
 
-function toRorkEvent(event: ReturnType<typeof getDemoStore>["events"][number]) {
+function toRorkEvent(event: ReturnType<typeof getDemoStore>["events"][number] & { isRsvp?: boolean }) {
   const organizer = getDemoStore().profiles.find((profile) => profile.id === event.organizerId);
 
   return {
@@ -987,7 +987,7 @@ function toRorkEvent(event: ReturnType<typeof getDemoStore>["events"][number]) {
     organizer: organizer?.name ?? "KurdLove",
     organizerAvatar: organizer?.avatar ?? "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face",
     category: event.category === "Culture" ? "Cultural" : event.category,
-    isRsvp: false,
+    isRsvp: Boolean(event.isRsvp),
     price: "Free",
     status: event.status
   };
@@ -3437,6 +3437,7 @@ apiRouter.post("/services", async (req: Request, res: Response) => {
 apiRouter.get("/events", async (req: Request, res: Response) => {
   const city = req.query.city;
   const includeHidden = req.query.includeHidden === "true" || req.query.admin === "true";
+  const userId = typeof req.query.userId === "string" ? normalizeUserId(req.query.userId) : null;
   const dbEvents = await withDatabase(async (db) => {
     const events = await db.event.findMany({
       where: {
@@ -3446,7 +3447,13 @@ apiRouter.get("/events", async (req: Request, res: Response) => {
       include: { _count: { select: { attendees: true } } },
       orderBy: { startsAt: "asc" }
     });
-    return events.map(dbEventToShared);
+    const rsvpedEventIds = userId
+      ? new Set((await db.eventAttendee.findMany({
+        where: { userId, eventId: { in: events.map((event) => event.id) } },
+        select: { eventId: true }
+      })).map((attendee) => attendee.eventId))
+      : new Set<string>();
+    return events.map((event) => ({ ...dbEventToShared(event), isRsvp: rsvpedEventIds.has(event.id) }));
   });
 
   if (dbEvents) {
@@ -3524,12 +3531,19 @@ apiRouter.patch("/events/:id/rsvp", async (req: Request, res: Response) => {
 });
 
 apiRouter.get("/events/:id", async (req: Request, res: Response) => {
+  const userId = typeof req.query.userId === "string" ? normalizeUserId(req.query.userId) : null;
   const dbEvent = await withDatabase(async (db) => {
     const event = await db.event.findUnique({
       where: { id: req.params.id },
       include: { _count: { select: { attendees: true } } }
     });
-    return event ? dbEventToShared(event) : null;
+    if (!event) {
+      return null;
+    }
+    const isRsvp = userId
+      ? await db.eventAttendee.count({ where: { eventId: event.id, userId } }).then((count) => count > 0)
+      : false;
+    return { ...dbEventToShared(event), isRsvp };
   });
 
   if (dbEvent) {

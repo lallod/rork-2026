@@ -120,7 +120,7 @@ export default function SearchScreen() {
 
   const liveEventsQuery = useQuery({
     queryKey: queryKeys.events.live,
-    queryFn: fetchLiveEvents,
+    queryFn: () => fetchLiveEvents(),
     enabled: usingLiveData,
     staleTime: 30_000,
     retry: 1,
