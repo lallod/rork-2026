@@ -45,6 +45,7 @@ import { DATA_SOURCE_LABELS, ROLE_LABELS } from "@/constants/access-control";
 import { getProfileHealthReport } from "@/constants/profile-health";
 import { updateLiveCurrentUserProfile } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 
 const THEME_OPTIONS: { label: string; value: ThemeName; icon: typeof Sun; description: string }[] = [
   { label: "Friendzy", value: "friendzy", icon: Sun, description: "Soft pink & lavender" },
@@ -56,6 +57,14 @@ const VISIBILITY_OPTIONS: { label: string; value: ProfileVisibility; icon: typeo
   { label: "Premium Only", value: "premium", icon: Crown, description: "Only Premium users can see details" },
   { label: "Nobody", value: "none", icon: Lock, description: "Hide full profile from everyone" },
 ];
+
+const NOTIFICATION_PREF_KEYS: Record<string, keyof LiveUserPreference["notifications"]> = {
+  "Push Notifications": "Push",
+  "Email Notifications": "Email",
+  "Message Sounds": "Sounds",
+  "Show Read Receipts": "Read receipts",
+  "Show Online Status": "Online status",
+};
 
 export default function SettingsScreen() {
   const { colors, themeName, setTheme } = useTheme();
@@ -92,8 +101,28 @@ export default function SettingsScreen() {
     },
   });
 
+  const preferencesMutation = useMutation({
+    mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, "u1"),
+    onSuccess: (preferences) => {
+      queryClient.setQueryData(queryKeys.settings.preferences, preferences);
+      setSettingsNotice("Settings saved");
+    },
+    onError: () => {
+      setSettingsNotice("Could not save setting to API");
+    },
+  });
+
   const handleToggle = (label: string) => {
-    setToggles((prev) => ({ ...prev, [label]: !prev[label] }));
+    setToggles((prev) => {
+      const nextValue = !prev[label];
+      const prefKey = NOTIFICATION_PREF_KEYS[label] ?? label;
+      if (dataSourceMode === "live") {
+        preferencesMutation.mutate({ notifications: { [prefKey]: nextValue } });
+      } else {
+        setSettingsNotice("Setting saved locally");
+      }
+      return { ...prev, [label]: nextValue };
+    });
   };
 
   const settingsRoutes: Record<string, string> = {
@@ -232,6 +261,12 @@ export default function SettingsScreen() {
           <AppBrandBadge />
           <Text style={[styles.version, { color: colors.mutedForeground }]}>Version 1.0.0</Text>
         </View>
+
+        {settingsNotice && (
+          <View style={[styles.globalSettingsNotice, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
+            <Text style={[styles.settingsNoticeText, { color: colors.primary }]}>{settingsNotice}</Text>
+          </View>
+        )}
 
         {SECTIONS.map((section, sIdx) => (
           <View key={sIdx} style={styles.section}>
@@ -383,12 +418,6 @@ export default function SettingsScreen() {
                         <ChevronRight size={17} color={colors.mutedForeground} />
                       </TouchableOpacity>
 
-                      {settingsNotice && (
-                        <View style={[styles.settingsNotice, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
-                          <Text style={[styles.settingsNoticeText, { color: colors.primary }]}>{settingsNotice}</Text>
-                        </View>
-                      )}
-
                       <View style={styles.adminInsightsWrap}>
                         <View style={styles.adminInsightsHeader}>
                           <View style={[styles.iconBox, { backgroundColor: colors.primary + "14" }]}>
@@ -518,6 +547,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   scrollContent: { paddingBottom: 136 },
   versionHeader: { alignItems: "center", paddingVertical: 12 },
+  globalSettingsNotice: { marginHorizontal: 16, marginBottom: 14, borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10 },
   headerAction: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 7 },
   headerActionText: { fontSize: 12, fontWeight: "700" as const },
   version: { fontSize: 12, marginTop: 3 },

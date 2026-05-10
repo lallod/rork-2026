@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Flag, ShieldAlert } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { createLiveReport } from "@/lib/api/reports";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 const REASONS = ["Harassment", "Fake profile", "Spam", "Unsafe behavior", "Hate speech", "Other"];
 
@@ -12,6 +14,7 @@ export default function ReportScreen() {
   const { targetType, targetId } = useLocalSearchParams<{ targetType?: string; targetId?: string }>();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
+  const queryClient = useQueryClient();
   const [reason, setReason] = useState(REASONS[0]);
   const [details, setDetails] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -23,21 +26,20 @@ export default function ReportScreen() {
 
     setSubmitError(null);
 
-    if (dataSourceMode === "live") {
-      setIsSubmitting(true);
-      try {
-        await createLiveReport({
-          entityType: targetType ?? "content",
-          entityId: targetId ?? "unknown",
-          reason: reportReason,
-        });
-      } catch {
-        setSubmitError("Could not sync this report to the live backend. Try again when the API is available.");
-        setIsSubmitting(false);
-        return;
-      }
+    setIsSubmitting(true);
+    try {
+      await createLiveReport({
+        entityType: targetType ?? "content",
+        entityId: targetId ?? "unknown",
+        reason: reportReason,
+      });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.admin.moderation });
+    } catch {
+      setSubmitError("Could not save this report. Check that the API is running and try again.");
       setIsSubmitting(false);
+      return;
     }
+    setIsSubmitting(false);
 
     setSubmitted(true);
   };
