@@ -45,7 +45,7 @@ interface AnswerResponse {
 }
 
 export interface CreateQuestionPayload {
-  userId?: string;
+  userId: string;
   title: string;
   body: string;
   category: string;

@@ -11,7 +11,7 @@ interface LiveEventResponse {
 }
 
 export interface CreateEventPayload {
-  userId?: string;
+  userId: string;
   title: string;
   description: string;
   category: string;
@@ -52,7 +52,7 @@ export async function fetchLiveEvent(eventId: string, userId?: string): Promise<
   return event;
 }
 
-export async function rsvpLiveEvent(eventId: string, isRsvp: boolean, userId = "u1"): Promise<Event> {
+export async function rsvpLiveEvent(eventId: string, isRsvp: boolean, userId: string): Promise<Event> {
   const payload = await apiClient.patch<LiveEventResponse>(`/api/events/${encodeURIComponent(eventId)}/rsvp`, { isRsvp, userId });
   const event = payload.event ?? payload.data;
   if (!event?.id) {

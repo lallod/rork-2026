@@ -87,6 +87,21 @@ function normalizeRole(role?: string | null) {
   return "member";
 }
 
+function requireAdminRequest(req: Request, res: Response) {
+  const authUser = getRequestUser(req);
+  if (!authUser) {
+    res.status(401).json({ message: "Authentication required" });
+    return null;
+  }
+
+  if (String(authUser.role).toUpperCase() !== "ADMIN") {
+    res.status(403).json({ message: "Admin access required" });
+    return null;
+  }
+
+  return authUser;
+}
+
 type ProfileVisibility = "everyone" | "premium" | "none";
 
 const defaultUserNotifications: Record<string, boolean> = {
@@ -1378,7 +1393,12 @@ apiRouter.get("/membership", async (req: Request, res: Response) => {
 
 apiRouter.post("/membership/checkout", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const userId = authUser?.userId ?? normalizeUserId(req.body?.userId);
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Membership user is required" });
+  }
+
+  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
   const requestedPlan = req.body?.plan === "premium" || req.body?.plan === "gold" ? req.body.plan : null;
   if (!requestedPlan) {
     return res.status(400).json({ message: "Membership plan is required" });
@@ -1444,7 +1464,12 @@ apiRouter.post("/membership/checkout", async (req: Request, res: Response) => {
 
 apiRouter.post("/membership/restore", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const userId = authUser?.userId ?? normalizeUserId(req.body?.userId);
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Membership user is required" });
+  }
+
+  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
   const now = nowIso();
   const renewsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
   const db = getPrisma();
@@ -1536,8 +1561,13 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
 
   const tagSuffix = tags.length > 0 ? `\n\n${tags.map((tag) => `#${tag.replace(/^#/, "")}`).join(" ")}` : "";
   const caption = `${content}${tagSuffix}`;
-  const requestUserId = normalizeUserId(req.body?.userId);
   const authUser = getRequestUser(req);
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Post author is required" });
+  }
+
+  const requestUserId = normalizeUserId(requestedUserId);
   const db = getPrisma();
 
   if (db) {
@@ -1591,7 +1621,12 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
 
 apiRouter.post("/messages", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const senderId = normalizeLiveUserId(authUser?.userId ?? normalizeUserId(req.body?.senderId));
+  const requestedSenderId = trimmedString(req.body?.senderId);
+  if (!authUser && !requestedSenderId) {
+    return res.status(400).json({ message: "Message sender is required" });
+  }
+
+  const senderId = normalizeLiveUserId(authUser?.userId ?? normalizeUserId(requestedSenderId));
   const recipientValue = trimmedString(req.body?.recipientId);
   const messageText = trimmedString(req.body?.text);
   if (!recipientValue) {
@@ -1602,6 +1637,10 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
   }
 
   const recipientId = normalizeLiveUserId(recipientValue);
+  if (normalizeParticipantId(senderId) === normalizeParticipantId(recipientId)) {
+    return res.status(400).json({ message: "Message recipient must be different from sender" });
+  }
+
   const sharedServiceId = typeof req.body?.sharedServiceId === "string" ? req.body.sharedServiceId : undefined;
   const db = getPrisma();
 
@@ -2065,11 +2104,12 @@ apiRouter.post("/message-requests/:requestId/:action", async (req: Request, res:
     return res.status(400).json({ message: "Invalid message request action" });
   }
   const authUser = getRequestUser(req);
-  if (!authUser && !trimmedString(req.body?.userId)) {
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
     return res.status(400).json({ message: "Message request actor is required" });
   }
 
-  const requestActorId = authUser?.userId ?? normalizeUserId(req.body?.userId);
+  const requestActorId = authUser?.userId ?? normalizeUserId(requestedUserId);
   const db = getPrisma();
 
   if (db) {
@@ -2246,7 +2286,12 @@ apiRouter.get("/settings/preferences", async (req: Request, res: Response) => {
 
 apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const userId = authUser?.userId ?? normalizeUserId(req.body?.userId);
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Settings user is required" });
+  }
+
+  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
   const hasNotificationUpdate = req.body?.notifications
     && typeof req.body.notifications === "object"
     && Object.keys(req.body.notifications).length > 0;
@@ -2492,7 +2537,12 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
   const store = getDemoStore();
   const targetId = normalizeParticipantId(req.params.id);
   const authUser = getRequestUser(req);
-  const actorId = authUser?.userId ?? normalizeUserId(req.body?.userId);
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Follow actor is required" });
+  }
+
+  const actorId = authUser?.userId ?? normalizeUserId(requestedUserId);
   const following = req.body?.following;
   if (typeof following !== "boolean") {
     return res.status(400).json({ message: "Follow state is required" });
@@ -2578,11 +2628,12 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
 apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
   const targetId = normalizeParticipantId(req.params.id);
   const authUser = getRequestUser(req);
-  if (!authUser && !trimmedString(req.body?.userId)) {
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
     return res.status(400).json({ message: "Connection actor is required" });
   }
 
-  const actorId = authUser?.userId ?? normalizeUserId(req.body?.userId);
+  const actorId = authUser?.userId ?? normalizeUserId(requestedUserId);
   const db = getPrisma();
 
   if (db) {
@@ -2737,7 +2788,12 @@ apiRouter.get("/feed/:id/comments", async (req: Request, res: Response) => {
 
 apiRouter.post("/feed", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const requestUserId = normalizeUserId(req.body?.userId);
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Post author is required" });
+  }
+
+  const requestUserId = normalizeUserId(requestedUserId);
   const authorId = authUser?.userId ?? requestUserId;
   const caption = trimmedString(req.body?.caption);
   if (!caption) {
@@ -2805,7 +2861,12 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
 
 apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const authorId = authUser?.userId ?? normalizeUserId(req.body?.userId);
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Comment author is required" });
+  }
+
+  const authorId = authUser?.userId ?? normalizeUserId(requestedUserId);
   const body = trimmedString(req.body?.body);
   if (!body) {
     return res.status(400).json({ message: "Comment body is required" });
@@ -2904,7 +2965,12 @@ apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
   }
 
   const authUser = getRequestUser(req);
-  const userId = authUser?.userId ?? normalizeUserId(req.body?.userId);
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Like actor is required" });
+  }
+
+  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
   const db = getPrisma();
 
   if (db) {
@@ -3070,7 +3136,12 @@ apiRouter.get("/questions/:id/answers", async (req: Request, res: Response) => {
 
 apiRouter.post("/questions", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const requestUserId = normalizeUserId(req.body?.userId);
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Question author is required" });
+  }
+
+  const requestUserId = normalizeUserId(requestedUserId);
   const authorId = authUser?.userId ?? requestUserId;
   const title = trimmedString(req.body?.title);
   const body = trimmedString(req.body?.body);
@@ -3142,7 +3213,12 @@ apiRouter.post("/questions", async (req: Request, res: Response) => {
 
 apiRouter.post("/questions/:id/answers", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const authorId = authUser?.userId ?? normalizeUserId(req.body?.userId);
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Answer author is required" });
+  }
+
+  const authorId = authUser?.userId ?? normalizeUserId(requestedUserId);
   const body = trimmedString(req.body?.body);
   const db = getPrisma();
 
@@ -3303,7 +3379,12 @@ apiRouter.get("/services/categories", (_req: Request, res: Response) => {
 
 apiRouter.post("/services/providers", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const requestUserId = normalizeUserId(req.body?.userId);
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Service provider owner is required" });
+  }
+
+  const requestUserId = normalizeUserId(requestedUserId);
   const businessName = trimmedString(req.body?.businessName);
   const category = trimmedString(req.body?.category);
   const bio = trimmedString(req.body?.bio);
@@ -3445,7 +3526,12 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
   const rating = Number(req.body?.rating);
   const body = String(req.body?.body ?? "").trim();
   const authUser = getRequestUser(req);
-  const authorId = authUser?.userId ?? normalizeUserId(req.body?.userId);
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Review author is required" });
+  }
+
+  const authorId = authUser?.userId ?? normalizeUserId(requestedUserId);
 
   if (!body || body.length < 4) {
     return res.status(400).json({ message: "Review body must be at least 4 characters" });
@@ -3567,7 +3653,12 @@ apiRouter.get("/services/:id", async (req: Request, res: Response) => {
 
 apiRouter.post("/services", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const requestUserId = normalizeUserId(req.body?.userId);
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Service owner is required" });
+  }
+
+  const requestUserId = normalizeUserId(requestedUserId);
   const ownerId = authUser?.userId ?? requestUserId;
   const name = trimmedString(req.body?.name);
   const category = trimmedString(req.body?.category);
@@ -3641,6 +3732,10 @@ apiRouter.post("/services", async (req: Request, res: Response) => {
 apiRouter.get("/events", async (req: Request, res: Response) => {
   const city = req.query.city;
   const includeHidden = req.query.includeHidden === "true" || req.query.admin === "true";
+  if (includeHidden && !requireAdminRequest(req, res)) {
+    return;
+  }
+
   const authUser = getRequestUser(req);
   const userId = authUser?.userId ?? (typeof req.query.userId === "string" ? normalizeUserId(req.query.userId) : null);
   const dbEvents = await withDatabase(async (db) => {
@@ -3675,7 +3770,12 @@ apiRouter.get("/events", async (req: Request, res: Response) => {
 
 apiRouter.patch("/events/:id/rsvp", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const requestUserId = normalizeUserId(req.body?.userId);
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "RSVP user is required" });
+  }
+
+  const requestUserId = normalizeUserId(requestedUserId);
   const isRsvp = req.body?.isRsvp;
   if (typeof isRsvp !== "boolean") {
     return res.status(400).json({ message: "RSVP state is required" });
@@ -3771,7 +3871,12 @@ apiRouter.get("/events/:id", async (req: Request, res: Response) => {
 
 apiRouter.post("/events", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const requestUserId = normalizeUserId(req.body?.userId);
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Event organizer is required" });
+  }
+
+  const requestUserId = normalizeUserId(requestedUserId);
   const organizerId = authUser?.userId ?? requestUserId;
   const title = trimmedString(req.body?.title);
   const description = trimmedString(req.body?.description);
@@ -3907,7 +4012,12 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
 
 apiRouter.post("/saved", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const userId = authUser?.userId ?? normalizeUserId(req.body?.userId);
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Saved item user is required" });
+  }
+
+  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
   const entityType = trimmedString(req.body?.entityType).toLowerCase();
   const entityId = trimmedString(req.body?.entityId);
   if (!entityType || !entityId) {
@@ -4110,7 +4220,12 @@ apiRouter.post("/notifications/read", async (req: Request, res: Response) => {
 
 apiRouter.post("/reports", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const reporterId = normalizeUserId(req.body?.reporterId);
+  const requestedReporterId = trimmedString(req.body?.reporterId);
+  if (!authUser && !requestedReporterId) {
+    return res.status(400).json({ message: "Report reporter is required" });
+  }
+
+  const reporterId = normalizeUserId(requestedReporterId);
   const requestReporterId = authUser?.userId ?? reporterId;
   const entityType = normalizeReportEntityType(req.body?.entityType);
   const entityId = String(req.body?.entityId ?? "").trim();
@@ -4176,7 +4291,7 @@ apiRouter.post("/reports", async (req: Request, res: Response) => {
   const createdReport = mutateDemoStore((store) => {
     const item = {
       id: `r-new-${Date.now()}`,
-      reporterId,
+      reporterId: requestReporterId,
       entityType: reportEntityType,
       entityId: entityType === "profile" ? normalizeParticipantId(entityId) : entityId,
       reason,
@@ -4189,7 +4304,11 @@ apiRouter.post("/reports", async (req: Request, res: Response) => {
   res.status(201).json({ data: createdReport });
 });
 
-apiRouter.get("/reports", async (_req: Request, res: Response) => {
+apiRouter.get("/reports", async (req: Request, res: Response) => {
+  if (!requireAdminRequest(req, res)) {
+    return;
+  }
+
   const dbReports = await withDatabase((db) => db.report.findMany({ orderBy: { createdAt: "desc" } }));
 
   if (dbReports) {
@@ -4200,6 +4319,10 @@ apiRouter.get("/reports", async (_req: Request, res: Response) => {
 });
 
 apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
+  if (!requireAdminRequest(req, res)) {
+    return;
+  }
+
   const db = getPrisma();
   const requestedUserId = normalizeUserId(req.params.id);
   const action = typeof req.body?.action === "string" ? req.body.action : "";
@@ -4281,6 +4404,10 @@ apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
 });
 
 apiRouter.patch("/admin/moderation/:id", async (req: Request, res: Response) => {
+  if (!requireAdminRequest(req, res)) {
+    return;
+  }
+
   const db = getPrisma();
   const action = typeof req.body?.action === "string" ? req.body.action : "";
 
@@ -4348,6 +4475,10 @@ apiRouter.patch("/admin/moderation/:id", async (req: Request, res: Response) => 
 });
 
 apiRouter.patch("/admin/events/:id", async (req: Request, res: Response) => {
+  if (!requireAdminRequest(req, res)) {
+    return;
+  }
+
   const db = getPrisma();
   const action = typeof req.body?.action === "string" ? req.body.action : "";
 

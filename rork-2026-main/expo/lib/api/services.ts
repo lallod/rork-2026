@@ -39,7 +39,7 @@ interface LiveServiceReviewsResponse {
 }
 
 export interface CreateServiceProfilePayload {
-  userId?: string;
+  userId: string;
   businessName: string;
   category: string;
   subcategories: string[];

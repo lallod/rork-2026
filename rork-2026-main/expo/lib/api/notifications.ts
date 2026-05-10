@@ -70,7 +70,7 @@ function formatTimeAgo(value: string) {
   return `${Math.round(diffHours / 24)}d ago`;
 }
 
-export async function fetchLiveNotifications(userId = "u1"): Promise<AppNotification[]> {
+export async function fetchLiveNotifications(userId: string): Promise<AppNotification[]> {
   const payload = await apiClient.get<NotificationsResponse>(`/api/notifications?userId=${encodeURIComponent(userId)}`);
   if (!Array.isArray(payload.data)) {
     throw new Error("Invalid notifications payload");
@@ -79,7 +79,7 @@ export async function fetchLiveNotifications(userId = "u1"): Promise<AppNotifica
   return payload.data.map(toAppNotification);
 }
 
-export async function markLiveNotificationsRead(notificationId?: string, userId = "u1"): Promise<AppNotification[]> {
+export async function markLiveNotificationsRead(notificationId: string | undefined, userId: string): Promise<AppNotification[]> {
   const payload = await apiClient.post<NotificationsResponse>("/api/notifications/read", { userId, notificationId });
   if (!Array.isArray(payload.data)) {
     throw new Error("Invalid notification read payload");

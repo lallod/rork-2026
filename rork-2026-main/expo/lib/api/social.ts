@@ -7,7 +7,7 @@ export interface CreatePostPayload {
   tags: string[];
   visibility: string;
   mood: string | null;
-  userId?: string;
+  userId: string;
   media?: string[];
   location?: string | null;
 }
@@ -16,7 +16,7 @@ export interface SendMessagePayload {
   recipientId: string;
   text: string;
   sharedServiceId?: string;
-  senderId?: string;
+  senderId: string;
 }
 
 export interface LiveMessage {
@@ -164,7 +164,7 @@ export async function sendLiveMessage(payload: SendMessagePayload): Promise<Live
 
   return response.data ?? {
     id: response.messageId,
-    senderId: payload.senderId ?? "u1",
+    senderId: payload.senderId,
     recipientId: payload.recipientId,
     text: payload.text,
     sharedServiceId: payload.sharedServiceId,
@@ -174,7 +174,7 @@ export async function sendLiveMessage(payload: SendMessagePayload): Promise<Live
   };
 }
 
-export async function fetchLiveMessages(recipientId: string, userId = "u1"): Promise<LiveMessage[]> {
+export async function fetchLiveMessages(recipientId: string, userId: string): Promise<LiveMessage[]> {
   const response = await apiClient.get<MessagesResponse>(`/api/messages/${encodeURIComponent(recipientId)}?userId=${encodeURIComponent(userId)}`);
   if (!Array.isArray(response.data)) {
     throw new Error("Invalid messages payload");
@@ -183,7 +183,7 @@ export async function fetchLiveMessages(recipientId: string, userId = "u1"): Pro
   return response.data;
 }
 
-export async function fetchLiveConversations(userId = "u1"): Promise<Conversation[]> {
+export async function fetchLiveConversations(userId: string): Promise<Conversation[]> {
   const response = await apiClient.get<ConversationsResponse>(`/api/messages/conversations?userId=${encodeURIComponent(userId)}`);
   if (!Array.isArray(response.data)) {
     throw new Error("Invalid conversations payload");
@@ -192,7 +192,7 @@ export async function fetchLiveConversations(userId = "u1"): Promise<Conversatio
   return response.data;
 }
 
-export async function fetchLiveMessageRequests(userId = "u1"): Promise<LiveMessageRequest[]> {
+export async function fetchLiveMessageRequests(userId: string): Promise<LiveMessageRequest[]> {
   const response = await apiClient.get<MessageRequestsResponse>(`/api/message-requests?userId=${encodeURIComponent(userId)}`);
   if (!Array.isArray(response.data)) {
     throw new Error("Invalid message requests payload");
@@ -201,7 +201,7 @@ export async function fetchLiveMessageRequests(userId = "u1"): Promise<LiveMessa
   return response.data;
 }
 
-export async function updateLiveMessageRequest(requestId: string, action: "accept" | "decline", userId = "u1"): Promise<LiveMessageRequest> {
+export async function updateLiveMessageRequest(requestId: string, action: "accept" | "decline", userId: string): Promise<LiveMessageRequest> {
   const response = await apiClient.post<MessageRequestActionResponse>(`/api/message-requests/${encodeURIComponent(requestId)}/${action}`, { userId });
   if (!response.data?.id) {
     throw new Error("Invalid message request action payload");
@@ -219,7 +219,7 @@ export async function fetchLivePostComments(postId: string): Promise<LivePostCom
   return response.data;
 }
 
-export async function createLivePostComment(postId: string, body: string, userId = "u1"): Promise<LivePostComment> {
+export async function createLivePostComment(postId: string, body: string, userId: string): Promise<LivePostComment> {
   const response = await apiClient.post<CreatePostCommentResponse>(`/api/feed/${encodeURIComponent(postId)}/comments`, { body, userId });
   if (!response.data?.id) {
     throw new Error("Invalid create post comment payload");
@@ -246,7 +246,7 @@ export async function toggleLiveSavedItem(entityType: string, entityId: string, 
   return !response.data.removed;
 }
 
-export async function fetchLiveSavedItems(userId = "u1"): Promise<LiveSavedItem[]> {
+export async function fetchLiveSavedItems(userId: string): Promise<LiveSavedItem[]> {
   const response = await apiClient.get<SavedItemsResponse>(`/api/saved?userId=${encodeURIComponent(userId)}`);
   if (!Array.isArray(response.data)) {
     throw new Error("Invalid saved items payload");

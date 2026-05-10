@@ -143,7 +143,8 @@ async function main() {
 
     const post = await requestJson<{ postId: string }>("/api/posts", {
       method: "POST",
-      body: JSON.stringify({ content: "Smoke test post", tags: ["Smoke"], visibility: "Public", mood: "Happy" }),
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", content: "Smoke test post", tags: ["Smoke"], visibility: "Public", mood: "Happy" }),
     });
     assert(post.postId, "Create post response is missing postId");
     postId = post.postId;
@@ -303,11 +304,11 @@ async function main() {
     });
     assert(personalizedEvent.event.isRsvp === true, "Event detail trusted query userId over auth user for RSVP state");
 
-    const adminEvent = await requestJson<{ event: { id: string } }>(`/api/admin/events/${eventId}`, {
+    const unauthAdminStatus = await requestStatus(`/api/admin/events/${eventId}`, {
       method: "PATCH",
       body: JSON.stringify({ action: "publish" }),
     });
-    assert(adminEvent.event.id === eventId, "Admin event response id does not match");
+    assert(unauthAdminStatus === 401, "Unauthenticated admin event update did not return 401");
 
     console.log(JSON.stringify({
       status: "ok",

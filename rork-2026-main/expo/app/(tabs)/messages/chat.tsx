@@ -125,7 +125,8 @@ export default function ChatScreen() {
   const queryClient = useQueryClient();
 
   const resolvedUserId = firstParam(params.userId);
-  const liveRecipientId = toLiveUserId(resolvedUserId);
+  const hasRecipient = Boolean(resolvedUserId);
+  const liveRecipientId = resolvedUserId ? toLiveUserId(resolvedUserId) : "";
   const resolvedUserName = firstParam(params.userName);
   const profile = resolvedUserId ? getUserById(resolvedUserId) : undefined;
   const liveCurrentUserId = toLiveUserId(currentUser.id);
@@ -178,6 +179,11 @@ export default function ChatScreen() {
 
   const handleSend = useCallback(async () => {
     if (!inputText.trim()) return;
+    if (!hasRecipient) {
+      showChatNotice("Choose a person before sending a message");
+      return;
+    }
+
     const draftText = inputText.trim();
     Animated.sequence([
       Animated.timing(sendScale, { toValue: 0.8, duration: 60, useNativeDriver: USE_NATIVE_DRIVER }),
@@ -202,9 +208,14 @@ export default function ChatScreen() {
 
     setInputText("");
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
-  }, [dataSourceMode, inputText, liveCurrentUserId, liveRecipientId, queryClient, sendScale, sharedId, showChatNotice]);
+  }, [dataSourceMode, hasRecipient, inputText, liveCurrentUserId, liveRecipientId, queryClient, sendScale, sharedId, showChatNotice]);
 
   const handleDraftAttachment = useCallback(async (type: "image" | "voice") => {
+    if (!hasRecipient) {
+      showChatNotice("Choose a person before sending a message");
+      return;
+    }
+
     const text = type === "image" ? "Shared an image" : "Voice message";
     if (dataSourceMode === "live") {
       try {
@@ -224,7 +235,7 @@ export default function ChatScreen() {
     }
     showChatNotice(type === "image" ? "Image attached to conversation" : "Voice message added");
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
-  }, [dataSourceMode, liveCurrentUserId, liveRecipientId, queryClient, sharedId, showChatNotice]);
+  }, [dataSourceMode, hasRecipient, liveCurrentUserId, liveRecipientId, queryClient, sharedId, showChatNotice]);
 
   const renderMessage = useCallback(({ item, index }: { item: ChatMessage; index: number }) => {
     const isMe = item.senderId === "me";

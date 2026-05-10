@@ -20,7 +20,7 @@ interface AppDataState {
 }
 
 export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() => {
-  const { dataSourceMode } = useAppAccess();
+  const { dataSourceMode, setRole } = useAppAccess();
   const usingLiveData = dataSourceMode === "live";
   const [currentUserOverride, setCurrentUserOverride] = useState<UserProfile | null>(null);
 
@@ -46,6 +46,15 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
   useEffect(() => {
     setCurrentUserOverride(liveOrMockCurrentUser);
   }, [liveOrMockCurrentUser]);
+
+  useEffect(() => {
+    if (!usingLiveData) {
+      setRole("member");
+      return;
+    }
+
+    setRole(liveCurrentUserQuery.data?.role === "admin" ? "admin" : "member");
+  }, [liveCurrentUserQuery.data?.role, setRole, usingLiveData]);
 
   const currentUser = currentUserOverride ?? liveOrMockCurrentUser;
   const allProfiles = useMemo(() => [currentUser, ...profiles], [currentUser, profiles]);
