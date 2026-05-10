@@ -14,6 +14,7 @@ import { fetchLiveMessages, sendLiveMessage, type LiveMessage } from "@/lib/api/
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toDisplayUserId, toLiveUserId } from "@/lib/api/userIds";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
+import { firstParam } from "@/lib/routing/params";
 
 const QUICK_REPLIES = ["Hey! How are you? \u{1F60A}", "What are your plans this weekend?", "Tell me about yourself!", "That's awesome! \u{1F525}", "Would love to chat more!"];
 const SHARED_INTERESTS = ["Photography", "Kurdish Music", "Travel"];
@@ -101,12 +102,12 @@ function SharedServiceBanner({ name, image }: { name: string; image?: string }) 
 }
 
 export default function ChatScreen() {
-  const { userId, userName, sharedServiceId, sharedServiceName, sharedServiceImage, draftMessage } = useLocalSearchParams<{ userId: string; userName: string; sharedServiceId?: string; sharedServiceName?: string; sharedServiceImage?: string; draftMessage?: string }>();
+  const params = useLocalSearchParams<{ userId?: string | string[]; userName?: string | string[]; sharedServiceId?: string | string[]; sharedServiceName?: string | string[]; sharedServiceImage?: string | string[]; draftMessage?: string | string[] }>();
   const [localMessages, setLocalMessages] = useState<ChatMessage[]>(mockChatMessages);
-  const initialDraft = Array.isArray(draftMessage) ? draftMessage[0] : draftMessage;
-  const sharedName = Array.isArray(sharedServiceName) ? sharedServiceName[0] : sharedServiceName;
-  const sharedId = Array.isArray(sharedServiceId) ? sharedServiceId[0] : sharedServiceId;
-  const sharedImage = Array.isArray(sharedServiceImage) ? sharedServiceImage[0] : sharedServiceImage;
+  const initialDraft = firstParam(params.draftMessage);
+  const sharedName = firstParam(params.sharedServiceName);
+  const sharedId = firstParam(params.sharedServiceId);
+  const sharedImage = firstParam(params.sharedServiceImage);
   const [inputText, setInputText] = useState(initialDraft ?? "");
   const [chatNotice, setChatNotice] = useState<string | null>(null);
   const [showTranslations, setShowTranslations] = useState(false);
@@ -121,8 +122,8 @@ export default function ChatScreen() {
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
 
-  const resolvedUserId = Array.isArray(userId) ? userId[0] : userId;
-  const resolvedUserName = Array.isArray(userName) ? userName[0] : userName;
+  const resolvedUserId = firstParam(params.userId);
+  const resolvedUserName = firstParam(params.userName);
   const profile = resolvedUserId ? getUserById(resolvedUserId) : undefined;
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const displayName = resolvedUserName ?? profile?.name ?? "Chat";
@@ -133,7 +134,7 @@ export default function ChatScreen() {
     setTimeout(() => setChatNotice(null), 1800);
   }, []);
   const liveMessagesQuery = useQuery({
-    queryKey: queryKeys.messages.thread(resolvedUserId ?? "unknown"),
+    queryKey: queryKeys.messages.thread(liveCurrentUserId, resolvedUserId ?? "unknown"),
     queryFn: () => fetchLiveMessages(resolvedUserId ?? "unknown", liveCurrentUserId),
     enabled: dataSourceMode === "live" && Boolean(resolvedUserId),
   });
@@ -175,7 +176,7 @@ export default function ChatScreen() {
           sharedServiceId: sharedId,
           senderId: liveCurrentUserId,
         });
-        queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(resolvedUserId ?? "unknown"), (previous = []) => [...previous, sentMessage]);
+        queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(liveCurrentUserId, resolvedUserId ?? "unknown"), (previous = []) => [...previous, sentMessage]);
       } catch {
         showChatNotice("Live message failed. Draft is still here.");
         return;
@@ -198,7 +199,7 @@ export default function ChatScreen() {
           sharedServiceId: sharedId,
           senderId: liveCurrentUserId,
         });
-        queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(resolvedUserId ?? "unknown"), (previous = []) => [...previous, sentMessage]);
+        queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(liveCurrentUserId, resolvedUserId ?? "unknown"), (previous = []) => [...previous, sentMessage]);
       } catch {
         showChatNotice(type === "image" ? "Image attachment failed" : "Voice message failed");
         return;

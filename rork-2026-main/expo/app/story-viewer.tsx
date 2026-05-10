@@ -97,7 +97,7 @@ export default function StoryViewerScreen() {
         });
 
         queryClient.setQueryData<LiveMessage[]>(
-          queryKeys.messages.thread(currentStoryUserId),
+          queryKeys.messages.thread(liveCurrentUserId, currentStoryUserId),
           (previous = []) => [...previous, sentMessage],
         );
 
