@@ -34,6 +34,11 @@ export default function CreateServiceProfileScreen() {
   const [location, setLocation] = useState("Oslo");
   const [price, setPrice] = useState("$65 - $120");
   const [bio, setBio] = useState("Premium self-care services for dates, events and everyday confidence.");
+  const [profileImageUrl, setProfileImageUrl] = useState(SAMPLE_LOGO);
+  const [coverImageUrl, setCoverImageUrl] = useState(SAMPLE_COVER);
+  const [galleryUrls, setGalleryUrls] = useState("https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=500&h=500&fit=crop\nhttps://images.unsplash.com/photo-1515377905703-c4788e51af15?w=500&h=500&fit=crop");
+  const [serviceName, setServiceName] = useState("Deep facial cleanse");
+  const [serviceDuration, setServiceDuration] = useState("60 min");
   const [selectedCategory, setSelectedCategory] = useState<ServiceCategoryId>("wellness");
   const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
   const [selectedPeriod, setSelectedPeriod] = useState<ListingPeriod>("week");
@@ -75,6 +80,11 @@ export default function CreateServiceProfileScreen() {
       bio: bio.trim(),
       priceIndication: price.trim(),
       listingPeriod: selectedPeriod,
+      profileImageUrl: profileImageUrl.trim(),
+      coverImageUrl: coverImageUrl.trim(),
+      galleryImageUrls: galleryUrls.split(/\r?\n/).map((item) => item.trim()).filter(Boolean),
+      servicesOffered: [{ name: serviceName.trim() || selectedSubcategories[0], price: price.trim(), duration: serviceDuration.trim() || undefined }],
+      tags: selectedSubcategories.map((item) => `#${item.toLowerCase().replace(/[^a-z0-9]+/g, "")}`).filter((item) => item.length > 1),
     };
 
     setIsSaving(true);
@@ -107,9 +117,9 @@ export default function CreateServiceProfileScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={[styles.previewCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-          <Image source={{ uri: SAMPLE_COVER }} style={[styles.previewCover, { backgroundColor: colors.secondary }]} contentFit="cover" />
+          <Image source={{ uri: coverImageUrl || SAMPLE_COVER }} style={[styles.previewCover, { backgroundColor: colors.secondary }]} contentFit="cover" />
           <View style={styles.previewBody}>
-            <Image source={{ uri: SAMPLE_LOGO }} style={[styles.previewLogo, { backgroundColor: colors.secondary, borderColor: colors.card }]} contentFit="cover" />
+            <Image source={{ uri: profileImageUrl || SAMPLE_LOGO }} style={[styles.previewLogo, { backgroundColor: colors.secondary, borderColor: colors.card }]} contentFit="cover" />
             <View style={styles.previewCopy}>
               <View style={styles.previewNameRow}>
                 <Text style={[styles.previewName, { color: colors.foreground }]} numberOfLines={1}>{businessName || "Business name"}</Text>
@@ -129,6 +139,8 @@ export default function CreateServiceProfileScreen() {
           <Field testID="create-service-business-name" label="Business or provider name" value={businessName} onChangeText={setBusinessName} placeholder="Your service name" />
           <Field testID="create-service-location" label="Location" value={location} onChangeText={setLocation} placeholder="City or online" />
           <Field testID="create-service-price" label="Price indication" value={price} onChangeText={setPrice} placeholder="From $65" />
+          <Field testID="create-service-service-name" label="Main service" value={serviceName} onChangeText={setServiceName} placeholder="Deep facial cleanse" />
+          <Field testID="create-service-duration" label="Duration" value={serviceDuration} onChangeText={setServiceDuration} placeholder="60 min" />
           <Field testID="create-service-bio" label="About" value={bio} onChangeText={setBio} placeholder="Short description" multiline />
         </View>
 
@@ -188,9 +200,16 @@ export default function CreateServiceProfileScreen() {
           </View>
           <View style={styles.mediaCopy}>
             <Text style={[styles.mediaTitle, { color: colors.foreground }]}>Gallery and portfolio</Text>
-            <Text style={[styles.mediaText, { color: colors.mutedForeground }]}>Add cover, logo and work photos when backend storage is connected.</Text>
+            <Text style={[styles.mediaText, { color: colors.mutedForeground }]}>Paste image URLs now. Native upload can be added when storage is connected.</Text>
           </View>
           <Plus size={19} color={colors.primary} />
+        </View>
+
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Images</Text>
+          <Field testID="create-service-profile-image" label="Logo / profile image URL" value={profileImageUrl} onChangeText={setProfileImageUrl} placeholder="https://..." />
+          <Field testID="create-service-cover-image" label="Cover image URL" value={coverImageUrl} onChangeText={setCoverImageUrl} placeholder="https://..." />
+          <Field testID="create-service-gallery-images" label="Gallery image URLs" value={galleryUrls} onChangeText={setGalleryUrls} placeholder="One image URL per line" multiline />
         </View>
       </ScrollView>
 

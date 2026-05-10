@@ -250,6 +250,14 @@ function dbServiceToShared(service: {
   city?: string | null;
   country?: string | null;
   language: string;
+  profileImageUrl?: string | null;
+  coverImageUrl?: string | null;
+  galleryImageUrls?: string[] | null;
+  servicesOffered?: unknown;
+  tags?: string[] | null;
+  subcategories?: string[] | null;
+  priceIndication?: string | null;
+  listingPeriod?: string | null;
   isVerified: boolean;
   status: string;
   reviews?: { rating: number; status: string }[];
@@ -272,9 +280,14 @@ function dbServiceToShared(service: {
     language: service.language,
     rating,
     reviews: reviewCount,
-    subcategories: localMetadata?.subcategories,
-    priceIndication: localMetadata?.priceIndication,
-    listingPeriod: localMetadata?.listingPeriod,
+    subcategories: service.subcategories?.length ? service.subcategories : localMetadata?.subcategories,
+    priceIndication: service.priceIndication ?? localMetadata?.priceIndication,
+    listingPeriod: service.listingPeriod === "day" || service.listingPeriod === "week" || service.listingPeriod === "month" || service.listingPeriod === "year" ? service.listingPeriod : localMetadata?.listingPeriod,
+    profileImageUrl: service.profileImageUrl ?? localMetadata?.profileImageUrl,
+    coverImageUrl: service.coverImageUrl ?? localMetadata?.coverImageUrl,
+    galleryImageUrls: service.galleryImageUrls?.length ? service.galleryImageUrls : localMetadata?.galleryImageUrls,
+    servicesOffered: Array.isArray(service.servicesOffered) ? service.servicesOffered as { name: string; price: string; duration?: string }[] : localMetadata?.servicesOffered,
+    tags: service.tags?.length ? service.tags : localMetadata?.tags,
     verified: service.isVerified,
     status: dbStatusToShared(service.status)
   } as ReturnType<typeof getDemoStore>["services"][number];
@@ -807,16 +820,16 @@ function toRorkServiceProvider(service: ReturnType<typeof getDemoStore>["service
     subcategories,
     location: service.city,
     bio: service.description,
-    profileImage: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face",
-    coverImage: category === "barber"
+    profileImage: service.profileImageUrl ?? "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face",
+    coverImage: service.coverImageUrl ?? (category === "barber"
       ? "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=900&h=540&fit=crop"
-      : "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=900&h=540&fit=crop",
-    gallery: [
+      : "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=900&h=540&fit=crop"),
+    gallery: service.galleryImageUrls?.length ? service.galleryImageUrls : [
       "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=500&h=500&fit=crop",
       "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=500&h=500&fit=crop",
       "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=500&h=500&fit=crop"
     ],
-    servicesOffered: [
+    servicesOffered: service.servicesOffered?.length ? service.servicesOffered : [
       { name: subcategories[0] ?? service.category, price: service.priceIndication ?? "From $45", duration: "60 min" }
     ],
     priceIndication: service.priceIndication ?? "$45 - $120",
@@ -825,7 +838,7 @@ function toRorkServiceProvider(service: ReturnType<typeof getDemoStore>["service
     verified: Boolean(service.verified),
     featured: Boolean(service.verified),
     trending: service.reviews > 20,
-    tags: [`#${service.category.toLowerCase().replace(/\s+/g, "")}`, `#${service.city.toLowerCase()}`],
+    tags: service.tags?.length ? service.tags : [`#${service.category.toLowerCase().replace(/\s+/g, "")}`, `#${service.city.toLowerCase()}`],
     audience: category === "barber" ? "men" : "all"
   };
 }
@@ -2616,6 +2629,24 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
   const listingPeriod = req.body?.listingPeriod === "day" || req.body?.listingPeriod === "week" || req.body?.listingPeriod === "month" || req.body?.listingPeriod === "year"
     ? req.body.listingPeriod
     : "week";
+  const profileImageUrl = typeof req.body?.profileImageUrl === "string" && req.body.profileImageUrl.trim().length > 0 ? req.body.profileImageUrl.trim() : null;
+  const coverImageUrl = typeof req.body?.coverImageUrl === "string" && req.body.coverImageUrl.trim().length > 0 ? req.body.coverImageUrl.trim() : null;
+  const galleryImageUrls = Array.isArray(req.body?.galleryImageUrls)
+    ? req.body.galleryImageUrls.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
+    : [];
+  const tags = Array.isArray(req.body?.tags)
+    ? req.body.tags.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
+    : [];
+  const servicesOffered = Array.isArray(req.body?.servicesOffered)
+    ? req.body.servicesOffered
+      .filter((item: unknown): item is { name: string; price?: string; duration?: string } => Boolean(item) && typeof item === "object" && typeof (item as { name?: unknown }).name === "string")
+      .map((item: { name: string; price?: string; duration?: string }) => ({
+        name: item.name.trim(),
+        price: typeof item.price === "string" && item.price.trim().length > 0 ? item.price.trim() : priceIndication,
+        duration: typeof item.duration === "string" && item.duration.trim().length > 0 ? item.duration.trim() : undefined
+      }))
+      .filter((item: { name: string; price: string; duration?: string }) => item.name.length > 0)
+    : [];
   const db = getPrisma();
 
   if (db) {
@@ -2636,15 +2667,20 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
           city: req.body?.location ?? "Oslo",
           country: "Norway",
           language: "english",
+          profileImageUrl,
+          coverImageUrl,
+          galleryImageUrls,
+          servicesOffered,
+          tags,
+          subcategories,
+          priceIndication,
+          listingPeriod,
           isVerified: false,
           status: "PUBLISHED"
         }
       });
       const sharedService = {
-        ...dbServiceToShared(service),
-        subcategories,
-        priceIndication,
-        listingPeriod
+        ...dbServiceToShared(service)
       };
 
       mutateDemoStore((store) => {
@@ -2678,6 +2714,11 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
       subcategories,
       priceIndication,
       listingPeriod,
+      profileImageUrl: profileImageUrl ?? undefined,
+      coverImageUrl: coverImageUrl ?? undefined,
+      galleryImageUrls,
+      servicesOffered,
+      tags,
       verified: false,
       status: "published" as const
     };

@@ -144,6 +144,14 @@ model Service {
   city        String?
   country     String?
   language    String
+  profileImageUrl String?
+  coverImageUrl   String?
+  galleryImageUrls String[]
+  servicesOffered Json?
+  tags        String[]
+  subcategories String[]
+  priceIndication String?
+  listingPeriod String?
   isVerified  Boolean       @default(false)
   status      ContentStatus @default(PUBLISHED)
   owner       User          @relation(fields: [ownerId], references: [id])

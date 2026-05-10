@@ -85,6 +85,11 @@ export interface Service {
   subcategories?: string[];
   priceIndication?: string;
   listingPeriod?: "day" | "week" | "month" | "year";
+  profileImageUrl?: string;
+  coverImageUrl?: string;
+  galleryImageUrls?: string[];
+  servicesOffered?: { name: string; price: string; duration?: string }[];
+  tags?: string[];
   verified?: boolean;
   status: ContentStatus;
 }
