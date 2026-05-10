@@ -272,13 +272,13 @@ export default function ChatScreen() {
         ),
         headerRight: () => (
           <View style={styles.headerActions}>
-            <TouchableOpacity style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Start voice call" onPress={() => setActiveCall("voice")}>
+            <TouchableOpacity testID="chat-start-voice-call" style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Start voice call" onPress={() => setActiveCall("voice")}>
               <Phone size={17} color={colors.primary} />
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Start video call" onPress={() => setActiveCall("video")}>
+            <TouchableOpacity testID="chat-start-video-call" style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Start video call" onPress={() => setActiveCall("video")}>
               <Video size={17} color={colors.primary} />
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Open chat options" onPress={() => setShowChatActions((value) => !value)}>
+            <TouchableOpacity testID="chat-open-actions" style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Open chat options" onPress={() => setShowChatActions((value) => !value)}>
               <MoreVertical size={17} color={colors.primary} />
             </TouchableOpacity>
           </View>
@@ -290,7 +290,7 @@ export default function ChatScreen() {
 
       {showChatActions ? (
         <View style={[styles.chatActionsMenu, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-          <TouchableOpacity style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
+          <TouchableOpacity testID="chat-action-view-profile" style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
             setShowChatActions(false);
             if (resolvedUserId) {
               router.push({ pathname: "/user-profile", params: { userId: resolvedUserId } });
@@ -299,7 +299,7 @@ export default function ChatScreen() {
             <UserRound size={16} color={colors.primary} />
             <Text style={[styles.chatActionText, { color: colors.foreground }]}>View profile</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
+          <TouchableOpacity testID="chat-action-report" style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
             setShowChatActions(false);
             if (resolvedUserId) {
               router.push({ pathname: "/report", params: { targetType: "profile", targetId: resolvedUserId } });
@@ -308,7 +308,7 @@ export default function ChatScreen() {
             <Flag size={16} color={colors.warning} />
             <Text style={[styles.chatActionText, { color: colors.foreground }]}>Report conversation</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
+          <TouchableOpacity testID="chat-action-block" style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
             const nextBlocked = !isBlocked;
             setIsBlocked(nextBlocked);
             setShowChatActions(false);
@@ -337,15 +337,15 @@ export default function ChatScreen() {
             {activeCall === "video" ? "Video call connecting..." : "Voice call connecting..."}
           </Text>
           <View style={styles.callControls}>
-            <TouchableOpacity style={[styles.callControlButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => showChatNotice("Microphone toggled")}>
+            <TouchableOpacity testID="chat-call-toggle-mic" style={[styles.callControlButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => showChatNotice("Microphone toggled")}>
               <Mic size={20} color={colors.primary} />
             </TouchableOpacity>
             {activeCall === "video" ? (
-              <TouchableOpacity style={[styles.callControlButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => showChatNotice("Camera toggled")}>
+              <TouchableOpacity testID="chat-call-toggle-camera" style={[styles.callControlButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => showChatNotice("Camera toggled")}>
                 <Video size={20} color={colors.primary} />
               </TouchableOpacity>
             ) : null}
-            <TouchableOpacity style={[styles.callEndButton, { backgroundColor: colors.destructive }]} activeOpacity={0.75} accessibilityLabel="End call" onPress={() => setActiveCall(null)}>
+            <TouchableOpacity testID="chat-end-call" style={[styles.callEndButton, { backgroundColor: colors.destructive }]} activeOpacity={0.75} accessibilityLabel="End call" onPress={() => setActiveCall(null)}>
               <PhoneOff size={22} color={colors.primaryButtonText} />
             </TouchableOpacity>
           </View>
@@ -356,6 +356,7 @@ export default function ChatScreen() {
         <Shield size={13} color={colors.info} />
         <Text style={[styles.safetyText, { color: colors.info }]}>Never share personal info early. Report anything suspicious.</Text>
         <TouchableOpacity
+          testID="chat-toggle-translations"
           style={[styles.translateBtn, { backgroundColor: showTranslations ? colors.accent : colors.accent + "14" }]}
           activeOpacity={0.7}
           accessibilityLabel={showTranslations ? "Hide chat translations" : "Show chat translations"}
@@ -396,20 +397,20 @@ export default function ChatScreen() {
 
         <View style={[styles.composerContainer, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
           <View style={styles.composerRow}>
-            <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6} accessibilityLabel="Attach image" onPress={() => handleDraftAttachment("image")}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
-            <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6} accessibilityLabel="Insert gift message" onPress={() => setInputText((text: string) => text || "I found something you might like.")}><Gift size={19} color={colors.warning} /></TouchableOpacity>
+            <TouchableOpacity testID="chat-attach-image" style={styles.composerIcon} activeOpacity={0.6} accessibilityLabel="Attach image" onPress={() => handleDraftAttachment("image")}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
+            <TouchableOpacity testID="chat-insert-gift" style={styles.composerIcon} activeOpacity={0.6} accessibilityLabel="Insert gift message" onPress={() => setInputText((text: string) => text || "I found something you might like.")}><Gift size={19} color={colors.warning} /></TouchableOpacity>
             <View style={[styles.inputWrapper, { backgroundColor: colors.card }]}>
-              <TextInput style={[styles.textInput, { color: colors.foreground }]} placeholder="Type a message..." placeholderTextColor={colors.mutedForeground} value={inputText} onChangeText={setInputText} multiline maxLength={2000} />
-              <TouchableOpacity activeOpacity={0.6} accessibilityLabel="Insert smile" onPress={() => setInputText((text: string) => `${text}${text ? " " : ""}:)`)}><Smile size={19} color={colors.mutedForeground} /></TouchableOpacity>
+              <TextInput testID="chat-message-input" style={[styles.textInput, { color: colors.foreground }]} placeholder="Type a message..." placeholderTextColor={colors.mutedForeground} value={inputText} onChangeText={setInputText} multiline maxLength={2000} />
+              <TouchableOpacity testID="chat-insert-smile" activeOpacity={0.6} accessibilityLabel="Insert smile" onPress={() => setInputText((text: string) => `${text}${text ? " " : ""}:)`)}><Smile size={19} color={colors.mutedForeground} /></TouchableOpacity>
             </View>
             {inputText.trim() ? (
               <Animated.View style={{ transform: [{ scale: sendScale }] }}>
-                <TouchableOpacity style={[styles.sendButton, { backgroundColor: colors.primary }]} onPress={handleSend} activeOpacity={0.7} accessibilityLabel="Send message">
+                <TouchableOpacity testID="chat-send-message" style={[styles.sendButton, { backgroundColor: colors.primary }]} onPress={handleSend} activeOpacity={0.7} accessibilityLabel="Send message">
                   <Send size={17} color={colors.primaryButtonText} />
                 </TouchableOpacity>
               </Animated.View>
             ) : (
-              <TouchableOpacity style={[styles.micButton, { backgroundColor: colors.card }]} activeOpacity={0.7} accessibilityLabel="Record voice message" onPress={() => handleDraftAttachment("voice")}>
+              <TouchableOpacity testID="chat-record-voice" style={[styles.micButton, { backgroundColor: colors.card }]} activeOpacity={0.7} accessibilityLabel="Record voice message" onPress={() => handleDraftAttachment("voice")}>
                 <Mic size={19} color={colors.primary} />
               </TouchableOpacity>
             )}
@@ -499,7 +500,7 @@ const styles = StyleSheet.create({
   quickReplyScroll: { paddingHorizontal: 12, gap: 6, paddingBottom: 4 },
   quickReplyChip: { borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
   quickReplyText: { fontSize: 12, fontWeight: "500" as const },
-  composerContainer: { paddingHorizontal: 12, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth },
+  composerContainer: { paddingHorizontal: 12, paddingVertical: 8, marginBottom: 70, borderTopWidth: StyleSheet.hairlineWidth },
   composerRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
   composerIcon: { width: 38, height: 38, justifyContent: "center", alignItems: "center" },
   inputWrapper: { flex: 1, flexDirection: "row", alignItems: "flex-end", borderRadius: 24, paddingHorizontal: 16, paddingVertical: 10, gap: 8, minHeight: 44 },
@@ -541,7 +542,23 @@ function translateChatMessage(text: string) {
     "Would love to chat more!": "Jeg vil gjerne chatte mer.",
   };
 
-  return exactTranslations[text] ?? text;
+  return repairNorwegianMojibake(exactTranslations[text] ?? text);
+}
+
+function repairNorwegianMojibake(text: string) {
+  return text
+    .replace(/sÃ¥/g, "saa")
+    .replace(/ogsÃ¥/g, "ogsaa")
+    .replace(/MÃ¥ten/g, "Maaten")
+    .replace(/mÃ¸nstre/g, "moenstre")
+    .replace(/SeriÃ¸st/g, "Serioest")
+    .replace(/hÃ¸res/g, "hoeres")
+    .replace(/NÃ¥r/g, "Naar")
+    .replace(/mÃ¸tes/g, "mootes")
+    .replace(/besÃ¸ke/g, "besoeke")
+    .replace(/pÃ¥/g, "paa")
+    .replace(/ðŸ˜Š/g, "\uD83D\uDE0A")
+    .replace(/ðŸ”¥/g, "\uD83D\uDD25");
 }
 
 function createLocalMessage(text: string, type: ChatMessage["type"] = "text"): ChatMessage {

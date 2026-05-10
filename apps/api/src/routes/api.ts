@@ -1292,10 +1292,9 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     const beforeFeedPosts = store.feedPosts.length;
     const beforeNotifications = store.notifications.length;
     const beforePostComments = store.postComments.length;
-    const smokeMessageTexts = new Set(["Smoke test message", "QA message smoke", "API chat smoke", "API message scan"]);
     const isTestText = (value?: string | null) => testTextPatterns.some((pattern) => value?.includes(pattern));
 
-    store.messages = store.messages.filter((message) => !smokeMessageTexts.has(message.text));
+    store.messages = store.messages.filter((message) => !isTestText(message.text));
     store.feedPosts = store.feedPosts.filter((post) => !isTestText(post.caption));
     store.notifications = store.notifications.filter((notification) => !isTestText(notification.title) && !isTestText(notification.body));
     store.postComments = store.postComments.filter((comment) => !isTestText(comment.body));
