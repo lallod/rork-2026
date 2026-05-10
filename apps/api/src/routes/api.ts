@@ -858,7 +858,7 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
           id: user.id,
           email: user.email,
           displayName: user.displayName,
-          onboardingComplete: true
+          onboardingComplete: false
         }
       });
     } catch (error) {
@@ -877,7 +877,7 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
       id: "u-new",
       email,
       displayName,
-      onboardingComplete: true
+      onboardingComplete: false
     }
   });
 });
@@ -932,12 +932,14 @@ apiRouter.get("/auth/me", requireAuth, async (_req: Request, res: Response) => {
   }
   const dbUser = user as Parameters<typeof dbUserToSharedProfile>[0] & { email: string };
 
+  const profileComplete = Boolean(dbUser.profile?.bio && dbUser.profile?.city && dbUser.profile?.country);
+
   return res.json({
     user: {
       id: dbUser.id,
       email: dbUser.email,
       displayName: dbUser.displayName,
-      onboardingComplete: true,
+      onboardingComplete: profileComplete,
       profile: dbUserToSharedProfile(dbUser)
     }
   });
@@ -1265,7 +1267,39 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     "Useful community note"
   ];
   const dbRemoved = await withDatabase(async (db) => {
-    const [posts, notifications, reports] = await Promise.all([
+    const testUsers = await db.user.findMany({
+      where: {
+        OR: [
+          ...testTextPatterns.map((pattern) => ({ displayName: { contains: pattern } })),
+          { email: { contains: "qa-onboarding-" } },
+          { email: { contains: "member-test-" } }
+        ]
+      },
+      select: { id: true }
+    });
+    const testUserIds = testUsers.map((user) => user.id);
+
+    if (testUserIds.length > 0) {
+      const testQuestions = await db.question.findMany({ where: { authorId: { in: testUserIds } }, select: { id: true } });
+      const testServices = await db.service.findMany({ where: { ownerId: { in: testUserIds } }, select: { id: true } });
+      const testEvents = await db.event.findMany({ where: { organizerId: { in: testUserIds } }, select: { id: true } });
+      await Promise.all([
+        db.profile.deleteMany({ where: { userId: { in: testUserIds } } }),
+        db.userSettings.deleteMany({ where: { userId: { in: testUserIds } } }),
+        db.notification.deleteMany({ where: { userId: { in: testUserIds } } }),
+        db.report.deleteMany({ where: { reporterId: { in: testUserIds } } }),
+        db.savedItem.deleteMany({ where: { userId: { in: testUserIds } } }),
+        db.eventAttendee.deleteMany({ where: { OR: [{ userId: { in: testUserIds } }, { eventId: { in: testEvents.map((event) => event.id) } }] } }),
+        db.post.deleteMany({ where: { authorId: { in: testUserIds } } }),
+        db.answer.deleteMany({ where: { OR: [{ authorId: { in: testUserIds } }, { questionId: { in: testQuestions.map((question) => question.id) } }] } }),
+        db.question.deleteMany({ where: { authorId: { in: testUserIds } } }),
+        db.serviceReview.deleteMany({ where: { OR: [{ authorId: { in: testUserIds } }, { serviceId: { in: testServices.map((service) => service.id) } }] } }),
+        db.service.deleteMany({ where: { ownerId: { in: testUserIds } } }),
+        db.event.deleteMany({ where: { organizerId: { in: testUserIds } } })
+      ]);
+    }
+
+    const [posts, notifications, reports, users] = await Promise.all([
       db.post.deleteMany({
         where: {
           OR: testTextPatterns.map((pattern) => ({ caption: { contains: pattern } }))
@@ -1283,13 +1317,15 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
         where: {
           OR: testTextPatterns.map((pattern) => ({ reason: { contains: pattern } }))
         }
-      })
+      }),
+      db.user.deleteMany({ where: { id: { in: testUserIds } } })
     ]);
 
     return {
       feedPosts: posts.count,
       notifications: notifications.count,
-      reports: reports.count
+      reports: reports.count,
+      users: users.count
     };
   });
 
@@ -1299,6 +1335,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     const beforeNotifications = store.notifications.length;
     const beforePostComments = store.postComments.length;
     const beforeReports = store.reports.length;
+    const beforeProfiles = store.profiles.length;
     const isTestText = (value?: string | null) => testTextPatterns.some((pattern) => value?.includes(pattern));
 
     store.messages = store.messages.filter((message) => !isTestText(message.text));
@@ -1306,6 +1343,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     store.notifications = store.notifications.filter((notification) => !isTestText(notification.title) && !isTestText(notification.body));
     store.postComments = store.postComments.filter((comment) => !isTestText(comment.body));
     store.reports = store.reports.filter((report) => !isTestText(report.reason));
+    store.profiles = store.profiles.filter((profile) => !isTestText(profile.name));
     store.feedPosts.forEach((post) => {
       post.comments = store.postComments.filter((comment) => comment.postId === post.id).length;
     });
@@ -1316,6 +1354,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       notifications: beforeNotifications - store.notifications.length,
       postComments: beforePostComments - store.postComments.length,
       reports: beforeReports - store.reports.length,
+      profiles: beforeProfiles - store.profiles.length,
     };
   });
 
