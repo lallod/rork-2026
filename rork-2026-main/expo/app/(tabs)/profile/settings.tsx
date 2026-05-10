@@ -44,6 +44,7 @@ import { getProfileHealthReport } from "@/constants/profile-health";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { createLiveReport } from "@/lib/api/reports";
+import { fetchLiveMembership } from "@/lib/api/membership";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { logoutLiveUser } from "@/lib/api/auth";
 import { confirmAppAction } from "@/lib/ui/alerts";
@@ -100,6 +101,23 @@ export default function SettingsScreen() {
     staleTime: 10_000,
   });
   const preferenceSummary = preferencesQuery.data;
+  const membershipQuery = useQuery({
+    queryKey: queryKeys.membership.current(liveCurrentUserId),
+    queryFn: () => fetchLiveMembership(liveCurrentUserId),
+    enabled: isLiveMode,
+    staleTime: 10_000,
+  });
+  const liveMembership = membershipQuery.data;
+  const hasActiveLiveMembership = Boolean(liveMembership && liveMembership.plan !== "free" && (liveMembership.status === "active" || liveMembership.status === "restored"));
+  const subscriptionSubtitle = isLiveMode
+    ? membershipQuery.isLoading
+      ? "Checking status..."
+      : hasActiveLiveMembership
+        ? `${liveMembership?.plan === "gold" ? "Gold" : "Premium"} Active`
+        : "Free plan"
+    : currentUser.premium
+      ? "Premium Active"
+      : "Free plan";
 
   useEffect(() => {
     if (!preferencesQuery.data) {
@@ -227,7 +245,7 @@ export default function SettingsScreen() {
     {
       title: "Account",
       items: [
-        { label: "Subscription", subtitle: "Premium Active", icon: CreditCard, iconColor: colors.warning, type: "navigate" as const },
+        { label: "Subscription", subtitle: subscriptionSubtitle, icon: CreditCard, iconColor: colors.warning, type: "navigate" as const },
         { label: "Verification", subtitle: "Fully verified", icon: Shield, iconColor: colors.info, type: "navigate" as const },
         { label: "Privacy & Safety", subtitle: "Manage blocking & visibility", icon: Lock, iconColor: colors.accent, type: "navigate" as const },
       ],

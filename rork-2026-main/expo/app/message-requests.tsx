@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
+import AppBottomNav from "@/components/AppBottomNav";
 import { fetchLiveMessageRequests, updateLiveMessageRequest, type LiveMessageRequest } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
@@ -176,13 +177,14 @@ export default function MessageRequestsScreen() {
           </View>
         )}
       </ScrollView>
+      <AppBottomNav active="chat" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: 16, paddingBottom: 40, gap: 12 },
+  content: { padding: 16, paddingBottom: 112, gap: 12 },
   infoCard: { flexDirection: "row", gap: 10, borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 13 },
   infoCopy: { flex: 1 },
   infoTitle: { fontSize: 14, fontWeight: "900" as const },

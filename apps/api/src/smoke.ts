@@ -517,6 +517,9 @@ async function cleanupSmokeArtifacts({
       "Scan User",
       "feedback QA",
       "backend normalization check",
+      "Shared an image",
+      "Voice message",
+      "I found something you might like.",
       "Useful community note",
       "Premium self-care services for dates, events and everyday confidence."
     ];

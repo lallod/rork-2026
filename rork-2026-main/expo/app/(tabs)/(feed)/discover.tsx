@@ -11,6 +11,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { serviceCategories, serviceProviders, ServiceCategoryId, ServiceProvider } from "@/mocks/services";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import AppBottomNav from "@/components/AppBottomNav";
 import { fetchLiveServiceProviders } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId } from "@/lib/api/userIds";
@@ -378,6 +379,7 @@ export default function DiscoverScreen() {
           </View>
         }
       />
+      <AppBottomNav active="feed" />
     </View>
   );
 }

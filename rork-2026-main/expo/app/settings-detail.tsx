@@ -8,6 +8,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
+import { fetchLiveMembership, type LiveMembership } from "@/lib/api/membership";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
@@ -26,7 +27,7 @@ const detailContent: Record<string, DetailConfig> = {
     subtitle: "Manage Premium, renewals, and plan status.",
     icon: CreditCard,
     sections: [
-      { title: "Current plan", body: "Premium status is active for this account. Plan changes are managed from the Premium screen.", actionLabel: "Open Premium" },
+      { title: "Current plan", body: "Plan status is loaded from the membership account data.", actionLabel: "Open Premium" },
       { title: "Included", body: "Profile boosts, premium visibility controls, advanced filters, and priority discovery are grouped here." },
     ],
   },
@@ -147,8 +148,6 @@ export default function SettingsDetailScreen() {
   const queryClient = useQueryClient();
   const params = useLocalSearchParams<{ section?: string | string[] }>();
   const sectionKey = firstParam(params.section) ?? "help";
-  const config = useMemo(() => detailContent[sectionKey] ?? detailContent.help, [sectionKey]);
-  const Icon = config.icon;
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const [language, setLanguage] = useState("English");
@@ -171,6 +170,36 @@ export default function SettingsDetailScreen() {
     queryFn: () => fetchLiveUserPreferences(liveCurrentUserId),
     enabled: isLiveMode,
   });
+  const membershipQuery = useQuery({
+    queryKey: queryKeys.membership.current(liveCurrentUserId),
+    queryFn: () => fetchLiveMembership(liveCurrentUserId),
+    enabled: isLiveMode && sectionKey === "subscription",
+    staleTime: 10_000,
+  });
+  const config = useMemo(() => {
+    const baseConfig = detailContent[sectionKey] ?? detailContent.help;
+    if (sectionKey !== "subscription") {
+      return baseConfig;
+    }
+
+    return {
+      ...baseConfig,
+      sections: [
+        {
+          title: "Current plan",
+          body: getMembershipStatusCopy({
+            isLiveMode,
+            isLoading: membershipQuery.isLoading,
+            membership: membershipQuery.data,
+            demoPremium: currentUser.premium,
+          }),
+          actionLabel: "Open Premium",
+        },
+        baseConfig.sections[1],
+      ],
+    };
+  }, [currentUser.premium, isLiveMode, membershipQuery.data, membershipQuery.isLoading, sectionKey]);
+  const Icon = config.icon;
 
   const preferencesMutation = useMutation({
     mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
@@ -393,4 +422,39 @@ function visibilityFromApi(value: LiveUserPreference["profileVisibility"]) {
   if (value === "premium") return "Premium Only";
   if (value === "none") return "Nobody";
   return "Everyone";
+}
+
+function getMembershipStatusCopy({
+  isLiveMode,
+  isLoading,
+  membership,
+  demoPremium,
+}: {
+  isLiveMode: boolean;
+  isLoading: boolean;
+  membership?: LiveMembership;
+  demoPremium: boolean;
+}) {
+  if (!isLiveMode) {
+    return demoPremium
+      ? "Premium is active in demo mode. Plan changes are managed from the Premium screen."
+      : "This demo account is on the Free plan. Premium and Gold can be previewed from the Premium screen.";
+  }
+
+  if (isLoading) {
+    return "Checking the current membership status from the live backend.";
+  }
+
+  const activePaidPlan = membership?.plan !== "free" && (membership?.status === "active" || membership?.status === "restored");
+  if (!activePaidPlan) {
+    return "This account is on the Free plan. Premium and Gold can be managed from the Premium screen.";
+  }
+
+  const planLabel = membership?.plan === "gold" ? "Gold" : "Premium";
+  const renewsAt = membership?.renewsAt ? new Date(membership.renewsAt) : undefined;
+  const renewsCopy = renewsAt && Number.isFinite(renewsAt.getTime())
+    ? ` Renews ${renewsAt.toLocaleDateString()}.`
+    : "";
+
+  return `${planLabel} is active for this account.${renewsCopy}`;
 }
