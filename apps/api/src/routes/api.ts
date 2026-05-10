@@ -1052,10 +1052,14 @@ apiRouter.get("/health", async (_req: Request, res: Response) => {
 apiRouter.post("/auth/register", async (req: Request, res: Response) => {
   const email = String(req.body?.email ?? "").trim().toLowerCase();
   const password = String(req.body?.password ?? "");
-  const displayName = String(req.body?.displayName ?? req.body?.name ?? "New Member").trim();
+  const displayName = String(req.body?.displayName ?? req.body?.name ?? "").trim();
 
   if (!email || !email.includes("@") || password.length < 8) {
     return res.status(400).json({ message: "Valid email and password with at least 8 characters are required" });
+  }
+
+  if (displayName.length < 2) {
+    return res.status(400).json({ message: "Display name is required" });
   }
 
   const db = getPrisma();
@@ -1350,7 +1354,11 @@ apiRouter.get("/membership", async (req: Request, res: Response) => {
 apiRouter.post("/membership/checkout", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const userId = authUser?.userId ?? normalizeUserId(req.body?.userId);
-  const requestedPlan: "premium" | "gold" = req.body?.plan === "gold" ? "gold" : "premium";
+  const requestedPlan = req.body?.plan === "premium" || req.body?.plan === "gold" ? req.body.plan : null;
+  if (!requestedPlan) {
+    return res.status(400).json({ message: "Membership plan is required" });
+  }
+
   const now = nowIso();
   const renewsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
   const db = getPrisma();
@@ -3350,13 +3358,17 @@ apiRouter.get("/services/providers/:id/reviews", (req: Request, res: Response) =
 });
 
 apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Response) => {
-  const rating = Number(req.body?.rating ?? 5);
+  const rating = Number(req.body?.rating);
   const body = String(req.body?.body ?? "").trim();
   const authUser = getRequestUser(req);
   const authorId = authUser?.userId ?? normalizeUserId(req.body?.userId);
 
   if (!body || body.length < 4) {
     return res.status(400).json({ message: "Review body must be at least 4 characters" });
+  }
+
+  if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
+    return res.status(400).json({ message: "Review rating must be between 1 and 5" });
   }
 
   const db = getPrisma();
@@ -3998,7 +4010,7 @@ apiRouter.post("/reports", async (req: Request, res: Response) => {
   const requestReporterId = authUser?.userId ?? reporterId;
   const entityType = normalizeReportEntityType(req.body?.entityType);
   const entityId = String(req.body?.entityId ?? "").trim();
-  const reason = String(req.body?.reason ?? "unsafe-content").trim();
+  const reason = String(req.body?.reason ?? "").trim();
 
   if (!entityType) {
     return res.status(400).json({ message: "Unsupported report target type" });
@@ -4006,6 +4018,10 @@ apiRouter.post("/reports", async (req: Request, res: Response) => {
 
   if (!entityId) {
     return res.status(400).json({ message: "Report target is required" });
+  }
+
+  if (reason.length < 3) {
+    return res.status(400).json({ message: "Report reason is required" });
   }
 
   const db = getPrisma();
@@ -4082,6 +4098,11 @@ apiRouter.get("/reports", async (_req: Request, res: Response) => {
 apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
   const db = getPrisma();
   const requestedUserId = normalizeUserId(req.params.id);
+  const action = typeof req.body?.action === "string" ? req.body.action : "";
+
+  if (action !== "verify" && action !== "suspend" && action !== "role") {
+    return res.status(400).json({ message: "Unsupported admin user action" });
+  }
 
   if (db) {
     try {
@@ -4094,11 +4115,11 @@ apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
         return res.status(404).json({ message: "User not found" });
       }
 
-      if (req.body?.action === "verify" || req.body?.action === "suspend") {
+      if (action === "verify" || action === "suspend") {
         const updated = await db.user.update({
           where: { id: existing.id },
           data: {
-            settings: req.body?.action === "suspend" ? {
+            settings: action === "suspend" ? {
               upsert: {
                 create: {
                   preferredLanguage: "english",
@@ -4110,8 +4131,8 @@ apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
             } : undefined,
             profile: {
               upsert: {
-                create: { isVerified: req.body?.action === "verify" },
-                update: { isVerified: req.body?.action === "verify" }
+                create: { isVerified: action === "verify" },
+                update: { isVerified: action === "verify" }
               }
             }
           },
@@ -4120,7 +4141,7 @@ apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
         return res.json({ user: toRorkProfile(dbUserToSharedProfile(updated), 0) });
       }
 
-      if (req.body?.action === "role") {
+      if (action === "role") {
         const role = typeof req.body?.role === "string" ? req.body.role.toUpperCase() : nextDbRole(existing.role);
         const updated = await db.user.update({
           where: { id: existing.id },
@@ -4142,9 +4163,9 @@ apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
   const updated = mutateDemoStore((store) => {
     const profile = store.profiles.find((item) => item.id === requestedUserId || item.id === req.params.id || item.id === `u${req.params.id}`);
     if (!profile) return null;
-    if (req.body?.action === "verify") profile.verified = true;
-    if (req.body?.action === "suspend") profile.verified = false;
-    if (req.body?.action === "role") profile.role = typeof req.body?.role === "string" ? normalizeRole(req.body.role) : nextSharedRole(profile.role);
+    if (action === "verify") profile.verified = true;
+    if (action === "suspend") profile.verified = false;
+    if (action === "role") profile.role = typeof req.body?.role === "string" ? normalizeRole(req.body.role) : nextSharedRole(profile.role);
     return profile;
   });
 
@@ -4157,6 +4178,13 @@ apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
 
 apiRouter.patch("/admin/moderation/:id", async (req: Request, res: Response) => {
   const db = getPrisma();
+  const action = typeof req.body?.action === "string" ? req.body.action : "";
+
+  if (action !== "resolve" && action !== "dismiss") {
+    return res.status(400).json({ message: "Unsupported moderation action" });
+  }
+
+  const nextStatus = action === "dismiss" ? "dismissed" : "resolved";
 
   if (db) {
     try {
@@ -4167,7 +4195,7 @@ apiRouter.patch("/admin/moderation/:id", async (req: Request, res: Response) => 
 
       const dbReport = await db.report.update({
         where: { id: req.params.id },
-        data: { status: req.body?.action === "dismiss" ? "dismissed" : req.body?.action === "review" ? "reviewing" : "resolved" }
+        data: { status: nextStatus }
       });
 
       return res.json({
@@ -4192,7 +4220,7 @@ apiRouter.patch("/admin/moderation/:id", async (req: Request, res: Response) => 
   const updated = mutateDemoStore((store) => {
     const report = store.reports.find((item) => item.id === req.params.id);
     if (!report) return null;
-    report.status = req.body?.action === "dismiss" ? "dismissed" : "resolved";
+    report.status = nextStatus;
     return report;
   });
 
@@ -4217,6 +4245,11 @@ apiRouter.patch("/admin/moderation/:id", async (req: Request, res: Response) => 
 
 apiRouter.patch("/admin/events/:id", async (req: Request, res: Response) => {
   const db = getPrisma();
+  const action = typeof req.body?.action === "string" ? req.body.action : "";
+
+  if (action !== "publish" && action !== "hide") {
+    return res.status(400).json({ message: "Unsupported admin event action" });
+  }
 
   if (db) {
     try {
@@ -4227,7 +4260,7 @@ apiRouter.patch("/admin/events/:id", async (req: Request, res: Response) => {
 
       const updated = await db.event.update({
         where: { id: req.params.id },
-        data: { status: req.body?.action === "hide" ? "HIDDEN" : "PUBLISHED" },
+        data: { status: action === "hide" ? "HIDDEN" : "PUBLISHED" },
         include: { _count: { select: { attendees: true } } }
       });
       return res.json({ event: toRorkEvent(dbEventToShared(updated)) });
@@ -4240,7 +4273,7 @@ apiRouter.patch("/admin/events/:id", async (req: Request, res: Response) => {
   const updated = mutateDemoStore((store) => {
     const event = store.events.find((item) => item.id === req.params.id);
     if (!event) return null;
-    event.status = req.body?.action === "hide" ? "hidden" : "published";
+    event.status = action === "hide" ? "hidden" : "published";
     return event;
   });
 
