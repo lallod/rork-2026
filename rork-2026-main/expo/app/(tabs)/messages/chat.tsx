@@ -531,36 +531,19 @@ function mapLiveMessageToChat(message: LiveMessage, currentUserId: string): Chat
 
 function translateChatMessage(text: string) {
   const exactTranslations: Record<string, string> = {
-    "Hey! I saw you like architecture too. What do you think about the new Kurdish cultural center designs?": "Hei. Jeg så at du også liker arkitektur. Hva synes du om de nye kurdiske kultursenter-designene?",
-    "Exactly! The way they used geometric patterns from traditional Kurdish rugs as structural elements is genius.": "Nettopp. Måten de bruker geometriske mønstre fra tradisjonelle kurdiske tepper som strukturelle elementer er genial.",
-    "No way! I'm so jealous. I've only seen photos. Did you take any pictures?": "Seriøst? Jeg er misunnelig. Jeg har bare sett bilder. Tok du noen bilder?",
-    "That sounds amazing! When should we meet? Maybe we could visit the architecture exhibit at the gallery this weekend?": "Det høres fantastisk ut. Når skal vi møtes? Kanskje vi kan besøke arkitekturutstillingen på galleriet denne helgen?",
-    "Hey! How are you? 😊": "Hei. Hvordan har du det?",
+    "Hey! I saw you like architecture too. What do you think about the new Kurdish cultural center designs?": "Hei. Jeg s\u00E5 at du ogs\u00E5 liker arkitektur. Hva synes du om de nye kurdiske kultursenter-designene?",
+    "Exactly! The way they used geometric patterns from traditional Kurdish rugs as structural elements is genius.": "Nettopp. M\u00E5ten de bruker geometriske m\u00F8nstre fra tradisjonelle kurdiske tepper som strukturelle elementer er genial.",
+    "No way! I'm so jealous. I've only seen photos. Did you take any pictures?": "Seri\u00F8st? Jeg er misunnelig. Jeg har bare sett bilder. Tok du noen bilder?",
+    "That sounds amazing! When should we meet? Maybe we could visit the architecture exhibit at the gallery this weekend?": "Det h\u00F8res fantastisk ut. N\u00E5r skal vi m\u00F8tes? Kanskje vi kan bes\u00F8ke arkitekturutstillingen p\u00E5 galleriet denne helgen?",
+    "Hey! How are you? \uD83D\uDE0A": "Hei. Hvordan har du det?",
     "What are your plans this weekend?": "Hva er planene dine denne helgen?",
     "Tell me about yourself!": "Fortell meg om deg selv.",
-    "That's awesome! 🔥": "Det er kjempebra.",
+    "That's awesome! \uD83D\uDD25": "Det er kjempebra.",
     "Would love to chat more!": "Jeg vil gjerne chatte mer.",
   };
 
-  return repairNorwegianMojibake(exactTranslations[text] ?? text);
+  return exactTranslations[text] ?? text;
 }
-
-function repairNorwegianMojibake(text: string) {
-  return text
-    .replace(/sÃ¥/g, "saa")
-    .replace(/ogsÃ¥/g, "ogsaa")
-    .replace(/MÃ¥ten/g, "Maaten")
-    .replace(/mÃ¸nstre/g, "moenstre")
-    .replace(/SeriÃ¸st/g, "Serioest")
-    .replace(/hÃ¸res/g, "hoeres")
-    .replace(/NÃ¥r/g, "Naar")
-    .replace(/mÃ¸tes/g, "mootes")
-    .replace(/besÃ¸ke/g, "besoeke")
-    .replace(/pÃ¥/g, "paa")
-    .replace(/ðŸ˜Š/g, "\uD83D\uDE0A")
-    .replace(/ðŸ”¥/g, "\uD83D\uDD25");
-}
-
 function createLocalMessage(text: string, type: ChatMessage["type"] = "text"): ChatMessage {
   return {
     id: `local-${Date.now()}`,
