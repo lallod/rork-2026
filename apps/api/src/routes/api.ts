@@ -1395,13 +1395,63 @@ function getOrCreateUserPreference(userId: string) {
   });
 }
 
-apiRouter.get("/settings/preferences", (req: Request, res: Response) => {
+apiRouter.get("/settings/preferences", async (req: Request, res: Response) => {
   const userId = normalizeUserId(req.query.userId);
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const user = await db.user.findUnique({ where: { id: userId }, select: { id: true } });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+    } catch (error) {
+      console.warn("[database] Settings preference lookup failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not load settings preferences" });
+    }
+  }
+
   res.json({ data: getOrCreateUserPreference(userId) });
 });
 
-apiRouter.patch("/settings/preferences", (req: Request, res: Response) => {
+apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => {
   const userId = normalizeUserId(req.body?.userId);
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const user = await db.user.findUnique({ where: { id: userId }, select: { id: true } });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const notificationsOn = req.body?.notifications && typeof req.body.notifications === "object" && "Push" in req.body.notifications
+        ? Boolean(req.body.notifications.Push)
+        : undefined;
+
+      if (typeof req.body?.language === "string" || typeof req.body?.city === "string" || typeof notificationsOn === "boolean") {
+        await db.userSettings.upsert({
+          where: { userId },
+          create: {
+            userId,
+            preferredLanguage: typeof req.body?.language === "string" ? req.body.language : "english",
+            secondaryLanguages: [],
+            city: typeof req.body?.city === "string" ? req.body.city : undefined,
+            notificationsOn: typeof notificationsOn === "boolean" ? notificationsOn : true
+          },
+          update: {
+            preferredLanguage: typeof req.body?.language === "string" ? req.body.language : undefined,
+            city: typeof req.body?.city === "string" ? req.body.city : undefined,
+            notificationsOn
+          }
+        });
+      }
+    } catch (error) {
+      console.warn("[database] Settings preference update failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not update settings preferences" });
+    }
+  }
+
   const updated = mutateDemoStore((store) => {
     let preference = store.userPreferences.find((item) => item.userId === userId);
     if (!preference) {
