@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import createContextHook from '@nkzw/create-context-hook';
-import { AppRole, DataSourceMode, ROLE_DEFINITIONS, ROLE_LABELS } from '@/constants/access-control';
+import { AppRole, DataSourceMode, ROLE_DEFINITIONS } from '@/constants/access-control';
 
 interface AccessState {
   role: AppRole;
@@ -21,20 +21,17 @@ export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(
   const isSuperAdmin = role === 'super_admin';
 
   const setRole = useCallback((nextRole: AppRole) => {
-    console.log('[AppAccess] setRole', { previousRole: role, nextRole });
     setRoleState(nextRole);
-  }, [role]);
+  }, []);
 
   const setDataSourceMode = useCallback((nextMode: DataSourceMode) => {
-    console.log('[AppAccess] setDataSourceMode', { previousMode: dataSourceMode, nextMode });
     setDataSourceModeState(nextMode);
-  }, [dataSourceMode]);
+  }, []);
 
   const cycleAdminRole = useCallback(() => {
     const roleOrder: AppRole[] = ['member', 'editor', 'admin', 'super_admin'];
     const currentIndex = roleOrder.indexOf(role);
     const nextRole = roleOrder[(currentIndex + 1) % roleOrder.length] ?? 'member';
-    console.log('[AppAccess] cycleAdminRole', { previousRole: role, nextRole, nextLabel: ROLE_LABELS[nextRole] });
     setRoleState(nextRole);
   }, [role]);
 

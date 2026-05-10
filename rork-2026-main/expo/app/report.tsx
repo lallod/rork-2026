@@ -3,15 +3,44 @@ import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { CheckCircle2, Flag, ShieldAlert } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { createLiveReport } from "@/lib/api/reports";
 
 const REASONS = ["Harassment", "Fake profile", "Spam", "Unsafe behavior", "Hate speech", "Other"];
 
 export default function ReportScreen() {
   const { targetType, targetId } = useLocalSearchParams<{ targetType?: string; targetId?: string }>();
   const { colors } = useTheme();
+  const { dataSourceMode } = useAppAccess();
   const [reason, setReason] = useState(REASONS[0]);
   const [details, setDetails] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const handleSubmit = async () => {
+    const reportReason = details.trim() ? `${reason}: ${details.trim()}` : reason;
+
+    setSubmitError(null);
+
+    if (dataSourceMode === "live") {
+      setIsSubmitting(true);
+      try {
+        await createLiveReport({
+          entityType: targetType ?? "content",
+          entityId: targetId ?? "unknown",
+          reason: reportReason,
+        });
+      } catch {
+        setSubmitError("Could not sync this report to the live backend. Try again when the API is available.");
+        setIsSubmitting(false);
+        return;
+      }
+      setIsSubmitting(false);
+    }
+
+    setSubmitted(true);
+  };
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -20,7 +49,9 @@ export default function ReportScreen() {
         <View style={[styles.hero, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <ShieldAlert size={28} color={colors.destructive} />
           <Text style={[styles.title, { color: colors.foreground }]}>Report {targetType ?? "content"}</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>Reports are saved locally in this preview and should later sync to moderation backend.</Text>
+          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
+            {dataSourceMode === "live" ? "Reports sync to moderation for admin review." : "Reports are saved locally in this preview."}
+          </Text>
         </View>
 
         {submitted ? (
@@ -53,9 +84,10 @@ export default function ReportScreen() {
               multiline
               textAlignVertical="top"
             />
-            <TouchableOpacity style={[styles.primaryButton, { backgroundColor: colors.destructive }]} activeOpacity={0.75} onPress={() => setSubmitted(true)}>
+            {submitError ? <Text style={[styles.errorText, { color: colors.destructive }]}>{submitError}</Text> : null}
+            <TouchableOpacity style={[styles.primaryButton, { backgroundColor: isSubmitting ? colors.border : colors.destructive }]} activeOpacity={0.75} onPress={handleSubmit} disabled={isSubmitting}>
               <Flag size={16} color="#FFFFFF" />
-              <Text style={styles.primaryText}>Submit report</Text>
+              <Text style={styles.primaryText}>{isSubmitting ? "Submitting..." : "Submit report"}</Text>
             </TouchableOpacity>
           </>
         )}
@@ -74,6 +106,7 @@ const styles = StyleSheet.create({
   reasonPill: { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 9 },
   reasonText: { fontSize: 12, fontWeight: "900" as const },
   detailsInput: { minHeight: 120, borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 14, fontSize: 14 },
+  errorText: { fontSize: 12, fontWeight: "700" as const, lineHeight: 17 },
   primaryButton: { borderRadius: 18, paddingVertical: 13, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 7 },
   primaryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "900" as const },
   successCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 20, alignItems: "center", gap: 10 },

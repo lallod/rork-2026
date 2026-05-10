@@ -77,13 +77,11 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
         ...baseUser,
         ...updates,
       };
-      console.log("[AppData] updateCurrentUser", { updates, nextUserId: nextUser.id });
       return nextUser;
     });
   }, [liveOrMockCurrentUser]);
 
   const updateCurrentUserVisibility = useCallback((visibility: UserProfile['profileVisibility']) => {
-    console.log("[AppData] updateCurrentUserVisibility", { visibility });
     updateCurrentUser({ profileVisibility: visibility });
   }, [updateCurrentUser]);
 
