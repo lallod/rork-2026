@@ -50,7 +50,7 @@ function formatEventTimeLabel(input: unknown) {
 
 function parseEventStartsAt(input: unknown) {
   if (typeof input !== "string" && !(input instanceof Date)) {
-    return new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    return null;
   }
 
   const date = new Date(input);
