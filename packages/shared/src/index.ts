@@ -155,3 +155,13 @@ export interface UserPreference {
   blockedProfileIds?: string[];
   updatedAt: string;
 }
+
+export interface Membership {
+  id: string;
+  userId: string;
+  plan: "free" | "premium" | "gold";
+  status: "inactive" | "active" | "restored" | "cancelled";
+  renewsAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}

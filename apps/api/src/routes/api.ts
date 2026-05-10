@@ -118,6 +118,45 @@ function dbSettingsToPreference(settings: {
   };
 }
 
+type MembershipPlan = "free" | "premium" | "gold";
+type MembershipStatus = "inactive" | "active" | "restored" | "cancelled";
+
+function normalizeMembershipPlan(value: unknown): MembershipPlan {
+  if (value === "premium" || value === "gold") {
+    return value;
+  }
+
+  return "free";
+}
+
+function normalizeMembershipStatus(value: unknown): MembershipStatus {
+  if (value === "active" || value === "restored" || value === "cancelled") {
+    return value;
+  }
+
+  return "inactive";
+}
+
+function dbMembershipToShared(membership: {
+  id: string;
+  userId: string;
+  plan: string;
+  status: string;
+  renewsAt?: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}) {
+  return {
+    id: membership.id,
+    userId: membership.userId,
+    plan: normalizeMembershipPlan(membership.plan),
+    status: normalizeMembershipStatus(membership.status),
+    renewsAt: membership.renewsAt?.toISOString(),
+    createdAt: membership.createdAt.toISOString(),
+    updatedAt: membership.updatedAt.toISOString()
+  };
+}
+
 function nextDbRole(role?: string | null) {
   const current = String(role ?? "MEMBER").toUpperCase();
   if (current === "MEMBER") return "BUSINESS";
@@ -1169,8 +1208,26 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
   res.json({ user: toRorkProfile(updated, 0) });
 });
 
-apiRouter.get("/membership", (req: Request, res: Response) => {
+apiRouter.get("/membership", async (req: Request, res: Response) => {
   const userId = normalizeUserId(req.query.userId);
+  const db = getPrisma();
+  if (db) {
+    try {
+      const user = await db.user.findUnique({ where: { id: userId }, select: { id: true } });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const membership = await db.membership.findUnique({ where: { userId } });
+      if (membership) {
+        return res.json({ membership: dbMembershipToShared(membership) });
+      }
+    } catch (error) {
+      console.warn("[database] Membership lookup failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not load membership" });
+    }
+  }
+
   const existing = getDemoStore().memberships.find((item) => item.userId === userId);
   const now = nowIso();
 
@@ -1186,11 +1243,40 @@ apiRouter.get("/membership", (req: Request, res: Response) => {
   });
 });
 
-apiRouter.post("/membership/checkout", (req: Request, res: Response) => {
+apiRouter.post("/membership/checkout", async (req: Request, res: Response) => {
   const userId = normalizeUserId(req.body?.userId);
   const requestedPlan: "premium" | "gold" = req.body?.plan === "gold" ? "gold" : "premium";
   const now = nowIso();
   const renewsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const user = await db.user.findUnique({ where: { id: userId }, select: { id: true } });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const membership = await db.membership.upsert({
+        where: { userId },
+        create: {
+          userId,
+          plan: requestedPlan,
+          status: "active",
+          renewsAt: new Date(renewsAt)
+        },
+        update: {
+          plan: requestedPlan,
+          status: "active",
+          renewsAt: new Date(renewsAt)
+        }
+      });
+      return res.status(201).json({ membership: dbMembershipToShared(membership) });
+    } catch (error) {
+      console.warn("[database] Membership checkout failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not update membership" });
+    }
+  }
 
   const membership = mutateDemoStore((store) => {
     const existing = store.memberships.find((item) => item.userId === userId);
@@ -1218,10 +1304,40 @@ apiRouter.post("/membership/checkout", (req: Request, res: Response) => {
   return res.status(201).json({ membership });
 });
 
-apiRouter.post("/membership/restore", (req: Request, res: Response) => {
+apiRouter.post("/membership/restore", async (req: Request, res: Response) => {
   const userId = normalizeUserId(req.body?.userId);
   const now = nowIso();
   const renewsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const user = await db.user.findUnique({ where: { id: userId }, select: { id: true } });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const existing = await db.membership.findUnique({ where: { userId } });
+      const membership = await db.membership.upsert({
+        where: { userId },
+        create: {
+          userId,
+          plan: "premium",
+          status: "restored",
+          renewsAt: new Date(renewsAt)
+        },
+        update: {
+          plan: existing?.plan && existing.plan !== "free" ? existing.plan : "premium",
+          status: "restored",
+          renewsAt: new Date(renewsAt)
+        }
+      });
+      return res.json({ membership: dbMembershipToShared(membership) });
+    } catch (error) {
+      console.warn("[database] Membership restore failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not restore membership" });
+    }
+  }
 
   const membership = mutateDemoStore((store) => {
     const existing = store.memberships.find((item) => item.userId === userId);
@@ -1420,6 +1536,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       await Promise.all([
         db.profile.deleteMany({ where: { userId: { in: testUserIds } } }),
         db.userSettings.deleteMany({ where: { userId: { in: testUserIds } } }),
+        db.membership.deleteMany({ where: { userId: { in: testUserIds } } }),
         db.notification.deleteMany({ where: { userId: { in: testUserIds } } }),
         db.report.deleteMany({ where: { reporterId: { in: testUserIds } } }),
         db.savedItem.deleteMany({ where: { userId: { in: testUserIds } } }),

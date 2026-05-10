@@ -49,10 +49,24 @@ model User {
   serviceReviews ServiceReview[]
   events        Event[]
   savedItems    SavedItem[]
+  memberships   Membership[]
   notifications Notification[]
   reports       Report[]        @relation("ReportCreator")
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
+}
+
+model Membership {
+  id        String   @id @default(cuid())
+  userId    String
+  plan      String   @default("free")
+  status    String   @default("inactive")
+  renewsAt  DateTime?
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId])
 }
 
 model Profile {
