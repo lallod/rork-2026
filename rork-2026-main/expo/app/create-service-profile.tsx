@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Platform, Alert } from "react-native";
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
-import { ArrowLeft, BadgeCheck, Camera, Check, ChevronRight, MapPin, Plus, Sparkles } from "lucide-react-native";
+import { ArrowLeft, BadgeCheck, Camera, Check, ChevronRight, MapPin, Plus, Sparkles, X } from "lucide-react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { serviceCategories, ServiceCategoryId } from "@/mocks/services";
@@ -14,6 +14,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import { toLiveUserId } from "@/lib/api/userIds";
 
 type ListingPeriod = "day" | "week" | "month" | "year";
+type ServiceDraft = { id: string; name: string; price: string; duration: string };
 
 const LISTING_PERIODS: { id: ListingPeriod; label: string; price: string }[] = [
   { id: "day", label: "Day", price: "$4.99" },
@@ -37,8 +38,10 @@ export default function CreateServiceProfileScreen() {
   const [profileImageUrl, setProfileImageUrl] = useState(SAMPLE_LOGO);
   const [coverImageUrl, setCoverImageUrl] = useState(SAMPLE_COVER);
   const [galleryUrls, setGalleryUrls] = useState("https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=500&h=500&fit=crop\nhttps://images.unsplash.com/photo-1515377905703-c4788e51af15?w=500&h=500&fit=crop");
-  const [serviceName, setServiceName] = useState("Deep facial cleanse");
-  const [serviceDuration, setServiceDuration] = useState("60 min");
+  const [servicesOffered, setServicesOffered] = useState<ServiceDraft[]>([
+    { id: "service-1", name: "Deep facial cleanse", price: "$65", duration: "60 min" },
+    { id: "service-2", name: "Glow care package", price: "$95", duration: "90 min" },
+  ]);
   const [selectedCategory, setSelectedCategory] = useState<ServiceCategoryId>("wellness");
   const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
   const [selectedPeriod, setSelectedPeriod] = useState<ListingPeriod>("week");
@@ -61,6 +64,21 @@ export default function CreateServiceProfileScreen() {
       : [...current, subcategory]);
   };
 
+  const updateServiceDraft = (id: string, field: keyof Omit<ServiceDraft, "id">, value: string) => {
+    setServicesOffered((current) => current.map((service) => service.id === id ? { ...service, [field]: value } : service));
+  };
+
+  const addServiceDraft = () => {
+    setServicesOffered((current) => [
+      ...current,
+      { id: `service-${Date.now()}`, name: "", price: price.trim() || "$65", duration: "" },
+    ]);
+  };
+
+  const removeServiceDraft = (id: string) => {
+    setServicesOffered((current) => current.length <= 1 ? current : current.filter((service) => service.id !== id));
+  };
+
   const handleSave = async () => {
     if (!businessName.trim() || !location.trim() || !bio.trim()) {
       Alert.alert("Missing details", "Add provider name, location and about text before saving.");
@@ -68,6 +86,17 @@ export default function CreateServiceProfileScreen() {
     }
     if (selectedSubcategories.length === 0) {
       Alert.alert("Missing subcategory", "Choose at least one service subcategory before saving.");
+      return;
+    }
+    const normalizedServices = servicesOffered
+      .map((service) => ({
+        name: service.name.trim(),
+        price: service.price.trim() || price.trim(),
+        duration: service.duration.trim() || undefined,
+      }))
+      .filter((service) => service.name.length > 0);
+    if (normalizedServices.length === 0) {
+      Alert.alert("Missing service", "Add at least one service with a clear name.");
       return;
     }
 
@@ -83,7 +112,7 @@ export default function CreateServiceProfileScreen() {
       profileImageUrl: profileImageUrl.trim(),
       coverImageUrl: coverImageUrl.trim(),
       galleryImageUrls: galleryUrls.split(/\r?\n/).map((item) => item.trim()).filter(Boolean),
-      servicesOffered: [{ name: serviceName.trim() || selectedSubcategories[0], price: price.trim(), duration: serviceDuration.trim() || undefined }],
+      servicesOffered: normalizedServices,
       tags: selectedSubcategories.map((item) => `#${item.toLowerCase().replace(/[^a-z0-9]+/g, "")}`).filter((item) => item.length > 1),
     };
 
@@ -125,7 +154,7 @@ export default function CreateServiceProfileScreen() {
                 <Text style={[styles.previewName, { color: colors.foreground }]} numberOfLines={1}>{businessName || "Business name"}</Text>
                 <BadgeCheck size={16} color={colors.info} />
               </View>
-              <Text style={[styles.previewCategory, { color: colors.mutedForeground }]} numberOfLines={1}>{selectedCategoryData?.label ?? "Category"} / {price || "Price indication"}</Text>
+              <Text style={[styles.previewCategory, { color: colors.mutedForeground }]} numberOfLines={1}>{selectedCategoryData?.label ?? "Category"} / {servicesOffered.length} services / {price || "Price indication"}</Text>
               <View style={styles.previewMeta}>
                 <MapPin size={12} color={colors.accent} />
                 <Text style={[styles.previewMetaText, { color: colors.textSecondary }]}>{location || "Location"}</Text>
@@ -139,9 +168,38 @@ export default function CreateServiceProfileScreen() {
           <Field testID="create-service-business-name" label="Business or provider name" value={businessName} onChangeText={setBusinessName} placeholder="Your service name" />
           <Field testID="create-service-location" label="Location" value={location} onChangeText={setLocation} placeholder="City or online" />
           <Field testID="create-service-price" label="Price indication" value={price} onChangeText={setPrice} placeholder="From $65" />
-          <Field testID="create-service-service-name" label="Main service" value={serviceName} onChangeText={setServiceName} placeholder="Deep facial cleanse" />
-          <Field testID="create-service-duration" label="Duration" value={serviceDuration} onChangeText={setServiceDuration} placeholder="60 min" />
           <Field testID="create-service-bio" label="About" value={bio} onChangeText={setBio} placeholder="Short description" multiline />
+        </View>
+
+        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <View style={styles.sectionHeader}>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Services offered</Text>
+            <Text style={[styles.sectionHint, { color: colors.mutedForeground }]}>{servicesOffered.length} listed</Text>
+          </View>
+          {servicesOffered.map((service, index) => (
+            <View key={service.id} style={[styles.serviceDraftCard, { backgroundColor: colors.background, borderColor: colors.border }]}>
+              <View style={styles.serviceDraftHeader}>
+                <Text style={[styles.serviceDraftTitle, { color: colors.foreground }]}>Service {index + 1}</Text>
+                <TouchableOpacity
+                  testID={`create-service-remove-service-${index}`}
+                  accessibilityLabel={`Remove service ${index + 1}`}
+                  style={[styles.removeServiceButton, { backgroundColor: colors.secondary }, servicesOffered.length <= 1 && { opacity: 0.45 }]}
+                  activeOpacity={0.75}
+                  disabled={servicesOffered.length <= 1}
+                  onPress={() => removeServiceDraft(service.id)}
+                >
+                  <X size={14} color={colors.primary} />
+                </TouchableOpacity>
+              </View>
+              <Field testID={`create-service-offered-name-${index}`} label="Service name" value={service.name} onChangeText={(value) => updateServiceDraft(service.id, "name", value)} placeholder="Deep facial cleanse" />
+              <Field testID={`create-service-offered-price-${index}`} label="Service price" value={service.price} onChangeText={(value) => updateServiceDraft(service.id, "price", value)} placeholder="From $65" />
+              <Field testID={`create-service-offered-duration-${index}`} label="Duration" value={service.duration} onChangeText={(value) => updateServiceDraft(service.id, "duration", value)} placeholder="60 min" />
+            </View>
+          ))}
+          <TouchableOpacity testID="create-service-add-service" style={[styles.addServiceButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={addServiceDraft}>
+            <Plus size={16} color={colors.primary} />
+            <Text style={[styles.addServiceText, { color: colors.primary }]}>Add another service</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -271,6 +329,12 @@ const styles = StyleSheet.create({
   fieldLabel: { fontSize: 11, fontWeight: "800" as const, marginBottom: 6 },
   fieldInput: { minHeight: 44, borderRadius: 15, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, fontSize: 14, fontWeight: "600" as const },
   fieldInputMultiline: { minHeight: 92, paddingTop: 11, lineHeight: 20 },
+  serviceDraftCard: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 12, marginTop: 10 },
+  serviceDraftHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  serviceDraftTitle: { fontSize: 13, fontWeight: "900" as const },
+  removeServiceButton: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
+  addServiceButton: { minHeight: 42, borderRadius: 21, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, marginTop: 12 },
+  addServiceText: { fontSize: 13, fontWeight: "900" as const },
   categoryGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   categoryChip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, paddingHorizontal: 11, paddingVertical: 8 },
   categoryText: { fontSize: 12, fontWeight: "800" as const },
