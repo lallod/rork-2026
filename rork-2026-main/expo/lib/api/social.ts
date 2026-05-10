@@ -55,6 +55,16 @@ export interface LivePostComment {
   };
 }
 
+export interface LiveSavedItem {
+  id: string;
+  entityType: "post" | "question" | "service" | "event" | string;
+  entityId: string;
+  createdAt: string;
+  entityTitle?: string;
+  entityMeta?: string;
+  route?: string;
+}
+
 export interface LiveFeedPost {
   id: string;
   authorId: string;
@@ -122,6 +132,10 @@ interface SaveEntityResponse {
     entityId: string;
     removed?: boolean;
   };
+}
+
+interface SavedItemsResponse {
+  data: LiveSavedItem[];
 }
 
 export async function createLivePost(payload: CreatePostPayload): Promise<string> {
@@ -230,4 +244,13 @@ export async function toggleLiveSavedItem(entityType: string, entityId: string, 
   }
 
   return !response.data.removed;
+}
+
+export async function fetchLiveSavedItems(userId = "u1"): Promise<LiveSavedItem[]> {
+  const response = await apiClient.get<SavedItemsResponse>(`/api/saved?userId=${encodeURIComponent(userId)}`);
+  if (!Array.isArray(response.data)) {
+    throw new Error("Invalid saved items payload");
+  }
+
+  return response.data;
 }

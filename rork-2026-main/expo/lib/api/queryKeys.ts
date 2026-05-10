@@ -19,6 +19,9 @@ export const queryKeys = {
     localDrafts: ["feed", "local-drafts"] as const,
     comments: (postId: string) => ["feed-comments", "live", postId] as const,
   },
+  saved: {
+    live: (userId: string) => ["saved", "live", userId] as const,
+  },
   messages: {
     thread: (userId: string, recipientId: string) => ["messages", "live", userId, recipientId] as const,
     conversations: (userId: string) => ["message-conversations", "live", userId] as const,

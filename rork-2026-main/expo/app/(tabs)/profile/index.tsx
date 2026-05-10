@@ -4,10 +4,11 @@ import {
 } from "react-native";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
+import { useQuery } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
-import { BadgeCheck, Crown, Grid3x3, Bookmark, Heart, Menu, Plus, ChevronDown, UserPlus, ShieldCheck, Settings, Calendar, ChevronRight, CircleAlert, MapPin } from "lucide-react-native";
+import { BadgeCheck, Crown, Grid3x3, Bookmark, Heart, Menu, Plus, ChevronDown, UserPlus, ShieldCheck, Settings, Calendar, ChevronRight, CircleAlert, MapPin, Search } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
@@ -15,6 +16,9 @@ import { getProfileHealthReport } from "@/constants/profile-health";
 import { mockPosts } from "@/mocks/posts";
 import { mockStories } from "@/mocks/stories";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import { fetchLiveSavedItems, LiveSavedItem } from "@/lib/api/social";
+import { queryKeys } from "@/lib/api/queryKeys";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
@@ -36,7 +40,15 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { currentUser } = useAppData();
   const { isAdmin, dataSourceMode } = useAppAccess();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const [activeTab, setActiveTab] = useState<TabKey>("grid");
+  const savedItemsQuery = useQuery({
+    queryKey: queryKeys.saved.live(liveCurrentUserId),
+    queryFn: () => fetchLiveSavedItems(liveCurrentUserId),
+    enabled: Boolean(liveCurrentUserId),
+    staleTime: 30_000,
+  });
+  const savedItems = savedItemsQuery.data ?? [];
   const allPhotos = [
     ...currentUser.photos,
     ...EXTRA_PROFILE_PHOTOS,
@@ -47,6 +59,20 @@ export default function ProfileScreen() {
   const { colors } = useTheme();
   const headerFade = useRef(new Animated.Value(0)).current;
   const contentSlide = useRef(new Animated.Value(20)).current;
+
+  const openSavedItem = (item: LiveSavedItem) => {
+    if (item.entityType === "service" || item.route === "/service-profile") {
+      router.push({ pathname: "/service-profile", params: { providerId: item.entityId } });
+      return;
+    }
+
+    if (item.entityType === "event" || item.route === "/event-detail") {
+      router.push({ pathname: "/event-detail", params: { eventId: item.entityId } });
+      return;
+    }
+
+    router.push({ pathname: "/search", params: { query: item.entityTitle ?? item.entityMeta ?? "" } });
+  };
 
   useEffect(() => {
     Animated.parallel([
@@ -190,12 +216,12 @@ export default function ProfileScreen() {
             <Text style={[styles.highlightLabel, { color: colors.foreground }]}>New</Text>
           </TouchableOpacity>
           {[
-            { label: "Travel", img: "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=200&h=200&fit=crop" },
-            { label: "Food", img: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=200&h=200&fit=crop" },
-            { label: "Music", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=200&h=200&fit=crop" },
-            { label: "Art", img: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=200&h=200&fit=crop" },
+            { label: "Travel", query: "travel", img: "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=200&h=200&fit=crop" },
+            { label: "Food", query: "food", img: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=200&h=200&fit=crop" },
+            { label: "Music", query: "music", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=200&h=200&fit=crop" },
+            { label: "Art", query: "art", img: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=200&h=200&fit=crop" },
           ].map((item) => (
-            <TouchableOpacity key={item.label} style={styles.highlightItem} activeOpacity={0.7} onPress={() => setActiveTab("grid")}>
+            <TouchableOpacity key={item.label} style={styles.highlightItem} activeOpacity={0.7} onPress={() => router.push({ pathname: "/search", params: { query: item.query } })}>
               <View style={[styles.highlightCircleActive, { borderColor: colors.accent }]}>
                 <Image source={{ uri: item.img }} style={styles.highlightImage} contentFit="cover" />
               </View>
@@ -206,7 +232,14 @@ export default function ProfileScreen() {
 
         <View style={[styles.tabBar, { borderTopColor: colors.border, borderBottomColor: colors.border }]}>
           {([["grid", Grid3x3], ["saved", Bookmark], ["tagged", Heart]] as const).map(([key, Icon]) => (
-            <TouchableOpacity key={key} style={[styles.tabItem, activeTab === key && { borderBottomColor: colors.primary }]} onPress={() => setActiveTab(key as TabKey)} activeOpacity={0.7}>
+            <TouchableOpacity
+              key={key}
+              testID={`profile-tab-${key}`}
+              accessibilityLabel={`Open ${key} profile tab`}
+              style={[styles.tabItem, activeTab === key && { borderBottomColor: colors.primary }]}
+              onPress={() => setActiveTab(key as TabKey)}
+              activeOpacity={0.7}
+            >
               <Icon size={21} color={activeTab === key ? colors.primary : colors.mutedForeground} />
             </TouchableOpacity>
           ))}
@@ -223,11 +256,32 @@ export default function ProfileScreen() {
         )}
 
         {activeTab === "saved" && (
-          <View style={styles.emptyTabState}>
-            <Bookmark size={40} color={colors.mutedForeground} />
-            <Text style={[styles.emptyTabTitle, { color: colors.foreground }]}>Saved Posts</Text>
-            <Text style={[styles.emptyTabSub, { color: colors.mutedForeground }]}>Posts you save will appear here</Text>
-          </View>
+          savedItems.length > 0 ? (
+            <View style={styles.savedList}>
+              {savedItems.map((item) => (
+                <TouchableOpacity key={item.id} style={[styles.savedRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.78} onPress={() => openSavedItem(item)}>
+                  <View style={[styles.savedIcon, { backgroundColor: colors.secondary }]}>
+                    {item.entityType === "event" ? <Calendar size={17} color={colors.primary} /> : item.entityType === "service" ? <MapPin size={17} color={colors.primary} /> : <Bookmark size={17} color={colors.primary} />}
+                  </View>
+                  <View style={styles.savedTextBlock}>
+                    <Text style={[styles.savedTitle, { color: colors.foreground }]} numberOfLines={1}>{item.entityTitle ?? "Saved item"}</Text>
+                    <Text style={[styles.savedMeta, { color: colors.mutedForeground }]} numberOfLines={1}>{item.entityMeta ?? item.entityType}</Text>
+                  </View>
+                  <ChevronRight size={16} color={colors.mutedForeground} />
+                </TouchableOpacity>
+              ))}
+            </View>
+          ) : (
+            <View style={styles.emptyTabState}>
+              <Bookmark size={40} color={colors.mutedForeground} />
+              <Text style={[styles.emptyTabTitle, { color: colors.foreground }]}>{savedItemsQuery.isLoading ? "Loading saved items" : "No saved items yet"}</Text>
+              <Text style={[styles.emptyTabSub, { color: colors.mutedForeground }]}>Save services and events to find them here</Text>
+              <TouchableOpacity style={[styles.emptyAction, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.push("/search")}>
+                <Search size={15} color={colors.primaryButtonText} />
+                <Text style={[styles.emptyActionText, { color: colors.primaryButtonText }]}>Explore</Text>
+              </TouchableOpacity>
+            </View>
+          )
         )}
 
         {activeTab === "tagged" && (
@@ -310,5 +364,13 @@ const styles = StyleSheet.create({
   emptyTabState: { alignItems: "center", justifyContent: "center", paddingVertical: 50, gap: 8 },
   emptyTabTitle: { fontSize: 17, fontWeight: "700" as const },
   emptyTabSub: { fontSize: 14 },
+  emptyAction: { marginTop: 6, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 9, flexDirection: "row", alignItems: "center", gap: 7 },
+  emptyActionText: { fontSize: 13, fontWeight: "800" as const },
+  savedList: { paddingHorizontal: 14, paddingTop: 12, gap: 8 },
+  savedRow: { borderWidth: 1, borderRadius: 18, padding: 12, flexDirection: "row", alignItems: "center", gap: 11 },
+  savedIcon: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
+  savedTextBlock: { flex: 1 },
+  savedTitle: { fontSize: 14, fontWeight: "800" as const },
+  savedMeta: { fontSize: 12, marginTop: 3, textTransform: "capitalize" as const },
   bottomSpacer: { height: 48 },
 });
