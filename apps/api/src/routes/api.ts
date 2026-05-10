@@ -2952,7 +2952,7 @@ apiRouter.post("/questions", async (req: Request, res: Response) => {
     entityId: createdQuestion.id,
     title: "Question published",
     body: createdQuestion.title,
-    userId: "u1"
+    userId: requestUserId
   });
 
   res.status(201).json({
@@ -3039,14 +3039,14 @@ apiRouter.post("/questions/:id/answers", async (req: Request, res: Response) => 
   }
 
   const question = getDemoStore().questions.find((item) => item.id === req.params.id);
-  if (question) {
+  if (question && question.authorId !== authorId) {
     createNotification({
       type: "answer",
       entityType: "question",
       entityId: question.id,
-      title: "Answer published",
+      title: "New answer",
       body: question.title,
-      userId: "u1"
+      userId: question.authorId
     });
   }
 

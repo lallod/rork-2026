@@ -14,6 +14,11 @@ export const queryKeys = {
     live: ["events", "live"] as const,
     detail: (eventId: string) => ["events", "live", eventId] as const,
   },
+  questions: {
+    live: ["questions", "live"] as const,
+    detail: (questionId: string) => ["questions", "live", questionId] as const,
+    answers: (questionId: string) => ["question-answers", "live", questionId] as const,
+  },
   feed: {
     live: ["feed", "live"] as const,
     localDrafts: ["feed", "local-drafts"] as const,

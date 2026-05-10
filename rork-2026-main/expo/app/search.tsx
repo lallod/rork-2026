@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { useQuery } from "@tanstack/react-query";
-import { Calendar, Hash, MapPin, Search, Sparkles, User, X } from "lucide-react-native";
+import { Calendar, Hash, HelpCircle, MapPin, Search, Sparkles, User, X } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockPosts } from "@/mocks/posts";
 import { currentUser, mockProfiles } from "@/mocks/users";
@@ -15,14 +15,15 @@ import { fetchLiveCurrentUser, fetchLiveProfiles } from "@/lib/api/profiles";
 import { fetchLiveServiceProviders } from "@/lib/api/services";
 import { fetchLiveEvents } from "@/lib/api/events";
 import { fetchLiveFeedPosts, LiveFeedPost } from "@/lib/api/social";
+import { fetchLiveQuestions } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { firstParam } from "@/lib/routing/params";
 
-type SearchFilter = "top" | "accounts" | "hashtags" | "services" | "events";
+type SearchFilter = "top" | "accounts" | "hashtags" | "questions" | "services" | "events";
 
 type ResultItem = {
   id: string;
-  type: "person" | "post" | "service" | "event";
+  type: "person" | "post" | "service" | "event" | "question";
   title: string;
   subtitle: string;
   image?: string;
@@ -33,6 +34,7 @@ const FILTERS: { key: SearchFilter; label: string }[] = [
   { key: "top", label: "Top" },
   { key: "accounts", label: "Accounts" },
   { key: "hashtags", label: "Hashtags" },
+  { key: "questions", label: "Questions" },
   { key: "services", label: "Services" },
   { key: "events", label: "Events" },
 ];
@@ -126,6 +128,14 @@ export default function SearchScreen() {
     retry: 1,
   });
 
+  const liveQuestionsQuery = useQuery({
+    queryKey: queryKeys.questions.live,
+    queryFn: () => fetchLiveQuestions(),
+    enabled: usingLiveData,
+    staleTime: 30_000,
+    retry: 1,
+  });
+
   const results = useMemo<ResultItem[]>(() => {
     const needle = normalize(searchQuery);
     const isHashtagSearch = searchQuery.trim().startsWith("#");
@@ -137,6 +147,7 @@ export default function SearchScreen() {
       : [currentUser, ...mockProfiles];
     const servicesSource = usingLiveData ? (liveServicesQuery.data ?? []) : serviceProviders;
     const eventsSource = usingLiveData ? (liveEventsQuery.data ?? []) : mockEvents;
+    const questionsSource = usingLiveData ? (liveQuestionsQuery.data ?? []) : [];
 
     const mockPostResults = mockPosts.map<ResultItem>((post) => ({
       id: `post-${post.id}`,
@@ -189,10 +200,20 @@ export default function SearchScreen() {
       route: () => router.push({ pathname: "/event-detail", params: { eventId: event.id } }),
     }));
 
+    const questions = questionsSource.map<ResultItem>((question) => ({
+      id: `question-${question.id}`,
+      type: "question",
+      title: question.title,
+      subtitle: `${question.category} - ${question.city} - ${question.answersCount} replies`,
+      image: question.author?.avatar,
+      route: () => router.push({ pathname: "/question-detail", params: { questionId: question.id } }),
+    }));
+
     const scopedResults = {
-      top: [...people, ...postResults, ...services, ...events],
+      top: [...people, ...postResults, ...questions, ...services, ...events],
       accounts: people,
       hashtags: postResults,
+      questions,
       services,
       events,
     }[activeFilter];
@@ -205,6 +226,7 @@ export default function SearchScreen() {
     liveEventsQuery.data,
     liveFeedQuery.data,
     liveProfilesQuery.data,
+    liveQuestionsQuery.data,
     liveServicesQuery.data,
     searchQuery,
     usingLiveData,
@@ -271,6 +293,7 @@ export default function SearchScreen() {
                 <View style={styles.resultTopRow}>
                   {item.type === "person" && <User size={13} color={colors.info} />}
                   {item.type === "post" && <Hash size={13} color={colors.accent} />}
+                  {item.type === "question" && <HelpCircle size={13} color={colors.accent} />}
                   {item.type === "service" && <Sparkles size={13} color={colors.primary} />}
                   {item.type === "event" && <Calendar size={13} color={colors.warning} />}
                   <Text style={[styles.resultType, { color: colors.mutedForeground }]}>{item.type}</Text>

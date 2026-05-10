@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { Search, PenSquare, Compass, WifiOff } from "lucide-react-native";
+import { Search, PenSquare, Compass, WifiOff, HelpCircle } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -114,6 +114,18 @@ function ComposerShortcut({ colors }: { colors: ThemeColors }) {
       <View style={[s.composerButton, { backgroundColor: colors.primary }]}>
         <PenSquare size={16} color={colors.primaryButtonText} />
       </View>
+      <TouchableOpacity
+        testID="feed-questions-button"
+        accessibilityLabel="Open questions"
+        style={[s.composerSecondaryButton, { backgroundColor: colors.secondary }]}
+        activeOpacity={0.75}
+        onPress={(event) => {
+          event.stopPropagation();
+          router.push("/questions");
+        }}
+      >
+        <HelpCircle size={16} color={colors.primary} />
+      </TouchableOpacity>
     </TouchableOpacity>
   );
 }
@@ -329,6 +341,14 @@ const s = StyleSheet.create({
     borderRadius: 16,
     justifyContent: "center",
     alignItems: "center",
+  },
+  composerSecondaryButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: "center",
+    alignItems: "center",
+    marginLeft: 7,
   },
   feedList: { paddingBottom: 100 },
   emptyState: { alignItems: "center", paddingHorizontal: 32, paddingTop: 42, gap: 8 },
