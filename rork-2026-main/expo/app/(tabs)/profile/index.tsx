@@ -119,7 +119,20 @@ export default function ProfileScreen() {
           </View>
           <View style={styles.statsContainer}>
             {[{ num: allPhotos.length, label: "posts" }, { num: "1.2K", label: "followers" }, { num: "348", label: "following" }].map((s) => (
-              <TouchableOpacity key={s.label} style={styles.statItem} activeOpacity={0.7} onPress={() => setActiveTab(s.label === "posts" ? "grid" : s.label === "followers" ? "tagged" : "saved")}>
+              <TouchableOpacity
+                key={s.label}
+                testID={`profile-stat-${s.label}`}
+                style={styles.statItem}
+                activeOpacity={0.7}
+                onPress={() => {
+                  if (s.label === "posts") {
+                    setActiveTab("grid");
+                    return;
+                  }
+
+                  router.push({ pathname: "/social-list", params: { mode: s.label } });
+                }}
+              >
                 <Text style={[styles.statNumber, { color: colors.foreground }]}>{s.num}</Text>
                 <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>{s.label}</Text>
               </TouchableOpacity>

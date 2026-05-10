@@ -1,0 +1,84 @@
+import React, { useMemo } from "react";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Stack, router, useLocalSearchParams } from "expo-router";
+import { Image } from "expo-image";
+import { ArrowLeft, BadgeCheck, MessageCircle, Search, UserPlus } from "lucide-react-native";
+import { useTheme } from "@/contexts/ThemeContext";
+import { useAppData } from "@/contexts/AppDataContext";
+import AppBottomNav from "@/components/AppBottomNav";
+import { firstParam } from "@/lib/routing/params";
+
+type SocialMode = "followers" | "following";
+
+export default function SocialListScreen() {
+  const params = useLocalSearchParams<{ mode?: string | string[] }>();
+  const mode = (firstParam(params.mode) === "following" ? "following" : "followers") as SocialMode;
+  const { colors } = useTheme();
+  const { currentUser, profiles } = useAppData();
+  const visibleProfiles = useMemo(
+    () => profiles.filter((profile) => profile.id !== currentUser.id).slice(0, mode === "followers" ? 18 : 12),
+    [currentUser.id, mode, profiles]
+  );
+  const title = mode === "followers" ? "Followers" : "Following";
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <View style={[styles.header, { borderBottomColor: colors.border }]}>
+        <TouchableOpacity accessibilityLabel="Go back" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.back()}>
+          <ArrowLeft size={20} color={colors.foreground} />
+        </TouchableOpacity>
+        <View style={styles.headerTextBlock}>
+          <Text style={[styles.title, { color: colors.foreground }]}>{title}</Text>
+          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{currentUser.name}</Text>
+        </View>
+        <TouchableOpacity accessibilityLabel="Search people" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/search", params: { query: "" } })}>
+          <Search size={19} color={colors.primary} />
+        </TouchableOpacity>
+      </View>
+
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        {visibleProfiles.map((profile) => (
+          <TouchableOpacity key={profile.id} testID={`social-row-${profile.id}`} style={[styles.row, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.78} onPress={() => router.push({ pathname: "/user-profile", params: { userId: profile.id, source: mode } })}>
+            <Image source={{ uri: profile.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
+            <View style={styles.profileText}>
+              <View style={styles.nameRow}>
+                <Text style={[styles.name, { color: colors.foreground }]} numberOfLines={1}>{profile.name}</Text>
+                {profile.verified ? <BadgeCheck size={14} color={colors.info} /> : null}
+              </View>
+              <Text style={[styles.meta, { color: colors.mutedForeground }]} numberOfLines={1}>{profile.occupation} - {profile.location}</Text>
+            </View>
+            {mode === "followers" ? (
+              <TouchableOpacity accessibilityLabel={`Follow ${profile.name}`} style={[styles.followButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={(event) => { event.stopPropagation(); router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "followers" } }); }}>
+                <UserPlus size={15} color={colors.primaryButtonText} />
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity accessibilityLabel={`Message ${profile.name}`} style={[styles.followButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={(event) => { event.stopPropagation(); router.push({ pathname: "/messages/chat", params: { userId: profile.id, userName: profile.name } }); }}>
+                <MessageCircle size={15} color={colors.primary} />
+              </TouchableOpacity>
+            )}
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+
+      <AppBottomNav active="profile" />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  iconButton: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  headerTextBlock: { flex: 1 },
+  title: { fontSize: 20, fontWeight: "900" as const },
+  subtitle: { fontSize: 12, marginTop: 2 },
+  content: { padding: 14, paddingBottom: 112, gap: 10 },
+  row: { borderWidth: 1, borderRadius: 18, padding: 11, flexDirection: "row", alignItems: "center", gap: 11 },
+  avatar: { width: 50, height: 50, borderRadius: 25 },
+  profileText: { flex: 1, minWidth: 0 },
+  nameRow: { flexDirection: "row", alignItems: "center", gap: 5 },
+  name: { fontSize: 15, fontWeight: "800" as const, flexShrink: 1 },
+  meta: { fontSize: 12, marginTop: 3 },
+  followButton: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+});
