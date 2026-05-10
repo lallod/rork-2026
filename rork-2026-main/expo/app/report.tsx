@@ -5,8 +5,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Flag, ShieldAlert } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
+import { useAppData } from "@/contexts/AppDataContext";
 import { createLiveReport } from "@/lib/api/reports";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 const REASONS = ["Harassment", "Fake profile", "Spam", "Unsafe behavior", "Hate speech", "Other"];
 
@@ -14,6 +16,8 @@ export default function ReportScreen() {
   const { targetType, targetId } = useLocalSearchParams<{ targetType?: string; targetId?: string }>();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
+  const { currentUser } = useAppData();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const queryClient = useQueryClient();
   const [reason, setReason] = useState(REASONS[0]);
   const [details, setDetails] = useState("");
@@ -32,6 +36,7 @@ export default function ReportScreen() {
         entityType: targetType ?? "content",
         entityId: targetId ?? "unknown",
         reason: reportReason,
+        reporterId: liveCurrentUserId,
       });
       void queryClient.invalidateQueries({ queryKey: queryKeys.admin.moderation });
     } catch {

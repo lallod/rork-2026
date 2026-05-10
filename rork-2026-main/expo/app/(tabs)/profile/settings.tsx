@@ -120,6 +120,7 @@ export default function SettingsScreen() {
       entityType: "profile",
       entityId: currentUser.id,
       reason: "Account deletion request",
+      reporterId: liveCurrentUserId,
     }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.admin.moderation });

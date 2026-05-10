@@ -2236,10 +2236,11 @@ apiRouter.post("/notifications/read", async (req: Request, res: Response) => {
 
 apiRouter.post("/reports", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
+  const reporterId = normalizeUserId(req.body?.reporterId);
   const dbReport = await withDatabase(async (db) => {
     const report = await db.report.create({
       data: {
-        reporterId: authUser?.userId ?? req.body?.reporterId ?? "u1",
+        reporterId: authUser?.userId ?? reporterId,
         entityType: req.body?.entityType ?? "post",
         entityId: req.body?.entityId ?? "p1",
         reason: req.body?.reason ?? "unsafe-content",
@@ -2256,7 +2257,7 @@ apiRouter.post("/reports", async (req: Request, res: Response) => {
   const createdReport = mutateDemoStore((store) => {
     const item = {
       id: `r-new-${Date.now()}`,
-      reporterId: req.body?.reporterId ?? "u1",
+      reporterId,
       entityType: req.body?.entityType ?? "post",
       entityId: req.body?.entityId ?? "p1",
       reason: req.body?.reason ?? "unsafe-content",

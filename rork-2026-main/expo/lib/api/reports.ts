@@ -4,6 +4,7 @@ export interface CreateReportPayload {
   entityType: string;
   entityId: string;
   reason: string;
+  reporterId?: string;
 }
 
 interface CreateReportResponse {
