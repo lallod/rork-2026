@@ -69,7 +69,8 @@ function normalizeUserId(input: unknown) {
 }
 
 function normalizeParticipantId(input: string) {
-  return /^\d+$/.test(input) ? `u${input}` : input;
+  const normalizedInput = input.replace(/^api-person-/, "");
+  return /^\d+$/.test(normalizedInput) ? `u${normalizedInput}` : normalizedInput;
 }
 
 function participantIdsMatch(left: string, right: string) {
@@ -2656,9 +2657,10 @@ apiRouter.get("/profiles/discover", async (req: Request, res: Response) => {
 });
 
 apiRouter.get("/profiles/:id", async (req: Request, res: Response) => {
+  const profileId = normalizeParticipantId(req.params.id);
   const dbProfile = await withDatabase(async (db) => {
     const user = await db.user.findUnique({
-      where: { id: req.params.id },
+      where: { id: profileId },
       include: { profile: true, settings: true }
     });
     return user ? dbUserToSharedProfile(user) : null;
@@ -2668,7 +2670,7 @@ apiRouter.get("/profiles/:id", async (req: Request, res: Response) => {
     return res.json({ data: toRorkProfile(dbProfile, 0) });
   }
 
-  const lookupIds = [req.params.id, normalizeParticipantId(req.params.id), req.params.id.replace(/^u/, "")];
+  const lookupIds = [req.params.id, profileId, profileId.replace(/^u/, ""), req.params.id.replace(/^api-person-/, "").replace(/^u/, "")];
   const profile = getDemoStore().profiles.find((item) => lookupIds.includes(item.id) || lookupIds.includes(item.id.replace(/^u/, "")));
   if (!profile) {
     return res.status(404).json({ message: "Profile not found" });

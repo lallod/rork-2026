@@ -27,6 +27,10 @@ export function getApiBaseUrl() {
   return API_BASE_URL;
 }
 
+function normalizeProfileApiId(profileId: string) {
+  return profileId.replace(/^api-person-/, "");
+}
+
 export type DemoInspector = {
   feedPosts: Array<{
     id: string;
@@ -164,7 +168,7 @@ export async function fetchPeopleFromApi(city: string, language: string): Promis
 }
 
 export async function fetchProfileFromApi(profileId: string) {
-  return request<any>(`/api/profiles/${encodeURIComponent(profileId)}`);
+  return request<any>(`/api/profiles/${encodeURIComponent(normalizeProfileApiId(profileId))}`);
 }
 
 export async function fetchNotificationsFromApi() {
@@ -270,14 +274,14 @@ export async function likePostInApi(postId: string, userId: string, liked: boole
 }
 
 export async function followProfileInApi(profileId: string, userId: string, following: boolean) {
-  return request<any>(`/api/profiles/${encodeURIComponent(profileId)}/follow`, {
+  return request<any>(`/api/profiles/${encodeURIComponent(normalizeProfileApiId(profileId))}/follow`, {
     method: "POST",
     body: JSON.stringify({ userId, following })
   });
 }
 
 export async function connectProfileInApi(profileId: string, userId: string) {
-  return request<any>(`/api/profiles/${encodeURIComponent(profileId)}/connect`, {
+  return request<any>(`/api/profiles/${encodeURIComponent(normalizeProfileApiId(profileId))}/connect`, {
     method: "POST",
     body: JSON.stringify({ userId })
   });
