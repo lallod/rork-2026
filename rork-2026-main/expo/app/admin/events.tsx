@@ -26,7 +26,7 @@ export default function AdminEventsScreen() {
   const liveEventsQuery = useQuery({
     queryKey: queryKeys.events.live,
     queryFn: fetchLiveAdminEvents,
-    enabled: isLiveMode,
+    enabled: isLiveMode && isAdmin,
     staleTime: 30_000,
     retry: 1,
   });

@@ -23,14 +23,14 @@ export default function AdminDashboardScreen() {
   const liveEventsQuery = useQuery({
     queryKey: queryKeys.events.live,
     queryFn: () => fetchLiveEvents(),
-    enabled: isLiveMode,
+    enabled: isLiveMode && isAdmin,
     staleTime: 30_000,
     retry: 1,
   });
   const liveModerationQuery = useQuery({
     queryKey: queryKeys.admin.moderation,
     queryFn: fetchLiveModerationItems,
-    enabled: isLiveMode,
+    enabled: isLiveMode && isAdmin,
     staleTime: 20_000,
     retry: 1,
   });
@@ -107,6 +107,7 @@ export default function AdminDashboardScreen() {
           <Text style={[styles.lockedTitle, { color: colors.foreground }]}>Admin access required</Text>
           <Text style={[styles.lockedSubtitle, { color: colors.mutedForeground }]}>Ask a super admin to unlock dashboard tools on mobile.</Text>
         </View>
+        <AppBottomNav active="profile" />
       </View>
     );
   }

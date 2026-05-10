@@ -33,7 +33,7 @@ export default function AdminModerationScreen() {
   const liveModerationQuery = useQuery({
     queryKey: queryKeys.admin.moderation,
     queryFn: fetchLiveModerationItems,
-    enabled: isLiveMode,
+    enabled: isLiveMode && isAdmin,
     staleTime: 20_000,
     retry: 1,
   });
