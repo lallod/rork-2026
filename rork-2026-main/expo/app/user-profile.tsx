@@ -186,6 +186,10 @@ export default function UserProfileScreen() {
 
   const handleFollow = useCallback(async () => {
     if (!profile) return;
+    if (isBlocked) {
+      setActionNotice("Unblock this user before following");
+      return;
+    }
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     Animated.sequence([
       Animated.timing(followScale, { toValue: 0.93, duration: 80, useNativeDriver: USE_NATIVE_DRIVER }),
@@ -203,7 +207,29 @@ export default function UserProfileScreen() {
         setActionNotice("Could not sync follow to live backend");
       }
     }
-  }, [dataSourceMode, followScale, isFollowing, liveCurrentUserId, profile]);
+  }, [dataSourceMode, followScale, isBlocked, isFollowing, liveCurrentUserId, profile]);
+
+  const handleMessageProfile = useCallback(() => {
+    if (!profile) return;
+    if (isBlocked) {
+      setActionNotice("Unblock this user before messaging");
+      return;
+    }
+
+    router.push({ pathname: "/(tabs)/messages/chat", params: { userId: profile.id, userName: profile.name } });
+  }, [isBlocked, profile]);
+
+  const handleShareProfile = useCallback(() => {
+    if (!profile) return;
+    if (isBlocked) {
+      setActionNotice("Unblock this user before sharing");
+      setShowProfileOptions(false);
+      return;
+    }
+
+    setShowProfileOptions(false);
+    router.push({ pathname: "/(tabs)/messages/chat", params: { userId: profile.id, userName: profile.name, draftMessage: `Check out ${profile.name}'s profile.` } });
+  }, [isBlocked, profile]);
 
   const handleDatingAction = useCallback(async (action: "pass" | "superlike" | "like") => {
     if (!canUseSwipeActions) {
@@ -332,23 +358,23 @@ export default function UserProfileScreen() {
           <ChevronLeft size={24} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={[styles.stickyHeaderName, { color: colors.foreground }]} numberOfLines={1}>{profile.name}</Text>
-        <TouchableOpacity style={styles.headerMoreBtn} activeOpacity={0.7} accessibilityLabel="Profile options" onPress={() => setShowProfileOptions((value) => !value)}>
+        <TouchableOpacity testID="user-profile-options-button" style={styles.headerMoreBtn} activeOpacity={0.7} accessibilityLabel="Profile options" onPress={() => setShowProfileOptions((value) => !value)}>
           <MoreHorizontal size={22} color={colors.foreground} />
         </TouchableOpacity>
       </Animated.View>
 
       {showProfileOptions && (
-        <View style={[styles.profileOptionsMenu, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-          <TouchableOpacity style={styles.profileOptionItem} activeOpacity={0.75} onPress={() => router.push({ pathname: "/(tabs)/messages/chat", params: { userId: profile.id, userName: profile.name, draftMessage: `Check out ${profile.name}'s profile.` } })}>
+        <View testID="user-profile-options-menu" style={[styles.profileOptionsMenu, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <TouchableOpacity testID="user-profile-share" style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleShareProfile}>
             <Text style={[styles.profileOptionText, { color: colors.foreground }]}>Share in chat</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleHideProfile}>
+          <TouchableOpacity testID="user-profile-hide" style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleHideProfile}>
             <Text style={[styles.profileOptionText, { color: colors.foreground }]}>{isHiddenFromProfile ? "Show profile again" : "Hide this profile"}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleBlockProfile}>
+          <TouchableOpacity testID="user-profile-block" style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleBlockProfile}>
             <Text style={[styles.profileOptionText, { color: colors.destructive }]}>{isBlocked ? "Unblock user" : "Block user"}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.profileOptionItem} activeOpacity={0.75} onPress={() => router.push({ pathname: "/report", params: { targetType: "profile", targetId: profile.id } })}>
+          <TouchableOpacity testID="user-profile-report" style={styles.profileOptionItem} activeOpacity={0.75} onPress={() => router.push({ pathname: "/report", params: { targetType: "profile", targetId: profile.id } })}>
             <Text style={[styles.profileOptionText, { color: colors.destructive }]}>Report profile</Text>
           </TouchableOpacity>
         </View>
@@ -471,22 +497,26 @@ export default function UserProfileScreen() {
                 <>
                   <Animated.View style={[styles.followBtnWrap, { transform: [{ scale: followScale }] }]}>
                     <TouchableOpacity
-                      style={[styles.followBtn, { backgroundColor: colors.primary }, isFollowing && { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder }]}
+                      testID="user-profile-follow"
+                      style={[styles.followBtn, { backgroundColor: colors.primary }, isFollowing && { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder }, isBlocked && styles.disabledProfileAction]}
                       onPress={handleFollow}
+                      accessibilityState={{ disabled: isBlocked }}
                       activeOpacity={0.7}
                     >
                       <Text style={[styles.followBtnText, { color: colors.primaryButtonText }, isFollowing && { color: colors.foreground }]}>
-                        {isFollowing ? "Following" : "Follow"}
+                        {isBlocked ? "Blocked" : isFollowing ? "Following" : "Follow"}
                       </Text>
                     </TouchableOpacity>
                   </Animated.View>
                   <TouchableOpacity
-                    style={[styles.messageBtn, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
+                    testID="user-profile-message"
+                    style={[styles.messageBtn, { backgroundColor: colors.card, borderColor: colors.cardBorder }, isBlocked && styles.disabledProfileAction]}
+                    accessibilityState={{ disabled: isBlocked }}
                     activeOpacity={0.7}
-                    onPress={() => router.push({ pathname: "/(tabs)/messages/chat", params: { userId: profile.id, userName: profile.name } })}
+                    onPress={handleMessageProfile}
                   >
                     <Send size={16} color={colors.primary} />
-                    <Text style={[styles.messageBtnText, { color: colors.foreground }]}>Message</Text>
+                    <Text style={[styles.messageBtnText, { color: colors.foreground }]}>{isBlocked ? "Blocked" : "Message"}</Text>
                   </TouchableOpacity>
                 </>
               )}
@@ -929,6 +959,7 @@ const styles = StyleSheet.create({
   followBtnWrap: { flex: 1 },
   followBtn: { borderRadius: 24, paddingVertical: 10, alignItems: "center" },
   followBtnText: { fontSize: 14, fontWeight: "700" as const },
+  disabledProfileAction: { opacity: 0.55 },
   messageBtn: {
     flex: 1, borderRadius: 24, paddingVertical: 10, alignItems: "center",
     flexDirection: "row", justifyContent: "center", gap: 6, borderWidth: 1,

@@ -56,7 +56,7 @@ export default function StoryViewerScreen() {
   const currentStoryUserId = !isProfilePhotoStory && currentStory && "userId" in currentStory
     ? currentStory.userId
     : undefined;
-  const liveStoryUserId = toLiveUserId(currentStoryUserId);
+  const liveStoryUserId = currentStoryUserId ? toLiveUserId(currentStoryUserId) : null;
 
   const goNext = useCallback(() => {
     if (isProfilePhotoStory) {
@@ -90,7 +90,7 @@ export default function StoryViewerScreen() {
     if (!replyText.trim()) return;
 
     const text = replyText.trim();
-    if (dataSourceMode === "live" && currentStoryUserId && liveStoryUserId !== liveCurrentUserId) {
+    if (dataSourceMode === "live" && currentStoryUserId && liveStoryUserId && liveStoryUserId !== liveCurrentUserId) {
       try {
         const sentMessage = await sendLiveMessage({
           recipientId: liveStoryUserId,
@@ -105,8 +105,8 @@ export default function StoryViewerScreen() {
 
         setSentReply("Reply sent");
         setReplyText("");
-      } catch {
-        setSentReply("Could not send reply");
+      } catch (error) {
+        setSentReply(error instanceof Error ? error.message : "Could not send reply");
       }
 
       setTimeout(() => setSentReply(null), 1800);
@@ -151,7 +151,7 @@ export default function StoryViewerScreen() {
             <Text style={styles.userName}>{currentStory.userName}</Text>
             <Text style={styles.storyTime}>2h ago</Text>
           </View>
-          <TouchableOpacity style={styles.closeButton} accessibilityLabel="Close story" onPress={() => router.back()} activeOpacity={0.7}><X size={22} color="#F0EDE8" /></TouchableOpacity>
+          <TouchableOpacity testID="story-close-button" style={styles.closeButton} accessibilityLabel="Close story" onPress={() => router.back()} activeOpacity={0.7}><X size={22} color="#F0EDE8" /></TouchableOpacity>
         </View>
       </View>
       <View style={[styles.bottomSection, { bottom: Math.max(insets.bottom + 8, 20) }]}>
@@ -162,14 +162,14 @@ export default function StoryViewerScreen() {
         )}
         <View style={styles.replyRow}>
           <View style={[styles.replyInputWrap, { borderColor: colors.isDark ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.2)' }]}>
-            <TextInput style={styles.replyInput} placeholder={`Reply to ${currentStory.userName}...`} placeholderTextColor="rgba(255,255,255,0.4)" value={replyText} onChangeText={setReplyText} returnKeyType="send" onSubmitEditing={handleReply} />
+            <TextInput testID="story-reply-input" style={styles.replyInput} placeholder={`Reply to ${currentStory.userName}...`} placeholderTextColor="rgba(255,255,255,0.4)" value={replyText} onChangeText={setReplyText} returnKeyType="send" onSubmitEditing={handleReply} />
           </View>
           <Animated.View style={{ transform: [{ scale: heartScale }] }}>
-            <TouchableOpacity style={styles.replyAction} activeOpacity={0.7} accessibilityLabel={liked ? "Unlike story" : "Like story"} onPress={handleLike}>
+            <TouchableOpacity testID="story-like-button" style={styles.replyAction} activeOpacity={0.7} accessibilityLabel={liked ? "Unlike story" : "Like story"} onPress={handleLike}>
               <Heart size={22} color={liked ? colors.primary : "#F0EDE8"} fill={liked ? colors.primary : "none"} />
             </TouchableOpacity>
           </Animated.View>
-          <TouchableOpacity style={styles.replyAction} activeOpacity={0.7} accessibilityLabel="Send story reply" onPress={handleReply}>
+          <TouchableOpacity testID="story-send-reply" style={styles.replyAction} activeOpacity={0.7} accessibilityLabel="Send story reply" onPress={handleReply}>
             <Send size={22} color={replyText.trim() ? colors.primary : "#F0EDE8"} />
           </TouchableOpacity>
         </View>

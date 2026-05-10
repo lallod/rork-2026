@@ -1792,6 +1792,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
         db.postLike.deleteMany({ where: { OR: [{ userId: { in: testUserIds } }, { postId: { in: testPosts.map((post) => post.id) } }] } }),
         db.postComment.deleteMany({ where: { OR: [{ authorId: { in: testUserIds } }, { postId: { in: testPosts.map((post) => post.id) } }] } })
       ]);
+      await db.serviceReview.deleteMany({ where: { OR: [{ authorId: { in: testUserIds } }, { serviceId: { in: testServices.map((service) => service.id) } }] } });
       await Promise.all([
         db.profile.deleteMany({ where: { userId: { in: testUserIds } } }),
         db.userSettings.deleteMany({ where: { userId: { in: testUserIds } } }),
@@ -1807,7 +1808,6 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
         db.post.deleteMany({ where: { authorId: { in: testUserIds } } }),
         db.answer.deleteMany({ where: { OR: [{ authorId: { in: testUserIds } }, { questionId: { in: testQuestions.map((question) => question.id) } }] } }),
         db.question.deleteMany({ where: { authorId: { in: testUserIds } } }),
-        db.serviceReview.deleteMany({ where: { OR: [{ authorId: { in: testUserIds } }, { serviceId: { in: testServices.map((service) => service.id) } }] } }),
         db.service.deleteMany({ where: { ownerId: { in: testUserIds } } }),
         db.event.deleteMany({ where: { organizerId: { in: testUserIds } } })
       ]);
@@ -1850,7 +1850,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       select: { id: true }
     });
     const eventIdsByContent = eventsByContent.map((event) => event.id);
-    const [postLikes, postComments, answers, eventAttendees] = await Promise.all([
+    const [postLikes, postComments, answers, eventAttendees, serviceReviews] = await Promise.all([
       db.postLike.deleteMany({ where: { postId: { in: postIdsByContent } } }),
       db.postComment.deleteMany({
         where: {
@@ -1868,10 +1868,18 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
           ]
         }
       }),
-      db.eventAttendee.deleteMany({ where: { eventId: { in: eventIdsByContent } } })
+      db.eventAttendee.deleteMany({ where: { eventId: { in: eventIdsByContent } } }),
+      db.serviceReview.deleteMany({
+        where: {
+          OR: [
+            ...testTextPatterns.map((pattern) => ({ body: { contains: pattern } })),
+            { serviceId: { in: serviceIdsByContent } }
+          ]
+        }
+      })
     ]);
 
-    const [posts, notifications, reports, serviceReviews, services, messages, messageRequests, questions, events, users] = await Promise.all([
+    const [posts, notifications, reports, services, messages, messageRequests, questions, events, users] = await Promise.all([
       db.post.deleteMany({
         where: { id: { in: postIdsByContent } }
       }),
@@ -1886,14 +1894,6 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       db.report.deleteMany({
         where: {
           OR: testTextPatterns.map((pattern) => ({ reason: { contains: pattern } }))
-        }
-      }),
-      db.serviceReview.deleteMany({
-        where: {
-          OR: [
-            ...testTextPatterns.map((pattern) => ({ body: { contains: pattern } })),
-            { serviceId: { in: serviceIdsByContent } }
-          ]
         }
       }),
       db.service.deleteMany({
