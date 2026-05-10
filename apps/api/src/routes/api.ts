@@ -2,7 +2,7 @@ import { Request, Response, Router } from "express";
 import { createToken, getRequestUser, hashPassword, requireAuth, verifyPassword } from "../lib/auth.js";
 import { getDemoStore, getDemoStoreFilePath, mutateDemoStore, resetDemoStore, saveDemoStore } from "../lib/demo-store.js";
 import { isDatabaseConfigured } from "../lib/env.js";
-import { withDatabase } from "../lib/prisma.js";
+import { getPrisma, withDatabase } from "../lib/prisma.js";
 import { sortEventsByRelevance, sortFeedByRelevance, sortProfilesByRelevance, sortQuestionsByRelevance, sortServicesByRelevance } from "../lib/relevance.js";
 
 export const apiRouter = Router();
@@ -2055,7 +2055,7 @@ apiRouter.get("/services/providers/:id/reviews", (req: Request, res: Response) =
   });
 });
 
-apiRouter.post("/services/providers/:id/reviews", (req: Request, res: Response) => {
+apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Response) => {
   const rating = Number(req.body?.rating ?? 5);
   const body = String(req.body?.body ?? "").trim();
   const authorId = normalizeUserId(req.body?.userId);
@@ -2064,64 +2064,86 @@ apiRouter.post("/services/providers/:id/reviews", (req: Request, res: Response) 
     return res.status(400).json({ message: "Review body must be at least 4 characters" });
   }
 
-  void withDatabase(async (db) => {
-    const review = await db.serviceReview.create({
-      data: {
-        serviceId: req.params.id,
-        authorId,
-        rating: Number.isFinite(rating) ? Math.min(Math.max(Math.round(rating), 1), 5) : 5,
-        body,
-        status: "PUBLISHED"
-      },
-      include: { author: { include: { profile: true, settings: true } } }
-    });
+  const db = getPrisma();
+  if (db) {
+    try {
+      const [service, author] = await Promise.all([
+        db.service.findUnique({ where: { id: req.params.id }, select: { id: true } }),
+        db.user.findUnique({ where: { id: authorId }, select: { id: true } })
+      ]);
 
-    await db.notification.create({
-      data: {
-        userId: authorId,
-        type: "SERVICE",
-        title: "Service review posted",
-        body: `${body.slice(0, 72)}${body.length > 72 ? "..." : ""}`
+      if (!service) {
+        return res.status(404).json({ message: "Service provider not found" });
       }
-    });
 
-    return dbServiceReviewToShared(review);
-  }).then((dbReview) => {
-    if (dbReview) {
+      if (!author) {
+        return res.status(404).json({ message: "Review author not found" });
+      }
+
+      const review = await db.serviceReview.create({
+        data: {
+          serviceId: req.params.id,
+          authorId,
+          rating: Number.isFinite(rating) ? Math.min(Math.max(Math.round(rating), 1), 5) : 5,
+          body,
+          status: "PUBLISHED"
+        },
+        include: { author: { include: { profile: true, settings: true } } }
+      });
+
+      await db.notification.create({
+        data: {
+          userId: authorId,
+          type: "SERVICE",
+          title: "Service review posted",
+          body: `${body.slice(0, 72)}${body.length > 72 ? "..." : ""}`
+        }
+      });
+
+      const dbReview = dbServiceReviewToShared(review);
       return res.status(201).json({ review: dbReview });
+    } catch (error) {
+      console.warn("[database] Service review create failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not create service review" });
+    }
+  }
+
+  const createdReview = mutateDemoStore((store) => {
+    const service = store.services.find((existing) => existing.id === req.params.id);
+    if (!service) {
+      return null;
     }
 
-    const createdReview = mutateDemoStore((store) => {
-      const item = {
-        id: `sr-new-${Date.now()}`,
-        serviceId: req.params.id,
-        authorId,
-        rating: Number.isFinite(rating) ? Math.min(Math.max(Math.round(rating), 1), 5) : 5,
-        body,
-        createdAt: nowIso(),
-        status: "published" as const
-      };
-      store.serviceReviews.unshift(item);
-      const service = store.services.find((existing) => existing.id === req.params.id);
-      if (service) {
-        const nextReviewCount = service.reviews + 1;
-        service.rating = Number((((service.rating * service.reviews) + item.rating) / nextReviewCount).toFixed(1));
-        service.reviews = nextReviewCount;
-      }
-      return item;
-    });
-
-    createNotification({
-      type: "service",
-      entityType: "service",
-      entityId: req.params.id,
-      title: "Service review posted",
-      body: `${createdReview.body.slice(0, 72)}${createdReview.body.length > 72 ? "..." : ""}`,
-      userId: createdReview.authorId
-    });
-
-    return res.status(201).json({ review: enrichServiceReview(createdReview) });
+    const item = {
+      id: `sr-new-${Date.now()}`,
+      serviceId: req.params.id,
+      authorId,
+      rating: Number.isFinite(rating) ? Math.min(Math.max(Math.round(rating), 1), 5) : 5,
+      body,
+      createdAt: nowIso(),
+      status: "published" as const
+    };
+    store.serviceReviews.unshift(item);
+    const nextReviewCount = service.reviews + 1;
+    service.rating = Number((((service.rating * service.reviews) + item.rating) / nextReviewCount).toFixed(1));
+    service.reviews = nextReviewCount;
+    return item;
   });
+
+  if (!createdReview) {
+    return res.status(404).json({ message: "Service provider not found" });
+  }
+
+  createNotification({
+    type: "service",
+    entityType: "service",
+    entityId: req.params.id,
+    title: "Service review posted",
+    body: `${createdReview.body.slice(0, 72)}${createdReview.body.length > 72 ? "..." : ""}`,
+    userId: createdReview.authorId
+  });
+
+  return res.status(201).json({ review: enrichServiceReview(createdReview) });
 });
 
 apiRouter.get("/services/:id", async (req: Request, res: Response) => {
