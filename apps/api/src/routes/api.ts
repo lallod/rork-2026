@@ -1778,6 +1778,8 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
 apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
   const testTextPatterns = [
     "Smoke test",
+    "smoke",
+    "Media contract",
     "QA ",
     "API scan",
     "API question scan",
@@ -1785,11 +1787,18 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     "Codex live metrics",
     "Should fail",
     "Automated QA",
+    "Automated",
     "Profile Scan",
     "Scan User",
     "feedback QA",
-    "Useful community note"
+    "backend normalization check",
+    "Useful community note",
+    "Premium self-care services for dates, events and everyday confidence."
   ];
+  const isTestText = (value?: string | null) => {
+    const normalized = value?.toLowerCase() ?? "";
+    return testTextPatterns.some((pattern) => normalized.includes(pattern.toLowerCase()));
+  };
   const dbRemoved = await withDatabase(async (db) => {
     const testUsers = await db.user.findMany({
       where: {
@@ -1841,41 +1850,20 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     }
 
     const servicesByContent = await db.service.findMany({
-      where: {
-        OR: [
-          ...testTextPatterns.map((pattern) => ({ name: { contains: pattern } })),
-          ...testTextPatterns.map((pattern) => ({ description: { contains: pattern } }))
-        ]
-      },
-      select: { id: true }
-    });
+      select: { id: true, name: true, description: true }
+    }).then((items) => items.filter((item) => isTestText(item.name) || isTestText(item.description)));
     const serviceIdsByContent = servicesByContent.map((service) => service.id);
     const postsByContent = await db.post.findMany({
-      where: {
-        OR: testTextPatterns.map((pattern) => ({ caption: { contains: pattern } }))
-      },
-      select: { id: true }
-    });
+      select: { id: true, caption: true }
+    }).then((items) => items.filter((item) => isTestText(item.caption)));
     const postIdsByContent = postsByContent.map((post) => post.id);
     const questionsByContent = await db.question.findMany({
-      where: {
-        OR: [
-          ...testTextPatterns.map((pattern) => ({ title: { contains: pattern } })),
-          ...testTextPatterns.map((pattern) => ({ body: { contains: pattern } }))
-        ]
-      },
-      select: { id: true }
-    });
+      select: { id: true, title: true, body: true }
+    }).then((items) => items.filter((item) => isTestText(item.title) || isTestText(item.body)));
     const questionIdsByContent = questionsByContent.map((question) => question.id);
     const eventsByContent = await db.event.findMany({
-      where: {
-        OR: [
-          ...testTextPatterns.map((pattern) => ({ title: { contains: pattern } })),
-          ...testTextPatterns.map((pattern) => ({ description: { contains: pattern } }))
-        ]
-      },
-      select: { id: true }
-    });
+      select: { id: true, title: true, description: true }
+    }).then((items) => items.filter((item) => isTestText(item.title) || isTestText(item.description)));
     const eventIdsByContent = eventsByContent.map((event) => event.id);
     const [postLikes, postComments, answers, eventAttendees, serviceReviews, savedItems] = await Promise.all([
       db.postLike.deleteMany({ where: { postId: { in: postIdsByContent } } }),
@@ -1991,7 +1979,6 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     const beforeQuestions = store.questions.length;
     const beforeAnswers = store.answers.length;
     const beforeEvents = store.events.length;
-    const isTestText = (value?: string | null) => testTextPatterns.some((pattern) => value?.includes(pattern));
     const testServiceIds = new Set(
       store.services
         .filter((service) => isTestText(service.name) || isTestText(service.description))

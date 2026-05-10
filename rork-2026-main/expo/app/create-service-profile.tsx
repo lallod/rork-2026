@@ -32,16 +32,15 @@ export default function CreateServiceProfileScreen() {
   const { currentUser } = useAppData();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const queryClient = useQueryClient();
-  const [businessName, setBusinessName] = useState("Narin Glow Studio");
-  const [location, setLocation] = useState("Oslo");
-  const [price, setPrice] = useState("$65 - $120");
-  const [bio, setBio] = useState("Premium self-care services for dates, events and everyday confidence.");
+  const [businessName, setBusinessName] = useState("");
+  const [location, setLocation] = useState("");
+  const [price, setPrice] = useState("");
+  const [bio, setBio] = useState("");
   const [profileImageUrl, setProfileImageUrl] = useState(SAMPLE_LOGO);
   const [coverImageUrl, setCoverImageUrl] = useState(SAMPLE_COVER);
   const [galleryUrls, setGalleryUrls] = useState("https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=500&h=500&fit=crop\nhttps://images.unsplash.com/photo-1515377905703-c4788e51af15?w=500&h=500&fit=crop");
   const [servicesOffered, setServicesOffered] = useState<ServiceDraft[]>([
-    { id: "service-1", name: "Deep facial cleanse", price: "$65", duration: "60 min" },
-    { id: "service-2", name: "Glow care package", price: "$95", duration: "90 min" },
+    { id: "service-1", name: "", price: "", duration: "" },
   ]);
   const [selectedCategory, setSelectedCategory] = useState<ServiceCategoryId>("wellness");
   const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);

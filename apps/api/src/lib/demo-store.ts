@@ -20,8 +20,18 @@ function mergeFallbackById<T extends { id: string }>(loadedItems: T[] | undefine
     return fallbackItems;
   }
 
-  const loadedIds = new Set(loadedItems.map((item) => item.id));
-  return [...loadedItems, ...fallbackItems.filter((item) => !loadedIds.has(item.id))];
+  const fallbackIds = new Set(fallbackItems.map((item) => item.id));
+  const customItems = loadedItems.filter((item) => !fallbackIds.has(item.id));
+  return [...customItems, ...fallbackItems];
+}
+
+function mergeFallbackByUserId<T extends { userId: string }>(loadedItems: T[] | undefined, fallbackItems: T[]) {
+  if (!loadedItems) {
+    return fallbackItems;
+  }
+
+  const loadedUserIds = new Set(loadedItems.map((item) => item.userId));
+  return [...loadedItems, ...fallbackItems.filter((item) => !loadedUserIds.has(item.userId))];
 }
 
 function ensureStoreFile(store: DemoStore) {
@@ -37,20 +47,20 @@ function normalizeLoadedStore(store: Partial<DemoStore> | null | undefined): Dem
 
   return {
     profiles: mergeFallbackById(store?.profiles, fallback.profiles),
-    feedPosts: store?.feedPosts ?? fallback.feedPosts,
-    postComments: store?.postComments ?? fallback.postComments,
-    messages: store?.messages ?? fallback.messages,
-    messageRequests: store?.messageRequests ?? fallback.messageRequests,
-    userPreferences: store?.userPreferences ?? fallback.userPreferences,
-    questions: store?.questions ?? fallback.questions,
-    answers: store?.answers ?? fallback.answers,
-    services: store?.services ?? fallback.services,
-    serviceReviews: store?.serviceReviews ?? fallback.serviceReviews,
-    memberships: store?.memberships ?? fallback.memberships,
-    events: store?.events ?? fallback.events,
-    savedItems: store?.savedItems ?? fallback.savedItems,
-    notifications: store?.notifications ?? fallback.notifications,
-    reports: store?.reports ?? fallback.reports
+    feedPosts: mergeFallbackById(store?.feedPosts, fallback.feedPosts),
+    postComments: mergeFallbackById(store?.postComments, fallback.postComments),
+    messages: mergeFallbackById(store?.messages, fallback.messages),
+    messageRequests: mergeFallbackById(store?.messageRequests, fallback.messageRequests),
+    userPreferences: mergeFallbackByUserId(store?.userPreferences, fallback.userPreferences),
+    questions: mergeFallbackById(store?.questions, fallback.questions),
+    answers: mergeFallbackById(store?.answers, fallback.answers),
+    services: mergeFallbackById(store?.services, fallback.services),
+    serviceReviews: mergeFallbackById(store?.serviceReviews, fallback.serviceReviews),
+    memberships: mergeFallbackById(store?.memberships, fallback.memberships),
+    events: mergeFallbackById(store?.events, fallback.events),
+    savedItems: mergeFallbackById(store?.savedItems, fallback.savedItems),
+    notifications: mergeFallbackById(store?.notifications, fallback.notifications),
+    reports: mergeFallbackById(store?.reports, fallback.reports)
   };
 }
 

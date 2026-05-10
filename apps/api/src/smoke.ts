@@ -504,18 +504,26 @@ async function cleanupSmokeArtifacts({
   mutateDemoStore((store) => {
     const testTextPatterns = [
       "Smoke test",
+      "smoke",
+      "Media contract",
       "QA ",
       "API scan",
       "API message scan",
       "Codex live metrics",
       "Should fail",
       "Automated QA",
+      "Automated",
       "Profile Scan",
       "Scan User",
       "feedback QA",
-      "Useful community note"
+      "backend normalization check",
+      "Useful community note",
+      "Premium self-care services for dates, events and everyday confidence."
     ];
-    const isTestText = (value?: string | null) => testTextPatterns.some((pattern) => value?.includes(pattern));
+    const isTestText = (value?: string | null) => {
+      const normalized = value?.toLowerCase() ?? "";
+      return testTextPatterns.some((pattern) => normalized.includes(pattern.toLowerCase()));
+    };
 
     store.feedPosts = store.feedPosts.filter((post) => post.id !== postId && !isTestText(post.caption));
     store.services = store.services.filter((service) => service.id !== serviceId && service.id !== legacyServiceId && !isTestText(service.name) && !isTestText(service.description));
