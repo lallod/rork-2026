@@ -329,6 +329,8 @@ function dbNotificationToShared(notification: {
   id: string;
   userId: string;
   type: string;
+  entityType?: string | null;
+  entityId?: string | null;
   title: string;
   body: string;
   isRead: boolean;
@@ -338,6 +340,8 @@ function dbNotificationToShared(notification: {
     id: notification.id,
     userId: notification.userId,
     type: notification.type.toLowerCase(),
+    entityType: notification.entityType?.toLowerCase(),
+    entityId: notification.entityId ?? undefined,
     title: notification.title,
     body: notification.body,
     createdAt: notification.createdAt.toISOString(),
@@ -1614,6 +1618,8 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
           data: {
             userId: actor.id,
             type: "FOLLOW",
+            entityType: "profile",
+            entityId: target.id,
             title: "Follow saved",
             body: `${actor.displayName} followed ${target.displayName}.`
           }
@@ -1684,6 +1690,8 @@ apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
         data: {
           userId: actor.id,
           type: "FOLLOW",
+          entityType: "profile",
+          entityId: target.id,
           title: "Connection started",
           body: `${actor.displayName} connected with ${target.displayName}.`
         }
@@ -2124,6 +2132,8 @@ apiRouter.post("/questions/:id/answers", async (req: Request, res: Response) => 
         data: {
           userId: authorId,
           type: "ANSWER",
+          entityType: "question",
+          entityId: question.id,
           title: "Answer published",
           body: question.title
         }
@@ -2388,6 +2398,8 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
         data: {
           userId: authorId,
           type: "SERVICE",
+          entityType: "service",
+          entityId: service.id,
           title: "Service review posted",
           body: `${body.slice(0, 72)}${body.length > 72 ? "..." : ""}`
         }
