@@ -76,6 +76,11 @@ export default function ProfileScreen() {
       return;
     }
 
+    if (item.entityType === "post" || item.route === "/post-detail") {
+      router.push({ pathname: "/post-detail", params: { postId: item.entityId } });
+      return;
+    }
+
     router.push({ pathname: "/search", params: { query: item.entityTitle ?? item.entityMeta ?? "" } });
   };
 

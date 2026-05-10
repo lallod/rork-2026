@@ -107,7 +107,7 @@ export default function NotificationsScreen() {
       return;
     }
     if (notification.entityType === "post" && notification.entityId) {
-      router.push({ pathname: "/search", params: { query: notification.entityTitle ?? notification.message } });
+      router.push({ pathname: "/post-detail", params: { postId: notification.entityId } });
       return;
     }
     if (notification.entityType === "question" && notification.entityId) {

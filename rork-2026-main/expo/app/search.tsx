@@ -68,7 +68,7 @@ function livePostToResult(post: LiveFeedPost): ResultItem {
     title: authorName,
     subtitle: `${tagText}${locationText}${post.caption.slice(0, 86)}${post.caption.length > 86 ? "..." : ""}`,
     image: authorAvatar ?? post.mediaUrl,
-    route: () => router.push({ pathname: "/user-profile", params: { userId: post.author?.id ?? post.authorId, source: "search-post" } }),
+    route: () => router.push({ pathname: "/post-detail", params: { postId: post.id } }),
   };
 }
 
@@ -164,7 +164,7 @@ export default function SearchScreen() {
       title: post.userName,
       subtitle: `${post.hashtags.map((tag) => `#${tag}`).join(" ")} - ${post.content.slice(0, 86)}${post.content.length > 86 ? "..." : ""}`,
       image: post.userAvatar,
-      route: () => router.push({ pathname: "/user-profile", params: { userId: post.userId, source: "search-post" } }),
+      route: () => router.push({ pathname: "/post-detail", params: { postId: post.id } }),
     }));
     const livePostResults = liveFeed.map(livePostToResult);
     const postResults = usingLiveData ? livePostResults : mockPostResults;

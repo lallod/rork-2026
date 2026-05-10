@@ -43,6 +43,9 @@ export const mockNotifications: AppNotification[] = [
     message: 'Lana loved your post about Kurdish poetry.',
     timeAgo: '1h ago',
     read: false,
+    entityType: "post",
+    entityId: "p1",
+    entityTitle: "Kurdish poetry",
   },
   {
     id: 'n4',
@@ -53,6 +56,9 @@ export const mockNotifications: AppNotification[] = [
     message: 'Karwan commented: "Beautiful shot!"',
     timeAgo: '2h ago',
     read: true,
+    entityType: "post",
+    entityId: "p3",
+    entityTitle: "Beautiful shot",
   },
   {
     id: 'n5',

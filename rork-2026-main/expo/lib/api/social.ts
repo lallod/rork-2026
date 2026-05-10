@@ -113,6 +113,10 @@ interface FeedResponse {
   data: LiveFeedPost[];
 }
 
+interface FeedPostResponse {
+  data: LiveFeedPost;
+}
+
 interface CreatePostCommentResponse {
   data: LivePostComment;
 }
@@ -151,6 +155,15 @@ export async function fetchLiveFeedPosts(): Promise<LiveFeedPost[]> {
   const response = await apiClient.get<FeedResponse>("/api/feed");
   if (!Array.isArray(response.data)) {
     throw new Error("Invalid live feed payload");
+  }
+
+  return response.data;
+}
+
+export async function fetchLiveFeedPost(postId: string): Promise<LiveFeedPost> {
+  const response = await apiClient.get<FeedPostResponse>(`/api/feed/${encodeURIComponent(postId)}`);
+  if (!response.data?.id) {
+    throw new Error("Invalid live feed post payload");
   }
 
   return response.data;

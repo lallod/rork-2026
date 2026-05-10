@@ -184,6 +184,10 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
     });
   }, [post.content, post.userId, post.userName]);
 
+  const openPostDetail = useCallback(() => {
+    router.push({ pathname: "/post-detail", params: { postId: post.id } });
+  }, [post.id]);
+
   const getReactionEmoji = (type: string): string => {
     const map: Record<string, string> = { love: "\u2764\uFE0F", fire: "\uD83D\uDD25", wow: "\uD83D\uDE2E", applause: "\uD83D\uDC4F", thoughtful: "\uD83E\uDD14", haha: "\uD83D\uDE02", sad: "\uD83D\uDE22" };
     return map[type] ?? "\u2764\uFE0F";
@@ -227,7 +231,9 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
         </View>
       )}
 
-      <Text style={[styles.content, { color: colors.foreground }]}>{post.content}</Text>
+      <TouchableOpacity activeOpacity={0.82} accessibilityLabel="Open post detail" testID={`post-open-${post.id}`} onPress={openPostDetail}>
+        <Text style={[styles.content, { color: colors.foreground }]}>{post.content}</Text>
+      </TouchableOpacity>
 
       {post.hashtags.length > 0 && (
         <View style={styles.hashtagRow}>
@@ -240,7 +246,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
       )}
 
       {post.media && (
-        <View style={[styles.mediaFrame, { backgroundColor: colors.secondary }]}>
+        <TouchableOpacity style={[styles.mediaFrame, { backgroundColor: colors.secondary }]} activeOpacity={0.9} accessibilityLabel="Open post media" testID={`post-media-open-${post.id}`} onPress={openPostDetail}>
           <LinearGradient
             colors={[colors.secondary, colors.accent + "18", colors.info + "16"]}
             start={{ x: 0, y: 0 }}
@@ -264,7 +270,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
               <Text style={[styles.mediaFallbackText, { color: colors.textSecondary }]}>Media preview unavailable</Text>
             </View>
           )}
-        </View>
+        </TouchableOpacity>
       )}
 
       {post.reactions.length > 0 && (

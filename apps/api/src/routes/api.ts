@@ -845,7 +845,7 @@ function resolveEntityPreview(entityType?: string, entityId?: string) {
 
   if (entityType === "question") {
     const question = store.questions.find((item) => item.id === entityId);
-    return { entityTitle: question?.title ?? "Question", entityMeta: "Question", route: "/search" };
+    return { entityTitle: question?.title ?? "Question", entityMeta: "Question", route: "/question-detail" };
   }
 
   if (entityType === "event") {
@@ -865,7 +865,7 @@ function resolveEntityPreview(entityType?: string, entityId?: string) {
 
   if (entityType === "post") {
     const post = store.feedPosts.find((item) => item.id === entityId);
-    return { entityTitle: post?.caption ?? "Post", entityMeta: "Post", route: "/search" };
+    return { entityTitle: post?.caption ?? "Post", entityMeta: "Post", route: "/post-detail" };
   }
 
   return {};
@@ -4097,11 +4097,11 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
       if (item.entityType === "POST") {
         const post = await db.post.findUnique({ where: { id: item.entityId }, select: { caption: true } });
         if (!post) return null;
-        preview = { entityTitle: post?.caption ?? "Post", entityMeta: "Post", route: "/search" };
+        preview = { entityTitle: post?.caption ?? "Post", entityMeta: "Post", route: "/post-detail" };
       } else if (item.entityType === "QUESTION") {
         const question = await db.question.findUnique({ where: { id: item.entityId }, select: { title: true } });
         if (!question) return null;
-        preview = { entityTitle: question?.title ?? "Question", entityMeta: "Question", route: "/search" };
+        preview = { entityTitle: question?.title ?? "Question", entityMeta: "Question", route: "/question-detail" };
       } else if (item.entityType === "SERVICE") {
         const service = await db.service.findUnique({ where: { id: item.entityId }, select: { name: true } });
         if (!service) return null;
