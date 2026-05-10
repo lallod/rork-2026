@@ -10,7 +10,7 @@ import AdminLockedView from "@/components/AdminLockedView";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { updateLiveEventPublishState } from "@/lib/api/admin";
-import { fetchLiveEvents } from "@/lib/api/events";
+import { fetchLiveAdminEvents } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
 
 type EventFilter = "all" | "rsvp" | "free" | "paid" | "near_full";
@@ -25,7 +25,7 @@ export default function AdminEventsScreen() {
   const isLiveMode = dataSourceMode === "live";
   const liveEventsQuery = useQuery({
     queryKey: queryKeys.events.live,
-    queryFn: fetchLiveEvents,
+    queryFn: fetchLiveAdminEvents,
     enabled: isLiveMode,
     staleTime: 30_000,
     retry: 1,
@@ -58,6 +58,7 @@ export default function AdminEventsScreen() {
       void updateLiveEventPublishState(eventId, action).then(() => {
         void queryClient.invalidateQueries({ queryKey: queryKeys.events.live });
         void queryClient.invalidateQueries({ queryKey: queryKeys.events.detail(eventId) });
+        setPublishState((prev) => ({ ...prev, [eventId]: nextState }));
       }).catch(() => {
         setActionNotice(`Live event update failed for ${eventId}`);
       });
@@ -173,6 +174,11 @@ export default function AdminEventsScreen() {
                   {publishState[event.id] && (
                     <View style={[styles.warnPill, { backgroundColor: publishState[event.id] === "published" ? colors.success + "18" : colors.destructive + "14" }]}>
                       <Text style={[styles.pillText, { color: publishState[event.id] === "published" ? colors.success : colors.destructive }]}>{publishState[event.id]}</Text>
+                    </View>
+                  )}
+                  {!publishState[event.id] && event.status && event.status !== "published" && (
+                    <View style={[styles.warnPill, { backgroundColor: colors.destructive + "14" }]}>
+                      <Text style={[styles.pillText, { color: colors.destructive }]}>{event.status}</Text>
                     </View>
                   )}
                 </View>

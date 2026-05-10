@@ -15,6 +15,7 @@ export interface Event {
   category: string;
   isRsvp: boolean;
   price: string;
+  status?: 'published' | 'hidden' | 'reported';
 }
 
 export const mockEvents: Event[] = [

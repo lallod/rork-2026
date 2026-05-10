@@ -19,6 +19,15 @@ export async function fetchLiveEvents(): Promise<Event[]> {
   return payload.events;
 }
 
+export async function fetchLiveAdminEvents(): Promise<Event[]> {
+  const payload = await apiClient.get<LiveEventsResponse>("/api/events?includeHidden=true");
+  if (!Array.isArray(payload.events)) {
+    throw new Error("Invalid live admin events payload");
+  }
+
+  return payload.events;
+}
+
 export async function fetchLiveEvent(eventId: string): Promise<Event> {
   const payload = await apiClient.get<LiveEventResponse>(`/api/events/${encodeURIComponent(eventId)}`);
   const event = payload.event ?? payload.data;

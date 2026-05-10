@@ -832,6 +832,8 @@ function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][numb
     compatibility: isSelf ? 100 : 88 - index * 4,
     occupation: profile.occupation ?? (profile.role === "organization" ? "Community Organizer" : profile.role === "business" ? "Service Provider" : "Creative Professional"),
     education: profile.education ?? "Community verified",
+    role: profile.role,
+    accountStatus: profile.profileVisibility === "none" ? "suspended" : "active",
     zodiacSign: "Pisces",
     personalityType: "INFJ",
     profileVisibility: profile.profileVisibility ?? "everyone",
@@ -986,7 +988,8 @@ function toRorkEvent(event: ReturnType<typeof getDemoStore>["events"][number]) {
     organizerAvatar: organizer?.avatar ?? "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face",
     category: event.category === "Culture" ? "Cultural" : event.category,
     isRsvp: false,
-    price: "Free"
+    price: "Free",
+    status: event.status
   };
 }
 
@@ -3417,10 +3420,11 @@ apiRouter.post("/services", async (req: Request, res: Response) => {
 
 apiRouter.get("/events", async (req: Request, res: Response) => {
   const city = req.query.city;
+  const includeHidden = req.query.includeHidden === "true" || req.query.admin === "true";
   const dbEvents = await withDatabase(async (db) => {
     const events = await db.event.findMany({
       where: {
-        status: "PUBLISHED",
+        status: includeHidden ? undefined : "PUBLISHED",
         city: typeof city === "string" ? city : undefined
       },
       include: { _count: { select: { attendees: true } } },
@@ -3434,7 +3438,10 @@ apiRouter.get("/events", async (req: Request, res: Response) => {
   }
 
   const store = getDemoStore();
-  const filtered = sortEventsByRelevance(store.events, typeof city === "string" ? city : undefined);
+  const filtered = sortEventsByRelevance(
+    store.events.filter((event) => includeHidden || event.status === "published"),
+    typeof city === "string" ? city : undefined
+  );
   return res.json({ data: filtered, events: filtered.map(toRorkEvent) });
 });
 
@@ -3921,6 +3928,16 @@ apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
         const updated = await db.user.update({
           where: { id: existing.id },
           data: {
+            settings: req.body?.action === "suspend" ? {
+              upsert: {
+                create: {
+                  preferredLanguage: "english",
+                  secondaryLanguages: [],
+                  profileVisibility: "none"
+                },
+                update: { profileVisibility: "none" }
+              }
+            } : undefined,
             profile: {
               upsert: {
                 create: { isVerified: req.body?.action === "verify" },

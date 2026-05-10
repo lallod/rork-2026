@@ -19,6 +19,7 @@ export interface Profile {
   education?: string | null;
   verified?: boolean;
   profileVisibility?: "everyone" | "premium" | "none";
+  accountStatus?: "active" | "suspended";
 }
 
 export interface FeedPost {

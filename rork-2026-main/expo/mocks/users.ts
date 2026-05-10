@@ -56,6 +56,8 @@ export interface UserProfile {
   zodiacSign?: string;
   personalityType?: string;
   profileVisibility: ProfileVisibility;
+  role?: 'member' | 'organization' | 'business' | 'admin';
+  accountStatus?: 'active' | 'suspended';
   kurdishCulture: KurdishCultureInfo;
   dating: DatingInfo;
 }
