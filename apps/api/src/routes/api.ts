@@ -1272,7 +1272,8 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
 });
 
 apiRouter.get("/membership", async (req: Request, res: Response) => {
-  const userId = normalizeUserId(req.query.userId);
+  const authUser = getRequestUser(req);
+  const userId = authUser?.userId ?? normalizeUserId(req.query.userId);
   const db = getPrisma();
   if (db) {
     try {
@@ -1307,7 +1308,8 @@ apiRouter.get("/membership", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/membership/checkout", async (req: Request, res: Response) => {
-  const userId = normalizeUserId(req.body?.userId);
+  const authUser = getRequestUser(req);
+  const userId = authUser?.userId ?? normalizeUserId(req.body?.userId);
   const requestedPlan: "premium" | "gold" = req.body?.plan === "gold" ? "gold" : "premium";
   const now = nowIso();
   const renewsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
@@ -1368,7 +1370,8 @@ apiRouter.post("/membership/checkout", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/membership/restore", async (req: Request, res: Response) => {
-  const userId = normalizeUserId(req.body?.userId);
+  const authUser = getRequestUser(req);
+  const userId = authUser?.userId ?? normalizeUserId(req.body?.userId);
   const now = nowIso();
   const renewsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
   const db = getPrisma();
@@ -1490,7 +1493,7 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
   const createdPost = mutateDemoStore((store) => {
     const item = {
       id: `p-new-${Date.now()}`,
-      authorId: requestUserId,
+      authorId: authUser?.userId ?? requestUserId,
       caption,
       mediaUrl: media[0],
       type: media[0] ? "image" as const : "status" as const,
@@ -1509,7 +1512,8 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/messages", async (req: Request, res: Response) => {
-  const senderId = normalizeLiveUserId(normalizeUserId(req.body?.senderId));
+  const authUser = getRequestUser(req);
+  const senderId = normalizeLiveUserId(authUser?.userId ?? normalizeUserId(req.body?.senderId));
   const recipientId = typeof req.body?.recipientId === "string" && req.body.recipientId.length ? normalizeLiveUserId(req.body.recipientId) : "unknown";
   const sharedServiceId = typeof req.body?.sharedServiceId === "string" ? req.body.sharedServiceId : undefined;
   const db = getPrisma();
@@ -1775,7 +1779,8 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
 });
 
 apiRouter.get("/messages/conversations", async (req: Request, res: Response) => {
-  const userId = normalizeUserId(req.query.userId);
+  const authUser = getRequestUser(req);
+  const userId = authUser?.userId ?? normalizeUserId(req.query.userId);
   const normalizedUserId = normalizeParticipantId(userId);
   const db = getPrisma();
 
@@ -1889,7 +1894,8 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
 });
 
 apiRouter.get("/messages/:recipientId", async (req: Request, res: Response) => {
-  const userId = normalizeUserId(req.query.userId);
+  const authUser = getRequestUser(req);
+  const userId = authUser?.userId ?? normalizeUserId(req.query.userId);
   const recipientId = req.params.recipientId;
   const normalizedRecipientId = normalizeParticipantId(recipientId);
   const db = getPrisma();
@@ -1927,7 +1933,8 @@ apiRouter.get("/messages/:recipientId", async (req: Request, res: Response) => {
 });
 
 apiRouter.get("/message-requests", async (req: Request, res: Response) => {
-  const userId = normalizeUserId(req.query.userId);
+  const authUser = getRequestUser(req);
+  const userId = authUser?.userId ?? normalizeUserId(req.query.userId);
   const db = getPrisma();
 
   if (db) {
@@ -1955,6 +1962,7 @@ apiRouter.post("/message-requests/:requestId/:action", async (req: Request, res:
   if (!action) {
     return res.status(400).json({ message: "Invalid message request action" });
   }
+  const authUser = getRequestUser(req);
   const db = getPrisma();
 
   if (db) {
@@ -1962,6 +1970,9 @@ apiRouter.post("/message-requests/:requestId/:action", async (req: Request, res:
       const request = await db.messageRequest.findUnique({ where: { id: req.params.requestId } });
       if (!request) {
         return res.status(404).json({ message: "Message request not found" });
+      }
+      if (authUser && request.recipientId !== authUser.userId) {
+        return res.status(403).json({ message: "Message request does not belong to this user" });
       }
       const updated = await db.messageRequest.update({
         where: { id: req.params.requestId },
@@ -2001,6 +2012,9 @@ apiRouter.post("/message-requests/:requestId/:action", async (req: Request, res:
     if (!request) {
       return null;
     }
+    if (authUser && request.recipientId !== authUser.userId) {
+      return "forbidden";
+    }
 
     request.status = action;
     if (action === "accepted") {
@@ -2020,6 +2034,10 @@ apiRouter.post("/message-requests/:requestId/:action", async (req: Request, res:
 
     return request;
   });
+
+  if (updated === "forbidden") {
+    return res.status(403).json({ message: "Message request does not belong to this user" });
+  }
 
   if (!updated) {
     return res.status(404).json({ message: "Message request not found" });
@@ -2069,7 +2087,8 @@ function getOrCreateUserPreference(userId: string) {
 }
 
 apiRouter.get("/settings/preferences", async (req: Request, res: Response) => {
-  const userId = normalizeUserId(req.query.userId);
+  const authUser = getRequestUser(req);
+  const userId = authUser?.userId ?? normalizeUserId(req.query.userId);
   const db = getPrisma();
 
   if (db) {
@@ -2114,7 +2133,8 @@ apiRouter.get("/settings/preferences", async (req: Request, res: Response) => {
 });
 
 apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => {
-  const userId = normalizeUserId(req.body?.userId);
+  const authUser = getRequestUser(req);
+  const userId = authUser?.userId ?? normalizeUserId(req.body?.userId);
   const db = getPrisma();
 
   if (db) {
@@ -2574,11 +2594,10 @@ apiRouter.get("/feed/:id/comments", async (req: Request, res: Response) => {
 apiRouter.post("/feed", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const requestUserId = normalizeUserId(req.body?.userId);
+  const authorId = authUser?.userId ?? requestUserId;
   const db = getPrisma();
 
   if (db) {
-    const authorId = authUser?.userId ?? requestUserId;
-
     try {
       const user = await db.user.findUnique({ where: { id: authorId }, select: { id: true } });
       if (!user) {
@@ -2607,7 +2626,7 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
   const createdPost = mutateDemoStore((store) => {
     const item = {
       id: `p-new-${Date.now()}`,
-      authorId: "u1",
+      authorId,
       caption: req.body?.caption ?? "Fresh post",
       mediaUrl: req.body?.mediaUrl ?? null,
       type: req.body?.type ?? "status",
@@ -2627,7 +2646,7 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
     entityId: createdPost.id,
     title: "Post published",
     body: `${createdPost.caption.slice(0, 72)}${createdPost.caption.length > 72 ? "..." : ""}`,
-    userId: "u1"
+    userId: authorId
   });
 
   res.status(201).json({
@@ -2636,7 +2655,8 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
-  const authorId = normalizeUserId(req.body?.userId);
+  const authUser = getRequestUser(req);
+  const authorId = authUser?.userId ?? normalizeUserId(req.body?.userId);
   const body = String(req.body?.body ?? "New comment").trim();
   if (!body) {
     return res.status(400).json({ message: "Comment body is required" });
@@ -2730,7 +2750,8 @@ apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
 
 apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
   const liked = req.body?.liked !== false;
-  const userId = normalizeUserId(req.body?.userId);
+  const authUser = getRequestUser(req);
+  const userId = authUser?.userId ?? normalizeUserId(req.body?.userId);
   const db = getPrisma();
 
   if (db) {
@@ -3257,7 +3278,8 @@ apiRouter.get("/services/providers/:id/reviews", (req: Request, res: Response) =
 apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Response) => {
   const rating = Number(req.body?.rating ?? 5);
   const body = String(req.body?.body ?? "").trim();
-  const authorId = normalizeUserId(req.body?.userId);
+  const authUser = getRequestUser(req);
+  const authorId = authUser?.userId ?? normalizeUserId(req.body?.userId);
 
   if (!body || body.length < 4) {
     return res.status(400).json({ message: "Review body must be at least 4 characters" });
@@ -3634,7 +3656,8 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
 });
 
 apiRouter.get("/saved", async (req: Request, res: Response) => {
-  const userId = typeof req.query.userId === "string" ? req.query.userId : "u1";
+  const authUser = getRequestUser(req);
+  const userId = authUser?.userId ?? normalizeUserId(req.query.userId);
 
   const dbSaved = await withDatabase(async (db) => {
     const items = await db.savedItem.findMany({
@@ -3683,7 +3706,8 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/saved", async (req: Request, res: Response) => {
-  const userId = normalizeUserId(req.body?.userId);
+  const authUser = getRequestUser(req);
+  const userId = authUser?.userId ?? normalizeUserId(req.body?.userId);
   const entityType = String(req.body?.entityType ?? "event").toLowerCase();
   const entityId = String(req.body?.entityId ?? "e1");
   const dbType = toDbSavedItemType(entityType);
@@ -3782,7 +3806,8 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
 });
 
 apiRouter.get("/notifications", async (req: Request, res: Response) => {
-  const userId = typeof req.query.userId === "string" ? req.query.userId : "u1";
+  const authUser = getRequestUser(req);
+  const userId = authUser?.userId ?? normalizeUserId(req.query.userId);
 
   const dbNotifications = await withDatabase(async (db) => {
     const notifications = await db.notification.findMany({
@@ -3807,7 +3832,8 @@ apiRouter.get("/notifications", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/notifications/read", async (req: Request, res: Response) => {
-  const userId = normalizeUserId(req.body?.userId);
+  const authUser = getRequestUser(req);
+  const userId = authUser?.userId ?? normalizeUserId(req.body?.userId);
   const notificationId = typeof req.body?.notificationId === "string" ? req.body.notificationId : null;
   const db = getPrisma();
 

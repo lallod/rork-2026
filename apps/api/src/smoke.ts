@@ -27,7 +27,11 @@ function assert(condition: unknown, message: string): asserts condition {
 
 async function main() {
   let postId: string | undefined;
+  let feedPostId: string | undefined;
   let messageId: string | undefined;
+  let authUserId: string | undefined;
+  let previousMembership: { plan: string; status: string; renewsAt: Date | null } | null | undefined;
+  let previousSettingsCity: string | null | undefined;
 
   try {
     const health = await requestJson<{ status: string }>("/api/health");
@@ -39,6 +43,7 @@ async function main() {
     });
     assert(login.token, "Login response is missing token");
     assert(login.user.id, "Login response is missing user id");
+    authUserId = login.user.id;
 
     const authMe = await requestJson<{ user: { id: string; email: string } }>("/api/auth/me", {
       headers: {
@@ -50,6 +55,15 @@ async function main() {
     const authHeaders = {
       Authorization: `Bearer ${login.token}`,
     };
+    const db = getPrisma();
+    if (db) {
+      const [membershipSnapshot, settingsSnapshot] = await Promise.all([
+        db.membership.findUnique({ where: { userId: login.user.id }, select: { plan: true, status: true, renewsAt: true } }),
+        db.userSettings.findUnique({ where: { userId: login.user.id }, select: { city: true } })
+      ]);
+      previousMembership = membershipSnapshot;
+      previousSettingsCity = settingsSnapshot?.city ?? null;
+    }
 
     const currentUser = await requestJson<{ user: { id: string; name: string } }>("/api/current-user", {
       headers: authHeaders,
@@ -75,6 +89,20 @@ async function main() {
     });
     assert(profileUpdate.user.name === currentUser.user.name, "Profile update response is invalid");
 
+    const membership = await requestJson<{ membership: { userId: string; plan: string } }>("/api/membership/checkout", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", plan: "gold" }),
+    });
+    assert(membership.membership.userId === login.user.id, "Membership checkout trusted body userId over auth user");
+
+    const preferences = await requestJson<{ data: { userId: string; city: string } }>("/api/settings/preferences", {
+      method: "PATCH",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", city: "Auth Smoke City" }),
+    });
+    assert(preferences.data.userId === login.user.id, "Settings update trusted body userId over auth user");
+
     const post = await requestJson<{ postId: string }>("/api/posts", {
       method: "POST",
       body: JSON.stringify({ content: "Smoke test post", tags: ["Smoke"], visibility: "Public", mood: "Happy" }),
@@ -82,9 +110,33 @@ async function main() {
     assert(post.postId, "Create post response is missing postId");
     postId = post.postId;
 
+    const feedPost = await requestJson<{ data: { id: string; authorId: string } }>("/api/feed", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", caption: "Smoke test auth-owned feed post" }),
+    });
+    assert(feedPost.data.id, "Create feed post response is missing id");
+    assert(feedPost.data.authorId === login.user.id, "Feed post creation trusted body userId over auth user");
+    feedPostId = feedPost.data.id;
+
+    const comment = await requestJson<{ data: { authorId: string } }>(`/api/feed/${feedPost.data.id}/comments`, {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", body: "Smoke test auth-owned comment" }),
+    });
+    assert(comment.data.authorId === login.user.id, "Feed comment trusted body userId over auth user");
+
+    const like = await requestJson<{ data: { actorId: string } }>(`/api/feed/${feedPost.data.id}/like`, {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", liked: true }),
+    });
+    assert(like.data.actorId === login.user.id, "Feed like trusted body userId over auth user");
+
     const message = await requestJson<{ messageId: string }>("/api/messages", {
       method: "POST",
-      body: JSON.stringify({ senderId: login.user.id, recipientId: "u2", text: "Smoke test message" }),
+      headers: authHeaders,
+      body: JSON.stringify({ senderId: "u-body-spoof", recipientId: "u2", text: "Smoke test message" }),
     });
     assert(message.messageId, "Send message response is missing messageId");
     messageId = message.messageId;
@@ -113,27 +165,91 @@ async function main() {
       events: events.events.length,
       authUserId: login.user.id,
       postId: post.postId,
+      feedPostId: feedPost.data.id,
       messageId: message.messageId,
     }, null, 2));
   } finally {
-    await cleanupSmokeArtifacts({ postId, messageId });
+    await cleanupSmokeArtifacts({ postId, feedPostId, messageId, authUserId, previousMembership, previousSettingsCity });
   }
 }
 
-async function cleanupSmokeArtifacts({ postId, messageId }: { postId?: string; messageId?: string }) {
+async function cleanupSmokeArtifacts({
+  postId,
+  feedPostId,
+  messageId,
+  authUserId,
+  previousMembership,
+  previousSettingsCity
+}: {
+  postId?: string;
+  feedPostId?: string;
+  messageId?: string;
+  authUserId?: string;
+  previousMembership?: { plan: string; status: string; renewsAt: Date | null } | null;
+  previousSettingsCity?: string | null;
+}) {
   await requestJson("/api/dev/cleanup-smoke", { method: "POST", body: JSON.stringify({}) }).catch(() => null);
 
   const db = getPrisma();
 
-  if (db && postId) {
+  if (db) {
+    await db.postComment.deleteMany({
+      where: {
+        OR: [
+          postId ? { postId } : undefined,
+          feedPostId ? { postId: feedPostId } : undefined,
+          { body: { contains: "Smoke test" } }
+        ].filter((item): item is NonNullable<typeof item> => Boolean(item))
+      }
+    });
+    await db.postLike.deleteMany({
+      where: {
+        OR: [
+          postId ? { postId } : undefined,
+          feedPostId ? { postId: feedPostId } : undefined
+        ].filter((item): item is NonNullable<typeof item> => Boolean(item))
+      }
+    });
     await db.post.deleteMany({
       where: {
         OR: [
-          { id: postId },
+          postId ? { id: postId } : undefined,
+          feedPostId ? { id: feedPostId } : undefined,
           { caption: { contains: "Smoke test post" } }
-        ]
+        ].filter((item): item is NonNullable<typeof item> => Boolean(item))
       }
     });
+    await db.message.deleteMany({
+      where: {
+        OR: [
+          messageId ? { id: messageId } : undefined,
+          { text: { contains: "Smoke test message" } }
+        ].filter((item): item is NonNullable<typeof item> => Boolean(item))
+      }
+    });
+    if (authUserId && previousMembership !== undefined) {
+      if (previousMembership) {
+        await db.membership.upsert({
+          where: { userId: authUserId },
+          create: {
+            userId: authUserId,
+            plan: previousMembership.plan,
+            status: previousMembership.status,
+            renewsAt: previousMembership.renewsAt
+          },
+          update: {
+            plan: previousMembership.plan,
+            status: previousMembership.status,
+            renewsAt: previousMembership.renewsAt
+          }
+        });
+      } else {
+        await db.membership.deleteMany({ where: { userId: authUserId } });
+      }
+    }
+    if (authUserId && previousSettingsCity !== undefined) {
+      await db.userSettings.updateMany({ where: { userId: authUserId }, data: { city: previousSettingsCity } });
+    }
   }
 
   mutateDemoStore((store) => {
