@@ -182,7 +182,10 @@ async function main() {
         location: "Oslo",
         bio: "Smoke test provider profile",
         priceIndication: "$10 - $20",
-        listingPeriod: "week"
+        listingPeriod: "week",
+        servicesOffered: [
+          { name: "Smoke test consultation", price: "$10", duration: "30 min" }
+        ]
       }),
     });
     assert(service.provider.id, "Create service provider response is missing id");

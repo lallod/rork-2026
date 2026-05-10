@@ -75,6 +75,10 @@ function normalizeLiveUserId(input: string) {
   return /^\d+$/.test(input) ? `u${input}` : input;
 }
 
+function trimmedString(input: unknown) {
+  return typeof input === "string" ? input.trim() : "";
+}
+
 function normalizeRole(role?: string | null) {
   const lower = String(role ?? "MEMBER").toLowerCase();
   if (lower === "organization") return "organization";
@@ -1492,8 +1496,13 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
   const media = Array.isArray(req.body?.media) ? req.body.media.filter((item: unknown) => typeof item === "string") : [];
   const location = typeof req.body?.location === "string" ? req.body.location.split(",").map((part: string) => part.trim()) : [];
   const tags = Array.isArray(req.body?.tags) ? req.body.tags.filter((item: unknown) => typeof item === "string") as string[] : [];
+  const content = trimmedString(req.body?.content);
+  if (!content) {
+    return res.status(400).json({ message: "Post content is required" });
+  }
+
   const tagSuffix = tags.length > 0 ? `\n\n${tags.map((tag) => `#${tag.replace(/^#/, "")}`).join(" ")}` : "";
-  const caption = `${req.body?.content ?? "Fresh post"}${tagSuffix}`;
+  const caption = `${content}${tagSuffix}`;
   const requestUserId = normalizeUserId(req.body?.userId);
   const authUser = getRequestUser(req);
   const db = getPrisma();
@@ -1550,7 +1559,16 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
 apiRouter.post("/messages", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const senderId = normalizeLiveUserId(authUser?.userId ?? normalizeUserId(req.body?.senderId));
-  const recipientId = typeof req.body?.recipientId === "string" && req.body.recipientId.length ? normalizeLiveUserId(req.body.recipientId) : "unknown";
+  const recipientValue = trimmedString(req.body?.recipientId);
+  const messageText = trimmedString(req.body?.text);
+  if (!recipientValue) {
+    return res.status(400).json({ message: "Message recipient is required" });
+  }
+  if (!messageText && !trimmedString(req.body?.sharedServiceId)) {
+    return res.status(400).json({ message: "Message text or shared service is required" });
+  }
+
+  const recipientId = normalizeLiveUserId(recipientValue);
   const sharedServiceId = typeof req.body?.sharedServiceId === "string" ? req.body.sharedServiceId : undefined;
   const db = getPrisma();
 
@@ -1578,7 +1596,7 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
         data: {
           senderId,
           recipientId,
-          text: req.body?.text ?? "New message",
+          text: messageText || "Shared a service",
           sharedServiceId,
           type: "text",
           isRead: false
@@ -1591,7 +1609,7 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
           entityType: sharedServiceId ? "service" : "profile",
           entityId: sharedServiceId ?? senderId,
           title: "New message",
-          body: req.body?.text ?? "New message"
+          body: messageText || "Shared a service"
         }
       }).catch(() => null);
       return res.status(201).json({ messageId: message.id, data: dbMessageToShared(message) });
@@ -1606,7 +1624,7 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
       id: `m-new-${Date.now()}`,
       senderId,
       recipientId,
-      text: req.body?.text ?? "New message",
+      text: messageText || "Shared a service",
       sharedServiceId,
       createdAt: nowIso(),
       read: false,
@@ -1620,7 +1638,7 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
     entityType: sharedServiceId ? "service" : "profile",
     entityId: sharedServiceId ?? recipientId,
     title: "Message sent",
-    body: req.body?.text ?? "New message",
+    body: messageText || "Shared a service",
     userId: senderId
   });
   res.status(201).json({ messageId: message.id, data: message });
@@ -2633,6 +2651,11 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const requestUserId = normalizeUserId(req.body?.userId);
   const authorId = authUser?.userId ?? requestUserId;
+  const caption = trimmedString(req.body?.caption);
+  if (!caption) {
+    return res.status(400).json({ message: "Post caption is required" });
+  }
+
   const db = getPrisma();
 
   if (db) {
@@ -2645,7 +2668,7 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
       const created = await db.post.create({
         data: {
           authorId,
-          caption: req.body?.caption ?? "Fresh post",
+          caption,
           mediaUrl: req.body?.mediaUrl ?? null,
           mediaType: req.body?.type ?? "status",
           city: req.body?.city ?? "Oslo",
@@ -2665,7 +2688,7 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
     const item = {
       id: `p-new-${Date.now()}`,
       authorId,
-      caption: req.body?.caption ?? "Fresh post",
+      caption,
       mediaUrl: req.body?.mediaUrl ?? null,
       type: req.body?.type ?? "status",
       likes: 0,
@@ -2957,6 +2980,13 @@ apiRouter.post("/questions", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const requestUserId = normalizeUserId(req.body?.userId);
   const authorId = authUser?.userId ?? requestUserId;
+  const title = trimmedString(req.body?.title);
+  const body = trimmedString(req.body?.body);
+  const city = trimmedString(req.body?.city);
+  if (!title || body.length < 10 || !city) {
+    return res.status(400).json({ message: "Question title, body and city are required" });
+  }
+
   const db = getPrisma();
 
   if (db) {
@@ -2969,10 +2999,10 @@ apiRouter.post("/questions", async (req: Request, res: Response) => {
       const question = await db.question.create({
         data: {
           authorId,
-          title: req.body?.title ?? "New question",
-          body: req.body?.body ?? "Question body",
+          title,
+          body,
           category: req.body?.category ?? "Community",
-          city: req.body?.city ?? "Oslo",
+          city,
           country: req.body?.country ?? "Norway",
           language: req.body?.language ?? "english",
           isAnonymous: Boolean(req.body?.isAnonymous),
@@ -2991,10 +3021,10 @@ apiRouter.post("/questions", async (req: Request, res: Response) => {
     const item = {
       id: `q-new-${Date.now()}`,
       authorId,
-      title: req.body?.title ?? "New question",
-      body: req.body?.body ?? "Question body",
+      title,
+      body,
       category: req.body?.category ?? "Community",
-      city: req.body?.city ?? "Oslo",
+      city,
       country: req.body?.country ?? "Norway",
       language: req.body?.language ?? "english",
       answersCount: 0,
@@ -3182,6 +3212,10 @@ apiRouter.get("/services/categories", (_req: Request, res: Response) => {
 apiRouter.post("/services/providers", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const requestUserId = normalizeUserId(req.body?.userId);
+  const businessName = trimmedString(req.body?.businessName);
+  const category = trimmedString(req.body?.category);
+  const bio = trimmedString(req.body?.bio);
+  const location = trimmedString(req.body?.location);
   const subcategories = Array.isArray(req.body?.subcategories)
     ? req.body.subcategories.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
     : [];
@@ -3209,6 +3243,10 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
       }))
       .filter((item: { name: string; price: string; duration?: string }) => item.name.length > 0)
     : [];
+  if (!businessName || !category || !bio || !location || subcategories.length === 0 || servicesOffered.length === 0) {
+    return res.status(400).json({ message: "Provider name, category, subcategories, location, bio and services are required" });
+  }
+
   const db = getPrisma();
   const ownerId = authUser?.userId ?? requestUserId;
 
@@ -3222,10 +3260,10 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
       const service = await db.service.create({
         data: {
           ownerId,
-          name: req.body?.businessName ?? "New service",
-          category: req.body?.category ?? "Service",
-          description: req.body?.bio ?? "Service description",
-          city: req.body?.location ?? "Oslo",
+          name: businessName,
+          category,
+          description: bio,
+          city: location,
           country: "Norway",
           language: "english",
           profileImageUrl,
@@ -3264,10 +3302,10 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
     const item = {
       id: `s-new-${Date.now()}`,
       ownerId,
-      name: req.body?.businessName ?? "New service",
-      category: req.body?.category ?? "Service",
-      description: req.body?.bio ?? "Service description",
-      city: req.body?.location ?? "Oslo",
+      name: businessName,
+      category,
+      description: bio,
+      city: location,
       country: "Norway",
       language: "english" as const,
       rating: 5,
