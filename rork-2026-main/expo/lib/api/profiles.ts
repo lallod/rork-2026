@@ -19,26 +19,20 @@ function isUserProfile(value: unknown): value is UserProfile {
 }
 
 export async function fetchLiveProfiles(): Promise<UserProfile[]> {
-  console.log("[ProfilesApi] fetchLiveProfiles start");
-
   const payload = await apiClient.get<LiveProfilesResponse>("/api/profiles");
   if (!Array.isArray(payload.profiles) || payload.profiles.some((profile) => !isUserProfile(profile))) {
     throw new Error("Invalid live profiles payload");
   }
 
-  console.log("[ProfilesApi] fetchLiveProfiles success", { count: payload.profiles.length });
   return payload.profiles;
 }
 
 export async function fetchLiveCurrentUser(): Promise<UserProfile> {
-  console.log("[ProfilesApi] fetchLiveCurrentUser start");
-
   const payload = await apiClient.get<LiveCurrentUserResponse>("/api/current-user");
   if (!isUserProfile(payload.user)) {
     throw new Error("Invalid live current user payload");
   }
 
-  console.log("[ProfilesApi] fetchLiveCurrentUser success", { id: payload.user.id });
   return payload.user;
 }
 

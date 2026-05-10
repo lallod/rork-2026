@@ -5,6 +5,8 @@ export interface CreatePostPayload {
   tags: string[];
   visibility: string;
   mood: string | null;
+  media?: string[];
+  location?: string | null;
 }
 
 export interface SendMessagePayload {

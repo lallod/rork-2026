@@ -8,7 +8,6 @@ export function getApiBaseUrl(): string | null {
   const baseUrl = envBaseUrl ?? extraBaseUrl;
 
   if (!baseUrl) {
-    console.log("[ApiClient] Missing EXPO_PUBLIC_RORK_API_BASE_URL. Falling back to demo data.");
     return null;
   }
 
@@ -32,7 +31,6 @@ export async function requestJson<T>(endpoint: string, options: ApiRequestOption
   }, options.timeoutMs ?? API_TIMEOUT_MS);
 
   const url = `${baseUrl}${endpoint}`;
-  console.log("[ApiClient] request start", { method: options.method ?? "GET", url });
 
   try {
     const response = await fetch(url, {
@@ -49,7 +47,6 @@ export async function requestJson<T>(endpoint: string, options: ApiRequestOption
     }
 
     const data = (await response.json()) as T;
-    console.log("[ApiClient] request success", { url });
     return data;
   } finally {
     clearTimeout(timeout);

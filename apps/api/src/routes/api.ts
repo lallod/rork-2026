@@ -840,18 +840,41 @@ apiRouter.get("/profiles", async (_req: Request, res: Response) => {
   return res.json({ profiles });
 });
 
-apiRouter.post("/posts", (req: Request, res: Response) => {
+apiRouter.post("/posts", async (req: Request, res: Response) => {
+  const media = Array.isArray(req.body?.media) ? req.body.media.filter((item: unknown) => typeof item === "string") : [];
+  const location = typeof req.body?.location === "string" ? req.body.location.split(",").map((part: string) => part.trim()) : [];
+  const dbPost = await withDatabase(async (db) => {
+    const authUser = getRequestUser(req);
+    const post = await db.post.create({
+      data: {
+        authorId: authUser?.userId ?? "u1",
+        caption: req.body?.content ?? "Fresh post",
+        mediaUrl: media[0],
+        mediaType: media[0] ? "image" : "status",
+        city: location[0] || "Oslo",
+        country: location[1] || "Norway",
+        language: "english",
+        status: "PUBLISHED"
+      }
+    });
+    return post;
+  });
+
+  if (dbPost) {
+    return res.status(201).json({ postId: dbPost.id });
+  }
+
   const createdPost = mutateDemoStore((store) => {
     const item = {
       id: `p-new-${Date.now()}`,
       authorId: "u1",
       caption: req.body?.content ?? "Fresh post",
-      mediaUrl: undefined,
-      type: "status" as const,
+      mediaUrl: media[0],
+      type: media[0] ? "image" as const : "status" as const,
       likes: 0,
       comments: 0,
-      city: "Oslo",
-      country: "Norway",
+      city: location[0] || "Oslo",
+      country: location[1] || "Norway",
       language: "english" as const,
       createdAt: nowIso()
     };
@@ -859,7 +882,7 @@ apiRouter.post("/posts", (req: Request, res: Response) => {
     return item;
   });
 
-  res.status(201).json({ postId: createdPost.id });
+  return res.status(201).json({ postId: createdPost.id });
 });
 
 apiRouter.post("/messages", (req: Request, res: Response) => {
