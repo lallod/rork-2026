@@ -52,7 +52,7 @@ export default function ReportScreen() {
           <ShieldAlert size={28} color={colors.destructive} />
           <Text style={[styles.title, { color: colors.foreground }]}>Report {targetType ?? "content"}</Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-            {dataSourceMode === "live" ? "Reports sync to moderation for admin review." : "Reports are saved locally in this preview."}
+            {dataSourceMode === "live" ? "Reports sync to moderation for admin review." : "Reports are saved to the API moderation queue."}
           </Text>
         </View>
 
