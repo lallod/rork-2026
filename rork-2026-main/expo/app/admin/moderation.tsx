@@ -1,14 +1,16 @@
 import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform } from "react-native";
 import * as Haptics from "expo-haptics";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ShieldAlert, ShieldCheck, X, Clock, Filter, User, FileText, Calendar, MessageCircle } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
-import { mockModerationQueue, ModerationCategory, ModerationStatus } from "@/mocks/moderation";
+import { mockModerationQueue, ModerationCategory, ModerationItem, ModerationStatus } from "@/mocks/moderation";
 import AdminLockedView from "@/components/AdminLockedView";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
-import { updateLiveModerationItem } from "@/lib/api/admin";
+import { fetchLiveModerationItems, updateLiveModerationItem } from "@/lib/api/admin";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 type StatusFilter = ModerationStatus | "all";
 
@@ -17,14 +19,25 @@ const categoryIcon: Record<ModerationCategory, typeof User> = {
   post: FileText,
   event: Calendar,
   message: MessageCircle,
+  service: FileText,
 };
 
 export default function AdminModerationScreen() {
   const { colors } = useTheme();
   const { isAdmin, dataSourceMode } = useAppAccess();
+  const queryClient = useQueryClient();
   const [filter, setFilter] = useState<StatusFilter>("open");
-  const [items, setItems] = useState(mockModerationQueue);
+  const [localItems, setLocalItems] = useState(mockModerationQueue);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const isLiveMode = dataSourceMode === "live";
+  const liveModerationQuery = useQuery({
+    queryKey: queryKeys.admin.moderation,
+    queryFn: fetchLiveModerationItems,
+    enabled: isLiveMode,
+    staleTime: 20_000,
+    retry: 1,
+  });
+  const items = isLiveMode ? (liveModerationQuery.data ?? localItems) : localItems;
 
   const filtered = useMemo(() => {
     return items.filter((m) => filter === "all" ? true : m.status === filter);
@@ -41,11 +54,14 @@ export default function AdminModerationScreen() {
   const handleResolve = (id: string, action: "resolve" | "dismiss") => {
     triggerHaptic(Haptics.ImpactFeedbackStyle.Medium);
     const previousItems = items;
-    setItems((prev) => prev.map((m) => m.id === id ? { ...m, status: action === "resolve" ? "resolved" as const : "dismissed" as const } : m));
+    setLocalItems((prev) => prev.map((m) => m.id === id ? { ...m, status: action === "resolve" ? "resolved" as const : "dismissed" as const } : m));
     setActionNotice(action === "resolve" ? `Resolved moderation item ${id}` : `Dismissed moderation item ${id}`);
-    if (dataSourceMode === "live") {
-      void updateLiveModerationItem(id, action).catch(() => {
-        setItems(previousItems);
+    if (isLiveMode) {
+      queryClient.setQueryData<ModerationItem[]>(queryKeys.admin.moderation, (prev = []) => prev.map((m) => m.id === id ? { ...m, status: action === "resolve" ? "resolved" : "dismissed" } : m));
+      void updateLiveModerationItem(id, action).then(() => {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.admin.moderation });
+      }).catch(() => {
+        queryClient.setQueryData(queryKeys.admin.moderation, previousItems);
         setActionNotice(`Live moderation update failed for ${id}`);
       });
     }
@@ -102,6 +118,12 @@ export default function AdminModerationScreen() {
       {actionNotice && (
         <View style={[styles.noticeCard, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
           <Text style={[styles.noticeText, { color: colors.primary }]}>{actionNotice}</Text>
+        </View>
+      )}
+
+      {isLiveMode && liveModerationQuery.isLoading && (
+        <View style={[styles.noticeCard, { backgroundColor: colors.info + "12", borderColor: colors.info + "33" }]}>
+          <Text style={[styles.noticeText, { color: colors.info }]}>Loading live reports...</Text>
         </View>
       )}
 

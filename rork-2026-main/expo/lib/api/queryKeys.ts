@@ -30,4 +30,7 @@ export const queryKeys = {
   notifications: {
     live: ["notifications", "live"] as const,
   },
+  admin: {
+    moderation: ["admin", "moderation", "live"] as const,
+  },
 };

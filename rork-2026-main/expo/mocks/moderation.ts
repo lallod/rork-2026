@@ -1,5 +1,5 @@
 export type ModerationStatus = "open" | "in_review" | "resolved" | "dismissed";
-export type ModerationCategory = "profile" | "post" | "event" | "message";
+export type ModerationCategory = "profile" | "post" | "event" | "message" | "service";
 export type ModerationSeverity = "low" | "medium" | "high";
 
 export interface ModerationItem {

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Platform } from "react-native";
 import * as Haptics from "expo-haptics";
+import { useQuery } from "@tanstack/react-query";
 import { Calendar, MapPin, Users, DollarSign, CheckCircle2, AlertTriangle, Filter, Eye, EyeOff } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
@@ -9,6 +10,8 @@ import AdminLockedView from "@/components/AdminLockedView";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { updateLiveEventPublishState } from "@/lib/api/admin";
+import { fetchLiveEvents } from "@/lib/api/events";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 type EventFilter = "all" | "rsvp" | "free" | "paid" | "near_full";
 
@@ -18,19 +21,28 @@ export default function AdminEventsScreen() {
   const [filter, setFilter] = useState<EventFilter>("all");
   const [publishState, setPublishState] = useState<Record<string, "published" | "hidden">>({});
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const isLiveMode = dataSourceMode === "live";
+  const liveEventsQuery = useQuery({
+    queryKey: queryKeys.events.live,
+    queryFn: fetchLiveEvents,
+    enabled: isLiveMode,
+    staleTime: 30_000,
+    retry: 1,
+  });
+  const events = isLiveMode ? (liveEventsQuery.data ?? mockEvents) : mockEvents;
 
   const filtered = useMemo(() => {
-    return mockEvents.filter((e) => {
+    return events.filter((e) => {
       if (filter === "rsvp") return e.isRsvp;
       if (filter === "free") return e.price === "Free";
       if (filter === "paid") return e.price !== "Free";
       if (filter === "near_full") return e.attendees / e.maxAttendees > 0.7;
       return true;
     });
-  }, [filter]);
+  }, [events, filter]);
 
-  const totalAttendees = useMemo(() => mockEvents.reduce((acc, e) => acc + e.attendees, 0), []);
-  const paidCount = useMemo(() => mockEvents.filter((e) => e.price !== "Free").length, []);
+  const totalAttendees = useMemo(() => events.reduce((acc, e) => acc + e.attendees, 0), [events]);
+  const paidCount = useMemo(() => events.filter((e) => e.price !== "Free").length, [events]);
 
   const triggerHaptic = () => {
     if (Platform.OS !== "web") void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -66,7 +78,7 @@ export default function AdminEventsScreen() {
         </View>
       <View style={styles.statsRow}>
         <View style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-          <Text style={[styles.statValue, { color: colors.foreground }]}>{mockEvents.length}</Text>
+          <Text style={[styles.statValue, { color: colors.foreground }]}>{events.length}</Text>
           <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>Events</Text>
         </View>
         <View style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -100,6 +112,12 @@ export default function AdminEventsScreen() {
       {actionNotice && (
         <View style={[styles.noticeCard, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
           <Text style={[styles.noticeText, { color: colors.primary }]}>{actionNotice}</Text>
+        </View>
+      )}
+
+      {isLiveMode && liveEventsQuery.isLoading && (
+        <View style={[styles.noticeCard, { backgroundColor: colors.info + "12", borderColor: colors.info + "33" }]}>
+          <Text style={[styles.noticeText, { color: colors.info }]}>Loading live events...</Text>
         </View>
       )}
 

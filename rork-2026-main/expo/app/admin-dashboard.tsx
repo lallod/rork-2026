@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { Stack, router } from "expo-router";
+import { useQuery } from "@tanstack/react-query";
 import { ShieldCheck, Database, Sparkles, Calendar, ChevronRight, UserCog, Languages, CircleAlert, CheckCircle2, Settings, RefreshCcw, BadgeAlert, Globe2, ShieldAlert, Hash } from "lucide-react-native";
 import { mockModerationQueue } from "@/mocks/moderation";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -10,18 +11,38 @@ import { ROLE_LABELS, DATA_SOURCE_LABELS } from "@/constants/access-control";
 import { mockEvents } from "@/mocks/events";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import { fetchLiveEvents } from "@/lib/api/events";
+import { fetchLiveModerationItems } from "@/lib/api/admin";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 export default function AdminDashboardScreen() {
   const { colors } = useTheme();
   const { isAdmin, isSuperAdmin, role, dataSourceMode } = useAppAccess();
   const { profiles, usingLiveData, isLoading, isError, errorMessage } = useAppData();
+  const isLiveMode = dataSourceMode === "live";
+  const liveEventsQuery = useQuery({
+    queryKey: queryKeys.events.live,
+    queryFn: fetchLiveEvents,
+    enabled: isLiveMode,
+    staleTime: 30_000,
+    retry: 1,
+  });
+  const liveModerationQuery = useQuery({
+    queryKey: queryKeys.admin.moderation,
+    queryFn: fetchLiveModerationItems,
+    enabled: isLiveMode,
+    staleTime: 20_000,
+    retry: 1,
+  });
+  const events = isLiveMode ? (liveEventsQuery.data ?? mockEvents) : mockEvents;
+  const moderationItems = isLiveMode ? (liveModerationQuery.data ?? mockModerationQueue) : mockModerationQueue;
 
-  const rsvpEvents = useMemo(() => mockEvents.filter((event) => event.isRsvp).length, []);
-  const paidEvents = useMemo(() => mockEvents.filter((event) => event.price !== "Free").length, []);
+  const rsvpEvents = useMemo(() => events.filter((event) => event.isRsvp).length, [events]);
+  const paidEvents = useMemo(() => events.filter((event) => event.price !== "Free").length, [events]);
   const profilesMissingBio = useMemo(() => profiles.filter((profile) => !profile.bio?.trim()).length, [profiles]);
   const profilesMissingJob = useMemo(() => profiles.filter((profile) => !profile.occupation?.trim()).length, [profiles]);
-  const openModerationCount = useMemo(() => mockModerationQueue.filter((m) => m.status === "open").length, []);
-  const inReviewCount = useMemo(() => mockModerationQueue.filter((m) => m.status === "in_review").length, []);
+  const openModerationCount = useMemo(() => moderationItems.filter((m) => m.status === "open").length, [moderationItems]);
+  const inReviewCount = useMemo(() => moderationItems.filter((m) => m.status === "in_review").length, [moderationItems]);
 
   const connectionItems = useMemo(() => {
     return [
@@ -131,7 +152,7 @@ export default function AdminDashboardScreen() {
               <Text style={[styles.heroStatLabel, { color: colors.mutedForeground }]}>Current role</Text>
             </View>
             <View style={[styles.heroStat, { backgroundColor: colors.secondary }]}> 
-              <Text style={[styles.heroStatValue, { color: colors.foreground }]}>{mockEvents.length + profiles.length}</Text>
+              <Text style={[styles.heroStatValue, { color: colors.foreground }]}>{events.length + profiles.length + moderationItems.length}</Text>
               <Text style={[styles.heroStatLabel, { color: colors.mutedForeground }]}>Records in audit</Text>
             </View>
           </View>

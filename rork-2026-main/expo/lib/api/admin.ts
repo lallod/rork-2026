@@ -15,6 +15,54 @@ interface AdminEventResponse {
   event: Event;
 }
 
+interface ReportItem {
+  id: string;
+  reporterId: string;
+  entityType: "post" | "question" | "service" | "event" | "profile";
+  entityId: string;
+  reason: string;
+  status: "open" | "reviewing" | "resolved";
+  createdAt?: string;
+}
+
+interface ReportsResponse {
+  data: ReportItem[];
+}
+
+function mapReportToModerationItem(report: ReportItem): ModerationItem {
+  const category = report.entityType === "question" ? "post" : report.entityType;
+  return {
+    id: report.id,
+    category,
+    title: report.reason,
+    reason: report.reason,
+    reportedBy: report.reporterId,
+    reportedAt: report.createdAt ? formatReportedAt(report.createdAt) : "Just now",
+    severity: "medium",
+    status: report.status === "reviewing" ? "in_review" : report.status,
+    target: report.entityId,
+  };
+}
+
+function formatReportedAt(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Just now";
+  const minutes = Math.max(1, Math.round((Date.now() - date.getTime()) / 60_000));
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.round(hours / 24)}d ago`;
+}
+
+export async function fetchLiveModerationItems(): Promise<ModerationItem[]> {
+  const payload = await apiClient.get<ReportsResponse>("/api/reports");
+  if (!Array.isArray(payload.data)) {
+    throw new Error("Invalid reports payload");
+  }
+
+  return payload.data.map(mapReportToModerationItem);
+}
+
 export async function updateLiveUserStatus(userId: string, action: "verify" | "role" | "suspend"): Promise<UserProfile> {
   const payload = await apiClient.patch<AdminUserResponse>(`/api/admin/users/${userId}`, { action });
   if (!payload.user?.id) {
