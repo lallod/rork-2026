@@ -2764,23 +2764,33 @@ apiRouter.get("/notifications", async (req: Request, res: Response) => {
 apiRouter.post("/notifications/read", async (req: Request, res: Response) => {
   const userId = normalizeUserId(req.body?.userId);
   const notificationId = typeof req.body?.notificationId === "string" ? req.body.notificationId : null;
+  const db = getPrisma();
 
-  const dbResult = await withDatabase(async (db) => {
-    if (notificationId) {
-      await db.notification.updateMany({ where: { id: notificationId, userId }, data: { isRead: true } });
-    } else {
-      await db.notification.updateMany({ where: { userId }, data: { isRead: true } });
+  if (db) {
+    try {
+      const user = await db.user.findUnique({ where: { id: userId }, select: { id: true } });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      if (notificationId) {
+        const updateResult = await db.notification.updateMany({ where: { id: notificationId, userId }, data: { isRead: true } });
+        if (updateResult.count === 0) {
+          return res.status(404).json({ message: "Notification not found" });
+        }
+      } else {
+        await db.notification.updateMany({ where: { userId }, data: { isRead: true } });
+      }
+
+      const notifications = await db.notification.findMany({
+        where: { userId },
+        orderBy: { createdAt: "desc" }
+      });
+      return res.json({ data: notifications.map(dbNotificationToShared) });
+    } catch (error) {
+      console.warn("[database] Notification read update failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not update notifications" });
     }
-
-    const notifications = await db.notification.findMany({
-      where: { userId },
-      orderBy: { createdAt: "desc" }
-    });
-    return notifications.map(dbNotificationToShared);
-  });
-
-  if (dbResult) {
-    return res.json({ data: dbResult });
   }
 
   const notifications = mutateDemoStore((store) => {
