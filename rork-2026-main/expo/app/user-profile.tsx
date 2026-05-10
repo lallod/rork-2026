@@ -18,15 +18,18 @@ import {
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile } from "@/mocks/users";
 import { useAppData } from "@/contexts/AppDataContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
 import { mockPosts } from "@/mocks/posts";
 import { PROFILE_ENTRY_SOURCE_LABELS, getProfileEntrySource } from "@/constants/profile-source";
 import AppBottomNav from "@/components/AppBottomNav";
+import { connectLiveProfile, followLiveProfile } from "@/lib/api/profiles";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
 const GRID_GAP = 2;
 const GRID_COLS = 3;
 const PHOTO_SIZE = (MOBILE_STAGE_WIDTH - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS;
+const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
 type TabKey = "about" | "culture" | "dating" | "photos";
 
@@ -83,8 +86,8 @@ function DatingActionButton({ onPress, style, children, large = false }: { onPre
   const handlePress = useCallback(() => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     Animated.sequence([
-      Animated.timing(scaleAnim, { toValue: 0.88, duration: 80, useNativeDriver: true }),
-      Animated.spring(scaleAnim, { toValue: 1, speed: 18, bounciness: 10, useNativeDriver: true }),
+      Animated.timing(scaleAnim, { toValue: 0.88, duration: 80, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.spring(scaleAnim, { toValue: 1, speed: 18, bounciness: 10, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start();
     onPress();
   }, [onPress, scaleAnim]);
@@ -105,6 +108,7 @@ export default function UserProfileScreen() {
   const canUseSwipeActions = isFromSwipe && userId !== "me";
   const [activeTab, setActiveTab] = useState<TabKey>("about");
   const [isFollowing, setIsFollowing] = useState(false);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [showProfileOptions, setShowProfileOptions] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
@@ -116,6 +120,7 @@ export default function UserProfileScreen() {
   const actionBarSlide = useRef(new Animated.Value(100)).current;
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const { dataSourceMode } = useAppAccess();
   const { currentUser, profiles: mockProfiles, getUserById } = useAppData();
   const allProfiles = [currentUser, ...mockProfiles];
   const profileLookupIds = getProfileLookupIds(userId);
@@ -124,27 +129,39 @@ export default function UserProfileScreen() {
 
   useEffect(() => {
     if (isFromSwipe) {
-      Animated.spring(actionBarSlide, { toValue: 0, speed: 14, bounciness: 6, useNativeDriver: true }).start();
+      Animated.spring(actionBarSlide, { toValue: 0, speed: 14, bounciness: 6, useNativeDriver: USE_NATIVE_DRIVER }).start();
     }
   }, [isFromSwipe, actionBarSlide]);
 
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(fadeIn, { toValue: 1, duration: 500, useNativeDriver: true }),
-      Animated.timing(slideUp, { toValue: 0, duration: 500, useNativeDriver: true }),
+      Animated.timing(fadeIn, { toValue: 1, duration: 500, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.timing(slideUp, { toValue: 0, duration: 500, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start();
   }, [fadeIn, slideUp]);
 
-  const handleFollow = useCallback(() => {
+  const handleFollow = useCallback(async () => {
+    if (!profile) return;
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     Animated.sequence([
-      Animated.timing(followScale, { toValue: 0.93, duration: 80, useNativeDriver: true }),
-      Animated.timing(followScale, { toValue: 1, duration: 80, useNativeDriver: true }),
+      Animated.timing(followScale, { toValue: 0.93, duration: 80, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.timing(followScale, { toValue: 1, duration: 80, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start();
-    setIsFollowing((prev) => !prev);
-  }, [followScale]);
+    const nextFollowing = !isFollowing;
+    setIsFollowing(nextFollowing);
+    setActionNotice(nextFollowing ? "Follow saved" : "Follow removed locally");
 
-  const handleDatingAction = useCallback((action: "pass" | "superlike" | "like") => {
+    if (dataSourceMode === "live" && nextFollowing) {
+      try {
+        await followLiveProfile(profile.id, currentUser.id);
+      } catch {
+        setIsFollowing(false);
+        setActionNotice("Could not sync follow to live backend");
+      }
+    }
+  }, [currentUser.id, dataSourceMode, followScale, isFollowing, profile]);
+
+  const handleDatingAction = useCallback(async (action: "pass" | "superlike" | "like") => {
     if (!canUseSwipeActions) {
       return;
     }
@@ -153,10 +170,20 @@ export default function UserProfileScreen() {
       action === "superlike" ? Haptics.ImpactFeedbackStyle.Heavy :
       Haptics.ImpactFeedbackStyle.Light
     );
+
+    if (profile && dataSourceMode === "live" && (action === "like" || action === "superlike")) {
+      try {
+        await connectLiveProfile(profile.id, currentUser.id);
+      } catch {
+        setActionNotice("Could not sync match action to live backend");
+        return;
+      }
+    }
+
     setTimeout(() => {
       router.back();
     }, 300);
-  }, [canUseSwipeActions]);
+  }, [canUseSwipeActions, currentUser.id, dataSourceMode, profile]);
 
   const isOwnProfile = profile?.id === 'me';
   const showDatingTab = isOwnProfile || isFromSwipe;
@@ -252,7 +279,7 @@ export default function UserProfileScreen() {
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
         bounces={false}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: USE_NATIVE_DRIVER })}
         scrollEventThrottle={16}
       >
         <View style={{ height: HERO_HEIGHT }}>
@@ -401,6 +428,13 @@ export default function UserProfileScreen() {
               <Text style={[styles.visibilityText, { color: colors.textSecondary }]}>Opened from <Text style={{ color: colors.foreground, fontWeight: "700" as const }}>{entryLabel}</Text>. Dating likes and passes are only unlocked from Swipe.</Text>
             </View>
           )}
+
+          {actionNotice ? (
+            <View style={[styles.visibilityBanner, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }]}>
+              <Shield size={15} color={colors.accent} />
+              <Text style={[styles.visibilityText, { color: colors.textSecondary }]}>{actionNotice}</Text>
+            </View>
+          ) : null}
 
           {isOwnProfile && (
             <View style={[styles.visibilityBanner, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>

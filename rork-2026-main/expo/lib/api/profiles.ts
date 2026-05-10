@@ -9,6 +9,22 @@ interface LiveCurrentUserResponse {
   user: UserProfile;
 }
 
+interface FollowProfileResponse {
+  data?: {
+    profileId: string;
+    following: boolean;
+    actorId: string;
+  };
+}
+
+interface ConnectProfileResponse {
+  data?: {
+    profileId: string;
+    connected: boolean;
+    actorId: string;
+  };
+}
+
 function isUserProfile(value: unknown): value is UserProfile {
   if (!value || typeof value !== "object") {
     return false;
@@ -43,4 +59,22 @@ export async function updateLiveCurrentUserProfile(updates: Partial<UserProfile>
   }
 
   return payload.user;
+}
+
+export async function followLiveProfile(profileId: string, userId: string): Promise<boolean> {
+  const payload = await apiClient.post<FollowProfileResponse>(`/api/profiles/${encodeURIComponent(profileId)}/follow`, { userId });
+  if (!payload.data?.profileId) {
+    throw new Error("Invalid follow profile payload");
+  }
+
+  return Boolean(payload.data.following);
+}
+
+export async function connectLiveProfile(profileId: string, userId: string): Promise<boolean> {
+  const payload = await apiClient.post<ConnectProfileResponse>(`/api/profiles/${encodeURIComponent(profileId)}/connect`, { userId });
+  if (!payload.data?.profileId) {
+    throw new Error("Invalid connect profile payload");
+  }
+
+  return Boolean(payload.data.connected);
 }
