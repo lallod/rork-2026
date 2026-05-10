@@ -2883,47 +2883,52 @@ apiRouter.get("/reports", async (_req: Request, res: Response) => {
 });
 
 apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
-  const dbUser = await withDatabase(async (db) => {
-    const existing = await db.user.findFirst({
-      where: { OR: [{ id: req.params.id }, { id: `u${req.params.id}` }] },
-      include: { profile: true, settings: true }
-    });
+  const db = getPrisma();
 
-    if (!existing) {
-      return null;
-    }
+  if (db) {
+    try {
+      const existing = await db.user.findFirst({
+        where: { OR: [{ id: req.params.id }, { id: `u${req.params.id}` }] },
+        include: { profile: true, settings: true }
+      });
 
-    if (req.body?.action === "verify" || req.body?.action === "suspend") {
-      return db.user.update({
-        where: { id: existing.id },
-        data: {
-          profile: {
-            upsert: {
-              create: { isVerified: req.body?.action === "verify" },
-              update: { isVerified: req.body?.action === "verify" }
+      if (!existing) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      if (req.body?.action === "verify" || req.body?.action === "suspend") {
+        const updated = await db.user.update({
+          where: { id: existing.id },
+          data: {
+            profile: {
+              upsert: {
+                create: { isVerified: req.body?.action === "verify" },
+                update: { isVerified: req.body?.action === "verify" }
+              }
             }
-          }
-        },
-        include: { profile: true, settings: true }
-      });
+          },
+          include: { profile: true, settings: true }
+        });
+        return res.json({ user: toRorkProfile(dbUserToSharedProfile(updated), 0) });
+      }
+
+      if (req.body?.action === "role") {
+        const role = typeof req.body?.role === "string" ? req.body.role.toUpperCase() : nextDbRole(existing.role);
+        const updated = await db.user.update({
+          where: { id: existing.id },
+          data: {
+            role: role === "ADMIN" || role === "BUSINESS" || role === "ORGANIZATION" ? role : "MEMBER"
+          },
+          include: { profile: true, settings: true }
+        });
+        return res.json({ user: toRorkProfile(dbUserToSharedProfile(updated), 0) });
+      }
+
+      return res.json({ user: toRorkProfile(dbUserToSharedProfile(existing), 0) });
+    } catch (error) {
+      console.warn("[database] Admin user update failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not update user" });
     }
-
-    if (req.body?.action === "role") {
-      const role = typeof req.body?.role === "string" ? req.body.role.toUpperCase() : nextDbRole(existing.role);
-      return db.user.update({
-        where: { id: existing.id },
-        data: {
-          role: role === "ADMIN" || role === "BUSINESS" || role === "ORGANIZATION" ? role : "MEMBER"
-        },
-        include: { profile: true, settings: true }
-      });
-    }
-
-    return existing;
-  });
-
-  if (dbUser) {
-    return res.json({ user: toRorkProfile(dbUserToSharedProfile(dbUser), 0) });
   }
 
   const updated = mutateDemoStore((store) => {
@@ -2943,32 +2948,37 @@ apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
 });
 
 apiRouter.patch("/admin/moderation/:id", async (req: Request, res: Response) => {
-  const dbReport = await withDatabase(async (db) => {
-    const report = await db.report.findUnique({ where: { id: req.params.id } });
-    if (!report) {
-      return null;
-    }
+  const db = getPrisma();
 
-    return db.report.update({
-      where: { id: req.params.id },
-      data: { status: req.body?.action === "dismiss" ? "dismissed" : req.body?.action === "review" ? "reviewing" : "resolved" }
-    });
-  });
-
-  if (dbReport) {
-    return res.json({
-      item: {
-        id: dbReport.id,
-        category: dbReport.entityType,
-        title: dbReport.reason,
-        target: dbReport.entityId,
-        reason: dbReport.reason,
-        reportedBy: dbReport.reporterId,
-        reportedAt: dbReport.createdAt.toISOString(),
-        severity: "medium",
-        status: dbReport.status
+  if (db) {
+    try {
+      const report = await db.report.findUnique({ where: { id: req.params.id } });
+      if (!report) {
+        return res.status(404).json({ message: "Moderation item not found" });
       }
-    });
+
+      const dbReport = await db.report.update({
+        where: { id: req.params.id },
+        data: { status: req.body?.action === "dismiss" ? "dismissed" : req.body?.action === "review" ? "reviewing" : "resolved" }
+      });
+
+      return res.json({
+        item: {
+          id: dbReport.id,
+          category: dbReport.entityType,
+          title: dbReport.reason,
+          target: dbReport.entityId,
+          reason: dbReport.reason,
+          reportedBy: dbReport.reporterId,
+          reportedAt: dbReport.createdAt.toISOString(),
+          severity: "medium",
+          status: dbReport.status
+        }
+      });
+    } catch (error) {
+      console.warn("[database] Moderation update failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not update moderation item" });
+    }
   }
 
   const updated = mutateDemoStore((store) => {
@@ -2998,22 +3008,25 @@ apiRouter.patch("/admin/moderation/:id", async (req: Request, res: Response) => 
 });
 
 apiRouter.patch("/admin/events/:id", async (req: Request, res: Response) => {
-  const dbEvent = await withDatabase(async (db) => {
-    const event = await db.event.findUnique({ where: { id: req.params.id } });
-    if (!event) {
-      return null;
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const event = await db.event.findUnique({ where: { id: req.params.id } });
+      if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+      }
+
+      const updated = await db.event.update({
+        where: { id: req.params.id },
+        data: { status: req.body?.action === "hide" ? "HIDDEN" : "PUBLISHED" },
+        include: { _count: { select: { attendees: true } } }
+      });
+      return res.json({ event: toRorkEvent(dbEventToShared(updated)) });
+    } catch (error) {
+      console.warn("[database] Admin event update failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not update event" });
     }
-
-    const updated = await db.event.update({
-      where: { id: req.params.id },
-      data: { status: req.body?.action === "hide" ? "HIDDEN" : "PUBLISHED" },
-      include: { _count: { select: { attendees: true } } }
-    });
-    return dbEventToShared(updated);
-  });
-
-  if (dbEvent) {
-    return res.json({ event: toRorkEvent(dbEvent) });
   }
 
   const updated = mutateDemoStore((store) => {
