@@ -45,6 +45,23 @@ interface CreatePostCommentResponse {
   data: LivePostComment;
 }
 
+interface LikePostResponse {
+  data?: {
+    postId: string;
+    liked: boolean;
+    actorId: string;
+  };
+}
+
+interface SaveEntityResponse {
+  data?: {
+    id: string;
+    entityType: string;
+    entityId: string;
+    removed?: boolean;
+  };
+}
+
 export async function createLivePost(payload: CreatePostPayload): Promise<string> {
   const response = await apiClient.post<CreatePostResponse>("/api/posts", payload);
   if (!response.postId) {
@@ -79,4 +96,22 @@ export async function createLivePostComment(postId: string, body: string): Promi
   }
 
   return response.data;
+}
+
+export async function likeLivePost(postId: string, userId: string): Promise<boolean> {
+  const response = await apiClient.post<LikePostResponse>(`/api/feed/${encodeURIComponent(postId)}/like`, { userId });
+  if (!response.data?.postId) {
+    throw new Error("Invalid like post payload");
+  }
+
+  return Boolean(response.data.liked);
+}
+
+export async function toggleLiveSavedItem(entityType: string, entityId: string, userId: string): Promise<boolean> {
+  const response = await apiClient.post<SaveEntityResponse>("/api/saved", { entityType, entityId, userId });
+  if (!response.data?.entityId) {
+    throw new Error("Invalid saved item payload");
+  }
+
+  return !response.data.removed;
 }

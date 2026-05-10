@@ -21,9 +21,12 @@ import {
   ImageIcon,
 } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { useAppData } from "@/contexts/AppDataContext";
 import { Post } from "@/mocks/posts";
 import CommentsSheet from "@/components/CommentsSheet";
 import { router } from "expo-router";
+import { likeLivePost, toggleLiveSavedItem } from "@/lib/api/social";
 
 interface PostCardProps {
   post: Post;
@@ -56,6 +59,8 @@ const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
 export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) {
   const { colors } = useTheme();
+  const { dataSourceMode } = useAppAccess();
+  const { currentUser } = useAppData();
   const [liked, setLiked] = useState(post.liked);
   const [saved, setSaved] = useState(post.saved);
   const [likeCount, setLikeCount] = useState(post.likes);
@@ -78,15 +83,25 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
     ]).start();
   }, [entranceAnim, entranceSlide, index]);
 
-  const handleLike = useCallback(() => {
+  const handleLike = useCallback(async () => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     Animated.sequence([
       Animated.timing(scaleAnim, { toValue: 1.3, duration: 100, useNativeDriver: USE_NATIVE_DRIVER }),
       Animated.timing(scaleAnim, { toValue: 1, duration: 100, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start();
-    setLiked((prev) => !prev);
-    setLikeCount((prev) => (liked ? prev - 1 : prev + 1));
-  }, [liked, scaleAnim]);
+    const nextLiked = !liked;
+    setLiked(nextLiked);
+    setLikeCount((prev) => (nextLiked ? prev + 1 : Math.max(0, prev - 1)));
+
+    if (dataSourceMode === "live" && nextLiked) {
+      try {
+        await likeLivePost(post.id, currentUser.id);
+      } catch {
+        setLiked(false);
+        setLikeCount((prev) => Math.max(0, prev - 1));
+      }
+    }
+  }, [currentUser.id, dataSourceMode, liked, post.id, scaleAnim]);
 
   const openReactions = useCallback(() => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -97,19 +112,38 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
     });
   }, [reactionAnims]);
 
-  const selectReaction = useCallback((type: string) => {
+  const selectReaction = useCallback(async (type: string) => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setSelectedReaction(type);
     setShowReactions(false);
     if (!liked) {
       setLiked(true);
       setLikeCount((prev) => prev + 1);
+      if (dataSourceMode === "live") {
+        try {
+          await likeLivePost(post.id, currentUser.id);
+        } catch {
+          setLiked(false);
+          setLikeCount((prev) => Math.max(0, prev - 1));
+          setSelectedReaction(null);
+        }
+      }
     }
-  }, [liked]);
+  }, [currentUser.id, dataSourceMode, liked, post.id]);
 
-  const handleSave = useCallback(() => {
-    setSaved((prev) => !prev);
-  }, []);
+  const handleSave = useCallback(async () => {
+    const nextSaved = !saved;
+    setSaved(nextSaved);
+
+    if (dataSourceMode === "live") {
+      try {
+        const syncedSaved = await toggleLiveSavedItem("post", post.id, currentUser.id);
+        setSaved(syncedSaved);
+      } catch {
+        setSaved(!nextSaved);
+      }
+    }
+  }, [currentUser.id, dataSourceMode, post.id, saved]);
 
   const handleShare = useCallback(() => {
     router.push({
