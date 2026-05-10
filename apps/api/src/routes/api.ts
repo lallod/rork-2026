@@ -2421,7 +2421,11 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
   const targetId = normalizeParticipantId(req.params.id);
   const authUser = getRequestUser(req);
   const actorId = authUser?.userId ?? normalizeUserId(req.body?.userId);
-  const following = req.body?.following !== false;
+  const following = req.body?.following;
+  if (typeof following !== "boolean") {
+    return res.status(400).json({ message: "Follow state is required" });
+  }
+
   const db = getPrisma();
 
   if (db) {
@@ -2818,7 +2822,11 @@ apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
-  const liked = req.body?.liked !== false;
+  const liked = req.body?.liked;
+  if (typeof liked !== "boolean") {
+    return res.status(400).json({ message: "Like state is required" });
+  }
+
   const authUser = getRequestUser(req);
   const userId = authUser?.userId ?? normalizeUserId(req.body?.userId);
   const db = getPrisma();
@@ -3592,6 +3600,11 @@ apiRouter.get("/events", async (req: Request, res: Response) => {
 apiRouter.patch("/events/:id/rsvp", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const requestUserId = normalizeUserId(req.body?.userId);
+  const isRsvp = req.body?.isRsvp;
+  if (typeof isRsvp !== "boolean") {
+    return res.status(400).json({ message: "RSVP state is required" });
+  }
+
   const db = getPrisma();
 
   if (db) {
@@ -3611,7 +3624,7 @@ apiRouter.patch("/events/:id/rsvp", async (req: Request, res: Response) => {
         return res.status(404).json({ message: "User not found" });
       }
 
-      if (req.body?.isRsvp) {
+      if (isRsvp) {
         await db.eventAttendee.upsert({
           where: { eventId_userId: { eventId: req.params.id, userId } },
           update: { status: "going" },
@@ -3630,7 +3643,7 @@ apiRouter.patch("/events/:id/rsvp", async (req: Request, res: Response) => {
       }
 
       const dbEvent = dbEventToShared(event);
-      return res.json({ event: { ...toRorkEvent(dbEvent), isRsvp: Boolean(req.body?.isRsvp) } });
+      return res.json({ event: { ...toRorkEvent(dbEvent), isRsvp } });
     } catch (error) {
       console.warn("[database] Event RSVP failed", error instanceof Error ? error.message : error);
       return res.status(500).json({ message: "Could not update RSVP" });
@@ -3640,7 +3653,7 @@ apiRouter.patch("/events/:id/rsvp", async (req: Request, res: Response) => {
   const updated = mutateDemoStore((store) => {
     const event = store.events.find((item) => item.id === req.params.id);
     if (!event) return null;
-    event.attendees = req.body?.isRsvp ? event.attendees + 1 : Math.max(0, event.attendees - 1);
+    event.attendees = isRsvp ? event.attendees + 1 : Math.max(0, event.attendees - 1);
     return event;
   });
 
@@ -3648,7 +3661,7 @@ apiRouter.patch("/events/:id/rsvp", async (req: Request, res: Response) => {
     return res.status(404).json({ message: "Event not found" });
   }
 
-  return res.json({ event: { ...toRorkEvent(updated), isRsvp: Boolean(req.body?.isRsvp) } });
+  return res.json({ event: { ...toRorkEvent(updated), isRsvp } });
 });
 
 apiRouter.get("/events/:id", async (req: Request, res: Response) => {
