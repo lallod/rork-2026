@@ -43,6 +43,10 @@ export default function CreateEventScreen() {
       Alert.alert("Missing details", "Add title, description and city before publishing.");
       return;
     }
+    if (!startsAt) {
+      Alert.alert("Invalid date or time", "Use a clear date and time, for example June 14, 2026 and 7:00 PM.");
+      return;
+    }
 
     setIsSaving(true);
     try {

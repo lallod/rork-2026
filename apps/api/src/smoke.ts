@@ -238,6 +238,20 @@ async function main() {
     assert(createdEvent.event.time === "9:00 PM", "Rork event response did not preserve the startsAt time");
     createdEventId = createdEvent.data.id;
 
+    const invalidEventStatus = await requestStatus("/api/events", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        userId: "u-body-spoof",
+        title: "Smoke test invalid event",
+        description: "Smoke test invalid date",
+        category: "Community",
+        city: "Oslo",
+        startsAt: "not-a-date"
+      }),
+    });
+    assert(invalidEventStatus === 400, "Invalid event date did not return 400");
+
     const message = await requestJson<{ messageId: string }>("/api/messages", {
       method: "POST",
       headers: authHeaders,

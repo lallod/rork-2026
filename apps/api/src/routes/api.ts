@@ -48,6 +48,17 @@ function formatEventTimeLabel(input: unknown) {
   return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
 }
 
+function parseEventStartsAt(input: unknown) {
+  if (typeof input !== "string" && !(input instanceof Date)) {
+    return new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  }
+
+  const date = new Date(input);
+  return Number.isNaN(date.getTime())
+    ? null
+    : date;
+}
+
 function normalizeUserId(input: unknown) {
   if (typeof input !== "string" || !input.length || input === "self" || input === "me") {
     return "u1";
@@ -3615,6 +3626,11 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const requestUserId = normalizeUserId(req.body?.userId);
   const organizerId = authUser?.userId ?? requestUserId;
+  const startsAt = parseEventStartsAt(req.body?.startsAt);
+  if (!startsAt) {
+    return res.status(400).json({ message: "Valid event date and time are required" });
+  }
+
   const db = getPrisma();
 
   if (db) {
@@ -3634,7 +3650,7 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
           country: req.body?.country ?? "Norway",
           language: req.body?.language ?? "english",
           coverImageUrl: req.body?.coverImageUrl ?? null,
-          startsAt: req.body?.startsAt ? new Date(req.body.startsAt) : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+          startsAt,
           status: "PUBLISHED"
         },
         include: { _count: { select: { attendees: true } } }
@@ -3657,8 +3673,8 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
       city: req.body?.city ?? "Oslo",
       country: req.body?.country ?? "Norway",
       language: req.body?.language ?? "english",
-      dateLabel: formatEventDateLabel(req.body?.startsAt),
-      timeLabel: formatEventTimeLabel(req.body?.startsAt),
+      dateLabel: formatEventDateLabel(startsAt),
+      timeLabel: formatEventTimeLabel(startsAt),
       attendees: 1,
       coverImage: store.events[0]?.coverImage ?? "",
       status: "published" as const
