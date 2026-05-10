@@ -6,6 +6,7 @@ import { CheckCircle2, Flag, ShieldAlert } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
+import AppBottomNav from "@/components/AppBottomNav";
 import { createLiveReport } from "@/lib/api/reports";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
@@ -85,13 +86,14 @@ export default function ReportScreen() {
               {REASONS.map((item) => {
                 const active = item === reason;
                 return (
-                  <TouchableOpacity key={item} style={[styles.reasonPill, { backgroundColor: active ? colors.primary : colors.secondary }]} activeOpacity={0.75} onPress={() => setReason(item)}>
+                  <TouchableOpacity key={item} testID={`report-reason-${item.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} style={[styles.reasonPill, { backgroundColor: active ? colors.primary : colors.secondary }]} activeOpacity={0.75} onPress={() => setReason(item)}>
                     <Text style={[styles.reasonText, { color: active ? colors.primaryButtonText : colors.primary }]}>{item}</Text>
                   </TouchableOpacity>
                 );
               })}
             </View>
             <TextInput
+              testID="report-details"
               style={[styles.detailsInput, { backgroundColor: colors.card, borderColor: colors.cardBorder, color: colors.foreground }]}
               placeholder="Add details for moderators..."
               placeholderTextColor={colors.mutedForeground}
@@ -108,13 +110,14 @@ export default function ReportScreen() {
           </>
         )}
       </ScrollView>
+      <AppBottomNav active="profile" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: 16, gap: 14 },
+  content: { padding: 16, paddingBottom: 120, gap: 14 },
   hero: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 18, alignItems: "center", gap: 8 },
   title: { fontSize: 22, fontWeight: "900" as const },
   subtitle: { fontSize: 13, lineHeight: 18, textAlign: "center" as const },

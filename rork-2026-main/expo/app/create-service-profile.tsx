@@ -126,10 +126,10 @@ export default function CreateServiceProfileScreen() {
 
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Provider details</Text>
-          <Field label="Business or provider name" value={businessName} onChangeText={setBusinessName} placeholder="Your service name" />
-          <Field label="Location" value={location} onChangeText={setLocation} placeholder="City or online" />
-          <Field label="Price indication" value={price} onChangeText={setPrice} placeholder="From $65" />
-          <Field label="About" value={bio} onChangeText={setBio} placeholder="Short description" multiline />
+          <Field testID="create-service-business-name" label="Business or provider name" value={businessName} onChangeText={setBusinessName} placeholder="Your service name" />
+          <Field testID="create-service-location" label="Location" value={location} onChangeText={setLocation} placeholder="City or online" />
+          <Field testID="create-service-price" label="Price indication" value={price} onChangeText={setPrice} placeholder="From $65" />
+          <Field testID="create-service-bio" label="About" value={bio} onChangeText={setBio} placeholder="Short description" multiline />
         </View>
 
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -142,7 +142,7 @@ export default function CreateServiceProfileScreen() {
               const selected = selectedCategory === category.id;
               const Icon = category.icon;
               return (
-                <TouchableOpacity key={category.id} style={[styles.categoryChip, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }, selected && { backgroundColor: colors.primary, borderColor: colors.primary }]} activeOpacity={0.75} onPress={() => setSelectedCategory(category.id)}>
+                <TouchableOpacity key={category.id} testID={`create-service-category-${category.id}`} style={[styles.categoryChip, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }, selected && { backgroundColor: colors.primary, borderColor: colors.primary }]} activeOpacity={0.75} onPress={() => setSelectedCategory(category.id)}>
                   <Icon size={14} color={selected ? colors.primaryButtonText : colors.primary} />
                   <Text style={[styles.categoryText, { color: selected ? colors.primaryButtonText : colors.foreground }]}>{category.label}</Text>
                 </TouchableOpacity>
@@ -153,7 +153,7 @@ export default function CreateServiceProfileScreen() {
             {selectedCategoryData?.subcategories.map((subcategory) => {
               const selected = selectedSubcategories.includes(subcategory);
               return (
-                <TouchableOpacity key={subcategory} style={[styles.subcategoryPill, { backgroundColor: colors.secondary }, selected && { backgroundColor: colors.accent + "18" }]} activeOpacity={0.75} onPress={() => toggleSubcategory(subcategory)}>
+                <TouchableOpacity key={subcategory} testID={`create-service-subcategory-${subcategory.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} style={[styles.subcategoryPill, { backgroundColor: colors.secondary }, selected && { backgroundColor: colors.accent + "18" }]} activeOpacity={0.75} onPress={() => toggleSubcategory(subcategory)}>
                   <Text style={[styles.subcategoryText, { color: selected ? colors.accent : colors.mutedForeground }]}>{subcategory}</Text>
                 </TouchableOpacity>
               );
@@ -170,7 +170,7 @@ export default function CreateServiceProfileScreen() {
             {LISTING_PERIODS.map((period) => {
               const selected = selectedPeriod === period.id;
               return (
-                <TouchableOpacity key={period.id} style={[styles.periodCard, { borderColor: colors.cardBorder, backgroundColor: colors.background }, selected && { borderColor: colors.primary, backgroundColor: colors.primary + "0F" }]} activeOpacity={0.75} onPress={() => setSelectedPeriod(period.id)}>
+                <TouchableOpacity key={period.id} testID={`create-service-period-${period.id}`} style={[styles.periodCard, { borderColor: colors.cardBorder, backgroundColor: colors.background }, selected && { borderColor: colors.primary, backgroundColor: colors.primary + "0F" }]} activeOpacity={0.75} onPress={() => setSelectedPeriod(period.id)}>
                   <View style={styles.periodTop}>
                     <Text style={[styles.periodLabel, { color: selected ? colors.primary : colors.foreground }]}>{period.label}</Text>
                     {selected ? <Check size={14} color={colors.primary} /> : null}
@@ -195,7 +195,7 @@ export default function CreateServiceProfileScreen() {
       </ScrollView>
 
       <View style={[styles.footer, { backgroundColor: colors.background, borderTopColor: colors.border }]}>
-        <TouchableOpacity style={[styles.footerButton, { backgroundColor: isSaving ? colors.border : colors.primary }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving}>
+        <TouchableOpacity testID="create-service-submit" style={[styles.footerButton, { backgroundColor: isSaving ? colors.border : colors.primary }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving}>
           <Sparkles size={17} color={colors.primaryButtonText} />
           <Text style={[styles.footerButtonText, { color: colors.primaryButtonText }]}>{isSaving ? "Saving..." : "Create service listing"}</Text>
           <ChevronRight size={17} color={colors.primaryButtonText} />
@@ -206,12 +206,13 @@ export default function CreateServiceProfileScreen() {
   );
 }
 
-function Field({ label, value, onChangeText, placeholder, multiline = false }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; multiline?: boolean }) {
+function Field({ label, value, onChangeText, placeholder, multiline = false, testID }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; multiline?: boolean; testID?: string }) {
   const { colors } = useTheme();
   return (
     <View style={styles.field}>
       <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{label}</Text>
       <TextInput
+        testID={testID}
         style={[styles.fieldInput, { color: colors.foreground, backgroundColor: colors.background, borderColor: colors.border }, multiline && styles.fieldInputMultiline]}
         value={value}
         onChangeText={onChangeText}
