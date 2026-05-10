@@ -14,6 +14,7 @@ import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveServiceProviders } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId } from "@/lib/api/userIds";
+import { openChat } from "@/lib/routing/chat";
 
 const CATEGORY_IMAGES: Record<ServiceCategoryId, string> = {
   all: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=300&h=220&fit=crop",
@@ -52,15 +53,6 @@ function useFirstShareMatch() {
     () => profiles.find((profile) => !isSameLiveUserId(profile.id, currentUser.id)) ?? profiles[0] ?? currentUser,
     [currentUser, profiles]
   );
-}
-
-function openChat(params: Record<string, string>) {
-  if (Platform.OS === "web") {
-    window.location.assign(`/messages/chat?${new URLSearchParams(params).toString()}`);
-    return;
-  }
-
-  router.replace({ pathname: "/(tabs)/messages/chat", params });
 }
 
 function HeaderContent() {

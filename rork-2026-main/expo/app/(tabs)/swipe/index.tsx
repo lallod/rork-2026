@@ -18,6 +18,7 @@ import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveUserPreferences, LiveUserPreference } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { openChat } from "@/lib/routing/chat";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
@@ -277,7 +278,7 @@ export default function SwipeScreen() {
         )}
       </View>
 
-      <MatchOverlay visible={showMatch} matchedUser={matchedProfile} onClose={() => setShowMatch(false)} onMessage={() => { setShowMatch(false); if (matchedProfile) router.push({ pathname: "/(tabs)/messages/chat", params: { userId: matchedProfile.id, userName: matchedProfile.name } }); }} />
+      <MatchOverlay visible={showMatch} matchedUser={matchedProfile} onClose={() => setShowMatch(false)} onMessage={() => { setShowMatch(false); if (matchedProfile) openChat({ userId: matchedProfile.id, userName: matchedProfile.name }); }} />
 
       {hasProfiles && (
         <View style={[styles.actionBar, { paddingBottom: insets.bottom + 10 }]} testID="swipe-action-bar">

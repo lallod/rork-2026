@@ -7,6 +7,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import { firstParam } from "@/lib/routing/params";
+import { openChat } from "@/lib/routing/chat";
 
 type SocialMode = "followers" | "following";
 
@@ -53,7 +54,7 @@ export default function SocialListScreen() {
                 <UserPlus size={15} color={colors.primaryButtonText} />
               </TouchableOpacity>
             ) : (
-              <TouchableOpacity accessibilityLabel={`Message ${profile.name}`} style={[styles.followButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={(event) => { event.stopPropagation(); router.push({ pathname: "/(tabs)/messages/chat", params: { userId: profile.id, userName: profile.name } }); }}>
+              <TouchableOpacity accessibilityLabel={`Message ${profile.name}`} style={[styles.followButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={(event) => { event.stopPropagation(); openChat({ userId: profile.id, userName: profile.name }); }}>
                 <MessageCircle size={15} color={colors.primary} />
               </TouchableOpacity>
             )}

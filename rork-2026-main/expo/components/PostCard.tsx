@@ -30,6 +30,7 @@ import { router } from "expo-router";
 import { likeLivePost, toggleLiveSavedItem, type LiveFeedPost } from "@/lib/api/social";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { openChat } from "@/lib/routing/chat";
 
 interface PostCardProps {
   post: Post;
@@ -176,13 +177,10 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
   }, [dataSourceMode, liveCurrentUserId, post.id, queryClient, saved]);
 
   const handleShare = useCallback(() => {
-    router.push({
-      pathname: "/(tabs)/messages/chat",
-      params: {
-        userId: post.userId,
-        userName: post.userName,
-        draftMessage: `I wanted to share this post from ${post.userName}: ${post.content.slice(0, 80)}`,
-      },
+    openChat({
+      userId: post.userId,
+      userName: post.userName,
+      draftMessage: `I wanted to share this post from ${post.userName}: ${post.content.slice(0, 80)}`,
     });
   }, [post.content, post.userId, post.userName]);
 

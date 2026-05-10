@@ -300,7 +300,7 @@ export default function SearchScreen() {
 
         <View style={styles.resultsList}>
           {results.map((item) => (
-            <TouchableOpacity key={item.id} style={[styles.resultCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={item.route}>
+            <TouchableOpacity key={item.id} testID={`search-result-${item.id}`} style={[styles.resultCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={item.route}>
               {item.image ? <Image source={{ uri: item.image }} style={[styles.resultImage, { backgroundColor: colors.secondary }]} contentFit="cover" /> : <View style={[styles.resultImage, { backgroundColor: colors.secondary }]} />}
               <View style={styles.resultBody}>
                 <View style={styles.resultTopRow}>

@@ -16,6 +16,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import { fetchLiveNotifications, markLiveNotificationsRead } from "@/lib/api/notifications";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { openChat } from "@/lib/routing/chat";
 
 type FilterType = "all" | "unread" | "matches" | "social";
 const FILTERS: { label: string; value: FilterType }[] = [
@@ -94,7 +95,7 @@ export default function NotificationsScreen() {
       setLocalNotifications((prev) => prev.map((item) => item.id === notification.id ? { ...item, read: true } : item));
     }
     if (notification.type === "match" || notification.type === "superlike") {
-      router.push({ pathname: "/(tabs)/messages/chat", params: { userId: notification.userId, userName: notification.userName } });
+      openChat({ userId: notification.userId, userName: notification.userName });
       return;
     }
     if (notification.type === "event") {

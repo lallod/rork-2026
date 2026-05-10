@@ -16,6 +16,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
 import { fetchLiveSavedItems, toggleLiveSavedItem } from "@/lib/api/social";
+import { openChat } from "@/lib/routing/chat";
 
 const CITY_MAP_INFO: Record<string, { area: string; address: string; coordinates: string; query: string }> = {
   Oslo: { area: "Oslo center", address: "Sentrum, Oslo", coordinates: "59.9139, 10.7522", query: "Sentrum Oslo" },
@@ -141,20 +142,17 @@ export default function ServiceProfileScreen() {
   const providerMessageUserId = provider?.ownerId ?? provider?.id ?? "";
   const openProviderMessage = () => {
     if (!provider) return;
-    router.push({ pathname: "/(tabs)/messages/chat", params: { userId: providerMessageUserId, userName: provider.businessName } });
+    openChat({ userId: providerMessageUserId, userName: provider.businessName });
   };
   const shareProvider = () => {
     if (!provider) return;
-    router.push({
-      pathname: "/(tabs)/messages/chat",
-      params: {
-        userId: shareTarget.id,
-        userName: shareTarget.name,
-        sharedServiceId: provider.id,
-        sharedServiceName: provider.businessName,
-        sharedServiceImage: provider.coverImage,
-        draftMessage: `Want to try ${provider.businessName} together?`,
-      },
+    openChat({
+      userId: shareTarget.id,
+      userName: shareTarget.name,
+      sharedServiceId: provider.id,
+      sharedServiceName: provider.businessName,
+      sharedServiceImage: provider.coverImage,
+      draftMessage: `Want to try ${provider.businessName} together?`,
     });
   };
   const toggleSaved = async () => {

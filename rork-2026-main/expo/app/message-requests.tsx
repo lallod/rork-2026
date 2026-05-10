@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Stack, router } from "expo-router";
+import { Stack } from "expo-router";
 import { Image } from "expo-image";
 import { Check, MessageCircle, Shield, X } from "lucide-react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -10,6 +10,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import { fetchLiveMessageRequests, updateLiveMessageRequest, type LiveMessageRequest } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { openChat } from "@/lib/routing/chat";
 
 const initialRequests = [
   {
@@ -155,7 +156,7 @@ export default function MessageRequestsScreen() {
                   onPress={async () => {
                     const updated = await removeRequest(request.id, "accept");
                     if (updated) {
-                      router.push({ pathname: "/(tabs)/messages/chat", params: { userId: request.userId, userName: request.name } });
+                      openChat({ userId: request.userId, userName: request.name });
                     }
                   }}
                 >

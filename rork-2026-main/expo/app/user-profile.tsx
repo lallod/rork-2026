@@ -28,6 +28,7 @@ import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPrefe
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
+import { openChat } from "@/lib/routing/chat";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
@@ -230,7 +231,7 @@ export default function UserProfileScreen() {
       return;
     }
 
-    router.push({ pathname: "/(tabs)/messages/chat", params: { userId: profile.id, userName: profile.name } });
+    openChat({ userId: profile.id, userName: profile.name });
   }, [isBlocked, profile]);
 
   const handleShareProfile = useCallback(() => {
@@ -242,7 +243,7 @@ export default function UserProfileScreen() {
     }
 
     setShowProfileOptions(false);
-    router.push({ pathname: "/(tabs)/messages/chat", params: { userId: profile.id, userName: profile.name, draftMessage: `Check out ${profile.name}'s profile.` } });
+    openChat({ userId: profile.id, userName: profile.name, draftMessage: `Check out ${profile.name}'s profile.` });
   }, [isBlocked, profile]);
 
   const handleDatingAction = useCallback(async (action: "pass" | "superlike" | "like") => {
