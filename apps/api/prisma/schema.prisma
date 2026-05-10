@@ -79,7 +79,18 @@ model UserSettings {
   city                String?
   country             String?
   notificationsOn     Boolean  @default(true)
+  notifications        Json     @default("{}")
   peopleDiscoveryOn   Boolean  @default(true)
+  profileVisibility   String   @default("everyone")
+  ageRange            String   @default("24-34")
+  distance            String   @default("50 km")
+  intent              String   @default("Serious")
+  region              String   @default("All")
+  verifiedOnly        Boolean  @default(false)
+  onlineOnly          Boolean  @default(false)
+  withPhotosOnly      Boolean  @default(true)
+  hiddenProfileIds    String[]
+  blockedProfileIds   String[]
   user                User     @relation(fields: [userId], references: [id])
 }
 

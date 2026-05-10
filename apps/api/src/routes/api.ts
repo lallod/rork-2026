@@ -48,6 +48,76 @@ function normalizeRole(role?: string | null) {
   return "member";
 }
 
+type ProfileVisibility = "everyone" | "premium" | "none";
+
+const defaultUserNotifications: Record<string, boolean> = {
+  Push: true,
+  Email: false,
+  Sounds: true,
+  "Read receipts": true,
+  "Online status": true
+};
+
+function normalizeProfileVisibility(value: unknown): ProfileVisibility {
+  if (value === "premium" || value === "none") {
+    return value;
+  }
+
+  return "everyone";
+}
+
+function normalizeNotifications(value: unknown): Record<string, boolean> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return { ...defaultUserNotifications };
+  }
+
+  const next = { ...defaultUserNotifications };
+  Object.entries(value as Record<string, unknown>).forEach(([key, enabled]) => {
+    next[key] = Boolean(enabled);
+  });
+  return next;
+}
+
+function dbSettingsToPreference(settings: {
+  userId: string;
+  preferredLanguage?: string | null;
+  city?: string | null;
+  notificationsOn?: boolean | null;
+  notifications?: unknown;
+  profileVisibility?: string | null;
+  ageRange?: string | null;
+  distance?: string | null;
+  intent?: string | null;
+  region?: string | null;
+  verifiedOnly?: boolean | null;
+  onlineOnly?: boolean | null;
+  withPhotosOnly?: boolean | null;
+  hiddenProfileIds?: string[] | null;
+  blockedProfileIds?: string[] | null;
+}) {
+  const notifications = normalizeNotifications(settings.notifications);
+  return {
+    userId: settings.userId,
+    language: settings.preferredLanguage ?? "English",
+    city: settings.city ?? "Oslo, Norway",
+    profileVisibility: normalizeProfileVisibility(settings.profileVisibility),
+    ageRange: settings.ageRange ?? "24-34",
+    distance: settings.distance ?? "50 km",
+    intent: settings.intent ?? "Serious",
+    region: settings.region ?? "All",
+    verifiedOnly: Boolean(settings.verifiedOnly),
+    onlineOnly: Boolean(settings.onlineOnly),
+    withPhotosOnly: settings.withPhotosOnly ?? true,
+    notifications: {
+      ...notifications,
+      Push: settings.notificationsOn ?? notifications.Push
+    },
+    hiddenProfileIds: settings.hiddenProfileIds ?? [],
+    blockedProfileIds: settings.blockedProfileIds ?? [],
+    updatedAt: nowIso()
+  };
+}
+
 function nextDbRole(role?: string | null) {
   const current = String(role ?? "MEMBER").toUpperCase();
   if (current === "MEMBER") return "BUSINESS";
@@ -83,6 +153,7 @@ function dbUserToSharedProfile(user: {
   settings?: {
     preferredLanguage?: string | null;
     secondaryLanguages?: string[] | null;
+    profileVisibility?: string | null;
   } | null;
 }) {
   const preferredLanguage = user.settings?.preferredLanguage ?? "english";
@@ -102,6 +173,7 @@ function dbUserToSharedProfile(user: {
     photos: user.profile?.photos ?? [],
     occupation: user.profile?.occupation ?? null,
     education: user.profile?.education ?? null,
+    profileVisibility: normalizeProfileVisibility(user.settings?.profileVisibility),
     verified: Boolean(user.profile?.isVerified)
   } as ReturnType<typeof getDemoStore>["profiles"][number];
 }
@@ -856,7 +928,20 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
           settings: {
             create: {
               preferredLanguage: "english",
-              secondaryLanguages: []
+              secondaryLanguages: [],
+              city: "Oslo, Norway",
+              notifications: defaultUserNotifications,
+              notificationsOn: true,
+              profileVisibility: "everyone",
+              ageRange: "24-34",
+              distance: "50 km",
+              intent: "Serious",
+              region: "All",
+              verifiedOnly: false,
+              onlineOnly: false,
+              withPhotosOnly: true,
+              hiddenProfileIds: [],
+              blockedProfileIds: []
             }
           }
         },
@@ -1597,10 +1682,36 @@ apiRouter.get("/settings/preferences", async (req: Request, res: Response) => {
 
   if (db) {
     try {
-      const user = await db.user.findUnique({ where: { id: userId }, select: { id: true } });
+      const user = await db.user.findUnique({
+        where: { id: userId },
+        include: { settings: true }
+      });
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
+
+      const settings = user.settings ?? await db.userSettings.create({
+        data: {
+          userId,
+          preferredLanguage: "English",
+          secondaryLanguages: [],
+          city: "Oslo, Norway",
+          notifications: defaultUserNotifications,
+          notificationsOn: true,
+          profileVisibility: "everyone",
+          ageRange: "24-34",
+          distance: "50 km",
+          intent: "Serious",
+          region: "All",
+          verifiedOnly: false,
+          onlineOnly: false,
+          withPhotosOnly: true,
+          hiddenProfileIds: [],
+          blockedProfileIds: []
+        }
+      });
+
+      return res.json({ data: dbSettingsToPreference(settings) });
     } catch (error) {
       console.warn("[database] Settings preference lookup failed", error instanceof Error ? error.message : error);
       return res.status(500).json({ message: "Could not load settings preferences" });
@@ -1625,23 +1736,67 @@ apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => 
         ? Boolean(req.body.notifications.Push)
         : undefined;
 
-      if (typeof req.body?.language === "string" || typeof req.body?.city === "string" || typeof notificationsOn === "boolean") {
-        await db.userSettings.upsert({
-          where: { userId },
-          create: {
-            userId,
-            preferredLanguage: typeof req.body?.language === "string" ? req.body.language : "english",
-            secondaryLanguages: [],
-            city: typeof req.body?.city === "string" ? req.body.city : undefined,
-            notificationsOn: typeof notificationsOn === "boolean" ? notificationsOn : true
-          },
-          update: {
-            preferredLanguage: typeof req.body?.language === "string" ? req.body.language : undefined,
-            city: typeof req.body?.city === "string" ? req.body.city : undefined,
-            notificationsOn
+      const existing = await db.userSettings.findUnique({ where: { userId } });
+      const existingNotifications = normalizeNotifications(existing?.notifications);
+      const nextNotifications = req.body?.notifications && typeof req.body.notifications === "object"
+        ? { ...existingNotifications, ...normalizeNotifications(req.body.notifications) }
+        : existingNotifications;
+      const hiddenProfileIds: string[] | undefined = Array.isArray(req.body?.hiddenProfileIds)
+        ? Array.from(new Set(req.body.hiddenProfileIds.filter((id: unknown): id is string => typeof id === "string")))
+        : undefined;
+      const blockedProfileIds: string[] | undefined = Array.isArray(req.body?.blockedProfileIds)
+        ? Array.from(new Set(req.body.blockedProfileIds.filter((id: unknown): id is string => typeof id === "string")))
+        : undefined;
+
+      const settings = await db.userSettings.upsert({
+        where: { userId },
+        create: {
+          userId,
+          preferredLanguage: typeof req.body?.language === "string" ? req.body.language : "English",
+          secondaryLanguages: [],
+          city: typeof req.body?.city === "string" ? req.body.city : "Oslo, Norway",
+          notificationsOn: typeof notificationsOn === "boolean" ? notificationsOn : nextNotifications.Push,
+          notifications: nextNotifications,
+          profileVisibility: normalizeProfileVisibility(req.body?.profileVisibility),
+          ageRange: typeof req.body?.ageRange === "string" ? req.body.ageRange : "24-34",
+          distance: typeof req.body?.distance === "string" ? req.body.distance : "50 km",
+          intent: typeof req.body?.intent === "string" ? req.body.intent : "Serious",
+          region: typeof req.body?.region === "string" ? req.body.region : "All",
+          verifiedOnly: typeof req.body?.verifiedOnly === "boolean" ? req.body.verifiedOnly : false,
+          onlineOnly: typeof req.body?.onlineOnly === "boolean" ? req.body.onlineOnly : false,
+          withPhotosOnly: typeof req.body?.withPhotosOnly === "boolean" ? req.body.withPhotosOnly : true,
+          hiddenProfileIds: hiddenProfileIds ?? [],
+          blockedProfileIds: blockedProfileIds ?? []
+        },
+        update: {
+          preferredLanguage: typeof req.body?.language === "string" ? req.body.language : undefined,
+          city: typeof req.body?.city === "string" ? req.body.city : undefined,
+          notificationsOn,
+          notifications: req.body?.notifications && typeof req.body.notifications === "object" ? nextNotifications : undefined,
+          profileVisibility: req.body?.profileVisibility === "everyone" || req.body?.profileVisibility === "premium" || req.body?.profileVisibility === "none" ? req.body.profileVisibility : undefined,
+          ageRange: typeof req.body?.ageRange === "string" ? req.body.ageRange : undefined,
+          distance: typeof req.body?.distance === "string" ? req.body.distance : undefined,
+          intent: typeof req.body?.intent === "string" ? req.body.intent : undefined,
+          region: typeof req.body?.region === "string" ? req.body.region : undefined,
+          verifiedOnly: typeof req.body?.verifiedOnly === "boolean" ? req.body.verifiedOnly : undefined,
+          onlineOnly: typeof req.body?.onlineOnly === "boolean" ? req.body.onlineOnly : undefined,
+          withPhotosOnly: typeof req.body?.withPhotosOnly === "boolean" ? req.body.withPhotosOnly : undefined,
+          hiddenProfileIds,
+          blockedProfileIds
+        }
+      });
+
+      if (settings.profileVisibility === "everyone" || settings.profileVisibility === "premium" || settings.profileVisibility === "none") {
+        mutateDemoStore((store) => {
+          const profile = store.profiles.find((item) => item.id === userId);
+          if (profile) {
+            profile.profileVisibility = normalizeProfileVisibility(settings.profileVisibility);
           }
+          return profile;
         });
       }
+
+      return res.json({ data: dbSettingsToPreference(settings) });
     } catch (error) {
       console.warn("[database] Settings preference update failed", error instanceof Error ? error.message : error);
       return res.status(500).json({ message: "Could not update settings preferences" });
