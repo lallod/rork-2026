@@ -1455,6 +1455,10 @@ function getOrCreateUserPreference(userId: string) {
       ageRange: "24-34",
       distance: "50 km",
       intent: "Serious",
+      region: "All",
+      verifiedOnly: false,
+      onlineOnly: false,
+      withPhotosOnly: true,
       notifications: {
         ...defaultNotifications
       },
@@ -1535,6 +1539,10 @@ apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => 
         ageRange: "24-34",
         distance: "50 km",
         intent: "Serious",
+        region: "All",
+        verifiedOnly: false,
+        onlineOnly: false,
+        withPhotosOnly: true,
         notifications: {
           Push: true,
           Email: false,
@@ -1561,6 +1569,10 @@ apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => 
     if (typeof req.body?.ageRange === "string") preference.ageRange = req.body.ageRange;
     if (typeof req.body?.distance === "string") preference.distance = req.body.distance;
     if (typeof req.body?.intent === "string") preference.intent = req.body.intent;
+    if (typeof req.body?.region === "string") preference.region = req.body.region;
+    if (typeof req.body?.verifiedOnly === "boolean") preference.verifiedOnly = req.body.verifiedOnly;
+    if (typeof req.body?.onlineOnly === "boolean") preference.onlineOnly = req.body.onlineOnly;
+    if (typeof req.body?.withPhotosOnly === "boolean") preference.withPhotosOnly = req.body.withPhotosOnly;
     if (req.body?.notifications && typeof req.body.notifications === "object") {
       preference.notifications = { "Online status": true, ...preference.notifications, ...req.body.notifications };
     }

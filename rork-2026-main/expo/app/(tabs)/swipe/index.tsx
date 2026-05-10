@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import {
   View, Text, StyleSheet, TouchableOpacity, Animated, PanResponder, Dimensions, Platform,
 } from "react-native";
@@ -6,13 +6,18 @@ import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
+import { useQuery } from "@tanstack/react-query";
 import { X, Heart, Star, RotateCcw, Zap, SlidersHorizontal, Crown } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile } from "@/mocks/users";
+import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import SwipeCard from "@/components/SwipeCard";
 import MatchOverlay from "@/components/MatchOverlay";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import { fetchLiveUserPreferences, LiveUserPreference } from "@/lib/api/settings";
+import { queryKeys } from "@/lib/api/queryKeys";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
@@ -20,6 +25,84 @@ const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
 const SWIPE_THRESHOLD = MOBILE_STAGE_WIDTH * 0.25;
 
 const DAILY_LIMITS = { likes: { used: 7, max: 10 }, superlikes: { used: 1, max: 3 }, boosts: { used: 0, max: 1 } };
+const DEFAULT_FILTERS: Pick<LiveUserPreference, "ageRange" | "distance" | "region" | "verifiedOnly" | "onlineOnly" | "withPhotosOnly" | "hiddenProfileIds" | "blockedProfileIds"> = {
+  ageRange: "24-34",
+  distance: "50 km",
+  region: "All",
+  verifiedOnly: false,
+  onlineOnly: false,
+  withPhotosOnly: true,
+  hiddenProfileIds: [],
+  blockedProfileIds: [],
+};
+
+function parseDistance(distance: string) {
+  const normalized = distance.replace(",", "");
+  const match = normalized.match(/\d+/);
+  return match ? Number(match[0]) : null;
+}
+
+function matchesAgeRange(age: number, range?: string) {
+  if (!range) {
+    return true;
+  }
+
+  if (range.endsWith("+")) {
+    const minAge = Number(range.replace("+", ""));
+    return Number.isFinite(minAge) ? age >= minAge : true;
+  }
+
+  const [minAge, maxAge] = range.split("-").map((part) => Number(part.trim()));
+  if (!Number.isFinite(minAge) || !Number.isFinite(maxAge)) {
+    return true;
+  }
+
+  return age >= minAge && age <= maxAge;
+}
+
+function matchesDistance(distance: string, selectedDistance?: string) {
+  if (!selectedDistance || selectedDistance === "Worldwide" || selectedDistance === "Anywhere") {
+    return true;
+  }
+
+  const profileDistance = parseDistance(distance);
+  const maxDistance = parseDistance(selectedDistance);
+  if (profileDistance === null || maxDistance === null) {
+    return true;
+  }
+
+  return profileDistance <= maxDistance;
+}
+
+function matchesRegion(profile: UserProfile, region?: string) {
+  if (!region || region === "All") {
+    return true;
+  }
+
+  if (region === "Diaspora") {
+    const locationText = `${profile.location} ${profile.hometown ?? ""}`.toLowerCase();
+    return !["erbil", "sulaymaniyah", "duhok", "kirkuk"].some((city) => locationText.includes(city));
+  }
+
+  const searchable = `${profile.region} ${profile.hometown ?? ""} ${profile.location}`.toLowerCase();
+  return searchable.includes(region.toLowerCase());
+}
+
+function filterProfiles(profiles: UserProfile[], preferences: Partial<LiveUserPreference>) {
+  const hidden = new Set(preferences.hiddenProfileIds ?? []);
+  const blocked = new Set(preferences.blockedProfileIds ?? []);
+
+  return profiles.filter((profile) => {
+    if (hidden.has(profile.id) || blocked.has(profile.id)) return false;
+    if (!matchesAgeRange(profile.age, preferences.ageRange)) return false;
+    if (!matchesDistance(profile.distance, preferences.distance)) return false;
+    if (!matchesRegion(profile, preferences.region)) return false;
+    if (preferences.verifiedOnly && !profile.verified) return false;
+    if (preferences.onlineOnly && !profile.online) return false;
+    if ((preferences.withPhotosOnly ?? true) && profile.photos.length === 0 && !profile.avatar) return false;
+    return true;
+  });
+}
 
 function AnimatedActionButton({ onPress, style, children, large = false }: { onPress: () => void; style: object; children: React.ReactNode; large?: boolean }) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
@@ -48,7 +131,31 @@ export default function SwipeScreen() {
   const position = useRef(new Animated.ValueXY()).current;
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const { profiles: mockProfiles } = useAppData();
+  const { dataSourceMode } = useAppAccess();
+  const { currentUser, profiles: mockProfiles } = useAppData();
+  const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
+
+  const preferencesQuery = useQuery({
+    queryKey: queryKeys.settings.preferences(liveCurrentUserId),
+    queryFn: () => fetchLiveUserPreferences(liveCurrentUserId),
+    enabled: isLiveMode,
+  });
+
+  const activeFilters = useMemo(() => ({
+    ...DEFAULT_FILTERS,
+    ...(preferencesQuery.data ?? {}),
+  }), [preferencesQuery.data]);
+
+  const filteredProfiles = useMemo(
+    () => filterProfiles(mockProfiles, activeFilters),
+    [activeFilters, mockProfiles],
+  );
+
+  useEffect(() => {
+    setCurrentIndex(0);
+    position.setValue({ x: 0, y: 0 });
+  }, [activeFilters.ageRange, activeFilters.blockedProfileIds, activeFilters.distance, activeFilters.hiddenProfileIds, activeFilters.onlineOnly, activeFilters.region, activeFilters.verifiedOnly, activeFilters.withPhotosOnly, position]);
 
   const rotate = position.x.interpolate({ inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH], outputRange: ["-10deg", "0deg", "10deg"], extrapolate: "clamp" });
   const likeOpacity = position.x.interpolate({ inputRange: [0, SCREEN_WIDTH * 0.15], outputRange: [0, 1], extrapolate: "clamp" });
@@ -59,7 +166,7 @@ export default function SwipeScreen() {
   const swipeCard = useCallback((direction: "left" | "right" | "up") => {
     const exitDistance = MOBILE_STAGE_WIDTH * 1.5;
     const toValue = direction === "left" ? { x: -exitDistance, y: 0 } : direction === "right" ? { x: exitDistance, y: 0 } : { x: 0, y: -exitDistance };
-    const currentProfile = mockProfiles[currentIndex];
+    const currentProfile = filteredProfiles[currentIndex];
     Animated.spring(position, { toValue, useNativeDriver: USE_NATIVE_DRIVER, speed: 20, bounciness: 0 }).start(() => {
       setCurrentIndex((prev) => prev + 1);
       position.setValue({ x: 0, y: 0 });
@@ -69,7 +176,7 @@ export default function SwipeScreen() {
         setShowMatch(true);
       }
     });
-  }, [position, currentIndex, mockProfiles]);
+  }, [position, currentIndex, filteredProfiles]);
 
   const panResponder = useRef(
     PanResponder.create({
@@ -90,9 +197,9 @@ export default function SwipeScreen() {
     else if (action === "superlike") swipeCard("up");
   }, [swipeCard]);
 
-  const currentProfile = mockProfiles[currentIndex];
-  const nextProfile = mockProfiles[currentIndex + 1];
-  const hasProfiles = currentIndex < mockProfiles.length;
+  const currentProfile = filteredProfiles[currentIndex];
+  const nextProfile = filteredProfiles[currentIndex + 1];
+  const hasProfiles = currentIndex < filteredProfiles.length;
 
   const headerContent = (
     <>
@@ -129,8 +236,8 @@ export default function SwipeScreen() {
         {!hasProfiles ? (
           <View style={styles.emptyState}>
             <View style={[styles.emptyIconWrap, { backgroundColor: colors.accent + "14" }]}><Heart size={36} color={colors.accent} /></View>
-            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No more profiles</Text>
-            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Try expanding your search radius or adjusting filters</Text>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No profiles match</Text>
+            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Try expanding your age, region, distance, or online filters</Text>
             <TouchableOpacity style={[styles.adjustButton, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/swipe-filters")}>
               <SlidersHorizontal size={16} color={colors.primaryButtonText} /><Text style={[styles.adjustButtonText, { color: colors.primaryButtonText }]}>Adjust Filters</Text>
             </TouchableOpacity>

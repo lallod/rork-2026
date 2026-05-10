@@ -8,6 +8,10 @@ export interface LiveUserPreference {
   ageRange: string;
   distance: string;
   intent: string;
+  region?: string;
+  verifiedOnly?: boolean;
+  onlineOnly?: boolean;
+  withPhotosOnly?: boolean;
   notifications: Record<string, boolean>;
   hiddenProfileIds?: string[];
   blockedProfileIds?: string[];

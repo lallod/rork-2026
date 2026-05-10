@@ -1,26 +1,108 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch } from "react-native";
 import { Stack, router } from "expo-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MapPin, Calendar, Heart, Globe, Sparkles, Crown } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import { fetchLiveUserPreferences, LiveUserPreference, updateLiveUserPreferences } from "@/lib/api/settings";
+import { queryKeys } from "@/lib/api/queryKeys";
+import { toLiveUserId } from "@/lib/api/userIds";
 
-const AGE_RANGES = ["18-24", "25-30", "31-35", "36-40", "40+"];
-const DISTANCE_OPTIONS = ["5 km", "15 km", "30 km", "50 km", "100 km", "Anywhere"];
+const AGE_RANGES = ["18-24", "24-34", "35-45", "45+"];
+const DISTANCE_OPTIONS = ["10 km", "25 km", "50 km", "Worldwide"];
 const REGIONS = ["All", "Erbil", "Sulaymaniyah", "Duhok", "Kirkuk", "Diaspora"];
 
 export default function SwipeFiltersScreen() {
   const { colors } = useTheme();
-  const [selectedAge, setSelectedAge] = useState("25-30");
+  const { dataSourceMode } = useAppAccess();
+  const { currentUser } = useAppData();
+  const queryClient = useQueryClient();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const isLiveMode = dataSourceMode === "live";
+  const [selectedAge, setSelectedAge] = useState("24-34");
   const [selectedDistance, setSelectedDistance] = useState("50 km");
   const [selectedRegion, setSelectedRegion] = useState("All");
   const [showVerifiedOnly, setShowVerifiedOnly] = useState(false);
   const [showOnlineOnly, setShowOnlineOnly] = useState(false);
   const [showWithPhotosOnly, setShowWithPhotosOnly] = useState(true);
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
 
-  const handleApply = useCallback(() => { router.back(); }, []);
-  const handleReset = useCallback(() => { setSelectedAge("25-30"); setSelectedDistance("50 km"); setSelectedRegion("All"); setShowVerifiedOnly(false); setShowOnlineOnly(false); setShowWithPhotosOnly(true); }, []);
+  const preferencesQuery = useQuery({
+    queryKey: queryKeys.settings.preferences(liveCurrentUserId),
+    queryFn: () => fetchLiveUserPreferences(liveCurrentUserId),
+    enabled: isLiveMode,
+  });
+
+  const preferencesMutation = useMutation({
+    mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
+    onSuccess: (preferences) => {
+      queryClient.setQueryData(queryKeys.settings.preferences(liveCurrentUserId), preferences);
+      setSaveNotice("Filters saved");
+      router.replace("/swipe");
+    },
+    onError: () => {
+      setSaveNotice("Could not save filters");
+    },
+  });
+
+  useEffect(() => {
+    const preferences = preferencesQuery.data;
+    if (!preferences) {
+      return;
+    }
+
+    setSelectedAge(AGE_RANGES.includes(preferences.ageRange) ? preferences.ageRange : "24-34");
+    setSelectedDistance(DISTANCE_OPTIONS.includes(preferences.distance) ? preferences.distance : "50 km");
+    setSelectedRegion(REGIONS.includes(preferences.region ?? "All") ? preferences.region ?? "All" : "All");
+    setShowVerifiedOnly(Boolean(preferences.verifiedOnly));
+    setShowOnlineOnly(Boolean(preferences.onlineOnly));
+    setShowWithPhotosOnly(preferences.withPhotosOnly ?? true);
+  }, [preferencesQuery.data]);
+
+  const buildPreferences = useCallback((): Partial<LiveUserPreference> => ({
+    ageRange: selectedAge,
+    distance: selectedDistance,
+    region: selectedRegion,
+    verifiedOnly: showVerifiedOnly,
+    onlineOnly: showOnlineOnly,
+    withPhotosOnly: showWithPhotosOnly,
+  }), [selectedAge, selectedDistance, selectedRegion, showVerifiedOnly, showOnlineOnly, showWithPhotosOnly]);
+
+  const handleApply = useCallback(() => {
+    const nextPreferences = buildPreferences();
+    if (isLiveMode) {
+      preferencesMutation.mutate(nextPreferences);
+      return;
+    }
+
+    queryClient.setQueryData(queryKeys.settings.preferences(liveCurrentUserId), (previous: LiveUserPreference | undefined) => ({
+      userId: liveCurrentUserId,
+      language: previous?.language ?? "English",
+      city: previous?.city ?? "Oslo, Norway",
+      profileVisibility: previous?.profileVisibility ?? "everyone",
+      intent: previous?.intent ?? "Serious",
+      notifications: previous?.notifications ?? {},
+      updatedAt: new Date().toISOString(),
+      ...previous,
+      ...nextPreferences,
+    }));
+    setSaveNotice("Filters saved locally");
+    router.replace("/swipe");
+  }, [buildPreferences, isLiveMode, liveCurrentUserId, preferencesMutation, queryClient]);
+
+  const handleReset = useCallback(() => {
+    setSelectedAge("24-34");
+    setSelectedDistance("50 km");
+    setSelectedRegion("All");
+    setShowVerifiedOnly(false);
+    setShowOnlineOnly(false);
+    setShowWithPhotosOnly(true);
+    setSaveNotice(null);
+  }, []);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -41,7 +123,7 @@ export default function SwipeFiltersScreen() {
             <View style={styles.sectionHeader}><section.icon size={16} color={section.iconColor} /><Text style={[styles.sectionTitle, { color: colors.foreground }]}>{section.title}</Text></View>
             <View style={styles.chipRow}>
               {section.options.map((opt) => (
-                <TouchableOpacity key={opt} style={[styles.chip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, section.selected === opt && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }]} onPress={() => section.setter(opt)} activeOpacity={0.7}>
+                <TouchableOpacity key={opt} testID={`swipe-filter-${section.title.toLowerCase().replace(/\s+/g, "-")}-${opt.toLowerCase().replace(/\s+/g, "-")}`} style={[styles.chip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, section.selected === opt && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }]} onPress={() => section.setter(opt)} activeOpacity={0.7}>
                   <Text style={[styles.chipText, { color: colors.mutedForeground }, section.selected === opt && { color: colors.primary }]}>{opt}</Text>
                 </TouchableOpacity>
               ))}
@@ -51,9 +133,9 @@ export default function SwipeFiltersScreen() {
 
         <View style={[styles.toggleSection, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           {[
-            { label: "Verified Only", desc: "Show only verified profiles", icon: <Sparkles size={16} color={colors.info} />, value: showVerifiedOnly, setter: setShowVerifiedOnly },
-            { label: "Online Now", desc: "Show only people who are online", icon: <View style={[styles.onlineDot, { backgroundColor: colors.onlineGreen }]} />, value: showOnlineOnly, setter: setShowOnlineOnly },
-            { label: "With Photos Only", desc: "Profiles with at least one photo", icon: <Heart size={16} color={colors.primary} />, value: showWithPhotosOnly, setter: setShowWithPhotosOnly },
+            { label: "Verified Only", desc: "Show only verified profiles", testID: "swipe-filter-verified-only", icon: <Sparkles size={16} color={colors.info} />, value: showVerifiedOnly, setter: setShowVerifiedOnly },
+            { label: "Online Now", desc: "Show only people who are online", testID: "swipe-filter-online-only", icon: <View style={[styles.onlineDot, { backgroundColor: colors.onlineGreen }]} />, value: showOnlineOnly, setter: setShowOnlineOnly },
+            { label: "With Photos Only", desc: "Profiles with at least one photo", testID: "swipe-filter-with-photos-only", icon: <Heart size={16} color={colors.primary} />, value: showWithPhotosOnly, setter: setShowWithPhotosOnly },
           ].map((toggle, idx, arr) => (
             <View key={toggle.label}>
               <View style={styles.toggleRow}>
@@ -61,7 +143,7 @@ export default function SwipeFiltersScreen() {
                   {toggle.icon}
                   <View><Text style={[styles.toggleLabel, { color: colors.foreground }]}>{toggle.label}</Text><Text style={[styles.toggleDesc, { color: colors.mutedForeground }]}>{toggle.desc}</Text></View>
                 </View>
-                <Switch value={toggle.value} onValueChange={toggle.setter} trackColor={{ false: colors.border, true: colors.primary }} thumbColor={colors.isDark ? colors.foreground : "#FFFFFF"} />
+                <Switch testID={toggle.testID} accessibilityLabel={toggle.label} value={toggle.value} onValueChange={toggle.setter} trackColor={{ false: colors.border, true: colors.primary }} thumbColor={colors.isDark ? colors.foreground : "#FFFFFF"} />
               </View>
               {idx < arr.length - 1 && <View style={[styles.toggleDivider, { backgroundColor: colors.border }]} />}
             </View>
@@ -73,11 +155,13 @@ export default function SwipeFiltersScreen() {
           <View style={styles.premiumInfo}><Text style={[styles.premiumTitle, { color: colors.warning }]}>Advanced Filters</Text><Text style={[styles.premiumDesc, { color: colors.mutedForeground }]}>Education, height, religion, and more</Text></View>
           <TouchableOpacity style={[styles.premiumBtn, { backgroundColor: colors.warning }]} activeOpacity={0.7} onPress={() => router.push("/premium")}><Text style={[styles.premiumBtnText, { color: colors.background }]}>Upgrade</Text></TouchableOpacity>
         </View>
+
+        {saveNotice ? <Text style={[styles.saveNotice, { color: colors.mutedForeground }]}>{saveNotice}</Text> : null}
       </ScrollView>
 
       <View style={[styles.footer, { backgroundColor: colors.secondary, borderTopColor: colors.border }]}>
-        <TouchableOpacity style={[styles.applyBtn, { backgroundColor: colors.primary }]} onPress={handleApply} activeOpacity={0.7}>
-          <Text style={[styles.applyBtnText, { color: colors.primaryButtonText }]}>Apply Filters</Text>
+        <TouchableOpacity testID="swipe-filters-apply" style={[styles.applyBtn, { backgroundColor: colors.primary }, preferencesMutation.isPending && { opacity: 0.65 }]} onPress={handleApply} activeOpacity={0.7} disabled={preferencesMutation.isPending}>
+          <Text style={[styles.applyBtnText, { color: colors.primaryButtonText }]}>{preferencesMutation.isPending ? "Saving..." : "Apply Filters"}</Text>
         </TouchableOpacity>
       </View>
       <AppBottomNav active="dating" />
@@ -107,6 +191,7 @@ const styles = StyleSheet.create({
   premiumDesc: { fontSize: 11, marginTop: 2 },
   premiumBtn: { borderRadius: 16, paddingHorizontal: 16, paddingVertical: 8 },
   premiumBtnText: { fontSize: 12, fontWeight: "700" as const },
+  saveNotice: { fontSize: 12, textAlign: "center", marginTop: 14 },
   footer: { position: "absolute", bottom: 70, left: 0, right: 0, borderTopWidth: StyleSheet.hairlineWidth, padding: 16, paddingBottom: 14 },
   applyBtn: { borderRadius: 28, paddingVertical: 16, alignItems: "center" },
   applyBtnText: { fontSize: 16, fontWeight: "700" as const },
