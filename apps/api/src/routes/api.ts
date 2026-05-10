@@ -955,12 +955,16 @@ apiRouter.get("/current-user", async (req: Request, res: Response) => {
 apiRouter.patch("/current-user", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   if (authUser) {
-    const updated = await withDatabase(async (db) => {
+    const db = getPrisma();
+    if (!db) {
+      return res.status(503).json({ message: "Database is not configured for authenticated profile updates" });
+    }
+
+    try {
       const location = typeof req.body?.location === "string"
         ? req.body.location.split(",").map((part: string) => part.trim())
         : [];
       const avatarUrl = typeof req.body?.avatar === "string" ? req.body.avatar : undefined;
-
       const user = await db.user.update({
         where: { id: authUser.userId },
         data: {
@@ -985,11 +989,16 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
         },
         include: { profile: true, settings: true }
       });
-      return dbUserToSharedProfile(user);
-    });
 
-    if (updated) {
+      const updated = dbUserToSharedProfile(user);
       return res.json({ user: toRorkProfile(updated, 0) });
+    } catch (error) {
+      const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
+      if (code === "P2025") {
+        return res.status(404).json({ message: "User not found" });
+      }
+      console.warn("[database] Current user update failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not update current user" });
     }
   }
 
