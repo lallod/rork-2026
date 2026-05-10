@@ -7,13 +7,15 @@ type SwipeCardProps = {
   origin: string;
   bio: string;
   badges: string[];
+  onPass?: () => void;
+  onLike?: () => void;
 };
 
-export function SwipeCard({ name, age, city, origin, bio, badges }: SwipeCardProps) {
+export function SwipeCard({ name, age, city, origin, bio, badges, onPass, onLike }: SwipeCardProps) {
   return (
     <View style={styles.card}>
       <Text style={styles.name}>{name}, {age}</Text>
-      <Text style={styles.location}>{city} · {origin}</Text>
+      <Text style={styles.location}>{city} - {origin}</Text>
       <Text style={styles.bio}>{bio}</Text>
       <View style={styles.badges}>
         {badges.map((badge) => (
@@ -23,10 +25,22 @@ export function SwipeCard({ name, age, city, origin, bio, badges }: SwipeCardPro
         ))}
       </View>
       <View style={styles.actions}>
-        <Pressable style={styles.secondaryButton}>
+        <Pressable
+          accessibilityLabel={`Pass on ${name}`}
+          disabled={!onPass}
+          onPress={onPass}
+          style={[styles.secondaryButton, !onPass && styles.disabledButton]}
+          testID="swipe-card-pass"
+        >
           <Text style={styles.secondaryLabel}>Pass</Text>
         </Pressable>
-        <Pressable style={styles.primaryButton}>
+        <Pressable
+          accessibilityLabel={`Like ${name}`}
+          disabled={!onLike}
+          onPress={onLike}
+          style={[styles.primaryButton, !onLike && styles.disabledButton]}
+          testID="swipe-card-like"
+        >
           <Text style={styles.primaryLabel}>Like</Text>
         </Pressable>
       </View>
@@ -90,6 +104,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "#B95B3C"
+  },
+  disabledButton: {
+    opacity: 0.45
   },
   secondaryLabel: {
     color: "#20313D",
