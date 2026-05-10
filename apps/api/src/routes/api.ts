@@ -1803,7 +1803,13 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
         db.profileFollow.deleteMany({ where: { OR: [{ followerId: { in: testUserIds } }, { followingId: { in: testUserIds } }] } }),
         db.notification.deleteMany({ where: { userId: { in: testUserIds } } }),
         db.report.deleteMany({ where: { reporterId: { in: testUserIds } } }),
-        db.savedItem.deleteMany({ where: { userId: { in: testUserIds } } }),
+        db.savedItem.deleteMany({ where: { OR: [
+          { userId: { in: testUserIds } },
+          { entityType: "POST", entityId: { in: testPosts.map((post) => post.id) } },
+          { entityType: "QUESTION", entityId: { in: testQuestions.map((question) => question.id) } },
+          { entityType: "SERVICE", entityId: { in: testServices.map((service) => service.id) } },
+          { entityType: "EVENT", entityId: { in: testEvents.map((event) => event.id) } }
+        ] } }),
         db.eventAttendee.deleteMany({ where: { OR: [{ userId: { in: testUserIds } }, { eventId: { in: testEvents.map((event) => event.id) } }] } }),
         db.post.deleteMany({ where: { authorId: { in: testUserIds } } }),
         db.answer.deleteMany({ where: { OR: [{ authorId: { in: testUserIds } }, { questionId: { in: testQuestions.map((question) => question.id) } }] } }),
@@ -1850,7 +1856,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       select: { id: true }
     });
     const eventIdsByContent = eventsByContent.map((event) => event.id);
-    const [postLikes, postComments, answers, eventAttendees, serviceReviews] = await Promise.all([
+    const [postLikes, postComments, answers, eventAttendees, serviceReviews, savedItems] = await Promise.all([
       db.postLike.deleteMany({ where: { postId: { in: postIdsByContent } } }),
       db.postComment.deleteMany({
         where: {
@@ -1874,6 +1880,16 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
           OR: [
             ...testTextPatterns.map((pattern) => ({ body: { contains: pattern } })),
             { serviceId: { in: serviceIdsByContent } }
+          ]
+        }
+      }),
+      db.savedItem.deleteMany({
+        where: {
+          OR: [
+            { entityType: "POST", entityId: { in: postIdsByContent } },
+            { entityType: "QUESTION", entityId: { in: questionIdsByContent } },
+            { entityType: "SERVICE", entityId: { in: serviceIdsByContent } },
+            { entityType: "EVENT", entityId: { in: eventIdsByContent } }
           ]
         }
       })
@@ -1932,6 +1948,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       notifications: notifications.count,
       reports: reports.count,
       serviceReviews: serviceReviews.count,
+      savedItems: savedItems.count,
       services: services.count,
       messages: messages.count,
       messageRequests: messageRequests.count,
@@ -4072,21 +4089,25 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
       orderBy: { createdAt: "desc" }
     });
 
-    return Promise.all(items.map(async (item) => {
+    const itemsWithPreviews = await Promise.all(items.map(async (item) => {
       const entityType = item.entityType.toLowerCase();
       let preview = {};
 
       if (item.entityType === "POST") {
         const post = await db.post.findUnique({ where: { id: item.entityId }, select: { caption: true } });
+        if (!post) return null;
         preview = { entityTitle: post?.caption ?? "Post", entityMeta: "Post", route: "/search" };
       } else if (item.entityType === "QUESTION") {
         const question = await db.question.findUnique({ where: { id: item.entityId }, select: { title: true } });
+        if (!question) return null;
         preview = { entityTitle: question?.title ?? "Question", entityMeta: "Question", route: "/search" };
       } else if (item.entityType === "SERVICE") {
         const service = await db.service.findUnique({ where: { id: item.entityId }, select: { name: true } });
+        if (!service) return null;
         preview = { entityTitle: service?.name ?? "Service", entityMeta: "Service", route: "/service-profile" };
       } else if (item.entityType === "EVENT") {
         const event = await db.event.findUnique({ where: { id: item.entityId }, select: { title: true } });
+        if (!event) return null;
         preview = { entityTitle: event?.title ?? "Event", entityMeta: "Event", route: "/event-detail" };
       }
 
@@ -4096,6 +4117,16 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
         ...preview
       };
     }));
+
+    const orphanIds = itemsWithPreviews
+      .map((item, index) => item ? null : items[index]?.id)
+      .filter((id): id is string => Boolean(id));
+
+    if (orphanIds.length > 0) {
+      await db.savedItem.deleteMany({ where: { id: { in: orphanIds } } });
+    }
+
+    return itemsWithPreviews.filter((item): item is NonNullable<typeof item> => Boolean(item));
   });
 
   if (dbSaved) {
@@ -4105,6 +4136,7 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
   return res.json({
     data: getDemoStore().savedItems
       .filter((item) => item.userId === userId)
+      .filter((item) => demoEntityExists(item.entityType, item.entityId))
       .map((item) => ({
         ...item,
         ...resolveEntityPreview(item.entityType, item.entityId)

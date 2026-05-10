@@ -86,7 +86,21 @@ const getProfileLookupIds = (userId?: string) => {
   return [userId, normalizedNumericId, prefixedId].filter(Boolean) as string[];
 };
 
-function DatingActionButton({ onPress, style, children, large = false }: { onPress: () => void; style: object; children: React.ReactNode; large?: boolean }) {
+function DatingActionButton({
+  onPress,
+  style,
+  children,
+  large = false,
+  testID,
+  accessibilityLabel,
+}: {
+  onPress: () => void;
+  style: object;
+  children: React.ReactNode;
+  large?: boolean;
+  testID?: string;
+  accessibilityLabel?: string;
+}) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const handlePress = useCallback(() => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -99,7 +113,7 @@ function DatingActionButton({ onPress, style, children, large = false }: { onPre
 
   return (
     <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-      <TouchableOpacity style={[large ? datingStyles.actionLarge : datingStyles.actionSmall, style]} onPress={handlePress} activeOpacity={0.7}>
+      <TouchableOpacity testID={testID} accessibilityLabel={accessibilityLabel} style={[large ? datingStyles.actionLarge : datingStyles.actionSmall, style]} onPress={handlePress} activeOpacity={0.7}>
         {children}
       </TouchableOpacity>
     </Animated.View>
@@ -235,6 +249,10 @@ export default function UserProfileScreen() {
     if (!canUseSwipeActions) {
       return;
     }
+    if (isBlocked && action !== "pass") {
+      setActionNotice(action === "like" ? "Unblock this user before liking" : "Unblock this user before sending a Super Like");
+      return;
+    }
     void Haptics.impactAsync(
       action === "like" ? Haptics.ImpactFeedbackStyle.Medium :
       action === "superlike" ? Haptics.ImpactFeedbackStyle.Heavy :
@@ -253,7 +271,7 @@ export default function UserProfileScreen() {
     setTimeout(() => {
       router.back();
     }, 300);
-  }, [canUseSwipeActions, dataSourceMode, liveCurrentUserId, profile]);
+  }, [canUseSwipeActions, dataSourceMode, isBlocked, liveCurrentUserId, profile]);
 
   const syncProfileListPreference = useCallback((key: "hiddenProfileIds" | "blockedProfileIds", nextEnabled: boolean) => {
     if (!profile) return;
@@ -624,20 +642,26 @@ export default function UserProfileScreen() {
               </DatingActionButton>
               <DatingActionButton
                 onPress={() => handleDatingAction("superlike")}
-                style={[datingStyles.superlikeBtn, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}
+                style={[datingStyles.superlikeBtn, { backgroundColor: colors.card, shadowColor: colors.shadowColor }, isBlocked && styles.disabledProfileAction]}
+                testID="user-profile-swipe-superlike"
+                accessibilityLabel="Super Like profile"
               >
                 <Star size={22} color={colors.gold} />
               </DatingActionButton>
               <DatingActionButton
                 onPress={() => handleDatingAction("like")}
-                style={[datingStyles.likeBtn, { backgroundColor: colors.primary, shadowColor: colors.primary }]}
+                style={[datingStyles.likeBtn, { backgroundColor: colors.primary, shadowColor: colors.primary }, isBlocked && styles.disabledProfileAction]}
+                testID="user-profile-swipe-like"
+                accessibilityLabel="Like profile"
                 large
               >
                 <Heart size={28} color="#FFFFFF" fill="#FFFFFF" />
               </DatingActionButton>
               <DatingActionButton
-                onPress={() => router.push({ pathname: "/(tabs)/messages/chat", params: { userId: profile.id, userName: profile.name } })}
-                style={[datingStyles.msgBtn, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}
+                onPress={handleMessageProfile}
+                style={[datingStyles.msgBtn, { backgroundColor: colors.card, shadowColor: colors.shadowColor }, isBlocked && styles.disabledProfileAction]}
+                testID="user-profile-swipe-message"
+                accessibilityLabel="Message profile"
               >
                 <Send size={20} color={colors.accent} />
               </DatingActionButton>
@@ -652,20 +676,26 @@ export default function UserProfileScreen() {
               </DatingActionButton>
               <DatingActionButton
                 onPress={() => handleDatingAction("superlike")}
-                style={[datingStyles.superlikeBtn, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}
+                style={[datingStyles.superlikeBtn, { backgroundColor: colors.card, shadowColor: colors.shadowColor }, isBlocked && styles.disabledProfileAction]}
+                testID="user-profile-swipe-superlike"
+                accessibilityLabel="Super Like profile"
               >
                 <Star size={22} color={colors.gold} />
               </DatingActionButton>
               <DatingActionButton
                 onPress={() => handleDatingAction("like")}
-                style={[datingStyles.likeBtn, { backgroundColor: colors.primary, shadowColor: colors.primary }]}
+                style={[datingStyles.likeBtn, { backgroundColor: colors.primary, shadowColor: colors.primary }, isBlocked && styles.disabledProfileAction]}
+                testID="user-profile-swipe-like"
+                accessibilityLabel="Like profile"
                 large
               >
                 <Heart size={28} color="#FFFFFF" fill="#FFFFFF" />
               </DatingActionButton>
               <DatingActionButton
-                onPress={() => router.push({ pathname: "/(tabs)/messages/chat", params: { userId: profile.id, userName: profile.name } })}
-                style={[datingStyles.msgBtn, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}
+                onPress={handleMessageProfile}
+                style={[datingStyles.msgBtn, { backgroundColor: colors.card, shadowColor: colors.shadowColor }, isBlocked && styles.disabledProfileAction]}
+                testID="user-profile-swipe-message"
+                accessibilityLabel="Message profile"
               >
                 <Send size={20} color={colors.accent} />
               </DatingActionButton>
