@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   Animated,
+  Platform,
 } from "react-native";
 import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
@@ -51,6 +52,7 @@ const CLEAN_REACTION_EMOJIS = REACTION_EMOJIS.map((reaction) => ({
     thoughtful: "\uD83E\uDD14",
   } as Record<string, string>)[reaction.type] ?? reaction.emoji,
 }));
+const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
 export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) {
   const { colors } = useTheme();
@@ -71,16 +73,16 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
   useEffect(() => {
     const delay = Math.min(index * 80, 400);
     Animated.parallel([
-      Animated.timing(entranceAnim, { toValue: 1, duration: 350, delay, useNativeDriver: true }),
-      Animated.timing(entranceSlide, { toValue: 0, duration: 350, delay, useNativeDriver: true }),
+      Animated.timing(entranceAnim, { toValue: 1, duration: 350, delay, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.timing(entranceSlide, { toValue: 0, duration: 350, delay, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start();
   }, [entranceAnim, entranceSlide, index]);
 
   const handleLike = useCallback(() => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     Animated.sequence([
-      Animated.timing(scaleAnim, { toValue: 1.3, duration: 100, useNativeDriver: true }),
-      Animated.timing(scaleAnim, { toValue: 1, duration: 100, useNativeDriver: true }),
+      Animated.timing(scaleAnim, { toValue: 1.3, duration: 100, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.timing(scaleAnim, { toValue: 1, duration: 100, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start();
     setLiked((prev) => !prev);
     setLikeCount((prev) => (liked ? prev - 1 : prev + 1));
@@ -91,7 +93,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
     setShowReactions(true);
     reactionAnims.forEach((anim, idx) => {
       anim.setValue(0);
-      Animated.spring(anim, { toValue: 1, speed: 14, bounciness: 10, delay: idx * 40, useNativeDriver: true }).start();
+      Animated.spring(anim, { toValue: 1, speed: 14, bounciness: 10, delay: idx * 40, useNativeDriver: USE_NATIVE_DRIVER }).start();
     });
   }, [reactionAnims]);
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Animated } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Platform } from "react-native";
 import { Image } from "expo-image";
 import { Plus } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -21,8 +21,8 @@ export default React.memo(function StoryCircle({ story, onPress }: StoryCirclePr
     if (hasUnseenStory) {
       const anim = Animated.loop(
         Animated.sequence([
-          Animated.timing(pulseAnim, { toValue: 1.06, duration: 1800, useNativeDriver: true }),
-          Animated.timing(pulseAnim, { toValue: 1, duration: 1800, useNativeDriver: true }),
+          Animated.timing(pulseAnim, { toValue: 1.06, duration: 1800, useNativeDriver: Platform.OS !== "web" }),
+          Animated.timing(pulseAnim, { toValue: 1, duration: 1800, useNativeDriver: Platform.OS !== "web" }),
         ])
       );
       anim.start();

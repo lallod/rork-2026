@@ -6,6 +6,8 @@ import { BlurView } from "expo-blur";
 import { useTheme } from "@/contexts/ThemeContext";
 import * as Haptics from "expo-haptics";
 
+const USE_NATIVE_DRIVER = Platform.OS !== "web";
+
 function AnimatedTabIcon({
   IconComponent,
   color,
@@ -31,16 +33,16 @@ function AnimatedTabIcon({
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       Animated.parallel([
         Animated.sequence([
-          Animated.timing(scale, { toValue: 1.18, duration: 100, useNativeDriver: true }),
-          Animated.spring(scale, { toValue: 1, speed: 16, bounciness: 6, useNativeDriver: true }),
+          Animated.timing(scale, { toValue: 1.18, duration: 100, useNativeDriver: USE_NATIVE_DRIVER }),
+          Animated.spring(scale, { toValue: 1, speed: 16, bounciness: 6, useNativeDriver: USE_NATIVE_DRIVER }),
         ]),
         Animated.spring(dotWidth, { toValue: 1, speed: 14, bounciness: 6, useNativeDriver: false }),
-        Animated.timing(glowOpacity, { toValue: 1, duration: 200, useNativeDriver: true }),
+        Animated.timing(glowOpacity, { toValue: 1, duration: 200, useNativeDriver: USE_NATIVE_DRIVER }),
       ]).start();
     } else if (!focused && prevFocused.current) {
       Animated.parallel([
         Animated.timing(dotWidth, { toValue: 0, duration: 180, useNativeDriver: false }),
-        Animated.timing(glowOpacity, { toValue: 0, duration: 180, useNativeDriver: true }),
+        Animated.timing(glowOpacity, { toValue: 0, duration: 180, useNativeDriver: USE_NATIVE_DRIVER }),
       ]).start();
     }
     prevFocused.current = focused;
