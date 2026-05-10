@@ -3051,10 +3051,10 @@ apiRouter.post("/questions", async (req: Request, res: Response) => {
 apiRouter.post("/questions/:id/answers", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const authorId = authUser?.userId ?? normalizeUserId(req.body?.userId);
-  const body = String(req.body?.body ?? "New answer").trim();
+  const body = trimmedString(req.body?.body);
   const db = getPrisma();
 
-  if (!body) {
+  if (body.length < 4) {
     return res.status(400).json({ message: "Answer body is required" });
   }
 
@@ -3473,6 +3473,14 @@ apiRouter.post("/services", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const requestUserId = normalizeUserId(req.body?.userId);
   const ownerId = authUser?.userId ?? requestUserId;
+  const name = trimmedString(req.body?.name);
+  const category = trimmedString(req.body?.category);
+  const description = trimmedString(req.body?.description);
+  const city = trimmedString(req.body?.city);
+  if (!name || !category || !description || !city) {
+    return res.status(400).json({ message: "Service name, category, description and city are required" });
+  }
+
   const db = getPrisma();
 
   if (db) {
@@ -3485,10 +3493,10 @@ apiRouter.post("/services", async (req: Request, res: Response) => {
       const service = await db.service.create({
         data: {
           ownerId,
-          name: req.body?.name ?? "New service",
-          category: req.body?.category ?? "Community",
-          description: req.body?.description ?? "Service description",
-          city: req.body?.city ?? "Oslo",
+          name,
+          category,
+          description,
+          city,
           country: req.body?.country ?? "Norway",
           language: req.body?.language ?? "english",
           isVerified: false,
@@ -3506,10 +3514,10 @@ apiRouter.post("/services", async (req: Request, res: Response) => {
     const item = {
       id: `s-new-${Date.now()}`,
       ownerId,
-      name: req.body?.name ?? "New service",
-      category: req.body?.category ?? "Community",
-      description: req.body?.description ?? "Service description",
-      city: req.body?.city ?? "Oslo",
+      name,
+      category,
+      description,
+      city,
       country: req.body?.country ?? "Norway",
       language: req.body?.language ?? "english",
       rating: 5,
@@ -3664,7 +3672,13 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const requestUserId = normalizeUserId(req.body?.userId);
   const organizerId = authUser?.userId ?? requestUserId;
+  const title = trimmedString(req.body?.title);
+  const description = trimmedString(req.body?.description);
+  const city = trimmedString(req.body?.city);
   const startsAt = parseEventStartsAt(req.body?.startsAt);
+  if (!title || !description || !city) {
+    return res.status(400).json({ message: "Event title, description and city are required" });
+  }
   if (!startsAt) {
     return res.status(400).json({ message: "Valid event date and time are required" });
   }
@@ -3681,10 +3695,10 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
       const event = await db.event.create({
         data: {
           organizerId,
-          title: req.body?.title ?? "New event",
-          description: req.body?.description ?? "Event description",
+          title,
+          description,
           category: req.body?.category ?? "Community",
-          city: req.body?.city ?? "Oslo",
+          city,
           country: req.body?.country ?? "Norway",
           language: req.body?.language ?? "english",
           coverImageUrl: req.body?.coverImageUrl ?? null,
@@ -3705,10 +3719,10 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
     const item = {
       id: `e-new-${Date.now()}`,
       organizerId,
-      title: req.body?.title ?? "New event",
-      description: req.body?.description ?? "Event description",
+      title,
+      description,
       category: req.body?.category ?? "Community",
-      city: req.body?.city ?? "Oslo",
+      city,
       country: req.body?.country ?? "Norway",
       language: req.body?.language ?? "english",
       dateLabel: formatEventDateLabel(startsAt),

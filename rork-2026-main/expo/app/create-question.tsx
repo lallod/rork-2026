@@ -26,7 +26,7 @@ export default function CreateQuestionScreen() {
   const [isSaving, setIsSaving] = useState(false);
 
   const handleSave = async () => {
-    if (title.trim().length < 4 || body.trim().length < 8 || !city.trim()) {
+    if (title.trim().length < 4 || body.trim().length < 10 || !city.trim()) {
       Alert.alert("Missing details", "Add a clear title, enough detail and a city.");
       return;
     }
