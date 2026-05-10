@@ -1629,6 +1629,8 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
         db.membership.deleteMany({ where: { userId: { in: testUserIds } } }),
         db.messageRequest.deleteMany({ where: { OR: [{ userId: { in: testUserIds } }, { recipientId: { in: testUserIds } }] } }),
         db.message.deleteMany({ where: { OR: [{ senderId: { in: testUserIds } }, { recipientId: { in: testUserIds } }] } }),
+        db.profileConnection.deleteMany({ where: { OR: [{ actorId: { in: testUserIds } }, { targetId: { in: testUserIds } }] } }),
+        db.profileFollow.deleteMany({ where: { OR: [{ followerId: { in: testUserIds } }, { followingId: { in: testUserIds } }] } }),
         db.notification.deleteMany({ where: { userId: { in: testUserIds } } }),
         db.report.deleteMany({ where: { reporterId: { in: testUserIds } } }),
         db.savedItem.deleteMany({ where: { userId: { in: testUserIds } } }),
@@ -2355,16 +2357,23 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
       }
 
       if (following) {
+        await db.profileFollow.upsert({
+          where: { followerId_followingId: { followerId: actor.id, followingId: target.id } },
+          update: {},
+          create: { followerId: actor.id, followingId: target.id }
+        });
         await db.notification.create({
           data: {
-            userId: actor.id,
+            userId: target.id,
             type: "FOLLOW",
             entityType: "profile",
-            entityId: target.id,
-            title: "Follow saved",
-            body: `${actor.displayName} followed ${target.displayName}.`
+            entityId: actor.id,
+            title: "New follower",
+            body: `${actor.displayName} followed you.`
           }
         });
+      } else {
+        await db.profileFollow.deleteMany({ where: { followerId: actor.id, followingId: target.id } });
       }
 
       return res.status(201).json({
@@ -2429,13 +2438,18 @@ apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
 
       await db.notification.create({
         data: {
-          userId: actor.id,
-          type: "FOLLOW",
+          userId: target.id,
+          type: "CONNECT",
           entityType: "profile",
-          entityId: target.id,
+          entityId: actor.id,
           title: "Connection started",
-          body: `${actor.displayName} connected with ${target.displayName}.`
+          body: `${actor.displayName} connected with you.`
         }
+      });
+      await db.profileConnection.upsert({
+        where: { actorId_targetId: { actorId: actor.id, targetId: target.id } },
+        update: {},
+        create: { actorId: actor.id, targetId: target.id }
       });
 
       return res.status(201).json({
