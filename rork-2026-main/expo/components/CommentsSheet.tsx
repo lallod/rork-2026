@@ -134,6 +134,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
     mutationFn: (body: string) => createLivePostComment(postId, body),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.feed.comments(postId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.live });
     },
   });
 
@@ -164,6 +165,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
       setReplyTo(null);
       try {
         await createCommentMutation.mutateAsync(body);
+        setComments((items) => items.filter((item) => item.id !== optimisticComment.id));
       } catch {
         setComments((items) => items.filter((item) => item.id !== optimisticComment.id));
       }

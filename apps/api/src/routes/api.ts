@@ -80,13 +80,17 @@ function dbPostToShared(post: {
   language: string;
   createdAt: Date;
 }) {
+  const store = getDemoStore();
+  const localMetrics = store.feedPosts.find((item) => item.id === post.id);
+  const commentCount = store.postComments.filter((item) => item.postId === post.id).length;
+
   return {
     id: post.id,
     authorId: post.authorId,
     caption: post.caption,
     mediaUrl: post.mediaUrl ?? undefined,
-    likes: 0,
-    comments: 0,
+    likes: localMetrics?.likes ?? 0,
+    comments: Math.max(localMetrics?.comments ?? 0, commentCount),
     createdAt: post.createdAt.toISOString(),
     type: post.mediaType === "video" ? "video" : post.mediaType === "image" ? "image" : "status",
     city: post.city ?? "Oslo",
@@ -1461,14 +1465,15 @@ apiRouter.post("/feed/:id/comments", (req: Request, res: Response) => {
 });
 
 apiRouter.post("/feed/:id/like", (req: Request, res: Response) => {
+  const liked = req.body?.liked !== false;
   const post = mutateDemoStore((store) => {
     const item = store.feedPosts.find((existing) => existing.id === req.params.id);
     if (item) {
-      item.likes += 1;
+      item.likes = liked ? item.likes + 1 : Math.max(0, item.likes - 1);
     }
     return item;
   });
-  if (post) {
+  if (post && liked) {
     createNotification({
       type: "like",
       entityType: "post",
@@ -1482,7 +1487,7 @@ apiRouter.post("/feed/:id/like", (req: Request, res: Response) => {
   res.status(201).json({
     data: {
       postId: req.params.id,
-      liked: true,
+      liked,
       actorId: req.body?.userId ?? "u1"
     }
   });

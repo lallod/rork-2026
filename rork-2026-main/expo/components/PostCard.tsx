@@ -89,16 +89,26 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
       Animated.timing(scaleAnim, { toValue: 1.3, duration: 100, useNativeDriver: USE_NATIVE_DRIVER }),
       Animated.timing(scaleAnim, { toValue: 1, duration: 100, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start();
-    const nextLiked = !liked;
-    setLiked(nextLiked);
-    setLikeCount((prev) => (nextLiked ? prev + 1 : Math.max(0, prev - 1)));
+    const previousLiked = liked;
+    const nextLiked = !previousLiked;
+    const applyLikeDelta = (targetLiked: boolean, baseLiked: boolean) => {
+      if (targetLiked === baseLiked) return;
+      setLikeCount((prev) => (targetLiked ? prev + 1 : Math.max(0, prev - 1)));
+    };
 
-    if (dataSourceMode === "live" && nextLiked) {
+    setLiked(nextLiked);
+    applyLikeDelta(nextLiked, previousLiked);
+
+    if (dataSourceMode === "live") {
       try {
-        await likeLivePost(post.id, currentUser.id);
+        const syncedLiked = await likeLivePost(post.id, currentUser.id, nextLiked);
+        if (syncedLiked !== nextLiked) {
+          setLiked(syncedLiked);
+          applyLikeDelta(syncedLiked, nextLiked);
+        }
       } catch {
-        setLiked(false);
-        setLikeCount((prev) => Math.max(0, prev - 1));
+        setLiked(previousLiked);
+        applyLikeDelta(previousLiked, nextLiked);
       }
     }
   }, [currentUser.id, dataSourceMode, liked, post.id, scaleAnim]);
@@ -121,7 +131,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
       setLikeCount((prev) => prev + 1);
       if (dataSourceMode === "live") {
         try {
-          await likeLivePost(post.id, currentUser.id);
+          await likeLivePost(post.id, currentUser.id, true);
         } catch {
           setLiked(false);
           setLikeCount((prev) => Math.max(0, prev - 1));

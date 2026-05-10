@@ -199,8 +199,8 @@ export async function createLivePostComment(postId: string, body: string): Promi
   return response.data;
 }
 
-export async function likeLivePost(postId: string, userId: string): Promise<boolean> {
-  const response = await apiClient.post<LikePostResponse>(`/api/feed/${encodeURIComponent(postId)}/like`, { userId });
+export async function likeLivePost(postId: string, userId: string, liked = true): Promise<boolean> {
+  const response = await apiClient.post<LikePostResponse>(`/api/feed/${encodeURIComponent(postId)}/like`, { userId, liked });
   if (!response.data?.postId) {
     throw new Error("Invalid like post payload");
   }
