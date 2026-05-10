@@ -6,8 +6,10 @@ import { Check, MessageCircle, Shield, X } from "lucide-react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
+import { useAppData } from "@/contexts/AppDataContext";
 import { fetchLiveMessageRequests, updateLiveMessageRequest, type LiveMessageRequest } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 const initialRequests = [
   {
@@ -31,14 +33,16 @@ const initialRequests = [
 export default function MessageRequestsScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
+  const { currentUser } = useAppData();
   const queryClient = useQueryClient();
   const [requests, setRequests] = useState(initialRequests);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [pendingRequestId, setPendingRequestId] = useState<string | null>(null);
   const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const liveRequestsQuery = useQuery({
     queryKey: queryKeys.messages.requests,
-    queryFn: () => fetchLiveMessageRequests("u1"),
+    queryFn: () => fetchLiveMessageRequests(liveCurrentUserId),
     enabled: isLiveMode,
   });
   const visibleRequests = useMemo(() => {

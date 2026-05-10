@@ -12,6 +12,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { fetchLiveMessages, sendLiveMessage, type LiveMessage } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { isSameLiveUserId, toDisplayUserId, toLiveUserId } from "@/lib/api/userIds";
 
 const QUICK_REPLIES = ["Hey! How are you? \u{1F60A}", "What are your plans this weekend?", "Tell me about yourself!", "That's awesome! \u{1F525}", "Would love to chat more!"];
 const SHARED_INTERESTS = ["Photography", "Kurdish Music", "Travel"];
@@ -115,22 +116,23 @@ export default function ChatScreen() {
   const flatListRef = useRef<FlatList>(null);
   const sendScale = useRef(new Animated.Value(1)).current;
   const { colors } = useTheme();
-  const { getUserById } = useAppData();
+  const { currentUser, getUserById } = useAppData();
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
 
   const resolvedUserId = Array.isArray(userId) ? userId[0] : userId;
   const resolvedUserName = Array.isArray(userName) ? userName[0] : userName;
   const profile = resolvedUserId ? getUserById(resolvedUserId) : undefined;
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const displayName = resolvedUserName ?? profile?.name ?? "Chat";
   const avatarUri = profile?.avatar ?? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face";
   const isOnline = profile?.online ?? false;
   const liveMessagesQuery = useQuery({
     queryKey: queryKeys.messages.thread(resolvedUserId ?? "unknown"),
-    queryFn: () => fetchLiveMessages(resolvedUserId ?? "unknown", "u1"),
+    queryFn: () => fetchLiveMessages(resolvedUserId ?? "unknown", liveCurrentUserId),
     enabled: dataSourceMode === "live" && Boolean(resolvedUserId),
   });
-  const messages = dataSourceMode === "live" && liveMessagesQuery.data ? liveMessagesQuery.data.map(mapLiveMessageToChat) : localMessages;
+  const messages = dataSourceMode === "live" && liveMessagesQuery.data ? liveMessagesQuery.data.map((message) => mapLiveMessageToChat(message, liveCurrentUserId)) : localMessages;
 
   const showChatNotice = useCallback((message: string) => {
     setChatNotice(message);
@@ -150,7 +152,7 @@ export default function ChatScreen() {
           recipientId: resolvedUserId ?? "unknown",
           text: draftText,
           sharedServiceId: sharedId,
-          senderId: "u1",
+          senderId: liveCurrentUserId,
         });
         queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(resolvedUserId ?? "unknown"), (previous = []) => [...previous, sentMessage]);
       } catch {
@@ -163,7 +165,7 @@ export default function ChatScreen() {
 
     setInputText("");
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
-  }, [dataSourceMode, inputText, queryClient, resolvedUserId, sendScale, sharedId, showChatNotice]);
+  }, [dataSourceMode, inputText, liveCurrentUserId, queryClient, resolvedUserId, sendScale, sharedId, showChatNotice]);
 
   const handleDraftAttachment = useCallback(async (type: "image" | "voice") => {
     const text = type === "image" ? "Shared an image" : "Voice message";
@@ -173,7 +175,7 @@ export default function ChatScreen() {
           recipientId: resolvedUserId ?? "unknown",
           text,
           sharedServiceId: sharedId,
-          senderId: "u1",
+          senderId: liveCurrentUserId,
         });
         queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(resolvedUserId ?? "unknown"), (previous = []) => [...previous, sentMessage]);
       } catch {
@@ -185,7 +187,7 @@ export default function ChatScreen() {
     }
     showChatNotice(type === "image" ? "Image attached to conversation" : "Voice message added");
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
-  }, [dataSourceMode, queryClient, resolvedUserId, sharedId, showChatNotice]);
+  }, [dataSourceMode, liveCurrentUserId, queryClient, resolvedUserId, sharedId, showChatNotice]);
 
   const renderMessage = useCallback(({ item, index }: { item: ChatMessage; index: number }) => {
     const isMe = item.senderId === "me";
@@ -484,10 +486,10 @@ function formatMessageTime(value: string) {
   return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
-function mapLiveMessageToChat(message: LiveMessage): ChatMessage {
+function mapLiveMessageToChat(message: LiveMessage, currentUserId: string): ChatMessage {
   return {
     id: message.id,
-    senderId: message.senderId === "u1" ? "me" : message.senderId.replace(/^u/, ""),
+    senderId: isSameLiveUserId(message.senderId, currentUserId) ? "me" : toDisplayUserId(message.senderId),
     text: message.text,
     timestamp: formatMessageTime(message.createdAt),
     read: message.read,

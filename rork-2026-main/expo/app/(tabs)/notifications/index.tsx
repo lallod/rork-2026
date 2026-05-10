@@ -12,8 +12,10 @@ import { mockNotifications, AppNotification } from "@/mocks/notifications";
 import NotificationItem from "@/components/NotificationItem";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { useAppAccess } from "@/contexts/AppAccessContext";
+import { useAppData } from "@/contexts/AppDataContext";
 import { fetchLiveNotifications, markLiveNotificationsRead } from "@/lib/api/notifications";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 type FilterType = "all" | "unread" | "matches" | "social";
 const FILTERS: { label: string; value: FilterType }[] = [
@@ -42,17 +44,19 @@ export default function NotificationsScreen() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
+  const { currentUser } = useAppData();
   const queryClient = useQueryClient();
   const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const liveNotificationsQuery = useQuery({
     queryKey: queryKeys.notifications.live,
-    queryFn: () => fetchLiveNotifications("u1"),
+    queryFn: () => fetchLiveNotifications(liveCurrentUserId),
     enabled: isLiveMode,
   });
   const notifications = isLiveMode && liveNotificationsQuery.data ? liveNotificationsQuery.data : localNotifications;
 
   const markReadMutation = useMutation({
-    mutationFn: (notificationId?: string) => markLiveNotificationsRead(notificationId, "u1"),
+    mutationFn: (notificationId?: string) => markLiveNotificationsRead(notificationId, liveCurrentUserId),
     onSuccess: (nextNotifications) => {
       queryClient.setQueryData(queryKeys.notifications.live, nextNotifications);
     },

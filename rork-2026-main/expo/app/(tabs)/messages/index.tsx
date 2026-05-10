@@ -16,17 +16,19 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { fetchLiveMessageRequests } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useQuery } from "@tanstack/react-query";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 export default function MessagesScreen() {
   const [searchQuery, setSearchQuery] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const { profiles } = useAppData();
+  const { currentUser, profiles } = useAppData();
   const { dataSourceMode } = useAppAccess();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const messageRequestsQuery = useQuery({
     queryKey: queryKeys.messages.requests,
-    queryFn: () => fetchLiveMessageRequests("u1"),
+    queryFn: () => fetchLiveMessageRequests(liveCurrentUserId),
     enabled: dataSourceMode === "live",
   });
   const requestCount = dataSourceMode === "live" ? (messageRequestsQuery.data?.length ?? 0) : 2;

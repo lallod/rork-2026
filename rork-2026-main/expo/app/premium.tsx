@@ -6,10 +6,12 @@ import { Crown, Heart, Star, Zap, RotateCcw, Eye, Shield, Check, X } from "lucid
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
+import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { checkoutLiveMembership, fetchLiveMembership, restoreLiveMembership, type MembershipPlan } from "@/lib/api/membership";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
@@ -33,20 +35,22 @@ const FEATURES: PlanFeature[] = [
 export default function PremiumScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
+  const { currentUser } = useAppData();
   const queryClient = useQueryClient();
   const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const [selectedPlan, setSelectedPlan] = useState<Exclude<MembershipPlan, "free">>("premium");
   const [purchaseStatus, setPurchaseStatus] = useState<"idle" | "checkout" | "active" | "restored" | "error">("idle");
   const glowAnim = useRef(new Animated.Value(0)).current;
 
   const membershipQuery = useQuery({
     queryKey: queryKeys.membership.current,
-    queryFn: () => fetchLiveMembership("u1"),
+    queryFn: () => fetchLiveMembership(liveCurrentUserId),
     enabled: isLiveMode,
   });
 
   const checkoutMutation = useMutation({
-    mutationFn: (plan: Exclude<MembershipPlan, "free">) => checkoutLiveMembership(plan, "u1"),
+    mutationFn: (plan: Exclude<MembershipPlan, "free">) => checkoutLiveMembership(plan, liveCurrentUserId),
     onSuccess: (membership) => {
       queryClient.setQueryData(queryKeys.membership.current, membership);
       setSelectedPlan(membership.plan === "gold" ? "gold" : "premium");
@@ -56,7 +60,7 @@ export default function PremiumScreen() {
   });
 
   const restoreMutation = useMutation({
-    mutationFn: () => restoreLiveMembership("u1"),
+    mutationFn: () => restoreLiveMembership(liveCurrentUserId),
     onSuccess: (membership) => {
       queryClient.setQueryData(queryKeys.membership.current, membership);
       setSelectedPlan(membership.plan === "gold" ? "gold" : "premium");

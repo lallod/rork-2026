@@ -47,6 +47,7 @@ import { updateLiveCurrentUserProfile } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { createLiveReport } from "@/lib/api/reports";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 const THEME_OPTIONS: { label: string; value: ThemeName; icon: typeof Sun; description: string }[] = [
   { label: "Friendzy", value: "friendzy", icon: Sun, description: "Soft pink & lavender" },
@@ -73,6 +74,7 @@ export default function SettingsScreen() {
   const { currentUser, profiles, updateCurrentUserVisibility } = useAppData();
   const queryClient = useQueryClient();
   const [profileVisibility, setProfileVisibility] = useState<ProfileVisibility>(currentUser.profileVisibility);
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const currentUserHealth = useMemo(() => getProfileHealthReport(currentUser), [currentUser]);
   const communityHealth = useMemo(() => profiles.map((profile) => ({ profile, report: getProfileHealthReport(profile) })), [profiles]);
   const profilesWithIssues = useMemo(() => communityHealth.filter((entry) => entry.report.hasIssues), [communityHealth]);
@@ -103,7 +105,7 @@ export default function SettingsScreen() {
   });
 
   const preferencesMutation = useMutation({
-    mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, "u1"),
+    mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
     onSuccess: (preferences) => {
       queryClient.setQueryData(queryKeys.settings.preferences, preferences);
       setSettingsNotice("Settings saved");

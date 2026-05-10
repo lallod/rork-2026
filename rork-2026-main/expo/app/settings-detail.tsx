@@ -5,8 +5,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, CheckCircle2, CreditCard, FileText, Heart, HelpCircle, Languages, Lock, MapPin, Shield } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
+import { useAppData } from "@/contexts/AppDataContext";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 type DetailConfig = {
   title: string;
@@ -120,12 +122,14 @@ const detailContent: Record<string, DetailConfig> = {
 export default function SettingsDetailScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
+  const { currentUser } = useAppData();
   const queryClient = useQueryClient();
   const params = useLocalSearchParams<{ section?: string }>();
   const sectionKey = params.section ?? "help";
   const config = useMemo(() => detailContent[sectionKey] ?? detailContent.help, [sectionKey]);
   const Icon = config.icon;
   const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const [language, setLanguage] = useState("English");
   const [city, setCity] = useState("Oslo, Norway");
   const [visibility, setVisibility] = useState("Everyone");
@@ -142,12 +146,12 @@ export default function SettingsDetailScreen() {
 
   const preferencesQuery = useQuery({
     queryKey: queryKeys.settings.preferences,
-    queryFn: () => fetchLiveUserPreferences("u1"),
+    queryFn: () => fetchLiveUserPreferences(liveCurrentUserId),
     enabled: isLiveMode,
   });
 
   const preferencesMutation = useMutation({
-    mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, "u1"),
+    mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
     onSuccess: (preferences) => {
       queryClient.setQueryData(queryKeys.settings.preferences, preferences);
       setSaveNotice("Saved to live settings");
