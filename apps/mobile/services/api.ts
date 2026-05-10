@@ -188,6 +188,7 @@ export async function fetchPostCommentsFromApi(postId: string): Promise<PostComm
 }
 
 export async function createQuestionInApi(payload: {
+  userId: string;
   title: string;
   body: string;
   category: string;
@@ -202,6 +203,7 @@ export async function createQuestionInApi(payload: {
 }
 
 export async function createFeedPostInApi(payload: {
+  userId: string;
   caption: string;
   mediaUrl?: string | null;
   type: "image" | "status";
@@ -216,12 +218,14 @@ export async function createFeedPostInApi(payload: {
 }
 
 export async function createEventInApi(payload: {
+  userId: string;
   title: string;
   description: string;
   category: string;
   city: string;
   country: string;
   language: string;
+  startsAt: string;
 }) {
   return request<any>("/api/events", {
     method: "POST",
@@ -230,6 +234,7 @@ export async function createEventInApi(payload: {
 }
 
 export async function createServiceInApi(payload: {
+  userId: string;
   name: string;
   description: string;
   category: string;
@@ -243,35 +248,38 @@ export async function createServiceInApi(payload: {
   });
 }
 
-export async function createAnswerInApi(questionId: string, payload: { body: string }) {
+export async function createAnswerInApi(questionId: string, payload: { body: string; userId: string }) {
   return request<any>(`/api/questions/${encodeURIComponent(questionId)}/answers`, {
     method: "POST",
     body: JSON.stringify(payload)
   });
 }
 
-export async function createPostCommentInApi(postId: string, payload: { body: string }) {
+export async function createPostCommentInApi(postId: string, payload: { body: string; userId: string }) {
   return request<any>(`/api/feed/${encodeURIComponent(postId)}/comments`, {
     method: "POST",
     body: JSON.stringify(payload)
   });
 }
 
-export async function likePostInApi(postId: string) {
+export async function likePostInApi(postId: string, userId: string, liked: boolean) {
   return request<any>(`/api/feed/${encodeURIComponent(postId)}/like`, {
-    method: "POST"
+    method: "POST",
+    body: JSON.stringify({ userId, liked })
   });
 }
 
-export async function followProfileInApi(profileId: string) {
+export async function followProfileInApi(profileId: string, userId: string, following: boolean) {
   return request<any>(`/api/profiles/${encodeURIComponent(profileId)}/follow`, {
-    method: "POST"
+    method: "POST",
+    body: JSON.stringify({ userId, following })
   });
 }
 
-export async function connectProfileInApi(profileId: string) {
+export async function connectProfileInApi(profileId: string, userId: string) {
   return request<any>(`/api/profiles/${encodeURIComponent(profileId)}/connect`, {
-    method: "POST"
+    method: "POST",
+    body: JSON.stringify({ userId })
   });
 }
 

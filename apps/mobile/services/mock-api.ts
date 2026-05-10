@@ -159,6 +159,21 @@ function toEventDateParts(dateLabel: string) {
   };
 }
 
+function getDefaultEventStartsAt() {
+  const date = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  date.setHours(19, 0, 0, 0);
+  return date.toISOString();
+}
+
+function formatEventDateLabel(startsAt: string) {
+  const date = new Date(startsAt);
+  if (Number.isNaN(date.getTime())) {
+    return "Date pending";
+  }
+
+  return date.toLocaleDateString("en-GB", { day: "2-digit", month: "long" });
+}
+
 export async function createQuestion(input: {
   title: string;
   body: string;
@@ -169,6 +184,7 @@ export async function createQuestion(input: {
 
   try {
     const data = await createQuestionInApi({
+      userId: state.profile.id,
       title: input.title,
       body: input.body,
       category: input.categoryLabel,
@@ -212,6 +228,7 @@ export async function createPost(input: {
 
   try {
     const data = await createFeedPostInApi({
+      userId: state.profile.id,
       caption: input.caption,
       mediaUrl: input.mediaUrl ?? null,
       type: input.mediaUrl ? "image" : "status",
@@ -251,18 +268,21 @@ export async function createEvent(input: {
 }): Promise<EventItem> {
   await delay(120);
   const state = useAppStore.getState();
+  const startsAt = getDefaultEventStartsAt();
 
   try {
     const data = await createEventInApi({
+      userId: state.profile.id,
       title: input.title,
       description: input.description,
       category: input.category,
       city: state.city,
       country: state.country,
-      language: state.language
+      language: state.language,
+      startsAt
     });
 
-    const dateLabel = data.dateLabel ?? "Coming soon";
+    const dateLabel = data.dateLabel ?? formatEventDateLabel(startsAt);
     return {
       id: data.id,
       title: data.title,
@@ -282,9 +302,8 @@ export async function createEvent(input: {
       description: input.description,
       city: state.city,
       country: state.country,
-      dateLabel: "Coming soon",
-      dayLabel: "--",
-      monthLabel: "NOW",
+      dateLabel: formatEventDateLabel(startsAt),
+      ...toEventDateParts(formatEventDateLabel(startsAt)),
       attendees: 1,
       coverImage: events[0]?.coverImage ?? "",
       category: input.category
@@ -302,6 +321,7 @@ export async function createService(input: {
 
   try {
     const data = await createServiceInApi({
+      userId: state.profile.id,
       name: input.name,
       description: input.description,
       category: input.category,
@@ -460,7 +480,7 @@ export async function fetchEventDetail(eventId: string): Promise<EventItem | und
 
   try {
     const data = await fetchEventFromApi(eventId);
-    const dateLabel = data.dateLabel ?? "Coming soon";
+    const dateLabel = data.dateLabel ?? "Date pending";
     return {
       id: data.id,
       title: data.title,
@@ -517,7 +537,7 @@ export async function createQuestionAnswer(questionId: string, body: string): Pr
   const state = useAppStore.getState();
 
   try {
-    const data = await createAnswerInApi(questionId, { body });
+    const data = await createAnswerInApi(questionId, { body, userId: state.profile.id });
     return {
       id: data.id,
       questionId,
@@ -545,7 +565,7 @@ export async function createFeedPostComment(postId: string, body: string): Promi
   const state = useAppStore.getState();
 
   try {
-    const data = await createPostCommentInApi(postId, { body });
+    const data = await createPostCommentInApi(postId, { body, userId: state.profile.id });
     return {
       id: data.id,
       postId,
@@ -568,8 +588,10 @@ export async function createFeedPostComment(postId: string, body: string): Promi
 
 export async function togglePostLikeAction(postId: string) {
   await delay(80);
+  const state = useAppStore.getState();
+  const nextLiked = !state.likedPostIds.includes(postId);
   try {
-    await likePostInApi(postId);
+    await likePostInApi(postId, state.profile.id, nextLiked);
   } catch {
     // Local-first fallback stays in the app store.
   }
@@ -579,8 +601,10 @@ export async function togglePostLikeAction(postId: string) {
 
 export async function toggleProfileFollowAction(profileId: string) {
   await delay(80);
+  const state = useAppStore.getState();
+  const nextFollowing = !state.followedProfileIds.includes(profileId);
   try {
-    await followProfileInApi(profileId);
+    await followProfileInApi(profileId, state.profile.id, nextFollowing);
   } catch {
     // Local-first fallback stays in the app store.
   }
@@ -590,8 +614,9 @@ export async function toggleProfileFollowAction(profileId: string) {
 
 export async function toggleProfileConnectAction(profileId: string) {
   await delay(80);
+  const state = useAppStore.getState();
   try {
-    await connectProfileInApi(profileId);
+    await connectProfileInApi(profileId, state.profile.id);
   } catch {
     // Local-first fallback stays in the app store.
   }
