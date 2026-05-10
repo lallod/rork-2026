@@ -69,8 +69,9 @@ export default function MessageRequestsScreen() {
     onSuccess: (updatedRequest, variables) => {
       queryClient.setQueryData<LiveMessageRequest[]>(queryKeys.messages.requests(liveCurrentUserId), (previous = []) => previous.filter((item) => item.id !== variables.requestId));
       if (variables.action === "accept") {
+        const requesterId = toLiveUserId(updatedRequest.userId);
         void queryClient.invalidateQueries({ queryKey: queryKeys.messages.conversations(liveCurrentUserId) });
-        void queryClient.invalidateQueries({ queryKey: queryKeys.messages.thread(liveCurrentUserId, updatedRequest.userId) });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.messages.thread(liveCurrentUserId, requesterId) });
       }
     },
   });

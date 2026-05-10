@@ -56,6 +56,7 @@ export default function StoryViewerScreen() {
   const currentStoryUserId = !isProfilePhotoStory && currentStory && "userId" in currentStory
     ? currentStory.userId
     : undefined;
+  const liveStoryUserId = toLiveUserId(currentStoryUserId);
 
   const goNext = useCallback(() => {
     if (isProfilePhotoStory) {
@@ -89,16 +90,16 @@ export default function StoryViewerScreen() {
     if (!replyText.trim()) return;
 
     const text = replyText.trim();
-    if (dataSourceMode === "live" && currentStoryUserId && currentStoryUserId !== "me") {
+    if (dataSourceMode === "live" && currentStoryUserId && liveStoryUserId !== liveCurrentUserId) {
       try {
         const sentMessage = await sendLiveMessage({
-          recipientId: currentStoryUserId,
+          recipientId: liveStoryUserId,
           senderId: liveCurrentUserId,
           text,
         });
 
         queryClient.setQueryData<LiveMessage[]>(
-          queryKeys.messages.thread(liveCurrentUserId, currentStoryUserId),
+          queryKeys.messages.thread(liveCurrentUserId, liveStoryUserId),
           (previous = []) => [...previous, sentMessage],
         );
 
@@ -115,7 +116,7 @@ export default function StoryViewerScreen() {
     setSentReply(text);
     setReplyText("");
     setTimeout(() => setSentReply(null), 1800);
-  }, [currentStoryUserId, dataSourceMode, liveCurrentUserId, queryClient, replyText]);
+  }, [currentStoryUserId, dataSourceMode, liveCurrentUserId, liveStoryUserId, queryClient, replyText]);
 
   if (!currentStory) {
     return (
