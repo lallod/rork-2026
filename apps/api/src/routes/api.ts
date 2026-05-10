@@ -863,13 +863,23 @@ function resolveEntityPreview(entityType?: string, entityId?: string) {
   return {};
 }
 
+const rorkProfileDemographics: Record<string, { age: number; gender: "male" | "female" | "non-binary"; premium: boolean; online: boolean }> = {
+  u1: { age: 27, gender: "female", premium: true, online: true },
+  u2: { age: 29, gender: "male", premium: false, online: false },
+  u3: { age: 28, gender: "non-binary", premium: true, online: true },
+  u4: { age: 26, gender: "female", premium: true, online: true },
+  u5: { age: 28, gender: "male", premium: false, online: false }
+};
+
 function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][number], index = 0) {
   const isSelf = profile.id === "u1";
-  const gender = index % 2 === 0 ? "female" : "male";
+  const demographics = rorkProfileDemographics[profile.id];
+  const gender = demographics?.gender ?? (index % 2 === 0 ? "female" : "male");
+  const isOnline = demographics?.online ?? index % 2 === 0;
   return {
     id: isSelf ? "me" : profile.id.replace(/^u/, ""),
     name: profile.name,
-    age: isSelf ? 27 : 26 + index,
+    age: demographics?.age ?? (isSelf ? 27 : 26 + index),
     gender,
     location: `${profile.city}, ${profile.country}`,
     region: profile.origin,
@@ -879,9 +889,9 @@ function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][numb
     avatar: profile.avatar,
     photos: profile.photos?.length ? profile.photos : [profile.avatar, profile.avatar],
     verified: Boolean(profile.verified),
-    premium: isSelf || index % 2 === 0,
-    online: index % 2 === 0,
-    lastActive: index % 2 === 0 ? "Now" : "Recently",
+    premium: demographics?.premium ?? (isSelf || index % 2 === 0),
+    online: isOnline,
+    lastActive: isOnline ? "Now" : "Recently",
     interests: profile.interests,
     distance: isSelf ? "0 km" : `${8 + index * 5} km`,
     compatibility: isSelf ? 100 : 88 - index * 4,
