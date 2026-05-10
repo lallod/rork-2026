@@ -375,6 +375,11 @@ function demoReportTargetExists(entityType: string, entityId: string) {
   return demoEntityExists(entityType, entityId);
 }
 
+function findDemoProfileById(profileId: string) {
+  const lookupIds = [profileId, normalizeParticipantId(profileId), profileId.replace(/^u/, "")];
+  return getDemoStore().profiles.find((item) => lookupIds.includes(item.id) || lookupIds.includes(item.id.replace(/^u/, "")));
+}
+
 function createNotification(
   input: Omit<ReturnType<typeof getDemoStore>["notifications"][number], "id" | "createdAt" | "read" | "userId"> & { userId?: string }
 ) {
@@ -1478,51 +1483,142 @@ apiRouter.get("/profiles/:id", async (req: Request, res: Response) => {
   return res.json({ data: toRorkProfile(profile, getDemoStore().profiles.findIndex((item) => item.id === profile.id)) });
 });
 
-apiRouter.post("/profiles/:id/follow", (req: Request, res: Response) => {
+apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
   const store = getDemoStore();
-  const target = store.profiles.find((item) => item.id === req.params.id);
-  const actor = store.profiles.find((item) => item.id === normalizeUserId(req.body?.userId));
+  const targetId = normalizeParticipantId(req.params.id);
+  const actorId = normalizeUserId(req.body?.userId);
   const following = req.body?.following !== false;
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const [target, actor] = await Promise.all([
+        db.user.findUnique({ where: { id: targetId }, select: { id: true, displayName: true } }),
+        db.user.findUnique({ where: { id: actorId }, select: { id: true, displayName: true } })
+      ]);
+
+      if (!target) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+
+      if (!actor) {
+        return res.status(404).json({ message: "Actor not found" });
+      }
+
+      if (following) {
+        await db.notification.create({
+          data: {
+            userId: actor.id,
+            type: "FOLLOW",
+            title: "Follow saved",
+            body: `${actor.displayName} followed ${target.displayName}.`
+          }
+        });
+      }
+
+      return res.status(201).json({
+        data: {
+          profileId: target.id,
+          following,
+          actorId: actor.id
+        }
+      });
+    } catch (error) {
+      console.warn("[database] Profile follow failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not update follow" });
+    }
+  }
+
+  const target = findDemoProfileById(req.params.id);
+  const actor = findDemoProfileById(actorId);
+
+  if (!target) {
+    return res.status(404).json({ message: "Profile not found" });
+  }
 
   if (following) {
     createNotification({
       type: "follow",
       entityType: "profile",
-      entityId: req.params.id,
+      entityId: target.id,
       title: "Follow saved",
       body: `${actor?.name ?? "A member"} followed ${target?.name ?? "a community member"}.`,
-      userId: req.body?.userId
+      userId: actorId
     });
   }
 
   res.status(201).json({
     data: {
-      profileId: req.params.id,
+      profileId: target.id,
       following,
-      actorId: req.body?.userId ?? "u1"
+      actorId
     }
   });
 });
 
-apiRouter.post("/profiles/:id/connect", (req: Request, res: Response) => {
-  const store = getDemoStore();
-  const target = store.profiles.find((item) => item.id === req.params.id);
-  const actor = store.profiles.find((item) => item.id === normalizeUserId(req.body?.userId));
+apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
+  const targetId = normalizeParticipantId(req.params.id);
+  const actorId = normalizeUserId(req.body?.userId);
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const [target, actor] = await Promise.all([
+        db.user.findUnique({ where: { id: targetId }, select: { id: true, displayName: true } }),
+        db.user.findUnique({ where: { id: actorId }, select: { id: true, displayName: true } })
+      ]);
+
+      if (!target) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+
+      if (!actor) {
+        return res.status(404).json({ message: "Actor not found" });
+      }
+
+      await db.notification.create({
+        data: {
+          userId: actor.id,
+          type: "FOLLOW",
+          title: "Connection started",
+          body: `${actor.displayName} connected with ${target.displayName}.`
+        }
+      });
+
+      return res.status(201).json({
+        data: {
+          profileId: target.id,
+          connected: true,
+          actorId: actor.id
+        }
+      });
+    } catch (error) {
+      console.warn("[database] Profile connect failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not update connection" });
+    }
+  }
+
+  const target = findDemoProfileById(req.params.id);
+  const actor = findDemoProfileById(actorId);
+
+  if (!target) {
+    return res.status(404).json({ message: "Profile not found" });
+  }
 
   createNotification({
     type: "connect",
     entityType: "profile",
-    entityId: req.params.id,
+    entityId: target.id,
     title: "Connection started",
     body: `${actor?.name ?? "A member"} connected with ${target?.name ?? "a community member"}.`,
-    userId: req.body?.userId
+    userId: actorId
   });
 
   res.status(201).json({
     data: {
-      profileId: req.params.id,
+      profileId: target.id,
       connected: true,
-      actorId: req.body?.userId ?? "u1"
+      actorId
     }
   });
 });
