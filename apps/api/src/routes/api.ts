@@ -905,13 +905,14 @@ apiRouter.post("/auth/login", async (req: Request, res: Response) => {
         return res.status(401).json({ message: "Invalid email or password" });
       }
 
+      const profileComplete = Boolean(user.profile?.bio && user.profile?.city && user.profile?.country);
       return res.json({
         token: createToken({ userId: user.id, email: user.email, role: user.role }),
         user: {
           id: user.id,
           email: user.email,
           displayName: user.displayName,
-          onboardingComplete: true
+          onboardingComplete: profileComplete
         }
       });
     } catch (error) {
@@ -1306,7 +1307,8 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
         OR: [
           ...testTextPatterns.map((pattern) => ({ displayName: { contains: pattern } })),
           { email: { contains: "qa-onboarding-" } },
-          { email: { contains: "member-test-" } }
+          { email: { contains: "member-test-" } },
+          { AND: [{ email: { contains: "member-" } }, { email: { endsWith: "@kurdconnect.local" } }] }
         ]
       },
       select: { id: true }
