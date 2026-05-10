@@ -46,6 +46,7 @@ import { getProfileHealthReport } from "@/constants/profile-health";
 import { updateLiveCurrentUserProfile } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
+import { createLiveReport } from "@/lib/api/reports";
 
 const THEME_OPTIONS: { label: string; value: ThemeName; icon: typeof Sun; description: string }[] = [
   { label: "Friendzy", value: "friendzy", icon: Sun, description: "Soft pink & lavender" },
@@ -112,6 +113,21 @@ export default function SettingsScreen() {
     },
   });
 
+  const accountDeletionMutation = useMutation({
+    mutationFn: () => createLiveReport({
+      entityType: "profile",
+      entityId: currentUser.id,
+      reason: "Account deletion request",
+    }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.admin.moderation });
+      setSettingsNotice("Account deletion request sent to moderation");
+    },
+    onError: () => {
+      setSettingsNotice("Could not send account deletion request to API");
+    },
+  });
+
   const handleToggle = (label: string) => {
     setToggles((prev) => {
       const nextValue = !prev[label];
@@ -147,7 +163,7 @@ export default function SettingsScreen() {
     }
 
     if (label === "Log Out") {
-      Alert.alert("Log out?", "You will return to the feed preview and can sign in again when auth is connected.", [
+      Alert.alert("Log out?", "You will return to the feed. Sign-in can be connected when the production auth flow is enabled.", [
         { text: "Cancel", style: "cancel" },
         { text: "Log Out", style: "destructive", onPress: () => router.replace("/(tabs)/(feed)") },
       ]);
@@ -155,9 +171,9 @@ export default function SettingsScreen() {
     }
 
     if (label === "Delete Account") {
-      Alert.alert("Delete account?", "This will queue a deletion request in this preview. Backend deletion can sync this state later.", [
+      Alert.alert("Delete account?", "This sends an account deletion request to moderation for review.", [
         { text: "Cancel", style: "cancel" },
-        { text: "Queue Request", style: "destructive", onPress: () => setSettingsNotice("Account deletion request queued for backend review") },
+        { text: "Send Request", style: "destructive", onPress: () => accountDeletionMutation.mutate() },
       ]);
       return;
     }

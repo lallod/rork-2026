@@ -21,7 +21,7 @@ const detailContent: Record<string, DetailConfig> = {
     subtitle: "Manage Premium, renewals, and plan status.",
     icon: CreditCard,
     sections: [
-      { title: "Current plan", body: "Premium is active in this preview. Payment and app-store subscription sync must be connected before production.", actionLabel: "Open Premium" },
+      { title: "Current plan", body: "Premium status is active for this account. Plan changes are managed from the Premium screen.", actionLabel: "Open Premium" },
       { title: "Included", body: "Profile boosts, premium visibility controls, advanced filters, and priority discovery are grouped here." },
     ],
   },
@@ -30,7 +30,7 @@ const detailContent: Record<string, DetailConfig> = {
     subtitle: "Review identity and trust status.",
     icon: Shield,
     sections: [
-      { title: "Status", body: "Your preview profile is marked as verified. Real verification should later connect document checks, selfie checks, and manual review." },
+      { title: "Status", body: "Your profile is marked as verified. Verification status is used across dating, services, events, and admin review." },
       { title: "Trust signals", body: "Verified badges help separate real community members, service providers, and event organizers from low-quality profiles." },
     ],
   },
@@ -40,7 +40,7 @@ const detailContent: Record<string, DetailConfig> = {
     icon: Lock,
     sections: [
       { title: "Profile visibility", body: "Use the visibility controls on Settings to decide who can see your full dating and culture profile." },
-      { title: "Blocking and reports", body: "Reports, blocks, and moderation actions should be reviewed from the admin dashboard before backend launch.", actionLabel: "Open Admin Dashboard" },
+      { title: "Blocking and reports", body: "Reports and account safety actions are sent to moderation so admins can review open cases.", actionLabel: "Open Admin Dashboard" },
     ],
   },
   language: {
@@ -48,7 +48,7 @@ const detailContent: Record<string, DetailConfig> = {
     subtitle: "Choose how the app should speak to you.",
     icon: Languages,
     sections: [
-      { title: "Current language", body: "English is active in this preview. Kurdish, Norwegian, Swedish, and Arabic localization can be added as translation files." },
+      { title: "Current language", body: "Choose the language used for app copy, search relevance, and recommendations." },
       { title: "Recommendation logic", body: "Language should influence feed ranking, service discovery, event recommendations, and matching." },
     ],
   },
@@ -57,8 +57,8 @@ const detailContent: Record<string, DetailConfig> = {
     subtitle: "Tune city and distance-based discovery.",
     icon: MapPin,
     sections: [
-      { title: "Current city", body: "Oslo, Norway is active in this preview. This affects feed, dating, events, and services." },
-      { title: "Next backend requirement", body: "Production should store location consent, approximate city, distance filters, and manual override." },
+      { title: "Current city", body: "Your selected city affects feed, dating, events, and services." },
+      { title: "Location control", body: "You can manually choose a discovery city while keeping exact location private." },
     ],
   },
   dating: {
@@ -76,7 +76,7 @@ const detailContent: Record<string, DetailConfig> = {
     icon: Bell,
     sections: [
       { title: "Current controls", body: "Push, email, message sounds, online status, and read receipts can be toggled from Settings." },
-      { title: "Production sync", body: "Backend should persist notification preferences per user and device token." },
+      { title: "Sync", body: "Notification preferences are stored per user and reused across settings screens." },
     ],
   },
   help: {
@@ -84,8 +84,8 @@ const detailContent: Record<string, DetailConfig> = {
     subtitle: "Find guidance for account, dating, safety, and services.",
     icon: HelpCircle,
     sections: [
-      { title: "Account help", body: "Explain profile setup, login, premium, verification, and location changes." },
-      { title: "Community help", body: "Explain matching, chat, events, service providers, reports, and support expectations." },
+      { title: "Account help", body: "Profile setup, premium, verification, location changes, and account deletion are handled from Settings." },
+      { title: "Community help", body: "Matching, chat, events, service providers, reports, and support requests all connect back to moderation and messaging." },
     ],
   },
   guidelines: {
@@ -102,8 +102,8 @@ const detailContent: Record<string, DetailConfig> = {
     subtitle: "How data should be collected and protected.",
     icon: FileText,
     sections: [
-      { title: "Preview policy", body: "This page is a product placeholder. A real legal privacy policy is required before public launch." },
-      { title: "Data categories", body: "Account, profile, location, chat, events, services, payments, and moderation data need explicit coverage." },
+      { title: "Data use", body: "The app uses account, profile, location preference, chat, events, services, and moderation data to operate the experience." },
+      { title: "User control", body: "Users can change visibility, block profiles, report content, and request account deletion from Settings." },
     ],
   },
   terms: {
@@ -111,8 +111,8 @@ const detailContent: Record<string, DetailConfig> = {
     subtitle: "Usage rules, subscriptions, and platform limits.",
     icon: FileText,
     sections: [
-      { title: "Preview terms", body: "This page is a product placeholder. Final terms must be reviewed before production release." },
-      { title: "Important areas", body: "Membership, paid services, service-provider listings, event liability, moderation, and account deletion need final terms." },
+      { title: "Account rules", body: "Members must use accurate profiles, respect other users, and avoid harassment, spam, impersonation, or unsafe behavior." },
+      { title: "Platform areas", body: "Membership, service-provider listings, events, moderation, and account deletion are governed from this account area." },
     ],
   },
 };
