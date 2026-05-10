@@ -14,9 +14,9 @@ export default function AuthScreen() {
   const { colors } = useTheme();
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<AuthMode>("register");
-  const [displayName, setDisplayName] = useState("New KurdLove Member");
-  const [email, setEmail] = useState(`member-${Date.now()}@kurdconnect.local`);
-  const [password, setPassword] = useState("Password123");
+  const [displayName, setDisplayName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [status, setStatus] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
 
@@ -107,7 +107,7 @@ export default function AuthScreen() {
 
           {status ? <Text style={[styles.statusText, { color: status.toLowerCase().includes("could not") || status.toLowerCase().includes("failed") ? colors.destructive : colors.success }]}>{status}</Text> : null}
 
-          <TouchableOpacity testID="auth-submit" accessibilityLabel={isRegister ? "Create account" : "Sign in"} style={[styles.submitButton, { backgroundColor: canSubmit ? colors.primary : colors.border }]} activeOpacity={0.78} disabled={!canSubmit || isBusy} onPress={handleSubmit}>
+          <TouchableOpacity testID="auth-submit" accessibilityLabel={isRegister ? "Create account" : "Sign in"} accessibilityState={{ disabled: !canSubmit || isBusy }} style={[styles.submitButton, { backgroundColor: canSubmit ? colors.primary : colors.border }]} activeOpacity={0.78} disabled={!canSubmit || isBusy} onPress={handleSubmit}>
             <Text style={[styles.submitText, { color: colors.primaryButtonText }]}>{isBusy ? "Please wait..." : isRegister ? "Create account" : "Sign in"}</Text>
             <ArrowRight size={17} color={colors.primaryButtonText} />
           </TouchableOpacity>

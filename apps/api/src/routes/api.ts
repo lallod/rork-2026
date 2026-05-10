@@ -1865,13 +1865,41 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       select: { id: true, title: true, description: true }
     }).then((items) => items.filter((item) => isTestText(item.title) || isTestText(item.description)));
     const eventIdsByContent = eventsByContent.map((event) => event.id);
+    const postCommentsByContent = await db.postComment.findMany({
+      select: { id: true, body: true }
+    }).then((items) => items.filter((item) => isTestText(item.body)));
+    const postCommentIdsByContent = postCommentsByContent.map((comment) => comment.id);
+    const answersByContent = await db.answer.findMany({
+      select: { id: true, body: true }
+    }).then((items) => items.filter((item) => isTestText(item.body)));
+    const answerIdsByContent = answersByContent.map((answer) => answer.id);
+    const serviceReviewsByContent = await db.serviceReview.findMany({
+      select: { id: true, body: true }
+    }).then((items) => items.filter((item) => isTestText(item.body)));
+    const serviceReviewIdsByContent = serviceReviewsByContent.map((review) => review.id);
+    const notificationsByContent = await db.notification.findMany({
+      select: { id: true, title: true, body: true }
+    }).then((items) => items.filter((item) => isTestText(item.title) || isTestText(item.body)));
+    const notificationIdsByContent = notificationsByContent.map((notification) => notification.id);
+    const reportsByContent = await db.report.findMany({
+      select: { id: true, reason: true }
+    }).then((items) => items.filter((item) => isTestText(item.reason)));
+    const reportIdsByContent = reportsByContent.map((report) => report.id);
+    const messagesByContent = await db.message.findMany({
+      select: { id: true, text: true }
+    }).then((items) => items.filter((item) => isTestText(item.text)));
+    const messageIdsByContent = messagesByContent.map((message) => message.id);
+    const messageRequestsByContent = await db.messageRequest.findMany({
+      select: { id: true, name: true, message: true }
+    }).then((items) => items.filter((item) => isTestText(item.name) || isTestText(item.message)));
+    const messageRequestIdsByContent = messageRequestsByContent.map((request) => request.id);
     const [postLikes, postComments, answers, eventAttendees, serviceReviews, savedItems] = await Promise.all([
       db.postLike.deleteMany({ where: { postId: { in: postIdsByContent } } }),
       db.postComment.deleteMany({
         where: {
           OR: [
             { postId: { in: postIdsByContent } },
-            ...testTextPatterns.map((pattern) => ({ body: { contains: pattern } }))
+            { id: { in: postCommentIdsByContent } }
           ]
         }
       }),
@@ -1879,7 +1907,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
         where: {
           OR: [
             { questionId: { in: questionIdsByContent } },
-            ...testTextPatterns.map((pattern) => ({ body: { contains: pattern } }))
+            { id: { in: answerIdsByContent } }
           ]
         }
       }),
@@ -1887,7 +1915,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       db.serviceReview.deleteMany({
         where: {
           OR: [
-            ...testTextPatterns.map((pattern) => ({ body: { contains: pattern } })),
+            { id: { in: serviceReviewIdsByContent } },
             { serviceId: { in: serviceIdsByContent } }
           ]
         }
@@ -1909,17 +1937,10 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
         where: { id: { in: postIdsByContent } }
       }),
       db.notification.deleteMany({
-        where: {
-          OR: [
-            ...testTextPatterns.map((pattern) => ({ title: { contains: pattern } })),
-            ...testTextPatterns.map((pattern) => ({ body: { contains: pattern } }))
-          ]
-        }
+        where: { id: { in: notificationIdsByContent } }
       }),
       db.report.deleteMany({
-        where: {
-          OR: testTextPatterns.map((pattern) => ({ reason: { contains: pattern } }))
-        }
+        where: { id: { in: reportIdsByContent } }
       }),
       db.service.deleteMany({
         where: {
@@ -1927,17 +1948,10 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
         }
       }),
       db.message.deleteMany({
-        where: {
-          OR: testTextPatterns.map((pattern) => ({ text: { contains: pattern } }))
-        }
+        where: { id: { in: messageIdsByContent } }
       }),
       db.messageRequest.deleteMany({
-        where: {
-          OR: [
-            ...testTextPatterns.map((pattern) => ({ name: { contains: pattern } })),
-            ...testTextPatterns.map((pattern) => ({ message: { contains: pattern } }))
-          ]
-        }
+        where: { id: { in: messageRequestIdsByContent } }
       }),
       db.question.deleteMany({
         where: { id: { in: questionIdsByContent } }
