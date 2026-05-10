@@ -1,4 +1,4 @@
-import type { Answer, Event, FeedPost, NotificationItem, PostComment, Profile, Question, Report, SavedItem, Service, ServiceReview } from "@kurdconnect/shared";
+import type { Answer, Event, FeedPost, Membership, NotificationItem, PostComment, Profile, Question, Report, SavedItem, Service, ServiceReview } from "@kurdconnect/shared";
 
 export type DemoStore = {
   profiles: Profile[];
@@ -8,6 +8,7 @@ export type DemoStore = {
   answers: Answer[];
   services: Service[];
   serviceReviews: ServiceReview[];
+  memberships: Membership[];
   events: Event[];
   savedItems: SavedItem[];
   notifications: NotificationItem[];
@@ -26,7 +27,8 @@ export const initialProfiles: Profile[] = [
     interests: ["Culture", "Events", "Language", "Community"],
     role: "member",
     avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80",
-    verified: true
+    verified: true,
+    profileVisibility: "everyone"
   },
   {
     id: "u2",
@@ -39,7 +41,8 @@ export const initialProfiles: Profile[] = [
     interests: ["Business", "Events", "Community"],
     role: "member",
     avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
-    verified: true
+    verified: true,
+    profileVisibility: "everyone"
   },
   {
     id: "u3",
@@ -52,7 +55,8 @@ export const initialProfiles: Profile[] = [
     interests: ["Culture", "Events", "Art"],
     role: "organization",
     avatar: "https://images.unsplash.com/photo-1515169067868-5387ec356754?auto=format&fit=crop&w=800&q=80",
-    verified: true
+    verified: true,
+    profileVisibility: "everyone"
   }
 ];
 
@@ -255,6 +259,17 @@ export const initialServiceReviews: ServiceReview[] = [
   }
 ];
 
+export const initialMemberships: Membership[] = [
+  {
+    id: "membership-u1",
+    userId: "u1",
+    plan: "free",
+    status: "inactive",
+    createdAt: "2026-03-31T10:00:00.000Z",
+    updatedAt: "2026-03-31T10:00:00.000Z"
+  }
+];
+
 export const initialSavedItems: SavedItem[] = [
   { id: "save-1", userId: "u1", entityType: "event", entityId: "e1", createdAt: "2026-03-31T10:00:00.000Z" },
   { id: "save-2", userId: "u1", entityType: "service", entityId: "s1", createdAt: "2026-03-31T10:10:00.000Z" }
@@ -304,6 +319,7 @@ export const initialDemoStore: DemoStore = {
   answers: initialAnswers,
   services: initialServices,
   serviceReviews: initialServiceReviews,
+  memberships: initialMemberships,
   events: initialEvents,
   savedItems: initialSavedItems,
   notifications: initialNotifications,

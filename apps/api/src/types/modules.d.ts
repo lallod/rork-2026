@@ -45,6 +45,7 @@ declare module "@kurdconnect/shared" {
     role: UserRole;
     avatar: string;
     verified?: boolean;
+    profileVisibility?: "everyone" | "premium" | "none";
   }
 
   export interface FeedPost {
@@ -120,6 +121,16 @@ declare module "@kurdconnect/shared" {
     body: string;
     createdAt: string;
     status: ContentStatus;
+  }
+
+  export interface Membership {
+    id: string;
+    userId: string;
+    plan: "free" | "premium" | "gold";
+    status: "inactive" | "active" | "restored" | "cancelled";
+    renewsAt?: string;
+    createdAt: string;
+    updatedAt: string;
   }
 
   export interface Event {

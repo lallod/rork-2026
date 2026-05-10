@@ -504,7 +504,7 @@ function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][numb
     education: "Community verified",
     zodiacSign: "Pisces",
     personalityType: "INFJ",
-    profileVisibility: "everyone",
+    profileVisibility: profile.profileVisibility ?? "everyone",
     kurdishCulture: {
       dialect: profile.languages.includes("kurmanji") ? "Kurmanji" : "Sorani",
       tribe: profile.origin,
@@ -859,10 +859,93 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
     if (Array.isArray(req.body?.interests)) {
       profile.interests = req.body.interests;
     }
+    if (req.body?.profileVisibility === "everyone" || req.body?.profileVisibility === "premium" || req.body?.profileVisibility === "none") {
+      profile.profileVisibility = req.body.profileVisibility;
+    }
     return profile;
   });
 
   res.json({ user: toRorkProfile(updated, 0) });
+});
+
+apiRouter.get("/membership", (req: Request, res: Response) => {
+  const userId = normalizeUserId(req.query.userId);
+  const existing = getDemoStore().memberships.find((item) => item.userId === userId);
+  const now = nowIso();
+
+  return res.json({
+    membership: existing ?? {
+      id: `membership-${userId}`,
+      userId,
+      plan: "free",
+      status: "inactive",
+      createdAt: now,
+      updatedAt: now
+    }
+  });
+});
+
+apiRouter.post("/membership/checkout", (req: Request, res: Response) => {
+  const userId = normalizeUserId(req.body?.userId);
+  const requestedPlan: "premium" | "gold" = req.body?.plan === "gold" ? "gold" : "premium";
+  const now = nowIso();
+  const renewsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
+  const membership = mutateDemoStore((store) => {
+    const existing = store.memberships.find((item) => item.userId === userId);
+    if (existing) {
+      existing.plan = requestedPlan;
+      existing.status = "active";
+      existing.renewsAt = renewsAt;
+      existing.updatedAt = now;
+      return existing;
+    }
+
+    const created = {
+      id: `membership-${userId}`,
+      userId,
+      plan: requestedPlan,
+      status: "active" as const,
+      renewsAt,
+      createdAt: now,
+      updatedAt: now
+    };
+    store.memberships.unshift(created);
+    return created;
+  });
+
+  return res.status(201).json({ membership });
+});
+
+apiRouter.post("/membership/restore", (req: Request, res: Response) => {
+  const userId = normalizeUserId(req.body?.userId);
+  const now = nowIso();
+  const renewsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
+  const membership = mutateDemoStore((store) => {
+    const existing = store.memberships.find((item) => item.userId === userId);
+    if (existing) {
+      existing.plan = existing.plan === "free" ? "premium" : existing.plan;
+      existing.status = "restored";
+      existing.renewsAt = renewsAt;
+      existing.updatedAt = now;
+      return existing;
+    }
+
+    const created = {
+      id: `membership-${userId}`,
+      userId,
+      plan: "premium" as const,
+      status: "restored" as const,
+      renewsAt,
+      createdAt: now,
+      updatedAt: now
+    };
+    store.memberships.unshift(created);
+    return created;
+  });
+
+  return res.json({ membership });
 });
 
 apiRouter.get("/profiles", async (_req: Request, res: Response) => {

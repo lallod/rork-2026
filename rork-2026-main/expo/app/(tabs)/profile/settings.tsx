@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import * as Haptics from "expo-haptics";
 import { Stack, router } from "expo-router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Bell,
   Lock,
@@ -42,6 +43,8 @@ import { useAppData } from "@/contexts/AppDataContext";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { DATA_SOURCE_LABELS, ROLE_LABELS } from "@/constants/access-control";
 import { getProfileHealthReport } from "@/constants/profile-health";
+import { updateLiveCurrentUserProfile } from "@/lib/api/profiles";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 const THEME_OPTIONS: { label: string; value: ThemeName; icon: typeof Sun; description: string }[] = [
   { label: "Friendzy", value: "friendzy", icon: Sun, description: "Soft pink & lavender" },
@@ -58,6 +61,7 @@ export default function SettingsScreen() {
   const { colors, themeName, setTheme } = useTheme();
   const { role, dataSourceMode, isAdmin, isSuperAdmin, cycleAdminRole, setDataSourceMode } = useAppAccess();
   const { currentUser, profiles, updateCurrentUserVisibility } = useAppData();
+  const queryClient = useQueryClient();
   const [profileVisibility, setProfileVisibility] = useState<ProfileVisibility>(currentUser.profileVisibility);
   const currentUserHealth = useMemo(() => getProfileHealthReport(currentUser), [currentUser]);
   const communityHealth = useMemo(() => profiles.map((profile) => ({ profile, report: getProfileHealthReport(profile) })), [profiles]);
@@ -76,6 +80,17 @@ export default function SettingsScreen() {
   useEffect(() => {
     setProfileVisibility(currentUser.profileVisibility);
   }, [currentUser.profileVisibility]);
+
+  const visibilityMutation = useMutation({
+    mutationFn: (visibility: ProfileVisibility) => updateLiveCurrentUserProfile({ profileVisibility: visibility }),
+    onSuccess: (updatedUser) => {
+      queryClient.setQueryData(queryKeys.profiles.currentUser, updatedUser);
+      setSettingsNotice("Profile visibility saved to live data");
+    },
+    onError: () => {
+      setSettingsNotice("Could not save profile visibility to API");
+    },
+  });
 
   const handleToggle = (label: string) => {
     setToggles((prev) => ({ ...prev, [label]: !prev[label] }));
@@ -252,6 +267,11 @@ export default function SettingsScreen() {
                           void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                           setProfileVisibility(opt.value);
                           updateCurrentUserVisibility(opt.value);
+                          if (dataSourceMode === "live") {
+                            visibilityMutation.mutate(opt.value);
+                          } else {
+                            setSettingsNotice("Profile visibility saved locally");
+                          }
                         }}
                       >
                         <View style={[styles.visibilityIconWrap, { backgroundColor: profileVisibility === opt.value ? colors.primary + "18" : colors.glassLight }]}>

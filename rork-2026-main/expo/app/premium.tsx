@@ -1,14 +1,19 @@
 import React, { useState, useRef, useEffect } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, Dimensions } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, Dimensions, Platform } from "react-native";
 import { Stack } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Crown, Heart, Star, Zap, RotateCcw, Eye, Shield, Check, X } from "lucide-react-native";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import { checkoutLiveMembership, fetchLiveMembership, restoreLiveMembership, type MembershipPlan } from "@/lib/api/membership";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
+const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
 interface PlanFeature { label: string; free: boolean; premium: boolean; gold: boolean; }
 
@@ -27,11 +32,44 @@ const FEATURES: PlanFeature[] = [
 
 export default function PremiumScreen() {
   const { colors } = useTheme();
-  const [selectedPlan, setSelectedPlan] = useState("premium");
-  const [purchaseStatus, setPurchaseStatus] = useState<"idle" | "checkout" | "active" | "restored">("idle");
+  const { dataSourceMode } = useAppAccess();
+  const queryClient = useQueryClient();
+  const isLiveMode = dataSourceMode === "live";
+  const [selectedPlan, setSelectedPlan] = useState<Exclude<MembershipPlan, "free">>("premium");
+  const [purchaseStatus, setPurchaseStatus] = useState<"idle" | "checkout" | "active" | "restored" | "error">("idle");
   const glowAnim = useRef(new Animated.Value(0)).current;
 
-  const PLANS = [
+  const membershipQuery = useQuery({
+    queryKey: queryKeys.membership.current,
+    queryFn: () => fetchLiveMembership("u1"),
+    enabled: isLiveMode,
+  });
+
+  const checkoutMutation = useMutation({
+    mutationFn: (plan: Exclude<MembershipPlan, "free">) => checkoutLiveMembership(plan, "u1"),
+    onSuccess: (membership) => {
+      queryClient.setQueryData(queryKeys.membership.current, membership);
+      setSelectedPlan(membership.plan === "gold" ? "gold" : "premium");
+      setPurchaseStatus("active");
+    },
+    onError: () => setPurchaseStatus("error"),
+  });
+
+  const restoreMutation = useMutation({
+    mutationFn: () => restoreLiveMembership("u1"),
+    onSuccess: (membership) => {
+      queryClient.setQueryData(queryKeys.membership.current, membership);
+      setSelectedPlan(membership.plan === "gold" ? "gold" : "premium");
+      setPurchaseStatus("restored");
+    },
+    onError: () => setPurchaseStatus("error"),
+  });
+
+  const activeMembership = membershipQuery.data;
+  const activePlan = activeMembership?.status === "active" || activeMembership?.status === "restored" ? activeMembership.plan : null;
+  const isBusy = checkoutMutation.isPending || restoreMutation.isPending;
+
+  const PLANS: { id: Exclude<MembershipPlan, "free">; name: string; price: string; period: string; color: string; popular: boolean }[] = [
     { id: "premium", name: "Premium", price: "$14.99", period: "/month", color: colors.primary, popular: true },
     { id: "gold", name: "Gold", price: "$29.99", period: "/month", color: colors.gold, popular: false },
   ];
@@ -47,10 +85,29 @@ export default function PremiumScreen() {
 
   useEffect(() => {
     Animated.loop(Animated.sequence([
-      Animated.timing(glowAnim, { toValue: 1, duration: 2500, useNativeDriver: true }),
-      Animated.timing(glowAnim, { toValue: 0, duration: 2500, useNativeDriver: true }),
+      Animated.timing(glowAnim, { toValue: 1, duration: 2500, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.timing(glowAnim, { toValue: 0, duration: 2500, useNativeDriver: USE_NATIVE_DRIVER }),
     ])).start();
   }, [glowAnim]);
+
+  const handleSubscribe = () => {
+    setPurchaseStatus("checkout");
+    if (isLiveMode) {
+      checkoutMutation.mutate(selectedPlan);
+      return;
+    }
+
+    setPurchaseStatus("active");
+  };
+
+  const handleRestore = () => {
+    if (isLiveMode) {
+      restoreMutation.mutate();
+      return;
+    }
+
+    setPurchaseStatus("restored");
+  };
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -62,8 +119,10 @@ export default function PremiumScreen() {
         <View style={styles.heroSection}>
           <Animated.View style={[styles.glowCircle, { backgroundColor: colors.gold, opacity: glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0.3, 0.6] }) }]} />
           <Crown size={48} color={colors.gold} />
-          <Text style={[styles.heroTitle, { color: colors.foreground }]}>Upgrade to Premium</Text>
-          <Text style={[styles.heroSubtitle, { color: colors.mutedForeground }]}>Unlock all features and find your match faster</Text>
+          <Text style={[styles.heroTitle, { color: colors.foreground }]}>{activePlan ? `${activePlan === "gold" ? "Gold" : "Premium"} Active` : "Upgrade to Premium"}</Text>
+          <Text style={[styles.heroSubtitle, { color: colors.mutedForeground }]}>
+            {activePlan ? "Your membership is synced with the app preview API." : "Unlock all features and find your match faster"}
+          </Text>
         </View>
 
         <View style={styles.perksGrid}>
@@ -110,20 +169,28 @@ export default function PremiumScreen() {
           </View>
         </View>
 
-        {purchaseStatus !== "idle" && (
+        {(purchaseStatus !== "idle" || activePlan) && (
           <View style={[styles.purchaseStateCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            <Check size={17} color={colors.success} />
+            {purchaseStatus === "error" ? <X size={17} color={colors.destructive} /> : <Check size={17} color={colors.success} />}
             <Text style={[styles.purchaseStateText, { color: colors.foreground }]}>
-              {purchaseStatus === "active" ? `${selectedPlan === "gold" ? "Gold" : "Premium"} preview active` : purchaseStatus === "restored" ? "Purchase restored locally" : "Checkout ready"}
+              {purchaseStatus === "error"
+                ? "Membership action failed. Check API connection."
+                : activePlan
+                  ? `${activePlan === "gold" ? "Gold" : "Premium"} membership synced`
+                  : purchaseStatus === "active"
+                    ? `${selectedPlan === "gold" ? "Gold" : "Premium"} preview active`
+                    : purchaseStatus === "restored"
+                      ? "Purchase restored locally"
+                      : "Checkout ready"}
             </Text>
           </View>
         )}
-        <TouchableOpacity style={[styles.subscribeButton, { shadowColor: colors.primary }]} activeOpacity={0.7} onPress={() => setPurchaseStatus("active")}>
+        <TouchableOpacity style={[styles.subscribeButton, { shadowColor: colors.primary }]} activeOpacity={0.7} onPress={handleSubscribe} disabled={isBusy}>
           <LinearGradient colors={[colors.primary, colors.primary + "CC"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.subscribeGradient}>
-            <Crown size={18} color={colors.primaryButtonText} /><Text style={[styles.subscribeText, { color: colors.primaryButtonText }]}>Subscribe Now</Text>
+            <Crown size={18} color={colors.primaryButtonText} /><Text style={[styles.subscribeText, { color: colors.primaryButtonText }]}>{isBusy ? "Working..." : activePlan ? "Change Plan" : "Subscribe Now"}</Text>
           </LinearGradient>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.restoreBtn} activeOpacity={0.7} onPress={() => setPurchaseStatus("restored")}><Text style={[styles.restoreText, { color: colors.mutedForeground }]}>Restore Purchase</Text></TouchableOpacity>
+        <TouchableOpacity style={styles.restoreBtn} activeOpacity={0.7} onPress={handleRestore} disabled={isBusy}><Text style={[styles.restoreText, { color: colors.mutedForeground }]}>Restore Purchase</Text></TouchableOpacity>
         <Text style={[styles.legalText, { color: colors.mutedForeground }]}>Payment will be charged to your account. Subscription automatically renews unless cancelled at least 24 hours before the end of the current period.</Text>
         <View style={styles.bottomSpacer} />
       </ScrollView>
