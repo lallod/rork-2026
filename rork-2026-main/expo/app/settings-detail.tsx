@@ -188,6 +188,29 @@ export default function SettingsDetailScreen() {
       return;
     }
 
+    const { notifications: notificationUpdates, ...restUpdates } = updates;
+    queryClient.setQueryData<LiveUserPreference | undefined>(queryKeys.settings.preferences(liveCurrentUserId), (previous) => ({
+      userId: liveCurrentUserId,
+      language: previous?.language ?? language,
+      city: previous?.city ?? city,
+      profileVisibility: previous?.profileVisibility ?? visibilityToApi(visibility),
+      ageRange: previous?.ageRange ?? ageRange,
+      distance: previous?.distance ?? distance,
+      intent: previous?.intent ?? intent,
+      region: previous?.region,
+      verifiedOnly: previous?.verifiedOnly,
+      onlineOnly: previous?.onlineOnly,
+      withPhotosOnly: previous?.withPhotosOnly,
+      hiddenProfileIds: previous?.hiddenProfileIds ?? [],
+      blockedProfileIds: previous?.blockedProfileIds ?? [],
+      updatedAt: new Date().toISOString(),
+      ...restUpdates,
+      notifications: {
+        ...notificationPrefs,
+        ...(previous?.notifications ?? {}),
+        ...(notificationUpdates ?? {}),
+      },
+    }));
     setSaveNotice("Saved locally");
   }
 
