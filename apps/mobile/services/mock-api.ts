@@ -133,7 +133,7 @@ export async function fetchNotifications() {
 export async function fetchSavedItems() {
   await delay(120);
   try {
-    return await fetchSavedFromApi();
+    return (await fetchSavedFromApi()).map(resolveSavedEntry);
   } catch {
     return [
       resolveSavedEntry({ id: "save-1", userId: "self", entityType: "event", entityId: "e1", createdAt: "2026-03-31T10:00:00.000Z" }),

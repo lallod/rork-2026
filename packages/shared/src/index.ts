@@ -114,7 +114,7 @@ export interface Event {
 export interface SavedItem {
   id: string;
   userId: string;
-  entityType: "post" | "question" | "service" | "event" | "person";
+  entityType: "post" | "question" | "service" | "event" | "person" | "profile";
   entityId: string;
   createdAt: string;
 }

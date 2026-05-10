@@ -578,10 +578,11 @@ function dbSavedItemToShared(saved: {
   entityId: string;
   createdAt: Date;
 }) {
+  const entityType = saved.entityType.toLowerCase() === "profile" ? "person" : saved.entityType.toLowerCase();
   return {
     id: saved.id,
     userId: saved.userId,
-    entityType: saved.entityType.toLowerCase(),
+    entityType,
     entityId: saved.entityId,
     createdAt: saved.createdAt.toISOString()
   } as ReturnType<typeof getDemoStore>["savedItems"][number];
@@ -613,6 +614,9 @@ function dbNotificationToShared(notification: {
 
 function toDbSavedItemType(entityType: string) {
   const upper = entityType.toUpperCase();
+  if (upper === "PERSON" || upper === "PROFILE") {
+    return "PROFILE" as const;
+  }
   if (upper === "POST" || upper === "QUESTION" || upper === "SERVICE" || upper === "EVENT") {
     return upper as "POST" | "QUESTION" | "SERVICE" | "EVENT";
   }
@@ -625,6 +629,7 @@ function demoEntityExists(entityType: string, entityId: string) {
   if (entityType === "question") return store.questions.some((item) => item.id === entityId);
   if (entityType === "service") return store.services.some((item) => item.id === entityId);
   if (entityType === "event") return store.events.some((item) => item.id === entityId);
+  if (entityType === "person" || entityType === "profile") return Boolean(findDemoProfileById(entityId));
   return false;
 }
 
@@ -867,7 +872,7 @@ function resolveEntityPreview(entityType?: string, entityId?: string) {
   }
 
   if (entityType === "profile" || entityType === "person") {
-    const profile = store.profiles.find((item) => item.id === entityId);
+    const profile = findDemoProfileById(entityId);
     return { entityTitle: profile?.name ?? "Person", entityMeta: "Person", route: "/user-profile" };
   }
 
@@ -4117,7 +4122,7 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
     });
 
     const itemsWithPreviews = await Promise.all(items.map(async (item) => {
-      const entityType = item.entityType.toLowerCase();
+      const entityType = item.entityType === "PROFILE" ? "person" : item.entityType.toLowerCase();
       let preview = {};
 
       if (item.entityType === "POST") {
@@ -4136,6 +4141,10 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
         const event = await db.event.findUnique({ where: { id: item.entityId }, select: { title: true } });
         if (!event) return null;
         preview = { entityTitle: event?.title ?? "Event", entityMeta: "Event", route: "/event-detail" };
+      } else if (item.entityType === "PROFILE") {
+        const profileUser = await db.user.findUnique({ where: { id: normalizeParticipantId(item.entityId) }, select: { displayName: true } });
+        if (!profileUser) return null;
+        preview = { entityTitle: profileUser.displayName, entityMeta: "Person", route: "/user-profile" };
       }
 
       return {
@@ -4190,7 +4199,7 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
   if (!dbType) {
     return res.status(400).json({ message: "Unsupported saved item type" });
   }
-  const savedEntityType = entityType as "post" | "question" | "service" | "event";
+  const savedEntityType = entityType === "profile" ? "person" : entityType as "post" | "question" | "service" | "event" | "person";
 
   const db = getPrisma();
   if (db) {
@@ -4221,7 +4230,9 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
           ? await db.question.count({ where: { id: entityId } })
           : dbType === "SERVICE"
             ? await db.service.count({ where: { id: entityId } })
-            : await db.event.count({ where: { id: entityId } });
+            : dbType === "EVENT"
+              ? await db.event.count({ where: { id: entityId } })
+              : await db.user.count({ where: { id: normalizeParticipantId(entityId) } });
 
       if (!entityExists) {
         return res.status(404).json({ message: "Saved item target not found" });

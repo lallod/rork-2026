@@ -49,7 +49,7 @@ export async function handleToggleSavedEntry(entry: Omit<SavedEntry, "id" | "cre
     state.pushLocalNotification({
       type: entry.entityType === "event" ? "event" : entry.entityType === "service" ? "service" : "follow",
       entityType:
-        entry.entityType === "person"
+        entry.entityType === "person" || entry.entityType === "profile"
           ? "profile"
           : entry.entityType === "question"
             ? "question"

@@ -21,6 +21,7 @@ function getOpenLabel(item: ResolvedSavedEntry) {
     case "event":
       return "Open event";
     case "person":
+    case "profile":
       return "See profile";
     default:
       return "Open";

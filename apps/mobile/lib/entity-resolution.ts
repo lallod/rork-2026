@@ -50,13 +50,17 @@ function getEntityResolution(entityType?: string, entityId?: string): { entityTi
 }
 
 export function resolveSavedEntry(entry: SavedEntry | ResolvedSavedEntry): ResolvedSavedEntry {
-  const resolved = getEntityResolution(entry.entityType, entry.entityId);
+  const normalizedEntry = {
+    ...entry,
+    entityType: entry.entityType === "profile" ? "person" : entry.entityType
+  } as SavedEntry | ResolvedSavedEntry;
+  const resolved = getEntityResolution(normalizedEntry.entityType, normalizedEntry.entityId);
   return {
     ...resolved,
-    ...entry,
+    ...normalizedEntry,
     entityTitle: (entry as ResolvedSavedEntry).entityTitle ?? resolved.entityTitle,
     entityMeta: (entry as ResolvedSavedEntry).entityMeta ?? resolved.entityMeta,
-    route: (entry as ResolvedSavedEntry).route ?? resolved.route
+    route: resolved.route ?? (entry as ResolvedSavedEntry).route
   };
 }
 

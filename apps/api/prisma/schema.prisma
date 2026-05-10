@@ -25,6 +25,7 @@ enum SavedItemType {
   QUESTION
   SERVICE
   EVENT
+  PROFILE
 }
 
 enum NotificationType {
