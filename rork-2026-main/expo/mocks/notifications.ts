@@ -71,5 +71,7 @@ export const mockNotifications: AppNotification[] = [
     message: 'Kurdish Cultural Night is this weekend!',
     timeAgo: '6h ago',
     read: true,
+    entityType: "event",
+    entityId: "e1",
   },
 ];

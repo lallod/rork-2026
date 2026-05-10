@@ -67,7 +67,7 @@ export const mockEvents: Event[] = [
     organizerAvatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face",
     category: "Food",
     isRsvp: false,
-    price: "£25",
+    price: "GBP 25",
   },
   {
     id: "e4",
