@@ -1333,7 +1333,18 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       ]);
     }
 
-    const [posts, notifications, reports, users] = await Promise.all([
+    const servicesByContent = await db.service.findMany({
+      where: {
+        OR: [
+          ...testTextPatterns.map((pattern) => ({ name: { contains: pattern } })),
+          ...testTextPatterns.map((pattern) => ({ description: { contains: pattern } }))
+        ]
+      },
+      select: { id: true }
+    });
+    const serviceIdsByContent = servicesByContent.map((service) => service.id);
+
+    const [posts, notifications, reports, serviceReviews, services, users] = await Promise.all([
       db.post.deleteMany({
         where: {
           OR: testTextPatterns.map((pattern) => ({ caption: { contains: pattern } }))
@@ -1352,6 +1363,19 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
           OR: testTextPatterns.map((pattern) => ({ reason: { contains: pattern } }))
         }
       }),
+      db.serviceReview.deleteMany({
+        where: {
+          OR: [
+            ...testTextPatterns.map((pattern) => ({ body: { contains: pattern } })),
+            { serviceId: { in: serviceIdsByContent } }
+          ]
+        }
+      }),
+      db.service.deleteMany({
+        where: {
+          id: { in: serviceIdsByContent }
+        }
+      }),
       db.user.deleteMany({ where: { id: { in: testUserIds } } })
     ]);
 
@@ -1359,6 +1383,8 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       feedPosts: posts.count,
       notifications: notifications.count,
       reports: reports.count,
+      serviceReviews: serviceReviews.count,
+      services: services.count,
       users: users.count
     };
   });
@@ -1370,7 +1396,14 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     const beforePostComments = store.postComments.length;
     const beforeReports = store.reports.length;
     const beforeProfiles = store.profiles.length;
+    const beforeServices = store.services.length;
+    const beforeServiceReviews = store.serviceReviews.length;
     const isTestText = (value?: string | null) => testTextPatterns.some((pattern) => value?.includes(pattern));
+    const testServiceIds = new Set(
+      store.services
+        .filter((service) => isTestText(service.name) || isTestText(service.description))
+        .map((service) => service.id)
+    );
 
     store.messages = store.messages.filter((message) => !isTestText(message.text));
     store.feedPosts = store.feedPosts.filter((post) => !isTestText(post.caption));
@@ -1378,6 +1411,8 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     store.postComments = store.postComments.filter((comment) => !isTestText(comment.body));
     store.reports = store.reports.filter((report) => !isTestText(report.reason));
     store.profiles = store.profiles.filter((profile) => !isTestText(profile.name));
+    store.serviceReviews = store.serviceReviews.filter((review) => !isTestText(review.body) && !testServiceIds.has(review.serviceId));
+    store.services = store.services.filter((service) => !testServiceIds.has(service.id));
     store.feedPosts.forEach((post) => {
       post.comments = store.postComments.filter((comment) => comment.postId === post.id).length;
     });
@@ -1389,6 +1424,8 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       postComments: beforePostComments - store.postComments.length,
       reports: beforeReports - store.reports.length,
       profiles: beforeProfiles - store.profiles.length,
+      serviceReviews: beforeServiceReviews - store.serviceReviews.length,
+      services: beforeServices - store.services.length,
     };
   });
 
