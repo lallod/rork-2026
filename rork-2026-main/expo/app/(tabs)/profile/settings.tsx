@@ -118,7 +118,7 @@ export default function SettingsScreen() {
   const accountDeletionMutation = useMutation({
     mutationFn: () => createLiveReport({
       entityType: "profile",
-      entityId: currentUser.id,
+      entityId: liveCurrentUserId,
       reason: "Account deletion request",
       reporterId: liveCurrentUserId,
     }),
