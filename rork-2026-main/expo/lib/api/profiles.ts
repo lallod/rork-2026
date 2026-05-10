@@ -61,8 +61,8 @@ export async function updateLiveCurrentUserProfile(updates: Partial<UserProfile>
   return payload.user;
 }
 
-export async function followLiveProfile(profileId: string, userId: string): Promise<boolean> {
-  const payload = await apiClient.post<FollowProfileResponse>(`/api/profiles/${encodeURIComponent(profileId)}/follow`, { userId });
+export async function followLiveProfile(profileId: string, userId: string, following = true): Promise<boolean> {
+  const payload = await apiClient.post<FollowProfileResponse>(`/api/profiles/${encodeURIComponent(profileId)}/follow`, { userId, following });
   if (!payload.data?.profileId) {
     throw new Error("Invalid follow profile payload");
   }

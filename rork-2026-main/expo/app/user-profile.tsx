@@ -149,13 +149,13 @@ export default function UserProfileScreen() {
     ]).start();
     const nextFollowing = !isFollowing;
     setIsFollowing(nextFollowing);
-    setActionNotice(nextFollowing ? "Follow saved" : "Follow removed locally");
+    setActionNotice(nextFollowing ? "Follow saved" : "Follow removed");
 
-    if (dataSourceMode === "live" && nextFollowing) {
+    if (dataSourceMode === "live") {
       try {
-        await followLiveProfile(profile.id, currentUser.id);
+        await followLiveProfile(profile.id, currentUser.id, nextFollowing);
       } catch {
-        setIsFollowing(false);
+        setIsFollowing(!nextFollowing);
         setActionNotice("Could not sync follow to live backend");
       }
     }

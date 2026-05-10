@@ -1273,20 +1273,23 @@ apiRouter.post("/profiles/:id/follow", (req: Request, res: Response) => {
   const store = getDemoStore();
   const target = store.profiles.find((item) => item.id === req.params.id);
   const actor = store.profiles.find((item) => item.id === normalizeUserId(req.body?.userId));
+  const following = req.body?.following !== false;
 
-  createNotification({
-    type: "follow",
-    entityType: "profile",
-    entityId: req.params.id,
-    title: "Follow saved",
-    body: `${actor?.name ?? "A member"} followed ${target?.name ?? "a community member"}.`,
-    userId: req.body?.userId
-  });
+  if (following) {
+    createNotification({
+      type: "follow",
+      entityType: "profile",
+      entityId: req.params.id,
+      title: "Follow saved",
+      body: `${actor?.name ?? "A member"} followed ${target?.name ?? "a community member"}.`,
+      userId: req.body?.userId
+    });
+  }
 
   res.status(201).json({
     data: {
       profileId: req.params.id,
-      following: true,
+      following,
       actorId: req.body?.userId ?? "u1"
     }
   });
