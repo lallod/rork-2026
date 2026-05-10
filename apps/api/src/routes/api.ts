@@ -2140,45 +2140,51 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
   const listingPeriod = req.body?.listingPeriod === "day" || req.body?.listingPeriod === "week" || req.body?.listingPeriod === "month" || req.body?.listingPeriod === "year"
     ? req.body.listingPeriod
     : "week";
-  const dbService = await withDatabase(async (db) => {
-    const service = await db.service.create({
-      data: {
-        ownerId: authUser?.userId ?? requestUserId,
-        name: req.body?.businessName ?? "New service",
-        category: req.body?.category ?? "Service",
-        description: req.body?.bio ?? "Service description",
-        city: req.body?.location ?? "Oslo",
-        country: "Norway",
-        language: "english",
-        isVerified: false,
-        status: "PUBLISHED"
-      }
-    });
-    return {
-      ...dbServiceToShared(service),
-      subcategories,
-      priceIndication,
-      listingPeriod
-    };
-  });
+  const db = getPrisma();
 
-  if (dbService) {
-    mutateDemoStore((store) => {
-      const existingIndex = store.services.findIndex((item) => item.id === dbService.id);
-      const metadata = {
-        ...dbService,
+  if (db) {
+    const ownerId = authUser?.userId ?? requestUserId;
+
+    try {
+      const owner = await db.user.findUnique({ where: { id: ownerId }, select: { id: true } });
+      if (!owner) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const service = await db.service.create({
+        data: {
+          ownerId,
+          name: req.body?.businessName ?? "New service",
+          category: req.body?.category ?? "Service",
+          description: req.body?.bio ?? "Service description",
+          city: req.body?.location ?? "Oslo",
+          country: "Norway",
+          language: "english",
+          isVerified: false,
+          status: "PUBLISHED"
+        }
+      });
+      const sharedService = {
+        ...dbServiceToShared(service),
         subcategories,
         priceIndication,
         listingPeriod
       };
-      if (existingIndex >= 0) {
-        store.services[existingIndex] = { ...store.services[existingIndex], ...metadata };
-      } else {
-        store.services.unshift(metadata);
-      }
-      return metadata;
-    });
-    return res.status(201).json({ provider: toRorkServiceProvider(dbService) });
+
+      mutateDemoStore((store) => {
+        const existingIndex = store.services.findIndex((item) => item.id === sharedService.id);
+        if (existingIndex >= 0) {
+          store.services[existingIndex] = { ...store.services[existingIndex], ...sharedService };
+        } else {
+          store.services.unshift(sharedService);
+        }
+        return sharedService;
+      });
+      return res.status(201).json({ provider: toRorkServiceProvider(sharedService) });
+    } catch (error) {
+      console.warn("[database] Service provider creation failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not create service provider" });
+    }
   }
 
   const createdService = mutateDemoStore((store) => {
