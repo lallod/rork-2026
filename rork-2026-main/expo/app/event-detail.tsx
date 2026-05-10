@@ -135,7 +135,7 @@ export default function EventDetailScreen() {
               </View>
               <Text style={[styles.organizerRole, { color: colors.mutedForeground }]}>Organizer</Text>
             </View>
-            <TouchableOpacity style={[styles.messageButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: event.organizerId ?? event.id, userName: event.organizer } })}>
+            <TouchableOpacity testID="event-message-organizer" accessibilityLabel="Message event organizer" style={[styles.messageButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: event.organizerId ?? event.id, userName: event.organizer } })}>
               <MessageCircle size={17} color={colors.primary} />
             </TouchableOpacity>
           </View>
@@ -152,11 +152,11 @@ export default function EventDetailScreen() {
           ) : null}
 
           <View style={styles.actionRow}>
-            <TouchableOpacity style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: shareTarget.id, userName: shareTarget.name, draftMessage: `Want to go to ${event.title} together?` } })}>
+            <TouchableOpacity testID="event-share" accessibilityLabel="Share event with match" style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: shareTarget.id, userName: shareTarget.name, draftMessage: `Want to go to ${event.title} together?` } })}>
               <Share2 size={17} color={colors.primary} />
               <Text style={[styles.secondaryActionText, { color: colors.primary }]}>Share</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.primaryAction, { backgroundColor: isGoing ? colors.success : colors.primary }]} activeOpacity={0.78} onPress={handleRsvp}>
+            <TouchableOpacity testID="event-rsvp" accessibilityLabel={isGoing ? "Remove event RSVP" : "RSVP to event"} style={[styles.primaryAction, { backgroundColor: isGoing ? colors.success : colors.primary }]} activeOpacity={0.78} onPress={handleRsvp}>
               {isGoing && <Check size={17} color="#FFFFFF" />}
               <Text style={styles.primaryActionText}>{isGoing ? "Going" : "RSVP"}</Text>
             </TouchableOpacity>

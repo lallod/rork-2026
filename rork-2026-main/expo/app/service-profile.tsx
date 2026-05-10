@@ -222,11 +222,11 @@ export default function ServiceProfileScreen() {
         </View>
 
         <View style={styles.actions}>
-          <TouchableOpacity style={[styles.primaryAction, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={openProviderMessage}>
+          <TouchableOpacity testID="service-profile-message" accessibilityLabel="Message service provider" style={[styles.primaryAction, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={openProviderMessage}>
             <MessageCircle size={17} color={colors.primaryButtonText} />
             <Text style={[styles.primaryActionText, { color: colors.primaryButtonText }]}>Send Message</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={shareProvider}>
+          <TouchableOpacity testID="service-profile-share" accessibilityLabel="Share service with match" style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={shareProvider}>
             <Send size={17} color={colors.primary} />
             <Text style={[styles.secondaryActionText, { color: colors.foreground }]}>Share with match</Text>
           </TouchableOpacity>
@@ -258,7 +258,7 @@ export default function ServiceProfileScreen() {
               </View>
               <View style={styles.serviceActionWrap}>
                 <Text style={[styles.servicePrice, { color: colors.primary }]}>{service.price}</Text>
-                <TouchableOpacity style={[styles.serviceMessageButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={openProviderMessage}>
+                <TouchableOpacity testID={`service-profile-ask-${index}`} accessibilityLabel={`Ask about ${service.name}`} style={[styles.serviceMessageButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={openProviderMessage}>
                   <MessageCircle size={13} color={colors.primary} />
                   <Text style={[styles.serviceMessageText, { color: colors.primary }]}>Ask</Text>
                 </TouchableOpacity>
@@ -316,7 +316,7 @@ export default function ServiceProfileScreen() {
               <Text style={[styles.locationAddress, { color: colors.mutedForeground }]}>{mapInfo.address}</Text>
               <Text style={[styles.locationCoordinates, { color: colors.mutedForeground }]}>{mapInfo.coordinates}</Text>
             </View>
-            <TouchableOpacity style={[styles.openMapButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={openMap}>
+            <TouchableOpacity testID="service-profile-map" accessibilityLabel="Open service map location" style={[styles.openMapButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={openMap}>
               <Navigation size={15} color={colors.primary} />
               <Text style={[styles.openMapText, { color: colors.primary }]}>{provider.location === "Online" ? "Online" : "Map"}</Text>
             </TouchableOpacity>
@@ -362,6 +362,8 @@ export default function ServiceProfileScreen() {
               multiline
             />
             <TouchableOpacity
+              testID="service-profile-feedback-submit"
+              accessibilityLabel="Submit service feedback"
               style={[styles.feedbackButton, { backgroundColor: canSubmitFeedback ? colors.primary : colors.border }]}
               activeOpacity={0.75}
               disabled={!canSubmitFeedback || createReviewMutation.isPending}
