@@ -2548,6 +2548,10 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
 apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
   const targetId = normalizeParticipantId(req.params.id);
   const authUser = getRequestUser(req);
+  if (!authUser && !trimmedString(req.body?.userId)) {
+    return res.status(400).json({ message: "Connection actor is required" });
+  }
+
   const actorId = authUser?.userId ?? normalizeUserId(req.body?.userId);
   const db = getPrisma();
 
