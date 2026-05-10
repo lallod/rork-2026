@@ -168,7 +168,7 @@ export default function MessageRequestsScreen() {
           </View>
         ))}
 
-        {visibleRequests.length === 0 && (
+        {visibleRequests.length === 0 && !(isLiveMode && (liveRequestsQuery.isLoading || liveRequestsQuery.isError)) && (
           <View style={styles.emptyState}>
             <MessageCircle size={34} color={colors.border} />
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No pending requests</Text>

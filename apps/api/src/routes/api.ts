@@ -871,6 +871,18 @@ function resolveEntityPreview(entityType?: string, entityId?: string) {
   return {};
 }
 
+function dedupeSavedItems<T extends { entityType: string; entityId: string }>(items: T[]) {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const key = `${item.entityType.toLowerCase()}:${item.entityId}`;
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+}
+
 const rorkProfileDemographics: Record<string, { age: number; gender: "male" | "female" | "non-binary"; premium: boolean; online: boolean }> = {
   u1: { age: 27, gender: "female", premium: true, online: true },
   u2: { age: 29, gender: "male", premium: false, online: false },
@@ -4127,7 +4139,7 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
       await db.savedItem.deleteMany({ where: { id: { in: orphanIds } } });
     }
 
-    return itemsWithPreviews.filter((item): item is NonNullable<typeof item> => Boolean(item));
+    return dedupeSavedItems(itemsWithPreviews.filter((item): item is NonNullable<typeof item> => Boolean(item)));
   });
 
   if (dbSaved) {
@@ -4135,13 +4147,13 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
   }
 
   return res.json({
-    data: getDemoStore().savedItems
+    data: dedupeSavedItems(getDemoStore().savedItems
       .filter((item) => item.userId === userId)
       .filter((item) => demoEntityExists(item.entityType, item.entityId))
       .map((item) => ({
         ...item,
         ...resolveEntityPreview(item.entityType, item.entityId)
-      }))
+      })))
   });
 });
 
@@ -4169,17 +4181,18 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
   const db = getPrisma();
   if (db) {
     try {
-      const [user, existing] = await Promise.all([
+      const [user, existingItems] = await Promise.all([
         db.user.findUnique({ where: { id: userId }, select: { id: true } }),
-        db.savedItem.findFirst({ where: { userId, entityType: dbType, entityId } })
+        db.savedItem.findMany({ where: { userId, entityType: dbType, entityId }, orderBy: { createdAt: "desc" } })
       ]);
 
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
 
+      const existing = existingItems[0];
       if (existing) {
-        await db.savedItem.delete({ where: { id: existing.id } });
+        await db.savedItem.deleteMany({ where: { id: { in: existingItems.map((item) => item.id) } } });
         return res.status(200).json({
           data: {
             ...dbSavedItemToShared(existing),
@@ -4212,14 +4225,15 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
   }
 
   const result = mutateDemoStore((store) => {
-    const existingIndex = store.savedItems.findIndex((item) => item.userId === userId && item.entityType === entityType && item.entityId === entityId);
+    const existingItems = store.savedItems.filter((item) => item.userId === userId && item.entityType === entityType && item.entityId === entityId);
+    const existing = existingItems[0];
 
-    if (existingIndex >= 0) {
-      const [removed] = store.savedItems.splice(existingIndex, 1);
+    if (existing) {
+      store.savedItems = store.savedItems.filter((item) => !(item.userId === userId && item.entityType === entityType && item.entityId === entityId));
       return {
         statusCode: 200,
         data: {
-          ...removed,
+          ...existing,
           removed: true
         }
       };
