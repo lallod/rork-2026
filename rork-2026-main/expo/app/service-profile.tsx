@@ -14,6 +14,7 @@ import { createLiveServiceReview, fetchLiveServiceProvider, fetchLiveServiceProv
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { firstParam } from "@/lib/routing/params";
 
 const CITY_MAP_INFO: Record<string, { area: string; address: string; coordinates: string; query: string }> = {
   Oslo: { area: "Oslo center", address: "Sentrum, Oslo", coordinates: "59.9139, 10.7522", query: "Sentrum Oslo" },
@@ -49,7 +50,8 @@ function mapLiveReview(review: LiveServiceReview) {
 }
 
 export default function ServiceProfileScreen() {
-  const { providerId } = useLocalSearchParams<{ providerId?: string }>();
+  const params = useLocalSearchParams<{ providerId?: string | string[] }>();
+  const providerId = firstParam(params.providerId);
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser } = useAppData();

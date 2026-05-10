@@ -13,9 +13,11 @@ import { fetchLiveEvent, rsvpLiveEvent } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { firstParam } from "@/lib/routing/params";
 
 export default function EventDetailScreen() {
-  const { eventId } = useLocalSearchParams<{ eventId?: string }>();
+  const params = useLocalSearchParams<{ eventId?: string | string[] }>();
+  const eventId = firstParam(params.eventId);
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser } = useAppData();

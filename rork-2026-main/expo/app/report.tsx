@@ -9,11 +9,14 @@ import { useAppData } from "@/contexts/AppDataContext";
 import { createLiveReport } from "@/lib/api/reports";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { firstParam } from "@/lib/routing/params";
 
 const REASONS = ["Harassment", "Fake profile", "Spam", "Unsafe behavior", "Hate speech", "Other"];
 
 export default function ReportScreen() {
-  const { targetType, targetId } = useLocalSearchParams<{ targetType?: string; targetId?: string }>();
+  const params = useLocalSearchParams<{ targetType?: string | string[]; targetId?: string | string[] }>();
+  const targetType = firstParam(params.targetType);
+  const targetId = firstParam(params.targetId);
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser } = useAppData();

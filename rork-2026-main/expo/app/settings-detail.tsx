@@ -9,6 +9,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { firstParam } from "@/lib/routing/params";
 
 type DetailConfig = {
   title: string;
@@ -124,8 +125,8 @@ export default function SettingsDetailScreen() {
   const { dataSourceMode } = useAppAccess();
   const { currentUser } = useAppData();
   const queryClient = useQueryClient();
-  const params = useLocalSearchParams<{ section?: string }>();
-  const sectionKey = params.section ?? "help";
+  const params = useLocalSearchParams<{ section?: string | string[] }>();
+  const sectionKey = firstParam(params.section) ?? "help";
   const config = useMemo(() => detailContent[sectionKey] ?? detailContent.help, [sectionKey]);
   const Icon = config.icon;
   const isLiveMode = dataSourceMode === "live";

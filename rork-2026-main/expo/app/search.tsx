@@ -16,6 +16,7 @@ import { fetchLiveServiceProviders } from "@/lib/api/services";
 import { fetchLiveEvents } from "@/lib/api/events";
 import { fetchLiveFeedPosts, LiveFeedPost } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { firstParam } from "@/lib/routing/params";
 
 type SearchFilter = "top" | "accounts" | "hashtags" | "services" | "events";
 
@@ -74,7 +75,7 @@ export default function SearchScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const usingLiveData = dataSourceMode === "live";
-  const initialQuery = Array.isArray(query) ? query[0] : query;
+  const initialQuery = firstParam(query);
   const [searchQuery, setSearchQuery] = useState(initialQuery ?? "");
   const [activeFilter, setActiveFilter] = useState<SearchFilter>("top");
 

@@ -27,6 +27,7 @@ import { connectLiveProfile, followLiveProfile } from "@/lib/api/profiles";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { firstParam } from "@/lib/routing/params";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
@@ -106,7 +107,9 @@ function DatingActionButton({ onPress, style, children, large = false }: { onPre
 }
 
 export default function UserProfileScreen() {
-  const { userId, source } = useLocalSearchParams<{ userId: string; source?: string }>();
+  const params = useLocalSearchParams<{ userId?: string | string[]; source?: string | string[] }>();
+  const userId = firstParam(params.userId) ?? "me";
+  const source = firstParam(params.source);
   const entrySource = getProfileEntrySource(source);
   const isFromSwipe = entrySource === "swipe";
   const canUseSwipeActions = isFromSwipe && userId !== "me";

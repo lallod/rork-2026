@@ -13,6 +13,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { sendLiveMessage, type LiveMessage } from "@/lib/api/social";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { firstParam } from "@/lib/routing/params";
 import { mockStories } from "@/mocks/stories";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -26,7 +27,9 @@ const STORY_IMAGES = [
 const STORY_DURATION = 5000;
 
 export default function StoryViewerScreen() {
-  const { storyId, photo } = useLocalSearchParams<{ storyId: string; photo?: string }>();
+  const params = useLocalSearchParams<{ storyId?: string | string[]; photo?: string | string[] }>();
+  const storyId = firstParam(params.storyId);
+  const photo = firstParam(params.photo);
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const { dataSourceMode } = useAppAccess();
@@ -35,7 +38,7 @@ export default function StoryViewerScreen() {
   const { colors } = useTheme();
   const stories = mockStories.filter((s) => !s.isOwn);
   const initialIndex = stories.findIndex((s) => s.id === storyId);
-  const profilePhoto = Array.isArray(photo) ? photo[0] : photo;
+  const profilePhoto = photo;
   const isProfilePhotoStory = storyId === "profile-photo" && Boolean(profilePhoto);
   const [currentStoryIdx, setCurrentStoryIdx] = useState(Math.max(0, initialIndex));
   const [replyText, setReplyText] = useState("");
