@@ -173,7 +173,10 @@ export default function ServiceProfileScreen() {
   };
   const openMap = () => {
     if (!provider) return;
-    if (provider.location === "Online") return;
+    if (provider.location === "Online") {
+      openProviderMessage();
+      return;
+    }
     const encodedQuery = encodeURIComponent(`${provider.businessName}, ${mapInfo.query}`);
     void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodedQuery}`);
   };
@@ -359,9 +362,9 @@ export default function ServiceProfileScreen() {
               <Text style={[styles.locationAddress, { color: colors.mutedForeground }]}>{mapInfo.address}</Text>
               <Text style={[styles.locationCoordinates, { color: colors.mutedForeground }]}>{mapInfo.coordinates}</Text>
             </View>
-            <TouchableOpacity testID="service-profile-map" accessibilityLabel="Open service map location" style={[styles.openMapButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={openMap}>
-              <Navigation size={15} color={colors.primary} />
-              <Text style={[styles.openMapText, { color: colors.primary }]}>{provider.location === "Online" ? "Online" : "Map"}</Text>
+            <TouchableOpacity testID="service-profile-map" accessibilityLabel={provider.location === "Online" ? "Message online service provider" : "Open service map location"} style={[styles.openMapButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={openMap}>
+              {provider.location === "Online" ? <MessageCircle size={15} color={colors.primary} /> : <Navigation size={15} color={colors.primary} />}
+              <Text style={[styles.openMapText, { color: colors.primary }]}>{provider.location === "Online" ? "Message" : "Map"}</Text>
             </TouchableOpacity>
           </View>
         </View>
