@@ -107,6 +107,7 @@ export default function ChatScreen() {
   const sharedImage = Array.isArray(sharedServiceImage) ? sharedServiceImage[0] : sharedServiceImage;
   const [inputText, setInputText] = useState(initialDraft ?? "");
   const [chatNotice, setChatNotice] = useState<string | null>(null);
+  const [showTranslations, setShowTranslations] = useState(false);
   const [isTyping] = useState(true);
   const flatListRef = useRef<FlatList>(null);
   const sendScale = useRef(new Animated.Value(1)).current;
@@ -205,6 +206,14 @@ export default function ChatScreen() {
           {!isMe && isConsecutive && <View style={styles.bubbleAvatarPlaceholder} />}
           <View style={[styles.bubble, isMe ? [styles.bubbleMe, { backgroundColor: colors.primary }] : [styles.bubbleOther, { backgroundColor: colors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.cardBorder }], isConsecutive && isMe && styles.bubbleMeConsecutive, isConsecutive && !isMe && styles.bubbleOtherConsecutive]}>
             <Text style={[styles.bubbleText, isMe ? { color: colors.primaryButtonText } : { color: colors.foreground }]}>{item.text}</Text>
+            {showTranslations && !isMe ? (
+              <View style={[styles.translationBox, isMe ? styles.translationBoxMe : { backgroundColor: colors.secondary }]}>
+                <Languages size={11} color={isMe ? colors.primaryButtonText : colors.accent} />
+                <Text style={[styles.translationText, isMe ? { color: colors.primaryButtonText } : { color: colors.textSecondary }]}>
+                  {translateChatMessage(item.text)}
+                </Text>
+              </View>
+            ) : null}
             <View style={styles.bubbleMeta}>
               <Text style={[styles.bubbleTime, isMe ? { color: colors.isDark ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.6)' } : { color: colors.mutedForeground }]}>{item.timestamp}</Text>
               {isMe && (item.read ? <CheckCheck size={12} color={colors.isDark ? 'rgba(255,255,255,0.65)' : 'rgba(255,255,255,0.7)'} /> : <Check size={12} color={colors.isDark ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.45)'} />)}
@@ -213,7 +222,7 @@ export default function ChatScreen() {
         </View>
       </View>
     );
-  }, [avatarUri, messages, colors]);
+  }, [avatarUri, messages, colors, showTranslations]);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -254,8 +263,16 @@ export default function ChatScreen() {
       <View style={[styles.safetyBanner, { backgroundColor: colors.info + "0D" }]}>
         <Shield size={13} color={colors.info} />
         <Text style={[styles.safetyText, { color: colors.info }]}>Never share personal info early. Report anything suspicious.</Text>
-        <TouchableOpacity style={[styles.translateBtn, { backgroundColor: colors.accent + "14" }]} activeOpacity={0.7} accessibilityLabel="Translate chat" onPress={() => showChatNotice("Translation preview enabled")}>
-          <Languages size={14} color={colors.accent} />
+        <TouchableOpacity
+          style={[styles.translateBtn, { backgroundColor: showTranslations ? colors.accent : colors.accent + "14" }]}
+          activeOpacity={0.7}
+          accessibilityLabel={showTranslations ? "Hide chat translations" : "Show chat translations"}
+          onPress={() => {
+            setShowTranslations((value) => !value);
+            showChatNotice(showTranslations ? "Translations hidden" : "Translations shown");
+          }}
+        >
+          <Languages size={14} color={showTranslations ? colors.primaryButtonText : colors.accent} />
         </TouchableOpacity>
       </View>
 
@@ -352,6 +369,9 @@ const styles = StyleSheet.create({
   bubbleOther: { borderBottomLeftRadius: 6 },
   bubbleOtherConsecutive: { borderTopLeftRadius: 6 },
   bubbleText: { fontSize: 14, lineHeight: 20 },
+  translationBox: { marginTop: 8, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 7, flexDirection: "row", alignItems: "flex-start", gap: 6 },
+  translationBoxMe: { backgroundColor: "rgba(255,255,255,0.16)" },
+  translationText: { flex: 1, fontSize: 12, lineHeight: 17, fontWeight: "600" as const },
   bubbleMeta: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", marginTop: 3, gap: 4 },
   bubbleTime: { fontSize: 10 },
   bubbleTimeMe: { color: "rgba(255,255,255,0.6)" },
@@ -403,6 +423,22 @@ function mapLiveMessageToChat(message: LiveMessage): ChatMessage {
     read: message.read,
     type: message.type,
   };
+}
+
+function translateChatMessage(text: string) {
+  const exactTranslations: Record<string, string> = {
+    "Hey! I saw you like architecture too. What do you think about the new Kurdish cultural center designs?": "Hei. Jeg så at du også liker arkitektur. Hva synes du om de nye kurdiske kultursenter-designene?",
+    "Exactly! The way they used geometric patterns from traditional Kurdish rugs as structural elements is genius.": "Nettopp. Måten de bruker geometriske mønstre fra tradisjonelle kurdiske tepper som strukturelle elementer er genial.",
+    "No way! I'm so jealous. I've only seen photos. Did you take any pictures?": "Seriøst? Jeg er misunnelig. Jeg har bare sett bilder. Tok du noen bilder?",
+    "That sounds amazing! When should we meet? Maybe we could visit the architecture exhibit at the gallery this weekend?": "Det høres fantastisk ut. Når skal vi møtes? Kanskje vi kan besøke arkitekturutstillingen på galleriet denne helgen?",
+    "Hey! How are you? 😊": "Hei. Hvordan har du det?",
+    "What are your plans this weekend?": "Hva er planene dine denne helgen?",
+    "Tell me about yourself!": "Fortell meg om deg selv.",
+    "That's awesome! 🔥": "Det er kjempebra.",
+    "Would love to chat more!": "Jeg vil gjerne chatte mer.",
+  };
+
+  return exactTranslations[text] ?? text;
 }
 
 function createLocalMessage(text: string, type: ChatMessage["type"] = "text"): ChatMessage {
