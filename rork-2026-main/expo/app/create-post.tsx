@@ -13,6 +13,7 @@ import AppBrandBadge from "@/components/AppBrandBadge";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { createLivePost } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { Post } from "@/mocks/posts";
 
 const SUGGESTED_TAGS = ["Kurdistan", "Newroz", "KurdishMusic", "Culture", "Erbil", "ChefLife", "Diaspora", "Art"];
 const VISIBILITY_OPTIONS = [
@@ -102,10 +103,30 @@ export default function CreatePostScreen() {
         Alert.alert("Could not post", "Live backend is not ready yet. Your draft is still here.");
         return;
       }
+    } else {
+      const localPost: Post = {
+        id: `local-post-${Date.now()}`,
+        userId: currentUser.id,
+        userName: currentUser.name,
+        userAvatar: currentUser.avatar,
+        userVerified: currentUser.verified,
+        userPremium: currentUser.premium,
+        content: content.trim(),
+        media: mediaAttachments[0],
+        hashtags: selectedTags,
+        likes: 0,
+        comments: 0,
+        shares: 0,
+        reactions: [],
+        timeAgo: "Just now",
+        saved: false,
+        liked: false,
+      };
+      queryClient.setQueryData<Post[]>(queryKeys.feed.localDrafts, (previous = []) => [localPost, ...previous]);
     }
 
     Alert.alert("Posted!", "Your post has been shared.", [{ text: "OK", onPress: () => router.back() }]);
-  }, [content, dataSourceMode, mediaAttachments, queryClient, selectedLocation, selectedMood, selectedTags, visibility]);
+  }, [content, currentUser.avatar, currentUser.id, currentUser.name, currentUser.premium, currentUser.verified, dataSourceMode, mediaAttachments, queryClient, selectedLocation, selectedMood, selectedTags, visibility]);
 
   const charCount = content.length;
   const maxChars = 500;

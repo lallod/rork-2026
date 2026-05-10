@@ -15,6 +15,7 @@ export const queryKeys = {
   },
   feed: {
     live: ["feed", "live"] as const,
+    localDrafts: ["feed", "local-drafts"] as const,
     comments: (postId: string) => ["feed-comments", "live", postId] as const,
   },
   messages: {

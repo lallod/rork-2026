@@ -183,8 +183,15 @@ export default function FeedScreen() {
     staleTime: 30_000,
     retry: 1,
   });
+  const localDraftPostsQuery = useQuery<FeedPost[]>({
+    queryKey: queryKeys.feed.localDrafts,
+    queryFn: async () => [],
+    initialData: [],
+    staleTime: Infinity,
+  });
   const liveFeedPosts = useMemo(() => liveFeedQuery.data?.map(liveFeedPostToPost) ?? [], [liveFeedQuery.data]);
-  const visibleFeedPosts = usingLiveFeed && liveFeedPosts.length > 0 ? liveFeedPosts : feedPosts;
+  const localDraftPosts = localDraftPostsQuery.data ?? [];
+  const visibleFeedPosts = usingLiveFeed && liveFeedPosts.length > 0 ? liveFeedPosts : [...localDraftPosts, ...feedPosts];
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
