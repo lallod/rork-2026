@@ -1801,6 +1801,26 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       select: { id: true }
     });
     const postIdsByContent = postsByContent.map((post) => post.id);
+    const questionsByContent = await db.question.findMany({
+      where: {
+        OR: [
+          ...testTextPatterns.map((pattern) => ({ title: { contains: pattern } })),
+          ...testTextPatterns.map((pattern) => ({ body: { contains: pattern } }))
+        ]
+      },
+      select: { id: true }
+    });
+    const questionIdsByContent = questionsByContent.map((question) => question.id);
+    const eventsByContent = await db.event.findMany({
+      where: {
+        OR: [
+          ...testTextPatterns.map((pattern) => ({ title: { contains: pattern } })),
+          ...testTextPatterns.map((pattern) => ({ description: { contains: pattern } }))
+        ]
+      },
+      select: { id: true }
+    });
+    const eventIdsByContent = eventsByContent.map((event) => event.id);
     await Promise.all([
       db.postLike.deleteMany({ where: { postId: { in: postIdsByContent } } }),
       db.postComment.deleteMany({
@@ -1810,10 +1830,19 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
             ...testTextPatterns.map((pattern) => ({ body: { contains: pattern } }))
           ]
         }
-      })
+      }),
+      db.answer.deleteMany({
+        where: {
+          OR: [
+            { questionId: { in: questionIdsByContent } },
+            ...testTextPatterns.map((pattern) => ({ body: { contains: pattern } }))
+          ]
+        }
+      }),
+      db.eventAttendee.deleteMany({ where: { eventId: { in: eventIdsByContent } } })
     ]);
 
-    const [posts, notifications, reports, serviceReviews, services, messages, messageRequests, users] = await Promise.all([
+    const [posts, notifications, reports, serviceReviews, services, messages, messageRequests, questions, events, users] = await Promise.all([
       db.post.deleteMany({
         where: { id: { in: postIdsByContent } }
       }),
@@ -1856,6 +1885,12 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
           ]
         }
       }),
+      db.question.deleteMany({
+        where: { id: { in: questionIdsByContent } }
+      }),
+      db.event.deleteMany({
+        where: { id: { in: eventIdsByContent } }
+      }),
       db.user.deleteMany({ where: { id: { in: testUserIds } } })
     ]);
 
@@ -1867,6 +1902,8 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       services: services.count,
       messages: messages.count,
       messageRequests: messageRequests.count,
+      questions: questions.count,
+      events: events.count,
       users: users.count
     };
   });

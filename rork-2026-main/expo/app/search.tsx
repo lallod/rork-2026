@@ -39,7 +39,7 @@ const FILTERS: { key: SearchFilter; label: string }[] = [
   { key: "events", label: "Events" },
 ];
 
-const suggestedTags = ["Kurdistan", "Newroz", "Erbil", "KurdishMusic", "Beauty", "Barber", "Events", "Oslo"];
+const DEFAULT_SUGGESTED_TAGS = ["Kurdistan", "Newroz", "Stockholm", "KurdishLanguage", "Sorani", "Film", "Community", "Culture"];
 
 function normalize(value: string) {
   return value.replace(/^#/, "").trim().toLowerCase();
@@ -136,6 +136,15 @@ export default function SearchScreen() {
     retry: 1,
   });
 
+  const suggestedTags = useMemo(() => {
+    const sourceTags = usingLiveData
+      ? (liveFeedQuery.data ?? []).flatMap((post) => extractHashtags(post.caption))
+      : mockPosts.flatMap((post) => post.hashtags);
+    const uniqueTags = Array.from(new Set(sourceTags.filter((tag) => tag.trim().length > 0)));
+
+    return uniqueTags.length > 0 ? uniqueTags.slice(0, 8) : DEFAULT_SUGGESTED_TAGS;
+  }, [liveFeedQuery.data, usingLiveData]);
+
   const results = useMemo<ResultItem[]>(() => {
     const needle = normalize(searchQuery);
     const isHashtagSearch = searchQuery.trim().startsWith("#");
@@ -163,13 +172,17 @@ export default function SearchScreen() {
     if (isHashtagSearch) {
       if (!needle) return [];
       return postResults.filter((item) => {
+        if (usingLiveData) {
+          const livePost = liveFeed.find((candidate) => `post-${candidate.id}` === item.id);
+          return livePost ? hasExactHashtag(extractHashtags(livePost.caption), searchQuery) : false;
+        }
+
         const mockPost = mockPosts.find((candidate) => `post-${candidate.id}` === item.id);
         if (mockPost) {
           return hasExactHashtag(mockPost.hashtags, searchQuery);
         }
 
-        const livePost = liveFeed.find((candidate) => `post-${candidate.id}` === item.id);
-        return livePost ? hasExactHashtag(extractHashtags(livePost.caption), searchQuery) : false;
+        return false;
       });
     }
 

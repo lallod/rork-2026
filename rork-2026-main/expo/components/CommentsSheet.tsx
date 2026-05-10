@@ -217,7 +217,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
           <View style={[styles.handle, { backgroundColor: colors.border }]} />
           <View style={[styles.sheetHeader, { borderBottomColor: colors.border }]}>
             <Text style={[styles.sheetTitle, { color: colors.foreground }]}>Comments</Text>
-            <TouchableOpacity onPress={onClose} style={[styles.closeBtn, { backgroundColor: colors.card }]} activeOpacity={0.7}>
+            <TouchableOpacity onPress={onClose} style={[styles.closeBtn, { backgroundColor: colors.card }]} activeOpacity={0.7} accessibilityLabel="Close comments" testID="comments-close-button">
               <X size={20} color={colors.foreground} />
             </TouchableOpacity>
           </View>

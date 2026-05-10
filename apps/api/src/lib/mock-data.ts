@@ -95,7 +95,7 @@ export const initialFeedPosts: FeedPost[] = [
   {
     id: "p1",
     authorId: "u2",
-    caption: "Organizing a Newroz celebration in Stockholm this March. Everyone is welcome. Bring your families.",
+    caption: "Organizing a Newroz celebration in Stockholm this March. Everyone is welcome. Bring your families.\n\n#Newroz #Kurdistan #Stockholm #Community",
     mediaUrl: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=80",
     likes: 128,
     comments: 32,
@@ -108,7 +108,7 @@ export const initialFeedPosts: FeedPost[] = [
   {
     id: "p2",
     authorId: "u3",
-    caption: "Language night this Friday: Sorani conversation tables and a short Kurdish film screening.",
+    caption: "Language night this Friday: Sorani conversation tables and a short Kurdish film screening.\n\n#KurdishLanguage #Sorani #Film #Stockholm",
     likes: 84,
     comments: 14,
     createdAt: "2026-03-30T09:20:00.000Z",

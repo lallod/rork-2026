@@ -207,7 +207,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
             <Text style={[styles.time, { color: colors.mutedForeground }]}>{post.timeAgo}</Text>
           </View>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.moreButton} activeOpacity={0.6} accessibilityLabel="Post options" onPress={() => setShowOptions((value) => !value)}>
+        <TouchableOpacity style={styles.moreButton} activeOpacity={0.6} accessibilityLabel="Post options" testID={`post-options-${post.id}`} onPress={() => setShowOptions((value) => !value)}>
           <MoreHorizontal size={20} color={colors.mutedForeground} />
         </TouchableOpacity>
       </View>
@@ -234,7 +234,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
       {post.hashtags.length > 0 && (
         <View style={styles.hashtagRow}>
           {post.hashtags.map((tag) => (
-            <TouchableOpacity key={tag} activeOpacity={0.7} onPress={() => router.push({ pathname: "/search", params: { query: `#${tag}` } })}>
+            <TouchableOpacity key={tag} activeOpacity={0.7} accessibilityLabel={`Search hashtag ${tag}`} testID={`post-hashtag-${post.id}-${tag.toLowerCase()}`} onPress={() => router.push({ pathname: "/search", params: { query: `#${tag}` } })}>
               <Text style={[styles.hashtag, { color: colors.accent }]}>#{tag}</Text>
             </TouchableOpacity>
           ))}
@@ -284,7 +284,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
       <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
       <View style={styles.actions}>
-        <TouchableOpacity style={styles.actionButton} onPress={handleLike} onLongPress={openReactions} activeOpacity={0.6} testID={`like-${post.id}`}>
+        <TouchableOpacity style={styles.actionButton} onPress={handleLike} onLongPress={openReactions} activeOpacity={0.6} accessibilityLabel={liked ? "Unlike post" : "Like post"} testID={`like-${post.id}`}>
           <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
             {selectedReaction ? (
               <Text style={styles.selectedReactionEmoji}>{CLEAN_REACTION_EMOJIS.find((r) => r.type === selectedReaction)?.emoji ?? "\u2764\uFE0F"}</Text>
@@ -312,12 +312,12 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
           <Text style={[styles.actionText, { color: colors.mutedForeground }]}>{commentCount}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.actionButton} activeOpacity={0.6} accessibilityLabel="Share post" onPress={handleShare}>
+        <TouchableOpacity style={styles.actionButton} activeOpacity={0.6} accessibilityLabel="Share post" testID={`share-${post.id}`} onPress={handleShare}>
           <Share2 size={20} color={colors.mutedForeground} />
           <Text style={[styles.actionText, { color: colors.mutedForeground }]}>{post.shares}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.actionButton} onPress={handleSave} activeOpacity={0.6}>
+        <TouchableOpacity style={styles.actionButton} onPress={handleSave} activeOpacity={0.6} accessibilityLabel={saved ? "Remove saved post" : "Save post"} testID={`save-${post.id}`}>
           <Bookmark size={20} color={saved ? colors.gold : colors.mutedForeground} fill={saved ? colors.gold : "none"} />
         </TouchableOpacity>
       </View>
