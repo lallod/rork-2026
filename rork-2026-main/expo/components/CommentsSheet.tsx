@@ -30,6 +30,19 @@ const MOCK_COMMENTS: Comment[] = [
   { id: "cm3", userId: "5", userName: "Karwan Soran", userAvatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face", text: "Makes me miss home so much 🏔️", timeAgo: "3h", likes: 15, liked: false, replies: [{ id: "cm3r1", userId: "3", userName: "Rezan Khalid", userAvatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face", text: "Same here brother. We need to plan a trip back!", timeAgo: "2h", likes: 5, liked: false, replies: [] }] },
 ];
 
+const COMMENT_TEXT_FIXES: Record<string, string> = {
+  cm1: "This is absolutely beautiful! The golden hour light on the citadel is magical \u2728",
+  cm3: "Makes me miss home so much \uD83C\uDFD4\uFE0F",
+};
+
+function normalizeMockComment(comment: Comment): Comment {
+  return {
+    ...comment,
+    text: COMMENT_TEXT_FIXES[comment.id] ?? comment.text,
+    replies: comment.replies.map(normalizeMockComment),
+  };
+}
+
 interface CommentsSheetProps { visible: boolean; onClose: () => void; postId: string; }
 
 function formatCommentTime(createdAt?: string) {
@@ -121,7 +134,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
   const queryClient = useQueryClient();
   const usingLiveComments = dataSourceMode === "live";
   const [inputText, setInputText] = useState("");
-  const [comments, setComments] = useState<Comment[]>(MOCK_COMMENTS);
+  const [comments, setComments] = useState<Comment[]>(() => MOCK_COMMENTS.map(normalizeMockComment));
   const [replyTo, setReplyTo] = useState<Comment | null>(null);
   const commentsQuery = useQuery({
     queryKey: queryKeys.feed.comments(postId),
