@@ -578,6 +578,7 @@ function toRorkServiceProvider(service: ReturnType<typeof getDemoStore>["service
   const subcategories = category === "barber" ? ["Haircut", "Beard trim"] : category === "photographers" ? ["Portraits", "Events"] : [service.category, "Consulting"];
   return {
     id: service.id,
+    ownerId: service.ownerId,
     businessName: service.name,
     category,
     subcategories,

@@ -71,8 +71,9 @@ function HeaderContent() {
 
 function ProviderCard({ item, compact = false }: { item: ServiceProvider; compact?: boolean }) {
   const { colors } = useTheme();
+  const providerMessageUserId = item.ownerId ?? item.id;
   const openProviderMessage = () => {
-    router.push({ pathname: "/messages/chat", params: { userId: item.id, userName: item.businessName } });
+    router.push({ pathname: "/messages/chat", params: { userId: providerMessageUserId, userName: item.businessName } });
   };
   const shareProvider = () => {
     router.push({

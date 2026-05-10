@@ -96,8 +96,9 @@ export default function ServiceProfileScreen() {
   const liveReviews = liveReviewsQuery.data?.map(mapLiveReview) ?? [];
   const visibleReviews = usingLiveProviders ? [...localFeedback, ...liveReviews] : [...localFeedback, ...(provider.reviewHighlights ?? [])];
   const mapInfo = getMapInfo(provider.location);
+  const providerMessageUserId = provider.ownerId ?? provider.id;
   const openProviderMessage = () => {
-    router.push({ pathname: "/messages/chat", params: { userId: provider.id, userName: provider.businessName } });
+    router.push({ pathname: "/messages/chat", params: { userId: providerMessageUserId, userName: provider.businessName } });
   };
   const shareProvider = () => {
     router.push({

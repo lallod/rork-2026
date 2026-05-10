@@ -34,6 +34,7 @@ export interface ServiceCategory {
 
 export interface ServiceProvider {
   id: string;
+  ownerId?: string;
   businessName: string;
   category: ServiceCategoryId;
   subcategories: string[];
