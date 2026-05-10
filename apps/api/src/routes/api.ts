@@ -157,6 +157,66 @@ function dbMembershipToShared(membership: {
   };
 }
 
+function normalizeMessageType(value?: string | null): "text" | "voice" | "image" | "gif" {
+  if (value === "voice" || value === "image" || value === "gif") {
+    return value;
+  }
+
+  return "text";
+}
+
+function normalizeMessageRequestStatus(value?: string | null): "pending" | "accepted" | "declined" {
+  if (value === "accepted" || value === "declined") {
+    return value;
+  }
+
+  return "pending";
+}
+
+function dbMessageToShared(message: {
+  id: string;
+  senderId: string;
+  recipientId: string;
+  text: string;
+  sharedServiceId?: string | null;
+  type?: string | null;
+  isRead: boolean;
+  createdAt: Date;
+}) {
+  return {
+    id: message.id,
+    senderId: message.senderId,
+    recipientId: message.recipientId,
+    text: message.text,
+    sharedServiceId: message.sharedServiceId ?? undefined,
+    createdAt: message.createdAt.toISOString(),
+    read: message.isRead,
+    type: normalizeMessageType(message.type)
+  } as ReturnType<typeof getDemoStore>["messages"][number];
+}
+
+function dbMessageRequestToShared(request: {
+  id: string;
+  userId: string;
+  recipientId: string;
+  name: string;
+  avatar: string;
+  message: string;
+  status: string;
+  createdAt: Date;
+}) {
+  return {
+    id: request.id,
+    userId: request.userId,
+    recipientId: request.recipientId,
+    name: request.name,
+    avatar: request.avatar,
+    message: request.message,
+    createdAt: request.createdAt.toISOString(),
+    status: normalizeMessageRequestStatus(request.status)
+  } as ReturnType<typeof getDemoStore>["messageRequests"][number];
+}
+
 function nextDbRole(role?: string | null) {
   const current = String(role ?? "MEMBER").toUpperCase();
   if (current === "MEMBER") return "BUSINESS";
@@ -1470,9 +1530,31 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
       if (sharedServiceId && !sharedService) {
         return res.status(404).json({ message: "Shared service not found" });
       }
+
+      const message = await db.message.create({
+        data: {
+          senderId,
+          recipientId,
+          text: req.body?.text ?? "New message",
+          sharedServiceId,
+          type: "text",
+          isRead: false
+        }
+      });
+      await db.notification.create({
+        data: {
+          userId: recipientId,
+          type: "SERVICE",
+          entityType: sharedServiceId ? "service" : "profile",
+          entityId: sharedServiceId ?? senderId,
+          title: "New message",
+          body: req.body?.text ?? "New message"
+        }
+      }).catch(() => null);
+      return res.status(201).json({ messageId: message.id, data: dbMessageToShared(message) });
     } catch (error) {
       console.warn("[database] Message validation failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not validate message" });
+      return res.status(500).json({ message: "Could not save message" });
     }
   }
 
@@ -1537,6 +1619,8 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
         db.profile.deleteMany({ where: { userId: { in: testUserIds } } }),
         db.userSettings.deleteMany({ where: { userId: { in: testUserIds } } }),
         db.membership.deleteMany({ where: { userId: { in: testUserIds } } }),
+        db.messageRequest.deleteMany({ where: { OR: [{ userId: { in: testUserIds } }, { recipientId: { in: testUserIds } }] } }),
+        db.message.deleteMany({ where: { OR: [{ senderId: { in: testUserIds } }, { recipientId: { in: testUserIds } }] } }),
         db.notification.deleteMany({ where: { userId: { in: testUserIds } } }),
         db.report.deleteMany({ where: { reporterId: { in: testUserIds } } }),
         db.savedItem.deleteMany({ where: { userId: { in: testUserIds } } }),
@@ -1561,7 +1645,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     });
     const serviceIdsByContent = servicesByContent.map((service) => service.id);
 
-    const [posts, notifications, reports, serviceReviews, services, users] = await Promise.all([
+    const [posts, notifications, reports, serviceReviews, services, messages, messageRequests, users] = await Promise.all([
       db.post.deleteMany({
         where: {
           OR: testTextPatterns.map((pattern) => ({ caption: { contains: pattern } }))
@@ -1593,6 +1677,19 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
           id: { in: serviceIdsByContent }
         }
       }),
+      db.message.deleteMany({
+        where: {
+          OR: testTextPatterns.map((pattern) => ({ text: { contains: pattern } }))
+        }
+      }),
+      db.messageRequest.deleteMany({
+        where: {
+          OR: [
+            ...testTextPatterns.map((pattern) => ({ name: { contains: pattern } })),
+            ...testTextPatterns.map((pattern) => ({ message: { contains: pattern } }))
+          ]
+        }
+      }),
       db.user.deleteMany({ where: { id: { in: testUserIds } } })
     ]);
 
@@ -1602,6 +1699,8 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       reports: reports.count,
       serviceReviews: serviceReviews.count,
       services: services.count,
+      messages: messages.count,
+      messageRequests: messageRequests.count,
       users: users.count
     };
   });
@@ -1649,9 +1748,68 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
   res.json({ status: "ok", removed, dbRemoved });
 });
 
-apiRouter.get("/messages/conversations", (req: Request, res: Response) => {
+apiRouter.get("/messages/conversations", async (req: Request, res: Response) => {
   const userId = normalizeUserId(req.query.userId);
   const normalizedUserId = normalizeParticipantId(userId);
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const messages = await db.message.findMany({
+        where: { OR: [{ senderId: normalizedUserId }, { recipientId: normalizedUserId }] },
+        orderBy: { createdAt: "desc" }
+      });
+      const otherUserIds = Array.from(new Set(messages.map((message) => message.senderId === normalizedUserId ? message.recipientId : message.senderId)));
+      const users = await db.user.findMany({
+        where: { id: { in: otherUserIds } },
+        include: { profile: true, settings: true }
+      });
+      const usersById = new Map(users.map((user) => [user.id, dbUserToSharedProfile(user as Parameters<typeof dbUserToSharedProfile>[0])]));
+      const conversationsByUser = new Map<string, {
+        id: string;
+        userId: string;
+        userName: string;
+        userAvatar: string;
+        lastMessage: string;
+        lastMessageTime: string;
+        unreadCount: number;
+        online: boolean;
+        isTyping: boolean;
+        muted: boolean;
+        verified: boolean;
+        createdAt: string;
+      }>();
+
+      messages.forEach((message) => {
+        const otherUserId = message.senderId === normalizedUserId ? message.recipientId : message.senderId;
+        if (otherUserId === normalizedUserId || conversationsByUser.has(otherUserId)) {
+          return;
+        }
+        const profile = usersById.get(otherUserId) ?? findDemoProfileById(otherUserId);
+        const unreadCount = messages.filter((item) => item.senderId === otherUserId && item.recipientId === normalizedUserId && !item.isRead).length;
+        conversationsByUser.set(otherUserId, {
+          id: `conversation-${otherUserId}`,
+          userId: otherUserId,
+          userName: profile?.name ?? "Community member",
+          userAvatar: profile?.avatar ?? "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face",
+          lastMessage: message.text,
+          lastMessageTime: formatRelativeShort(message.createdAt.toISOString()),
+          unreadCount,
+          online: false,
+          isTyping: false,
+          muted: false,
+          verified: Boolean(profile?.verified),
+          createdAt: message.createdAt.toISOString()
+        });
+      });
+
+      return res.json({ data: Array.from(conversationsByUser.values()) });
+    } catch (error) {
+      console.warn("[database] Conversation lookup failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not load conversations" });
+    }
+  }
+
   const store = getDemoStore();
   const conversationsByUser = new Map<string, {
     id: string;
@@ -1701,13 +1859,36 @@ apiRouter.get("/messages/conversations", (req: Request, res: Response) => {
       });
     });
 
-  res.json({ data: Array.from(conversationsByUser.values()) });
+  return res.json({ data: Array.from(conversationsByUser.values()) });
 });
 
-apiRouter.get("/messages/:recipientId", (req: Request, res: Response) => {
+apiRouter.get("/messages/:recipientId", async (req: Request, res: Response) => {
   const userId = normalizeUserId(req.query.userId);
   const recipientId = req.params.recipientId;
-  const normalizedRecipientId = recipientId.startsWith("u") ? recipientId : `u${recipientId}`;
+  const normalizedRecipientId = normalizeParticipantId(recipientId);
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const normalizedUserId = normalizeParticipantId(userId);
+      const messages = await db.message.findMany({
+        where: {
+          OR: [
+            { senderId: normalizedUserId, recipientId: normalizedRecipientId },
+            { senderId: normalizedRecipientId, recipientId: normalizedUserId },
+            { senderId: userId, recipientId },
+            { senderId: recipientId, recipientId: userId }
+          ]
+        },
+        orderBy: { createdAt: "asc" }
+      });
+      return res.json({ data: messages.map(dbMessageToShared) });
+    } catch (error) {
+      console.warn("[database] Message thread lookup failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not load messages" });
+    }
+  }
+
   const messages = getDemoStore().messages
     .filter((item) => {
       const sender = item.senderId === recipientId || item.senderId === normalizedRecipientId || item.senderId === userId;
@@ -1716,22 +1897,77 @@ apiRouter.get("/messages/:recipientId", (req: Request, res: Response) => {
     })
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
-  res.json({ data: messages });
+  return res.json({ data: messages });
 });
 
-apiRouter.get("/message-requests", (req: Request, res: Response) => {
+apiRouter.get("/message-requests", async (req: Request, res: Response) => {
   const userId = normalizeUserId(req.query.userId);
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const requests = await db.messageRequest.findMany({
+        where: { recipientId: userId, status: "pending" },
+        orderBy: { createdAt: "desc" }
+      });
+      return res.json({ data: requests.map(dbMessageRequestToShared) });
+    } catch (error) {
+      console.warn("[database] Message request lookup failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not load message requests" });
+    }
+  }
+
   const requests = getDemoStore().messageRequests
     .filter((item) => item.recipientId === userId && item.status === "pending")
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
-  res.json({ data: requests });
+  return res.json({ data: requests });
 });
 
-apiRouter.post("/message-requests/:requestId/:action", (req: Request, res: Response) => {
+apiRouter.post("/message-requests/:requestId/:action", async (req: Request, res: Response) => {
   const action = req.params.action === "accept" ? "accepted" : req.params.action === "decline" ? "declined" : null;
   if (!action) {
     return res.status(400).json({ message: "Invalid message request action" });
+  }
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const request = await db.messageRequest.findUnique({ where: { id: req.params.requestId } });
+      if (!request) {
+        return res.status(404).json({ message: "Message request not found" });
+      }
+      const updated = await db.messageRequest.update({
+        where: { id: req.params.requestId },
+        data: { status: action }
+      });
+      if (action === "accepted") {
+        const existingMessage = await db.message.findFirst({
+          where: {
+            senderId: request.userId,
+            recipientId: request.recipientId,
+            text: request.message
+          },
+          select: { id: true }
+        });
+        if (!existingMessage) {
+          await db.message.create({
+            data: {
+              senderId: request.userId,
+              recipientId: request.recipientId,
+              text: request.message,
+              createdAt: request.createdAt,
+              isRead: false,
+              type: "text"
+            }
+          });
+        }
+      }
+      return res.json({ data: dbMessageRequestToShared(updated) });
+    } catch (error) {
+      console.warn("[database] Message request update failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not update message request" });
+    }
   }
 
   const updated = mutateDemoStore((store) => {

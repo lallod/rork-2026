@@ -69,6 +69,28 @@ model Membership {
   @@unique([userId])
 }
 
+model Message {
+  id              String   @id @default(cuid())
+  senderId        String
+  recipientId     String
+  text            String
+  sharedServiceId String?
+  type            String   @default("text")
+  isRead          Boolean  @default(false)
+  createdAt       DateTime @default(now())
+}
+
+model MessageRequest {
+  id          String   @id @default(cuid())
+  userId      String
+  recipientId String
+  name        String
+  avatar      String
+  message     String
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+}
+
 model Profile {
   id          String   @id @default(cuid())
   userId      String   @unique

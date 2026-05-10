@@ -165,3 +165,25 @@ export interface Membership {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface Message {
+  id: string;
+  senderId: string;
+  recipientId: string;
+  text: string;
+  sharedServiceId?: string;
+  createdAt: string;
+  read: boolean;
+  type: "text" | "voice" | "image" | "gif";
+}
+
+export interface MessageRequest {
+  id: string;
+  userId: string;
+  recipientId: string;
+  name: string;
+  avatar: string;
+  message: string;
+  createdAt: string;
+  status: "pending" | "accepted" | "declined";
+}
