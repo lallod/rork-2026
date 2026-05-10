@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, Linking
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { ArrowLeft, BadgeCheck, Bookmark, Camera, HeartHandshake, MapPin, MessageCircle, Navigation, Send, Star, Store, ThumbsUp } from "lucide-react-native";
+import { ArrowLeft, BadgeCheck, Bookmark, Camera, Flag, HeartHandshake, MapPin, MessageCircle, Navigation, Send, Star, Store, ThumbsUp } from "lucide-react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { serviceProviders } from "@/mocks/services";
@@ -269,6 +269,9 @@ export default function ServiceProfileScreen() {
           </TouchableOpacity>
           <TouchableOpacity testID="service-profile-save" accessibilityLabel={isSaved ? "Remove saved service" : "Save service"} style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={toggleSaved}>
             <Bookmark size={18} color={isSaved ? colors.gold : colors.primary} fill={isSaved ? colors.gold : "transparent"} />
+          </TouchableOpacity>
+          <TouchableOpacity testID="service-profile-report" accessibilityLabel="Report service provider" style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/report", params: { targetType: "service", targetId: provider.id } })}>
+            <Flag size={18} color={colors.destructive} />
           </TouchableOpacity>
         </View>
 

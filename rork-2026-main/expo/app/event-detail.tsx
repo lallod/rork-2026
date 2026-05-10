@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-nati
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { ArrowLeft, BadgeCheck, Bookmark, Calendar, Check, Clock, MapPin, MessageCircle, Share2, Ticket, Users } from "lucide-react-native";
+import { ArrowLeft, BadgeCheck, Bookmark, Calendar, Check, Clock, Flag, MapPin, MessageCircle, Share2, Ticket, Users } from "lucide-react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockEvents } from "@/mocks/events";
@@ -183,6 +183,9 @@ export default function EventDetailScreen() {
             </TouchableOpacity>
             <TouchableOpacity testID="event-save" accessibilityLabel={isSaved ? "Remove saved event" : "Save event"} style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={toggleSaved}>
               <Bookmark size={18} color={isSaved ? colors.gold : colors.primary} fill={isSaved ? colors.gold : "transparent"} />
+            </TouchableOpacity>
+            <TouchableOpacity testID="event-report" accessibilityLabel="Report event" style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/report", params: { targetType: "event", targetId: event.id } })}>
+              <Flag size={18} color={colors.destructive} />
             </TouchableOpacity>
             <TouchableOpacity testID="event-rsvp" accessibilityLabel={isGoing ? "Remove event RSVP" : "RSVP to event"} style={[styles.primaryAction, { backgroundColor: isGoing ? colors.success : colors.primary }]} activeOpacity={0.78} onPress={handleRsvp}>
               {isGoing && <Check size={17} color="#FFFFFF" />}

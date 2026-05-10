@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Bookmark, CheckCircle2, HelpCircle, MapPin, MessageCircle, Send } from "lucide-react-native";
+import { ArrowLeft, Bookmark, CheckCircle2, Flag, HelpCircle, MapPin, MessageCircle, Send } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
@@ -179,6 +179,9 @@ export default function QuestionDetailScreen() {
                 <Text style={[styles.replyCount, { color: colors.accent }]}>{Math.max(question.answersCount, answers.length)} replies</Text>
                 <TouchableOpacity testID="question-save" accessibilityLabel={isSaved ? "Remove saved question" : "Save question"} style={[styles.saveButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={toggleSaved}>
                   <Bookmark size={16} color={isSaved ? colors.gold : colors.primary} fill={isSaved ? colors.gold : "transparent"} />
+                </TouchableOpacity>
+                <TouchableOpacity testID="question-report" accessibilityLabel="Report question" style={[styles.saveButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/report", params: { targetType: "question", targetId: question.id } })}>
+                  <Flag size={16} color={colors.destructive} />
                 </TouchableOpacity>
               </View>
             </View>
