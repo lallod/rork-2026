@@ -1760,6 +1760,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     "Smoke test",
     "QA ",
     "API scan",
+    "API question scan",
     "API message scan",
     "Codex live metrics",
     "Should fail",

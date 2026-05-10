@@ -6,6 +6,8 @@ export interface Story {
   seen: boolean;
   hasNew: boolean;
   isOwn: boolean;
+  imageUrl?: string;
+  caption?: string;
 }
 
 export const mockStories: Story[] = [

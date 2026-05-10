@@ -15,7 +15,8 @@ export default React.memo(function StoryCircle({ story, onPress }: StoryCirclePr
   const { colors } = useTheme();
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
-  const hasUnseenStory = !story.seen && !story.isOwn;
+  const hasUnseenStory = !story.seen && (story.hasNew || !story.isOwn);
+  const showAddButton = story.isOwn && !story.hasNew;
 
   useEffect(() => {
     if (hasUnseenStory) {
@@ -66,7 +67,7 @@ export default React.memo(function StoryCircle({ story, onPress }: StoryCirclePr
     >
       <Animated.View style={hasUnseenStory ? { transform: [{ scale: pulseAnim }] } : undefined}>
         {ringContent}
-        {story.isOwn && (
+        {showAddButton && (
           <View style={[styles.addButton, { backgroundColor: colors.primary, borderColor: colors.background }]}>
             <Plus size={12} color={colors.primaryButtonText} strokeWidth={3} />
           </View>

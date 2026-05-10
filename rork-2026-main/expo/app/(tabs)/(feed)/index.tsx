@@ -15,7 +15,7 @@ import { Search, PenSquare, Compass, WifiOff, HelpCircle } from "lucide-react-na
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { useTheme } from "@/contexts/ThemeContext";
-import { mockStories } from "@/mocks/stories";
+import { mockStories, type Story } from "@/mocks/stories";
 import { mockPosts } from "@/mocks/posts";
 import StoryCircle from "@/components/StoryCircle";
 import PostCard from "@/components/PostCard";
@@ -77,16 +77,17 @@ function buildFeedPage(page: number): FeedPost[] {
   }));
 }
 
-function StoriesRow() {
+function StoriesRow({ localStories }: { localStories: Story[] }) {
+  const stories = localStories.length > 0 ? [localStories[0], ...mockStories.filter((story) => !story.isOwn)] : mockStories;
   return (
     <View style={s.storiesContainer}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.storiesScroll}>
-        {mockStories.map((story) => (
+        {stories.map((story) => (
           <StoryCircle
             key={story.id}
             story={story}
             onPress={() => {
-              if (story.isOwn) {
+              if (story.isOwn && story.id === "s0") {
                 router.push({ pathname: "/create-post", params: { mode: "story" } });
               } else {
                 router.push({ pathname: "/story-viewer", params: { storyId: story.id } });
@@ -201,6 +202,12 @@ export default function FeedScreen() {
     initialData: [],
     staleTime: Infinity,
   });
+  const localDraftStoriesQuery = useQuery<Story[]>({
+    queryKey: queryKeys.stories.localDrafts,
+    queryFn: async () => [],
+    initialData: [],
+    staleTime: Infinity,
+  });
   const liveFeedPosts = useMemo(() => liveFeedQuery.data?.map(liveFeedPostToPost) ?? [], [liveFeedQuery.data]);
   const localDraftPosts = localDraftPostsQuery.data ?? [];
   const visibleFeedPosts = usingLiveFeed ? [...localDraftPosts, ...liveFeedPosts] : [...localDraftPosts, ...feedPosts];
@@ -234,10 +241,10 @@ export default function FeedScreen() {
 
   const ListHeader = useCallback(() => (
     <View>
-      <StoriesRow />
+      <StoriesRow localStories={localDraftStoriesQuery.data ?? []} />
       <ComposerShortcut colors={colors} />
     </View>
-  ), [colors]);
+  ), [colors, localDraftStoriesQuery.data]);
 
   return (
     <View style={[s.screen, { backgroundColor: colors.background }]}>

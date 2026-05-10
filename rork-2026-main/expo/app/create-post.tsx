@@ -2,7 +2,7 @@ import React, { useState, useCallback } from "react";
 import {
   View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform,
 } from "react-native";
-import { Stack, router } from "expo-router";
+import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { ImagePlus, Hash, MapPin, Users, Globe, X, Smile, Camera, Video, Lock, ChevronDown, Sparkles } from "lucide-react-native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -14,8 +14,10 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { createLivePost } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { Post } from "@/mocks/posts";
+import type { Story } from "@/mocks/stories";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { showAppAlert } from "@/lib/ui/alerts";
+import { firstParam } from "@/lib/routing/params";
 
 const SUGGESTED_TAGS = ["Kurdistan", "Newroz", "KurdishMusic", "Culture", "Erbil", "ChefLife", "Diaspora", "Art"];
 const VISIBILITY_OPTIONS = [
@@ -41,6 +43,8 @@ const SAMPLE_MEDIA = [
 const WEB_TEXT_INPUT_STYLE = Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : undefined;
 
 export default function CreatePostScreen() {
+  const params = useLocalSearchParams<{ mode?: string | string[] }>();
+  const isStoryMode = firstParam(params.mode) === "story";
   const { colors } = useTheme();
   const { currentUser } = useAppData();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
@@ -84,8 +88,27 @@ export default function CreatePostScreen() {
   }, [currentUser.name]);
 
   const handlePost = useCallback(async () => {
-    if (!content.trim()) {
-      showAppAlert("Empty Post", "Write something before posting.");
+    const hasContent = content.trim().length > 0;
+    const hasMedia = mediaAttachments.length > 0;
+    if (!hasContent && (!isStoryMode || !hasMedia)) {
+      showAppAlert(isStoryMode ? "Empty Story" : "Empty Post", isStoryMode ? "Add text or media before posting your story." : "Write something before posting.");
+      return;
+    }
+
+    if (isStoryMode) {
+      const story: Story = {
+        id: `local-story-${Date.now()}`,
+        userId: currentUser.id,
+        userName: "Your Story",
+        userAvatar: currentUser.avatar,
+        seen: false,
+        hasNew: true,
+        isOwn: true,
+        imageUrl: mediaAttachments[0] ?? currentUser.photos[0] ?? currentUser.avatar,
+        caption: content.trim(),
+      };
+      queryClient.setQueryData<Story[]>(queryKeys.stories.localDrafts, (previous = []) => [story, ...previous.filter((item) => item.id !== story.id)].slice(0, 5));
+      router.replace({ pathname: "/story-viewer", params: { storyId: story.id } });
       return;
     }
 
@@ -130,20 +153,21 @@ export default function CreatePostScreen() {
     }
 
     router.replace("/");
-  }, [content, currentUser.avatar, currentUser.id, currentUser.name, currentUser.premium, currentUser.verified, dataSourceMode, liveCurrentUserId, mediaAttachments, queryClient, selectedLocation, selectedMood, selectedTags, visibility]);
+  }, [content, currentUser.avatar, currentUser.id, currentUser.name, currentUser.photos, currentUser.premium, currentUser.verified, dataSourceMode, isStoryMode, liveCurrentUserId, mediaAttachments, queryClient, selectedLocation, selectedMood, selectedTags, visibility]);
 
   const charCount = content.length;
   const maxChars = 500;
   const VisIcon = VISIBILITY_OPTIONS[visibilityIdx].icon;
   const selectedMoodEmoji = MOODS.find((mood) => mood.label === selectedMood)?.emoji;
+  const canSubmit = isStoryMode ? Boolean(content.trim() || mediaAttachments.length > 0) : Boolean(content.trim());
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{
-        title: "Create Post", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
+        title: isStoryMode ? "Create Story" : "Create Post", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
         headerRight: () => (
-          <TouchableOpacity testID="create-post-submit" accessibilityLabel="Publish post" style={[styles.postButton, { backgroundColor: colors.primary }, !content.trim() && { backgroundColor: colors.border }]} onPress={handlePost} activeOpacity={0.7} disabled={!content.trim()}>
-            <Text style={[styles.postButtonText, { color: colors.primaryButtonText }, !content.trim() && { color: colors.mutedForeground }]}>Post</Text>
+          <TouchableOpacity testID="create-post-submit" accessibilityLabel={isStoryMode ? "Publish story" : "Publish post"} style={[styles.postButton, { backgroundColor: colors.primary }, !canSubmit && { backgroundColor: colors.border }]} onPress={handlePost} activeOpacity={0.7} disabled={!canSubmit}>
+            <Text style={[styles.postButtonText, { color: colors.primaryButtonText }, !canSubmit && { color: colors.mutedForeground }]}>{isStoryMode ? "Story" : "Post"}</Text>
           </TouchableOpacity>
         ),
       }} />
@@ -176,7 +200,13 @@ export default function CreatePostScreen() {
                 </View>
               </View>
             </View>
-            <TextInput testID="create-post-content" style={[styles.textInput, { color: colors.foreground }, WEB_TEXT_INPUT_STYLE]} placeholder={`What's on your mind, ${currentUser.name.split(" ")[0]}?`} placeholderTextColor={colors.mutedForeground} value={content} onChangeText={setContent} multiline maxLength={maxChars} textAlignVertical="top" autoFocus />
+            {isStoryMode && (
+              <View style={[styles.storyModeCard, { backgroundColor: colors.primary + "12", borderColor: colors.primary + "2E" }]}>
+                <Text style={[styles.storyModeTitle, { color: colors.primary }]}>Story mode</Text>
+                <Text style={[styles.storyModeText, { color: colors.mutedForeground }]}>Share a quick moment. Add text, media, or both; it opens in the story viewer after publishing.</Text>
+              </View>
+            )}
+            <TextInput testID="create-post-content" style={[styles.textInput, { color: colors.foreground }, WEB_TEXT_INPUT_STYLE]} placeholder={isStoryMode ? `Add a story note, ${currentUser.name.split(" ")[0]}...` : `What's on your mind, ${currentUser.name.split(" ")[0]}?`} placeholderTextColor={colors.mutedForeground} value={content} onChangeText={setContent} multiline maxLength={maxChars} textAlignVertical="top" autoFocus />
             <View style={styles.charCountRow}>
               <View style={[styles.charBar, { backgroundColor: colors.border }]}>
                 <View style={[styles.charBarFill, { width: `${Math.min((charCount / maxChars) * 100, 100)}%`, backgroundColor: colors.primary }, charCount > maxChars * 0.9 && { backgroundColor: colors.warning }]} />
@@ -210,7 +240,7 @@ export default function CreatePostScreen() {
                 ))}
               </View>
             )}
-            <TouchableOpacity style={[styles.addMediaCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }, mediaAttachments.length >= SAMPLE_MEDIA.length && { opacity: 0.45 }]} activeOpacity={0.7} onPress={addMedia} disabled={mediaAttachments.length >= SAMPLE_MEDIA.length}>
+            <TouchableOpacity testID="create-post-add-media" style={[styles.addMediaCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }, mediaAttachments.length >= SAMPLE_MEDIA.length && { opacity: 0.45 }]} activeOpacity={0.7} onPress={addMedia} disabled={mediaAttachments.length >= SAMPLE_MEDIA.length}>
               <View style={styles.addMediaIconRow}>
                 <View style={[styles.addMediaIconCircle, { backgroundColor: colors.primary + "18" }]}><Camera size={20} color={colors.primary} /></View>
                 <View style={[styles.addMediaIconCircle, { backgroundColor: colors.info + "18" }]}><Video size={20} color={colors.info} /></View>
@@ -295,6 +325,9 @@ const styles = StyleSheet.create({
   charBar: { flex: 1, height: 3, borderRadius: 2, overflow: "hidden" },
   charBarFill: { height: "100%", borderRadius: 2 },
   charCount: { fontSize: 12, minWidth: 50, textAlign: "right" as const },
+  storyModeCard: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12 },
+  storyModeTitle: { fontSize: 13, fontWeight: "900" as const },
+  storyModeText: { fontSize: 12, lineHeight: 17, marginTop: 3 },
   selectedTagsSection: { paddingHorizontal: 16, paddingTop: 10 },
   selectedTagsRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   selectedTag: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 5, borderWidth: 1 },

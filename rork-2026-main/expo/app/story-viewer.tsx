@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Animated, Dimensions, TextInput, Platform } from "react-native";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, router } from "expo-router";
 import { Image } from "expo-image";
 import { X, Heart, Send } from "lucide-react-native";
@@ -14,7 +14,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { sendLiveMessage, type LiveMessage } from "@/lib/api/social";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
-import { mockStories } from "@/mocks/stories";
+import { mockStories, type Story } from "@/mocks/stories";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
@@ -37,7 +37,16 @@ export default function StoryViewerScreen() {
   const { currentUser } = useAppData();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const { colors } = useTheme();
-  const stories = mockStories.filter((s) => !s.isOwn);
+  const localStoriesQuery = useQuery<Story[]>({
+    queryKey: queryKeys.stories.localDrafts,
+    queryFn: async () => [],
+    initialData: [],
+    staleTime: Infinity,
+  });
+  const stories = useMemo(() => [
+    ...(localStoriesQuery.data ?? []),
+    ...mockStories.filter((s) => !s.isOwn),
+  ], [localStoriesQuery.data]);
   const initialIndex = stories.findIndex((s) => s.id === storyId);
   const profilePhoto = photo;
   const isProfilePhotoStory = storyId === "profile-photo" && Boolean(profilePhoto);
@@ -52,7 +61,9 @@ export default function StoryViewerScreen() {
   const currentStory = isProfilePhotoStory
     ? { id: "profile-photo", userName: "Profile photo", userAvatar: profilePhoto ?? STORY_IMAGES[0] }
     : stories[currentStoryIdx];
-  const storyImage = isProfilePhotoStory ? profilePhoto ?? STORY_IMAGES[0] : STORY_IMAGES[currentStoryIdx % STORY_IMAGES.length];
+  const localStoryImage = !isProfilePhotoStory && currentStory && "imageUrl" in currentStory ? currentStory.imageUrl : undefined;
+  const storyImage = isProfilePhotoStory ? profilePhoto ?? STORY_IMAGES[0] : localStoryImage ?? STORY_IMAGES[currentStoryIdx % STORY_IMAGES.length];
+  const storyCaption = !isProfilePhotoStory && currentStory && "caption" in currentStory ? currentStory.caption : undefined;
   const currentStoryUserId = !isProfilePhotoStory && currentStory && "userId" in currentStory
     ? currentStory.userId
     : undefined;
@@ -155,6 +166,11 @@ export default function StoryViewerScreen() {
         </View>
       </View>
       <View style={[styles.bottomSection, { bottom: Math.max(insets.bottom + 8, 20) }]}>
+        {storyCaption ? (
+          <View style={styles.captionCard}>
+            <Text style={styles.captionText}>{storyCaption}</Text>
+          </View>
+        ) : null}
         {sentReply && (
           <View style={styles.sentReplyToast}>
             <Text style={styles.sentReplyText}>{sentReply}</Text>
@@ -198,6 +214,8 @@ const styles = StyleSheet.create({
   storyTime: { color: "rgba(255,255,255,0.6)", fontSize: 11 },
   closeButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(23,15,33,0.5)", justifyContent: "center", alignItems: "center" },
   bottomSection: { position: "absolute", bottom: 40, left: 12, right: 12 },
+  captionCard: { backgroundColor: "rgba(0,0,0,0.36)", borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 12 },
+  captionText: { color: "#FFFFFF", fontSize: 15, lineHeight: 21, fontWeight: "700" as const },
   sentReplyToast: { alignSelf: "center", backgroundColor: "rgba(255,255,255,0.18)", borderRadius: 16, paddingHorizontal: 12, paddingVertical: 7, marginBottom: 10 },
   sentReplyText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" as const },
   replyRow: { flexDirection: "row", alignItems: "center", gap: 10 },
