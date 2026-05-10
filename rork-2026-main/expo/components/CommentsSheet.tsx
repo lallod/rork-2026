@@ -8,6 +8,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { createLivePostComment, fetchLivePostComments, LivePostComment } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const WEB_APP_MAX_WIDTH = 430;
@@ -58,7 +59,7 @@ function formatCommentTime(createdAt?: string) {
 }
 
 function mapLiveComment(comment: LivePostComment, currentUser: ReturnType<typeof useAppData>["currentUser"]): Comment {
-  const isCurrentUser = comment.authorId === currentUser.id;
+  const isCurrentUser = isSameLiveUserId(comment.authorId, currentUser.id);
   return {
     id: comment.id,
     userId: comment.authorId,
@@ -130,6 +131,7 @@ function CommentItem({ comment, isReply = false, onReply }: { comment: Comment; 
 export default React.memo(function CommentsSheet({ visible, onClose, postId }: CommentsSheetProps) {
   const { colors } = useTheme();
   const { currentUser } = useAppData();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
   const usingLiveComments = dataSourceMode === "live";
@@ -144,7 +146,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
     retry: 1,
   });
   const createCommentMutation = useMutation({
-    mutationFn: (body: string) => createLivePostComment(postId, body),
+    mutationFn: (body: string) => createLivePostComment(postId, body, liveCurrentUserId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.feed.comments(postId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.feed.live });

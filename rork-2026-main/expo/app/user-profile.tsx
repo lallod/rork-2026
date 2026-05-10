@@ -26,6 +26,7 @@ import AppBottomNav from "@/components/AppBottomNav";
 import { connectLiveProfile, followLiveProfile } from "@/lib/api/profiles";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
@@ -126,6 +127,7 @@ export default function UserProfileScreen() {
   const { dataSourceMode } = useAppAccess();
   const { currentUser, profiles: mockProfiles, getUserById } = useAppData();
   const queryClient = useQueryClient();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const allProfiles = [currentUser, ...mockProfiles];
   const profileLookupIds = getProfileLookupIds(userId);
   const profile = profileLookupIds.map((id) => getUserById(id)).find(Boolean)
@@ -134,12 +136,12 @@ export default function UserProfileScreen() {
 
   const preferencesQuery = useQuery({
     queryKey: queryKeys.settings.preferences,
-    queryFn: () => fetchLiveUserPreferences(currentUser.id),
+    queryFn: () => fetchLiveUserPreferences(liveCurrentUserId),
     enabled: isLiveMode,
   });
 
   const preferencesMutation = useMutation({
-    mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, currentUser.id),
+    mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
     onSuccess: (preferences) => {
       queryClient.setQueryData(queryKeys.settings.preferences, preferences);
     },
@@ -183,13 +185,13 @@ export default function UserProfileScreen() {
 
     if (dataSourceMode === "live") {
       try {
-        await followLiveProfile(profile.id, currentUser.id, nextFollowing);
+        await followLiveProfile(profile.id, liveCurrentUserId, nextFollowing);
       } catch {
         setIsFollowing(!nextFollowing);
         setActionNotice("Could not sync follow to live backend");
       }
     }
-  }, [currentUser.id, dataSourceMode, followScale, isFollowing, profile]);
+  }, [dataSourceMode, followScale, isFollowing, liveCurrentUserId, profile]);
 
   const handleDatingAction = useCallback(async (action: "pass" | "superlike" | "like") => {
     if (!canUseSwipeActions) {
@@ -203,7 +205,7 @@ export default function UserProfileScreen() {
 
     if (profile && dataSourceMode === "live" && (action === "like" || action === "superlike")) {
       try {
-        await connectLiveProfile(profile.id, currentUser.id);
+        await connectLiveProfile(profile.id, liveCurrentUserId);
       } catch {
         setActionNotice("Could not sync match action to live backend");
         return;
@@ -213,7 +215,7 @@ export default function UserProfileScreen() {
     setTimeout(() => {
       router.back();
     }, 300);
-  }, [canUseSwipeActions, currentUser.id, dataSourceMode, profile]);
+  }, [canUseSwipeActions, dataSourceMode, liveCurrentUserId, profile]);
 
   const syncProfileListPreference = useCallback((key: "hiddenProfileIds" | "blockedProfileIds", nextEnabled: boolean) => {
     if (!profile) return;

@@ -983,11 +983,12 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
   const tags = Array.isArray(req.body?.tags) ? req.body.tags.filter((item: unknown) => typeof item === "string") as string[] : [];
   const tagSuffix = tags.length > 0 ? `\n\n${tags.map((tag) => `#${tag.replace(/^#/, "")}`).join(" ")}` : "";
   const caption = `${req.body?.content ?? "Fresh post"}${tagSuffix}`;
+  const requestUserId = normalizeUserId(req.body?.userId);
   const dbPost = await withDatabase(async (db) => {
     const authUser = getRequestUser(req);
     const post = await db.post.create({
       data: {
-        authorId: authUser?.userId ?? "u1",
+        authorId: authUser?.userId ?? requestUserId,
         caption,
         mediaUrl: media[0],
         mediaType: media[0] ? "image" : "status",
@@ -1007,7 +1008,7 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
   const createdPost = mutateDemoStore((store) => {
     const item = {
       id: `p-new-${Date.now()}`,
-      authorId: "u1",
+      authorId: requestUserId,
       caption,
       mediaUrl: media[0],
       type: media[0] ? "image" as const : "status" as const,
@@ -1445,11 +1446,12 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/feed/:id/comments", (req: Request, res: Response) => {
+  const authorId = normalizeUserId(req.body?.userId);
   const createdComment = mutateDemoStore((store) => {
     const item = {
       id: `pc-new-${Date.now()}`,
       postId: req.params.id,
-      authorId: "u1",
+      authorId,
       body: req.body?.body ?? "New comment",
       likes: 0,
       createdAt: nowIso(),
@@ -1470,7 +1472,7 @@ apiRouter.post("/feed/:id/comments", (req: Request, res: Response) => {
       entityId: post.id,
       title: "Comment published",
       body: `${createdComment.body.slice(0, 72)}${createdComment.body.length > 72 ? "..." : ""}`,
-      userId: "u1"
+      userId: authorId
     });
   }
 

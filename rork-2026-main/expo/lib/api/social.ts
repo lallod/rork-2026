@@ -6,6 +6,7 @@ export interface CreatePostPayload {
   tags: string[];
   visibility: string;
   mood: string | null;
+  userId?: string;
   media?: string[];
   location?: string | null;
 }
@@ -190,8 +191,8 @@ export async function fetchLivePostComments(postId: string): Promise<LivePostCom
   return response.data;
 }
 
-export async function createLivePostComment(postId: string, body: string): Promise<LivePostComment> {
-  const response = await apiClient.post<CreatePostCommentResponse>(`/api/feed/${encodeURIComponent(postId)}/comments`, { body });
+export async function createLivePostComment(postId: string, body: string, userId = "u1"): Promise<LivePostComment> {
+  const response = await apiClient.post<CreatePostCommentResponse>(`/api/feed/${encodeURIComponent(postId)}/comments`, { body, userId });
   if (!response.data?.id) {
     throw new Error("Invalid create post comment payload");
   }

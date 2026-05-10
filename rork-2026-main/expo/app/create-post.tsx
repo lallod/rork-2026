@@ -14,6 +14,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { createLivePost } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { Post } from "@/mocks/posts";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 const SUGGESTED_TAGS = ["Kurdistan", "Newroz", "KurdishMusic", "Culture", "Erbil", "ChefLife", "Diaspora", "Art"];
 const VISIBILITY_OPTIONS = [
@@ -41,6 +42,7 @@ const WEB_TEXT_INPUT_STYLE = Platform.OS === "web" ? ({ outlineStyle: "none" } a
 export default function CreatePostScreen() {
   const { colors } = useTheme();
   const { currentUser } = useAppData();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
   const [content, setContent] = useState("");
@@ -91,6 +93,7 @@ export default function CreatePostScreen() {
       tags: selectedTags,
       visibility,
       mood: selectedMood,
+      userId: liveCurrentUserId,
       media: mediaAttachments,
       location: selectedLocation,
     };
@@ -126,7 +129,7 @@ export default function CreatePostScreen() {
     }
 
     Alert.alert("Posted!", "Your post has been shared.", [{ text: "OK", onPress: () => router.back() }]);
-  }, [content, currentUser.avatar, currentUser.id, currentUser.name, currentUser.premium, currentUser.verified, dataSourceMode, mediaAttachments, queryClient, selectedLocation, selectedMood, selectedTags, visibility]);
+  }, [content, currentUser.avatar, currentUser.id, currentUser.name, currentUser.premium, currentUser.verified, dataSourceMode, liveCurrentUserId, mediaAttachments, queryClient, selectedLocation, selectedMood, selectedTags, visibility]);
 
   const charCount = content.length;
   const maxChars = 500;

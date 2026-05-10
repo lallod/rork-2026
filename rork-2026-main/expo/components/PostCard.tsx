@@ -27,6 +27,7 @@ import { Post } from "@/mocks/posts";
 import CommentsSheet from "@/components/CommentsSheet";
 import { router } from "expo-router";
 import { likeLivePost, toggleLiveSavedItem } from "@/lib/api/social";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 interface PostCardProps {
   post: Post;
@@ -61,6 +62,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser } = useAppData();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const [liked, setLiked] = useState(post.liked);
   const [saved, setSaved] = useState(post.saved);
   const [likeCount, setLikeCount] = useState(post.likes);
@@ -101,7 +103,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
 
     if (dataSourceMode === "live") {
       try {
-        const syncedLiked = await likeLivePost(post.id, currentUser.id, nextLiked);
+        const syncedLiked = await likeLivePost(post.id, liveCurrentUserId, nextLiked);
         if (syncedLiked !== nextLiked) {
           setLiked(syncedLiked);
           applyLikeDelta(syncedLiked, nextLiked);
@@ -111,7 +113,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
         applyLikeDelta(previousLiked, nextLiked);
       }
     }
-  }, [currentUser.id, dataSourceMode, liked, post.id, scaleAnim]);
+  }, [dataSourceMode, liked, liveCurrentUserId, post.id, scaleAnim]);
 
   const openReactions = useCallback(() => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -131,7 +133,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
       setLikeCount((prev) => prev + 1);
       if (dataSourceMode === "live") {
         try {
-          await likeLivePost(post.id, currentUser.id, true);
+          await likeLivePost(post.id, liveCurrentUserId, true);
         } catch {
           setLiked(false);
           setLikeCount((prev) => Math.max(0, prev - 1));
@@ -139,7 +141,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
         }
       }
     }
-  }, [currentUser.id, dataSourceMode, liked, post.id]);
+  }, [dataSourceMode, liked, liveCurrentUserId, post.id]);
 
   const handleSave = useCallback(async () => {
     const nextSaved = !saved;
@@ -147,13 +149,13 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
 
     if (dataSourceMode === "live") {
       try {
-        const syncedSaved = await toggleLiveSavedItem("post", post.id, currentUser.id);
+        const syncedSaved = await toggleLiveSavedItem("post", post.id, liveCurrentUserId);
         setSaved(syncedSaved);
       } catch {
         setSaved(!nextSaved);
       }
     }
-  }, [currentUser.id, dataSourceMode, post.id, saved]);
+  }, [dataSourceMode, liveCurrentUserId, post.id, saved]);
 
   const handleShare = useCallback(() => {
     router.push({

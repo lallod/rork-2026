@@ -13,6 +13,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { createLiveServiceReview, fetchLiveServiceProvider, fetchLiveServiceProviders, fetchLiveServiceReviews, LiveServiceReview } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 const CITY_MAP_INFO: Record<string, { area: string; address: string; coordinates: string; query: string }> = {
   Oslo: { area: "Oslo center", address: "Sentrum, Oslo", coordinates: "59.9139, 10.7522", query: "Sentrum Oslo" },
@@ -52,6 +53,7 @@ export default function ServiceProfileScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser } = useAppData();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const queryClient = useQueryClient();
   const usingLiveProviders = dataSourceMode === "live";
   const liveProviderQuery = useQuery({
@@ -86,7 +88,7 @@ export default function ServiceProfileScreen() {
     retry: 1,
   });
   const createReviewMutation = useMutation({
-    mutationFn: (body: string) => createLiveServiceReview(provider.id, body, 5, currentUser.id),
+    mutationFn: (body: string) => createLiveServiceReview(provider.id, body, 5, liveCurrentUserId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.services.reviews(provider.id) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.services.provider(provider.id) });

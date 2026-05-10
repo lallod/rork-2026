@@ -12,6 +12,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { sendLiveMessage, type LiveMessage } from "@/lib/api/social";
+import { toLiveUserId } from "@/lib/api/userIds";
 import { mockStories } from "@/mocks/stories";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -30,6 +31,7 @@ export default function StoryViewerScreen() {
   const queryClient = useQueryClient();
   const { dataSourceMode } = useAppAccess();
   const { currentUser } = useAppData();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const { colors } = useTheme();
   const stories = mockStories.filter((s) => !s.isOwn);
   const initialIndex = stories.findIndex((s) => s.id === storyId);
@@ -87,7 +89,7 @@ export default function StoryViewerScreen() {
       try {
         const sentMessage = await sendLiveMessage({
           recipientId: currentStoryUserId,
-          senderId: currentUser.id,
+          senderId: liveCurrentUserId,
           text,
         });
 
@@ -109,7 +111,7 @@ export default function StoryViewerScreen() {
     setSentReply(text);
     setReplyText("");
     setTimeout(() => setSentReply(null), 1800);
-  }, [currentStoryUserId, currentUser.id, dataSourceMode, queryClient, replyText]);
+  }, [currentStoryUserId, dataSourceMode, liveCurrentUserId, queryClient, replyText]);
 
   if (!currentStory) {
     return (
