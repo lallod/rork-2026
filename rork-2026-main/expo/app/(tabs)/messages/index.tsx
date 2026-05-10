@@ -12,6 +12,10 @@ import { mockConversations, Conversation } from "@/mocks/conversations";
 import ConversationItem from "@/components/ConversationItem";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { fetchLiveMessageRequests } from "@/lib/api/social";
+import { queryKeys } from "@/lib/api/queryKeys";
+import { useQuery } from "@tanstack/react-query";
 
 export default function MessagesScreen() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -19,6 +23,13 @@ export default function MessagesScreen() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { profiles } = useAppData();
+  const { dataSourceMode } = useAppAccess();
+  const messageRequestsQuery = useQuery({
+    queryKey: queryKeys.messages.requests,
+    queryFn: () => fetchLiveMessageRequests("u1"),
+    enabled: dataSourceMode === "live",
+  });
+  const requestCount = dataSourceMode === "live" ? (messageRequestsQuery.data?.length ?? 0) : 2;
 
   const newMatches = profiles.slice(0, 5).map((profile) => ({
     id: profile.id,
@@ -70,10 +81,10 @@ export default function MessagesScreen() {
       </View>
       <View style={styles.conversationsHeader}>
         <Text style={[styles.conversationsLabel, { color: colors.foreground }]}>Messages</Text>
-        <TouchableOpacity activeOpacity={0.7} onPress={() => router.push("/message-requests")}><Text style={[styles.requestsLink, { color: colors.accent }]}>Requests (2)</Text></TouchableOpacity>
+        <TouchableOpacity activeOpacity={0.7} onPress={() => router.push("/message-requests")}><Text style={[styles.requestsLink, { color: colors.accent }]}>Requests ({requestCount})</Text></TouchableOpacity>
       </View>
     </View>
-  ), [colors, newMatches]);
+  ), [colors, newMatches, requestCount]);
 
   function HeaderContent() {
     return (

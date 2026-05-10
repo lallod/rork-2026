@@ -1,10 +1,11 @@
-import type { Answer, Event, FeedPost, Membership, Message, NotificationItem, PostComment, Profile, Question, Report, SavedItem, Service, ServiceReview } from "@kurdconnect/shared";
+import type { Answer, Event, FeedPost, Membership, Message, MessageRequest, NotificationItem, PostComment, Profile, Question, Report, SavedItem, Service, ServiceReview } from "@kurdconnect/shared";
 
 export type DemoStore = {
   profiles: Profile[];
   feedPosts: FeedPost[];
   postComments: PostComment[];
   messages: Message[];
+  messageRequests: MessageRequest[];
   questions: Question[];
   answers: Answer[];
   services: Service[];
@@ -137,6 +138,29 @@ export const initialMessages: Message[] = [
     createdAt: "2026-03-31T10:26:00.000Z",
     read: true,
     type: "text"
+  }
+];
+
+export const initialMessageRequests: MessageRequest[] = [
+  {
+    id: "req-1",
+    userId: "u3",
+    recipientId: "u1",
+    name: "Rezan Khalid",
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face",
+    message: "Hi, I saw your post about Newroz. Would love to connect.",
+    createdAt: "2026-05-10T00:40:00.000Z",
+    status: "pending"
+  },
+  {
+    id: "req-2",
+    userId: "u5",
+    recipientId: "u1",
+    name: "Karwan Soran",
+    avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face",
+    message: "Your culture photos are beautiful. Can I ask where they were taken?",
+    createdAt: "2026-05-09T23:58:00.000Z",
+    status: "pending"
   }
 ];
 
@@ -338,6 +362,7 @@ export const initialDemoStore: DemoStore = {
   feedPosts: initialFeedPosts,
   postComments: initialPostComments,
   messages: initialMessages,
+  messageRequests: initialMessageRequests,
   questions: initialQuestions,
   answers: initialAnswers,
   services: initialServices,

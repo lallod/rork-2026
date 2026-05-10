@@ -1,9 +1,13 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
 import { Check, MessageCircle, Shield, X } from "lucide-react-native";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { fetchLiveMessageRequests, updateLiveMessageRequest, type LiveMessageRequest } from "@/lib/api/social";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 const initialRequests = [
   {
@@ -26,7 +30,45 @@ const initialRequests = [
 
 export default function MessageRequestsScreen() {
   const { colors } = useTheme();
+  const { dataSourceMode } = useAppAccess();
+  const queryClient = useQueryClient();
   const [requests, setRequests] = useState(initialRequests);
+  const isLiveMode = dataSourceMode === "live";
+  const liveRequestsQuery = useQuery({
+    queryKey: queryKeys.messages.requests,
+    queryFn: () => fetchLiveMessageRequests("u1"),
+    enabled: isLiveMode,
+  });
+  const visibleRequests = useMemo(() => {
+    if (isLiveMode && liveRequestsQuery.data) {
+      return liveRequestsQuery.data.map((request) => ({
+        id: request.id,
+        userId: request.userId.replace(/^u/, ""),
+        name: request.name,
+        avatar: request.avatar,
+        message: request.message,
+        time: formatRequestTime(request.createdAt),
+      }));
+    }
+
+    return requests;
+  }, [isLiveMode, liveRequestsQuery.data, requests]);
+
+  const requestActionMutation = useMutation({
+    mutationFn: ({ requestId, action }: { requestId: string; action: "accept" | "decline" }) => updateLiveMessageRequest(requestId, action),
+    onSuccess: (_updated, variables) => {
+      queryClient.setQueryData<LiveMessageRequest[]>(queryKeys.messages.requests, (previous = []) => previous.filter((item) => item.id !== variables.requestId));
+    },
+  });
+
+  const removeRequest = (requestId: string, action: "accept" | "decline") => {
+    if (isLiveMode) {
+      requestActionMutation.mutate({ requestId, action });
+      return;
+    }
+
+    setRequests((items) => items.filter((item) => item.id !== requestId));
+  };
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -36,11 +78,11 @@ export default function MessageRequestsScreen() {
           <Shield size={18} color={colors.primary} />
           <View style={styles.infoCopy}>
             <Text style={[styles.infoTitle, { color: colors.foreground }]}>Review before chatting</Text>
-            <Text style={[styles.infoText, { color: colors.mutedForeground }]}>Accept requests you want in your inbox. Declined requests are removed locally in this preview.</Text>
+            <Text style={[styles.infoText, { color: colors.mutedForeground }]}>Accept requests you want in your inbox. Declined requests are removed from pending requests.</Text>
           </View>
         </View>
 
-        {requests.map((request) => (
+        {visibleRequests.map((request) => (
           <View key={request.id} style={[styles.requestCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Image source={{ uri: request.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
             <View style={styles.requestBody}>
@@ -50,11 +92,26 @@ export default function MessageRequestsScreen() {
               </View>
               <Text style={[styles.message, { color: colors.textSecondary }]}>{request.message}</Text>
               <View style={styles.actionsRow}>
-                <TouchableOpacity style={[styles.secondaryButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => setRequests((items) => items.filter((item) => item.id !== request.id))}>
+                <TouchableOpacity
+                  testID={`message-request-decline-${request.id}`}
+                  accessibilityLabel={`Decline request from ${request.name}`}
+                  style={[styles.secondaryButton, { backgroundColor: colors.secondary }]}
+                  activeOpacity={0.75}
+                  onPress={() => removeRequest(request.id, "decline")}
+                >
                   <X size={15} color={colors.mutedForeground} />
                   <Text style={[styles.secondaryText, { color: colors.mutedForeground }]}>Decline</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={[styles.primaryButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: request.userId, userName: request.name } })}>
+                <TouchableOpacity
+                  testID={`message-request-accept-${request.id}`}
+                  accessibilityLabel={`Accept request from ${request.name}`}
+                  style={[styles.primaryButton, { backgroundColor: colors.primary }]}
+                  activeOpacity={0.75}
+                  onPress={() => {
+                    removeRequest(request.id, "accept");
+                    router.push({ pathname: "/messages/chat", params: { userId: request.userId, userName: request.name } });
+                  }}
+                >
                   <Check size={15} color={colors.primaryButtonText} />
                   <Text style={[styles.primaryText, { color: colors.primaryButtonText }]}>Accept</Text>
                 </TouchableOpacity>
@@ -63,7 +120,7 @@ export default function MessageRequestsScreen() {
           </View>
         ))}
 
-        {requests.length === 0 && (
+        {visibleRequests.length === 0 && (
           <View style={styles.emptyState}>
             <MessageCircle size={34} color={colors.border} />
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No pending requests</Text>
@@ -98,3 +155,23 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 16, fontWeight: "900" as const },
   emptyText: { fontSize: 13 },
 });
+
+function formatRequestTime(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return "New";
+  }
+
+  const diffMs = Date.now() - date.getTime();
+  const diffMinutes = Math.max(1, Math.round(diffMs / 60_000));
+  if (diffMinutes < 60) {
+    return `${diffMinutes}m ago`;
+  }
+
+  const diffHours = Math.round(diffMinutes / 60);
+  if (diffHours < 24) {
+    return `${diffHours}h ago`;
+  }
+
+  return `${Math.round(diffHours / 24)}d ago`;
+}

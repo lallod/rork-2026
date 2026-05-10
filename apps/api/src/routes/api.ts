@@ -1057,6 +1057,53 @@ apiRouter.get("/messages/:recipientId", (req: Request, res: Response) => {
   res.json({ data: messages });
 });
 
+apiRouter.get("/message-requests", (req: Request, res: Response) => {
+  const userId = normalizeUserId(req.query.userId);
+  const requests = getDemoStore().messageRequests
+    .filter((item) => item.recipientId === userId && item.status === "pending")
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  res.json({ data: requests });
+});
+
+apiRouter.post("/message-requests/:requestId/:action", (req: Request, res: Response) => {
+  const action = req.params.action === "accept" ? "accepted" : req.params.action === "decline" ? "declined" : null;
+  if (!action) {
+    return res.status(400).json({ message: "Invalid message request action" });
+  }
+
+  const updated = mutateDemoStore((store) => {
+    const request = store.messageRequests.find((item) => item.id === req.params.requestId);
+    if (!request) {
+      return null;
+    }
+
+    request.status = action;
+    if (action === "accepted") {
+      const messageExists = store.messages.some((item) => item.senderId === request.userId && item.recipientId === request.recipientId && item.text === request.message);
+      if (!messageExists) {
+        store.messages.push({
+          id: `m-request-${Date.now()}`,
+          senderId: request.userId,
+          recipientId: request.recipientId,
+          text: request.message,
+          createdAt: request.createdAt,
+          read: false,
+          type: "text"
+        });
+      }
+    }
+
+    return request;
+  });
+
+  if (!updated) {
+    return res.status(404).json({ message: "Message request not found" });
+  }
+
+  res.json({ data: updated });
+});
+
 apiRouter.get("/home", (req: Request, res: Response) => {
   const store = getDemoStore();
   const city = typeof req.query.city === "string" ? req.query.city : "Oslo";

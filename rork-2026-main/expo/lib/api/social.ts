@@ -27,6 +27,17 @@ export interface LiveMessage {
   type: "text" | "voice" | "image" | "gif";
 }
 
+export interface LiveMessageRequest {
+  id: string;
+  userId: string;
+  recipientId: string;
+  name: string;
+  avatar: string;
+  message: string;
+  createdAt: string;
+  status: "pending" | "accepted" | "declined";
+}
+
 export interface LivePostComment {
   id: string;
   postId: string;
@@ -52,6 +63,14 @@ interface SendMessageResponse {
 
 interface MessagesResponse {
   data: LiveMessage[];
+}
+
+interface MessageRequestsResponse {
+  data: LiveMessageRequest[];
+}
+
+interface MessageRequestActionResponse {
+  data: LiveMessageRequest;
 }
 
 interface PostCommentsResponse {
@@ -110,6 +129,24 @@ export async function fetchLiveMessages(recipientId: string, userId = "u1"): Pro
   const response = await apiClient.get<MessagesResponse>(`/api/messages/${encodeURIComponent(recipientId)}?userId=${encodeURIComponent(userId)}`);
   if (!Array.isArray(response.data)) {
     throw new Error("Invalid messages payload");
+  }
+
+  return response.data;
+}
+
+export async function fetchLiveMessageRequests(userId = "u1"): Promise<LiveMessageRequest[]> {
+  const response = await apiClient.get<MessageRequestsResponse>(`/api/message-requests?userId=${encodeURIComponent(userId)}`);
+  if (!Array.isArray(response.data)) {
+    throw new Error("Invalid message requests payload");
+  }
+
+  return response.data;
+}
+
+export async function updateLiveMessageRequest(requestId: string, action: "accept" | "decline"): Promise<LiveMessageRequest> {
+  const response = await apiClient.post<MessageRequestActionResponse>(`/api/message-requests/${encodeURIComponent(requestId)}/${action}`, {});
+  if (!response.data?.id) {
+    throw new Error("Invalid message request action payload");
   }
 
   return response.data;

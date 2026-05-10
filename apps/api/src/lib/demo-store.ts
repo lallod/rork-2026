@@ -31,6 +31,7 @@ function normalizeLoadedStore(store: Partial<DemoStore> | null | undefined): Dem
     feedPosts: store?.feedPosts ?? fallback.feedPosts,
     postComments: store?.postComments ?? fallback.postComments,
     messages: store?.messages ?? fallback.messages,
+    messageRequests: store?.messageRequests ?? fallback.messageRequests,
     questions: store?.questions ?? fallback.questions,
     answers: store?.answers ?? fallback.answers,
     services: store?.services ?? fallback.services,

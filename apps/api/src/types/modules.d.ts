@@ -83,6 +83,17 @@ declare module "@kurdconnect/shared" {
     type: "text" | "voice" | "image" | "gif";
   }
 
+  export interface MessageRequest {
+    id: string;
+    userId: string;
+    recipientId: string;
+    name: string;
+    avatar: string;
+    message: string;
+    createdAt: string;
+    status: "pending" | "accepted" | "declined";
+  }
+
   export interface Question {
     id: string;
     authorId: string;
