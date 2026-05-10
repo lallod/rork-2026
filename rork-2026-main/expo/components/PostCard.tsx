@@ -168,11 +168,12 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
       try {
         const syncedSaved = await toggleLiveSavedItem("post", post.id, liveCurrentUserId);
         setSaved(syncedSaved);
+        void queryClient.invalidateQueries({ queryKey: queryKeys.saved.live(liveCurrentUserId) });
       } catch {
         setSaved(!nextSaved);
       }
     }
-  }, [dataSourceMode, liveCurrentUserId, post.id, saved]);
+  }, [dataSourceMode, liveCurrentUserId, post.id, queryClient, saved]);
 
   const handleShare = useCallback(() => {
     router.push({
