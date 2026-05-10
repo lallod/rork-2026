@@ -564,12 +564,13 @@ export default function SettingsScreen() {
                       )}
                     </View>
                     {item.type === "toggle" ? (
-                      <Switch
-                        value={toggles[item.label] ?? ('value' in item ? item.value : false) ?? false}
-                        onValueChange={() => handleToggle(item.label)}
-                        trackColor={{ false: colors.border, true: colors.accent }}
-                        thumbColor="#FFFFFF"
-                      />
+                      <View pointerEvents="none">
+                        <Switch
+                          value={toggles[item.label] ?? ('value' in item ? item.value : false) ?? false}
+                          trackColor={{ false: colors.border, true: colors.accent }}
+                          thumbColor="#FFFFFF"
+                        />
+                      </View>
                     ) : item.type === "navigate" ? (
                       <ChevronRight size={17} color={colors.mutedForeground} />
                     ) : null}
