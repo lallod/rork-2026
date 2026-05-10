@@ -44,6 +44,9 @@ declare module "@kurdconnect/shared" {
     interests: string[];
     role: UserRole;
     avatar: string;
+    photos?: string[];
+    occupation?: string | null;
+    education?: string | null;
     verified?: boolean;
     profileVisibility?: "everyone" | "premium" | "none";
   }

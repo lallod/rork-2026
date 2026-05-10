@@ -63,6 +63,10 @@ model Profile {
   city        String?
   country     String?
   origin      String?
+  occupation  String?
+  education   String?
+  interests   String[]
+  photos      String[]
   isVerified  Boolean  @default(false)
   user        User     @relation(fields: [userId], references: [id])
 }

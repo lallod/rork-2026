@@ -74,6 +74,10 @@ function dbUserToSharedProfile(user: {
     city?: string | null;
     country?: string | null;
     origin?: string | null;
+    occupation?: string | null;
+    education?: string | null;
+    interests?: string[] | null;
+    photos?: string[] | null;
     isVerified?: boolean | null;
   } | null;
   settings?: {
@@ -92,9 +96,12 @@ function dbUserToSharedProfile(user: {
     origin: user.profile?.origin ?? "Diaspora",
     languages: [preferredLanguage, ...secondaryLanguages].filter(Boolean),
     bio: user.profile?.bio ?? "",
-    interests: ["Community", "Culture"],
+    interests: user.profile?.interests?.length ? user.profile.interests : ["Community", "Culture"],
     role: normalizeRole(user.role),
     avatar: user.profile?.avatarUrl ?? "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80",
+    photos: user.profile?.photos ?? [],
+    occupation: user.profile?.occupation ?? null,
+    education: user.profile?.education ?? null,
     verified: Boolean(user.profile?.isVerified)
   } as ReturnType<typeof getDemoStore>["profiles"][number];
 }
@@ -631,7 +638,7 @@ function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][numb
     bio: profile.bio,
     aboutMe: profile.bio,
     avatar: profile.avatar,
-    photos: [profile.avatar, profile.avatar],
+    photos: profile.photos?.length ? profile.photos : [profile.avatar, profile.avatar],
     verified: Boolean(profile.verified),
     premium: isSelf || index % 2 === 0,
     online: index % 2 === 0,
@@ -639,8 +646,8 @@ function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][numb
     interests: profile.interests,
     distance: isSelf ? "0 km" : `${8 + index * 5} km`,
     compatibility: isSelf ? 100 : 88 - index * 4,
-    occupation: profile.role === "organization" ? "Community Organizer" : profile.role === "business" ? "Service Provider" : "Creative Professional",
-    education: "Community verified",
+    occupation: profile.occupation ?? (profile.role === "organization" ? "Community Organizer" : profile.role === "business" ? "Service Provider" : "Creative Professional"),
+    education: profile.education ?? "Community verified",
     zodiacSign: "Pisces",
     personalityType: "INFJ",
     profileVisibility: profile.profileVisibility ?? "everyone",
@@ -839,6 +846,10 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
               city: "Oslo",
               country: "Norway",
               origin: "Diaspora",
+              occupation: "",
+              education: "",
+              interests: ["Community", "Culture"],
+              photos: [],
               isVerified: false
             }
           },
@@ -975,6 +986,12 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
         ? req.body.location.split(",").map((part: string) => part.trim())
         : [];
       const avatarUrl = typeof req.body?.avatar === "string" ? req.body.avatar : undefined;
+      const interests = Array.isArray(req.body?.interests)
+        ? req.body.interests.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
+        : undefined;
+      const photos = Array.isArray(req.body?.photos)
+        ? req.body.photos.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
+        : undefined;
       const user = await db.user.update({
         where: { id: authUser.userId },
         data: {
@@ -986,13 +1003,21 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
                 avatarUrl,
                 city: location[0] ?? "Oslo",
                 country: location[1] ?? "Norway",
-                origin: "Diaspora"
+                origin: "Diaspora",
+                occupation: typeof req.body?.occupation === "string" ? req.body.occupation : "",
+                education: typeof req.body?.education === "string" ? req.body.education : "",
+                interests: interests ?? ["Community", "Culture"],
+                photos: photos ?? (avatarUrl ? [avatarUrl] : [])
               },
               update: {
                 bio: req.body?.bio,
                 avatarUrl,
                 city: location[0],
-                country: location[1]
+                country: location[1],
+                occupation: typeof req.body?.occupation === "string" ? req.body.occupation : undefined,
+                education: typeof req.body?.education === "string" ? req.body.education : undefined,
+                interests,
+                photos
               }
             }
           }
@@ -1026,6 +1051,15 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
     }
     if (Array.isArray(req.body?.interests)) {
       profile.interests = req.body.interests;
+    }
+    if (typeof req.body?.occupation === "string") {
+      profile.occupation = req.body.occupation;
+    }
+    if (typeof req.body?.education === "string") {
+      profile.education = req.body.education;
+    }
+    if (Array.isArray(req.body?.photos)) {
+      profile.photos = req.body.photos;
     }
     if (req.body?.profileVisibility === "everyone" || req.body?.profileVisibility === "premium" || req.body?.profileVisibility === "none") {
       profile.profileVisibility = req.body.profileVisibility;

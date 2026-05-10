@@ -14,7 +14,11 @@ export interface Profile {
   interests: string[];
   role: UserRole;
   avatar: string;
+  photos?: string[];
+  occupation?: string | null;
+  education?: string | null;
   verified?: boolean;
+  profileVisibility?: "everyone" | "premium" | "none";
 }
 
 export interface FeedPost {
