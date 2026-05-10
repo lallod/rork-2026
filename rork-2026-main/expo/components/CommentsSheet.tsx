@@ -2,8 +2,12 @@ import React, { useState, useCallback, useRef } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, Modal, Animated, KeyboardAvoidingView, Platform, Dimensions } from "react-native";
 import { Image } from "expo-image";
 import { Heart, Send, X, CornerDownRight } from "lucide-react-native";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { createLivePostComment, fetchLivePostComments, LivePostComment } from "@/lib/api/social";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const WEB_APP_MAX_WIDTH = 430;
@@ -28,6 +32,33 @@ const MOCK_COMMENTS: Comment[] = [
 
 interface CommentsSheetProps { visible: boolean; onClose: () => void; postId: string; }
 
+function formatCommentTime(createdAt?: string) {
+  if (!createdAt) return "Now";
+  const createdTime = new Date(createdAt).getTime();
+  if (!Number.isFinite(createdTime)) return "Now";
+  const minutes = Math.max(0, Math.floor((Date.now() - createdTime) / 60_000));
+  if (minutes < 1) return "Now";
+  if (minutes < 60) return `${minutes}m`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h`;
+  return `${Math.floor(hours / 24)}d`;
+}
+
+function mapLiveComment(comment: LivePostComment, currentUser: ReturnType<typeof useAppData>["currentUser"]): Comment {
+  const isCurrentUser = comment.authorId === currentUser.id;
+  return {
+    id: comment.id,
+    userId: comment.authorId,
+    userName: comment.author?.name ?? (isCurrentUser ? currentUser.name : "Community member"),
+    userAvatar: comment.author?.avatar ?? (isCurrentUser ? currentUser.avatar : currentUser.avatar),
+    text: comment.body,
+    timeAgo: formatCommentTime(comment.createdAt),
+    likes: comment.likes ?? 0,
+    liked: false,
+    replies: [],
+  };
+}
+
 function CommentItem({ comment, isReply = false, onReply }: { comment: Comment; isReply?: boolean; onReply: (comment: Comment) => void }) {
   const { colors } = useTheme();
   const [liked, setLiked] = useState(comment.liked);
@@ -37,8 +68,8 @@ function CommentItem({ comment, isReply = false, onReply }: { comment: Comment; 
 
   const handleLike = useCallback(() => {
     Animated.sequence([
-      Animated.timing(scaleAnim, { toValue: 1.3, duration: 80, useNativeDriver: true }),
-      Animated.timing(scaleAnim, { toValue: 1, duration: 80, useNativeDriver: true }),
+      Animated.timing(scaleAnim, { toValue: 1.3, duration: 80, useNativeDriver: Platform.OS !== "web" }),
+      Animated.timing(scaleAnim, { toValue: 1, duration: 80, useNativeDriver: Platform.OS !== "web" }),
     ]).start();
     setLiked((prev) => !prev);
     setLikeCount((prev) => (liked ? prev - 1 : prev + 1));
@@ -86,18 +117,65 @@ function CommentItem({ comment, isReply = false, onReply }: { comment: Comment; 
 export default React.memo(function CommentsSheet({ visible, onClose, postId }: CommentsSheetProps) {
   const { colors } = useTheme();
   const { currentUser } = useAppData();
+  const { dataSourceMode } = useAppAccess();
+  const queryClient = useQueryClient();
+  const usingLiveComments = dataSourceMode === "live";
   const [inputText, setInputText] = useState("");
   const [comments, setComments] = useState<Comment[]>(MOCK_COMMENTS);
   const [replyTo, setReplyTo] = useState<Comment | null>(null);
+  const commentsQuery = useQuery({
+    queryKey: queryKeys.feed.comments(postId),
+    queryFn: () => fetchLivePostComments(postId),
+    enabled: visible && usingLiveComments,
+    staleTime: 10_000,
+    retry: 1,
+  });
+  const createCommentMutation = useMutation({
+    mutationFn: (body: string) => createLivePostComment(postId, body),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.comments(postId) });
+    },
+  });
 
-  const handleSend = useCallback(() => {
+  const pendingLiveComments = comments.filter((comment) => comment.id.startsWith("local-comment-"));
+  const visibleComments = usingLiveComments
+    ? [...pendingLiveComments, ...(commentsQuery.data?.map((comment) => mapLiveComment(comment, currentUser)) ?? [])]
+    : comments;
+  const isSending = createCommentMutation.isPending;
+
+  const handleSend = useCallback(async () => {
     if (!inputText.trim()) return;
+    const body = replyTo ? `@${replyTo.userName} ${inputText.trim()}` : inputText.trim();
+
+    if (usingLiveComments) {
+      const optimisticComment: Comment = {
+        id: `local-comment-${postId}-${Date.now()}`,
+        userId: currentUser.id,
+        userName: currentUser.name,
+        userAvatar: currentUser.avatar,
+        text: body,
+        timeAgo: "Now",
+        likes: 0,
+        liked: false,
+        replies: [],
+      };
+      setComments((items) => [optimisticComment, ...items]);
+      setInputText("");
+      setReplyTo(null);
+      try {
+        await createCommentMutation.mutateAsync(body);
+      } catch {
+        setComments((items) => items.filter((item) => item.id !== optimisticComment.id));
+      }
+      return;
+    }
+
     const newComment: Comment = {
       id: `local-comment-${postId}-${Date.now()}`,
       userId: currentUser.id,
       userName: currentUser.name,
       userAvatar: currentUser.avatar,
-      text: replyTo ? `@${replyTo.userName} ${inputText.trim()}` : inputText.trim(),
+      text: body,
       timeAgo: "Now",
       likes: 0,
       liked: false,
@@ -106,7 +184,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
     setComments((items) => [newComment, ...items]);
     setInputText("");
     setReplyTo(null);
-  }, [currentUser.avatar, currentUser.id, currentUser.name, inputText, postId, replyTo]);
+  }, [createCommentMutation, currentUser.avatar, currentUser.id, currentUser.name, inputText, postId, replyTo, usingLiveComments]);
 
   const handleReply = useCallback((comment: Comment) => {
     setReplyTo(comment);
@@ -126,7 +204,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
             </TouchableOpacity>
           </View>
           <FlatList
-            data={comments}
+            data={visibleComments}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => <CommentItem comment={item} onReply={handleReply} />}
             style={styles.commentsListWrap}
@@ -134,7 +212,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
               <View style={styles.emptyState}>
-                <Text style={[styles.emptyText, { color: colors.foreground }]}>No comments yet</Text>
+                <Text style={[styles.emptyText, { color: colors.foreground }]}>{commentsQuery.isLoading ? "Loading comments..." : "No comments yet"}</Text>
                 <Text style={[styles.emptySubtext, { color: colors.mutedForeground }]}>Be the first to comment</Text>
               </View>
             }
@@ -162,7 +240,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
                 style={[styles.sendBtn, { backgroundColor: inputText.trim() ? colors.primary : colors.card }]}
                 onPress={handleSend}
                 activeOpacity={0.7}
-                disabled={!inputText.trim()}
+                disabled={!inputText.trim() || isSending}
                 testID="comment-send-button"
               >
                 <Send size={16} color={inputText.trim() ? colors.primaryButtonText : colors.mutedForeground} />
