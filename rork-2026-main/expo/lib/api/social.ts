@@ -201,8 +201,8 @@ export async function fetchLiveMessageRequests(userId = "u1"): Promise<LiveMessa
   return response.data;
 }
 
-export async function updateLiveMessageRequest(requestId: string, action: "accept" | "decline"): Promise<LiveMessageRequest> {
-  const response = await apiClient.post<MessageRequestActionResponse>(`/api/message-requests/${encodeURIComponent(requestId)}/${action}`, {});
+export async function updateLiveMessageRequest(requestId: string, action: "accept" | "decline", userId = "u1"): Promise<LiveMessageRequest> {
+  const response = await apiClient.post<MessageRequestActionResponse>(`/api/message-requests/${encodeURIComponent(requestId)}/${action}`, { userId });
   if (!response.data?.id) {
     throw new Error("Invalid message request action payload");
   }

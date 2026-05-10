@@ -2045,6 +2045,11 @@ apiRouter.post("/message-requests/:requestId/:action", async (req: Request, res:
     return res.status(400).json({ message: "Invalid message request action" });
   }
   const authUser = getRequestUser(req);
+  if (!authUser && !trimmedString(req.body?.userId)) {
+    return res.status(400).json({ message: "Message request actor is required" });
+  }
+
+  const requestActorId = authUser?.userId ?? normalizeUserId(req.body?.userId);
   const db = getPrisma();
 
   if (db) {
@@ -2053,7 +2058,7 @@ apiRouter.post("/message-requests/:requestId/:action", async (req: Request, res:
       if (!request) {
         return res.status(404).json({ message: "Message request not found" });
       }
-      if (authUser && request.recipientId !== authUser.userId) {
+      if (request.recipientId !== requestActorId) {
         return res.status(403).json({ message: "Message request does not belong to this user" });
       }
       const updated = await db.messageRequest.update({
@@ -2094,7 +2099,7 @@ apiRouter.post("/message-requests/:requestId/:action", async (req: Request, res:
     if (!request) {
       return null;
     }
-    if (authUser && request.recipientId !== authUser.userId) {
+    if (request.recipientId !== requestActorId) {
       return "forbidden";
     }
 

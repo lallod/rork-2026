@@ -65,7 +65,7 @@ export default function MessageRequestsScreen() {
   }, [isLiveMode, liveRequestsQuery.data, requests]);
 
   const requestActionMutation = useMutation({
-    mutationFn: ({ requestId, action }: { requestId: string; action: "accept" | "decline" }) => updateLiveMessageRequest(requestId, action),
+    mutationFn: ({ requestId, action }: { requestId: string; action: "accept" | "decline" }) => updateLiveMessageRequest(requestId, action, liveCurrentUserId),
     onSuccess: (updatedRequest, variables) => {
       queryClient.setQueryData<LiveMessageRequest[]>(queryKeys.messages.requests(liveCurrentUserId), (previous = []) => previous.filter((item) => item.id !== variables.requestId));
       if (variables.action === "accept") {
