@@ -177,7 +177,7 @@ export default function SearchScreen() {
       title: event.title,
       subtitle: `${event.city} - ${event.date} - ${event.price}`,
       image: event.cover,
-      route: () => router.push("/events"),
+      route: () => router.push({ pathname: "/event-detail", params: { eventId: event.id } }),
     }));
 
     const scopedResults = {

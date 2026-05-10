@@ -32,6 +32,8 @@ function toAppNotification(item: LiveNotification): AppNotification {
     message: item.body || item.title,
     timeAgo: formatTimeAgo(item.createdAt),
     read: item.read,
+    entityType: item.entityType,
+    entityId: item.entityId,
   };
 }
 

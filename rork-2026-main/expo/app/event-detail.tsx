@@ -100,7 +100,7 @@ export default function EventDetailScreen() {
               </View>
               <Text style={[styles.organizerRole, { color: colors.mutedForeground }]}>Organizer</Text>
             </View>
-            <TouchableOpacity style={[styles.messageButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: event.id, userName: event.organizer } })}>
+            <TouchableOpacity style={[styles.messageButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: event.organizerId ?? event.id, userName: event.organizer } })}>
               <MessageCircle size={17} color={colors.primary} />
             </TouchableOpacity>
           </View>

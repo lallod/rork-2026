@@ -7,6 +7,8 @@ export interface AppNotification {
   message: string;
   timeAgo: string;
   read: boolean;
+  entityType?: "question" | "event" | "service" | "profile" | "post";
+  entityId?: string;
 }
 
 export const mockNotifications: AppNotification[] = [

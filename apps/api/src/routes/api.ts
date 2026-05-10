@@ -632,8 +632,11 @@ function getRorkServiceCategories() {
 }
 
 function toRorkEvent(event: ReturnType<typeof getDemoStore>["events"][number]) {
+  const organizer = getDemoStore().profiles.find((profile) => profile.id === event.organizerId);
+
   return {
     id: event.id,
+    organizerId: event.organizerId,
     title: event.title,
     description: event.description,
     cover: event.coverImage,
@@ -643,8 +646,8 @@ function toRorkEvent(event: ReturnType<typeof getDemoStore>["events"][number]) {
     city: event.city,
     attendees: event.attendees,
     maxAttendees: Math.max(event.attendees + 40, 120),
-    organizer: event.organizerId ?? "KurdLove",
-    organizerAvatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face",
+    organizer: organizer?.name ?? "KurdLove",
+    organizerAvatar: organizer?.avatar ?? "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face",
     category: event.category === "Culture" ? "Cultural" : event.category,
     isRsvp: false,
     price: "Free"

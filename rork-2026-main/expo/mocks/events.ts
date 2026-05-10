@@ -9,6 +9,7 @@ export interface Event {
   city: string;
   attendees: number;
   maxAttendees: number;
+  organizerId?: string;
   organizer: string;
   organizerAvatar: string;
   category: string;

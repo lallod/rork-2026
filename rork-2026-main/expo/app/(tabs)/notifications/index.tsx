@@ -94,7 +94,11 @@ export default function NotificationsScreen() {
       return;
     }
     if (notification.type === "event") {
-      router.push({ pathname: "/event-detail", params: { eventId: "e1" } });
+      router.push({ pathname: "/event-detail", params: { eventId: notification.entityId ?? "e1" } });
+      return;
+    }
+    if (notification.entityType === "service" && notification.entityId) {
+      router.push({ pathname: "/service-profile", params: { providerId: notification.entityId } });
       return;
     }
     if (notification.type === "comment" || notification.type === "like" || notification.type === "mention") {
