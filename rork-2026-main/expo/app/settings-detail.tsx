@@ -45,7 +45,7 @@ const detailContent: Record<string, DetailConfig> = {
     icon: Lock,
     sections: [
       { title: "Profile visibility", body: "Use the visibility controls on Settings to decide who can see your full dating and culture profile." },
-      { title: "Blocking and reports", body: "Reports and account safety actions are sent to moderation so admins can review open cases.", actionLabel: "Open Admin Dashboard" },
+      { title: "Blocking and reports", body: "Reports and account safety actions are sent to moderation so admins can review open cases." },
     ],
   },
   language: {
