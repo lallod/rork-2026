@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Platform } from "react-native";
 import * as Haptics from "expo-haptics";
+import { useQueryClient } from "@tanstack/react-query";
 import { ShieldCheck, BadgeCheck, Crown, Eye, EyeOff, Filter, UserCog, AlertTriangle } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
@@ -10,6 +11,7 @@ import type { UserProfile } from "@/mocks/users";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { updateLiveUserStatus } from "@/lib/api/admin";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 type UserFilter = "all" | "verified" | "premium" | "incomplete" | "hidden";
 
@@ -27,6 +29,7 @@ export default function AdminUsersScreen() {
   const { colors } = useTheme();
   const { isAdmin, dataSourceMode } = useAppAccess();
   const { allProfiles, isLoading } = useAppData();
+  const queryClient = useQueryClient();
   const [filter, setFilter] = useState<UserFilter>("all");
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [localStatus, setLocalStatus] = useState<Record<string, string>>({});
@@ -52,13 +55,18 @@ export default function AdminUsersScreen() {
     if (Platform.OS !== "web") void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   };
 
-  const handleAction = (userId: string, action: string) => {
+  const handleAction = (userId: string, action: "verify" | "role" | "suspend") => {
     triggerHaptic();
     const label = action === "verify" ? "Verification marked" : action === "role" ? "Role review queued" : "Suspension marked";
     setLocalStatus((prev) => ({ ...prev, [userId]: label }));
     setActionNotice(`${label} for user ${userId}`);
-    if (dataSourceMode === "live" && (action === "verify" || action === "role" || action === "suspend")) {
-      void updateLiveUserStatus(userId, action).catch(() => {
+    if (dataSourceMode === "live") {
+      void updateLiveUserStatus(userId, action).then((updatedUser) => {
+        queryClient.setQueryData<UserProfile[]>(queryKeys.profiles.live, (previous = []) => previous.map((profile) => profile.id === updatedUser.id ? updatedUser : profile));
+        queryClient.setQueryData<UserProfile>(queryKeys.profiles.currentUser, (previous) => previous?.id === updatedUser.id ? updatedUser : previous);
+        void queryClient.invalidateQueries({ queryKey: queryKeys.profiles.live });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.profiles.currentUser });
+      }).catch(() => {
         setActionNotice(`Live update failed for user ${userId}`);
       });
     }

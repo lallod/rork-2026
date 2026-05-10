@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Platform } from "react-native";
 import * as Haptics from "expo-haptics";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Calendar, MapPin, Users, DollarSign, CheckCircle2, AlertTriangle, Filter, Eye, EyeOff } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
@@ -18,6 +18,7 @@ type EventFilter = "all" | "rsvp" | "free" | "paid" | "near_full";
 export default function AdminEventsScreen() {
   const { colors } = useTheme();
   const { isAdmin, dataSourceMode } = useAppAccess();
+  const queryClient = useQueryClient();
   const [filter, setFilter] = useState<EventFilter>("all");
   const [publishState, setPublishState] = useState<Record<string, "published" | "hidden">>({});
   const [actionNotice, setActionNotice] = useState<string | null>(null);
@@ -54,7 +55,10 @@ export default function AdminEventsScreen() {
     setPublishState((prev) => ({ ...prev, [eventId]: nextState }));
     setActionNotice(`Event ${eventId} marked ${nextState}`);
     if (dataSourceMode === "live" && (action === "publish" || action === "hide")) {
-      void updateLiveEventPublishState(eventId, action).catch(() => {
+      void updateLiveEventPublishState(eventId, action).then(() => {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.events.live });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.events.detail(eventId) });
+      }).catch(() => {
         setActionNotice(`Live event update failed for ${eventId}`);
       });
     }
