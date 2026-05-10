@@ -3475,7 +3475,8 @@ apiRouter.post("/services", async (req: Request, res: Response) => {
 apiRouter.get("/events", async (req: Request, res: Response) => {
   const city = req.query.city;
   const includeHidden = req.query.includeHidden === "true" || req.query.admin === "true";
-  const userId = typeof req.query.userId === "string" ? normalizeUserId(req.query.userId) : null;
+  const authUser = getRequestUser(req);
+  const userId = authUser?.userId ?? (typeof req.query.userId === "string" ? normalizeUserId(req.query.userId) : null);
   const dbEvents = await withDatabase(async (db) => {
     const events = await db.event.findMany({
       where: {
@@ -3569,7 +3570,8 @@ apiRouter.patch("/events/:id/rsvp", async (req: Request, res: Response) => {
 });
 
 apiRouter.get("/events/:id", async (req: Request, res: Response) => {
-  const userId = typeof req.query.userId === "string" ? normalizeUserId(req.query.userId) : null;
+  const authUser = getRequestUser(req);
+  const userId = authUser?.userId ?? (typeof req.query.userId === "string" ? normalizeUserId(req.query.userId) : null);
   const dbEvent = await withDatabase(async (db) => {
     const event = await db.event.findUnique({
       where: { id: req.params.id },
@@ -3875,24 +3877,33 @@ apiRouter.post("/notifications/read", async (req: Request, res: Response) => {
   }
 
   const notifications = mutateDemoStore((store) => {
+    let matched = false;
     store.notifications.forEach((item) => {
       if (item.userId !== userId) {
         return;
       }
       if (!notificationId || item.id === notificationId) {
         item.read = true;
+        matched = true;
       }
     });
 
-    return store.notifications
-      .filter((item) => item.userId === userId)
-      .map((item) => ({
-        ...item,
-        ...resolveEntityPreview(item.entityType, item.entityId)
-      }));
+    return {
+      matched,
+      data: store.notifications
+        .filter((item) => item.userId === userId)
+        .map((item) => ({
+          ...item,
+          ...resolveEntityPreview(item.entityType, item.entityId)
+        }))
+    };
   });
 
-  res.json({ data: notifications });
+  if (notificationId && !notifications.matched) {
+    return res.status(404).json({ message: "Notification not found" });
+  }
+
+  res.json({ data: notifications.data });
 });
 
 apiRouter.post("/reports", async (req: Request, res: Response) => {

@@ -19,6 +19,18 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+async function requestStatus(path: string, init?: RequestInit): Promise<number> {
+  const response = await fetch(`${baseUrl}${path}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...init?.headers,
+    },
+  });
+
+  return response.status;
+}
+
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {
     throw new Error(message);
@@ -33,9 +45,11 @@ async function main() {
   let legacyServiceId: string | undefined;
   let questionId: string | undefined;
   let createdEventId: string | undefined;
+  let rsvpEventId: string | undefined;
   let authUserId: string | undefined;
   let previousFollow: boolean | undefined;
   let previousConnection: boolean | undefined;
+  let previousEventRsvp: boolean | undefined;
   let previousMembership: { plan: string; status: string; renewsAt: Date | null } | null | undefined;
   let previousSettingsCity: string | null | undefined;
 
@@ -230,14 +244,45 @@ async function main() {
     assert(message.messageId, "Send message response is missing messageId");
     messageId = message.messageId;
 
+    const missingNotificationStatus = await requestStatus("/api/notifications/read", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", notificationId: "missing-smoke-notification" }),
+    });
+    assert(missingNotificationStatus === 404, "Missing notification read did not return 404");
+
     const eventId = events.events[0]?.id;
     assert(eventId, "No event id available for RSVP smoke");
+    rsvpEventId = eventId;
 
-    const rsvp = await requestJson<{ event: { id: string } }>(`/api/events/${eventId}/rsvp`, {
+    if (db) {
+      const previousRsvp = await db.eventAttendee.findUnique({
+        where: { eventId_userId: { eventId, userId: login.user.id } },
+        select: { eventId: true }
+      });
+      previousEventRsvp = Boolean(previousRsvp);
+    }
+
+    const rsvp = await requestJson<{ event: { id: string; isRsvp?: boolean } }>(`/api/events/${eventId}/rsvp`, {
       method: "PATCH",
-      body: JSON.stringify({ isRsvp: true }),
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", isRsvp: true }),
     });
     assert(rsvp.event.id === eventId, "RSVP response event id does not match");
+    assert(rsvp.event.isRsvp === true, "RSVP response did not return authenticated user's RSVP state");
+
+    const personalizedEvents = await requestJson<{ events: { id: string; isRsvp?: boolean }[] }>(`/api/events?userId=u-body-spoof`, {
+      headers: authHeaders,
+    });
+    assert(
+      personalizedEvents.events.find((event) => event.id === eventId)?.isRsvp === true,
+      "Events list trusted query userId over auth user for RSVP state"
+    );
+
+    const personalizedEvent = await requestJson<{ event: { id: string; isRsvp?: boolean } }>(`/api/events/${eventId}?userId=u-body-spoof`, {
+      headers: authHeaders,
+    });
+    assert(personalizedEvent.event.isRsvp === true, "Event detail trusted query userId over auth user for RSVP state");
 
     const adminEvent = await requestJson<{ event: { id: string } }>(`/api/admin/events/${eventId}`, {
       method: "PATCH",
@@ -262,7 +307,7 @@ async function main() {
       messageId: message.messageId,
     }, null, 2));
   } finally {
-    await cleanupSmokeArtifacts({ postId, feedPostId, messageId, serviceId, legacyServiceId, questionId, createdEventId, authUserId, previousFollow, previousConnection, previousMembership, previousSettingsCity });
+    await cleanupSmokeArtifacts({ postId, feedPostId, messageId, serviceId, legacyServiceId, questionId, createdEventId, rsvpEventId, authUserId, previousFollow, previousConnection, previousEventRsvp, previousMembership, previousSettingsCity });
   }
 }
 
@@ -274,9 +319,11 @@ async function cleanupSmokeArtifacts({
   legacyServiceId,
   questionId,
   createdEventId,
+  rsvpEventId,
   authUserId,
   previousFollow,
   previousConnection,
+  previousEventRsvp,
   previousMembership,
   previousSettingsCity
 }: {
@@ -287,9 +334,11 @@ async function cleanupSmokeArtifacts({
   legacyServiceId?: string;
   questionId?: string;
   createdEventId?: string;
+  rsvpEventId?: string;
   authUserId?: string;
   previousFollow?: boolean;
   previousConnection?: boolean;
+  previousEventRsvp?: boolean;
   previousMembership?: { plan: string; status: string; renewsAt: Date | null } | null;
   previousSettingsCity?: string | null;
 }) {
@@ -387,6 +436,17 @@ async function cleanupSmokeArtifacts({
         eventId: createdEventId ?? ""
       }
     });
+    if (authUserId && rsvpEventId && previousEventRsvp !== undefined) {
+      if (previousEventRsvp) {
+        await db.eventAttendee.upsert({
+          where: { eventId_userId: { eventId: rsvpEventId, userId: authUserId } },
+          create: { eventId: rsvpEventId, userId: authUserId, status: "going" },
+          update: { status: "going" }
+        });
+      } else {
+        await db.eventAttendee.deleteMany({ where: { eventId: rsvpEventId, userId: authUserId } });
+      }
+    }
     await db.event.deleteMany({
       where: {
         OR: [
