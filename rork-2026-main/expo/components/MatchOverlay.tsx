@@ -1,10 +1,12 @@
 import React, { useEffect, useRef } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Animated, Modal } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Modal, Platform } from "react-native";
 import { Image } from "expo-image";
 import { Heart, MessageCircle, X } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile, currentUser } from "@/mocks/users";
+
+const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
 interface MatchOverlayProps {
   visible: boolean;
@@ -34,21 +36,21 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
       glowPulse.setValue(0);
 
       Animated.sequence([
-        Animated.timing(fadeAnim, { toValue: 1, duration: 400, useNativeDriver: true }),
+        Animated.timing(fadeAnim, { toValue: 1, duration: 400, useNativeDriver: USE_NATIVE_DRIVER }),
         Animated.parallel([
-          Animated.spring(avatar1Anim, { toValue: 0, speed: 8, bounciness: 8, useNativeDriver: true }),
-          Animated.spring(avatar2Anim, { toValue: 0, speed: 8, bounciness: 8, useNativeDriver: true }),
+          Animated.spring(avatar1Anim, { toValue: 0, speed: 8, bounciness: 8, useNativeDriver: USE_NATIVE_DRIVER }),
+          Animated.spring(avatar2Anim, { toValue: 0, speed: 8, bounciness: 8, useNativeDriver: USE_NATIVE_DRIVER }),
         ]),
         Animated.parallel([
-          Animated.spring(heartScale, { toValue: 1, speed: 6, bounciness: 10, useNativeDriver: true }),
-          Animated.timing(glowAnim, { toValue: 1, duration: 600, useNativeDriver: true }),
+          Animated.spring(heartScale, { toValue: 1, speed: 6, bounciness: 10, useNativeDriver: USE_NATIVE_DRIVER }),
+          Animated.timing(glowAnim, { toValue: 1, duration: 600, useNativeDriver: USE_NATIVE_DRIVER }),
         ]),
-        Animated.spring(scaleAnim, { toValue: 1, speed: 8, bounciness: 6, useNativeDriver: true }),
+        Animated.spring(scaleAnim, { toValue: 1, speed: 8, bounciness: 6, useNativeDriver: USE_NATIVE_DRIVER }),
       ]).start(() => {
         Animated.loop(
           Animated.sequence([
-            Animated.timing(glowPulse, { toValue: 1, duration: 2000, useNativeDriver: true }),
-            Animated.timing(glowPulse, { toValue: 0, duration: 2000, useNativeDriver: true }),
+            Animated.timing(glowPulse, { toValue: 1, duration: 2000, useNativeDriver: USE_NATIVE_DRIVER }),
+            Animated.timing(glowPulse, { toValue: 0, duration: 2000, useNativeDriver: USE_NATIVE_DRIVER }),
           ])
         ).start();
       });

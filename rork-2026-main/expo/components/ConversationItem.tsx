@@ -1,10 +1,12 @@
 import React, { useRef, useEffect } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Animated } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Platform } from "react-native";
 import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
 import { BadgeCheck, VolumeX } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { Conversation } from "@/mocks/conversations";
+
+const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
 interface ConversationItemProps {
   conversation: Conversation;
@@ -20,8 +22,8 @@ export default React.memo(function ConversationItem({ conversation, onPress, ind
   useEffect(() => {
     const delay = Math.min(index * 60, 300);
     Animated.parallel([
-      Animated.timing(fadeAnim, { toValue: 1, duration: 300, delay, useNativeDriver: true }),
-      Animated.timing(slideAnim, { toValue: 0, duration: 300, delay, useNativeDriver: true }),
+      Animated.timing(fadeAnim, { toValue: 1, duration: 300, delay, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.timing(slideAnim, { toValue: 0, duration: 300, delay, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start();
   }, [fadeAnim, slideAnim, index]);
 

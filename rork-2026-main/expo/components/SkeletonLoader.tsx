@@ -1,8 +1,9 @@
 import React, { useEffect, useRef } from "react";
-import { View, StyleSheet, Animated, Dimensions } from "react-native";
+import { View, StyleSheet, Animated, Dimensions, Platform } from "react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
+const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
 function SkeletonPulse({ style, color }: { style?: object; color: string }) {
   const opacity = useRef(new Animated.Value(0.3)).current;
@@ -10,8 +11,8 @@ function SkeletonPulse({ style, color }: { style?: object; color: string }) {
   useEffect(() => {
     const anim = Animated.loop(
       Animated.sequence([
-        Animated.timing(opacity, { toValue: 0.7, duration: 800, useNativeDriver: true }),
-        Animated.timing(opacity, { toValue: 0.3, duration: 800, useNativeDriver: true }),
+        Animated.timing(opacity, { toValue: 0.7, duration: 800, useNativeDriver: USE_NATIVE_DRIVER }),
+        Animated.timing(opacity, { toValue: 0.3, duration: 800, useNativeDriver: USE_NATIVE_DRIVER }),
       ])
     );
     anim.start();

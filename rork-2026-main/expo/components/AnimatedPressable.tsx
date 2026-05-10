@@ -1,6 +1,8 @@
 import React, { useRef, useCallback } from "react";
-import { Animated, TouchableOpacity, StyleSheet, ViewStyle } from "react-native";
+import { Animated, TouchableOpacity, StyleSheet, ViewStyle, Platform } from "react-native";
 import * as Haptics from "expo-haptics";
+
+const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
 interface AnimatedPressableProps {
   onPress: () => void;
@@ -30,7 +32,7 @@ export default React.memo(function AnimatedPressable({
       toValue: scaleDown,
       speed: 50,
       bounciness: 0,
-      useNativeDriver: true,
+      useNativeDriver: USE_NATIVE_DRIVER,
     }).start();
   }, [scaleAnim, scaleDown]);
 
@@ -39,7 +41,7 @@ export default React.memo(function AnimatedPressable({
       toValue: 1,
       speed: 18,
       bounciness: 6,
-      useNativeDriver: true,
+      useNativeDriver: USE_NATIVE_DRIVER,
     }).start();
   }, [scaleAnim]);
 
