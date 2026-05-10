@@ -16,6 +16,10 @@ interface LiveServiceProvidersResponse {
   providers: ServiceProvider[];
 }
 
+interface LiveServiceProviderResponse {
+  provider: ServiceProvider;
+}
+
 export interface CreateServiceProfilePayload {
   businessName: string;
   category: string;
@@ -46,6 +50,15 @@ export async function fetchLiveServiceProviders(): Promise<ServiceProvider[]> {
   }
 
   return payload.providers;
+}
+
+export async function fetchLiveServiceProvider(providerId: string): Promise<ServiceProvider> {
+  const payload = await apiClient.get<LiveServiceProviderResponse>(`/api/services/providers/${encodeURIComponent(providerId)}`);
+  if (!payload.provider?.id) {
+    throw new Error("Invalid live service provider payload");
+  }
+
+  return payload.provider;
 }
 
 export async function createLiveServiceProfile(payload: CreateServiceProfilePayload): Promise<ServiceProvider> {

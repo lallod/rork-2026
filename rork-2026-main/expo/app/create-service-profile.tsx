@@ -60,8 +60,8 @@ export default function CreateServiceProfileScreen() {
 
     setIsSaving(true);
     try {
-      await createLiveServiceProfile(payload);
-      Alert.alert("Service profile created", "Your live service profile has been saved.", [{ text: "OK", onPress: () => router.back() }]);
+      const provider = await createLiveServiceProfile(payload);
+      Alert.alert("Service profile created", "Your live service profile has been saved.", [{ text: "OK", onPress: () => router.replace({ pathname: "/service-profile", params: { providerId: provider.id } }) }]);
     } catch {
       Alert.alert("Could not save", "Live backend is not ready yet. Demo preview is still available.");
     } finally {

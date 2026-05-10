@@ -5,6 +5,7 @@ export const queryKeys = {
   },
   services: {
     providers: ["service-providers", "live"] as const,
+    provider: (providerId: string) => ["service-provider", "live", providerId] as const,
     categories: ["service-categories", "live"] as const,
   },
   events: {

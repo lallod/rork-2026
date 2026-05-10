@@ -527,8 +527,46 @@ function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][numb
   };
 }
 
+function normalizeRorkServiceCategory(categoryValue: string) {
+  const category = categoryValue.toLowerCase().replace(/[\s-]+/g, "_");
+  const supportedCategories = new Set([
+    "date_ideas",
+    "beauty_selfcare",
+    "photographers",
+    "wedding",
+    "events",
+    "online",
+    "coaching",
+    "hair",
+    "brows",
+    "lashes",
+    "nails",
+    "barber",
+    "feet",
+    "face",
+    "wellness",
+    "makeup",
+    "hair_removal",
+    "massage",
+    "aesthetic"
+  ]);
+
+  if (supportedCategories.has(category)) return category;
+  if (category.includes("barber")) return "barber";
+  if (category.includes("photo")) return "photographers";
+  if (category.includes("wedding")) return "wedding";
+  if (category.includes("event")) return "events";
+  if (category.includes("beauty") || category.includes("selfcare") || category.includes("self_care")) return "beauty_selfcare";
+  if (category.includes("massage")) return "massage";
+  if (category.includes("coaching")) return "coaching";
+  if (category.includes("hair_removal") || category.includes("wax")) return "hair_removal";
+  if (category.includes("aesthetic") || category.includes("botox") || category.includes("filler")) return "aesthetic";
+
+  return "online";
+}
+
 function toRorkServiceProvider(service: ReturnType<typeof getDemoStore>["services"][number]) {
-  const category = service.category.toLowerCase().includes("barber") ? "barber" : service.category.toLowerCase().includes("photo") ? "photographers" : "online";
+  const category = normalizeRorkServiceCategory(service.category);
   const subcategories = category === "barber" ? ["Haircut", "Beard trim"] : category === "photographers" ? ["Portraits", "Events"] : [service.category, "Consulting"];
   return {
     id: service.id,
@@ -1420,6 +1458,24 @@ apiRouter.get("/services/providers", async (_req: Request, res: Response) => {
 
   const providers = getDemoStore().services.map(toRorkServiceProvider);
   return res.json({ providers });
+});
+
+apiRouter.get("/services/providers/:id", async (req: Request, res: Response) => {
+  const dbProvider = await withDatabase(async (db) => {
+    const service = await db.service.findUnique({ where: { id: req.params.id } });
+    return service ? toRorkServiceProvider(dbServiceToShared(service)) : null;
+  });
+
+  if (dbProvider) {
+    return res.json({ provider: dbProvider });
+  }
+
+  const service = getDemoStore().services.find((item) => item.id === req.params.id);
+  if (!service) {
+    return res.status(404).json({ message: "Service provider not found" });
+  }
+
+  return res.json({ provider: toRorkServiceProvider(service) });
 });
 
 apiRouter.get("/services/categories", (_req: Request, res: Response) => {

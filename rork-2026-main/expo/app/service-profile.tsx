@@ -4,10 +4,14 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { ArrowLeft, BadgeCheck, Camera, HeartHandshake, MapPin, MessageCircle, Navigation, Send, Star, Store, ThumbsUp } from "lucide-react-native";
+import { useQuery } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { serviceProviders } from "@/mocks/services";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { fetchLiveServiceProvider, fetchLiveServiceProviders } from "@/lib/api/services";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 const CITY_MAP_INFO: Record<string, { area: string; address: string; coordinates: string; query: string }> = {
   Oslo: { area: "Oslo center", address: "Sentrum, Oslo", coordinates: "59.9139, 10.7522", query: "Sentrum Oslo" },
@@ -23,10 +27,27 @@ function getMapInfo(location: string) {
 export default function ServiceProfileScreen() {
   const { providerId } = useLocalSearchParams<{ providerId?: string }>();
   const { colors } = useTheme();
-  const provider = serviceProviders.find((item) => item.id === providerId) ?? serviceProviders[0];
+  const { dataSourceMode } = useAppAccess();
+  const usingLiveProviders = dataSourceMode === "live";
+  const liveProviderQuery = useQuery({
+    queryKey: queryKeys.services.provider(providerId ?? "unknown"),
+    queryFn: () => fetchLiveServiceProvider(providerId ?? ""),
+    enabled: usingLiveProviders && Boolean(providerId),
+    staleTime: 30_000,
+    retry: 1,
+  });
+  const liveProvidersQuery = useQuery({
+    queryKey: queryKeys.services.providers,
+    queryFn: fetchLiveServiceProviders,
+    enabled: usingLiveProviders,
+    staleTime: 30_000,
+    retry: 1,
+  });
+  const providerSource = usingLiveProviders ? (liveProvidersQuery.data ?? serviceProviders) : serviceProviders;
+  const provider = liveProviderQuery.data ?? providerSource.find((item) => item.id === providerId) ?? serviceProviders.find((item) => item.id === providerId) ?? serviceProviders[0];
   const relatedProviders = useMemo(
-    () => serviceProviders.filter((item) => item.id !== provider.id && (item.businessName === provider.businessName || item.category === provider.category)).slice(0, 3),
-    [provider]
+    () => providerSource.filter((item) => item.id !== provider.id && (item.businessName === provider.businessName || item.category === provider.category)).slice(0, 3),
+    [provider, providerSource]
   );
   const [feedbackText, setFeedbackText] = useState("");
   const [localFeedback, setLocalFeedback] = useState<{ id: string; author: string; rating: number; body: string; date: string }[]>([]);
