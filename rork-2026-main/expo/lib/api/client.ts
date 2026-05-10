@@ -1,6 +1,29 @@
 import Constants from "expo-constants";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const API_TIMEOUT_MS = 12_000;
+const AUTH_TOKEN_STORAGE_KEY = "hevra.authToken";
+
+let inMemoryAuthToken: string | null = null;
+
+export async function setApiAuthToken(token: string | null) {
+  inMemoryAuthToken = token;
+  if (token) {
+    await AsyncStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
+    return;
+  }
+
+  await AsyncStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+}
+
+export async function getApiAuthToken(): Promise<string | null> {
+  if (inMemoryAuthToken) {
+    return inMemoryAuthToken;
+  }
+
+  inMemoryAuthToken = await AsyncStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+  return inMemoryAuthToken;
+}
 
 export function getApiBaseUrl(): string | null {
   const envBaseUrl = process.env.EXPO_PUBLIC_RORK_API_BASE_URL ?? null;
@@ -33,10 +56,12 @@ export async function requestJson<T>(endpoint: string, options: ApiRequestOption
   const url = `${baseUrl}${endpoint}`;
 
   try {
+    const authToken = await getApiAuthToken();
     const response = await fetch(url, {
       ...options,
       headers: {
         "Content-Type": "application/json",
+        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
         ...options.headers,
       },
       signal: controller.signal,
