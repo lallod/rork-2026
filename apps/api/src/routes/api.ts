@@ -3337,14 +3337,17 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
     return res.status(404).json({ message: "Service provider not found" });
   }
 
-  createNotification({
-    type: "service",
-    entityType: "service",
-    entityId: req.params.id,
-    title: "Service review posted",
-    body: `${createdReview.body.slice(0, 72)}${createdReview.body.length > 72 ? "..." : ""}`,
-    userId: createdReview.authorId
-  });
+  const reviewedService = getDemoStore().services.find((service) => service.id === req.params.id);
+  if (reviewedService?.ownerId && reviewedService.ownerId !== createdReview.authorId) {
+    createNotification({
+      type: "service",
+      entityType: "service",
+      entityId: req.params.id,
+      title: "New service review",
+      body: `${createdReview.body.slice(0, 72)}${createdReview.body.length > 72 ? "..." : ""}`,
+      userId: reviewedService.ownerId
+    });
+  }
 
   return res.status(201).json({ review: enrichServiceReview(createdReview) });
 });

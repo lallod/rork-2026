@@ -100,6 +100,7 @@ export default function ServiceProfileScreen() {
     [provider, providerSource, providerUsesLiveApi]
   );
   const [feedbackText, setFeedbackText] = useState("");
+  const [feedbackRating, setFeedbackRating] = useState(5);
   const [localFeedback, setLocalFeedback] = useState<{ id: string; author: string; rating: number; body: string; date: string }[]>([]);
   const [feedbackNotice, setFeedbackNotice] = useState<string | null>(null);
   const canSubmitFeedback = feedbackText.trim().length >= 4;
@@ -111,11 +112,11 @@ export default function ServiceProfileScreen() {
     retry: 1,
   });
   const createReviewMutation = useMutation({
-    mutationFn: (body: string) => {
+    mutationFn: ({ body, rating }: { body: string; rating: number }) => {
       if (!provider?.id) {
         throw new Error("Missing service provider");
       }
-      return createLiveServiceReview(provider.id, body, 5, liveCurrentUserId);
+      return createLiveServiceReview(provider.id, body, rating, liveCurrentUserId);
     },
     onSuccess: () => {
       if (!provider?.id) return;
@@ -159,7 +160,7 @@ export default function ServiceProfileScreen() {
     const optimisticReview = {
       id: `local-review-${Date.now()}`,
       author: "You",
-      rating: 5,
+      rating: feedbackRating,
       body,
       date: "Just now",
     };
@@ -172,7 +173,7 @@ export default function ServiceProfileScreen() {
 
     if (providerUsesLiveApi) {
       try {
-        await createReviewMutation.mutateAsync(body);
+        await createReviewMutation.mutateAsync({ body, rating: feedbackRating });
         setLocalFeedback((items) => items.filter((item) => item.id !== optimisticReview.id));
       } catch {
         setLocalFeedback((items) => items.filter((item) => item.id !== optimisticReview.id));
@@ -365,6 +366,26 @@ export default function ServiceProfileScreen() {
           </View>
 
           <View style={styles.feedbackComposer}>
+            <View style={styles.feedbackRatingRow}>
+              <Text style={[styles.feedbackRatingLabel, { color: colors.foreground }]}>Your rating</Text>
+              <View style={styles.feedbackRatingStars}>
+                {[1, 2, 3, 4, 5].map((star) => {
+                  const selected = star <= feedbackRating;
+                  return (
+                    <TouchableOpacity
+                      key={star}
+                      testID={`service-profile-feedback-rating-${star}`}
+                      accessibilityLabel={`Rate ${star} star${star === 1 ? "" : "s"}`}
+                      style={styles.feedbackRatingButton}
+                      activeOpacity={0.72}
+                      onPress={() => setFeedbackRating(star)}
+                    >
+                      <Star size={22} color={colors.warning} fill={selected ? colors.warning : "transparent"} />
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
             <TextInput
               style={[styles.feedbackInput, { backgroundColor: colors.secondary, color: colors.foreground }]}
               value={feedbackText}
@@ -481,6 +502,10 @@ const styles = StyleSheet.create({
   ratingCount: { fontSize: 11, fontWeight: "700" as const, marginTop: 5 },
   ratingCopy: { flex: 1 },
   feedbackComposer: { marginTop: 15, gap: 9 },
+  feedbackRatingRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  feedbackRatingLabel: { fontSize: 13, fontWeight: "900" as const },
+  feedbackRatingStars: { flexDirection: "row", alignItems: "center", gap: 2 },
+  feedbackRatingButton: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
   feedbackInput: { minHeight: 78, borderRadius: 16, paddingHorizontal: 13, paddingVertical: 11, fontSize: 14, textAlignVertical: "top" as const },
   feedbackButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 18, paddingVertical: 11 },
   feedbackButtonText: { fontSize: 13, fontWeight: "900" as const },
