@@ -26,4 +26,7 @@ export const queryKeys = {
   settings: {
     preferences: ["settings-preferences", "live"] as const,
   },
+  notifications: {
+    live: ["notifications", "live"] as const,
+  },
 };

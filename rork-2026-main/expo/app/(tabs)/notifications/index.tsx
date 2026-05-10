@@ -6,10 +6,14 @@ import { Settings, CheckCheck, Sparkles } from "lucide-react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockNotifications, AppNotification } from "@/mocks/notifications";
 import NotificationItem from "@/components/NotificationItem";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { fetchLiveNotifications, markLiveNotificationsRead } from "@/lib/api/notifications";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 type FilterType = "all" | "unread" | "matches" | "social";
 const FILTERS: { label: string; value: FilterType }[] = [
@@ -34,9 +38,25 @@ function sectionNotifications(notifications: AppNotification[]) {
 
 export default function NotificationsScreen() {
   const [activeFilter, setActiveFilter] = useState<FilterType>("all");
-  const [notifications, setNotifications] = useState(mockNotifications);
+  const [localNotifications, setLocalNotifications] = useState(mockNotifications);
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const { dataSourceMode } = useAppAccess();
+  const queryClient = useQueryClient();
+  const isLiveMode = dataSourceMode === "live";
+  const liveNotificationsQuery = useQuery({
+    queryKey: queryKeys.notifications.live,
+    queryFn: () => fetchLiveNotifications("u1"),
+    enabled: isLiveMode,
+  });
+  const notifications = isLiveMode && liveNotificationsQuery.data ? liveNotificationsQuery.data : localNotifications;
+
+  const markReadMutation = useMutation({
+    mutationFn: (notificationId?: string) => markLiveNotificationsRead(notificationId, "u1"),
+    onSuccess: (nextNotifications) => {
+      queryClient.setQueryData(queryKeys.notifications.live, nextNotifications);
+    },
+  });
 
   const filteredNotifications = notifications.filter((n) => {
     if (activeFilter === "unread") return !n.read;
@@ -47,12 +67,28 @@ export default function NotificationsScreen() {
 
   const sections = sectionNotifications(filteredNotifications);
   const unreadCount = notifications.filter((n) => !n.read).length;
-  const markAllRead = useCallback(() => { setNotifications((prev) => prev.map((n) => ({ ...n, read: true }))); }, []);
+  const markAllRead = useCallback(() => {
+    if (isLiveMode) {
+      markReadMutation.mutate(undefined);
+      return;
+    }
+
+    setLocalNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+  }, [isLiveMode, markReadMutation]);
   const handleRefresh = useCallback(() => {
-    setNotifications((prev) => [...prev]);
-  }, []);
+    if (isLiveMode) {
+      void liveNotificationsQuery.refetch();
+      return;
+    }
+
+    setLocalNotifications((prev) => [...prev]);
+  }, [isLiveMode, liveNotificationsQuery]);
   const handleNotificationPress = useCallback((notification: AppNotification) => {
-    setNotifications((prev) => prev.map((item) => item.id === notification.id ? { ...item, read: true } : item));
+    if (isLiveMode) {
+      markReadMutation.mutate(notification.id);
+    } else {
+      setLocalNotifications((prev) => prev.map((item) => item.id === notification.id ? { ...item, read: true } : item));
+    }
     if (notification.type === "match" || notification.type === "superlike") {
       router.push({ pathname: "/messages/chat", params: { userId: notification.userId, userName: notification.userName } });
       return;
@@ -66,7 +102,7 @@ export default function NotificationsScreen() {
       return;
     }
     router.push({ pathname: "/user-profile", params: { userId: notification.userId, source: "notification" } });
-  }, []);
+  }, [isLiveMode, markReadMutation]);
 
   const headerContent = (
     <>
@@ -81,7 +117,7 @@ export default function NotificationsScreen() {
         <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>Activity and updates</Text>
       </View>
       <View style={styles.headerRight}>
-        {unreadCount > 0 && <TouchableOpacity style={[styles.markReadButton, { backgroundColor: colors.accent + "14" }]} accessibilityLabel="Mark all notifications read" onPress={markAllRead} activeOpacity={0.7}><CheckCheck size={16} color={colors.accent} /></TouchableOpacity>}
+        {unreadCount > 0 && <TouchableOpacity testID="notifications-mark-all-read" style={[styles.markReadButton, { backgroundColor: colors.accent + "14" }]} accessibilityLabel="Mark all notifications read" onPress={markAllRead} activeOpacity={0.7}><CheckCheck size={16} color={colors.accent} /></TouchableOpacity>}
         <TouchableOpacity
           testID="notifications-settings-button"
           style={[styles.settingsButton, { backgroundColor: colors.secondary }]}

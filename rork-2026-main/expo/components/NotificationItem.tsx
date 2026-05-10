@@ -1,10 +1,12 @@
 import React, { useRef, useEffect } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Animated } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Platform } from "react-native";
 import { Image } from "expo-image";
 import { Heart, MessageCircle, UserPlus, Star, Calendar, Sparkles } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { AppNotification } from "@/mocks/notifications";
 import { ThemeColors } from "@/constants/colors";
+
+const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
 interface NotificationItemProps {
   notification: AppNotification;
@@ -34,8 +36,8 @@ export default React.memo(function NotificationItem({ notification, onPress, ind
   useEffect(() => {
     const delay = Math.min(index * 50, 300);
     Animated.parallel([
-      Animated.timing(fadeAnim, { toValue: 1, duration: 280, delay, useNativeDriver: true }),
-      Animated.timing(slideAnim, { toValue: 0, duration: 280, delay, useNativeDriver: true }),
+      Animated.timing(fadeAnim, { toValue: 1, duration: 280, delay, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.timing(slideAnim, { toValue: 0, duration: 280, delay, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start();
   }, [fadeAnim, slideAnim, index]);
 

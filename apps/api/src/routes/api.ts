@@ -2160,6 +2160,49 @@ apiRouter.get("/notifications", async (req: Request, res: Response) => {
   });
 });
 
+apiRouter.post("/notifications/read", async (req: Request, res: Response) => {
+  const userId = normalizeUserId(req.body?.userId);
+  const notificationId = typeof req.body?.notificationId === "string" ? req.body.notificationId : null;
+
+  const dbResult = await withDatabase(async (db) => {
+    if (notificationId) {
+      await db.notification.updateMany({ where: { id: notificationId, userId }, data: { isRead: true } });
+    } else {
+      await db.notification.updateMany({ where: { userId }, data: { isRead: true } });
+    }
+
+    const notifications = await db.notification.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" }
+    });
+    return notifications.map(dbNotificationToShared);
+  });
+
+  if (dbResult) {
+    return res.json({ data: dbResult });
+  }
+
+  const notifications = mutateDemoStore((store) => {
+    store.notifications.forEach((item) => {
+      if (item.userId !== userId) {
+        return;
+      }
+      if (!notificationId || item.id === notificationId) {
+        item.read = true;
+      }
+    });
+
+    return store.notifications
+      .filter((item) => item.userId === userId)
+      .map((item) => ({
+        ...item,
+        ...resolveEntityPreview(item.entityType, item.entityId)
+      }));
+  });
+
+  res.json({ data: notifications });
+});
+
 apiRouter.post("/reports", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const dbReport = await withDatabase(async (db) => {
