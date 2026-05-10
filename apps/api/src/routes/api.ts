@@ -44,6 +44,22 @@ function normalizeRole(role?: string | null) {
   return "member";
 }
 
+function nextDbRole(role?: string | null) {
+  const current = String(role ?? "MEMBER").toUpperCase();
+  if (current === "MEMBER") return "BUSINESS";
+  if (current === "BUSINESS") return "ORGANIZATION";
+  if (current === "ORGANIZATION") return "ADMIN";
+  return "MEMBER";
+}
+
+function nextSharedRole(role?: string | null) {
+  const current = normalizeRole(role);
+  if (current === "member") return "business";
+  if (current === "business") return "organization";
+  if (current === "organization") return "admin";
+  return "member";
+}
+
 function dbUserToSharedProfile(user: {
   id: string;
   displayName: string;
@@ -554,7 +570,7 @@ function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][numb
     interests: profile.interests,
     distance: isSelf ? "0 km" : `${8 + index * 5} km`,
     compatibility: isSelf ? 100 : 88 - index * 4,
-    occupation: profile.role === "organization" ? "Community Organizer" : "Creative Professional",
+    occupation: profile.role === "organization" ? "Community Organizer" : profile.role === "business" ? "Service Provider" : "Creative Professional",
     education: "Community verified",
     zodiacSign: "Pisces",
     personalityType: "INFJ",
@@ -874,6 +890,7 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
       const location = typeof req.body?.location === "string"
         ? req.body.location.split(",").map((part: string) => part.trim())
         : [];
+      const avatarUrl = typeof req.body?.avatar === "string" ? req.body.avatar : undefined;
 
       const user = await db.user.update({
         where: { id: authUser.userId },
@@ -883,12 +900,14 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
             upsert: {
               create: {
                 bio: req.body?.bio ?? "",
+                avatarUrl,
                 city: location[0] ?? "Oslo",
                 country: location[1] ?? "Norway",
                 origin: "Diaspora"
               },
               update: {
                 bio: req.body?.bio,
+                avatarUrl,
                 city: location[0],
                 country: location[1]
               }
@@ -909,6 +928,9 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
     const profile = store.profiles.find((item) => item.id === "u1") ?? store.profiles[0];
     profile.name = req.body?.name ?? profile.name;
     profile.bio = req.body?.bio ?? profile.bio;
+    if (typeof req.body?.avatar === "string") {
+      profile.avatar = req.body.avatar;
+    }
     if (typeof req.body?.location === "string") {
       const [city, country] = req.body.location.split(",").map((part: string) => part.trim());
       profile.city = city || profile.city;
@@ -2463,8 +2485,8 @@ apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
       });
     }
 
-    if (req.body?.action === "role" && typeof req.body?.role === "string") {
-      const role = req.body.role.toUpperCase();
+    if (req.body?.action === "role") {
+      const role = typeof req.body?.role === "string" ? req.body.role.toUpperCase() : nextDbRole(existing.role);
       return db.user.update({
         where: { id: existing.id },
         data: {
@@ -2486,6 +2508,7 @@ apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
     if (!profile) return null;
     if (req.body?.action === "verify") profile.verified = true;
     if (req.body?.action === "suspend") profile.verified = false;
+    if (req.body?.action === "role") profile.role = typeof req.body?.role === "string" ? normalizeRole(req.body.role) : nextSharedRole(profile.role);
     return profile;
   });
 
