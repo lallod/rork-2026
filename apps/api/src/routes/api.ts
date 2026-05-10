@@ -1337,7 +1337,12 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
 
 apiRouter.get("/membership", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const userId = authUser?.userId ?? normalizeUserId(req.query.userId);
+  const requestedUserId = trimmedString(req.query.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Membership user is required" });
+  }
+
+  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
   const db = getPrisma();
   if (db) {
     try {
@@ -1862,7 +1867,12 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
 
 apiRouter.get("/messages/conversations", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const userId = authUser?.userId ?? normalizeUserId(req.query.userId);
+  const requestedUserId = trimmedString(req.query.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Conversation user is required" });
+  }
+
+  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
   const normalizedUserId = normalizeParticipantId(userId);
   const db = getPrisma();
 
@@ -1977,7 +1987,12 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
 
 apiRouter.get("/messages/:recipientId", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const userId = authUser?.userId ?? normalizeUserId(req.query.userId);
+  const requestedUserId = trimmedString(req.query.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Message thread user is required" });
+  }
+
+  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
   const recipientId = req.params.recipientId;
   const normalizedRecipientId = normalizeParticipantId(recipientId);
   const db = getPrisma();
@@ -2016,7 +2031,12 @@ apiRouter.get("/messages/:recipientId", async (req: Request, res: Response) => {
 
 apiRouter.get("/message-requests", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const userId = authUser?.userId ?? normalizeUserId(req.query.userId);
+  const requestedUserId = trimmedString(req.query.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Message request user is required" });
+  }
+
+  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
   const db = getPrisma();
 
   if (db) {
@@ -2175,7 +2195,12 @@ function getOrCreateUserPreference(userId: string) {
 
 apiRouter.get("/settings/preferences", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const userId = authUser?.userId ?? normalizeUserId(req.query.userId);
+  const requestedUserId = trimmedString(req.query.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Settings user is required" });
+  }
+
+  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
   const db = getPrisma();
 
   if (db) {
@@ -3827,7 +3852,12 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
 
 apiRouter.get("/saved", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const userId = authUser?.userId ?? normalizeUserId(req.query.userId);
+  const requestedUserId = trimmedString(req.query.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Saved item user is required" });
+  }
+
+  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
 
   const dbSaved = await withDatabase(async (db) => {
     const items = await db.savedItem.findMany({
@@ -3981,7 +4011,12 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
 
 apiRouter.get("/notifications", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const userId = authUser?.userId ?? normalizeUserId(req.query.userId);
+  const requestedUserId = trimmedString(req.query.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Notification user is required" });
+  }
+
+  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
 
   const dbNotifications = await withDatabase(async (db) => {
     const notifications = await db.notification.findMany({
@@ -4007,7 +4042,12 @@ apiRouter.get("/notifications", async (req: Request, res: Response) => {
 
 apiRouter.post("/notifications/read", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const userId = authUser?.userId ?? normalizeUserId(req.body?.userId);
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Notification user is required" });
+  }
+
+  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
   const notificationId = typeof req.body?.notificationId === "string" ? req.body.notificationId : null;
   const db = getPrisma();
 
