@@ -15,7 +15,7 @@ interface AccessState {
 
 export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(() => {
   const [role, setRoleState] = useState<AppRole>('super_admin');
-  const [dataSourceMode, setDataSourceModeState] = useState<DataSourceMode>('demo');
+  const [dataSourceMode, setDataSourceModeState] = useState<DataSourceMode>('live');
 
   const isAdmin = role === 'admin' || role === 'super_admin';
   const isSuperAdmin = role === 'super_admin';
