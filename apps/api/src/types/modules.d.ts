@@ -194,6 +194,7 @@ declare module "@kurdconnect/shared" {
     country: string;
     language: Locale;
     dateLabel: string;
+    startsAt?: string;
     attendees: number;
     coverImage: string;
     status: ContentStatus;

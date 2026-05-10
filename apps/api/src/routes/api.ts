@@ -2,6 +2,7 @@ import { Request, Response, Router } from "express";
 import { createToken, getRequestUser, hashPassword, requireAuth, verifyPassword } from "../lib/auth.js";
 import { getDemoStore, getDemoStoreFilePath, mutateDemoStore, resetDemoStore, saveDemoStore } from "../lib/demo-store.js";
 import { isDatabaseConfigured } from "../lib/env.js";
+import { initialEvents, initialServices } from "../lib/mock-data.js";
 import { getPrisma, withDatabase } from "../lib/prisma.js";
 import { sortEventsByRelevance, sortFeedByRelevance, sortProfilesByRelevance, sortQuestionsByRelevance, sortServicesByRelevance } from "../lib/relevance.js";
 
@@ -423,11 +424,14 @@ function dbServiceToShared(service: {
   status: string;
   reviews?: { rating: number; status: string }[];
 }) {
-  const localMetadata = getDemoStore().services.find((item) => item.id === service.id);
+  const storedMetadata = getDemoStore().services.find((item) => item.id === service.id);
+  const seedMetadata = initialServices.find((item) => item.id === service.id);
+  const localMetadata = seedMetadata ? { ...storedMetadata, ...seedMetadata } : storedMetadata;
   const publishedReviews = service.reviews?.filter((review) => dbStatusToShared(review.status) === "published") ?? [];
-  const reviewCount = publishedReviews.length;
+  const localReviewCount = typeof localMetadata?.reviews === "number" ? localMetadata.reviews : 0;
+  const reviewCount = localReviewCount + publishedReviews.length;
   const rating = reviewCount > 0
-    ? Number((publishedReviews.reduce((sum, review) => sum + review.rating, 0) / reviewCount).toFixed(1))
+    ? Number((((localMetadata?.rating ?? 0) * localReviewCount + publishedReviews.reduce((sum, review) => sum + review.rating, 0)) / reviewCount).toFixed(1))
     : service.isVerified ? 4.9 : 5;
 
   return {
@@ -494,6 +498,9 @@ function dbEventToShared(event: {
   status: string;
   _count?: { attendees?: number };
 }) {
+  const seedMetadata = initialEvents.find((item) => item.id === event.id);
+  const liveAttendees = event._count?.attendees ?? 0;
+
   return {
     id: event.id,
     organizerId: event.organizerId,
@@ -505,7 +512,7 @@ function dbEventToShared(event: {
     language: event.language,
     dateLabel: formatEventDateLabel(event.startsAt),
     timeLabel: formatEventTimeLabel(event.startsAt),
-    attendees: event._count?.attendees ?? 0,
+    attendees: (seedMetadata?.attendees ?? 0) + liveAttendees,
     coverImage: event.coverImageUrl ?? "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80",
     status: dbStatusToShared(event.status)
   } as ReturnType<typeof getDemoStore>["events"][number];
@@ -992,7 +999,8 @@ function normalizeRorkServiceCategory(categoryValue: string) {
 
 function toRorkServiceProvider(service: ReturnType<typeof getDemoStore>["services"][number]) {
   const category = normalizeRorkServiceCategory(service.category);
-  const categoryDefaults = getRorkServiceCategories().find((item) => item.id === category)?.subcategories ?? [];
+  const categoryDefinition = getRorkServiceCategories().find((item) => item.id === category);
+  const categoryDefaults = categoryDefinition?.subcategories ?? [];
   const subcategories = service.subcategories?.length
     ? service.subcategories
     : categoryDefaults.length > 0
@@ -1025,7 +1033,7 @@ function toRorkServiceProvider(service: ReturnType<typeof getDemoStore>["service
     featured: Boolean(service.verified),
     trending: service.reviews > 20,
     tags: service.tags?.length ? service.tags : [`#${service.category.toLowerCase().replace(/\s+/g, "")}`, `#${service.city.toLowerCase()}`],
-    audience: category === "barber" ? "men" : "all"
+    audience: categoryDefinition?.audience ?? "all"
   };
 }
 

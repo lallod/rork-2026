@@ -236,6 +236,7 @@ async function main() {
   }
 
   for (const event of initialEvents) {
+    const startsAt = new Date(event.startsAt ?? "2026-06-21T18:00:00.000Z");
     await prisma.event.upsert({
       where: { id: event.id },
       update: {
@@ -246,6 +247,7 @@ async function main() {
         country: event.country,
         language: event.language,
         coverImageUrl: event.coverImage,
+        startsAt,
         status: toStatus(event.status)
       },
       create: {
@@ -258,7 +260,7 @@ async function main() {
         country: event.country,
         language: event.language,
         coverImageUrl: event.coverImage,
-        startsAt: new Date("2026-03-21T18:00:00.000Z"),
+        startsAt,
         status: toStatus(event.status)
       }
     });

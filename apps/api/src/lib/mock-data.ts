@@ -829,13 +829,14 @@ export const initialEvents: Event[] = [
   {
     id: "e1",
     organizerId: "u3",
-    title: "Newroz Festival 2026",
+    title: "Kurdish Summer Festival 2026",
     description: "A full evening of music, dance, family activities, and Kurdish food stands.",
-    category: "Culture",
+    category: "Cultural",
     city: "Oslo",
     country: "Norway",
     language: "norwegian",
-    dateLabel: "21 March",
+    dateLabel: "21 June",
+    startsAt: "2026-06-21T17:00:00.000Z",
     attendees: 342,
     coverImage: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1200&q=80",
     status: "published"
@@ -843,13 +844,14 @@ export const initialEvents: Event[] = [
   {
     id: "e2",
     organizerId: "u2",
-    title: "Business Networking Night",
+    title: "Kurdish Founders Networking Night",
     description: "An evening for Kurdish founders, creatives, and professionals in Stockholm.",
     category: "Business",
     city: "Stockholm",
     country: "Sweden",
     language: "english",
-    dateLabel: "05 April",
+    dateLabel: "05 June",
+    startsAt: "2026-06-05T18:00:00.000Z",
     attendees: 56,
     coverImage: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80",
     status: "published"
@@ -911,7 +913,7 @@ export const initialNotifications: NotificationItem[] = [
     type: "event",
     entityType: "event",
     entityId: "e1",
-    title: "Newroz Festival is trending near you",
+    title: "Kurdish Summer Festival is trending near you",
     body: "The Oslo community is saving this event quickly.",
     createdAt: "2026-03-31T13:00:00.000Z",
     read: true
