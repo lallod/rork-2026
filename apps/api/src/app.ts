@@ -3,6 +3,19 @@ import express from "express";
 import { getCorsOrigins } from "./lib/env.js";
 import { apiRouter } from "./routes/api.js";
 
+function isLocalDevOrigin(origin: string) {
+  if (process.env.NODE_ENV === "production") {
+    return false;
+  }
+
+  try {
+    const parsedOrigin = new URL(origin);
+    return ["localhost", "127.0.0.1", "::1"].includes(parsedOrigin.hostname);
+  } catch {
+    return false;
+  }
+}
+
 export const createApp = () => {
   const app = express();
   const corsOrigins = getCorsOrigins();
@@ -10,12 +23,12 @@ export const createApp = () => {
   app.use(cors({
     origin: corsOrigins.length
       ? (origin: string | undefined, callback: (error: Error | null, allow?: boolean) => void) => {
-          if (!origin || corsOrigins.includes(origin)) {
+          if (!origin || corsOrigins.includes(origin) || isLocalDevOrigin(origin)) {
             callback(null, true);
             return;
           }
 
-          callback(new Error("Not allowed by CORS"));
+          callback(null, false);
         }
       : true
   }));
