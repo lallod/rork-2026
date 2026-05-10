@@ -49,11 +49,15 @@ function liveFeedPostToPost(post: LiveFeedPost): Post {
 }
 
 export default function PostDetailScreen() {
-  const params = useLocalSearchParams<{ postId?: string | string[] }>();
+  const params = useLocalSearchParams<{ postId?: string | string[]; source?: string | string[] }>();
   const postId = firstParam(params.postId);
+  const source = firstParam(params.source);
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const isLiveMode = dataSourceMode === "live";
+  const stableMockId = postId?.replace(/-page-\d+$/, "");
+  const mockPost = stableMockId ? mockPosts.find((item) => item.id === stableMockId) : undefined;
+  const shouldPreferMockPost = source === "profile-liked" || Boolean(postId?.match(/-page-\d+$/));
   const localDraftPostsQuery = useQuery<Post[]>({
     queryKey: queryKeys.feed.localDrafts,
     queryFn: async () => [],
@@ -63,7 +67,7 @@ export default function PostDetailScreen() {
   const livePostQuery = useQuery({
     queryKey: queryKeys.feed.detail(postId ?? ""),
     queryFn: () => fetchLiveFeedPost(postId ?? ""),
-    enabled: isLiveMode && Boolean(postId),
+    enabled: isLiveMode && Boolean(postId) && !shouldPreferMockPost,
     retry: 1,
   });
 
@@ -71,11 +75,11 @@ export default function PostDetailScreen() {
     if (!postId) return undefined;
     const draftPost = (localDraftPostsQuery.data ?? []).find((item) => item.id === postId);
     if (draftPost) return draftPost;
+    if (shouldPreferMockPost && mockPost) return mockPost;
     if (isLiveMode && livePostQuery.data) return liveFeedPostToPost(livePostQuery.data);
 
-    const stableMockId = postId.replace(/-page-\d+$/, "");
-    return mockPosts.find((item) => item.id === stableMockId);
-  }, [isLiveMode, livePostQuery.data, localDraftPostsQuery.data, postId]);
+    return mockPost;
+  }, [isLiveMode, livePostQuery.data, localDraftPostsQuery.data, mockPost, postId, shouldPreferMockPost]);
 
   const isLoading = isLiveMode && livePostQuery.isLoading;
   const hasError = isLiveMode && livePostQuery.isError;

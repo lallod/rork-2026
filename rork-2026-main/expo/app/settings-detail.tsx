@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, CheckCircle2, CreditCard, FileText, Heart, HelpCircle, Languages, Lock, MapPin, Shield } from "lucide-react-native";
+import { Bell, CheckCircle2, CreditCard, Eye, FileText, Heart, HelpCircle, Languages, Lock, MapPin, Shield } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
@@ -84,6 +84,15 @@ const detailContent: Record<string, DetailConfig> = {
       { title: "Sync", body: "Notification preferences are stored per user and reused across settings screens." },
     ],
   },
+  display: {
+    title: "Display",
+    subtitle: "Control presence, read receipts, and visible chat status.",
+    icon: Eye,
+    sections: [
+      { title: "Online status", body: "Choose whether other members can see when you are active in the app." },
+      { title: "Read receipts", body: "Control whether chat partners can see when you have read their messages." },
+    ],
+  },
   help: {
     title: "Help Center",
     subtitle: "Find guidance for account, dating, safety, and services.",
@@ -103,6 +112,15 @@ const detailContent: Record<string, DetailConfig> = {
     ],
   },
   privacy: {
+    title: "Privacy Policy",
+    subtitle: "How data should be collected and protected.",
+    icon: FileText,
+    sections: [
+      { title: "Data use", body: "The app uses account, profile, location preference, chat, events, services, and moderation data to operate the experience." },
+      { title: "User control", body: "Users can change visibility, block profiles, report content, and request account deletion from Settings." },
+    ],
+  },
+  "privacy-policy": {
     title: "Privacy Policy",
     subtitle: "How data should be collected and protected.",
     icon: FileText,

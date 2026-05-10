@@ -49,6 +49,7 @@ export default function ProfileScreen() {
     staleTime: 30_000,
   });
   const savedItems = savedItemsQuery.data ?? [];
+  const likedPosts = mockPosts.filter((post) => post.liked);
   const allPhotos = [
     ...currentUser.photos,
     ...EXTRA_PROFILE_PHOTOS,
@@ -308,11 +309,34 @@ export default function ProfileScreen() {
         )}
 
         {activeTab === "tagged" && (
-          <View style={styles.emptyTabState}>
-            <Heart size={40} color={colors.mutedForeground} />
-            <Text style={[styles.emptyTabTitle, { color: colors.foreground }]}>Liked Posts</Text>
-            <Text style={[styles.emptyTabSub, { color: colors.mutedForeground }]}>Posts you like will appear here</Text>
-          </View>
+          likedPosts.length > 0 ? (
+            <View style={styles.savedList}>
+              {likedPosts.map((post) => (
+                <TouchableOpacity
+                  key={post.id}
+                  testID={`profile-liked-post-${post.id}`}
+                  style={[styles.savedRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
+                  activeOpacity={0.78}
+                  onPress={() => router.push({ pathname: "/post-detail", params: { postId: post.id, source: "profile-liked" } })}
+                >
+                  <View style={[styles.savedIcon, { backgroundColor: colors.accent + "14" }]}>
+                    <Heart size={17} color={colors.accent} fill={colors.accent} />
+                  </View>
+                  <View style={styles.savedTextBlock}>
+                    <Text style={[styles.savedTitle, { color: colors.foreground }]} numberOfLines={1}>{post.userName}</Text>
+                    <Text style={[styles.savedMeta, { color: colors.mutedForeground }]} numberOfLines={1}>{post.content}</Text>
+                  </View>
+                  <ChevronRight size={16} color={colors.mutedForeground} />
+                </TouchableOpacity>
+              ))}
+            </View>
+          ) : (
+            <View style={styles.emptyTabState}>
+              <Heart size={40} color={colors.mutedForeground} />
+              <Text style={[styles.emptyTabTitle, { color: colors.foreground }]}>Liked Posts</Text>
+              <Text style={[styles.emptyTabSub, { color: colors.mutedForeground }]}>Posts you like will appear here</Text>
+            </View>
+          )
         )}
 
         <View style={styles.bottomSpacer} />

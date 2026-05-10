@@ -311,7 +311,10 @@ export default function UserProfileScreen() {
     syncProfileListPreference("blockedProfileIds", nextBlocked);
   }, [isBlocked, syncProfileListPreference]);
 
-  const isOwnProfile = profile?.id === 'me';
+  const isOwnProfile = Boolean(
+    profile
+    && (userId === "me" || isSameLiveUserId(profile.id, currentUser.id) || isSameLiveUserId(profile.id, liveCurrentUserId))
+  );
   const showDatingTab = isOwnProfile || isFromSwipe;
 
   useEffect(() => {
