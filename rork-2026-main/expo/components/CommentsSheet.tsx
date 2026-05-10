@@ -44,7 +44,7 @@ function normalizeMockComment(comment: Comment): Comment {
   };
 }
 
-interface CommentsSheetProps { visible: boolean; onClose: () => void; postId: string; }
+interface CommentsSheetProps { visible: boolean; onClose: () => void; postId: string; onCommentAdded?: () => void; }
 
 function formatCommentTime(createdAt?: string) {
   if (!createdAt) return "Now";
@@ -128,7 +128,7 @@ function CommentItem({ comment, isReply = false, onReply }: { comment: Comment; 
   );
 }
 
-export default React.memo(function CommentsSheet({ visible, onClose, postId }: CommentsSheetProps) {
+export default React.memo(function CommentsSheet({ visible, onClose, postId, onCommentAdded }: CommentsSheetProps) {
   const { colors } = useTheme();
   const { currentUser } = useAppData();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
@@ -149,7 +149,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
     mutationFn: (body: string) => createLivePostComment(postId, body, liveCurrentUserId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.feed.comments(postId) });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.live });
+      onCommentAdded?.();
     },
   });
 
@@ -201,7 +201,8 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
     setComments((items) => [newComment, ...items]);
     setInputText("");
     setReplyTo(null);
-  }, [createCommentMutation, currentUser.avatar, currentUser.id, currentUser.name, inputText, postId, replyTo, usingLiveComments]);
+    onCommentAdded?.();
+  }, [createCommentMutation, currentUser.avatar, currentUser.id, currentUser.name, inputText, onCommentAdded, postId, replyTo, usingLiveComments]);
 
   const handleReply = useCallback((comment: Comment) => {
     setReplyTo(comment);
@@ -247,6 +248,8 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
             )}
             <View style={styles.inputRow}>
               <TextInput
+                testID="comment-input"
+                accessibilityLabel="Add a comment"
                 style={[styles.textInput, { backgroundColor: colors.card, color: colors.foreground, borderColor: colors.cardBorder }]}
                 placeholder="Add a comment..."
                 placeholderTextColor={colors.mutedForeground}

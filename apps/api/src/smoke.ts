@@ -147,7 +147,8 @@ async function cleanupSmokeArtifacts({ postId, messageId }: { postId?: string; m
       "Automated QA",
       "Profile Scan",
       "Scan User",
-      "feedback QA"
+      "feedback QA",
+      "Useful community note"
     ];
     const isTestText = (value?: string | null) => testTextPatterns.some((pattern) => value?.includes(pattern));
 
@@ -155,6 +156,10 @@ async function cleanupSmokeArtifacts({ postId, messageId }: { postId?: string; m
     const smokeMessageTexts = new Set(["Smoke test message", "QA message smoke", "API chat smoke", "API message scan"]);
     store.messages = store.messages.filter((message) => message.id !== messageId && !smokeMessageTexts.has(message.text));
     store.notifications = store.notifications.filter((notification) => !isTestText(notification.title) && !isTestText(notification.body));
+    store.postComments = store.postComments.filter((comment) => !isTestText(comment.body));
+    store.feedPosts.forEach((post) => {
+      post.comments = store.postComments.filter((comment) => comment.postId === post.id).length;
+    });
   });
 }
 

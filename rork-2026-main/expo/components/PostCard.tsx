@@ -69,6 +69,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
   const [liked, setLiked] = useState(post.liked);
   const [saved, setSaved] = useState(post.saved);
   const [likeCount, setLikeCount] = useState(post.likes);
+  const [commentCount, setCommentCount] = useState(post.comments);
   const [hidden, setHidden] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [showReactions, setShowReactions] = useState(false);
@@ -92,7 +93,8 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
     setLiked(post.liked);
     setSaved(post.saved);
     setLikeCount(post.likes);
-  }, [post.id, post.liked, post.likes, post.saved]);
+    setCommentCount(post.comments);
+  }, [post.comments, post.id, post.liked, post.likes, post.saved]);
 
   const handleLike = useCallback(async () => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -274,7 +276,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
             ))}
             <Text style={[styles.reactionCount, { color: colors.mutedForeground }]}>{post.reactions.reduce((sum, r) => sum + r.count, 0)}</Text>
           </View>
-          <Text style={[styles.commentCount, { color: colors.mutedForeground }]}>{post.comments} comments</Text>
+          <Text style={[styles.commentCount, { color: colors.mutedForeground }]}>{commentCount} comments</Text>
         </View>
       )}
 
@@ -306,7 +308,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
 
         <TouchableOpacity style={styles.actionButton} activeOpacity={0.6} accessibilityLabel="Open comments" testID={`comments-${post.id}`} onPress={() => setShowComments(true)}>
           <MessageCircle size={20} color={colors.mutedForeground} />
-          <Text style={[styles.actionText, { color: colors.mutedForeground }]}>{post.comments}</Text>
+          <Text style={[styles.actionText, { color: colors.mutedForeground }]}>{commentCount}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.actionButton} activeOpacity={0.6} accessibilityLabel="Share post" onPress={handleShare}>
@@ -319,7 +321,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
         </TouchableOpacity>
       </View>
 
-      <CommentsSheet visible={showComments} onClose={() => setShowComments(false)} postId={post.id} />
+      <CommentsSheet visible={showComments} onClose={() => setShowComments(false)} postId={post.id} onCommentAdded={() => setCommentCount((value) => value + 1)} />
     </Animated.View>
   );
 });
