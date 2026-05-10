@@ -10,6 +10,8 @@ import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { createLiveServiceProfile } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { useAppData } from "@/contexts/AppDataContext";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 type ListingPeriod = "day" | "week" | "month" | "year";
 
@@ -25,6 +27,8 @@ const SAMPLE_LOGO = "https://images.unsplash.com/photo-1494790108377-be9c29b2933
 
 export default function CreateServiceProfileScreen() {
   const { colors } = useTheme();
+  const { currentUser } = useAppData();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const queryClient = useQueryClient();
   const [businessName, setBusinessName] = useState("Narin Glow Studio");
   const [location, setLocation] = useState("Oslo");
@@ -45,6 +49,7 @@ export default function CreateServiceProfileScreen() {
     }
 
     const payload = {
+      userId: liveCurrentUserId,
       businessName: businessName.trim(),
       category: selectedCategory,
       subcategories: selectedSubcategories,

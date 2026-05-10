@@ -74,7 +74,8 @@ export default function SearchScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const usingLiveData = dataSourceMode === "live";
-  const [searchQuery, setSearchQuery] = useState(query ?? "");
+  const initialQuery = Array.isArray(query) ? query[0] : query;
+  const [searchQuery, setSearchQuery] = useState(initialQuery ?? "");
   const [activeFilter, setActiveFilter] = useState<SearchFilter>("top");
 
   const liveFeedQuery = useQuery({

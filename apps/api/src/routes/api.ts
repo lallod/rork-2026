@@ -1760,10 +1760,11 @@ apiRouter.get("/services/categories", (_req: Request, res: Response) => {
 
 apiRouter.post("/services/providers", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
+  const requestUserId = normalizeUserId(req.body?.userId);
   const dbService = await withDatabase(async (db) => {
     const service = await db.service.create({
       data: {
-        ownerId: authUser?.userId ?? "u1",
+        ownerId: authUser?.userId ?? requestUserId,
         name: req.body?.businessName ?? "New service",
         category: req.body?.category ?? "Service",
         description: req.body?.bio ?? "Service description",
@@ -1784,7 +1785,7 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
   const createdService = mutateDemoStore((store) => {
     const item = {
       id: `s-new-${Date.now()}`,
-      ownerId: "u1",
+      ownerId: requestUserId,
       name: req.body?.businessName ?? "New service",
       category: req.body?.category ?? "Service",
       description: req.body?.bio ?? "Service description",
@@ -1871,10 +1872,11 @@ apiRouter.get("/services/:id", async (req: Request, res: Response) => {
 
 apiRouter.post("/services", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
+  const requestUserId = normalizeUserId(req.body?.userId);
   const dbService = await withDatabase(async (db) => {
     const service = await db.service.create({
       data: {
-        ownerId: authUser?.userId ?? "u1",
+        ownerId: authUser?.userId ?? requestUserId,
         name: req.body?.name ?? "New service",
         category: req.body?.category ?? "Community",
         description: req.body?.description ?? "Service description",
@@ -1895,7 +1897,7 @@ apiRouter.post("/services", async (req: Request, res: Response) => {
   const createdService = mutateDemoStore((store) => {
     const item = {
       id: `s-new-${Date.now()}`,
-      ownerId: "u1",
+      ownerId: requestUserId,
       name: req.body?.name ?? "New service",
       category: req.body?.category ?? "Community",
       description: req.body?.description ?? "Service description",
