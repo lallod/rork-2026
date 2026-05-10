@@ -1866,39 +1866,78 @@ apiRouter.post("/questions", async (req: Request, res: Response) => {
 
 apiRouter.post("/questions/:id/answers", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const dbAnswer = await withDatabase(async (db) => {
-    const answer = await db.answer.create({
-      data: {
-        questionId: req.params.id,
-        authorId: authUser?.userId ?? "u1",
-        body: req.body?.body ?? "New answer",
-        status: "PUBLISHED"
-      }
-    });
-    return dbAnswerToShared(answer);
-  });
+  const authorId = authUser?.userId ?? normalizeUserId(req.body?.userId);
+  const body = String(req.body?.body ?? "New answer").trim();
+  const db = getPrisma();
 
-  if (dbAnswer) {
-    return res.status(201).json({ data: dbAnswer });
+  if (!body) {
+    return res.status(400).json({ message: "Answer body is required" });
+  }
+
+  if (db) {
+    try {
+      const [question, author] = await Promise.all([
+        db.question.findUnique({ where: { id: req.params.id }, select: { id: true, title: true } }),
+        db.user.findUnique({ where: { id: authorId }, select: { id: true } })
+      ]);
+
+      if (!question) {
+        return res.status(404).json({ message: "Question not found" });
+      }
+
+      if (!author) {
+        return res.status(404).json({ message: "Answer author not found" });
+      }
+
+      const answer = await db.answer.create({
+        data: {
+          questionId: req.params.id,
+          authorId,
+          body,
+          status: "PUBLISHED"
+        }
+      });
+
+      await db.notification.create({
+        data: {
+          userId: authorId,
+          type: "ANSWER",
+          title: "Answer published",
+          body: question.title
+        }
+      });
+
+      return res.status(201).json({ data: dbAnswerToShared(answer) });
+    } catch (error) {
+      console.warn("[database] Answer create failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not create answer" });
+    }
   }
 
   const createdAnswer = mutateDemoStore((store) => {
+    const question = store.questions.find((existing) => existing.id === req.params.id);
+    if (!question) {
+      return null;
+    }
+
     const item = {
       id: `a-new-${Date.now()}`,
       questionId: req.params.id,
-      authorId: "u1",
-      body: req.body?.body ?? "New answer",
+      authorId,
+      body,
       likes: 0,
       createdAt: nowIso(),
       status: "published" as const
     };
     store.answers.unshift(item);
-    const question = store.questions.find((existing) => existing.id === req.params.id);
-    if (question) {
-      question.answersCount += 1;
-    }
+    question.answersCount += 1;
     return item;
   });
+
+  if (!createdAnswer) {
+    return res.status(404).json({ message: "Question not found" });
+  }
+
   const question = getDemoStore().questions.find((item) => item.id === req.params.id);
   if (question) {
     createNotification({
