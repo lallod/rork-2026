@@ -24,6 +24,18 @@ function formatRelativeShort(value: string) {
   return `${Math.round(hours / 24)}d`;
 }
 
+function formatEventDateLabel(input: unknown) {
+  const date = typeof input === "string" || input instanceof Date
+    ? new Date(input)
+    : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+  const safeDate = Number.isNaN(date.getTime())
+    ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+    : date;
+
+  return safeDate.toLocaleDateString("en-GB", { day: "2-digit", month: "long" });
+}
+
 function normalizeUserId(input: unknown) {
   if (typeof input !== "string" || !input.length || input === "self" || input === "me") {
     return "u1";
@@ -441,7 +453,7 @@ function dbEventToShared(event: {
     city: event.city ?? "Oslo",
     country: event.country ?? "Norway",
     language: event.language,
-    dateLabel: event.startsAt.toLocaleDateString("en-GB", { day: "2-digit", month: "long" }),
+    dateLabel: formatEventDateLabel(event.startsAt),
     attendees: event._count?.attendees ?? 0,
     coverImage: event.coverImageUrl ?? "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80",
     status: dbStatusToShared(event.status)
@@ -3630,7 +3642,7 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
       city: req.body?.city ?? "Oslo",
       country: req.body?.country ?? "Norway",
       language: req.body?.language ?? "english",
-      dateLabel: "Coming soon",
+      dateLabel: formatEventDateLabel(req.body?.startsAt),
       attendees: 1,
       coverImage: store.events[0]?.coverImage ?? "",
       status: "published" as const
