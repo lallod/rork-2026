@@ -419,6 +419,14 @@ function enrichPostComment(comment: ReturnType<typeof getDemoStore>["postComment
   };
 }
 
+function enrichServiceReview(review: ReturnType<typeof getDemoStore>["serviceReviews"][number]) {
+  const store = getDemoStore();
+  return {
+    ...review,
+    author: store.profiles.find((profile) => profile.id === review.authorId)
+  };
+}
+
 function enrichQuestion(question: ReturnType<typeof getDemoStore>["questions"][number]) {
   const store = getDemoStore();
   return {
@@ -1527,6 +1535,54 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
   return res.status(201).json({ provider: toRorkServiceProvider(createdService) });
 });
 
+apiRouter.get("/services/providers/:id/reviews", (req: Request, res: Response) => {
+  const reviews = getDemoStore().serviceReviews
+    .filter((item) => item.serviceId === req.params.id && item.status === "published")
+    .map(enrichServiceReview);
+
+  return res.json({ reviews });
+});
+
+apiRouter.post("/services/providers/:id/reviews", (req: Request, res: Response) => {
+  const rating = Number(req.body?.rating ?? 5);
+  const body = String(req.body?.body ?? "").trim();
+
+  if (!body || body.length < 4) {
+    return res.status(400).json({ message: "Review body must be at least 4 characters" });
+  }
+
+  const createdReview = mutateDemoStore((store) => {
+    const item = {
+      id: `sr-new-${Date.now()}`,
+      serviceId: req.params.id,
+      authorId: normalizeUserId(req.body?.userId),
+      rating: Number.isFinite(rating) ? Math.min(Math.max(Math.round(rating), 1), 5) : 5,
+      body,
+      createdAt: nowIso(),
+      status: "published" as const
+    };
+    store.serviceReviews.unshift(item);
+    const service = store.services.find((existing) => existing.id === req.params.id);
+    if (service) {
+      const nextReviewCount = service.reviews + 1;
+      service.rating = Number((((service.rating * service.reviews) + item.rating) / nextReviewCount).toFixed(1));
+      service.reviews = nextReviewCount;
+    }
+    return item;
+  });
+
+  createNotification({
+    type: "service",
+    entityType: "service",
+    entityId: req.params.id,
+    title: "Service review posted",
+    body: `${createdReview.body.slice(0, 72)}${createdReview.body.length > 72 ? "..." : ""}`,
+    userId: createdReview.authorId
+  });
+
+  return res.status(201).json({ review: enrichServiceReview(createdReview) });
+});
+
 apiRouter.get("/services/:id", async (req: Request, res: Response) => {
   const dbService = await withDatabase(async (db) => {
     const service = await db.service.findUnique({ where: { id: req.params.id } });
@@ -2067,6 +2123,7 @@ apiRouter.post("/demo/reset", (_req: Request, res: Response) => {
         feedPosts: store.feedPosts.length,
         questions: store.questions.length,
         services: store.services.length,
+        serviceReviews: store.serviceReviews.length,
         events: store.events.length,
         notifications: store.notifications.length
       }
@@ -2085,6 +2142,7 @@ apiRouter.get("/demo/summary", (_req: Request, res: Response) => {
         questions: store.questions.length,
         answers: store.answers.length,
         services: store.services.length,
+        serviceReviews: store.serviceReviews.length,
         events: store.events.length,
         savedItems: store.savedItems.length,
         notifications: store.notifications.length,
@@ -2103,6 +2161,7 @@ apiRouter.get("/demo/inspector", (_req: Request, res: Response) => {
       questions: store.questions.slice(0, 6),
       events: store.events.slice(0, 6),
       services: store.services.slice(0, 6),
+      serviceReviews: store.serviceReviews.slice(0, 8),
       notifications: store.notifications.slice(0, 8),
       savedItems: store.savedItems.slice(0, 8)
     }
@@ -2133,6 +2192,7 @@ apiRouter.post("/demo/preset", (req: Request, res: Response) => {
         questions: store.questions.length,
         answers: store.answers.length,
         services: store.services.length,
+        serviceReviews: store.serviceReviews.length,
         events: store.events.length,
         savedItems: store.savedItems.length,
         notifications: store.notifications.length,

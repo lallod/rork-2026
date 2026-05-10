@@ -20,6 +20,24 @@ interface LiveServiceProviderResponse {
   provider: ServiceProvider;
 }
 
+export interface LiveServiceReview {
+  id: string;
+  serviceId: string;
+  authorId: string;
+  rating: number;
+  body: string;
+  createdAt: string;
+  author?: {
+    id: string;
+    name: string;
+    avatar: string;
+  };
+}
+
+interface LiveServiceReviewsResponse {
+  reviews: LiveServiceReview[];
+}
+
 export interface CreateServiceProfilePayload {
   businessName: string;
   category: string;
@@ -68,4 +86,27 @@ export async function createLiveServiceProfile(payload: CreateServiceProfilePayl
   }
 
   return response.provider;
+}
+
+export async function fetchLiveServiceReviews(providerId: string): Promise<LiveServiceReview[]> {
+  const payload = await apiClient.get<LiveServiceReviewsResponse>(`/api/services/providers/${encodeURIComponent(providerId)}/reviews`);
+  if (!Array.isArray(payload.reviews)) {
+    throw new Error("Invalid live service reviews payload");
+  }
+
+  return payload.reviews;
+}
+
+export async function createLiveServiceReview(providerId: string, body: string, rating: number, userId: string): Promise<LiveServiceReview> {
+  const payload = await apiClient.post<{ review: LiveServiceReview }>(`/api/services/providers/${encodeURIComponent(providerId)}/reviews`, {
+    body,
+    rating,
+    userId,
+  });
+
+  if (!payload.review?.id) {
+    throw new Error("Invalid created service review payload");
+  }
+
+  return payload.review;
 }

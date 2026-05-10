@@ -112,6 +112,16 @@ declare module "@kurdconnect/shared" {
     status: ContentStatus;
   }
 
+  export interface ServiceReview {
+    id: string;
+    serviceId: string;
+    authorId: string;
+    rating: number;
+    body: string;
+    createdAt: string;
+    status: ContentStatus;
+  }
+
   export interface Event {
     id: string;
     organizerId?: string;

@@ -1,4 +1,4 @@
-import type { Answer, Event, FeedPost, NotificationItem, PostComment, Profile, Question, Report, SavedItem, Service } from "@kurdconnect/shared";
+import type { Answer, Event, FeedPost, NotificationItem, PostComment, Profile, Question, Report, SavedItem, Service, ServiceReview } from "@kurdconnect/shared";
 
 export type DemoStore = {
   profiles: Profile[];
@@ -7,6 +7,7 @@ export type DemoStore = {
   questions: Question[];
   answers: Answer[];
   services: Service[];
+  serviceReviews: ServiceReview[];
   events: Event[];
   savedItems: SavedItem[];
   notifications: NotificationItem[];
@@ -233,6 +234,27 @@ export const initialEvents: Event[] = [
   }
 ];
 
+export const initialServiceReviews: ServiceReview[] = [
+  {
+    id: "sr1",
+    serviceId: "s1",
+    authorId: "u1",
+    rating: 5,
+    body: "Clear communication and fast document translation.",
+    createdAt: "2026-03-31T12:10:00.000Z",
+    status: "published"
+  },
+  {
+    id: "sr2",
+    serviceId: "s2",
+    authorId: "u2",
+    rating: 5,
+    body: "Clean cut and easy to arrange through chat.",
+    createdAt: "2026-03-31T12:40:00.000Z",
+    status: "published"
+  }
+];
+
 export const initialSavedItems: SavedItem[] = [
   { id: "save-1", userId: "u1", entityType: "event", entityId: "e1", createdAt: "2026-03-31T10:00:00.000Z" },
   { id: "save-2", userId: "u1", entityType: "service", entityId: "s1", createdAt: "2026-03-31T10:10:00.000Z" }
@@ -281,6 +303,7 @@ export const initialDemoStore: DemoStore = {
   questions: initialQuestions,
   answers: initialAnswers,
   services: initialServices,
+  serviceReviews: initialServiceReviews,
   events: initialEvents,
   savedItems: initialSavedItems,
   notifications: initialNotifications,

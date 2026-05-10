@@ -4,14 +4,15 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { ArrowLeft, BadgeCheck, Camera, HeartHandshake, MapPin, MessageCircle, Navigation, Send, Star, Store, ThumbsUp } from "lucide-react-native";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { serviceProviders } from "@/mocks/services";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { useAppAccess } from "@/contexts/AppAccessContext";
-import { fetchLiveServiceProvider, fetchLiveServiceProviders } from "@/lib/api/services";
+import { createLiveServiceReview, fetchLiveServiceProvider, fetchLiveServiceProviders, fetchLiveServiceReviews, LiveServiceReview } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { useAppData } from "@/contexts/AppDataContext";
 
 const CITY_MAP_INFO: Record<string, { area: string; address: string; coordinates: string; query: string }> = {
   Oslo: { area: "Oslo center", address: "Sentrum, Oslo", coordinates: "59.9139, 10.7522", query: "Sentrum Oslo" },
@@ -24,10 +25,34 @@ function getMapInfo(location: string) {
   return CITY_MAP_INFO[location] ?? { area: location, address: `${location} area`, coordinates: "Approximate", query: location };
 }
 
+function formatReviewDate(createdAt?: string) {
+  if (!createdAt) return "Just now";
+  const createdTime = new Date(createdAt).getTime();
+  if (!Number.isFinite(createdTime)) return "Just now";
+  const minutes = Math.max(0, Math.floor((Date.now() - createdTime) / 60_000));
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
+}
+
+function mapLiveReview(review: LiveServiceReview) {
+  return {
+    id: review.id,
+    author: review.author?.name ?? "Community member",
+    rating: review.rating,
+    body: review.body,
+    date: formatReviewDate(review.createdAt),
+  };
+}
+
 export default function ServiceProfileScreen() {
   const { providerId } = useLocalSearchParams<{ providerId?: string }>();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
+  const { currentUser } = useAppData();
+  const queryClient = useQueryClient();
   const usingLiveProviders = dataSourceMode === "live";
   const liveProviderQuery = useQuery({
     queryKey: queryKeys.services.provider(providerId ?? "unknown"),
@@ -51,8 +76,25 @@ export default function ServiceProfileScreen() {
   );
   const [feedbackText, setFeedbackText] = useState("");
   const [localFeedback, setLocalFeedback] = useState<{ id: string; author: string; rating: number; body: string; date: string }[]>([]);
+  const [feedbackNotice, setFeedbackNotice] = useState<string | null>(null);
   const canSubmitFeedback = feedbackText.trim().length >= 4;
-  const visibleReviews = [...localFeedback, ...(provider.reviewHighlights ?? [])];
+  const liveReviewsQuery = useQuery({
+    queryKey: queryKeys.services.reviews(provider.id),
+    queryFn: () => fetchLiveServiceReviews(provider.id),
+    enabled: usingLiveProviders,
+    staleTime: 10_000,
+    retry: 1,
+  });
+  const createReviewMutation = useMutation({
+    mutationFn: (body: string) => createLiveServiceReview(provider.id, body, 5, currentUser.id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.services.reviews(provider.id) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.services.provider(provider.id) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.services.providers });
+    },
+  });
+  const liveReviews = liveReviewsQuery.data?.map(mapLiveReview) ?? [];
+  const visibleReviews = usingLiveProviders ? [...localFeedback, ...liveReviews] : [...localFeedback, ...(provider.reviewHighlights ?? [])];
   const mapInfo = getMapInfo(provider.location);
   const openProviderMessage = () => {
     router.push({ pathname: "/messages/chat", params: { userId: provider.id, userName: provider.businessName } });
@@ -75,20 +117,31 @@ export default function ServiceProfileScreen() {
     const encodedQuery = encodeURIComponent(`${provider.businessName}, ${mapInfo.query}`);
     void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodedQuery}`);
   };
-  const submitFeedback = () => {
+  const submitFeedback = async () => {
     const body = feedbackText.trim();
     if (body.length < 4) return;
+    const optimisticReview = {
+      id: `local-review-${Date.now()}`,
+      author: "You",
+      rating: 5,
+      body,
+      date: "Just now",
+    };
     setLocalFeedback((items) => [
-      {
-        id: `local-review-${Date.now()}`,
-        author: "You",
-        rating: 5,
-        body,
-        date: "Just now",
-      },
+      optimisticReview,
       ...items,
     ]);
     setFeedbackText("");
+    setFeedbackNotice("Feedback posted");
+
+    if (usingLiveProviders) {
+      try {
+        await createReviewMutation.mutateAsync(body);
+      } catch {
+        setLocalFeedback((items) => items.filter((item) => item.id !== optimisticReview.id));
+        setFeedbackNotice("Could not sync feedback to live backend");
+      }
+    }
   };
 
   return (
@@ -248,7 +301,7 @@ export default function ServiceProfileScreen() {
             </View>
             <View style={styles.ratingCopy}>
               <Text style={[styles.cardTitle, { color: colors.foreground }]}>Rating and feedback</Text>
-              <Text style={[styles.cardSubtitle, { color: colors.mutedForeground }]}>Users can leave feedback after contacting or trying a service. Full moderation and verified-purchase labels can be added with backend.</Text>
+              <Text style={[styles.cardSubtitle, { color: colors.mutedForeground }]}>Users can leave feedback after contacting or trying a service.</Text>
             </View>
           </View>
 
@@ -264,12 +317,13 @@ export default function ServiceProfileScreen() {
             <TouchableOpacity
               style={[styles.feedbackButton, { backgroundColor: canSubmitFeedback ? colors.primary : colors.border }]}
               activeOpacity={0.75}
-              disabled={!canSubmitFeedback}
+              disabled={!canSubmitFeedback || createReviewMutation.isPending}
               onPress={submitFeedback}
             >
               <ThumbsUp size={15} color={colors.primaryButtonText} />
-              <Text style={[styles.feedbackButtonText, { color: colors.primaryButtonText }]}>Post feedback</Text>
+              <Text style={[styles.feedbackButtonText, { color: colors.primaryButtonText }]}>{createReviewMutation.isPending ? "Posting..." : "Post feedback"}</Text>
             </TouchableOpacity>
+            {feedbackNotice ? <Text style={[styles.feedbackNotice, { color: colors.mutedForeground }]}>{feedbackNotice}</Text> : null}
           </View>
 
           {visibleReviews.map((review, index) => (
@@ -364,6 +418,7 @@ const styles = StyleSheet.create({
   feedbackInput: { minHeight: 78, borderRadius: 16, paddingHorizontal: 13, paddingVertical: 11, fontSize: 14, textAlignVertical: "top" as const },
   feedbackButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 18, paddingVertical: 11 },
   feedbackButtonText: { fontSize: 13, fontWeight: "900" as const },
+  feedbackNotice: { fontSize: 12, fontWeight: "800" as const },
   reviewRow: { paddingTop: 13, marginTop: 13 },
   reviewHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   reviewAuthor: { fontSize: 14, fontWeight: "900" as const },
