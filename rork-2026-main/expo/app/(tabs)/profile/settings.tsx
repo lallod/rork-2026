@@ -47,6 +47,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { createLiveReport } from "@/lib/api/reports";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { logoutLiveUser } from "@/lib/api/auth";
 
 const THEME_OPTIONS: { label: string; value: ThemeName; icon: typeof Sun; description: string }[] = [
   { label: "Friendzy", value: "friendzy", icon: Sun, description: "Soft pink & lavender" },
@@ -192,9 +193,18 @@ export default function SettingsScreen() {
     }
 
     if (label === "Log Out") {
-      Alert.alert("Log out?", "You will return to the feed. Sign-in can be connected when the production auth flow is enabled.", [
+      Alert.alert("Log out?", "You will return to the sign-in screen.", [
         { text: "Cancel", style: "cancel" },
-        { text: "Log Out", style: "destructive", onPress: () => router.replace("/(tabs)/(feed)") },
+        {
+          text: "Log Out",
+          style: "destructive",
+          onPress: () => {
+            void logoutLiveUser().finally(() => {
+              queryClient.clear();
+              router.replace("/(auth)" as never);
+            });
+          },
+        },
       ]);
       return;
     }

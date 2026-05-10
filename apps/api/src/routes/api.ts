@@ -858,7 +858,7 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
           id: user.id,
           email: user.email,
           displayName: user.displayName,
-          onboardingComplete: false
+          onboardingComplete: true
         }
       });
     } catch (error) {
@@ -877,7 +877,7 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
       id: "u-new",
       email,
       displayName,
-      onboardingComplete: false
+      onboardingComplete: true
     }
   });
 });
