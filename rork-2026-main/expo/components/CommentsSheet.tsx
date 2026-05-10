@@ -210,8 +210,8 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
   }, []);
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.overlay}>
+    <Modal visible={visible} animationType={Platform.OS === "web" ? "none" : "slide"} transparent onRequestClose={onClose}>
+      <View style={[styles.overlay, Platform.OS === "web" && styles.webOverlay]}>
         <TouchableOpacity style={[styles.overlayBg, { backgroundColor: colors.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(47,29,46,0.45)' }]} onPress={onClose} activeOpacity={1} />
         <KeyboardAvoidingView style={[styles.sheet, { backgroundColor: colors.background }]} behavior={Platform.OS === "ios" ? "padding" : undefined} testID="comments-sheet">
           <View style={[styles.handle, { backgroundColor: colors.border }]} />
@@ -277,6 +277,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
 
 const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: "flex-end", alignItems: "center" },
+  webOverlay: { position: "fixed" as "absolute", top: 0, right: 0, bottom: 0, left: 0, zIndex: 1000 },
   overlayBg: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   sheet: {
     width: "100%",
