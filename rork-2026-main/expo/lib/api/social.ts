@@ -1,5 +1,6 @@
 import { apiClient } from "@/lib/api/client";
 import { UserProfile } from "@/mocks/users";
+import { Conversation } from "@/mocks/conversations";
 
 export interface CreatePostPayload {
   content: string;
@@ -82,6 +83,10 @@ interface MessagesResponse {
   data: LiveMessage[];
 }
 
+interface ConversationsResponse {
+  data: Conversation[];
+}
+
 interface MessageRequestsResponse {
   data: LiveMessageRequest[];
 }
@@ -159,6 +164,15 @@ export async function fetchLiveMessages(recipientId: string, userId = "u1"): Pro
   const response = await apiClient.get<MessagesResponse>(`/api/messages/${encodeURIComponent(recipientId)}?userId=${encodeURIComponent(userId)}`);
   if (!Array.isArray(response.data)) {
     throw new Error("Invalid messages payload");
+  }
+
+  return response.data;
+}
+
+export async function fetchLiveConversations(userId = "u1"): Promise<Conversation[]> {
+  const response = await apiClient.get<ConversationsResponse>(`/api/messages/conversations?userId=${encodeURIComponent(userId)}`);
+  if (!Array.isArray(response.data)) {
+    throw new Error("Invalid conversations payload");
   }
 
   return response.data;

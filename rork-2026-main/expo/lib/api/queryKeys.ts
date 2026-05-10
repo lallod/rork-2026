@@ -20,6 +20,7 @@ export const queryKeys = {
   },
   messages: {
     thread: (recipientId: string) => ["messages", "live", recipientId] as const,
+    conversations: (userId: string) => ["message-conversations", "live", userId] as const,
     requests: ["message-requests", "live"] as const,
   },
   membership: {

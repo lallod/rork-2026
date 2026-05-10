@@ -13,7 +13,7 @@ import ConversationItem from "@/components/ConversationItem";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { useAppAccess } from "@/contexts/AppAccessContext";
-import { fetchLiveMessageRequests } from "@/lib/api/social";
+import { fetchLiveConversations, fetchLiveMessageRequests } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useQuery } from "@tanstack/react-query";
 import { toLiveUserId } from "@/lib/api/userIds";
@@ -31,6 +31,12 @@ export default function MessagesScreen() {
     queryFn: () => fetchLiveMessageRequests(liveCurrentUserId),
     enabled: dataSourceMode === "live",
   });
+  const liveConversationsQuery = useQuery({
+    queryKey: queryKeys.messages.conversations(liveCurrentUserId),
+    queryFn: () => fetchLiveConversations(liveCurrentUserId),
+    enabled: dataSourceMode === "live",
+    staleTime: 10_000,
+  });
   const requestCount = dataSourceMode === "live" ? (messageRequestsQuery.data?.length ?? 0) : 2;
 
   const newMatches = profiles.slice(0, 5).map((profile) => ({
@@ -42,7 +48,8 @@ export default function MessagesScreen() {
     compatibility: profile.compatibility,
   }));
 
-  const filteredConversations = searchQuery ? mockConversations.filter((c) => c.userName.toLowerCase().includes(searchQuery.toLowerCase())) : mockConversations;
+  const conversations = dataSourceMode === "live" ? (liveConversationsQuery.data ?? []) : mockConversations;
+  const filteredConversations = searchQuery ? conversations.filter((c) => c.userName.toLowerCase().includes(searchQuery.toLowerCase())) : conversations;
 
   const renderItem = useCallback(({ item, index }: { item: Conversation; index: number }) => (
     <ConversationItem conversation={item} index={index} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: item.userId, userName: item.userName } })} />
@@ -52,8 +59,13 @@ export default function MessagesScreen() {
   const renderSeparator = useCallback(() => <View style={[styles.separator, { backgroundColor: colors.border }]} />, [colors]);
   const handleRefresh = useCallback(() => {
     setRefreshing(true);
+    if (dataSourceMode === "live") {
+      void Promise.all([liveConversationsQuery.refetch(), messageRequestsQuery.refetch()]).finally(() => setRefreshing(false));
+      return;
+    }
+
     setTimeout(() => setRefreshing(false), 500);
-  }, []);
+  }, [dataSourceMode, liveConversationsQuery, messageRequestsQuery]);
 
   const ListHeader = useCallback(() => (
     <View>
@@ -130,7 +142,7 @@ export default function MessagesScreen() {
       </View>
       <FlatList data={filteredConversations} renderItem={renderItem} keyExtractor={keyExtractor} ItemSeparatorComponent={renderSeparator} ListHeaderComponent={ListHeader} showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.card} />}
-        ListEmptyComponent={<View style={styles.emptyState}><MessageCircle size={40} color={colors.border} /><Text style={[styles.emptyTitle, { color: colors.foreground }]}>No conversations yet</Text><Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Match with someone to start chatting</Text></View>}
+        ListEmptyComponent={<View style={styles.emptyState}><MessageCircle size={40} color={colors.border} /><Text style={[styles.emptyTitle, { color: colors.foreground }]}>{liveConversationsQuery.isLoading ? "Loading conversations..." : liveConversationsQuery.isError ? "Could not load conversations" : "No conversations yet"}</Text>{!liveConversationsQuery.isLoading && !liveConversationsQuery.isError ? <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Match with someone to start chatting</Text> : null}</View>}
       />
     </View>
   );

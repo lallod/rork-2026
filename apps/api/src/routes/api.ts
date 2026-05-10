@@ -11,12 +11,29 @@ function nowIso() {
   return new Date().toISOString();
 }
 
+function formatRelativeShort(value: string) {
+  const timestamp = new Date(value).getTime();
+  if (!Number.isFinite(timestamp)) {
+    return "Now";
+  }
+
+  const minutes = Math.max(1, Math.round((Date.now() - timestamp) / 60_000));
+  if (minutes < 60) return `${minutes}m`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours}h`;
+  return `${Math.round(hours / 24)}d`;
+}
+
 function normalizeUserId(input: unknown) {
   if (typeof input !== "string" || !input.length || input === "self") {
     return "u1";
   }
 
   return input;
+}
+
+function normalizeParticipantId(input: string) {
+  return input.startsWith("u") ? input : `u${input}`;
 }
 
 function normalizeRole(role?: string | null) {
@@ -1085,6 +1102,61 @@ apiRouter.post("/messages", (req: Request, res: Response) => {
     userId: senderId
   });
   res.status(201).json({ messageId: message.id, data: message });
+});
+
+apiRouter.get("/messages/conversations", (req: Request, res: Response) => {
+  const userId = normalizeUserId(req.query.userId);
+  const normalizedUserId = normalizeParticipantId(userId);
+  const store = getDemoStore();
+  const conversationsByUser = new Map<string, {
+    id: string;
+    userId: string;
+    userName: string;
+    userAvatar: string;
+    lastMessage: string;
+    lastMessageTime: string;
+    unreadCount: number;
+    online: boolean;
+    isTyping: boolean;
+    muted: boolean;
+    verified: boolean;
+    createdAt: string;
+  }>();
+
+  store.messages
+    .filter((message) => {
+      const senderId = normalizeParticipantId(message.senderId);
+      const recipientId = normalizeParticipantId(message.recipientId);
+      return senderId === normalizedUserId || recipientId === normalizedUserId;
+    })
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .forEach((message) => {
+      const senderId = normalizeParticipantId(message.senderId);
+      const recipientId = normalizeParticipantId(message.recipientId);
+      const otherUserId = senderId === normalizedUserId ? recipientId : senderId;
+      if (otherUserId === normalizedUserId || conversationsByUser.has(otherUserId)) {
+        return;
+      }
+
+      const profile = store.profiles.find((item) => item.id === otherUserId);
+      const unreadCount = store.messages.filter((item) => normalizeParticipantId(item.senderId) === otherUserId && normalizeParticipantId(item.recipientId) === normalizedUserId && !item.read).length;
+      conversationsByUser.set(otherUserId, {
+        id: `conversation-${otherUserId}`,
+        userId: otherUserId,
+        userName: profile?.name ?? "Community member",
+        userAvatar: profile?.avatar ?? "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face",
+        lastMessage: message.text,
+        lastMessageTime: formatRelativeShort(message.createdAt),
+        unreadCount,
+        online: false,
+        isTyping: false,
+        muted: false,
+        verified: Boolean(profile?.verified),
+        createdAt: message.createdAt
+      });
+    });
+
+  res.json({ data: Array.from(conversationsByUser.values()) });
 });
 
 apiRouter.get("/messages/:recipientId", (req: Request, res: Response) => {
