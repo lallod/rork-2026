@@ -1686,24 +1686,35 @@ apiRouter.get("/feed/:id/comments", (req: Request, res: Response) => {
 
 apiRouter.post("/feed", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const dbPost = await withDatabase(async (db) => {
-    const created = await db.post.create({
-      data: {
-        authorId: authUser?.userId ?? "u1",
-        caption: req.body?.caption ?? "Fresh post",
-        mediaUrl: req.body?.mediaUrl ?? null,
-        mediaType: req.body?.type ?? "status",
-        city: req.body?.city ?? "Oslo",
-        country: req.body?.country ?? "Norway",
-        language: req.body?.language ?? "english",
-        status: "PUBLISHED"
-      }
-    });
-    return dbPostToShared(created);
-  });
+  const requestUserId = normalizeUserId(req.body?.userId);
+  const db = getPrisma();
 
-  if (dbPost) {
-    return res.status(201).json({ data: dbPost });
+  if (db) {
+    const authorId = authUser?.userId ?? requestUserId;
+
+    try {
+      const user = await db.user.findUnique({ where: { id: authorId }, select: { id: true } });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const created = await db.post.create({
+        data: {
+          authorId,
+          caption: req.body?.caption ?? "Fresh post",
+          mediaUrl: req.body?.mediaUrl ?? null,
+          mediaType: req.body?.type ?? "status",
+          city: req.body?.city ?? "Oslo",
+          country: req.body?.country ?? "Norway",
+          language: req.body?.language ?? "english",
+          status: "PUBLISHED"
+        }
+      });
+      return res.status(201).json({ data: dbPostToShared(created) });
+    } catch (error) {
+      console.warn("[database] Feed post creation failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not create post" });
+    }
   }
 
   const createdPost = mutateDemoStore((store) => {
@@ -2331,25 +2342,35 @@ apiRouter.get("/services/:id", async (req: Request, res: Response) => {
 apiRouter.post("/services", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const requestUserId = normalizeUserId(req.body?.userId);
-  const dbService = await withDatabase(async (db) => {
-    const service = await db.service.create({
-      data: {
-        ownerId: authUser?.userId ?? requestUserId,
-        name: req.body?.name ?? "New service",
-        category: req.body?.category ?? "Community",
-        description: req.body?.description ?? "Service description",
-        city: req.body?.city ?? "Oslo",
-        country: req.body?.country ?? "Norway",
-        language: req.body?.language ?? "english",
-        isVerified: false,
-        status: "PUBLISHED"
-      }
-    });
-    return dbServiceToShared(service);
-  });
+  const db = getPrisma();
 
-  if (dbService) {
-    return res.status(201).json({ data: dbService });
+  if (db) {
+    const ownerId = authUser?.userId ?? requestUserId;
+
+    try {
+      const owner = await db.user.findUnique({ where: { id: ownerId }, select: { id: true } });
+      if (!owner) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const service = await db.service.create({
+        data: {
+          ownerId,
+          name: req.body?.name ?? "New service",
+          category: req.body?.category ?? "Community",
+          description: req.body?.description ?? "Service description",
+          city: req.body?.city ?? "Oslo",
+          country: req.body?.country ?? "Norway",
+          language: req.body?.language ?? "english",
+          isVerified: false,
+          status: "PUBLISHED"
+        }
+      });
+      return res.status(201).json({ data: dbServiceToShared(service) });
+    } catch (error) {
+      console.warn("[database] Service creation failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not create service" });
+    }
   }
 
   const createdService = mutateDemoStore((store) => {
@@ -2410,27 +2431,49 @@ apiRouter.get("/events", async (req: Request, res: Response) => {
 apiRouter.patch("/events/:id/rsvp", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const requestUserId = normalizeUserId(req.body?.userId);
-  const dbEvent = await withDatabase(async (db) => {
+  const db = getPrisma();
+
+  if (db) {
     const userId = authUser?.userId ?? requestUserId;
-    if (req.body?.isRsvp) {
-      await db.eventAttendee.upsert({
-        where: { eventId_userId: { eventId: req.params.id, userId } },
-        update: { status: "going" },
-        create: { eventId: req.params.id, userId, status: "going" }
+
+    try {
+      const [eventExists, userExists] = await Promise.all([
+        db.event.findUnique({ where: { id: req.params.id }, select: { id: true } }),
+        db.user.findUnique({ where: { id: userId }, select: { id: true } })
+      ]);
+
+      if (!eventExists) {
+        return res.status(404).json({ message: "Event not found" });
+      }
+
+      if (!userExists) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      if (req.body?.isRsvp) {
+        await db.eventAttendee.upsert({
+          where: { eventId_userId: { eventId: req.params.id, userId } },
+          update: { status: "going" },
+          create: { eventId: req.params.id, userId, status: "going" }
+        });
+      } else {
+        await db.eventAttendee.deleteMany({ where: { eventId: req.params.id, userId } });
+      }
+
+      const event = await db.event.findUnique({
+        where: { id: req.params.id },
+        include: { _count: { select: { attendees: true } } }
       });
-    } else {
-      await db.eventAttendee.deleteMany({ where: { eventId: req.params.id, userId } });
+      if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+      }
+
+      const dbEvent = dbEventToShared(event);
+      return res.json({ event: { ...toRorkEvent(dbEvent), isRsvp: Boolean(req.body?.isRsvp) } });
+    } catch (error) {
+      console.warn("[database] Event RSVP failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not update RSVP" });
     }
-
-    const event = await db.event.findUnique({
-      where: { id: req.params.id },
-      include: { _count: { select: { attendees: true } } }
-    });
-    return event ? dbEventToShared(event) : null;
-  });
-
-  if (dbEvent) {
-    return res.json({ event: { ...toRorkEvent(dbEvent), isRsvp: Boolean(req.body?.isRsvp) } });
   }
 
   const updated = mutateDemoStore((store) => {
@@ -2470,33 +2513,44 @@ apiRouter.get("/events/:id", async (req: Request, res: Response) => {
 
 apiRouter.post("/events", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const dbEvent = await withDatabase(async (db) => {
-    const event = await db.event.create({
-      data: {
-        organizerId: authUser?.userId ?? "u1",
-        title: req.body?.title ?? "New event",
-        description: req.body?.description ?? "Event description",
-        category: req.body?.category ?? "Community",
-        city: req.body?.city ?? "Oslo",
-        country: req.body?.country ?? "Norway",
-        language: req.body?.language ?? "english",
-        coverImageUrl: req.body?.coverImageUrl ?? null,
-        startsAt: req.body?.startsAt ? new Date(req.body.startsAt) : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-        status: "PUBLISHED"
-      },
-      include: { _count: { select: { attendees: true } } }
-    });
-    return dbEventToShared(event);
-  });
+  const requestUserId = normalizeUserId(req.body?.userId);
+  const db = getPrisma();
 
-  if (dbEvent) {
-    return res.status(201).json({ data: dbEvent });
+  if (db) {
+    const organizerId = authUser?.userId ?? requestUserId;
+
+    try {
+      const organizer = await db.user.findUnique({ where: { id: organizerId }, select: { id: true } });
+      if (!organizer) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const event = await db.event.create({
+        data: {
+          organizerId,
+          title: req.body?.title ?? "New event",
+          description: req.body?.description ?? "Event description",
+          category: req.body?.category ?? "Community",
+          city: req.body?.city ?? "Oslo",
+          country: req.body?.country ?? "Norway",
+          language: req.body?.language ?? "english",
+          coverImageUrl: req.body?.coverImageUrl ?? null,
+          startsAt: req.body?.startsAt ? new Date(req.body.startsAt) : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+          status: "PUBLISHED"
+        },
+        include: { _count: { select: { attendees: true } } }
+      });
+      return res.status(201).json({ data: dbEventToShared(event) });
+    } catch (error) {
+      console.warn("[database] Event creation failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not create event" });
+    }
   }
 
   const createdEvent = mutateDemoStore((store) => {
     const item = {
       id: `e-new-${Date.now()}`,
-      organizerId: "u1",
+      organizerId: requestUserId,
       title: req.body?.title ?? "New event",
       description: req.body?.description ?? "Event description",
       category: req.body?.category ?? "Community",
