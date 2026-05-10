@@ -17,7 +17,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
 import { toLiveUserId } from "@/lib/api/userIds";
 
-const CATEGORY_FILTERS = ["All", "Cultural", "Film", "Food", "Music", "Art"];
+const BASE_CATEGORY_FILTERS = ["All", "Cultural", "Film", "Food", "Music", "Art", "Community"];
 
 function HeaderContent() {
   const { colors } = useTheme();
@@ -45,7 +45,7 @@ function EventCard({ item, onToggleRsvp }: { item: Event; onToggleRsvp: (id: str
   const fillPercent = Math.min((item.attendees / item.maxAttendees) * 100, 100);
 
   return (
-    <TouchableOpacity style={[styles.eventCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.84} onPress={() => router.push({ pathname: "/event-detail", params: { eventId: item.id } })}>
+    <TouchableOpacity testID={`event-card-${item.id}`} style={[styles.eventCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.84} onPress={() => router.push({ pathname: "/event-detail", params: { eventId: item.id } })}>
       <Image source={{ uri: item.cover }} style={[styles.eventCoverSmall, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
       <View style={styles.eventBody}>
         <View style={styles.eventTopRow}>
@@ -107,6 +107,17 @@ export default function EventsScreen() {
   useEffect(() => {
     setEvents(usingLiveEvents ? (liveEventsQuery.data ?? []) : mockEvents);
   }, [liveEventsQuery.data, usingLiveEvents]);
+
+  const categoryFilters = useMemo(() => {
+    const eventCategories = events.map((event) => event.category).filter((category) => category.trim().length > 0);
+    return Array.from(new Set([...BASE_CATEGORY_FILTERS, ...eventCategories]));
+  }, [events]);
+
+  useEffect(() => {
+    if (!categoryFilters.includes(selectedCategory)) {
+      setSelectedCategory("All");
+    }
+  }, [categoryFilters, selectedCategory]);
 
   const filteredEvents = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -192,7 +203,7 @@ export default function EventsScreen() {
             )}
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersRow}>
-              {CATEGORY_FILTERS.map((category) => (
+              {categoryFilters.map((category) => (
                 <TouchableOpacity key={category} style={[styles.filterChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedCategory === category && { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => setSelectedCategory(category)} activeOpacity={0.75}>
                   <Text style={[styles.filterChipText, { color: selectedCategory === category ? colors.primaryButtonText : colors.foreground }]}>{category}</Text>
                 </TouchableOpacity>
@@ -201,7 +212,7 @@ export default function EventsScreen() {
 
             {featuredEvent && (
               <View style={styles.featuredSection}>
-                <TouchableOpacity style={styles.featuredCard} activeOpacity={0.86} onPress={() => router.push({ pathname: "/event-detail", params: { eventId: featuredEvent.id } })}>
+                <TouchableOpacity testID={`event-featured-card-${featuredEvent.id}`} style={styles.featuredCard} activeOpacity={0.86} onPress={() => router.push({ pathname: "/event-detail", params: { eventId: featuredEvent.id } })}>
                   <Image source={{ uri: featuredEvent.cover }} style={[styles.featuredImage, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
                   <LinearGradient colors={["transparent", "rgba(23,15,33,0.34)", "rgba(23,15,33,0.96)"]} locations={[0, 0.42, 1]} style={styles.featuredGradient} />
                   <View style={styles.featuredTopBadges}>
