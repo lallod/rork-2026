@@ -1,0 +1,208 @@
+import React, { useMemo, useState } from "react";
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Stack, router } from "expo-router";
+import { Image } from "expo-image";
+import { ArrowLeft, Calendar, Camera, Check, ChevronRight, Clock, MapPin, Sparkles, Ticket } from "lucide-react-native";
+import { useQueryClient } from "@tanstack/react-query";
+import { useTheme } from "@/contexts/ThemeContext";
+import { useAppData } from "@/contexts/AppDataContext";
+import AppBottomNav from "@/components/AppBottomNav";
+import AppBrandBadge from "@/components/AppBrandBadge";
+import { createLiveEvent } from "@/lib/api/events";
+import { queryKeys } from "@/lib/api/queryKeys";
+import { toLiveUserId } from "@/lib/api/userIds";
+
+const CATEGORIES = ["Cultural", "Film", "Food", "Music", "Art", "Community"];
+const SAMPLE_COVER = "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&h=540&fit=crop";
+
+function buildStartsAt(dateValue: string, timeValue: string) {
+  const parsed = new Date(`${dateValue.trim()} ${timeValue.trim()}`);
+  if (Number.isNaN(parsed.getTime())) {
+    return undefined;
+  }
+  return parsed.toISOString();
+}
+
+export default function CreateEventScreen() {
+  const { colors } = useTheme();
+  const { currentUser } = useAppData();
+  const queryClient = useQueryClient();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const [title, setTitle] = useState("Kurdish Culture Meetup");
+  const [description, setDescription] = useState("A warm community evening with conversation, music and space to meet new people.");
+  const [city, setCity] = useState(currentUser.location?.split(",")[0] || "Oslo");
+  const [date, setDate] = useState("June 14, 2026");
+  const [time, setTime] = useState("7:00 PM");
+  const [coverImageUrl, setCoverImageUrl] = useState(SAMPLE_COVER);
+  const [category, setCategory] = useState("Cultural");
+  const [isSaving, setIsSaving] = useState(false);
+  const startsAt = useMemo(() => buildStartsAt(date, time), [date, time]);
+
+  const handleSave = async () => {
+    if (!title.trim() || !description.trim() || !city.trim()) {
+      Alert.alert("Missing details", "Add title, description and city before publishing.");
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const event = await createLiveEvent({
+        userId: liveCurrentUserId,
+        title: title.trim(),
+        description: description.trim(),
+        category,
+        city: city.trim(),
+        country: "Norway",
+        language: "english",
+        coverImageUrl: coverImageUrl.trim() || undefined,
+        startsAt,
+      });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.events.live });
+      queryClient.setQueryData(queryKeys.events.detail(event.id), event);
+      router.replace({ pathname: "/event-detail", params: { eventId: event.id } });
+    } catch {
+      Alert.alert("Could not publish", "The event was not saved. Check that the API is running and try again.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <View style={[styles.header, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
+        <TouchableOpacity style={[styles.headerButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.back()}>
+          <ArrowLeft size={20} color={colors.foreground} />
+        </TouchableOpacity>
+        <View style={styles.headerTitleWrap}>
+          <AppBrandBadge />
+          <Text style={[styles.headerTitle, { color: colors.foreground }]}>Create Event</Text>
+          <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>Publish a community event</Text>
+        </View>
+        <View style={styles.headerButtonPlaceholder} />
+      </View>
+
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <View style={[styles.previewCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Image source={{ uri: coverImageUrl || SAMPLE_COVER }} style={[styles.previewCover, { backgroundColor: colors.secondary }]} contentFit="cover" />
+            <View style={styles.previewBody}>
+              <View style={[styles.previewIcon, { backgroundColor: colors.primary + "18" }]}>
+                <Calendar size={19} color={colors.primary} />
+              </View>
+              <View style={styles.previewCopy}>
+                <Text style={[styles.previewTitle, { color: colors.foreground }]} numberOfLines={1}>{title || "Event title"}</Text>
+                <Text style={[styles.previewMeta, { color: colors.mutedForeground }]} numberOfLines={1}>{date} / {time} / {city}</Text>
+              </View>
+              <View style={[styles.pricePill, { backgroundColor: colors.success + "18" }]}>
+                <Ticket size={12} color={colors.success} />
+                <Text style={[styles.priceText, { color: colors.success }]}>Free</Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Event details</Text>
+            <Field label="Title" value={title} onChangeText={setTitle} placeholder="Event title" testID="create-event-title" />
+            <Field label="Description" value={description} onChangeText={setDescription} placeholder="Describe the event" multiline testID="create-event-description" />
+            <Field label="City" value={city} onChangeText={setCity} placeholder="Oslo" testID="create-event-city" />
+          </View>
+
+          <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Category</Text>
+              <Text style={[styles.sectionHint, { color: colors.mutedForeground }]}>Used for event filters</Text>
+            </View>
+            <View style={styles.categoryGrid}>
+              {CATEGORIES.map((item) => {
+                const selected = item === category;
+                return (
+                  <TouchableOpacity key={item} testID={`create-event-category-${item.toLowerCase()}`} style={[styles.categoryChip, { backgroundColor: selected ? colors.primary : colors.secondary, borderColor: selected ? colors.primary : colors.cardBorder }]} activeOpacity={0.75} onPress={() => setCategory(item)}>
+                    {selected ? <Check size={13} color={colors.primaryButtonText} /> : <Sparkles size={13} color={colors.primary} />}
+                    <Text style={[styles.categoryText, { color: selected ? colors.primaryButtonText : colors.foreground }]}>{item}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+
+          <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Time and media</Text>
+            <Field label="Date" value={date} onChangeText={setDate} placeholder="June 14, 2026" icon="date" testID="create-event-date" />
+            <Field label="Time" value={time} onChangeText={setTime} placeholder="7:00 PM" icon="time" testID="create-event-time" />
+            <Field label="Cover image URL" value={coverImageUrl} onChangeText={setCoverImageUrl} placeholder="https://..." icon="image" testID="create-event-cover" />
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+
+      <View style={[styles.footer, { backgroundColor: colors.background, borderTopColor: colors.border }]}>
+        <TouchableOpacity testID="create-event-submit" style={[styles.footerButton, { backgroundColor: isSaving ? colors.border : colors.primary }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving}>
+          <Calendar size={17} color={colors.primaryButtonText} />
+          <Text style={[styles.footerButtonText, { color: colors.primaryButtonText }]}>{isSaving ? "Publishing..." : "Publish Event"}</Text>
+          <ChevronRight size={17} color={colors.primaryButtonText} />
+        </TouchableOpacity>
+      </View>
+      <AppBottomNav active="feed" />
+    </View>
+  );
+}
+
+function Field({ label, value, onChangeText, placeholder, multiline = false, icon, testID }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; multiline?: boolean; icon?: "date" | "time" | "image"; testID?: string }) {
+  const { colors } = useTheme();
+  const Icon = icon === "date" ? Calendar : icon === "time" ? Clock : icon === "image" ? Camera : MapPin;
+  return (
+    <View style={styles.field}>
+      <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{label}</Text>
+      <View style={[styles.fieldInputWrap, { backgroundColor: colors.background, borderColor: colors.border }, multiline && styles.fieldInputMultilineWrap]}>
+        {!multiline ? <Icon size={15} color={colors.primary} /> : null}
+        <TextInput
+          testID={testID}
+          style={[styles.fieldInput, { color: colors.foreground }, multiline && styles.fieldInputMultiline]}
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor={colors.mutedForeground}
+          multiline={multiline}
+          textAlignVertical={multiline ? "top" : "center"}
+        />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  flex: { flex: 1 },
+  header: { flexDirection: "row", alignItems: "center", paddingTop: Platform.OS === "web" ? 16 : 52, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  headerButton: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  headerButtonPlaceholder: { width: 38 },
+  headerTitleWrap: { flex: 1, alignItems: "center" },
+  headerTitle: { fontSize: 16, fontWeight: "900" as const, marginTop: 5 },
+  headerSubtitle: { fontSize: 11, fontWeight: "700" as const, marginTop: 2 },
+  content: { padding: 16, paddingBottom: 190 },
+  previewCard: { borderRadius: 22, borderWidth: 1, overflow: "hidden", marginBottom: 14 },
+  previewCover: { width: "100%", height: 150 },
+  previewBody: { flexDirection: "row", alignItems: "center", gap: 11, padding: 13 },
+  previewIcon: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center" },
+  previewCopy: { flex: 1 },
+  previewTitle: { fontSize: 17, fontWeight: "900" as const },
+  previewMeta: { fontSize: 12, fontWeight: "700" as const, marginTop: 3 },
+  pricePill: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 6 },
+  priceText: { fontSize: 11, fontWeight: "900" as const },
+  section: { borderRadius: 20, borderWidth: 1, padding: 14, marginBottom: 14 },
+  sectionHeader: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginBottom: 10 },
+  sectionTitle: { fontSize: 16, fontWeight: "900" as const },
+  sectionHint: { fontSize: 11, fontWeight: "700" as const },
+  field: { marginTop: 11 },
+  fieldLabel: { fontSize: 11, fontWeight: "800" as const, marginBottom: 6 },
+  fieldInputWrap: { minHeight: 44, borderRadius: 15, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 },
+  fieldInputMultilineWrap: { minHeight: 98, alignItems: "flex-start", paddingTop: 10 },
+  fieldInput: { flex: 1, minHeight: 40, fontSize: 14, fontWeight: "600" as const },
+  fieldInputMultiline: { minHeight: 82, lineHeight: 20 },
+  categoryGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  categoryChip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, paddingHorizontal: 11, paddingVertical: 8 },
+  categoryText: { fontSize: 12, fontWeight: "800" as const },
+  footer: { position: "absolute", left: 0, right: 0, bottom: 0, borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 84 },
+  footerButton: { minHeight: 48, borderRadius: 24, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  footerButtonText: { fontSize: 14, fontWeight: "900" as const },
+});

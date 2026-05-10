@@ -6,7 +6,7 @@ import { Image } from "expo-image";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BadgeCheck, Calendar, Check, ChevronRight, Clock, Database, MapPin, Search, ShieldCheck, Sparkles, Star, Ticket, Users, X } from "lucide-react-native";
+import { BadgeCheck, Calendar, Check, ChevronRight, Clock, Database, MapPin, Plus, Search, ShieldCheck, Sparkles, Star, Ticket, Users, X } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { mockEvents, Event } from "@/mocks/events";
@@ -28,9 +28,14 @@ function HeaderContent() {
         <Text style={[styles.headerTitle, { color: colors.foreground }]}>Events</Text>
         <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>Meet people around real plans</Text>
       </View>
-      <TouchableOpacity style={[styles.headerIconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/search", params: { query: "event" } })}>
-        <Calendar size={18} color={colors.primary} />
-      </TouchableOpacity>
+      <View style={styles.headerActions}>
+        <TouchableOpacity style={[styles.headerIconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} accessibilityLabel="Search events" onPress={() => router.push({ pathname: "/search", params: { query: "event" } })}>
+          <Search size={18} color={colors.primary} />
+        </TouchableOpacity>
+        <TouchableOpacity testID="events-create-event" style={[styles.headerIconButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} accessibilityLabel="Create event" onPress={() => router.push("/create-event")}>
+          <Plus size={18} color={colors.primaryButtonText} />
+        </TouchableOpacity>
+      </View>
     </>
   );
 }
@@ -260,6 +265,7 @@ const styles = StyleSheet.create({
   headerTitleWrap: { flex: 1, alignItems: "center", marginHorizontal: 12 },
   headerTitle: { fontSize: 17, fontWeight: "900" as const },
   headerSubtitle: { fontSize: 11, fontWeight: "700" as const, marginTop: 1 },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
   headerIconButton: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   list: { paddingBottom: 112 },
   searchContainer: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 10 },

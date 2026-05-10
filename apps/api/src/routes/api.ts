@@ -3592,7 +3592,8 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
         },
         include: { _count: { select: { attendees: true } } }
       });
-      return res.status(201).json({ data: dbEventToShared(event) });
+      const sharedEvent = dbEventToShared(event);
+      return res.status(201).json({ data: sharedEvent, event: toRorkEvent(sharedEvent) });
     } catch (error) {
       console.warn("[database] Event creation failed", error instanceof Error ? error.message : error);
       return res.status(500).json({ message: "Could not create event" });
@@ -3623,11 +3624,12 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
     entityId: createdEvent.id,
     title: "Event published",
     body: createdEvent.title,
-    userId: "u1"
+    userId: requestUserId
   });
 
   res.status(201).json({
-    data: createdEvent
+    data: createdEvent,
+    event: toRorkEvent(createdEvent)
   });
 });
 
