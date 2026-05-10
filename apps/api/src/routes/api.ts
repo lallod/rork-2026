@@ -1186,16 +1186,44 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
   return res.status(201).json({ postId: createdPost.id });
 });
 
-apiRouter.post("/messages", (req: Request, res: Response) => {
+apiRouter.post("/messages", async (req: Request, res: Response) => {
   const senderId = normalizeUserId(req.body?.senderId);
   const recipientId = typeof req.body?.recipientId === "string" && req.body.recipientId.length ? req.body.recipientId : "unknown";
+  const sharedServiceId = typeof req.body?.sharedServiceId === "string" ? req.body.sharedServiceId : undefined;
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const [sender, recipient, sharedService] = await Promise.all([
+        db.user.findUnique({ where: { id: senderId }, select: { id: true } }),
+        db.user.findUnique({ where: { id: recipientId }, select: { id: true } }),
+        sharedServiceId ? db.service.findUnique({ where: { id: sharedServiceId }, select: { id: true } }) : Promise.resolve({ id: null })
+      ]);
+
+      if (!sender) {
+        return res.status(404).json({ message: "Message sender not found" });
+      }
+
+      if (!recipient) {
+        return res.status(404).json({ message: "Message recipient not found" });
+      }
+
+      if (sharedServiceId && !sharedService) {
+        return res.status(404).json({ message: "Shared service not found" });
+      }
+    } catch (error) {
+      console.warn("[database] Message validation failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not validate message" });
+    }
+  }
+
   const message = mutateDemoStore((store) => {
     const item = {
       id: `m-new-${Date.now()}`,
       senderId,
       recipientId,
       text: req.body?.text ?? "New message",
-      sharedServiceId: typeof req.body?.sharedServiceId === "string" ? req.body.sharedServiceId : undefined,
+      sharedServiceId,
       createdAt: nowIso(),
       read: false,
       type: "text" as const
@@ -1205,8 +1233,8 @@ apiRouter.post("/messages", (req: Request, res: Response) => {
   });
   createNotification({
     type: "connect",
-    entityType: req.body?.sharedServiceId ? "service" : "profile",
-    entityId: req.body?.sharedServiceId ?? req.body?.recipientId,
+    entityType: sharedServiceId ? "service" : "profile",
+    entityId: sharedServiceId ?? recipientId,
     title: "Message sent",
     body: req.body?.text ?? "New message",
     userId: senderId

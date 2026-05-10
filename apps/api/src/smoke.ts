@@ -69,7 +69,7 @@ async function main() {
 
   const message = await requestJson<{ messageId: string }>("/api/messages", {
     method: "POST",
-    body: JSON.stringify({ recipientId: "1", text: "Smoke test message" }),
+    body: JSON.stringify({ senderId: login.user.id, recipientId: "u2", text: "Smoke test message" }),
   });
   assert(message.messageId, "Send message response is missing messageId");
 
