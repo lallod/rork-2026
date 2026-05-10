@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-nati
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { ArrowLeft, BadgeCheck, Calendar, Check, Clock, MapPin, MessageCircle, Share2, Ticket, Users } from "lucide-react-native";
+import { ArrowLeft, BadgeCheck, Bookmark, Calendar, Check, Clock, MapPin, MessageCircle, Share2, Ticket, Users } from "lucide-react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockEvents } from "@/mocks/events";
@@ -14,6 +14,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
+import { fetchLiveSavedItems, toggleLiveSavedItem } from "@/lib/api/social";
 
 export default function EventDetailScreen() {
   const params = useLocalSearchParams<{ eventId?: string | string[] }>();
@@ -39,8 +40,17 @@ export default function EventDetailScreen() {
   const event = liveEventQuery.data ?? (!usingLiveEvents ? fallbackEvent : undefined);
   const [localRsvp, setLocalRsvp] = useState<boolean | null>(null);
   const [rsvpNotice, setRsvpNotice] = useState<string | null>(null);
+  const [localSaved, setLocalSaved] = useState<boolean | null>(null);
   const isGoing = localRsvp ?? event?.isRsvp ?? false;
   const attendeeCount = event ? Math.max(0, event.attendees + (isGoing && !event.isRsvp ? 1 : 0) - (!isGoing && event.isRsvp ? 1 : 0)) : 0;
+  const savedItemsQuery = useQuery({
+    queryKey: queryKeys.saved.live(liveCurrentUserId),
+    queryFn: () => fetchLiveSavedItems(liveCurrentUserId),
+    enabled: usingLiveEvents && Boolean(event?.id),
+    staleTime: 10_000,
+    retry: 1,
+  });
+  const isSaved = localSaved ?? Boolean(event?.id && savedItemsQuery.data?.some((item) => item.entityType === "event" && item.entityId === event.id));
 
   const handleRsvp = async () => {
     if (!event) return;
@@ -57,6 +67,21 @@ export default function EventDetailScreen() {
       } catch {
         setLocalRsvp(isGoing);
         setRsvpNotice("Could not sync RSVP to live backend");
+      }
+    }
+  };
+
+  const toggleSaved = async () => {
+    if (!event) return;
+    const previousSaved = isSaved;
+    setLocalSaved(!previousSaved);
+    if (usingLiveEvents) {
+      try {
+        const syncedSaved = await toggleLiveSavedItem("event", event.id, liveCurrentUserId);
+        setLocalSaved(syncedSaved);
+        void queryClient.invalidateQueries({ queryKey: queryKeys.saved.live(liveCurrentUserId) });
+      } catch {
+        setLocalSaved(previousSaved);
       }
     }
   };
@@ -156,6 +181,9 @@ export default function EventDetailScreen() {
               <Share2 size={17} color={colors.primary} />
               <Text style={[styles.secondaryActionText, { color: colors.primary }]}>Share</Text>
             </TouchableOpacity>
+            <TouchableOpacity testID="event-save" accessibilityLabel={isSaved ? "Remove saved event" : "Save event"} style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={toggleSaved}>
+              <Bookmark size={18} color={isSaved ? colors.gold : colors.primary} fill={isSaved ? colors.gold : "transparent"} />
+            </TouchableOpacity>
             <TouchableOpacity testID="event-rsvp" accessibilityLabel={isGoing ? "Remove event RSVP" : "RSVP to event"} style={[styles.primaryAction, { backgroundColor: isGoing ? colors.success : colors.primary }]} activeOpacity={0.78} onPress={handleRsvp}>
               {isGoing && <Check size={17} color="#FFFFFF" />}
               <Text style={styles.primaryActionText}>{isGoing ? "Going" : "RSVP"}</Text>
@@ -208,6 +236,7 @@ const styles = StyleSheet.create({
   actionRow: { flexDirection: "row", gap: 10 },
   secondaryAction: { flex: 1, borderWidth: StyleSheet.hairlineWidth, borderRadius: 19, paddingVertical: 13, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 7 },
   secondaryActionText: { fontSize: 14, fontWeight: "900" as const },
+  iconAction: { width: 46, borderWidth: StyleSheet.hairlineWidth, borderRadius: 19, alignItems: "center", justifyContent: "center" },
   primaryAction: { flex: 1.4, borderRadius: 19, paddingVertical: 13, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 7 },
   primaryActionText: { color: "#FFFFFF", fontSize: 14, fontWeight: "900" as const },
 });

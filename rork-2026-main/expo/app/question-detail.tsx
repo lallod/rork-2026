@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CheckCircle2, HelpCircle, MapPin, MessageCircle, Send } from "lucide-react-native";
+import { ArrowLeft, Bookmark, CheckCircle2, HelpCircle, MapPin, MessageCircle, Send } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
@@ -11,6 +11,7 @@ import { createLiveQuestionAnswer, fetchLiveQuestion, fetchLiveQuestionAnswers, 
 import { queryKeys } from "@/lib/api/queryKeys";
 import { firstParam } from "@/lib/routing/params";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { fetchLiveSavedItems, toggleLiveSavedItem } from "@/lib/api/social";
 
 function formatAnswerTime(createdAt?: string) {
   if (!createdAt) return "Just now";
@@ -52,6 +53,7 @@ export default function QuestionDetailScreen() {
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const [answerText, setAnswerText] = useState("");
   const [localAnswers, setLocalAnswers] = useState<LiveAnswer[]>([]);
+  const [localSaved, setLocalSaved] = useState<boolean | null>(null);
 
   const questionQuery = useQuery({
     queryKey: queryKeys.questions.detail(questionId ?? "unknown"),
@@ -78,9 +80,17 @@ export default function QuestionDetailScreen() {
   });
 
   const question = questionQuery.data;
+  const savedItemsQuery = useQuery({
+    queryKey: queryKeys.saved.live(liveCurrentUserId),
+    queryFn: () => fetchLiveSavedItems(liveCurrentUserId),
+    enabled: Boolean(question?.id),
+    staleTime: 10_000,
+    retry: 1,
+  });
   const authorName = question?.isAnonymous ? "Anonymous" : question?.author?.name ?? (question ? getUserById(question.authorId)?.name : undefined) ?? "Community member";
   const answers = useMemo(() => [...localAnswers, ...(answersQuery.data ?? [])], [answersQuery.data, localAnswers]);
   const canSubmit = answerText.trim().length >= 4 && Boolean(questionId);
+  const isSaved = localSaved ?? Boolean(question?.id && savedItemsQuery.data?.some((item) => item.entityType === "question" && item.entityId === question.id));
 
   const submitAnswer = async () => {
     if (!canSubmit) return;
@@ -101,6 +111,19 @@ export default function QuestionDetailScreen() {
       setLocalAnswers((items) => items.filter((item) => item.id !== optimisticAnswer.id));
     } catch {
       setLocalAnswers((items) => items.filter((item) => item.id !== optimisticAnswer.id));
+    }
+  };
+
+  const toggleSaved = async () => {
+    if (!question) return;
+    const previousSaved = isSaved;
+    setLocalSaved(!previousSaved);
+    try {
+      const syncedSaved = await toggleLiveSavedItem("question", question.id, liveCurrentUserId);
+      setLocalSaved(syncedSaved);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.saved.live(liveCurrentUserId) });
+    } catch {
+      setLocalSaved(previousSaved);
     }
   };
 
@@ -152,7 +175,12 @@ export default function QuestionDetailScreen() {
             <Text style={[styles.questionBody, { color: colors.textSecondary }]}>{question.body}</Text>
             <View style={styles.questionFooter}>
               <Text style={[styles.authorText, { color: colors.mutedForeground }]}>Asked by {authorName}</Text>
-              <Text style={[styles.replyCount, { color: colors.accent }]}>{Math.max(question.answersCount, answers.length)} replies</Text>
+              <View style={styles.questionFooterActions}>
+                <Text style={[styles.replyCount, { color: colors.accent }]}>{Math.max(question.answersCount, answers.length)} replies</Text>
+                <TouchableOpacity testID="question-save" accessibilityLabel={isSaved ? "Remove saved question" : "Save question"} style={[styles.saveButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={toggleSaved}>
+                  <Bookmark size={16} color={isSaved ? colors.gold : colors.primary} fill={isSaved ? colors.gold : "transparent"} />
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
 
@@ -213,7 +241,9 @@ const styles = StyleSheet.create({
   questionBody: { fontSize: 14, lineHeight: 22, marginTop: 9 },
   questionFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 14 },
   authorText: { fontSize: 12, fontWeight: "800" as const },
+  questionFooterActions: { flexDirection: "row", alignItems: "center", gap: 9 },
   replyCount: { fontSize: 12, fontWeight: "900" as const },
+  saveButton: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
   composerCard: { borderRadius: 20, borderWidth: 1, padding: 14, marginBottom: 16, gap: 10 },
   composerTitle: { fontSize: 15, fontWeight: "900" as const },
   answerInput: { minHeight: 88, borderRadius: 16, paddingHorizontal: 13, paddingVertical: 11, fontSize: 14, lineHeight: 20, textAlignVertical: "top" as const },

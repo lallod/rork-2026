@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, Linking
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { ArrowLeft, BadgeCheck, Camera, HeartHandshake, MapPin, MessageCircle, Navigation, Send, Star, Store, ThumbsUp } from "lucide-react-native";
+import { ArrowLeft, BadgeCheck, Bookmark, Camera, HeartHandshake, MapPin, MessageCircle, Navigation, Send, Star, Store, ThumbsUp } from "lucide-react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { serviceProviders } from "@/mocks/services";
@@ -15,6 +15,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
+import { fetchLiveSavedItems, toggleLiveSavedItem } from "@/lib/api/social";
 
 const CITY_MAP_INFO: Record<string, { area: string; address: string; coordinates: string; query: string }> = {
   Oslo: { area: "Oslo center", address: "Sentrum, Oslo", coordinates: "59.9139, 10.7522", query: "Sentrum Oslo" },
@@ -103,7 +104,16 @@ export default function ServiceProfileScreen() {
   const [feedbackRating, setFeedbackRating] = useState(5);
   const [localFeedback, setLocalFeedback] = useState<{ id: string; author: string; rating: number; body: string; date: string }[]>([]);
   const [feedbackNotice, setFeedbackNotice] = useState<string | null>(null);
+  const [localSaved, setLocalSaved] = useState<boolean | null>(null);
   const canSubmitFeedback = feedbackText.trim().length >= 4;
+  const savedItemsQuery = useQuery({
+    queryKey: queryKeys.saved.live(liveCurrentUserId),
+    queryFn: () => fetchLiveSavedItems(liveCurrentUserId),
+    enabled: usingLiveProviders && Boolean(provider?.id),
+    staleTime: 10_000,
+    retry: 1,
+  });
+  const isSaved = localSaved ?? Boolean(provider?.id && savedItemsQuery.data?.some((item) => item.entityType === "service" && item.entityId === provider.id));
   const liveReviewsQuery = useQuery({
     queryKey: queryKeys.services.reviews(provider?.id ?? "unknown"),
     queryFn: () => fetchLiveServiceReviews(provider?.id ?? ""),
@@ -146,6 +156,20 @@ export default function ServiceProfileScreen() {
         draftMessage: `Want to try ${provider.businessName} together?`,
       },
     });
+  };
+  const toggleSaved = async () => {
+    if (!provider) return;
+    const previousSaved = isSaved;
+    setLocalSaved(!previousSaved);
+    if (usingLiveProviders) {
+      try {
+        const syncedSaved = await toggleLiveSavedItem("service", provider.id, liveCurrentUserId);
+        setLocalSaved(syncedSaved);
+        void queryClient.invalidateQueries({ queryKey: queryKeys.saved.live(liveCurrentUserId) });
+      } catch {
+        setLocalSaved(previousSaved);
+      }
+    }
   };
   const openMap = () => {
     if (!provider) return;
@@ -242,6 +266,9 @@ export default function ServiceProfileScreen() {
           <TouchableOpacity testID="service-profile-share" accessibilityLabel="Share service with match" style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={shareProvider}>
             <Send size={17} color={colors.primary} />
             <Text style={[styles.secondaryActionText, { color: colors.foreground }]}>Share with match</Text>
+          </TouchableOpacity>
+          <TouchableOpacity testID="service-profile-save" accessibilityLabel={isSaved ? "Remove saved service" : "Save service"} style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={toggleSaved}>
+            <Bookmark size={18} color={isSaved ? colors.gold : colors.primary} fill={isSaved ? colors.gold : "transparent"} />
           </TouchableOpacity>
         </View>
 
@@ -454,6 +481,7 @@ const styles = StyleSheet.create({
   primaryActionText: { fontSize: 14, fontWeight: "800" as const },
   secondaryAction: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 22, paddingVertical: 12, borderWidth: 1 },
   secondaryActionText: { fontSize: 13, fontWeight: "800" as const },
+  iconAction: { width: 48, minHeight: 46, borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1 },
   card: { marginHorizontal: 16, marginBottom: 12, borderRadius: 20, borderWidth: 1, padding: 15 },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 },
   cardTitle: { fontSize: 16, fontWeight: "900" as const },
