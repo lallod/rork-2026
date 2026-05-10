@@ -3,9 +3,9 @@ import {
   View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ScrollView,
 } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
-import { Send, Mic, ImagePlus, Smile, Phone, Video, MoreVertical, Shield, Languages, CheckCheck, Check, Sparkles, Gift, MapPin } from "lucide-react-native";
+import { Send, Mic, ImagePlus, Smile, Phone, Video, MoreVertical, Shield, Languages, CheckCheck, Check, Sparkles, Gift, MapPin, PhoneOff, UserRound, Flag, Ban } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockChatMessages, ChatMessage } from "@/mocks/chatMessages";
 import { useAppData } from "@/contexts/AppDataContext";
@@ -108,6 +108,9 @@ export default function ChatScreen() {
   const [inputText, setInputText] = useState(initialDraft ?? "");
   const [chatNotice, setChatNotice] = useState<string | null>(null);
   const [showTranslations, setShowTranslations] = useState(false);
+  const [activeCall, setActiveCall] = useState<"voice" | "video" | null>(null);
+  const [showChatActions, setShowChatActions] = useState(false);
+  const [isBlocked, setIsBlocked] = useState(false);
   const [isTyping] = useState(true);
   const flatListRef = useRef<FlatList>(null);
   const sendScale = useRef(new Animated.Value(1)).current;
@@ -244,21 +247,77 @@ export default function ChatScreen() {
         ),
         headerRight: () => (
           <View style={styles.headerActions}>
-            {[
-              { Icon: Phone, label: "Voice call" },
-              { Icon: Video, label: "Video call" },
-              { Icon: MoreVertical, label: "More options" },
-            ].map(({ Icon, label }) => (
-              <TouchableOpacity key={label} style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel={label} onPress={() => showChatNotice(`${label} requested`)}>
-                <Icon size={17} color={colors.primary} />
-              </TouchableOpacity>
-            ))}
+            <TouchableOpacity style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Start voice call" onPress={() => setActiveCall("voice")}>
+              <Phone size={17} color={colors.primary} />
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Start video call" onPress={() => setActiveCall("video")}>
+              <Video size={17} color={colors.primary} />
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Open chat options" onPress={() => setShowChatActions((value) => !value)}>
+              <MoreVertical size={17} color={colors.primary} />
+            </TouchableOpacity>
           </View>
         ),
         headerStyle: { backgroundColor: colors.background },
         headerShadowVisible: false,
         headerBackTitle: " ",
       }} />
+
+      {showChatActions ? (
+        <View style={[styles.chatActionsMenu, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <TouchableOpacity style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
+            setShowChatActions(false);
+            if (resolvedUserId) {
+              router.push({ pathname: "/user-profile", params: { userId: resolvedUserId } });
+            }
+          }}>
+            <UserRound size={16} color={colors.primary} />
+            <Text style={[styles.chatActionText, { color: colors.foreground }]}>View profile</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
+            setShowChatActions(false);
+            if (resolvedUserId) {
+              router.push({ pathname: "/report", params: { targetType: "profile", targetId: resolvedUserId } });
+            }
+          }}>
+            <Flag size={16} color={colors.warning} />
+            <Text style={[styles.chatActionText, { color: colors.foreground }]}>Report conversation</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
+            setIsBlocked((value) => !value);
+            setShowChatActions(false);
+            showChatNotice(isBlocked ? "User unblocked" : "User blocked");
+          }}>
+            <Ban size={16} color={colors.destructive} />
+            <Text style={[styles.chatActionText, { color: colors.destructive }]}>{isBlocked ? "Unblock user" : "Block user"}</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
+
+      {activeCall ? (
+        <View style={[styles.callOverlay, { backgroundColor: colors.background }]}>
+          <View style={[styles.callAvatarRing, { borderColor: colors.primary }]}>
+            <Image source={{ uri: avatarUri }} style={styles.callAvatar} contentFit="cover" />
+          </View>
+          <Text style={[styles.callName, { color: colors.foreground }]}>{displayName}</Text>
+          <Text style={[styles.callStatus, { color: colors.mutedForeground }]}>
+            {activeCall === "video" ? "Video call connecting..." : "Voice call connecting..."}
+          </Text>
+          <View style={styles.callControls}>
+            <TouchableOpacity style={[styles.callControlButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => showChatNotice("Microphone toggled")}>
+              <Mic size={20} color={colors.primary} />
+            </TouchableOpacity>
+            {activeCall === "video" ? (
+              <TouchableOpacity style={[styles.callControlButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => showChatNotice("Camera toggled")}>
+                <Video size={20} color={colors.primary} />
+              </TouchableOpacity>
+            ) : null}
+            <TouchableOpacity style={[styles.callEndButton, { backgroundColor: colors.destructive }]} activeOpacity={0.75} accessibilityLabel="End call" onPress={() => setActiveCall(null)}>
+              <PhoneOff size={22} color={colors.primaryButtonText} />
+            </TouchableOpacity>
+          </View>
+        </View>
+      ) : null}
 
       <View style={[styles.safetyBanner, { backgroundColor: colors.info + "0D" }]}>
         <Shield size={13} color={colors.info} />
@@ -339,6 +398,17 @@ const styles = StyleSheet.create({
   headerStatus: { fontSize: 11, fontWeight: "500" as const },
   headerActions: { flexDirection: "row", gap: 4 },
   headerActionBtn: { width: 32, height: 32, borderRadius: 16, justifyContent: "center", alignItems: "center" },
+  chatActionsMenu: { position: "absolute", top: Platform.OS === "web" ? 58 : 92, right: 12, zIndex: 30, borderRadius: 18, borderWidth: 1, paddingVertical: 7, minWidth: 212, shadowColor: "#000", shadowOpacity: 0.13, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
+  chatActionRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 11 },
+  chatActionText: { fontSize: 13, fontWeight: "800" as const },
+  callOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 40, alignItems: "center", justifyContent: "center", padding: 24 },
+  callAvatarRing: { width: 122, height: 122, borderRadius: 61, borderWidth: 3, padding: 4, marginBottom: 16 },
+  callAvatar: { width: "100%", height: "100%", borderRadius: 57 },
+  callName: { fontSize: 24, fontWeight: "900" as const, textAlign: "center" },
+  callStatus: { fontSize: 14, fontWeight: "700" as const, marginTop: 7, textAlign: "center" },
+  callControls: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 28 },
+  callControlButton: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center" },
+  callEndButton: { width: 58, height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center" },
   safetyBanner: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 16, marginTop: 2, marginBottom: 4, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
   safetyText: { fontSize: 11, flex: 1, fontWeight: "500" as const },
   translateBtn: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center" },
