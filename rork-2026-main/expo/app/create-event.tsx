@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
 import { ArrowLeft, Calendar, Camera, Check, ChevronRight, Clock, MapPin, Sparkles, Ticket } from "lucide-react-native";
@@ -11,6 +11,7 @@ import AppBrandBadge from "@/components/AppBrandBadge";
 import { createLiveEvent } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { showAppAlert } from "@/lib/ui/alerts";
 
 const CATEGORIES = ["Cultural", "Film", "Food", "Music", "Art", "Community"];
 const SAMPLE_COVER = "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&h=540&fit=crop";
@@ -40,11 +41,11 @@ export default function CreateEventScreen() {
 
   const handleSave = async () => {
     if (!title.trim() || !description.trim() || !city.trim()) {
-      Alert.alert("Missing details", "Add title, description and city before publishing.");
+      showAppAlert("Missing details", "Add title, description and city before publishing.");
       return;
     }
     if (!startsAt) {
-      Alert.alert("Invalid date or time", "Use a clear date and time, for example June 14, 2026 and 7:00 PM.");
+      showAppAlert("Invalid date or time", "Use a clear date and time, for example June 14, 2026 and 7:00 PM.");
       return;
     }
 
@@ -65,7 +66,7 @@ export default function CreateEventScreen() {
       queryClient.setQueryData(queryKeys.events.detail(event.id), event);
       router.replace({ pathname: "/event-detail", params: { eventId: event.id } });
     } catch {
-      Alert.alert("Could not publish", "The event was not saved. Check that the API is running and try again.");
+      showAppAlert("Could not publish", "The event was not saved. Check that the API is running and try again.");
     } finally {
       setIsSaving(false);
     }

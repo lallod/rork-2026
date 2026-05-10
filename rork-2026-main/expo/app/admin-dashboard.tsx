@@ -322,7 +322,7 @@ export default function AdminDashboardScreen() {
         </View>
 
         {isSuperAdmin && (
-          <TouchableOpacity testID="admin-dashboard-settings-nav" style={[styles.footerCard, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/(tabs)/profile/settings")}>
+          <TouchableOpacity testID="admin-dashboard-permissions-nav" style={[styles.footerCard, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/(tabs)/profile/settings")}>
             <Text style={[styles.footerTitle, { color: colors.primaryButtonText }]}>Manage mode and permissions</Text>
             <Text style={[styles.footerSubtitle, { color: colors.primaryButtonText }]}>Open settings to switch live/demo mode and cycle admin roles.</Text>
           </TouchableOpacity>

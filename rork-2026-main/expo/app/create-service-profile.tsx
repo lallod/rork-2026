@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Platform, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Platform } from "react-native";
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
 import { ArrowLeft, BadgeCheck, Camera, Check, ChevronRight, MapPin, Plus, Sparkles, X } from "lucide-react-native";
@@ -12,6 +12,7 @@ import { createLiveServiceProfile } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { showAppAlert } from "@/lib/ui/alerts";
 
 type ListingPeriod = "day" | "week" | "month" | "year";
 type ServiceDraft = { id: string; name: string; price: string; duration: string };
@@ -81,11 +82,11 @@ export default function CreateServiceProfileScreen() {
 
   const handleSave = async () => {
     if (!businessName.trim() || !location.trim() || !bio.trim()) {
-      Alert.alert("Missing details", "Add provider name, location and about text before saving.");
+      showAppAlert("Missing details", "Add provider name, location and about text before saving.");
       return;
     }
     if (selectedSubcategories.length === 0) {
-      Alert.alert("Missing subcategory", "Choose at least one service subcategory before saving.");
+      showAppAlert("Missing subcategory", "Choose at least one service subcategory before saving.");
       return;
     }
     const normalizedServices = servicesOffered
@@ -96,7 +97,7 @@ export default function CreateServiceProfileScreen() {
       }))
       .filter((service) => service.name.length > 0);
     if (normalizedServices.length === 0) {
-      Alert.alert("Missing service", "Add at least one service with a clear name.");
+      showAppAlert("Missing service", "Add at least one service with a clear name.");
       return;
     }
 
@@ -123,7 +124,7 @@ export default function CreateServiceProfileScreen() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.services.providers });
       router.replace({ pathname: "/service-profile", params: { providerId: provider.id } });
     } catch {
-      Alert.alert("Could not save", "The service profile was not saved. Check that the API is running and try again.");
+      showAppAlert("Could not save", "The service profile was not saved. Check that the API is running and try again.");
     } finally {
       setIsSaving(false);
     }

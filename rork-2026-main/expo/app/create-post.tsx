@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from "react";
 import {
-  View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Alert, KeyboardAvoidingView, Platform,
+  View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform,
 } from "react-native";
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
@@ -15,6 +15,7 @@ import { createLivePost } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { Post } from "@/mocks/posts";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { showAppAlert } from "@/lib/ui/alerts";
 
 const SUGGESTED_TAGS = ["Kurdistan", "Newroz", "KurdishMusic", "Culture", "Erbil", "ChefLife", "Diaspora", "Art"];
 const VISIBILITY_OPTIONS = [
@@ -84,7 +85,7 @@ export default function CreatePostScreen() {
 
   const handlePost = useCallback(async () => {
     if (!content.trim()) {
-      Alert.alert("Empty Post", "Write something before posting.");
+      showAppAlert("Empty Post", "Write something before posting.");
       return;
     }
 
@@ -103,7 +104,7 @@ export default function CreatePostScreen() {
         await createLivePost(payload);
         void queryClient.invalidateQueries({ queryKey: queryKeys.feed.live });
       } catch {
-        Alert.alert("Could not post", "The post was not saved to the API. Your draft is still here.");
+        showAppAlert("Could not post", "The post was not saved to the API. Your draft is still here.");
         return;
       }
     } else {
@@ -175,7 +176,7 @@ export default function CreatePostScreen() {
                 </View>
               </View>
             </View>
-            <TextInput style={[styles.textInput, { color: colors.foreground }, WEB_TEXT_INPUT_STYLE]} placeholder={`What's on your mind, ${currentUser.name.split(" ")[0]}?`} placeholderTextColor={colors.mutedForeground} value={content} onChangeText={setContent} multiline maxLength={maxChars} textAlignVertical="top" autoFocus />
+            <TextInput testID="create-post-content" style={[styles.textInput, { color: colors.foreground }, WEB_TEXT_INPUT_STYLE]} placeholder={`What's on your mind, ${currentUser.name.split(" ")[0]}?`} placeholderTextColor={colors.mutedForeground} value={content} onChangeText={setContent} multiline maxLength={maxChars} textAlignVertical="top" autoFocus />
             <View style={styles.charCountRow}>
               <View style={[styles.charBar, { backgroundColor: colors.border }]}>
                 <View style={[styles.charBarFill, { width: `${Math.min((charCount / maxChars) * 100, 100)}%`, backgroundColor: colors.primary }, charCount > maxChars * 0.9 && { backgroundColor: colors.warning }]} />

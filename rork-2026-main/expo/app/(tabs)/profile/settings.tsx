@@ -5,8 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Switch,
-  Alert,
 } from "react-native";
 import * as Haptics from "expo-haptics";
 import { Stack, router } from "expo-router";
@@ -48,6 +46,7 @@ import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPrefe
 import { createLiveReport } from "@/lib/api/reports";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { logoutLiveUser } from "@/lib/api/auth";
+import { confirmAppAction } from "@/lib/ui/alerts";
 
 const THEME_OPTIONS: { label: string; value: ThemeName; icon: typeof Sun; description: string }[] = [
   { label: "Friendzy", value: "friendzy", icon: Sun, description: "Soft pink & lavender" },
@@ -194,27 +193,22 @@ export default function SettingsScreen() {
     }
 
     if (label === "Log Out") {
-      Alert.alert("Log out?", "You will return to the sign-in screen.", [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Log Out",
-          style: "destructive",
-          onPress: () => {
-            void logoutLiveUser().finally(() => {
-              queryClient.clear();
-              router.replace("/auth");
-            });
-          },
-        },
-      ]);
+      confirmAppAction("Log out?", "You will return to the sign-in screen.", "Log Out", () => {
+        void logoutLiveUser().finally(() => {
+          queryClient.clear();
+          router.replace("/auth");
+        });
+      });
       return;
     }
 
     if (label === "Delete Account") {
-      Alert.alert("Delete account?", "This sends an account deletion request to moderation for review.", [
-        { text: "Cancel", style: "cancel" },
-        { text: "Send Request", style: "destructive", onPress: () => accountDeletionMutation.mutate() },
-      ]);
+      confirmAppAction(
+        "Delete account?",
+        "This sends an account deletion request to moderation for review.",
+        "Send Request",
+        () => accountDeletionMutation.mutate(),
+      );
       return;
     }
 
@@ -575,12 +569,13 @@ export default function SettingsScreen() {
                       )}
                     </View>
                     {item.type === "toggle" ? (
-                      <View style={styles.switchWrap}>
-                        <Switch
-                          value={toggles[item.label] ?? ('value' in item ? item.value : false) ?? false}
-                          trackColor={{ false: colors.border, true: colors.accent }}
-                          thumbColor="#FFFFFF"
-                        />
+                      <View
+                        style={[
+                          styles.toggleTrack,
+                          { backgroundColor: (toggles[item.label] ?? ("value" in item ? item.value : false) ?? false) ? colors.accent : colors.border },
+                        ]}
+                      >
+                        <View style={[styles.toggleThumb, (toggles[item.label] ?? ("value" in item ? item.value : false) ?? false) && styles.toggleThumbOn]} />
                       </View>
                     ) : item.type === "navigate" ? (
                       <ChevronRight size={17} color={colors.mutedForeground} />
@@ -616,7 +611,9 @@ const styles = StyleSheet.create({
   rowContent: { flex: 1 },
   rowLabel: { fontSize: 15, fontWeight: "600" as const },
   rowSubtitle: { fontSize: 12, marginTop: 1 },
-  switchWrap: { pointerEvents: "none" },
+  toggleTrack: { width: 44, height: 26, borderRadius: 13, padding: 3 },
+  toggleThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: "#FFFFFF" },
+  toggleThumbOn: { transform: [{ translateX: 18 }] },
   footer: { alignItems: "center", paddingVertical: 16 },
   footerText: { fontSize: 12 },
   themeRow: { flexDirection: "row", padding: 12, gap: 10 },

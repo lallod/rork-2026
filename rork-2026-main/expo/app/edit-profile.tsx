@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from "react";
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Alert } from "react-native";
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView } from "react-native";
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
 import { X, Plus } from "lucide-react-native";
@@ -11,6 +11,7 @@ import AppBrandBadge from "@/components/AppBrandBadge";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { updateLiveCurrentUserProfile } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { showAppAlert } from "@/lib/ui/alerts";
 
 const ALL_INTERESTS = ["Poetry", "Hiking", "Photography", "Cooking", "Music", "Travel", "Art", "Film", "Dance", "Fitness", "Reading", "Gaming", "Yoga", "Fashion", "History", "Science", "Language", "Culture", "Sports", "Technology"];
 const SAMPLE_PROFILE_PHOTOS = [
@@ -44,7 +45,7 @@ export default function EditProfileScreen() {
     });
   }, []);
   const handleSave = useCallback(async () => {
-    if (!name.trim()) { Alert.alert("Error", "Name is required"); return; }
+    if (!name.trim()) { showAppAlert("Error", "Name is required"); return; }
 
     const updates = {
       name: name.trim(),
@@ -64,7 +65,7 @@ export default function EditProfileScreen() {
         void queryClient.invalidateQueries({ queryKey: queryKeys.profiles.live });
         updateCurrentUser(savedUser);
       } catch {
-        Alert.alert("Could not save", "The profile update was not saved to the API. Your local edits were not applied.");
+        showAppAlert("Could not save", "The profile update was not saved to the API. Your local edits were not applied.");
         return;
       }
     } else {
@@ -104,16 +105,16 @@ export default function EditProfileScreen() {
           <Text style={[styles.sectionLabel, { color: colors.foreground }]}>Basic Info</Text>
           <View style={[styles.fieldCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             {[
-              { label: "Name", value: name, setter: setName },
-              { label: "Bio", value: bio, setter: setBio, multiline: true, maxLength: 300 },
-              { label: "Occupation", value: occupation, setter: setOccupation },
-              { label: "Education", value: education, setter: setEducation },
-              { label: "Location", value: location, setter: setLocation },
+              { label: "Name", value: name, setter: setName, testID: "edit-profile-name" },
+              { label: "Bio", value: bio, setter: setBio, multiline: true, maxLength: 300, testID: "edit-profile-bio" },
+              { label: "Occupation", value: occupation, setter: setOccupation, testID: "edit-profile-occupation" },
+              { label: "Education", value: education, setter: setEducation, testID: "edit-profile-education" },
+              { label: "Location", value: location, setter: setLocation, testID: "edit-profile-location" },
             ].map((field, idx, arr) => (
               <View key={field.label}>
                 <View style={styles.field}>
                   <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{field.label}</Text>
-                  <TextInput style={[styles.fieldInput, { color: colors.foreground }, field.multiline && styles.fieldInputMultiline]} value={field.value} onChangeText={field.setter} multiline={field.multiline} maxLength={field.maxLength} placeholderTextColor={colors.mutedForeground} />
+                  <TextInput testID={field.testID} style={[styles.fieldInput, { color: colors.foreground }, field.multiline && styles.fieldInputMultiline]} value={field.value} onChangeText={field.setter} multiline={field.multiline} maxLength={field.maxLength} placeholderTextColor={colors.mutedForeground} />
                   {field.maxLength && <Text style={[styles.charHint, { color: colors.mutedForeground }]}>{field.value.length}/{field.maxLength}</Text>}
                 </View>
                 {idx < arr.length - 1 && <View style={[styles.fieldDivider, { backgroundColor: colors.border }]} />}

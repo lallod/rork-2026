@@ -25,6 +25,7 @@ export default function AppBottomNav({ active = "feed" }: { active?: NavKey }) {
         return (
           <TouchableOpacity
             key={item.key}
+            testID={`bottom-nav-${item.key}`}
             style={styles.navItem}
             activeOpacity={0.75}
             onPress={() => {

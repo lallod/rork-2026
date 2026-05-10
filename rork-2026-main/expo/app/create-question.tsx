@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Stack, router } from "expo-router";
 import { ArrowLeft, Check, ChevronRight, HelpCircle, MapPin, Sparkles } from "lucide-react-native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -10,6 +10,7 @@ import AppBrandBadge from "@/components/AppBrandBadge";
 import { createLiveQuestion } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { showAppAlert } from "@/lib/ui/alerts";
 
 const CATEGORIES = ["Community", "Dating", "Culture", "Services", "Events", "Life"];
 
@@ -27,7 +28,7 @@ export default function CreateQuestionScreen() {
 
   const handleSave = async () => {
     if (title.trim().length < 4 || body.trim().length < 10 || !city.trim()) {
-      Alert.alert("Missing details", "Add a clear title, enough detail and a city.");
+      showAppAlert("Missing details", "Add a clear title, enough detail and a city.");
       return;
     }
 
@@ -47,7 +48,7 @@ export default function CreateQuestionScreen() {
       queryClient.setQueryData(queryKeys.questions.detail(question.id), question);
       router.replace({ pathname: "/question-detail", params: { questionId: question.id } });
     } catch {
-      Alert.alert("Could not publish", "The question was not saved. Check that the API is running and try again.");
+      showAppAlert("Could not publish", "The question was not saved. Check that the API is running and try again.");
     } finally {
       setIsSaving(false);
     }
