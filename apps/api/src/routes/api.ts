@@ -3267,7 +3267,7 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
   if (db) {
     try {
       const [service, author] = await Promise.all([
-        db.service.findUnique({ where: { id: req.params.id }, select: { id: true } }),
+        db.service.findUnique({ where: { id: req.params.id }, select: { id: true, ownerId: true } }),
         db.user.findUnique({ where: { id: authorId }, select: { id: true } })
       ]);
 
@@ -3290,16 +3290,18 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
         include: { author: { include: { profile: true, settings: true } } }
       });
 
-      await db.notification.create({
-        data: {
-          userId: authorId,
-          type: "SERVICE",
-          entityType: "service",
-          entityId: service.id,
-          title: "Service review posted",
-          body: `${body.slice(0, 72)}${body.length > 72 ? "..." : ""}`
-        }
-      });
+      if (service.ownerId !== authorId) {
+        await db.notification.create({
+          data: {
+            userId: service.ownerId,
+            type: "SERVICE",
+            entityType: "service",
+            entityId: service.id,
+            title: "New service review",
+            body: `${body.slice(0, 72)}${body.length > 72 ? "..." : ""}`
+          }
+        });
+      }
 
       const dbReview = dbServiceReviewToShared(review);
       return res.status(201).json({ review: dbReview });
