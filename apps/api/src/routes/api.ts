@@ -1125,25 +1125,35 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
   const tagSuffix = tags.length > 0 ? `\n\n${tags.map((tag) => `#${tag.replace(/^#/, "")}`).join(" ")}` : "";
   const caption = `${req.body?.content ?? "Fresh post"}${tagSuffix}`;
   const requestUserId = normalizeUserId(req.body?.userId);
-  const dbPost = await withDatabase(async (db) => {
-    const authUser = getRequestUser(req);
-    const post = await db.post.create({
-      data: {
-        authorId: authUser?.userId ?? requestUserId,
-        caption,
-        mediaUrl: media[0],
-        mediaType: media[0] ? "image" : "status",
-        city: location[0] || "Oslo",
-        country: location[1] || "Norway",
-        language: "english",
-        status: "PUBLISHED"
-      }
-    });
-    return post;
-  });
+  const authUser = getRequestUser(req);
+  const db = getPrisma();
 
-  if (dbPost) {
-    return res.status(201).json({ postId: dbPost.id });
+  if (db) {
+    const authorId = authUser?.userId ?? requestUserId;
+
+    try {
+      const user = await db.user.findUnique({ where: { id: authorId }, select: { id: true } });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const post = await db.post.create({
+        data: {
+          authorId,
+          caption,
+          mediaUrl: media[0],
+          mediaType: media[0] ? "image" : "status",
+          city: location[0] || "Oslo",
+          country: location[1] || "Norway",
+          language: "english",
+          status: "PUBLISHED"
+        }
+      });
+      return res.status(201).json({ postId: post.id });
+    } catch (error) {
+      console.warn("[database] Legacy post creation failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not create post" });
+    }
   }
 
   const createdPost = mutateDemoStore((store) => {
