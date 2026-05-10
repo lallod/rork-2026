@@ -2918,11 +2918,10 @@ apiRouter.get("/questions/:id/answers", async (req: Request, res: Response) => {
 apiRouter.post("/questions", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const requestUserId = normalizeUserId(req.body?.userId);
+  const authorId = authUser?.userId ?? requestUserId;
   const db = getPrisma();
 
   if (db) {
-    const authorId = authUser?.userId ?? requestUserId;
-
     try {
       const author = await db.user.findUnique({ where: { id: authorId }, select: { id: true } });
       if (!author) {
@@ -2953,7 +2952,7 @@ apiRouter.post("/questions", async (req: Request, res: Response) => {
   const createdQuestion = mutateDemoStore((store) => {
     const item = {
       id: `q-new-${Date.now()}`,
-      authorId: requestUserId,
+      authorId,
       title: req.body?.title ?? "New question",
       body: req.body?.body ?? "Question body",
       category: req.body?.category ?? "Community",
@@ -2973,7 +2972,7 @@ apiRouter.post("/questions", async (req: Request, res: Response) => {
     entityId: createdQuestion.id,
     title: "Question published",
     body: createdQuestion.title,
-    userId: requestUserId
+    userId: authorId
   });
 
   res.status(201).json({
@@ -3587,11 +3586,10 @@ apiRouter.get("/events/:id", async (req: Request, res: Response) => {
 apiRouter.post("/events", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const requestUserId = normalizeUserId(req.body?.userId);
+  const organizerId = authUser?.userId ?? requestUserId;
   const db = getPrisma();
 
   if (db) {
-    const organizerId = authUser?.userId ?? requestUserId;
-
     try {
       const organizer = await db.user.findUnique({ where: { id: organizerId }, select: { id: true } });
       if (!organizer) {
@@ -3624,7 +3622,7 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
   const createdEvent = mutateDemoStore((store) => {
     const item = {
       id: `e-new-${Date.now()}`,
-      organizerId: requestUserId,
+      organizerId,
       title: req.body?.title ?? "New event",
       description: req.body?.description ?? "Event description",
       category: req.body?.category ?? "Community",
@@ -3645,7 +3643,7 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
     entityId: createdEvent.id,
     title: "Event published",
     body: createdEvent.title,
-    userId: requestUserId
+    userId: organizerId
   });
 
   res.status(201).json({

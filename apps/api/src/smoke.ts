@@ -30,6 +30,8 @@ async function main() {
   let feedPostId: string | undefined;
   let messageId: string | undefined;
   let serviceId: string | undefined;
+  let questionId: string | undefined;
+  let createdEventId: string | undefined;
   let authUserId: string | undefined;
   let previousMembership: { plan: string; status: string; renewsAt: Date | null } | null | undefined;
   let previousSettingsCity: string | null | undefined;
@@ -152,6 +154,36 @@ async function main() {
     assert(service.provider.ownerId === login.user.id, "Service provider creation trusted body userId over auth user");
     serviceId = service.provider.id;
 
+    const question = await requestJson<{ data: { id: string; authorId: string } }>("/api/questions", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        userId: "u-body-spoof",
+        title: "Smoke test auth-owned question",
+        body: "Smoke test question body",
+        category: "Community",
+        city: "Oslo"
+      }),
+    });
+    assert(question.data.id, "Create question response is missing id");
+    assert(question.data.authorId === login.user.id, "Question creation trusted body userId over auth user");
+    questionId = question.data.id;
+
+    const createdEvent = await requestJson<{ data: { id: string; organizerId: string } }>("/api/events", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        userId: "u-body-spoof",
+        title: "Smoke test auth-owned event",
+        description: "Smoke test event description",
+        category: "Community",
+        city: "Oslo"
+      }),
+    });
+    assert(createdEvent.data.id, "Create event response is missing id");
+    assert(createdEvent.data.organizerId === login.user.id, "Event creation trusted body userId over auth user");
+    createdEventId = createdEvent.data.id;
+
     const message = await requestJson<{ messageId: string }>("/api/messages", {
       method: "POST",
       headers: authHeaders,
@@ -186,10 +218,12 @@ async function main() {
       postId: post.postId,
       feedPostId: feedPost.data.id,
       serviceId: service.provider.id,
+      questionId: question.data.id,
+      createdEventId: createdEvent.data.id,
       messageId: message.messageId,
     }, null, 2));
   } finally {
-    await cleanupSmokeArtifacts({ postId, feedPostId, messageId, serviceId, authUserId, previousMembership, previousSettingsCity });
+    await cleanupSmokeArtifacts({ postId, feedPostId, messageId, serviceId, questionId, createdEventId, authUserId, previousMembership, previousSettingsCity });
   }
 }
 
@@ -198,6 +232,8 @@ async function cleanupSmokeArtifacts({
   feedPostId,
   messageId,
   serviceId,
+  questionId,
+  createdEventId,
   authUserId,
   previousMembership,
   previousSettingsCity
@@ -206,6 +242,8 @@ async function cleanupSmokeArtifacts({
   feedPostId?: string;
   messageId?: string;
   serviceId?: string;
+  questionId?: string;
+  createdEventId?: string;
   authUserId?: string;
   previousMembership?: { plan: string; status: string; renewsAt: Date | null } | null;
   previousSettingsCity?: string | null;
@@ -262,6 +300,34 @@ async function cleanupSmokeArtifacts({
         ].filter((item): item is NonNullable<typeof item> => Boolean(item))
       }
     });
+    await db.answer.deleteMany({
+      where: {
+        questionId: questionId ?? ""
+      }
+    });
+    await db.question.deleteMany({
+      where: {
+        OR: [
+          questionId ? { id: questionId } : undefined,
+          { title: { contains: "Smoke test" } },
+          { body: { contains: "Smoke test" } }
+        ].filter((item): item is NonNullable<typeof item> => Boolean(item))
+      }
+    });
+    await db.eventAttendee.deleteMany({
+      where: {
+        eventId: createdEventId ?? ""
+      }
+    });
+    await db.event.deleteMany({
+      where: {
+        OR: [
+          createdEventId ? { id: createdEventId } : undefined,
+          { title: { contains: "Smoke test" } },
+          { description: { contains: "Smoke test" } }
+        ].filter((item): item is NonNullable<typeof item> => Boolean(item))
+      }
+    });
     if (authUserId && previousMembership !== undefined) {
       if (previousMembership) {
         await db.membership.upsert({
@@ -305,6 +371,9 @@ async function cleanupSmokeArtifacts({
 
     store.feedPosts = store.feedPosts.filter((post) => post.id !== postId && !isTestText(post.caption));
     store.services = store.services.filter((service) => service.id !== serviceId && !isTestText(service.name) && !isTestText(service.description));
+    store.answers = store.answers.filter((answer) => answer.questionId !== questionId && !isTestText(answer.body));
+    store.questions = store.questions.filter((question) => question.id !== questionId && !isTestText(question.title) && !isTestText(question.body));
+    store.events = store.events.filter((event) => event.id !== createdEventId && !isTestText(event.title) && !isTestText(event.description));
     const smokeMessageTexts = new Set(["Smoke test message", "QA message smoke", "API chat smoke", "API message scan"]);
     store.messages = store.messages.filter((message) => message.id !== messageId && !smokeMessageTexts.has(message.text));
     store.notifications = store.notifications.filter((notification) => !isTestText(notification.title) && !isTestText(notification.body));
