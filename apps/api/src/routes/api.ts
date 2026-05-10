@@ -36,6 +36,18 @@ function formatEventDateLabel(input: unknown) {
   return safeDate.toLocaleDateString("en-GB", { day: "2-digit", month: "long" });
 }
 
+function formatEventTimeLabel(input: unknown) {
+  const date = typeof input === "string" || input instanceof Date
+    ? new Date(input)
+    : null;
+
+  if (!date || Number.isNaN(date.getTime())) {
+    return "7:00 PM";
+  }
+
+  return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
+}
+
 function normalizeUserId(input: unknown) {
   if (typeof input !== "string" || !input.length || input === "self" || input === "me") {
     return "u1";
@@ -454,6 +466,7 @@ function dbEventToShared(event: {
     country: event.country ?? "Norway",
     language: event.language,
     dateLabel: formatEventDateLabel(event.startsAt),
+    timeLabel: formatEventTimeLabel(event.startsAt),
     attendees: event._count?.attendees ?? 0,
     coverImage: event.coverImageUrl ?? "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80",
     status: dbStatusToShared(event.status)
@@ -981,7 +994,7 @@ function getRorkServiceCategories() {
   ];
 }
 
-function toRorkEvent(event: ReturnType<typeof getDemoStore>["events"][number] & { isRsvp?: boolean }) {
+function toRorkEvent(event: ReturnType<typeof getDemoStore>["events"][number] & { isRsvp?: boolean; timeLabel?: string }) {
   const organizer = getDemoStore().profiles.find((profile) => profile.id === event.organizerId);
 
   return {
@@ -991,7 +1004,7 @@ function toRorkEvent(event: ReturnType<typeof getDemoStore>["events"][number] & 
     description: event.description,
     cover: event.coverImage,
     date: event.dateLabel.includes(",") ? event.dateLabel : `${event.dateLabel}, 2026`,
-    time: "7:00 PM",
+    time: event.timeLabel ?? "7:00 PM",
     location: `${event.city} community venue`,
     city: event.city,
     attendees: event.attendees,
@@ -3645,6 +3658,7 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
       country: req.body?.country ?? "Norway",
       language: req.body?.language ?? "english",
       dateLabel: formatEventDateLabel(req.body?.startsAt),
+      timeLabel: formatEventTimeLabel(req.body?.startsAt),
       attendees: 1,
       coverImage: store.events[0]?.coverImage ?? "",
       status: "published" as const

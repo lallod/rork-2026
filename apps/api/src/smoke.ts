@@ -219,7 +219,7 @@ async function main() {
     assert(question.data.authorId === login.user.id, "Question creation trusted body userId over auth user");
     questionId = question.data.id;
 
-    const createdEvent = await requestJson<{ data: { id: string; organizerId: string; dateLabel: string } }>("/api/events", {
+    const createdEvent = await requestJson<{ data: { id: string; organizerId: string; dateLabel: string; timeLabel?: string }; event: { time?: string } }>("/api/events", {
       method: "POST",
       headers: authHeaders,
       body: JSON.stringify({
@@ -228,12 +228,14 @@ async function main() {
         description: "Smoke test event description",
         category: "Community",
         city: "Oslo",
-        startsAt: "2026-06-14T19:00:00.000Z"
+        startsAt: "2026-06-14T21:00:00"
       }),
     });
     assert(createdEvent.data.id, "Create event response is missing id");
     assert(createdEvent.data.organizerId === login.user.id, "Event creation trusted body userId over auth user");
     assert(createdEvent.data.dateLabel !== "Coming soon", "Event creation returned placeholder date label");
+    assert(createdEvent.data.timeLabel === "9:00 PM", "Event creation did not preserve the startsAt time label");
+    assert(createdEvent.event.time === "9:00 PM", "Rork event response did not preserve the startsAt time");
     createdEventId = createdEvent.data.id;
 
     const message = await requestJson<{ messageId: string }>("/api/messages", {

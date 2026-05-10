@@ -5,7 +5,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
-import { Send, Mic, ImagePlus, Smile, Phone, Video, MoreVertical, Shield, Languages, CheckCheck, Check, Sparkles, Gift, MapPin, PhoneOff, UserRound, Flag, Ban } from "lucide-react-native";
+import { Send, Mic, MicOff, ImagePlus, Smile, Phone, Video, VideoOff, MoreVertical, Shield, Languages, CheckCheck, Check, Sparkles, Gift, MapPin, PhoneOff, UserRound, Flag, Ban } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockChatMessages, ChatMessage } from "@/mocks/chatMessages";
 import { useAppData } from "@/contexts/AppDataContext";
@@ -112,6 +112,8 @@ export default function ChatScreen() {
   const [chatNotice, setChatNotice] = useState<string | null>(null);
   const [showTranslations, setShowTranslations] = useState(false);
   const [activeCall, setActiveCall] = useState<"voice" | "video" | null>(null);
+  const [isMicMuted, setIsMicMuted] = useState(false);
+  const [isCameraOff, setIsCameraOff] = useState(false);
   const [showChatActions, setShowChatActions] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
   const [isTyping] = useState(true);
@@ -153,6 +155,18 @@ export default function ChatScreen() {
     onError: () => showChatNotice("Could not sync block setting"),
   });
   const messages = dataSourceMode === "live" && liveMessagesQuery.data ? liveMessagesQuery.data.map((message) => mapLiveMessageToChat(message, liveCurrentUserId)) : localMessages;
+
+  const startCall = useCallback((type: "voice" | "video") => {
+    setIsMicMuted(false);
+    setIsCameraOff(false);
+    setActiveCall(type);
+  }, []);
+
+  const endCall = useCallback(() => {
+    setActiveCall(null);
+    setIsMicMuted(false);
+    setIsCameraOff(false);
+  }, []);
 
   useEffect(() => {
     if (!resolvedUserId || !preferencesQuery.data) {
@@ -272,10 +286,10 @@ export default function ChatScreen() {
         ),
         headerRight: () => (
           <View style={styles.headerActions}>
-            <TouchableOpacity testID="chat-start-voice-call" style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Start voice call" onPress={() => setActiveCall("voice")}>
+            <TouchableOpacity testID="chat-start-voice-call" style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Start voice call" onPress={() => startCall("voice")}>
               <Phone size={17} color={colors.primary} />
             </TouchableOpacity>
-            <TouchableOpacity testID="chat-start-video-call" style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Start video call" onPress={() => setActiveCall("video")}>
+            <TouchableOpacity testID="chat-start-video-call" style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Start video call" onPress={() => startCall("video")}>
               <Video size={17} color={colors.primary} />
             </TouchableOpacity>
             <TouchableOpacity testID="chat-open-actions" style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Open chat options" onPress={() => setShowChatActions((value) => !value)}>
@@ -334,18 +348,48 @@ export default function ChatScreen() {
           </View>
           <Text style={[styles.callName, { color: colors.foreground }]}>{displayName}</Text>
           <Text style={[styles.callStatus, { color: colors.mutedForeground }]}>
-            {activeCall === "video" ? "Video call connecting..." : "Voice call connecting..."}
+            {activeCall === "video"
+              ? isCameraOff
+                ? "Video call connecting with camera off"
+                : "Video call connecting..."
+              : isMicMuted
+                ? "Voice call connecting while muted"
+                : "Voice call connecting..."}
           </Text>
           <View style={styles.callControls}>
-            <TouchableOpacity testID="chat-call-toggle-mic" style={[styles.callControlButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => showChatNotice("Microphone toggled")}>
-              <Mic size={20} color={colors.primary} />
+            <TouchableOpacity
+              testID="chat-call-toggle-mic"
+              style={[styles.callControlButton, { backgroundColor: isMicMuted ? colors.destructive : colors.secondary }]}
+              activeOpacity={0.75}
+              accessibilityLabel={isMicMuted ? "Unmute microphone" : "Mute microphone"}
+              onPress={() => {
+                setIsMicMuted((value) => {
+                  const nextValue = !value;
+                  showChatNotice(nextValue ? "Microphone muted" : "Microphone on");
+                  return nextValue;
+                });
+              }}
+            >
+              {isMicMuted ? <MicOff size={20} color={colors.primaryButtonText} /> : <Mic size={20} color={colors.primary} />}
             </TouchableOpacity>
             {activeCall === "video" ? (
-              <TouchableOpacity testID="chat-call-toggle-camera" style={[styles.callControlButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => showChatNotice("Camera toggled")}>
-                <Video size={20} color={colors.primary} />
+              <TouchableOpacity
+                testID="chat-call-toggle-camera"
+                style={[styles.callControlButton, { backgroundColor: isCameraOff ? colors.destructive : colors.secondary }]}
+                activeOpacity={0.75}
+                accessibilityLabel={isCameraOff ? "Turn camera on" : "Turn camera off"}
+                onPress={() => {
+                  setIsCameraOff((value) => {
+                    const nextValue = !value;
+                    showChatNotice(nextValue ? "Camera off" : "Camera on");
+                    return nextValue;
+                  });
+                }}
+              >
+                {isCameraOff ? <VideoOff size={20} color={colors.primaryButtonText} /> : <Video size={20} color={colors.primary} />}
               </TouchableOpacity>
             ) : null}
-            <TouchableOpacity testID="chat-end-call" style={[styles.callEndButton, { backgroundColor: colors.destructive }]} activeOpacity={0.75} accessibilityLabel="End call" onPress={() => setActiveCall(null)}>
+            <TouchableOpacity testID="chat-end-call" style={[styles.callEndButton, { backgroundColor: colors.destructive }]} activeOpacity={0.75} accessibilityLabel="End call" onPress={endCall}>
               <PhoneOff size={22} color={colors.primaryButtonText} />
             </TouchableOpacity>
           </View>
