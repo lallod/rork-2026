@@ -358,6 +358,23 @@ function demoEntityExists(entityType: string, entityId: string) {
   return false;
 }
 
+function normalizeReportEntityType(input: unknown) {
+  const entityType = String(input ?? "post").toLowerCase();
+  if (entityType === "person") return "profile";
+  if (entityType === "post" || entityType === "question" || entityType === "service" || entityType === "event" || entityType === "profile") {
+    return entityType;
+  }
+  return null;
+}
+
+function demoReportTargetExists(entityType: string, entityId: string) {
+  if (entityType === "profile") {
+    const lookupIds = [entityId, normalizeParticipantId(entityId), entityId.replace(/^u/, "")];
+    return getDemoStore().profiles.some((item) => lookupIds.includes(item.id) || lookupIds.includes(item.id.replace(/^u/, "")));
+  }
+  return demoEntityExists(entityType, entityId);
+}
+
 function createNotification(
   input: Omit<ReturnType<typeof getDemoStore>["notifications"][number], "id" | "createdAt" | "read" | "userId"> & { userId?: string }
 ) {
@@ -2592,30 +2609,71 @@ apiRouter.post("/notifications/read", async (req: Request, res: Response) => {
 apiRouter.post("/reports", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const reporterId = normalizeUserId(req.body?.reporterId);
-  const dbReport = await withDatabase(async (db) => {
-    const report = await db.report.create({
-      data: {
-        reporterId: authUser?.userId ?? reporterId,
-        entityType: req.body?.entityType ?? "post",
-        entityId: req.body?.entityId ?? "p1",
-        reason: req.body?.reason ?? "unsafe-content",
-        status: "open"
-      }
-    });
-    return report;
-  });
+  const requestReporterId = authUser?.userId ?? reporterId;
+  const entityType = normalizeReportEntityType(req.body?.entityType);
+  const entityId = String(req.body?.entityId ?? "").trim();
+  const reason = String(req.body?.reason ?? "unsafe-content").trim();
 
-  if (dbReport) {
-    return res.status(201).json({ data: dbReport });
+  if (!entityType) {
+    return res.status(400).json({ message: "Unsupported report target type" });
   }
 
+  if (!entityId) {
+    return res.status(400).json({ message: "Report target is required" });
+  }
+
+  const db = getPrisma();
+  if (db) {
+    try {
+      const reporter = await db.user.findUnique({ where: { id: requestReporterId }, select: { id: true } });
+      if (!reporter) {
+        return res.status(404).json({ message: "Reporter not found" });
+      }
+
+      const normalizedEntityId = entityType === "profile" ? normalizeParticipantId(entityId) : entityId;
+      const targetExists = entityType === "post"
+        ? await db.post.count({ where: { id: normalizedEntityId } })
+        : entityType === "question"
+          ? await db.question.count({ where: { id: normalizedEntityId } })
+          : entityType === "service"
+            ? await db.service.count({ where: { id: normalizedEntityId } })
+            : entityType === "event"
+              ? await db.event.count({ where: { id: normalizedEntityId } })
+              : await db.user.count({ where: { id: normalizedEntityId } });
+
+      if (!targetExists) {
+        return res.status(404).json({ message: "Report target not found" });
+      }
+
+      const report = await db.report.create({
+        data: {
+          reporterId: requestReporterId,
+          entityType,
+          entityId: normalizedEntityId,
+          reason,
+          status: "open"
+        }
+      });
+
+      return res.status(201).json({ data: report });
+    } catch (error) {
+      console.warn("[database] Report create failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not create report" });
+    }
+  }
+
+  if (!demoReportTargetExists(entityType, entityId)) {
+    return res.status(404).json({ message: "Report target not found" });
+  }
+
+  const reportEntityType = entityType as "post" | "question" | "service" | "event" | "profile";
   const createdReport = mutateDemoStore((store) => {
     const item = {
       id: `r-new-${Date.now()}`,
       reporterId,
-      entityType: req.body?.entityType ?? "post",
-      entityId: req.body?.entityId ?? "p1",
-      reason: req.body?.reason ?? "unsafe-content",
+      entityType: reportEntityType,
+      entityId: entityType === "profile" ? normalizeParticipantId(entityId) : entityId,
+      reason,
       status: "open" as const
     };
     store.reports.unshift(item);
