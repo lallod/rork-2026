@@ -16,6 +16,9 @@ export const queryKeys = {
   feed: {
     comments: (postId: string) => ["feed-comments", "live", postId] as const,
   },
+  messages: {
+    thread: (recipientId: string) => ["messages", "live", recipientId] as const,
+  },
   membership: {
     current: ["membership", "live"] as const,
   },

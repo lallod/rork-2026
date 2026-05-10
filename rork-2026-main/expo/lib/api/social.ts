@@ -13,6 +13,18 @@ export interface SendMessagePayload {
   recipientId: string;
   text: string;
   sharedServiceId?: string;
+  senderId?: string;
+}
+
+export interface LiveMessage {
+  id: string;
+  senderId: string;
+  recipientId: string;
+  text: string;
+  sharedServiceId?: string;
+  createdAt: string;
+  read: boolean;
+  type: "text" | "voice" | "image" | "gif";
 }
 
 export interface LivePostComment {
@@ -35,6 +47,11 @@ interface CreatePostResponse {
 
 interface SendMessageResponse {
   messageId: string;
+  data?: LiveMessage;
+}
+
+interface MessagesResponse {
+  data: LiveMessage[];
 }
 
 interface PostCommentsResponse {
@@ -71,13 +88,31 @@ export async function createLivePost(payload: CreatePostPayload): Promise<string
   return response.postId;
 }
 
-export async function sendLiveMessage(payload: SendMessagePayload): Promise<string> {
+export async function sendLiveMessage(payload: SendMessagePayload): Promise<LiveMessage> {
   const response = await apiClient.post<SendMessageResponse>("/api/messages", payload);
   if (!response.messageId) {
     throw new Error("Invalid send message payload");
   }
 
-  return response.messageId;
+  return response.data ?? {
+    id: response.messageId,
+    senderId: payload.senderId ?? "u1",
+    recipientId: payload.recipientId,
+    text: payload.text,
+    sharedServiceId: payload.sharedServiceId,
+    createdAt: new Date().toISOString(),
+    read: false,
+    type: "text",
+  };
+}
+
+export async function fetchLiveMessages(recipientId: string, userId = "u1"): Promise<LiveMessage[]> {
+  const response = await apiClient.get<MessagesResponse>(`/api/messages/${encodeURIComponent(recipientId)}?userId=${encodeURIComponent(userId)}`);
+  if (!Array.isArray(response.data)) {
+    throw new Error("Invalid messages payload");
+  }
+
+  return response.data;
 }
 
 export async function fetchLivePostComments(postId: string): Promise<LivePostComment[]> {

@@ -2,6 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
   View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ScrollView,
 } from "react-native";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { Send, Mic, ImagePlus, Smile, Phone, Video, MoreVertical, Shield, Languages, CheckCheck, Check, Sparkles, Gift, MapPin } from "lucide-react-native";
@@ -9,10 +10,12 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { mockChatMessages, ChatMessage } from "@/mocks/chatMessages";
 import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
-import { sendLiveMessage } from "@/lib/api/social";
+import { fetchLiveMessages, sendLiveMessage, type LiveMessage } from "@/lib/api/social";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 const QUICK_REPLIES = ["Hey! How are you? \u{1F60A}", "What are your plans this weekend?", "Tell me about yourself!", "That's awesome! \u{1F525}", "Would love to chat more!"];
 const SHARED_INTERESTS = ["Photography", "Kurdish Music", "Travel"];
+const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
 function QuickReplySuggestions({ onSelect }: { onSelect: (text: string) => void }) {
   const { colors } = useTheme();
@@ -40,7 +43,7 @@ function TypingIndicator() {
   const dot3 = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    const animate = (dot: Animated.Value, delay: number) => Animated.loop(Animated.sequence([Animated.delay(delay), Animated.timing(dot, { toValue: 1, duration: 300, useNativeDriver: true }), Animated.timing(dot, { toValue: 0, duration: 300, useNativeDriver: true }), Animated.delay(600 - delay)]));
+    const animate = (dot: Animated.Value, delay: number) => Animated.loop(Animated.sequence([Animated.delay(delay), Animated.timing(dot, { toValue: 1, duration: 300, useNativeDriver: USE_NATIVE_DRIVER }), Animated.timing(dot, { toValue: 0, duration: 300, useNativeDriver: USE_NATIVE_DRIVER }), Animated.delay(600 - delay)]));
     const a1 = animate(dot1, 0); const a2 = animate(dot2, 200); const a3 = animate(dot3, 400);
     a1.start(); a2.start(); a3.start();
     return () => { a1.stop(); a2.stop(); a3.stop(); };
@@ -97,7 +100,7 @@ function SharedServiceBanner({ name, image }: { name: string; image?: string }) 
 
 export default function ChatScreen() {
   const { userId, userName, sharedServiceId, sharedServiceName, sharedServiceImage, draftMessage } = useLocalSearchParams<{ userId: string; userName: string; sharedServiceId?: string; sharedServiceName?: string; sharedServiceImage?: string; draftMessage?: string }>();
-  const [messages] = useState<ChatMessage[]>(mockChatMessages);
+  const [localMessages, setLocalMessages] = useState<ChatMessage[]>(mockChatMessages);
   const initialDraft = Array.isArray(draftMessage) ? draftMessage[0] : draftMessage;
   const sharedName = Array.isArray(sharedServiceName) ? sharedServiceName[0] : sharedServiceName;
   const sharedId = Array.isArray(sharedServiceId) ? sharedServiceId[0] : sharedServiceId;
@@ -110,6 +113,7 @@ export default function ChatScreen() {
   const { colors } = useTheme();
   const { getUserById } = useAppData();
   const { dataSourceMode } = useAppAccess();
+  const queryClient = useQueryClient();
 
   const resolvedUserId = Array.isArray(userId) ? userId[0] : userId;
   const resolvedUserName = Array.isArray(userName) ? userName[0] : userName;
@@ -117,6 +121,12 @@ export default function ChatScreen() {
   const displayName = resolvedUserName ?? profile?.name ?? "Chat";
   const avatarUri = profile?.avatar ?? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face";
   const isOnline = profile?.online ?? false;
+  const liveMessagesQuery = useQuery({
+    queryKey: queryKeys.messages.thread(resolvedUserId ?? "unknown"),
+    queryFn: () => fetchLiveMessages(resolvedUserId ?? "unknown", "u1"),
+    enabled: dataSourceMode === "live" && Boolean(resolvedUserId),
+  });
+  const messages = dataSourceMode === "live" && liveMessagesQuery.data ? liveMessagesQuery.data.map(mapLiveMessageToChat) : localMessages;
 
   const showChatNotice = useCallback((message: string) => {
     setChatNotice(message);
@@ -125,25 +135,38 @@ export default function ChatScreen() {
 
   const handleSend = useCallback(async () => {
     if (!inputText.trim()) return;
+    const draftText = inputText.trim();
     Animated.sequence([
-      Animated.timing(sendScale, { toValue: 0.8, duration: 60, useNativeDriver: true }),
-      Animated.timing(sendScale, { toValue: 1, duration: 60, useNativeDriver: true }),
+      Animated.timing(sendScale, { toValue: 0.8, duration: 60, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.timing(sendScale, { toValue: 1, duration: 60, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start();
     if (dataSourceMode === "live") {
       try {
-        await sendLiveMessage({
+        const sentMessage = await sendLiveMessage({
           recipientId: resolvedUserId ?? "unknown",
-          text: inputText.trim(),
+          text: draftText,
           sharedServiceId: sharedId,
+          senderId: "u1",
         });
+        queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(resolvedUserId ?? "unknown"), (previous = []) => [...previous, sentMessage]);
       } catch {
         showChatNotice("Live message failed. Draft is still here.");
         return;
       }
+    } else {
+      setLocalMessages((previous) => [...previous, createLocalMessage(draftText)]);
     }
 
     setInputText("");
-  }, [dataSourceMode, inputText, resolvedUserId, sendScale, sharedId, showChatNotice]);
+    setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
+  }, [dataSourceMode, inputText, queryClient, resolvedUserId, sendScale, sharedId, showChatNotice]);
+
+  const handleDraftAttachment = useCallback((type: "image" | "voice") => {
+    const text = type === "image" ? "Shared an image" : "Voice message";
+    setLocalMessages((previous) => [...previous, createLocalMessage(text, type)]);
+    showChatNotice(type === "image" ? "Image attached to conversation" : "Voice message added");
+    setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
+  }, [showChatNotice]);
 
   const renderMessage = useCallback(({ item, index }: { item: ChatMessage; index: number }) => {
     const isMe = item.senderId === "me";
@@ -249,7 +272,7 @@ export default function ChatScreen() {
 
         <View style={[styles.composerContainer, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
           <View style={styles.composerRow}>
-            <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6} accessibilityLabel="Attach image" onPress={() => showChatNotice("Image attachment added to draft")}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
+            <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6} accessibilityLabel="Attach image" onPress={() => handleDraftAttachment("image")}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
             <TouchableOpacity style={styles.composerIcon} activeOpacity={0.6} accessibilityLabel="Insert gift message" onPress={() => setInputText((text: string) => text || "I found something you might like.")}><Gift size={19} color={colors.warning} /></TouchableOpacity>
             <View style={[styles.inputWrapper, { backgroundColor: colors.card }]}>
               <TextInput style={[styles.textInput, { color: colors.foreground }]} placeholder="Type a message..." placeholderTextColor={colors.mutedForeground} value={inputText} onChangeText={setInputText} multiline maxLength={2000} />
@@ -257,12 +280,12 @@ export default function ChatScreen() {
             </View>
             {inputText.trim() ? (
               <Animated.View style={{ transform: [{ scale: sendScale }] }}>
-                <TouchableOpacity style={[styles.sendButton, { backgroundColor: colors.primary }]} onPress={handleSend} activeOpacity={0.7}>
+                <TouchableOpacity style={[styles.sendButton, { backgroundColor: colors.primary }]} onPress={handleSend} activeOpacity={0.7} accessibilityLabel="Send message">
                   <Send size={17} color={colors.primaryButtonText} />
                 </TouchableOpacity>
               </Animated.View>
             ) : (
-              <TouchableOpacity style={[styles.micButton, { backgroundColor: colors.card }]} activeOpacity={0.7} accessibilityLabel="Record voice message" onPress={() => showChatNotice("Voice message preview started")}>
+              <TouchableOpacity style={[styles.micButton, { backgroundColor: colors.card }]} activeOpacity={0.7} accessibilityLabel="Record voice message" onPress={() => handleDraftAttachment("voice")}>
                 <Mic size={19} color={colors.primary} />
               </TouchableOpacity>
             )}
@@ -346,3 +369,34 @@ const styles = StyleSheet.create({
   sendButton: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
   micButton: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
 });
+
+function formatMessageTime(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+
+  return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+function mapLiveMessageToChat(message: LiveMessage): ChatMessage {
+  return {
+    id: message.id,
+    senderId: message.senderId === "u1" ? "me" : message.senderId.replace(/^u/, ""),
+    text: message.text,
+    timestamp: formatMessageTime(message.createdAt),
+    read: message.read,
+    type: message.type,
+  };
+}
+
+function createLocalMessage(text: string, type: ChatMessage["type"] = "text"): ChatMessage {
+  return {
+    id: `local-${Date.now()}`,
+    senderId: "me",
+    text,
+    timestamp: formatMessageTime(new Date().toISOString()),
+    read: false,
+    type,
+  };
+}

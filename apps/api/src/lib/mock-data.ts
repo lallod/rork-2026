@@ -1,9 +1,10 @@
-import type { Answer, Event, FeedPost, Membership, NotificationItem, PostComment, Profile, Question, Report, SavedItem, Service, ServiceReview } from "@kurdconnect/shared";
+import type { Answer, Event, FeedPost, Membership, Message, NotificationItem, PostComment, Profile, Question, Report, SavedItem, Service, ServiceReview } from "@kurdconnect/shared";
 
 export type DemoStore = {
   profiles: Profile[];
   feedPosts: FeedPost[];
   postComments: PostComment[];
+  messages: Message[];
   questions: Question[];
   answers: Answer[];
   services: Service[];
@@ -115,6 +116,27 @@ export const initialPostComments: PostComment[] = [
     likes: 7,
     createdAt: "2026-03-30T10:00:00.000Z",
     status: "published"
+  }
+];
+
+export const initialMessages: Message[] = [
+  {
+    id: "msg-live-1",
+    senderId: "u4",
+    recipientId: "u1",
+    text: "Hey! I saw you like architecture too.",
+    createdAt: "2026-03-31T10:24:00.000Z",
+    read: true,
+    type: "text"
+  },
+  {
+    id: "msg-live-2",
+    senderId: "u1",
+    recipientId: "u4",
+    text: "Yes, the blend of Kurdish patterns and modern materials is beautiful.",
+    createdAt: "2026-03-31T10:26:00.000Z",
+    read: true,
+    type: "text"
   }
 ];
 
@@ -315,6 +337,7 @@ export const initialDemoStore: DemoStore = {
   profiles: initialProfiles,
   feedPosts: initialFeedPosts,
   postComments: initialPostComments,
+  messages: initialMessages,
   questions: initialQuestions,
   answers: initialAnswers,
   services: initialServices,

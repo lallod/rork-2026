@@ -72,6 +72,17 @@ declare module "@kurdconnect/shared" {
     status: ContentStatus;
   }
 
+  export interface Message {
+    id: string;
+    senderId: string;
+    recipientId: string;
+    text: string;
+    sharedServiceId?: string;
+    createdAt: string;
+    read: boolean;
+    type: "text" | "voice" | "image" | "gif";
+  }
+
   export interface Question {
     id: string;
     authorId: string;

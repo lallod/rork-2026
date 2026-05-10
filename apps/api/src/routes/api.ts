@@ -1015,16 +1015,46 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/messages", (req: Request, res: Response) => {
-  const messageId = `m-new-${Date.now()}`;
+  const senderId = normalizeUserId(req.body?.senderId);
+  const recipientId = typeof req.body?.recipientId === "string" && req.body.recipientId.length ? req.body.recipientId : "unknown";
+  const message = mutateDemoStore((store) => {
+    const item = {
+      id: `m-new-${Date.now()}`,
+      senderId,
+      recipientId,
+      text: req.body?.text ?? "New message",
+      sharedServiceId: typeof req.body?.sharedServiceId === "string" ? req.body.sharedServiceId : undefined,
+      createdAt: nowIso(),
+      read: false,
+      type: "text" as const
+    };
+    store.messages.push(item);
+    return item;
+  });
   createNotification({
     type: "connect",
     entityType: req.body?.sharedServiceId ? "service" : "profile",
     entityId: req.body?.sharedServiceId ?? req.body?.recipientId,
     title: "Message sent",
     body: req.body?.text ?? "New message",
-    userId: "u1"
+    userId: senderId
   });
-  res.status(201).json({ messageId });
+  res.status(201).json({ messageId: message.id, data: message });
+});
+
+apiRouter.get("/messages/:recipientId", (req: Request, res: Response) => {
+  const userId = normalizeUserId(req.query.userId);
+  const recipientId = req.params.recipientId;
+  const normalizedRecipientId = recipientId.startsWith("u") ? recipientId : `u${recipientId}`;
+  const messages = getDemoStore().messages
+    .filter((item) => {
+      const sender = item.senderId === recipientId || item.senderId === normalizedRecipientId || item.senderId === userId;
+      const recipient = item.recipientId === recipientId || item.recipientId === normalizedRecipientId || item.recipientId === userId;
+      return sender && recipient;
+    })
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+
+  res.json({ data: messages });
 });
 
 apiRouter.get("/home", (req: Request, res: Response) => {
