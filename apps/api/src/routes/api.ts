@@ -132,6 +132,32 @@ function dbPostToShared(post: {
   } as ReturnType<typeof getDemoStore>["feedPosts"][number];
 }
 
+function dbPostToFeedMetric(post: {
+  id: string;
+  authorId: string;
+  caption: string;
+  mediaUrl?: string | null;
+  mediaType?: string | null;
+  city?: string | null;
+  country?: string | null;
+  language: string;
+  createdAt: Date;
+}) {
+  return {
+    id: post.id,
+    authorId: post.authorId,
+    caption: post.caption,
+    mediaUrl: post.mediaUrl ?? undefined,
+    likes: 0,
+    comments: getDemoStore().postComments.filter((item) => item.postId === post.id).length,
+    createdAt: post.createdAt.toISOString(),
+    type: post.mediaType === "video" ? "video" as const : post.mediaType === "image" ? "image" as const : "status" as const,
+    city: post.city ?? "Oslo",
+    country: post.country ?? "Norway",
+    language: post.language
+  } as ReturnType<typeof getDemoStore>["feedPosts"][number];
+}
+
 function dbServiceToShared(service: {
   id: string;
   ownerId: string;
@@ -1573,8 +1599,17 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
   });
 });
 
-apiRouter.post("/feed/:id/comments", (req: Request, res: Response) => {
+apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
   const authorId = normalizeUserId(req.body?.userId);
+  const dbPost = await withDatabase(async (db) => {
+    return db.post.findUnique({ where: { id: req.params.id } });
+  });
+  const demoPost = getDemoStore().feedPosts.find((item) => item.id === req.params.id);
+
+  if (!dbPost && !demoPost) {
+    return res.status(404).json({ message: "Post not found" });
+  }
+
   const createdComment = mutateDemoStore((store) => {
     const item = {
       id: `pc-new-${Date.now()}`,
@@ -1586,7 +1621,11 @@ apiRouter.post("/feed/:id/comments", (req: Request, res: Response) => {
       status: "published" as const
     };
     store.postComments.unshift(item);
-    const post = store.feedPosts.find((existing) => existing.id === req.params.id);
+    let post = store.feedPosts.find((existing) => existing.id === req.params.id);
+    if (!post && dbPost) {
+      post = dbPostToFeedMetric(dbPost);
+      store.feedPosts.unshift(post);
+    }
     if (post) {
       post.comments += 1;
     }
@@ -1609,15 +1648,25 @@ apiRouter.post("/feed/:id/comments", (req: Request, res: Response) => {
   });
 });
 
-apiRouter.post("/feed/:id/like", (req: Request, res: Response) => {
+apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
   const liked = req.body?.liked !== false;
+  const dbPost = await withDatabase(async (db) => {
+    return db.post.findUnique({ where: { id: req.params.id } });
+  });
   const post = mutateDemoStore((store) => {
-    const item = store.feedPosts.find((existing) => existing.id === req.params.id);
+    let item = store.feedPosts.find((existing) => existing.id === req.params.id);
+    if (!item && dbPost) {
+      item = dbPostToFeedMetric(dbPost);
+      store.feedPosts.unshift(item);
+    }
     if (item) {
       item.likes = liked ? item.likes + 1 : Math.max(0, item.likes - 1);
     }
     return item;
   });
+  if (!post) {
+    return res.status(404).json({ message: "Post not found" });
+  }
   if (post && liked) {
     createNotification({
       type: "like",
