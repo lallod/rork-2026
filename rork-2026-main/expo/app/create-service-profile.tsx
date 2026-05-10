@@ -82,7 +82,7 @@ export default function CreateServiceProfileScreen() {
       const provider = await createLiveServiceProfile(payload);
       queryClient.setQueryData(queryKeys.services.provider(provider.id), provider);
       void queryClient.invalidateQueries({ queryKey: queryKeys.services.providers });
-      Alert.alert("Service profile created", "Your live service profile has been saved.", [{ text: "OK", onPress: () => router.replace({ pathname: "/service-profile", params: { providerId: provider.id } }) }]);
+      router.replace({ pathname: "/service-profile", params: { providerId: provider.id } });
     } catch {
       Alert.alert("Could not save", "The service profile was not saved. Check that the API is running and try again.");
     } finally {

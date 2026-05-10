@@ -128,7 +128,7 @@ export default function CreatePostScreen() {
       queryClient.setQueryData<Post[]>(queryKeys.feed.localDrafts, (previous = []) => [localPost, ...previous]);
     }
 
-    Alert.alert("Posted!", "Your post has been shared.", [{ text: "OK", onPress: () => router.back() }]);
+    router.replace("/");
   }, [content, currentUser.avatar, currentUser.id, currentUser.name, currentUser.premium, currentUser.verified, dataSourceMode, liveCurrentUserId, mediaAttachments, queryClient, selectedLocation, selectedMood, selectedTags, visibility]);
 
   const charCount = content.length;
@@ -141,7 +141,7 @@ export default function CreatePostScreen() {
       <Stack.Screen options={{
         title: "Create Post", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
         headerRight: () => (
-          <TouchableOpacity style={[styles.postButton, { backgroundColor: colors.primary }, !content.trim() && { backgroundColor: colors.border }]} onPress={handlePost} activeOpacity={0.7} disabled={!content.trim()}>
+          <TouchableOpacity testID="create-post-submit" accessibilityLabel="Publish post" style={[styles.postButton, { backgroundColor: colors.primary }, !content.trim() && { backgroundColor: colors.border }]} onPress={handlePost} activeOpacity={0.7} disabled={!content.trim()}>
             <Text style={[styles.postButtonText, { color: colors.primaryButtonText }, !content.trim() && { color: colors.mutedForeground }]}>Post</Text>
           </TouchableOpacity>
         ),

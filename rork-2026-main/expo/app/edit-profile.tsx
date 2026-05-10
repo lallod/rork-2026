@@ -71,14 +71,14 @@ export default function EditProfileScreen() {
       updateCurrentUser(updates);
     }
 
-    Alert.alert("Saved", "Your profile has been updated.", [{ text: "OK", onPress: () => router.back() }]);
+    router.replace("/profile");
   }, [name, bio, occupation, education, location, interests, photos, currentUser.avatar, dataSourceMode, queryClient, updateCurrentUser]);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{
         title: "Edit Profile", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
-        headerRight: () => (<TouchableOpacity style={[styles.saveBtn, { backgroundColor: colors.primary }]} onPress={handleSave} activeOpacity={0.7}><Text style={[styles.saveBtnText, { color: colors.primaryButtonText }]}>Save</Text></TouchableOpacity>),
+        headerRight: () => (<TouchableOpacity style={[styles.saveBtn, { backgroundColor: colors.primary }]} onPress={handleSave} activeOpacity={0.7} testID="edit-profile-save" accessibilityLabel="Save profile"><Text style={[styles.saveBtnText, { color: colors.primaryButtonText }]}>Save</Text></TouchableOpacity>),
       }} />
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.brandRow}>

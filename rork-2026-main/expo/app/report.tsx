@@ -12,6 +12,7 @@ import { toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
 
 const REASONS = ["Harassment", "Fake profile", "Spam", "Unsafe behavior", "Hate speech", "Other"];
+const VALID_TARGET_TYPES = new Set(["post", "question", "service", "event", "profile"]);
 
 export default function ReportScreen() {
   const params = useLocalSearchParams<{ targetType?: string | string[]; targetId?: string | string[] }>();
@@ -27,8 +28,13 @@ export default function ReportScreen() {
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const hasValidTarget = Boolean(targetId && targetType && VALID_TARGET_TYPES.has(targetType));
 
   const handleSubmit = async () => {
+    if (!hasValidTarget || !targetType || !targetId) {
+      setSubmitError("Missing report target. Open report from a profile, post, service or event.");
+      return;
+    }
     const reportReason = details.trim() ? `${reason}: ${details.trim()}` : reason;
 
     setSubmitError(null);
@@ -36,8 +42,8 @@ export default function ReportScreen() {
     setIsSubmitting(true);
     try {
       await createLiveReport({
-        entityType: targetType ?? "content",
-        entityId: targetId ?? "unknown",
+        entityType: targetType,
+        entityId: targetId,
         reason: reportReason,
         reporterId: liveCurrentUserId,
       });
@@ -60,7 +66,7 @@ export default function ReportScreen() {
           <ShieldAlert size={28} color={colors.destructive} />
           <Text style={[styles.title, { color: colors.foreground }]}>Report {targetType ?? "content"}</Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-            {dataSourceMode === "live" ? "Reports sync to moderation for admin review." : "Reports are saved to the API moderation queue."}
+            {hasValidTarget ? (dataSourceMode === "live" ? "Reports sync to moderation for admin review." : "Reports are saved to the API moderation queue.") : "Open this screen from the content or profile you want moderators to review."}
           </Text>
         </View>
 
@@ -95,7 +101,7 @@ export default function ReportScreen() {
               textAlignVertical="top"
             />
             {submitError ? <Text style={[styles.errorText, { color: colors.destructive }]}>{submitError}</Text> : null}
-            <TouchableOpacity style={[styles.primaryButton, { backgroundColor: isSubmitting ? colors.border : colors.destructive }]} activeOpacity={0.75} onPress={handleSubmit} disabled={isSubmitting}>
+            <TouchableOpacity testID="report-submit" accessibilityLabel="Submit report" style={[styles.primaryButton, { backgroundColor: isSubmitting || !hasValidTarget ? colors.border : colors.destructive }]} activeOpacity={0.75} onPress={handleSubmit} disabled={isSubmitting}>
               <Flag size={16} color="#FFFFFF" />
               <Text style={styles.primaryText}>{isSubmitting ? "Submitting..." : "Submit report"}</Text>
             </TouchableOpacity>

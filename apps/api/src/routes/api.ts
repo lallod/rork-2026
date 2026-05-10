@@ -25,11 +25,11 @@ function formatRelativeShort(value: string) {
 }
 
 function normalizeUserId(input: unknown) {
-  if (typeof input !== "string" || !input.length || input === "self") {
+  if (typeof input !== "string" || !input.length || input === "self" || input === "me") {
     return "u1";
   }
 
-  return input;
+  return /^\d+$/.test(input) ? `u${input}` : input;
 }
 
 function normalizeParticipantId(input: string) {
@@ -3027,11 +3027,12 @@ apiRouter.get("/reports", async (_req: Request, res: Response) => {
 
 apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
   const db = getPrisma();
+  const requestedUserId = normalizeUserId(req.params.id);
 
   if (db) {
     try {
       const existing = await db.user.findFirst({
-        where: { OR: [{ id: req.params.id }, { id: `u${req.params.id}` }] },
+        where: { OR: [{ id: requestedUserId }, { id: req.params.id }, { id: `u${req.params.id}` }] },
         include: { profile: true, settings: true }
       });
 
@@ -3075,7 +3076,7 @@ apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
   }
 
   const updated = mutateDemoStore((store) => {
-    const profile = store.profiles.find((item) => item.id === req.params.id || item.id === `u${req.params.id}`);
+    const profile = store.profiles.find((item) => item.id === requestedUserId || item.id === req.params.id || item.id === `u${req.params.id}`);
     if (!profile) return null;
     if (req.body?.action === "verify") profile.verified = true;
     if (req.body?.action === "suspend") profile.verified = false;
