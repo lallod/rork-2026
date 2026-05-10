@@ -68,7 +68,16 @@ export async function requestJson<T>(endpoint: string, options: ApiRequestOption
     });
 
     if (!response.ok) {
-      throw new Error(`Request failed (${response.status})`);
+      let message = `Request failed (${response.status})`;
+      try {
+        const errorPayload = await response.json() as { message?: unknown };
+        if (typeof errorPayload.message === "string" && errorPayload.message.trim()) {
+          message = errorPayload.message;
+        }
+      } catch {
+        // Keep the status-based fallback when the response is not JSON.
+      }
+      throw new Error(message);
     }
 
     const data = (await response.json()) as T;

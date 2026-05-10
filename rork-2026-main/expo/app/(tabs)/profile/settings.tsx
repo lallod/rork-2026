@@ -575,7 +575,7 @@ export default function SettingsScreen() {
                       )}
                     </View>
                     {item.type === "toggle" ? (
-                      <View pointerEvents="none">
+                      <View style={styles.switchWrap}>
                         <Switch
                           value={toggles[item.label] ?? ('value' in item ? item.value : false) ?? false}
                           trackColor={{ false: colors.border, true: colors.accent }}
@@ -616,6 +616,7 @@ const styles = StyleSheet.create({
   rowContent: { flex: 1 },
   rowLabel: { fontSize: 15, fontWeight: "600" as const },
   rowSubtitle: { fontSize: 12, marginTop: 1 },
+  switchWrap: { pointerEvents: "none" },
   footer: { alignItems: "center", paddingVertical: 16 },
   footerText: { fontSize: 12 },
   themeRow: { flexDirection: "row", padding: 12, gap: 10 },

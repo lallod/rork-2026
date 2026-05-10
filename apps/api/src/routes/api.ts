@@ -71,6 +71,14 @@ function normalizeParticipantId(input: string) {
   return /^\d+$/.test(input) ? `u${input}` : input;
 }
 
+function participantIdsMatch(left: string, right: string) {
+  return normalizeParticipantId(left) === normalizeParticipantId(right);
+}
+
+function participantListIncludes(ids: string[] | null | undefined, targetId: string) {
+  return (ids ?? []).some((id) => participantIdsMatch(id, targetId));
+}
+
 function normalizeLiveUserId(input: string) {
   return /^\d+$/.test(input) ? `u${input}` : input;
 }
@@ -1656,10 +1664,12 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
 
   if (db) {
     try {
-      const [sender, recipient, sharedService] = await Promise.all([
+      const [sender, recipient, sharedService, senderSettings, recipientSettings] = await Promise.all([
         db.user.findUnique({ where: { id: senderId }, select: { id: true } }),
         db.user.findUnique({ where: { id: recipientId }, select: { id: true } }),
-        sharedServiceId ? db.service.findUnique({ where: { id: sharedServiceId }, select: { id: true } }) : Promise.resolve({ id: null })
+        sharedServiceId ? db.service.findUnique({ where: { id: sharedServiceId }, select: { id: true } }) : Promise.resolve({ id: null }),
+        db.userSettings.findUnique({ where: { userId: senderId }, select: { blockedProfileIds: true } }),
+        db.userSettings.findUnique({ where: { userId: recipientId }, select: { blockedProfileIds: true } })
       ]);
 
       if (!sender) {
@@ -1672,6 +1682,14 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
 
       if (sharedServiceId && !sharedService) {
         return res.status(404).json({ message: "Shared service not found" });
+      }
+
+      if (participantListIncludes(senderSettings?.blockedProfileIds, recipientId)) {
+        return res.status(403).json({ message: "You blocked this user. Unblock them before sending a message." });
+      }
+
+      if (participantListIncludes(recipientSettings?.blockedProfileIds, senderId)) {
+        return res.status(403).json({ message: "This user cannot receive messages from this account." });
       }
 
       const message = await db.message.create({
@@ -1699,6 +1717,17 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
       console.warn("[database] Message validation failed", error instanceof Error ? error.message : error);
       return res.status(500).json({ message: "Could not save message" });
     }
+  }
+
+  const demoStore = getDemoStore();
+  const senderPreference = demoStore.userPreferences.find((item) => participantIdsMatch(item.userId, senderId));
+  const recipientPreference = demoStore.userPreferences.find((item) => participantIdsMatch(item.userId, recipientId));
+  if (participantListIncludes(senderPreference?.blockedProfileIds, recipientId)) {
+    return res.status(403).json({ message: "You blocked this user. Unblock them before sending a message." });
+  }
+
+  if (participantListIncludes(recipientPreference?.blockedProfileIds, senderId)) {
+    return res.status(403).json({ message: "This user cannot receive messages from this account." });
   }
 
   const message = mutateDemoStore((store) => {
@@ -1821,7 +1850,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       select: { id: true }
     });
     const eventIdsByContent = eventsByContent.map((event) => event.id);
-    await Promise.all([
+    const [postLikes, postComments, answers, eventAttendees] = await Promise.all([
       db.postLike.deleteMany({ where: { postId: { in: postIdsByContent } } }),
       db.postComment.deleteMany({
         where: {
@@ -1896,6 +1925,10 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
 
     return {
       feedPosts: posts.count,
+      postLikes: postLikes.count,
+      postComments: postComments.count,
+      answers: answers.count,
+      eventAttendees: eventAttendees.count,
       notifications: notifications.count,
       reports: reports.count,
       serviceReviews: serviceReviews.count,
@@ -1917,11 +1950,24 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     const beforeProfiles = store.profiles.length;
     const beforeServices = store.services.length;
     const beforeServiceReviews = store.serviceReviews.length;
+    const beforeQuestions = store.questions.length;
+    const beforeAnswers = store.answers.length;
+    const beforeEvents = store.events.length;
     const isTestText = (value?: string | null) => testTextPatterns.some((pattern) => value?.includes(pattern));
     const testServiceIds = new Set(
       store.services
         .filter((service) => isTestText(service.name) || isTestText(service.description))
         .map((service) => service.id)
+    );
+    const testQuestionIds = new Set(
+      store.questions
+        .filter((question) => isTestText(question.title) || isTestText(question.body))
+        .map((question) => question.id)
+    );
+    const testEventIds = new Set(
+      store.events
+        .filter((event) => isTestText(event.title) || isTestText(event.description))
+        .map((event) => event.id)
     );
 
     store.messages = store.messages.filter((message) => !isTestText(message.text));
@@ -1932,8 +1978,14 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     store.profiles = store.profiles.filter((profile) => !isTestText(profile.name));
     store.serviceReviews = store.serviceReviews.filter((review) => !isTestText(review.body) && !testServiceIds.has(review.serviceId));
     store.services = store.services.filter((service) => !testServiceIds.has(service.id));
+    store.answers = store.answers.filter((answer) => !isTestText(answer.body) && !testQuestionIds.has(answer.questionId));
+    store.questions = store.questions.filter((question) => !testQuestionIds.has(question.id));
+    store.events = store.events.filter((event) => !testEventIds.has(event.id));
     store.feedPosts.forEach((post) => {
       post.comments = store.postComments.filter((comment) => comment.postId === post.id).length;
+    });
+    store.questions.forEach((question) => {
+      question.answersCount = store.answers.filter((answer) => answer.questionId === question.id).length;
     });
 
     return {
@@ -1945,6 +1997,9 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       profiles: beforeProfiles - store.profiles.length,
       serviceReviews: beforeServiceReviews - store.serviceReviews.length,
       services: beforeServices - store.services.length,
+      answers: beforeAnswers - store.answers.length,
+      questions: beforeQuestions - store.questions.length,
+      events: beforeEvents - store.events.length,
     };
   });
 

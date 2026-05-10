@@ -183,6 +183,10 @@ export default function ChatScreen() {
       showChatNotice("Choose a person before sending a message");
       return;
     }
+    if (isBlocked) {
+      showChatNotice("Unblock this user before sending a message");
+      return;
+    }
 
     const draftText = inputText.trim();
     Animated.sequence([
@@ -198,8 +202,8 @@ export default function ChatScreen() {
           senderId: liveCurrentUserId,
         });
         queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(liveCurrentUserId, liveRecipientId), (previous = []) => [...previous, sentMessage]);
-      } catch {
-        showChatNotice("Live message failed. Draft is still here.");
+      } catch (error) {
+        showChatNotice(error instanceof Error ? error.message : "Live message failed. Draft is still here.");
         return;
       }
     } else {
@@ -208,11 +212,15 @@ export default function ChatScreen() {
 
     setInputText("");
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
-  }, [dataSourceMode, hasRecipient, inputText, liveCurrentUserId, liveRecipientId, queryClient, sendScale, sharedId, showChatNotice]);
+  }, [dataSourceMode, hasRecipient, inputText, isBlocked, liveCurrentUserId, liveRecipientId, queryClient, sendScale, sharedId, showChatNotice]);
 
   const handleDraftAttachment = useCallback(async (type: "image" | "voice") => {
     if (!hasRecipient) {
       showChatNotice("Choose a person before sending a message");
+      return;
+    }
+    if (isBlocked) {
+      showChatNotice("Unblock this user before sending a message");
       return;
     }
 
@@ -226,8 +234,8 @@ export default function ChatScreen() {
           senderId: liveCurrentUserId,
         });
         queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(liveCurrentUserId, liveRecipientId), (previous = []) => [...previous, sentMessage]);
-      } catch {
-        showChatNotice(type === "image" ? "Image attachment failed" : "Voice message failed");
+      } catch (error) {
+        showChatNotice(error instanceof Error ? error.message : type === "image" ? "Image attachment failed" : "Voice message failed");
         return;
       }
     } else {
@@ -235,7 +243,7 @@ export default function ChatScreen() {
     }
     showChatNotice(type === "image" ? "Image attached to conversation" : "Voice message added");
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
-  }, [dataSourceMode, hasRecipient, liveCurrentUserId, liveRecipientId, queryClient, sharedId, showChatNotice]);
+  }, [dataSourceMode, hasRecipient, isBlocked, liveCurrentUserId, liveRecipientId, queryClient, sharedId, showChatNotice]);
 
   const renderMessage = useCallback(({ item, index }: { item: ChatMessage; index: number }) => {
     const isMe = item.senderId === "me";
@@ -430,6 +438,12 @@ export default function ChatScreen() {
           <Text style={[styles.chatNoticeText, { color: colors.primaryButtonText }]}>{chatNotice}</Text>
         </View>
       )}
+      {isBlocked ? (
+        <View testID="chat-blocked-banner" style={[styles.blockedBanner, { backgroundColor: colors.destructive + "12", borderColor: colors.destructive + "33" }]}>
+          <Ban size={13} color={colors.destructive} />
+          <Text style={[styles.blockedBannerText, { color: colors.destructive }]}>You blocked this user. Unblock from chat options to send messages.</Text>
+        </View>
+      ) : null}
 
       {profile && (
         <View style={[styles.sharedInterestsBar, { borderBottomColor: colors.border }]}>
@@ -452,20 +466,20 @@ export default function ChatScreen() {
 
         <View style={[styles.composerContainer, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
           <View style={styles.composerRow}>
-            <TouchableOpacity testID="chat-attach-image" style={styles.composerIcon} activeOpacity={0.6} accessibilityLabel="Attach image" onPress={() => handleDraftAttachment("image")}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
-            <TouchableOpacity testID="chat-insert-gift" style={styles.composerIcon} activeOpacity={0.6} accessibilityLabel="Insert gift message" onPress={() => setInputText((text: string) => text || "I found something you might like.")}><Gift size={19} color={colors.warning} /></TouchableOpacity>
+            <TouchableOpacity testID="chat-attach-image" style={[styles.composerIcon, isBlocked && styles.disabledControl]} activeOpacity={0.6} accessibilityLabel="Attach image" disabled={isBlocked} onPress={() => handleDraftAttachment("image")}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
+            <TouchableOpacity testID="chat-insert-gift" style={[styles.composerIcon, isBlocked && styles.disabledControl]} activeOpacity={0.6} accessibilityLabel="Insert gift message" disabled={isBlocked} onPress={() => setInputText((text: string) => text || "I found something you might like.")}><Gift size={19} color={colors.warning} /></TouchableOpacity>
             <View style={[styles.inputWrapper, { backgroundColor: colors.card }]}>
-              <TextInput testID="chat-message-input" style={[styles.textInput, { color: colors.foreground }]} placeholder="Type a message..." placeholderTextColor={colors.mutedForeground} value={inputText} onChangeText={setInputText} multiline maxLength={2000} />
-              <TouchableOpacity testID="chat-insert-smile" activeOpacity={0.6} accessibilityLabel="Insert smile" onPress={() => setInputText((text: string) => `${text}${text ? " " : ""}:)`)}><Smile size={19} color={colors.mutedForeground} /></TouchableOpacity>
+              <TextInput testID="chat-message-input" style={[styles.textInput, { color: colors.foreground }, isBlocked && styles.disabledControl]} placeholder={isBlocked ? "Unblock this user to send messages" : "Type a message..."} placeholderTextColor={colors.mutedForeground} value={inputText} onChangeText={setInputText} editable={!isBlocked} multiline maxLength={2000} />
+              <TouchableOpacity testID="chat-insert-smile" activeOpacity={0.6} accessibilityLabel="Insert smile" disabled={isBlocked} style={isBlocked && styles.disabledControl} onPress={() => setInputText((text: string) => `${text}${text ? " " : ""}:)`)}><Smile size={19} color={colors.mutedForeground} /></TouchableOpacity>
             </View>
             {inputText.trim() ? (
               <Animated.View style={{ transform: [{ scale: sendScale }] }}>
-                <TouchableOpacity testID="chat-send-message" style={[styles.sendButton, { backgroundColor: colors.primary }]} onPress={handleSend} activeOpacity={0.7} accessibilityLabel="Send message">
+                <TouchableOpacity testID="chat-send-message" style={[styles.sendButton, { backgroundColor: colors.primary }, isBlocked && styles.disabledControl]} onPress={handleSend} activeOpacity={0.7} accessibilityLabel="Send message" disabled={isBlocked}>
                   <Send size={17} color={colors.primaryButtonText} />
                 </TouchableOpacity>
               </Animated.View>
             ) : (
-              <TouchableOpacity testID="chat-record-voice" style={[styles.micButton, { backgroundColor: colors.card }]} activeOpacity={0.7} accessibilityLabel="Record voice message" onPress={() => handleDraftAttachment("voice")}>
+              <TouchableOpacity testID="chat-record-voice" style={[styles.micButton, { backgroundColor: colors.card }, isBlocked && styles.disabledControl]} activeOpacity={0.7} accessibilityLabel="Record voice message" disabled={isBlocked} onPress={() => handleDraftAttachment("voice")}>
                 <Mic size={19} color={colors.primary} />
               </TouchableOpacity>
             )}
@@ -503,6 +517,8 @@ const styles = StyleSheet.create({
   translateBtn: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center" },
   chatNotice: { alignSelf: "center", borderRadius: 16, paddingHorizontal: 12, paddingVertical: 7, marginBottom: 5 },
   chatNoticeText: { fontSize: 12, fontWeight: "900" as const },
+  blockedBanner: { flexDirection: "row", alignItems: "center", gap: 7, marginHorizontal: 16, marginBottom: 8, borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 9 },
+  blockedBannerText: { flex: 1, fontSize: 12, lineHeight: 16, fontWeight: "800" as const },
   chatArea: { flex: 1 },
   messagesList: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 8 },
   dateSeparator: { flexDirection: "row", alignItems: "center", marginVertical: 14, paddingHorizontal: 8 },
@@ -562,6 +578,7 @@ const styles = StyleSheet.create({
   textInput: { flex: 1, fontSize: 14, maxHeight: 100, paddingTop: 0, paddingBottom: 0 },
   sendButton: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
   micButton: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
+  disabledControl: { opacity: 0.45 },
 });
 
 function formatMessageTime(value: string) {
