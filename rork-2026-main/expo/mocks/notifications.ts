@@ -9,6 +9,8 @@ export interface AppNotification {
   read: boolean;
   entityType?: "question" | "event" | "service" | "profile" | "post";
   entityId?: string;
+  entityTitle?: string;
+  entityMeta?: string;
 }
 
 export const mockNotifications: AppNotification[] = [

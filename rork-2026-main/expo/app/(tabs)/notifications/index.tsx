@@ -105,6 +105,14 @@ export default function NotificationsScreen() {
       router.push({ pathname: "/service-profile", params: { providerId: notification.entityId } });
       return;
     }
+    if (notification.entityType === "post" && notification.entityId) {
+      router.push({ pathname: "/search", params: { query: notification.entityTitle ?? notification.message } });
+      return;
+    }
+    if (notification.entityType === "question" && notification.entityId) {
+      router.push({ pathname: "/search", params: { query: notification.entityTitle ?? notification.message } });
+      return;
+    }
     if (notification.type === "comment" || notification.type === "like" || notification.type === "mention") {
       router.push({ pathname: "/user-profile", params: { userId: notification.userId, source: "notification" } });
       return;

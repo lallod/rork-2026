@@ -34,6 +34,8 @@ function toAppNotification(item: LiveNotification): AppNotification {
     read: item.read,
     entityType: item.entityType,
     entityId: item.entityId,
+    entityTitle: item.entityTitle,
+    entityMeta: item.entityMeta,
   };
 }
 
