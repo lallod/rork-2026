@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Platform, Alert } from "react-native";
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
@@ -35,16 +35,34 @@ export default function CreateServiceProfileScreen() {
   const [price, setPrice] = useState("$65 - $120");
   const [bio, setBio] = useState("Premium self-care services for dates, events and everyday confidence.");
   const [selectedCategory, setSelectedCategory] = useState<ServiceCategoryId>("wellness");
+  const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
   const [selectedPeriod, setSelectedPeriod] = useState<ListingPeriod>("week");
   const [isSaving, setIsSaving] = useState(false);
 
   const categoryOptions = useMemo(() => serviceCategories.filter((category) => category.id !== "all"), []);
   const selectedCategoryData = categoryOptions.find((category) => category.id === selectedCategory) ?? categoryOptions[0];
-  const selectedSubcategories = selectedCategoryData?.subcategories.slice(0, 2) ?? [];
+
+  useEffect(() => {
+    setSelectedSubcategories((current) => {
+      const available = selectedCategoryData?.subcategories ?? [];
+      const stillValid = current.filter((subcategory) => available.includes(subcategory));
+      return stillValid.length > 0 ? stillValid : available.slice(0, 2);
+    });
+  }, [selectedCategoryData]);
+
+  const toggleSubcategory = (subcategory: string) => {
+    setSelectedSubcategories((current) => current.includes(subcategory)
+      ? current.filter((item) => item !== subcategory)
+      : [...current, subcategory]);
+  };
 
   const handleSave = async () => {
     if (!businessName.trim() || !location.trim() || !bio.trim()) {
       Alert.alert("Missing details", "Add provider name, location and about text before saving.");
+      return;
+    }
+    if (selectedSubcategories.length === 0) {
+      Alert.alert("Missing subcategory", "Choose at least one service subcategory before saving.");
       return;
     }
 
@@ -132,11 +150,14 @@ export default function CreateServiceProfileScreen() {
             })}
           </View>
           <View style={styles.subcategoryWrap}>
-            {selectedCategoryData?.subcategories.map((subcategory) => (
-              <View key={subcategory} style={[styles.subcategoryPill, { backgroundColor: colors.accent + "12" }]}>
-                <Text style={[styles.subcategoryText, { color: colors.accent }]}>{subcategory}</Text>
-              </View>
-            ))}
+            {selectedCategoryData?.subcategories.map((subcategory) => {
+              const selected = selectedSubcategories.includes(subcategory);
+              return (
+                <TouchableOpacity key={subcategory} style={[styles.subcategoryPill, { backgroundColor: colors.secondary }, selected && { backgroundColor: colors.accent + "18" }]} activeOpacity={0.75} onPress={() => toggleSubcategory(subcategory)}>
+                  <Text style={[styles.subcategoryText, { color: selected ? colors.accent : colors.mutedForeground }]}>{subcategory}</Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
 

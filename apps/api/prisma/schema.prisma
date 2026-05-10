@@ -46,6 +46,7 @@ model User {
   posts         Post[]
   questions     Question[]
   services      Service[]
+  serviceReviews ServiceReview[]
   events        Event[]
   savedItems    SavedItem[]
   notifications Notification[]
@@ -131,7 +132,20 @@ model Service {
   isVerified  Boolean       @default(false)
   status      ContentStatus @default(PUBLISHED)
   owner       User          @relation(fields: [ownerId], references: [id])
+  reviews     ServiceReview[]
   createdAt   DateTime      @default(now())
+}
+
+model ServiceReview {
+  id        String        @id @default(cuid())
+  serviceId String
+  authorId  String
+  rating    Int
+  body      String
+  status    ContentStatus @default(PUBLISHED)
+  service   Service       @relation(fields: [serviceId], references: [id])
+  author    User          @relation(fields: [authorId], references: [id])
+  createdAt DateTime      @default(now())
 }
 
 model Event {

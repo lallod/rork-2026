@@ -110,7 +110,14 @@ function dbServiceToShared(service: {
   language: string;
   isVerified: boolean;
   status: string;
+  reviews?: { rating: number; status: string }[];
 }) {
+  const publishedReviews = service.reviews?.filter((review) => dbStatusToShared(review.status) === "published") ?? [];
+  const reviewCount = publishedReviews.length;
+  const rating = reviewCount > 0
+    ? Number((publishedReviews.reduce((sum, review) => sum + review.rating, 0) / reviewCount).toFixed(1))
+    : service.isVerified ? 4.9 : 5;
+
   return {
     id: service.id,
     ownerId: service.ownerId,
@@ -120,11 +127,37 @@ function dbServiceToShared(service: {
     city: service.city ?? "Oslo",
     country: service.country ?? "Norway",
     language: service.language,
-    rating: service.isVerified ? 4.9 : 5,
-    reviews: service.isVerified ? 24 : 0,
+    rating,
+    reviews: reviewCount,
     verified: service.isVerified,
     status: dbStatusToShared(service.status)
   } as ReturnType<typeof getDemoStore>["services"][number];
+}
+
+function dbServiceReviewToShared(review: {
+  id: string;
+  serviceId: string;
+  authorId: string;
+  rating: number;
+  body: string;
+  createdAt: Date;
+  status: string;
+  author?: Parameters<typeof dbUserToSharedProfile>[0] | null;
+}) {
+  const sharedReview = {
+    id: review.id,
+    serviceId: review.serviceId,
+    authorId: review.authorId,
+    rating: review.rating,
+    body: review.body,
+    createdAt: review.createdAt.toISOString(),
+    status: dbStatusToShared(review.status)
+  } as ReturnType<typeof getDemoStore>["serviceReviews"][number];
+
+  return {
+    ...sharedReview,
+    author: review.author ? dbUserToSharedProfile(review.author) : getDemoStore().profiles.find((profile) => profile.id === review.authorId)
+  };
 }
 
 function dbEventToShared(event: {
@@ -1705,6 +1738,7 @@ apiRouter.get("/services", async (req: Request, res: Response) => {
         status: "PUBLISHED",
         city: typeof city === "string" ? city : undefined
       },
+      include: { reviews: { where: { status: "PUBLISHED" }, select: { rating: true, status: true } } },
       orderBy: { createdAt: "desc" }
     });
     return services.map(dbServiceToShared);
@@ -1723,6 +1757,7 @@ apiRouter.get("/services/providers", async (_req: Request, res: Response) => {
   const dbProviders = await withDatabase(async (db) => {
     const services = await db.service.findMany({
       where: { status: "PUBLISHED" },
+      include: { reviews: { where: { status: "PUBLISHED" }, select: { rating: true, status: true } } },
       orderBy: { createdAt: "desc" }
     });
     return services.map(dbServiceToShared).map(toRorkServiceProvider);
@@ -1738,7 +1773,10 @@ apiRouter.get("/services/providers", async (_req: Request, res: Response) => {
 
 apiRouter.get("/services/providers/:id", async (req: Request, res: Response) => {
   const dbProvider = await withDatabase(async (db) => {
-    const service = await db.service.findUnique({ where: { id: req.params.id } });
+    const service = await db.service.findUnique({
+      where: { id: req.params.id },
+      include: { reviews: { where: { status: "PUBLISHED" }, select: { rating: true, status: true } } }
+    });
     return service ? toRorkServiceProvider(dbServiceToShared(service)) : null;
   });
 
@@ -1805,56 +1843,101 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
 });
 
 apiRouter.get("/services/providers/:id/reviews", (req: Request, res: Response) => {
-  const reviews = getDemoStore().serviceReviews
-    .filter((item) => item.serviceId === req.params.id && item.status === "published")
-    .map(enrichServiceReview);
+  void withDatabase(async (db) => {
+    const reviews = await db.serviceReview.findMany({
+      where: { serviceId: req.params.id, status: "PUBLISHED" },
+      include: { author: { include: { profile: true, settings: true } } },
+      orderBy: { createdAt: "desc" }
+    });
+    return reviews.map(dbServiceReviewToShared);
+  }).then((dbReviews) => {
+    if (dbReviews) {
+      return res.json({ reviews: dbReviews });
+    }
 
-  return res.json({ reviews });
+    const reviews = getDemoStore().serviceReviews
+      .filter((item) => item.serviceId === req.params.id && item.status === "published")
+      .map(enrichServiceReview);
+
+    return res.json({ reviews });
+  });
 });
 
 apiRouter.post("/services/providers/:id/reviews", (req: Request, res: Response) => {
   const rating = Number(req.body?.rating ?? 5);
   const body = String(req.body?.body ?? "").trim();
+  const authorId = normalizeUserId(req.body?.userId);
 
   if (!body || body.length < 4) {
     return res.status(400).json({ message: "Review body must be at least 4 characters" });
   }
 
-  const createdReview = mutateDemoStore((store) => {
-    const item = {
-      id: `sr-new-${Date.now()}`,
-      serviceId: req.params.id,
-      authorId: normalizeUserId(req.body?.userId),
-      rating: Number.isFinite(rating) ? Math.min(Math.max(Math.round(rating), 1), 5) : 5,
-      body,
-      createdAt: nowIso(),
-      status: "published" as const
-    };
-    store.serviceReviews.unshift(item);
-    const service = store.services.find((existing) => existing.id === req.params.id);
-    if (service) {
-      const nextReviewCount = service.reviews + 1;
-      service.rating = Number((((service.rating * service.reviews) + item.rating) / nextReviewCount).toFixed(1));
-      service.reviews = nextReviewCount;
+  void withDatabase(async (db) => {
+    const review = await db.serviceReview.create({
+      data: {
+        serviceId: req.params.id,
+        authorId,
+        rating: Number.isFinite(rating) ? Math.min(Math.max(Math.round(rating), 1), 5) : 5,
+        body,
+        status: "PUBLISHED"
+      },
+      include: { author: { include: { profile: true, settings: true } } }
+    });
+
+    await db.notification.create({
+      data: {
+        userId: authorId,
+        type: "SERVICE",
+        title: "Service review posted",
+        body: `${body.slice(0, 72)}${body.length > 72 ? "..." : ""}`
+      }
+    });
+
+    return dbServiceReviewToShared(review);
+  }).then((dbReview) => {
+    if (dbReview) {
+      return res.status(201).json({ review: dbReview });
     }
-    return item;
-  });
 
-  createNotification({
-    type: "service",
-    entityType: "service",
-    entityId: req.params.id,
-    title: "Service review posted",
-    body: `${createdReview.body.slice(0, 72)}${createdReview.body.length > 72 ? "..." : ""}`,
-    userId: createdReview.authorId
-  });
+    const createdReview = mutateDemoStore((store) => {
+      const item = {
+        id: `sr-new-${Date.now()}`,
+        serviceId: req.params.id,
+        authorId,
+        rating: Number.isFinite(rating) ? Math.min(Math.max(Math.round(rating), 1), 5) : 5,
+        body,
+        createdAt: nowIso(),
+        status: "published" as const
+      };
+      store.serviceReviews.unshift(item);
+      const service = store.services.find((existing) => existing.id === req.params.id);
+      if (service) {
+        const nextReviewCount = service.reviews + 1;
+        service.rating = Number((((service.rating * service.reviews) + item.rating) / nextReviewCount).toFixed(1));
+        service.reviews = nextReviewCount;
+      }
+      return item;
+    });
 
-  return res.status(201).json({ review: enrichServiceReview(createdReview) });
+    createNotification({
+      type: "service",
+      entityType: "service",
+      entityId: req.params.id,
+      title: "Service review posted",
+      body: `${createdReview.body.slice(0, 72)}${createdReview.body.length > 72 ? "..." : ""}`,
+      userId: createdReview.authorId
+    });
+
+    return res.status(201).json({ review: enrichServiceReview(createdReview) });
+  });
 });
 
 apiRouter.get("/services/:id", async (req: Request, res: Response) => {
   const dbService = await withDatabase(async (db) => {
-    const service = await db.service.findUnique({ where: { id: req.params.id } });
+    const service = await db.service.findUnique({
+      where: { id: req.params.id },
+      include: { reviews: { where: { status: "PUBLISHED" }, select: { rating: true, status: true } } }
+    });
     return service ? dbServiceToShared(service) : null;
   });
 

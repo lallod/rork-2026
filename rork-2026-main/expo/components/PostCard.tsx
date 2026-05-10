@@ -85,6 +85,12 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
     ]).start();
   }, [entranceAnim, entranceSlide, index]);
 
+  useEffect(() => {
+    setLiked(post.liked);
+    setSaved(post.saved);
+    setLikeCount(post.likes);
+  }, [post.id, post.liked, post.likes, post.saved]);
+
   const handleLike = useCallback(async () => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     Animated.sequence([
@@ -146,6 +152,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
   const handleSave = useCallback(async () => {
     const nextSaved = !saved;
     setSaved(nextSaved);
+    setShowOptions(false);
 
     if (dataSourceMode === "live") {
       try {
@@ -202,7 +209,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
           <TouchableOpacity style={styles.optionItem} activeOpacity={0.7} onPress={handleSave}>
             <Text style={[styles.optionText, { color: colors.foreground }]}>{saved ? "Remove saved post" : "Save post"}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.optionItem} activeOpacity={0.7} onPress={() => setHidden(true)}>
+          <TouchableOpacity style={styles.optionItem} activeOpacity={0.7} onPress={() => { setShowOptions(false); setHidden(true); }}>
             <Text style={[styles.optionText, { color: colors.foreground }]}>Hide this post</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.optionItem} activeOpacity={0.7} onPress={() => router.push({ pathname: "/report", params: { targetType: "post", targetId: post.id } })}>
