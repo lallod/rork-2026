@@ -33,7 +33,7 @@ function normalizeUserId(input: unknown) {
 }
 
 function normalizeParticipantId(input: string) {
-  return input.startsWith("u") ? input : `u${input}`;
+  return /^\d+$/.test(input) ? `u${input}` : input;
 }
 
 function normalizeLiveUserId(input: string) {
