@@ -3173,10 +3173,9 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
       .filter((item: { name: string; price: string; duration?: string }) => item.name.length > 0)
     : [];
   const db = getPrisma();
+  const ownerId = authUser?.userId ?? requestUserId;
 
   if (db) {
-    const ownerId = authUser?.userId ?? requestUserId;
-
     try {
       const owner = await db.user.findUnique({ where: { id: ownerId }, select: { id: true } });
       if (!owner) {
@@ -3227,7 +3226,7 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
   const createdService = mutateDemoStore((store) => {
     const item = {
       id: `s-new-${Date.now()}`,
-      ownerId: requestUserId,
+      ownerId,
       name: req.body?.businessName ?? "New service",
       category: req.body?.category ?? "Service",
       description: req.body?.bio ?? "Service description",

@@ -29,6 +29,7 @@ async function main() {
   let postId: string | undefined;
   let feedPostId: string | undefined;
   let messageId: string | undefined;
+  let serviceId: string | undefined;
   let authUserId: string | undefined;
   let previousMembership: { plan: string; status: string; renewsAt: Date | null } | null | undefined;
   let previousSettingsCity: string | null | undefined;
@@ -133,6 +134,24 @@ async function main() {
     });
     assert(like.data.actorId === login.user.id, "Feed like trusted body userId over auth user");
 
+    const service = await requestJson<{ provider: { id: string; ownerId?: string } }>("/api/services/providers", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        userId: "u-body-spoof",
+        businessName: "Smoke test auth-owned service",
+        category: "wellness",
+        subcategories: ["Wellness"],
+        location: "Oslo",
+        bio: "Smoke test provider profile",
+        priceIndication: "$10 - $20",
+        listingPeriod: "week"
+      }),
+    });
+    assert(service.provider.id, "Create service provider response is missing id");
+    assert(service.provider.ownerId === login.user.id, "Service provider creation trusted body userId over auth user");
+    serviceId = service.provider.id;
+
     const message = await requestJson<{ messageId: string }>("/api/messages", {
       method: "POST",
       headers: authHeaders,
@@ -166,10 +185,11 @@ async function main() {
       authUserId: login.user.id,
       postId: post.postId,
       feedPostId: feedPost.data.id,
+      serviceId: service.provider.id,
       messageId: message.messageId,
     }, null, 2));
   } finally {
-    await cleanupSmokeArtifacts({ postId, feedPostId, messageId, authUserId, previousMembership, previousSettingsCity });
+    await cleanupSmokeArtifacts({ postId, feedPostId, messageId, serviceId, authUserId, previousMembership, previousSettingsCity });
   }
 }
 
@@ -177,6 +197,7 @@ async function cleanupSmokeArtifacts({
   postId,
   feedPostId,
   messageId,
+  serviceId,
   authUserId,
   previousMembership,
   previousSettingsCity
@@ -184,6 +205,7 @@ async function cleanupSmokeArtifacts({
   postId?: string;
   feedPostId?: string;
   messageId?: string;
+  serviceId?: string;
   authUserId?: string;
   previousMembership?: { plan: string; status: string; renewsAt: Date | null } | null;
   previousSettingsCity?: string | null;
@@ -224,6 +246,19 @@ async function cleanupSmokeArtifacts({
         OR: [
           messageId ? { id: messageId } : undefined,
           { text: { contains: "Smoke test message" } }
+        ].filter((item): item is NonNullable<typeof item> => Boolean(item))
+      }
+    });
+    await db.serviceReview.deleteMany({
+      where: {
+        serviceId: serviceId ?? ""
+      }
+    });
+    await db.service.deleteMany({
+      where: {
+        OR: [
+          serviceId ? { id: serviceId } : undefined,
+          { name: { contains: "Smoke test" } }
         ].filter((item): item is NonNullable<typeof item> => Boolean(item))
       }
     });
@@ -269,6 +304,7 @@ async function cleanupSmokeArtifacts({
     const isTestText = (value?: string | null) => testTextPatterns.some((pattern) => value?.includes(pattern));
 
     store.feedPosts = store.feedPosts.filter((post) => post.id !== postId && !isTestText(post.caption));
+    store.services = store.services.filter((service) => service.id !== serviceId && !isTestText(service.name) && !isTestText(service.description));
     const smokeMessageTexts = new Set(["Smoke test message", "QA message smoke", "API chat smoke", "API message scan"]);
     store.messages = store.messages.filter((message) => message.id !== messageId && !smokeMessageTexts.has(message.text));
     store.notifications = store.notifications.filter((notification) => !isTestText(notification.title) && !isTestText(notification.body));
