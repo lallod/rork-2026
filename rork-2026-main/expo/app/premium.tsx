@@ -121,7 +121,7 @@ export default function PremiumScreen() {
           <Crown size={48} color={colors.gold} />
           <Text style={[styles.heroTitle, { color: colors.foreground }]}>{activePlan ? `${activePlan === "gold" ? "Gold" : "Premium"} Active` : "Upgrade to Premium"}</Text>
           <Text style={[styles.heroSubtitle, { color: colors.mutedForeground }]}>
-            {activePlan ? "Your membership is synced with the app preview API." : "Unlock all features and find your match faster"}
+            {activePlan ? "Your membership is active across the app." : "Unlock all features and find your match faster"}
           </Text>
         </View>
 
@@ -178,9 +178,9 @@ export default function PremiumScreen() {
                 : activePlan
                   ? `${activePlan === "gold" ? "Gold" : "Premium"} membership synced`
                   : purchaseStatus === "active"
-                    ? `${selectedPlan === "gold" ? "Gold" : "Premium"} preview active`
+                    ? `${selectedPlan === "gold" ? "Gold" : "Premium"} membership active`
                     : purchaseStatus === "restored"
-                      ? "Purchase restored locally"
+                      ? "Purchase restored"
                       : "Checkout ready"}
             </Text>
           </View>

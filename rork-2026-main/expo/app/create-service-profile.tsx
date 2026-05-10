@@ -138,7 +138,7 @@ export default function CreateServiceProfileScreen() {
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <View style={styles.sectionHeader}>
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Listing period</Text>
-            <Text style={[styles.sectionHint, { color: colors.mutedForeground }]}>Payment comes later</Text>
+            <Text style={[styles.sectionHint, { color: colors.mutedForeground }]}>Controls how long the service profile is promoted.</Text>
           </View>
           <View style={styles.periodGrid}>
             {LISTING_PERIODS.map((period) => {

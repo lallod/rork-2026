@@ -100,7 +100,7 @@ export default function CreatePostScreen() {
         await createLivePost(payload);
         void queryClient.invalidateQueries({ queryKey: queryKeys.feed.live });
       } catch {
-        Alert.alert("Could not post", "Live backend is not ready yet. Your draft is still here.");
+        Alert.alert("Could not post", "The post was not saved to the API. Your draft is still here.");
         return;
       }
     } else {

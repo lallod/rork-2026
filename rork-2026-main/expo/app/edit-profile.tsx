@@ -64,7 +64,7 @@ export default function EditProfileScreen() {
         void queryClient.invalidateQueries({ queryKey: queryKeys.profiles.live });
         updateCurrentUser(savedUser);
       } catch {
-        Alert.alert("Could not save", "Live backend is not ready yet. Your local edits were not applied.");
+        Alert.alert("Could not save", "The profile update was not saved to the API. Your local edits were not applied.");
         return;
       }
     } else {

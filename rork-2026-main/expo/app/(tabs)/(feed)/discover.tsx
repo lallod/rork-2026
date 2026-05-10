@@ -264,7 +264,7 @@ export default function DiscoverScreen() {
               <View style={styles.marketHeroCopy}>
                 <Text style={[styles.marketEyebrow, { color: colors.primary }]}>Service marketplace</Text>
                 <Text style={[styles.marketTitle, { color: colors.foreground }]}>Find trusted services, then contact providers in chat.</Text>
-                <Text style={[styles.marketBody, { color: colors.mutedForeground }]}>No booking or payment yet. Each provider can list several services and collect ratings.</Text>
+                <Text style={[styles.marketBody, { color: colors.mutedForeground }]}>Browse service profiles, compare ratings, and message providers directly.</Text>
               </View>
               <View style={styles.marketStats}>
                 <View style={[styles.marketStat, { backgroundColor: colors.secondary }]}>
