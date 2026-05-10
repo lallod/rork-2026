@@ -100,7 +100,7 @@ export default function EventsScreen() {
   });
 
   useEffect(() => {
-    setEvents(usingLiveEvents ? (liveEventsQuery.data ?? mockEvents) : mockEvents);
+    setEvents(usingLiveEvents ? (liveEventsQuery.data ?? []) : mockEvents);
   }, [liveEventsQuery.data, usingLiveEvents]);
 
   const filteredEvents = useMemo(() => {
@@ -174,7 +174,7 @@ export default function EventsScreen() {
                 </View>
                 <View style={styles.statusContent}>
                   <Text style={[styles.statusTitle, { color: colors.foreground }]}>{dataSourceMode === "live" ? "Events are using live sync" : "Events run on demo data"}</Text>
-                  <Text style={[styles.statusSubtitle, { color: colors.mutedForeground }]}>{liveEventsQuery.isError ? "Live events failed, demo fallback is visible." : liveEventsQuery.isLoading ? "Checking live event connection..." : "RSVP, capacity and publishing have API hooks ready."}</Text>
+                  <Text style={[styles.statusSubtitle, { color: colors.mutedForeground }]}>{liveEventsQuery.isError ? "Live events failed. Check the API connection." : liveEventsQuery.isLoading ? "Checking live event connection..." : "RSVP, capacity and publishing have API hooks ready."}</Text>
                 </View>
                 <Database size={16} color={dataSourceMode === "live" ? colors.success : colors.warning} />
               </TouchableOpacity>
@@ -244,8 +244,8 @@ export default function EventsScreen() {
         ListEmptyComponent={filteredEvents.length === 0 ? (
           <View style={styles.emptyState}>
             <Calendar size={40} color={colors.border} />
-            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No events found</Text>
-            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Try another category or city.</Text>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{liveEventsQuery.isLoading ? "Loading events..." : liveEventsQuery.isError ? "Could not load events" : "No events found"}</Text>
+            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{liveEventsQuery.isError ? "Check that the API is running, then try again." : "Try another category or city."}</Text>
           </View>
         ) : null}
       />

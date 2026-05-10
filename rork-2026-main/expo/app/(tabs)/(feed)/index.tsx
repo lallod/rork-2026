@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { Search, PenSquare, Compass } from "lucide-react-native";
+import { Search, PenSquare, Compass, WifiOff } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -191,7 +191,7 @@ export default function FeedScreen() {
   });
   const liveFeedPosts = useMemo(() => liveFeedQuery.data?.map(liveFeedPostToPost) ?? [], [liveFeedQuery.data]);
   const localDraftPosts = localDraftPostsQuery.data ?? [];
-  const visibleFeedPosts = usingLiveFeed && liveFeedPosts.length > 0 ? liveFeedPosts : [...localDraftPosts, ...feedPosts];
+  const visibleFeedPosts = usingLiveFeed ? [...localDraftPosts, ...liveFeedPosts] : [...localDraftPosts, ...feedPosts];
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -235,6 +235,17 @@ export default function FeedScreen() {
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         ListHeaderComponent={ListHeader}
+        ListEmptyComponent={
+          <View style={s.emptyState}>
+            <WifiOff size={30} color={colors.mutedForeground} />
+            <Text style={[s.emptyTitle, { color: colors.foreground }]}>
+              {liveFeedQuery.isLoading ? "Loading feed..." : liveFeedQuery.isError ? "Could not load feed" : "No posts yet"}
+            </Text>
+            <Text style={[s.emptyText, { color: colors.mutedForeground }]}>
+              {liveFeedQuery.isError ? "Check that the API is running, then pull to refresh." : "Create the first post or pull to refresh."}
+            </Text>
+          </View>
+        }
         showsVerticalScrollIndicator={false}
         contentContainerStyle={s.feedList}
         onEndReached={loadMorePosts}
@@ -320,4 +331,7 @@ const s = StyleSheet.create({
     alignItems: "center",
   },
   feedList: { paddingBottom: 100 },
+  emptyState: { alignItems: "center", paddingHorizontal: 32, paddingTop: 42, gap: 8 },
+  emptyTitle: { fontSize: 16, fontWeight: "900" as const },
+  emptyText: { fontSize: 13, lineHeight: 18, textAlign: "center" as const },
 });

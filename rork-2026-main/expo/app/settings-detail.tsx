@@ -148,7 +148,7 @@ export default function SettingsDetailScreen() {
   });
 
   const preferencesQuery = useQuery({
-    queryKey: queryKeys.settings.preferences,
+    queryKey: queryKeys.settings.preferences(liveCurrentUserId),
     queryFn: () => fetchLiveUserPreferences(liveCurrentUserId),
     enabled: isLiveMode,
   });
@@ -156,7 +156,7 @@ export default function SettingsDetailScreen() {
   const preferencesMutation = useMutation({
     mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
     onSuccess: (preferences) => {
-      queryClient.setQueryData(queryKeys.settings.preferences, preferences);
+      queryClient.setQueryData(queryKeys.settings.preferences(liveCurrentUserId), preferences);
       queryClient.setQueryData<UserProfile | undefined>(queryKeys.profiles.currentUser, (previous) => previous
         ? { ...previous, profileVisibility: preferences.profileVisibility }
         : previous);

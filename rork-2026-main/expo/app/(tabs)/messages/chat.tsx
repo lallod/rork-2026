@@ -138,7 +138,7 @@ export default function ChatScreen() {
     enabled: dataSourceMode === "live" && Boolean(resolvedUserId),
   });
   const preferencesQuery = useQuery({
-    queryKey: queryKeys.settings.preferences,
+    queryKey: queryKeys.settings.preferences(liveCurrentUserId),
     queryFn: () => fetchLiveUserPreferences(liveCurrentUserId),
     enabled: dataSourceMode === "live" && Boolean(resolvedUserId),
     staleTime: 10_000,
@@ -146,7 +146,7 @@ export default function ChatScreen() {
   const preferencesMutation = useMutation({
     mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
     onSuccess: (preferences) => {
-      queryClient.setQueryData(queryKeys.settings.preferences, preferences);
+      queryClient.setQueryData(queryKeys.settings.preferences(liveCurrentUserId), preferences);
     },
     onError: () => showChatNotice("Could not sync block setting"),
   });

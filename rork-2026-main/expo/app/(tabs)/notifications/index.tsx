@@ -49,16 +49,16 @@ export default function NotificationsScreen() {
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const liveNotificationsQuery = useQuery({
-    queryKey: queryKeys.notifications.live,
+    queryKey: queryKeys.notifications.live(liveCurrentUserId),
     queryFn: () => fetchLiveNotifications(liveCurrentUserId),
     enabled: isLiveMode,
   });
-  const notifications = isLiveMode && liveNotificationsQuery.data ? liveNotificationsQuery.data : localNotifications;
+  const notifications = isLiveMode ? (liveNotificationsQuery.data ?? []) : localNotifications;
 
   const markReadMutation = useMutation({
     mutationFn: (notificationId?: string) => markLiveNotificationsRead(notificationId, liveCurrentUserId),
     onSuccess: (nextNotifications) => {
-      queryClient.setQueryData(queryKeys.notifications.live, nextNotifications);
+      queryClient.setQueryData(queryKeys.notifications.live(liveCurrentUserId), nextNotifications);
     },
   });
 
@@ -162,8 +162,8 @@ export default function NotificationsScreen() {
         ListEmptyComponent={
           <View style={styles.emptyState}>
             <View style={[styles.emptyIconWrap, { backgroundColor: colors.card }]}><Sparkles size={32} color={colors.mutedForeground} /></View>
-            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No notifications</Text>
-            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>We{"'ll"} let you know when something happens</Text>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{liveNotificationsQuery.isLoading ? "Loading notifications..." : liveNotificationsQuery.isError ? "Could not load notifications" : "No notifications"}</Text>
+            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{liveNotificationsQuery.isError ? "Check that the API is running, then pull to refresh." : "We will let you know when something happens"}</Text>
           </View>
         }
       />

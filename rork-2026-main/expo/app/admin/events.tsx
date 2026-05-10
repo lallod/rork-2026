@@ -30,7 +30,7 @@ export default function AdminEventsScreen() {
     staleTime: 30_000,
     retry: 1,
   });
-  const events = isLiveMode ? (liveEventsQuery.data ?? mockEvents) : mockEvents;
+  const events = useMemo(() => isLiveMode ? (liveEventsQuery.data ?? []) : mockEvents, [isLiveMode, liveEventsQuery.data]);
 
   const filtered = useMemo(() => {
     return events.filter((e) => {
@@ -193,8 +193,8 @@ export default function AdminEventsScreen() {
         })}
         {filtered.length === 0 && (
           <View style={[styles.empty, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No events match</Text>
-            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Try a different filter to see admin lanes.</Text>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{liveEventsQuery.isLoading ? "Loading events..." : liveEventsQuery.isError ? "Could not load events" : "No events match"}</Text>
+            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{liveEventsQuery.isError ? "Check that the API is running, then try again." : "Try a different filter to see admin lanes."}</Text>
           </View>
         )}
       </View>

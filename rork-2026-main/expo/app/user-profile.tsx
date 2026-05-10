@@ -138,7 +138,7 @@ export default function UserProfileScreen() {
   const isLiveMode = dataSourceMode === "live";
 
   const preferencesQuery = useQuery({
-    queryKey: queryKeys.settings.preferences,
+    queryKey: queryKeys.settings.preferences(liveCurrentUserId),
     queryFn: () => fetchLiveUserPreferences(liveCurrentUserId),
     enabled: isLiveMode,
   });
@@ -146,7 +146,7 @@ export default function UserProfileScreen() {
   const preferencesMutation = useMutation({
     mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
     onSuccess: (preferences) => {
-      queryClient.setQueryData(queryKeys.settings.preferences, preferences);
+      queryClient.setQueryData(queryKeys.settings.preferences(liveCurrentUserId), preferences);
     },
     onError: () => {
       setActionNotice("Could not sync profile action to live backend");
@@ -233,12 +233,12 @@ export default function UserProfileScreen() {
       ? [...new Set([...current, profile.id])]
       : current.filter((id) => id !== profile.id);
 
-    queryClient.setQueryData<LiveUserPreference | undefined>(queryKeys.settings.preferences, (previous) => previous ? {
+    queryClient.setQueryData<LiveUserPreference | undefined>(queryKeys.settings.preferences(liveCurrentUserId), (previous) => previous ? {
       ...previous,
       [key]: next,
     } : previous);
     preferencesMutation.mutate({ [key]: next });
-  }, [isLiveMode, preferencesMutation, preferencesQuery.data, profile, queryClient]);
+  }, [isLiveMode, liveCurrentUserId, preferencesMutation, preferencesQuery.data, profile, queryClient]);
 
   const handleHideProfile = useCallback(() => {
     const nextHidden = !isHiddenFromProfile;

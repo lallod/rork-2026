@@ -37,7 +37,7 @@ export default function AdminModerationScreen() {
     staleTime: 20_000,
     retry: 1,
   });
-  const items = isLiveMode ? (liveModerationQuery.data ?? localItems) : localItems;
+  const items = useMemo(() => isLiveMode ? (liveModerationQuery.data ?? []) : localItems, [isLiveMode, liveModerationQuery.data, localItems]);
 
   const filtered = useMemo(() => {
     return items.filter((m) => filter === "all" ? true : m.status === filter);
@@ -184,8 +184,8 @@ export default function AdminModerationScreen() {
         {filtered.length === 0 && (
           <View style={[styles.empty, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <ShieldCheck size={28} color={colors.success} />
-            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Inbox is clear</Text>
-            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>No items in this state. Great work keeping the community safe.</Text>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{liveModerationQuery.isLoading ? "Loading reports..." : liveModerationQuery.isError ? "Could not load reports" : "Inbox is clear"}</Text>
+            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{liveModerationQuery.isError ? "Check that the API is running, then try again." : "No items in this state."}</Text>
           </View>
         )}
       </View>

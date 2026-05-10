@@ -27,7 +27,7 @@ export default function MessagesScreen() {
   const { dataSourceMode } = useAppAccess();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const messageRequestsQuery = useQuery({
-    queryKey: queryKeys.messages.requests,
+    queryKey: queryKeys.messages.requests(liveCurrentUserId),
     queryFn: () => fetchLiveMessageRequests(liveCurrentUserId),
     enabled: dataSourceMode === "live",
   });

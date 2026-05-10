@@ -31,13 +31,14 @@ export default function EventDetailScreen() {
     retry: 1,
   });
   const fallbackEvent = useMemo(() => mockEvents.find((item) => item.id === eventId) ?? mockEvents[0], [eventId]);
-  const event = liveEventQuery.data ?? fallbackEvent;
+  const event = liveEventQuery.data ?? (!usingLiveEvents ? fallbackEvent : undefined);
   const [localRsvp, setLocalRsvp] = useState<boolean | null>(null);
   const [rsvpNotice, setRsvpNotice] = useState<string | null>(null);
-  const isGoing = localRsvp ?? event.isRsvp;
-  const attendeeCount = Math.max(0, event.attendees + (isGoing && !event.isRsvp ? 1 : 0) - (!isGoing && event.isRsvp ? 1 : 0));
+  const isGoing = localRsvp ?? event?.isRsvp ?? false;
+  const attendeeCount = event ? Math.max(0, event.attendees + (isGoing && !event.isRsvp ? 1 : 0) - (!isGoing && event.isRsvp ? 1 : 0)) : 0;
 
   const handleRsvp = async () => {
+    if (!event) return;
     const nextIsGoing = !isGoing;
     setLocalRsvp(nextIsGoing);
     setRsvpNotice(nextIsGoing ? "RSVP saved" : "RSVP removed");
@@ -52,6 +53,27 @@ export default function EventDetailScreen() {
       }
     }
   };
+
+  if (!event) {
+    return (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <View style={styles.missingState}>
+          <Calendar size={38} color={colors.mutedForeground} />
+          <Text style={[styles.missingTitle, { color: colors.foreground }]}>
+            {liveEventQuery.isLoading ? "Loading event..." : "Event not found"}
+          </Text>
+          <Text style={[styles.missingText, { color: colors.mutedForeground }]}>
+            {liveEventQuery.isError ? "Check that the API is running, then go back and try again." : "This event may have been removed or is not available in live mode."}
+          </Text>
+          <TouchableOpacity style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.back()}>
+            <Text style={[styles.missingButtonText, { color: colors.primaryButtonText }]}>Go Back</Text>
+          </TouchableOpacity>
+        </View>
+        <AppBottomNav active="feed" />
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -142,6 +164,11 @@ export default function EventDetailScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingBottom: 96 },
+  missingState: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32, gap: 12 },
+  missingTitle: { fontSize: 20, fontWeight: "900" as const, textAlign: "center" as const },
+  missingText: { fontSize: 14, lineHeight: 20, textAlign: "center" as const },
+  missingButton: { borderRadius: 22, paddingHorizontal: 22, paddingVertical: 12, marginTop: 4 },
+  missingButtonText: { fontSize: 14, fontWeight: "900" as const },
   hero: { height: 330, position: "relative" },
   cover: { ...StyleSheet.absoluteFillObject },
   heroOverlay: { ...StyleSheet.absoluteFillObject },

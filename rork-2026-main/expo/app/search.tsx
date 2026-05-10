@@ -125,11 +125,11 @@ export default function SearchScreen() {
     const liveFeed = usingLiveData ? (liveFeedQuery.data ?? []) : [];
     const liveCurrentUser = usingLiveData ? liveCurrentUserQuery.data : undefined;
     const liveProfiles = usingLiveData ? (liveProfilesQuery.data ?? []) : [];
-    const peopleSource = usingLiveData && (liveCurrentUser || liveProfiles.length > 0)
-      ? [liveCurrentUser ?? currentUser, ...liveProfiles]
+    const peopleSource = usingLiveData
+      ? [liveCurrentUser, ...liveProfiles].filter((profile): profile is NonNullable<typeof liveCurrentUser> => Boolean(profile))
       : [currentUser, ...mockProfiles];
-    const servicesSource = usingLiveData && liveServicesQuery.data ? liveServicesQuery.data : serviceProviders;
-    const eventsSource = usingLiveData && liveEventsQuery.data ? liveEventsQuery.data : mockEvents;
+    const servicesSource = usingLiveData ? (liveServicesQuery.data ?? []) : serviceProviders;
+    const eventsSource = usingLiveData ? (liveEventsQuery.data ?? []) : mockEvents;
 
     const mockPostResults = mockPosts.map<ResultItem>((post) => ({
       id: `post-${post.id}`,
@@ -140,7 +140,7 @@ export default function SearchScreen() {
       route: () => router.push({ pathname: "/user-profile", params: { userId: post.userId, source: "search-post" } }),
     }));
     const livePostResults = liveFeed.map(livePostToResult);
-    const postResults = usingLiveData && livePostResults.length > 0 ? livePostResults : mockPostResults;
+    const postResults = usingLiveData ? livePostResults : mockPostResults;
 
     if (isHashtagSearch) {
       if (!needle) return [];

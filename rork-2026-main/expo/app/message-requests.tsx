@@ -41,7 +41,7 @@ export default function MessageRequestsScreen() {
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const liveRequestsQuery = useQuery({
-    queryKey: queryKeys.messages.requests,
+    queryKey: queryKeys.messages.requests(liveCurrentUserId),
     queryFn: () => fetchLiveMessageRequests(liveCurrentUserId),
     enabled: isLiveMode,
   });
@@ -67,7 +67,7 @@ export default function MessageRequestsScreen() {
   const requestActionMutation = useMutation({
     mutationFn: ({ requestId, action }: { requestId: string; action: "accept" | "decline" }) => updateLiveMessageRequest(requestId, action),
     onSuccess: (_updated, variables) => {
-      queryClient.setQueryData<LiveMessageRequest[]>(queryKeys.messages.requests, (previous = []) => previous.filter((item) => item.id !== variables.requestId));
+      queryClient.setQueryData<LiveMessageRequest[]>(queryKeys.messages.requests(liveCurrentUserId), (previous = []) => previous.filter((item) => item.id !== variables.requestId));
     },
   });
 

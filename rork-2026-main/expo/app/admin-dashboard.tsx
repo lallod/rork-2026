@@ -34,8 +34,8 @@ export default function AdminDashboardScreen() {
     staleTime: 20_000,
     retry: 1,
   });
-  const events = isLiveMode ? (liveEventsQuery.data ?? mockEvents) : mockEvents;
-  const moderationItems = isLiveMode ? (liveModerationQuery.data ?? mockModerationQueue) : mockModerationQueue;
+  const events = useMemo(() => isLiveMode ? (liveEventsQuery.data ?? []) : mockEvents, [isLiveMode, liveEventsQuery.data]);
+  const moderationItems = useMemo(() => isLiveMode ? (liveModerationQuery.data ?? []) : mockModerationQueue, [isLiveMode, liveModerationQuery.data]);
 
   const rsvpEvents = useMemo(() => events.filter((event) => event.isRsvp).length, [events]);
   const paidEvents = useMemo(() => events.filter((event) => event.price !== "Free").length, [events]);

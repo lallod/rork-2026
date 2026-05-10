@@ -178,7 +178,7 @@ export default function DiscoverScreen() {
   });
 
   useEffect(() => {
-    setProviders(usingLiveProviders ? (liveProvidersQuery.data ?? serviceProviders) : serviceProviders);
+    setProviders(usingLiveProviders ? (liveProvidersQuery.data ?? []) : serviceProviders);
   }, [liveProvidersQuery.data, usingLiveProviders]);
 
   const selectedCategory = useMemo(() => serviceCategories.find((category) => category.id === activeCategory) ?? serviceCategories[0], [activeCategory]);
@@ -352,8 +352,8 @@ export default function DiscoverScreen() {
         ListEmptyComponent={
           <View style={styles.emptyState}>
             <Search size={38} color={colors.border} />
-            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No services found</Text>
-            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Try another category, location or hashtag.</Text>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{liveProvidersQuery.isLoading ? "Loading services..." : liveProvidersQuery.isError ? "Could not load services" : "No services found"}</Text>
+            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{liveProvidersQuery.isError ? "Check that the API is running, then try again." : "Try another category, location or hashtag."}</Text>
           </View>
         }
       />

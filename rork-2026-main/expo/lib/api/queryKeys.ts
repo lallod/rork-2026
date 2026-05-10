@@ -21,16 +21,16 @@ export const queryKeys = {
   messages: {
     thread: (recipientId: string) => ["messages", "live", recipientId] as const,
     conversations: (userId: string) => ["message-conversations", "live", userId] as const,
-    requests: ["message-requests", "live"] as const,
+    requests: (userId: string) => ["message-requests", "live", userId] as const,
   },
   membership: {
-    current: ["membership", "live"] as const,
+    current: (userId: string) => ["membership", "live", userId] as const,
   },
   settings: {
-    preferences: ["settings-preferences", "live"] as const,
+    preferences: (userId: string) => ["settings-preferences", "live", userId] as const,
   },
   notifications: {
-    live: ["notifications", "live"] as const,
+    live: (userId: string) => ["notifications", "live", userId] as const,
   },
   admin: {
     moderation: ["admin", "moderation", "live"] as const,

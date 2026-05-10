@@ -44,7 +44,7 @@ export default function PremiumScreen() {
   const glowAnim = useRef(new Animated.Value(0)).current;
 
   const membershipQuery = useQuery({
-    queryKey: queryKeys.membership.current,
+    queryKey: queryKeys.membership.current(liveCurrentUserId),
     queryFn: () => fetchLiveMembership(liveCurrentUserId),
     enabled: isLiveMode,
   });
@@ -52,7 +52,7 @@ export default function PremiumScreen() {
   const checkoutMutation = useMutation({
     mutationFn: (plan: Exclude<MembershipPlan, "free">) => checkoutLiveMembership(plan, liveCurrentUserId),
     onSuccess: (membership) => {
-      queryClient.setQueryData(queryKeys.membership.current, membership);
+      queryClient.setQueryData(queryKeys.membership.current(liveCurrentUserId), membership);
       setSelectedPlan(membership.plan === "gold" ? "gold" : "premium");
       setPurchaseStatus("active");
     },
@@ -62,7 +62,7 @@ export default function PremiumScreen() {
   const restoreMutation = useMutation({
     mutationFn: () => restoreLiveMembership(liveCurrentUserId),
     onSuccess: (membership) => {
-      queryClient.setQueryData(queryKeys.membership.current, membership);
+      queryClient.setQueryData(queryKeys.membership.current(liveCurrentUserId), membership);
       setSelectedPlan(membership.plan === "gold" ? "gold" : "premium");
       setPurchaseStatus("restored");
     },

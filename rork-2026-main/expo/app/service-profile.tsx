@@ -72,10 +72,15 @@ export default function ServiceProfileScreen() {
     staleTime: 30_000,
     retry: 1,
   });
-  const providerSource = usingLiveProviders ? (liveProvidersQuery.data ?? serviceProviders) : serviceProviders;
-  const provider = liveProviderQuery.data ?? providerSource.find((item) => item.id === providerId) ?? serviceProviders.find((item) => item.id === providerId) ?? serviceProviders[0];
+  const providerSource = useMemo(
+    () => usingLiveProviders ? (liveProvidersQuery.data ?? []) : serviceProviders,
+    [liveProvidersQuery.data, usingLiveProviders]
+  );
+  const provider = liveProviderQuery.data
+    ?? providerSource.find((item) => item.id === providerId)
+    ?? (!usingLiveProviders ? serviceProviders.find((item) => item.id === providerId) ?? serviceProviders[0] : undefined);
   const relatedProviders = useMemo(
-    () => providerSource.filter((item) => item.id !== provider.id && (item.businessName === provider.businessName || item.category === provider.category)).slice(0, 3),
+    () => provider ? providerSource.filter((item) => item.id !== provider.id && (item.businessName === provider.businessName || item.category === provider.category)).slice(0, 3) : [],
     [provider, providerSource]
   );
   const [feedbackText, setFeedbackText] = useState("");
@@ -83,28 +88,36 @@ export default function ServiceProfileScreen() {
   const [feedbackNotice, setFeedbackNotice] = useState<string | null>(null);
   const canSubmitFeedback = feedbackText.trim().length >= 4;
   const liveReviewsQuery = useQuery({
-    queryKey: queryKeys.services.reviews(provider.id),
-    queryFn: () => fetchLiveServiceReviews(provider.id),
-    enabled: usingLiveProviders,
+    queryKey: queryKeys.services.reviews(provider?.id ?? "unknown"),
+    queryFn: () => fetchLiveServiceReviews(provider?.id ?? ""),
+    enabled: usingLiveProviders && Boolean(provider?.id),
     staleTime: 10_000,
     retry: 1,
   });
   const createReviewMutation = useMutation({
-    mutationFn: (body: string) => createLiveServiceReview(provider.id, body, 5, liveCurrentUserId),
+    mutationFn: (body: string) => {
+      if (!provider?.id) {
+        throw new Error("Missing service provider");
+      }
+      return createLiveServiceReview(provider.id, body, 5, liveCurrentUserId);
+    },
     onSuccess: () => {
+      if (!provider?.id) return;
       void queryClient.invalidateQueries({ queryKey: queryKeys.services.reviews(provider.id) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.services.provider(provider.id) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.services.providers });
     },
   });
   const liveReviews = liveReviewsQuery.data?.map(mapLiveReview) ?? [];
-  const visibleReviews = usingLiveProviders ? [...localFeedback, ...liveReviews] : [...localFeedback, ...(provider.reviewHighlights ?? [])];
-  const mapInfo = getMapInfo(provider.location);
-  const providerMessageUserId = provider.ownerId ?? provider.id;
+  const visibleReviews = usingLiveProviders ? [...localFeedback, ...liveReviews] : [...localFeedback, ...(provider?.reviewHighlights ?? [])];
+  const mapInfo = getMapInfo(provider?.location ?? "Online");
+  const providerMessageUserId = provider?.ownerId ?? provider?.id ?? "";
   const openProviderMessage = () => {
+    if (!provider) return;
     router.push({ pathname: "/messages/chat", params: { userId: providerMessageUserId, userName: provider.businessName } });
   };
   const shareProvider = () => {
+    if (!provider) return;
     router.push({
       pathname: "/messages/chat",
       params: {
@@ -118,11 +131,13 @@ export default function ServiceProfileScreen() {
     });
   };
   const openMap = () => {
+    if (!provider) return;
     if (provider.location === "Online") return;
     const encodedQuery = encodeURIComponent(`${provider.businessName}, ${mapInfo.query}`);
     void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodedQuery}`);
   };
   const submitFeedback = async () => {
+    if (!provider) return;
     const body = feedbackText.trim();
     if (body.length < 4) return;
     const optimisticReview = {
@@ -149,6 +164,28 @@ export default function ServiceProfileScreen() {
       }
     }
   };
+
+  if (!provider) {
+    return (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <View style={styles.missingState}>
+          <AppBrandBadge />
+          <Store size={36} color={colors.mutedForeground} />
+          <Text style={[styles.missingTitle, { color: colors.foreground }]}>
+            {liveProviderQuery.isLoading || liveProvidersQuery.isLoading ? "Loading service profile..." : "Service profile not found"}
+          </Text>
+          <Text style={[styles.missingText, { color: colors.mutedForeground }]}>
+            {liveProviderQuery.isError || liveProvidersQuery.isError ? "Check that the API is running, then go back and try again." : "This provider may have been removed or is not available in live mode."}
+          </Text>
+          <TouchableOpacity style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.back()}>
+            <Text style={[styles.missingButtonText, { color: colors.primaryButtonText }]}>Go Back</Text>
+          </TouchableOpacity>
+        </View>
+        <AppBottomNav active="feed" />
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -356,6 +393,11 @@ export default function ServiceProfileScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingBottom: 112 },
+  missingState: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32, gap: 12 },
+  missingTitle: { fontSize: 20, fontWeight: "900" as const, textAlign: "center" as const },
+  missingText: { fontSize: 14, lineHeight: 20, textAlign: "center" as const },
+  missingButton: { borderRadius: 22, paddingHorizontal: 22, paddingVertical: 12, marginTop: 4 },
+  missingButtonText: { fontSize: 14, fontWeight: "900" as const },
   hero: { height: 330, position: "relative" },
   cover: { width: "100%", height: "100%" },
   heroOverlay: { ...StyleSheet.absoluteFillObject },
