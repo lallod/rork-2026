@@ -816,44 +816,51 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
     return res.status(400).json({ message: "Valid email and password with at least 8 characters are required" });
   }
 
-  const created = await withDatabase(async (db) => {
-    const user = await db.user.create({
-      data: {
-        email,
-        passwordHash: hashPassword(password),
-        displayName,
-        profile: {
-          create: {
-            bio: "",
-            city: "Oslo",
-            country: "Norway",
-            origin: "Diaspora",
-            isVerified: false
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const user = await db.user.create({
+        data: {
+          email,
+          passwordHash: hashPassword(password),
+          displayName,
+          profile: {
+            create: {
+              bio: "",
+              city: "Oslo",
+              country: "Norway",
+              origin: "Diaspora",
+              isVerified: false
+            }
+          },
+          settings: {
+            create: {
+              preferredLanguage: "english",
+              secondaryLanguages: []
+            }
           }
         },
-        settings: {
-          create: {
-            preferredLanguage: "english",
-            secondaryLanguages: []
-          }
+        include: { profile: true, settings: true }
+      });
+      const token = createToken({ userId: user.id, email: user.email, role: user.role });
+      return res.status(201).json({
+        token,
+        user: {
+          id: user.id,
+          email: user.email,
+          displayName: user.displayName,
+          onboardingComplete: false
         }
-      },
-      include: { profile: true, settings: true }
-    });
-    const token = createToken({ userId: user.id, email: user.email, role: user.role });
-    return {
-      token,
-      user: {
-        id: user.id,
-        email: user.email,
-        displayName: user.displayName,
-        onboardingComplete: false
+      });
+    } catch (error) {
+      const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
+      if (code === "P2002") {
+        return res.status(409).json({ message: "Email is already registered" });
       }
-    };
-  });
-
-  if (created) {
-    return res.status(201).json(created);
+      console.warn("[database] Registration failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not register account" });
+    }
   }
 
   return res.status(201).json({
@@ -870,15 +877,16 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
 apiRouter.post("/auth/login", async (req: Request, res: Response) => {
   const email = String(req.body?.email ?? "").trim().toLowerCase();
   const password = String(req.body?.password ?? "");
+  const db = getPrisma();
 
-  const sessionResult = await withDatabase(async (db) => {
-    const user = await db.user.findUnique({ where: { email }, include: { profile: true, settings: true } });
-    if (!user || !verifyPassword(password, user.passwordHash)) {
-      return { session: null };
-    }
+  if (db) {
+    try {
+      const user = await db.user.findUnique({ where: { email }, include: { profile: true, settings: true } });
+      if (!user || !verifyPassword(password, user.passwordHash)) {
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
 
-    return {
-      session: {
+      return res.json({
         token: createToken({ userId: user.id, email: user.email, role: user.role }),
         user: {
           id: user.id,
@@ -886,16 +894,11 @@ apiRouter.post("/auth/login", async (req: Request, res: Response) => {
           displayName: user.displayName,
           onboardingComplete: true
         }
-      }
-    };
-  });
-
-  if (sessionResult?.session) {
-    return res.json(sessionResult.session);
-  }
-
-  if (sessionResult && !sessionResult.session) {
-    return res.status(401).json({ message: "Invalid email or password" });
+      });
+    } catch (error) {
+      console.warn("[database] Login failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not sign in" });
+    }
   }
 
   return res.json({
