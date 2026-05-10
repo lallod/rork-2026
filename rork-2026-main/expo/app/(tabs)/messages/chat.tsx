@@ -2,7 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
   View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ScrollView,
 } from "react-native";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { Send, Mic, ImagePlus, Smile, Phone, Video, MoreVertical, Shield, Languages, CheckCheck, Check, Sparkles, Gift, MapPin, PhoneOff, UserRound, Flag, Ban } from "lucide-react-native";
@@ -13,6 +13,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { fetchLiveMessages, sendLiveMessage, type LiveMessage } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toDisplayUserId, toLiveUserId } from "@/lib/api/userIds";
+import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 
 const QUICK_REPLIES = ["Hey! How are you? \u{1F60A}", "What are your plans this weekend?", "Tell me about yourself!", "That's awesome! \u{1F525}", "Would love to chat more!"];
 const SHARED_INTERESTS = ["Photography", "Kurdish Music", "Travel"];
@@ -127,17 +128,37 @@ export default function ChatScreen() {
   const displayName = resolvedUserName ?? profile?.name ?? "Chat";
   const avatarUri = profile?.avatar ?? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face";
   const isOnline = profile?.online ?? false;
+  const showChatNotice = useCallback((message: string) => {
+    setChatNotice(message);
+    setTimeout(() => setChatNotice(null), 1800);
+  }, []);
   const liveMessagesQuery = useQuery({
     queryKey: queryKeys.messages.thread(resolvedUserId ?? "unknown"),
     queryFn: () => fetchLiveMessages(resolvedUserId ?? "unknown", liveCurrentUserId),
     enabled: dataSourceMode === "live" && Boolean(resolvedUserId),
   });
+  const preferencesQuery = useQuery({
+    queryKey: queryKeys.settings.preferences,
+    queryFn: () => fetchLiveUserPreferences(liveCurrentUserId),
+    enabled: dataSourceMode === "live" && Boolean(resolvedUserId),
+    staleTime: 10_000,
+  });
+  const preferencesMutation = useMutation({
+    mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
+    onSuccess: (preferences) => {
+      queryClient.setQueryData(queryKeys.settings.preferences, preferences);
+    },
+    onError: () => showChatNotice("Could not sync block setting"),
+  });
   const messages = dataSourceMode === "live" && liveMessagesQuery.data ? liveMessagesQuery.data.map((message) => mapLiveMessageToChat(message, liveCurrentUserId)) : localMessages;
 
-  const showChatNotice = useCallback((message: string) => {
-    setChatNotice(message);
-    setTimeout(() => setChatNotice(null), 1800);
-  }, []);
+  useEffect(() => {
+    if (!resolvedUserId || !preferencesQuery.data) {
+      return;
+    }
+
+    setIsBlocked((preferencesQuery.data.blockedProfileIds ?? []).some((id) => isSameLiveUserId(id, resolvedUserId)));
+  }, [preferencesQuery.data, resolvedUserId]);
 
   const handleSend = useCallback(async () => {
     if (!inputText.trim()) return;
@@ -286,9 +307,17 @@ export default function ChatScreen() {
             <Text style={[styles.chatActionText, { color: colors.foreground }]}>Report conversation</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
-            setIsBlocked((value) => !value);
+            const nextBlocked = !isBlocked;
+            setIsBlocked(nextBlocked);
             setShowChatActions(false);
-            showChatNotice(isBlocked ? "User unblocked" : "User blocked");
+            showChatNotice(nextBlocked ? "User blocked" : "User unblocked");
+            if (dataSourceMode === "live" && resolvedUserId) {
+              const currentBlockedIds = preferencesQuery.data?.blockedProfileIds ?? [];
+              const nextBlockedIds = nextBlocked
+                ? [...currentBlockedIds, resolvedUserId].filter((id, index, all) => all.findIndex((candidate) => isSameLiveUserId(candidate, id)) === index)
+                : currentBlockedIds.filter((id) => !isSameLiveUserId(id, resolvedUserId));
+              preferencesMutation.mutate({ blockedProfileIds: nextBlockedIds });
+            }
           }}>
             <Ban size={16} color={colors.destructive} />
             <Text style={[styles.chatActionText, { color: colors.destructive }]}>{isBlocked ? "Unblock user" : "Block user"}</Text>

@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import * as Haptics from "expo-haptics";
 import { Stack, router } from "expo-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bell,
   Lock,
@@ -37,15 +37,14 @@ import {
 } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { ThemeName } from "@/constants/colors";
-import { ProfileVisibility } from "@/mocks/users";
+import { ProfileVisibility, type UserProfile } from "@/mocks/users";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { DATA_SOURCE_LABELS, ROLE_LABELS } from "@/constants/access-control";
 import { getProfileHealthReport } from "@/constants/profile-health";
-import { updateLiveCurrentUserProfile } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
-import { updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
+import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { createLiveReport } from "@/lib/api/reports";
 import { toLiveUserId } from "@/lib/api/userIds";
 
@@ -75,6 +74,7 @@ export default function SettingsScreen() {
   const queryClient = useQueryClient();
   const [profileVisibility, setProfileVisibility] = useState<ProfileVisibility>(currentUser.profileVisibility);
   const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const isLiveMode = dataSourceMode === "live";
   const currentUserHealth = useMemo(() => getProfileHealthReport(currentUser), [currentUser]);
   const communityHealth = useMemo(() => profiles.map((profile) => ({ profile, report: getProfileHealthReport(profile) })), [profiles]);
   const profilesWithIssues = useMemo(() => communityHealth.filter((entry) => entry.report.hasIssues), [communityHealth]);
@@ -93,10 +93,36 @@ export default function SettingsScreen() {
     setProfileVisibility(currentUser.profileVisibility);
   }, [currentUser.profileVisibility]);
 
+  const preferencesQuery = useQuery({
+    queryKey: queryKeys.settings.preferences,
+    queryFn: () => fetchLiveUserPreferences(liveCurrentUserId),
+    enabled: isLiveMode,
+    staleTime: 10_000,
+  });
+
+  useEffect(() => {
+    if (!preferencesQuery.data) {
+      return;
+    }
+
+    setProfileVisibility(preferencesQuery.data.profileVisibility);
+    setToggles((prev) => ({
+      ...prev,
+      "Push Notifications": preferencesQuery.data.notifications.Push ?? prev["Push Notifications"],
+      "Email Notifications": preferencesQuery.data.notifications.Email ?? prev["Email Notifications"],
+      "Message Sounds": preferencesQuery.data.notifications.Sounds ?? prev["Message Sounds"],
+      "Show Online Status": preferencesQuery.data.notifications["Online status"] ?? prev["Show Online Status"],
+      "Show Read Receipts": preferencesQuery.data.notifications["Read receipts"] ?? prev["Show Read Receipts"],
+    }));
+  }, [preferencesQuery.data]);
+
   const visibilityMutation = useMutation({
-    mutationFn: (visibility: ProfileVisibility) => updateLiveCurrentUserProfile({ profileVisibility: visibility }),
-    onSuccess: (updatedUser) => {
-      queryClient.setQueryData(queryKeys.profiles.currentUser, updatedUser);
+    mutationFn: (visibility: ProfileVisibility) => updateLiveUserPreferences({ profileVisibility: visibility }, liveCurrentUserId),
+    onSuccess: (preferences) => {
+      queryClient.setQueryData(queryKeys.settings.preferences, preferences);
+      queryClient.setQueryData<UserProfile | undefined>(queryKeys.profiles.currentUser, (previous) => previous
+        ? { ...previous, profileVisibility: preferences.profileVisibility }
+        : previous);
       setSettingsNotice("Profile visibility saved to live data");
     },
     onError: () => {
@@ -134,8 +160,8 @@ export default function SettingsScreen() {
   const handleToggle = (label: string) => {
     setToggles((prev) => {
       const nextValue = !prev[label];
-      const prefKey = NOTIFICATION_PREF_KEYS[label] ?? label;
-      if (dataSourceMode === "live") {
+      const prefKey = NOTIFICATION_PREF_KEYS[label];
+      if (prefKey && isLiveMode) {
         preferencesMutation.mutate({ notifications: { [prefKey]: nextValue } });
       } else {
         setSettingsNotice("Setting saved locally");
