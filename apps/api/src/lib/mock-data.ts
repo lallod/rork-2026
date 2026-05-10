@@ -1,4 +1,4 @@
-import type { Answer, Event, FeedPost, Membership, Message, MessageRequest, NotificationItem, PostComment, Profile, Question, Report, SavedItem, Service, ServiceReview } from "@kurdconnect/shared";
+import type { Answer, Event, FeedPost, Membership, Message, MessageRequest, NotificationItem, PostComment, Profile, Question, Report, SavedItem, Service, ServiceReview, UserPreference } from "@kurdconnect/shared";
 
 export type DemoStore = {
   profiles: Profile[];
@@ -6,6 +6,7 @@ export type DemoStore = {
   postComments: PostComment[];
   messages: Message[];
   messageRequests: MessageRequest[];
+  userPreferences: UserPreference[];
   questions: Question[];
   answers: Answer[];
   services: Service[];
@@ -161,6 +162,25 @@ export const initialMessageRequests: MessageRequest[] = [
     message: "Your culture photos are beautiful. Can I ask where they were taken?",
     createdAt: "2026-05-09T23:58:00.000Z",
     status: "pending"
+  }
+];
+
+export const initialUserPreferences: UserPreference[] = [
+  {
+    userId: "u1",
+    language: "English",
+    city: "Oslo, Norway",
+    profileVisibility: "everyone",
+    ageRange: "24-34",
+    distance: "50 km",
+    intent: "Serious",
+    notifications: {
+      Push: true,
+      Email: false,
+      Sounds: true,
+      "Read receipts": true
+    },
+    updatedAt: "2026-03-31T10:00:00.000Z"
   }
 ];
 
@@ -363,6 +383,7 @@ export const initialDemoStore: DemoStore = {
   postComments: initialPostComments,
   messages: initialMessages,
   messageRequests: initialMessageRequests,
+  userPreferences: initialUserPreferences,
   questions: initialQuestions,
   answers: initialAnswers,
   services: initialServices,

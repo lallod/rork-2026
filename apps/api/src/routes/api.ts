@@ -1104,6 +1104,85 @@ apiRouter.post("/message-requests/:requestId/:action", (req: Request, res: Respo
   res.json({ data: updated });
 });
 
+function getOrCreateUserPreference(userId: string) {
+  return mutateDemoStore((store) => {
+    const existing = store.userPreferences.find((item) => item.userId === userId);
+    if (existing) {
+      return existing;
+    }
+
+    const created = {
+      userId,
+      language: "English",
+      city: "Oslo, Norway",
+      profileVisibility: "everyone" as const,
+      ageRange: "24-34",
+      distance: "50 km",
+      intent: "Serious",
+      notifications: {
+        Push: true,
+        Email: false,
+        Sounds: true,
+        "Read receipts": true
+      },
+      updatedAt: nowIso()
+    };
+    store.userPreferences.push(created);
+    return created;
+  });
+}
+
+apiRouter.get("/settings/preferences", (req: Request, res: Response) => {
+  const userId = normalizeUserId(req.query.userId);
+  res.json({ data: getOrCreateUserPreference(userId) });
+});
+
+apiRouter.patch("/settings/preferences", (req: Request, res: Response) => {
+  const userId = normalizeUserId(req.body?.userId);
+  const updated = mutateDemoStore((store) => {
+    let preference = store.userPreferences.find((item) => item.userId === userId);
+    if (!preference) {
+      preference = {
+        userId,
+        language: "English",
+        city: "Oslo, Norway",
+        profileVisibility: "everyone" as const,
+        ageRange: "24-34",
+        distance: "50 km",
+        intent: "Serious",
+        notifications: {
+          Push: true,
+          Email: false,
+          Sounds: true,
+          "Read receipts": true
+        },
+        updatedAt: nowIso()
+      };
+      store.userPreferences.push(preference);
+    }
+
+    if (typeof req.body?.language === "string") preference.language = req.body.language;
+    if (typeof req.body?.city === "string") preference.city = req.body.city;
+    if (req.body?.profileVisibility === "everyone" || req.body?.profileVisibility === "premium" || req.body?.profileVisibility === "none") {
+      preference.profileVisibility = req.body.profileVisibility;
+      const profile = store.profiles.find((item) => item.id === userId);
+      if (profile) {
+        profile.profileVisibility = req.body.profileVisibility;
+      }
+    }
+    if (typeof req.body?.ageRange === "string") preference.ageRange = req.body.ageRange;
+    if (typeof req.body?.distance === "string") preference.distance = req.body.distance;
+    if (typeof req.body?.intent === "string") preference.intent = req.body.intent;
+    if (req.body?.notifications && typeof req.body.notifications === "object") {
+      preference.notifications = { ...preference.notifications, ...req.body.notifications };
+    }
+    preference.updatedAt = nowIso();
+    return preference;
+  });
+
+  res.json({ data: updated });
+});
+
 apiRouter.get("/home", (req: Request, res: Response) => {
   const store = getDemoStore();
   const city = typeof req.query.city === "string" ? req.query.city : "Oslo";

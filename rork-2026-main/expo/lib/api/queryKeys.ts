@@ -23,4 +23,7 @@ export const queryKeys = {
   membership: {
     current: ["membership", "live"] as const,
   },
+  settings: {
+    preferences: ["settings-preferences", "live"] as const,
+  },
 };

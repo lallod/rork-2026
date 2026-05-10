@@ -1,0 +1,35 @@
+import { apiClient } from "@/lib/api/client";
+
+export interface LiveUserPreference {
+  userId: string;
+  language: string;
+  city: string;
+  profileVisibility: "everyone" | "premium" | "none";
+  ageRange: string;
+  distance: string;
+  intent: string;
+  notifications: Record<string, boolean>;
+  updatedAt: string;
+}
+
+interface UserPreferenceResponse {
+  data: LiveUserPreference;
+}
+
+function validatePreference(payload: UserPreferenceResponse): LiveUserPreference {
+  if (!payload.data?.userId) {
+    throw new Error("Invalid settings preference payload");
+  }
+
+  return payload.data;
+}
+
+export async function fetchLiveUserPreferences(userId = "u1"): Promise<LiveUserPreference> {
+  const payload = await apiClient.get<UserPreferenceResponse>(`/api/settings/preferences?userId=${encodeURIComponent(userId)}`);
+  return validatePreference(payload);
+}
+
+export async function updateLiveUserPreferences(updates: Partial<LiveUserPreference>, userId = "u1"): Promise<LiveUserPreference> {
+  const payload = await apiClient.patch<UserPreferenceResponse>("/api/settings/preferences", { ...updates, userId });
+  return validatePreference(payload);
+}

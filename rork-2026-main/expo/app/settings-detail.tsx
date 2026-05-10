@@ -1,8 +1,12 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, CheckCircle2, CreditCard, FileText, Heart, HelpCircle, Languages, Lock, MapPin, Shield } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 type DetailConfig = {
   title: string;
@@ -115,22 +119,66 @@ const detailContent: Record<string, DetailConfig> = {
 
 export default function SettingsDetailScreen() {
   const { colors } = useTheme();
+  const { dataSourceMode } = useAppAccess();
+  const queryClient = useQueryClient();
   const params = useLocalSearchParams<{ section?: string }>();
   const sectionKey = params.section ?? "help";
   const config = useMemo(() => detailContent[sectionKey] ?? detailContent.help, [sectionKey]);
   const Icon = config.icon;
+  const isLiveMode = dataSourceMode === "live";
   const [language, setLanguage] = useState("English");
   const [city, setCity] = useState("Oslo, Norway");
   const [visibility, setVisibility] = useState("Everyone");
   const [ageRange, setAgeRange] = useState("24-34");
   const [distance, setDistance] = useState("50 km");
   const [intent, setIntent] = useState("Serious");
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [notificationPrefs, setNotificationPrefs] = useState<Record<string, boolean>>({
     Push: true,
     Email: false,
     Sounds: true,
     "Read receipts": true,
   });
+
+  const preferencesQuery = useQuery({
+    queryKey: queryKeys.settings.preferences,
+    queryFn: () => fetchLiveUserPreferences("u1"),
+    enabled: isLiveMode,
+  });
+
+  const preferencesMutation = useMutation({
+    mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, "u1"),
+    onSuccess: (preferences) => {
+      queryClient.setQueryData(queryKeys.settings.preferences, preferences);
+      setSaveNotice("Saved to live settings");
+    },
+    onError: () => {
+      setSaveNotice("Could not save setting to API");
+    },
+  });
+
+  useEffect(() => {
+    if (!preferencesQuery.data) {
+      return;
+    }
+
+    setLanguage(preferencesQuery.data.language);
+    setCity(preferencesQuery.data.city);
+    setVisibility(visibilityFromApi(preferencesQuery.data.profileVisibility));
+    setAgeRange(preferencesQuery.data.ageRange);
+    setDistance(preferencesQuery.data.distance);
+    setIntent(preferencesQuery.data.intent);
+    setNotificationPrefs(preferencesQuery.data.notifications);
+  }, [preferencesQuery.data]);
+
+  function savePreference(updates: Partial<LiveUserPreference>) {
+    if (isLiveMode) {
+      preferencesMutation.mutate(updates);
+      return;
+    }
+
+    setSaveNotice("Saved locally");
+  }
 
   function handleAction(label?: string) {
     if (label === "Open Premium") {
@@ -146,7 +194,7 @@ export default function SettingsDetailScreen() {
     }
   }
 
-  function renderOptionGroup(label: string, options: string[], value: string, onChange: (next: string) => void) {
+  function renderOptionGroup(label: string, options: string[], value: string, onChange: (next: string) => void, toPreference?: (next: string) => Partial<LiveUserPreference>) {
     return (
       <View style={styles.controlGroup}>
         <Text style={[styles.controlLabel, { color: colors.foreground }]}>{label}</Text>
@@ -154,7 +202,17 @@ export default function SettingsDetailScreen() {
           {options.map((option) => {
             const selected = option === value;
             return (
-              <TouchableOpacity key={option} style={[styles.optionPill, { backgroundColor: selected ? colors.primary : colors.secondary }]} activeOpacity={0.75} onPress={() => onChange(option)}>
+              <TouchableOpacity
+                key={option}
+                testID={`settings-detail-option-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${option.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                accessibilityLabel={`${label}: ${option}`}
+                style={[styles.optionPill, { backgroundColor: selected ? colors.primary : colors.secondary }]}
+                activeOpacity={0.75}
+                onPress={() => {
+                  onChange(option);
+                  savePreference(toPreference ? toPreference(option) : {});
+                }}
+              >
                 <Text style={[styles.optionText, { color: selected ? colors.primaryButtonText : colors.primary }]}>{option}</Text>
               </TouchableOpacity>
             );
@@ -166,20 +224,20 @@ export default function SettingsDetailScreen() {
 
   function renderEditableControls() {
     if (sectionKey === "language") {
-      return renderOptionGroup("App language", ["English", "Kurdish", "Norwegian", "Arabic"], language, setLanguage);
+      return renderOptionGroup("App language", ["English", "Kurdish", "Norwegian", "Arabic"], language, setLanguage, (next) => ({ language: next }));
     }
     if (sectionKey === "location") {
-      return renderOptionGroup("Discovery city", ["Oslo, Norway", "Berlin, Germany", "Erbil, Kurdistan", "Stockholm, Sweden"], city, setCity);
+      return renderOptionGroup("Discovery city", ["Oslo, Norway", "Berlin, Germany", "Erbil, Kurdistan", "Stockholm, Sweden"], city, setCity, (next) => ({ city: next }));
     }
     if (sectionKey === "safety") {
-      return renderOptionGroup("Full profile visibility", ["Everyone", "Premium Only", "Nobody"], visibility, setVisibility);
+      return renderOptionGroup("Full profile visibility", ["Everyone", "Premium Only", "Nobody"], visibility, setVisibility, (next) => ({ profileVisibility: visibilityToApi(next) }));
     }
     if (sectionKey === "dating") {
       return (
         <View style={[styles.controlsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-          {renderOptionGroup("Age range", ["18-24", "24-34", "35-45", "45+"], ageRange, setAgeRange)}
-          {renderOptionGroup("Distance", ["10 km", "25 km", "50 km", "Worldwide"], distance, setDistance)}
-          {renderOptionGroup("Intent", ["Serious", "Marriage", "Friendship", "Open"], intent, setIntent)}
+          {renderOptionGroup("Age range", ["18-24", "24-34", "35-45", "45+"], ageRange, setAgeRange, (next) => ({ ageRange: next }))}
+          {renderOptionGroup("Distance", ["10 km", "25 km", "50 km", "Worldwide"], distance, setDistance, (next) => ({ distance: next }))}
+          {renderOptionGroup("Intent", ["Serious", "Marriage", "Friendship", "Open"], intent, setIntent, (next) => ({ intent: next }))}
           <TouchableOpacity style={[styles.actionButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.push("/swipe-filters")}>
             <Text style={[styles.actionText, { color: colors.primaryButtonText }]}>Open advanced filters</Text>
           </TouchableOpacity>
@@ -190,7 +248,11 @@ export default function SettingsDetailScreen() {
       return (
         <View style={[styles.controlsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           {Object.entries(notificationPrefs).map(([label, value]) => (
-            <TouchableOpacity key={label} style={styles.toggleRow} activeOpacity={0.75} onPress={() => setNotificationPrefs((prefs) => ({ ...prefs, [label]: !prefs[label] }))}>
+            <TouchableOpacity key={label} testID={`settings-detail-toggle-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} accessibilityLabel={`Toggle ${label}`} style={styles.toggleRow} activeOpacity={0.75} onPress={() => {
+              const nextValue = !value;
+              setNotificationPrefs((prefs) => ({ ...prefs, [label]: nextValue }));
+              savePreference({ notifications: { [label]: nextValue } });
+            }}>
               <Text style={[styles.controlLabel, { color: colors.foreground }]}>{label}</Text>
               <View style={[styles.toggleTrack, { backgroundColor: value ? colors.primary : colors.border }]}>
                 <View style={[styles.toggleThumb, value && styles.toggleThumbOn]} />
@@ -216,6 +278,11 @@ export default function SettingsDetailScreen() {
         </View>
 
         {renderEditableControls()}
+        {saveNotice ? (
+          <View style={[styles.noticeCard, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
+            <Text style={[styles.noticeText, { color: colors.primary }]}>{saveNotice}</Text>
+          </View>
+        ) : null}
 
         {config.sections.map((section) => (
           <View key={section.title} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -259,4 +326,18 @@ const styles = StyleSheet.create({
   toggleTrack: { width: 44, height: 26, borderRadius: 13, padding: 3 },
   toggleThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: "#FFFFFF" },
   toggleThumbOn: { transform: [{ translateX: 18 }] },
+  noticeCard: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 11 },
+  noticeText: { fontSize: 12, fontWeight: "900" as const },
 });
+
+function visibilityToApi(value: string): LiveUserPreference["profileVisibility"] {
+  if (value === "Premium Only") return "premium";
+  if (value === "Nobody") return "none";
+  return "everyone";
+}
+
+function visibilityFromApi(value: LiveUserPreference["profileVisibility"]) {
+  if (value === "premium") return "Premium Only";
+  if (value === "none") return "Nobody";
+  return "Everyone";
+}

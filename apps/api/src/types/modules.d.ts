@@ -94,6 +94,18 @@ declare module "@kurdconnect/shared" {
     status: "pending" | "accepted" | "declined";
   }
 
+  export interface UserPreference {
+    userId: string;
+    language: string;
+    city: string;
+    profileVisibility: "everyone" | "premium" | "none";
+    ageRange: string;
+    distance: string;
+    intent: string;
+    notifications: Record<string, boolean>;
+    updatedAt: string;
+  }
+
   export interface Question {
     id: string;
     authorId: string;
