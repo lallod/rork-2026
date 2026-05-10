@@ -145,6 +145,9 @@ declare module "@kurdconnect/shared" {
     language: Locale;
     rating: number;
     reviews: number;
+    subcategories?: string[];
+    priceIndication?: string;
+    listingPeriod?: "day" | "week" | "month" | "year";
     verified?: boolean;
     status: ContentStatus;
   }

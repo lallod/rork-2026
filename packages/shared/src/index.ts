@@ -78,6 +78,9 @@ export interface Service {
   language: Locale;
   rating: number;
   reviews: number;
+  subcategories?: string[];
+  priceIndication?: string;
+  listingPeriod?: "day" | "week" | "month" | "year";
   verified?: boolean;
   status: ContentStatus;
 }

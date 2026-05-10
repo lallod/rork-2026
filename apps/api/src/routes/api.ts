@@ -171,6 +171,7 @@ function dbServiceToShared(service: {
   status: string;
   reviews?: { rating: number; status: string }[];
 }) {
+  const localMetadata = getDemoStore().services.find((item) => item.id === service.id);
   const publishedReviews = service.reviews?.filter((review) => dbStatusToShared(review.status) === "published") ?? [];
   const reviewCount = publishedReviews.length;
   const rating = reviewCount > 0
@@ -188,6 +189,9 @@ function dbServiceToShared(service: {
     language: service.language,
     rating,
     reviews: reviewCount,
+    subcategories: localMetadata?.subcategories,
+    priceIndication: localMetadata?.priceIndication,
+    listingPeriod: localMetadata?.listingPeriod,
     verified: service.isVerified,
     status: dbStatusToShared(service.status)
   } as ReturnType<typeof getDemoStore>["services"][number];
@@ -671,7 +675,12 @@ function normalizeRorkServiceCategory(categoryValue: string) {
 
 function toRorkServiceProvider(service: ReturnType<typeof getDemoStore>["services"][number]) {
   const category = normalizeRorkServiceCategory(service.category);
-  const subcategories = category === "barber" ? ["Haircut", "Beard trim"] : category === "photographers" ? ["Portraits", "Events"] : [service.category, "Consulting"];
+  const categoryDefaults = getRorkServiceCategories().find((item) => item.id === category)?.subcategories ?? [];
+  const subcategories = service.subcategories?.length
+    ? service.subcategories
+    : categoryDefaults.length > 0
+      ? categoryDefaults
+      : [service.category];
   return {
     id: service.id,
     ownerId: service.ownerId,
@@ -690,9 +699,9 @@ function toRorkServiceProvider(service: ReturnType<typeof getDemoStore>["service
       "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: service.category, price: "From $45", duration: "60 min" }
+      { name: subcategories[0] ?? service.category, price: service.priceIndication ?? "From $45", duration: "60 min" }
     ],
-    priceIndication: "$45 - $120",
+    priceIndication: service.priceIndication ?? "$45 - $120",
     rating: service.rating,
     reviews: service.reviews,
     verified: Boolean(service.verified),
@@ -1943,6 +1952,15 @@ apiRouter.get("/services/categories", (_req: Request, res: Response) => {
 apiRouter.post("/services/providers", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const requestUserId = normalizeUserId(req.body?.userId);
+  const subcategories = Array.isArray(req.body?.subcategories)
+    ? req.body.subcategories.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
+    : [];
+  const priceIndication = typeof req.body?.priceIndication === "string" && req.body.priceIndication.trim().length > 0
+    ? req.body.priceIndication.trim()
+    : "$45 - $120";
+  const listingPeriod = req.body?.listingPeriod === "day" || req.body?.listingPeriod === "week" || req.body?.listingPeriod === "month" || req.body?.listingPeriod === "year"
+    ? req.body.listingPeriod
+    : "week";
   const dbService = await withDatabase(async (db) => {
     const service = await db.service.create({
       data: {
@@ -1957,10 +1975,30 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
         status: "PUBLISHED"
       }
     });
-    return dbServiceToShared(service);
+    return {
+      ...dbServiceToShared(service),
+      subcategories,
+      priceIndication,
+      listingPeriod
+    };
   });
 
   if (dbService) {
+    mutateDemoStore((store) => {
+      const existingIndex = store.services.findIndex((item) => item.id === dbService.id);
+      const metadata = {
+        ...dbService,
+        subcategories,
+        priceIndication,
+        listingPeriod
+      };
+      if (existingIndex >= 0) {
+        store.services[existingIndex] = { ...store.services[existingIndex], ...metadata };
+      } else {
+        store.services.unshift(metadata);
+      }
+      return metadata;
+    });
     return res.status(201).json({ provider: toRorkServiceProvider(dbService) });
   }
 
@@ -1976,6 +2014,9 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
       language: "english" as const,
       rating: 5,
       reviews: 0,
+      subcategories,
+      priceIndication,
+      listingPeriod,
       verified: false,
       status: "published" as const
     };
