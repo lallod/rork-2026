@@ -1220,6 +1220,26 @@ apiRouter.get("/current-user", async (req: Request, res: Response) => {
 
 apiRouter.patch("/current-user", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
+  const hasProfileUpdate = [
+    "name",
+    "bio",
+    "avatar",
+    "location",
+    "interests",
+    "occupation",
+    "education",
+    "photos"
+  ].some((key) => Object.prototype.hasOwnProperty.call(req.body ?? {}, key));
+
+  if (!hasProfileUpdate) {
+    return res.status(400).json({ message: "Profile update is required" });
+  }
+
+  const nextDisplayName = typeof req.body?.name === "string" ? req.body.name.trim() : undefined;
+  if (typeof req.body?.name === "string" && nextDisplayName.length < 2) {
+    return res.status(400).json({ message: "Display name must be at least 2 characters" });
+  }
+
   if (authUser) {
     const db = getPrisma();
     if (!db) {
@@ -1240,7 +1260,7 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
       const user = await db.user.update({
         where: { id: authUser.userId },
         data: {
-          displayName: req.body?.name,
+          displayName: nextDisplayName,
           profile: {
             upsert: {
               create: {
@@ -1284,7 +1304,7 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
 
   const updated = mutateDemoStore((store) => {
     const profile = store.profiles.find((item) => item.id === "u1") ?? store.profiles[0];
-    profile.name = req.body?.name ?? profile.name;
+    profile.name = nextDisplayName ?? profile.name;
     profile.bio = req.body?.bio ?? profile.bio;
     if (typeof req.body?.avatar === "string") {
       profile.avatar = req.body.avatar;
@@ -2197,6 +2217,28 @@ apiRouter.get("/settings/preferences", async (req: Request, res: Response) => {
 apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const userId = authUser?.userId ?? normalizeUserId(req.body?.userId);
+  const hasNotificationUpdate = req.body?.notifications
+    && typeof req.body.notifications === "object"
+    && Object.keys(req.body.notifications).length > 0;
+  const hasPreferenceUpdate = [
+    "language",
+    "city",
+    "profileVisibility",
+    "ageRange",
+    "distance",
+    "intent",
+    "region",
+    "verifiedOnly",
+    "onlineOnly",
+    "withPhotosOnly",
+    "hiddenProfileIds",
+    "blockedProfileIds"
+  ].some((key) => Object.prototype.hasOwnProperty.call(req.body ?? {}, key)) || Boolean(hasNotificationUpdate);
+
+  if (!hasPreferenceUpdate) {
+    return res.status(400).json({ message: "Settings update is required" });
+  }
+
   const db = getPrisma();
 
   if (db) {
