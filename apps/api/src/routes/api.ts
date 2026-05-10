@@ -36,6 +36,10 @@ function normalizeParticipantId(input: string) {
   return input.startsWith("u") ? input : `u${input}`;
 }
 
+function normalizeLiveUserId(input: string) {
+  return /^\d+$/.test(input) ? `u${input}` : input;
+}
+
 function normalizeRole(role?: string | null) {
   const lower = String(role ?? "MEMBER").toLowerCase();
   if (lower === "organization") return "organization";
@@ -1187,8 +1191,8 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/messages", async (req: Request, res: Response) => {
-  const senderId = normalizeUserId(req.body?.senderId);
-  const recipientId = typeof req.body?.recipientId === "string" && req.body.recipientId.length ? req.body.recipientId : "unknown";
+  const senderId = normalizeLiveUserId(normalizeUserId(req.body?.senderId));
+  const recipientId = typeof req.body?.recipientId === "string" && req.body.recipientId.length ? normalizeLiveUserId(req.body.recipientId) : "unknown";
   const sharedServiceId = typeof req.body?.sharedServiceId === "string" ? req.body.sharedServiceId : undefined;
   const db = getPrisma();
 
