@@ -66,8 +66,12 @@ export default function MessageRequestsScreen() {
 
   const requestActionMutation = useMutation({
     mutationFn: ({ requestId, action }: { requestId: string; action: "accept" | "decline" }) => updateLiveMessageRequest(requestId, action),
-    onSuccess: (_updated, variables) => {
+    onSuccess: (updatedRequest, variables) => {
       queryClient.setQueryData<LiveMessageRequest[]>(queryKeys.messages.requests(liveCurrentUserId), (previous = []) => previous.filter((item) => item.id !== variables.requestId));
+      if (variables.action === "accept") {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.messages.conversations(liveCurrentUserId) });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.messages.thread(liveCurrentUserId, updatedRequest.userId) });
+      }
     },
   });
 

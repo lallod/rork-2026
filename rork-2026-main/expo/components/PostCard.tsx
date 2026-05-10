@@ -20,14 +20,16 @@ import {
   Crown,
   ImageIcon,
 } from "lucide-react-native";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import { Post } from "@/mocks/posts";
 import CommentsSheet from "@/components/CommentsSheet";
 import { router } from "expo-router";
-import { likeLivePost, toggleLiveSavedItem } from "@/lib/api/social";
+import { likeLivePost, toggleLiveSavedItem, type LiveFeedPost } from "@/lib/api/social";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 interface PostCardProps {
   post: Post;
@@ -62,6 +64,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser } = useAppData();
+  const queryClient = useQueryClient();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const [liked, setLiked] = useState(post.liked);
   const [saved, setSaved] = useState(post.saved);
@@ -114,12 +117,17 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
           setLiked(syncedLiked);
           applyLikeDelta(syncedLiked, nextLiked);
         }
+        queryClient.setQueryData<LiveFeedPost[]>(queryKeys.feed.live, (previous = []) => previous.map((item) => {
+          if (item.id !== post.id) return item;
+          const nextLikes = item.likes + (syncedLiked && !previousLiked ? 1 : !syncedLiked && previousLiked ? -1 : 0);
+          return { ...item, likes: Math.max(0, nextLikes) };
+        }));
       } catch {
         setLiked(previousLiked);
         applyLikeDelta(previousLiked, nextLiked);
       }
     }
-  }, [dataSourceMode, liked, liveCurrentUserId, post.id, scaleAnim]);
+  }, [dataSourceMode, liked, liveCurrentUserId, post.id, queryClient, scaleAnim]);
 
   const openReactions = useCallback(() => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);

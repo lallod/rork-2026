@@ -57,7 +57,7 @@ export default function AdminUsersScreen() {
 
   const handleAction = (userId: string, action: "verify" | "role" | "suspend") => {
     triggerHaptic();
-    const label = action === "verify" ? "Verification marked" : action === "role" ? "Role review queued" : "Suspension marked";
+    const label = action === "verify" ? "Verification marked" : action === "role" ? "Role changed" : "Suspension marked";
     setLocalStatus((prev) => ({ ...prev, [userId]: label }));
     setActionNotice(`${label} for user ${userId}`);
     if (dataSourceMode === "live") {

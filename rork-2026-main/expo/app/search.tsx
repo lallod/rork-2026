@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
@@ -78,6 +78,13 @@ export default function SearchScreen() {
   const initialQuery = firstParam(query);
   const [searchQuery, setSearchQuery] = useState(initialQuery ?? "");
   const [activeFilter, setActiveFilter] = useState<SearchFilter>("top");
+
+  useEffect(() => {
+    setSearchQuery(initialQuery ?? "");
+    if (initialQuery?.trim().startsWith("#")) {
+      setActiveFilter("hashtags");
+    }
+  }, [initialQuery]);
 
   const liveFeedQuery = useQuery({
     queryKey: queryKeys.feed.live,

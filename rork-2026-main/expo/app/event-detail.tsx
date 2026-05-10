@@ -4,7 +4,7 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { ArrowLeft, BadgeCheck, Calendar, Check, Clock, MapPin, MessageCircle, Share2, Ticket, Users } from "lucide-react-native";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockEvents } from "@/mocks/events";
 import AppBottomNav from "@/components/AppBottomNav";
@@ -21,6 +21,7 @@ export default function EventDetailScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser } = useAppData();
+  const queryClient = useQueryClient();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const usingLiveEvents = dataSourceMode === "live";
   const liveEventQuery = useQuery({
@@ -47,6 +48,8 @@ export default function EventDetailScreen() {
       try {
         const syncedEvent = await rsvpLiveEvent(event.id, nextIsGoing, liveCurrentUserId);
         setLocalRsvp(syncedEvent.isRsvp);
+        queryClient.setQueryData(queryKeys.events.detail(event.id), syncedEvent);
+        void queryClient.invalidateQueries({ queryKey: queryKeys.events.live });
       } catch {
         setLocalRsvp(isGoing);
         setRsvpNotice("Could not sync RSVP to live backend");
