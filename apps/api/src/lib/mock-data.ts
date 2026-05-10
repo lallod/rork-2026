@@ -279,26 +279,548 @@ export const initialServices: Service[] = [
     id: "s1",
     ownerId: "u3",
     name: "Kurdish-Norwegian Translation",
-    category: "Translator",
+    category: "online",
     description: "Certified translator for official documents, legal papers, and family immigration forms.",
     city: "Oslo",
     country: "Norway",
     language: "norwegian",
     rating: 4.9,
     reviews: 47,
+    subcategories: ["Coaching", "Consulting", "Lessons"],
+    priceIndication: "$45 - $120",
+    listingPeriod: "month",
+    profileImageUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face",
+    coverImageUrl: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1552664730-d307ca884978?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Document translation", price: "From $45", duration: "48h" },
+      { name: "Certified form review", price: "From $80", duration: "24h" }
+    ],
+    tags: ["#translation", "#online", "#oslo"],
     verified: true,
     status: "published"
   },
   {
     id: "s2",
+    ownerId: "u5",
     name: "Amed Barber Studio",
-    category: "Barber",
+    category: "barber",
     description: "Premium Kurdish barber with classic and modern cuts near the city center.",
     city: "Stockholm",
     country: "Sweden",
     language: "swedish",
     rating: 4.8,
     reviews: 123,
+    subcategories: ["Haircut", "Beard trim", "Fade", "Grooming"],
+    priceIndication: "$45 - $120",
+    listingPeriod: "month",
+    profileImageUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=240&h=240&fit=crop&crop=face",
+    coverImageUrl: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Haircut and fade", price: "From $45", duration: "45 min" },
+      { name: "Haircut and beard", price: "From $65", duration: "60 min" }
+    ],
+    tags: ["#barber", "#fade", "#stockholm"],
+    verified: true,
+    status: "published"
+  },
+  {
+    id: "s3",
+    ownerId: "u4",
+    name: "Narin Glow Studio",
+    category: "wellness",
+    description: "Soft luxury facial treatments, deep cleanse and calm self-care rituals for dates, events and everyday life.",
+    city: "Oslo",
+    country: "Norway",
+    language: "norwegian",
+    rating: 4.9,
+    reviews: 86,
+    subcategories: ["Facial cleanse", "Skin glow", "Self-care packages"],
+    priceIndication: "$65 - $120",
+    listingPeriod: "month",
+    profileImageUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face",
+    coverImageUrl: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Deep facial cleanse", price: "From $65", duration: "60 min" },
+      { name: "Glow care package", price: "From $95", duration: "90 min" }
+    ],
+    tags: ["#facial", "#cleanse", "#wellness", "#oslo"],
+    verified: true,
+    status: "published"
+  },
+  {
+    id: "s4",
+    ownerId: "u4",
+    name: "Lana Hair & Lashes",
+    category: "hair",
+    description: "Hair styling, lashes and soft glam for weddings, dinners and special nights.",
+    city: "Berlin",
+    country: "Germany",
+    language: "english",
+    rating: 4.8,
+    reviews: 42,
+    subcategories: ["Styling", "Extensions", "Lash extensions", "Lash refill"],
+    priceIndication: "$90 - $180",
+    listingPeriod: "month",
+    profileImageUrl: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=240&h=240&fit=crop&crop=face",
+    coverImageUrl: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Event hair styling", price: "From $90", duration: "75 min" },
+      { name: "Lash extensions", price: "From $110", duration: "120 min" }
+    ],
+    tags: ["#hair", "#lashes", "#beauty"],
+    verified: true,
+    status: "published"
+  },
+  {
+    id: "s5",
+    ownerId: "u3",
+    name: "Rezan Photo Stories",
+    category: "photographers",
+    description: "Portrait, couple and engagement photography with warm editorial feeling.",
+    city: "Stockholm",
+    country: "Sweden",
+    language: "swedish",
+    rating: 4.9,
+    reviews: 51,
+    subcategories: ["Portraits", "Couples", "Engagement", "Events"],
+    priceIndication: "$180 - $600",
+    listingPeriod: "month",
+    profileImageUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=240&h=240&fit=crop&crop=face",
+    coverImageUrl: "https://images.unsplash.com/photo-1519741497674-611481863552?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1519741497674-611481863552?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Couple shoot", price: "From $180", duration: "90 min" },
+      { name: "Engagement photos", price: "From $350" }
+    ],
+    tags: ["#photographer", "#couples", "#wedding"],
+    verified: true,
+    status: "published"
+  },
+  {
+    id: "s6",
+    ownerId: "u5",
+    name: "Nordic Date Ideas",
+    category: "date_ideas",
+    description: "Curated date ideas and local experiences to share with your match.",
+    city: "Oslo",
+    country: "Norway",
+    language: "english",
+    rating: 4.7,
+    reviews: 33,
+    subcategories: ["Romantic cafes", "Activity dates", "Weekend ideas"],
+    priceIndication: "$25 - $60",
+    listingPeriod: "week",
+    profileImageUrl: "https://images.unsplash.com/photo-1520975954732-35dd22299614?w=240&h=240&fit=crop",
+    coverImageUrl: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1528605248644-14dd04022da1?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Custom date plan", price: "From $25" },
+      { name: "Weekend date guide", price: "From $45" }
+    ],
+    tags: ["#dateideas", "#oslo", "#romantic"],
+    status: "published"
+  },
+  {
+    id: "s7",
+    ownerId: "u4",
+    name: "Sora Nail Atelier",
+    category: "nails",
+    description: "Clean gel sets, soft glam nails and detailed manicures for everyday style and date nights.",
+    city: "Oslo",
+    country: "Norway",
+    language: "norwegian",
+    rating: 4.8,
+    reviews: 39,
+    subcategories: ["Gel nails", "Acrylic nails", "Manicure", "Pedicure"],
+    priceIndication: "$45 - $110",
+    listingPeriod: "month",
+    profileImageUrl: "https://images.unsplash.com/photo-1491349174775-aaafddd81942?w=240&h=240&fit=crop&crop=face",
+    coverImageUrl: "https://images.unsplash.com/photo-1604654894610-df63bc536371?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1604654894610-df63bc536371?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1607779097040-26e80aa78e66?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Gel nails", price: "From $70", duration: "75 min" },
+      { name: "Classic manicure", price: "From $45", duration: "45 min" }
+    ],
+    tags: ["#nails", "#gelnails", "#manicure"],
+    verified: true,
+    status: "published"
+  },
+  {
+    id: "s8",
+    ownerId: "u4",
+    name: "Roya Brow Bar",
+    category: "brows",
+    description: "Brow shaping, threading and soft brow lift treatments with a natural finish.",
+    city: "Oslo",
+    country: "Norway",
+    language: "norwegian",
+    rating: 4.7,
+    reviews: 58,
+    subcategories: ["Brow lift", "Microblading", "Henna brows", "Threading"],
+    priceIndication: "$25 - $120",
+    listingPeriod: "month",
+    profileImageUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=240&h=240&fit=crop&crop=face",
+    coverImageUrl: "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Brow lift", price: "From $60", duration: "50 min" },
+      { name: "Threading", price: "From $25", duration: "20 min" }
+    ],
+    tags: ["#brows", "#threading", "#browlift"],
+    verified: true,
+    status: "published"
+  },
+  {
+    id: "s9",
+    ownerId: "u4",
+    name: "Mira Lash Room",
+    category: "lashes",
+    description: "Soft lash extensions, refills and lash lifts for a fresh but natural look.",
+    city: "Berlin",
+    country: "Germany",
+    language: "english",
+    rating: 4.9,
+    reviews: 44,
+    subcategories: ["Lash extensions", "Lash refill", "Lash lift"],
+    priceIndication: "$65 - $150",
+    listingPeriod: "month",
+    profileImageUrl: "https://images.unsplash.com/photo-1548142813-c348350df52b?w=240&h=240&fit=crop&crop=face",
+    coverImageUrl: "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Lash extensions", price: "From $110", duration: "120 min" },
+      { name: "Lash refill", price: "From $65", duration: "60 min" }
+    ],
+    tags: ["#lashes", "#lashlift", "#beauty"],
+    verified: true,
+    status: "published"
+  },
+  {
+    id: "s10",
+    ownerId: "u5",
+    name: "Calm Hands Massage",
+    category: "massage",
+    description: "Relaxing and therapeutic massage services for stress relief, recovery and couples.",
+    city: "Oslo",
+    country: "Norway",
+    language: "norwegian",
+    rating: 4.8,
+    reviews: 71,
+    subcategories: ["Sports massage", "Deep tissue", "Hot stone", "Couples massage"],
+    priceIndication: "$85 - $190",
+    listingPeriod: "month",
+    profileImageUrl: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=240&h=240&fit=crop&crop=face",
+    coverImageUrl: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1600334129128-685c5582fd35?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Deep tissue", price: "From $85", duration: "60 min" },
+      { name: "Couples massage", price: "From $170", duration: "75 min" }
+    ],
+    tags: ["#massage", "#wellness", "#couples"],
+    verified: true,
+    status: "published"
+  },
+  {
+    id: "s11",
+    ownerId: "u3",
+    name: "Avin Wedding Studio",
+    category: "wedding",
+    description: "Wedding styling, makeup, photography and decoration packages for intimate celebrations.",
+    city: "Stockholm",
+    country: "Sweden",
+    language: "swedish",
+    rating: 4.9,
+    reviews: 36,
+    subcategories: ["Hair", "Makeup", "Photography", "Decoration"],
+    priceIndication: "$180 - $1200",
+    listingPeriod: "month",
+    profileImageUrl: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=240&h=240&fit=crop&crop=face",
+    coverImageUrl: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1519741497674-611481863552?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Wedding makeup", price: "From $180" },
+      { name: "Photo and decoration package", price: "From $850" }
+    ],
+    tags: ["#wedding", "#makeup", "#photography"],
+    verified: true,
+    status: "published"
+  },
+  {
+    id: "s12",
+    ownerId: "u3",
+    name: "Roj Event Collective",
+    category: "events",
+    description: "Decor, planning and music support for birthdays, engagement parties and cultural events.",
+    city: "Oslo",
+    country: "Norway",
+    language: "norwegian",
+    rating: 4.6,
+    reviews: 29,
+    subcategories: ["Decor", "DJ", "Catering", "Planning"],
+    priceIndication: "$250 - $1500",
+    listingPeriod: "month",
+    profileImageUrl: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=240&h=240&fit=crop&crop=face",
+    coverImageUrl: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1505236858219-8359eb29e329?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Event decor", price: "From $250" },
+      { name: "Planning support", price: "From $400" }
+    ],
+    tags: ["#events", "#decor", "#planning"],
+    status: "published"
+  },
+  {
+    id: "s13",
+    ownerId: "u4",
+    name: "Dilan Makeup House",
+    category: "makeup",
+    description: "Soft glam, wedding makeup and event looks with warm skin-focused styling.",
+    city: "Oslo",
+    country: "Norway",
+    language: "norwegian",
+    rating: 4.8,
+    reviews: 62,
+    subcategories: ["Daily glam", "Wedding makeup", "Event makeup"],
+    priceIndication: "$75 - $180",
+    listingPeriod: "month",
+    profileImageUrl: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=240&h=240&fit=crop&crop=face",
+    coverImageUrl: "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Daily glam", price: "From $75", duration: "60 min" },
+      { name: "Event makeup", price: "From $120", duration: "90 min" }
+    ],
+    tags: ["#makeup", "#glam", "#eventmakeup"],
+    verified: true,
+    status: "published"
+  },
+  {
+    id: "s14",
+    ownerId: "u4",
+    name: "Ava Aesthetic Clinic",
+    category: "aesthetic",
+    description: "Aesthetic beauty treatments with clean consultation-first presentation and verified care.",
+    city: "Berlin",
+    country: "Germany",
+    language: "english",
+    rating: 4.7,
+    reviews: 48,
+    subcategories: ["Fillers", "Botox", "Teeth whitening", "Permanent makeup"],
+    priceIndication: "$55 - $320",
+    listingPeriod: "month",
+    profileImageUrl: "https://images.unsplash.com/photo-1551836022-deb4988cc6c0?w=240&h=240&fit=crop",
+    coverImageUrl: "https://images.unsplash.com/photo-1598300188904-6287d52746ad?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1598300188904-6287d52746ad?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Teeth whitening", price: "From $140", duration: "60 min" },
+      { name: "Consultation", price: "From $55", duration: "30 min" }
+    ],
+    tags: ["#aesthetic", "#beauty", "#clinic"],
+    verified: true,
+    status: "published"
+  },
+  {
+    id: "s15",
+    ownerId: "u4",
+    name: "Silk Hair Removal",
+    category: "hair_removal",
+    description: "Waxing, threading and laser consultations for smooth skin care routines.",
+    city: "Oslo",
+    country: "Norway",
+    language: "norwegian",
+    rating: 4.7,
+    reviews: 34,
+    subcategories: ["Waxing", "Threading", "Laser"],
+    priceIndication: "$35 - $180",
+    listingPeriod: "month",
+    profileImageUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=240&h=240&fit=crop&crop=face",
+    coverImageUrl: "https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Waxing", price: "From $35", duration: "30 min" },
+      { name: "Laser consultation", price: "From $65", duration: "30 min" }
+    ],
+    tags: ["#waxing", "#threading", "#hairremoval"],
+    verified: true,
+    status: "published"
+  },
+  {
+    id: "s16",
+    ownerId: "u4",
+    name: "Sipan Foot Care",
+    category: "feet",
+    description: "Pedicure, foot care and spa treatments for simple everyday wellbeing.",
+    city: "Oslo",
+    country: "Norway",
+    language: "norwegian",
+    rating: 4.6,
+    reviews: 28,
+    subcategories: ["Pedicure", "Foot care", "Spa treatment"],
+    priceIndication: "$45 - $120",
+    listingPeriod: "month",
+    profileImageUrl: "https://images.unsplash.com/photo-1491349174775-aaafddd81942?w=240&h=240&fit=crop&crop=face",
+    coverImageUrl: "https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1604654894610-df63bc536371?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Pedicure", price: "From $55", duration: "50 min" },
+      { name: "Foot care", price: "From $45", duration: "40 min" }
+    ],
+    tags: ["#feet", "#pedicure", "#footcare"],
+    status: "published"
+  },
+  {
+    id: "s17",
+    ownerId: "u4",
+    name: "Zerin Face Studio",
+    category: "face",
+    description: "Face-focused skin care, cleanse and glow treatments for everyday confidence.",
+    city: "Oslo",
+    country: "Norway",
+    language: "norwegian",
+    rating: 4.8,
+    reviews: 31,
+    subcategories: ["Facial", "Skin care", "Cleanse", "Glow treatment"],
+    priceIndication: "$55 - $140",
+    listingPeriod: "month",
+    profileImageUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face",
+    coverImageUrl: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Face cleanse", price: "From $55", duration: "45 min" },
+      { name: "Glow treatment", price: "From $95", duration: "75 min" }
+    ],
+    tags: ["#face", "#skincare", "#glow"],
+    verified: true,
+    status: "published"
+  },
+  {
+    id: "s18",
+    ownerId: "u5",
+    name: "Zagros Coaching",
+    category: "coaching",
+    description: "Online coaching for confidence, profile presentation, dating habits and fitness routines.",
+    city: "Online",
+    country: "Remote",
+    language: "english",
+    rating: 4.6,
+    reviews: 27,
+    subcategories: ["Dating coaching", "Fitness coaching", "Confidence"],
+    priceIndication: "$50 - $120",
+    listingPeriod: "month",
+    profileImageUrl: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=240&h=240&fit=crop&crop=face",
+    coverImageUrl: "https://images.unsplash.com/photo-1543269865-cbf427effbad?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1543269865-cbf427effbad?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1552664730-d307ca884978?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Profile coaching", price: "From $50", duration: "45 min" },
+      { name: "Confidence session", price: "From $80", duration: "60 min" }
+    ],
+    tags: ["#coaching", "#online", "#dating"],
+    verified: true,
+    status: "published"
+  },
+  {
+    id: "s19",
+    ownerId: "u4",
+    name: "Hana Self-care Lounge",
+    category: "beauty_selfcare",
+    description: "Beauty and self-care packages with facial cleanse, skin glow and calm appointment flow.",
+    city: "Oslo",
+    country: "Norway",
+    language: "norwegian",
+    rating: 4.8,
+    reviews: 52,
+    subcategories: ["Facial cleanse", "Skin glow", "Self-care packages"],
+    priceIndication: "$60 - $160",
+    listingPeriod: "month",
+    profileImageUrl: "https://images.unsplash.com/photo-1548142813-c348350df52b?w=240&h=240&fit=crop&crop=face",
+    coverImageUrl: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=900&h=540&fit=crop",
+    galleryImageUrls: [
+      "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=500&h=500&fit=crop",
+      "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=500&h=500&fit=crop"
+    ],
+    servicesOffered: [
+      { name: "Skin glow", price: "From $75", duration: "60 min" },
+      { name: "Self-care package", price: "From $130", duration: "90 min" }
+    ],
+    tags: ["#beauty", "#selfcare", "#skinglow"],
+    verified: true,
     status: "published"
   }
 ];

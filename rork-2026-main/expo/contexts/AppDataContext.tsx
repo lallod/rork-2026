@@ -5,6 +5,7 @@ import { currentUser as mockCurrentUser, mockProfiles, UserProfile } from "@/moc
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { fetchLiveCurrentUser, fetchLiveProfiles } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { isSameLiveUserId } from "@/lib/api/userIds";
 
 interface AppDataState {
   currentUser: UserProfile;
@@ -72,11 +73,11 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
   }, [isError, liveCurrentUserQuery.error, liveProfilesQuery.error]);
 
   const getUserById = useCallback((userId: string): UserProfile | undefined => {
-    if (userId === "me") {
+    if (userId === "me" || isSameLiveUserId(userId, currentUser.id)) {
       return currentUser;
     }
 
-    return profiles.find((profile) => profile.id === userId);
+    return profiles.find((profile) => isSameLiveUserId(profile.id, userId));
   }, [currentUser, profiles]);
 
   const updateCurrentUser = useCallback((updates: Partial<UserProfile>) => {

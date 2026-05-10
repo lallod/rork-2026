@@ -17,7 +17,7 @@ import MatchOverlay from "@/components/MatchOverlay";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveUserPreferences, LiveUserPreference } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
-import { toLiveUserId } from "@/lib/api/userIds";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -89,12 +89,13 @@ function matchesRegion(profile: UserProfile, region?: string) {
   return searchable.includes(region.toLowerCase());
 }
 
-function filterProfiles(profiles: UserProfile[], preferences: Partial<LiveUserPreference>) {
-  const hidden = new Set(preferences.hiddenProfileIds ?? []);
-  const blocked = new Set(preferences.blockedProfileIds ?? []);
+function profileIdInList(profileIds: string[] | undefined, profileId: string) {
+  return Boolean(profileIds?.some((id) => isSameLiveUserId(id, profileId)));
+}
 
+function filterProfiles(profiles: UserProfile[], preferences: Partial<LiveUserPreference>) {
   return profiles.filter((profile) => {
-    if (hidden.has(profile.id) || blocked.has(profile.id)) return false;
+    if (profileIdInList(preferences.hiddenProfileIds, profile.id) || profileIdInList(preferences.blockedProfileIds, profile.id)) return false;
     if (!matchesAgeRange(profile.age, preferences.ageRange)) return false;
     if (!matchesDistance(profile.distance, preferences.distance)) return false;
     if (!matchesRegion(profile, preferences.region)) return false;

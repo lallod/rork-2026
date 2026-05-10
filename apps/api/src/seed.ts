@@ -194,12 +194,21 @@ async function main() {
     await prisma.service.upsert({
       where: { id: service.id },
       update: {
+        ownerId: service.ownerId ?? "u1",
         name: service.name,
         category: service.category,
         description: service.description,
         city: service.city,
         country: service.country,
         language: service.language,
+        profileImageUrl: service.profileImageUrl,
+        coverImageUrl: service.coverImageUrl,
+        galleryImageUrls: service.galleryImageUrls ?? [],
+        servicesOffered: service.servicesOffered ?? undefined,
+        tags: service.tags ?? [],
+        subcategories: service.subcategories ?? [],
+        priceIndication: service.priceIndication,
+        listingPeriod: service.listingPeriod,
         isVerified: Boolean(service.verified),
         status: toStatus(service.status)
       },
@@ -212,6 +221,14 @@ async function main() {
         city: service.city,
         country: service.country,
         language: service.language,
+        profileImageUrl: service.profileImageUrl,
+        coverImageUrl: service.coverImageUrl,
+        galleryImageUrls: service.galleryImageUrls ?? [],
+        servicesOffered: service.servicesOffered ?? undefined,
+        tags: service.tags ?? [],
+        subcategories: service.subcategories ?? [],
+        priceIndication: service.priceIndication,
+        listingPeriod: service.listingPeriod,
         isVerified: Boolean(service.verified),
         status: toStatus(service.status)
       }
