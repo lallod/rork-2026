@@ -70,7 +70,7 @@ function EventCard({ item, onToggleRsvp }: { item: Event; onToggleRsvp: (id: str
               <Text style={[styles.attendeeText, { color: colors.mutedForeground }]}>{item.attendees}/{item.maxAttendees}</Text>
             </View>
           </View>
-          <TouchableOpacity style={[styles.rsvpBtn, { backgroundColor: colors.primary }, item.isRsvp && { backgroundColor: colors.success + "18", borderColor: colors.success + "33", borderWidth: 1 }]} onPress={() => onToggleRsvp(item.id)} activeOpacity={0.75}>
+          <TouchableOpacity testID={`event-rsvp-${item.id}`} style={[styles.rsvpBtn, { backgroundColor: colors.primary }, item.isRsvp && { backgroundColor: colors.success + "18", borderColor: colors.success + "33", borderWidth: 1 }]} onPress={(event) => { event.stopPropagation(); onToggleRsvp(item.id); }} activeOpacity={0.75}>
             {item.isRsvp ? <Check size={14} color={colors.success} /> : <ChevronRight size={14} color={colors.primaryButtonText} />}
             <Text style={[styles.rsvpText, { color: item.isRsvp ? colors.success : colors.primaryButtonText }]}>{item.isRsvp ? "Going" : "RSVP"}</Text>
           </TouchableOpacity>
@@ -225,7 +225,7 @@ export default function EventsScreen() {
                           <View style={styles.organizerVerified}><BadgeCheck size={11} color={colors.info} /><Text style={styles.organizerLabel}>Organizer</Text></View>
                         </View>
                       </View>
-                      <TouchableOpacity style={[styles.featuredRsvpBtn, { backgroundColor: colors.primary }, featuredEvent.isRsvp && { backgroundColor: colors.success + "26", borderWidth: 1, borderColor: colors.success + "4D" }]} onPress={() => toggleRsvp(featuredEvent.id)} activeOpacity={0.75}>
+                      <TouchableOpacity testID={`event-featured-rsvp-${featuredEvent.id}`} style={[styles.featuredRsvpBtn, { backgroundColor: colors.primary }, featuredEvent.isRsvp && { backgroundColor: colors.success + "26", borderWidth: 1, borderColor: colors.success + "4D" }]} onPress={(event) => { event.stopPropagation(); toggleRsvp(featuredEvent.id); }} activeOpacity={0.75}>
                         {featuredEvent.isRsvp && <Check size={14} color={colors.success} />}
                         <Text style={[styles.featuredRsvpText, featuredEvent.isRsvp && { color: colors.success }]}>{featuredEvent.isRsvp ? "Going" : "RSVP"}</Text>
                       </TouchableOpacity>

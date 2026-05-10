@@ -109,6 +109,7 @@ function ProviderCard({ item, compact = false }: { item: ServiceProvider; compac
 
   return (
     <TouchableOpacity
+      testID={`service-provider-card-${item.id}`}
       style={[compact ? styles.compactProviderCard : styles.providerCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
       activeOpacity={0.84}
       onPress={() => router.push({ pathname: "/service-profile", params: { providerId: item.id } })}
@@ -147,10 +148,10 @@ function ProviderCard({ item, compact = false }: { item: ServiceProvider; compac
           <View style={styles.providerFooter}>
             <Text style={[styles.priceText, { color: colors.foreground }]}>{item.priceIndication}</Text>
             <View style={styles.footerActions}>
-              <TouchableOpacity style={[styles.shareBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={shareProvider}>
+              <TouchableOpacity testID={`service-provider-share-${item.id}`} style={[styles.shareBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={shareProvider}>
                 <Send size={14} color={colors.primary} />
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.messageBtn, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={openProviderMessage}>
+              <TouchableOpacity testID={`service-provider-message-${item.id}`} style={[styles.messageBtn, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={openProviderMessage}>
                 <MessageCircle size={14} color={colors.primaryButtonText} />
                 <Text style={[styles.messageText, { color: colors.primaryButtonText }]}>Message</Text>
               </TouchableOpacity>
