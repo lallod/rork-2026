@@ -17,6 +17,7 @@ import { firstParam } from "@/lib/routing/params";
 import { mockStories } from "@/mocks/stories";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
+const USE_NATIVE_DRIVER = Platform.OS !== "web";
 const STORY_IMAGES = [
   "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=800&h=1200&fit=crop",
   "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=800&h=1200&fit=crop",
@@ -80,8 +81,8 @@ export default function StoryViewerScreen() {
     setLiked((prev) => !prev);
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     Animated.sequence([
-      Animated.timing(heartScale, { toValue: 1.4, duration: 100, useNativeDriver: true }),
-      Animated.spring(heartScale, { toValue: 1, speed: 15, bounciness: 10, useNativeDriver: true }),
+      Animated.timing(heartScale, { toValue: 1.4, duration: 100, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.spring(heartScale, { toValue: 1, speed: 15, bounciness: 10, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start();
   }, [heartScale]);
   const handleReply = useCallback(async () => {

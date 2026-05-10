@@ -15,6 +15,7 @@ import MatchOverlay from "@/components/MatchOverlay";
 import AppBrandBadge from "@/components/AppBrandBadge";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
+const USE_NATIVE_DRIVER = Platform.OS !== "web";
 const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
 const SWIPE_THRESHOLD = MOBILE_STAGE_WIDTH * 0.25;
 
@@ -25,8 +26,8 @@ function AnimatedActionButton({ onPress, style, children, large = false }: { onP
   const handlePress = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     Animated.sequence([
-      Animated.timing(scaleAnim, { toValue: 0.88, duration: 80, useNativeDriver: true }),
-      Animated.spring(scaleAnim, { toValue: 1, speed: 18, bounciness: 10, useNativeDriver: true }),
+      Animated.timing(scaleAnim, { toValue: 0.88, duration: 80, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.spring(scaleAnim, { toValue: 1, speed: 18, bounciness: 10, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start();
     onPress();
   }, [onPress, scaleAnim]);
@@ -59,7 +60,7 @@ export default function SwipeScreen() {
     const exitDistance = MOBILE_STAGE_WIDTH * 1.5;
     const toValue = direction === "left" ? { x: -exitDistance, y: 0 } : direction === "right" ? { x: exitDistance, y: 0 } : { x: 0, y: -exitDistance };
     const currentProfile = mockProfiles[currentIndex];
-    Animated.spring(position, { toValue, useNativeDriver: true, speed: 20, bounciness: 0 }).start(() => {
+    Animated.spring(position, { toValue, useNativeDriver: USE_NATIVE_DRIVER, speed: 20, bounciness: 0 }).start(() => {
       setCurrentIndex((prev) => prev + 1);
       position.setValue({ x: 0, y: 0 });
       if (direction === "right" && currentProfile && Math.random() > 0.5) {
@@ -78,7 +79,7 @@ export default function SwipeScreen() {
         if (gs.dx > SWIPE_THRESHOLD) swipeCard("right");
         else if (gs.dx < -SWIPE_THRESHOLD) swipeCard("left");
         else if (gs.dy < -SWIPE_THRESHOLD) swipeCard("up");
-        else Animated.spring(position, { toValue: { x: 0, y: 0 }, useNativeDriver: true, speed: 20, bounciness: 8 }).start();
+        else Animated.spring(position, { toValue: { x: 0, y: 0 }, useNativeDriver: USE_NATIVE_DRIVER, speed: 20, bounciness: 8 }).start();
       },
     })
   ).current;

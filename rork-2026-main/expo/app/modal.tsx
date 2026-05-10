@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Animated, Dimensions, Pressable } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Dimensions, Pressable, Platform } from "react-native";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
@@ -7,6 +7,7 @@ import { Crown, Heart, Star, Zap, Eye, Shield, X, Sparkles } from "lucide-react-
 import { useTheme } from "@/contexts/ThemeContext";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
+const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
 export default function ModalScreen() {
   const { colors } = useTheme();
@@ -27,20 +28,20 @@ export default function ModalScreen() {
 
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(fadeAnim, { toValue: 1, duration: 300, useNativeDriver: true }),
-      Animated.spring(slideAnim, { toValue: 0, speed: 12, bounciness: 6, useNativeDriver: true }),
+      Animated.timing(fadeAnim, { toValue: 1, duration: 300, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.spring(slideAnim, { toValue: 0, speed: 12, bounciness: 6, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start(() => {
-      Animated.spring(crownScale, { toValue: 1, speed: 6, bounciness: 14, useNativeDriver: true }).start();
+      Animated.spring(crownScale, { toValue: 1, speed: 6, bounciness: 14, useNativeDriver: USE_NATIVE_DRIVER }).start();
       perkAnims.forEach((anim, idx) => {
-        Animated.timing(anim, { toValue: 1, duration: 250, delay: idx * 80, useNativeDriver: true }).start();
+        Animated.timing(anim, { toValue: 1, duration: 250, delay: idx * 80, useNativeDriver: USE_NATIVE_DRIVER }).start();
       });
     });
   }, [crownScale, fadeAnim, perkAnims, slideAnim]);
 
   const handleClose = () => {
     Animated.parallel([
-      Animated.timing(fadeAnim, { toValue: 0, duration: 200, useNativeDriver: true }),
-      Animated.timing(slideAnim, { toValue: 60, duration: 200, useNativeDriver: true }),
+      Animated.timing(fadeAnim, { toValue: 0, duration: 200, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.timing(slideAnim, { toValue: 60, duration: 200, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start(() => router.back());
   };
 

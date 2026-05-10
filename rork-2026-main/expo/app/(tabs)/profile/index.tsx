@@ -17,6 +17,7 @@ import { mockStories } from "@/mocks/stories";
 import AppBrandBadge from "@/components/AppBrandBadge";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
+const USE_NATIVE_DRIVER = Platform.OS !== "web";
 const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
 const GRID_GAP = 2;
 const GRID_COLS = 3;
@@ -49,8 +50,8 @@ export default function ProfileScreen() {
 
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(headerFade, { toValue: 1, duration: 400, useNativeDriver: true }),
-      Animated.timing(contentSlide, { toValue: 0, duration: 400, useNativeDriver: true }),
+      Animated.timing(headerFade, { toValue: 1, duration: 400, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.timing(contentSlide, { toValue: 0, duration: 400, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start();
   }, [headerFade, contentSlide]);
 
