@@ -104,7 +104,7 @@ function filterProfiles(profiles: UserProfile[], preferences: Partial<LiveUserPr
   });
 }
 
-function AnimatedActionButton({ onPress, style, children, large = false }: { onPress: () => void; style: object; children: React.ReactNode; large?: boolean }) {
+function AnimatedActionButton({ onPress, style, children, large = false, testID }: { onPress: () => void; style: object; children: React.ReactNode; large?: boolean; testID?: string }) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const handlePress = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -117,7 +117,7 @@ function AnimatedActionButton({ onPress, style, children, large = false }: { onP
 
   return (
     <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-      <TouchableOpacity style={[large ? styles.actionLarge : styles.actionSmall, style]} onPress={handlePress} activeOpacity={0.7}>
+      <TouchableOpacity testID={testID} style={[large ? styles.actionLarge : styles.actionSmall, style]} onPress={handlePress} activeOpacity={0.7}>
         {children}
       </TouchableOpacity>
     </Animated.View>
@@ -128,6 +128,7 @@ export default function SwipeScreen() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showMatch, setShowMatch] = useState(false);
   const [matchedProfile, setMatchedProfile] = useState<UserProfile | null>(null);
+  const [swipeHistory, setSwipeHistory] = useState<number[]>([]);
   const position = useRef(new Animated.ValueXY()).current;
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
@@ -154,6 +155,7 @@ export default function SwipeScreen() {
 
   useEffect(() => {
     setCurrentIndex(0);
+    setSwipeHistory([]);
     position.setValue({ x: 0, y: 0 });
   }, [activeFilters.ageRange, activeFilters.blockedProfileIds, activeFilters.distance, activeFilters.hiddenProfileIds, activeFilters.onlineOnly, activeFilters.region, activeFilters.verifiedOnly, activeFilters.withPhotosOnly, position]);
 
@@ -168,6 +170,7 @@ export default function SwipeScreen() {
     const toValue = direction === "left" ? { x: -exitDistance, y: 0 } : direction === "right" ? { x: exitDistance, y: 0 } : { x: 0, y: -exitDistance };
     const currentProfile = filteredProfiles[currentIndex];
     Animated.spring(position, { toValue, useNativeDriver: USE_NATIVE_DRIVER, speed: 20, bounciness: 0 }).start(() => {
+      setSwipeHistory((previous) => [...previous, currentIndex]);
       setCurrentIndex((prev) => prev + 1);
       position.setValue({ x: 0, y: 0 });
       if (direction === "right" && currentProfile && Math.random() > 0.5) {
@@ -192,10 +195,28 @@ export default function SwipeScreen() {
   ).current;
 
   const handleAction = useCallback((action: "nope" | "like" | "superlike" | "rewind" | "boost") => {
+    if (action === "rewind") {
+      setSwipeHistory((previous) => {
+        const nextHistory = [...previous];
+        const previousIndex = nextHistory.pop();
+        if (previousIndex !== undefined) {
+          position.setValue({ x: 0, y: 0 });
+          setCurrentIndex(previousIndex);
+        }
+        return nextHistory;
+      });
+      return;
+    }
+
+    if (action === "boost") {
+      router.push("/premium");
+      return;
+    }
+
     if (action === "nope") swipeCard("left");
     else if (action === "like") swipeCard("right");
     else if (action === "superlike") swipeCard("up");
-  }, [swipeCard]);
+  }, [position, swipeCard]);
 
   const currentProfile = filteredProfiles[currentIndex];
   const nextProfile = filteredProfiles[currentIndex + 1];
@@ -260,11 +281,11 @@ export default function SwipeScreen() {
 
       {hasProfiles && (
         <View style={[styles.actionBar, { paddingBottom: insets.bottom + 10 }]} testID="swipe-action-bar">
-          <AnimatedActionButton onPress={() => handleAction("rewind")} style={[styles.actionRewindStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}><RotateCcw size={20} color={colors.warning} /></AnimatedActionButton>
-          <AnimatedActionButton onPress={() => handleAction("nope")} style={[styles.actionNopeStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]} large><X size={26} color={colors.nope} /></AnimatedActionButton>
-          <AnimatedActionButton onPress={() => handleAction("superlike")} style={[styles.actionSuperlikeStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]} large><Star size={24} color={colors.gold} /></AnimatedActionButton>
-          <AnimatedActionButton onPress={() => handleAction("like")} style={[styles.actionLikeStyle, { backgroundColor: colors.primary, shadowColor: colors.primary }]} large><Heart size={26} color="#FFFFFF" fill="#FFFFFF" /></AnimatedActionButton>
-          <AnimatedActionButton onPress={() => handleAction("boost")} style={[styles.actionBoostStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}><Zap size={20} color={colors.accent} /></AnimatedActionButton>
+          <AnimatedActionButton testID="swipe-action-rewind" onPress={() => handleAction("rewind")} style={[styles.actionRewindStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor, opacity: swipeHistory.length > 0 ? 1 : 0.45 }]}><RotateCcw size={20} color={colors.warning} /></AnimatedActionButton>
+          <AnimatedActionButton testID="swipe-action-nope" onPress={() => handleAction("nope")} style={[styles.actionNopeStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]} large><X size={26} color={colors.nope} /></AnimatedActionButton>
+          <AnimatedActionButton testID="swipe-action-superlike" onPress={() => handleAction("superlike")} style={[styles.actionSuperlikeStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]} large><Star size={24} color={colors.gold} /></AnimatedActionButton>
+          <AnimatedActionButton testID="swipe-action-like" onPress={() => handleAction("like")} style={[styles.actionLikeStyle, { backgroundColor: colors.primary, shadowColor: colors.primary }]} large><Heart size={26} color="#FFFFFF" fill="#FFFFFF" /></AnimatedActionButton>
+          <AnimatedActionButton testID="swipe-action-boost" onPress={() => handleAction("boost")} style={[styles.actionBoostStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}><Zap size={20} color={colors.accent} /></AnimatedActionButton>
         </View>
       )}
     </View>
@@ -291,7 +312,7 @@ const styles = StyleSheet.create({
   stampLikeText: { fontSize: 30, fontWeight: "900" as const, letterSpacing: 2 },
   stampNope: { right: 30, transform: [{ rotate: "18deg" }] },
   stampNopeText: { fontSize: 30, fontWeight: "900" as const, letterSpacing: 2 },
-  actionBar: { flexDirection: "row", justifyContent: "center", alignItems: "center", paddingTop: 10, gap: 14 },
+  actionBar: { flexDirection: "row", justifyContent: "center", alignItems: "center", paddingTop: 10, marginBottom: 70, gap: 14 },
   actionSmall: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 2 },
   actionLarge: { width: 56, height: 56, borderRadius: 28, justifyContent: "center", alignItems: "center", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.12, shadowRadius: 10, elevation: 3 },
   actionRewindStyle: {},
