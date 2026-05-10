@@ -1951,8 +1951,9 @@ apiRouter.get("/events", async (req: Request, res: Response) => {
 
 apiRouter.patch("/events/:id/rsvp", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
+  const requestUserId = normalizeUserId(req.body?.userId);
   const dbEvent = await withDatabase(async (db) => {
-    const userId = authUser?.userId ?? "u1";
+    const userId = authUser?.userId ?? requestUserId;
     if (req.body?.isRsvp) {
       await db.eventAttendee.upsert({
         where: { eventId_userId: { eventId: req.params.id, userId } },

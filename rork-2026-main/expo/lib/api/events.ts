@@ -27,8 +27,8 @@ export async function fetchLiveEvent(eventId: string): Promise<Event> {
   return payload.event;
 }
 
-export async function rsvpLiveEvent(eventId: string, isRsvp: boolean): Promise<Event> {
-  const payload = await apiClient.patch<LiveEventResponse>(`/api/events/${eventId}/rsvp`, { isRsvp });
+export async function rsvpLiveEvent(eventId: string, isRsvp: boolean, userId = "u1"): Promise<Event> {
+  const payload = await apiClient.patch<LiveEventResponse>(`/api/events/${eventId}/rsvp`, { isRsvp, userId });
   if (!payload.event?.id) {
     throw new Error("Invalid live event RSVP payload");
   }

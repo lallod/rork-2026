@@ -14,6 +14,8 @@ import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveEvents, rsvpLiveEvent } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { useAppData } from "@/contexts/AppDataContext";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 const CATEGORY_FILTERS = ["All", "Cultural", "Film", "Food", "Music", "Art"];
 
@@ -81,6 +83,8 @@ function EventCard({ item, onToggleRsvp }: { item: Event; onToggleRsvp: (id: str
 export default function EventsScreen() {
   const { colors } = useTheme();
   const { isAdmin, dataSourceMode } = useAppAccess();
+  const { currentUser } = useAppData();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const insets = useSafeAreaInsets();
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -123,12 +127,12 @@ export default function EventsScreen() {
     setEvents((prev) => prev.map((event) => event.id === eventId ? { ...event, isRsvp: nextIsRsvp, attendees: nextIsRsvp ? event.attendees + 1 : event.attendees - 1 } : event));
 
     if (usingLiveEvents) {
-      void rsvpLiveEvent(eventId, nextIsRsvp).catch(() => {
+      void rsvpLiveEvent(eventId, nextIsRsvp, liveCurrentUserId).catch(() => {
         setStatusNotice("Live RSVP failed. Demo state restored.");
         setEvents((prev) => prev.map((event) => event.id === eventId ? currentEvent : event));
       });
     }
-  }, [events, usingLiveEvents]);
+  }, [events, liveCurrentUserId, usingLiveEvents]);
 
   const renderEvent = useCallback(({ item }: { item: Event }) => (
     <EventCard item={item} onToggleRsvp={toggleRsvp} />

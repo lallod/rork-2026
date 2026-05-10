@@ -11,11 +11,15 @@ import AppBottomNav from "@/components/AppBottomNav";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { fetchLiveEvent, rsvpLiveEvent } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { useAppData } from "@/contexts/AppDataContext";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 export default function EventDetailScreen() {
   const { eventId } = useLocalSearchParams<{ eventId?: string }>();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
+  const { currentUser } = useAppData();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const usingLiveEvents = dataSourceMode === "live";
   const liveEventQuery = useQuery({
     queryKey: queryKeys.events.detail(eventId ?? "unknown"),
@@ -38,7 +42,7 @@ export default function EventDetailScreen() {
 
     if (usingLiveEvents) {
       try {
-        const syncedEvent = await rsvpLiveEvent(event.id, nextIsGoing);
+        const syncedEvent = await rsvpLiveEvent(event.id, nextIsGoing, liveCurrentUserId);
         setLocalRsvp(syncedEvent.isRsvp);
       } catch {
         setLocalRsvp(isGoing);
