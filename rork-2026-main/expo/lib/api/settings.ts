@@ -18,12 +18,28 @@ interface UserPreferenceResponse {
   data: LiveUserPreference;
 }
 
+const DEFAULT_NOTIFICATIONS: LiveUserPreference["notifications"] = {
+  Push: true,
+  Email: false,
+  Sounds: true,
+  "Read receipts": true,
+  "Online status": true,
+};
+
 function validatePreference(payload: UserPreferenceResponse): LiveUserPreference {
   if (!payload.data?.userId) {
     throw new Error("Invalid settings preference payload");
   }
 
-  return payload.data;
+  return {
+    ...payload.data,
+    notifications: {
+      ...DEFAULT_NOTIFICATIONS,
+      ...payload.data.notifications,
+    },
+    hiddenProfileIds: payload.data.hiddenProfileIds ?? [],
+    blockedProfileIds: payload.data.blockedProfileIds ?? [],
+  };
 }
 
 export async function fetchLiveUserPreferences(userId = "u1"): Promise<LiveUserPreference> {

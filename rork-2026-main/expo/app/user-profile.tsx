@@ -26,7 +26,7 @@ import AppBottomNav from "@/components/AppBottomNav";
 import { connectLiveProfile, fetchLiveProfile, followLiveProfile } from "@/lib/api/profiles";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
-import { toLiveUserId } from "@/lib/api/userIds";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -180,8 +180,8 @@ export default function UserProfileScreen() {
       return;
     }
 
-    setIsHiddenFromProfile(Boolean(preferencesQuery.data.hiddenProfileIds?.includes(profile.id)));
-    setIsBlocked(Boolean(preferencesQuery.data.blockedProfileIds?.includes(profile.id)));
+    setIsHiddenFromProfile(Boolean(preferencesQuery.data.hiddenProfileIds?.some((id) => isSameLiveUserId(id, profile.id))));
+    setIsBlocked(Boolean(preferencesQuery.data.blockedProfileIds?.some((id) => isSameLiveUserId(id, profile.id))));
   }, [preferencesQuery.data, profile]);
 
   const handleFollow = useCallback(async () => {
@@ -238,9 +238,10 @@ export default function UserProfileScreen() {
     }
 
     const current = preferencesQuery.data?.[key] ?? [];
+    const profilePreferenceId = toLiveUserId(profile.id);
     const next = nextEnabled
-      ? [...new Set([...current, profile.id])]
-      : current.filter((id) => id !== profile.id);
+      ? [...current, profilePreferenceId].filter((id, index, all) => all.findIndex((candidate) => isSameLiveUserId(candidate, id)) === index)
+      : current.filter((id) => !isSameLiveUserId(id, profile.id));
 
     queryClient.setQueryData<LiveUserPreference | undefined>(queryKeys.settings.preferences(liveCurrentUserId), (previous) => previous ? {
       ...previous,

@@ -1279,9 +1279,18 @@ apiRouter.post("/message-requests/:requestId/:action", (req: Request, res: Respo
 });
 
 function getOrCreateUserPreference(userId: string) {
+  const defaultNotifications = {
+    Push: true,
+    Email: false,
+    Sounds: true,
+    "Read receipts": true,
+    "Online status": true
+  };
+
   return mutateDemoStore((store) => {
     const existing = store.userPreferences.find((item) => item.userId === userId);
     if (existing) {
+      existing.notifications = { ...defaultNotifications, ...existing.notifications };
       return existing;
     }
 
@@ -1294,10 +1303,7 @@ function getOrCreateUserPreference(userId: string) {
       distance: "50 km",
       intent: "Serious",
       notifications: {
-        Push: true,
-        Email: false,
-        Sounds: true,
-        "Read receipts": true
+        ...defaultNotifications
       },
       hiddenProfileIds: [],
       blockedProfileIds: [],
@@ -1330,7 +1336,8 @@ apiRouter.patch("/settings/preferences", (req: Request, res: Response) => {
           Push: true,
           Email: false,
           Sounds: true,
-          "Read receipts": true
+          "Read receipts": true,
+          "Online status": true
         },
         hiddenProfileIds: [],
         blockedProfileIds: [],
@@ -1352,7 +1359,7 @@ apiRouter.patch("/settings/preferences", (req: Request, res: Response) => {
     if (typeof req.body?.distance === "string") preference.distance = req.body.distance;
     if (typeof req.body?.intent === "string") preference.intent = req.body.intent;
     if (req.body?.notifications && typeof req.body.notifications === "object") {
-      preference.notifications = { ...preference.notifications, ...req.body.notifications };
+      preference.notifications = { "Online status": true, ...preference.notifications, ...req.body.notifications };
     }
     if (Array.isArray(req.body?.hiddenProfileIds)) {
       const hiddenProfileIds: string[] = req.body.hiddenProfileIds.filter((id: unknown): id is string => typeof id === "string");
