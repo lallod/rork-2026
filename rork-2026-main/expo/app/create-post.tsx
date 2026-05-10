@@ -5,12 +5,14 @@ import {
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
 import { ImagePlus, Hash, MapPin, Users, Globe, X, Smile, Camera, Video, Lock, ChevronDown, Sparkles } from "lucide-react-native";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { createLivePost } from "@/lib/api/social";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 const SUGGESTED_TAGS = ["Kurdistan", "Newroz", "KurdishMusic", "Culture", "Erbil", "ChefLife", "Diaspora", "Art"];
 const VISIBILITY_OPTIONS = [
@@ -39,6 +41,7 @@ export default function CreatePostScreen() {
   const { colors } = useTheme();
   const { currentUser } = useAppData();
   const { dataSourceMode } = useAppAccess();
+  const queryClient = useQueryClient();
   const [content, setContent] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [visibility, setVisibility] = useState("Public");
@@ -94,6 +97,7 @@ export default function CreatePostScreen() {
     if (dataSourceMode === "live") {
       try {
         await createLivePost(payload);
+        void queryClient.invalidateQueries({ queryKey: queryKeys.feed.live });
       } catch {
         Alert.alert("Could not post", "Live backend is not ready yet. Your draft is still here.");
         return;
@@ -101,7 +105,7 @@ export default function CreatePostScreen() {
     }
 
     Alert.alert("Posted!", "Your post has been shared.", [{ text: "OK", onPress: () => router.back() }]);
-  }, [content, dataSourceMode, mediaAttachments, selectedLocation, selectedMood, selectedTags, visibility]);
+  }, [content, dataSourceMode, mediaAttachments, queryClient, selectedLocation, selectedMood, selectedTags, visibility]);
 
   const charCount = content.length;
   const maxChars = 500;

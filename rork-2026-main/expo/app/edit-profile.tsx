@@ -3,12 +3,14 @@ import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Alert 
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
 import { X, Plus } from "lucide-react-native";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { updateLiveCurrentUserProfile } from "@/lib/api/profiles";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 const ALL_INTERESTS = ["Poetry", "Hiking", "Photography", "Cooking", "Music", "Travel", "Art", "Film", "Dance", "Fitness", "Reading", "Gaming", "Yoga", "Fashion", "History", "Science", "Language", "Culture", "Sports", "Technology"];
 const SAMPLE_PROFILE_PHOTOS = [
@@ -22,6 +24,7 @@ export default function EditProfileScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser, updateCurrentUser } = useAppData();
+  const queryClient = useQueryClient();
   const [name, setName] = useState(currentUser.name);
   const [bio, setBio] = useState(currentUser.bio);
   const [occupation, setOccupation] = useState(currentUser.occupation);
@@ -57,6 +60,8 @@ export default function EditProfileScreen() {
     if (dataSourceMode === "live") {
       try {
         const savedUser = await updateLiveCurrentUserProfile(updates);
+        queryClient.setQueryData(queryKeys.profiles.currentUser, savedUser);
+        void queryClient.invalidateQueries({ queryKey: queryKeys.profiles.live });
         updateCurrentUser(savedUser);
       } catch {
         Alert.alert("Could not save", "Live backend is not ready yet. Your local edits were not applied.");
@@ -67,7 +72,7 @@ export default function EditProfileScreen() {
     }
 
     Alert.alert("Saved", "Your profile has been updated.", [{ text: "OK", onPress: () => router.back() }]);
-  }, [name, bio, occupation, education, location, interests, photos, currentUser.avatar, dataSourceMode, updateCurrentUser]);
+  }, [name, bio, occupation, education, location, interests, photos, currentUser.avatar, dataSourceMode, queryClient, updateCurrentUser]);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>

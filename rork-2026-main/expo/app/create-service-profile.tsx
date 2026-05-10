@@ -3,12 +3,14 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Platfo
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
 import { ArrowLeft, BadgeCheck, Camera, Check, ChevronRight, MapPin, Plus, Sparkles } from "lucide-react-native";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { serviceCategories, ServiceCategoryId } from "@/mocks/services";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { createLiveServiceProfile } from "@/lib/api/services";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 type ListingPeriod = "day" | "week" | "month" | "year";
 
@@ -25,6 +27,7 @@ const SAMPLE_LOGO = "https://images.unsplash.com/photo-1494790108377-be9c29b2933
 export default function CreateServiceProfileScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
+  const queryClient = useQueryClient();
   const [businessName, setBusinessName] = useState("Narin Glow Studio");
   const [location, setLocation] = useState("Oslo");
   const [price, setPrice] = useState("$65 - $120");
@@ -61,6 +64,8 @@ export default function CreateServiceProfileScreen() {
     setIsSaving(true);
     try {
       const provider = await createLiveServiceProfile(payload);
+      queryClient.setQueryData(queryKeys.services.provider(provider.id), provider);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.services.providers });
       Alert.alert("Service profile created", "Your live service profile has been saved.", [{ text: "OK", onPress: () => router.replace({ pathname: "/service-profile", params: { providerId: provider.id } }) }]);
     } catch {
       Alert.alert("Could not save", "Live backend is not ready yet. Demo preview is still available.");
