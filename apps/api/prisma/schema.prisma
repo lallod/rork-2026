@@ -30,9 +30,13 @@ enum SavedItemType {
 enum NotificationType {
   ANSWER
   FOLLOW
+  CONNECT
   EVENT
   SERVICE
   LIKE
+  COMMENT
+  QUESTION
+  POST
 }
 
 model User {
@@ -44,6 +48,8 @@ model User {
   profile       Profile?
   settings      UserSettings?
   posts         Post[]
+  postComments  PostComment[]
+  postLikes     PostLike[]
   questions     Question[]
   services      Service[]
   serviceReviews ServiceReview[]
@@ -141,7 +147,32 @@ model Post {
   language    String
   status      ContentStatus @default(PUBLISHED)
   author      User          @relation(fields: [authorId], references: [id])
+  comments    PostComment[]
+  likes       PostLike[]
   createdAt   DateTime      @default(now())
+}
+
+model PostComment {
+  id        String        @id @default(cuid())
+  postId    String
+  authorId  String
+  body      String
+  likes     Int           @default(0)
+  status    ContentStatus @default(PUBLISHED)
+  post      Post          @relation(fields: [postId], references: [id])
+  author    User          @relation(fields: [authorId], references: [id])
+  createdAt DateTime      @default(now())
+}
+
+model PostLike {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  post      Post     @relation(fields: [postId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([postId, userId])
 }
 
 model Question {

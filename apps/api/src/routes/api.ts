@@ -294,6 +294,10 @@ function dbPostToShared(post: {
   country?: string | null;
   language: string;
   createdAt: Date;
+  _count?: {
+    comments?: number;
+    likes?: number;
+  };
 }) {
   const store = getDemoStore();
   const localMetrics = store.feedPosts.find((item) => item.id === post.id);
@@ -304,8 +308,8 @@ function dbPostToShared(post: {
     authorId: post.authorId,
     caption: post.caption,
     mediaUrl: post.mediaUrl ?? undefined,
-    likes: localMetrics?.likes ?? 0,
-    comments: Math.max(localMetrics?.comments ?? 0, commentCount),
+    likes: post._count?.likes ?? localMetrics?.likes ?? 0,
+    comments: post._count?.comments ?? Math.max(localMetrics?.comments ?? 0, commentCount),
     createdAt: post.createdAt.toISOString(),
     type: post.mediaType === "video" ? "video" : post.mediaType === "image" ? "image" : "status",
     city: post.city ?? "Oslo",
@@ -314,30 +318,26 @@ function dbPostToShared(post: {
   } as ReturnType<typeof getDemoStore>["feedPosts"][number];
 }
 
-function dbPostToFeedMetric(post: {
+function dbPostCommentToShared(comment: {
   id: string;
+  postId: string;
   authorId: string;
-  caption: string;
-  mediaUrl?: string | null;
-  mediaType?: string | null;
-  city?: string | null;
-  country?: string | null;
-  language: string;
+  body: string;
+  likes: number;
+  status: string;
   createdAt: Date;
+  author?: Parameters<typeof dbUserToSharedProfile>[0] | null;
 }) {
   return {
-    id: post.id,
-    authorId: post.authorId,
-    caption: post.caption,
-    mediaUrl: post.mediaUrl ?? undefined,
-    likes: 0,
-    comments: getDemoStore().postComments.filter((item) => item.postId === post.id).length,
-    createdAt: post.createdAt.toISOString(),
-    type: post.mediaType === "video" ? "video" as const : post.mediaType === "image" ? "image" as const : "status" as const,
-    city: post.city ?? "Oslo",
-    country: post.country ?? "Norway",
-    language: post.language
-  } as ReturnType<typeof getDemoStore>["feedPosts"][number];
+    id: comment.id,
+    postId: comment.postId,
+    authorId: comment.authorId,
+    body: comment.body,
+    likes: comment.likes,
+    status: dbStatusToShared(comment.status),
+    createdAt: comment.createdAt.toISOString(),
+    author: comment.author ? dbUserToSharedProfile(comment.author) : undefined
+  };
 }
 
 function dbServiceToShared(service: {
@@ -1613,8 +1613,13 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
 
     if (testUserIds.length > 0) {
       const testQuestions = await db.question.findMany({ where: { authorId: { in: testUserIds } }, select: { id: true } });
+      const testPosts = await db.post.findMany({ where: { authorId: { in: testUserIds } }, select: { id: true } });
       const testServices = await db.service.findMany({ where: { ownerId: { in: testUserIds } }, select: { id: true } });
       const testEvents = await db.event.findMany({ where: { organizerId: { in: testUserIds } }, select: { id: true } });
+      await Promise.all([
+        db.postLike.deleteMany({ where: { OR: [{ userId: { in: testUserIds } }, { postId: { in: testPosts.map((post) => post.id) } }] } }),
+        db.postComment.deleteMany({ where: { OR: [{ authorId: { in: testUserIds } }, { postId: { in: testPosts.map((post) => post.id) } }] } })
+      ]);
       await Promise.all([
         db.profile.deleteMany({ where: { userId: { in: testUserIds } } }),
         db.userSettings.deleteMany({ where: { userId: { in: testUserIds } } }),
@@ -1644,12 +1649,28 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       select: { id: true }
     });
     const serviceIdsByContent = servicesByContent.map((service) => service.id);
+    const postsByContent = await db.post.findMany({
+      where: {
+        OR: testTextPatterns.map((pattern) => ({ caption: { contains: pattern } }))
+      },
+      select: { id: true }
+    });
+    const postIdsByContent = postsByContent.map((post) => post.id);
+    await Promise.all([
+      db.postLike.deleteMany({ where: { postId: { in: postIdsByContent } } }),
+      db.postComment.deleteMany({
+        where: {
+          OR: [
+            { postId: { in: postIdsByContent } },
+            ...testTextPatterns.map((pattern) => ({ body: { contains: pattern } }))
+          ]
+        }
+      })
+    ]);
 
     const [posts, notifications, reports, serviceReviews, services, messages, messageRequests, users] = await Promise.all([
       db.post.deleteMany({
-        where: {
-          OR: testTextPatterns.map((pattern) => ({ caption: { contains: pattern } }))
-        }
+        where: { id: { in: postIdsByContent } }
       }),
       db.notification.deleteMany({
         where: {
@@ -2456,7 +2477,10 @@ apiRouter.get("/feed", async (_req: Request, res: Response) => {
   const dbFeed = await withDatabase(async (db) => {
     const posts = await db.post.findMany({
       where: { status: "PUBLISHED" },
-      include: { author: { include: { profile: true, settings: true } } },
+      include: {
+        author: { include: { profile: true, settings: true } },
+        _count: { select: { comments: true, likes: true } }
+      },
       orderBy: { createdAt: "desc" },
       take: 50
     });
@@ -2484,7 +2508,10 @@ apiRouter.get("/feed/:id", async (req: Request, res: Response) => {
   const dbPost = await withDatabase(async (db) => {
     const post = await db.post.findUnique({
       where: { id: req.params.id },
-      include: { author: { include: { profile: true, settings: true } } }
+      include: {
+        author: { include: { profile: true, settings: true } },
+        _count: { select: { comments: true, likes: true } }
+      }
     });
 
     return post ? { ...dbPostToShared(post), author: post.author ? dbUserToSharedProfile(post.author) : undefined } : null;
@@ -2507,7 +2534,21 @@ apiRouter.get("/feed/:id", async (req: Request, res: Response) => {
   });
 });
 
-apiRouter.get("/feed/:id/comments", (req: Request, res: Response) => {
+apiRouter.get("/feed/:id/comments", async (req: Request, res: Response) => {
+  const dbComments = await withDatabase(async (db) => {
+    const comments = await db.postComment.findMany({
+      where: { postId: req.params.id, status: "PUBLISHED" },
+      include: { author: { include: { profile: true, settings: true } } },
+      orderBy: { createdAt: "desc" }
+    });
+
+    return comments.map(dbPostCommentToShared);
+  });
+
+  if (dbComments) {
+    return res.json({ data: dbComments });
+  }
+
   res.json({
     data: getDemoStore().postComments.filter((item) => item.postId === req.params.id).map(enrichPostComment)
   });
@@ -2579,12 +2620,60 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
 
 apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
   const authorId = normalizeUserId(req.body?.userId);
-  const dbPost = await withDatabase(async (db) => {
-    return db.post.findUnique({ where: { id: req.params.id } });
-  });
+  const body = String(req.body?.body ?? "New comment").trim();
+  if (!body) {
+    return res.status(400).json({ message: "Comment body is required" });
+  }
+
+  const db = getPrisma();
+  if (db) {
+    try {
+      const [post, author] = await Promise.all([
+        db.post.findUnique({ where: { id: req.params.id }, select: { id: true, authorId: true, caption: true } }),
+        db.user.findUnique({ where: { id: authorId }, select: { id: true } })
+      ]);
+
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+
+      if (!author) {
+        return res.status(404).json({ message: "Comment author not found" });
+      }
+
+      const created = await db.postComment.create({
+        data: {
+          postId: post.id,
+          authorId,
+          body,
+          status: "PUBLISHED"
+        },
+        include: { author: { include: { profile: true, settings: true } } }
+      });
+
+      if (post.authorId !== authorId) {
+        await db.notification.create({
+          data: {
+            userId: post.authorId,
+            type: "COMMENT",
+            entityType: "post",
+            entityId: post.id,
+            title: "New comment",
+            body: `${body.slice(0, 72)}${body.length > 72 ? "..." : ""}`
+          }
+        });
+      }
+
+      return res.status(201).json({ data: dbPostCommentToShared(created) });
+    } catch (error) {
+      console.warn("[database] Feed comment creation failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not create comment" });
+    }
+  }
+
   const demoPost = getDemoStore().feedPosts.find((item) => item.id === req.params.id);
 
-  if (!dbPost && !demoPost) {
+  if (!demoPost) {
     return res.status(404).json({ message: "Post not found" });
   }
 
@@ -2593,17 +2682,13 @@ apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
       id: `pc-new-${Date.now()}`,
       postId: req.params.id,
       authorId,
-      body: req.body?.body ?? "New comment",
+      body,
       likes: 0,
       createdAt: nowIso(),
       status: "published" as const
     };
     store.postComments.unshift(item);
     let post = store.feedPosts.find((existing) => existing.id === req.params.id);
-    if (!post && dbPost) {
-      post = dbPostToFeedMetric(dbPost);
-      store.feedPosts.unshift(post);
-    }
     if (post) {
       post.comments += 1;
     }
@@ -2628,15 +2713,62 @@ apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
 
 apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
   const liked = req.body?.liked !== false;
-  const dbPost = await withDatabase(async (db) => {
-    return db.post.findUnique({ where: { id: req.params.id } });
-  });
+  const userId = normalizeUserId(req.body?.userId);
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const [post, user] = await Promise.all([
+        db.post.findUnique({ where: { id: req.params.id }, select: { id: true, authorId: true, caption: true } }),
+        db.user.findUnique({ where: { id: userId }, select: { id: true } })
+      ]);
+
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      if (liked) {
+        await db.postLike.upsert({
+          where: { postId_userId: { postId: post.id, userId } },
+          update: {},
+          create: { postId: post.id, userId }
+        });
+
+        if (post.authorId !== userId) {
+          await db.notification.create({
+            data: {
+              userId: post.authorId,
+              type: "LIKE",
+              entityType: "post",
+              entityId: post.id,
+              title: "Post liked",
+              body: `${post.caption.slice(0, 72)}${post.caption.length > 72 ? "..." : ""}`
+            }
+          });
+        }
+      } else {
+        await db.postLike.deleteMany({ where: { postId: post.id, userId } });
+      }
+
+      return res.status(201).json({
+        data: {
+          postId: req.params.id,
+          liked,
+          actorId: userId
+        }
+      });
+    } catch (error) {
+      console.warn("[database] Feed like failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not update post like" });
+    }
+  }
+
   const post = mutateDemoStore((store) => {
     let item = store.feedPosts.find((existing) => existing.id === req.params.id);
-    if (!item && dbPost) {
-      item = dbPostToFeedMetric(dbPost);
-      store.feedPosts.unshift(item);
-    }
     if (item) {
       item.likes = liked ? item.likes + 1 : Math.max(0, item.likes - 1);
     }
@@ -2652,7 +2784,7 @@ apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
       entityId: post.id,
       title: "Post liked",
       body: `${post.caption.slice(0, 72)}${post.caption.length > 72 ? "..." : ""}`,
-      userId: req.body?.userId
+      userId
     });
   }
 
@@ -2660,7 +2792,7 @@ apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
     data: {
       postId: req.params.id,
       liked,
-      actorId: req.body?.userId ?? "u1"
+      actorId: userId
     }
   });
 });
