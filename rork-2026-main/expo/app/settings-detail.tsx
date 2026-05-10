@@ -6,6 +6,7 @@ import { Bell, CheckCircle2, CreditCard, FileText, Heart, HelpCircle, Languages,
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
+import AppBottomNav from "@/components/AppBottomNav";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
@@ -309,6 +310,7 @@ export default function SettingsDetailScreen() {
           </View>
         ))}
       </ScrollView>
+      <AppBottomNav active="profile" />
     </View>
   );
 }
