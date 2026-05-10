@@ -15,6 +15,7 @@ interface LiveNotification {
   read: boolean;
   entityTitle?: string;
   entityMeta?: string;
+  entityAvatar?: string;
 }
 
 interface NotificationsResponse {
@@ -22,13 +23,13 @@ interface NotificationsResponse {
 }
 
 function toAppNotification(item: LiveNotification): AppNotification {
-  const userName = item.entityTitle ?? item.title.split(" ")[0] ?? "Hevra";
+  const userName = getNotificationDisplayName(item);
   return {
     id: item.id,
     type: mapNotificationType(item.type),
     userId: normalizeEntityUserId(item),
     userName,
-    userAvatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80",
+    userAvatar: item.entityAvatar ?? "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80",
     message: item.body || item.title,
     timeAgo: formatTimeAgo(item.createdAt),
     read: item.read,
@@ -37,6 +38,33 @@ function toAppNotification(item: LiveNotification): AppNotification {
     entityTitle: item.entityTitle,
     entityMeta: item.entityMeta,
   };
+}
+
+function getNotificationDisplayName(item: LiveNotification) {
+  const actorName = extractLeadingActorName(item.body) ?? extractLeadingActorName(item.title);
+  if (actorName) {
+    return actorName;
+  }
+
+  if (item.entityType === "profile" && item.entityTitle) {
+    return item.entityTitle;
+  }
+
+  if ((item.type === "event" || item.type === "service") && item.entityTitle) {
+    return item.entityTitle;
+  }
+
+  return item.title.split(" ")[0] || "Hevra";
+}
+
+function extractLeadingActorName(value: string) {
+  const match = value.match(/^(.+?)\s+(answered|followed|connected with|connected|liked|loved|commented|mentioned|sent|matched)\b/i);
+  const name = match?.[1]?.trim();
+  if (!name || name.toLowerCase() === "you") {
+    return null;
+  }
+
+  return name;
 }
 
 function mapNotificationType(type: LiveNotificationType): AppNotification["type"] {

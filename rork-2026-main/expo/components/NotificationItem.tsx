@@ -30,6 +30,7 @@ function getNotificationIcon(type: AppNotification["type"], colors: ThemeColors)
 export default React.memo(function NotificationItem({ notification, onPress, index = 0 }: NotificationItemProps) {
   const { colors } = useTheme();
   const { icon: IconComponent, color } = getNotificationIcon(notification.type, colors);
+  const messageText = getNotificationMessageText(notification);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(14)).current;
 
@@ -58,7 +59,7 @@ export default React.memo(function NotificationItem({ notification, onPress, ind
       <View style={styles.content}>
         <Text style={[styles.message, { color: colors.textSecondary }]}>
           <Text style={[styles.userName, { color: colors.foreground }]}>{notification.userName}</Text>
-          {"  "}{notification.message.replace(notification.userName, "").trim()}
+          {"  "}{messageText}
         </Text>
         <Text style={[styles.time, { color: colors.mutedForeground }]}>{notification.timeAgo}</Text>
       </View>
@@ -67,6 +68,20 @@ export default React.memo(function NotificationItem({ notification, onPress, ind
     </Animated.View>
   );
 });
+
+function getNotificationMessageText(notification: AppNotification) {
+  const message = notification.message.trim();
+  const userName = notification.userName.trim();
+  if (!userName) {
+    return message;
+  }
+
+  if (message.toLowerCase().startsWith(userName.toLowerCase())) {
+    return message.slice(userName.length).trim();
+  }
+
+  return message;
+}
 
 const styles = StyleSheet.create({
   container: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 11 },

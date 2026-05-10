@@ -873,11 +873,58 @@ function resolveEntityPreview(entityType?: string, entityId?: string) {
 
   if (entityType === "profile" || entityType === "person") {
     const profile = findDemoProfileById(entityId);
-    return { entityTitle: profile?.name ?? "Person", entityMeta: "Person", route: "/user-profile" };
+    return { entityTitle: profile?.name ?? "Person", entityMeta: "Person", entityAvatar: profile?.avatar, route: "/user-profile" };
   }
 
   if (entityType === "post") {
     const post = store.feedPosts.find((item) => item.id === entityId);
+    return { entityTitle: post?.caption ?? "Post", entityMeta: "Post", route: "/post-detail" };
+  }
+
+  return {};
+}
+
+async function resolveDbEntityPreview(
+  db: NonNullable<ReturnType<typeof getPrisma>>,
+  entityType?: string | null,
+  entityId?: string | null
+) {
+  const normalizedEntityType = String(entityType ?? "").toLowerCase();
+  if (!normalizedEntityType || !entityId) {
+    return {};
+  }
+
+  if (normalizedEntityType === "question") {
+    const question = await db.question.findUnique({ where: { id: entityId }, select: { title: true } });
+    return { entityTitle: question?.title ?? "Question", entityMeta: "Question", route: "/question-detail" };
+  }
+
+  if (normalizedEntityType === "event") {
+    const event = await db.event.findUnique({ where: { id: entityId }, select: { title: true } });
+    return { entityTitle: event?.title ?? "Event", entityMeta: "Event", route: "/event-detail" };
+  }
+
+  if (normalizedEntityType === "service") {
+    const service = await db.service.findUnique({ where: { id: entityId }, select: { name: true } });
+    return { entityTitle: service?.name ?? "Service", entityMeta: "Service", route: "/service-profile" };
+  }
+
+  if (normalizedEntityType === "profile" || normalizedEntityType === "person") {
+    const profileUserId = normalizeParticipantId(entityId);
+    const user = await db.user.findUnique({
+      where: { id: profileUserId },
+      include: { profile: true, settings: true }
+    });
+    if (!user) {
+      return { entityTitle: "Person", entityMeta: "Person", route: "/user-profile" };
+    }
+
+    const profile = dbUserToSharedProfile(user);
+    return { entityTitle: profile.name, entityMeta: "Person", entityAvatar: profile.avatar, route: "/user-profile" };
+  }
+
+  if (normalizedEntityType === "post") {
+    const post = await db.post.findUnique({ where: { id: entityId }, select: { caption: true } });
     return { entityTitle: post?.caption ?? "Post", entityMeta: "Post", route: "/post-detail" };
   }
 
@@ -1573,10 +1620,14 @@ apiRouter.post("/membership/restore", async (req: Request, res: Response) => {
   return res.json({ membership });
 });
 
-apiRouter.get("/profiles", async (_req: Request, res: Response) => {
+apiRouter.get("/profiles", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
   const dbProfiles = await withDatabase(async (db) => {
     const users = await db.user.findMany({
-      where: { role: { not: "ADMIN" } },
+      where: {
+        role: { not: "ADMIN" },
+        id: authUser ? { not: authUser.userId } : undefined
+      },
       include: { profile: true, settings: true },
       orderBy: { createdAt: "desc" }
     });
@@ -2629,6 +2680,7 @@ apiRouter.get("/home", (req: Request, res: Response) => {
 
 apiRouter.get("/profiles/discover", async (req: Request, res: Response) => {
   const store = getDemoStore();
+  const authUser = getRequestUser(req);
   const language = req.query.language;
   const city = req.query.city;
 
@@ -2636,6 +2688,7 @@ apiRouter.get("/profiles/discover", async (req: Request, res: Response) => {
     const users = await db.user.findMany({
       where: {
         role: { not: "ADMIN" },
+        id: authUser ? { not: authUser.userId } : undefined,
         profile: typeof city === "string" ? { city } : undefined
       },
       include: { profile: true, settings: true },
@@ -2760,10 +2813,10 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
     createNotification({
       type: "follow",
       entityType: "profile",
-      entityId: target.id,
-      title: "Follow saved",
-      body: `${actor?.name ?? "A member"} followed ${target?.name ?? "a community member"}.`,
-      userId: actorId
+      entityId: actor?.id ?? actorId,
+      title: "New follower",
+      body: `${actor?.name ?? "A member"} followed you.`,
+      userId: target.id
     });
   }
 
@@ -2841,10 +2894,10 @@ apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
   createNotification({
     type: "connect",
     entityType: "profile",
-    entityId: target.id,
+    entityId: actor?.id ?? actorId,
     title: "Connection started",
-    body: `${actor?.name ?? "A member"} connected with ${target?.name ?? "a community member"}.`,
-    userId: actorId
+    body: `${actor?.name ?? "A member"} connected with you.`,
+    userId: target.id
   });
 
   res.status(201).json({
@@ -4307,7 +4360,12 @@ apiRouter.get("/notifications", async (req: Request, res: Response) => {
       where: { userId },
       orderBy: { createdAt: "desc" }
     });
-    return notifications.map(dbNotificationToShared);
+    return Promise.all(
+      notifications.map(async (notification) => ({
+        ...dbNotificationToShared(notification),
+        ...(await resolveDbEntityPreview(db, notification.entityType, notification.entityId))
+      }))
+    );
   });
 
   if (dbNotifications) {
@@ -4355,7 +4413,14 @@ apiRouter.post("/notifications/read", async (req: Request, res: Response) => {
         where: { userId },
         orderBy: { createdAt: "desc" }
       });
-      return res.json({ data: notifications.map(dbNotificationToShared) });
+      return res.json({
+        data: await Promise.all(
+          notifications.map(async (notification) => ({
+            ...dbNotificationToShared(notification),
+            ...(await resolveDbEntityPreview(db, notification.entityType, notification.entityId))
+          }))
+        )
+      });
     } catch (error) {
       console.warn("[database] Notification read update failed", error instanceof Error ? error.message : error);
       return res.status(500).json({ message: "Could not update notifications" });
