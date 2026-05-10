@@ -123,6 +123,7 @@ export default function ChatScreen() {
   const queryClient = useQueryClient();
 
   const resolvedUserId = firstParam(params.userId);
+  const liveRecipientId = toLiveUserId(resolvedUserId);
   const resolvedUserName = firstParam(params.userName);
   const profile = resolvedUserId ? getUserById(resolvedUserId) : undefined;
   const liveCurrentUserId = toLiveUserId(currentUser.id);
@@ -134,8 +135,8 @@ export default function ChatScreen() {
     setTimeout(() => setChatNotice(null), 1800);
   }, []);
   const liveMessagesQuery = useQuery({
-    queryKey: queryKeys.messages.thread(liveCurrentUserId, resolvedUserId ?? "unknown"),
-    queryFn: () => fetchLiveMessages(resolvedUserId ?? "unknown", liveCurrentUserId),
+    queryKey: queryKeys.messages.thread(liveCurrentUserId, liveRecipientId),
+    queryFn: () => fetchLiveMessages(liveRecipientId, liveCurrentUserId),
     enabled: dataSourceMode === "live" && Boolean(resolvedUserId),
   });
   const preferencesQuery = useQuery({
@@ -171,12 +172,12 @@ export default function ChatScreen() {
     if (dataSourceMode === "live") {
       try {
         const sentMessage = await sendLiveMessage({
-          recipientId: resolvedUserId ?? "unknown",
+          recipientId: liveRecipientId,
           text: draftText,
           sharedServiceId: sharedId,
           senderId: liveCurrentUserId,
         });
-        queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(liveCurrentUserId, resolvedUserId ?? "unknown"), (previous = []) => [...previous, sentMessage]);
+        queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(liveCurrentUserId, liveRecipientId), (previous = []) => [...previous, sentMessage]);
       } catch {
         showChatNotice("Live message failed. Draft is still here.");
         return;
@@ -187,19 +188,19 @@ export default function ChatScreen() {
 
     setInputText("");
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
-  }, [dataSourceMode, inputText, liveCurrentUserId, queryClient, resolvedUserId, sendScale, sharedId, showChatNotice]);
+  }, [dataSourceMode, inputText, liveCurrentUserId, liveRecipientId, queryClient, sendScale, sharedId, showChatNotice]);
 
   const handleDraftAttachment = useCallback(async (type: "image" | "voice") => {
     const text = type === "image" ? "Shared an image" : "Voice message";
     if (dataSourceMode === "live") {
       try {
         const sentMessage = await sendLiveMessage({
-          recipientId: resolvedUserId ?? "unknown",
+          recipientId: liveRecipientId,
           text,
           sharedServiceId: sharedId,
           senderId: liveCurrentUserId,
         });
-        queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(liveCurrentUserId, resolvedUserId ?? "unknown"), (previous = []) => [...previous, sentMessage]);
+        queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(liveCurrentUserId, liveRecipientId), (previous = []) => [...previous, sentMessage]);
       } catch {
         showChatNotice(type === "image" ? "Image attachment failed" : "Voice message failed");
         return;
@@ -209,7 +210,7 @@ export default function ChatScreen() {
     }
     showChatNotice(type === "image" ? "Image attached to conversation" : "Voice message added");
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
-  }, [dataSourceMode, liveCurrentUserId, queryClient, resolvedUserId, sharedId, showChatNotice]);
+  }, [dataSourceMode, liveCurrentUserId, liveRecipientId, queryClient, sharedId, showChatNotice]);
 
   const renderMessage = useCallback(({ item, index }: { item: ChatMessage; index: number }) => {
     const isMe = item.senderId === "me";

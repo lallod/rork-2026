@@ -3,6 +3,10 @@ export function toLiveUserId(userId?: string | null) {
     return "u1";
   }
 
+  if (/^\d+$/.test(userId)) {
+    return `u${userId}`;
+  }
+
   return userId;
 }
 
