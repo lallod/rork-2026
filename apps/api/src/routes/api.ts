@@ -1931,32 +1931,43 @@ apiRouter.get("/questions/:id/answers", async (req: Request, res: Response) => {
 
 apiRouter.post("/questions", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
-  const dbQuestion = await withDatabase(async (db) => {
-    const question = await db.question.create({
-      data: {
-        authorId: authUser?.userId ?? "u1",
-        title: req.body?.title ?? "New question",
-        body: req.body?.body ?? "Question body",
-        category: req.body?.category ?? "Community",
-        city: req.body?.city ?? "Oslo",
-        country: req.body?.country ?? "Norway",
-        language: req.body?.language ?? "english",
-        isAnonymous: Boolean(req.body?.isAnonymous),
-        status: "PUBLISHED"
-      },
-      include: { _count: { select: { answers: true } } }
-    });
-    return dbQuestionToShared(question);
-  });
+  const requestUserId = normalizeUserId(req.body?.userId);
+  const db = getPrisma();
 
-  if (dbQuestion) {
-    return res.status(201).json({ data: dbQuestion });
+  if (db) {
+    const authorId = authUser?.userId ?? requestUserId;
+
+    try {
+      const author = await db.user.findUnique({ where: { id: authorId }, select: { id: true } });
+      if (!author) {
+        return res.status(404).json({ message: "Question author not found" });
+      }
+
+      const question = await db.question.create({
+        data: {
+          authorId,
+          title: req.body?.title ?? "New question",
+          body: req.body?.body ?? "Question body",
+          category: req.body?.category ?? "Community",
+          city: req.body?.city ?? "Oslo",
+          country: req.body?.country ?? "Norway",
+          language: req.body?.language ?? "english",
+          isAnonymous: Boolean(req.body?.isAnonymous),
+          status: "PUBLISHED"
+        },
+        include: { _count: { select: { answers: true } } }
+      });
+      return res.status(201).json({ data: dbQuestionToShared(question) });
+    } catch (error) {
+      console.warn("[database] Question creation failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not create question" });
+    }
   }
 
   const createdQuestion = mutateDemoStore((store) => {
     const item = {
       id: `q-new-${Date.now()}`,
-      authorId: "u1",
+      authorId: requestUserId,
       title: req.body?.title ?? "New question",
       body: req.body?.body ?? "Question body",
       category: req.body?.category ?? "Community",
