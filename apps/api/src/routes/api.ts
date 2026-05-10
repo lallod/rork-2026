@@ -1250,22 +1250,61 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
   res.status(201).json({ messageId: message.id, data: message });
 });
 
-apiRouter.post("/dev/cleanup-smoke", (_req: Request, res: Response) => {
+apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
+  const testTextPatterns = [
+    "Smoke test",
+    "QA ",
+    "API scan",
+    "API message scan",
+    "Codex live metrics",
+    "Should fail",
+    "Automated QA",
+    "Profile Scan",
+    "Scan User",
+    "feedback QA"
+  ];
+  const dbRemoved = await withDatabase(async (db) => {
+    const [posts, notifications] = await Promise.all([
+      db.post.deleteMany({
+        where: {
+          OR: testTextPatterns.map((pattern) => ({ caption: { contains: pattern } }))
+        }
+      }),
+      db.notification.deleteMany({
+        where: {
+          OR: [
+            ...testTextPatterns.map((pattern) => ({ title: { contains: pattern } })),
+            ...testTextPatterns.map((pattern) => ({ body: { contains: pattern } }))
+          ]
+        }
+      })
+    ]);
+
+    return {
+      feedPosts: posts.count,
+      notifications: notifications.count
+    };
+  });
+
   const removed = mutateDemoStore((store) => {
     const beforeMessages = store.messages.length;
     const beforeFeedPosts = store.feedPosts.length;
+    const beforeNotifications = store.notifications.length;
     const smokeMessageTexts = new Set(["Smoke test message", "QA message smoke", "API chat smoke", "API message scan"]);
+    const isTestText = (value?: string | null) => testTextPatterns.some((pattern) => value?.includes(pattern));
 
     store.messages = store.messages.filter((message) => !smokeMessageTexts.has(message.text));
-    store.feedPosts = store.feedPosts.filter((post) => !post.caption.includes("Smoke test post"));
+    store.feedPosts = store.feedPosts.filter((post) => !isTestText(post.caption));
+    store.notifications = store.notifications.filter((notification) => !isTestText(notification.title) && !isTestText(notification.body));
 
     return {
       messages: beforeMessages - store.messages.length,
       feedPosts: beforeFeedPosts - store.feedPosts.length,
+      notifications: beforeNotifications - store.notifications.length,
     };
   });
 
-  res.json({ status: "ok", removed });
+  res.json({ status: "ok", removed, dbRemoved });
 });
 
 apiRouter.get("/messages/conversations", (req: Request, res: Response) => {

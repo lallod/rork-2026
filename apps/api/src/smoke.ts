@@ -137,9 +137,24 @@ async function cleanupSmokeArtifacts({ postId, messageId }: { postId?: string; m
   }
 
   mutateDemoStore((store) => {
-    store.feedPosts = store.feedPosts.filter((post) => post.id !== postId && !post.caption.includes("Smoke test post"));
+    const testTextPatterns = [
+      "Smoke test",
+      "QA ",
+      "API scan",
+      "API message scan",
+      "Codex live metrics",
+      "Should fail",
+      "Automated QA",
+      "Profile Scan",
+      "Scan User",
+      "feedback QA"
+    ];
+    const isTestText = (value?: string | null) => testTextPatterns.some((pattern) => value?.includes(pattern));
+
+    store.feedPosts = store.feedPosts.filter((post) => post.id !== postId && !isTestText(post.caption));
     const smokeMessageTexts = new Set(["Smoke test message", "QA message smoke", "API chat smoke", "API message scan"]);
     store.messages = store.messages.filter((message) => message.id !== messageId && !smokeMessageTexts.has(message.text));
+    store.notifications = store.notifications.filter((notification) => !isTestText(notification.title) && !isTestText(notification.body));
   });
 }
 
