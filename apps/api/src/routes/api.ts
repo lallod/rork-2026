@@ -1845,6 +1845,10 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     "Should fail",
     "Automated QA",
     "Automated",
+    "Test User",
+    "Edit Flow User",
+    "Profile Exclude User",
+    "Share Auth User",
     "Profile Scan",
     "Scan User",
     "feedback QA",
@@ -1864,6 +1868,10 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       where: {
         OR: [
           ...testTextPatterns.map((pattern) => ({ displayName: { contains: pattern } })),
+          { email: { contains: "playwright-" } },
+          { email: { contains: "playwright-edit-" } },
+          { email: { contains: "share-auth-" } },
+          { email: { contains: "api-profile-exclude-" } },
           { email: { contains: "qa-onboarding-" } },
           { email: { contains: "member-test-" } },
           { AND: [{ email: { contains: "member-" } }, { email: { endsWith: "@kurdconnect.local" } }] }
@@ -1938,8 +1946,13 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     }).then((items) => items.filter((item) => isTestText(item.body)));
     const serviceReviewIdsByContent = serviceReviewsByContent.map((review) => review.id);
     const notificationsByContent = await db.notification.findMany({
-      select: { id: true, title: true, body: true }
-    }).then((items) => items.filter((item) => isTestText(item.title) || isTestText(item.body)));
+      select: { id: true, title: true, body: true, entityType: true }
+    }).then((items) => items.filter((item) => (
+      isTestText(item.title)
+      || isTestText(item.body)
+      || item.title === "Follow saved"
+      || (item.title === "Connection started" && !item.entityType)
+    )));
     const notificationIdsByContent = notificationsByContent.map((notification) => notification.id);
     const reportsByContent = await db.report.findMany({
       select: { id: true, reason: true }
@@ -2072,6 +2085,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     store.messages = store.messages.filter((message) => !isTestText(message.text));
     store.feedPosts = store.feedPosts.filter((post) => !isTestText(post.caption));
     store.notifications = store.notifications.filter((notification) => !isTestText(notification.title) && !isTestText(notification.body));
+    store.notifications = store.notifications.filter((notification) => notification.title !== "Follow saved" && !(notification.title === "Connection started" && !notification.entityType));
     store.postComments = store.postComments.filter((comment) => !isTestText(comment.body));
     store.reports = store.reports.filter((report) => !isTestText(report.reason));
     store.profiles = store.profiles.filter((profile) => !isTestText(profile.name));
