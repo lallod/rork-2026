@@ -8,7 +8,6 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { serviceCategories, ServiceCategoryId } from "@/mocks/services";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
-import { useAppAccess } from "@/contexts/AppAccessContext";
 import { createLiveServiceProfile } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
 
@@ -26,7 +25,6 @@ const SAMPLE_LOGO = "https://images.unsplash.com/photo-1494790108377-be9c29b2933
 
 export default function CreateServiceProfileScreen() {
   const { colors } = useTheme();
-  const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
   const [businessName, setBusinessName] = useState("Narin Glow Studio");
   const [location, setLocation] = useState("Oslo");
@@ -56,11 +54,6 @@ export default function CreateServiceProfileScreen() {
       listingPeriod: selectedPeriod,
     };
 
-    if (dataSourceMode !== "live") {
-      Alert.alert("Preview saved", "This listing is ready for backend storage.", [{ text: "OK", onPress: () => router.back() }]);
-      return;
-    }
-
     setIsSaving(true);
     try {
       const provider = await createLiveServiceProfile(payload);
@@ -68,7 +61,7 @@ export default function CreateServiceProfileScreen() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.services.providers });
       Alert.alert("Service profile created", "Your live service profile has been saved.", [{ text: "OK", onPress: () => router.replace({ pathname: "/service-profile", params: { providerId: provider.id } }) }]);
     } catch {
-      Alert.alert("Could not save", "Live backend is not ready yet. Demo preview is still available.");
+      Alert.alert("Could not save", "The service profile was not saved. Check that the API is running and try again.");
     } finally {
       setIsSaving(false);
     }
@@ -84,7 +77,7 @@ export default function CreateServiceProfileScreen() {
         <View style={styles.headerTitleWrap}>
           <AppBrandBadge />
           <Text style={[styles.headerTitle, { color: colors.foreground }]}>Create Service Profile</Text>
-          <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>Frontend preview only</Text>
+          <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>Provider marketplace listing</Text>
         </View>
         <View style={styles.headerButtonPlaceholder} />
       </View>
@@ -178,7 +171,7 @@ export default function CreateServiceProfileScreen() {
       <View style={[styles.footer, { backgroundColor: colors.background, borderTopColor: colors.border }]}>
         <TouchableOpacity style={[styles.footerButton, { backgroundColor: isSaving ? colors.border : colors.primary }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving}>
           <Sparkles size={17} color={colors.primaryButtonText} />
-          <Text style={[styles.footerButtonText, { color: colors.primaryButtonText }]}>{isSaving ? "Saving..." : dataSourceMode === "live" ? "Create live listing" : "Save preview listing"}</Text>
+          <Text style={[styles.footerButtonText, { color: colors.primaryButtonText }]}>{isSaving ? "Saving..." : "Create service listing"}</Text>
           <ChevronRight size={17} color={colors.primaryButtonText} />
         </TouchableOpacity>
       </View>

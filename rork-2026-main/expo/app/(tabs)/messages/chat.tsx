@@ -161,12 +161,27 @@ export default function ChatScreen() {
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
   }, [dataSourceMode, inputText, queryClient, resolvedUserId, sendScale, sharedId, showChatNotice]);
 
-  const handleDraftAttachment = useCallback((type: "image" | "voice") => {
+  const handleDraftAttachment = useCallback(async (type: "image" | "voice") => {
     const text = type === "image" ? "Shared an image" : "Voice message";
-    setLocalMessages((previous) => [...previous, createLocalMessage(text, type)]);
+    if (dataSourceMode === "live") {
+      try {
+        const sentMessage = await sendLiveMessage({
+          recipientId: resolvedUserId ?? "unknown",
+          text,
+          sharedServiceId: sharedId,
+          senderId: "u1",
+        });
+        queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(resolvedUserId ?? "unknown"), (previous = []) => [...previous, sentMessage]);
+      } catch {
+        showChatNotice(type === "image" ? "Image attachment failed" : "Voice message failed");
+        return;
+      }
+    } else {
+      setLocalMessages((previous) => [...previous, createLocalMessage(text, type)]);
+    }
     showChatNotice(type === "image" ? "Image attached to conversation" : "Voice message added");
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
-  }, [showChatNotice]);
+  }, [dataSourceMode, queryClient, resolvedUserId, sharedId, showChatNotice]);
 
   const renderMessage = useCallback(({ item, index }: { item: ChatMessage; index: number }) => {
     const isMe = item.senderId === "me";
