@@ -247,10 +247,10 @@ export default function DiscoverScreen() {
     });
   }, [activeCategory, activeSubcategory, orderedProviders, searchQuery, selectedCategory]);
 
-  const visibleProviders = hasActiveFilters || searchQuery.trim() ? filteredProviders : orderedProviders;
-  const recommendedProviders = visibleProviders.slice(0, 3);
-  const shareSuggestion = recommendedProviders[0] ?? visibleProviders[0];
-  const resultTitle = hasActiveFilters ? `${selectedCategory.label} providers` : "Service provider directory";
+  const hasSearch = Boolean(searchQuery.trim());
+  const visibleProviders = hasActiveFilters || hasSearch ? filteredProviders : orderedProviders;
+  const shareSuggestion = visibleProviders[0];
+  const resultTitle = hasActiveFilters ? `${selectedCategory.label} providers` : hasSearch ? "Matching providers" : "Recommended services";
   const categoryColumns = useMemo(() => chunkCategories([serviceCategories[0], ...personalizedCategories]), [personalizedCategories]);
 
   return (
@@ -266,7 +266,7 @@ export default function DiscoverScreen() {
       )}
 
       <FlatList
-        data={filteredProviders}
+        data={visibleProviders}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <ProviderCard item={item} />}
         showsVerticalScrollIndicator={false}
@@ -344,16 +344,6 @@ export default function DiscoverScreen() {
               </TouchableOpacity>
             </View>
 
-            <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{hasActiveFilters ? `${selectedCategory.label} services` : "Recommended for you"}</Text>
-              <Text style={[styles.sectionHint, { color: colors.mutedForeground }]}>{hasActiveFilters ? `${filteredProviders.length} matching providers` : "Based on gender, interests and behavior"}</Text>
-            </View>
-            {recommendedProviders.length > 0 && (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalList}>
-                {recommendedProviders.map((provider) => <ProviderCard key={provider.id} item={provider} compact />)}
-              </ScrollView>
-            )}
-
             <View style={styles.sharePanel}>
               <TouchableOpacity
                 style={[styles.sharePanelInner, { backgroundColor: colors.primary }]}
@@ -384,7 +374,7 @@ export default function DiscoverScreen() {
 
             <View style={styles.sectionHeaderRow}>
               <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{resultTitle}</Text>
-              <View style={[styles.countPill, { backgroundColor: colors.secondary }]}><Clock size={12} color={colors.primary} /><Text style={[styles.countText, { color: colors.primary }]}>{filteredProviders.length}</Text></View>
+              <View style={[styles.countPill, { backgroundColor: colors.secondary }]}><Clock size={12} color={colors.primary} /><Text style={[styles.countText, { color: colors.primary }]}>{visibleProviders.length}</Text></View>
             </View>
           </View>
         }
@@ -434,12 +424,9 @@ const styles = StyleSheet.create({
   createProfileButtonWrap: { paddingHorizontal: 16, paddingBottom: 16 },
   createProfileButton: { minHeight: 46, borderRadius: 23, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   createProfileButtonText: { fontSize: 14, fontWeight: "900" as const },
-  sectionHeader: { paddingHorizontal: 16, marginBottom: 10 },
   sectionHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, marginTop: 4, marginBottom: 10 },
   sectionTitle: { fontSize: 17, fontWeight: "800" as const },
-  sectionHint: { fontSize: 12, marginTop: 3 },
   sectionCount: { fontSize: 13, fontWeight: "800" as const },
-  horizontalList: { paddingHorizontal: 16, gap: 10, paddingBottom: 14 },
   subcategoryBlock: { paddingBottom: 12 },
   subcategoryLabel: { fontSize: 11, fontWeight: "800" as const, paddingHorizontal: 16, marginBottom: 7 },
   subcategoryScroll: { paddingHorizontal: 16, gap: 7 },
