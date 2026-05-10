@@ -155,7 +155,7 @@ export default function MessageRequestsScreen() {
                   onPress={async () => {
                     const updated = await removeRequest(request.id, "accept");
                     if (updated) {
-                      router.push({ pathname: "/messages/chat", params: { userId: request.userId, userName: request.name } });
+                      router.push({ pathname: "/(tabs)/messages/chat", params: { userId: request.userId, userName: request.name } });
                     }
                   }}
                 >

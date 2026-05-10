@@ -118,12 +118,12 @@ export default function ServiceProfileScreen() {
   const providerMessageUserId = provider?.ownerId ?? provider?.id ?? "";
   const openProviderMessage = () => {
     if (!provider) return;
-    router.push({ pathname: "/messages/chat", params: { userId: providerMessageUserId, userName: provider.businessName } });
+    router.push({ pathname: "/(tabs)/messages/chat", params: { userId: providerMessageUserId, userName: provider.businessName } });
   };
   const shareProvider = () => {
     if (!provider) return;
     router.push({
-      pathname: "/messages/chat",
+      pathname: "/(tabs)/messages/chat",
       params: {
         userId: shareTarget.id,
         userName: shareTarget.name,

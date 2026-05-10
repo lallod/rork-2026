@@ -174,7 +174,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
 
   const handleShare = useCallback(() => {
     router.push({
-      pathname: "/messages/chat",
+      pathname: "/(tabs)/messages/chat",
       params: {
         userId: post.userId,
         userName: post.userName,

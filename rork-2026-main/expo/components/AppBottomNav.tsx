@@ -7,12 +7,12 @@ import { useTheme } from "@/contexts/ThemeContext";
 
 type NavKey = "feed" | "dating" | "chat" | "alerts" | "profile";
 
-const NAV_ITEMS: { key: NavKey; label: string; route: string; icon: typeof Home; hasDot?: boolean }[] = [
-  { key: "feed", label: "Feed", route: "/(tabs)/(feed)", icon: Home },
-  { key: "dating", label: "Dating", route: "/(tabs)/swipe", icon: Heart },
-  { key: "chat", label: "Chat", route: "/(tabs)/messages", icon: MessageCircle, hasDot: true },
-  { key: "alerts", label: "Alerts", route: "/(tabs)/notifications", icon: Bell, hasDot: true },
-  { key: "profile", label: "Profile", route: "/(tabs)/profile", icon: User },
+const NAV_ITEMS: { key: NavKey; label: string; route: string; webPath: string; icon: typeof Home; hasDot?: boolean }[] = [
+  { key: "feed", label: "Feed", route: "/(tabs)/(feed)", webPath: "/", icon: Home },
+  { key: "dating", label: "Dating", route: "/(tabs)/swipe", webPath: "/swipe", icon: Heart },
+  { key: "chat", label: "Chat", route: "/(tabs)/messages", webPath: "/messages", icon: MessageCircle, hasDot: true },
+  { key: "alerts", label: "Alerts", route: "/(tabs)/notifications", webPath: "/notifications", icon: Bell, hasDot: true },
+  { key: "profile", label: "Profile", route: "/(tabs)/profile", webPath: "/profile", icon: User },
 ];
 
 export default function AppBottomNav({ active = "feed" }: { active?: NavKey }) {
@@ -23,7 +23,18 @@ export default function AppBottomNav({ active = "feed" }: { active?: NavKey }) {
         const focused = active === item.key;
         const Icon = item.icon;
         return (
-          <TouchableOpacity key={item.key} style={styles.navItem} activeOpacity={0.75} onPress={() => router.push(item.route as never)}>
+          <TouchableOpacity
+            key={item.key}
+            style={styles.navItem}
+            activeOpacity={0.75}
+            onPress={() => {
+              if (Platform.OS === "web") {
+                window.location.assign(item.webPath);
+                return;
+              }
+              router.replace(item.route as never);
+            }}
+          >
             <View style={styles.iconWrap}>
               {focused && <View style={[styles.activeGlow, { backgroundColor: colors.accent + "12" }]} />}
               <Icon size={22} color={focused ? colors.primary : colors.tabInactive} strokeWidth={focused ? 2.3 : 1.7} />

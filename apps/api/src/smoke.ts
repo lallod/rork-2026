@@ -121,6 +121,8 @@ async function main() {
 }
 
 async function cleanupSmokeArtifacts({ postId, messageId }: { postId?: string; messageId?: string }) {
+  await requestJson("/api/dev/cleanup-smoke", { method: "POST", body: JSON.stringify({}) }).catch(() => null);
+
   const db = getPrisma();
 
   if (db && postId) {
@@ -136,7 +138,8 @@ async function cleanupSmokeArtifacts({ postId, messageId }: { postId?: string; m
 
   mutateDemoStore((store) => {
     store.feedPosts = store.feedPosts.filter((post) => post.id !== postId && !post.caption.includes("Smoke test post"));
-    store.messages = store.messages.filter((message) => message.id !== messageId && message.text !== "Smoke test message");
+    const smokeMessageTexts = new Set(["Smoke test message", "QA message smoke", "API chat smoke", "API message scan"]);
+    store.messages = store.messages.filter((message) => message.id !== messageId && !smokeMessageTexts.has(message.text));
   });
 }
 

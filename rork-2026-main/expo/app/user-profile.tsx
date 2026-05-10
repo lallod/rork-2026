@@ -339,7 +339,7 @@ export default function UserProfileScreen() {
 
       {showProfileOptions && (
         <View style={[styles.profileOptionsMenu, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-          <TouchableOpacity style={styles.profileOptionItem} activeOpacity={0.75} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: profile.id, userName: profile.name, draftMessage: `Check out ${profile.name}'s profile.` } })}>
+          <TouchableOpacity style={styles.profileOptionItem} activeOpacity={0.75} onPress={() => router.push({ pathname: "/(tabs)/messages/chat", params: { userId: profile.id, userName: profile.name, draftMessage: `Check out ${profile.name}'s profile.` } })}>
             <Text style={[styles.profileOptionText, { color: colors.foreground }]}>Share in chat</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleHideProfile}>
@@ -483,7 +483,7 @@ export default function UserProfileScreen() {
                   <TouchableOpacity
                     style={[styles.messageBtn, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
                     activeOpacity={0.7}
-                    onPress={() => router.push({ pathname: "/messages/chat", params: { userId: profile.id, userName: profile.name } })}
+                    onPress={() => router.push({ pathname: "/(tabs)/messages/chat", params: { userId: profile.id, userName: profile.name } })}
                   >
                     <Send size={16} color={colors.primary} />
                     <Text style={[styles.messageBtnText, { color: colors.foreground }]}>Message</Text>
@@ -606,7 +606,7 @@ export default function UserProfileScreen() {
                 <Heart size={28} color="#FFFFFF" fill="#FFFFFF" />
               </DatingActionButton>
               <DatingActionButton
-                onPress={() => router.push({ pathname: "/messages/chat", params: { userId: profile.id, userName: profile.name } })}
+                onPress={() => router.push({ pathname: "/(tabs)/messages/chat", params: { userId: profile.id, userName: profile.name } })}
                 style={[datingStyles.msgBtn, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}
               >
                 <Send size={20} color={colors.accent} />
@@ -634,7 +634,7 @@ export default function UserProfileScreen() {
                 <Heart size={28} color="#FFFFFF" fill="#FFFFFF" />
               </DatingActionButton>
               <DatingActionButton
-                onPress={() => router.push({ pathname: "/messages/chat", params: { userId: profile.id, userName: profile.name } })}
+                onPress={() => router.push({ pathname: "/(tabs)/messages/chat", params: { userId: profile.id, userName: profile.name } })}
                 style={[datingStyles.msgBtn, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}
               >
                 <Send size={20} color={colors.accent} />

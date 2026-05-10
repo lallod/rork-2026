@@ -149,7 +149,7 @@ export default function SwipeScreen() {
         )}
       </View>
 
-      <MatchOverlay visible={showMatch} matchedUser={matchedProfile} onClose={() => setShowMatch(false)} onMessage={() => { setShowMatch(false); if (matchedProfile) router.push({ pathname: "/messages/chat", params: { userId: matchedProfile.id, userName: matchedProfile.name } }); }} />
+      <MatchOverlay visible={showMatch} matchedUser={matchedProfile} onClose={() => setShowMatch(false)} onMessage={() => { setShowMatch(false); if (matchedProfile) router.push({ pathname: "/(tabs)/messages/chat", params: { userId: matchedProfile.id, userName: matchedProfile.name } }); }} />
 
       {hasProfiles && (
         <View style={[styles.actionBar, { paddingBottom: insets.bottom + 10 }]} testID="swipe-action-bar">

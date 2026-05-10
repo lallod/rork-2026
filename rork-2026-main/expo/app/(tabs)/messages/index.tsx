@@ -52,7 +52,7 @@ export default function MessagesScreen() {
   const filteredConversations = searchQuery ? conversations.filter((c) => c.userName.toLowerCase().includes(searchQuery.toLowerCase())) : conversations;
 
   const renderItem = useCallback(({ item, index }: { item: Conversation; index: number }) => (
-    <ConversationItem conversation={item} index={index} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: item.userId, userName: item.userName } })} />
+    <ConversationItem conversation={item} index={index} onPress={() => router.push({ pathname: "/(tabs)/messages/chat", params: { userId: item.userId, userName: item.userName } })} />
   ), []);
 
   const keyExtractor = useCallback((item: Conversation) => item.id, []);
@@ -79,7 +79,7 @@ export default function MessagesScreen() {
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.matchesScroll}>
           {newMatches.map((match) => (
-            <TouchableOpacity key={match.id} style={styles.matchItem} activeOpacity={0.7} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: match.id, userName: match.name } })}>
+            <TouchableOpacity key={match.id} style={styles.matchItem} activeOpacity={0.7} onPress={() => router.push({ pathname: "/(tabs)/messages/chat", params: { userId: match.id, userName: match.name } })}>
               <View style={[styles.matchCardInner, { backgroundColor: colors.card }]}>
                 <View style={[styles.matchRing, { borderColor: colors.accent }]}>
                   <Image source={{ uri: match.avatar }} style={[styles.matchAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
@@ -113,7 +113,7 @@ export default function MessagesScreen() {
         <TouchableOpacity style={[styles.newChatButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => {
           const firstProfile = profiles[0];
           if (firstProfile) {
-            router.push({ pathname: "/messages/chat", params: { userId: firstProfile.id, userName: firstProfile.name } });
+            router.push({ pathname: "/(tabs)/messages/chat", params: { userId: firstProfile.id, userName: firstProfile.name } });
             return;
           }
 

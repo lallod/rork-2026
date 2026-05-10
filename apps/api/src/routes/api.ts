@@ -1250,6 +1250,24 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
   res.status(201).json({ messageId: message.id, data: message });
 });
 
+apiRouter.post("/dev/cleanup-smoke", (_req: Request, res: Response) => {
+  const removed = mutateDemoStore((store) => {
+    const beforeMessages = store.messages.length;
+    const beforeFeedPosts = store.feedPosts.length;
+    const smokeMessageTexts = new Set(["Smoke test message", "QA message smoke", "API chat smoke", "API message scan"]);
+
+    store.messages = store.messages.filter((message) => !smokeMessageTexts.has(message.text));
+    store.feedPosts = store.feedPosts.filter((post) => !post.caption.includes("Smoke test post"));
+
+    return {
+      messages: beforeMessages - store.messages.length,
+      feedPosts: beforeFeedPosts - store.feedPosts.length,
+    };
+  });
+
+  res.json({ status: "ok", removed });
+});
+
 apiRouter.get("/messages/conversations", (req: Request, res: Response) => {
   const userId = normalizeUserId(req.query.userId);
   const normalizedUserId = normalizeParticipantId(userId);

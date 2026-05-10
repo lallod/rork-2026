@@ -54,6 +54,15 @@ function useFirstShareMatch() {
   );
 }
 
+function openChat(params: Record<string, string>) {
+  if (Platform.OS === "web") {
+    window.location.assign(`/messages/chat?${new URLSearchParams(params).toString()}`);
+    return;
+  }
+
+  router.replace({ pathname: "/(tabs)/messages/chat", params });
+}
+
 function HeaderContent() {
   const { colors } = useTheme();
   return (
@@ -84,20 +93,17 @@ function ProviderCard({ item, compact = false }: { item: ServiceProvider; compac
   const providerMessageUserId = item.ownerId ?? item.id;
   const openProviderMessage = (event?: GestureResponderEvent) => {
     event?.stopPropagation();
-    router.push({ pathname: "/messages/chat", params: { userId: providerMessageUserId, userName: item.businessName } });
+    openChat({ userId: providerMessageUserId, userName: item.businessName });
   };
   const shareProvider = (event?: GestureResponderEvent) => {
     event?.stopPropagation();
-    router.push({
-      pathname: "/messages/chat",
-      params: {
-        userId: shareTarget.id,
-        userName: shareTarget.name,
-        sharedServiceId: item.id,
-        sharedServiceName: item.businessName,
-        sharedServiceImage: item.coverImage,
-        draftMessage: `Want to try ${item.businessName} together?`,
-      },
+    openChat({
+      userId: shareTarget.id,
+      userName: shareTarget.name,
+      sharedServiceId: item.id,
+      sharedServiceName: item.businessName,
+      sharedServiceImage: item.coverImage,
+      draftMessage: `Want to try ${item.businessName} together?`,
     });
   };
 
@@ -355,16 +361,13 @@ export default function DiscoverScreen() {
                 accessibilityLabel="Share a service with a match"
                 onPress={() => {
                   if (!shareSuggestion) return;
-                  router.push({
-                    pathname: "/messages/chat",
-                    params: {
-                      userId: shareTarget.id,
-                      userName: shareTarget.name,
-                      sharedServiceId: shareSuggestion.id,
-                      sharedServiceName: shareSuggestion.businessName,
-                      sharedServiceImage: shareSuggestion.coverImage,
-                      draftMessage: `Want to try ${shareSuggestion.businessName} together?`,
-                    },
+                  openChat({
+                    userId: shareTarget.id,
+                    userName: shareTarget.name,
+                    sharedServiceId: shareSuggestion.id,
+                    sharedServiceName: shareSuggestion.businessName,
+                    sharedServiceImage: shareSuggestion.coverImage,
+                    draftMessage: `Want to try ${shareSuggestion.businessName} together?`,
                   });
                 }}
               >

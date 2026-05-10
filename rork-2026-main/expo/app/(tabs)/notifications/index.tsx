@@ -94,7 +94,7 @@ export default function NotificationsScreen() {
       setLocalNotifications((prev) => prev.map((item) => item.id === notification.id ? { ...item, read: true } : item));
     }
     if (notification.type === "match" || notification.type === "superlike") {
-      router.push({ pathname: "/messages/chat", params: { userId: notification.userId, userName: notification.userName } });
+      router.push({ pathname: "/(tabs)/messages/chat", params: { userId: notification.userId, userName: notification.userName } });
       return;
     }
     if (notification.type === "event") {

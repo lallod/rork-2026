@@ -5,6 +5,7 @@ import { Platform, View, StyleSheet, Animated } from "react-native";
 import { BlurView } from "expo-blur";
 import { useTheme } from "@/contexts/ThemeContext";
 import * as Haptics from "expo-haptics";
+import AppBottomNav from "@/components/AppBottomNav";
 
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
@@ -84,6 +85,13 @@ const tabIconStyles = StyleSheet.create({
 
 export default function TabLayout() {
   const { colors } = useTheme();
+  const activeByRouteName: Record<string, React.ComponentProps<typeof AppBottomNav>["active"]> = {
+    "(feed)": "feed",
+    swipe: "dating",
+    messages: "chat",
+    notifications: "alerts",
+    profile: "profile",
+  };
 
   const tabBarBackground = useMemo(() => function TabBarBackground() {
     if (Platform.OS === "web") {
@@ -144,6 +152,9 @@ export default function TabLayout() {
           marginTop: 2,
         },
       }}
+      tabBar={({ state }) => (
+        <AppBottomNav active={activeByRouteName[state.routeNames[state.index]] ?? "feed"} />
+      )}
     >
       <Tabs.Screen
         name="(feed)"
