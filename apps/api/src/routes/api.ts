@@ -1966,6 +1966,18 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       select: { id: true, name: true, message: true }
     }).then((items) => items.filter((item) => isTestText(item.name) || isTestText(item.message)));
     const messageRequestIdsByContent = messageRequestsByContent.map((request) => request.id);
+    const seedMembershipBeforeCleanup = await db.membership.findUnique({
+      where: { userId: "u1" },
+      select: { plan: true, status: true, renewsAt: true }
+    });
+    const seedMembershipNeedsReset = Boolean(
+      seedMembershipBeforeCleanup
+      && (
+        seedMembershipBeforeCleanup.plan !== "free"
+        || seedMembershipBeforeCleanup.status !== "inactive"
+        || seedMembershipBeforeCleanup.renewsAt
+      )
+    );
     const [postLikes, postComments, answers, eventAttendees, serviceReviews, savedItems] = await Promise.all([
       db.postLike.deleteMany({ where: { postId: { in: postIdsByContent } } }),
       db.postComment.deleteMany({
@@ -2032,6 +2044,10 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       db.event.deleteMany({
         where: { id: { in: eventIdsByContent } }
       }),
+      db.membership.updateMany({
+        where: { userId: "u1" },
+        data: { plan: "free", status: "inactive", renewsAt: null }
+      }),
       db.user.deleteMany({ where: { id: { in: testUserIds } } })
     ]);
 
@@ -2050,7 +2066,8 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       messageRequests: messageRequests.count,
       questions: questions.count,
       events: events.count,
-      users: users.count
+      users: users.count,
+      membershipResets: seedMembershipNeedsReset ? 1 : 0
     };
   });
 
@@ -2066,6 +2083,14 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     const beforeQuestions = store.questions.length;
     const beforeAnswers = store.answers.length;
     const beforeEvents = store.events.length;
+    const seedMembership = store.memberships.find((membership) => membership.userId === "u1");
+    const membershipWasReset = Boolean(seedMembership && (seedMembership.plan !== "free" || seedMembership.status !== "inactive" || seedMembership.renewsAt));
+    if (seedMembership) {
+      seedMembership.plan = "free";
+      seedMembership.status = "inactive";
+      seedMembership.renewsAt = undefined;
+      seedMembership.updatedAt = nowIso();
+    }
     const testServiceIds = new Set(
       store.services
         .filter((service) => isTestText(service.name) || isTestText(service.description))
@@ -2113,6 +2138,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       answers: beforeAnswers - store.answers.length,
       questions: beforeQuestions - store.questions.length,
       events: beforeEvents - store.events.length,
+      membershipResets: membershipWasReset ? 1 : 0
     };
   });
 
