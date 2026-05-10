@@ -2505,7 +2505,7 @@ apiRouter.patch("/admin/moderation/:id", async (req: Request, res: Response) => 
 
     return db.report.update({
       where: { id: req.params.id },
-      data: { status: req.body?.action === "review" ? "reviewing" : "resolved" }
+      data: { status: req.body?.action === "dismiss" ? "dismissed" : req.body?.action === "review" ? "reviewing" : "resolved" }
     });
   });
 
@@ -2528,7 +2528,7 @@ apiRouter.patch("/admin/moderation/:id", async (req: Request, res: Response) => 
   const updated = mutateDemoStore((store) => {
     const report = store.reports.find((item) => item.id === req.params.id);
     if (!report) return null;
-    report.status = req.body?.action === "dismiss" ? "resolved" : "resolved";
+    report.status = req.body?.action === "dismiss" ? "dismissed" : "resolved";
     return report;
   });
 

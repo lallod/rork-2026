@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, FlatList, Platform } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, FlatList, Platform, type GestureResponderEvent } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -72,10 +72,12 @@ function HeaderContent() {
 function ProviderCard({ item, compact = false }: { item: ServiceProvider; compact?: boolean }) {
   const { colors } = useTheme();
   const providerMessageUserId = item.ownerId ?? item.id;
-  const openProviderMessage = () => {
+  const openProviderMessage = (event?: GestureResponderEvent) => {
+    event?.stopPropagation();
     router.push({ pathname: "/messages/chat", params: { userId: providerMessageUserId, userName: item.businessName } });
   };
-  const shareProvider = () => {
+  const shareProvider = (event?: GestureResponderEvent) => {
+    event?.stopPropagation();
     router.push({
       pathname: "/messages/chat",
       params: {
@@ -229,6 +231,7 @@ export default function DiscoverScreen() {
 
   const visibleProviders = hasActiveFilters || searchQuery.trim() ? filteredProviders : orderedProviders;
   const recommendedProviders = visibleProviders.slice(0, 3);
+  const shareSuggestion = recommendedProviders[0] ?? visibleProviders[0];
   const resultTitle = hasActiveFilters ? `${selectedCategory.label} providers` : "Service provider directory";
   const categoryColumns = useMemo(() => chunkCategories([serviceCategories[0], ...personalizedCategories]), [personalizedCategories]);
 
@@ -334,13 +337,34 @@ export default function DiscoverScreen() {
             )}
 
             <View style={styles.sharePanel}>
-              <View style={[styles.sharePanelInner, { backgroundColor: colors.primary }]}>
+              <TouchableOpacity
+                style={[styles.sharePanelInner, { backgroundColor: colors.primary }]}
+                activeOpacity={0.78}
+                disabled={!shareSuggestion}
+                accessibilityLabel="Share a service with a match"
+                onPress={() => {
+                  if (!shareSuggestion) return;
+                  router.push({
+                    pathname: "/messages/chat",
+                    params: {
+                      userId: "1",
+                      userName: "Dara Hawrami",
+                      sharedServiceId: shareSuggestion.id,
+                      sharedServiceName: shareSuggestion.businessName,
+                      sharedServiceImage: shareSuggestion.coverImage,
+                      draftMessage: `Want to try ${shareSuggestion.businessName} together?`,
+                    },
+                  });
+                }}
+              >
                 <View style={styles.shareCopy}>
                   <Text style={[styles.shareTitle, { color: colors.primaryButtonText }]}>Share with a match</Text>
-                  <Text style={[styles.shareSubtitle, { color: colors.primaryButtonText }]}>Send a service in chat with: Want to try this place together?</Text>
+                  <Text style={[styles.shareSubtitle, { color: colors.primaryButtonText }]}>
+                    {shareSuggestion ? `Send ${shareSuggestion.businessName} in chat.` : "Choose a provider to share in chat."}
+                  </Text>
                 </View>
                 <Send size={22} color={colors.primaryButtonText} />
-              </View>
+              </TouchableOpacity>
             </View>
 
             <View style={styles.sectionHeaderRow}>

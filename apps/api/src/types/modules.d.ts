@@ -210,6 +210,6 @@ declare module "@kurdconnect/shared" {
     entityType: "post" | "question" | "service" | "event" | "profile";
     entityId: string;
     reason: string;
-    status: "open" | "reviewing" | "resolved";
+    status: "open" | "reviewing" | "resolved" | "dismissed";
   }
 }
