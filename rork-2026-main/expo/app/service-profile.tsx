@@ -138,6 +138,7 @@ export default function ServiceProfileScreen() {
     if (usingLiveProviders) {
       try {
         await createReviewMutation.mutateAsync(body);
+        setLocalFeedback((items) => items.filter((item) => item.id !== optimisticReview.id));
       } catch {
         setLocalFeedback((items) => items.filter((item) => item.id !== optimisticReview.id));
         setFeedbackNotice("Could not sync feedback to live backend");

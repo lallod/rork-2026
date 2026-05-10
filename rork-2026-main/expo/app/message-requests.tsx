@@ -33,6 +33,8 @@ export default function MessageRequestsScreen() {
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
   const [requests, setRequests] = useState(initialRequests);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [pendingRequestId, setPendingRequestId] = useState<string | null>(null);
   const isLiveMode = dataSourceMode === "live";
   const liveRequestsQuery = useQuery({
     queryKey: queryKeys.messages.requests,
@@ -43,7 +45,7 @@ export default function MessageRequestsScreen() {
     if (isLiveMode && liveRequestsQuery.data) {
       return liveRequestsQuery.data.map((request) => ({
         id: request.id,
-        userId: request.userId.replace(/^u/, ""),
+        userId: request.userId,
         name: request.name,
         avatar: request.avatar,
         message: request.message,
@@ -61,13 +63,23 @@ export default function MessageRequestsScreen() {
     },
   });
 
-  const removeRequest = (requestId: string, action: "accept" | "decline") => {
+  const removeRequest = async (requestId: string, action: "accept" | "decline") => {
+    setActionNotice(null);
     if (isLiveMode) {
-      requestActionMutation.mutate({ requestId, action });
-      return;
+      setPendingRequestId(requestId);
+      try {
+        await requestActionMutation.mutateAsync({ requestId, action });
+        return true;
+      } catch {
+        setActionNotice("Could not update this request. Try again.");
+        return false;
+      } finally {
+        setPendingRequestId(null);
+      }
     }
 
     setRequests((items) => items.filter((item) => item.id !== requestId));
+    return true;
   };
 
   return (
@@ -81,6 +93,12 @@ export default function MessageRequestsScreen() {
             <Text style={[styles.infoText, { color: colors.mutedForeground }]}>Accept requests you want in your inbox. Declined requests are removed from pending requests.</Text>
           </View>
         </View>
+
+        {actionNotice ? (
+          <View style={[styles.noticeCard, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
+            <Text style={[styles.noticeText, { color: colors.primary }]}>{actionNotice}</Text>
+          </View>
+        ) : null}
 
         {visibleRequests.map((request) => (
           <View key={request.id} style={[styles.requestCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -97,7 +115,8 @@ export default function MessageRequestsScreen() {
                   accessibilityLabel={`Decline request from ${request.name}`}
                   style={[styles.secondaryButton, { backgroundColor: colors.secondary }]}
                   activeOpacity={0.75}
-                  onPress={() => removeRequest(request.id, "decline")}
+                  disabled={pendingRequestId === request.id}
+                  onPress={() => { void removeRequest(request.id, "decline"); }}
                 >
                   <X size={15} color={colors.mutedForeground} />
                   <Text style={[styles.secondaryText, { color: colors.mutedForeground }]}>Decline</Text>
@@ -107,9 +126,12 @@ export default function MessageRequestsScreen() {
                   accessibilityLabel={`Accept request from ${request.name}`}
                   style={[styles.primaryButton, { backgroundColor: colors.primary }]}
                   activeOpacity={0.75}
-                  onPress={() => {
-                    removeRequest(request.id, "accept");
-                    router.push({ pathname: "/messages/chat", params: { userId: request.userId, userName: request.name } });
+                  disabled={pendingRequestId === request.id}
+                  onPress={async () => {
+                    const updated = await removeRequest(request.id, "accept");
+                    if (updated) {
+                      router.push({ pathname: "/messages/chat", params: { userId: request.userId, userName: request.name } });
+                    }
                   }}
                 >
                   <Check size={15} color={colors.primaryButtonText} />
@@ -139,6 +161,8 @@ const styles = StyleSheet.create({
   infoCopy: { flex: 1 },
   infoTitle: { fontSize: 14, fontWeight: "900" as const },
   infoText: { fontSize: 12, lineHeight: 17, marginTop: 3 },
+  noticeCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10 },
+  noticeText: { fontSize: 12, fontWeight: "900" as const },
   requestCard: { flexDirection: "row", gap: 11, borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 12 },
   avatar: { width: 48, height: 48, borderRadius: 18 },
   requestBody: { flex: 1 },
