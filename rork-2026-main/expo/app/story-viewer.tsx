@@ -1,12 +1,17 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Animated, Dimensions, TextInput, Platform } from "react-native";
+import { useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, router } from "expo-router";
 import { Image } from "expo-image";
 import { X, Heart, Send } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { useAppData } from "@/contexts/AppDataContext";
 import { useTheme } from "@/contexts/ThemeContext";
+import { queryKeys } from "@/lib/api/queryKeys";
+import { sendLiveMessage, type LiveMessage } from "@/lib/api/social";
 import { mockStories } from "@/mocks/stories";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -22,6 +27,9 @@ const STORY_DURATION = 5000;
 export default function StoryViewerScreen() {
   const { storyId, photo } = useLocalSearchParams<{ storyId: string; photo?: string }>();
   const insets = useSafeAreaInsets();
+  const queryClient = useQueryClient();
+  const { dataSourceMode } = useAppAccess();
+  const { currentUser } = useAppData();
   const { colors } = useTheme();
   const stories = mockStories.filter((s) => !s.isOwn);
   const initialIndex = stories.findIndex((s) => s.id === storyId);
@@ -39,6 +47,9 @@ export default function StoryViewerScreen() {
     ? { id: "profile-photo", userName: "Profile photo", userAvatar: profilePhoto ?? STORY_IMAGES[0] }
     : stories[currentStoryIdx];
   const storyImage = isProfilePhotoStory ? profilePhoto ?? STORY_IMAGES[0] : STORY_IMAGES[currentStoryIdx % STORY_IMAGES.length];
+  const currentStoryUserId = !isProfilePhotoStory && currentStory && "userId" in currentStory
+    ? currentStory.userId
+    : undefined;
 
   const goNext = useCallback(() => {
     if (isProfilePhotoStory) {
@@ -68,12 +79,37 @@ export default function StoryViewerScreen() {
       Animated.spring(heartScale, { toValue: 1, speed: 15, bounciness: 10, useNativeDriver: true }),
     ]).start();
   }, [heartScale]);
-  const handleReply = useCallback(() => {
+  const handleReply = useCallback(async () => {
     if (!replyText.trim()) return;
-    setSentReply(replyText.trim());
+
+    const text = replyText.trim();
+    if (dataSourceMode === "live" && currentStoryUserId && currentStoryUserId !== "me") {
+      try {
+        const sentMessage = await sendLiveMessage({
+          recipientId: currentStoryUserId,
+          senderId: currentUser.id,
+          text,
+        });
+
+        queryClient.setQueryData<LiveMessage[]>(
+          queryKeys.messages.thread(currentStoryUserId),
+          (previous = []) => [...previous, sentMessage],
+        );
+
+        setSentReply("Reply sent");
+        setReplyText("");
+      } catch {
+        setSentReply("Could not send reply");
+      }
+
+      setTimeout(() => setSentReply(null), 1800);
+      return;
+    }
+
+    setSentReply(text);
     setReplyText("");
     setTimeout(() => setSentReply(null), 1800);
-  }, [replyText]);
+  }, [currentStoryUserId, currentUser.id, dataSourceMode, queryClient, replyText]);
 
   if (!currentStory) {
     return (
