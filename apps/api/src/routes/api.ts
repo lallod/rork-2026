@@ -2357,7 +2357,8 @@ apiRouter.get("/profiles/:id", async (req: Request, res: Response) => {
 apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
   const store = getDemoStore();
   const targetId = normalizeParticipantId(req.params.id);
-  const actorId = normalizeUserId(req.body?.userId);
+  const authUser = getRequestUser(req);
+  const actorId = authUser?.userId ?? normalizeUserId(req.body?.userId);
   const following = req.body?.following !== false;
   const db = getPrisma();
 
@@ -2438,7 +2439,8 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
 
 apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
   const targetId = normalizeParticipantId(req.params.id);
-  const actorId = normalizeUserId(req.body?.userId);
+  const authUser = getRequestUser(req);
+  const actorId = authUser?.userId ?? normalizeUserId(req.body?.userId);
   const db = getPrisma();
 
   if (db) {
@@ -3396,11 +3398,10 @@ apiRouter.get("/services/:id", async (req: Request, res: Response) => {
 apiRouter.post("/services", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const requestUserId = normalizeUserId(req.body?.userId);
+  const ownerId = authUser?.userId ?? requestUserId;
   const db = getPrisma();
 
   if (db) {
-    const ownerId = authUser?.userId ?? requestUserId;
-
     try {
       const owner = await db.user.findUnique({ where: { id: ownerId }, select: { id: true } });
       if (!owner) {
@@ -3430,7 +3431,7 @@ apiRouter.post("/services", async (req: Request, res: Response) => {
   const createdService = mutateDemoStore((store) => {
     const item = {
       id: `s-new-${Date.now()}`,
-      ownerId: requestUserId,
+      ownerId,
       name: req.body?.name ?? "New service",
       category: req.body?.category ?? "Community",
       description: req.body?.description ?? "Service description",
@@ -3451,7 +3452,7 @@ apiRouter.post("/services", async (req: Request, res: Response) => {
     entityId: createdService.id,
     title: "Service published",
     body: createdService.name,
-    userId: "u1"
+    userId: ownerId
   });
 
   res.status(201).json({

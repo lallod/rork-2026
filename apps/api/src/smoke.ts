@@ -30,9 +30,12 @@ async function main() {
   let feedPostId: string | undefined;
   let messageId: string | undefined;
   let serviceId: string | undefined;
+  let legacyServiceId: string | undefined;
   let questionId: string | undefined;
   let createdEventId: string | undefined;
   let authUserId: string | undefined;
+  let previousFollow: boolean | undefined;
+  let previousConnection: boolean | undefined;
   let previousMembership: { plan: string; status: string; renewsAt: Date | null } | null | undefined;
   let previousSettingsCity: string | null | undefined;
 
@@ -60,12 +63,16 @@ async function main() {
     };
     const db = getPrisma();
     if (db) {
-      const [membershipSnapshot, settingsSnapshot] = await Promise.all([
+      const [membershipSnapshot, settingsSnapshot, followSnapshot, connectionSnapshot] = await Promise.all([
         db.membership.findUnique({ where: { userId: login.user.id }, select: { plan: true, status: true, renewsAt: true } }),
-        db.userSettings.findUnique({ where: { userId: login.user.id }, select: { city: true } })
+        db.userSettings.findUnique({ where: { userId: login.user.id }, select: { city: true } }),
+        db.profileFollow.findUnique({ where: { followerId_followingId: { followerId: login.user.id, followingId: "u2" } }, select: { id: true } }),
+        db.profileConnection.findUnique({ where: { actorId_targetId: { actorId: login.user.id, targetId: "u2" } }, select: { id: true } })
       ]);
       previousMembership = membershipSnapshot;
       previousSettingsCity = settingsSnapshot?.city ?? null;
+      previousFollow = Boolean(followSnapshot);
+      previousConnection = Boolean(connectionSnapshot);
     }
 
     const currentUser = await requestJson<{ user: { id: string; name: string } }>("/api/current-user", {
@@ -105,6 +112,20 @@ async function main() {
       body: JSON.stringify({ userId: "u-body-spoof", city: "Auth Smoke City" }),
     });
     assert(preferences.data.userId === login.user.id, "Settings update trusted body userId over auth user");
+
+    const follow = await requestJson<{ data: { actorId: string; profileId: string; following: boolean } }>("/api/profiles/u2/follow", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", following: true }),
+    });
+    assert(follow.data.actorId === login.user.id, "Profile follow trusted body userId over auth user");
+
+    const connection = await requestJson<{ data: { actorId: string; profileId: string; connected: boolean } }>("/api/profiles/u2/connect", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof" }),
+    });
+    assert(connection.data.actorId === login.user.id, "Profile connect trusted body userId over auth user");
 
     const post = await requestJson<{ postId: string }>("/api/posts", {
       method: "POST",
@@ -153,6 +174,21 @@ async function main() {
     assert(service.provider.id, "Create service provider response is missing id");
     assert(service.provider.ownerId === login.user.id, "Service provider creation trusted body userId over auth user");
     serviceId = service.provider.id;
+
+    const legacyService = await requestJson<{ data: { id: string; ownerId: string } }>("/api/services", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        userId: "u-body-spoof",
+        name: "Smoke test auth-owned legacy service",
+        category: "wellness",
+        description: "Smoke test legacy service",
+        city: "Oslo"
+      }),
+    });
+    assert(legacyService.data.id, "Create legacy service response is missing id");
+    assert(legacyService.data.ownerId === login.user.id, "Legacy service creation trusted body userId over auth user");
+    legacyServiceId = legacyService.data.id;
 
     const question = await requestJson<{ data: { id: string; authorId: string } }>("/api/questions", {
       method: "POST",
@@ -218,12 +254,13 @@ async function main() {
       postId: post.postId,
       feedPostId: feedPost.data.id,
       serviceId: service.provider.id,
+      legacyServiceId: legacyService.data.id,
       questionId: question.data.id,
       createdEventId: createdEvent.data.id,
       messageId: message.messageId,
     }, null, 2));
   } finally {
-    await cleanupSmokeArtifacts({ postId, feedPostId, messageId, serviceId, questionId, createdEventId, authUserId, previousMembership, previousSettingsCity });
+    await cleanupSmokeArtifacts({ postId, feedPostId, messageId, serviceId, legacyServiceId, questionId, createdEventId, authUserId, previousFollow, previousConnection, previousMembership, previousSettingsCity });
   }
 }
 
@@ -232,9 +269,12 @@ async function cleanupSmokeArtifacts({
   feedPostId,
   messageId,
   serviceId,
+  legacyServiceId,
   questionId,
   createdEventId,
   authUserId,
+  previousFollow,
+  previousConnection,
   previousMembership,
   previousSettingsCity
 }: {
@@ -242,9 +282,12 @@ async function cleanupSmokeArtifacts({
   feedPostId?: string;
   messageId?: string;
   serviceId?: string;
+  legacyServiceId?: string;
   questionId?: string;
   createdEventId?: string;
   authUserId?: string;
+  previousFollow?: boolean;
+  previousConnection?: boolean;
   previousMembership?: { plan: string; status: string; renewsAt: Date | null } | null;
   previousSettingsCity?: string | null;
 }) {
@@ -289,17 +332,40 @@ async function cleanupSmokeArtifacts({
     });
     await db.serviceReview.deleteMany({
       where: {
-        serviceId: serviceId ?? ""
+        serviceId: { in: [serviceId, legacyServiceId].filter((id): id is string => Boolean(id)) }
       }
     });
     await db.service.deleteMany({
       where: {
         OR: [
           serviceId ? { id: serviceId } : undefined,
+          legacyServiceId ? { id: legacyServiceId } : undefined,
           { name: { contains: "Smoke test" } }
         ].filter((item): item is NonNullable<typeof item> => Boolean(item))
       }
     });
+    if (authUserId && previousFollow !== undefined) {
+      if (previousFollow) {
+        await db.profileFollow.upsert({
+          where: { followerId_followingId: { followerId: authUserId, followingId: "u2" } },
+          create: { followerId: authUserId, followingId: "u2" },
+          update: {}
+        });
+      } else {
+        await db.profileFollow.deleteMany({ where: { followerId: authUserId, followingId: "u2" } });
+      }
+    }
+    if (authUserId && previousConnection !== undefined) {
+      if (previousConnection) {
+        await db.profileConnection.upsert({
+          where: { actorId_targetId: { actorId: authUserId, targetId: "u2" } },
+          create: { actorId: authUserId, targetId: "u2" },
+          update: {}
+        });
+      } else {
+        await db.profileConnection.deleteMany({ where: { actorId: authUserId, targetId: "u2" } });
+      }
+    }
     await db.answer.deleteMany({
       where: {
         questionId: questionId ?? ""
@@ -370,7 +436,7 @@ async function cleanupSmokeArtifacts({
     const isTestText = (value?: string | null) => testTextPatterns.some((pattern) => value?.includes(pattern));
 
     store.feedPosts = store.feedPosts.filter((post) => post.id !== postId && !isTestText(post.caption));
-    store.services = store.services.filter((service) => service.id !== serviceId && !isTestText(service.name) && !isTestText(service.description));
+    store.services = store.services.filter((service) => service.id !== serviceId && service.id !== legacyServiceId && !isTestText(service.name) && !isTestText(service.description));
     store.answers = store.answers.filter((answer) => answer.questionId !== questionId && !isTestText(answer.body));
     store.questions = store.questions.filter((question) => question.id !== questionId && !isTestText(question.title) && !isTestText(question.body));
     store.events = store.events.filter((event) => event.id !== createdEventId && !isTestText(event.title) && !isTestText(event.description));
