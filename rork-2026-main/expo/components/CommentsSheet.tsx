@@ -86,7 +86,7 @@ function CommentItem({ comment, isReply = false, onReply }: { comment: Comment; 
       Animated.timing(scaleAnim, { toValue: 1, duration: 80, useNativeDriver: Platform.OS !== "web" }),
     ]).start();
     setLiked((prev) => !prev);
-    setLikeCount((prev) => (liked ? prev - 1 : prev + 1));
+    setLikeCount((prev) => (liked ? Math.max(0, prev - 1) : prev + 1));
   }, [liked, scaleAnim]);
 
   return (
@@ -229,8 +229,10 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId }: C
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
               <View style={styles.emptyState}>
-                <Text style={[styles.emptyText, { color: colors.foreground }]}>{commentsQuery.isLoading ? "Loading comments..." : "No comments yet"}</Text>
-                <Text style={[styles.emptySubtext, { color: colors.mutedForeground }]}>Be the first to comment</Text>
+                <Text style={[styles.emptyText, { color: colors.foreground }]}>{commentsQuery.isLoading ? "Loading comments..." : commentsQuery.isError ? "Could not load comments" : "No comments yet"}</Text>
+                {!commentsQuery.isLoading && !commentsQuery.isError ? (
+                  <Text style={[styles.emptySubtext, { color: colors.mutedForeground }]}>Be the first to comment</Text>
+                ) : null}
               </View>
             }
           />

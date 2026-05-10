@@ -35,7 +35,7 @@ export default function EventDetailScreen() {
   const [localRsvp, setLocalRsvp] = useState<boolean | null>(null);
   const [rsvpNotice, setRsvpNotice] = useState<string | null>(null);
   const isGoing = localRsvp ?? event.isRsvp;
-  const attendeeCount = event.attendees + (isGoing && !event.isRsvp ? 1 : 0) - (!isGoing && event.isRsvp ? 1 : 0);
+  const attendeeCount = Math.max(0, event.attendees + (isGoing && !event.isRsvp ? 1 : 0) - (!isGoing && event.isRsvp ? 1 : 0));
 
   const handleRsvp = async () => {
     const nextIsGoing = !isGoing;

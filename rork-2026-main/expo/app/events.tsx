@@ -124,7 +124,7 @@ export default function EventsScreen() {
     if (!currentEvent) return;
 
     const nextIsRsvp = !currentEvent.isRsvp;
-    setEvents((prev) => prev.map((event) => event.id === eventId ? { ...event, isRsvp: nextIsRsvp, attendees: nextIsRsvp ? event.attendees + 1 : event.attendees - 1 } : event));
+    setEvents((prev) => prev.map((event) => event.id === eventId ? { ...event, isRsvp: nextIsRsvp, attendees: nextIsRsvp ? event.attendees + 1 : Math.max(0, event.attendees - 1) } : event));
 
     if (usingLiveEvents) {
       void rsvpLiveEvent(eventId, nextIsRsvp, liveCurrentUserId).catch(() => {
@@ -241,13 +241,13 @@ export default function EventsScreen() {
             </View>
           </View>
         }
-        ListEmptyComponent={
+        ListEmptyComponent={filteredEvents.length === 0 ? (
           <View style={styles.emptyState}>
             <Calendar size={40} color={colors.border} />
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No events found</Text>
             <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Try another category or city.</Text>
           </View>
-        }
+        ) : null}
       />
       <AppBottomNav active="feed" />
     </View>

@@ -46,7 +46,11 @@ export default function MessageRequestsScreen() {
     enabled: isLiveMode,
   });
   const visibleRequests = useMemo(() => {
-    if (isLiveMode && liveRequestsQuery.data) {
+    if (isLiveMode) {
+      if (!liveRequestsQuery.data) {
+        return [];
+      }
+
       return liveRequestsQuery.data.map((request) => ({
         id: request.id,
         userId: request.userId,
@@ -101,6 +105,18 @@ export default function MessageRequestsScreen() {
         {actionNotice ? (
           <View style={[styles.noticeCard, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
             <Text style={[styles.noticeText, { color: colors.primary }]}>{actionNotice}</Text>
+          </View>
+        ) : null}
+
+        {isLiveMode && liveRequestsQuery.isLoading ? (
+          <View style={[styles.noticeCard, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.noticeText, { color: colors.mutedForeground }]}>Loading message requests...</Text>
+          </View>
+        ) : null}
+
+        {isLiveMode && liveRequestsQuery.isError ? (
+          <View style={[styles.noticeCard, { backgroundColor: colors.destructive + "12", borderColor: colors.destructive + "33" }]}>
+            <Text style={[styles.noticeText, { color: colors.destructive }]}>Could not load live message requests.</Text>
           </View>
         ) : null}
 
