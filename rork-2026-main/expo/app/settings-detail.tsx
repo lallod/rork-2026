@@ -10,6 +10,7 @@ import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPrefe
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
+import type { UserProfile } from "@/mocks/users";
 
 type DetailConfig = {
   title: string;
@@ -143,6 +144,7 @@ export default function SettingsDetailScreen() {
     Email: false,
     Sounds: true,
     "Read receipts": true,
+    "Online status": true,
   });
 
   const preferencesQuery = useQuery({
@@ -155,6 +157,9 @@ export default function SettingsDetailScreen() {
     mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
     onSuccess: (preferences) => {
       queryClient.setQueryData(queryKeys.settings.preferences, preferences);
+      queryClient.setQueryData<UserProfile | undefined>(queryKeys.profiles.currentUser, (previous) => previous
+        ? { ...previous, profileVisibility: preferences.profileVisibility }
+        : previous);
       setSaveNotice("Saved to live settings");
     },
     onError: () => {
