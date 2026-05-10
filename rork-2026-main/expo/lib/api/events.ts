@@ -18,6 +18,15 @@ export async function fetchLiveEvents(): Promise<Event[]> {
   return payload.events;
 }
 
+export async function fetchLiveEvent(eventId: string): Promise<Event> {
+  const payload = await apiClient.get<LiveEventResponse>(`/api/events/${encodeURIComponent(eventId)}`);
+  if (!payload.event?.id) {
+    throw new Error("Invalid live event payload");
+  }
+
+  return payload.event;
+}
+
 export async function rsvpLiveEvent(eventId: string, isRsvp: boolean): Promise<Event> {
   const payload = await apiClient.patch<LiveEventResponse>(`/api/events/${eventId}/rsvp`, { isRsvp });
   if (!payload.event?.id) {

@@ -4,16 +4,48 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { ArrowLeft, BadgeCheck, Calendar, Check, Clock, MapPin, MessageCircle, Share2, Ticket, Users } from "lucide-react-native";
+import { useQuery } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockEvents } from "@/mocks/events";
 import AppBottomNav from "@/components/AppBottomNav";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { fetchLiveEvent, rsvpLiveEvent } from "@/lib/api/events";
+import { queryKeys } from "@/lib/api/queryKeys";
 
 export default function EventDetailScreen() {
   const { eventId } = useLocalSearchParams<{ eventId?: string }>();
   const { colors } = useTheme();
-  const event = useMemo(() => mockEvents.find((item) => item.id === eventId) ?? mockEvents[0], [eventId]);
-  const [isGoing, setIsGoing] = useState(event.isRsvp);
+  const { dataSourceMode } = useAppAccess();
+  const usingLiveEvents = dataSourceMode === "live";
+  const liveEventQuery = useQuery({
+    queryKey: queryKeys.events.detail(eventId ?? "unknown"),
+    queryFn: () => fetchLiveEvent(eventId ?? ""),
+    enabled: usingLiveEvents && Boolean(eventId),
+    staleTime: 30_000,
+    retry: 1,
+  });
+  const fallbackEvent = useMemo(() => mockEvents.find((item) => item.id === eventId) ?? mockEvents[0], [eventId]);
+  const event = liveEventQuery.data ?? fallbackEvent;
+  const [localRsvp, setLocalRsvp] = useState<boolean | null>(null);
+  const [rsvpNotice, setRsvpNotice] = useState<string | null>(null);
+  const isGoing = localRsvp ?? event.isRsvp;
   const attendeeCount = event.attendees + (isGoing && !event.isRsvp ? 1 : 0) - (!isGoing && event.isRsvp ? 1 : 0);
+
+  const handleRsvp = async () => {
+    const nextIsGoing = !isGoing;
+    setLocalRsvp(nextIsGoing);
+    setRsvpNotice(nextIsGoing ? "RSVP saved" : "RSVP removed");
+
+    if (usingLiveEvents) {
+      try {
+        const syncedEvent = await rsvpLiveEvent(event.id, nextIsGoing);
+        setLocalRsvp(syncedEvent.isRsvp);
+      } catch {
+        setLocalRsvp(isGoing);
+        setRsvpNotice("Could not sync RSVP to live backend");
+      }
+    }
+  };
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -78,12 +110,18 @@ export default function EventDetailScreen() {
             <Text style={[styles.description, { color: colors.textSecondary }]}>{event.description}</Text>
           </View>
 
+          {rsvpNotice ? (
+            <View style={[styles.noticeCard, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }]}>
+              <Text style={[styles.noticeText, { color: colors.textSecondary }]}>{rsvpNotice}</Text>
+            </View>
+          ) : null}
+
           <View style={styles.actionRow}>
             <TouchableOpacity style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/messages/chat", params: { userId: "1", userName: "Dara Hawrami", draftMessage: `Want to go to ${event.title} together?` } })}>
               <Share2 size={17} color={colors.primary} />
               <Text style={[styles.secondaryActionText, { color: colors.primary }]}>Share</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.primaryAction, { backgroundColor: isGoing ? colors.success : colors.primary }]} activeOpacity={0.78} onPress={() => setIsGoing((value) => !value)}>
+            <TouchableOpacity style={[styles.primaryAction, { backgroundColor: isGoing ? colors.success : colors.primary }]} activeOpacity={0.78} onPress={handleRsvp}>
               {isGoing && <Check size={17} color="#FFFFFF" />}
               <Text style={styles.primaryActionText}>{isGoing ? "Going" : "RSVP"}</Text>
             </TouchableOpacity>
@@ -125,6 +163,8 @@ const styles = StyleSheet.create({
   section: { gap: 7 },
   sectionTitle: { fontSize: 18, fontWeight: "900" as const },
   description: { fontSize: 14, lineHeight: 22 },
+  noticeCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10 },
+  noticeText: { fontSize: 12, fontWeight: "800" as const },
   actionRow: { flexDirection: "row", gap: 10 },
   secondaryAction: { flex: 1, borderWidth: StyleSheet.hairlineWidth, borderRadius: 19, paddingVertical: 13, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 7 },
   secondaryActionText: { fontSize: 14, fontWeight: "900" as const },
