@@ -62,10 +62,14 @@ export default function ServiceProfileScreen() {
   );
   const queryClient = useQueryClient();
   const usingLiveProviders = dataSourceMode === "live";
+  const providerIdMatchesLocalMock = useMemo(
+    () => Boolean(providerId && serviceProviders.some((item) => item.id === providerId)),
+    [providerId]
+  );
   const liveProviderQuery = useQuery({
     queryKey: queryKeys.services.provider(providerId ?? "unknown"),
     queryFn: () => fetchLiveServiceProvider(providerId ?? ""),
-    enabled: usingLiveProviders && Boolean(providerId),
+    enabled: usingLiveProviders && Boolean(providerId) && !providerIdMatchesLocalMock,
     staleTime: 30_000,
     retry: 1,
   });
@@ -80,12 +84,20 @@ export default function ServiceProfileScreen() {
     () => usingLiveProviders ? (liveProvidersQuery.data ?? []) : serviceProviders,
     [liveProvidersQuery.data, usingLiveProviders]
   );
+  const providerFromSource = providerSource.find((item) => item.id === providerId);
+  const mockProvider = serviceProviders.find((item) => item.id === providerId);
   const provider = liveProviderQuery.data
-    ?? providerSource.find((item) => item.id === providerId)
-    ?? (!usingLiveProviders ? serviceProviders.find((item) => item.id === providerId) ?? serviceProviders[0] : undefined);
+    ?? providerFromSource
+    ?? mockProvider
+    ?? (!usingLiveProviders && !providerId ? serviceProviders[0] : undefined);
+  const providerUsesLiveApi = Boolean(
+    usingLiveProviders
+    && provider
+    && (liveProviderQuery.data?.id === provider.id || providerFromSource?.id === provider.id)
+  );
   const relatedProviders = useMemo(
-    () => provider ? providerSource.filter((item) => item.id !== provider.id && (item.businessName === provider.businessName || item.category === provider.category)).slice(0, 3) : [],
-    [provider, providerSource]
+    () => provider ? (providerUsesLiveApi ? providerSource : serviceProviders).filter((item) => item.id !== provider.id && (item.businessName === provider.businessName || item.category === provider.category)).slice(0, 3) : [],
+    [provider, providerSource, providerUsesLiveApi]
   );
   const [feedbackText, setFeedbackText] = useState("");
   const [localFeedback, setLocalFeedback] = useState<{ id: string; author: string; rating: number; body: string; date: string }[]>([]);
@@ -94,7 +106,7 @@ export default function ServiceProfileScreen() {
   const liveReviewsQuery = useQuery({
     queryKey: queryKeys.services.reviews(provider?.id ?? "unknown"),
     queryFn: () => fetchLiveServiceReviews(provider?.id ?? ""),
-    enabled: usingLiveProviders && Boolean(provider?.id),
+    enabled: providerUsesLiveApi && Boolean(provider?.id),
     staleTime: 10_000,
     retry: 1,
   });
@@ -113,7 +125,7 @@ export default function ServiceProfileScreen() {
     },
   });
   const liveReviews = liveReviewsQuery.data?.map(mapLiveReview) ?? [];
-  const visibleReviews = usingLiveProviders ? [...localFeedback, ...liveReviews] : [...localFeedback, ...(provider?.reviewHighlights ?? [])];
+  const visibleReviews = providerUsesLiveApi ? [...localFeedback, ...liveReviews] : [...localFeedback, ...(provider?.reviewHighlights ?? [])];
   const mapInfo = getMapInfo(provider?.location ?? "Online");
   const providerMessageUserId = provider?.ownerId ?? provider?.id ?? "";
   const openProviderMessage = () => {
@@ -158,7 +170,7 @@ export default function ServiceProfileScreen() {
     setFeedbackText("");
     setFeedbackNotice("Feedback posted");
 
-    if (usingLiveProviders) {
+    if (providerUsesLiveApi) {
       try {
         await createReviewMutation.mutateAsync(body);
         setLocalFeedback((items) => items.filter((item) => item.id !== optimisticReview.id));
