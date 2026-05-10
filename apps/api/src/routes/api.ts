@@ -3802,8 +3802,12 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
 apiRouter.post("/saved", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const userId = authUser?.userId ?? normalizeUserId(req.body?.userId);
-  const entityType = String(req.body?.entityType ?? "event").toLowerCase();
-  const entityId = String(req.body?.entityId ?? "e1");
+  const entityType = trimmedString(req.body?.entityType).toLowerCase();
+  const entityId = trimmedString(req.body?.entityId);
+  if (!entityType || !entityId) {
+    return res.status(400).json({ message: "Saved item type and target are required" });
+  }
+
   const dbType = toDbSavedItemType(entityType);
 
   if (!dbType) {
