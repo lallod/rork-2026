@@ -17,7 +17,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 
 export default function AdminDashboardScreen() {
   const { colors } = useTheme();
-  const { isAdmin, isSuperAdmin, role, dataSourceMode } = useAppAccess();
+  const { isAdmin, isSuperAdmin, role, dataSourceMode, setDataSourceMode, setRole } = useAppAccess();
   const { profiles, usingLiveData, isLoading, isError, errorMessage } = useAppData();
   const isLiveMode = dataSourceMode === "live";
   const liveEventsQuery = useQuery({
@@ -43,6 +43,11 @@ export default function AdminDashboardScreen() {
   const profilesMissingJob = useMemo(() => profiles.filter((profile) => !profile.occupation?.trim()).length, [profiles]);
   const openModerationCount = useMemo(() => moderationItems.filter((m) => m.status === "open").length, [moderationItems]);
   const inReviewCount = useMemo(() => moderationItems.filter((m) => m.status === "in_review").length, [moderationItems]);
+  const canEnableAdminPreview = process.env.NODE_ENV !== "production";
+  const enableAdminPreview = () => {
+    setRole("super_admin");
+    setDataSourceMode("demo");
+  };
 
   const connectionItems = useMemo(() => {
     return [
@@ -106,6 +111,15 @@ export default function AdminDashboardScreen() {
           <CircleAlert size={24} color={colors.warning} />
           <Text style={[styles.lockedTitle, { color: colors.foreground }]}>Admin access required</Text>
           <Text style={[styles.lockedSubtitle, { color: colors.mutedForeground }]}>Ask a super admin to unlock dashboard tools on mobile.</Text>
+          {canEnableAdminPreview ? (
+            <TouchableOpacity testID="admin-dashboard-preview-unlock" style={[styles.previewButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={enableAdminPreview}>
+              <ShieldCheck size={16} color={colors.primaryButtonText} />
+              <Text style={[styles.previewButtonText, { color: colors.primaryButtonText }]}>Enable admin preview</Text>
+            </TouchableOpacity>
+          ) : null}
+          {canEnableAdminPreview ? (
+            <Text style={[styles.previewNote, { color: colors.mutedForeground }]}>Preview uses demo data only. Production access still requires a backend admin role.</Text>
+          ) : null}
         </View>
         <AppBottomNav active="profile" />
       </View>
@@ -389,6 +403,9 @@ const styles = StyleSheet.create({
   lockedCard: { borderRadius: 22, borderWidth: 1, padding: 20, alignItems: "center" },
   lockedTitle: { fontSize: 18, fontWeight: "800" as const, marginTop: 12, marginBottom: 6 },
   lockedSubtitle: { fontSize: 13, lineHeight: 19, textAlign: "center" },
+  previewButton: { marginTop: 14, minHeight: 42, borderRadius: 21, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  previewButtonText: { fontSize: 13, fontWeight: "900" as const },
+  previewNote: { fontSize: 11, lineHeight: 16, textAlign: "center" as const, marginTop: 9 },
   badge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, alignItems: "center", justifyContent: "center" },
   badgeText: { fontSize: 11, fontWeight: "800" as const },
 });

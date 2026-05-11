@@ -50,12 +50,18 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
 
   useEffect(() => {
     if (!usingLiveData) {
-      setRole("member");
       return;
     }
 
-    setRole(liveCurrentUserQuery.data?.role === "admin" ? "admin" : "member");
-  }, [liveCurrentUserQuery.data?.role, setRole, usingLiveData]);
+    if (liveCurrentUserQuery.data) {
+      setRole(liveCurrentUserQuery.data.role === "admin" ? "admin" : "member");
+      return;
+    }
+
+    if (!liveCurrentUserQuery.isLoading) {
+      setRole("member");
+    }
+  }, [liveCurrentUserQuery.data, liveCurrentUserQuery.isLoading, setRole, usingLiveData]);
 
   const currentUser = currentUserOverride ?? liveOrMockCurrentUser;
   const allProfiles = useMemo(() => [currentUser, ...profiles], [currentUser, profiles]);

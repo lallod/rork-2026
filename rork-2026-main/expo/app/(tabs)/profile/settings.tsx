@@ -70,7 +70,7 @@ const NOTIFICATION_PREF_KEYS: Record<string, keyof LiveUserPreference["notificat
 
 export default function SettingsScreen() {
   const { colors, themeName, setTheme } = useTheme();
-  const { role, dataSourceMode, isAdmin, isSuperAdmin, cycleAdminRole, setDataSourceMode } = useAppAccess();
+  const { role, dataSourceMode, isAdmin, isSuperAdmin, cycleAdminRole, setDataSourceMode, setRole } = useAppAccess();
   const { currentUser, profiles, updateCurrentUserVisibility } = useAppData();
   const queryClient = useQueryClient();
   const [profileVisibility, setProfileVisibility] = useState<ProfileVisibility>(currentUser.profileVisibility);
@@ -80,6 +80,7 @@ export default function SettingsScreen() {
   const communityHealth = useMemo(() => profiles.map((profile) => ({ profile, report: getProfileHealthReport(profile) })), [profiles]);
   const profilesWithIssues = useMemo(() => communityHealth.filter((entry) => entry.report.hasIssues), [communityHealth]);
   const totalOpenIssues = useMemo(() => communityHealth.reduce((sum, entry) => sum + entry.report.issues.length, 0), [communityHealth]);
+  const canEnableAdminPreview = process.env.NODE_ENV !== "production";
 
   const [toggles, setToggles] = useState<Record<string, boolean>>({
     "Push Notifications": true,
@@ -462,6 +463,48 @@ export default function SettingsScreen() {
                         <ChevronRight size={17} color={colors.primaryButtonText} />
                       </TouchableOpacity>
 
+                      <View style={styles.adminShortcutGrid}>
+                        <TouchableOpacity
+                          testID="settings-open-admin-events"
+                          accessibilityLabel="Open admin events"
+                          style={[styles.adminShortcutButton, { backgroundColor: colors.secondary, borderColor: colors.border }]}
+                          activeOpacity={0.7}
+                          onPress={() => {
+                            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                            router.push("/admin/events");
+                          }}
+                        >
+                          <Database size={16} color={colors.primary} />
+                          <Text style={[styles.adminShortcutText, { color: colors.foreground }]}>Events</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          testID="settings-open-admin-users"
+                          accessibilityLabel="Open admin users"
+                          style={[styles.adminShortcutButton, { backgroundColor: colors.secondary, borderColor: colors.border }]}
+                          activeOpacity={0.7}
+                          onPress={() => {
+                            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                            router.push("/admin/users");
+                          }}
+                        >
+                          <UserCog size={16} color={colors.primary} />
+                          <Text style={[styles.adminShortcutText, { color: colors.foreground }]}>Users</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          testID="settings-open-admin-moderation"
+                          accessibilityLabel="Open admin moderation"
+                          style={[styles.adminShortcutButton, { backgroundColor: colors.secondary, borderColor: colors.border }]}
+                          activeOpacity={0.7}
+                          onPress={() => {
+                            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                            router.push("/admin/moderation");
+                          }}
+                        >
+                          <Shield size={16} color={colors.primary} />
+                          <Text style={[styles.adminShortcutText, { color: colors.foreground }]}>Moderation</Text>
+                        </TouchableOpacity>
+                      </View>
+
                       <TouchableOpacity
                         testID="admin-role-cycle"
                         style={[styles.adminRoleButton, { backgroundColor: colors.secondary }]}
@@ -532,8 +575,28 @@ export default function SettingsScreen() {
                     </>
                   ) : (
                     <View style={styles.adminLockedWrap}>
-                      <Lock size={17} color={colors.mutedForeground} />
-                      <Text style={[styles.rowSubtitle, { color: colors.mutedForeground }]}>Admin-only panel. Ask a super admin for access.</Text>
+                      <View style={styles.adminLockedHeader}>
+                        <Lock size={17} color={colors.mutedForeground} />
+                        <Text style={[styles.rowSubtitle, { color: colors.mutedForeground }]}>Admin-only panel. Ask a super admin for access.</Text>
+                      </View>
+                      {canEnableAdminPreview ? (
+                        <TouchableOpacity
+                          testID="settings-admin-preview-unlock"
+                          style={[styles.adminPreviewButton, { backgroundColor: colors.primary }]}
+                          activeOpacity={0.75}
+                          onPress={() => {
+                            setRole("super_admin");
+                            setDataSourceMode("demo");
+                            setSettingsNotice("Admin preview enabled with demo data");
+                          }}
+                        >
+                          <ShieldCheck size={15} color={colors.primaryButtonText} />
+                          <Text style={[styles.adminPreviewButtonText, { color: colors.primaryButtonText }]}>Enable admin preview</Text>
+                        </TouchableOpacity>
+                      ) : null}
+                      {canEnableAdminPreview ? (
+                        <Text style={[styles.adminPreviewNote, { color: colors.mutedForeground }]}>Preview uses demo data only. Production access still comes from backend admin roles.</Text>
+                      ) : null}
                     </View>
                   )}
                 </View>
@@ -713,6 +776,22 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   adminDashboardSubtitle: { fontSize: 12, lineHeight: 17, opacity: 0.84 },
+  adminShortcutGrid: {
+    flexDirection: "row",
+    gap: 8,
+    marginHorizontal: 12,
+    marginBottom: 10,
+  },
+  adminShortcutButton: {
+    flex: 1,
+    minHeight: 56,
+    borderRadius: 14,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+  },
+  adminShortcutText: { fontSize: 11, fontWeight: "900" as const },
   adminRoleButton: {
     marginHorizontal: 12,
     marginBottom: 12,
@@ -735,10 +814,16 @@ const styles = StyleSheet.create({
   adminLockedWrap: {
     paddingHorizontal: 16,
     paddingVertical: 14,
+    gap: 9,
+  },
+  adminLockedHeader: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
   },
+  adminPreviewButton: { minHeight: 38, borderRadius: 19, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  adminPreviewButtonText: { fontSize: 12, fontWeight: "900" as const },
+  adminPreviewNote: { fontSize: 11, lineHeight: 16, textAlign: "center" as const },
   adminInsightsWrap: {
     paddingHorizontal: 12,
     paddingBottom: 12,

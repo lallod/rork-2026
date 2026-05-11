@@ -1,7 +1,8 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
-import { CircleAlert } from "lucide-react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { CircleAlert, ShieldCheck } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import AppBottomNav from "@/components/AppBottomNav";
 
@@ -12,6 +13,14 @@ interface AdminLockedViewProps {
 
 export default function AdminLockedView({ title = "Admin access required", subtitle = "Ask a super admin to unlock these tools." }: AdminLockedViewProps) {
   const { colors } = useTheme();
+  const { setDataSourceMode, setRole } = useAppAccess();
+  const canEnablePreview = process.env.NODE_ENV !== "production";
+
+  const enablePreview = () => {
+    setRole("super_admin");
+    setDataSourceMode("demo");
+  };
+
   return (
     <View style={[styles.wrap, { backgroundColor: colors.background }]} testID="admin-locked-view">
       <View style={styles.brandWrap}>
@@ -21,6 +30,15 @@ export default function AdminLockedView({ title = "Admin access required", subti
         <CircleAlert size={24} color={colors.warning} />
         <Text style={[styles.title, { color: colors.foreground }]}>{title}</Text>
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{subtitle}</Text>
+        {canEnablePreview ? (
+          <TouchableOpacity testID="admin-preview-unlock" style={[styles.previewButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={enablePreview}>
+            <ShieldCheck size={16} color={colors.primaryButtonText} />
+            <Text style={[styles.previewButtonText, { color: colors.primaryButtonText }]}>Enable admin preview</Text>
+          </TouchableOpacity>
+        ) : null}
+        {canEnablePreview ? (
+          <Text style={[styles.previewNote, { color: colors.mutedForeground }]}>Preview uses demo data only. Production access still comes from backend admin roles.</Text>
+        ) : null}
       </View>
       <AppBottomNav active="profile" />
     </View>
@@ -33,4 +51,7 @@ const styles = StyleSheet.create({
   card: { borderRadius: 22, borderWidth: 1, padding: 20, alignItems: "center" },
   title: { fontSize: 18, fontWeight: "800" as const, marginTop: 12, marginBottom: 6 },
   subtitle: { fontSize: 13, lineHeight: 19, textAlign: "center" },
+  previewButton: { marginTop: 14, minHeight: 42, borderRadius: 21, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  previewButtonText: { fontSize: 13, fontWeight: "900" as const },
+  previewNote: { fontSize: 11, lineHeight: 16, textAlign: "center", marginTop: 9 },
 });

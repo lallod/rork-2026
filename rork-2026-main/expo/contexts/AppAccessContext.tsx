@@ -1,6 +1,12 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import createContextHook from '@nkzw/create-context-hook';
 import { AppRole, DataSourceMode, ROLE_DEFINITIONS } from '@/constants/access-control';
+
+const ACCESS_STATE_STORAGE_KEY = 'hevra_access_state';
+const CAN_PERSIST_PREVIEW_ACCESS = process.env.NODE_ENV !== 'production';
+const APP_ROLES: AppRole[] = ['member', 'editor', 'admin', 'super_admin'];
+const DATA_SOURCE_MODES: DataSourceMode[] = ['demo', 'live'];
 
 interface AccessState {
   role: AppRole;
@@ -13,9 +19,59 @@ interface AccessState {
   cycleAdminRole: () => void;
 }
 
+function isAppRole(value: unknown): value is AppRole {
+  return typeof value === 'string' && APP_ROLES.includes(value as AppRole);
+}
+
+function isDataSourceMode(value: unknown): value is DataSourceMode {
+  return typeof value === 'string' && DATA_SOURCE_MODES.includes(value as DataSourceMode);
+}
+
 export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(() => {
   const [role, setRoleState] = useState<AppRole>('member');
   const [dataSourceMode, setDataSourceModeState] = useState<DataSourceMode>('live');
+  const [hasLoadedStoredAccess, setHasLoadedStoredAccess] = useState(!CAN_PERSIST_PREVIEW_ACCESS);
+
+  useEffect(() => {
+    if (!CAN_PERSIST_PREVIEW_ACCESS) {
+      return;
+    }
+
+    let isMounted = true;
+
+    AsyncStorage.getItem(ACCESS_STATE_STORAGE_KEY)
+      .then((rawValue) => {
+        if (!isMounted || !rawValue) {
+          return;
+        }
+
+        const parsed = JSON.parse(rawValue) as Partial<{ role: unknown; dataSourceMode: unknown }>;
+        if (isAppRole(parsed.role)) {
+          setRoleState(parsed.role);
+        }
+        if (isDataSourceMode(parsed.dataSourceMode)) {
+          setDataSourceModeState(parsed.dataSourceMode);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (isMounted) {
+          setHasLoadedStoredAccess(true);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!CAN_PERSIST_PREVIEW_ACCESS || !hasLoadedStoredAccess) {
+      return;
+    }
+
+    void AsyncStorage.setItem(ACCESS_STATE_STORAGE_KEY, JSON.stringify({ role, dataSourceMode }));
+  }, [dataSourceMode, hasLoadedStoredAccess, role]);
 
   const isAdmin = role === 'admin' || role === 'super_admin';
   const isSuperAdmin = role === 'super_admin';
