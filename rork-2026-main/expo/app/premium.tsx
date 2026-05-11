@@ -41,6 +41,7 @@ export default function PremiumScreen() {
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const [selectedPlan, setSelectedPlan] = useState<Exclude<MembershipPlan, "free">>("premium");
+  const [previewPlan, setPreviewPlan] = useState<Exclude<MembershipPlan, "free"> | null>(() => currentUser.premium ? "premium" : null);
   const [purchaseStatus, setPurchaseStatus] = useState<"idle" | "checkout" | "active" | "restored" | "error">("idle");
   const glowAnim = useRef(new Animated.Value(0)).current;
 
@@ -71,7 +72,10 @@ export default function PremiumScreen() {
   });
 
   const activeMembership = membershipQuery.data;
-  const activePlan = activeMembership?.status === "active" || activeMembership?.status === "restored" ? activeMembership.plan : null;
+  const activeLivePlan = activeMembership?.plan !== "free" && (activeMembership?.status === "active" || activeMembership?.status === "restored")
+    ? activeMembership.plan
+    : null;
+  const activePlan = isLiveMode ? activeLivePlan : previewPlan;
   const isBusy = checkoutMutation.isPending || restoreMutation.isPending;
 
   const PLANS: { id: Exclude<MembershipPlan, "free">; name: string; price: string; period: string; color: string; popular: boolean }[] = [
@@ -102,6 +106,7 @@ export default function PremiumScreen() {
       return;
     }
 
+    setPreviewPlan(selectedPlan);
     setPurchaseStatus("active");
   };
 
@@ -111,6 +116,7 @@ export default function PremiumScreen() {
       return;
     }
 
+    setPreviewPlan((current) => current ?? "premium");
     setPurchaseStatus("restored");
   };
 
@@ -181,7 +187,9 @@ export default function PremiumScreen() {
               {purchaseStatus === "error"
                 ? "Membership action failed. Check API connection."
                 : activePlan
-                  ? `${activePlan === "gold" ? "Gold" : "Premium"} membership synced`
+                  ? isLiveMode
+                    ? `${activePlan === "gold" ? "Gold" : "Premium"} membership synced`
+                    : `${activePlan === "gold" ? "Gold" : "Premium"} preview membership active`
                   : purchaseStatus === "active"
                     ? `${selectedPlan === "gold" ? "Gold" : "Premium"} membership active`
                     : purchaseStatus === "restored"
