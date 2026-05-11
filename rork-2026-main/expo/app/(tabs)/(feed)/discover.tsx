@@ -59,6 +59,14 @@ function useFirstShareMatch() {
   );
 }
 
+function formatRatingValue(rating: number) {
+  return rating.toFixed(1).replace(/\.0$/, "");
+}
+
+function formatServiceRating(rating: number, reviews: number) {
+  return reviews > 0 ? `${formatRatingValue(rating)} (${reviews})` : "New";
+}
+
 function HeaderContent() {
   const { colors } = useTheme();
   return (
@@ -135,8 +143,8 @@ function ProviderCard({ item, compact = false, onTagPress }: { item: ServiceProv
           <MapPin size={12} color={colors.accent} />
           <Text style={[styles.metaText, { color: colors.textSecondary }]}>{item.location}</Text>
           <View style={[styles.metaDot, { backgroundColor: colors.border }]} />
-          <Star size={12} color={colors.warning} fill={colors.warning} />
-          <Text style={[styles.metaText, { color: colors.textSecondary }]}>{item.rating} ({item.reviews})</Text>
+          <Star size={12} color={item.reviews > 0 ? colors.warning : colors.mutedForeground} fill={item.reviews > 0 ? colors.warning : "transparent"} />
+          <Text style={[styles.metaText, { color: colors.textSecondary }]}>{formatServiceRating(item.rating, item.reviews)}</Text>
         </View>
         <View style={styles.tagRow}>
           {item.tags.slice(0, compact ? 2 : 3).map((tag) => (
