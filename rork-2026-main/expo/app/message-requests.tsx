@@ -16,7 +16,7 @@ import { openChat } from "@/lib/routing/chat";
 const initialRequests = [
   {
     id: "req-1",
-    userId: "3",
+    requesterId: "3",
     name: "Rezan Khalid",
     avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face",
     message: "Hi, I saw your post about Newroz. Would love to connect.",
@@ -24,7 +24,7 @@ const initialRequests = [
   },
   {
     id: "req-2",
-    userId: "5",
+    requesterId: "5",
     name: "Karwan Soran",
     avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face",
     message: "Your culture photos are beautiful. Can I ask where they were taken?",
@@ -55,7 +55,7 @@ export default function MessageRequestsScreen() {
 
       return liveRequestsQuery.data.map((request) => ({
         id: request.id,
-        userId: request.userId,
+        requesterId: request.userId,
         name: request.name,
         avatar: request.avatar,
         message: request.message,
@@ -155,9 +155,11 @@ export default function MessageRequestsScreen() {
                   activeOpacity={0.75}
                   disabled={pendingRequestId === request.id}
                   onPress={async () => {
+                    const targetUserId = request.requesterId;
+                    const targetName = request.name;
                     const updated = await removeRequest(request.id, "accept");
                     if (updated) {
-                      openChat({ userId: request.userId, userName: request.name });
+                      openChat({ userId: targetUserId, userName: targetName });
                     }
                   }}
                 >
