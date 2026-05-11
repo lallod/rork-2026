@@ -2,7 +2,7 @@ import { Request, Response, Router } from "express";
 import { createToken, getRequestUser, hashPassword, requireAuth, verifyPassword, type AuthUser } from "../lib/auth.js";
 import { getDemoStore, getDemoStoreFilePath, mutateDemoStore, resetDemoStore, saveDemoStore } from "../lib/demo-store.js";
 import { isDatabaseConfigured } from "../lib/env.js";
-import { initialEvents, initialFeedPosts, initialMemberships, initialMessageRequests, initialNotifications, initialQuestions, initialSavedItems, initialServiceReviews, initialServices } from "../lib/mock-data.js";
+import { initialEvents, initialFeedPosts, initialMemberships, initialMessageRequests, initialMessages, initialNotifications, initialProfiles, initialQuestions, initialSavedItems, initialServiceReviews, initialServices } from "../lib/mock-data.js";
 import { getPrisma, withDatabase } from "../lib/prisma.js";
 import { sortEventsByRelevance, sortFeedByRelevance, sortProfilesByRelevance, sortQuestionsByRelevance, sortServicesByRelevance } from "../lib/relevance.js";
 
@@ -1923,6 +1923,9 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     "backend normalization check",
     "Shared an image",
     "Voice message",
+    "Hello from QA",
+    "Looks great",
+    "Want to try",
     "I found something you might like.",
     "Useful community note",
     "Premium self-care services for dates, events and everyday confidence."
@@ -2135,6 +2138,44 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     const seedRequestMessagesBeforeCleanup = seedRequestMessageWhere.length > 0
       ? await db.message.count({ where: { OR: seedRequestMessageWhere } })
       : 0;
+    const seedLiveMessageIds = initialMessages.map((message) => message.id);
+    const seedProfileIds = initialProfiles.map((profile) => profile.id);
+    const seedPeerIds = seedProfileIds.filter((id) => id !== "u1");
+    const seedConversationWhere = seedPeerIds.length > 0
+      ? [
+        { senderId: "u1", recipientId: { in: seedPeerIds } },
+        { senderId: { in: seedPeerIds }, recipientId: "u1" }
+      ]
+      : [];
+    const seedLiveMessageResetWhere = {
+      OR: [
+        { id: { in: seedLiveMessageIds } },
+        ...seedConversationWhere,
+        ...seedRequestMessageWhere
+      ]
+    };
+    const seedMessagesBeforeCleanup = await db.message.findMany({
+      where: seedLiveMessageResetWhere,
+      select: {
+        id: true,
+        senderId: true,
+        recipientId: true,
+        text: true,
+        sharedServiceId: true,
+        type: true,
+        isRead: true
+      }
+    });
+    const expectedSeedMessages = initialMessages.map((message) => ({
+      id: message.id,
+      senderId: message.senderId,
+      recipientId: message.recipientId,
+      text: message.text,
+      sharedServiceId: message.sharedServiceId ?? null,
+      type: message.type,
+      isRead: Boolean(message.read)
+    }));
+    const seedMessagesNeedReset = JSON.stringify(seedMessagesBeforeCleanup.sort((left, right) => left.id.localeCompare(right.id))) !== JSON.stringify(expectedSeedMessages.sort((left, right) => left.id.localeCompare(right.id)));
     const seedEventIds = initialEvents.map((event) => event.id);
     const seedEventAttendeesBeforeCleanup = await db.eventAttendee.count({
       where: { userId: "u1", eventId: { in: seedEventIds } }
@@ -2307,7 +2348,18 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
           createdAt: new Date(item.createdAt)
         }))
       })),
-      db.message.deleteMany({ where: seedRequestMessageWhere.length > 0 ? { OR: seedRequestMessageWhere } : { id: "__never__" } }),
+      db.message.deleteMany({ where: seedLiveMessageResetWhere }).then(async () => db.message.createMany({
+        data: initialMessages.map((message) => ({
+          id: message.id,
+          senderId: message.senderId,
+          recipientId: message.recipientId,
+          text: message.text,
+          sharedServiceId: message.sharedServiceId,
+          type: message.type,
+          isRead: Boolean(message.read),
+          createdAt: new Date(message.createdAt)
+        }))
+      })),
       db.messageRequest.deleteMany({ where: { id: { in: seedMessageRequestIds } } }).then(async () => db.messageRequest.createMany({
         data: initialMessageRequests.map((request) => ({
           id: request.id,
@@ -2359,6 +2411,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       savedItemResets: seedSavedItemsNeedReset ? 1 : 0,
       messageRequestResets: seedMessageRequestsNeedReset ? 1 : 0,
       requestMessageResets: seedRequestMessagesBeforeCleanup,
+      liveMessageResets: seedMessagesNeedReset ? 1 : 0,
       eventRsvpResets: seedEventAttendeesBeforeCleanup,
       postLikeResets: seedPostLikesBeforeCleanup,
       profileFollowResets: seedProfileFollowsBeforeCleanup,
@@ -2486,6 +2539,27 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     const messageRequestsWereReset = JSON.stringify(sortedById(seedMessageRequests.map(messageRequestComparable))) !== JSON.stringify(sortedById(expectedSeedMessageRequests.map(messageRequestComparable)));
     const seedRequestMessageKeys = new Set(initialMessageRequests.map((request) => `${request.userId}\u0000${request.recipientId}\u0000${request.message}`));
     const requestMessagesWereReset = store.messages.some((message) => seedRequestMessageKeys.has(`${message.senderId}\u0000${message.recipientId}\u0000${message.text}`));
+    const seedProfileIds = new Set(initialProfiles.map((profile) => profile.id));
+    const seedPeerIds = new Set([...seedProfileIds].filter((id) => id !== "u1"));
+    const seedLiveMessageIds = new Set(initialMessages.map((message) => message.id));
+    const isSeedConversationMessage = (message: ReturnType<typeof getDemoStore>["messages"][number]) => (
+      seedLiveMessageIds.has(message.id)
+      || (message.senderId === "u1" && seedPeerIds.has(message.recipientId))
+      || (seedPeerIds.has(message.senderId) && message.recipientId === "u1")
+      || seedRequestMessageKeys.has(`${message.senderId}\u0000${message.recipientId}\u0000${message.text}`)
+    );
+    const seedMessageComparable = (message: ReturnType<typeof getDemoStore>["messages"][number]) => ({
+      id: message.id,
+      senderId: message.senderId,
+      recipientId: message.recipientId,
+      text: message.text,
+      sharedServiceId: message.sharedServiceId,
+      type: message.type,
+      read: Boolean(message.read)
+    });
+    const expectedSeedMessages = initialMessages.map((message) => ({ ...message }));
+    const seedLiveMessages = store.messages.filter(isSeedConversationMessage);
+    const liveMessagesWereReset = JSON.stringify(sortedById(seedLiveMessages.map(seedMessageComparable))) !== JSON.stringify(sortedById(expectedSeedMessages.map(seedMessageComparable)));
     const seedPostById = new Map(initialFeedPosts.map((post) => [post.id, post]));
     const seedPostsWereReset = store.feedPosts.some((post) => {
       const seedPost = seedPostById.get(post.id);
@@ -2541,7 +2615,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     );
 
     store.messages = store.messages.filter((message) => !isTestText(message.text));
-    store.messages = store.messages.filter((message) => !seedRequestMessageKeys.has(`${message.senderId}\u0000${message.recipientId}\u0000${message.text}`));
+    store.messages = store.messages.filter((message) => !isSeedConversationMessage(message));
     store.feedPosts = store.feedPosts.filter((post) => !isTestText(post.caption));
     store.notifications = store.notifications.filter((notification) => !isTestText(notification.title) && !isTestText(notification.body));
     store.notifications = store.notifications.filter((notification) => notification.title !== "Follow saved" && !(notification.title === "Connection started" && !notification.entityType));
@@ -2591,9 +2665,13 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       ...expectedSeedMessageRequests.map((request) => ({ ...request })),
       ...store.messageRequests.filter((request) => !seedMessageRequestIds.has(request.id))
     ];
+    store.messages = [
+      ...expectedSeedMessages.map((message) => ({ ...message })),
+      ...store.messages
+    ];
 
     return {
-      messages: beforeMessages - store.messages.length,
+      messages: Math.max(0, beforeMessages - store.messages.length),
       messageRequests: beforeMessageRequests - store.messageRequests.length,
       feedPosts: beforeFeedPosts - store.feedPosts.length,
       notifications: Math.max(0, beforeNotifications - store.notifications.length),
@@ -2612,6 +2690,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       savedItemResets: savedItemsWereReset ? 1 : 0,
       messageRequestResets: messageRequestsWereReset ? 1 : 0,
       requestMessageResets: requestMessagesWereReset ? 1 : 0,
+      liveMessageResets: liveMessagesWereReset ? 1 : 0,
       seedPostMetricResets: seedPostsWereReset ? 1 : 0,
       seedQuestionMetricResets: seedQuestionsWereReset ? 1 : 0,
       seedEventResets: seedEventsWereReset ? 1 : 0,
