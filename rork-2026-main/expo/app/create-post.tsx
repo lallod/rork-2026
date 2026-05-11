@@ -35,11 +35,6 @@ const MOODS = [
   { emoji: "\u2708\uFE0F", label: "Traveling" },
   { emoji: "\uD83C\uDF7D\uFE0F", label: "Foodie" },
 ];
-const SAMPLE_MEDIA = [
-  "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=900&h=700&fit=crop",
-  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900&h=700&fit=crop",
-  "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&h=700&fit=crop",
-];
 const WEB_TEXT_INPUT_STYLE = Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : undefined;
 
 export default function CreatePostScreen() {
@@ -58,6 +53,7 @@ export default function CreatePostScreen() {
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [showMoods, setShowMoods] = useState(false);
   const [mediaAttachments, setMediaAttachments] = useState<string[]>([]);
+  const [newMediaUrl, setNewMediaUrl] = useState("");
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
 
   const toggleTag = useCallback((tag: string) => {
@@ -71,11 +67,22 @@ export default function CreatePostScreen() {
   }, [visibilityIdx]);
 
   const addMedia = useCallback(() => {
-    setMediaAttachments((prev) => {
-      const nextMedia = SAMPLE_MEDIA.find((item) => !prev.includes(item));
-      return nextMedia ? [...prev, nextMedia] : prev;
-    });
-  }, []);
+    const trimmedUrl = newMediaUrl.trim();
+    if (!trimmedUrl) {
+      showAppAlert("Missing media URL", "Paste a photo or video URL before adding media.");
+      return;
+    }
+    if (!/^https?:\/\/\S+$/i.test(trimmedUrl)) {
+      showAppAlert("Invalid media URL", "Use a full media URL that starts with http:// or https://.");
+      return;
+    }
+    if (mediaAttachments.includes(trimmedUrl)) {
+      showAppAlert("Media already added", "This media URL is already attached.");
+      return;
+    }
+    setMediaAttachments((prev) => [...prev, trimmedUrl]);
+    setNewMediaUrl("");
+  }, [mediaAttachments, newMediaUrl]);
 
   const toggleLocation = useCallback(() => {
     setSelectedLocation((prev) => prev ? null : currentUser.location);
@@ -240,15 +247,30 @@ export default function CreatePostScreen() {
                 ))}
               </View>
             )}
-            <TouchableOpacity testID="create-post-add-media" style={[styles.addMediaCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }, mediaAttachments.length >= SAMPLE_MEDIA.length && { opacity: 0.45 }]} activeOpacity={0.7} onPress={addMedia} disabled={mediaAttachments.length >= SAMPLE_MEDIA.length}>
+            <View style={[styles.addMediaCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <View style={styles.addMediaIconRow}>
                 <View style={[styles.addMediaIconCircle, { backgroundColor: colors.primary + "18" }]}><Camera size={20} color={colors.primary} /></View>
                 <View style={[styles.addMediaIconCircle, { backgroundColor: colors.info + "18" }]}><Video size={20} color={colors.info} /></View>
                 <View style={[styles.addMediaIconCircle, { backgroundColor: colors.success + "18" }]}><ImagePlus size={20} color={colors.success} /></View>
               </View>
               <Text style={[styles.addMediaText, { color: colors.foreground }]}>Add photos or videos</Text>
-              <Text style={[styles.addMediaHint, { color: colors.mutedForeground }]}>Preview media before posting</Text>
-            </TouchableOpacity>
+              <Text style={[styles.addMediaHint, { color: colors.mutedForeground }]}>Paste a public media URL and preview it before posting</Text>
+              <View style={[styles.addMediaInputRow, { backgroundColor: colors.background, borderColor: colors.border }]}>
+                <TextInput
+                  testID="create-post-media-url"
+                  style={[styles.addMediaInput, { color: colors.foreground }, WEB_TEXT_INPUT_STYLE]}
+                  value={newMediaUrl}
+                  onChangeText={setNewMediaUrl}
+                  placeholder="https://..."
+                  placeholderTextColor={colors.mutedForeground}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+                <TouchableOpacity testID="create-post-add-media" style={[styles.addMediaButton, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={addMedia}>
+                  <Text style={[styles.addMediaButtonText, { color: colors.primaryButtonText }]}>Add</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
           </View>
 
           <View style={styles.tagSection}>
@@ -337,11 +359,15 @@ const styles = StyleSheet.create({
   mediaTile: { flex: 1, aspectRatio: 1, borderRadius: 14, overflow: "hidden" },
   mediaTileImage: { width: "100%", height: "100%" },
   mediaRemove: { position: "absolute", top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: "rgba(239,68,68,0.88)", justifyContent: "center", alignItems: "center" },
-  addMediaCard: { borderRadius: 16, borderWidth: 1.5, borderStyle: "dashed", paddingVertical: 24, alignItems: "center", gap: 8 },
+  addMediaCard: { borderRadius: 16, borderWidth: 1.5, borderStyle: "dashed", paddingVertical: 18, paddingHorizontal: 14, alignItems: "center", gap: 8 },
   addMediaIconRow: { flexDirection: "row", gap: 12, marginBottom: 4 },
   addMediaIconCircle: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
   addMediaText: { fontSize: 14, fontWeight: "600" as const },
   addMediaHint: { fontSize: 12 },
+  addMediaInputRow: { minHeight: 44, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "stretch", marginTop: 4, paddingHorizontal: 10, paddingVertical: 6 },
+  addMediaInput: { flex: 1, minHeight: 32, fontSize: 13, fontWeight: "600" as const },
+  addMediaButton: { minHeight: 32, borderRadius: 16, paddingHorizontal: 13, justifyContent: "center", alignItems: "center" },
+  addMediaButtonText: { fontSize: 13, fontWeight: "800" as const },
   tagSection: { paddingHorizontal: 16, paddingTop: 16 },
   tagToggle: { flexDirection: "row", alignItems: "center", gap: 8 },
   tagToggleText: { fontSize: 14, fontWeight: "600" as const, flex: 1 },

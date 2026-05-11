@@ -8,7 +8,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { serviceCategories, ServiceCategoryId, type ServiceProvider } from "@/mocks/services";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
-import { createLiveServiceProfile } from "@/lib/api/services";
+import { createLiveServiceProfile, type CreateServiceProfilePayload } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
@@ -40,9 +40,9 @@ export default function CreateServiceProfileScreen() {
   const [location, setLocation] = useState("");
   const [price, setPrice] = useState("");
   const [bio, setBio] = useState("");
-  const [profileImageUrl, setProfileImageUrl] = useState(SAMPLE_LOGO);
-  const [coverImageUrl, setCoverImageUrl] = useState(SAMPLE_COVER);
-  const [galleryUrls, setGalleryUrls] = useState("https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=500&h=500&fit=crop\nhttps://images.unsplash.com/photo-1515377905703-c4788e51af15?w=500&h=500&fit=crop");
+  const [profileImageUrl, setProfileImageUrl] = useState("");
+  const [coverImageUrl, setCoverImageUrl] = useState("");
+  const [galleryUrls, setGalleryUrls] = useState("");
   const [servicesOffered, setServicesOffered] = useState<ServiceDraft[]>([
     { id: "service-1", name: "", price: "", duration: "" },
   ]);
@@ -53,6 +53,8 @@ export default function CreateServiceProfileScreen() {
 
   const categoryOptions = useMemo(() => serviceCategories.filter((category) => category.id !== "all"), []);
   const selectedCategoryData = categoryOptions.find((category) => category.id === selectedCategory) ?? categoryOptions[0];
+  const hasNamedService = servicesOffered.some((service) => service.name.trim().length > 0);
+  const canCreate = Boolean(businessName.trim() && location.trim() && bio.trim() && selectedSubcategories.length > 0 && hasNamedService);
 
   useEffect(() => {
     setSelectedSubcategories((current) => {
@@ -75,7 +77,7 @@ export default function CreateServiceProfileScreen() {
   const addServiceDraft = () => {
     setServicesOffered((current) => [
       ...current,
-      { id: `service-${Date.now()}`, name: "", price: price.trim() || "$65", duration: "" },
+      { id: `service-${Date.now()}`, name: "", price: price.trim(), duration: "" },
     ]);
   };
 
@@ -104,7 +106,10 @@ export default function CreateServiceProfileScreen() {
       return;
     }
 
-    const payload = {
+    const normalizedProfileImageUrl = profileImageUrl.trim();
+    const normalizedCoverImageUrl = coverImageUrl.trim();
+    const normalizedGalleryImageUrls = galleryUrls.split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
+    const payload: CreateServiceProfilePayload = {
       userId: liveCurrentUserId,
       businessName: businessName.trim(),
       category: selectedCategory,
@@ -113,35 +118,42 @@ export default function CreateServiceProfileScreen() {
       bio: bio.trim(),
       priceIndication: price.trim(),
       listingPeriod: selectedPeriod,
-      profileImageUrl: profileImageUrl.trim(),
-      coverImageUrl: coverImageUrl.trim(),
-      galleryImageUrls: galleryUrls.split(/\r?\n/).map((item) => item.trim()).filter(Boolean),
       servicesOffered: normalizedServices,
       tags: selectedSubcategories.map((item) => `#${item.toLowerCase().replace(/[^a-z0-9]+/g, "")}`).filter((item) => item.length > 1),
     };
+    if (normalizedProfileImageUrl) {
+      payload.profileImageUrl = normalizedProfileImageUrl;
+    }
+    if (normalizedCoverImageUrl) {
+      payload.coverImageUrl = normalizedCoverImageUrl;
+    }
+    if (normalizedGalleryImageUrls.length > 0) {
+      payload.galleryImageUrls = normalizedGalleryImageUrls;
+    }
 
     setIsSaving(true);
     if (dataSourceMode !== "live") {
+      const fallbackCoverImage = normalizedCoverImageUrl || SAMPLE_COVER;
       const provider: ServiceProvider = {
         id: `local-service-${Date.now()}`,
         ownerId: liveCurrentUserId,
         businessName: payload.businessName,
-        category: payload.category,
-        subcategories: payload.subcategories,
+        category: selectedCategory,
+        subcategories: selectedSubcategories,
         location: payload.location,
         bio: payload.bio,
-        profileImage: payload.profileImageUrl || SAMPLE_LOGO,
-        coverImage: payload.coverImageUrl || SAMPLE_COVER,
-        gallery: payload.galleryImageUrls.length > 0 ? payload.galleryImageUrls : [payload.coverImageUrl || SAMPLE_COVER],
-        servicesOffered: payload.servicesOffered,
+        profileImage: normalizedProfileImageUrl || SAMPLE_LOGO,
+        coverImage: fallbackCoverImage,
+        gallery: normalizedGalleryImageUrls.length > 0 ? normalizedGalleryImageUrls : [fallbackCoverImage],
+        servicesOffered: normalizedServices,
         reviewHighlights: [],
-        priceIndication: payload.priceIndication || payload.servicesOffered[0]?.price || "Contact provider",
+        priceIndication: payload.priceIndication || normalizedServices[0]?.price || "Contact provider",
         rating: 0,
         reviews: 0,
         verified: currentUser.verified,
         featured: false,
         trending: false,
-        tags: payload.tags,
+        tags: payload.tags ?? [],
         audience: selectedCategoryData?.audience ?? "all",
       };
       queryClient.setQueryData<ServiceProvider[]>(queryKeys.services.localDrafts, (previous = []) => [provider, ...previous]);
@@ -309,10 +321,10 @@ export default function CreateServiceProfileScreen() {
       </ScrollView>
 
       <View style={[styles.footer, { backgroundColor: colors.background, borderTopColor: colors.border }]}>
-        <TouchableOpacity testID="create-service-submit" style={[styles.footerButton, { backgroundColor: isSaving ? colors.border : colors.primary }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving}>
-          <Sparkles size={17} color={colors.primaryButtonText} />
-          <Text style={[styles.footerButtonText, { color: colors.primaryButtonText }]}>{isSaving ? "Saving..." : "Create preview listing"}</Text>
-          <ChevronRight size={17} color={colors.primaryButtonText} />
+        <TouchableOpacity testID="create-service-submit" style={[styles.footerButton, { backgroundColor: isSaving || !canCreate ? colors.border : colors.primary }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving} accessibilityState={{ disabled: isSaving || !canCreate }}>
+          <Sparkles size={17} color={isSaving || !canCreate ? colors.mutedForeground : colors.primaryButtonText} />
+          <Text style={[styles.footerButtonText, { color: isSaving || !canCreate ? colors.mutedForeground : colors.primaryButtonText }]}>{isSaving ? "Saving..." : "Create preview listing"}</Text>
+          <ChevronRight size={17} color={isSaving || !canCreate ? colors.mutedForeground : colors.primaryButtonText} />
         </TouchableOpacity>
       </View>
       <AppBottomNav active="feed" />

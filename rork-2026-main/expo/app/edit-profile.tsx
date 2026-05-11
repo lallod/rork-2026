@@ -15,12 +15,6 @@ import { showAppAlert } from "@/lib/ui/alerts";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 const ALL_INTERESTS = ["Poetry", "Hiking", "Photography", "Cooking", "Music", "Travel", "Art", "Film", "Dance", "Fitness", "Reading", "Gaming", "Yoga", "Fashion", "History", "Science", "Language", "Culture", "Sports", "Technology"];
-const SAMPLE_PROFILE_PHOTOS = [
-  "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600&h=800&fit=crop&crop=face",
-  "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=600&h=800&fit=crop&crop=face",
-  "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=600&h=800&fit=crop&crop=face",
-  "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=600&h=800&fit=crop&crop=face",
-];
 
 export default function EditProfileScreen() {
   const { colors } = useTheme();
@@ -34,17 +28,29 @@ export default function EditProfileScreen() {
   const [location, setLocation] = useState(currentUser.location);
   const [interests, setInterests] = useState<string[]>(currentUser.interests);
   const [photos, setPhotos] = useState<string[]>(currentUser.photos);
+  const [newPhotoUrl, setNewPhotoUrl] = useState("");
 
   const toggleInterest = useCallback((interest: string) => { setInterests((prev) => prev.includes(interest) ? prev.filter((i) => i !== interest) : [...prev, interest]); }, []);
   const removePhoto = useCallback((photo: string) => {
     setPhotos((prev) => prev.length <= 1 ? prev : prev.filter((item) => item !== photo));
   }, []);
   const addPhoto = useCallback(() => {
-    setPhotos((prev) => {
-      const nextPhoto = SAMPLE_PROFILE_PHOTOS.find((photo) => !prev.includes(photo));
-      return nextPhoto ? [...prev, nextPhoto] : prev;
-    });
-  }, []);
+    const trimmedUrl = newPhotoUrl.trim();
+    if (!trimmedUrl) {
+      showAppAlert("Missing photo URL", "Paste an image URL before adding a profile photo.");
+      return;
+    }
+    if (!/^https?:\/\/\S+$/i.test(trimmedUrl)) {
+      showAppAlert("Invalid photo URL", "Use a full image URL that starts with http:// or https://.");
+      return;
+    }
+    if (photos.includes(trimmedUrl)) {
+      showAppAlert("Photo already added", "This photo URL is already in your profile.");
+      return;
+    }
+    setPhotos((prev) => [...prev, trimmedUrl]);
+    setNewPhotoUrl("");
+  }, [newPhotoUrl, photos]);
   const handleSave = useCallback(async () => {
     if (!name.trim()) { showAppAlert("Error", "Name is required"); return; }
 
@@ -96,8 +102,21 @@ export default function EditProfileScreen() {
                 {idx === 0 && <View style={[styles.primaryLabel, { backgroundColor: colors.primary + "D9" }]}><Text style={styles.primaryLabelText}>Primary</Text></View>}
               </View>
             ))}
-            <TouchableOpacity style={[styles.addPhoto, { borderColor: colors.border }, photos.length >= currentUser.photos.length + SAMPLE_PROFILE_PHOTOS.length && { opacity: 0.45 }]} activeOpacity={0.7} onPress={addPhoto} disabled={photos.length >= currentUser.photos.length + SAMPLE_PROFILE_PHOTOS.length}>
-              <Plus size={24} color={colors.mutedForeground} /><Text style={[styles.addPhotoText, { color: colors.mutedForeground }]}>Add</Text>
+          </View>
+          <View style={[styles.photoUrlRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <TextInput
+              testID="edit-profile-photo-url"
+              style={[styles.photoUrlInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
+              value={newPhotoUrl}
+              onChangeText={setNewPhotoUrl}
+              placeholder="Paste image URL"
+              placeholderTextColor={colors.mutedForeground}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            <TouchableOpacity testID="edit-profile-add-photo" style={[styles.photoUrlButton, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={addPhoto} accessibilityLabel="Add profile photo from URL">
+              <Plus size={17} color={colors.primaryButtonText} />
+              <Text style={[styles.photoUrlButtonText, { color: colors.primaryButtonText }]}>Add</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -159,8 +178,10 @@ const styles = StyleSheet.create({
   photoRemoveDisabled: { opacity: 0.35 },
   primaryLabel: { position: "absolute", bottom: 6, left: 6, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   primaryLabelText: { color: "#FFFFFF", fontSize: 9, fontWeight: "700" as const },
-  addPhoto: { width: 100, height: 130, borderRadius: 14, borderWidth: 2, borderStyle: "dashed", justifyContent: "center", alignItems: "center", gap: 4 },
-  addPhotoText: { fontSize: 11, fontWeight: "600" as const },
+  photoUrlRow: { minHeight: 50, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", gap: 10, marginTop: 12, paddingHorizontal: 12, paddingVertical: 8 },
+  photoUrlInput: { flex: 1, minHeight: 36, fontSize: 14, fontWeight: "600" as const },
+  photoUrlButton: { minHeight: 36, borderRadius: 18, paddingHorizontal: 13, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
+  photoUrlButtonText: { fontSize: 13, fontWeight: "800" as const },
   fieldSection: { paddingHorizontal: 16, paddingTop: 22 },
   fieldCard: { borderRadius: 16, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth },
   field: { paddingHorizontal: 16, paddingVertical: 12 },

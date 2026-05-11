@@ -39,7 +39,7 @@ export default function CreateEventScreen() {
   const [city, setCity] = useState(currentUser.location?.split(",")[0] || "Oslo");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
-  const [coverImageUrl, setCoverImageUrl] = useState(SAMPLE_COVER);
+  const [coverImageUrl, setCoverImageUrl] = useState("");
   const [category, setCategory] = useState("Cultural");
   const [isSaving, setIsSaving] = useState(false);
   const startsAt = useMemo(() => buildStartsAt(date, time), [date, time]);
