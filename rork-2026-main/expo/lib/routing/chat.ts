@@ -5,7 +5,7 @@ export function openChat(params: Record<string, string | undefined>, options?: {
     Object.entries(params).filter((entry): entry is [string, string] => Boolean(entry[1]))
   );
 
-  const route = { pathname: "/(tabs)/messages/chat", params: compactParams } as never;
+  const route = { pathname: "/messages/chat", params: compactParams } as never;
   if (options?.replace) {
     router.replace(route);
     return;
