@@ -20,7 +20,7 @@ import { fetchLiveQuestions, type LiveQuestion } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { firstParam } from "@/lib/routing/params";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
-import { toLiveUserId } from "@/lib/api/userIds";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { useAppData } from "@/contexts/AppDataContext";
 
 type SearchFilter = "top" | "accounts" | "hashtags" | "questions" | "services" | "events";
@@ -90,6 +90,12 @@ function livePostToResult(post: LiveFeedPost): ResultItem {
     image: authorAvatar ?? post.mediaUrl,
     route: () => router.push({ pathname: "/post-detail", params: { postId: post.id } }),
   };
+}
+
+function uniqueProfiles<T extends { id: string }>(profiles: T[]) {
+  return profiles.filter((profile, index, all) => (
+    all.findIndex((candidate) => isSameLiveUserId(candidate.id, profile.id)) === index
+  ));
 }
 
 export default function SearchScreen() {
@@ -191,9 +197,9 @@ export default function SearchScreen() {
     const liveFeed = usingLiveData ? (liveFeedQuery.data ?? []) : [];
     const liveCurrentUser = usingLiveData ? liveCurrentUserQuery.data : undefined;
     const liveProfiles = usingLiveData ? (liveProfilesQuery.data ?? []) : [];
-    const peopleSource = usingLiveData
+    const peopleSource = uniqueProfiles(usingLiveData
       ? [liveCurrentUser, ...liveProfiles].filter((profile): profile is NonNullable<typeof liveCurrentUser> => Boolean(profile))
-      : [currentUser, ...mockProfiles];
+      : [currentUser, ...mockProfiles]);
     const servicesSource = usingLiveData ? (liveServicesQuery.data ?? []) : [...(localDraftServicesQuery.data ?? []), ...serviceProviders];
     const eventsSource = usingLiveData ? (liveEventsQuery.data ?? []) : [...(localDraftEventsQuery.data ?? []), ...mockEvents];
     const questionsSource = usingLiveData ? (liveQuestionsQuery.data ?? []) : [...(localDraftQuestionsQuery.data ?? []), ...mockQuestions];
