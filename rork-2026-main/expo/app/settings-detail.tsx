@@ -141,13 +141,33 @@ const detailContent: Record<string, DetailConfig> = {
   },
 };
 
+const sectionAliases: Record<string, string> = {
+  "privacy-safety": "safety",
+  "privacy-and-safety": "safety",
+  "dating-preferences": "dating",
+  "notification-settings": "notifications",
+  "display-settings": "display",
+  "help-center": "help",
+  "community-guidelines": "guidelines",
+  "terms-of-service": "terms",
+};
+
+function normalizeSectionKey(value?: string) {
+  const rawValue = value ?? "help";
+  if (detailContent[rawValue]) {
+    return rawValue;
+  }
+
+  return sectionAliases[rawValue] ?? "help";
+}
+
 export default function SettingsDetailScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser, updateCurrentUserVisibility } = useAppData();
   const queryClient = useQueryClient();
   const params = useLocalSearchParams<{ section?: string | string[] }>();
-  const sectionKey = firstParam(params.section) ?? "help";
+  const sectionKey = normalizeSectionKey(firstParam(params.section));
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const [language, setLanguage] = useState("English");
