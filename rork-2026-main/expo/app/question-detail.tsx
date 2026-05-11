@@ -73,8 +73,13 @@ export default function QuestionDetailScreen() {
   });
   const createAnswerMutation = useMutation({
     mutationFn: (body: string) => createLiveQuestionAnswer(questionId ?? "", body, liveCurrentUserId),
-    onSuccess: () => {
+    onSuccess: (createdAnswer) => {
       if (!questionId) return;
+      queryClient.setQueryData<LiveAnswer[]>(queryKeys.questions.answers(questionId), (previous = []) => (
+        previous.some((answer) => answer.id === createdAnswer.id)
+          ? previous
+          : [createdAnswer, ...previous]
+      ));
       void queryClient.invalidateQueries({ queryKey: queryKeys.questions.answers(questionId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.questions.detail(questionId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.questions.live });

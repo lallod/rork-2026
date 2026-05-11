@@ -27,6 +27,11 @@ function extractHashtags(text: string) {
     });
 }
 
+function stripHashtags(text: string) {
+  const cleanText = text.replace(/(^|\s)#[\p{L}\p{N}_]+/gu, " ").replace(/\s+/g, " ").trim();
+  return cleanText.length > 0 ? cleanText : text.trim();
+}
+
 function formatLivePostTime(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Just now";
@@ -46,7 +51,7 @@ function liveFeedPostToPost(post: LiveFeedPost): Post {
     userAvatar: author?.avatar ?? "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face",
     userVerified: Boolean(author?.verified),
     userPremium: Boolean(author?.premium),
-    content: post.caption,
+    content: stripHashtags(post.caption),
     media: post.mediaUrl,
     hashtags: extractHashtags(post.caption),
     likes: post.likes,

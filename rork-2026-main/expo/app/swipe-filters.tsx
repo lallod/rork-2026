@@ -138,13 +138,19 @@ export default function SwipeFiltersScreen() {
             { label: "With Photos Only", desc: "Profiles with at least one photo", testID: "swipe-filter-with-photos-only", icon: <Heart size={16} color={colors.primary} />, value: showWithPhotosOnly, setter: setShowWithPhotosOnly },
           ].map((toggle, idx, arr) => (
             <View key={toggle.label}>
-              <View style={styles.toggleRow}>
+              <TouchableOpacity
+                testID={`${toggle.testID}-row`}
+                accessibilityLabel={`Toggle ${toggle.label}`}
+                style={styles.toggleRow}
+                activeOpacity={0.75}
+                onPress={() => toggle.setter(!toggle.value)}
+              >
                 <View style={styles.toggleInfo}>
                   {toggle.icon}
                   <View><Text style={[styles.toggleLabel, { color: colors.foreground }]}>{toggle.label}</Text><Text style={[styles.toggleDesc, { color: colors.mutedForeground }]}>{toggle.desc}</Text></View>
                 </View>
                 <Switch testID={toggle.testID} accessibilityLabel={toggle.label} value={toggle.value} onValueChange={toggle.setter} trackColor={{ false: colors.border, true: colors.primary }} thumbColor={colors.isDark ? colors.foreground : "#FFFFFF"} />
-              </View>
+              </TouchableOpacity>
               {idx < arr.length - 1 && <View style={[styles.toggleDivider, { backgroundColor: colors.border }]} />}
             </View>
           ))}
