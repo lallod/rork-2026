@@ -42,6 +42,18 @@ export const env = {
   corsOrigin: process.env.CORS_ORIGIN ?? ""
 };
 
+const DEV_JWT_SECRET = "dev-only-change-before-production";
+
+function isUnsafeJwtSecret(value: string) {
+  const normalized = value.trim().toLowerCase();
+  return normalized.length < 32
+    || normalized.includes("replace-me")
+    || normalized.includes("change-before-production")
+    || normalized.includes("dev-only")
+    || normalized === "secret"
+    || normalized === "password";
+}
+
 export function getCorsOrigins() {
   return env.corsOrigin
     .split(",")
@@ -54,5 +66,16 @@ export function isDatabaseConfigured() {
 }
 
 export function getJwtSecret() {
-  return env.jwtSecret || "dev-only-change-before-production";
+  const secret = env.jwtSecret || DEV_JWT_SECRET;
+  if (process.env.NODE_ENV === "production" && isUnsafeJwtSecret(secret)) {
+    throw new Error("JWT_SECRET must be set to a long random value in production.");
+  }
+
+  return secret;
+}
+
+export function validateRuntimeEnv() {
+  if (process.env.NODE_ENV === "production" && isUnsafeJwtSecret(env.jwtSecret || DEV_JWT_SECRET)) {
+    throw new Error("JWT_SECRET must be set to a long random value in production.");
+  }
 }

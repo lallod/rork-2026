@@ -1,6 +1,6 @@
 import cors from "cors";
 import express from "express";
-import { getCorsOrigins } from "./lib/env.js";
+import { getCorsOrigins, validateRuntimeEnv } from "./lib/env.js";
 import { apiRouter } from "./routes/api.js";
 
 function isLocalDevOrigin(origin: string) {
@@ -17,6 +17,7 @@ function isLocalDevOrigin(origin: string) {
 }
 
 export const createApp = () => {
+  validateRuntimeEnv();
   const app = express();
   const corsOrigins = getCorsOrigins();
 
