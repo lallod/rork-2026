@@ -127,15 +127,13 @@ export default function MessagesScreen() {
           <Text style={[styles.headerTitle, { color: colors.foreground }]}>Messages</Text>
           <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>Chats and matches</Text>
         </View>
-        <TouchableOpacity testID="messages-new-chat" accessibilityLabel="Start a new chat" style={[styles.newChatButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => {
-          const firstProfile = chatProfiles[0];
-          if (firstProfile) {
-            openChat({ userId: firstProfile.id, userName: firstProfile.name });
-            return;
-          }
-
-          router.push({ pathname: "/search", params: { query: "" } });
-        }}>
+        <TouchableOpacity
+          testID="messages-new-chat"
+          accessibilityLabel="Start a new chat"
+          style={[styles.newChatButton, { backgroundColor: colors.secondary }]}
+          activeOpacity={0.7}
+          onPress={() => router.push({ pathname: "/search", params: { query: "" } })}
+        >
           <PenSquare size={17} color={colors.primary} />
         </TouchableOpacity>
       </>
