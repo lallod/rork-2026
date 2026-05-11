@@ -4195,9 +4195,14 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
   const subcategories = Array.isArray(req.body?.subcategories)
     ? req.body.subcategories.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
     : [];
+  const rawServicesOffered: Array<{ name: string; price?: string; duration?: string }> = Array.isArray(req.body?.servicesOffered)
+    ? req.body.servicesOffered
+      .filter((item: unknown): item is { name: string; price?: string; duration?: string } => Boolean(item) && typeof item === "object" && typeof (item as { name?: unknown }).name === "string")
+    : [];
+  const firstServicePrice = rawServicesOffered.find((item) => typeof item.price === "string" && item.price.trim().length > 0)?.price?.trim();
   const priceIndication = typeof req.body?.priceIndication === "string" && req.body.priceIndication.trim().length > 0
     ? req.body.priceIndication.trim()
-    : "$45 - $120";
+    : firstServicePrice ?? "$45 - $120";
   const listingPeriod = req.body?.listingPeriod === "day" || req.body?.listingPeriod === "week" || req.body?.listingPeriod === "month" || req.body?.listingPeriod === "year"
     ? req.body.listingPeriod
     : "week";
@@ -4209,16 +4214,13 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
   const tags = Array.isArray(req.body?.tags)
     ? req.body.tags.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
     : [];
-  const servicesOffered = Array.isArray(req.body?.servicesOffered)
-    ? req.body.servicesOffered
-      .filter((item: unknown): item is { name: string; price?: string; duration?: string } => Boolean(item) && typeof item === "object" && typeof (item as { name?: unknown }).name === "string")
-      .map((item: { name: string; price?: string; duration?: string }) => ({
-        name: item.name.trim(),
-        price: typeof item.price === "string" && item.price.trim().length > 0 ? item.price.trim() : priceIndication,
-        duration: typeof item.duration === "string" && item.duration.trim().length > 0 ? item.duration.trim() : undefined
-      }))
-      .filter((item: { name: string; price: string; duration?: string }) => item.name.length > 0)
-    : [];
+  const servicesOffered = rawServicesOffered
+    .map((item: { name: string; price?: string; duration?: string }) => ({
+      name: item.name.trim(),
+      price: typeof item.price === "string" && item.price.trim().length > 0 ? item.price.trim() : priceIndication,
+      duration: typeof item.duration === "string" && item.duration.trim().length > 0 ? item.duration.trim() : undefined
+    }))
+    .filter((item: { name: string; price: string; duration?: string }) => item.name.length > 0);
   if (!businessName || !category || !bio || !location || subcategories.length === 0 || servicesOffered.length === 0) {
     return res.status(400).json({ message: "Provider name, category, subcategories, location, bio and services are required" });
   }

@@ -120,7 +120,7 @@ export default function CreateServiceProfileScreen() {
       subcategories: selectedSubcategories,
       location: location.trim(),
       bio: bio.trim(),
-      priceIndication: price.trim(),
+      priceIndication: price.trim() || normalizedServices[0]?.price || "Contact provider",
       listingPeriod: selectedPeriod,
       servicesOffered: normalizedServices,
       tags: selectedSubcategories.map((item) => `#${item.toLowerCase().replace(/[^a-z0-9]+/g, "")}`).filter((item) => item.length > 1),
