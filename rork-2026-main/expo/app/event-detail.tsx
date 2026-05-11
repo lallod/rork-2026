@@ -12,7 +12,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { fetchLiveEvent, rsvpLiveEvent } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
-import { toLiveUserId } from "@/lib/api/userIds";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
 import { fetchLiveSavedItems, toggleLiveSavedItem } from "@/lib/api/social";
 import { openChat } from "@/lib/routing/chat";
@@ -53,6 +53,9 @@ export default function EventDetailScreen() {
     retry: 1,
   });
   const isSaved = localSaved ?? Boolean(event?.id && savedItemsQuery.data?.some((item) => item.entityType === "event" && item.entityId === event.id));
+  const organizerUserId = event?.organizerId ?? event?.id ?? "";
+  const isOwnOrganizer = Boolean(event?.organizerId && isSameLiveUserId(event.organizerId, liveCurrentUserId));
+  const canMessageOrganizer = Boolean(organizerUserId) && !isOwnOrganizer;
 
   const handleRsvp = async () => {
     if (!event) return;
@@ -162,7 +165,10 @@ export default function EventDetailScreen() {
               </View>
               <Text style={[styles.organizerRole, { color: colors.mutedForeground }]}>Organizer</Text>
             </View>
-            <TouchableOpacity testID="event-message-organizer" accessibilityLabel="Message event organizer" style={[styles.messageButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => openChat({ userId: event.organizerId ?? event.id, userName: event.organizer })}>
+            <TouchableOpacity testID="event-message-organizer" accessibilityLabel={isOwnOrganizer ? "This is your event listing" : "Message event organizer"} style={[styles.messageButton, { backgroundColor: colors.secondary }, !canMessageOrganizer && styles.disabledAction]} activeOpacity={0.75} disabled={!canMessageOrganizer} onPress={() => {
+              if (!canMessageOrganizer) return;
+              openChat({ userId: organizerUserId, userName: event.organizer });
+            }}>
               <MessageCircle size={17} color={colors.primary} />
             </TouchableOpacity>
           </View>

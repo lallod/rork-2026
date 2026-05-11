@@ -16,6 +16,7 @@ import { fetchLiveServiceProviders } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { openChat } from "@/lib/routing/chat";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 
 const CATEGORY_IMAGES: Record<ServiceCategoryId, string> = {
   all: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=300&h=220&fit=crop",
@@ -82,10 +83,14 @@ function HeaderContent() {
 
 function ProviderCard({ item, compact = false }: { item: ServiceProvider; compact?: boolean }) {
   const { colors } = useTheme();
+  const { currentUser } = useAppData();
   const shareTarget = useFirstShareMatch();
   const providerMessageUserId = item.ownerId ?? item.id;
+  const isOwnProvider = Boolean(item.ownerId && isSameLiveUserId(item.ownerId, toLiveUserId(currentUser.id)));
+  const canContactProvider = Boolean(providerMessageUserId) && !isOwnProvider;
   const openProviderMessage = (event?: GestureResponderEvent) => {
     event?.stopPropagation();
+    if (!canContactProvider) return;
     openChat({ userId: providerMessageUserId, userName: item.businessName });
   };
   const shareProvider = (event?: GestureResponderEvent) => {
@@ -145,9 +150,9 @@ function ProviderCard({ item, compact = false }: { item: ServiceProvider; compac
               <TouchableOpacity testID={`service-provider-share-${item.id}`} style={[styles.shareBtn, { backgroundColor: colors.secondary }, !shareTarget && styles.disabledAction]} activeOpacity={0.75} disabled={!shareTarget} onPress={shareProvider}>
                 <Send size={14} color={colors.primary} />
               </TouchableOpacity>
-              <TouchableOpacity testID={`service-provider-message-${item.id}`} style={[styles.messageBtn, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={openProviderMessage}>
+              <TouchableOpacity testID={`service-provider-message-${item.id}`} accessibilityLabel={isOwnProvider ? "This is your service listing" : `Message ${item.businessName}`} style={[styles.messageBtn, { backgroundColor: canContactProvider ? colors.primary : colors.border }, !canContactProvider && styles.disabledAction]} activeOpacity={0.75} disabled={!canContactProvider} onPress={openProviderMessage}>
                 <MessageCircle size={14} color={colors.primaryButtonText} />
-                <Text style={[styles.messageText, { color: colors.primaryButtonText }]}>Message</Text>
+                <Text style={[styles.messageText, { color: colors.primaryButtonText }]}>{isOwnProvider ? "Yours" : "Message"}</Text>
               </TouchableOpacity>
             </View>
           </View>

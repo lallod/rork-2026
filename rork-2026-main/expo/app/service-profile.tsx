@@ -13,7 +13,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { createLiveServiceReview, fetchLiveServiceProvider, fetchLiveServiceProviders, fetchLiveServiceReviews, LiveServiceReview } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
-import { toLiveUserId } from "@/lib/api/userIds";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
 import { fetchLiveSavedItems, toggleLiveSavedItem } from "@/lib/api/social";
 import { openChat } from "@/lib/routing/chat";
@@ -141,9 +141,16 @@ export default function ServiceProfileScreen() {
   const visibleReviews = providerUsesLiveApi ? [...localFeedback, ...liveReviews] : [...localFeedback, ...(provider?.reviewHighlights ?? [])];
   const mapInfo = getMapInfo(provider?.location ?? "Online");
   const providerMessageUserId = provider?.ownerId ?? provider?.id ?? "";
-  const openProviderMessage = () => {
+  const isOwnProvider = Boolean(provider?.ownerId && isSameLiveUserId(provider.ownerId, liveCurrentUserId));
+  const canContactProvider = Boolean(providerMessageUserId) && !isOwnProvider;
+  const openProviderMessage = (draftMessage?: string) => {
+    if (!provider || !canContactProvider) return;
+    openChat({ userId: providerMessageUserId, userName: provider.businessName, draftMessage });
+  };
+  const askAboutService = (service: { name: string; price: string; duration?: string }) => {
     if (!provider) return;
-    openChat({ userId: providerMessageUserId, userName: provider.businessName });
+    const priceText = service.price ? ` (${service.price})` : "";
+    openProviderMessage(`Hi ${provider.businessName}, I want to ask about ${service.name}${priceText}.`);
   };
   const shareProvider = () => {
     if (!provider || !shareTarget) return;
@@ -261,9 +268,9 @@ export default function ServiceProfileScreen() {
         </View>
 
         <View style={styles.actions}>
-          <TouchableOpacity testID="service-profile-message" accessibilityLabel="Message service provider" style={[styles.primaryAction, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={openProviderMessage}>
+          <TouchableOpacity testID="service-profile-message" accessibilityLabel={isOwnProvider ? "This is your service listing" : "Message service provider"} style={[styles.primaryAction, { backgroundColor: canContactProvider ? colors.primary : colors.border }, !canContactProvider && styles.disabledAction]} activeOpacity={0.75} disabled={!canContactProvider} onPress={() => openProviderMessage()}>
             <MessageCircle size={17} color={colors.primaryButtonText} />
-            <Text style={[styles.primaryActionText, { color: colors.primaryButtonText }]}>Send Message</Text>
+            <Text style={[styles.primaryActionText, { color: colors.primaryButtonText }]}>{isOwnProvider ? "Your Listing" : "Send Message"}</Text>
           </TouchableOpacity>
           <TouchableOpacity testID="service-profile-share" accessibilityLabel="Share service with match" style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }, !shareTarget && styles.disabledAction]} activeOpacity={0.75} disabled={!shareTarget} onPress={shareProvider}>
             <Send size={17} color={colors.primary} />
@@ -303,9 +310,9 @@ export default function ServiceProfileScreen() {
               </View>
               <View style={styles.serviceActionWrap}>
                 <Text style={[styles.servicePrice, { color: colors.primary }]}>{service.price}</Text>
-                <TouchableOpacity testID={`service-profile-ask-${index}`} accessibilityLabel={`Ask about ${service.name}`} style={[styles.serviceMessageButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={openProviderMessage}>
+                <TouchableOpacity testID={`service-profile-ask-${index}`} accessibilityLabel={isOwnProvider ? `This is your listed service ${service.name}` : `Ask about ${service.name}`} style={[styles.serviceMessageButton, { backgroundColor: colors.secondary }, !canContactProvider && styles.disabledAction]} activeOpacity={0.75} disabled={!canContactProvider} onPress={() => askAboutService(service)}>
                   <MessageCircle size={13} color={colors.primary} />
-                  <Text style={[styles.serviceMessageText, { color: colors.primary }]}>Ask</Text>
+                  <Text style={[styles.serviceMessageText, { color: colors.primary }]}>{isOwnProvider ? "Listed" : "Ask"}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -361,7 +368,7 @@ export default function ServiceProfileScreen() {
               <Text style={[styles.locationAddress, { color: colors.mutedForeground }]}>{mapInfo.address}</Text>
               <Text style={[styles.locationCoordinates, { color: colors.mutedForeground }]}>{mapInfo.coordinates}</Text>
             </View>
-            <TouchableOpacity testID="service-profile-map" accessibilityLabel={provider.location === "Online" ? "Message online service provider" : "Open service map location"} style={[styles.openMapButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={openMap}>
+            <TouchableOpacity testID="service-profile-map" accessibilityLabel={provider.location === "Online" ? (canContactProvider ? "Message online service provider" : "This online service is your listing") : "Open service map location"} style={[styles.openMapButton, { backgroundColor: colors.secondary }, provider.location === "Online" && !canContactProvider && styles.disabledAction]} activeOpacity={0.75} disabled={provider.location === "Online" && !canContactProvider} onPress={openMap}>
               {provider.location === "Online" ? <MessageCircle size={15} color={colors.primary} /> : <Navigation size={15} color={colors.primary} />}
               <Text style={[styles.openMapText, { color: colors.primary }]}>{provider.location === "Online" ? "Message" : "Map"}</Text>
             </TouchableOpacity>
