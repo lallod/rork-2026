@@ -10,6 +10,7 @@ import PostCard from "@/components/PostCard";
 import { mockPosts, type Post } from "@/mocks/posts";
 import { fetchLiveFeedPost, type LiveFeedPost } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { goBackOrReplace } from "@/lib/routing/navigation";
 import { firstParam } from "@/lib/routing/params";
 
 function extractHashtags(text: string) {
@@ -94,7 +95,7 @@ export default function PostDetailScreen() {
       <Stack.Screen options={{ title: "Post", headerShown: true, headerShadowVisible: false, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground }} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.headerRow}>
-          <TouchableOpacity accessibilityLabel="Go back" style={[styles.headerButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.back()}>
+          <TouchableOpacity accessibilityLabel="Go back" style={[styles.headerButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/")}>
             <ArrowLeft size={18} color={colors.primary} />
           </TouchableOpacity>
           <View style={styles.headerTextBlock}>

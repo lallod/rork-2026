@@ -5,6 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
 import { Crown, Heart, Star, Zap, Eye, Shield, X, Sparkles } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
+import { goBackOrReplace } from "@/lib/routing/navigation";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
@@ -42,7 +43,7 @@ export default function ModalScreen() {
     Animated.parallel([
       Animated.timing(fadeAnim, { toValue: 0, duration: 200, useNativeDriver: USE_NATIVE_DRIVER }),
       Animated.timing(slideAnim, { toValue: 60, duration: 200, useNativeDriver: USE_NATIVE_DRIVER }),
-    ]).start(() => router.back());
+    ]).start(() => goBackOrReplace("/"));
   };
 
   return (

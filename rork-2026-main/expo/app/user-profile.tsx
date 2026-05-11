@@ -21,12 +21,13 @@ import { UserProfile } from "@/mocks/users";
 import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { mockPosts } from "@/mocks/posts";
-import { PROFILE_ENTRY_SOURCE_LABELS, getProfileEntrySource } from "@/constants/profile-source";
+import { PROFILE_ENTRY_SOURCE_LABELS, getProfileEntrySource, type ProfileEntrySource } from "@/constants/profile-source";
 import AppBottomNav from "@/components/AppBottomNav";
 import { connectLiveProfile, fetchLiveProfile, followLiveProfile } from "@/lib/api/profiles";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
+import { goBackOrReplace } from "@/lib/routing/navigation";
 import { firstParam } from "@/lib/routing/params";
 import { openChat } from "@/lib/routing/chat";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
@@ -89,6 +90,15 @@ const getProfileLookupIds = (userId?: string) => {
   return [userId, normalizedNumericId, prefixedId].filter(Boolean) as string[];
 };
 
+function getProfileBackFallback(entrySource: ProfileEntrySource) {
+  if (entrySource === "swipe") return "/swipe";
+  if (entrySource === "discover") return "/discover";
+  if (entrySource === "search") return "/search";
+  if (entrySource === "followers" || entrySource === "following") return "/profile";
+  if (entrySource === "notification") return "/notifications";
+  return "/";
+}
+
 function DatingActionButton({
   onPress,
   style,
@@ -129,6 +139,7 @@ export default function UserProfileScreen() {
   const source = firstParam(params.source);
   const entrySource = getProfileEntrySource(source);
   const isFromSwipe = entrySource === "swipe";
+  const profileBackFallback = getProfileBackFallback(entrySource);
   const canUseSwipeActions = isFromSwipe && userId !== "me";
   const [activeTab, setActiveTab] = useState<TabKey>("about");
   const [isFollowing, setIsFollowing] = useState(false);
@@ -281,9 +292,9 @@ export default function UserProfileScreen() {
     }
 
     setTimeout(() => {
-      router.back();
+      goBackOrReplace(profileBackFallback);
     }, 300);
-  }, [canUseSwipeActions, dataSourceMode, isBlocked, liveCurrentUserId, profile]);
+  }, [canUseSwipeActions, dataSourceMode, isBlocked, liveCurrentUserId, profile, profileBackFallback]);
 
   const syncProfileListPreference = useCallback((key: "hiddenProfileIds" | "blockedProfileIds", nextEnabled: boolean) => {
     if (!profile) return;
@@ -345,7 +356,7 @@ export default function UserProfileScreen() {
           <Text style={[styles.errorSubtitle, { color: colors.mutedForeground }]}>
             {liveProfileQuery.isError ? "Check that the API is running, then go back and try again." : "This profile may have been removed or is not available."}
           </Text>
-          <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.primary }]} onPress={() => router.back()}>
+          <TouchableOpacity accessibilityLabel="Go back" style={[styles.backBtn, { backgroundColor: colors.primary }]} onPress={() => goBackOrReplace(profileBackFallback)}>
             <Text style={[styles.backBtnText, { color: colors.primaryButtonText }]}>Go Back</Text>
           </TouchableOpacity>
         </View>
@@ -387,7 +398,7 @@ export default function UserProfileScreen() {
       <Stack.Screen options={{ headerShown: false }} />
 
       <Animated.View style={[styles.stickyHeader, { paddingTop: insets.top + 4, opacity: headerOpacity, backgroundColor: colors.glass }]}>
-        <TouchableOpacity style={styles.headerBackBtn} onPress={() => router.back()} activeOpacity={0.7}>
+        <TouchableOpacity accessibilityLabel="Go back" style={styles.headerBackBtn} onPress={() => goBackOrReplace(profileBackFallback)} activeOpacity={0.7}>
           <ChevronLeft size={24} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={[styles.stickyHeaderName, { color: colors.foreground }]} numberOfLines={1}>{profile.name}</Text>
@@ -462,7 +473,7 @@ export default function UserProfileScreen() {
           />
           <TouchableOpacity
             style={[styles.floatingBack, { top: insets.top + 8 }]}
-            onPress={() => router.back()}
+            onPress={() => goBackOrReplace(profileBackFallback)}
             activeOpacity={0.7}
           >
             <ChevronLeft size={22} color="#FFFFFF" />

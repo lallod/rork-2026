@@ -12,6 +12,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { firstParam } from "@/lib/routing/params";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { fetchLiveSavedItems, toggleLiveSavedItem } from "@/lib/api/social";
+import { goBackOrReplace } from "@/lib/routing/navigation";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 function formatAnswerTime(createdAt?: string) {
@@ -137,7 +138,7 @@ export default function QuestionDetailScreen() {
           <HelpCircle size={38} color={colors.mutedForeground} />
           <Text style={[styles.missingTitle, { color: colors.foreground }]}>{questionQuery.isLoading ? "Loading question..." : "Question not found"}</Text>
           <Text style={[styles.missingText, { color: colors.mutedForeground }]}>{questionQuery.isError ? "Check that the API is running, then go back and try again." : "This question may have been removed."}</Text>
-          <TouchableOpacity style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.back()}>
+          <TouchableOpacity accessibilityLabel="Back to questions" style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/questions")}>
             <Text style={[styles.missingButtonText, { color: colors.primaryButtonText }]}>Go Back</Text>
           </TouchableOpacity>
         </View>
@@ -152,7 +153,7 @@ export default function QuestionDetailScreen() {
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.headerRow}>
-            <TouchableOpacity style={[styles.backButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.back()}>
+            <TouchableOpacity accessibilityLabel="Back to questions" style={[styles.backButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/questions")}>
               <ArrowLeft size={20} color={colors.foreground} />
             </TouchableOpacity>
             <AppBrandBadge />

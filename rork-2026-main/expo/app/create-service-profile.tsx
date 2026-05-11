@@ -12,6 +12,7 @@ import { createLiveServiceProfile } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { goBackOrReplace } from "@/lib/routing/navigation";
 import { showAppAlert } from "@/lib/ui/alerts";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
@@ -134,7 +135,7 @@ export default function CreateServiceProfileScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={[styles.header, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
-        <TouchableOpacity style={[styles.headerButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.back()}>
+        <TouchableOpacity accessibilityLabel="Back to services" style={[styles.headerButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/discover")}>
           <ArrowLeft size={20} color={colors.foreground} />
         </TouchableOpacity>
         <View style={styles.headerTitleWrap}>

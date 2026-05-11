@@ -16,6 +16,7 @@ import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
 import { fetchLiveSavedItems, toggleLiveSavedItem } from "@/lib/api/social";
 import { openChat } from "@/lib/routing/chat";
+import { goBackOrReplace } from "@/lib/routing/navigation";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 
 export default function EventDetailScreen() {
@@ -103,7 +104,7 @@ export default function EventDetailScreen() {
           <Text style={[styles.missingText, { color: colors.mutedForeground }]}>
             {liveEventQuery.isError ? "Check that the API is running, then go back and try again." : "This event may have been removed or is not available in live mode."}
           </Text>
-          <TouchableOpacity style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.back()}>
+          <TouchableOpacity accessibilityLabel="Back to events" style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/events")}>
             <Text style={[styles.missingButtonText, { color: colors.primaryButtonText }]}>Go Back</Text>
           </TouchableOpacity>
         </View>
@@ -119,7 +120,7 @@ export default function EventDetailScreen() {
         <View style={styles.hero}>
           <Image source={{ uri: event.cover }} style={[styles.cover, { backgroundColor: colors.secondary }]} contentFit="cover" />
           <LinearGradient colors={["rgba(0,0,0,0.08)", "rgba(0,0,0,0.72)"]} style={styles.heroOverlay} />
-          <TouchableOpacity style={styles.backButton} activeOpacity={0.75} onPress={() => router.back()}>
+          <TouchableOpacity accessibilityLabel="Back to events" style={styles.backButton} activeOpacity={0.75} onPress={() => goBackOrReplace("/events")}>
             <ArrowLeft size={21} color="#FFFFFF" />
           </TouchableOpacity>
           <View style={styles.heroContent}>

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { Stack, router, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Flag, ShieldAlert } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -10,6 +10,7 @@ import AppBottomNav from "@/components/AppBottomNav";
 import { createLiveReport } from "@/lib/api/reports";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { goBackOrReplace } from "@/lib/routing/navigation";
 import { firstParam } from "@/lib/routing/params";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
@@ -31,14 +32,7 @@ export default function ReportScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const hasValidTarget = Boolean(targetId && targetType && VALID_TARGET_TYPES.has(targetType));
-  const closeReport = () => {
-    if (router.canGoBack()) {
-      router.back();
-      return;
-    }
-
-    router.replace("/");
-  };
+  const closeReport = () => goBackOrReplace("/");
 
   const handleSubmit = async () => {
     if (!hasValidTarget || !targetType || !targetId) {

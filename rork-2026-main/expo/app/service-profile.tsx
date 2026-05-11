@@ -17,6 +17,7 @@ import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
 import { fetchLiveSavedItems, toggleLiveSavedItem } from "@/lib/api/social";
 import { openChat } from "@/lib/routing/chat";
+import { goBackOrReplace } from "@/lib/routing/navigation";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
@@ -229,7 +230,7 @@ export default function ServiceProfileScreen() {
           <Text style={[styles.missingText, { color: colors.mutedForeground }]}>
             {liveProviderQuery.isError || liveProvidersQuery.isError ? "Check that the API is running, then go back and try again." : "This provider may have been removed or is not available in live mode."}
           </Text>
-          <TouchableOpacity style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.back()}>
+          <TouchableOpacity accessibilityLabel="Back to services" style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/discover")}>
             <Text style={[styles.missingButtonText, { color: colors.primaryButtonText }]}>Go Back</Text>
           </TouchableOpacity>
         </View>
@@ -245,7 +246,7 @@ export default function ServiceProfileScreen() {
         <View style={styles.hero}>
           <Image source={{ uri: provider.coverImage }} style={[styles.cover, { backgroundColor: colors.secondary }]} contentFit="cover" />
           <LinearGradient colors={["rgba(0,0,0,0.1)", "rgba(0,0,0,0.65)"]} style={styles.heroOverlay} />
-          <TouchableOpacity style={styles.backButton} activeOpacity={0.75} onPress={() => router.back()}>
+          <TouchableOpacity accessibilityLabel="Back to services" style={styles.backButton} activeOpacity={0.75} onPress={() => goBackOrReplace("/discover")}>
             <ArrowLeft size={21} color="#FFFFFF" />
           </TouchableOpacity>
           <View style={styles.brandOverlay}>

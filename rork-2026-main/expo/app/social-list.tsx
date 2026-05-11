@@ -11,6 +11,7 @@ import { firstParam } from "@/lib/routing/params";
 import { openChat } from "@/lib/routing/chat";
 import { followLiveProfile } from "@/lib/api/profiles";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { goBackOrReplace } from "@/lib/routing/navigation";
 
 type SocialMode = "followers" | "following";
 
@@ -64,7 +65,7 @@ export default function SocialListScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={[styles.header, { borderBottomColor: colors.border }]}>
-        <TouchableOpacity accessibilityLabel="Go back" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.back()}>
+        <TouchableOpacity accessibilityLabel="Go back" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/profile")}>
           <ArrowLeft size={20} color={colors.foreground} />
         </TouchableOpacity>
         <View style={styles.headerTextBlock}>

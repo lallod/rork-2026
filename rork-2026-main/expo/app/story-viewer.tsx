@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Animated, Dimensions, TextInput, Platform } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Stack, useLocalSearchParams, router } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { X, Heart, Send } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -15,6 +15,7 @@ import { sendLiveMessage, type LiveMessage } from "@/lib/api/social";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
 import { mockStories, type Story } from "@/mocks/stories";
+import { goBackOrReplace } from "@/lib/routing/navigation";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -73,11 +74,11 @@ export default function StoryViewerScreen() {
 
   const goNext = useCallback(() => {
     if (isProfilePhotoStory) {
-      router.back();
+      goBackOrReplace("/");
       return;
     }
     if (currentStoryIdx < stories.length - 1) setCurrentStoryIdx((prev) => prev + 1);
-    else router.back();
+    else goBackOrReplace("/");
   }, [currentStoryIdx, isProfilePhotoStory, stories.length]);
 
   const startProgress = useCallback(() => {
@@ -135,7 +136,7 @@ export default function StoryViewerScreen() {
     return (
       <View style={styles.screen}><Stack.Screen options={{ headerShown: false }} />
         <View style={styles.errorState}><Text style={styles.errorText}>No stories available</Text>
-          <TouchableOpacity onPress={() => router.back()} style={[styles.closeBtn, { backgroundColor: colors.primary }]}><Text style={styles.closeBtnText}>Close</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityLabel="Close story" onPress={() => goBackOrReplace("/")} style={[styles.closeBtn, { backgroundColor: colors.primary }]}><Text style={styles.closeBtnText}>Close</Text></TouchableOpacity>
         </View>
       </View>
     );
@@ -164,7 +165,7 @@ export default function StoryViewerScreen() {
             <Text style={styles.userName}>{currentStory.userName}</Text>
             <Text style={styles.storyTime}>2h ago</Text>
           </View>
-          <TouchableOpacity testID="story-close-button" style={styles.closeButton} accessibilityLabel="Close story" onPress={() => router.back()} activeOpacity={0.7}><X size={22} color="#F0EDE8" /></TouchableOpacity>
+          <TouchableOpacity testID="story-close-button" style={styles.closeButton} accessibilityLabel="Close story" onPress={() => goBackOrReplace("/")} activeOpacity={0.7}><X size={22} color="#F0EDE8" /></TouchableOpacity>
         </View>
       </View>
       <View style={[styles.bottomSection, { bottom: Math.max(insets.bottom + 8, 20) }]}>
