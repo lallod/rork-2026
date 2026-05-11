@@ -157,7 +157,9 @@ export default function ChatScreen() {
     },
     onError: () => showChatNotice("Could not sync block setting"),
   });
-  const messages = dataSourceMode === "live" && liveMessagesQuery.data ? liveMessagesQuery.data.map((message) => mapLiveMessageToChat(message, liveCurrentUserId)) : localMessages;
+  const messages = dataSourceMode === "live"
+    ? (liveMessagesQuery.data ?? []).map((message) => mapLiveMessageToChat(message, liveCurrentUserId))
+    : localMessages;
 
   const startCall = useCallback((type: "voice" | "video") => {
     setIsMicMuted(false);
@@ -354,9 +356,10 @@ export default function ChatScreen() {
             showChatNotice(nextBlocked ? "User blocked" : "User unblocked");
             if (dataSourceMode === "live" && resolvedUserId) {
               const currentBlockedIds = preferencesQuery.data?.blockedProfileIds ?? [];
+              const targetBlockedId = toLiveUserId(resolvedUserId);
               const nextBlockedIds = nextBlocked
-                ? [...currentBlockedIds, resolvedUserId].filter((id, index, all) => all.findIndex((candidate) => isSameLiveUserId(candidate, id)) === index)
-                : currentBlockedIds.filter((id) => !isSameLiveUserId(id, resolvedUserId));
+                ? [...currentBlockedIds, targetBlockedId].filter((id, index, all) => all.findIndex((candidate) => isSameLiveUserId(candidate, id)) === index)
+                : currentBlockedIds.filter((id) => !isSameLiveUserId(id, targetBlockedId));
               preferencesMutation.mutate({ blockedProfileIds: nextBlockedIds });
             }
           }}>

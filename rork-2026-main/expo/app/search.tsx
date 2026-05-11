@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Calendar, Hash, HelpCircle, MapPin, Search, Sparkles, User, X } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockPosts } from "@/mocks/posts";
-import { currentUser, mockProfiles } from "@/mocks/users";
+import { currentUser as mockCurrentUser, mockProfiles } from "@/mocks/users";
 import { serviceProviders, type ServiceProvider } from "@/mocks/services";
 import { mockEvents, type Event } from "@/mocks/events";
 import { mockQuestions } from "@/mocks/questions";
@@ -21,6 +21,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { firstParam } from "@/lib/routing/params";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { useAppData } from "@/contexts/AppDataContext";
 
 type SearchFilter = "top" | "accounts" | "hashtags" | "questions" | "services" | "events";
 
@@ -95,6 +96,7 @@ export default function SearchScreen() {
   const { query } = useLocalSearchParams<{ query?: string }>();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
+  const { currentUser } = useAppData();
   const usingLiveData = dataSourceMode === "live";
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const initialQuery = firstParam(query);
@@ -191,7 +193,7 @@ export default function SearchScreen() {
     const liveProfiles = usingLiveData ? (liveProfilesQuery.data ?? []) : [];
     const peopleSource = usingLiveData
       ? [liveCurrentUser, ...liveProfiles].filter((profile): profile is NonNullable<typeof liveCurrentUser> => Boolean(profile))
-      : [currentUser, ...mockProfiles];
+      : [mockCurrentUser, ...mockProfiles];
     const servicesSource = usingLiveData ? (liveServicesQuery.data ?? []) : [...(localDraftServicesQuery.data ?? []), ...serviceProviders];
     const eventsSource = usingLiveData ? (liveEventsQuery.data ?? []) : [...(localDraftEventsQuery.data ?? []), ...mockEvents];
     const questionsSource = usingLiveData ? (liveQuestionsQuery.data ?? []) : [...(localDraftQuestionsQuery.data ?? []), ...mockQuestions];
