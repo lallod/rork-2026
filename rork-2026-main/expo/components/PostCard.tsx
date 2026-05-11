@@ -37,6 +37,7 @@ import { platformShadow } from "@/lib/ui/shadows";
 interface PostCardProps {
   post: Post;
   index?: number;
+  onHidden?: () => void;
 }
 
 const REACTION_EMOJIS = [
@@ -63,7 +64,7 @@ const CLEAN_REACTION_EMOJIS = REACTION_EMOJIS.map((reaction) => ({
 }));
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
-export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) {
+export default React.memo(function PostCard({ post, index = 0, onHidden }: PostCardProps) {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser, profiles } = useAppData();
@@ -226,7 +227,18 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
           <TouchableOpacity style={styles.optionItem} activeOpacity={0.7} onPress={handleSave}>
             <Text style={[styles.optionText, { color: colors.foreground }]}>{saved ? "Remove saved post" : "Save post"}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.optionItem} activeOpacity={0.7} onPress={() => { setShowOptions(false); setHidden(true); }}>
+          <TouchableOpacity
+            style={styles.optionItem}
+            activeOpacity={0.7}
+            onPress={() => {
+              setShowOptions(false);
+              if (onHidden) {
+                onHidden();
+                return;
+              }
+              setHidden(true);
+            }}
+          >
             <Text style={[styles.optionText, { color: colors.foreground }]}>Hide this post</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.optionItem} activeOpacity={0.7} onPress={() => router.push({ pathname: "/report", params: { targetType: "post", targetId: post.id } })}>

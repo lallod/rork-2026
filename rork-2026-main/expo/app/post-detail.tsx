@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
@@ -54,6 +54,7 @@ export default function PostDetailScreen() {
   const source = firstParam(params.source);
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
+  const [postHidden, setPostHidden] = useState(false);
   const isLiveMode = dataSourceMode === "live";
   const stableMockId = postId?.replace(/-page-\d+$/, "");
   const mockPost = stableMockId ? mockPosts.find((item) => item.id === stableMockId) : undefined;
@@ -84,6 +85,10 @@ export default function PostDetailScreen() {
   const isLoading = isLiveMode && livePostQuery.isLoading;
   const hasError = isLiveMode && livePostQuery.isError;
 
+  useEffect(() => {
+    setPostHidden(false);
+  }, [postId]);
+
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ title: "Post", headerShown: true, headerShadowVisible: false, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground }} />
@@ -98,8 +103,22 @@ export default function PostDetailScreen() {
           </View>
         </View>
 
-        {post ? (
-          <PostCard post={post} />
+        {post && !postHidden ? (
+          <PostCard post={post} onHidden={() => setPostHidden(true)} />
+        ) : postHidden ? (
+          <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Search size={28} color={colors.mutedForeground} />
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Post hidden</Text>
+            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>This post is hidden from this view. You can undo it or go back to the feed.</Text>
+            <View style={styles.emptyActionsRow}>
+              <TouchableOpacity style={[styles.secondaryButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => setPostHidden(false)}>
+                <Text style={[styles.secondaryButtonText, { color: colors.primary }]}>Undo</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.primaryButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.replace("/")}>
+                <Text style={[styles.primaryButtonText, { color: colors.primaryButtonText }]}>Back to feed</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         ) : (
           <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Search size={28} color={colors.mutedForeground} />
@@ -131,4 +150,7 @@ const styles = StyleSheet.create({
   emptyText: { fontSize: 13, lineHeight: 18, textAlign: "center" as const },
   primaryButton: { borderRadius: 18, paddingHorizontal: 18, paddingVertical: 10, marginTop: 6 },
   primaryButtonText: { fontSize: 13, fontWeight: "900" as const },
+  emptyActionsRow: { flexDirection: "row", gap: 8, marginTop: 6 },
+  secondaryButton: { borderRadius: 18, paddingHorizontal: 18, paddingVertical: 10 },
+  secondaryButtonText: { fontSize: 13, fontWeight: "900" as const },
 });

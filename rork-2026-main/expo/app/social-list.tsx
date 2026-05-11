@@ -1,13 +1,16 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
-import { ArrowLeft, BadgeCheck, MessageCircle, Search, UserPlus } from "lucide-react-native";
+import { ArrowLeft, BadgeCheck, Check, MessageCircle, Search, UserPlus } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import { firstParam } from "@/lib/routing/params";
 import { openChat } from "@/lib/routing/chat";
+import { followLiveProfile } from "@/lib/api/profiles";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 type SocialMode = "followers" | "following";
 
@@ -16,11 +19,46 @@ export default function SocialListScreen() {
   const mode = (firstParam(params.mode) === "following" ? "following" : "followers") as SocialMode;
   const { colors } = useTheme();
   const { currentUser, profiles } = useAppData();
+  const { dataSourceMode } = useAppAccess();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const [followingIds, setFollowingIds] = useState<Set<string>>(() => new Set());
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
   const visibleProfiles = useMemo(
     () => profiles.filter((profile) => profile.id !== currentUser.id).slice(0, mode === "followers" ? 18 : 12),
     [currentUser.id, mode, profiles]
   );
   const title = mode === "followers" ? "Followers" : "Following";
+
+  const setFollowingState = (profileId: string, following: boolean) => {
+    setFollowingIds((previous) => {
+      const next = new Set(previous);
+      if (following) {
+        next.add(profileId);
+      } else {
+        next.delete(profileId);
+      }
+      return next;
+    });
+  };
+
+  const handleFollowPress = async (profile: (typeof profiles)[number]) => {
+    const nextFollowing = !followingIds.has(profile.id);
+    setFollowingState(profile.id, nextFollowing);
+    setActionNotice(nextFollowing ? `Following ${profile.name}` : `Unfollowed ${profile.name}`);
+
+    if (dataSourceMode !== "live") {
+      return;
+    }
+
+    try {
+      const syncedFollowing = await followLiveProfile(profile.id, liveCurrentUserId, nextFollowing);
+      setFollowingState(profile.id, syncedFollowing);
+      setActionNotice(syncedFollowing ? `Following ${profile.name}` : `Unfollowed ${profile.name}`);
+    } catch {
+      setFollowingState(profile.id, !nextFollowing);
+      setActionNotice("Could not sync follow. Try again.");
+    }
+  };
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -39,6 +77,12 @@ export default function SocialListScreen() {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        {actionNotice ? (
+          <View style={[styles.noticeCard, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
+            <Text style={[styles.noticeText, { color: colors.primary }]}>{actionNotice}</Text>
+          </View>
+        ) : null}
+
         {visibleProfiles.map((profile) => (
           <TouchableOpacity key={profile.id} testID={`social-row-${profile.id}`} style={[styles.row, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.78} onPress={() => router.push({ pathname: "/user-profile", params: { userId: profile.id, source: mode } })}>
             <Image source={{ uri: profile.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
@@ -50,8 +94,17 @@ export default function SocialListScreen() {
               <Text style={[styles.meta, { color: colors.mutedForeground }]} numberOfLines={1}>{profile.occupation} - {profile.location}</Text>
             </View>
             {mode === "followers" ? (
-              <TouchableOpacity accessibilityLabel={`Follow ${profile.name}`} style={[styles.followButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={(event) => { event.stopPropagation(); router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "followers" } }); }}>
-                <UserPlus size={15} color={colors.primaryButtonText} />
+              <TouchableOpacity
+                testID={`social-follow-${profile.id}`}
+                accessibilityLabel={`${followingIds.has(profile.id) ? "Unfollow" : "Follow"} ${profile.name}`}
+                style={[styles.followButton, { backgroundColor: followingIds.has(profile.id) ? colors.success : colors.primary }]}
+                activeOpacity={0.75}
+                onPress={(event) => {
+                  event.stopPropagation();
+                  void handleFollowPress(profile);
+                }}
+              >
+                {followingIds.has(profile.id) ? <Check size={15} color={colors.primaryButtonText} /> : <UserPlus size={15} color={colors.primaryButtonText} />}
               </TouchableOpacity>
             ) : (
               <TouchableOpacity accessibilityLabel={`Message ${profile.name}`} style={[styles.followButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={(event) => { event.stopPropagation(); openChat({ userId: profile.id, userName: profile.name }); }}>
@@ -75,6 +128,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 20, fontWeight: "900" as const },
   subtitle: { fontSize: 12, marginTop: 2 },
   content: { padding: 14, paddingBottom: 112, gap: 10 },
+  noticeCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10 },
+  noticeText: { fontSize: 12, fontWeight: "900" as const },
   row: { borderWidth: 1, borderRadius: 18, padding: 11, flexDirection: "row", alignItems: "center", gap: 11 },
   avatar: { width: 50, height: 50, borderRadius: 25 },
   profileText: { flex: 1, minWidth: 0 },
