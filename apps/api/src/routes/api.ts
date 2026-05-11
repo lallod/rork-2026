@@ -2,7 +2,7 @@ import { Request, Response, Router } from "express";
 import { createToken, getRequestUser, hashPassword, requireAuth, verifyPassword } from "../lib/auth.js";
 import { getDemoStore, getDemoStoreFilePath, mutateDemoStore, resetDemoStore, saveDemoStore } from "../lib/demo-store.js";
 import { isDatabaseConfigured } from "../lib/env.js";
-import { initialEvents, initialServices } from "../lib/mock-data.js";
+import { initialEvents, initialFeedPosts, initialMemberships, initialMessageRequests, initialNotifications, initialQuestions, initialSavedItems, initialServiceReviews, initialServices } from "../lib/mock-data.js";
 import { getPrisma, withDatabase } from "../lib/prisma.js";
 import { sortEventsByRelevance, sortFeedByRelevance, sortProfilesByRelevance, sortQuestionsByRelevance, sortServicesByRelevance } from "../lib/relevance.js";
 
@@ -348,6 +348,13 @@ function dbStatusToShared(status?: string | null) {
   return "published";
 }
 
+function sharedStatusToDb(status?: string | null): "PUBLISHED" | "HIDDEN" | "REPORTED" {
+  const lower = String(status ?? "published").toLowerCase();
+  if (lower === "hidden") return "HIDDEN";
+  if (lower === "reported") return "REPORTED";
+  return "PUBLISHED";
+}
+
 function dbPostToShared(post: {
   id: string;
   authorId: string;
@@ -621,6 +628,17 @@ function toDbSavedItemType(entityType: string) {
     return upper as "POST" | "QUESTION" | "SERVICE" | "EVENT";
   }
   return null;
+}
+
+type DbNotificationType = "ANSWER" | "FOLLOW" | "CONNECT" | "EVENT" | "SERVICE" | "LIKE" | "COMMENT" | "QUESTION" | "POST";
+
+function toDbNotificationType(type: string): DbNotificationType {
+  const upper = type.toUpperCase();
+  if (upper === "ANSWER" || upper === "FOLLOW" || upper === "CONNECT" || upper === "EVENT" || upper === "SERVICE" || upper === "LIKE" || upper === "COMMENT" || upper === "QUESTION" || upper === "POST") {
+    return upper;
+  }
+
+  return "POST";
 }
 
 function demoEntityExists(entityType: string, entityId: string) {
@@ -1971,13 +1989,124 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       select: { plan: true, status: true, renewsAt: true }
     });
     const seedMembershipNeedsReset = Boolean(
-      seedMembershipBeforeCleanup
-      && (
+      !seedMembershipBeforeCleanup
+      || (
         seedMembershipBeforeCleanup.plan !== "free"
         || seedMembershipBeforeCleanup.status !== "inactive"
         || seedMembershipBeforeCleanup.renewsAt
       )
     );
+    const seedSettingsBeforeCleanup = await db.userSettings.findUnique({
+      where: { userId: "u1" },
+      select: {
+        preferredLanguage: true,
+        city: true,
+        notificationsOn: true,
+        notifications: true,
+        profileVisibility: true,
+        ageRange: true,
+        distance: true,
+        intent: true,
+        region: true,
+        verifiedOnly: true,
+        onlineOnly: true,
+        withPhotosOnly: true,
+        hiddenProfileIds: true,
+        blockedProfileIds: true
+      }
+    });
+    const seedSettingsNeedsReset = Boolean(
+      !seedSettingsBeforeCleanup
+      || seedSettingsBeforeCleanup.preferredLanguage !== "English"
+      || seedSettingsBeforeCleanup.city !== "Oslo, Norway"
+      || seedSettingsBeforeCleanup.notificationsOn !== true
+      || JSON.stringify(normalizeNotifications(seedSettingsBeforeCleanup.notifications)) !== JSON.stringify(defaultUserNotifications)
+      || seedSettingsBeforeCleanup.profileVisibility !== "everyone"
+      || seedSettingsBeforeCleanup.ageRange !== "24-34"
+      || seedSettingsBeforeCleanup.distance !== "50 km"
+      || seedSettingsBeforeCleanup.intent !== "Serious"
+      || seedSettingsBeforeCleanup.region !== "All"
+      || seedSettingsBeforeCleanup.verifiedOnly !== false
+      || seedSettingsBeforeCleanup.onlineOnly !== false
+      || seedSettingsBeforeCleanup.withPhotosOnly !== true
+      || seedSettingsBeforeCleanup.hiddenProfileIds.length > 0
+      || seedSettingsBeforeCleanup.blockedProfileIds.length > 0
+    );
+    const seedNotificationsBeforeCleanup = await db.notification.findMany({
+      where: { userId: "u1" },
+      select: { id: true, type: true, entityType: true, entityId: true, title: true, body: true, isRead: true }
+    });
+    const expectedSeedNotifications = initialNotifications.map((notification) => ({
+      id: notification.id,
+      type: toDbNotificationType(notification.type),
+      entityType: notification.entityType,
+      entityId: notification.entityId,
+      title: notification.title,
+      body: notification.body,
+      isRead: Boolean(notification.read)
+    }));
+    const seedNotificationsNeedReset = JSON.stringify(seedNotificationsBeforeCleanup.sort((left, right) => left.id.localeCompare(right.id))) !== JSON.stringify(expectedSeedNotifications.sort((left, right) => left.id.localeCompare(right.id)));
+    const seedSavedItemsBeforeCleanup = await db.savedItem.findMany({
+      where: { userId: "u1" },
+      select: { id: true, entityType: true, entityId: true }
+    });
+    const expectedSeedSavedItems = initialSavedItems.map((item) => ({
+      id: item.id,
+      entityType: toDbSavedItemType(item.entityType) ?? "POST",
+      entityId: item.entityId
+    }));
+    const seedSavedItemsNeedReset = JSON.stringify(seedSavedItemsBeforeCleanup.sort((left, right) => left.id.localeCompare(right.id))) !== JSON.stringify(expectedSeedSavedItems.sort((left, right) => left.id.localeCompare(right.id)));
+    const seedMessageRequestIds = initialMessageRequests.map((request) => request.id);
+    const seedMessageRequestsBeforeCleanup = await db.messageRequest.findMany({
+      where: { id: { in: seedMessageRequestIds } },
+      select: { id: true, userId: true, recipientId: true, name: true, avatar: true, message: true, status: true }
+    });
+    const expectedSeedMessageRequests = initialMessageRequests.map((request) => ({
+      id: request.id,
+      userId: request.userId,
+      recipientId: request.recipientId,
+      name: request.name,
+      avatar: request.avatar,
+      message: request.message,
+      status: request.status
+    }));
+    const seedMessageRequestsNeedReset = JSON.stringify(seedMessageRequestsBeforeCleanup.sort((left, right) => left.id.localeCompare(right.id))) !== JSON.stringify(expectedSeedMessageRequests.sort((left, right) => left.id.localeCompare(right.id)));
+    const seedRequestMessageWhere = initialMessageRequests.map((request) => ({
+      senderId: request.userId,
+      recipientId: request.recipientId,
+      text: request.message
+    }));
+    const seedRequestMessagesBeforeCleanup = seedRequestMessageWhere.length > 0
+      ? await db.message.count({ where: { OR: seedRequestMessageWhere } })
+      : 0;
+    const seedEventIds = initialEvents.map((event) => event.id);
+    const seedEventAttendeesBeforeCleanup = await db.eventAttendee.count({
+      where: { userId: "u1", eventId: { in: seedEventIds } }
+    });
+    const seedPostIds = initialFeedPosts.map((post) => post.id);
+    const seedPostLikesBeforeCleanup = await db.postLike.count({
+      where: { userId: "u1", postId: { in: seedPostIds } }
+    });
+    const seedProfileFollowsBeforeCleanup = await db.profileFollow.count({
+      where: { OR: [{ followerId: "u1" }, { followingId: "u1" }] }
+    });
+    const seedProfileConnectionsBeforeCleanup = await db.profileConnection.count({
+      where: { OR: [{ actorId: "u1" }, { targetId: "u1" }] }
+    });
+    const seedServiceIds = initialServices.map((service) => service.id);
+    const seedServiceReviewsBeforeCleanup = await db.serviceReview.findMany({
+      where: { serviceId: { in: seedServiceIds } },
+      select: { id: true, serviceId: true, authorId: true, rating: true, body: true, status: true }
+    });
+    const expectedSeedServiceReviews = initialServiceReviews.map((review) => ({
+      id: review.id,
+      serviceId: review.serviceId,
+      authorId: review.authorId,
+      rating: review.rating,
+      body: review.body,
+      status: sharedStatusToDb(review.status)
+    }));
+    const seedServiceReviewsNeedReset = JSON.stringify(seedServiceReviewsBeforeCleanup.sort((left, right) => left.id.localeCompare(right.id))) !== JSON.stringify(expectedSeedServiceReviews.sort((left, right) => left.id.localeCompare(right.id)));
     const [postLikes, postComments, answers, eventAttendees, serviceReviews, savedItems] = await Promise.all([
       db.postLike.deleteMany({ where: { postId: { in: postIdsByContent } } }),
       db.postComment.deleteMany({
@@ -2044,11 +2173,110 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       db.event.deleteMany({
         where: { id: { in: eventIdsByContent } }
       }),
-      db.membership.updateMany({
-        where: { userId: "u1" },
-        data: { plan: "free", status: "inactive", renewsAt: null }
-      }),
       db.user.deleteMany({ where: { id: { in: testUserIds } } })
+    ]);
+
+    await Promise.all([
+      db.membership.upsert({
+        where: { userId: "u1" },
+        create: {
+          id: initialMemberships[0]?.id ?? "membership-u1",
+          userId: "u1",
+          plan: "free",
+          status: "inactive",
+          renewsAt: null
+        },
+        update: { plan: "free", status: "inactive", renewsAt: null }
+      }),
+      db.userSettings.upsert({
+        where: { userId: "u1" },
+        create: {
+          userId: "u1",
+          preferredLanguage: "English",
+          secondaryLanguages: [],
+          city: "Oslo, Norway",
+          notificationsOn: true,
+          notifications: defaultUserNotifications,
+          profileVisibility: "everyone",
+          ageRange: "24-34",
+          distance: "50 km",
+          intent: "Serious",
+          region: "All",
+          verifiedOnly: false,
+          onlineOnly: false,
+          withPhotosOnly: true,
+          hiddenProfileIds: [],
+          blockedProfileIds: []
+        },
+        update: {
+          preferredLanguage: "English",
+          secondaryLanguages: [],
+          city: "Oslo, Norway",
+          country: null,
+          notificationsOn: true,
+          notifications: defaultUserNotifications,
+          profileVisibility: "everyone",
+          ageRange: "24-34",
+          distance: "50 km",
+          intent: "Serious",
+          region: "All",
+          verifiedOnly: false,
+          onlineOnly: false,
+          withPhotosOnly: true,
+          hiddenProfileIds: [],
+          blockedProfileIds: []
+        }
+      }),
+      db.notification.deleteMany({ where: { userId: "u1" } }).then(async () => db.notification.createMany({
+        data: initialNotifications.map((notification) => ({
+          id: notification.id,
+          userId: notification.userId,
+          type: toDbNotificationType(notification.type),
+          entityType: notification.entityType,
+          entityId: notification.entityId,
+          title: notification.title,
+          body: notification.body,
+          isRead: Boolean(notification.read),
+          createdAt: new Date(notification.createdAt)
+        }))
+      })),
+      db.savedItem.deleteMany({ where: { userId: "u1" } }).then(async () => db.savedItem.createMany({
+        data: initialSavedItems.map((item) => ({
+          id: item.id,
+          userId: item.userId,
+          entityType: toDbSavedItemType(item.entityType) ?? "POST",
+          entityId: item.entityId,
+          createdAt: new Date(item.createdAt)
+        }))
+      })),
+      db.message.deleteMany({ where: seedRequestMessageWhere.length > 0 ? { OR: seedRequestMessageWhere } : { id: "__never__" } }),
+      db.messageRequest.deleteMany({ where: { id: { in: seedMessageRequestIds } } }).then(async () => db.messageRequest.createMany({
+        data: initialMessageRequests.map((request) => ({
+          id: request.id,
+          userId: request.userId,
+          recipientId: request.recipientId,
+          name: request.name,
+          avatar: request.avatar,
+          message: request.message,
+          status: request.status,
+          createdAt: new Date(request.createdAt)
+        }))
+      })),
+      db.eventAttendee.deleteMany({ where: { userId: "u1", eventId: { in: seedEventIds } } }),
+      db.postLike.deleteMany({ where: { userId: "u1", postId: { in: seedPostIds } } }),
+      db.profileFollow.deleteMany({ where: { OR: [{ followerId: "u1" }, { followingId: "u1" }] } }),
+      db.profileConnection.deleteMany({ where: { OR: [{ actorId: "u1" }, { targetId: "u1" }] } }),
+      db.serviceReview.deleteMany({ where: { serviceId: { in: seedServiceIds } } }).then(async () => db.serviceReview.createMany({
+        data: initialServiceReviews.map((review) => ({
+          id: review.id,
+          serviceId: review.serviceId,
+          authorId: review.authorId,
+          rating: review.rating,
+          body: review.body,
+          status: sharedStatusToDb(review.status),
+          createdAt: new Date(review.createdAt)
+        }))
+      }))
     ]);
 
     return {
@@ -2067,14 +2295,26 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       questions: questions.count,
       events: events.count,
       users: users.count,
-      membershipResets: seedMembershipNeedsReset ? 1 : 0
+      membershipResets: seedMembershipNeedsReset ? 1 : 0,
+      settingsResets: seedSettingsNeedsReset ? 1 : 0,
+      notificationResets: seedNotificationsNeedReset ? 1 : 0,
+      savedItemResets: seedSavedItemsNeedReset ? 1 : 0,
+      messageRequestResets: seedMessageRequestsNeedReset ? 1 : 0,
+      requestMessageResets: seedRequestMessagesBeforeCleanup,
+      eventRsvpResets: seedEventAttendeesBeforeCleanup,
+      postLikeResets: seedPostLikesBeforeCleanup,
+      profileFollowResets: seedProfileFollowsBeforeCleanup,
+      profileConnectionResets: seedProfileConnectionsBeforeCleanup,
+      serviceReviewResets: seedServiceReviewsNeedReset ? 1 : 0
     };
   });
 
   const removed = mutateDemoStore((store) => {
     const beforeMessages = store.messages.length;
+    const beforeMessageRequests = store.messageRequests.length;
     const beforeFeedPosts = store.feedPosts.length;
     const beforeNotifications = store.notifications.length;
+    const beforeSavedItems = store.savedItems.length;
     const beforePostComments = store.postComments.length;
     const beforeReports = store.reports.length;
     const beforeProfiles = store.profiles.length;
@@ -2084,13 +2324,146 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     const beforeAnswers = store.answers.length;
     const beforeEvents = store.events.length;
     const seedMembership = store.memberships.find((membership) => membership.userId === "u1");
-    const membershipWasReset = Boolean(seedMembership && (seedMembership.plan !== "free" || seedMembership.status !== "inactive" || seedMembership.renewsAt));
+    const defaultSeedMembership: ReturnType<typeof getDemoStore>["memberships"][number] = {
+      ...(initialMemberships[0] ?? {
+        id: "membership-u1",
+        userId: "u1",
+        createdAt: "2026-03-31T10:00:00.000Z",
+        updatedAt: "2026-03-31T10:00:00.000Z"
+      }),
+      plan: "free",
+      status: "inactive",
+      renewsAt: undefined,
+      updatedAt: nowIso()
+    };
+    const membershipWasReset = Boolean(!seedMembership || seedMembership.plan !== "free" || seedMembership.status !== "inactive" || seedMembership.renewsAt);
     if (seedMembership) {
-      seedMembership.plan = "free";
-      seedMembership.status = "inactive";
-      seedMembership.renewsAt = undefined;
-      seedMembership.updatedAt = nowIso();
+      Object.assign(seedMembership, defaultSeedMembership);
+    } else {
+      store.memberships.push(defaultSeedMembership);
     }
+    const defaultSeedPreference: ReturnType<typeof getDemoStore>["userPreferences"][number] = {
+      userId: "u1",
+      language: "English",
+      city: "Oslo, Norway",
+      profileVisibility: "everyone",
+      ageRange: "24-34",
+      distance: "50 km",
+      intent: "Serious",
+      region: "All",
+      verifiedOnly: false,
+      onlineOnly: false,
+      withPhotosOnly: true,
+      notifications: { ...defaultUserNotifications },
+      hiddenProfileIds: [],
+      blockedProfileIds: [],
+      updatedAt: nowIso()
+    };
+    const seedPreference = store.userPreferences.find((preference) => preference.userId === "u1");
+    const preferenceComparable = (preference: ReturnType<typeof getDemoStore>["userPreferences"][number]) => ({
+      userId: preference.userId,
+      language: preference.language,
+      city: preference.city,
+      profileVisibility: preference.profileVisibility,
+      ageRange: preference.ageRange,
+      distance: preference.distance,
+      intent: preference.intent,
+      region: preference.region,
+      verifiedOnly: preference.verifiedOnly,
+      onlineOnly: preference.onlineOnly,
+      withPhotosOnly: preference.withPhotosOnly,
+      notifications: normalizeNotifications(preference.notifications),
+      hiddenProfileIds: preference.hiddenProfileIds ?? [],
+      blockedProfileIds: preference.blockedProfileIds ?? []
+    });
+    const settingsWasReset = !seedPreference || JSON.stringify(preferenceComparable({
+      ...defaultSeedPreference,
+      ...seedPreference,
+      notifications: normalizeNotifications(seedPreference.notifications),
+      hiddenProfileIds: seedPreference.hiddenProfileIds ?? [],
+      blockedProfileIds: seedPreference.blockedProfileIds ?? []
+    })) !== JSON.stringify(preferenceComparable(defaultSeedPreference));
+    if (seedPreference) {
+      Object.assign(seedPreference, defaultSeedPreference);
+    } else {
+      store.userPreferences.push(defaultSeedPreference);
+    }
+    const notificationComparable = (notification: ReturnType<typeof getDemoStore>["notifications"][number]) => ({
+      id: notification.id,
+      userId: notification.userId,
+      type: notification.type,
+      entityType: notification.entityType,
+      entityId: notification.entityId,
+      title: notification.title,
+      body: notification.body,
+      read: notification.read
+    });
+    const sortedById = <T extends { id: string }>(items: T[]) => [...items].sort((left, right) => left.id.localeCompare(right.id));
+    const expectedSeedNotifications = initialNotifications.map((notification) => ({ ...notification }));
+    const seedNotifications = store.notifications.filter((notification) => notification.userId === "u1");
+    const notificationsWereReset = JSON.stringify(sortedById(seedNotifications.map(notificationComparable))) !== JSON.stringify(sortedById(expectedSeedNotifications.map(notificationComparable)));
+    const savedItemComparable = (item: ReturnType<typeof getDemoStore>["savedItems"][number]) => ({
+      id: item.id,
+      userId: item.userId,
+      entityType: item.entityType,
+      entityId: item.entityId
+    });
+    const expectedSeedSavedItems = initialSavedItems.map((item) => ({ ...item }));
+    const seedSavedItems = store.savedItems.filter((item) => item.userId === "u1");
+    const savedItemsWereReset = JSON.stringify(sortedById(seedSavedItems.map(savedItemComparable))) !== JSON.stringify(sortedById(expectedSeedSavedItems.map(savedItemComparable)));
+    const messageRequestComparable = (request: ReturnType<typeof getDemoStore>["messageRequests"][number]) => ({
+      id: request.id,
+      userId: request.userId,
+      recipientId: request.recipientId,
+      name: request.name,
+      avatar: request.avatar,
+      message: request.message,
+      status: request.status
+    });
+    const seedMessageRequestIds = new Set(initialMessageRequests.map((request) => request.id));
+    const expectedSeedMessageRequests = initialMessageRequests.map((request) => ({ ...request }));
+    const seedMessageRequests = store.messageRequests.filter((request) => seedMessageRequestIds.has(request.id));
+    const messageRequestsWereReset = JSON.stringify(sortedById(seedMessageRequests.map(messageRequestComparable))) !== JSON.stringify(sortedById(expectedSeedMessageRequests.map(messageRequestComparable)));
+    const seedRequestMessageKeys = new Set(initialMessageRequests.map((request) => `${request.userId}\u0000${request.recipientId}\u0000${request.message}`));
+    const requestMessagesWereReset = store.messages.some((message) => seedRequestMessageKeys.has(`${message.senderId}\u0000${message.recipientId}\u0000${message.text}`));
+    const seedPostById = new Map(initialFeedPosts.map((post) => [post.id, post]));
+    const seedPostsWereReset = store.feedPosts.some((post) => {
+      const seedPost = seedPostById.get(post.id);
+      return Boolean(seedPost && (post.likes !== seedPost.likes || post.comments !== seedPost.comments));
+    });
+    const seedQuestionById = new Map(initialQuestions.map((question) => [question.id, question]));
+    const seedQuestionsWereReset = store.questions.some((question) => {
+      const seedQuestion = seedQuestionById.get(question.id);
+      return Boolean(seedQuestion && question.answersCount !== seedQuestion.answersCount);
+    });
+    const seedEventById = new Map(initialEvents.map((event) => [event.id, event]));
+    const seedEventsWereReset = store.events.some((event) => {
+      const seedEvent = seedEventById.get(event.id);
+      const hasRsvp = "isRsvp" in event && Boolean(event.isRsvp);
+      return Boolean(seedEvent && (event.attendees !== seedEvent.attendees || event.status !== seedEvent.status || hasRsvp));
+    });
+    const seedServiceById = new Map(initialServices.map((service) => [service.id, service]));
+    const seedServicesWereReset = store.services.some((service) => {
+      const seedService = seedServiceById.get(service.id);
+      return Boolean(seedService && (service.rating !== seedService.rating || service.reviews !== seedService.reviews));
+    });
+    const serviceReviewComparable = (review: ReturnType<typeof getDemoStore>["serviceReviews"][number]) => ({
+      id: review.id,
+      serviceId: review.serviceId,
+      authorId: review.authorId,
+      rating: review.rating,
+      body: review.body,
+      status: review.status
+    });
+    const seedServiceIds = new Set(initialServices.map((service) => service.id));
+    const expectedSeedServiceReviews = initialServiceReviews.map((review) => ({ ...review }));
+    const seedServiceReviews = store.serviceReviews.filter((review) => seedServiceIds.has(review.serviceId));
+    const serviceReviewsWereReset = JSON.stringify(sortedById(seedServiceReviews.map(serviceReviewComparable))) !== JSON.stringify(sortedById(expectedSeedServiceReviews.map(serviceReviewComparable)));
+    const testPostIds = new Set(
+      store.feedPosts
+        .filter((post) => isTestText(post.caption))
+        .map((post) => post.id)
+    );
     const testServiceIds = new Set(
       store.services
         .filter((service) => isTestText(service.name) || isTestText(service.description))
@@ -2108,28 +2481,63 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     );
 
     store.messages = store.messages.filter((message) => !isTestText(message.text));
+    store.messages = store.messages.filter((message) => !seedRequestMessageKeys.has(`${message.senderId}\u0000${message.recipientId}\u0000${message.text}`));
     store.feedPosts = store.feedPosts.filter((post) => !isTestText(post.caption));
     store.notifications = store.notifications.filter((notification) => !isTestText(notification.title) && !isTestText(notification.body));
     store.notifications = store.notifications.filter((notification) => notification.title !== "Follow saved" && !(notification.title === "Connection started" && !notification.entityType));
+    store.savedItems = store.savedItems.filter((item) => !(
+      (item.entityType === "post" && testPostIds.has(item.entityId))
+      || (item.entityType === "question" && testQuestionIds.has(item.entityId))
+      || (item.entityType === "service" && testServiceIds.has(item.entityId))
+      || (item.entityType === "event" && testEventIds.has(item.entityId))
+    ));
     store.postComments = store.postComments.filter((comment) => !isTestText(comment.body));
     store.reports = store.reports.filter((report) => !isTestText(report.reason));
     store.profiles = store.profiles.filter((profile) => !isTestText(profile.name));
     store.serviceReviews = store.serviceReviews.filter((review) => !isTestText(review.body) && !testServiceIds.has(review.serviceId));
     store.services = store.services.filter((service) => !testServiceIds.has(service.id));
+    store.services = store.services.map((service) => {
+      const seedService = seedServiceById.get(service.id);
+      return seedService ? { ...seedService } : service;
+    });
+    store.serviceReviews = [
+      ...expectedSeedServiceReviews.map((review) => ({ ...review })),
+      ...store.serviceReviews.filter((review) => !seedServiceIds.has(review.serviceId))
+    ];
     store.answers = store.answers.filter((answer) => !isTestText(answer.body) && !testQuestionIds.has(answer.questionId));
     store.questions = store.questions.filter((question) => !testQuestionIds.has(question.id));
     store.events = store.events.filter((event) => !testEventIds.has(event.id));
-    store.feedPosts.forEach((post) => {
-      post.comments = store.postComments.filter((comment) => comment.postId === post.id).length;
+    store.feedPosts = store.feedPosts.map((post) => {
+      const seedPost = seedPostById.get(post.id);
+      return seedPost ? { ...seedPost } : { ...post, comments: store.postComments.filter((comment) => comment.postId === post.id).length };
     });
-    store.questions.forEach((question) => {
-      question.answersCount = store.answers.filter((answer) => answer.questionId === question.id).length;
+    store.questions = store.questions.map((question) => {
+      const seedQuestion = seedQuestionById.get(question.id);
+      return seedQuestion ? { ...seedQuestion } : { ...question, answersCount: store.answers.filter((answer) => answer.questionId === question.id).length };
     });
+    store.events = store.events.map((event) => {
+      const seedEvent = seedEventById.get(event.id);
+      return seedEvent ? { ...seedEvent } : event;
+    });
+    store.notifications = [
+      ...expectedSeedNotifications.map((notification) => ({ ...notification })),
+      ...store.notifications.filter((notification) => notification.userId !== "u1")
+    ];
+    store.savedItems = [
+      ...expectedSeedSavedItems.map((item) => ({ ...item })),
+      ...store.savedItems.filter((item) => item.userId !== "u1")
+    ];
+    store.messageRequests = [
+      ...expectedSeedMessageRequests.map((request) => ({ ...request })),
+      ...store.messageRequests.filter((request) => !seedMessageRequestIds.has(request.id))
+    ];
 
     return {
       messages: beforeMessages - store.messages.length,
+      messageRequests: beforeMessageRequests - store.messageRequests.length,
       feedPosts: beforeFeedPosts - store.feedPosts.length,
-      notifications: beforeNotifications - store.notifications.length,
+      notifications: Math.max(0, beforeNotifications - store.notifications.length),
+      savedItems: Math.max(0, beforeSavedItems - store.savedItems.length),
       postComments: beforePostComments - store.postComments.length,
       reports: beforeReports - store.reports.length,
       profiles: beforeProfiles - store.profiles.length,
@@ -2138,7 +2546,17 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       answers: beforeAnswers - store.answers.length,
       questions: beforeQuestions - store.questions.length,
       events: beforeEvents - store.events.length,
-      membershipResets: membershipWasReset ? 1 : 0
+      membershipResets: membershipWasReset ? 1 : 0,
+      settingsResets: settingsWasReset ? 1 : 0,
+      notificationResets: notificationsWereReset ? 1 : 0,
+      savedItemResets: savedItemsWereReset ? 1 : 0,
+      messageRequestResets: messageRequestsWereReset ? 1 : 0,
+      requestMessageResets: requestMessagesWereReset ? 1 : 0,
+      seedPostMetricResets: seedPostsWereReset ? 1 : 0,
+      seedQuestionMetricResets: seedQuestionsWereReset ? 1 : 0,
+      seedEventResets: seedEventsWereReset ? 1 : 0,
+      seedServiceMetricResets: seedServicesWereReset ? 1 : 0,
+      serviceReviewResets: serviceReviewsWereReset ? 1 : 0
     };
   });
 
