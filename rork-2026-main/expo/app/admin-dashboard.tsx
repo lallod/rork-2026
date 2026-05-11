@@ -83,7 +83,7 @@ export default function AdminDashboardScreen() {
         statusLabel: "Planned",
         tone: colors.accent,
         icon: Globe2,
-        route: "/(tabs)/profile/settings",
+        route: "/profile/settings",
         testID: "admin-audit-language",
       },
     ];
@@ -127,7 +127,7 @@ export default function AdminDashboardScreen() {
               testID="admin-dashboard-settings-nav"
               style={[styles.headerAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
               activeOpacity={0.7}
-              onPress={() => router.push("/(tabs)/profile/settings")}
+              onPress={() => router.push("/profile/settings")}
             >
               <Settings size={15} color={colors.primary} />
               <Text style={[styles.headerActionText, { color: colors.foreground }]}>Settings</Text>
@@ -163,7 +163,7 @@ export default function AdminDashboardScreen() {
               testID="admin-dashboard-quick-services"
               style={[styles.heroActionButton, { backgroundColor: colors.secondary }]}
               activeOpacity={0.7}
-              onPress={() => router.push("/(tabs)/(feed)/discover")}
+              onPress={() => router.push("/discover")}
             >
               <Hash size={16} color={colors.primary} />
               <Text style={[styles.heroActionText, { color: colors.foreground }]}>Services</Text>
@@ -181,7 +181,7 @@ export default function AdminDashboardScreen() {
               testID="admin-dashboard-quick-settings"
               style={[styles.heroActionButton, { backgroundColor: colors.secondary }]}
               activeOpacity={0.7}
-              onPress={() => router.push("/(tabs)/profile/settings")}
+              onPress={() => router.push("/profile/settings")}
             >
               <Settings size={16} color={colors.primary} />
               <Text style={[styles.heroActionText, { color: colors.foreground }]}>Settings</Text>
@@ -322,7 +322,7 @@ export default function AdminDashboardScreen() {
         </View>
 
         {isSuperAdmin && (
-          <TouchableOpacity testID="admin-dashboard-permissions-nav" style={[styles.footerCard, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/(tabs)/profile/settings")}>
+          <TouchableOpacity testID="admin-dashboard-permissions-nav" style={[styles.footerCard, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/profile/settings")}>
             <Text style={[styles.footerTitle, { color: colors.primaryButtonText }]}>Manage mode and permissions</Text>
             <Text style={[styles.footerSubtitle, { color: colors.primaryButtonText }]}>Open settings to switch live/demo mode and cycle admin roles.</Text>
           </TouchableOpacity>

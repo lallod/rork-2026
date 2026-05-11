@@ -8,11 +8,11 @@ import { useTheme } from "@/contexts/ThemeContext";
 type NavKey = "feed" | "dating" | "chat" | "alerts" | "profile";
 
 const NAV_ITEMS: { key: NavKey; label: string; route: string; icon: typeof Home; hasDot?: boolean }[] = [
-  { key: "feed", label: "Feed", route: "/(tabs)/(feed)", icon: Home },
-  { key: "dating", label: "Dating", route: "/(tabs)/swipe", icon: Heart },
-  { key: "chat", label: "Chat", route: "/(tabs)/messages", icon: MessageCircle, hasDot: true },
-  { key: "alerts", label: "Alerts", route: "/(tabs)/notifications", icon: Bell, hasDot: true },
-  { key: "profile", label: "Profile", route: "/(tabs)/profile", icon: User },
+  { key: "feed", label: "Feed", route: "/", icon: Home },
+  { key: "dating", label: "Dating", route: "/swipe", icon: Heart },
+  { key: "chat", label: "Chat", route: "/messages", icon: MessageCircle, hasDot: true },
+  { key: "alerts", label: "Alerts", route: "/notifications", icon: Bell, hasDot: true },
+  { key: "profile", label: "Profile", route: "/profile", icon: User },
 ];
 
 export default function AppBottomNav({ active = "feed" }: { active?: NavKey }) {

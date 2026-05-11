@@ -67,11 +67,11 @@ function HeaderContent() {
       </View>
       <View style={styles.headerCenter}>
         <View style={[styles.feedTabsWrap, { backgroundColor: colors.secondary }]}>
-          <TouchableOpacity style={styles.feedTab} activeOpacity={0.7} onPress={() => router.push("/(tabs)/(feed)")}>
+          <TouchableOpacity style={styles.feedTab} activeOpacity={0.7} onPress={() => router.push("/")}>
             <Newspaper size={13} color={colors.mutedForeground} />
             <Text style={[styles.feedTabText, { color: colors.mutedForeground }]}>Feed</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.feedTabActive, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.replace("/(tabs)/(feed)/discover")}>
+          <TouchableOpacity style={[styles.feedTabActive, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.replace("/discover")}>
             <Sparkles size={13} color={colors.primaryButtonText} />
             <Text style={[styles.feedTabTextActive, { color: colors.primaryButtonText }]}>Services</Text>
           </TouchableOpacity>

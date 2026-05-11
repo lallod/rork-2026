@@ -152,7 +152,7 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
             style={s.feedTab}
             activeOpacity={0.7}
             accessibilityLabel="Open services"
-            onPress={() => router.push("/(tabs)/(feed)/discover")}
+            onPress={() => router.push("/discover")}
           >
             <Compass size={13} color={colors.mutedForeground} />
             <Text style={[s.feedTabText, { color: colors.mutedForeground }]}>Services</Text>
