@@ -1823,10 +1823,10 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
       await db.notification.create({
         data: {
           userId: recipientId,
-          type: "SERVICE",
+          type: sharedServiceId ? "SERVICE" : "CONNECT",
           entityType: sharedServiceId ? "service" : "profile",
           entityId: sharedServiceId ?? senderId,
-          title: "New message",
+          title: sharedServiceId ? "Service shared" : "New message",
           body: messageText || "Shared a service"
         }
       }).catch(() => null);
@@ -1863,10 +1863,10 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
     return item;
   });
   createNotification({
-    type: "connect",
+    type: sharedServiceId ? "service" : "connect",
     entityType: sharedServiceId ? "service" : "profile",
-    entityId: sharedServiceId ?? recipientId,
-    title: "New message",
+    entityId: sharedServiceId ?? senderId,
+    title: sharedServiceId ? "Service shared" : "New message",
     body: messageText || "Shared a service",
     userId: recipientId
   });

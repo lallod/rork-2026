@@ -89,8 +89,8 @@ export default function ServiceProfileScreen() {
   );
   const queryClient = useQueryClient();
   const usingLiveProviders = dataSourceMode === "live";
-  const providerIdMatchesLocalMock = useMemo(
-    () => Boolean(providerId && serviceProviders.some((item) => item.id === providerId)),
+  const localMockProvider = useMemo(
+    () => serviceProviders.find((item) => item.id === providerId),
     [providerId]
   );
   const liveProvidersQuery = useQuery({
@@ -111,11 +111,10 @@ export default function ServiceProfileScreen() {
     [liveProvidersQuery.data, localDraftProvidersQuery.data, usingLiveProviders]
   );
   const providerFromSource = providerSource.find((item) => item.id === providerId);
-  const mockProvider = providerSource.find((item) => item.id === providerId);
   const shouldFetchLiveProviderDetail = Boolean(
     usingLiveProviders
     && providerId
-    && !providerIdMatchesLocalMock
+    && !localMockProvider
     && !providerFromSource
     && liveProvidersQuery.isError
   );
@@ -128,7 +127,7 @@ export default function ServiceProfileScreen() {
   });
   const provider = liveProviderQuery.data
     ?? providerFromSource
-    ?? mockProvider
+    ?? localMockProvider
     ?? (!usingLiveProviders && !providerId ? serviceProviders[0] : undefined);
   const providerUsesLiveApi = Boolean(
     usingLiveProviders

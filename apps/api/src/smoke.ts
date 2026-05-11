@@ -264,6 +264,16 @@ async function main() {
     assert(message.messageId, "Send message response is missing messageId");
     messageId = message.messageId;
 
+    const recipientNotifications = await requestJson<{
+      data: { userId: string; type: string; entityType?: string; entityId?: string; body: string }[];
+    }>("/api/notifications?userId=u2");
+    const messageNotification = recipientNotifications.data.find((notification) => notification.body === "Smoke test message");
+    assert(messageNotification, "Recipient did not receive a message notification");
+    assert(messageNotification.userId === "u2", "Message notification was assigned to the wrong user");
+    assert(messageNotification.type === "connect", "Message notification did not use connect type");
+    assert(messageNotification.entityType === "profile", "Message notification did not point to a profile");
+    assert(messageNotification.entityId === login.user.id, "Message notification did not point to the sender profile");
+
     const missingNotificationStatus = await requestStatus("/api/notifications/read", {
       method: "POST",
       headers: authHeaders,
