@@ -258,7 +258,7 @@ export default function CreateServiceProfileScreen() {
           </View>
           <View style={styles.mediaCopy}>
             <Text style={[styles.mediaTitle, { color: colors.foreground }]}>Gallery and portfolio</Text>
-            <Text style={[styles.mediaText, { color: colors.mutedForeground }]}>Paste image URLs now. Native upload can be added when storage is connected.</Text>
+            <Text style={[styles.mediaText, { color: colors.mutedForeground }]}>Add portfolio image URLs for your logo, cover and gallery.</Text>
           </View>
           <Plus size={19} color={colors.primary} />
         </View>
