@@ -324,7 +324,7 @@ export default function ChatScreen() {
       }} />
 
       {showChatActions ? (
-        <View style={[styles.chatActionsMenu, { backgroundColor: colors.card, borderColor: colors.cardBorder }, platformShadow({ color: "#000000", offsetY: 6, radius: 12, opacity: 0.13, elevation: 8 })]}>
+        <View testID="chat-actions-menu" style={[styles.chatActionsMenu, { backgroundColor: colors.card, borderColor: colors.cardBorder }, platformShadow({ color: "#000000", offsetY: 6, radius: 12, opacity: 0.13, elevation: 8 })]}>
           <TouchableOpacity testID="chat-action-view-profile" style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
             setShowChatActions(false);
             if (resolvedUserId) {

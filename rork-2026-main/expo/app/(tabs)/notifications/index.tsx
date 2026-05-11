@@ -157,7 +157,14 @@ export default function NotificationsScreen() {
 
       <View style={styles.filterRow}>
         {FILTERS.map((filter) => (
-          <TouchableOpacity key={filter.value} style={[styles.filterChip, { backgroundColor: colors.card }, activeFilter === filter.value && { backgroundColor: colors.primary }]} onPress={() => setActiveFilter(filter.value)} activeOpacity={0.7}>
+          <TouchableOpacity
+            key={filter.value}
+            testID={`notifications-filter-${filter.value}`}
+            accessibilityLabel={`Show ${filter.label.toLowerCase()} notifications`}
+            style={[styles.filterChip, { backgroundColor: colors.card }, activeFilter === filter.value && { backgroundColor: colors.primary }]}
+            onPress={() => setActiveFilter(filter.value)}
+            activeOpacity={0.7}
+          >
             <Text style={[styles.filterText, { color: colors.mutedForeground }, activeFilter === filter.value && { color: colors.primaryButtonText }]}>{filter.label}</Text>
           </TouchableOpacity>
         ))}

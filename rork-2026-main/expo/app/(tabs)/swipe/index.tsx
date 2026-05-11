@@ -238,10 +238,10 @@ export default function SwipeScreen() {
         </View>
       </View>
       <View style={styles.headerRight}>
-        <TouchableOpacity style={[styles.premiumPill, { backgroundColor: colors.accent + "18" }]} activeOpacity={0.7} onPress={() => router.push("/premium")}>
+        <TouchableOpacity testID="swipe-premium-button" accessibilityLabel="Open premium" style={[styles.premiumPill, { backgroundColor: colors.accent + "18" }]} activeOpacity={0.7} onPress={() => router.push("/premium")}>
           <Crown size={12} color={colors.accent} /><Text style={[styles.premiumText, { color: colors.accent }]}>Premium</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.filterButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/swipe-filters")}>
+        <TouchableOpacity testID="swipe-filter-button" accessibilityLabel="Open swipe filters" style={[styles.filterButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/swipe-filters")}>
           <SlidersHorizontal size={17} color={colors.primary} />
         </TouchableOpacity>
       </View>
@@ -262,7 +262,7 @@ export default function SwipeScreen() {
             <View style={[styles.emptyIconWrap, { backgroundColor: colors.accent + "14" }]}><Heart size={36} color={colors.accent} /></View>
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No profiles match</Text>
             <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Try expanding your age, region, distance, or online filters</Text>
-            <TouchableOpacity style={[styles.adjustButton, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/swipe-filters")}>
+            <TouchableOpacity testID="swipe-empty-adjust-filters" accessibilityLabel="Adjust swipe filters" style={[styles.adjustButton, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/swipe-filters")}>
               <SlidersHorizontal size={16} color={colors.primaryButtonText} /><Text style={[styles.adjustButtonText, { color: colors.primaryButtonText }]}>Adjust Filters</Text>
             </TouchableOpacity>
           </View>

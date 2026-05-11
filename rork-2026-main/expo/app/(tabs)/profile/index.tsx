@@ -103,8 +103,8 @@ export default function ProfileScreen() {
         <ChevronDown size={15} color={colors.mutedForeground} />
       </View>
       <View style={styles.headerRight}>
-        <TouchableOpacity style={styles.headerBtn} accessibilityLabel="Create profile post" onPress={() => router.push("/create-post")} activeOpacity={0.7}><Plus size={22} color={colors.foreground} /></TouchableOpacity>
-        <TouchableOpacity style={styles.headerBtn} accessibilityLabel="Open profile settings" onPress={() => router.push("/profile/settings")} activeOpacity={0.7}><Menu size={22} color={colors.foreground} /></TouchableOpacity>
+        <TouchableOpacity testID="profile-create-post-button" style={styles.headerBtn} accessibilityLabel="Create profile post" onPress={() => router.push("/create-post")} activeOpacity={0.7}><Plus size={22} color={colors.foreground} /></TouchableOpacity>
+        <TouchableOpacity testID="profile-settings-button" style={styles.headerBtn} accessibilityLabel="Open profile settings" onPress={() => router.push("/profile/settings")} activeOpacity={0.7}><Menu size={22} color={colors.foreground} /></TouchableOpacity>
       </View>
     </>
   );
