@@ -97,6 +97,18 @@ function normalizeRole(role?: string | null) {
   return "member";
 }
 
+function sharedRoleToDbRole(role?: string | null): "MEMBER" | "ORGANIZATION" | "BUSINESS" | "ADMIN" {
+  const normalized = normalizeRole(role);
+  if (normalized === "organization") return "ORGANIZATION";
+  if (normalized === "business") return "BUSINESS";
+  if (normalized === "admin") return "ADMIN";
+  return "MEMBER";
+}
+
+function getSeedEmail(profileId: string) {
+  return profileId === "u1" ? "demo@hevra.app" : `${profileId}@demo.hevra.app`;
+}
+
 function getPreviewAdminUser(req: Request, authUser?: AuthUser | null): AuthUser | null {
   if (process.env.NODE_ENV === "production") {
     return null;
@@ -2190,6 +2202,62 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     const seedProfileConnectionsBeforeCleanup = await db.profileConnection.count({
       where: { OR: [{ actorId: "u1" }, { targetId: "u1" }] }
     });
+    const expectedSeedProfiles = initialProfiles.map((profile) => ({
+      id: profile.id,
+      email: getSeedEmail(profile.id),
+      displayName: profile.name,
+      role: sharedRoleToDbRole(profile.role),
+      bio: profile.bio,
+      avatarUrl: profile.avatar,
+      city: profile.city,
+      country: profile.country,
+      origin: profile.origin,
+      occupation: profile.occupation ?? null,
+      education: profile.education ?? null,
+      interests: profile.interests,
+      photos: profile.photos ?? [],
+      isVerified: Boolean(profile.verified)
+    }));
+    const seedProfilesBeforeCleanup = await db.user.findMany({
+      where: { id: { in: expectedSeedProfiles.map((profile) => profile.id) } },
+      select: {
+        id: true,
+        email: true,
+        displayName: true,
+        role: true,
+        profile: {
+          select: {
+            bio: true,
+            avatarUrl: true,
+            city: true,
+            country: true,
+            origin: true,
+            occupation: true,
+            education: true,
+            interests: true,
+            photos: true,
+            isVerified: true
+          }
+        }
+      }
+    });
+    const seedProfilesBeforeComparable = seedProfilesBeforeCleanup.map((user) => ({
+      id: user.id,
+      email: user.email,
+      displayName: user.displayName,
+      role: user.role,
+      bio: user.profile?.bio ?? null,
+      avatarUrl: user.profile?.avatarUrl ?? null,
+      city: user.profile?.city ?? null,
+      country: user.profile?.country ?? null,
+      origin: user.profile?.origin ?? null,
+      occupation: user.profile?.occupation ?? null,
+      education: user.profile?.education ?? null,
+      interests: user.profile?.interests ?? [],
+      photos: user.profile?.photos ?? [],
+      isVerified: Boolean(user.profile?.isVerified)
+    }));
+    const seedProfilesNeedReset = JSON.stringify(seedProfilesBeforeComparable.sort((left, right) => left.id.localeCompare(right.id))) !== JSON.stringify(expectedSeedProfiles.sort((left, right) => left.id.localeCompare(right.id)));
     const seedServiceIds = initialServices.map((service) => service.id);
     const seedServiceReviewsBeforeCleanup = await db.serviceReview.findMany({
       where: { serviceId: { in: seedServiceIds } },
@@ -2376,6 +2444,64 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       db.postLike.deleteMany({ where: { userId: "u1", postId: { in: seedPostIds } } }),
       db.profileFollow.deleteMany({ where: { OR: [{ followerId: "u1" }, { followingId: "u1" }] } }),
       db.profileConnection.deleteMany({ where: { OR: [{ actorId: "u1" }, { targetId: "u1" }] } }),
+      Promise.all(initialProfiles.map((profile) => db.user.upsert({
+        where: { id: profile.id },
+        update: {
+          email: getSeedEmail(profile.id),
+          passwordHash: hashPassword("password123"),
+          displayName: profile.name,
+          role: sharedRoleToDbRole(profile.role),
+          profile: {
+            upsert: {
+              create: {
+                bio: profile.bio,
+                avatarUrl: profile.avatar,
+                city: profile.city,
+                country: profile.country,
+                origin: profile.origin,
+                occupation: profile.occupation,
+                education: profile.education,
+                interests: profile.interests,
+                photos: profile.photos ?? [],
+                isVerified: Boolean(profile.verified)
+              },
+              update: {
+                bio: profile.bio,
+                avatarUrl: profile.avatar,
+                city: profile.city,
+                country: profile.country,
+                origin: profile.origin,
+                occupation: profile.occupation,
+                education: profile.education,
+                interests: profile.interests,
+                photos: profile.photos ?? [],
+                isVerified: Boolean(profile.verified)
+              }
+            }
+          }
+        },
+        create: {
+          id: profile.id,
+          email: getSeedEmail(profile.id),
+          passwordHash: hashPassword("password123"),
+          displayName: profile.name,
+          role: sharedRoleToDbRole(profile.role),
+          profile: {
+            create: {
+              bio: profile.bio,
+              avatarUrl: profile.avatar,
+              city: profile.city,
+              country: profile.country,
+              origin: profile.origin,
+              occupation: profile.occupation,
+              education: profile.education,
+              interests: profile.interests,
+              photos: profile.photos ?? [],
+              isVerified: Boolean(profile.verified)
+            }
+          }
+        }
+      }))),
       db.serviceReview.deleteMany({ where: { serviceId: { in: seedServiceIds } } }).then(async () => db.serviceReview.createMany({
         data: initialServiceReviews.map((review) => ({
           id: review.id,
@@ -2414,6 +2540,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       liveMessageResets: seedMessagesNeedReset ? 1 : 0,
       eventRsvpResets: seedEventAttendeesBeforeCleanup,
       postLikeResets: seedPostLikesBeforeCleanup,
+      profileResets: seedProfilesNeedReset ? 1 : 0,
       profileFollowResets: seedProfileFollowsBeforeCleanup,
       profileConnectionResets: seedProfileConnectionsBeforeCleanup,
       serviceReviewResets: seedServiceReviewsNeedReset ? 1 : 0
@@ -2524,6 +2651,27 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     const expectedSeedSavedItems = initialSavedItems.map((item) => ({ ...item }));
     const seedSavedItems = store.savedItems.filter((item) => item.userId === "u1");
     const savedItemsWereReset = JSON.stringify(sortedById(seedSavedItems.map(savedItemComparable))) !== JSON.stringify(sortedById(expectedSeedSavedItems.map(savedItemComparable)));
+    const profileComparable = (profile: ReturnType<typeof getDemoStore>["profiles"][number]) => ({
+      id: profile.id,
+      name: profile.name,
+      city: profile.city,
+      country: profile.country,
+      origin: profile.origin,
+      languages: profile.languages,
+      bio: profile.bio,
+      interests: profile.interests,
+      role: profile.role,
+      avatar: profile.avatar,
+      photos: profile.photos ?? [],
+      occupation: profile.occupation ?? null,
+      education: profile.education ?? null,
+      verified: Boolean(profile.verified),
+      profileVisibility: profile.profileVisibility ?? "everyone"
+    });
+    const seedProfileIdsSet = new Set(initialProfiles.map((profile) => profile.id));
+    const expectedSeedProfiles = initialProfiles.map((profile) => ({ ...profile }));
+    const seedProfiles = store.profiles.filter((profile) => seedProfileIdsSet.has(profile.id));
+    const profilesWereReset = JSON.stringify(sortedById(seedProfiles.map(profileComparable))) !== JSON.stringify(sortedById(expectedSeedProfiles.map(profileComparable)));
     const messageRequestComparable = (request: ReturnType<typeof getDemoStore>["messageRequests"][number]) => ({
       id: request.id,
       userId: request.userId,
@@ -2628,6 +2776,10 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     store.postComments = store.postComments.filter((comment) => !isTestText(comment.body));
     store.reports = store.reports.filter((report) => !isTestText(report.reason));
     store.profiles = store.profiles.filter((profile) => !isTestText(profile.name));
+    store.profiles = [
+      ...expectedSeedProfiles.map((profile) => ({ ...profile })),
+      ...store.profiles.filter((profile) => !seedProfileIdsSet.has(profile.id))
+    ];
     store.serviceReviews = store.serviceReviews.filter((review) => !isTestText(review.body) && !testServiceIds.has(review.serviceId));
     store.services = store.services.filter((service) => !testServiceIds.has(service.id));
     store.services = store.services.map((service) => {
@@ -2688,6 +2840,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       settingsResets: settingsWasReset ? 1 : 0,
       notificationResets: notificationsWereReset ? 1 : 0,
       savedItemResets: savedItemsWereReset ? 1 : 0,
+      profileResets: profilesWereReset ? 1 : 0,
       messageRequestResets: messageRequestsWereReset ? 1 : 0,
       requestMessageResets: requestMessagesWereReset ? 1 : 0,
       liveMessageResets: liveMessagesWereReset ? 1 : 0,
