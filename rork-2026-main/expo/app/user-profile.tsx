@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useEffect } from "react";
+import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import {
   View, Text, StyleSheet, TouchableOpacity, Dimensions, Animated, Platform,
 } from "react-native";
@@ -29,6 +29,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
 import { openChat } from "@/lib/routing/chat";
+import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 import { platformShadow } from "@/lib/ui/shadows";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -161,6 +162,10 @@ export default function UserProfileScreen() {
   const localProfile = profileLookupIds.map((id) => getUserById(id)).find(Boolean)
     ?? allProfiles.find((p) => profileLookupIds.includes(p.id));
   const profile = isLiveMode ? (liveProfileQuery.data ?? (!liveProfileQuery.isError ? localProfile : undefined)) : localProfile;
+  const profileShareTarget = useMemo(
+    () => profile ? getFirstShareTarget(currentUser, mockProfiles, [profile.id]) : null,
+    [currentUser, mockProfiles, profile]
+  );
 
   const preferencesQuery = useQuery({
     queryKey: queryKeys.settings.preferences(liveCurrentUserId),
@@ -242,10 +247,15 @@ export default function UserProfileScreen() {
       setShowProfileOptions(false);
       return;
     }
+    if (!profileShareTarget) {
+      setActionNotice("Find another match before sharing this profile");
+      setShowProfileOptions(false);
+      return;
+    }
 
     setShowProfileOptions(false);
-    openChat({ userId: profile.id, userName: profile.name, draftMessage: `Check out ${profile.name}'s profile.` });
-  }, [isBlocked, profile]);
+    openChat({ userId: profileShareTarget.id, userName: profileShareTarget.name, draftMessage: `Check out ${profile.name}'s profile.` });
+  }, [isBlocked, profile, profileShareTarget]);
 
   const handleDatingAction = useCallback(async (action: "pass" | "superlike" | "like") => {
     if (!canUseSwipeActions) {

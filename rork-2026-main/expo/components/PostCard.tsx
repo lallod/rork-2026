@@ -31,6 +31,7 @@ import { likeLivePost, toggleLiveSavedItem, type LiveFeedPost } from "@/lib/api/
 import { toLiveUserId } from "@/lib/api/userIds";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { openChat } from "@/lib/routing/chat";
+import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 import { platformShadow } from "@/lib/ui/shadows";
 
 interface PostCardProps {
@@ -65,9 +66,10 @@ const USE_NATIVE_DRIVER = Platform.OS !== "web";
 export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser } = useAppData();
+  const { currentUser, profiles } = useAppData();
   const queryClient = useQueryClient();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const shareTarget = getFirstShareTarget(currentUser, profiles, [post.userId]);
   const [liked, setLiked] = useState(post.liked);
   const [saved, setSaved] = useState(post.saved);
   const [likeCount, setLikeCount] = useState(post.likes);
@@ -178,12 +180,13 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
   }, [dataSourceMode, liveCurrentUserId, post.id, queryClient, saved]);
 
   const handleShare = useCallback(() => {
+    if (!shareTarget) return;
     openChat({
-      userId: post.userId,
-      userName: post.userName,
+      userId: shareTarget.id,
+      userName: shareTarget.name,
       draftMessage: `I wanted to share this post from ${post.userName}: ${post.content.slice(0, 80)}`,
     });
-  }, [post.content, post.userId, post.userName]);
+  }, [post.content, post.userName, shareTarget]);
 
   const openPostDetail = useCallback(() => {
     router.push({ pathname: "/post-detail", params: { postId: post.id } });
@@ -317,7 +320,7 @@ export default React.memo(function PostCard({ post, index = 0 }: PostCardProps) 
           <Text style={[styles.actionText, { color: colors.mutedForeground }]}>{commentCount}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.actionButton} activeOpacity={0.6} accessibilityLabel="Share post" testID={`share-${post.id}`} onPress={handleShare}>
+        <TouchableOpacity style={[styles.actionButton, !shareTarget && styles.disabledAction]} activeOpacity={0.6} accessibilityLabel="Share post" testID={`share-${post.id}`} disabled={!shareTarget} onPress={handleShare}>
           <Share2 size={20} color={colors.mutedForeground} />
           <Text style={[styles.actionText, { color: colors.mutedForeground }]}>{post.shares}</Text>
         </TouchableOpacity>
@@ -377,6 +380,7 @@ const styles = StyleSheet.create({
   divider: { height: StyleSheet.hairlineWidth, marginHorizontal: 14 },
   actions: { flexDirection: "row", justifyContent: "space-around", paddingVertical: 8, paddingHorizontal: 6 },
   actionButton: { flexDirection: "row", alignItems: "center", paddingVertical: 6, paddingHorizontal: 10, gap: 6 },
+  disabledAction: { opacity: 0.5 },
   actionText: { fontSize: 13, fontWeight: "500" as const },
   selectedReactionEmoji: { fontSize: 18 },
   reactionPopup: {
