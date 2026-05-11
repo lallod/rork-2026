@@ -19,6 +19,8 @@ import { useQuery } from "@tanstack/react-query";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import { mockMessageRequests } from "@/mocks/messageRequests";
+import { fetchLocalMessageRequests } from "@/lib/messages/localRequests";
 
 export default function MessagesScreen() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -33,13 +35,19 @@ export default function MessagesScreen() {
     queryFn: () => fetchLiveMessageRequests(liveCurrentUserId),
     enabled: dataSourceMode === "live",
   });
+  const localMessageRequestsQuery = useQuery({
+    queryKey: queryKeys.messages.localRequests,
+    queryFn: fetchLocalMessageRequests,
+    initialData: mockMessageRequests,
+    refetchOnMount: "always",
+  });
   const liveConversationsQuery = useQuery({
     queryKey: queryKeys.messages.conversations(liveCurrentUserId),
     queryFn: () => fetchLiveConversations(liveCurrentUserId),
     enabled: dataSourceMode === "live",
     staleTime: 10_000,
   });
-  const requestCount = dataSourceMode === "live" ? (messageRequestsQuery.data?.length ?? 0) : 2;
+  const requestCount = dataSourceMode === "live" ? (messageRequestsQuery.data?.length ?? 0) : localMessageRequestsQuery.data.length;
   const chatProfiles = useMemo(
     () => profiles.filter((profile) => !isSameLiveUserId(profile.id, currentUser.id)),
     [currentUser.id, profiles]

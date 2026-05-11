@@ -12,36 +12,24 @@ import { fetchLiveMessageRequests, updateLiveMessageRequest, type LiveMessageReq
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
-
-const initialRequests = [
-  {
-    id: "req-1",
-    requesterId: "3",
-    name: "Rezan Khalid",
-    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face",
-    message: "Hi, I saw your post about Newroz. Would love to connect.",
-    time: "18m ago",
-  },
-  {
-    id: "req-2",
-    requesterId: "5",
-    name: "Karwan Soran",
-    avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face",
-    message: "Your culture photos are beautiful. Can I ask where they were taken?",
-    time: "1h ago",
-  },
-];
+import { mockMessageRequests, type MockMessageRequest } from "@/mocks/messageRequests";
+import { fetchLocalMessageRequests, saveLocalMessageRequests } from "@/lib/messages/localRequests";
 
 export default function MessageRequestsScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser } = useAppData();
   const queryClient = useQueryClient();
-  const [requests, setRequests] = useState(initialRequests);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [pendingRequestId, setPendingRequestId] = useState<string | null>(null);
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const localRequestsQuery = useQuery({
+    queryKey: queryKeys.messages.localRequests,
+    queryFn: fetchLocalMessageRequests,
+    initialData: mockMessageRequests,
+    refetchOnMount: "always",
+  });
   const liveRequestsQuery = useQuery({
     queryKey: queryKeys.messages.requests(liveCurrentUserId),
     queryFn: () => fetchLiveMessageRequests(liveCurrentUserId),
@@ -63,8 +51,8 @@ export default function MessageRequestsScreen() {
       }));
     }
 
-    return requests;
-  }, [isLiveMode, liveRequestsQuery.data, requests]);
+    return localRequestsQuery.data;
+  }, [isLiveMode, liveRequestsQuery.data, localRequestsQuery.data]);
 
   const requestActionMutation = useMutation({
     mutationFn: ({ requestId, action }: { requestId: string; action: "accept" | "decline" }) => updateLiveMessageRequest(requestId, action, liveCurrentUserId),
@@ -93,7 +81,10 @@ export default function MessageRequestsScreen() {
       }
     }
 
-    setRequests((items) => items.filter((item) => item.id !== requestId));
+    const nextRequests = (queryClient.getQueryData<MockMessageRequest[]>(queryKeys.messages.localRequests) ?? localRequestsQuery.data ?? [])
+      .filter((item) => item.id !== requestId);
+    queryClient.setQueryData<MockMessageRequest[]>(queryKeys.messages.localRequests, nextRequests);
+    void saveLocalMessageRequests(nextRequests);
     return true;
   };
 
