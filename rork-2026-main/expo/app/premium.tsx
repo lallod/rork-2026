@@ -76,6 +76,8 @@ export default function PremiumScreen() {
     ? activeMembership.plan
     : null;
   const activePlan = isLiveMode ? activeLivePlan : previewPlan;
+  const activePlanName = activePlan === "gold" ? "Gold" : "Premium";
+  const selectedPlanName = selectedPlan === "gold" ? "Gold" : "Premium";
   const isBusy = checkoutMutation.isPending || restoreMutation.isPending;
   const subscribeLabel = isBusy
     ? "Working..."
@@ -86,6 +88,17 @@ export default function PremiumScreen() {
   const legalCopy = isLiveMode
     ? "Membership changes sync to the live API in this build. Connect App Store, Google Play or Stripe billing before production subscriptions can charge customers."
     : "Preview billing is local/API-only in this build. Connect App Store, Google Play or Stripe billing before production subscriptions can charge customers.";
+  const purchaseStateText = purchaseStatus === "error"
+    ? "Membership action failed. Check API connection."
+    : purchaseStatus === "restored"
+      ? `${activePlan ? activePlanName : selectedPlanName} purchase restored`
+      : activePlan
+        ? isLiveMode
+          ? `${activePlanName} membership synced`
+          : `${activePlanName} preview membership active`
+        : purchaseStatus === "active"
+          ? `${selectedPlanName} membership active`
+          : "Checkout ready";
 
   const PLANS: { id: Exclude<MembershipPlan, "free">; name: string; price: string; period: string; color: string; popular: boolean }[] = [
     { id: "premium", name: "Premium", price: "$14.99", period: "/month", color: colors.primary, popular: true },
@@ -193,17 +206,7 @@ export default function PremiumScreen() {
           <View style={[styles.purchaseStateCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             {purchaseStatus === "error" ? <X size={17} color={colors.destructive} /> : <Check size={17} color={colors.success} />}
             <Text style={[styles.purchaseStateText, { color: colors.foreground }]}>
-              {purchaseStatus === "error"
-                ? "Membership action failed. Check API connection."
-                : activePlan
-                  ? isLiveMode
-                    ? `${activePlan === "gold" ? "Gold" : "Premium"} membership synced`
-                    : `${activePlan === "gold" ? "Gold" : "Premium"} preview membership active`
-                  : purchaseStatus === "active"
-                    ? `${selectedPlan === "gold" ? "Gold" : "Premium"} membership active`
-                    : purchaseStatus === "restored"
-                      ? "Purchase restored"
-                      : "Checkout ready"}
+              {purchaseStateText}
             </Text>
           </View>
         )}

@@ -283,11 +283,11 @@ export const services: ServiceItem[] = [
 export const events: EventItem[] = [
   {
     id: "e1",
-    title: "Newroz Festival 2026",
+    title: "Newroz Festival 2027",
     description: "A full evening of music, dance, family activities, and Kurdish food stands.",
     city: "Oslo",
     country: "Norway",
-    dateLabel: "21 March",
+    dateLabel: "21 March 2027",
     dayLabel: "21",
     monthLabel: "MAR",
     attendees: 342,
@@ -300,9 +300,9 @@ export const events: EventItem[] = [
     description: "An evening for Kurdish founders, creatives, and professionals in Stockholm.",
     city: "Stockholm",
     country: "Sweden",
-    dateLabel: "05 April",
+    dateLabel: "05 June",
     dayLabel: "05",
-    monthLabel: "APR",
+    monthLabel: "JUN",
     attendees: 56,
     coverImage: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80",
     category: "Business"

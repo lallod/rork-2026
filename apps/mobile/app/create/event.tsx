@@ -20,7 +20,7 @@ export default function CreateEventScreen() {
             label="Event title"
             value={title}
             onChangeText={setTitle}
-            placeholder="Newroz Festival 2026"
+            placeholder="Newroz Festival 2027"
             textColor={colors.text}
             mutedColor={colors.muted}
             borderColor={colors.border}

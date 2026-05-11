@@ -76,7 +76,7 @@ export const mockNotifications: AppNotification[] = [
     userId: '2',
     userName: 'Lana Barwari',
     userAvatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face',
-    message: 'Kurdish Cultural Night is this weekend!',
+    message: 'Kurdish Film Night is coming up!',
     timeAgo: '6h ago',
     read: true,
     entityType: "event",
