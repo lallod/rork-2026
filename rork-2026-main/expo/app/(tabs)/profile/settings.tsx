@@ -68,6 +68,14 @@ const NOTIFICATION_PREF_KEYS: Record<string, keyof LiveUserPreference["notificat
   "Show Online Status": "Online status",
 };
 
+const DEFAULT_NOTIFICATION_PREFS: LiveUserPreference["notifications"] = {
+  Push: true,
+  Email: false,
+  Sounds: true,
+  "Read receipts": true,
+  "Online status": true,
+};
+
 export default function SettingsScreen() {
   const { colors, themeName, setTheme } = useTheme();
   const { role, dataSourceMode, isAdmin, isSuperAdmin, cycleAdminRole, setDataSourceMode, setRole } = useAppAccess();
@@ -83,11 +91,11 @@ export default function SettingsScreen() {
   const canEnableAdminPreview = process.env.NODE_ENV !== "production";
 
   const [toggles, setToggles] = useState<Record<string, boolean>>({
-    "Push Notifications": true,
-    "Email Notifications": false,
-    "Message Sounds": true,
-    "Show Online Status": true,
-    "Show Read Receipts": true,
+    "Push Notifications": DEFAULT_NOTIFICATION_PREFS.Push,
+    "Email Notifications": DEFAULT_NOTIFICATION_PREFS.Email,
+    "Message Sounds": DEFAULT_NOTIFICATION_PREFS.Sounds,
+    "Show Online Status": DEFAULT_NOTIFICATION_PREFS["Online status"],
+    "Show Read Receipts": DEFAULT_NOTIFICATION_PREFS["Read receipts"],
   });
   const [settingsNotice, setSettingsNotice] = useState<string | null>(null);
 
@@ -183,7 +191,30 @@ export default function SettingsScreen() {
       const prefKey = NOTIFICATION_PREF_KEYS[label];
       if (prefKey && isLiveMode) {
         preferencesMutation.mutate({ notifications: { [prefKey]: nextValue } });
-      } else {
+      } else if (prefKey) {
+        queryClient.setQueryData<LiveUserPreference | undefined>(queryKeys.settings.preferences(liveCurrentUserId), (previous) => ({
+          userId: liveCurrentUserId,
+          language: previous?.language ?? preferenceSummary?.language ?? "English",
+          city: previous?.city ?? preferenceSummary?.city ?? currentUser.location ?? "Oslo, Norway",
+          profileVisibility: previous?.profileVisibility ?? currentUser.profileVisibility,
+          ageRange: previous?.ageRange ?? preferenceSummary?.ageRange ?? "24-34",
+          distance: previous?.distance ?? preferenceSummary?.distance ?? "50 km",
+          genderPreference: previous?.genderPreference ?? preferenceSummary?.genderPreference ?? "Everyone",
+          intent: previous?.intent ?? preferenceSummary?.intent ?? "Serious",
+          region: previous?.region ?? preferenceSummary?.region,
+          verifiedOnly: previous?.verifiedOnly ?? preferenceSummary?.verifiedOnly,
+          onlineOnly: previous?.onlineOnly ?? preferenceSummary?.onlineOnly,
+          withPhotosOnly: previous?.withPhotosOnly ?? preferenceSummary?.withPhotosOnly,
+          hiddenProfileIds: previous?.hiddenProfileIds ?? preferenceSummary?.hiddenProfileIds ?? [],
+          blockedProfileIds: previous?.blockedProfileIds ?? preferenceSummary?.blockedProfileIds ?? [],
+          updatedAt: new Date().toISOString(),
+          notifications: {
+            ...DEFAULT_NOTIFICATION_PREFS,
+            ...(preferenceSummary?.notifications ?? {}),
+            ...(previous?.notifications ?? {}),
+            [prefKey]: nextValue,
+          },
+        }));
         setSettingsNotice("Setting saved locally");
       }
       return { ...prev, [label]: nextValue };

@@ -144,15 +144,15 @@ const detailContent: Record<string, DetailConfig> = {
 export default function SettingsDetailScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser } = useAppData();
+  const { currentUser, updateCurrentUserVisibility } = useAppData();
   const queryClient = useQueryClient();
   const params = useLocalSearchParams<{ section?: string | string[] }>();
   const sectionKey = firstParam(params.section) ?? "help";
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const [language, setLanguage] = useState("English");
-  const [city, setCity] = useState("Oslo, Norway");
-  const [visibility, setVisibility] = useState("Everyone");
+  const [city, setCity] = useState(currentUser.location ?? "Oslo, Norway");
+  const [visibility, setVisibility] = useState(visibilityFromApi(currentUser.profileVisibility));
   const [ageRange, setAgeRange] = useState("24-34");
   const [distance, setDistance] = useState("50 km");
   const [genderPreference, setGenderPreference] = useState("Everyone");
@@ -209,6 +209,7 @@ export default function SettingsDetailScreen() {
       queryClient.setQueryData<UserProfile | undefined>(queryKeys.profiles.currentUser, (previous) => previous
         ? { ...previous, profileVisibility: preferences.profileVisibility }
         : previous);
+      updateCurrentUserVisibility(preferences.profileVisibility);
       setSaveNotice("Saved to live settings");
     },
     onError: () => {
@@ -235,6 +236,10 @@ export default function SettingsDetailScreen() {
     if (isLiveMode) {
       preferencesMutation.mutate(updates);
       return;
+    }
+
+    if (updates.profileVisibility) {
+      updateCurrentUserVisibility(updates.profileVisibility);
     }
 
     const { notifications: notificationUpdates, ...restUpdates } = updates;
