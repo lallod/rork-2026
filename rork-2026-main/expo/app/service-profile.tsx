@@ -62,6 +62,20 @@ function formatServiceRating(rating: number, reviews: number) {
   return reviews > 0 ? `${formatRatingValue(rating)} (${reviews})` : "New";
 }
 
+function formatReviewCount(count: number) {
+  return `${count} ${count === 1 ? "review" : "reviews"}`;
+}
+
+function calculateDisplayedRating(baseRating: number, baseReviewCount: number, feedback: { rating: number }[]) {
+  const totalReviewCount = baseReviewCount + feedback.length;
+  if (totalReviewCount === 0) {
+    return 0;
+  }
+
+  const feedbackTotal = feedback.reduce((sum, review) => sum + review.rating, 0);
+  return ((baseRating * baseReviewCount) + feedbackTotal) / totalReviewCount;
+}
+
 export default function ServiceProfileScreen() {
   const params = useLocalSearchParams<{ providerId?: string | string[] }>();
   const providerId = firstParam(params.providerId);
@@ -270,7 +284,8 @@ export default function ServiceProfileScreen() {
   }
 
   const displayedReviewCount = provider.reviews + localFeedback.length;
-  const ratingLabel = formatServiceRating(provider.rating, displayedReviewCount);
+  const displayedRating = calculateDisplayedRating(provider.rating, provider.reviews, localFeedback);
+  const ratingLabel = formatServiceRating(displayedRating, displayedReviewCount);
   const hasReviews = displayedReviewCount > 0;
 
   return (
@@ -433,13 +448,13 @@ export default function ServiceProfileScreen() {
         <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <View style={styles.ratingSummary}>
             <View style={[styles.ratingScoreBox, { backgroundColor: colors.secondary }]}>
-              <Text style={[styles.ratingScore, { color: colors.foreground }]}>{hasReviews ? formatRatingValue(provider.rating) : "New"}</Text>
+              <Text style={[styles.ratingScore, { color: colors.foreground }]}>{hasReviews ? formatRatingValue(displayedRating) : "New"}</Text>
               <View style={styles.ratingStars}>
                 {[1, 2, 3, 4, 5].map((star) => (
-                  <Star key={star} size={12} color={hasReviews ? colors.warning : colors.mutedForeground} fill={hasReviews && star <= Math.round(provider.rating) ? colors.warning : "transparent"} />
+                  <Star key={star} size={12} color={hasReviews ? colors.warning : colors.mutedForeground} fill={hasReviews && star <= Math.round(displayedRating) ? colors.warning : "transparent"} />
                 ))}
               </View>
-              <Text style={[styles.ratingCount, { color: colors.mutedForeground }]}>{hasReviews ? `${displayedReviewCount} reviews` : "No reviews yet"}</Text>
+              <Text style={[styles.ratingCount, { color: colors.mutedForeground }]}>{hasReviews ? formatReviewCount(displayedReviewCount) : "No reviews yet"}</Text>
             </View>
             <View style={styles.ratingCopy}>
               <Text style={[styles.cardTitle, { color: colors.foreground }]}>Rating and feedback</Text>
