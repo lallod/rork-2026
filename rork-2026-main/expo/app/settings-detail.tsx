@@ -331,6 +331,22 @@ export default function SettingsDetailScreen() {
     );
   }
 
+  function renderNotificationToggle(label: string, preferenceKey: string) {
+    const value = notificationPrefs[preferenceKey] ?? false;
+    return (
+      <TouchableOpacity key={label} testID={`settings-detail-toggle-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} accessibilityLabel={`Toggle ${label}`} style={styles.toggleRow} activeOpacity={0.75} onPress={() => {
+        const nextValue = !value;
+        setNotificationPrefs((prefs) => ({ ...prefs, [preferenceKey]: nextValue }));
+        savePreference({ notifications: { [preferenceKey]: nextValue } });
+      }}>
+        <Text style={[styles.controlLabel, { color: colors.foreground }]}>{label}</Text>
+        <View style={[styles.toggleTrack, { backgroundColor: value ? colors.primary : colors.border }]}>
+          <View style={[styles.toggleThumb, value && styles.toggleThumbOn]} />
+        </View>
+      </TouchableOpacity>
+    );
+  }
+
   function renderEditableControls() {
     if (sectionKey === "language") {
       return renderOptionGroup("App language", ["English", "Kurdish", "Norwegian", "Arabic"], language, setLanguage, (next) => ({ language: next }));
@@ -357,18 +373,17 @@ export default function SettingsDetailScreen() {
     if (sectionKey === "notifications") {
       return (
         <View style={[styles.controlsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-          {Object.entries(notificationPrefs).map(([label, value]) => (
-            <TouchableOpacity key={label} testID={`settings-detail-toggle-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} accessibilityLabel={`Toggle ${label}`} style={styles.toggleRow} activeOpacity={0.75} onPress={() => {
-              const nextValue = !value;
-              setNotificationPrefs((prefs) => ({ ...prefs, [label]: nextValue }));
-              savePreference({ notifications: { [label]: nextValue } });
-            }}>
-              <Text style={[styles.controlLabel, { color: colors.foreground }]}>{label}</Text>
-              <View style={[styles.toggleTrack, { backgroundColor: value ? colors.primary : colors.border }]}>
-                <View style={[styles.toggleThumb, value && styles.toggleThumbOn]} />
-              </View>
-            </TouchableOpacity>
-          ))}
+          {renderNotificationToggle("Push Notifications", "Push")}
+          {renderNotificationToggle("Email Notifications", "Email")}
+          {renderNotificationToggle("Message Sounds", "Sounds")}
+        </View>
+      );
+    }
+    if (sectionKey === "display") {
+      return (
+        <View style={[styles.controlsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          {renderNotificationToggle("Show Online Status", "Online status")}
+          {renderNotificationToggle("Show Read Receipts", "Read receipts")}
         </View>
       );
     }

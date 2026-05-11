@@ -29,6 +29,10 @@ function formatAnswerTime(createdAt?: string) {
   return `${Math.floor(hours / 24)}d ago`;
 }
 
+function formatReplyCount(count: number) {
+  return `${count} ${count === 1 ? "reply" : "replies"}`;
+}
+
 function AnswerCard({ answer, authorName }: { answer: LiveAnswer; authorName: string }) {
   const { colors } = useTheme();
   return (
@@ -206,7 +210,7 @@ export default function QuestionDetailScreen() {
             <View style={styles.questionFooter}>
               <Text style={[styles.authorText, { color: colors.mutedForeground }]}>Asked by {authorName}</Text>
               <View style={styles.questionFooterActions}>
-                <Text style={[styles.replyCount, { color: colors.accent }]}>{Math.max(question.answersCount, answers.length)} replies</Text>
+                <Text style={[styles.replyCount, { color: colors.accent }]}>{formatReplyCount(Math.max(question.answersCount, answers.length))}</Text>
                 <TouchableOpacity testID="question-save" accessibilityLabel={isSaved ? "Remove saved question" : "Save question"} style={[styles.saveButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={toggleSaved}>
                   <Bookmark size={16} color={isSaved ? colors.gold : colors.primary} fill={isSaved ? colors.gold : "transparent"} />
                 </TouchableOpacity>

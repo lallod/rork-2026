@@ -19,6 +19,10 @@ import { openChat } from "@/lib/routing/chat";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 
+function formatSpotCount(count: number) {
+  return `${count} ${count === 1 ? "spot" : "spots"} left`;
+}
+
 export default function EventDetailScreen() {
   const params = useLocalSearchParams<{ eventId?: string | string[] }>();
   const eventId = firstParam(params.eventId);
@@ -162,7 +166,7 @@ export default function EventDetailScreen() {
               <Users size={18} color={colors.primary} />
               <View style={styles.infoTextWrap}>
                 <Text style={[styles.infoTitle, { color: colors.foreground }]}>{attendeeCount}/{event.maxAttendees} attending</Text>
-                <Text style={[styles.infoSubtitle, { color: colors.mutedForeground }]}>{Math.max(event.maxAttendees - attendeeCount, 0)} spots left</Text>
+                <Text style={[styles.infoSubtitle, { color: colors.mutedForeground }]}>{formatSpotCount(Math.max(event.maxAttendees - attendeeCount, 0))}</Text>
               </View>
             </View>
           </View>
