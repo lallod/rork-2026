@@ -54,6 +54,10 @@ function hasExactHashtag(tags: string[], queryValue: string) {
   return tags.some((tag) => normalize(tag) === normalizedTag);
 }
 
+function hasSearchTagMatch(tags: string[] | undefined, queryValue: string) {
+  return Array.isArray(tags) && hasExactHashtag(tags, queryValue);
+}
+
 function extractHashtags(text: string) {
   const seen = new Set<string>();
   return Array.from(text.matchAll(/#([\p{L}\p{N}_]+)/gu))
@@ -226,9 +230,18 @@ export default function SearchScreen() {
     const livePostResults = liveFeed.map(livePostToResult);
     const postResults = usingLiveData ? livePostResults : mockPostResults;
 
+    const services = servicesSource.map<ResultItem>((provider) => ({
+      id: `service-${provider.id}`,
+      type: "service",
+      title: provider.businessName,
+      subtitle: `${provider.category} - ${provider.location} - ${provider.rating} rating`,
+      image: provider.profileImage,
+      route: () => router.push({ pathname: "/service-profile", params: { providerId: provider.id } }),
+    }));
+
     if (isHashtagSearch) {
       if (!needle) return [];
-      return postResults.filter((item) => {
+      const hashtagPosts = postResults.filter((item) => {
         if (usingLiveData) {
           const livePost = liveFeed.find((candidate) => `post-${candidate.id}` === item.id);
           return livePost ? hasExactHashtag(extractHashtags(livePost.caption), searchQuery) : false;
@@ -241,6 +254,12 @@ export default function SearchScreen() {
 
         return false;
       });
+      const hashtagServices = services.filter((item) => {
+        const provider = servicesSource.find((candidate) => `service-${candidate.id}` === item.id);
+        return provider ? hasSearchTagMatch(provider.tags, searchQuery) : false;
+      });
+
+      return [...hashtagPosts, ...hashtagServices].slice(0, 24);
     }
 
     const people = peopleSource.map<ResultItem>((profile) => ({
@@ -250,15 +269,6 @@ export default function SearchScreen() {
       subtitle: `${profile.location} - ${profile.interests.slice(0, 2).join(", ")}`,
       image: profile.avatar,
       route: () => router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "search" } }),
-    }));
-
-    const services = servicesSource.map<ResultItem>((provider) => ({
-      id: `service-${provider.id}`,
-      type: "service",
-      title: provider.businessName,
-      subtitle: `${provider.category} - ${provider.location} - ${provider.rating} rating`,
-      image: provider.profileImage,
-      route: () => router.push({ pathname: "/service-profile", params: { providerId: provider.id } }),
     }));
 
     const events = eventsSource.map<ResultItem>((event) => ({
