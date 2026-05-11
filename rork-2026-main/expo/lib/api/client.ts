@@ -5,6 +5,11 @@ const API_TIMEOUT_MS = 12_000;
 const AUTH_TOKEN_STORAGE_KEY = "hevra.authToken";
 
 let inMemoryAuthToken: string | null = null;
+let inMemoryAccessRole: string | null = null;
+
+export function setApiAccessRole(role: string | null) {
+  inMemoryAccessRole = role;
+}
 
 export async function setApiAuthToken(token: string | null) {
   inMemoryAuthToken = token;
@@ -57,13 +62,21 @@ export async function requestJson<T>(endpoint: string, options: ApiRequestOption
 
   try {
     const authToken = await getApiAuthToken();
+    const previewRole = process.env.NODE_ENV !== "production" ? inMemoryAccessRole?.toLowerCase() : null;
+    const headers = new Headers({ "Content-Type": "application/json" });
+    if (authToken) {
+      headers.set("Authorization", `Bearer ${authToken}`);
+    }
+    if (previewRole === "admin" || previewRole === "super_admin") {
+      headers.set("X-Hevra-Preview-Role", previewRole);
+    }
+    new Headers(options.headers).forEach((value, key) => {
+      headers.set(key, value);
+    });
+
     const response = await fetch(url, {
       ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
-        ...options.headers,
-      },
+      headers,
       signal: controller.signal,
     });
 

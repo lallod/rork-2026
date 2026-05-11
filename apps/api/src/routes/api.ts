@@ -1,5 +1,5 @@
 import { Request, Response, Router } from "express";
-import { createToken, getRequestUser, hashPassword, requireAuth, verifyPassword } from "../lib/auth.js";
+import { createToken, getRequestUser, hashPassword, requireAuth, verifyPassword, type AuthUser } from "../lib/auth.js";
 import { getDemoStore, getDemoStoreFilePath, mutateDemoStore, resetDemoStore, saveDemoStore } from "../lib/demo-store.js";
 import { isDatabaseConfigured } from "../lib/env.js";
 import { initialEvents, initialFeedPosts, initialMemberships, initialMessageRequests, initialNotifications, initialQuestions, initialSavedItems, initialServiceReviews, initialServices } from "../lib/mock-data.js";
@@ -97,8 +97,30 @@ function normalizeRole(role?: string | null) {
   return "member";
 }
 
+function getPreviewAdminUser(req: Request, authUser?: AuthUser | null): AuthUser | null {
+  if (process.env.NODE_ENV === "production") {
+    return null;
+  }
+
+  const previewRole = String(req.header("x-hevra-preview-role") ?? "").toLowerCase();
+  if (previewRole !== "admin" && previewRole !== "super_admin") {
+    return null;
+  }
+
+  return {
+    userId: authUser?.userId ?? "preview-admin",
+    email: authUser?.email ?? "preview-admin@hevra.local",
+    role: "ADMIN"
+  };
+}
+
 function requireAdminRequest(req: Request, res: Response) {
   const authUser = getRequestUser(req);
+  const previewAdminUser = getPreviewAdminUser(req, authUser);
+  if (previewAdminUser) {
+    return previewAdminUser;
+  }
+
   if (!authUser) {
     res.status(401).json({ message: "Authentication required" });
     return null;
@@ -1894,6 +1916,8 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     "Profile Scan",
     "Scan User",
     "Codex Auth",
+    "Contract",
+    "Debug",
     "Playwright",
     "feedback QA",
     "backend normalization check",
@@ -1916,6 +1940,8 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
           { email: { contains: "playwright-edit-" } },
           { email: { contains: "share-auth-" } },
           { email: { contains: "codex-auth-" } },
+          { email: { contains: "contract-" } },
+          { email: { contains: "debug-" } },
           { email: { contains: "api-profile-exclude-" } },
           { email: { contains: "qa-onboarding-" } },
           { email: { contains: "automated-qa-" } },

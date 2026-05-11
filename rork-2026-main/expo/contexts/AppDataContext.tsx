@@ -21,8 +21,9 @@ interface AppDataState {
 }
 
 export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() => {
-  const { dataSourceMode, setRole } = useAppAccess();
+  const { dataSourceMode, role, setRole } = useAppAccess();
   const usingLiveData = dataSourceMode === "live";
+  const hasPreviewAdminRole = process.env.NODE_ENV !== "production" && (role === "admin" || role === "super_admin");
   const [currentUserOverride, setCurrentUserOverride] = useState<UserProfile | null>(null);
 
   const liveProfilesQuery = useQuery({
@@ -54,14 +55,20 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
     }
 
     if (liveCurrentUserQuery.data) {
-      setRole(liveCurrentUserQuery.data.role === "admin" ? "admin" : "member");
+      const liveRole = liveCurrentUserQuery.data.role === "admin" ? "admin" : "member";
+      if (liveRole === "member" && hasPreviewAdminRole) {
+        return;
+      }
+      if (role !== liveRole) {
+        setRole(liveRole);
+      }
       return;
     }
 
-    if (!liveCurrentUserQuery.isLoading) {
+    if (!liveCurrentUserQuery.isLoading && !hasPreviewAdminRole) {
       setRole("member");
     }
-  }, [liveCurrentUserQuery.data, liveCurrentUserQuery.isLoading, setRole, usingLiveData]);
+  }, [hasPreviewAdminRole, liveCurrentUserQuery.data, liveCurrentUserQuery.isLoading, role, setRole, usingLiveData]);
 
   const currentUser = currentUserOverride ?? liveOrMockCurrentUser;
   const allProfiles = useMemo(() => [currentUser, ...profiles], [currentUser, profiles]);

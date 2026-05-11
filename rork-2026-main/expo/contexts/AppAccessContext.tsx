@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import createContextHook from '@nkzw/create-context-hook';
 import { AppRole, DataSourceMode, ROLE_DEFINITIONS } from '@/constants/access-control';
+import { setApiAccessRole } from '@/lib/api/client';
 
 const ACCESS_STATE_STORAGE_KEY = 'hevra_access_state';
 const CAN_PERSIST_PREVIEW_ACCESS = process.env.NODE_ENV !== 'production';
@@ -64,6 +65,10 @@ export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(
       isMounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    setApiAccessRole(role);
+  }, [role]);
 
   useEffect(() => {
     if (!CAN_PERSIST_PREVIEW_ACCESS || !hasLoadedStoredAccess) {
