@@ -252,6 +252,9 @@ export default function CreateServiceProfileScreen() {
               );
             })}
           </View>
+          <Text style={[styles.billingNote, { color: colors.mutedForeground }]}>
+            Preview billing only: listings are created without charging in this build. Connect Stripe or app-store billing before paid listing periods go live.
+          </Text>
         </View>
 
         <View style={[styles.mediaPanel, { backgroundColor: colors.secondary }]}>
@@ -276,7 +279,7 @@ export default function CreateServiceProfileScreen() {
       <View style={[styles.footer, { backgroundColor: colors.background, borderTopColor: colors.border }]}>
         <TouchableOpacity testID="create-service-submit" style={[styles.footerButton, { backgroundColor: isSaving ? colors.border : colors.primary }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving}>
           <Sparkles size={17} color={colors.primaryButtonText} />
-          <Text style={[styles.footerButtonText, { color: colors.primaryButtonText }]}>{isSaving ? "Saving..." : "Create service listing"}</Text>
+          <Text style={[styles.footerButtonText, { color: colors.primaryButtonText }]}>{isSaving ? "Saving..." : "Create preview listing"}</Text>
           <ChevronRight size={17} color={colors.primaryButtonText} />
         </TouchableOpacity>
       </View>
@@ -348,6 +351,7 @@ const styles = StyleSheet.create({
   periodTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   periodLabel: { fontSize: 13, fontWeight: "900" as const },
   periodPrice: { fontSize: 18, fontWeight: "900" as const, marginTop: 7 },
+  billingNote: { fontSize: 11, lineHeight: 16, fontWeight: "700" as const, marginTop: 10 },
   mediaPanel: { flexDirection: "row", alignItems: "center", gap: 11, borderRadius: 18, padding: 14 },
   mediaIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   mediaCopy: { flex: 1 },
