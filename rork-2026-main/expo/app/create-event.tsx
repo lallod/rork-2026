@@ -34,15 +34,20 @@ export default function CreateEventScreen() {
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
-  const [title, setTitle] = useState("Kurdish Culture Meetup");
-  const [description, setDescription] = useState("A warm community evening with conversation, music and space to meet new people.");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
   const [city, setCity] = useState(currentUser.location?.split(",")[0] || "Oslo");
-  const [date, setDate] = useState("June 14, 2026");
-  const [time, setTime] = useState("7:00 PM");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
   const [coverImageUrl, setCoverImageUrl] = useState(SAMPLE_COVER);
   const [category, setCategory] = useState("Cultural");
   const [isSaving, setIsSaving] = useState(false);
   const startsAt = useMemo(() => buildStartsAt(date, time), [date, time]);
+  const canPublish = Boolean(title.trim() && description.trim() && city.trim() && startsAt);
+  const previewDate = date.trim() || "Date";
+  const previewTime = time.trim() || "Time";
+  const previewCity = city.trim() || "City";
+  const footerContentColor = canPublish && !isSaving ? colors.primaryButtonText : colors.mutedForeground;
 
   const handleSave = async () => {
     if (!title.trim() || !description.trim() || !city.trim()) {
@@ -129,7 +134,7 @@ export default function CreateEventScreen() {
               </View>
               <View style={styles.previewCopy}>
                 <Text style={[styles.previewTitle, { color: colors.foreground }]} numberOfLines={1}>{title || "Event title"}</Text>
-                <Text style={[styles.previewMeta, { color: colors.mutedForeground }]} numberOfLines={1}>{date} / {time} / {city}</Text>
+                <Text style={[styles.previewMeta, { color: colors.mutedForeground }]} numberOfLines={1}>{previewDate} / {previewTime} / {previewCity}</Text>
               </View>
               <View style={[styles.pricePill, { backgroundColor: colors.success + "18" }]}>
                 <Ticket size={12} color={colors.success} />
@@ -173,10 +178,10 @@ export default function CreateEventScreen() {
       </KeyboardAvoidingView>
 
       <View style={[styles.footer, { backgroundColor: colors.background, borderTopColor: colors.border }]}>
-        <TouchableOpacity testID="create-event-submit" style={[styles.footerButton, { backgroundColor: isSaving ? colors.border : colors.primary }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving}>
-          <Calendar size={17} color={colors.primaryButtonText} />
-          <Text style={[styles.footerButtonText, { color: colors.primaryButtonText }]}>{isSaving ? "Publishing..." : "Publish Event"}</Text>
-          <ChevronRight size={17} color={colors.primaryButtonText} />
+        <TouchableOpacity testID="create-event-submit" accessibilityState={{ disabled: isSaving || !canPublish }} style={[styles.footerButton, { backgroundColor: canPublish && !isSaving ? colors.primary : colors.border }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving}>
+          <Calendar size={17} color={footerContentColor} />
+          <Text style={[styles.footerButtonText, { color: footerContentColor }]}>{isSaving ? "Publishing..." : "Publish Event"}</Text>
+          <ChevronRight size={17} color={footerContentColor} />
         </TouchableOpacity>
       </View>
       <AppBottomNav active="feed" />

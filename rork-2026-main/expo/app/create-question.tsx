@@ -23,12 +23,14 @@ export default function CreateQuestionScreen() {
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
-  const [title, setTitle] = useState("What is a good Kurdish date idea in Oslo?");
-  const [body, setBody] = useState("Looking for something warm, low-pressure and good for a first meeting.");
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
   const [city, setCity] = useState(currentUser.location?.split(",")[0] || "Oslo");
   const [category, setCategory] = useState("Dating");
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const canPublish = title.trim().length >= 4 && body.trim().length >= 10 && Boolean(city.trim());
+  const footerContentColor = canPublish && !isSaving ? colors.primaryButtonText : colors.mutedForeground;
 
   const handleSave = async () => {
     if (title.trim().length < 4 || body.trim().length < 10 || !city.trim()) {
@@ -149,10 +151,10 @@ export default function CreateQuestionScreen() {
       </KeyboardAvoidingView>
 
       <View style={[styles.footer, { backgroundColor: colors.background, borderTopColor: colors.border }]}>
-        <TouchableOpacity testID="create-question-submit" style={[styles.footerButton, { backgroundColor: isSaving ? colors.border : colors.primary }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving}>
-          <HelpCircle size={17} color={colors.primaryButtonText} />
-          <Text style={[styles.footerButtonText, { color: colors.primaryButtonText }]}>{isSaving ? "Publishing..." : "Publish Question"}</Text>
-          <ChevronRight size={17} color={colors.primaryButtonText} />
+        <TouchableOpacity testID="create-question-submit" accessibilityState={{ disabled: isSaving || !canPublish }} style={[styles.footerButton, { backgroundColor: canPublish && !isSaving ? colors.primary : colors.border }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving}>
+          <HelpCircle size={17} color={footerContentColor} />
+          <Text style={[styles.footerButtonText, { color: footerContentColor }]}>{isSaving ? "Publishing..." : "Publish Question"}</Text>
+          <ChevronRight size={17} color={footerContentColor} />
         </TouchableOpacity>
       </View>
       <AppBottomNav active="feed" />
