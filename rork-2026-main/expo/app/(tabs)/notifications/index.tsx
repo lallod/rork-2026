@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import {
   View, Text, StyleSheet, SectionList, TouchableOpacity, RefreshControl, Platform,
 } from "react-native";
@@ -17,6 +17,7 @@ import { fetchLiveNotifications, markLiveNotificationsRead } from "@/lib/api/not
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
+import { fetchLocalNotifications, markLocalNotificationsRead } from "@/lib/notifications/localNotifications";
 
 type FilterType = "all" | "unread" | "matches" | "social";
 const FILTERS: { label: string; value: FilterType }[] = [
@@ -41,7 +42,6 @@ function sectionNotifications(notifications: AppNotification[]) {
 
 export default function NotificationsScreen() {
   const [activeFilter, setActiveFilter] = useState<FilterType>("all");
-  const [localNotifications, setLocalNotifications] = useState(mockNotifications);
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
@@ -54,7 +54,16 @@ export default function NotificationsScreen() {
     queryFn: () => fetchLiveNotifications(liveCurrentUserId),
     enabled: isLiveMode,
   });
-  const notifications = isLiveMode ? (liveNotificationsQuery.data ?? []) : localNotifications;
+  const localNotificationsQuery = useQuery({
+    queryKey: queryKeys.notifications.local,
+    queryFn: fetchLocalNotifications,
+    initialData: mockNotifications,
+    refetchOnMount: "always",
+  });
+  const notifications = useMemo(
+    () => isLiveMode ? (liveNotificationsQuery.data ?? []) : localNotificationsQuery.data,
+    [isLiveMode, liveNotificationsQuery.data, localNotificationsQuery.data]
+  );
 
   const markReadMutation = useMutation({
     mutationFn: (notificationId?: string) => markLiveNotificationsRead(notificationId, liveCurrentUserId),
@@ -78,21 +87,25 @@ export default function NotificationsScreen() {
       return;
     }
 
-    setLocalNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-  }, [isLiveMode, markReadMutation]);
+    void markLocalNotificationsRead(notifications).then((nextNotifications) => {
+      queryClient.setQueryData(queryKeys.notifications.local, nextNotifications);
+    });
+  }, [isLiveMode, markReadMutation, notifications, queryClient]);
   const handleRefresh = useCallback(() => {
     if (isLiveMode) {
       void liveNotificationsQuery.refetch();
       return;
     }
 
-    setLocalNotifications((prev) => [...prev]);
-  }, [isLiveMode, liveNotificationsQuery]);
+    void localNotificationsQuery.refetch();
+  }, [isLiveMode, liveNotificationsQuery, localNotificationsQuery]);
   const handleNotificationPress = useCallback((notification: AppNotification) => {
     if (isLiveMode) {
       markReadMutation.mutate(notification.id);
     } else {
-      setLocalNotifications((prev) => prev.map((item) => item.id === notification.id ? { ...item, read: true } : item));
+      void markLocalNotificationsRead(notifications, notification.id).then((nextNotifications) => {
+        queryClient.setQueryData(queryKeys.notifications.local, nextNotifications);
+      });
     }
     if (notification.type === "match" || notification.type === "superlike") {
       openChat({ userId: notification.userId, userName: notification.userName });
@@ -119,7 +132,7 @@ export default function NotificationsScreen() {
       return;
     }
     router.push({ pathname: "/user-profile", params: { userId: notification.userId, source: "notification" } });
-  }, [isLiveMode, markReadMutation]);
+  }, [isLiveMode, markReadMutation, notifications, queryClient]);
 
   const headerContent = (
     <>

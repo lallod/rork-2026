@@ -2,8 +2,19 @@ import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from "react-native";
 import { BlurView } from "expo-blur";
 import { router } from "expo-router";
+import { useQuery } from "@tanstack/react-query";
 import { Bell, Heart, Home, MessageCircle, User } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { useAppData } from "@/contexts/AppDataContext";
+import { fetchLiveMessageRequests } from "@/lib/api/social";
+import { fetchLiveNotifications } from "@/lib/api/notifications";
+import { queryKeys } from "@/lib/api/queryKeys";
+import { toLiveUserId } from "@/lib/api/userIds";
+import { fetchLocalMessageRequests } from "@/lib/messages/localRequests";
+import { mockMessageRequests } from "@/mocks/messageRequests";
+import { fetchLocalNotifications } from "@/lib/notifications/localNotifications";
+import { mockNotifications } from "@/mocks/notifications";
 
 type NavKey = "feed" | "dating" | "chat" | "alerts" | "profile";
 
@@ -17,10 +28,43 @@ const NAV_ITEMS: { key: NavKey; label: string; route: string; icon: typeof Home;
 
 export default function AppBottomNav({ active = "feed" }: { active?: NavKey }) {
   const { colors } = useTheme();
+  const { dataSourceMode } = useAppAccess();
+  const { currentUser } = useAppData();
+  const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const liveMessageRequestsQuery = useQuery({
+    queryKey: queryKeys.messages.requests(liveCurrentUserId),
+    queryFn: () => fetchLiveMessageRequests(liveCurrentUserId),
+    enabled: isLiveMode,
+    staleTime: 15_000,
+  });
+  const localMessageRequestsQuery = useQuery({
+    queryKey: queryKeys.messages.localRequests,
+    queryFn: fetchLocalMessageRequests,
+    initialData: mockMessageRequests,
+    refetchOnMount: "always",
+  });
+  const liveNotificationsQuery = useQuery({
+    queryKey: queryKeys.notifications.live(liveCurrentUserId),
+    queryFn: () => fetchLiveNotifications(liveCurrentUserId),
+    enabled: isLiveMode,
+    staleTime: 15_000,
+  });
+  const localNotificationsQuery = useQuery({
+    queryKey: queryKeys.notifications.local,
+    queryFn: fetchLocalNotifications,
+    initialData: mockNotifications,
+    refetchOnMount: "always",
+  });
+  const chatUnreadCount = isLiveMode ? (liveMessageRequestsQuery.data?.length ?? 0) : localMessageRequestsQuery.data.length;
+  const alertsUnreadCount = isLiveMode
+    ? (liveNotificationsQuery.data?.filter((notification) => !notification.read).length ?? 0)
+    : localNotificationsQuery.data.filter((notification) => !notification.read).length;
   const content = (
     <View style={styles.navRow}>
       {NAV_ITEMS.map((item) => {
         const focused = active === item.key;
+        const unreadCount = item.key === "chat" ? chatUnreadCount : item.key === "alerts" ? alertsUnreadCount : 0;
         const Icon = item.icon;
         return (
           <TouchableOpacity
@@ -35,7 +79,7 @@ export default function AppBottomNav({ active = "feed" }: { active?: NavKey }) {
             <View style={styles.iconWrap}>
               {focused && <View style={[styles.activeGlow, { backgroundColor: colors.accent + "12" }]} />}
               <Icon size={22} color={focused ? colors.primary : colors.tabInactive} strokeWidth={focused ? 2.3 : 1.7} />
-              {item.hasDot && <View style={[styles.unreadDot, { backgroundColor: colors.accent }]} />}
+              {item.hasDot && unreadCount > 0 && <View testID={`bottom-nav-${item.key}-unread-dot`} style={[styles.unreadDot, { backgroundColor: colors.accent }]} />}
             </View>
             <Text style={[styles.navLabel, { color: focused ? colors.primary : colors.tabInactive }]}>{item.label}</Text>
           </TouchableOpacity>
