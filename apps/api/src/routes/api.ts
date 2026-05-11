@@ -172,8 +172,18 @@ function normalizeNotifications(value: unknown): Record<string, boolean> {
   const next = { ...defaultUserNotifications };
   Object.entries(value as Record<string, unknown>).forEach(([key, enabled]) => {
     next[key] = Boolean(enabled);
-    });
+  });
   return next;
+}
+
+function normalizeNotificationUpdates(value: unknown): Partial<Record<string, boolean>> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return {};
+  }
+
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>).map(([key, enabled]) => [key, Boolean(enabled)])
+  );
 }
 
 function dbSettingsToPreference(settings: {
@@ -3355,7 +3365,7 @@ apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => 
       const existing = await db.userSettings.findUnique({ where: { userId } });
       const existingNotifications = normalizeNotifications(existing?.notifications);
       const nextNotifications = req.body?.notifications && typeof req.body.notifications === "object"
-        ? { ...existingNotifications, ...normalizeNotifications(req.body.notifications) }
+        ? { ...existingNotifications, ...normalizeNotificationUpdates(req.body.notifications) }
         : existingNotifications;
       const hiddenProfileIds: string[] | undefined = Array.isArray(req.body?.hiddenProfileIds)
         ? Array.from(new Set(req.body.hiddenProfileIds.filter((id: unknown): id is string => typeof id === "string")))
