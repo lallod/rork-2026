@@ -18,6 +18,7 @@ import {
   hasConfiguredApi,
   fetchEventFromApi,
   fetchEventsFromApi,
+  fetchFeedFromApi,
   fetchFeedPostFromApi,
   fetchHomeFromApi,
   fetchNotificationsFromApi,
@@ -57,7 +58,12 @@ export async function fetchHome() {
 
 export async function fetchFeed() {
   await delay(120);
-  return feedPosts;
+  const { city, country } = getCurrentFilters();
+  try {
+    return sortFeedForDemo(await fetchFeedFromApi(city, country), city, country);
+  } catch {
+    return sortFeedForDemo(feedPosts, city, country);
+  }
 }
 
 export async function fetchQuestions() {

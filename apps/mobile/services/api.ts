@@ -1,7 +1,7 @@
 import { currentUser, homePayload } from "@/constants/mock-data";
 import { getAuthToken } from "@/services/auth-token";
 import { useAppStore } from "@/store/app-store";
-import type { CommunityAnswer, CommunityQuestion, EventItem, FeedPost, HomePayload, PersonCard, PostComment, ResolvedAppNotification, ResolvedSavedEntry, ServiceItem } from "@/types";
+import type { AppLanguage, CommunityAnswer, CommunityQuestion, EventItem, FeedPost, HomePayload, InterestTag, PersonCard, PostComment, QuestionCategory, ResolvedAppNotification, ResolvedSavedEntry, ServiceItem, UserKind, UserProfile } from "@/types";
 
 type ApiEnvelope<T> = {
   data: T;
@@ -29,6 +29,172 @@ export function getApiBaseUrl() {
 
 function normalizeProfileApiId(profileId: string) {
   return profileId.replace(/^api-person-/, "");
+}
+
+const SUPPORTED_LANGUAGES: AppLanguage[] = ["kurmanji", "sorani", "english", "norwegian", "swedish"];
+
+function toSlug(value: string) {
+  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
+}
+
+function normalizeLanguage(value: unknown): AppLanguage {
+  const normalized = String(value ?? "english").trim().toLowerCase();
+  return SUPPORTED_LANGUAGES.includes(normalized as AppLanguage) ? normalized as AppLanguage : "english";
+}
+
+function normalizeLanguages(value: unknown): AppLanguage[] {
+  if (!Array.isArray(value)) {
+    return currentUser.languages;
+  }
+
+  const languages = value.map(normalizeLanguage).filter((language, index, all) => all.indexOf(language) === index);
+  return languages.length ? languages : currentUser.languages;
+}
+
+function normalizeInterest(value: unknown): InterestTag {
+  if (value && typeof value === "object" && "label" in value) {
+    const label = String((value as { label?: unknown }).label ?? "Community");
+    return { id: String((value as { id?: unknown }).id ?? toSlug(label)), label };
+  }
+
+  const label = String(value ?? "Community");
+  return { id: toSlug(label), label };
+}
+
+function normalizeKind(value: unknown): UserKind {
+  if (value === "business" || value === "organization") {
+    return value;
+  }
+
+  return "member";
+}
+
+function normalizeUserProfile(profile: unknown, fallback: UserProfile = currentUser): UserProfile {
+  const source = (profile && typeof profile === "object" ? profile : {}) as Record<string, unknown>;
+  const city = String(source.city ?? fallback.city);
+  const country = String(source.country ?? fallback.country);
+  const name = String(source.name ?? source.displayName ?? fallback.name);
+
+  return {
+    id: String(source.id ?? fallback.id),
+    name,
+    age: typeof source.age === "number" ? source.age : fallback.age,
+    city,
+    country,
+    origin: String(source.origin ?? source.region ?? fallback.origin),
+    bio: String(source.bio ?? fallback.bio),
+    avatar: String(source.avatar ?? source.avatarUrl ?? fallback.avatar),
+    languages: normalizeLanguages(source.languages),
+    interests: Array.isArray(source.interests) ? source.interests.map(normalizeInterest) : fallback.interests,
+    kind: normalizeKind(source.kind ?? source.role),
+    verified: Boolean(source.verified ?? fallback.verified)
+  };
+}
+
+function normalizeQuestionCategory(value: unknown): QuestionCategory {
+  if (value && typeof value === "object" && "label" in value) {
+    const label = String((value as { label?: unknown }).label ?? "Community");
+    return { id: String((value as { id?: unknown }).id ?? toSlug(label)), label };
+  }
+
+  const label = String(value ?? "Community");
+  return { id: toSlug(label), label };
+}
+
+function formatCreatedAtLabel(value: unknown) {
+  const timestamp = new Date(String(value ?? ""));
+  if (Number.isNaN(timestamp.getTime())) {
+    return "Recently";
+  }
+
+  const ageMs = Date.now() - timestamp.getTime();
+  const ageHours = Math.max(0, Math.floor(ageMs / (1000 * 60 * 60)));
+  if (ageHours < 1) return "Just now";
+  if (ageHours < 24) return `${ageHours}h ago`;
+  const ageDays = Math.floor(ageHours / 24);
+  if (ageDays < 7) return `${ageDays}d ago`;
+  return timestamp.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+}
+
+function getEventDateParts(dateLabel: string) {
+  const [day, month] = dateLabel.split(" ");
+  return {
+    dayLabel: day || "--",
+    monthLabel: (month || "NOW").slice(0, 3).toUpperCase()
+  };
+}
+
+function formatEventDateLabel(startsAt: unknown) {
+  const date = new Date(String(startsAt ?? ""));
+  if (Number.isNaN(date.getTime())) {
+    return "Date pending";
+  }
+
+  return date.toLocaleDateString("en-GB", { day: "2-digit", month: "long" });
+}
+
+function normalizeQuestion(question: unknown): CommunityQuestion {
+  const source = (question && typeof question === "object" ? question : {}) as Record<string, unknown>;
+  return {
+    id: String(source.id ?? `question-${Date.now()}`),
+    author: normalizeUserProfile(source.author, currentUser),
+    title: String(source.title ?? "Community question"),
+    body: String(source.body ?? ""),
+    category: normalizeQuestionCategory(source.category),
+    city: String(source.city ?? currentUser.city),
+    country: String(source.country ?? currentUser.country),
+    createdAtLabel: String(source.createdAtLabel ?? formatCreatedAtLabel(source.createdAt)),
+    answersCount: Number(source.answersCount ?? 0),
+    isAnonymous: Boolean(source.isAnonymous),
+    featured: Boolean(source.featured)
+  };
+}
+
+function normalizeService(service: unknown): ServiceItem {
+  const source = (service && typeof service === "object" ? service : {}) as Record<string, unknown>;
+  return {
+    id: String(source.id ?? `service-${Date.now()}`),
+    name: String(source.name ?? "Service"),
+    description: String(source.description ?? ""),
+    category: String(source.category ?? "Community"),
+    city: String(source.city ?? currentUser.city),
+    country: String(source.country ?? currentUser.country),
+    rating: Number(source.rating ?? 0),
+    reviews: Number(source.reviews ?? 0),
+    verified: Boolean(source.verified)
+  };
+}
+
+function normalizeEvent(event: unknown): EventItem {
+  const source = (event && typeof event === "object" ? event : {}) as Record<string, unknown>;
+  const dateLabel = String(source.dateLabel ?? formatEventDateLabel(source.startsAt));
+  return {
+    id: String(source.id ?? `event-${Date.now()}`),
+    title: String(source.title ?? "Event"),
+    description: String(source.description ?? ""),
+    city: String(source.city ?? currentUser.city),
+    country: String(source.country ?? currentUser.country),
+    dateLabel,
+    attendees: Number(source.attendees ?? 0),
+    coverImage: String(source.coverImage ?? source.coverImageUrl ?? ""),
+    category: String(source.category ?? "Community"),
+    ...getEventDateParts(dateLabel)
+  };
+}
+
+function normalizeFeedPost(post: unknown): FeedPost {
+  const source = (post && typeof post === "object" ? post : {}) as Record<string, unknown>;
+  const rawType = String(source.type ?? "status");
+  return {
+    id: String(source.id ?? `post-${Date.now()}`),
+    author: normalizeUserProfile(source.author, currentUser),
+    media: typeof source.media === "string" ? source.media : typeof source.mediaUrl === "string" ? source.mediaUrl : undefined,
+    caption: String(source.caption ?? ""),
+    createdAt: String(source.createdAt ?? new Date().toISOString()),
+    likes: Number(source.likes ?? 0),
+    comments: Number(source.comments ?? 0),
+    type: rawType === "video" ? "video" : rawType === "image" ? "image" : "text"
+  };
 }
 
 export type DemoInspector = {
@@ -120,18 +286,22 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export async function fetchHomeFromApi(city: string, country: string): Promise<HomePayload> {
-  const data = await request<Pick<HomePayload, "nearYouQuestion" | "recommendedServices" | "upcomingEvents" | "communityFeed">>(
+  const data = await request<Record<string, unknown>>(
     `/api/home?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}`
   );
 
   return {
     ...homePayload,
-    ...data
+    nearYouQuestion: data.nearYouQuestion ? normalizeQuestion(data.nearYouQuestion) : homePayload.nearYouQuestion,
+    recommendedServices: Array.isArray(data.recommendedServices) ? data.recommendedServices.map(normalizeService) : homePayload.recommendedServices,
+    upcomingEvents: Array.isArray(data.upcomingEvents) ? data.upcomingEvents.map(normalizeEvent) : homePayload.upcomingEvents,
+    communityFeed: Array.isArray(data.communityFeed) ? data.communityFeed.map(normalizeFeedPost) : homePayload.communityFeed
   };
 }
 
 export async function fetchQuestionsFromApi(city: string, language: string): Promise<CommunityQuestion[]> {
-  return request<CommunityQuestion[]>(`/api/questions?city=${encodeURIComponent(city)}&language=${encodeURIComponent(language)}`);
+  const questions = await request<unknown[]>(`/api/questions?city=${encodeURIComponent(city)}&language=${encodeURIComponent(language)}`);
+  return questions.map(normalizeQuestion);
 }
 
 export async function fetchQuestionFromApi(questionId: string) {
@@ -139,7 +309,8 @@ export async function fetchQuestionFromApi(questionId: string) {
 }
 
 export async function fetchServicesFromApi(city: string): Promise<ServiceItem[]> {
-  return request<ServiceItem[]>(`/api/services?city=${encodeURIComponent(city)}`);
+  const services = await request<unknown[]>(`/api/services?city=${encodeURIComponent(city)}`);
+  return services.map(normalizeService);
 }
 
 export async function fetchServiceFromApi(serviceId: string) {
@@ -147,7 +318,8 @@ export async function fetchServiceFromApi(serviceId: string) {
 }
 
 export async function fetchEventsFromApi(city: string): Promise<EventItem[]> {
-  return request<EventItem[]>(`/api/events?city=${encodeURIComponent(city)}`);
+  const events = await request<unknown[]>(`/api/events?city=${encodeURIComponent(city)}`);
+  return events.map(normalizeEvent);
 }
 
 export async function fetchEventFromApi(eventId: string) {
@@ -158,13 +330,17 @@ export async function fetchPeopleFromApi(city: string, language: string): Promis
   const profiles = await request<any[]>(`/api/profiles/discover?city=${encodeURIComponent(city)}&language=${encodeURIComponent(language)}`);
   return profiles.map((profile, index) => ({
     id: `api-person-${profile.id}`,
-    profile: {
-      ...profile,
-      age: profile.age ?? 29
-    },
+    profile: normalizeUserProfile({ ...profile, age: profile.age ?? 29 }),
     distanceLabel: index === 0 ? `Nearby in ${profile.city}` : "Recently active",
     sharedReason: profile.languages?.includes(language) ? `Speaks ${language}` : "Shared community interests"
   }));
+}
+
+export async function fetchFeedFromApi(city: string, country: string): Promise<FeedPost[]> {
+  const feed = await request<unknown[]>("/api/feed");
+  void city;
+  void country;
+  return feed.map(normalizeFeedPost);
 }
 
 export async function fetchProfileFromApi(profileId: string) {
