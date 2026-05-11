@@ -4921,7 +4921,8 @@ apiRouter.get("/events/:id", async (req: Request, res: Response) => {
   });
 
   if (dbEvent) {
-    return res.json({ event: toRorkEvent(dbEvent) });
+    const event = toRorkEvent(dbEvent);
+    return res.json({ data: event, event });
   }
 
   const event = getDemoStore().events.find((item) => item.id === req.params.id);
@@ -4929,7 +4930,8 @@ apiRouter.get("/events/:id", async (req: Request, res: Response) => {
     return res.status(404).json({ message: "Event not found" });
   }
 
-  return res.json({ event: toRorkEvent(event) });
+  const payload = toRorkEvent(event);
+  return res.json({ data: payload, event: payload });
 });
 
 apiRouter.post("/events", async (req: Request, res: Response) => {

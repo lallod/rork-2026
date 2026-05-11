@@ -323,7 +323,8 @@ export async function fetchEventsFromApi(city: string): Promise<EventItem[]> {
 }
 
 export async function fetchEventFromApi(eventId: string) {
-  return request<any>(`/api/events/${encodeURIComponent(eventId)}`);
+  const response = await request<any>(`/api/events/${encodeURIComponent(eventId)}`);
+  return response?.event ?? response;
 }
 
 export async function fetchPeopleFromApi(city: string, language: string): Promise<PersonCard[]> {
