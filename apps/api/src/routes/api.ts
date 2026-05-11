@@ -1866,9 +1866,9 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
     type: "connect",
     entityType: sharedServiceId ? "service" : "profile",
     entityId: sharedServiceId ?? recipientId,
-    title: "Message sent",
+    title: "New message",
     body: messageText || "Shared a service",
-    userId: senderId
+    userId: recipientId
   });
   res.status(201).json({ messageId: message.id, data: message });
 });
@@ -3745,14 +3745,14 @@ apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
     return item;
   });
   const post = getDemoStore().feedPosts.find((item) => item.id === req.params.id);
-  if (post) {
+  if (post && post.authorId !== authorId) {
     createNotification({
       type: "comment",
       entityType: "post",
       entityId: post.id,
-      title: "Comment published",
+      title: "New comment",
       body: `${createdComment.body.slice(0, 72)}${createdComment.body.length > 72 ? "..." : ""}`,
-      userId: authorId
+      userId: post.authorId
     });
   }
 
@@ -3837,14 +3837,14 @@ apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
   if (!post) {
     return res.status(404).json({ message: "Post not found" });
   }
-  if (post && liked) {
+  if (post && liked && post.authorId !== userId) {
     createNotification({
       type: "like",
       entityType: "post",
       entityId: post.id,
       title: "Post liked",
       body: `${post.caption.slice(0, 72)}${post.caption.length > 72 ? "..." : ""}`,
-      userId
+      userId: post.authorId
     });
   }
 

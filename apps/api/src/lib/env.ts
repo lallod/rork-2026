@@ -62,7 +62,7 @@ export function getCorsOrigins() {
 }
 
 export function isDatabaseConfigured() {
-  return Boolean(env.databaseUrl);
+  return Boolean(env.databaseUrl.trim());
 }
 
 export function getJwtSecret() {
