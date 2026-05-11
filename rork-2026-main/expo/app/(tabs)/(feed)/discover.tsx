@@ -11,6 +11,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { serviceCategories, serviceProviders, ServiceCategoryId, ServiceProvider } from "@/mocks/services";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import AppBottomNav from "@/components/AppBottomNav";
 import { fetchLiveServiceProviders } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { openChat } from "@/lib/routing/chat";
@@ -69,7 +70,7 @@ function HeaderContent() {
             <Newspaper size={13} color={colors.mutedForeground} />
             <Text style={[styles.feedTabText, { color: colors.mutedForeground }]}>Feed</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.feedTabActive, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.replace("/discover")}>
+          <TouchableOpacity style={[styles.feedTabActive, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.replace("/(tabs)/(feed)/discover")}>
             <Sparkles size={13} color={colors.primaryButtonText} />
             <Text style={[styles.feedTabTextActive, { color: colors.primaryButtonText }]}>Services</Text>
           </TouchableOpacity>
@@ -176,7 +177,7 @@ function CategoryButton({ category, selected, onPress }: { category: typeof serv
   );
 }
 
-export default function DiscoverScreen() {
+export default function DiscoverScreen({ showBottomNav = false }: { showBottomNav?: boolean }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<ServiceCategoryId>("all");
   const [activeSubcategory, setActiveSubcategory] = useState<string | null>(null);
@@ -384,6 +385,7 @@ export default function DiscoverScreen() {
           </View>
         }
       />
+      {showBottomNav && <AppBottomNav active="feed" />}
     </View>
   );
 }

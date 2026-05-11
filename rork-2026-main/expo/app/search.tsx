@@ -54,6 +54,11 @@ function extractHashtags(text: string) {
   return Array.from(text.matchAll(/#([\p{L}\p{N}_]+)/gu)).map((match) => match[1]);
 }
 
+function stripHashtags(text: string) {
+  const cleanText = text.replace(/(^|\s)#[\p{L}\p{N}_]+/gu, " ").replace(/\s+/g, " ").trim();
+  return cleanText.length > 0 ? cleanText : text.trim();
+}
+
 function livePostToResult(post: LiveFeedPost): ResultItem {
   const authorName = post.author?.name ?? "Community post";
   const authorAvatar = post.author?.avatar;
@@ -61,12 +66,13 @@ function livePostToResult(post: LiveFeedPost): ResultItem {
   const location = [post.city, post.country].filter(Boolean).join(", ");
   const tagText = tags.length > 0 ? `${tags.map((tag) => `#${tag}`).join(" ")} - ` : "";
   const locationText = location ? `${location} - ` : "";
+  const caption = stripHashtags(post.caption);
 
   return {
     id: `post-${post.id}`,
     type: "post",
     title: authorName,
-    subtitle: `${tagText}${locationText}${post.caption.slice(0, 86)}${post.caption.length > 86 ? "..." : ""}`,
+    subtitle: `${tagText}${locationText}${caption.slice(0, 86)}${caption.length > 86 ? "..." : ""}`,
     image: authorAvatar ?? post.mediaUrl,
     route: () => router.push({ pathname: "/post-detail", params: { postId: post.id } }),
   };
