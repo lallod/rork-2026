@@ -17,6 +17,7 @@ import {
   Lock, Gem, Send, X, LucideIcon,
 } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
+import type { ThemeColors } from "@/constants/colors";
 import { UserProfile } from "@/mocks/users";
 import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
@@ -736,7 +737,7 @@ export default function UserProfileScreen() {
   );
 }
 
-function SectionCard({ title, icon: Icon, children, colors }: { title: string; icon: typeof Users; children: React.ReactNode; colors: any }) {
+function SectionCard({ title, icon: Icon, children, colors }: { title: string; icon: LucideIcon; children: React.ReactNode; colors: ThemeColors }) {
   return (
     <View style={[sectionStyles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
       <View style={sectionStyles.cardHeader}>
@@ -750,7 +751,7 @@ function SectionCard({ title, icon: Icon, children, colors }: { title: string; i
   );
 }
 
-function InfoRow({ label, value, icon: Icon, colors }: { label: string; value: string; icon: typeof Users; colors: any }) {
+function InfoRow({ label, value, icon: Icon, colors }: { label: string; value: string; icon: LucideIcon; colors: ThemeColors }) {
   return (
     <View style={sectionStyles.infoRow}>
       <Icon size={15} color={colors.mutedForeground} />
@@ -762,7 +763,7 @@ function InfoRow({ label, value, icon: Icon, colors }: { label: string; value: s
   );
 }
 
-function ChipRow({ items, colors, accentColor }: { items: string[]; colors: any; accentColor?: string }) {
+function ChipRow({ items, colors, accentColor }: { items: string[]; colors: ThemeColors; accentColor?: string }) {
   const chipColor = accentColor || colors.accent;
   return (
     <View style={sectionStyles.chipRow}>
@@ -775,7 +776,7 @@ function ChipRow({ items, colors, accentColor }: { items: string[]; colors: any;
   );
 }
 
-function renderAboutTab(profile: UserProfile, colors: any) {
+function renderAboutTab(profile: UserProfile, colors: ThemeColors) {
   return (
     <View style={sectionStyles.tabContent}>
       {profile.aboutMe && (
@@ -805,7 +806,7 @@ function renderAboutTab(profile: UserProfile, colors: any) {
   );
 }
 
-function renderCultureTab(profile: UserProfile, colors: any) {
+function renderCultureTab(profile: UserProfile, colors: ThemeColors) {
   const culture = profile.kurdishCulture;
   return (
     <View style={sectionStyles.tabContent}>
@@ -864,7 +865,7 @@ function renderCultureTab(profile: UserProfile, colors: any) {
   );
 }
 
-function renderDatingTab(profile: UserProfile, colors: any) {
+function renderDatingTab(profile: UserProfile, colors: ThemeColors) {
   const dating = profile.dating;
   return (
     <View style={sectionStyles.tabContent}>
@@ -920,7 +921,7 @@ function renderDatingTab(profile: UserProfile, colors: any) {
   );
 }
 
-function renderPhotosTab(userPhotos: string[], colors: any) {
+function renderPhotosTab(userPhotos: string[], colors: ThemeColors) {
   return (
     <View style={sectionStyles.photosContainer}>
       {userPhotos.length === 0 ? (

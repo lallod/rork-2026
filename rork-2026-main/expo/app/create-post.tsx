@@ -18,6 +18,7 @@ import type { Story } from "@/mocks/stories";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { showAppAlert } from "@/lib/ui/alerts";
 import { firstParam } from "@/lib/routing/params";
+import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 const SUGGESTED_TAGS = ["Kurdistan", "Newroz", "KurdishMusic", "Culture", "Erbil", "ChefLife", "Diaspora", "Art"];
 const VISIBILITY_OPTIONS = [
@@ -35,8 +36,6 @@ const MOODS = [
   { emoji: "\u2708\uFE0F", label: "Traveling" },
   { emoji: "\uD83C\uDF7D\uFE0F", label: "Foodie" },
 ];
-const WEB_TEXT_INPUT_STYLE = Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : undefined;
-
 export default function CreatePostScreen() {
   const params = useLocalSearchParams<{ mode?: string | string[] }>();
   const isStoryMode = firstParam(params.mode) === "story";
@@ -218,7 +217,7 @@ export default function CreatePostScreen() {
                 <Text style={[styles.storyModeText, { color: colors.mutedForeground }]}>Share a quick moment. Add text, media, or both; it opens in the story viewer after publishing.</Text>
               </View>
             )}
-            <TextInput testID="create-post-content" style={[styles.textInput, { color: colors.foreground }, WEB_TEXT_INPUT_STYLE]} placeholder={isStoryMode ? `Add a story note, ${currentUser.name.split(" ")[0]}...` : `What's on your mind, ${currentUser.name.split(" ")[0]}?`} placeholderTextColor={colors.mutedForeground} value={content} onChangeText={setContent} multiline maxLength={maxChars} textAlignVertical="top" autoFocus />
+            <TextInput testID="create-post-content" style={[styles.textInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} placeholder={isStoryMode ? `Add a story note, ${currentUser.name.split(" ")[0]}...` : `What's on your mind, ${currentUser.name.split(" ")[0]}?`} placeholderTextColor={colors.mutedForeground} value={content} onChangeText={setContent} multiline maxLength={maxChars} textAlignVertical="top" autoFocus />
             <View style={styles.charCountRow}>
               <View style={[styles.charBar, { backgroundColor: colors.border }]}>
                 <View style={[styles.charBarFill, { width: `${Math.min((charCount / maxChars) * 100, 100)}%`, backgroundColor: colors.primary }, charCount > maxChars * 0.9 && { backgroundColor: colors.warning }]} />
@@ -264,7 +263,7 @@ export default function CreatePostScreen() {
                 <TextInput
                   ref={mediaInputRef}
                   testID="create-post-media-url"
-                  style={[styles.addMediaInput, { color: colors.foreground }, WEB_TEXT_INPUT_STYLE]}
+                  style={[styles.addMediaInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
                   value={newMediaUrl}
                   onChangeText={setNewMediaUrl}
                   placeholder="https://..."

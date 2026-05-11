@@ -36,7 +36,7 @@ import {
 import { useAppStore } from "@/store/app-store";
 import { sortEventsForDemo, sortFeedForDemo, sortPeopleForDemo, sortQuestionsForDemo, sortServicesForDemo } from "@/lib/demo-relevance";
 import { resolveNotification, resolveSavedEntry } from "@/lib/entity-resolution";
-import type { CommunityAnswer, CommunityQuestion, EventItem, FeedPost, PersonCard, PostComment, ServiceItem } from "@/types";
+import type { CommunityAnswer, CommunityQuestion, EventItem, FeedPost, PersonCard, PostComment, SavedEntry, ServiceItem } from "@/types";
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -630,7 +630,7 @@ export async function toggleProfileConnectAction(profileId: string) {
   useAppStore.getState().toggleConnectProfile(profileId);
 }
 
-export async function saveEntityAction(entry: { userId: string; entityType: string; entityId: string }) {
+export async function saveEntityAction(entry: Omit<SavedEntry, "id" | "createdAt">) {
   await delay(80);
   try {
     await saveItemInApi(entry);
@@ -638,7 +638,7 @@ export async function saveEntityAction(entry: { userId: string; entityType: stri
     // Local-first fallback stays in the app store.
   }
 
-  useAppStore.getState().toggleSavedEntry(entry as any);
+  useAppStore.getState().toggleSavedEntry(entry);
 }
 
 export async function resetDemoData() {
