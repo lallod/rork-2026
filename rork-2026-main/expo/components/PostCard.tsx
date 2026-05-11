@@ -87,6 +87,7 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const shareTarget = getFirstShareTarget(currentUser, profiles, [post.userId]);
   const visibleHashtags = uniqueHashtags(post.hashtags);
+  const contentText = post.content.trim();
   const [liked, setLiked] = useState(post.liked);
   const [saved, setSaved] = useState(post.saved);
   const [likeCount, setLikeCount] = useState(post.likes);
@@ -201,9 +202,11 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
     openChat({
       userId: shareTarget.id,
       userName: shareTarget.name,
-      draftMessage: `I wanted to share this post from ${post.userName}: ${post.content.slice(0, 80)}`,
+      draftMessage: contentText
+        ? `I wanted to share this post from ${post.userName}: ${contentText.slice(0, 80)}`
+        : `I wanted to share this post from ${post.userName}.`,
     });
-  }, [post.content, post.userName, shareTarget]);
+  }, [contentText, post.userName, shareTarget]);
 
   const openPostDetail = useCallback(() => {
     router.push({ pathname: "/post-detail", params: { postId: post.id } });
@@ -263,9 +266,11 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
         </View>
       )}
 
-      <TouchableOpacity activeOpacity={0.82} accessibilityLabel="Open post detail" testID={`post-open-${post.id}`} onPress={openPostDetail}>
-        <Text style={[styles.content, { color: colors.foreground }]}>{post.content}</Text>
-      </TouchableOpacity>
+      {contentText.length > 0 && (
+        <TouchableOpacity activeOpacity={0.82} accessibilityLabel="Open post detail" testID={`post-open-${post.id}`} onPress={openPostDetail}>
+          <Text style={[styles.content, { color: colors.foreground }]}>{contentText}</Text>
+        </TouchableOpacity>
+      )}
 
       {visibleHashtags.length > 0 && (
         <View style={styles.hashtagRow}>

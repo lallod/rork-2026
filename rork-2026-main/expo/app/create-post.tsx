@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useRef } from "react";
 import {
   View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform,
 } from "react-native";
@@ -55,6 +55,7 @@ export default function CreatePostScreen() {
   const [mediaAttachments, setMediaAttachments] = useState<string[]>([]);
   const [newMediaUrl, setNewMediaUrl] = useState("");
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
+  const mediaInputRef = useRef<TextInput>(null);
 
   const toggleTag = useCallback((tag: string) => {
     setSelectedTags((prev) => prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag]);
@@ -84,6 +85,10 @@ export default function CreatePostScreen() {
     setNewMediaUrl("");
   }, [mediaAttachments, newMediaUrl]);
 
+  const focusMediaInput = useCallback(() => {
+    mediaInputRef.current?.focus();
+  }, []);
+
   const toggleLocation = useCallback(() => {
     setSelectedLocation((prev) => prev ? null : currentUser.location);
   }, [currentUser.location]);
@@ -97,8 +102,8 @@ export default function CreatePostScreen() {
   const handlePost = useCallback(async () => {
     const hasContent = content.trim().length > 0;
     const hasMedia = mediaAttachments.length > 0;
-    if (!hasContent && (!isStoryMode || !hasMedia)) {
-      showAppAlert(isStoryMode ? "Empty Story" : "Empty Post", isStoryMode ? "Add text or media before posting your story." : "Write something before posting.");
+    if (!hasContent && !hasMedia) {
+      showAppAlert(isStoryMode ? "Empty Story" : "Empty Post", isStoryMode ? "Add text or media before posting your story." : "Write something or add media before posting.");
       return;
     }
 
@@ -166,7 +171,7 @@ export default function CreatePostScreen() {
   const maxChars = 500;
   const VisIcon = VISIBILITY_OPTIONS[visibilityIdx].icon;
   const selectedMoodEmoji = MOODS.find((mood) => mood.label === selectedMood)?.emoji;
-  const canSubmit = isStoryMode ? Boolean(content.trim() || mediaAttachments.length > 0) : Boolean(content.trim());
+  const canSubmit = Boolean(content.trim() || mediaAttachments.length > 0);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -257,6 +262,7 @@ export default function CreatePostScreen() {
               <Text style={[styles.addMediaHint, { color: colors.mutedForeground }]}>Paste a public media URL and preview it before posting</Text>
               <View style={[styles.addMediaInputRow, { backgroundColor: colors.background, borderColor: colors.border }]}>
                 <TextInput
+                  ref={mediaInputRef}
                   testID="create-post-media-url"
                   style={[styles.addMediaInput, { color: colors.foreground }, WEB_TEXT_INPUT_STYLE]}
                   value={newMediaUrl}
@@ -309,7 +315,7 @@ export default function CreatePostScreen() {
 
         <View style={[styles.toolbar, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
           {[
-            { icon: ImagePlus, color: colors.accent, label: "Photo", onPress: addMedia },
+            { icon: ImagePlus, color: colors.accent, label: "Photo", onPress: focusMediaInput },
             { icon: MapPin, color: colors.success, label: selectedLocation ? "Remove" : "Location", onPress: toggleLocation },
             { icon: Smile, color: colors.warning, label: "Feeling", onPress: () => setShowMoods(true) },
             { icon: Users, color: colors.info, label: "Tag", onPress: () => setShowTagSuggestions(true) },

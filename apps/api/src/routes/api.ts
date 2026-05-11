@@ -138,7 +138,7 @@ function normalizeNotifications(value: unknown): Record<string, boolean> {
   const next = { ...defaultUserNotifications };
   Object.entries(value as Record<string, unknown>).forEach(([key, enabled]) => {
     next[key] = Boolean(enabled);
-  });
+    });
   return next;
 }
 
@@ -1678,8 +1678,8 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
   const location = typeof req.body?.location === "string" ? req.body.location.split(",").map((part: string) => part.trim()) : [];
   const requestedTags = Array.isArray(req.body?.tags) ? req.body.tags.filter((item: unknown) => typeof item === "string") as string[] : [];
   const content = trimmedString(req.body?.content);
-  if (!content) {
-    return res.status(400).json({ message: "Post content is required" });
+  if (!content && media.length === 0) {
+    return res.status(400).json({ message: "Post content or media is required" });
   }
 
   const contentTagKeys = new Set(Array.from(content.matchAll(/#([\p{L}\p{N}_]+)/gu)).map((match) => match[1].toLowerCase()));
@@ -1694,9 +1694,9 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
       }
       seenRequestedTags.add(key);
       return true;
-    });
+  });
   const tagSuffix = tags.length > 0 ? `\n\n${tags.map((tag) => `#${tag.replace(/^#/, "")}`).join(" ")}` : "";
-  const caption = `${content}${tagSuffix}`;
+  const caption = content ? `${content}${tagSuffix}` : tagSuffix.trim();
   const authUser = getRequestUser(req);
   const requestedUserId = trimmedString(req.body?.userId);
   if (!authUser && !requestedUserId) {
