@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Calendar, Hash, HelpCircle, MapPin, Search, Sparkles, User, X } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockPosts } from "@/mocks/posts";
-import { currentUser as mockCurrentUser, mockProfiles } from "@/mocks/users";
+import { mockProfiles } from "@/mocks/users";
 import { serviceProviders, type ServiceProvider } from "@/mocks/services";
 import { mockEvents, type Event } from "@/mocks/events";
 import { mockQuestions } from "@/mocks/questions";
@@ -193,7 +193,7 @@ export default function SearchScreen() {
     const liveProfiles = usingLiveData ? (liveProfilesQuery.data ?? []) : [];
     const peopleSource = usingLiveData
       ? [liveCurrentUser, ...liveProfiles].filter((profile): profile is NonNullable<typeof liveCurrentUser> => Boolean(profile))
-      : [mockCurrentUser, ...mockProfiles];
+      : [currentUser, ...mockProfiles];
     const servicesSource = usingLiveData ? (liveServicesQuery.data ?? []) : [...(localDraftServicesQuery.data ?? []), ...serviceProviders];
     const eventsSource = usingLiveData ? (liveEventsQuery.data ?? []) : [...(localDraftEventsQuery.data ?? []), ...mockEvents];
     const questionsSource = usingLiveData ? (liveQuestionsQuery.data ?? []) : [...(localDraftQuestionsQuery.data ?? []), ...mockQuestions];
@@ -275,6 +275,7 @@ export default function SearchScreen() {
     return scopedResults.filter((item) => normalize(`${item.title} ${item.subtitle}`).includes(needle)).slice(0, 24);
   }, [
     activeFilter,
+    currentUser,
     liveCurrentUserQuery.data,
     liveEventsQuery.data,
     liveFeedQuery.data,
