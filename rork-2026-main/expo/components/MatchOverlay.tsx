@@ -20,7 +20,6 @@ interface MatchOverlayProps {
 export default React.memo(function MatchOverlay({ visible, matchedUser, onClose, onMessage }: MatchOverlayProps) {
   const { colors } = useTheme();
   const { currentUser } = useAppData();
-  const scaleAnim = useRef(new Animated.Value(0)).current;
   const heartScale = useRef(new Animated.Value(0)).current;
   const avatar1Anim = useRef(new Animated.Value(-100)).current;
   const avatar2Anim = useRef(new Animated.Value(100)).current;
@@ -30,7 +29,6 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
 
   useEffect(() => {
     if (visible) {
-      scaleAnim.setValue(0);
       heartScale.setValue(0);
       avatar1Anim.setValue(-100);
       avatar2Anim.setValue(100);
@@ -48,7 +46,6 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
           Animated.spring(heartScale, { toValue: 1, speed: 6, bounciness: 10, useNativeDriver: USE_NATIVE_DRIVER }),
           Animated.timing(glowAnim, { toValue: 1, duration: 600, useNativeDriver: USE_NATIVE_DRIVER }),
         ]),
-        Animated.spring(scaleAnim, { toValue: 1, speed: 8, bounciness: 6, useNativeDriver: USE_NATIVE_DRIVER }),
       ]).start(() => {
         Animated.loop(
           Animated.sequence([
@@ -58,11 +55,12 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
         ).start();
       });
     }
-  }, [visible, scaleAnim, heartScale, avatar1Anim, avatar2Anim, fadeAnim, glowAnim, glowPulse]);
+  }, [visible, heartScale, avatar1Anim, avatar2Anim, fadeAnim, glowAnim, glowPulse]);
 
   if (!matchedUser) return null;
 
-  const overlayBg = colors.isDark ? "rgba(15,15,20,0.92)" : "rgba(47,29,46,0.92)";
+  const overlayBg = colors.isDark ? "#0F0F14" : "#2F1D2E";
+  const overlayMid = colors.isDark ? "#2C1833" : "#5D2365";
   const subtitleColor = colors.isDark ? "rgba(240,237,232,0.6)" : "rgba(255,255,255,0.6)";
   const avatarRingBg = colors.isDark ? "rgba(26,26,34,0.3)" : "rgba(0,0,0,0.2)";
   const closeBtnBg = colors.isDark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.1)";
@@ -71,9 +69,9 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
       <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
-        <LinearGradient colors={[overlayBg, colors.accent + "10", overlayBg]} style={styles.gradient} />
+        <LinearGradient colors={[overlayBg, overlayMid, overlayBg]} style={styles.gradient} />
 
-        <TouchableOpacity style={[styles.closeBtn, { backgroundColor: closeBtnBg }]} onPress={onClose} activeOpacity={0.7}>
+        <TouchableOpacity testID="match-overlay-close" style={[styles.closeBtn, { backgroundColor: closeBtnBg }]} onPress={onClose} activeOpacity={0.7}>
           <X size={22} color="#FFFFFF" />
         </TouchableOpacity>
 
@@ -98,20 +96,20 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
             </Animated.View>
           </View>
 
-          <Animated.View style={[styles.textSection, { transform: [{ scale: scaleAnim }], opacity: scaleAnim }]}>
+          <View style={styles.textSection}>
             <Animated.View style={[styles.accentGlow, { opacity: Animated.add(glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.04] }), glowPulse.interpolate({ inputRange: [0, 1], outputRange: [0, 0.03] })), backgroundColor: colors.accent }]} />
             <Text style={styles.matchTitle}>It{"'s"} a Match!</Text>
             <Text style={[styles.matchSubtitle, { color: subtitleColor }]}>You and {matchedUser.name.split(" ")[0]} liked each other</Text>
 
-            <TouchableOpacity style={[styles.messageBtn, { backgroundColor: colors.primary }]} onPress={onMessage} activeOpacity={0.7}>
+            <TouchableOpacity testID="match-overlay-message" style={[styles.messageBtn, { backgroundColor: colors.primary }]} onPress={onMessage} activeOpacity={0.7}>
               <MessageCircle size={18} color={colors.primaryButtonText} />
               <Text style={[styles.messageBtnText, { color: colors.primaryButtonText }]}>Send a Message</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.keepBtn} onPress={onClose} activeOpacity={0.7}>
+            <TouchableOpacity testID="match-overlay-keep-swiping" style={styles.keepBtn} onPress={onClose} activeOpacity={0.7}>
               <Text style={[styles.keepBtnText, { color: keepTextColor }]}>Keep Swiping</Text>
             </TouchableOpacity>
-          </Animated.View>
+          </View>
         </View>
       </Animated.View>
     </Modal>
