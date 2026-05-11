@@ -4,6 +4,7 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Bookmark, CheckCircle2, Flag, HelpCircle, MapPin, MessageCircle, Send } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
@@ -14,6 +15,7 @@ import { toLiveUserId } from "@/lib/api/userIds";
 import { fetchLiveSavedItems, toggleLiveSavedItem } from "@/lib/api/social";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import { mockQuestionAnswers, mockQuestions } from "@/mocks/questions";
 
 function formatAnswerTime(createdAt?: string) {
   if (!createdAt) return "Just now";
@@ -50,24 +52,26 @@ export default function QuestionDetailScreen() {
   const params = useLocalSearchParams<{ questionId?: string | string[] }>();
   const questionId = firstParam(params.questionId);
   const { colors } = useTheme();
+  const { dataSourceMode } = useAppAccess();
   const { currentUser, getUserById } = useAppData();
   const queryClient = useQueryClient();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const [answerText, setAnswerText] = useState("");
   const [localAnswers, setLocalAnswers] = useState<LiveAnswer[]>([]);
   const [localSaved, setLocalSaved] = useState<boolean | null>(null);
+  const usingLiveQuestion = dataSourceMode === "live";
 
   const questionQuery = useQuery({
     queryKey: queryKeys.questions.detail(questionId ?? "unknown"),
     queryFn: () => fetchLiveQuestion(questionId ?? ""),
-    enabled: Boolean(questionId),
+    enabled: usingLiveQuestion && Boolean(questionId),
     staleTime: 30_000,
     retry: 1,
   });
   const answersQuery = useQuery({
     queryKey: queryKeys.questions.answers(questionId ?? "unknown"),
     queryFn: () => fetchLiveQuestionAnswers(questionId ?? ""),
-    enabled: Boolean(questionId),
+    enabled: usingLiveQuestion && Boolean(questionId),
     staleTime: 10_000,
     retry: 1,
   });
@@ -86,16 +90,20 @@ export default function QuestionDetailScreen() {
     },
   });
 
-  const question = questionQuery.data;
+  const mockQuestion = questionId ? mockQuestions.find((item) => item.id === questionId) : undefined;
+  const question = usingLiveQuestion ? questionQuery.data : mockQuestion;
   const savedItemsQuery = useQuery({
     queryKey: queryKeys.saved.live(liveCurrentUserId),
     queryFn: () => fetchLiveSavedItems(liveCurrentUserId),
-    enabled: Boolean(question?.id),
+    enabled: usingLiveQuestion && Boolean(question?.id),
     staleTime: 10_000,
     retry: 1,
   });
   const authorName = question?.isAnonymous ? "Anonymous" : question?.author?.name ?? (question ? getUserById(question.authorId)?.name : undefined) ?? "Community member";
-  const answers = useMemo(() => [...localAnswers, ...(answersQuery.data ?? [])], [answersQuery.data, localAnswers]);
+  const answers = useMemo(() => {
+    const sourceAnswers = usingLiveQuestion ? (answersQuery.data ?? []) : (questionId ? mockQuestionAnswers[questionId] ?? [] : []);
+    return [...localAnswers, ...sourceAnswers];
+  }, [answersQuery.data, localAnswers, questionId, usingLiveQuestion]);
   const canSubmit = answerText.trim().length >= 4 && Boolean(questionId);
   const isSaved = localSaved ?? Boolean(question?.id && savedItemsQuery.data?.some((item) => item.entityType === "question" && item.entityId === question.id));
 
@@ -113,6 +121,9 @@ export default function QuestionDetailScreen() {
     };
     setLocalAnswers((items) => [optimisticAnswer, ...items]);
     setAnswerText("");
+    if (!usingLiveQuestion) {
+      return;
+    }
     try {
       await createAnswerMutation.mutateAsync(body);
       setLocalAnswers((items) => items.filter((item) => item.id !== optimisticAnswer.id));
@@ -125,6 +136,9 @@ export default function QuestionDetailScreen() {
     if (!question) return;
     const previousSaved = isSaved;
     setLocalSaved(!previousSaved);
+    if (!usingLiveQuestion) {
+      return;
+    }
     try {
       const syncedSaved = await toggleLiveSavedItem("question", question.id, liveCurrentUserId);
       setLocalSaved(syncedSaved);
@@ -141,8 +155,8 @@ export default function QuestionDetailScreen() {
         <View style={styles.missingState}>
           <AppBrandBadge />
           <HelpCircle size={38} color={colors.mutedForeground} />
-          <Text style={[styles.missingTitle, { color: colors.foreground }]}>{questionQuery.isLoading ? "Loading question..." : "Question not found"}</Text>
-          <Text style={[styles.missingText, { color: colors.mutedForeground }]}>{questionQuery.isError ? "Check that the API is running, then go back and try again." : "This question may have been removed."}</Text>
+          <Text style={[styles.missingTitle, { color: colors.foreground }]}>{usingLiveQuestion && questionQuery.isLoading ? "Loading question..." : "Question not found"}</Text>
+          <Text style={[styles.missingText, { color: colors.mutedForeground }]}>{usingLiveQuestion && questionQuery.isError ? "Check that the API is running, then go back and try again." : "This question may have been removed."}</Text>
           <TouchableOpacity accessibilityLabel="Back to questions" style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/questions")}>
             <Text style={[styles.missingButtonText, { color: colors.primaryButtonText }]}>Go Back</Text>
           </TouchableOpacity>
@@ -222,7 +236,7 @@ export default function QuestionDetailScreen() {
           {answers.length === 0 ? (
             <View style={[styles.emptyAnswers, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <MessageCircle size={26} color={colors.mutedForeground} />
-              <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{answersQuery.isLoading ? "Loading answers..." : "No answers yet"}</Text>
+              <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{usingLiveQuestion && answersQuery.isLoading ? "Loading answers..." : "No answers yet"}</Text>
               <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>Be the first to help this thread.</Text>
             </View>
           ) : null}

@@ -9,6 +9,7 @@ import { mockPosts } from "@/mocks/posts";
 import { currentUser, mockProfiles } from "@/mocks/users";
 import { serviceProviders } from "@/mocks/services";
 import { mockEvents } from "@/mocks/events";
+import { mockQuestions } from "@/mocks/questions";
 import AppBottomNav from "@/components/AppBottomNav";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { fetchLiveCurrentUser, fetchLiveProfiles } from "@/lib/api/profiles";
@@ -173,7 +174,7 @@ export default function SearchScreen() {
       : [currentUser, ...mockProfiles];
     const servicesSource = usingLiveData ? (liveServicesQuery.data ?? []) : serviceProviders;
     const eventsSource = usingLiveData ? (liveEventsQuery.data ?? []) : mockEvents;
-    const questionsSource = usingLiveData ? (liveQuestionsQuery.data ?? []) : [];
+    const questionsSource = usingLiveData ? (liveQuestionsQuery.data ?? []) : mockQuestions;
 
     const mockPostResults = mockPosts.map<ResultItem>((post) => ({
       id: `post-${post.id}`,

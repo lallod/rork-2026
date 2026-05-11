@@ -4,12 +4,14 @@ import { Stack, router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { HelpCircle, MapPin, MessageCircle, Plus, Search, Sparkles, X } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveQuestions, LiveQuestion } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import { mockQuestions } from "@/mocks/questions";
 
 const CATEGORY_FILTERS = ["All", "Community", "Dating", "Culture", "Services", "Events", "Life"];
 
@@ -58,18 +60,21 @@ function QuestionCard({ item }: { item: LiveQuestion }) {
 
 export default function QuestionsScreen() {
   const { colors } = useTheme();
+  const { dataSourceMode } = useAppAccess();
   const { currentUser } = useAppData();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const city = currentUser.location?.split(",")[0]?.trim();
+  const usingLiveQuestions = dataSourceMode === "live";
   const questionsQuery = useQuery({
     queryKey: queryKeys.questions.live,
     queryFn: () => fetchLiveQuestions(),
+    enabled: usingLiveQuestions,
     staleTime: 30_000,
     retry: 1,
   });
 
-  const questions = useMemo(() => questionsQuery.data ?? [], [questionsQuery.data]);
+  const questions = useMemo(() => usingLiveQuestions ? (questionsQuery.data ?? []) : mockQuestions, [questionsQuery.data, usingLiveQuestions]);
   const filteredQuestions = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
     return questions.filter((question) => {
@@ -156,8 +161,8 @@ export default function QuestionsScreen() {
         ListEmptyComponent={
           <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <HelpCircle size={32} color={colors.mutedForeground} />
-            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{questionsQuery.isLoading ? "Loading questions..." : questionsQuery.isError ? "Could not load questions" : "No questions found"}</Text>
-            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>{questionsQuery.isError ? "Check that the API is running, then try again." : "Try another filter or ask the first question."}</Text>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{usingLiveQuestions && questionsQuery.isLoading ? "Loading questions..." : usingLiveQuestions && questionsQuery.isError ? "Could not load questions" : "No questions found"}</Text>
+            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>{usingLiveQuestions && questionsQuery.isError ? "Check that the API is running, then try again." : "Try another filter or ask the first question."}</Text>
           </View>
         }
       />
