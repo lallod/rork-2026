@@ -6,16 +6,19 @@ export const queryKeys = {
   },
   services: {
     providers: ["service-providers", "live"] as const,
+    localDrafts: ["service-providers", "local-drafts"] as const,
     provider: (providerId: string) => ["service-provider", "live", providerId] as const,
     reviews: (providerId: string) => ["service-provider-reviews", "live", providerId] as const,
     categories: ["service-categories", "live"] as const,
   },
   events: {
     live: ["events", "live"] as const,
+    localDrafts: ["events", "local-drafts"] as const,
     detail: (eventId: string) => ["events", "live", eventId] as const,
   },
   questions: {
     live: ["questions", "live"] as const,
+    localDrafts: ["questions", "local-drafts"] as const,
     detail: (questionId: string) => ["questions", "live", questionId] as const,
     answers: (questionId: string) => ["question-answers", "live", questionId] as const,
   },

@@ -6,7 +6,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { ArrowLeft, BadgeCheck, Bookmark, Camera, Flag, HeartHandshake, MapPin, MessageCircle, Navigation, Send, Star, Store, ThumbsUp } from "lucide-react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
-import { serviceProviders } from "@/mocks/services";
+import { serviceProviders, type ServiceProvider } from "@/mocks/services";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { useAppAccess } from "@/contexts/AppAccessContext";
@@ -78,12 +78,18 @@ export default function ServiceProfileScreen() {
     staleTime: 30_000,
     retry: 1,
   });
+  const localDraftProvidersQuery = useQuery<ServiceProvider[]>({
+    queryKey: queryKeys.services.localDrafts,
+    queryFn: async () => [],
+    initialData: [],
+    staleTime: Infinity,
+  });
   const providerSource = useMemo(
-    () => usingLiveProviders ? (liveProvidersQuery.data ?? []) : serviceProviders,
-    [liveProvidersQuery.data, usingLiveProviders]
+    () => usingLiveProviders ? (liveProvidersQuery.data ?? []) : [...(localDraftProvidersQuery.data ?? []), ...serviceProviders],
+    [liveProvidersQuery.data, localDraftProvidersQuery.data, usingLiveProviders]
   );
   const providerFromSource = providerSource.find((item) => item.id === providerId);
-  const mockProvider = serviceProviders.find((item) => item.id === providerId);
+  const mockProvider = providerSource.find((item) => item.id === providerId);
   const shouldFetchLiveProviderDetail = Boolean(
     usingLiveProviders
     && providerId
@@ -108,8 +114,8 @@ export default function ServiceProfileScreen() {
     && (liveProviderQuery.data?.id === provider.id || providerFromSource?.id === provider.id)
   );
   const relatedProviders = useMemo(
-    () => provider ? (providerUsesLiveApi ? providerSource : serviceProviders).filter((item) => item.id !== provider.id && (item.businessName === provider.businessName || item.category === provider.category)).slice(0, 3) : [],
-    [provider, providerSource, providerUsesLiveApi]
+    () => provider ? providerSource.filter((item) => item.id !== provider.id && (item.businessName === provider.businessName || item.category === provider.category)).slice(0, 3) : [],
+    [provider, providerSource]
   );
   const [feedbackText, setFeedbackText] = useState("");
   const [feedbackRating, setFeedbackRating] = useState(5);

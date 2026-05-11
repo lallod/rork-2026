@@ -66,6 +66,12 @@ export default function QuestionsScreen() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const city = currentUser.location?.split(",")[0]?.trim();
   const usingLiveQuestions = dataSourceMode === "live";
+  const localDraftQuestionsQuery = useQuery<LiveQuestion[]>({
+    queryKey: queryKeys.questions.localDrafts,
+    queryFn: async () => [],
+    initialData: [],
+    staleTime: Infinity,
+  });
   const questionsQuery = useQuery({
     queryKey: queryKeys.questions.live,
     queryFn: () => fetchLiveQuestions(),
@@ -74,7 +80,10 @@ export default function QuestionsScreen() {
     retry: 1,
   });
 
-  const questions = useMemo(() => usingLiveQuestions ? (questionsQuery.data ?? []) : mockQuestions, [questionsQuery.data, usingLiveQuestions]);
+  const questions = useMemo(
+    () => usingLiveQuestions ? (questionsQuery.data ?? []) : [...(localDraftQuestionsQuery.data ?? []), ...mockQuestions],
+    [localDraftQuestionsQuery.data, questionsQuery.data, usingLiveQuestions],
+  );
   const filteredQuestions = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
     return questions.filter((question) => {

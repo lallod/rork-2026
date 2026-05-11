@@ -97,6 +97,12 @@ export default function EventsScreen() {
   const [events, setEvents] = useState<Event[]>(mockEvents);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const usingLiveEvents = dataSourceMode === "live";
+  const localDraftEventsQuery = useQuery<Event[]>({
+    queryKey: queryKeys.events.localDrafts,
+    queryFn: async () => [],
+    initialData: [],
+    staleTime: Infinity,
+  });
   const liveEventsQuery = useQuery({
     queryKey: queryKeys.events.live,
     queryFn: () => fetchLiveEvents(liveCurrentUserId),
@@ -106,8 +112,8 @@ export default function EventsScreen() {
   });
 
   useEffect(() => {
-    setEvents(usingLiveEvents ? (liveEventsQuery.data ?? []) : mockEvents);
-  }, [liveEventsQuery.data, usingLiveEvents]);
+    setEvents(usingLiveEvents ? (liveEventsQuery.data ?? []) : [...(localDraftEventsQuery.data ?? []), ...mockEvents]);
+  }, [liveEventsQuery.data, localDraftEventsQuery.data, usingLiveEvents]);
 
   const categoryFilters = useMemo(() => {
     const eventCategories = events.map((event) => event.category).filter((category) => category.trim().length > 0);

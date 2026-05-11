@@ -6,7 +6,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { ArrowLeft, BadgeCheck, Bookmark, Calendar, Check, Clock, Flag, MapPin, MessageCircle, Share2, Ticket, Users } from "lucide-react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
-import { mockEvents } from "@/mocks/events";
+import { mockEvents, type Event } from "@/mocks/events";
 import AppBottomNav from "@/components/AppBottomNav";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { fetchLiveEvent, rsvpLiveEvent } from "@/lib/api/events";
@@ -39,7 +39,17 @@ export default function EventDetailScreen() {
     staleTime: 30_000,
     retry: 1,
   });
-  const fallbackEvent = useMemo(() => eventId ? mockEvents.find((item) => item.id === eventId) : mockEvents[0], [eventId]);
+  const localDraftEventsQuery = useQuery<Event[]>({
+    queryKey: queryKeys.events.localDrafts,
+    queryFn: async () => [],
+    initialData: [],
+    staleTime: Infinity,
+  });
+  const fallbackEvent = useMemo(() => {
+    if (!eventId) return mockEvents[0];
+    return (localDraftEventsQuery.data ?? []).find((item) => item.id === eventId)
+      ?? mockEvents.find((item) => item.id === eventId);
+  }, [eventId, localDraftEventsQuery.data]);
   const event = liveEventQuery.data ?? (!usingLiveEvents ? fallbackEvent : undefined);
   const [localRsvp, setLocalRsvp] = useState<boolean | null>(null);
   const [rsvpNotice, setRsvpNotice] = useState<string | null>(null);

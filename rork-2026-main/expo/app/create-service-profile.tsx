@@ -5,12 +5,13 @@ import { Image } from "expo-image";
 import { ArrowLeft, BadgeCheck, Camera, Check, ChevronRight, MapPin, Plus, Sparkles, X } from "lucide-react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
-import { serviceCategories, ServiceCategoryId } from "@/mocks/services";
+import { serviceCategories, ServiceCategoryId, type ServiceProvider } from "@/mocks/services";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { createLiveServiceProfile } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { showAppAlert } from "@/lib/ui/alerts";
@@ -32,6 +33,7 @@ const SAMPLE_LOGO = "https://images.unsplash.com/photo-1494790108377-be9c29b2933
 export default function CreateServiceProfileScreen() {
   const { colors } = useTheme();
   const { currentUser } = useAppData();
+  const { dataSourceMode } = useAppAccess();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const queryClient = useQueryClient();
   const [businessName, setBusinessName] = useState("");
@@ -119,6 +121,36 @@ export default function CreateServiceProfileScreen() {
     };
 
     setIsSaving(true);
+    if (dataSourceMode !== "live") {
+      const provider: ServiceProvider = {
+        id: `local-service-${Date.now()}`,
+        ownerId: liveCurrentUserId,
+        businessName: payload.businessName,
+        category: payload.category,
+        subcategories: payload.subcategories,
+        location: payload.location,
+        bio: payload.bio,
+        profileImage: payload.profileImageUrl || SAMPLE_LOGO,
+        coverImage: payload.coverImageUrl || SAMPLE_COVER,
+        gallery: payload.galleryImageUrls.length > 0 ? payload.galleryImageUrls : [payload.coverImageUrl || SAMPLE_COVER],
+        servicesOffered: payload.servicesOffered,
+        reviewHighlights: [],
+        priceIndication: payload.priceIndication || payload.servicesOffered[0]?.price || "Contact provider",
+        rating: 0,
+        reviews: 0,
+        verified: currentUser.verified,
+        featured: false,
+        trending: false,
+        tags: payload.tags,
+        audience: selectedCategoryData?.audience ?? "all",
+      };
+      queryClient.setQueryData<ServiceProvider[]>(queryKeys.services.localDrafts, (previous = []) => [provider, ...previous]);
+      queryClient.setQueryData(queryKeys.services.provider(provider.id), provider);
+      setIsSaving(false);
+      router.replace({ pathname: "/service-profile", params: { providerId: provider.id } });
+      return;
+    }
+
     try {
       const provider = await createLiveServiceProfile(payload);
       queryClient.setQueryData(queryKeys.services.provider(provider.id), provider);

@@ -6,6 +6,7 @@ import { ArrowLeft, Calendar, Camera, Check, ChevronRight, Clock, MapPin, Sparkl
 import { useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { createLiveEvent } from "@/lib/api/events";
@@ -14,6 +15,7 @@ import { toLiveUserId } from "@/lib/api/userIds";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { showAppAlert } from "@/lib/ui/alerts";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import type { Event } from "@/mocks/events";
 
 const CATEGORIES = ["Cultural", "Film", "Food", "Music", "Art", "Community"];
 const SAMPLE_COVER = "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&h=540&fit=crop";
@@ -29,6 +31,7 @@ function buildStartsAt(dateValue: string, timeValue: string) {
 export default function CreateEventScreen() {
   const { colors } = useTheme();
   const { currentUser } = useAppData();
+  const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const [title, setTitle] = useState("Kurdish Culture Meetup");
@@ -52,6 +55,33 @@ export default function CreateEventScreen() {
     }
 
     setIsSaving(true);
+    if (dataSourceMode !== "live") {
+      const localEvent: Event = {
+        id: `local-event-${Date.now()}`,
+        title: title.trim(),
+        description: description.trim(),
+        cover: coverImageUrl.trim() || SAMPLE_COVER,
+        date: date.trim(),
+        time: time.trim(),
+        location: city.trim(),
+        city: city.trim(),
+        attendees: 1,
+        maxAttendees: 120,
+        organizerId: currentUser.id,
+        organizer: currentUser.name,
+        organizerAvatar: currentUser.avatar,
+        category,
+        isRsvp: true,
+        price: "Free",
+        status: "published",
+      };
+      queryClient.setQueryData<Event[]>(queryKeys.events.localDrafts, (previous = []) => [localEvent, ...previous]);
+      queryClient.setQueryData(queryKeys.events.detail(localEvent.id), localEvent);
+      setIsSaving(false);
+      router.replace({ pathname: "/event-detail", params: { eventId: localEvent.id } });
+      return;
+    }
+
     try {
       const event = await createLiveEvent({
         userId: liveCurrentUserId,

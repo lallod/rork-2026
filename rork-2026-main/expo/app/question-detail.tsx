@@ -8,7 +8,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
-import { createLiveQuestionAnswer, fetchLiveQuestion, fetchLiveQuestionAnswers, LiveAnswer } from "@/lib/api/questions";
+import { createLiveQuestionAnswer, fetchLiveQuestion, fetchLiveQuestionAnswers, LiveAnswer, type LiveQuestion } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { firstParam } from "@/lib/routing/params";
 import { toLiveUserId } from "@/lib/api/userIds";
@@ -75,6 +75,12 @@ export default function QuestionDetailScreen() {
     staleTime: 10_000,
     retry: 1,
   });
+  const localDraftQuestionsQuery = useQuery<LiveQuestion[]>({
+    queryKey: queryKeys.questions.localDrafts,
+    queryFn: async () => [],
+    initialData: [],
+    staleTime: Infinity,
+  });
   const createAnswerMutation = useMutation({
     mutationFn: (body: string) => createLiveQuestionAnswer(questionId ?? "", body, liveCurrentUserId),
     onSuccess: (createdAnswer) => {
@@ -90,7 +96,10 @@ export default function QuestionDetailScreen() {
     },
   });
 
-  const mockQuestion = questionId ? mockQuestions.find((item) => item.id === questionId) : undefined;
+  const mockQuestion = questionId
+    ? (localDraftQuestionsQuery.data ?? []).find((item) => item.id === questionId)
+      ?? mockQuestions.find((item) => item.id === questionId)
+    : undefined;
   const question = usingLiveQuestion ? questionQuery.data : mockQuestion;
   const savedItemsQuery = useQuery({
     queryKey: queryKeys.saved.live(liveCurrentUserId),

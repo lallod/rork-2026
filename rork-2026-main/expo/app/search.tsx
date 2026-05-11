@@ -7,8 +7,8 @@ import { Calendar, Hash, HelpCircle, MapPin, Search, Sparkles, User, X } from "l
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockPosts } from "@/mocks/posts";
 import { currentUser, mockProfiles } from "@/mocks/users";
-import { serviceProviders } from "@/mocks/services";
-import { mockEvents } from "@/mocks/events";
+import { serviceProviders, type ServiceProvider } from "@/mocks/services";
+import { mockEvents, type Event } from "@/mocks/events";
 import { mockQuestions } from "@/mocks/questions";
 import AppBottomNav from "@/components/AppBottomNav";
 import { useAppAccess } from "@/contexts/AppAccessContext";
@@ -16,7 +16,7 @@ import { fetchLiveCurrentUser, fetchLiveProfiles } from "@/lib/api/profiles";
 import { fetchLiveServiceProviders } from "@/lib/api/services";
 import { fetchLiveEvents } from "@/lib/api/events";
 import { fetchLiveFeedPosts, LiveFeedPost } from "@/lib/api/social";
-import { fetchLiveQuestions } from "@/lib/api/questions";
+import { fetchLiveQuestions, type LiveQuestion } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { firstParam } from "@/lib/routing/params";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
@@ -137,6 +137,12 @@ export default function SearchScreen() {
     staleTime: 30_000,
     retry: 1,
   });
+  const localDraftServicesQuery = useQuery<ServiceProvider[]>({
+    queryKey: queryKeys.services.localDrafts,
+    queryFn: async () => [],
+    initialData: [],
+    staleTime: Infinity,
+  });
 
   const liveEventsQuery = useQuery({
     queryKey: queryKeys.events.live,
@@ -145,6 +151,12 @@ export default function SearchScreen() {
     staleTime: 30_000,
     retry: 1,
   });
+  const localDraftEventsQuery = useQuery<Event[]>({
+    queryKey: queryKeys.events.localDrafts,
+    queryFn: async () => [],
+    initialData: [],
+    staleTime: Infinity,
+  });
 
   const liveQuestionsQuery = useQuery({
     queryKey: queryKeys.questions.live,
@@ -152,6 +164,12 @@ export default function SearchScreen() {
     enabled: usingLiveData,
     staleTime: 30_000,
     retry: 1,
+  });
+  const localDraftQuestionsQuery = useQuery<LiveQuestion[]>({
+    queryKey: queryKeys.questions.localDrafts,
+    queryFn: async () => [],
+    initialData: [],
+    staleTime: Infinity,
   });
 
   const suggestedTags = useMemo(() => {
@@ -172,9 +190,9 @@ export default function SearchScreen() {
     const peopleSource = usingLiveData
       ? [liveCurrentUser, ...liveProfiles].filter((profile): profile is NonNullable<typeof liveCurrentUser> => Boolean(profile))
       : [currentUser, ...mockProfiles];
-    const servicesSource = usingLiveData ? (liveServicesQuery.data ?? []) : serviceProviders;
-    const eventsSource = usingLiveData ? (liveEventsQuery.data ?? []) : mockEvents;
-    const questionsSource = usingLiveData ? (liveQuestionsQuery.data ?? []) : mockQuestions;
+    const servicesSource = usingLiveData ? (liveServicesQuery.data ?? []) : [...(localDraftServicesQuery.data ?? []), ...serviceProviders];
+    const eventsSource = usingLiveData ? (liveEventsQuery.data ?? []) : [...(localDraftEventsQuery.data ?? []), ...mockEvents];
+    const questionsSource = usingLiveData ? (liveQuestionsQuery.data ?? []) : [...(localDraftQuestionsQuery.data ?? []), ...mockQuestions];
 
     const mockPostResults = mockPosts.map<ResultItem>((post) => ({
       id: `post-${post.id}`,
@@ -259,6 +277,9 @@ export default function SearchScreen() {
     liveProfilesQuery.data,
     liveQuestionsQuery.data,
     liveServicesQuery.data,
+    localDraftEventsQuery.data,
+    localDraftQuestionsQuery.data,
+    localDraftServicesQuery.data,
     searchQuery,
     usingLiveData,
   ]);

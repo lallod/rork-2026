@@ -5,9 +5,10 @@ import { ArrowLeft, Check, ChevronRight, HelpCircle, MapPin, Sparkles } from "lu
 import { useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
-import { createLiveQuestion } from "@/lib/api/questions";
+import { createLiveQuestion, type LiveQuestion } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { goBackOrReplace } from "@/lib/routing/navigation";
@@ -19,6 +20,7 @@ const CATEGORIES = ["Community", "Dating", "Culture", "Services", "Events", "Lif
 export default function CreateQuestionScreen() {
   const { colors } = useTheme();
   const { currentUser } = useAppData();
+  const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const [title, setTitle] = useState("What is a good Kurdish date idea in Oslo?");
@@ -35,6 +37,29 @@ export default function CreateQuestionScreen() {
     }
 
     setIsSaving(true);
+    if (dataSourceMode !== "live") {
+      const question: LiveQuestion = {
+        id: `local-question-${Date.now()}`,
+        authorId: currentUser.id,
+        title: title.trim(),
+        body: body.trim(),
+        category,
+        city: city.trim(),
+        country: "Norway",
+        language: "english",
+        answersCount: 0,
+        createdAt: new Date().toISOString(),
+        isAnonymous,
+        status: "published",
+        author: isAnonymous ? undefined : currentUser,
+      };
+      queryClient.setQueryData<LiveQuestion[]>(queryKeys.questions.localDrafts, (previous = []) => [question, ...previous]);
+      queryClient.setQueryData(queryKeys.questions.detail(question.id), question);
+      setIsSaving(false);
+      router.replace({ pathname: "/question-detail", params: { questionId: question.id } });
+      return;
+    }
+
     try {
       const question = await createLiveQuestion({
         userId: liveCurrentUserId,

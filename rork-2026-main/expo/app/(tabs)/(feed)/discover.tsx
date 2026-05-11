@@ -189,6 +189,12 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
   const { dataSourceMode } = useAppAccess();
   const usingLiveProviders = dataSourceMode === "live";
   const [providers, setProviders] = useState<ServiceProvider[]>(serviceProviders);
+  const localDraftProvidersQuery = useQuery<ServiceProvider[]>({
+    queryKey: queryKeys.services.localDrafts,
+    queryFn: async () => [],
+    initialData: [],
+    staleTime: Infinity,
+  });
   const liveProvidersQuery = useQuery({
     queryKey: queryKeys.services.providers,
     queryFn: fetchLiveServiceProviders,
@@ -198,8 +204,8 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
   });
 
   useEffect(() => {
-    setProviders(usingLiveProviders ? (liveProvidersQuery.data ?? []) : serviceProviders);
-  }, [liveProvidersQuery.data, usingLiveProviders]);
+    setProviders(usingLiveProviders ? (liveProvidersQuery.data ?? []) : [...(localDraftProvidersQuery.data ?? []), ...serviceProviders]);
+  }, [liveProvidersQuery.data, localDraftProvidersQuery.data, usingLiveProviders]);
 
   const selectedCategory = useMemo(() => serviceCategories.find((category) => category.id === activeCategory) ?? serviceCategories[0], [activeCategory]);
   const hasActiveFilters = activeCategory !== "all" || Boolean(activeSubcategory);
