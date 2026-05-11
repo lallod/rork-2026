@@ -71,13 +71,6 @@ export default function ServiceProfileScreen() {
     () => Boolean(providerId && serviceProviders.some((item) => item.id === providerId)),
     [providerId]
   );
-  const liveProviderQuery = useQuery({
-    queryKey: queryKeys.services.provider(providerId ?? "unknown"),
-    queryFn: () => fetchLiveServiceProvider(providerId ?? ""),
-    enabled: usingLiveProviders && Boolean(providerId) && !providerIdMatchesLocalMock,
-    staleTime: 30_000,
-    retry: 1,
-  });
   const liveProvidersQuery = useQuery({
     queryKey: queryKeys.services.providers,
     queryFn: fetchLiveServiceProviders,
@@ -91,6 +84,20 @@ export default function ServiceProfileScreen() {
   );
   const providerFromSource = providerSource.find((item) => item.id === providerId);
   const mockProvider = serviceProviders.find((item) => item.id === providerId);
+  const shouldFetchLiveProviderDetail = Boolean(
+    usingLiveProviders
+    && providerId
+    && !providerIdMatchesLocalMock
+    && !providerFromSource
+    && liveProvidersQuery.isError
+  );
+  const liveProviderQuery = useQuery({
+    queryKey: queryKeys.services.provider(providerId ?? "unknown"),
+    queryFn: () => fetchLiveServiceProvider(providerId ?? ""),
+    enabled: shouldFetchLiveProviderDetail,
+    staleTime: 30_000,
+    retry: 1,
+  });
   const provider = liveProviderQuery.data
     ?? providerFromSource
     ?? mockProvider
@@ -217,6 +224,12 @@ export default function ServiceProfileScreen() {
     }
   };
 
+  const isProviderMissingLoading = !provider && (
+    (liveProviderQuery.isLoading && !liveProviderQuery.isError)
+    || (liveProvidersQuery.isLoading && !liveProvidersQuery.isError && !liveProvidersQuery.data)
+  );
+  const hasProviderConnectionError = !provider && liveProvidersQuery.isError && !liveProvidersQuery.data;
+
   if (!provider) {
     return (
       <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -225,10 +238,10 @@ export default function ServiceProfileScreen() {
           <AppBrandBadge />
           <Store size={36} color={colors.mutedForeground} />
           <Text style={[styles.missingTitle, { color: colors.foreground }]}>
-            {liveProviderQuery.isLoading || liveProvidersQuery.isLoading ? "Loading service profile..." : "Service profile not found"}
+            {isProviderMissingLoading ? "Loading service profile..." : "Service profile not found"}
           </Text>
           <Text style={[styles.missingText, { color: colors.mutedForeground }]}>
-            {liveProviderQuery.isError || liveProvidersQuery.isError ? "Check that the API is running, then go back and try again." : "This provider may have been removed or is not available in live mode."}
+            {hasProviderConnectionError ? "Check that the API is running, then go back and try again." : "This provider may have been removed or is not available in live mode."}
           </Text>
           <TouchableOpacity accessibilityLabel="Back to services" style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/discover")}>
             <Text style={[styles.missingButtonText, { color: colors.primaryButtonText }]}>Go Back</Text>
