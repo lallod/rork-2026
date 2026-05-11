@@ -144,7 +144,7 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
         queryClient.setQueryData<LiveFeedPost[]>(queryKeys.feed.live, (previous = []) => previous.map((item) => {
           if (item.id !== post.id) return item;
           const nextLikes = item.likes + (syncedLiked && !previousLiked ? 1 : !syncedLiked && previousLiked ? -1 : 0);
-          return { ...item, likes: Math.max(0, nextLikes) };
+          return { ...item, liked: syncedLiked, likes: Math.max(0, nextLikes) };
         }));
       } catch {
         setLiked(previousLiked);
@@ -190,6 +190,9 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
       try {
         const syncedSaved = await toggleLiveSavedItem("post", post.id, liveCurrentUserId);
         setSaved(syncedSaved);
+        queryClient.setQueryData<LiveFeedPost[]>(queryKeys.feed.live, (previous = []) => previous.map((item) => (
+          item.id === post.id ? { ...item, saved: syncedSaved } : item
+        )));
         void queryClient.invalidateQueries({ queryKey: queryKeys.saved.live(liveCurrentUserId) });
       } catch {
         setSaved(!nextSaved);

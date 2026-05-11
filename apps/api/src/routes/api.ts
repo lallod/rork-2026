@@ -3462,7 +3462,11 @@ apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
   });
 });
 
-apiRouter.get("/feed", async (_req: Request, res: Response) => {
+apiRouter.get("/feed", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const requestedUserId = trimmedString(req.query.userId);
+  const viewerId = authUser?.userId ?? (requestedUserId ? normalizeUserId(requestedUserId) : null);
+
   const dbFeed = await withDatabase(async (db) => {
     const posts = await db.post.findMany({
       where: { status: "PUBLISHED" },
@@ -3474,9 +3478,27 @@ apiRouter.get("/feed", async (_req: Request, res: Response) => {
       take: 50
     });
 
+    const postIds = posts.map((post) => post.id);
+    const [likedPosts, savedPosts] = viewerId && postIds.length > 0
+      ? await Promise.all([
+        db.postLike.findMany({
+          where: { userId: viewerId, postId: { in: postIds } },
+          select: { postId: true }
+        }),
+        db.savedItem.findMany({
+          where: { userId: viewerId, entityType: "POST", entityId: { in: postIds } },
+          select: { entityId: true }
+        })
+      ])
+      : [[], []];
+    const likedPostIds = new Set(likedPosts.map((item) => item.postId));
+    const savedPostIds = new Set(savedPosts.map((item) => item.entityId));
+
     return posts.map((post) => ({
       ...dbPostToShared(post),
-      author: post.author ? dbUserToSharedProfile(post.author) : undefined
+      author: post.author ? dbUserToSharedProfile(post.author) : undefined,
+      liked: likedPostIds.has(post.id),
+      saved: savedPostIds.has(post.id)
     }));
   });
 
@@ -3487,13 +3509,19 @@ apiRouter.get("/feed", async (_req: Request, res: Response) => {
   const store = getDemoStore();
   const feed = store.feedPosts.map((post) => ({
     ...post,
-    author: store.profiles.find((profile) => profile.id === post.authorId)
+    author: store.profiles.find((profile) => profile.id === post.authorId),
+    liked: false,
+    saved: viewerId ? store.savedItems.some((item) => item.userId === viewerId && item.entityType === "post" && item.entityId === post.id) : false
   }));
 
   return res.json({ data: feed });
 });
 
 apiRouter.get("/feed/:id", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const requestedUserId = trimmedString(req.query.userId);
+  const viewerId = authUser?.userId ?? (requestedUserId ? normalizeUserId(requestedUserId) : null);
+
   const dbPost = await withDatabase(async (db) => {
     const post = await db.post.findUnique({
       where: { id: req.params.id },
@@ -3503,7 +3531,23 @@ apiRouter.get("/feed/:id", async (req: Request, res: Response) => {
       }
     });
 
-    return post ? { ...dbPostToShared(post), author: post.author ? dbUserToSharedProfile(post.author) : undefined } : null;
+    if (!post) {
+      return null;
+    }
+
+    const [likedPost, savedPost] = viewerId
+      ? await Promise.all([
+        db.postLike.findUnique({ where: { postId_userId: { postId: post.id, userId: viewerId } }, select: { id: true } }),
+        db.savedItem.findFirst({ where: { userId: viewerId, entityType: "POST", entityId: post.id }, select: { id: true } })
+      ])
+      : [null, null];
+
+    return {
+      ...dbPostToShared(post),
+      author: post.author ? dbUserToSharedProfile(post.author) : undefined,
+      liked: Boolean(likedPost),
+      saved: Boolean(savedPost)
+    };
   });
 
   if (dbPost) {
@@ -3518,7 +3562,9 @@ apiRouter.get("/feed/:id", async (req: Request, res: Response) => {
 
   return res.json({
     data: {
-      ...enrichFeedPost(post)
+      ...enrichFeedPost(post),
+      liked: false,
+      saved: viewerId ? getDemoStore().savedItems.some((item) => item.userId === viewerId && item.entityType === "post" && item.entityId === post.id) : false
     }
   });
 });

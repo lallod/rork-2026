@@ -27,6 +27,7 @@ import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveFeedPosts, LiveFeedPost } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { platformShadow } from "@/lib/ui/shadows";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 type FeedPost = typeof mockPosts[number];
 
@@ -77,8 +78,8 @@ function liveFeedPostToPost(post: LiveFeedPost): FeedPost {
     shares: 0,
     reactions: post.likes > 0 ? [{ type: "love", count: post.likes }] : [],
     timeAgo: formatLivePostTime(post.createdAt),
-    saved: false,
-    liked: false,
+    saved: Boolean(post.saved),
+    liked: Boolean(post.liked),
   };
 }
 
@@ -204,10 +205,12 @@ export default function FeedScreen() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
+  const { currentUser } = useAppData();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const usingLiveFeed = dataSourceMode === "live";
   const liveFeedQuery = useQuery({
     queryKey: queryKeys.feed.live,
-    queryFn: fetchLiveFeedPosts,
+    queryFn: () => fetchLiveFeedPosts(liveCurrentUserId),
     enabled: usingLiveFeed,
     staleTime: 30_000,
     retry: 1,

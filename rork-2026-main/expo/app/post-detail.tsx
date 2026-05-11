@@ -12,6 +12,8 @@ import { fetchLiveFeedPost, type LiveFeedPost } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { firstParam } from "@/lib/routing/params";
+import { useAppData } from "@/contexts/AppDataContext";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 function extractHashtags(text: string) {
   const seen = new Set<string>();
@@ -59,8 +61,8 @@ function liveFeedPostToPost(post: LiveFeedPost): Post {
     shares: 0,
     reactions: post.likes > 0 ? [{ type: "love", count: post.likes }] : [],
     timeAgo: formatLivePostTime(post.createdAt),
-    saved: false,
-    liked: false,
+    saved: Boolean(post.saved),
+    liked: Boolean(post.liked),
   };
 }
 
@@ -70,8 +72,10 @@ export default function PostDetailScreen() {
   const source = firstParam(params.source);
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
+  const { currentUser } = useAppData();
   const [postHidden, setPostHidden] = useState(false);
   const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const stableMockId = postId?.replace(/-page-\d+$/, "");
   const mockPost = stableMockId ? mockPosts.find((item) => item.id === stableMockId) : undefined;
   const shouldPreferMockPost = source === "profile-liked" || Boolean(postId?.match(/-page-\d+$/));
@@ -83,7 +87,7 @@ export default function PostDetailScreen() {
   });
   const livePostQuery = useQuery({
     queryKey: queryKeys.feed.detail(postId ?? ""),
-    queryFn: () => fetchLiveFeedPost(postId ?? ""),
+    queryFn: () => fetchLiveFeedPost(postId ?? "", liveCurrentUserId),
     enabled: isLiveMode && Boolean(postId) && !shouldPreferMockPost,
     retry: 1,
   });

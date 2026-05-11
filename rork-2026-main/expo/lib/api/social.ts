@@ -72,6 +72,8 @@ export interface LiveFeedPost {
   mediaUrl?: string;
   likes: number;
   comments: number;
+  liked?: boolean;
+  saved?: boolean;
   createdAt: string;
   type: "image" | "video" | "status";
   city?: string;
@@ -151,8 +153,14 @@ export async function createLivePost(payload: CreatePostPayload): Promise<string
   return response.postId;
 }
 
-export async function fetchLiveFeedPosts(): Promise<LiveFeedPost[]> {
-  const response = await apiClient.get<FeedResponse>("/api/feed");
+function withUserQuery(endpoint: string, userId?: string) {
+  if (!userId) return endpoint;
+  const separator = endpoint.includes("?") ? "&" : "?";
+  return `${endpoint}${separator}userId=${encodeURIComponent(userId)}`;
+}
+
+export async function fetchLiveFeedPosts(userId?: string): Promise<LiveFeedPost[]> {
+  const response = await apiClient.get<FeedResponse>(withUserQuery("/api/feed", userId));
   if (!Array.isArray(response.data)) {
     throw new Error("Invalid live feed payload");
   }
@@ -160,8 +168,8 @@ export async function fetchLiveFeedPosts(): Promise<LiveFeedPost[]> {
   return response.data;
 }
 
-export async function fetchLiveFeedPost(postId: string): Promise<LiveFeedPost> {
-  const response = await apiClient.get<FeedPostResponse>(`/api/feed/${encodeURIComponent(postId)}`);
+export async function fetchLiveFeedPost(postId: string, userId?: string): Promise<LiveFeedPost> {
+  const response = await apiClient.get<FeedPostResponse>(withUserQuery(`/api/feed/${encodeURIComponent(postId)}`, userId));
   if (!response.data?.id) {
     throw new Error("Invalid live feed post payload");
   }

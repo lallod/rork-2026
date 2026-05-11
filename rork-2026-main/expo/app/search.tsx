@@ -20,6 +20,7 @@ import { fetchLiveQuestions, type LiveQuestion } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { firstParam } from "@/lib/routing/params";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import { toLiveUserId } from "@/lib/api/userIds";
 
 type SearchFilter = "top" | "accounts" | "hashtags" | "questions" | "services" | "events";
 
@@ -95,6 +96,7 @@ export default function SearchScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const usingLiveData = dataSourceMode === "live";
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const initialQuery = firstParam(query);
   const [searchQuery, setSearchQuery] = useState(initialQuery ?? "");
   const [activeFilter, setActiveFilter] = useState<SearchFilter>("top");
@@ -108,7 +110,7 @@ export default function SearchScreen() {
 
   const liveFeedQuery = useQuery({
     queryKey: queryKeys.feed.live,
-    queryFn: fetchLiveFeedPosts,
+    queryFn: () => fetchLiveFeedPosts(liveCurrentUserId),
     enabled: usingLiveData,
     staleTime: 30_000,
     retry: 1,
@@ -146,7 +148,7 @@ export default function SearchScreen() {
 
   const liveEventsQuery = useQuery({
     queryKey: queryKeys.events.live,
-    queryFn: () => fetchLiveEvents(),
+    queryFn: () => fetchLiveEvents(liveCurrentUserId),
     enabled: usingLiveData,
     staleTime: 30_000,
     retry: 1,
