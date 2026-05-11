@@ -147,11 +147,11 @@ export default function ServiceProfileScreen() {
   const savedItemsQuery = useQuery({
     queryKey: queryKeys.saved.live(liveCurrentUserId),
     queryFn: () => fetchLiveSavedItems(liveCurrentUserId),
-    enabled: usingLiveProviders && Boolean(provider?.id),
+    enabled: providerUsesLiveApi && Boolean(provider?.id),
     staleTime: 10_000,
     retry: 1,
   });
-  const isSaved = localSaved ?? Boolean(provider?.id && savedItemsQuery.data?.some((item) => item.entityType === "service" && item.entityId === provider.id));
+  const isSaved = localSaved ?? Boolean(providerUsesLiveApi && provider?.id && savedItemsQuery.data?.some((item) => item.entityType === "service" && item.entityId === provider.id));
   const liveReviewsQuery = useQuery({
     queryKey: queryKeys.services.reviews(provider?.id ?? "unknown"),
     queryFn: () => fetchLiveServiceReviews(provider?.id ?? ""),
@@ -203,7 +203,7 @@ export default function ServiceProfileScreen() {
     if (!provider) return;
     const previousSaved = isSaved;
     setLocalSaved(!previousSaved);
-    if (usingLiveProviders) {
+    if (providerUsesLiveApi) {
       try {
         const syncedSaved = await toggleLiveSavedItem("service", provider.id, liveCurrentUserId);
         setLocalSaved(syncedSaved);
