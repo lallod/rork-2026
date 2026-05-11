@@ -45,8 +45,8 @@ export function ProductShowcase() {
                 </div>
                 <p>{card.bio}</p>
                 <div className="action-row">
-                  <button type="button">Pass</button>
-                  <button type="button" className="affirm">Like</button>
+                  <span className="mock-action">Pass</span>
+                  <span className="mock-action affirm">Like</span>
                 </div>
               </article>
             ))}
@@ -91,4 +91,3 @@ export function ProductShowcase() {
     </>
   );
 }
-

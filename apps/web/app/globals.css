@@ -159,7 +159,7 @@ body {
 
 .primary-link,
 .secondary-link,
-.action-row button {
+.action-row .mock-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -179,7 +179,7 @@ body {
 }
 
 .secondary-link,
-.action-row button {
+.action-row .mock-action {
   border-color: var(--line);
   color: inherit;
   background: transparent;
