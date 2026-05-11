@@ -1,4 +1,5 @@
 import { Share } from "react-native";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { resumeDemoScenarioSession } from "@/lib/demo-session";
@@ -17,28 +18,69 @@ const scenarioLabels = {
 export function useDemoSnapshotControls() {
   const router = useRouter();
   const authUser = useAuthStore((state) => state.user);
-  const appState = useAppStore((state) => ({
-    activeDemoScenario: state.activeDemoScenario,
-    presenterMode: state.presenterMode,
-    language: state.language,
-    city: state.city,
-    country: state.country,
-    onboardingPurpose: state.onboardingPurpose,
-    selectedInterestIds: state.selectedInterestIds,
-    localNotifications: state.localNotifications,
-    draftedPosts: state.draftedPosts,
-    draftedPostComments: state.draftedPostComments,
-    draftedQuestions: state.draftedQuestions,
-    draftedAnswers: state.draftedAnswers,
-    draftedEvents: state.draftedEvents,
-    draftedServices: state.draftedServices,
-    savedEntries: state.savedEntries,
-    likedPostIds: state.likedPostIds,
-    followedProfileIds: state.followedProfileIds,
-    connectedProfileIds: state.connectedProfileIds,
-    reports: state.reports,
-    recentSearches: state.recentSearches
-  }));
+  const activeDemoScenario = useAppStore((state) => state.activeDemoScenario);
+  const presenterMode = useAppStore((state) => state.presenterMode);
+  const language = useAppStore((state) => state.language);
+  const city = useAppStore((state) => state.city);
+  const country = useAppStore((state) => state.country);
+  const onboardingPurpose = useAppStore((state) => state.onboardingPurpose);
+  const selectedInterestIds = useAppStore((state) => state.selectedInterestIds);
+  const localNotifications = useAppStore((state) => state.localNotifications);
+  const draftedPosts = useAppStore((state) => state.draftedPosts);
+  const draftedPostComments = useAppStore((state) => state.draftedPostComments);
+  const draftedQuestions = useAppStore((state) => state.draftedQuestions);
+  const draftedAnswers = useAppStore((state) => state.draftedAnswers);
+  const draftedEvents = useAppStore((state) => state.draftedEvents);
+  const draftedServices = useAppStore((state) => state.draftedServices);
+  const savedEntries = useAppStore((state) => state.savedEntries);
+  const likedPostIds = useAppStore((state) => state.likedPostIds);
+  const followedProfileIds = useAppStore((state) => state.followedProfileIds);
+  const connectedProfileIds = useAppStore((state) => state.connectedProfileIds);
+  const reports = useAppStore((state) => state.reports);
+  const recentSearches = useAppStore((state) => state.recentSearches);
+  const appState = useMemo(() => ({
+    activeDemoScenario,
+    presenterMode,
+    language,
+    city,
+    country,
+    onboardingPurpose,
+    selectedInterestIds,
+    localNotifications,
+    draftedPosts,
+    draftedPostComments,
+    draftedQuestions,
+    draftedAnswers,
+    draftedEvents,
+    draftedServices,
+    savedEntries,
+    likedPostIds,
+    followedProfileIds,
+    connectedProfileIds,
+    reports,
+    recentSearches
+  }), [
+    activeDemoScenario,
+    city,
+    connectedProfileIds,
+    country,
+    draftedAnswers,
+    draftedEvents,
+    draftedPostComments,
+    draftedPosts,
+    draftedQuestions,
+    draftedServices,
+    followedProfileIds,
+    language,
+    likedPostIds,
+    localNotifications,
+    onboardingPurpose,
+    presenterMode,
+    recentSearches,
+    reports,
+    savedEntries,
+    selectedInterestIds
+  ]);
 
   const inspectorQuery = useQuery({
     queryKey: ["demo-inspector"],

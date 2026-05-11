@@ -178,7 +178,7 @@ export default function CreateEventScreen() {
       </KeyboardAvoidingView>
 
       <View style={[styles.footer, { backgroundColor: colors.background, borderTopColor: colors.border }]}>
-        <TouchableOpacity testID="create-event-submit" accessibilityState={{ disabled: isSaving || !canPublish }} style={[styles.footerButton, { backgroundColor: canPublish && !isSaving ? colors.primary : colors.border }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving}>
+        <TouchableOpacity testID="create-event-submit" accessibilityState={{ disabled: isSaving || !canPublish }} style={[styles.footerButton, { backgroundColor: canPublish && !isSaving ? colors.primary : colors.border }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving || !canPublish}>
           <Calendar size={17} color={footerContentColor} />
           <Text style={[styles.footerButtonText, { color: footerContentColor }]}>{isSaving ? "Publishing..." : "Publish Event"}</Text>
           <ChevronRight size={17} color={footerContentColor} />

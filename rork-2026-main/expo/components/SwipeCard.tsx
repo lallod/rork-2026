@@ -41,9 +41,8 @@ export default React.memo(function SwipeCard({ profile, isTop = false }: SwipeCa
 
   return (
     <View
-      style={[styles.card, { backgroundColor: colors.card }, !isTop && styles.cardBehind]}
+      style={[styles.card, { backgroundColor: colors.card, pointerEvents: isTop ? "auto" : "none" }, !isTop && styles.cardBehind]}
       testID={`swipe-card-${profile.id}`}
-      pointerEvents={isTop ? "auto" : "none"}
       accessibilityElementsHidden={!isTop}
       importantForAccessibility={isTop ? "auto" : "no-hide-descendants"}
     >
