@@ -27,6 +27,10 @@ function formatQuestionTime(createdAt?: string) {
   return `${Math.floor(hours / 24)}d ago`;
 }
 
+function formatReplyCount(count: number) {
+  return `${count} ${count === 1 ? "reply" : "replies"}`;
+}
+
 function QuestionCard({ item }: { item: LiveQuestion }) {
   const { colors } = useTheme();
   return (
@@ -50,7 +54,7 @@ function QuestionCard({ item }: { item: LiveQuestion }) {
       <View style={styles.questionFooter}>
         <View style={styles.footerMeta}>
           <MessageCircle size={13} color={colors.accent} />
-          <Text style={[styles.footerMetaText, { color: colors.accent }]}>{item.answersCount} replies</Text>
+          <Text style={[styles.footerMetaText, { color: colors.accent }]}>{formatReplyCount(item.answersCount)}</Text>
         </View>
         <Text style={[styles.authorText, { color: colors.mutedForeground }]}>{item.isAnonymous ? "Anonymous" : item.author?.name ?? "Community member"}</Text>
       </View>

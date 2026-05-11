@@ -79,6 +79,10 @@ function uniqueHashtags(tags: string[]) {
     });
 }
 
+function formatCommentCount(count: number) {
+  return `${count} ${count === 1 ? "comment" : "comments"}`;
+}
+
 export default React.memo(function PostCard({ post, index = 0, onHidden }: PostCardProps) {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
@@ -321,7 +325,7 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
             ))}
             <Text style={[styles.reactionCount, { color: colors.mutedForeground }]}>{post.reactions.reduce((sum, r) => sum + r.count, 0)}</Text>
           </View>
-          <Text style={[styles.commentCount, { color: colors.mutedForeground }]}>{commentCount} comments</Text>
+          <Text style={[styles.commentCount, { color: colors.mutedForeground }]}>{formatCommentCount(commentCount)}</Text>
         </View>
       )}
 

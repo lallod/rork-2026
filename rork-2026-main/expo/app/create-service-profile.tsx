@@ -30,6 +30,10 @@ const LISTING_PERIODS: { id: ListingPeriod; label: string; price: string }[] = [
 const SAMPLE_COVER = "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=900&h=540&fit=crop";
 const SAMPLE_LOGO = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face";
 
+function formatServiceCount(count: number) {
+  return `${count} ${count === 1 ? "service" : "services"}`;
+}
+
 export default function CreateServiceProfileScreen() {
   const { colors } = useTheme();
   const { currentUser } = useAppData();
@@ -200,7 +204,7 @@ export default function CreateServiceProfileScreen() {
                 <Text style={[styles.previewName, { color: colors.foreground }]} numberOfLines={1}>{businessName || "Business name"}</Text>
                 <BadgeCheck size={16} color={colors.info} />
               </View>
-              <Text style={[styles.previewCategory, { color: colors.mutedForeground }]} numberOfLines={1}>{selectedCategoryData?.label ?? "Category"} / {servicesOffered.length} services / {price || "Price indication"}</Text>
+              <Text style={[styles.previewCategory, { color: colors.mutedForeground }]} numberOfLines={1}>{selectedCategoryData?.label ?? "Category"} / {formatServiceCount(servicesOffered.length)} / {price || "Price indication"}</Text>
               <View style={styles.previewMeta}>
                 <MapPin size={12} color={colors.accent} />
                 <Text style={[styles.previewMetaText, { color: colors.textSecondary }]}>{location || "Location"}</Text>

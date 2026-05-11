@@ -73,6 +73,10 @@ function stripHashtags(text: string) {
   return cleanText.length > 0 ? cleanText : text.trim();
 }
 
+function formatReplyCount(count: number) {
+  return `${count} ${count === 1 ? "reply" : "replies"}`;
+}
+
 function livePostToResult(post: LiveFeedPost): ResultItem {
   const authorName = post.author?.name ?? "Community post";
   const authorAvatar = post.author?.avatar;
@@ -108,6 +112,7 @@ export default function SearchScreen() {
   const initialQuery = firstParam(query);
   const [searchQuery, setSearchQuery] = useState(initialQuery ?? "");
   const [activeFilter, setActiveFilter] = useState<SearchFilter>("top");
+  const effectiveActiveFilter: SearchFilter = searchQuery.trim().startsWith("#") ? "hashtags" : activeFilter;
 
   useEffect(() => {
     setSearchQuery(initialQuery ?? "");
@@ -115,6 +120,12 @@ export default function SearchScreen() {
       setActiveFilter("hashtags");
     }
   }, [initialQuery]);
+
+  useEffect(() => {
+    if (searchQuery.trim().startsWith("#")) {
+      setActiveFilter("hashtags");
+    }
+  }, [searchQuery]);
 
   const liveFeedQuery = useQuery({
     queryKey: queryKeys.feed.live,
@@ -263,7 +274,7 @@ export default function SearchScreen() {
       id: `question-${question.id}`,
       type: "question",
       title: question.title,
-      subtitle: `${question.category} - ${question.city} - ${question.answersCount} replies`,
+      subtitle: `${question.category} - ${question.city} - ${formatReplyCount(question.answersCount)}`,
       image: question.author?.avatar,
       route: () => router.push({ pathname: "/question-detail", params: { questionId: question.id } }),
     }));
@@ -320,7 +331,7 @@ export default function SearchScreen() {
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersRow}>
           {FILTERS.map((filter) => {
-            const active = activeFilter === filter.key;
+            const active = effectiveActiveFilter === filter.key;
             return (
               <TouchableOpacity
                 key={filter.key}
@@ -338,7 +349,10 @@ export default function SearchScreen() {
 
         <View style={styles.tagsRow}>
           {suggestedTags.map((tag) => (
-            <TouchableOpacity key={tag} testID={`search-tag-${tag.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} accessibilityLabel={`Search hashtag ${tag}`} style={[styles.tagPill, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => setSearchQuery(`#${tag}`)}>
+            <TouchableOpacity key={tag} testID={`search-tag-${tag.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} accessibilityLabel={`Search hashtag ${tag}`} style={[styles.tagPill, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => {
+              setActiveFilter("hashtags");
+              setSearchQuery(`#${tag}`);
+            }}>
               <Hash size={12} color={colors.primary} />
               <Text style={[styles.tagText, { color: colors.primary }]}>{tag}</Text>
             </TouchableOpacity>

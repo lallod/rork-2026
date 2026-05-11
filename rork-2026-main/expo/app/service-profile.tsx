@@ -484,6 +484,8 @@ export default function ServiceProfileScreen() {
               </View>
             </View>
             <TextInput
+              testID="service-profile-feedback-input"
+              accessibilityLabel="Service provider feedback"
               style={[styles.feedbackInput, { backgroundColor: colors.secondary, color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
               value={feedbackText}
               onChangeText={setFeedbackText}
