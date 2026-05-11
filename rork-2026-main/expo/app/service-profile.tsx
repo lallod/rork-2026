@@ -271,11 +271,11 @@ export default function ServiceProfileScreen() {
         <View style={styles.actions}>
           <TouchableOpacity testID="service-profile-message" accessibilityLabel={isOwnProvider ? "This is your service listing" : "Message service provider"} style={[styles.primaryAction, { backgroundColor: canContactProvider ? colors.primary : colors.border }, !canContactProvider && styles.disabledAction]} activeOpacity={0.75} disabled={!canContactProvider} onPress={() => openProviderMessage()}>
             <MessageCircle size={17} color={colors.primaryButtonText} />
-            <Text style={[styles.primaryActionText, { color: colors.primaryButtonText }]}>{isOwnProvider ? "Your Listing" : "Send Message"}</Text>
+            <Text style={[styles.primaryActionText, { color: colors.primaryButtonText }]} numberOfLines={1}>{isOwnProvider ? "Your Listing" : "Message"}</Text>
           </TouchableOpacity>
           <TouchableOpacity testID="service-profile-share" accessibilityLabel="Share service with match" style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }, !shareTarget && styles.disabledAction]} activeOpacity={0.75} disabled={!shareTarget} onPress={shareProvider}>
             <Send size={17} color={colors.primary} />
-            <Text style={[styles.secondaryActionText, { color: colors.foreground }]}>Share with match</Text>
+            <Text style={[styles.secondaryActionText, { color: colors.foreground }]} numberOfLines={1}>Share</Text>
           </TouchableOpacity>
           <TouchableOpacity testID="service-profile-save" accessibilityLabel={isSaved ? "Remove saved service" : "Save service"} style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={toggleSaved}>
             <Bookmark size={18} color={isSaved ? colors.gold : colors.primary} fill={isSaved ? colors.gold : "transparent"} />
