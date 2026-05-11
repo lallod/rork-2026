@@ -1,14 +1,27 @@
 import { router } from "expo-router";
 
+function preserveWebChatUrl(route: string) {
+  if (typeof window === "undefined" || typeof window.history?.replaceState !== "function" || !route.includes("?")) {
+    return;
+  }
+
+  window.setTimeout(() => {
+    window.history.replaceState(window.history.state, "", route);
+  }, 0);
+}
+
 export function openChat(params: Record<string, string | undefined>, options?: { replace?: boolean }) {
   const compactParams = Object.fromEntries(
     Object.entries(params).filter((entry): entry is [string, string] => Boolean(entry[1]))
   );
+  const query = new URLSearchParams(compactParams).toString();
+  const route = query ? `/messages/chat?${query}` : "/messages/chat";
 
-  const route = { pathname: "/messages/chat", params: compactParams } as never;
   if (options?.replace) {
-    router.replace(route);
+    router.replace(route as never);
+    preserveWebChatUrl(route);
     return;
   }
-  router.push(route);
+  router.push(route as never);
+  preserveWebChatUrl(route);
 }

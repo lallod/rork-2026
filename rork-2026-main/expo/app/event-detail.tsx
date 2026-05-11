@@ -38,7 +38,7 @@ export default function EventDetailScreen() {
     staleTime: 30_000,
     retry: 1,
   });
-  const fallbackEvent = useMemo(() => mockEvents.find((item) => item.id === eventId) ?? mockEvents[0], [eventId]);
+  const fallbackEvent = useMemo(() => eventId ? mockEvents.find((item) => item.id === eventId) : mockEvents[0], [eventId]);
   const event = liveEventQuery.data ?? (!usingLiveEvents ? fallbackEvent : undefined);
   const [localRsvp, setLocalRsvp] = useState<boolean | null>(null);
   const [rsvpNotice, setRsvpNotice] = useState<string | null>(null);
@@ -53,7 +53,7 @@ export default function EventDetailScreen() {
     retry: 1,
   });
   const isSaved = localSaved ?? Boolean(event?.id && savedItemsQuery.data?.some((item) => item.entityType === "event" && item.entityId === event.id));
-  const organizerUserId = event?.organizerId ?? event?.id ?? "";
+  const organizerUserId = event?.organizerId ?? "";
   const isOwnOrganizer = Boolean(event?.organizerId && isSameLiveUserId(event.organizerId, liveCurrentUserId));
   const canMessageOrganizer = Boolean(organizerUserId) && !isOwnOrganizer;
 

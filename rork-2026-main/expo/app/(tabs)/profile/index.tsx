@@ -123,7 +123,13 @@ export default function ProfileScreen() {
             <View style={[styles.avatarRing, { borderColor: colors.accent }]}>
               <Image source={{ uri: currentUser.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
             </View>
-            <TouchableOpacity style={[styles.addStoryBadge, { backgroundColor: colors.primary, borderColor: colors.background }]} activeOpacity={0.7} onPress={() => router.push("/create-post")}>
+            <TouchableOpacity
+              testID="profile-add-story"
+              accessibilityLabel="Create profile story"
+              style={[styles.addStoryBadge, { backgroundColor: colors.primary, borderColor: colors.background }]}
+              activeOpacity={0.7}
+              onPress={() => router.push({ pathname: "/create-post", params: { mode: "story" } })}
+            >
               <Plus size={12} color="#FFFFFF" />
             </TouchableOpacity>
           </View>

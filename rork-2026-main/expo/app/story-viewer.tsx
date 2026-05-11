@@ -51,6 +51,7 @@ export default function StoryViewerScreen() {
   const initialIndex = stories.findIndex((s) => s.id === storyId);
   const profilePhoto = photo;
   const isProfilePhotoStory = storyId === "profile-photo" && Boolean(profilePhoto);
+  const hasMissingStory = !isProfilePhotoStory && Boolean(storyId) && initialIndex < 0;
   const [currentStoryIdx, setCurrentStoryIdx] = useState(Math.max(0, initialIndex));
   const [replyText, setReplyText] = useState("");
   const [sentReply, setSentReply] = useState<string | null>(null);
@@ -130,7 +131,7 @@ export default function StoryViewerScreen() {
     setTimeout(() => setSentReply(null), 1800);
   }, [currentStoryUserId, dataSourceMode, liveCurrentUserId, liveStoryUserId, queryClient, replyText]);
 
-  if (!currentStory) {
+  if (!currentStory || hasMissingStory) {
     return (
       <View style={styles.screen}><Stack.Screen options={{ headerShown: false }} />
         <View style={styles.errorState}><Text style={styles.errorText}>No stories available</Text>
