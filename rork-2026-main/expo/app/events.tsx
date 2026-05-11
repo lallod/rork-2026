@@ -141,6 +141,9 @@ export default function EventsScreen() {
 
   const featuredEvent = filteredEvents[0];
   const regularEvents = filteredEvents.slice(1);
+  const eventsSectionTitle = featuredEvent
+    ? selectedCategory === "All" ? "More Events" : `More ${selectedCategory} Events`
+    : selectedCategory === "All" ? "Upcoming Events" : `${selectedCategory} Events`;
 
   const toggleRsvp = useCallback((eventId: string) => {
     const currentEvent = events.find((event) => event.id === eventId);
@@ -258,10 +261,12 @@ export default function EventsScreen() {
               </View>
             )}
 
-            <View style={styles.sectionHeaderRow}>
-              <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{selectedCategory === "All" ? "Upcoming Events" : `${selectedCategory} Events`}</Text>
-              <Text style={[styles.sectionCount, { color: colors.primary }]}>{filteredEvents.length}</Text>
-            </View>
+            {regularEvents.length > 0 ? (
+              <View style={styles.sectionHeaderRow}>
+                <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{eventsSectionTitle}</Text>
+                <Text style={[styles.sectionCount, { color: colors.primary }]}>{regularEvents.length}</Text>
+              </View>
+            ) : null}
           </View>
         }
         ListEmptyComponent={filteredEvents.length === 0 ? (

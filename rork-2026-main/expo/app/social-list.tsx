@@ -17,7 +17,8 @@ type SocialMode = "followers" | "following";
 
 export default function SocialListScreen() {
   const params = useLocalSearchParams<{ mode?: string | string[] }>();
-  const mode = (firstParam(params.mode) === "following" ? "following" : "followers") as SocialMode;
+  const requestedMode = firstParam(params.mode)?.toLowerCase();
+  const mode = (requestedMode === "following" ? "following" : "followers") as SocialMode;
   const { colors } = useTheme();
   const { currentUser, profiles } = useAppData();
   const { dataSourceMode } = useAppAccess();
