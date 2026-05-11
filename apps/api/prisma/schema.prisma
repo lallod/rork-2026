@@ -145,6 +145,7 @@ model UserSettings {
   profileVisibility   String   @default("everyone")
   ageRange            String   @default("24-34")
   distance            String   @default("50 km")
+  genderPreference    String   @default("Everyone")
   intent              String   @default("Serious")
   region              String   @default("All")
   verifiedOnly        Boolean  @default(false)

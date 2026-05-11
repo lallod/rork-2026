@@ -27,9 +27,11 @@ const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
 const SWIPE_THRESHOLD = MOBILE_STAGE_WIDTH * 0.25;
 
 const DAILY_LIMITS = { likes: { used: 7, max: 10 }, superlikes: { used: 1, max: 3 }, boosts: { used: 0, max: 1 } };
-const DEFAULT_FILTERS: Pick<LiveUserPreference, "ageRange" | "distance" | "region" | "verifiedOnly" | "onlineOnly" | "withPhotosOnly" | "hiddenProfileIds" | "blockedProfileIds"> = {
+const DEFAULT_FILTERS: Pick<LiveUserPreference, "ageRange" | "distance" | "genderPreference" | "intent" | "region" | "verifiedOnly" | "onlineOnly" | "withPhotosOnly" | "hiddenProfileIds" | "blockedProfileIds"> = {
   ageRange: "24-34",
   distance: "50 km",
+  genderPreference: "Everyone",
+  intent: "Serious",
   region: "All",
   verifiedOnly: false,
   onlineOnly: false,
@@ -90,15 +92,39 @@ function matchesRegion(profile: UserProfile, region?: string) {
   return searchable.includes(region.toLowerCase());
 }
 
+function matchesGenderPreference(profile: UserProfile, genderPreference?: string) {
+  if (!genderPreference || genderPreference === "Everyone") {
+    return true;
+  }
+
+  const normalizedPreference = genderPreference.toLowerCase();
+  if (normalizedPreference === "women") return profile.gender === "female";
+  if (normalizedPreference === "men") return profile.gender === "male";
+  if (normalizedPreference === "non-binary") return profile.gender === "non-binary";
+  return true;
+}
+
+function matchesIntent(profile: UserProfile, intent?: string) {
+  if (!intent || intent === "Any") {
+    return true;
+  }
+
+  const profileIntent = profile.dating.lookingFor.toLowerCase();
+  return profileIntent === intent.toLowerCase();
+}
+
 function profileIdInList(profileIds: string[] | undefined, profileId: string) {
   return Boolean(profileIds?.some((id) => isSameLiveUserId(id, profileId)));
 }
 
 function filterProfiles(profiles: UserProfile[], preferences: Partial<LiveUserPreference>) {
   return profiles.filter((profile) => {
+    if (profile.role && profile.role !== "member") return false;
     if (profileIdInList(preferences.hiddenProfileIds, profile.id) || profileIdInList(preferences.blockedProfileIds, profile.id)) return false;
     if (!matchesAgeRange(profile.age, preferences.ageRange)) return false;
     if (!matchesDistance(profile.distance, preferences.distance)) return false;
+    if (!matchesGenderPreference(profile, preferences.genderPreference)) return false;
+    if (!matchesIntent(profile, preferences.intent)) return false;
     if (!matchesRegion(profile, preferences.region)) return false;
     if (preferences.verifiedOnly && !profile.verified) return false;
     if (preferences.onlineOnly && !profile.online) return false;
@@ -160,7 +186,7 @@ export default function SwipeScreen() {
     setCurrentIndex(0);
     setSwipeHistory([]);
     position.setValue({ x: 0, y: 0 });
-  }, [activeFilters.ageRange, activeFilters.blockedProfileIds, activeFilters.distance, activeFilters.hiddenProfileIds, activeFilters.onlineOnly, activeFilters.region, activeFilters.verifiedOnly, activeFilters.withPhotosOnly, position]);
+  }, [activeFilters.ageRange, activeFilters.blockedProfileIds, activeFilters.distance, activeFilters.genderPreference, activeFilters.hiddenProfileIds, activeFilters.intent, activeFilters.onlineOnly, activeFilters.region, activeFilters.verifiedOnly, activeFilters.withPhotosOnly, position]);
 
   const rotate = position.x.interpolate({ inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH], outputRange: ["-10deg", "0deg", "10deg"], extrapolate: "clamp" });
   const likeOpacity = position.x.interpolate({ inputRange: [0, SCREEN_WIDTH * 0.15], outputRange: [0, 1], extrapolate: "clamp" });
@@ -261,7 +287,7 @@ export default function SwipeScreen() {
           <View style={styles.emptyState}>
             <View style={[styles.emptyIconWrap, { backgroundColor: colors.accent + "14" }]}><Heart size={36} color={colors.accent} /></View>
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No profiles match</Text>
-            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Try expanding your age, region, distance, or online filters</Text>
+            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Try expanding your age, gender, intent, region, distance, or online filters</Text>
             <TouchableOpacity testID="swipe-empty-adjust-filters" accessibilityLabel="Adjust swipe filters" style={[styles.adjustButton, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/swipe-filters")}>
               <SlidersHorizontal size={16} color={colors.primaryButtonText} /><Text style={[styles.adjustButtonText, { color: colors.primaryButtonText }]}>Adjust Filters</Text>
             </TouchableOpacity>

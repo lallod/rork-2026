@@ -201,6 +201,7 @@ export const initialUserPreferences: UserPreference[] = [
     profileVisibility: "everyone",
     ageRange: "24-34",
     distance: "50 km",
+    genderPreference: "Everyone",
     intent: "Serious",
     notifications: {
       Push: true,

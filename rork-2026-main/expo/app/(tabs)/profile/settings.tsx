@@ -261,7 +261,7 @@ export default function SettingsScreen() {
       items: [
         { label: "Language", subtitle: preferenceSummary?.language ?? "English", icon: Languages, iconColor: "#8B7BAF", type: "navigate" as const },
         { label: "Location", subtitle: preferenceSummary?.city ?? currentUser.location ?? "Oslo, Norway", icon: MapPin, iconColor: colors.success, type: "navigate" as const },
-        { label: "Dating Preferences", subtitle: `${preferenceSummary?.ageRange ?? "24-34"}, ${preferenceSummary?.distance ?? "50 km"}, ${preferenceSummary?.intent ?? "Serious"}`, icon: Heart, iconColor: colors.accent, type: "navigate" as const },
+        { label: "Dating Preferences", subtitle: `${preferenceSummary?.ageRange ?? "24-34"}, ${preferenceSummary?.distance ?? "50 km"}, ${preferenceSummary?.genderPreference ?? "Everyone"}, ${preferenceSummary?.intent ?? "Serious"}`, icon: Heart, iconColor: colors.accent, type: "navigate" as const },
       ],
     },
     {

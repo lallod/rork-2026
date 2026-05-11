@@ -14,6 +14,8 @@ import { toLiveUserId } from "@/lib/api/userIds";
 
 const AGE_RANGES = ["18-24", "24-34", "35-45", "45+"];
 const DISTANCE_OPTIONS = ["10 km", "25 km", "50 km", "Worldwide"];
+const GENDER_OPTIONS = ["Everyone", "Women", "Men", "Non-binary"];
+const INTENT_OPTIONS = ["Any", "Serious", "Marriage", "Friendship", "Casual", "Open"];
 const REGIONS = ["All", "Erbil", "Sulaymaniyah", "Duhok", "Kirkuk", "Diaspora"];
 
 export default function SwipeFiltersScreen() {
@@ -25,6 +27,8 @@ export default function SwipeFiltersScreen() {
   const isLiveMode = dataSourceMode === "live";
   const [selectedAge, setSelectedAge] = useState("24-34");
   const [selectedDistance, setSelectedDistance] = useState("50 km");
+  const [selectedGender, setSelectedGender] = useState("Everyone");
+  const [selectedIntent, setSelectedIntent] = useState("Serious");
   const [selectedRegion, setSelectedRegion] = useState("All");
   const [showVerifiedOnly, setShowVerifiedOnly] = useState(false);
   const [showOnlineOnly, setShowOnlineOnly] = useState(false);
@@ -57,6 +61,8 @@ export default function SwipeFiltersScreen() {
 
     setSelectedAge(AGE_RANGES.includes(preferences.ageRange) ? preferences.ageRange : "24-34");
     setSelectedDistance(DISTANCE_OPTIONS.includes(preferences.distance) ? preferences.distance : "50 km");
+    setSelectedGender(GENDER_OPTIONS.includes(preferences.genderPreference ?? "Everyone") ? preferences.genderPreference ?? "Everyone" : "Everyone");
+    setSelectedIntent(INTENT_OPTIONS.includes(preferences.intent) ? preferences.intent : "Serious");
     setSelectedRegion(REGIONS.includes(preferences.region ?? "All") ? preferences.region ?? "All" : "All");
     setShowVerifiedOnly(Boolean(preferences.verifiedOnly));
     setShowOnlineOnly(Boolean(preferences.onlineOnly));
@@ -66,11 +72,13 @@ export default function SwipeFiltersScreen() {
   const buildPreferences = useCallback((): Partial<LiveUserPreference> => ({
     ageRange: selectedAge,
     distance: selectedDistance,
+    genderPreference: selectedGender,
+    intent: selectedIntent,
     region: selectedRegion,
     verifiedOnly: showVerifiedOnly,
     onlineOnly: showOnlineOnly,
     withPhotosOnly: showWithPhotosOnly,
-  }), [selectedAge, selectedDistance, selectedRegion, showVerifiedOnly, showOnlineOnly, showWithPhotosOnly]);
+  }), [selectedAge, selectedDistance, selectedGender, selectedIntent, selectedRegion, showVerifiedOnly, showOnlineOnly, showWithPhotosOnly]);
 
   const handleApply = useCallback(() => {
     const nextPreferences = buildPreferences();
@@ -97,6 +105,8 @@ export default function SwipeFiltersScreen() {
   const handleReset = useCallback(() => {
     setSelectedAge("24-34");
     setSelectedDistance("50 km");
+    setSelectedGender("Everyone");
+    setSelectedIntent("Serious");
     setSelectedRegion("All");
     setShowVerifiedOnly(false);
     setShowOnlineOnly(false);
@@ -117,6 +127,8 @@ export default function SwipeFiltersScreen() {
         {[
           { title: "Age Range", icon: Calendar, iconColor: colors.accent, options: AGE_RANGES, selected: selectedAge, setter: setSelectedAge },
           { title: "Maximum Distance", icon: MapPin, iconColor: colors.accent, options: DISTANCE_OPTIONS, selected: selectedDistance, setter: setSelectedDistance },
+          { title: "Show Me", icon: Heart, iconColor: colors.primary, options: GENDER_OPTIONS, selected: selectedGender, setter: setSelectedGender },
+          { title: "Dating Intent", icon: Sparkles, iconColor: colors.accent, options: INTENT_OPTIONS, selected: selectedIntent, setter: setSelectedIntent },
           { title: "Region", icon: Globe, iconColor: colors.accent, options: REGIONS, selected: selectedRegion, setter: setSelectedRegion },
         ].map((section) => (
           <View key={section.title} style={styles.section}>

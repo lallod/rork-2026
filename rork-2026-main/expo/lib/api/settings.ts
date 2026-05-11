@@ -7,6 +7,7 @@ export interface LiveUserPreference {
   profileVisibility: "everyone" | "premium" | "none";
   ageRange: string;
   distance: string;
+  genderPreference?: string;
   intent: string;
   region?: string;
   verifiedOnly?: boolean;

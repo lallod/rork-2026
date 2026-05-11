@@ -155,6 +155,7 @@ export default function SettingsDetailScreen() {
   const [visibility, setVisibility] = useState("Everyone");
   const [ageRange, setAgeRange] = useState("24-34");
   const [distance, setDistance] = useState("50 km");
+  const [genderPreference, setGenderPreference] = useState("Everyone");
   const [intent, setIntent] = useState("Serious");
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [notificationPrefs, setNotificationPrefs] = useState<Record<string, boolean>>({
@@ -225,6 +226,7 @@ export default function SettingsDetailScreen() {
     setVisibility(visibilityFromApi(preferencesQuery.data.profileVisibility));
     setAgeRange(preferencesQuery.data.ageRange);
     setDistance(preferencesQuery.data.distance);
+    setGenderPreference(preferencesQuery.data.genderPreference ?? "Everyone");
     setIntent(preferencesQuery.data.intent);
     setNotificationPrefs(preferencesQuery.data.notifications);
   }, [preferencesQuery.data]);
@@ -243,6 +245,7 @@ export default function SettingsDetailScreen() {
       profileVisibility: previous?.profileVisibility ?? visibilityToApi(visibility),
       ageRange: previous?.ageRange ?? ageRange,
       distance: previous?.distance ?? distance,
+      genderPreference: previous?.genderPreference ?? genderPreference,
       intent: previous?.intent ?? intent,
       region: previous?.region,
       verifiedOnly: previous?.verifiedOnly,
@@ -318,7 +321,8 @@ export default function SettingsDetailScreen() {
         <View style={[styles.controlsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           {renderOptionGroup("Age range", ["18-24", "24-34", "35-45", "45+"], ageRange, setAgeRange, (next) => ({ ageRange: next }))}
           {renderOptionGroup("Distance", ["10 km", "25 km", "50 km", "Worldwide"], distance, setDistance, (next) => ({ distance: next }))}
-          {renderOptionGroup("Intent", ["Serious", "Marriage", "Friendship", "Open"], intent, setIntent, (next) => ({ intent: next }))}
+          {renderOptionGroup("Show me", ["Everyone", "Women", "Men", "Non-binary"], genderPreference, setGenderPreference, (next) => ({ genderPreference: next }))}
+          {renderOptionGroup("Intent", ["Serious", "Marriage", "Friendship", "Casual", "Open"], intent, setIntent, (next) => ({ intent: next }))}
           <TouchableOpacity style={[styles.actionButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.push("/swipe-filters")}>
             <Text style={[styles.actionText, { color: colors.primaryButtonText }]}>Open advanced filters</Text>
           </TouchableOpacity>

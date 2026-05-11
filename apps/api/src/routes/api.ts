@@ -151,6 +151,7 @@ function dbSettingsToPreference(settings: {
   profileVisibility?: string | null;
   ageRange?: string | null;
   distance?: string | null;
+  genderPreference?: string | null;
   intent?: string | null;
   region?: string | null;
   verifiedOnly?: boolean | null;
@@ -167,6 +168,7 @@ function dbSettingsToPreference(settings: {
     profileVisibility: normalizeProfileVisibility(settings.profileVisibility),
     ageRange: settings.ageRange ?? "24-34",
     distance: settings.distance ?? "50 km",
+    genderPreference: settings.genderPreference ?? "Everyone",
     intent: settings.intent ?? "Serious",
     region: settings.region ?? "All",
     verifiedOnly: Boolean(settings.verifiedOnly),
@@ -968,6 +970,13 @@ const rorkProfileDemographics: Record<string, { age: number; gender: "male" | "f
   u4: { age: 26, gender: "female", premium: true, online: true },
   u5: { age: 28, gender: "male", premium: false, online: false }
 };
+const rorkProfileDatingIntents: Record<string, "serious" | "casual" | "friendship" | "marriage" | "open"> = {
+  u1: "serious",
+  u2: "serious",
+  u3: "friendship",
+  u4: "marriage",
+  u5: "casual"
+};
 
 function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][number], index = 0) {
   const isSelf = profile.id === "u1";
@@ -1013,7 +1022,7 @@ function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][numb
       connectionToHomeland: `Connected to ${profile.origin}`
     },
     dating: {
-      lookingFor: "serious",
+      lookingFor: rorkProfileDatingIntents[profile.id] ?? (index % 4 === 0 ? "marriage" : index % 3 === 0 ? "casual" : "serious"),
       relationshipStatus: "single",
       height: gender === "female" ? "168 cm" : "180 cm",
       bodyType: "Athletic",
@@ -1218,6 +1227,7 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
               profileVisibility: "everyone",
               ageRange: "24-34",
               distance: "50 km",
+              genderPreference: "Everyone",
               intent: "Serious",
               region: "All",
               verifiedOnly: false,
@@ -2024,6 +2034,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
         profileVisibility: true,
         ageRange: true,
         distance: true,
+        genderPreference: true,
         intent: true,
         region: true,
         verifiedOnly: true,
@@ -2042,6 +2053,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       || seedSettingsBeforeCleanup.profileVisibility !== "everyone"
       || seedSettingsBeforeCleanup.ageRange !== "24-34"
       || seedSettingsBeforeCleanup.distance !== "50 km"
+      || seedSettingsBeforeCleanup.genderPreference !== "Everyone"
       || seedSettingsBeforeCleanup.intent !== "Serious"
       || seedSettingsBeforeCleanup.region !== "All"
       || seedSettingsBeforeCleanup.verifiedOnly !== false
@@ -2218,6 +2230,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
           profileVisibility: "everyone",
           ageRange: "24-34",
           distance: "50 km",
+          genderPreference: "Everyone",
           intent: "Serious",
           region: "All",
           verifiedOnly: false,
@@ -2236,6 +2249,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
           profileVisibility: "everyone",
           ageRange: "24-34",
           distance: "50 km",
+          genderPreference: "Everyone",
           intent: "Serious",
           region: "All",
           verifiedOnly: false,
@@ -2367,6 +2381,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       profileVisibility: "everyone",
       ageRange: "24-34",
       distance: "50 km",
+      genderPreference: "Everyone",
       intent: "Serious",
       region: "All",
       verifiedOnly: false,
@@ -2385,6 +2400,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       profileVisibility: preference.profileVisibility,
       ageRange: preference.ageRange,
       distance: preference.distance,
+      genderPreference: preference.genderPreference ?? "Everyone",
       intent: preference.intent,
       region: preference.region,
       verifiedOnly: preference.verifiedOnly,
@@ -2893,6 +2909,7 @@ function getOrCreateUserPreference(userId: string) {
       profileVisibility: "everyone" as const,
       ageRange: "24-34",
       distance: "50 km",
+      genderPreference: "Everyone",
       intent: "Serious",
       region: "All",
       verifiedOnly: false,
@@ -2941,6 +2958,7 @@ apiRouter.get("/settings/preferences", async (req: Request, res: Response) => {
           profileVisibility: "everyone",
           ageRange: "24-34",
           distance: "50 km",
+          genderPreference: "Everyone",
           intent: "Serious",
           region: "All",
           verifiedOnly: false,
@@ -2978,6 +2996,7 @@ apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => 
     "profileVisibility",
     "ageRange",
     "distance",
+    "genderPreference",
     "intent",
     "region",
     "verifiedOnly",
@@ -3028,6 +3047,7 @@ apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => 
           profileVisibility: normalizeProfileVisibility(req.body?.profileVisibility),
           ageRange: typeof req.body?.ageRange === "string" ? req.body.ageRange : "24-34",
           distance: typeof req.body?.distance === "string" ? req.body.distance : "50 km",
+          genderPreference: typeof req.body?.genderPreference === "string" ? req.body.genderPreference : "Everyone",
           intent: typeof req.body?.intent === "string" ? req.body.intent : "Serious",
           region: typeof req.body?.region === "string" ? req.body.region : "All",
           verifiedOnly: typeof req.body?.verifiedOnly === "boolean" ? req.body.verifiedOnly : false,
@@ -3044,6 +3064,7 @@ apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => 
           profileVisibility: req.body?.profileVisibility === "everyone" || req.body?.profileVisibility === "premium" || req.body?.profileVisibility === "none" ? req.body.profileVisibility : undefined,
           ageRange: typeof req.body?.ageRange === "string" ? req.body.ageRange : undefined,
           distance: typeof req.body?.distance === "string" ? req.body.distance : undefined,
+          genderPreference: typeof req.body?.genderPreference === "string" ? req.body.genderPreference : undefined,
           intent: typeof req.body?.intent === "string" ? req.body.intent : undefined,
           region: typeof req.body?.region === "string" ? req.body.region : undefined,
           verifiedOnly: typeof req.body?.verifiedOnly === "boolean" ? req.body.verifiedOnly : undefined,
@@ -3081,6 +3102,7 @@ apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => 
         profileVisibility: "everyone" as const,
         ageRange: "24-34",
         distance: "50 km",
+        genderPreference: "Everyone",
         intent: "Serious",
         region: "All",
         verifiedOnly: false,
@@ -3111,6 +3133,7 @@ apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => 
     }
     if (typeof req.body?.ageRange === "string") preference.ageRange = req.body.ageRange;
     if (typeof req.body?.distance === "string") preference.distance = req.body.distance;
+    if (typeof req.body?.genderPreference === "string") preference.genderPreference = req.body.genderPreference;
     if (typeof req.body?.intent === "string") preference.intent = req.body.intent;
     if (typeof req.body?.region === "string") preference.region = req.body.region;
     if (typeof req.body?.verifiedOnly === "boolean") preference.verifiedOnly = req.body.verifiedOnly;

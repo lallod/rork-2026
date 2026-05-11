@@ -147,6 +147,7 @@ export interface UserPreference {
   profileVisibility: "everyone" | "premium" | "none";
   ageRange: string;
   distance: string;
+  genderPreference?: string;
   intent: string;
   region?: string;
   verifiedOnly?: boolean;
