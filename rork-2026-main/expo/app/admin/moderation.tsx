@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform } from "react-native";
 import * as Haptics from "expo-haptics";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ShieldAlert, ShieldCheck, X, Clock, Filter, User, FileText, Calendar, MessageCircle } from "lucide-react-native";
+import { ShieldAlert, ShieldCheck, X, Clock, Filter, User, FileText, Calendar, MessageCircle, HelpCircle } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { mockModerationQueue, ModerationCategory, ModerationItem, ModerationStatus } from "@/mocks/moderation";
@@ -17,6 +17,7 @@ type StatusFilter = ModerationStatus | "all";
 const categoryIcon: Record<ModerationCategory, typeof User> = {
   profile: User,
   post: FileText,
+  question: HelpCircle,
   event: Calendar,
   message: MessageCircle,
   service: FileText,

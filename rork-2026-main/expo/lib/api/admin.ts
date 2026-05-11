@@ -30,10 +30,9 @@ interface ReportsResponse {
 }
 
 function mapReportToModerationItem(report: ReportItem): ModerationItem {
-  const category = report.entityType === "question" ? "post" : report.entityType;
   return {
     id: report.id,
-    category,
+    category: report.entityType,
     title: report.reason,
     reason: report.reason,
     reportedBy: report.reporterId,
