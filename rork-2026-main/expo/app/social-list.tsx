@@ -10,14 +10,15 @@ import AppBottomNav from "@/components/AppBottomNav";
 import { firstParam } from "@/lib/routing/params";
 import { openChat } from "@/lib/routing/chat";
 import { followLiveProfile } from "@/lib/api/profiles";
-import { toLiveUserId } from "@/lib/api/userIds";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 
 type SocialMode = "followers" | "following";
 
 export default function SocialListScreen() {
-  const params = useLocalSearchParams<{ mode?: string | string[] }>();
-  const requestedMode = firstParam(params.mode)?.toLowerCase();
+  const params = useLocalSearchParams<{ mode?: string | string[]; type?: string | string[]; userId?: string | string[] }>();
+  const requestedMode = (firstParam(params.mode) ?? firstParam(params.type))?.toLowerCase();
+  const requestedUserId = firstParam(params.userId);
   const mode = (requestedMode === "following" ? "following" : "followers") as SocialMode;
   const { colors } = useTheme();
   const { currentUser, profiles } = useAppData();
@@ -25,9 +26,13 @@ export default function SocialListScreen() {
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const [followingIds, setFollowingIds] = useState<Set<string>>(() => new Set());
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const ownerProfile = useMemo(
+    () => requestedUserId ? [currentUser, ...profiles].find((profile) => isSameLiveUserId(profile.id, requestedUserId)) ?? currentUser : currentUser,
+    [currentUser, profiles, requestedUserId],
+  );
   const visibleProfiles = useMemo(
-    () => profiles.filter((profile) => profile.id !== currentUser.id).slice(0, mode === "followers" ? 18 : 12),
-    [currentUser.id, mode, profiles]
+    () => profiles.filter((profile) => !isSameLiveUserId(profile.id, ownerProfile.id)).slice(0, mode === "followers" ? 18 : 12),
+    [mode, ownerProfile.id, profiles]
   );
   const title = mode === "followers" ? "Followers" : "Following";
 
@@ -71,7 +76,7 @@ export default function SocialListScreen() {
         </TouchableOpacity>
         <View style={styles.headerTextBlock}>
           <Text style={[styles.title, { color: colors.foreground }]}>{title}</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{currentUser.name}</Text>
+          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{ownerProfile.name}</Text>
         </View>
         <TouchableOpacity accessibilityLabel="Search people" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/search", params: { query: "" } })}>
           <Search size={19} color={colors.primary} />

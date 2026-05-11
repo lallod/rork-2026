@@ -44,10 +44,10 @@ export default function ProfileScreen() {
   const savedItemsQuery = useQuery({
     queryKey: queryKeys.saved.live(liveCurrentUserId),
     queryFn: () => fetchLiveSavedItems(liveCurrentUserId),
-    enabled: Boolean(liveCurrentUserId),
+    enabled: dataSourceMode === "live" && Boolean(liveCurrentUserId),
     staleTime: 30_000,
   });
-  const savedItems = savedItemsQuery.data ?? [];
+  const savedItems = dataSourceMode === "live" ? savedItemsQuery.data ?? [] : [];
   const likedPosts = mockPosts.filter((post) => post.liked);
   const allPhotos = [
     ...currentUser.photos,
