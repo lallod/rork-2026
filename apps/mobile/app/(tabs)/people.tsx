@@ -16,7 +16,7 @@ import { usePeople } from "@/hooks/use-people";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import { getPersonStatusBadges } from "@/lib/status-badges";
-import { handleToggleSavedEntry } from "@/services/actions";
+import { handleToggleProfileConnect, handleToggleProfileFollow, handleToggleSavedEntry } from "@/services/actions";
 import { useAppStore } from "@/store/app-store";
 
 const peopleFilters = [
@@ -37,8 +37,6 @@ export default function PeopleScreen() {
   const followedProfileIds = useAppStore((state) => state.followedProfileIds);
   const connectedProfileIds = useAppStore((state) => state.connectedProfileIds);
   const savedEntries = useAppStore((state) => state.savedEntries);
-  const toggleFollowProfile = useAppStore((state) => state.toggleFollowProfile);
-  const toggleConnectProfile = useAppStore((state) => state.toggleConnectProfile);
   const [activeFilterId, setActiveFilterId] = useState<(typeof peopleFilters)[number]["id"]>("for-you");
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -191,7 +189,7 @@ export default function PeopleScreen() {
                 })}
                 isConnected={connectedProfileIds.includes(currentPerson.profile.id)}
                 isFollowed={followedProfileIds.includes(currentPerson.profile.id)}
-                isSaved={savedEntries.some((item) => item.entityType === "person" && item.entityId === currentPerson.id)}
+                isSaved={savedEntries.some((item) => item.entityType === "person" && item.entityId === currentPerson.profile.id)}
                 onPress={() => router.push({ pathname: "/person/[id]", params: { id: currentPerson.id } })}
               />
 
@@ -207,10 +205,10 @@ export default function PeopleScreen() {
                   },
                   {
                     id: "save",
-                    label: savedEntries.some((item) => item.entityType === "person" && item.entityId === currentPerson.id) ? "Saved" : "Save",
+                    label: savedEntries.some((item) => item.entityType === "person" && item.entityId === currentPerson.profile.id) ? "Saved" : "Save",
                     icon: "bookmark",
                     onPress: () => {
-                      void handleToggleSavedEntry({ userId: "self", entityType: "person", entityId: currentPerson.id });
+                      void handleToggleSavedEntry({ userId: "self", entityType: "person", entityId: currentPerson.profile.id });
                     }
                   },
                   {
@@ -218,7 +216,7 @@ export default function PeopleScreen() {
                     label: followedProfileIds.includes(currentPerson.profile.id) ? "Liked" : "Like",
                     icon: "heart",
                     onPress: () => {
-                      toggleFollowProfile(currentPerson.profile.id);
+                      void handleToggleProfileFollow(currentPerson.profile.id);
                       advanceDeck();
                     }
                   },
@@ -227,7 +225,7 @@ export default function PeopleScreen() {
                     label: connectedProfileIds.includes(currentPerson.profile.id) ? "Connected" : "Connect",
                     icon: "sparkles",
                     onPress: () => {
-                      toggleConnectProfile(currentPerson.profile.id);
+                      void handleToggleProfileConnect(currentPerson.profile.id);
                       advanceDeck();
                     }
                   }

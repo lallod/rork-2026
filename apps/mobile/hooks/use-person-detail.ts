@@ -25,7 +25,7 @@ export function usePersonDetail() {
 
   const isBlocked = Boolean(id && isBlockedPersonReference(blockedUserIds, id));
   const person = personQuery.data && !isBlockedPersonCard(blockedUserIds, personQuery.data) ? personQuery.data : undefined;
-  const isSaved = person ? savedEntries.some((item) => item.entityType === "person" && item.entityId === person.id) : false;
+  const isSaved = person ? savedEntries.some((item) => item.entityType === "person" && item.entityId === person.profile.id) : false;
   const isFollowed = person ? followedProfileIds.includes(person.profile.id) : false;
   const isConnected = person ? connectedProfileIds.includes(person.profile.id) : false;
   const personBadges = person
@@ -60,7 +60,7 @@ export function usePersonDetail() {
       return;
     }
 
-    void handleToggleSavedEntry({ userId: "self", entityType: "person", entityId: person.id });
+    void handleToggleSavedEntry({ userId: "self", entityType: "person", entityId: person.profile.id });
   }
 
   function reportPerson() {

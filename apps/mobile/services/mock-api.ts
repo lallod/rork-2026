@@ -1,4 +1,4 @@
-import { chatThreads, communityQuestions, datingProfiles, events, feedPosts, getAnswersForQuestionId, getCommentsForPostId, getPostById, homePayload, peopleCards, questionCategories, services } from "@/constants/mock-data";
+import { chatThreads, communityQuestions, datingProfiles, events, feedPosts, getAnswersForQuestionId, getCommentsForPostId, getPersonById, getPostById, homePayload, peopleCards, questionCategories, services } from "@/constants/mock-data";
 import {
   createFeedPostInApi,
   createPostCommentInApi,
@@ -517,7 +517,7 @@ export async function fetchEventDetail(eventId: string): Promise<EventItem | und
 
 export async function fetchPersonDetail(personId: string): Promise<PersonCard | undefined> {
   await delay(120);
-  const local = peopleCards.find((item) => item.id === personId);
+  const local = getPersonById(personId);
   if (local) {
     return local;
   }
@@ -643,13 +643,16 @@ export async function toggleProfileConnectAction(profileId: string) {
 
 export async function saveEntityAction(entry: Omit<SavedEntry, "id" | "createdAt">) {
   await delay(80);
+  const person = entry.entityType === "person" || entry.entityType === "profile" ? getPersonById(entry.entityId) : undefined;
+  const normalizedEntry = person ? { ...entry, entityType: "person" as const, entityId: person.profile.id } : entry;
+
   try {
-    await saveItemInApi(entry);
+    await saveItemInApi(normalizedEntry);
   } catch {
     // Local-first fallback stays in the app store.
   }
 
-  useAppStore.getState().toggleSavedEntry(entry);
+  useAppStore.getState().toggleSavedEntry(normalizedEntry);
 }
 
 export async function submitReportAction(target: { entityType: string; entityId: string }, reason: string) {

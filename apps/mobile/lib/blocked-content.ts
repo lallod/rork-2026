@@ -47,7 +47,7 @@ export function isBlockedNotification(blockedUserIds: string[], notification: Ap
 }
 
 export function isBlockedSavedEntry(blockedUserIds: string[], entry: SavedEntry) {
-  if (entry.entityType !== "person") {
+  if (entry.entityType !== "person" && entry.entityType !== "profile") {
     return false;
   }
 

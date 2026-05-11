@@ -203,7 +203,7 @@ export interface HomePayload {
 export interface SavedEntry {
   id: string;
   userId: string;
-  entityType: "question" | "service" | "event" | "person" | "profile";
+  entityType: "question" | "service" | "event" | "person" | "profile" | "post";
   entityId: string;
   createdAt: string;
 }

@@ -419,7 +419,7 @@ export function getEventById(id: string) {
 }
 
 export function getPersonById(id: string) {
-  return peopleCards.find((item) => item.id === id);
+  return peopleCards.find((item) => item.id === id || item.profile.id === id);
 }
 
 export function getPostById(id: string) {
