@@ -289,6 +289,12 @@ export default function SwipeScreen() {
             <View style={[styles.emptyIconWrap, { backgroundColor: colors.accent + "14" }]}><Heart size={36} color={colors.accent} /></View>
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No profiles match</Text>
             <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Try expanding your age, gender, intent, region, distance, or online filters</Text>
+            {swipeHistory.length > 0 ? (
+              <TouchableOpacity testID="swipe-empty-rewind" accessibilityLabel="Undo last swipe" style={[styles.emptyRewindButton, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => handleAction("rewind")}>
+                <RotateCcw size={16} color={colors.warning} />
+                <Text style={[styles.emptyRewindText, { color: colors.foreground }]}>Undo last swipe</Text>
+              </TouchableOpacity>
+            ) : null}
             <TouchableOpacity testID="swipe-empty-adjust-filters" accessibilityLabel="Adjust swipe filters" style={[styles.adjustButton, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/swipe-filters")}>
               <SlidersHorizontal size={16} color={colors.primaryButtonText} /><Text style={[styles.adjustButtonText, { color: colors.primaryButtonText }]}>Adjust Filters</Text>
             </TouchableOpacity>
@@ -354,6 +360,8 @@ const styles = StyleSheet.create({
   emptyIconWrap: { width: 80, height: 80, borderRadius: 40, justifyContent: "center", alignItems: "center" },
   emptyTitle: { fontSize: 22, fontWeight: "800" as const, marginTop: 20, letterSpacing: -0.3 },
   emptySubtitle: { fontSize: 14, textAlign: "center", marginTop: 8, lineHeight: 20 },
+  emptyRewindButton: { marginTop: 18, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", gap: 8 },
+  emptyRewindText: { fontSize: 14, fontWeight: "800" as const },
   adjustButton: { marginTop: 24, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 24, flexDirection: "row", alignItems: "center", gap: 8 },
   adjustButtonText: { fontSize: 15, fontWeight: "700" as const },
 });

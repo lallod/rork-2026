@@ -123,6 +123,7 @@ export default function ChatScreen() {
   const [isTyping] = useState(true);
   const flatListRef = useRef<FlatList>(null);
   const sendScale = useRef(new Animated.Value(1)).current;
+  const chatNoticeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { colors } = useTheme();
   const { currentUser, getUserById } = useAppData();
   const { dataSourceMode } = useAppAccess();
@@ -136,8 +137,14 @@ export default function ChatScreen() {
   const avatarUri = profile?.avatar ?? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face";
   const isOnline = profile?.online ?? false;
   const showChatNotice = useCallback((message: string) => {
+    if (chatNoticeTimeoutRef.current) {
+      clearTimeout(chatNoticeTimeoutRef.current);
+    }
     setChatNotice(message);
-    setTimeout(() => setChatNotice(null), 1800);
+    chatNoticeTimeoutRef.current = setTimeout(() => {
+      setChatNotice(null);
+      chatNoticeTimeoutRef.current = null;
+    }, 1800);
   }, []);
   const liveMessagesQuery = useQuery({
     queryKey: queryKeys.messages.thread(liveCurrentUserId, liveRecipientId),
@@ -184,6 +191,12 @@ export default function ChatScreen() {
   useEffect(() => {
     setInputText(initialDraft ?? "");
   }, [initialDraft, resolvedUserId, sharedId]);
+
+  useEffect(() => () => {
+    if (chatNoticeTimeoutRef.current) {
+      clearTimeout(chatNoticeTimeoutRef.current);
+    }
+  }, []);
 
   const handleSend = useCallback(async () => {
     if (!inputText.trim()) return;
