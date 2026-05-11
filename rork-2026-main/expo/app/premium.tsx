@@ -192,11 +192,11 @@ export default function PremiumScreen() {
         )}
         <TouchableOpacity testID="premium-subscribe" accessibilityLabel={activePlan ? "Change membership plan" : "Subscribe to selected membership plan"} style={[styles.subscribeButton, platformShadow({ color: colors.primary, offsetY: 4, radius: 10, opacity: 0.25, elevation: 4 })]} activeOpacity={0.7} onPress={handleSubscribe} disabled={isBusy}>
           <LinearGradient colors={[colors.primary, colors.primary + "CC"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.subscribeGradient}>
-            <Crown size={18} color={colors.primaryButtonText} /><Text style={[styles.subscribeText, { color: colors.primaryButtonText }]}>{isBusy ? "Working..." : activePlan ? "Change Plan" : "Subscribe Now"}</Text>
+            <Crown size={18} color={colors.primaryButtonText} /><Text style={[styles.subscribeText, { color: colors.primaryButtonText }]}>{isBusy ? "Working..." : activePlan ? "Change Preview Plan" : "Activate Preview Plan"}</Text>
           </LinearGradient>
         </TouchableOpacity>
-        <TouchableOpacity testID="premium-restore" accessibilityLabel="Restore membership purchase" style={styles.restoreBtn} activeOpacity={0.7} onPress={handleRestore} disabled={isBusy}><Text style={[styles.restoreText, { color: colors.mutedForeground }]}>Restore Purchase</Text></TouchableOpacity>
-        <Text style={[styles.legalText, { color: colors.mutedForeground }]}>Payment will be charged to your account. Subscription automatically renews unless cancelled at least 24 hours before the end of the current period.</Text>
+        <TouchableOpacity testID="premium-restore" accessibilityLabel="Restore membership purchase" style={styles.restoreBtn} activeOpacity={0.7} onPress={handleRestore} disabled={isBusy}><Text style={[styles.restoreText, { color: colors.mutedForeground }]}>Restore Preview Purchase</Text></TouchableOpacity>
+        <Text style={[styles.legalText, { color: colors.mutedForeground }]}>Preview billing is local/API-only in this build. Connect App Store, Google Play or Stripe billing before production subscriptions can charge customers.</Text>
         <View style={styles.bottomSpacer} />
       </ScrollView>
       <AppBottomNav active="profile" />
