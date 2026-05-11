@@ -17,6 +17,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { openChat } from "@/lib/routing/chat";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
+import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 const CATEGORY_IMAGES: Record<ServiceCategoryId, string> = {
   all: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=300&h=220&fit=crop",
@@ -275,7 +276,7 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
             <View style={styles.searchContainer}>
               <View style={[styles.searchBar, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 <Search size={17} color={colors.mutedForeground} />
-                <TextInput style={[styles.searchInput, { color: colors.foreground }]} placeholder="Search services, location or #tag..." placeholderTextColor={colors.mutedForeground} value={searchQuery} onChangeText={setSearchQuery} />
+                <TextInput style={[styles.searchInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} placeholder="Search services, location or #tag..." placeholderTextColor={colors.mutedForeground} value={searchQuery} onChangeText={setSearchQuery} />
                 {searchQuery.length > 0 && <TouchableOpacity accessibilityLabel="Clear service search" onPress={() => setSearchQuery("")} activeOpacity={0.6}><X size={17} color={colors.mutedForeground} /></TouchableOpacity>}
               </View>
             </View>

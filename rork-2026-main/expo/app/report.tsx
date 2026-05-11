@@ -11,6 +11,7 @@ import { createLiveReport } from "@/lib/api/reports";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
+import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 const REASONS = ["Harassment", "Fake profile", "Spam", "Unsafe behavior", "Hate speech", "Other"];
 const VALID_TARGET_TYPES = new Set(["post", "question", "service", "event", "profile"]);
@@ -94,7 +95,7 @@ export default function ReportScreen() {
             </View>
             <TextInput
               testID="report-details"
-              style={[styles.detailsInput, { backgroundColor: colors.card, borderColor: colors.cardBorder, color: colors.foreground }]}
+              style={[styles.detailsInput, { backgroundColor: colors.card, borderColor: colors.cardBorder, color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
               placeholder="Add details for moderators..."
               placeholderTextColor={colors.mutedForeground}
               value={details}

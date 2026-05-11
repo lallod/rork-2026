@@ -15,6 +15,7 @@ import { sendLiveMessage, type LiveMessage } from "@/lib/api/social";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
 import { mockStories, type Story } from "@/mocks/stories";
+import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
@@ -178,7 +179,7 @@ export default function StoryViewerScreen() {
         )}
         <View style={styles.replyRow}>
           <View style={[styles.replyInputWrap, { borderColor: colors.isDark ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.2)' }]}>
-            <TextInput testID="story-reply-input" style={styles.replyInput} placeholder={`Reply to ${currentStory.userName}...`} placeholderTextColor="rgba(255,255,255,0.4)" value={replyText} onChangeText={setReplyText} returnKeyType="send" onSubmitEditing={handleReply} />
+            <TextInput testID="story-reply-input" style={[styles.replyInput, WEB_TEXT_INPUT_RESET]} placeholder={`Reply to ${currentStory.userName}...`} placeholderTextColor="rgba(255,255,255,0.4)" value={replyText} onChangeText={setReplyText} returnKeyType="send" onSubmitEditing={handleReply} />
           </View>
           <Animated.View style={{ transform: [{ scale: heartScale }] }}>
             <TouchableOpacity testID="story-like-button" style={styles.replyAction} activeOpacity={0.7} accessibilityLabel={liked ? "Unlike story" : "Like story"} onPress={handleLike}>

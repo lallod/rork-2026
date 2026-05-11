@@ -11,6 +11,7 @@ import { createLiveQuestion } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { showAppAlert } from "@/lib/ui/alerts";
+import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 const CATEGORIES = ["Community", "Dating", "Culture", "Services", "Events", "Life"];
 
@@ -140,7 +141,7 @@ function Field({ label, value, onChangeText, placeholder, multiline = false, tes
       <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{label}</Text>
       <TextInput
         testID={testID}
-        style={[styles.fieldInput, { color: colors.foreground, backgroundColor: colors.background, borderColor: colors.border }, multiline && styles.fieldInputMultiline]}
+        style={[styles.fieldInput, { color: colors.foreground, backgroundColor: colors.background, borderColor: colors.border }, multiline && styles.fieldInputMultiline, WEB_TEXT_INPUT_RESET]}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}

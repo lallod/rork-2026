@@ -18,6 +18,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { useQuery } from "@tanstack/react-query";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
+import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 export default function MessagesScreen() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -147,7 +148,7 @@ export default function MessagesScreen() {
       <View style={styles.searchContainer}>
         <View style={[styles.searchBar, { backgroundColor: colors.card }]}>
           <Search size={17} color={colors.mutedForeground} />
-          <TextInput style={[styles.searchInput, { color: colors.foreground }]} placeholder="Search conversations..." placeholderTextColor={colors.mutedForeground} value={searchQuery} onChangeText={setSearchQuery} />
+          <TextInput style={[styles.searchInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} placeholder="Search conversations..." placeholderTextColor={colors.mutedForeground} value={searchQuery} onChangeText={setSearchQuery} />
           {searchQuery.length > 0 && <TouchableOpacity accessibilityLabel="Clear message search" onPress={() => setSearchQuery("")} activeOpacity={0.6}><X size={16} color={colors.mutedForeground} /></TouchableOpacity>}
         </View>
       </View>

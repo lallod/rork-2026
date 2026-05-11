@@ -12,6 +12,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { firstParam } from "@/lib/routing/params";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { fetchLiveSavedItems, toggleLiveSavedItem } from "@/lib/api/social";
+import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 function formatAnswerTime(createdAt?: string) {
   if (!createdAt) return "Just now";
@@ -191,7 +192,7 @@ export default function QuestionDetailScreen() {
             <Text style={[styles.composerTitle, { color: colors.foreground }]}>Add an answer</Text>
             <TextInput
               testID="question-answer-input"
-              style={[styles.answerInput, { backgroundColor: colors.secondary, color: colors.foreground }]}
+              style={[styles.answerInput, { backgroundColor: colors.secondary, color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
               placeholder="Share practical advice, a recommendation or your take..."
               placeholderTextColor={colors.mutedForeground}
               value={answerText}

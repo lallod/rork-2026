@@ -9,6 +9,7 @@ import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveQuestions, LiveQuestion } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 const CATEGORY_FILTERS = ["All", "Community", "Dating", "Culture", "Services", "Events", "Life"];
 
@@ -122,7 +123,7 @@ export default function QuestionsScreen() {
               <Search size={17} color={colors.mutedForeground} />
               <TextInput
                 testID="questions-search-input"
-                style={[styles.searchInput, { color: colors.foreground }]}
+                style={[styles.searchInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
                 placeholder="Search questions, city or category..."
                 placeholderTextColor={colors.mutedForeground}
                 value={searchQuery}

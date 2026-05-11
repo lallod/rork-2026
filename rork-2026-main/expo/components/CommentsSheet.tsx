@@ -9,6 +9,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { createLivePostComment, fetchLivePostComments, LivePostComment } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
+import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const WEB_APP_MAX_WIDTH = 430;
@@ -250,7 +251,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
               <TextInput
                 testID="comment-input"
                 accessibilityLabel="Add a comment"
-                style={[styles.textInput, { backgroundColor: colors.card, color: colors.foreground, borderColor: colors.cardBorder }]}
+                style={[styles.textInput, { backgroundColor: colors.card, color: colors.foreground, borderColor: colors.cardBorder }, WEB_TEXT_INPUT_RESET]}
                 placeholder="Add a comment..."
                 placeholderTextColor={colors.mutedForeground}
                 value={inputText}

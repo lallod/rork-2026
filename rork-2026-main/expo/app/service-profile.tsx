@@ -18,6 +18,7 @@ import { firstParam } from "@/lib/routing/params";
 import { fetchLiveSavedItems, toggleLiveSavedItem } from "@/lib/api/social";
 import { openChat } from "@/lib/routing/chat";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
+import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 const CITY_MAP_INFO: Record<string, { area: string; address: string; coordinates: string; query: string }> = {
   Oslo: { area: "Oslo center", address: "Sentrum, Oslo", coordinates: "59.9139, 10.7522", query: "Sentrum Oslo" },
@@ -426,7 +427,7 @@ export default function ServiceProfileScreen() {
               </View>
             </View>
             <TextInput
-              style={[styles.feedbackInput, { backgroundColor: colors.secondary, color: colors.foreground }]}
+              style={[styles.feedbackInput, { backgroundColor: colors.secondary, color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
               value={feedbackText}
               onChangeText={setFeedbackText}
               placeholder="Write feedback for this provider..."

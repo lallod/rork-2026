@@ -12,6 +12,7 @@ import { createLiveEvent } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { showAppAlert } from "@/lib/ui/alerts";
+import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 const CATEGORIES = ["Cultural", "Film", "Food", "Music", "Art", "Community"];
 const SAMPLE_COVER = "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&h=540&fit=crop";
@@ -162,7 +163,7 @@ function Field({ label, value, onChangeText, placeholder, multiline = false, ico
         {!multiline ? <Icon size={15} color={colors.primary} /> : null}
         <TextInput
           testID={testID}
-          style={[styles.fieldInput, { color: colors.foreground }, multiline && styles.fieldInputMultiline]}
+          style={[styles.fieldInput, { color: colors.foreground }, multiline && styles.fieldInputMultiline, WEB_TEXT_INPUT_RESET]}
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}

@@ -16,6 +16,7 @@ import { isSameLiveUserId, toDisplayUserId, toLiveUserId } from "@/lib/api/userI
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { firstParam } from "@/lib/routing/params";
 import { platformShadow } from "@/lib/ui/shadows";
+import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 const QUICK_REPLIES = ["Hey! How are you? \u{1F60A}", "What are your plans this weekend?", "Tell me about yourself!", "That's awesome! \u{1F525}", "Would love to chat more!"];
 const SHARED_INTERESTS = ["Photography", "Kurdish Music", "Travel"];
@@ -470,7 +471,7 @@ export default function ChatScreen() {
             <TouchableOpacity testID="chat-attach-image" style={[styles.composerIcon, isBlocked && styles.disabledControl]} activeOpacity={0.6} accessibilityLabel="Attach image" disabled={isBlocked} onPress={() => handleDraftAttachment("image")}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
             <TouchableOpacity testID="chat-insert-gift" style={[styles.composerIcon, isBlocked && styles.disabledControl]} activeOpacity={0.6} accessibilityLabel="Insert gift message" disabled={isBlocked} onPress={() => setInputText((text: string) => text || "I found something you might like.")}><Gift size={19} color={colors.warning} /></TouchableOpacity>
             <View style={[styles.inputWrapper, { backgroundColor: colors.card }]}>
-              <TextInput testID="chat-message-input" style={[styles.textInput, { color: colors.foreground }, isBlocked && styles.disabledControl]} placeholder={isBlocked ? "Unblock this user to send messages" : "Type a message..."} placeholderTextColor={colors.mutedForeground} value={inputText} onChangeText={setInputText} editable={!isBlocked} multiline maxLength={2000} />
+              <TextInput testID="chat-message-input" style={[styles.textInput, { color: colors.foreground }, isBlocked && styles.disabledControl, WEB_TEXT_INPUT_RESET]} placeholder={isBlocked ? "Unblock this user to send messages" : "Type a message..."} placeholderTextColor={colors.mutedForeground} value={inputText} onChangeText={setInputText} editable={!isBlocked} multiline maxLength={2000} />
               <TouchableOpacity testID="chat-insert-smile" activeOpacity={0.6} accessibilityLabel="Insert smile" disabled={isBlocked} style={isBlocked && styles.disabledControl} onPress={() => setInputText((text: string) => `${text}${text ? " " : ""}:)`)}><Smile size={19} color={colors.mutedForeground} /></TouchableOpacity>
             </View>
             {inputText.trim() ? (

@@ -13,6 +13,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { showAppAlert } from "@/lib/ui/alerts";
+import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 type ListingPeriod = "day" | "week" | "month" | "year";
 type ServiceDraft = { id: string; name: string; price: string; duration: string };
@@ -290,7 +291,7 @@ function Field({ label, value, onChangeText, placeholder, multiline = false, tes
       <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{label}</Text>
       <TextInput
         testID={testID}
-        style={[styles.fieldInput, { color: colors.foreground, backgroundColor: colors.background, borderColor: colors.border }, multiline && styles.fieldInputMultiline]}
+        style={[styles.fieldInput, { color: colors.foreground, backgroundColor: colors.background, borderColor: colors.border }, multiline && styles.fieldInputMultiline, WEB_TEXT_INPUT_RESET]}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}

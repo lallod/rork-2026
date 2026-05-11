@@ -16,6 +16,7 @@ import { fetchLiveEvents, rsvpLiveEvent } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 const BASE_CATEGORY_FILTERS = ["All", "Cultural", "Film", "Food", "Music", "Art", "Community"];
 
@@ -178,7 +179,7 @@ export default function EventsScreen() {
             <View style={styles.searchContainer}>
               <View style={[styles.searchBar, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 <Search size={17} color={colors.mutedForeground} />
-                <TextInput style={[styles.searchInput, { color: colors.foreground }]} placeholder="Search events, city or category..." placeholderTextColor={colors.mutedForeground} value={searchQuery} onChangeText={setSearchQuery} />
+                <TextInput style={[styles.searchInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} placeholder="Search events, city or category..." placeholderTextColor={colors.mutedForeground} value={searchQuery} onChangeText={setSearchQuery} />
                 {searchQuery.length > 0 && <TouchableOpacity accessibilityLabel="Clear event search" onPress={() => setSearchQuery("")} activeOpacity={0.6}><X size={17} color={colors.mutedForeground} /></TouchableOpacity>}
               </View>
             </View>

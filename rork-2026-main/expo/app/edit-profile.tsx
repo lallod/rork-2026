@@ -12,6 +12,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { updateLiveCurrentUserProfile } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { showAppAlert } from "@/lib/ui/alerts";
+import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 const ALL_INTERESTS = ["Poetry", "Hiking", "Photography", "Cooking", "Music", "Travel", "Art", "Film", "Dance", "Fitness", "Reading", "Gaming", "Yoga", "Fashion", "History", "Science", "Language", "Culture", "Sports", "Technology"];
 const SAMPLE_PROFILE_PHOTOS = [
@@ -114,7 +115,7 @@ export default function EditProfileScreen() {
               <View key={field.label}>
                 <View style={styles.field}>
                   <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{field.label}</Text>
-                  <TextInput testID={field.testID} style={[styles.fieldInput, { color: colors.foreground }, field.multiline && styles.fieldInputMultiline]} value={field.value} onChangeText={field.setter} multiline={field.multiline} maxLength={field.maxLength} placeholderTextColor={colors.mutedForeground} />
+                  <TextInput testID={field.testID} style={[styles.fieldInput, { color: colors.foreground }, field.multiline && styles.fieldInputMultiline, WEB_TEXT_INPUT_RESET]} value={field.value} onChangeText={field.setter} multiline={field.multiline} maxLength={field.maxLength} placeholderTextColor={colors.mutedForeground} />
                   {field.maxLength && <Text style={[styles.charHint, { color: colors.mutedForeground }]}>{field.value.length}/{field.maxLength}</Text>}
                 </View>
                 {idx < arr.length - 1 && <View style={[styles.fieldDivider, { backgroundColor: colors.border }]} />}

@@ -18,6 +18,7 @@ import { fetchLiveFeedPosts, LiveFeedPost } from "@/lib/api/social";
 import { fetchLiveQuestions } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { firstParam } from "@/lib/routing/params";
+import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 type SearchFilter = "top" | "accounts" | "hashtags" | "questions" | "services" | "events";
 
@@ -258,7 +259,7 @@ export default function SearchScreen() {
         <View style={[styles.searchBox, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <Search size={18} color={colors.primary} />
           <TextInput
-            style={[styles.input, { color: colors.foreground }]}
+            style={[styles.input, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
             placeholder="Search"
             placeholderTextColor={colors.mutedForeground}
             value={searchQuery}
