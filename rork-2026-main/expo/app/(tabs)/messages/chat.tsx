@@ -110,6 +110,8 @@ export default function ChatScreen() {
   const sharedName = firstParam(params.sharedServiceName);
   const sharedId = firstParam(params.sharedServiceId);
   const sharedImage = firstParam(params.sharedServiceImage);
+  const resolvedUserId = firstParam(params.userId);
+  const resolvedUserName = firstParam(params.userName);
   const [inputText, setInputText] = useState(initialDraft ?? "");
   const [chatNotice, setChatNotice] = useState<string | null>(null);
   const [showTranslations, setShowTranslations] = useState(false);
@@ -126,10 +128,8 @@ export default function ChatScreen() {
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
 
-  const resolvedUserId = firstParam(params.userId);
   const hasRecipient = Boolean(resolvedUserId);
   const liveRecipientId = resolvedUserId ? toLiveUserId(resolvedUserId) : "";
-  const resolvedUserName = firstParam(params.userName);
   const profile = resolvedUserId ? getUserById(resolvedUserId) : undefined;
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const displayName = resolvedUserName ?? profile?.name ?? "Chat";
@@ -178,6 +178,10 @@ export default function ChatScreen() {
 
     setIsBlocked((preferencesQuery.data.blockedProfileIds ?? []).some((id) => isSameLiveUserId(id, resolvedUserId)));
   }, [preferencesQuery.data, resolvedUserId]);
+
+  useEffect(() => {
+    setInputText(initialDraft ?? "");
+  }, [initialDraft, resolvedUserId, sharedId]);
 
   const handleSend = useCallback(async () => {
     if (!inputText.trim()) return;
