@@ -13,10 +13,11 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { createLiveServiceReview, fetchLiveServiceProvider, fetchLiveServiceProviders, fetchLiveServiceReviews, LiveServiceReview } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
-import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
+import { toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
 import { fetchLiveSavedItems, toggleLiveSavedItem } from "@/lib/api/social";
 import { openChat } from "@/lib/routing/chat";
+import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 
 const CITY_MAP_INFO: Record<string, { area: string; address: string; coordinates: string; query: string }> = {
   Oslo: { area: "Oslo center", address: "Sentrum, Oslo", coordinates: "59.9139, 10.7522", query: "Sentrum Oslo" },
@@ -59,7 +60,7 @@ export default function ServiceProfileScreen() {
   const { currentUser, profiles } = useAppData();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const shareTarget = useMemo(
-    () => profiles.find((profile) => !isSameLiveUserId(profile.id, currentUser.id)) ?? profiles[0] ?? currentUser,
+    () => getFirstShareTarget(currentUser, profiles),
     [currentUser, profiles]
   );
   const queryClient = useQueryClient();
@@ -145,7 +146,7 @@ export default function ServiceProfileScreen() {
     openChat({ userId: providerMessageUserId, userName: provider.businessName });
   };
   const shareProvider = () => {
-    if (!provider) return;
+    if (!provider || !shareTarget) return;
     openChat({
       userId: shareTarget.id,
       userName: shareTarget.name,
@@ -264,7 +265,7 @@ export default function ServiceProfileScreen() {
             <MessageCircle size={17} color={colors.primaryButtonText} />
             <Text style={[styles.primaryActionText, { color: colors.primaryButtonText }]}>Send Message</Text>
           </TouchableOpacity>
-          <TouchableOpacity testID="service-profile-share" accessibilityLabel="Share service with match" style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={shareProvider}>
+          <TouchableOpacity testID="service-profile-share" accessibilityLabel="Share service with match" style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }, !shareTarget && styles.disabledAction]} activeOpacity={0.75} disabled={!shareTarget} onPress={shareProvider}>
             <Send size={17} color={colors.primary} />
             <Text style={[styles.secondaryActionText, { color: colors.foreground }]}>Share with match</Text>
           </TouchableOpacity>
@@ -484,6 +485,7 @@ const styles = StyleSheet.create({
   primaryAction: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 22, paddingVertical: 12 },
   primaryActionText: { fontSize: 14, fontWeight: "800" as const },
   secondaryAction: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 22, paddingVertical: 12, borderWidth: 1 },
+  disabledAction: { opacity: 0.5 },
   secondaryActionText: { fontSize: 13, fontWeight: "800" as const },
   iconAction: { width: 48, minHeight: 46, borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1 },
   card: { marginHorizontal: 16, marginBottom: 12, borderRadius: 20, borderWidth: 1, padding: 15 },

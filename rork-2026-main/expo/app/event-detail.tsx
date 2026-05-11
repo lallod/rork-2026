@@ -12,10 +12,11 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { fetchLiveEvent, rsvpLiveEvent } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
-import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
+import { toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
 import { fetchLiveSavedItems, toggleLiveSavedItem } from "@/lib/api/social";
 import { openChat } from "@/lib/routing/chat";
+import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 
 export default function EventDetailScreen() {
   const params = useLocalSearchParams<{ eventId?: string | string[] }>();
@@ -26,7 +27,7 @@ export default function EventDetailScreen() {
   const queryClient = useQueryClient();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const shareTarget = useMemo(
-    () => profiles.find((profile) => !isSameLiveUserId(profile.id, currentUser.id)) ?? profiles[0] ?? currentUser,
+    () => getFirstShareTarget(currentUser, profiles),
     [currentUser, profiles]
   );
   const usingLiveEvents = dataSourceMode === "live";
@@ -178,7 +179,10 @@ export default function EventDetailScreen() {
           ) : null}
 
           <View style={styles.actionRow}>
-            <TouchableOpacity testID="event-share" accessibilityLabel="Share event with match" style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => openChat({ userId: shareTarget.id, userName: shareTarget.name, draftMessage: `Want to go to ${event.title} together?` })}>
+            <TouchableOpacity testID="event-share" accessibilityLabel="Share event with match" style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }, !shareTarget && styles.disabledAction]} activeOpacity={0.75} disabled={!shareTarget} onPress={() => {
+              if (!shareTarget) return;
+              openChat({ userId: shareTarget.id, userName: shareTarget.name, draftMessage: `Want to go to ${event.title} together?` });
+            }}>
               <Share2 size={17} color={colors.primary} />
               <Text style={[styles.secondaryActionText, { color: colors.primary }]}>Share</Text>
             </TouchableOpacity>
@@ -239,6 +243,7 @@ const styles = StyleSheet.create({
   noticeText: { fontSize: 12, fontWeight: "800" as const },
   actionRow: { flexDirection: "row", gap: 10 },
   secondaryAction: { flex: 1, borderWidth: StyleSheet.hairlineWidth, borderRadius: 19, paddingVertical: 13, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 7 },
+  disabledAction: { opacity: 0.5 },
   secondaryActionText: { fontSize: 14, fontWeight: "900" as const },
   iconAction: { width: 46, borderWidth: StyleSheet.hairlineWidth, borderRadius: 19, alignItems: "center", justifyContent: "center" },
   primaryAction: { flex: 1.4, borderRadius: 19, paddingVertical: 13, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 7 },

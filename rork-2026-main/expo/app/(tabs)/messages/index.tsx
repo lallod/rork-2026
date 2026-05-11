@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import {
   View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, ScrollView, Platform, RefreshControl,
 } from "react-native";
@@ -16,7 +16,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { fetchLiveConversations, fetchLiveMessageRequests } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useQuery } from "@tanstack/react-query";
-import { toLiveUserId } from "@/lib/api/userIds";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
 
 export default function MessagesScreen() {
@@ -39,15 +39,22 @@ export default function MessagesScreen() {
     staleTime: 10_000,
   });
   const requestCount = dataSourceMode === "live" ? (messageRequestsQuery.data?.length ?? 0) : 2;
+  const chatProfiles = useMemo(
+    () => profiles.filter((profile) => !isSameLiveUserId(profile.id, currentUser.id)),
+    [currentUser.id, profiles]
+  );
 
-  const newMatches = profiles.slice(0, 5).map((profile) => ({
-    id: profile.id,
-    name: profile.name.split(" ")[0] ?? profile.name,
-    avatar: profile.avatar,
-    online: profile.online,
-    isNew: true,
-    compatibility: profile.compatibility,
-  }));
+  const newMatches = useMemo(
+    () => chatProfiles.slice(0, 5).map((profile) => ({
+      id: profile.id,
+      name: profile.name.split(" ")[0] ?? profile.name,
+      avatar: profile.avatar,
+      online: profile.online,
+      isNew: true,
+      compatibility: profile.compatibility,
+    })),
+    [chatProfiles]
+  );
 
   const conversations = dataSourceMode === "live" ? (liveConversationsQuery.data ?? []) : mockConversations;
   const filteredConversations = searchQuery ? conversations.filter((c) => c.userName.toLowerCase().includes(searchQuery.toLowerCase())) : conversations;
@@ -78,9 +85,9 @@ export default function MessagesScreen() {
             <Text style={[styles.matchCountText, { color: colors.accent }]}>{newMatches.length}</Text>
           </View>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.matchesScroll}>
+        {newMatches.length > 0 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.matchesScroll}>
           {newMatches.map((match) => (
-            <TouchableOpacity key={match.id} style={styles.matchItem} activeOpacity={0.7} onPress={() => openChat({ userId: match.id, userName: match.name })}>
+            <TouchableOpacity key={match.id} testID={`message-new-match-${match.id}`} style={styles.matchItem} activeOpacity={0.7} onPress={() => openChat({ userId: match.id, userName: match.name })}>
               <View style={[styles.matchCardInner, { backgroundColor: colors.card }]}>
                 <View style={[styles.matchRing, { borderColor: colors.accent }]}>
                   <Image source={{ uri: match.avatar }} style={[styles.matchAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
@@ -92,11 +99,11 @@ export default function MessagesScreen() {
               {match.isNew && <View style={[styles.newDot, { backgroundColor: colors.accent, borderColor: colors.background }]} />}
             </TouchableOpacity>
           ))}
-        </ScrollView>
+        </ScrollView> : <Text style={[styles.emptyMatchesText, { color: colors.mutedForeground }]}>New matches will appear here.</Text>}
       </View>
       <View style={styles.conversationsHeader}>
         <Text style={[styles.conversationsLabel, { color: colors.foreground }]}>Messages</Text>
-        <TouchableOpacity activeOpacity={0.7} onPress={() => router.push("/message-requests")}><Text style={[styles.requestsLink, { color: colors.accent }]}>Requests ({requestCount})</Text></TouchableOpacity>
+        <TouchableOpacity testID="messages-requests-link" activeOpacity={0.7} onPress={() => router.push("/message-requests")}><Text style={[styles.requestsLink, { color: colors.accent }]}>Requests ({requestCount})</Text></TouchableOpacity>
       </View>
     </View>
   ), [colors, newMatches, requestCount]);
@@ -111,8 +118,8 @@ export default function MessagesScreen() {
           <Text style={[styles.headerTitle, { color: colors.foreground }]}>Messages</Text>
           <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>Chats and matches</Text>
         </View>
-        <TouchableOpacity style={[styles.newChatButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => {
-          const firstProfile = profiles[0];
+        <TouchableOpacity testID="messages-new-chat" accessibilityLabel="Start a new chat" style={[styles.newChatButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => {
+          const firstProfile = chatProfiles[0];
           if (firstProfile) {
             openChat({ userId: firstProfile.id, userName: firstProfile.name });
             return;
@@ -170,6 +177,7 @@ const styles = StyleSheet.create({
   matchCountPill: { borderRadius: 10, minWidth: 22, height: 22, justifyContent: "center", alignItems: "center", paddingHorizontal: 6 },
   matchCountText: { fontSize: 11, fontWeight: "700" as const },
   matchesScroll: { paddingHorizontal: 16, gap: 10 },
+  emptyMatchesText: { paddingHorizontal: 16, paddingBottom: 4, fontSize: 12, fontWeight: "700" as const },
   matchItem: { alignItems: "center", position: "relative" },
   matchCardInner: { alignItems: "center", borderRadius: 18, paddingVertical: 10, paddingHorizontal: 12, minWidth: 76 },
   matchRing: { width: 52, height: 52, borderRadius: 26, borderWidth: 2, justifyContent: "center", alignItems: "center", padding: 2 },

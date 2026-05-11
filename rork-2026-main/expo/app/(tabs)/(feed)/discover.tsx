@@ -14,8 +14,8 @@ import AppBrandBadge from "@/components/AppBrandBadge";
 import AppBottomNav from "@/components/AppBottomNav";
 import { fetchLiveServiceProviders } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
-import { isSameLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
+import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 
 const CATEGORY_IMAGES: Record<ServiceCategoryId, string> = {
   all: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=300&h=220&fit=crop",
@@ -51,7 +51,7 @@ function chunkCategories(categories: typeof serviceCategories) {
 function useFirstShareMatch() {
   const { currentUser, profiles } = useAppData();
   return useMemo(
-    () => profiles.find((profile) => !isSameLiveUserId(profile.id, currentUser.id)) ?? profiles[0] ?? currentUser,
+    () => getFirstShareTarget(currentUser, profiles),
     [currentUser, profiles]
   );
 }
@@ -90,6 +90,7 @@ function ProviderCard({ item, compact = false }: { item: ServiceProvider; compac
   };
   const shareProvider = (event?: GestureResponderEvent) => {
     event?.stopPropagation();
+    if (!shareTarget) return;
     openChat({
       userId: shareTarget.id,
       userName: shareTarget.name,
@@ -141,7 +142,7 @@ function ProviderCard({ item, compact = false }: { item: ServiceProvider; compac
           <View style={styles.providerFooter}>
             <Text style={[styles.priceText, { color: colors.foreground }]}>{item.priceIndication}</Text>
             <View style={styles.footerActions}>
-              <TouchableOpacity testID={`service-provider-share-${item.id}`} style={[styles.shareBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={shareProvider}>
+              <TouchableOpacity testID={`service-provider-share-${item.id}`} style={[styles.shareBtn, { backgroundColor: colors.secondary }, !shareTarget && styles.disabledAction]} activeOpacity={0.75} disabled={!shareTarget} onPress={shareProvider}>
                 <Send size={14} color={colors.primary} />
               </TouchableOpacity>
               <TouchableOpacity testID={`service-provider-message-${item.id}`} style={[styles.messageBtn, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={openProviderMessage}>
@@ -341,10 +342,10 @@ export default function DiscoverScreen() {
               <TouchableOpacity
                 style={[styles.sharePanelInner, { backgroundColor: colors.primary }]}
                 activeOpacity={0.78}
-                disabled={!shareSuggestion}
+                disabled={!shareSuggestion || !shareTarget}
                 accessibilityLabel="Share a service with a match"
                 onPress={() => {
-                  if (!shareSuggestion) return;
+                  if (!shareSuggestion || !shareTarget) return;
                   openChat({
                     userId: shareTarget.id,
                     userName: shareTarget.name,
@@ -358,7 +359,7 @@ export default function DiscoverScreen() {
                 <View style={styles.shareCopy}>
                   <Text style={[styles.shareTitle, { color: colors.primaryButtonText }]}>Share with a match</Text>
                   <Text style={[styles.shareSubtitle, { color: colors.primaryButtonText }]}>
-                    {shareSuggestion ? `Send ${shareSuggestion.businessName} in chat.` : "Choose a provider to share in chat."}
+                    {shareTarget ? (shareSuggestion ? `Send ${shareSuggestion.businessName} in chat.` : "Choose a provider to share in chat.") : "Available after you have another match."}
                   </Text>
                 </View>
                 <Send size={22} color={colors.primaryButtonText} />
@@ -453,6 +454,7 @@ const styles = StyleSheet.create({
   priceText: { fontSize: 15, fontWeight: "900" as const },
   footerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
   shareBtn: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  disabledAction: { opacity: 0.5 },
   messageBtn: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 18, paddingHorizontal: 13, paddingVertical: 9 },
   messageText: { fontSize: 12, fontWeight: "800" as const },
   countPill: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
