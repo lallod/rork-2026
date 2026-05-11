@@ -64,6 +64,21 @@ const CLEAN_REACTION_EMOJIS = REACTION_EMOJIS.map((reaction) => ({
 }));
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
+function uniqueHashtags(tags: string[]) {
+  const seen = new Set<string>();
+  return tags
+    .map((tag) => tag.replace(/^#/, "").trim())
+    .filter(Boolean)
+    .filter((tag) => {
+      const key = tag.toLowerCase();
+      if (seen.has(key)) {
+        return false;
+      }
+      seen.add(key);
+      return true;
+    });
+}
+
 export default React.memo(function PostCard({ post, index = 0, onHidden }: PostCardProps) {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
@@ -71,6 +86,7 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
   const queryClient = useQueryClient();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const shareTarget = getFirstShareTarget(currentUser, profiles, [post.userId]);
+  const visibleHashtags = uniqueHashtags(post.hashtags);
   const [liked, setLiked] = useState(post.liked);
   const [saved, setSaved] = useState(post.saved);
   const [likeCount, setLikeCount] = useState(post.likes);
@@ -251,9 +267,9 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
         <Text style={[styles.content, { color: colors.foreground }]}>{post.content}</Text>
       </TouchableOpacity>
 
-      {post.hashtags.length > 0 && (
+      {visibleHashtags.length > 0 && (
         <View style={styles.hashtagRow}>
-          {post.hashtags.map((tag) => (
+          {visibleHashtags.map((tag) => (
             <TouchableOpacity key={tag} activeOpacity={0.7} accessibilityLabel={`Search hashtag ${tag}`} testID={`post-hashtag-${post.id}-${tag.toLowerCase()}`} onPress={() => router.push({ pathname: "/search", params: { query: `#${tag}` } })}>
               <Text style={[styles.hashtag, { color: colors.accent }]}>#{tag}</Text>
             </TouchableOpacity>

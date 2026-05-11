@@ -1666,12 +1666,25 @@ apiRouter.get("/profiles", async (req: Request, res: Response) => {
 apiRouter.post("/posts", async (req: Request, res: Response) => {
   const media = Array.isArray(req.body?.media) ? req.body.media.filter((item: unknown) => typeof item === "string") : [];
   const location = typeof req.body?.location === "string" ? req.body.location.split(",").map((part: string) => part.trim()) : [];
-  const tags = Array.isArray(req.body?.tags) ? req.body.tags.filter((item: unknown) => typeof item === "string") as string[] : [];
+  const requestedTags = Array.isArray(req.body?.tags) ? req.body.tags.filter((item: unknown) => typeof item === "string") as string[] : [];
   const content = trimmedString(req.body?.content);
   if (!content) {
     return res.status(400).json({ message: "Post content is required" });
   }
 
+  const contentTagKeys = new Set(Array.from(content.matchAll(/#([\p{L}\p{N}_]+)/gu)).map((match) => match[1].toLowerCase()));
+  const seenRequestedTags = new Set<string>();
+  const tags = requestedTags
+    .map((tag) => tag.replace(/^#/, "").trim())
+    .filter(Boolean)
+    .filter((tag) => {
+      const key = tag.toLowerCase();
+      if (contentTagKeys.has(key) || seenRequestedTags.has(key)) {
+        return false;
+      }
+      seenRequestedTags.add(key);
+      return true;
+    });
   const tagSuffix = tags.length > 0 ? `\n\n${tags.map((tag) => `#${tag.replace(/^#/, "")}`).join(" ")}` : "";
   const caption = `${content}${tagSuffix}`;
   const authUser = getRequestUser(req);
@@ -1863,6 +1876,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     "Should fail",
     "Automated QA",
     "Automated",
+    "Where should we meet after Newroz",
     "Test User",
     "Edit Flow User",
     "Profile Exclude User",
@@ -1893,6 +1907,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
           { email: { contains: "codex-auth-" } },
           { email: { contains: "api-profile-exclude-" } },
           { email: { contains: "qa-onboarding-" } },
+          { email: { contains: "automated-qa-" } },
           { email: { contains: "member-test-" } },
           { AND: [{ email: { contains: "member-" } }, { email: { endsWith: "@kurdconnect.local" } }] }
         ]

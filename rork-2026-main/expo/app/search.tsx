@@ -52,7 +52,17 @@ function hasExactHashtag(tags: string[], queryValue: string) {
 }
 
 function extractHashtags(text: string) {
-  return Array.from(text.matchAll(/#([\p{L}\p{N}_]+)/gu)).map((match) => match[1]);
+  const seen = new Set<string>();
+  return Array.from(text.matchAll(/#([\p{L}\p{N}_]+)/gu))
+    .map((match) => match[1])
+    .filter((tag) => {
+      const key = tag.toLowerCase();
+      if (seen.has(key)) {
+        return false;
+      }
+      seen.add(key);
+      return true;
+    });
 }
 
 function stripHashtags(text: string) {
