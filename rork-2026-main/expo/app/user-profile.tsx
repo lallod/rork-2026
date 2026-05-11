@@ -100,6 +100,10 @@ function getProfileBackFallback(entrySource: ProfileEntrySource) {
   return "/";
 }
 
+function isNotFoundError(error: unknown) {
+  return error instanceof Error && /not found|removed/i.test(error.message);
+}
+
 function DatingActionButton({
   onPress,
   style,
@@ -169,7 +173,7 @@ export default function UserProfileScreen() {
     queryFn: () => fetchLiveProfile(liveProfileId),
     enabled: isLiveMode && Boolean(liveProfileId),
     staleTime: 30_000,
-    retry: 1,
+    retry: false,
   });
   const localProfile = profileLookupIds.map((id) => getUserById(id)).find(Boolean)
     ?? allProfiles.find((p) => profileLookupIds.includes(p.id));
@@ -347,15 +351,16 @@ export default function UserProfileScreen() {
   }, [activeTab, showDatingTab]);
 
   if (!profile) {
+    const profileNotFound = isNotFoundError(liveProfileQuery.error);
     return (
       <View style={[styles.screen, { backgroundColor: colors.background }]}>
         <Stack.Screen options={{ headerShown: false }} />
         <View style={styles.errorState}>
           <Text style={[styles.errorTitle, { color: colors.foreground }]}>
-            {liveProfileQuery.isLoading ? "Loading profile..." : "Profile not found"}
+            {liveProfileQuery.isLoading ? "Loading profile..." : profileNotFound ? "Profile not found" : "Could not load profile"}
           </Text>
           <Text style={[styles.errorSubtitle, { color: colors.mutedForeground }]}>
-            {liveProfileQuery.isError ? "Check that the API is running, then go back and try again." : "This profile may have been removed or is not available."}
+            {profileNotFound ? "This profile may have been removed or is not available." : liveProfileQuery.isError ? "Check that the API is running, then go back and try again." : "This profile may have been removed or is not available."}
           </Text>
           <TouchableOpacity accessibilityLabel="Go back" style={[styles.backBtn, { backgroundColor: colors.primary }]} onPress={() => goBackOrReplace(profileBackFallback)}>
             <Text style={[styles.backBtnText, { color: colors.primaryButtonText }]}>Go Back</Text>

@@ -66,6 +66,10 @@ function liveFeedPostToPost(post: LiveFeedPost): Post {
   };
 }
 
+function isNotFoundError(error: unknown) {
+  return error instanceof Error && /not found|removed/i.test(error.message);
+}
+
 export default function PostDetailScreen() {
   const params = useLocalSearchParams<{ postId?: string | string[]; source?: string | string[] }>();
   const postId = firstParam(params.postId);
@@ -89,7 +93,7 @@ export default function PostDetailScreen() {
     queryKey: queryKeys.feed.detail(postId ?? ""),
     queryFn: () => fetchLiveFeedPost(postId ?? "", liveCurrentUserId),
     enabled: isLiveMode && Boolean(postId) && !shouldPreferMockPost,
-    retry: 1,
+    retry: false,
   });
 
   const post = useMemo(() => {
@@ -104,6 +108,7 @@ export default function PostDetailScreen() {
 
   const isLoading = isLiveMode && livePostQuery.isLoading;
   const hasError = isLiveMode && livePostQuery.isError;
+  const postNotFound = isNotFoundError(livePostQuery.error);
 
   useEffect(() => {
     setPostHidden(false);
@@ -142,9 +147,9 @@ export default function PostDetailScreen() {
         ) : (
           <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Search size={28} color={colors.mutedForeground} />
-            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{isLoading ? "Loading post..." : hasError ? "Could not load post" : "Post not found"}</Text>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{isLoading ? "Loading post..." : postNotFound ? "Post not found" : hasError ? "Could not load post" : "Post not found"}</Text>
             <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-              {hasError ? "Check the API connection, then try again." : "The post may have been deleted or is not available in this data mode."}
+              {postNotFound ? "The post may have been deleted or is not available in this data mode." : hasError ? "Check the API connection, then try again." : "The post may have been deleted or is not available in this data mode."}
             </Text>
             <TouchableOpacity style={[styles.primaryButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.push("/search")}>
               <Text style={[styles.primaryButtonText, { color: colors.primaryButtonText }]}>Search posts</Text>

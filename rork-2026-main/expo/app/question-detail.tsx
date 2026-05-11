@@ -33,6 +33,10 @@ function formatReplyCount(count: number) {
   return `${count} ${count === 1 ? "reply" : "replies"}`;
 }
 
+function isNotFoundError(error: unknown) {
+  return error instanceof Error && /not found|removed/i.test(error.message);
+}
+
 function AnswerCard({ answer, authorName }: { answer: LiveAnswer; authorName: string }) {
   const { colors } = useTheme();
   return (
@@ -70,7 +74,7 @@ export default function QuestionDetailScreen() {
     queryFn: () => fetchLiveQuestion(questionId ?? ""),
     enabled: usingLiveQuestion && Boolean(questionId),
     staleTime: 30_000,
-    retry: 1,
+    retry: false,
   });
   const answersQuery = useQuery({
     queryKey: queryKeys.questions.answers(questionId ?? "unknown"),
@@ -119,6 +123,7 @@ export default function QuestionDetailScreen() {
   }, [answersQuery.data, localAnswers, questionId, usingLiveQuestion]);
   const canSubmit = answerText.trim().length >= 4 && Boolean(questionId);
   const isSaved = localSaved ?? Boolean(question?.id && savedItemsQuery.data?.some((item) => item.entityType === "question" && item.entityId === question.id));
+  const questionNotFound = isNotFoundError(questionQuery.error);
 
   const submitAnswer = async () => {
     if (!canSubmit) return;
@@ -168,8 +173,8 @@ export default function QuestionDetailScreen() {
         <View style={styles.missingState}>
           <AppBrandBadge />
           <HelpCircle size={38} color={colors.mutedForeground} />
-          <Text style={[styles.missingTitle, { color: colors.foreground }]}>{usingLiveQuestion && questionQuery.isLoading ? "Loading question..." : "Question not found"}</Text>
-          <Text style={[styles.missingText, { color: colors.mutedForeground }]}>{usingLiveQuestion && questionQuery.isError ? "Check that the API is running, then go back and try again." : "This question may have been removed."}</Text>
+          <Text style={[styles.missingTitle, { color: colors.foreground }]}>{usingLiveQuestion && questionQuery.isLoading ? "Loading question..." : questionNotFound ? "Question not found" : "Could not load question"}</Text>
+          <Text style={[styles.missingText, { color: colors.mutedForeground }]}>{questionNotFound ? "This question may have been removed." : usingLiveQuestion && questionQuery.isError ? "Check that the API is running, then go back and try again." : "This question may have been removed."}</Text>
           <TouchableOpacity accessibilityLabel="Back to questions" style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/questions")}>
             <Text style={[styles.missingButtonText, { color: colors.primaryButtonText }]}>Go Back</Text>
           </TouchableOpacity>

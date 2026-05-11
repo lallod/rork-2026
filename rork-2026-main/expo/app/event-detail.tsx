@@ -23,6 +23,10 @@ function formatSpotCount(count: number) {
   return `${count} ${count === 1 ? "spot" : "spots"} left`;
 }
 
+function isNotFoundError(error: unknown) {
+  return error instanceof Error && /not found|removed/i.test(error.message);
+}
+
 export default function EventDetailScreen() {
   const params = useLocalSearchParams<{ eventId?: string | string[] }>();
   const eventId = firstParam(params.eventId);
@@ -41,7 +45,7 @@ export default function EventDetailScreen() {
     queryFn: () => fetchLiveEvent(eventId ?? "", liveCurrentUserId),
     enabled: usingLiveEvents && Boolean(eventId),
     staleTime: 30_000,
-    retry: 1,
+    retry: false,
   });
   const localDraftEventsQuery = useQuery<Event[]>({
     queryKey: queryKeys.events.localDrafts,
@@ -71,6 +75,7 @@ export default function EventDetailScreen() {
   const organizerUserId = event?.organizerId ?? "";
   const isOwnOrganizer = Boolean(event?.organizerId && isSameLiveUserId(event.organizerId, liveCurrentUserId));
   const canMessageOrganizer = Boolean(organizerUserId) && !isOwnOrganizer;
+  const eventNotFound = isNotFoundError(liveEventQuery.error);
 
   const handleRsvp = async () => {
     if (!event) return;
@@ -113,10 +118,10 @@ export default function EventDetailScreen() {
         <View style={styles.missingState}>
           <Calendar size={38} color={colors.mutedForeground} />
           <Text style={[styles.missingTitle, { color: colors.foreground }]}>
-            {liveEventQuery.isLoading ? "Loading event..." : "Event not found"}
+            {liveEventQuery.isLoading ? "Loading event..." : eventNotFound ? "Event not found" : "Could not load event"}
           </Text>
           <Text style={[styles.missingText, { color: colors.mutedForeground }]}>
-            {liveEventQuery.isError ? "Check that the API is running, then go back and try again." : "This event may have been removed or is not available in live mode."}
+            {eventNotFound ? "This event may have been removed or is not available in live mode." : liveEventQuery.isError ? "Check that the API is running, then go back and try again." : "This event may have been removed or is not available in live mode."}
           </Text>
           <TouchableOpacity accessibilityLabel="Back to events" style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/events")}>
             <Text style={[styles.missingButtonText, { color: colors.primaryButtonText }]}>Go Back</Text>
