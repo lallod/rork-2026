@@ -6,6 +6,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import { UserProfile } from "@/mocks/users";
+import { platformShadow } from "@/lib/ui/shadows";
 
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
@@ -85,7 +86,7 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
               <Text style={styles.avatarName}>{currentUser.name.split(" ")[0]}</Text>
             </Animated.View>
 
-            <Animated.View style={[styles.heartCircle, { transform: [{ scale: heartScale }], backgroundColor: colors.accent, shadowColor: colors.accent }]}>
+            <Animated.View style={[styles.heartCircle, { transform: [{ scale: heartScale }], backgroundColor: colors.accent }, platformShadow({ color: colors.accent, offsetY: 2, radius: 8, opacity: 0.3, elevation: 4 })]}>
               <Heart size={24} color="#FFFFFF" fill="#FFFFFF" />
             </Animated.View>
 
@@ -127,7 +128,7 @@ const styles = StyleSheet.create({
   avatarRing: { width: 110, height: 110, borderRadius: 55, borderWidth: 2.5, padding: 4 },
   avatar: { width: "100%", height: "100%", borderRadius: 52 },
   avatarName: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" as const, marginTop: 8 },
-  heartCircle: { width: 48, height: 48, borderRadius: 24, justifyContent: "center", alignItems: "center", marginHorizontal: -14, zIndex: 5, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4 },
+  heartCircle: { width: 48, height: 48, borderRadius: 24, justifyContent: "center", alignItems: "center", marginHorizontal: -14, zIndex: 5 },
   textSection: { alignItems: "center", position: "relative" },
   accentGlow: { position: "absolute", width: 200, height: 200, borderRadius: 100, top: -80 },
   matchTitle: { color: "#FFFFFF", fontSize: 32, fontWeight: "900" as const, letterSpacing: -0.5, marginBottom: 8 },

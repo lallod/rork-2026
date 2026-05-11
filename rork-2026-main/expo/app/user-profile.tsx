@@ -29,6 +29,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
 import { openChat } from "@/lib/routing/chat";
+import { platformShadow } from "@/lib/ui/shadows";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
@@ -403,7 +404,7 @@ export default function UserProfileScreen() {
       )}
 
       {(isHiddenFromProfile || isBlocked) && (
-        <View style={[styles.profileStateBanner, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+        <View style={[styles.profileStateBanner, { backgroundColor: colors.card, borderColor: colors.cardBorder }, platformShadow({ color: "#000000", offsetY: 6, radius: 14, opacity: 0.12, elevation: 8 })]}>
           <Text style={[styles.profileStateText, { color: isBlocked ? colors.destructive : colors.foreground }]}>
             {isBlocked ? "User blocked" : "Profile hidden"}
           </Text>
@@ -640,13 +641,13 @@ export default function UserProfileScreen() {
             <View style={[datingStyles.actionBarInner, { backgroundColor: colors.glass }]}>
               <DatingActionButton
                 onPress={() => handleDatingAction("pass")}
-                style={[datingStyles.passBtn, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}
+                style={[datingStyles.passBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 })]}
               >
                 <X size={24} color={colors.nope} />
               </DatingActionButton>
               <DatingActionButton
                 onPress={() => handleDatingAction("superlike")}
-                style={[datingStyles.superlikeBtn, { backgroundColor: colors.card, shadowColor: colors.shadowColor }, isBlocked && styles.disabledProfileAction]}
+                style={[datingStyles.superlikeBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 }), isBlocked && styles.disabledProfileAction]}
                 testID="user-profile-swipe-superlike"
                 accessibilityLabel="Super Like profile"
               >
@@ -654,7 +655,7 @@ export default function UserProfileScreen() {
               </DatingActionButton>
               <DatingActionButton
                 onPress={() => handleDatingAction("like")}
-                style={[datingStyles.likeBtn, { backgroundColor: colors.primary, shadowColor: colors.primary }, isBlocked && styles.disabledProfileAction]}
+                style={[datingStyles.likeBtn, { backgroundColor: colors.primary }, platformShadow({ color: colors.primary, offsetY: 3, radius: 12, opacity: 0.15, elevation: 4 }), isBlocked && styles.disabledProfileAction]}
                 testID="user-profile-swipe-like"
                 accessibilityLabel="Like profile"
                 large
@@ -663,7 +664,7 @@ export default function UserProfileScreen() {
               </DatingActionButton>
               <DatingActionButton
                 onPress={handleMessageProfile}
-                style={[datingStyles.msgBtn, { backgroundColor: colors.card, shadowColor: colors.shadowColor }, isBlocked && styles.disabledProfileAction]}
+                style={[datingStyles.msgBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 }), isBlocked && styles.disabledProfileAction]}
                 testID="user-profile-swipe-message"
                 accessibilityLabel="Message profile"
               >
@@ -674,13 +675,13 @@ export default function UserProfileScreen() {
             <BlurView tint={colors.blurTint} intensity={70} style={datingStyles.actionBarInner}>
               <DatingActionButton
                 onPress={() => handleDatingAction("pass")}
-                style={[datingStyles.passBtn, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}
+                style={[datingStyles.passBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 })]}
               >
                 <X size={24} color={colors.nope} />
               </DatingActionButton>
               <DatingActionButton
                 onPress={() => handleDatingAction("superlike")}
-                style={[datingStyles.superlikeBtn, { backgroundColor: colors.card, shadowColor: colors.shadowColor }, isBlocked && styles.disabledProfileAction]}
+                style={[datingStyles.superlikeBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 }), isBlocked && styles.disabledProfileAction]}
                 testID="user-profile-swipe-superlike"
                 accessibilityLabel="Super Like profile"
               >
@@ -688,7 +689,7 @@ export default function UserProfileScreen() {
               </DatingActionButton>
               <DatingActionButton
                 onPress={() => handleDatingAction("like")}
-                style={[datingStyles.likeBtn, { backgroundColor: colors.primary, shadowColor: colors.primary }, isBlocked && styles.disabledProfileAction]}
+                style={[datingStyles.likeBtn, { backgroundColor: colors.primary }, platformShadow({ color: colors.primary, offsetY: 3, radius: 12, opacity: 0.15, elevation: 4 }), isBlocked && styles.disabledProfileAction]}
                 testID="user-profile-swipe-like"
                 accessibilityLabel="Like profile"
                 large
@@ -697,7 +698,7 @@ export default function UserProfileScreen() {
               </DatingActionButton>
               <DatingActionButton
                 onPress={handleMessageProfile}
-                style={[datingStyles.msgBtn, { backgroundColor: colors.card, shadowColor: colors.shadowColor }, isBlocked && styles.disabledProfileAction]}
+                style={[datingStyles.msgBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 }), isBlocked && styles.disabledProfileAction]}
                 testID="user-profile-swipe-message"
                 accessibilityLabel="Message profile"
               >
@@ -955,11 +956,6 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.12,
-    shadowRadius: 14,
-    elevation: 8,
   },
   profileStateText: { fontSize: 12, fontWeight: "900" as const },
   heroImage: { width: "100%", height: "100%", position: "absolute" },
@@ -1087,11 +1083,9 @@ const datingStyles = StyleSheet.create({
   },
   actionSmall: {
     width: 48, height: 48, borderRadius: 24, justifyContent: "center", alignItems: "center",
-    shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 3,
   },
   actionLarge: {
     width: 62, height: 62, borderRadius: 31, justifyContent: "center", alignItems: "center",
-    shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.15, shadowRadius: 12, elevation: 4,
   },
   passBtn: {},
   superlikeBtn: {},

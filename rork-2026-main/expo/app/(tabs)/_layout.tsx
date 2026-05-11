@@ -6,6 +6,7 @@ import { BlurView } from "expo-blur";
 import { useTheme } from "@/contexts/ThemeContext";
 import * as Haptics from "expo-haptics";
 import AppBottomNav from "@/components/AppBottomNav";
+import { platformShadow } from "@/lib/ui/shadows";
 
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
@@ -138,10 +139,7 @@ export default function TabLayout() {
           paddingTop: 7,
           paddingBottom: 8,
           elevation: 0,
-          shadowColor: colors.shadowColor,
-          shadowOffset: { width: 0, height: -8 },
-          shadowOpacity: 0.15,
-          shadowRadius: 20,
+          ...platformShadow({ color: colors.shadowColor, offsetY: -8, radius: 20, opacity: 0.15, elevation: 0 }),
         },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.tabInactive,

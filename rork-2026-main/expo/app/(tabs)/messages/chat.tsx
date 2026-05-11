@@ -15,6 +15,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toDisplayUserId, toLiveUserId } from "@/lib/api/userIds";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { firstParam } from "@/lib/routing/params";
+import { platformShadow } from "@/lib/ui/shadows";
 
 const QUICK_REPLIES = ["Hey! How are you? \u{1F60A}", "What are your plans this weekend?", "Tell me about yourself!", "That's awesome! \u{1F525}", "Would love to chat more!"];
 const SHARED_INTERESTS = ["Photography", "Kurdish Music", "Travel"];
@@ -322,7 +323,7 @@ export default function ChatScreen() {
       }} />
 
       {showChatActions ? (
-        <View style={[styles.chatActionsMenu, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+        <View style={[styles.chatActionsMenu, { backgroundColor: colors.card, borderColor: colors.cardBorder }, platformShadow({ color: "#000000", offsetY: 6, radius: 12, opacity: 0.13, elevation: 8 })]}>
           <TouchableOpacity testID="chat-action-view-profile" style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
             setShowChatActions(false);
             if (resolvedUserId) {
@@ -501,7 +502,7 @@ const styles = StyleSheet.create({
   headerStatus: { fontSize: 11, fontWeight: "500" as const },
   headerActions: { flexDirection: "row", gap: 4 },
   headerActionBtn: { width: 32, height: 32, borderRadius: 16, justifyContent: "center", alignItems: "center" },
-  chatActionsMenu: { position: "absolute", top: Platform.OS === "web" ? 58 : 92, right: 12, zIndex: 30, borderRadius: 18, borderWidth: 1, paddingVertical: 7, minWidth: 212, shadowColor: "#000", shadowOpacity: 0.13, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
+  chatActionsMenu: { position: "absolute", top: Platform.OS === "web" ? 58 : 92, right: 12, zIndex: 30, borderRadius: 18, borderWidth: 1, paddingVertical: 7, minWidth: 212 },
   chatActionRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 11 },
   chatActionText: { fontSize: 13, fontWeight: "800" as const },
   callOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 40, alignItems: "center", justifyContent: "center", padding: 24 },

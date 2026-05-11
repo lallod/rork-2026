@@ -26,6 +26,7 @@ import { ThemeColors } from "@/constants/colors";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveFeedPosts, LiveFeedPost } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { platformShadow } from "@/lib/ui/shadows";
 
 type FeedPost = typeof mockPosts[number];
 
@@ -104,7 +105,7 @@ function ComposerShortcut({ colors }: { colors: ThemeColors }) {
   const { currentUser } = useAppData();
   return (
     <TouchableOpacity
-      style={[s.composer, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}
+      style={[s.composer, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 10, opacity: 0.06, elevation: 2 })]}
       activeOpacity={0.7}
       onPress={() => router.push("/create-post")}
     >
@@ -335,10 +336,6 @@ const s = StyleSheet.create({
     borderRadius: 24,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    elevation: 2,
   },
   composerAvatar: { width: 34, height: 34, borderRadius: 17 },
   composerPlaceholder: { flex: 1, fontSize: 14, marginLeft: 10 },

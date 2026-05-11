@@ -12,6 +12,7 @@ import AppBrandBadge from "@/components/AppBrandBadge";
 import { checkoutLiveMembership, fetchLiveMembership, restoreLiveMembership, type MembershipPlan } from "@/lib/api/membership";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { platformShadow } from "@/lib/ui/shadows";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
@@ -131,7 +132,7 @@ export default function PremiumScreen() {
 
         <View style={styles.perksGrid}>
           {PERKS.map((perk) => (
-            <View key={perk.label} style={[styles.perkCard, { backgroundColor: colors.card, borderColor: colors.cardBorder, shadowColor: colors.shadowColor }]}>
+            <View key={perk.label} style={[styles.perkCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]}>
               <View style={[styles.perkIconBg, { backgroundColor: perk.color + "18" }]}><perk.icon size={20} color={perk.color} /></View>
               <Text style={[styles.perkLabel, { color: colors.foreground }]}>{perk.label}</Text>
               <Text style={[styles.perkDesc, { color: colors.mutedForeground }]}>{perk.desc}</Text>
@@ -189,7 +190,7 @@ export default function PremiumScreen() {
             </Text>
           </View>
         )}
-        <TouchableOpacity style={[styles.subscribeButton, { shadowColor: colors.primary }]} activeOpacity={0.7} onPress={handleSubscribe} disabled={isBusy}>
+        <TouchableOpacity style={[styles.subscribeButton, platformShadow({ color: colors.primary, offsetY: 4, radius: 10, opacity: 0.25, elevation: 4 })]} activeOpacity={0.7} onPress={handleSubscribe} disabled={isBusy}>
           <LinearGradient colors={[colors.primary, colors.primary + "CC"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.subscribeGradient}>
             <Crown size={18} color={colors.primaryButtonText} /><Text style={[styles.subscribeText, { color: colors.primaryButtonText }]}>{isBusy ? "Working..." : activePlan ? "Change Plan" : "Subscribe Now"}</Text>
           </LinearGradient>
@@ -211,7 +212,7 @@ const styles = StyleSheet.create({
   heroTitle: { fontSize: 26, fontWeight: "800" as const, marginTop: 16, letterSpacing: -0.5 },
   heroSubtitle: { fontSize: 14, marginTop: 6, textAlign: "center", paddingHorizontal: 40 },
   perksGrid: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 16, gap: 10, marginBottom: 24 },
-  perkCard: { width: (MOBILE_STAGE_WIDTH - 42) / 2, borderRadius: 18, padding: 14, borderWidth: StyleSheet.hairlineWidth, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 2 },
+  perkCard: { width: (MOBILE_STAGE_WIDTH - 42) / 2, borderRadius: 18, padding: 14, borderWidth: StyleSheet.hairlineWidth },
   perkIconBg: { width: 40, height: 40, borderRadius: 14, justifyContent: "center", alignItems: "center", marginBottom: 10 },
   perkLabel: { fontSize: 14, fontWeight: "700" as const },
   perkDesc: { fontSize: 11, marginTop: 3, lineHeight: 15 },
@@ -231,7 +232,7 @@ const styles = StyleSheet.create({
   comparisonRow: { flexDirection: "row", paddingVertical: 10, paddingHorizontal: 12 },
   compCol: { flex: 1, alignItems: "center", justifyContent: "center" },
   compColLabel: { flex: 2, alignItems: "flex-start", fontSize: 12, fontWeight: "600" as const },
-  subscribeButton: { marginHorizontal: 16, borderRadius: 26, overflow: "hidden", marginBottom: 12, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 10, elevation: 4 },
+  subscribeButton: { marginHorizontal: 16, borderRadius: 26, overflow: "hidden", marginBottom: 12 },
   subscribeGradient: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 8, paddingVertical: 16 },
   subscribeText: { fontSize: 16, fontWeight: "700" as const },
   restoreBtn: { alignItems: "center", paddingVertical: 12 },

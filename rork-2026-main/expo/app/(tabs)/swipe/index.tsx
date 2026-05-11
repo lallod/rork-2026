@@ -19,6 +19,7 @@ import { fetchLiveUserPreferences, LiveUserPreference } from "@/lib/api/settings
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
+import { platformShadow } from "@/lib/ui/shadows";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
@@ -283,11 +284,11 @@ export default function SwipeScreen() {
 
       {hasProfiles && (
         <View style={[styles.actionBar, { paddingBottom: insets.bottom + 10 }]} testID="swipe-action-bar">
-          <AnimatedActionButton testID="swipe-action-rewind" onPress={() => handleAction("rewind")} style={[styles.actionRewindStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor, opacity: swipeHistory.length > 0 ? 1 : 0.45 }]}><RotateCcw size={20} color={colors.warning} /></AnimatedActionButton>
-          <AnimatedActionButton testID="swipe-action-nope" onPress={() => handleAction("nope")} style={[styles.actionNopeStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]} large><X size={26} color={colors.nope} /></AnimatedActionButton>
-          <AnimatedActionButton testID="swipe-action-superlike" onPress={() => handleAction("superlike")} style={[styles.actionSuperlikeStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]} large><Star size={24} color={colors.gold} /></AnimatedActionButton>
-          <AnimatedActionButton testID="swipe-action-like" onPress={() => handleAction("like")} style={[styles.actionLikeStyle, { backgroundColor: colors.primary, shadowColor: colors.primary }]} large><Heart size={26} color="#FFFFFF" fill="#FFFFFF" /></AnimatedActionButton>
-          <AnimatedActionButton testID="swipe-action-boost" onPress={() => handleAction("boost")} style={[styles.actionBoostStyle, { backgroundColor: colors.card, shadowColor: colors.shadowColor }]}><Zap size={20} color={colors.accent} /></AnimatedActionButton>
+          <AnimatedActionButton testID="swipe-action-rewind" onPress={() => handleAction("rewind")} style={[styles.actionRewindStyle, { backgroundColor: colors.card, opacity: swipeHistory.length > 0 ? 1 : 0.45 }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]}><RotateCcw size={20} color={colors.warning} /></AnimatedActionButton>
+          <AnimatedActionButton testID="swipe-action-nope" onPress={() => handleAction("nope")} style={[styles.actionNopeStyle, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><X size={26} color={colors.nope} /></AnimatedActionButton>
+          <AnimatedActionButton testID="swipe-action-superlike" onPress={() => handleAction("superlike")} style={[styles.actionSuperlikeStyle, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Star size={24} color={colors.gold} /></AnimatedActionButton>
+          <AnimatedActionButton testID="swipe-action-like" onPress={() => handleAction("like")} style={[styles.actionLikeStyle, { backgroundColor: colors.primary }, platformShadow({ color: colors.primary, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Heart size={26} color="#FFFFFF" fill="#FFFFFF" /></AnimatedActionButton>
+          <AnimatedActionButton testID="swipe-action-boost" onPress={() => handleAction("boost")} style={[styles.actionBoostStyle, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]}><Zap size={20} color={colors.accent} /></AnimatedActionButton>
         </View>
       )}
     </View>
@@ -315,8 +316,8 @@ const styles = StyleSheet.create({
   stampNope: { right: 30, transform: [{ rotate: "18deg" }] },
   stampNopeText: { fontSize: 30, fontWeight: "900" as const, letterSpacing: 2 },
   actionBar: { flexDirection: "row", justifyContent: "center", alignItems: "center", paddingTop: 10, marginBottom: 70, gap: 14 },
-  actionSmall: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 2 },
-  actionLarge: { width: 56, height: 56, borderRadius: 28, justifyContent: "center", alignItems: "center", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.12, shadowRadius: 10, elevation: 3 },
+  actionSmall: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
+  actionLarge: { width: 56, height: 56, borderRadius: 28, justifyContent: "center", alignItems: "center" },
   actionRewindStyle: {},
   actionNopeStyle: {},
   actionSuperlikeStyle: {},

@@ -8,6 +8,7 @@ import { StatusBar } from "expo-status-bar";
 import { ThemeProvider, useTheme } from "@/contexts/ThemeContext";
 import { AppAccessProvider } from "@/contexts/AppAccessContext";
 import { AppDataProvider } from "@/contexts/AppDataContext";
+import { platformShadow } from "@/lib/ui/shadows";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -24,8 +25,8 @@ function ThemedStack() {
           styles.appSurface,
           Platform.OS === "web" && {
             backgroundColor: colors.background,
-            shadowColor: colors.shadowColor,
           },
+          Platform.OS === "web" && platformShadow({ color: colors.shadowColor, offsetY: 18, radius: 42, opacity: 0.16 }),
         ]}
       >
         <Stack
@@ -84,9 +85,6 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: Platform.OS === "web" ? 430 : undefined,
     overflow: "hidden",
-    shadowOffset: { width: 0, height: 18 },
-    shadowOpacity: Platform.OS === "web" ? 0.16 : 0,
-    shadowRadius: 42,
   },
 });
 
