@@ -8,6 +8,7 @@ import { AIInsightChip } from "@/components/common-v2/AIInsightChip";
 import { GlassPanel } from "@/components/common-v2/GlassPanel";
 import { NotificationCard } from "@/components/notifications/NotificationCard";
 import { useNotifications } from "@/hooks/use-notifications";
+import { markNotificationReadAction } from "@/services/mock-api";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import { useAppStore } from "@/store/app-store";
 
@@ -43,7 +44,10 @@ export default function NotificationsScreen() {
               <View style={styles.toolbar}>
                 <Text style={[styles.toolbarTitle, { color: colors.text }]}>Triage fast</Text>
                 <Text
-                  onPress={() => markAllNotificationsRead(data)}
+                  onPress={() => {
+                    markAllNotificationsRead(data);
+                    void markNotificationReadAction();
+                  }}
                   style={[styles.toolbarAction, { color: colors.text, borderColor: colors.border }]}
                 >
                   Mark all read
@@ -72,12 +76,14 @@ export default function NotificationsScreen() {
                   notification={item}
                   onOpen={() => {
                     markNotificationRead(item.id);
+                    void markNotificationReadAction(item.id);
                     if (item.route && item.entityId) {
                       router.push({ pathname: item.route, params: { id: item.entityId } });
                     }
                   }}
                   onMarkRead={() => {
                     markNotificationRead(item.id);
+                    void markNotificationReadAction(item.id);
                   }}
                 />
               </RevealBlock>

@@ -71,6 +71,6 @@ export function resolveNotification(item: AppNotification | ResolvedAppNotificat
     ...item,
     entityTitle: (item as ResolvedAppNotification).entityTitle ?? resolved.entityTitle,
     entityMeta: (item as ResolvedAppNotification).entityMeta ?? resolved.entityMeta,
-    route: (item as ResolvedAppNotification).route ?? resolved.route
+    route: resolved.route ?? (item as ResolvedAppNotification).route
   };
 }

@@ -352,6 +352,13 @@ export async function fetchNotificationsFromApi() {
   return request<ResolvedAppNotification[]>(`/api/notifications?userId=${currentUser.id}`);
 }
 
+export async function markNotificationsReadInApi(userId: string, notificationId?: string) {
+  return request<ResolvedAppNotification[]>("/api/notifications/read", {
+    method: "POST",
+    body: JSON.stringify({ userId, notificationId })
+  });
+}
+
 export async function fetchSavedFromApi() {
   return request<ResolvedSavedEntry[]>(`/api/saved?userId=${currentUser.id}`);
 }
@@ -466,6 +473,13 @@ export async function connectProfileInApi(profileId: string, userId: string) {
 
 export async function saveItemInApi(payload: { userId: string; entityType: string; entityId: string }) {
   return request<any>("/api/saved", {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function createReportInApi(payload: { reporterId: string; entityType: string; entityId: string; reason: string }) {
+  return request<any>("/api/reports", {
     method: "POST",
     body: JSON.stringify(payload)
   });

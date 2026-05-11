@@ -9,6 +9,7 @@ import {
   likePostInApi,
   followProfileInApi,
   connectProfileInApi,
+  createReportInApi,
   saveItemInApi,
   resetDemoDataInApi,
   fetchApiHealth,
@@ -31,7 +32,8 @@ import {
   fetchSavedFromApi,
   fetchServiceFromApi,
   fetchServicesFromApi,
-  getCurrentFilters
+  getCurrentFilters,
+  markNotificationsReadInApi
 } from "@/services/api";
 import { useAppStore } from "@/store/app-store";
 import { sortEventsForDemo, sortFeedForDemo, sortPeopleForDemo, sortQuestionsForDemo, sortServicesForDemo } from "@/lib/demo-relevance";
@@ -109,7 +111,7 @@ export async function fetchPeople() {
 export async function fetchNotifications() {
   await delay(120);
   try {
-    return await fetchNotificationsFromApi();
+    return (await fetchNotificationsFromApi()).map(resolveNotification);
   } catch {
     return [
       resolveNotification({
@@ -133,6 +135,15 @@ export async function fetchNotifications() {
         read: true
       })
     ];
+  }
+}
+
+export async function markNotificationReadAction(notificationId?: string) {
+  await delay(50);
+  try {
+    await markNotificationsReadInApi(useAppStore.getState().profile.id, notificationId);
+  } catch {
+    // Local read state remains the fallback.
   }
 }
 
@@ -639,6 +650,23 @@ export async function saveEntityAction(entry: Omit<SavedEntry, "id" | "createdAt
   }
 
   useAppStore.getState().toggleSavedEntry(entry);
+}
+
+export async function submitReportAction(target: { entityType: string; entityId: string }, reason: string) {
+  await delay(80);
+  const state = useAppStore.getState();
+  try {
+    await createReportInApi({
+      reporterId: state.profile.id,
+      entityType: target.entityType,
+      entityId: target.entityId,
+      reason
+    });
+  } catch {
+    // Local-first fallback stays in the app store.
+  }
+
+  useAppStore.getState().reportUser(target.entityId, reason);
 }
 
 export async function resetDemoData() {

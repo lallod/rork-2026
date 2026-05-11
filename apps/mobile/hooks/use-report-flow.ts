@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { router } from "expo-router";
+import { submitReportAction } from "@/services/mock-api";
 import { useAppStore } from "@/store/app-store";
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -8,7 +9,6 @@ export const reportReasons = ["Spam", "Harassment", "Unsafe content", "False inf
 
 export function useReportFlow() {
   const moderationTarget = useAppStore((state) => state.moderationTarget);
-  const reportUser = useAppStore((state) => state.reportUser);
   const setModerationTarget = useAppStore((state) => state.setModerationTarget);
   const [reason, setReason] = useState<(typeof reportReasons)[number]>(reportReasons[0]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -22,7 +22,7 @@ export function useReportFlow() {
     setIsSubmitting(true);
 
     try {
-      reportUser(moderationTarget.entityId, reason);
+      await submitReportAction(moderationTarget, reason);
       setDidSucceed(true);
       await delay(700);
       setModerationTarget(null);

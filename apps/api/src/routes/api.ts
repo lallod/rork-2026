@@ -1922,6 +1922,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     "Runtime QA",
     "Runtime report QA",
     "Runtime feedback QA",
+    "Mobile QA report",
     "Account deletion request",
     "normalization scan",
     "Automated",
