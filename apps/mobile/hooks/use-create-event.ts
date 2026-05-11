@@ -31,11 +31,13 @@ export function useCreateEvent() {
         category: "Community"
       });
 
-      addDraftEvent({
-        ...createdEvent,
-        city,
-        country
-      });
+      if (createdEvent.id.startsWith("draft-")) {
+        addDraftEvent({
+          ...createdEvent,
+          city,
+          country
+        });
+      }
       await Promise.all([
         appQueryClient.invalidateQueries({ queryKey: ["events"] }),
         appQueryClient.invalidateQueries({ queryKey: ["home"] }),

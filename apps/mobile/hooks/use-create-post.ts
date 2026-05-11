@@ -29,7 +29,9 @@ export function useCreatePost() {
         caption: caption.trim(),
         mediaUrl: imageUrl.trim() || undefined
       });
-      addDraftPost(post);
+      if (post.id.startsWith("draft-")) {
+        addDraftPost(post);
+      }
       await Promise.all([
         appQueryClient.invalidateQueries({ queryKey: ["home"] }),
         appQueryClient.invalidateQueries({ queryKey: ["notifications"] })

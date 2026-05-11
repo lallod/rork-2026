@@ -34,12 +34,14 @@ export function useCreateQuestion() {
         categoryLabel: category.label
       });
 
-      addDraftQuestion({
-        ...createdQuestion,
-        author: profile,
-        city,
-        country
-      });
+      if (createdQuestion.id.startsWith("draft-")) {
+        addDraftQuestion({
+          ...createdQuestion,
+          author: profile,
+          city,
+          country
+        });
+      }
       await Promise.all([
         appQueryClient.invalidateQueries({ queryKey: ["questions"] }),
         appQueryClient.invalidateQueries({ queryKey: ["home"] }),

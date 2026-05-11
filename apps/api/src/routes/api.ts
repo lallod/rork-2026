@@ -3157,10 +3157,64 @@ apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => 
   res.json({ data: updated });
 });
 
-apiRouter.get("/home", (req: Request, res: Response) => {
+apiRouter.get("/home", async (req: Request, res: Response) => {
   const store = getDemoStore();
   const city = typeof req.query.city === "string" ? req.query.city : "Oslo";
   const country = typeof req.query.country === "string" ? req.query.country : "Norway";
+
+  const dbHome = await withDatabase(async (db) => {
+    const [services, events, posts, questions] = await Promise.all([
+      db.service.findMany({
+        where: { status: "PUBLISHED" },
+        include: { reviews: true },
+        orderBy: { createdAt: "desc" },
+        take: 30
+      }),
+      db.event.findMany({
+        where: { status: "PUBLISHED" },
+        include: { _count: { select: { attendees: true } } },
+        orderBy: { startsAt: "asc" },
+        take: 30
+      }),
+      db.post.findMany({
+        where: { status: "PUBLISHED" },
+        include: {
+          author: { include: { profile: true, settings: true } },
+          _count: { select: { comments: true, likes: true } }
+        },
+        orderBy: { createdAt: "desc" },
+        take: 50
+      }),
+      db.question.findMany({
+        where: { status: "PUBLISHED" },
+        include: { _count: { select: { answers: true } } },
+        orderBy: { createdAt: "desc" },
+        take: 30
+      })
+    ]);
+
+    const dbServices = services.map(dbServiceToShared);
+    const dbEvents = events.map(dbEventToShared);
+    const dbFeed = posts.map((post) => ({
+      ...dbPostToShared(post),
+      author: post.author ? dbUserToSharedProfile(post.author) : undefined
+    }));
+    const dbQuestions = questions.map(dbQuestionToShared);
+    const sortedQuestions = sortQuestionsByRelevance(dbQuestions.length ? dbQuestions : store.questions, city);
+    const nearYouQuestion = enrichQuestion(sortedQuestions.find((item) => item.city === city) ?? sortedQuestions[0]);
+
+    return {
+      nearYouQuestion,
+      recommendedServices: sortServicesByRelevance(dbServices.length ? dbServices : store.services, city).slice(0, 6),
+      upcomingEvents: sortEventsByRelevance(dbEvents.length ? dbEvents : store.events, city).slice(0, 6),
+      communityFeed: sortFeedByRelevance(dbFeed.length ? dbFeed : store.feedPosts.map(enrichFeedPost), city, country).slice(0, 8)
+    };
+  });
+
+  if (dbHome) {
+    return res.json({ data: dbHome });
+  }
+
   const recommendedServices = sortServicesByRelevance(store.services, city).slice(0, 6);
   const upcomingEvents = sortEventsByRelevance(store.events, city).slice(0, 6);
   const communityFeed = sortFeedByRelevance(store.feedPosts, city, country).map(enrichFeedPost).slice(0, 8);

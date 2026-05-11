@@ -32,11 +32,13 @@ export function useCreateService() {
         category: category.trim() || "Community"
       });
 
-      addDraftService({
-        ...createdService,
-        city,
-        country
-      });
+      if (createdService.id.startsWith("draft-")) {
+        addDraftService({
+          ...createdService,
+          city,
+          country
+        });
+      }
       await Promise.all([
         appQueryClient.invalidateQueries({ queryKey: ["services"] }),
         appQueryClient.invalidateQueries({ queryKey: ["home"] }),
