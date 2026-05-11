@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useMemo, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { EmptyState } from "@/components/common/EmptyState";
 import { DemoGuideBanner } from "@/components/common/DemoGuideBanner";
 import { LoadingCard } from "@/components/common/LoadingCard";
@@ -20,6 +21,7 @@ import { useAppStore } from "@/store/app-store";
 export default function ServicesScreen() {
   const { data, isLoading, isFetching } = useServices();
   const { colors, palette, typography } = useThemeV2();
+  const [selectedCategoryId, setSelectedCategoryId] = useState("all");
   const activeDemoGuide = useAppStore((state) => state.activeDemoGuide);
   const dismissDemoGuide = useAppStore((state) => state.dismissDemoGuide);
   const city = useAppStore((state) => state.city);
@@ -30,7 +32,26 @@ export default function ServicesScreen() {
   const savedServices = savedEntries.filter((item) => item.entityType === "service").length;
   const savedServiceIds = savedEntries.filter((item) => item.entityType === "service").map((item) => item.entityId);
   const draftedServiceIds = draftedServices.map((item) => item.id);
-  const featured = data?.[0];
+  const categoryFilters = useMemo(
+    () => [
+      { id: "all", label: "All", icon: "sparkles-outline", tint: "#F7ECFF", iconColor: palette.coral },
+      ...serviceCategories
+    ],
+    [palette.coral]
+  );
+  const selectedCategory = serviceCategories.find((category) => category.id === selectedCategoryId);
+  const filteredServices = useMemo(() => {
+    const allServices = data ?? [];
+
+    if (!selectedCategory) {
+      return allServices;
+    }
+
+    const targetCategory = normalizeServiceCategory(selectedCategory.id);
+    return allServices.filter((service) => normalizeServiceCategory(service.category) === targetCategory);
+  }, [data, selectedCategory]);
+  const featured = filteredServices[0];
+  const isFiltered = Boolean(selectedCategory);
 
   return (
     <Screen title="Services" subtitle="Trusted Kurdish help, now styled like discovery instead of a plain directory.">
@@ -53,7 +74,16 @@ export default function ServicesScreen() {
                   Translators, lawyers, barbers, organizers, and trusted local support around {city}.
                 </Text>
               </View>
-              <AIInsightChip label={isFetching ? "Refreshing trusted help" : `${data?.length ?? 0} listings live`} tone={isFetching ? "accent" : "mint"} />
+              <AIInsightChip
+                label={
+                  isFetching
+                    ? "Refreshing trusted help"
+                    : isFiltered
+                      ? `${filteredServices.length}/${data?.length ?? 0} visible`
+                      : `${data?.length ?? 0} listings live`
+                }
+                tone={isFetching ? "accent" : "mint"}
+              />
             </View>
 
             <View style={styles.heroMetrics}>
@@ -79,14 +109,29 @@ export default function ServicesScreen() {
 
         <RevealBlock delay={130}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRow}>
-            {serviceCategories.map((category) => (
-              <GlassPanel key={category.id} glow="default" style={styles.categoryCard}>
-                <View style={[styles.categoryIcon, { backgroundColor: category.tint }]}>
-                  <Ionicons name={category.icon as keyof typeof Ionicons.glyphMap} size={20} color={category.iconColor} />
-                </View>
-                <Text style={[styles.categoryLabel, { color: colors.text }]}>{category.label}</Text>
-              </GlassPanel>
-            ))}
+            {categoryFilters.map((category) => {
+              const isSelected = selectedCategoryId === category.id;
+
+              return (
+                <Pressable
+                  key={category.id}
+                  onPress={() => setSelectedCategoryId(category.id)}
+                  style={({ pressed }) => [styles.categoryPressable, pressed ? styles.categoryPressed : null]}
+                >
+                  <GlassPanel
+                    glow="default"
+                    style={isSelected ? { ...styles.categoryCard, borderColor: palette.mint } : styles.categoryCard}
+                    contentStyle={styles.categoryContent}
+                  >
+                    <View style={[styles.categoryIcon, { backgroundColor: category.tint }]}>
+                      <Ionicons name={category.icon as keyof typeof Ionicons.glyphMap} size={20} color={category.iconColor} />
+                    </View>
+                    <Text style={[styles.categoryLabel, { color: colors.text }]}>{category.label}</Text>
+                    {isSelected ? <Text style={[styles.categoryState, { color: palette.mint }]}>Selected</Text> : null}
+                  </GlassPanel>
+                </Pressable>
+              );
+            })}
           </ScrollView>
         </RevealBlock>
 
@@ -113,7 +158,16 @@ export default function ServicesScreen() {
         ) : null}
 
         <RevealBlock delay={230}>
-          <SectionHeader eyebrow="All listings" title="Trusted Kurdish services nearby" detail="A practical but premium local help layer." size="compact" />
+          <SectionHeader
+            eyebrow={isFiltered ? "Filtered listings" : "All listings"}
+            title={isFiltered ? `${selectedCategory?.label} services` : "Trusted Kurdish services nearby"}
+            detail={
+              isFiltered
+                ? "Showing only services that match the selected category."
+                : "A practical but premium local help layer."
+            }
+            size="compact"
+          />
         </RevealBlock>
 
         {isLoading && !data?.length ? (
@@ -123,10 +177,10 @@ export default function ServicesScreen() {
           </View>
         ) : null}
 
-        {data?.length ? (
+        {filteredServices.length ? (
           <RevealBlock delay={270}>
             <View style={styles.serviceList}>
-              {data.slice(featured ? 1 : 0).map((service) => (
+              {filteredServices.slice(featured ? 1 : 0).map((service) => (
                 <ServiceCard
                   key={service.id}
                   service={service}
@@ -147,15 +201,23 @@ export default function ServicesScreen() {
           </RevealBlock>
         ) : (
           <EmptyState
-            title="No services found"
-            description="Add the first trusted listing for this area and turn it into a useful local layer."
-            actionLabel="Add service"
-            onAction={() => router.push("/create/service")}
+            title={isFiltered ? `No ${selectedCategory?.label.toLowerCase()} services found` : "No services found"}
+            description={
+              isFiltered
+                ? "Pick another category or add the first trusted listing for this service area."
+                : "Add the first trusted listing for this area and turn it into a useful local layer."
+            }
+            actionLabel={isFiltered ? "Show all services" : "Add service"}
+            onAction={isFiltered ? () => setSelectedCategoryId("all") : () => router.push("/create/service")}
           />
         )}
       </ScrollView>
     </Screen>
   );
+}
+
+function normalizeServiceCategory(value: string) {
+  return value.trim().toLowerCase().replace(/[\s-]+/g, "_").replace(/s$/, "");
 }
 
 function MetricBubble({ value, label }: { value: string; label: string }) {
@@ -260,8 +322,20 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingRight: 20
   },
+  categoryPressable: {
+    borderRadius: 30
+  },
+  categoryPressed: {
+    opacity: 0.78
+  },
   categoryCard: {
-    width: 126
+    width: 126,
+    borderWidth: 1,
+    borderColor: "transparent"
+  },
+  categoryContent: {
+    alignItems: "center",
+    minHeight: 118
   },
   categoryIcon: {
     width: 48,
@@ -274,6 +348,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "700",
     textAlign: "center"
+  },
+  categoryState: {
+    fontSize: 11,
+    fontWeight: "800",
+    textTransform: "uppercase"
   },
   sectionBlock: {
     gap: 12

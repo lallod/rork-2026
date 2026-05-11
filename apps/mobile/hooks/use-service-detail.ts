@@ -12,6 +12,7 @@ export function useServiceDetail() {
   const city = useAppStore((state) => state.city);
   const country = useAppStore((state) => state.country);
   const draftedServices = useAppStore((state) => state.draftedServices);
+  const pushLocalNotification = useAppStore((state) => state.pushLocalNotification);
 
   const serviceQuery = useQuery({
     queryKey: ["service-detail", id],
@@ -47,7 +48,23 @@ export function useServiceDetail() {
     router.push("/moderation/report");
   }
 
+  function contactService() {
+    if (!service) {
+      return;
+    }
+
+    pushLocalNotification({
+      type: "service",
+      entityType: "service",
+      entityId: service.id,
+      title: `Contact request: ${service.name}`,
+      body: `Your message request for ${service.name} is ready in notifications.`
+    });
+    router.push("/notifications");
+  }
+
   return {
+    contactService,
     id,
     isSaved,
     reportService,

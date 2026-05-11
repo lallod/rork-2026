@@ -13,7 +13,7 @@ import { useTheme } from "@/hooks/use-theme";
 
 export default function ServiceDetailScreen() {
   const { colors } = useTheme();
-  const { isSaved, reportService, service, serviceBadges, serviceQuery, toggleSaveService } = useServiceDetail();
+  const { contactService, isSaved, reportService, service, serviceBadges, serviceQuery, toggleSaveService } = useServiceDetail();
 
   if (!service && serviceQuery.isLoading) {
     return (
@@ -89,6 +89,12 @@ export default function ServiceDetailScreen() {
         <RevealBlock delay={180}>
           <DetailActionBar
             items={[
+              {
+                id: "contact-service",
+                label: "Contact Provider",
+                onPress: contactService,
+                tone: "primary"
+              },
               {
                 id: "save-service",
                 label: isSaved ? "Unsave" : "Save Service",

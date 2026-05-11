@@ -222,10 +222,27 @@ export const communityAnswers: CommunityAnswer[] = [
 ];
 
 export const serviceCategories: ServiceCategory[] = [
-  { id: "restaurants", label: "Restaurants", icon: "restaurant-outline", tint: "#FFF1E2", iconColor: "#FF8A00" },
+  { id: "date_ideas", label: "Date Ideas", icon: "heart-outline", tint: "#FFF1F5", iconColor: "#FF6B7A" },
+  { id: "beauty_selfcare", label: "Beauty", icon: "sparkles-outline", tint: "#FFF0F8", iconColor: "#CE5A8A" },
+  { id: "photographers", label: "Photo", icon: "camera-outline", tint: "#EEF3FF", iconColor: "#5872FF" },
+  { id: "wedding", label: "Wedding", icon: "diamond-outline", tint: "#FFF7E8", iconColor: "#D88A00" },
+  { id: "events", label: "Events", icon: "calendar-outline", tint: "#F0F7FF", iconColor: "#2F80ED" },
+  { id: "online", label: "Online", icon: "laptop-outline", tint: "#F1F0FF", iconColor: "#6E5AE8" },
+  { id: "hair", label: "Hair", icon: "cut-outline", tint: "#FFEFE8", iconColor: "#D86B37" },
+  { id: "brows", label: "Brows", icon: "eye-outline", tint: "#FFF3E6", iconColor: "#C97834" },
+  { id: "lashes", label: "Lashes", icon: "eye-outline", tint: "#F8F0FF", iconColor: "#8B5AC8" },
+  { id: "nails", label: "Nails", icon: "hand-left-outline", tint: "#FDEEFF", iconColor: "#B84FB8" },
   { id: "barber", label: "Barber", icon: "cut-outline", tint: "#E8F7EF", iconColor: "#22A36D" },
-  { id: "lawyer", label: "Lawyers", icon: "document-text-outline", tint: "#EDF0FF", iconColor: "#5872FF" },
-  { id: "translator", label: "Translators", icon: "language-outline", tint: "#FFF0F4", iconColor: "#CE5A8A" }
+  { id: "feet", label: "Feet", icon: "walk-outline", tint: "#EEF9F1", iconColor: "#2E9F61" },
+  { id: "face", label: "Face", icon: "happy-outline", tint: "#EAF8FF", iconColor: "#2C9FD6" },
+  { id: "wellness", label: "Wellness", icon: "leaf-outline", tint: "#ECF9EE", iconColor: "#3A9A57" },
+  { id: "makeup", label: "Makeup", icon: "color-palette-outline", tint: "#FFF0F0", iconColor: "#E05C67" },
+  { id: "hair_removal", label: "Removal", icon: "water-outline", tint: "#EEF7FF", iconColor: "#4596D8" },
+  { id: "massage", label: "Massage", icon: "body-outline", tint: "#FFF6E8", iconColor: "#D98A23" },
+  { id: "aesthetic", label: "Aesthetic", icon: "medkit-outline", tint: "#F4F0FF", iconColor: "#7B61D1" },
+  { id: "coaching", label: "Coaching", icon: "fitness-outline", tint: "#EEF8F6", iconColor: "#209E8A" },
+  { id: "translator", label: "Translate", icon: "language-outline", tint: "#F4F8FF", iconColor: "#4A7BE8" },
+  { id: "lawyer", label: "Legal", icon: "document-text-outline", tint: "#EDF0FF", iconColor: "#5872FF" }
 ];
 
 export const services: ServiceItem[] = [

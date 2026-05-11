@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 export const v2Palette = {
   ink: "#0B0B12",
   inkSoft: "#141420",
@@ -66,25 +68,35 @@ export const v2Typography = {
   }
 };
 
-export const v2Shadows = {
-  glow: {
-    shadowColor: "#FF6B7A",
-    shadowOpacity: 0.22,
-    shadowRadius: 24,
-    shadowOffset: {
-      width: 0,
-      height: 10
-    },
-    elevation: 10
-  },
-  soft: {
-    shadowColor: "#000000",
-    shadowOpacity: 0.16,
-    shadowRadius: 18,
-    shadowOffset: {
-      width: 0,
-      height: 8
-    },
-    elevation: 8
-  }
-};
+export const v2Shadows =
+  Platform.OS === "web"
+    ? {
+        glow: {
+          boxShadow: "0px 10px 24px rgba(255, 107, 122, 0.22)"
+        },
+        soft: {
+          boxShadow: "0px 8px 18px rgba(0, 0, 0, 0.16)"
+        }
+      }
+    : {
+        glow: {
+          shadowColor: "#FF6B7A",
+          shadowOpacity: 0.22,
+          shadowRadius: 24,
+          shadowOffset: {
+            width: 0,
+            height: 10
+          },
+          elevation: 10
+        },
+        soft: {
+          shadowColor: "#000000",
+          shadowOpacity: 0.16,
+          shadowRadius: 18,
+          shadowOffset: {
+            width: 0,
+            height: 8
+          },
+          elevation: 8
+        }
+      };

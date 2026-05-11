@@ -14,6 +14,10 @@ import { PersonCard } from "@/components/people/PersonCard";
 import { AIInsightChip } from "@/components/common-v2/AIInsightChip";
 import { GlassPanel } from "@/components/common-v2/GlassPanel";
 import { ServiceCard } from "@/components/services/ServiceCard";
+import { useEvents } from "@/hooks/use-events";
+import { usePeople } from "@/hooks/use-people";
+import { useQuestions } from "@/hooks/use-questions";
+import { useServices } from "@/hooks/use-services";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import { getEventStatusBadges, getPersonStatusBadges, getQuestionStatusBadges, getServiceStatusBadges } from "@/lib/status-badges";
@@ -31,6 +35,10 @@ const searchTabs = [
 export default function SearchScreen() {
   const { colors } = useTheme();
   const { colors: v2Colors, palette, typography } = useThemeV2();
+  const { data: eventData } = useEvents();
+  const { data: peopleData } = usePeople();
+  const { data: questionData } = useQuestions();
+  const { data: serviceData } = useServices();
   const city = useAppStore((state) => state.city);
   const country = useAppStore((state) => state.country);
   const language = useAppStore((state) => state.language);
@@ -53,14 +61,14 @@ export default function SearchScreen() {
   const savedEventIds = savedEntries.filter((item) => item.entityType === "event").map((item) => item.entityId);
   const savedProfileIds = savedEntries.filter((item) => item.entityType === "person").map((item) => item.entityId);
 
-  const normalized = query.trim().toLowerCase();
+  const normalized = normalizeSearchTerm(query);
 
   const results = useMemo(() => {
-    const allQuestions = [...draftedQuestions, ...communityQuestions];
-    const allServices = [...draftedServices, ...services];
-    const allEvents = [...draftedEvents, ...events];
+    const allQuestions = questionData ?? [...draftedQuestions, ...communityQuestions];
+    const allServices = serviceData ?? [...draftedServices, ...services];
+    const allEvents = eventData ?? [...draftedEvents, ...events];
     const visibleQuestions = allQuestions.filter((item) => !isBlockedQuestion(blockedUserIds, item));
-    const visiblePeople = peopleCards.filter((item) => !isBlockedPersonCard(blockedUserIds, item));
+    const visiblePeople = (peopleData ?? peopleCards).filter((item) => !isBlockedPersonCard(blockedUserIds, item));
 
     if (!normalized) {
       return {
@@ -72,12 +80,24 @@ export default function SearchScreen() {
     }
 
     return {
-      questions: visibleQuestions.filter((item) => `${item.title} ${item.body} ${item.city}`.toLowerCase().includes(normalized)),
-      services: allServices.filter((item) => `${item.name} ${item.description} ${item.city}`.toLowerCase().includes(normalized)),
-      events: allEvents.filter((item) => `${item.title} ${item.description} ${item.city}`.toLowerCase().includes(normalized)),
-      people: visiblePeople.filter((item) => `${item.profile.name} ${item.profile.bio} ${item.profile.city}`.toLowerCase().includes(normalized))
+      questions: visibleQuestions.filter((item) =>
+        toSearchIndex(item.title, item.body, item.city, item.country, item.category.label).includes(normalized)
+      ),
+      services: allServices.filter((item) => toSearchIndex(item.name, item.description, item.category, item.city, item.country).includes(normalized)),
+      events: allEvents.filter((item) => toSearchIndex(item.title, item.description, item.category, item.city, item.country).includes(normalized)),
+      people: visiblePeople.filter((item) =>
+        toSearchIndex(
+          item.profile.name,
+          item.profile.bio,
+          item.profile.city,
+          item.profile.country,
+          item.profile.origin,
+          item.profile.languages.join(" "),
+          item.profile.interests.map((interest) => interest.label).join(" ")
+        ).includes(normalized)
+      )
     };
-  }, [blockedUserIds, draftedEvents, draftedQuestions, draftedServices, normalized]);
+  }, [blockedUserIds, draftedEvents, draftedQuestions, draftedServices, eventData, normalized, peopleData, questionData, serviceData]);
 
   const visibleSections = {
     questions: activeTab === "all" || activeTab === "questions",
@@ -300,6 +320,14 @@ export default function SearchScreen() {
       </ScrollView>
     </Screen>
   );
+}
+
+function normalizeSearchTerm(value: string) {
+  return value.trim().toLowerCase().replace(/^#/, "").replace(/[_-]+/g, " ");
+}
+
+function toSearchIndex(...parts: Array<string | undefined>) {
+  return parts.filter(Boolean).join(" ").toLowerCase().replace(/[_-]+/g, " ");
 }
 
 const styles = StyleSheet.create({
