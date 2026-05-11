@@ -182,11 +182,15 @@ function ProviderCard({ item, compact = false, onTagPress }: { item: ServiceProv
   );
 }
 
+function normalizeFilterValue(value: string) {
+  return value.trim().toLowerCase().replace(/[\s-]+/g, "_");
+}
+
 function CategoryButton({ category, selected, onPress }: { category: typeof serviceCategories[number]; selected: boolean; onPress: () => void }) {
   const { colors } = useTheme();
   const Icon = category.icon;
   return (
-    <TouchableOpacity style={[styles.visualCategoryCard, selected && { borderColor: colors.primary }]} activeOpacity={0.78} onPress={onPress}>
+    <TouchableOpacity testID={`service-category-${category.id}`} accessibilityLabel={`Filter services by ${category.label}`} style={[styles.visualCategoryCard, selected && { borderColor: colors.primary }]} activeOpacity={0.78} onPress={onPress}>
       <Image source={{ uri: CATEGORY_IMAGES[category.id] }} style={styles.visualCategoryImage} contentFit="cover" transition={180} />
       <View style={[styles.visualCategoryOverlay, selected && { backgroundColor: "rgba(93,35,101,0.34)" }]} />
       <View style={[styles.visualCategoryIcon, { backgroundColor: selected ? colors.primary : colors.card }]}>
@@ -267,14 +271,15 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
 
   const filteredProviders = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase().replace(/^#/, "");
-    const normalizedSubcategory = activeSubcategory?.toLowerCase();
+    const normalizedSubcategory = activeSubcategory ? normalizeFilterValue(activeSubcategory) : null;
+    const categorySubcategoryKeys = new Set(selectedCategory.subcategories.map(normalizeFilterValue));
     return orderedProviders.filter((provider) => {
+      const providerSubcategoryKeys = provider.subcategories.map(normalizeFilterValue);
       const matchesCategory = activeCategory === "all"
         || provider.category === activeCategory
-        || (selectedCategory.id !== "all" && selectedCategory.subcategories.some((sub) => provider.subcategories.some((providerSub) => providerSub.toLowerCase().includes(sub.toLowerCase()) || sub.toLowerCase().includes(providerSub.toLowerCase()))))
-        || provider.subcategories.some((sub) => sub.toLowerCase().replace(/\s+/g, "_") === activeCategory)
-        || (activeCategory === "coaching" && provider.subcategories.some((sub) => sub.toLowerCase().includes("coaching")));
-      const matchesSubcategory = !normalizedSubcategory || provider.subcategories.some((sub) => sub.toLowerCase() === normalizedSubcategory || sub.toLowerCase().includes(normalizedSubcategory));
+        || (selectedCategory.id !== "all" && providerSubcategoryKeys.some((key) => categorySubcategoryKeys.has(key)))
+        || providerSubcategoryKeys.includes(activeCategory);
+      const matchesSubcategory = !normalizedSubcategory || providerSubcategoryKeys.includes(normalizedSubcategory);
       const matchesQuery = !normalizedQuery
         || provider.businessName.toLowerCase().includes(normalizedQuery)
         || provider.location.toLowerCase().includes(normalizedQuery)
@@ -358,13 +363,13 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
               <View style={styles.subcategoryBlock}>
                 <Text style={[styles.subcategoryLabel, { color: colors.mutedForeground }]}>{selectedCategory.label} filters</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.subcategoryScroll}>
-                  <TouchableOpacity style={[styles.subcategoryPill, { backgroundColor: colors.secondary }, !activeSubcategory && { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => setActiveSubcategory(null)}>
+                  <TouchableOpacity testID={`service-subcategory-${selectedCategory.id}-all`} accessibilityLabel={`Show all ${selectedCategory.label} services`} style={[styles.subcategoryPill, { backgroundColor: colors.secondary }, !activeSubcategory && { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => setActiveSubcategory(null)}>
                     <Text style={[styles.subcategoryText, { color: activeSubcategory ? colors.textSecondary : colors.primaryButtonText }]}>All {selectedCategory.label}</Text>
                   </TouchableOpacity>
                   {selectedCategory.subcategories.map((sub) => {
                     const selected = activeSubcategory === sub;
                     return (
-                      <TouchableOpacity key={sub} style={[styles.subcategoryPill, { backgroundColor: colors.secondary }, selected && { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => setActiveSubcategory(sub)}>
+                      <TouchableOpacity key={sub} testID={`service-subcategory-${selectedCategory.id}-${normalizeFilterValue(sub)}`} accessibilityLabel={`Filter ${selectedCategory.label} by ${sub}`} style={[styles.subcategoryPill, { backgroundColor: colors.secondary }, selected && { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => setActiveSubcategory(sub)}>
                         <Text style={[styles.subcategoryText, { color: selected ? colors.primaryButtonText : colors.textSecondary }]}>{sub}</Text>
                       </TouchableOpacity>
                     );

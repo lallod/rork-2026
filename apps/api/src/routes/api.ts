@@ -1919,6 +1919,9 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     "Codex live metrics",
     "Should fail",
     "Automated QA",
+    "Runtime QA",
+    "Runtime report QA",
+    "Runtime feedback QA",
     "Automated",
     "Where should we meet after Newroz",
     "Test User",
@@ -2192,6 +2195,40 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     const seedEventAttendeesBeforeCleanup = await db.eventAttendee.count({
       where: { userId: "u1", eventId: { in: seedEventIds } }
     });
+    const expectedSeedEvents = initialEvents.map((event) => ({
+      id: event.id,
+      organizerId: event.organizerId ?? "u1",
+      title: event.title,
+      description: event.description,
+      category: event.category,
+      city: event.city,
+      country: event.country,
+      language: event.language,
+      coverImageUrl: event.coverImage,
+      startsAt: new Date(event.startsAt ?? "2026-06-21T18:00:00.000Z").toISOString(),
+      status: sharedStatusToDb(event.status)
+    }));
+    const seedEventsBeforeCleanup = await db.event.findMany({
+      where: { id: { in: seedEventIds } },
+      select: {
+        id: true,
+        organizerId: true,
+        title: true,
+        description: true,
+        category: true,
+        city: true,
+        country: true,
+        language: true,
+        coverImageUrl: true,
+        startsAt: true,
+        status: true
+      }
+    });
+    const seedEventsBeforeComparable = seedEventsBeforeCleanup.map((event) => ({
+      ...event,
+      startsAt: event.startsAt.toISOString()
+    }));
+    const seedEventsNeedReset = JSON.stringify(seedEventsBeforeComparable.sort((left, right) => left.id.localeCompare(right.id))) !== JSON.stringify(expectedSeedEvents.sort((left, right) => left.id.localeCompare(right.id)));
     const seedPostIds = initialFeedPosts.map((post) => post.id);
     const seedPostLikesBeforeCleanup = await db.postLike.count({
       where: { userId: "u1", postId: { in: seedPostIds } }
@@ -2501,6 +2538,36 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
             }
           }
         }
+      }))).then(async () => Promise.all(initialEvents.map((event) => {
+        const startsAt = new Date(event.startsAt ?? "2026-06-21T18:00:00.000Z");
+        return db.event.upsert({
+          where: { id: event.id },
+          update: {
+            organizerId: event.organizerId ?? "u1",
+            title: event.title,
+            description: event.description,
+            category: event.category,
+            city: event.city,
+            country: event.country,
+            language: event.language,
+            coverImageUrl: event.coverImage,
+            startsAt,
+            status: sharedStatusToDb(event.status)
+          },
+          create: {
+            id: event.id,
+            organizerId: event.organizerId ?? "u1",
+            title: event.title,
+            description: event.description,
+            category: event.category,
+            city: event.city,
+            country: event.country,
+            language: event.language,
+            coverImageUrl: event.coverImage,
+            startsAt,
+            status: sharedStatusToDb(event.status)
+          }
+        });
       }))),
       db.serviceReview.deleteMany({ where: { serviceId: { in: seedServiceIds } } }).then(async () => db.serviceReview.createMany({
         data: initialServiceReviews.map((review) => ({
@@ -2539,6 +2606,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       requestMessageResets: seedRequestMessagesBeforeCleanup,
       liveMessageResets: seedMessagesNeedReset ? 1 : 0,
       eventRsvpResets: seedEventAttendeesBeforeCleanup,
+      seedEventResets: seedEventsNeedReset ? 1 : 0,
       postLikeResets: seedPostLikesBeforeCleanup,
       profileResets: seedProfilesNeedReset ? 1 : 0,
       profileFollowResets: seedProfileFollowsBeforeCleanup,
