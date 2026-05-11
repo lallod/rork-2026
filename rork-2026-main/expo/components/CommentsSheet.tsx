@@ -148,7 +148,12 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
   });
   const createCommentMutation = useMutation({
     mutationFn: (body: string) => createLivePostComment(postId, body, liveCurrentUserId),
-    onSuccess: () => {
+    onSuccess: (createdComment) => {
+      queryClient.setQueryData<LivePostComment[]>(queryKeys.feed.comments(postId), (previous = []) => (
+        previous.some((comment) => comment.id === createdComment.id)
+          ? previous
+          : [createdComment, ...previous]
+      ));
       void queryClient.invalidateQueries({ queryKey: queryKeys.feed.comments(postId) });
       onCommentAdded?.();
     },
@@ -162,7 +167,13 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
 
   const handleSend = useCallback(async () => {
     if (!inputText.trim()) return;
-    const body = replyTo ? `@${replyTo.userName} ${inputText.trim()}` : inputText.trim();
+    const trimmedInput = inputText.trim();
+    const replyMention = replyTo ? `@${replyTo.userName}` : "";
+    const body = replyTo
+      ? trimmedInput.toLowerCase().startsWith(replyMention.toLowerCase())
+        ? trimmedInput
+        : `${replyMention} ${trimmedInput}`
+      : trimmedInput;
 
     if (usingLiveComments) {
       const optimisticComment: Comment = {

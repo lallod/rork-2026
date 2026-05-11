@@ -1884,6 +1884,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     "Profile Scan",
     "Scan User",
     "Codex Auth",
+    "Playwright",
     "feedback QA",
     "backend normalization check",
     "Shared an image",

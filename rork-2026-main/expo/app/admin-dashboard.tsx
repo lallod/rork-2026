@@ -91,7 +91,7 @@ export default function AdminDashboardScreen() {
 
   if (!isAdmin) {
     return (
-      <View style={[styles.screen, styles.centered, { backgroundColor: colors.background }]}> 
+      <View style={[styles.screen, styles.centered, { backgroundColor: colors.background }]} testID="admin-locked-view"> 
         <Stack.Screen
           options={{
             headerShown: true,
