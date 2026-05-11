@@ -40,7 +40,13 @@ export default React.memo(function SwipeCard({ profile, isTop = false }: SwipeCa
   const chipBg = colors.isDark ? "rgba(232,168,124,0.22)" : "rgba(214,133,198,0.2)";
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.card }, !isTop && styles.cardBehind]} testID={`swipe-card-${profile.id}`}>
+    <View
+      style={[styles.card, { backgroundColor: colors.card }, !isTop && styles.cardBehind]}
+      testID={`swipe-card-${profile.id}`}
+      pointerEvents={isTop ? "auto" : "none"}
+      accessibilityElementsHidden={!isTop}
+      importantForAccessibility={isTop ? "auto" : "no-hide-descendants"}
+    >
       <Image source={{ uri: photos[activePhotoIdx] }} style={[styles.photo, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
       {isTop && photos.length > 1 && (
         <View style={styles.photoNavZones}>
@@ -100,8 +106,11 @@ export default React.memo(function SwipeCard({ profile, isTop = false }: SwipeCa
             )}
           </View>
           <TouchableOpacity
+            testID={isTop ? "swipe-card-view-profile" : undefined}
+            accessibilityLabel="View full dating profile"
             style={[styles.viewProfileBtn, { backgroundColor: "rgba(255,255,255,0.15)" }]}
             activeOpacity={0.7}
+            disabled={!isTop}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "swipe" } });
