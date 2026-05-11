@@ -201,6 +201,9 @@ export default function ServiceProfileScreen() {
     const encodedQuery = encodeURIComponent(`${provider.businessName}, ${mapInfo.query}`);
     void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodedQuery}`);
   };
+  const openTagSearch = (tag: string) => {
+    router.push({ pathname: "/discover", params: { query: tag } });
+  };
   const submitFeedback = async () => {
     if (!provider) return;
     const body = feedbackText.trim();
@@ -313,9 +316,16 @@ export default function ServiceProfileScreen() {
           <Text style={[styles.bio, { color: colors.textSecondary }]}>{provider.bio}</Text>
           <View style={styles.tagRow}>
             {provider.tags.map((tag) => (
-              <View key={tag} style={[styles.tag, { backgroundColor: colors.accent + "12" }]}>
+              <TouchableOpacity
+                key={tag}
+                testID={`service-profile-tag-${tag.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                accessibilityLabel={`Find services tagged ${tag}`}
+                style={[styles.tag, { backgroundColor: colors.accent + "12" }]}
+                activeOpacity={0.75}
+                onPress={() => openTagSearch(tag)}
+              >
                 <Text style={[styles.tagText, { color: colors.accent }]}>{tag}</Text>
-              </View>
+              </TouchableOpacity>
             ))}
           </View>
         </View>

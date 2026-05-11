@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, FlatList, Platform, type GestureResponderEvent } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { BlurView } from "expo-blur";
 import { Search, X, Newspaper, Sparkles, MapPin, Star, PlusCircle, Clock, MessageCircle, Send, ChevronRight } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -17,6 +17,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { openChat } from "@/lib/routing/chat";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
+import { firstParam } from "@/lib/routing/params";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 
 const CATEGORY_IMAGES: Record<ServiceCategoryId, string> = {
@@ -82,7 +83,7 @@ function HeaderContent() {
   );
 }
 
-function ProviderCard({ item, compact = false }: { item: ServiceProvider; compact?: boolean }) {
+function ProviderCard({ item, compact = false, onTagPress }: { item: ServiceProvider; compact?: boolean; onTagPress?: (tag: string) => void }) {
   const { colors } = useTheme();
   const { currentUser } = useAppData();
   const shareTarget = useFirstShareMatch();
@@ -139,9 +140,19 @@ function ProviderCard({ item, compact = false }: { item: ServiceProvider; compac
         </View>
         <View style={styles.tagRow}>
           {item.tags.slice(0, compact ? 2 : 3).map((tag) => (
-            <View key={tag} style={[styles.tagChip, { backgroundColor: colors.accent + "12" }]}>
+            <TouchableOpacity
+              key={tag}
+              testID={`service-provider-tag-${item.id}-${tag.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+              accessibilityLabel={`Filter services by ${tag}`}
+              style={[styles.tagChip, { backgroundColor: colors.accent + "12" }]}
+              activeOpacity={0.75}
+              onPress={(event) => {
+                event.stopPropagation();
+                onTagPress?.(tag);
+              }}
+            >
               <Text style={[styles.tagText, { color: colors.accent }]}>{tag}</Text>
-            </View>
+            </TouchableOpacity>
           ))}
         </View>
         {!compact && (
@@ -179,7 +190,9 @@ function CategoryButton({ category, selected, onPress }: { category: typeof serv
 }
 
 export default function DiscoverScreen({ showBottomNav = false }: { showBottomNav?: boolean }) {
-  const [searchQuery, setSearchQuery] = useState("");
+  const params = useLocalSearchParams<{ query?: string | string[] }>();
+  const initialQuery = firstParam(params.query) ?? "";
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [activeCategory, setActiveCategory] = useState<ServiceCategoryId>("all");
   const [activeSubcategory, setActiveSubcategory] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
@@ -202,6 +215,16 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
     staleTime: 30_000,
     retry: 1,
   });
+
+  useEffect(() => {
+    setSearchQuery(initialQuery);
+  }, [initialQuery]);
+
+  const applyTagFilter = useCallback((tag: string) => {
+    setSearchQuery(tag.startsWith("#") ? tag : `#${tag}`);
+    setActiveCategory("all");
+    setActiveSubcategory(null);
+  }, []);
 
   useEffect(() => {
     setProviders(usingLiveProviders ? (liveProvidersQuery.data ?? []) : [...(localDraftProvidersQuery.data ?? []), ...serviceProviders]);
@@ -274,7 +297,7 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
       <FlatList
         data={visibleProviders}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <ProviderCard item={item} />}
+        renderItem={({ item }) => <ProviderCard item={item} onTagPress={applyTagFilter} />}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
