@@ -14,7 +14,6 @@ import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { getProfileHealthReport } from "@/constants/profile-health";
 import { mockPosts } from "@/mocks/posts";
-import { mockStories } from "@/mocks/stories";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveSavedItems, LiveSavedItem } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
@@ -272,7 +271,13 @@ export default function ProfileScreen() {
         {activeTab === "grid" && (
           <View style={styles.photoGrid}>
             {allPhotos.map((photo, index) => (
-              <TouchableOpacity key={index} activeOpacity={0.85} onPress={() => router.push({ pathname: "/story-viewer", params: { storyId: mockStories[0]?.id ?? "s1" } })}>
+              <TouchableOpacity
+                key={index}
+                testID={`profile-photo-${index}`}
+                accessibilityLabel={`Open profile photo ${index + 1}`}
+                activeOpacity={0.85}
+                onPress={() => router.push({ pathname: "/story-viewer", params: { storyId: "profile-photo", photo } })}
+              >
                 <Image source={{ uri: photo }} style={[styles.gridPhoto, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
               </TouchableOpacity>
             ))}
