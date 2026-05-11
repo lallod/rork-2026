@@ -144,7 +144,7 @@ export default function PremiumScreen() {
           <Text style={[styles.plansTitle, { color: colors.foreground }]}>Choose Your Plan</Text>
           <View style={styles.plansRow}>
             {PLANS.map((plan) => (
-              <TouchableOpacity key={plan.id} style={[styles.planCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedPlan === plan.id && { backgroundColor: plan.color + "0A", borderColor: plan.color }]} onPress={() => setSelectedPlan(plan.id)} activeOpacity={0.7}>
+              <TouchableOpacity key={plan.id} testID={`premium-plan-${plan.id}`} accessibilityLabel={`Select ${plan.name} plan`} style={[styles.planCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedPlan === plan.id && { backgroundColor: plan.color + "0A", borderColor: plan.color }]} onPress={() => setSelectedPlan(plan.id)} activeOpacity={0.7}>
                 {plan.popular && <View style={[styles.popularBadge, { backgroundColor: plan.color }]}><Text style={styles.popularText}>Popular</Text></View>}
                 <Text style={[styles.planName, { color: colors.foreground }]}>{plan.name}</Text>
                 <Text style={[styles.planPrice, { color: plan.color }]}>{plan.price}</Text>
@@ -190,12 +190,12 @@ export default function PremiumScreen() {
             </Text>
           </View>
         )}
-        <TouchableOpacity style={[styles.subscribeButton, platformShadow({ color: colors.primary, offsetY: 4, radius: 10, opacity: 0.25, elevation: 4 })]} activeOpacity={0.7} onPress={handleSubscribe} disabled={isBusy}>
+        <TouchableOpacity testID="premium-subscribe" accessibilityLabel={activePlan ? "Change membership plan" : "Subscribe to selected membership plan"} style={[styles.subscribeButton, platformShadow({ color: colors.primary, offsetY: 4, radius: 10, opacity: 0.25, elevation: 4 })]} activeOpacity={0.7} onPress={handleSubscribe} disabled={isBusy}>
           <LinearGradient colors={[colors.primary, colors.primary + "CC"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.subscribeGradient}>
             <Crown size={18} color={colors.primaryButtonText} /><Text style={[styles.subscribeText, { color: colors.primaryButtonText }]}>{isBusy ? "Working..." : activePlan ? "Change Plan" : "Subscribe Now"}</Text>
           </LinearGradient>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.restoreBtn} activeOpacity={0.7} onPress={handleRestore} disabled={isBusy}><Text style={[styles.restoreText, { color: colors.mutedForeground }]}>Restore Purchase</Text></TouchableOpacity>
+        <TouchableOpacity testID="premium-restore" accessibilityLabel="Restore membership purchase" style={styles.restoreBtn} activeOpacity={0.7} onPress={handleRestore} disabled={isBusy}><Text style={[styles.restoreText, { color: colors.mutedForeground }]}>Restore Purchase</Text></TouchableOpacity>
         <Text style={[styles.legalText, { color: colors.mutedForeground }]}>Payment will be charged to your account. Subscription automatically renews unless cancelled at least 24 hours before the end of the current period.</Text>
         <View style={styles.bottomSpacer} />
       </ScrollView>

@@ -31,6 +31,14 @@ export default function ReportScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const hasValidTarget = Boolean(targetId && targetType && VALID_TARGET_TYPES.has(targetType));
+  const closeReport = () => {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+
+    router.replace("/");
+  };
 
   const handleSubmit = async () => {
     if (!hasValidTarget || !targetType || !targetId) {
@@ -73,11 +81,11 @@ export default function ReportScreen() {
         </View>
 
         {submitted ? (
-          <View style={[styles.successCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <View testID="report-success" style={[styles.successCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <CheckCircle2 size={30} color={colors.success} />
             <Text style={[styles.successTitle, { color: colors.foreground }]}>Report submitted</Text>
             <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>Target: {targetId ?? "unknown"}</Text>
-            <TouchableOpacity style={[styles.primaryButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.back()}>
+            <TouchableOpacity testID="report-done" accessibilityLabel="Close submitted report" style={[styles.primaryButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={closeReport}>
               <Text style={[styles.primaryText, { color: colors.primaryButtonText }]}>Done</Text>
             </TouchableOpacity>
           </View>

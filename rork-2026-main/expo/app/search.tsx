@@ -281,6 +281,8 @@ export default function SearchScreen() {
             return (
               <TouchableOpacity
                 key={filter.key}
+                testID={`search-filter-${filter.key}`}
+                accessibilityLabel={`Show ${filter.label.toLowerCase()} search results`}
                 style={[styles.filterPill, { backgroundColor: active ? colors.primary : colors.secondary }]}
                 activeOpacity={0.75}
                 onPress={() => setActiveFilter(filter.key)}
@@ -293,7 +295,7 @@ export default function SearchScreen() {
 
         <View style={styles.tagsRow}>
           {suggestedTags.map((tag) => (
-            <TouchableOpacity key={tag} style={[styles.tagPill, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => setSearchQuery(`#${tag}`)}>
+            <TouchableOpacity key={tag} testID={`search-tag-${tag.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} accessibilityLabel={`Search hashtag ${tag}`} style={[styles.tagPill, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => setSearchQuery(`#${tag}`)}>
               <Hash size={12} color={colors.primary} />
               <Text style={[styles.tagText, { color: colors.primary }]}>{tag}</Text>
             </TouchableOpacity>
