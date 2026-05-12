@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import {
-  View, Text, StyleSheet, TouchableOpacity, Animated, PanResponder, Dimensions, Platform,
+  ActivityIndicator, View, Text, StyleSheet, TouchableOpacity, Animated, PanResponder, Dimensions, Platform,
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -162,7 +162,7 @@ export default function SwipeScreen() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser, profiles: mockProfiles } = useAppData();
+  const { currentUser, profiles: mockProfiles, isLoading: isAppDataLoading } = useAppData();
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = toLiveUserId(currentUser.id);
 
@@ -250,7 +250,8 @@ export default function SwipeScreen() {
 
   const currentProfile = filteredProfiles[currentIndex];
   const nextProfile = filteredProfiles[currentIndex + 1];
-  const hasProfiles = currentIndex < filteredProfiles.length;
+  const isLoadingProfiles = isLiveMode && (isAppDataLoading || preferencesQuery.isLoading);
+  const hasProfiles = !isLoadingProfiles && currentIndex < filteredProfiles.length;
 
   const headerContent = (
     <>
@@ -284,7 +285,13 @@ export default function SwipeScreen() {
       )}
 
       <View style={styles.cardContainer}>
-        {!hasProfiles ? (
+        {isLoadingProfiles ? (
+          <View style={styles.emptyState} testID="swipe-loading-state">
+            <ActivityIndicator color={colors.primary} />
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Finding profiles</Text>
+            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Applying your filters and loading nearby matches.</Text>
+          </View>
+        ) : !hasProfiles ? (
           <View style={styles.emptyState}>
             <View style={[styles.emptyIconWrap, { backgroundColor: colors.accent + "14" }]}><Heart size={36} color={colors.accent} /></View>
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No profiles match</Text>

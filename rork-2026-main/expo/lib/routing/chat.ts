@@ -16,12 +16,13 @@ export function openChat(params: Record<string, string | undefined>, options?: {
   );
   const query = new URLSearchParams(compactParams).toString();
   const route = query ? `/messages/chat?${query}` : "/messages/chat";
+  const href = { pathname: "/messages/chat", params: compactParams };
 
   if (options?.replace) {
-    router.replace(route as never);
+    router.replace(href as never);
     preserveWebChatUrl(route);
     return;
   }
-  router.push(route as never);
+  router.push(href as never);
   preserveWebChatUrl(route);
 }
