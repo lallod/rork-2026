@@ -55,11 +55,13 @@ export default function StoryViewerScreen() {
   const hasMissingStory = !isProfilePhotoStory && Boolean(storyId) && initialIndex < 0;
   const [currentStoryIdx, setCurrentStoryIdx] = useState(Math.max(0, initialIndex));
   const [replyText, setReplyText] = useState("");
+  const [isReplyInputFocused, setIsReplyInputFocused] = useState(false);
   const [sentReply, setSentReply] = useState<string | null>(null);
   const [liked, setLiked] = useState(false);
   const progressAnim = useRef(new Animated.Value(0)).current;
   const animRef = useRef<Animated.CompositeAnimation | null>(null);
   const heartScale = useRef(new Animated.Value(1)).current;
+  const replyInputRef = useRef<TextInput>(null);
 
   const currentStory = isProfilePhotoStory
     ? { id: "profile-photo", userName: "Profile photo", userAvatar: profilePhoto ?? STORY_IMAGES[0] }
@@ -89,7 +91,18 @@ export default function StoryViewerScreen() {
 
   const goPrev = useCallback(() => { if (!isProfilePhotoStory && currentStoryIdx > 0) setCurrentStoryIdx((prev) => prev - 1); }, [currentStoryIdx, isProfilePhotoStory]);
 
-  useEffect(() => { startProgress(); return () => { animRef.current?.stop(); }; }, [currentStoryIdx, startProgress]);
+  const shouldPauseProgress = isReplyInputFocused || replyText.trim().length > 0;
+
+  useEffect(() => {
+    animRef.current?.stop();
+    if (!shouldPauseProgress) {
+      startProgress();
+    }
+
+    return () => {
+      animRef.current?.stop();
+    };
+  }, [currentStoryIdx, shouldPauseProgress, startProgress]);
 
   const handleTap = useCallback((side: "left" | "right") => { animRef.current?.stop(); if (side === "right") goNext(); else goPrev(); }, [goNext, goPrev]);
   const handleLike = useCallback(() => {
@@ -124,11 +137,15 @@ export default function StoryViewerScreen() {
       }
 
       setTimeout(() => setSentReply(null), 1800);
+      setIsReplyInputFocused(false);
+      replyInputRef.current?.blur();
       return;
     }
 
     setSentReply(text);
     setReplyText("");
+    setIsReplyInputFocused(false);
+    replyInputRef.current?.blur();
     setTimeout(() => setSentReply(null), 1800);
   }, [currentStoryUserId, dataSourceMode, liveCurrentUserId, liveStoryUserId, queryClient, replyText]);
 
@@ -181,7 +198,19 @@ export default function StoryViewerScreen() {
         )}
         <View style={styles.replyRow}>
           <View style={[styles.replyInputWrap, { borderColor: colors.isDark ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.2)' }]}>
-            <TextInput testID="story-reply-input" style={[styles.replyInput, WEB_TEXT_INPUT_RESET]} placeholder={`Reply to ${currentStory.userName}...`} placeholderTextColor="rgba(255,255,255,0.4)" value={replyText} onChangeText={setReplyText} returnKeyType="send" onSubmitEditing={handleReply} />
+            <TextInput
+              ref={replyInputRef}
+              testID="story-reply-input"
+              style={[styles.replyInput, WEB_TEXT_INPUT_RESET]}
+              placeholder={`Reply to ${currentStory.userName}...`}
+              placeholderTextColor="rgba(255,255,255,0.4)"
+              value={replyText}
+              onChangeText={setReplyText}
+              onFocus={() => setIsReplyInputFocused(true)}
+              onBlur={() => setIsReplyInputFocused(false)}
+              returnKeyType="send"
+              onSubmitEditing={handleReply}
+            />
           </View>
           <Animated.View style={{ transform: [{ scale: heartScale }] }}>
             <TouchableOpacity testID="story-like-button" style={styles.replyAction} activeOpacity={0.7} accessibilityLabel={liked ? "Unlike story" : "Like story"} onPress={handleLike}>
