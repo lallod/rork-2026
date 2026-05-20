@@ -68,7 +68,7 @@ export default function ServicesScreen() {
           <GlassPanel glow="forum">
             <View style={styles.heroHeader}>
               <View style={styles.heroCopy}>
-                <Text style={[styles.heroKicker, { color: palette.mint }]}>Hevra Services</Text>
+                <Text style={[styles.heroKicker, { color: palette.mint }]}>KurdLove Services</Text>
                 <Text style={[styles.heroTitle, { color: colors.text, fontSize: typography.display.lg }]}>Useful help should feel premium to browse.</Text>
                 <Text style={[styles.heroBody, { color: colors.muted }]}>
                   Translators, lawyers, barbers, organizers, and trusted local support around {city}.

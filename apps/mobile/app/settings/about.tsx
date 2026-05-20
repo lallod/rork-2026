@@ -35,7 +35,7 @@ export default function AboutSettingsScreen() {
   }
 
   return (
-    <Screen title="About Hevra" subtitle="Product context, beta status, and a quick summary of what this app is built to do.">
+    <Screen title="About KurdLove" subtitle="Product context, beta status, and a quick summary of what this app is built to do.">
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.kicker, { color: colors.accent }]}>{APP_NAME}</Text>
@@ -44,7 +44,7 @@ export default function AboutSettingsScreen() {
             {APP_VERSION} | {APP_CHANNEL}
           </Text>
           <Text style={[styles.body, { color: colors.muted }]}>
-            Hevra brings together people, questions, events, services, saved items, notifications, moderation, and community activity in one mobile experience.
+            KurdLove brings together people, questions, events, services, saved items, notifications, moderation, and community activity in one mobile experience.
           </Text>
         </DetailSectionCard>
 
@@ -116,7 +116,7 @@ export default function AboutSettingsScreen() {
         </DetailSectionCard>
 
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
-          <Text style={[styles.title, { color: colors.text }]}>What Hevra includes</Text>
+          <Text style={[styles.title, { color: colors.text }]}>What KurdLove includes</Text>
           <Text style={[styles.body, { color: colors.muted }]}>
             Community feed, Ask, Events, Services, People, Search, Saved, Notifications, Profile, moderation flows, and an in-app QA and support layer for beta testing.
           </Text>

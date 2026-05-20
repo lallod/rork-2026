@@ -12,13 +12,13 @@ export default function SafetyCenterScreen() {
   const reportsCount = useAppStore((state) => state.reports.length);
 
   return (
-    <Screen title="Safety Center" subtitle="One place for the most important privacy, moderation, and trust controls in Hevra.">
+    <Screen title="Safety Center" subtitle="One place for the most important privacy, moderation, and trust controls in KurdLove.">
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.kicker, { color: colors.accent }]}>Safety overview</Text>
           <Text style={[styles.summary, { color: colors.text }]}>Trust should be easy to find and easy to use.</Text>
           <Text style={[styles.body, { color: colors.muted }]}>
-            Use this space to understand how Hevra handles community behavior, privacy, blocked members, and safety reporting.
+            Use this space to understand how KurdLove handles community behavior, privacy, blocked members, and safety reporting.
           </Text>
         </DetailSectionCard>
 

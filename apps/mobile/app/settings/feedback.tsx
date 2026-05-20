@@ -56,7 +56,7 @@ export default function FeedbackSettingsScreen() {
         {didSucceed ? (
           <SuccessStateCard
             title="Feedback saved"
-            description="Your note is now part of this Hevra beta review flow and can be picked up during QA."
+            description="Your note is now part of this KurdLove beta review flow and can be picked up during QA."
           />
         ) : null}
 

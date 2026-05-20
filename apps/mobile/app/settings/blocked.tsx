@@ -40,7 +40,7 @@ export default function BlockedUsersSettingsScreen() {
   }
 
   return (
-    <Screen title="Blocked Users" subtitle="Manage the people removed from your current Hevra experience.">
+    <Screen title="Blocked Users" subtitle="Manage the people removed from your current KurdLove experience.">
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.kicker, { color: colors.accentAlt }]}>Community safety</Text>
@@ -48,7 +48,7 @@ export default function BlockedUsersSettingsScreen() {
             {blockedPeople.length} blocked member{blockedPeople.length === 1 ? "" : "s"}
           </Text>
           <Text style={[styles.body, { color: colors.muted }]}>
-            Blocked people stay out of your people flow and are removed from your current Hevra experience until you restore them here.
+            Blocked people stay out of your people flow and are removed from your current KurdLove experience until you restore them here.
           </Text>
         </DetailSectionCard>
 

@@ -174,7 +174,7 @@ export function useDemoSnapshotControls() {
 
   async function handleShareSnapshot() {
     await Share.share({
-      title: "Hevra Demo Snapshot",
+      title: "KurdLove Demo Snapshot",
       message: snapshotString
     });
   }

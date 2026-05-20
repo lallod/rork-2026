@@ -8,11 +8,11 @@ import { useTheme } from "@/hooks/use-theme";
 const legalSections = [
   {
     title: "Beta product notice",
-    body: "Hevra is currently presented as a beta build. Some data is sample-based, and product behavior may evolve as testing continues."
+    body: "KurdLove is currently presented as a beta build. Some data is sample-based, and product behavior may evolve as testing continues."
   },
   {
     title: "Privacy and visibility",
-    body: "Hevra includes privacy controls for profile visibility, city, languages, blocking, and notification preferences. Users should review these settings before sharing broadly."
+    body: "KurdLove includes privacy controls for profile visibility, city, languages, blocking, and notification preferences. Users should review these settings before sharing broadly."
   },
   {
     title: "Reporting and safety",
@@ -20,7 +20,7 @@ const legalSections = [
   },
   {
     title: "Local and sample data",
-    body: "Parts of the Hevra experience may run on local sample state, mock backend state, or API-backed sample data depending on environment and beta mode."
+    body: "Parts of the KurdLove experience may run on local sample state, mock backend state, or API-backed sample data depending on environment and beta mode."
   }
 ] as const;
 
@@ -43,7 +43,7 @@ export default function LegalSettingsScreen() {
   return (
     <Screen
       title="Legal & Privacy"
-      subtitle="A lightweight overview of privacy, safety, and beta expectations inside Hevra."
+      subtitle="A lightweight overview of privacy, safety, and beta expectations inside KurdLove."
       right={
         <Pressable
           accessibilityRole="button"

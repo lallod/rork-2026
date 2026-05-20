@@ -13,12 +13,12 @@ export default function LanguageSettingsScreen() {
   const setLanguage = useAppStore((state) => state.setLanguage);
 
   return (
-    <Screen title="Language" subtitle="Choose the language that should lead your Hevra experience.">
+    <Screen title="Language" subtitle="Choose the language that should lead your KurdLove experience.">
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.kicker, { color: colors.accent }]}>Language priority</Text>
           <Text style={[styles.summary, { color: colors.text }]}>
-            Hevra is currently leading with {supportedLanguages.find((item) => item.code === language)?.label ?? language}
+            KurdLove is currently leading with {supportedLanguages.find((item) => item.code === language)?.label ?? language}
           </Text>
           <Text style={[styles.body, { color: colors.muted }]}>
             This affects how onboarding, people matching, community prompts, and local discovery feel throughout the app.

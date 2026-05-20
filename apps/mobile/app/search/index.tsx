@@ -123,7 +123,7 @@ export default function SearchScreen() {
         <RevealBlock delay={30}>
           <GlassPanel glow="forum">
             <View style={styles.heroCopy}>
-              <Text style={[styles.kicker, { color: palette.ice }]}>Hevra Search</Text>
+              <Text style={[styles.kicker, { color: palette.ice }]}>KurdLove Search</Text>
               <Text style={[styles.heroTitle, { color: v2Colors.text, fontSize: typography.display.md }]}>Search should feel like discovery, not admin.</Text>
               <Text style={[styles.heroBody, { color: v2Colors.muted }]}>Jump between threads, events, trusted help, and people from one darker, faster surface.</Text>
             </View>

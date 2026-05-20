@@ -22,7 +22,7 @@ export function ProfileHeader({ profile }: { profile: UserProfile }) {
           <Image source={{ uri: profile.avatar }} style={styles.avatar} />
         </View>
         <View style={styles.identityBlock}>
-          <Text style={[styles.kicker, { color: palette.aurora }]}>Hevra identity</Text>
+          <Text style={[styles.kicker, { color: palette.aurora }]}>KurdLove identity</Text>
           <View style={styles.nameRow}>
             <Text style={[styles.name, { color: colors.text, fontSize: typography.display.md }]}>{profile.name}</Text>
             {profile.verified ? <Ionicons name="checkmark-circle" size={18} color={palette.coral} /> : null}

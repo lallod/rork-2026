@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "Hevra",
-    "slug": "hevra",
+    "name": "KurdLove",
+    "slug": "kurdlove",
     "version": "1.0.0",
-    "scheme": "hevra",
+    "scheme": "kurdlove",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "splash": {
@@ -19,10 +19,10 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.hevra.app"
+      "bundleIdentifier": "com.kurdlove.app"
     },
     "android": {
-      "package": "com.hevra.app"
+      "package": "com.kurdlove.app"
     }
   }
 }

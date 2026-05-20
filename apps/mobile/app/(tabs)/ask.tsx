@@ -100,7 +100,7 @@ export default function ForumScreen() {
           <GlassPanel glow="forum">
             <View style={styles.heroBlock}>
               <View style={styles.heroCopy}>
-                <Text style={[styles.kicker, { color: palette.ice }]}>Hevra Forum</Text>
+                <Text style={[styles.kicker, { color: palette.ice }]}>KurdLove Forum</Text>
                 <Text style={[styles.heroTitle, { color: v2Colors.text, fontSize: typography.display.lg }]}>
                   What is your community talking about?
                 </Text>

@@ -21,7 +21,7 @@ const scenarioCopy = {
   },
   "events-heavy": {
     label: "Events-heavy city",
-    body: "Pushes Hevra toward event discovery with more local gatherings and reminders."
+    body: "Pushes KurdLove toward event discovery with more local gatherings and reminders."
   },
   "services-heavy": {
     label: "Services-heavy city",
@@ -110,7 +110,7 @@ export default function SettingsScreen() {
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.label, { color: colors.accentAlt }]}>Presenter mode</Text>
           <Text style={[styles.supportingText, { color: colors.muted }]}>
-            Hide the most technical testing tools and keep Hevra cleaner for investor, partner, or stakeholder presentations.
+            Hide the most technical testing tools and keep KurdLove cleaner for investor, partner, or stakeholder presentations.
           </Text>
           <ActionPillButton
             label={presenterMode ? "Presenter mode is on" : "Turn on presenter mode"}
@@ -177,7 +177,7 @@ export default function SettingsScreen() {
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.label, { color: colors.accentAlt }]}>App controls</Text>
           <Text style={[styles.supportingText, { color: colors.muted }]}>
-            Tune the Hevra experience around alerts, privacy, and who should stay outside your community view.
+            Tune the KurdLove experience around alerts, privacy, and who should stay outside your community view.
           </Text>
           <View style={styles.actionGrid}>
             <SettingsActionCard
@@ -263,7 +263,7 @@ export default function SettingsScreen() {
             />
             <SettingsActionCard
               title="Getting started"
-              body="A short guide to the key Hevra flows for first-time beta users."
+              body="A short guide to the key KurdLove flows for first-time beta users."
               backgroundColor={colors.background}
               borderColor={colors.border}
               titleColor={colors.text}
@@ -274,7 +274,7 @@ export default function SettingsScreen() {
             />
             <SettingsActionCard
               title="FAQ"
-              body="Quick answers to common questions about how Hevra works in this beta build."
+              body="Quick answers to common questions about how KurdLove works in this beta build."
               backgroundColor={colors.background}
               borderColor={colors.border}
               titleColor={colors.text}
@@ -295,7 +295,7 @@ export default function SettingsScreen() {
               }}
             />
             <SettingsActionCard
-              title="About Hevra"
+              title="About KurdLove"
               body="Product summary, beta readiness, and a simple overview of what this app includes."
               backgroundColor={colors.background}
               borderColor={colors.border}
@@ -399,8 +399,8 @@ export default function SettingsScreen() {
                 ? `${apiStatus.service} is live and sample data changes persist across API restarts.`
                 : apiStatus.configured
                   ? "API is configured, but the app is currently using safe local fallback data."
-                  : "No API URL is configured, so Hevra is running fully in local sample mode."
-              : "Checking whether the Hevra API is available for this build."}
+                  : "No API URL is configured, so KurdLove is running fully in local sample mode."
+              : "Checking whether the KurdLove API is available for this build."}
           </Text>
           <View style={styles.statusRow}>
             <View
@@ -562,7 +562,7 @@ export default function SettingsScreen() {
             />
             <SettingsActionCard
               title="Send notification"
-              body="Pushes a local notification into the Hevra inbox immediately."
+              body="Pushes a local notification into the KurdLove inbox immediately."
               backgroundColor={colors.background}
               borderColor={colors.border}
               titleColor={colors.text}
@@ -589,7 +589,7 @@ export default function SettingsScreen() {
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.label, { color: colors.accent }]}>Scenario presets</Text>
           <Text style={[styles.supportingText, { color: colors.muted }]}>
-            Instantly switch Hevra into a curated state with tuned language, location, interests, and local activity.
+            Instantly switch KurdLove into a curated state with tuned language, location, interests, and local activity.
           </Text>
           <View style={styles.actionGrid}>
             {(Object.entries(scenarioCopy) as Array<[keyof typeof scenarioCopy, (typeof scenarioCopy)[keyof typeof scenarioCopy]]>).map(
@@ -619,7 +619,7 @@ export default function SettingsScreen() {
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.label, { color: colors.accentAlt }]}>Guided walkthrough</Text>
           <Text style={[styles.supportingText, { color: colors.muted }]}>
-            Launch a guided Hevra walkthrough and jump straight into the strongest product surface for that story.
+            Launch a guided KurdLove walkthrough and jump straight into the strongest product surface for that story.
           </Text>
           <View style={styles.actionGrid}>
             <SettingsActionCard
@@ -663,7 +663,7 @@ export default function SettingsScreen() {
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.label, { color: "#C84A2A" }]}>Reset sample data</Text>
           <Text style={[styles.supportingText, { color: colors.muted }]}>
-            Restart Hevra from a clean sample state for onboarding, local actions, notifications, and saved content.
+            Restart KurdLove from a clean sample state for onboarding, local actions, notifications, and saved content.
           </Text>
           <ActionPillButton
             label={isResetting ? "Resetting..." : "Reset sample data"}

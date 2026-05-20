@@ -596,7 +596,7 @@ export const useAppStore = create<AppState>()(
               ...baseProfile,
               city: "Oslo",
               country: "Norway",
-              bio: "New to Hevra and exploring people, questions, and local Kurdish life in Oslo."
+              bio: "New to KurdLove and exploring people, questions, and local Kurdish life in Oslo."
             },
             localNotifications: [] as AppNotification[],
             draftedPosts: [] as FeedPost[],
@@ -624,7 +624,7 @@ export const useAppStore = create<AppState>()(
               ...baseProfile,
               city: "Stockholm",
               country: "Sweden",
-              bio: "Using Hevra daily to coordinate founder meetups, events, and stronger Kurdish networks in Stockholm.",
+              bio: "Using KurdLove daily to coordinate founder meetups, events, and stronger Kurdish networks in Stockholm.",
               interests: [interests[2], interests[5], interests[6], interests[7]]
             },
             localNotifications: [
@@ -784,7 +784,7 @@ export const useAppStore = create<AppState>()(
               ...baseProfile,
               city: "Copenhagen",
               country: "Denmark",
-              bio: "Using Hevra mainly to discover trusted Kurdish services and practical help in Copenhagen."
+              bio: "Using KurdLove mainly to discover trusted Kurdish services and practical help in Copenhagen."
             },
             localNotifications: [
               createLocalNotification({
@@ -803,7 +803,7 @@ export const useAppStore = create<AppState>()(
             draftedServices: [
               {
                 id: `scenario-service-${Date.now()}`,
-                name: "Hevra Family Support Desk",
+                name: "KurdLove Family Support Desk",
                 description: "Practical help with documents, translation, and local systems for new families in Copenhagen.",
                 category: "Translator",
                 city: "Copenhagen",
@@ -850,7 +850,7 @@ export const useAppStore = create<AppState>()(
       }
     }),
     {
-      name: "hevra-app-store",
+      name: "KurdLove-app-store",
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({
         language: state.language,

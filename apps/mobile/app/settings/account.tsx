@@ -43,7 +43,7 @@ export default function AccountSettingsScreen() {
   }
 
   function confirmSignOut() {
-    Alert.alert("Sign out?", "You will return to the Hevra launcher and can sign in again anytime.", [
+    Alert.alert("Sign out?", "You will return to the KurdLove launcher and can sign in again anytime.", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Sign out",

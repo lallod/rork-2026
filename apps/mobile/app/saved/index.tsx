@@ -25,7 +25,7 @@ export default function SavedScreen() {
         <RevealBlock delay={30}>
           <GlassPanel glow="match">
             <View style={styles.heroCopy}>
-              <Text style={[styles.kicker, { color: palette.aurora }]}>Hevra Saved</Text>
+              <Text style={[styles.kicker, { color: palette.aurora }]}>KurdLove Saved</Text>
               <Text style={[styles.heroTitle, { color: colors.text, fontSize: typography.display.md }]}>A personal shortlist that feels curated, not archived.</Text>
               <Text style={[styles.heroBody, { color: colors.muted }]}>Keep the people, events, services, and threads you want to come back to in one beautiful place.</Text>
             </View>

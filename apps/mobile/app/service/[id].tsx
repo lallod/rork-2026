@@ -68,7 +68,7 @@ export default function ServiceDetailScreen() {
             borderColor={colors.border}
             title="Local trust signals"
             titleColor={colors.text}
-            description="This detail page now loads through the Hevra data layer, so it is ready for real contact info, reviews, and opening hours next."
+            description="This detail page now loads through the KurdLove data layer, so it is ready for real contact info, reviews, and opening hours next."
             descriptionColor={colors.muted}
           >
             <View style={styles.badgeRow}>

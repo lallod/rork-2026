@@ -122,7 +122,7 @@ export default function PeopleScreen() {
           <GlassPanel glow="match">
             <View style={styles.heroTopRow}>
               <View style={styles.heroCopy}>
-                <Text style={[styles.kicker, { color: palette.aurora }]}>Hevra Match</Text>
+                <Text style={[styles.kicker, { color: palette.aurora }]}>KurdLove Match</Text>
                 <Text style={[styles.heroTitle, { color: v2Colors.text, fontSize: typography.display.lg }]}>
                   Find sparks in {city}
                 </Text>

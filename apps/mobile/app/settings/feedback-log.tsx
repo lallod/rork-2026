@@ -81,7 +81,7 @@ export default function FeedbackLogScreen() {
     });
 
     const message = [
-      `Hevra Feedback Log`,
+      `KurdLove Feedback Log`,
       `Filter: ${getFeedbackFilterLabel(activeFilter)}`,
       `Category: ${getFeedbackCategoryLabel(activeCategoryFilter)}`,
       `Notes: ${visibleEntries.length}`,
@@ -90,7 +90,7 @@ export default function FeedbackLogScreen() {
     ].join("\n");
 
     await Share.share({
-      title: "Hevra Feedback Log",
+      title: "KurdLove Feedback Log",
       message
     });
   }, [activeFilter, visibleEntries]);
@@ -98,7 +98,7 @@ export default function FeedbackLogScreen() {
   return (
     <Screen
       title="Feedback Log"
-      subtitle="Review what testers and teammates have captured during this Hevra beta round."
+      subtitle="Review what testers and teammates have captured during this KurdLove beta round."
       right={
         <Pressable
           accessibilityRole="button"

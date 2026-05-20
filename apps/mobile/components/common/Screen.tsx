@@ -83,8 +83,8 @@ export function Screen({ title, subtitle, right, children }: PropsWithChildren<{
     Alert.alert(
       presenterMode ? "End presenter session?" : "Return to launcher?",
       presenterMode
-        ? "This closes the current presenter flow, clears temporary activity, and returns Hevra to the launcher."
-        : "This clears the current session state and returns Hevra to the launcher.",
+        ? "This closes the current presenter flow, clears temporary activity, and returns KurdLove to the launcher."
+        : "This clears the current session state and returns KurdLove to the launcher.",
       [
         {
           text: "Cancel",

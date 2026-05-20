@@ -103,7 +103,7 @@ export default function HomeScreen() {
         {activeDemoGuide === "community" ? (
           <DemoGuideBanner
             title="Start with Feed"
-            body="Open the spotlight thread, scan the social stories, then move into Forum or Match for the strongest Hevra V2 feeling."
+            body="Open the spotlight thread, scan the social stories, then move into Forum or Match for the strongest KurdLove V2 feeling."
             onDismiss={dismissDemoGuide}
           />
         ) : null}
@@ -113,7 +113,7 @@ export default function HomeScreen() {
             <ImageBackground source={{ uri: feedHeroImage }} style={styles.heroImage} imageStyle={{ borderRadius: v2Radius.lg }}>
               <LinearGradient colors={["rgba(8,8,14,0.16)", "rgba(7,8,14,0.76)", "rgba(7,8,14,0.96)"]} style={styles.heroOverlay}>
                 <View style={styles.heroTopRow}>
-                  <Text style={[styles.heroKicker, { color: palette.ice }]}>Hevra Feed</Text>
+                  <Text style={[styles.heroKicker, { color: palette.ice }]}>KurdLove Feed</Text>
                   <AIInsightChip label={isFetching ? "Refreshing your city" : `${visibleFeed.length} stories live`} tone={isFetching ? "accent" : "ice"} />
                 </View>
 

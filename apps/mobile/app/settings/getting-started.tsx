@@ -53,7 +53,7 @@ export default function GettingStartedScreen() {
   return (
     <Screen
       title="Getting Started"
-      subtitle="A quick path through the most important parts of Hevra for first-time beta users."
+      subtitle="A quick path through the most important parts of KurdLove for first-time beta users."
       right={
         <Pressable
           accessibilityRole="button"

@@ -8,7 +8,7 @@ import { useTheme } from "@/hooks/use-theme";
 const guidelineSections = [
   {
     title: "Be warm and respectful",
-    body: "Hevra is built for real Kurdish community life. Speak to people the way you would want your family, neighbors, or friends to be treated."
+    body: "KurdLove is built for real Kurdish community life. Speak to people the way you would want your family, neighbors, or friends to be treated."
   },
   {
     title: "Share useful, honest information",
@@ -47,7 +47,7 @@ export default function CommunityGuidelinesScreen() {
   return (
     <Screen
       title="Community Guidelines"
-      subtitle="A simple shared standard for how people should show up in Hevra."
+      subtitle="A simple shared standard for how people should show up in KurdLove."
       right={
         <Pressable
           accessibilityRole="button"
@@ -70,7 +70,7 @@ export default function CommunityGuidelinesScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.kicker, { color: colors.accent }]}>Community first</Text>
-          <Text style={[styles.summary, { color: colors.text }]}>Hevra works best when trust stays visible.</Text>
+          <Text style={[styles.summary, { color: colors.text }]}>KurdLove works best when trust stays visible.</Text>
           <Text style={[styles.body, { color: colors.muted }]}>
             These guidelines keep the app warm, practical, and safe for people using it to find help, ask questions, meet others, and participate in local Kurdish life.
           </Text>

@@ -16,7 +16,7 @@ const faqItems = [
   },
   {
     question: "How do I report or block someone?",
-    answer: "Use the actions on person, question, event, service, or post detail screens. Hevra also includes blocked users and privacy controls in Settings."
+    answer: "Use the actions on person, question, event, service, or post detail screens. KurdLove also includes blocked users and privacy controls in Settings."
   },
   {
     question: "What is presenter mode?",
@@ -47,7 +47,7 @@ export default function FaqScreen() {
   return (
     <Screen
       title="FAQ"
-      subtitle="Quick answers to the most common questions about using Hevra in this beta build."
+      subtitle="Quick answers to the most common questions about using KurdLove in this beta build."
       right={
         <Pressable
           accessibilityRole="button"

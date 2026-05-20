@@ -33,18 +33,18 @@ export function getRouteFromScenario(scenario: LaunchableScenario) {
 
 function getHostNameFromFlow(flow: DemoFlow, presenter: boolean) {
   if (presenter) {
-    return "Hevra Presenter";
+    return "KurdLove Presenter";
   }
 
   if (flow === "events") {
-    return "Hevra Events Host";
+    return "KurdLove Events Host";
   }
 
   if (flow === "services") {
-    return "Hevra Services Host";
+    return "KurdLove Services Host";
   }
 
-  return "Hevra Demo Host";
+  return "KurdLove Demo Host";
 }
 
 async function refreshPrimaryQueries() {

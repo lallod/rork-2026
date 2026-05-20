@@ -73,7 +73,7 @@ export default function EventDetailScreen() {
             borderColor={colors.border}
             title="Why this event matters"
             titleColor={colors.text}
-            description="Events are one of the clearest reasons people return to Hevra. This screen is tuned to feel local, warm, and easy to act on."
+            description="Events are one of the clearest reasons people return to KurdLove. This screen is tuned to feel local, warm, and easy to act on."
             descriptionColor={colors.muted}
           >
             <View style={styles.badgeRow}>

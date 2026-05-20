@@ -66,7 +66,7 @@ export default function EditProfileScreen() {
             borderColor={colors.border}
           />
           <Text style={[styles.meta, { color: colors.muted }]}>
-            Updating location helps Hevra keep your people, services, events, and questions locally relevant.
+            Updating location helps KurdLove keep your people, services, events, and questions locally relevant.
           </Text>
         </DetailSectionCard>
 

@@ -13,13 +13,13 @@ export default function PurposeSettingsScreen() {
   const setOnboardingPurpose = useAppStore((state) => state.setOnboardingPurpose);
 
   return (
-    <Screen title="Primary Purpose" subtitle="Decide what Hevra should prioritize first in your flow.">
+    <Screen title="Primary Purpose" subtitle="Decide what KurdLove should prioritize first in your flow.">
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.kicker, { color: colors.accentAlt }]}>Home priority</Text>
           <Text style={[styles.summary, { color: colors.text }]}>{purpose ?? "Community discovery"}</Text>
           <Text style={[styles.body, { color: colors.muted }]}>
-            Your purpose tells Hevra whether people, events, services, or community prompts should feel most important first.
+            Your purpose tells KurdLove whether people, events, services, or community prompts should feel most important first.
           </Text>
         </DetailSectionCard>
 

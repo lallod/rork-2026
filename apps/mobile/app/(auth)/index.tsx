@@ -24,7 +24,7 @@ export default function AuthScreen() {
   const { colors, palette, typography } = useThemeV2();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [displayName, setDisplayName] = useState("Roshna Amin");
-  const [email, setEmail] = useState("demo@hevra.app");
+  const [email, setEmail] = useState("demo@kurdlove.app");
   const [password, setPassword] = useState("password123");
   const { apiStatus, dataModeLabel, lastUpdatedLabel, refreshLauncherApiStatus } = useLauncherPreview();
   const { applyQuickPreset, handleResetTools, launchDemoMode, openLastDemoDestination, openPresetDestination, restartLastDemo } =
@@ -160,7 +160,7 @@ export default function AuthScreen() {
       ? "Start with the strongest events story: local gatherings, RSVPs, and a city-level cultural pulse ready to show."
       : featuredScenario.key === "services"
         ? "Start with the strongest services story: trusted listings, practical discovery, and strong everyday utility."
-        : "Start with the strongest all-round Hevra story: local community energy, active questions, and people discovery in one flow.";
+        : "Start with the strongest all-round KurdLove story: local community energy, active questions, and people discovery in one flow.";
   const featuredScenarioButtonLabel = featuredStartsInPresenterMode
     ? activeScenarioCard
       ? "Open presenter mode"
@@ -185,7 +185,7 @@ export default function AuthScreen() {
 
   async function handleShareLauncherStatus() {
     const message = [
-      "Hevra Launcher Status",
+      "KurdLove Launcher Status",
       `Status: ${qaReady && openFeedbackCount === 0 ? "Ready to share" : "Needs review"}`,
       `Scenario selected: ${activeDemoScenario ? "Yes" : "No"}`,
       `API preview ready: ${apiStatus?.reachable ? "Yes" : "No"}`,
@@ -198,7 +198,7 @@ export default function AuthScreen() {
     ].join("\n");
 
     await Share.share({
-      title: "Hevra Launcher Status",
+      title: "KurdLove Launcher Status",
       message
     });
   }

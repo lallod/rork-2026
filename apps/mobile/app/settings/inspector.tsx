@@ -123,7 +123,7 @@ export default function DemoInspectorScreen() {
   return (
     <Screen
       title="Inspector"
-      subtitle="Inspect the active backend or fallback dataset behind the current Hevra session."
+      subtitle="Inspect the active backend or fallback dataset behind the current KurdLove session."
       right={
         <View style={styles.headerActions}>
           {!presenterMode ? (
@@ -166,7 +166,7 @@ export default function DemoInspectorScreen() {
           <Text style={[styles.bannerLabel, { color: colors.accent }]}>Active scenario</Text>
           <Text style={[styles.bannerTitle, { color: colors.text }]}>{scenarioLabel}</Text>
           <Text style={[styles.bannerBody, { color: colors.muted }]}>
-            The inspector is showing the content stack currently driving this Hevra session.
+            The inspector is showing the content stack currently driving this KurdLove session.
           </Text>
           {activeDemoScenario ? (
             <View style={styles.bannerActions}>

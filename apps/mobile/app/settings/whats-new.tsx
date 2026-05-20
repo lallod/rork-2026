@@ -12,7 +12,7 @@ const releaseHighlights = [
   },
   {
     title: "Real beta tooling inside the app",
-    body: "Hevra now includes QA signoff, feedback capture, feedback review, guided presets, snapshot sharing, and launch-ready status checks directly in mobile."
+    body: "KurdLove now includes QA signoff, feedback capture, feedback review, guided presets, snapshot sharing, and launch-ready status checks directly in mobile."
   },
   {
     title: "Safer moderation and privacy flows",

@@ -688,7 +688,7 @@ export async function getApiStatus() {
     return {
       configured: false,
       reachable: false,
-      service: "hevra-api",
+      service: "KurdLove-api",
       modeLabel: "Local fallback only",
       counts: null
     };
@@ -710,7 +710,7 @@ export async function getApiStatus() {
     return {
       configured: true,
       reachable: false,
-      service: "hevra-api",
+      service: "KurdLove-api",
       modeLabel: "API configured, fallback active",
       counts: null
     };

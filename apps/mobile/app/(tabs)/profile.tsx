@@ -178,7 +178,7 @@ export default function ProfileScreen() {
 
             <RevealBlock delay={220}>
               <GlassPanel glow="default">
-                <PreferenceRow title="Language and appearance" body="Choose language and theme for the way you want Hevra to feel." actions={[{ label: "Language", route: "/settings/language" }, { label: "Appearance", route: "/settings/appearance" }]} />
+                <PreferenceRow title="Language and appearance" body="Choose language and theme for the way you want KurdLove to feel." actions={[{ label: "Language", route: "/settings/language" }, { label: "Appearance", route: "/settings/appearance" }]} />
               </GlassPanel>
             </RevealBlock>
 

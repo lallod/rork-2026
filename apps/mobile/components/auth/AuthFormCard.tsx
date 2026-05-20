@@ -37,7 +37,7 @@ export function AuthFormCard({
     <CardSurface backgroundColor={colors.panelStrong} borderColor={colors.border} padding={16} gap={12}>
       <View style={styles.header}>
         <View style={styles.headerCopy}>
-          <Text style={[styles.title, { color: colors.text }]}>{mode === "login" ? "Enter Hevra" : "Create your profile"}</Text>
+          <Text style={[styles.title, { color: colors.text }]}>{mode === "login" ? "Enter KurdLove" : "Create your profile"}</Text>
           <Text style={[styles.subtitle, { color: colors.muted }]}>Use the current beta sign-in flow while the full account experience continues to mature.</Text>
         </View>
         <BadgeLabel label="Preview auth" textColor={palette.ice} backgroundColor="rgba(255,255,255,0.06)" borderColor={colors.border} />
@@ -67,7 +67,7 @@ export function AuthFormCard({
         </View>
       ) : null}
       <ActionPillButton
-        label={loading ? "Please wait" : mode === "login" ? "Enter Hevra" : "Create account"}
+        label={loading ? "Please wait" : mode === "login" ? "Enter KurdLove" : "Create account"}
         onPress={() => {
           onSubmit();
         }}

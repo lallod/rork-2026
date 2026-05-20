@@ -56,7 +56,7 @@ export default function EventsScreen() {
             >
               <LinearGradient colors={["rgba(9,8,12,0.18)", "rgba(9,8,12,0.74)", "rgba(9,8,12,0.96)"]} style={styles.heroOverlay}>
                 <View style={styles.heroTopRow}>
-                  <Text style={[styles.heroKicker, { color: palette.warning }]}>Hevra Events</Text>
+                  <Text style={[styles.heroKicker, { color: palette.warning }]}>KurdLove Events</Text>
                   <AIInsightChip label={isFetching ? "Refreshing event pulse" : `${data?.length ?? 0} events live`} tone={isFetching ? "accent" : "mint"} />
                 </View>
 

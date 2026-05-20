@@ -4,7 +4,7 @@ import { getApiBaseUrl } from "@/services/api";
 
 const demoUser: AuthUser = {
   uid: "demo-user",
-  email: "demo@hevra.app",
+  email: "demo@kurdlove.app",
   displayName: "Roshna Amin",
   onboardingComplete: true
 };

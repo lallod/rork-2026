@@ -24,7 +24,7 @@ export default function SupportSettingsScreen() {
 
   async function handleShareBetaSummary() {
     const summary = [
-      "Hevra Beta Summary",
+      "KurdLove Beta Summary",
       `Status: ${isDemoReady ? "Ready to share" : "Needs final review"}`,
       `QA signoff: ${qaCompletedCount}/${qaTotalCount}`,
       `Feedback: ${feedbackCount} total, ${openCount} open, ${reviewedCount} reviewed`,
@@ -35,26 +35,26 @@ export default function SupportSettingsScreen() {
     ].join("\n");
 
     await Share.share({
-      title: "Hevra Beta Summary",
+      title: "KurdLove Beta Summary",
       message: summary
     });
   }
 
   return (
-    <Screen title="Help & Support" subtitle="Quick guidance for using, presenting, and validating Hevra.">
+    <Screen title="Help & Support" subtitle="Quick guidance for using, presenting, and validating KurdLove.">
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.kicker, { color: colors.accent }]}>Product support</Text>
           <Text style={[styles.summary, { color: colors.text }]}>Need help navigating the app?</Text>
           <Text style={[styles.body, { color: colors.muted }]}>
-            Use the tools below to validate the current app state, inspect content, or run a final QA signoff before sharing Hevra.
+            Use the tools below to validate the current app state, inspect content, or run a final QA signoff before sharing KurdLove.
           </Text>
         </DetailSectionCard>
 
         <DetailSectionCard backgroundColor={colors.card} borderColor={isDemoReady ? colors.accentAlt : colors.border}>
           <Text style={[styles.kicker, { color: isDemoReady ? colors.accentAlt : colors.accent }]}>Beta readiness</Text>
           <Text style={[styles.summary, { color: colors.text }]}>
-            {isDemoReady ? "Hevra looks ready to share" : "A final review is still recommended"}
+            {isDemoReady ? "KurdLove looks ready to share" : "A final review is still recommended"}
           </Text>
           <Text style={[styles.body, { color: colors.muted }]}>
             QA signoff is at {qaCompletedCount}/{qaTotalCount}, and the app currently has {openCount} open feedback note{openCount === 1 ? "" : "s"}.

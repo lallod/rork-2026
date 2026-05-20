@@ -46,13 +46,13 @@ export default function NotificationSettingsScreen() {
   const enabledCount = Object.values(preferences).filter(Boolean).length;
 
   return (
-    <Screen title="Notification Settings" subtitle="Choose which Hevra signals should reach you first.">
+    <Screen title="Notification Settings" subtitle="Choose which KurdLove signals should reach you first.">
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.kicker, { color: colors.accentAlt }]}>Inbox focus</Text>
           <Text style={[styles.summary, { color: colors.text }]}>{enabledCount}/5 notification channels enabled</Text>
           <Text style={[styles.body, { color: colors.muted }]}>
-            These preferences shape which community, people, event, and service updates feel important in your daily Hevra flow.
+            These preferences shape which community, people, event, and service updates feel important in your daily KurdLove flow.
           </Text>
         </DetailSectionCard>
 

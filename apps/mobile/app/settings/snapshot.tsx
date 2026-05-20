@@ -27,7 +27,7 @@ export default function DemoSnapshotScreen() {
   return (
     <Screen
       title="Snapshot"
-      subtitle="A structured export view of the current Hevra session, backend status, and local overrides."
+      subtitle="A structured export view of the current KurdLove session, backend status, and local overrides."
       right={
         <View style={styles.headerActions}>
           {!appState.presenterMode ? (
@@ -106,7 +106,7 @@ export default function DemoSnapshotScreen() {
             <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <Text style={[styles.label, { color: colors.accent }]}>Quick actions</Text>
               <Text style={[styles.supporting, { color: colors.muted }]}>
-                Jump back into the most relevant Hevra surface from this snapshot context.
+                Jump back into the most relevant KurdLove surface from this snapshot context.
               </Text>
               <View style={styles.actionRow}>
                 <ActionPillButton

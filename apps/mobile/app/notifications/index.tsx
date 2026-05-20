@@ -26,7 +26,7 @@ export default function NotificationsScreen() {
         <RevealBlock delay={30}>
           <GlassPanel glow="forum">
             <View style={styles.heroCopy}>
-              <Text style={[styles.kicker, { color: palette.ice }]}>Hevra Inbox</Text>
+              <Text style={[styles.kicker, { color: palette.ice }]}>KurdLove Inbox</Text>
               <Text style={[styles.heroTitle, { color: colors.text, fontSize: typography.display.md }]}>A softer social inbox, not a noisy alert center.</Text>
               <Text style={[styles.heroBody, { color: colors.muted }]}>Track replies, follow activity, local invites, and useful signals from your community.</Text>
             </View>

@@ -90,6 +90,9 @@ const styles = StyleSheet.create({
 
 export default function RootLayout() {
   useEffect(() => {
+    if (Platform.OS === "web" && typeof document !== "undefined") {
+      document.title = "KurdLove";
+    }
     void SplashScreen.hideAsync();
   }, []);
 

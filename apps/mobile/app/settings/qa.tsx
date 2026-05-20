@@ -79,7 +79,7 @@ export default function QaChecklistScreen() {
 
   async function handleShareQaSummary() {
     const summary = [
-      "Hevra QA Signoff",
+      "KurdLove QA Signoff",
       `Progress: ${completedCount}/${totalCount}`,
       "",
       `Completed: ${completedSections.length > 0 ? completedSections.map((section) => section.title).join(", ") : "None yet"}`,
@@ -87,7 +87,7 @@ export default function QaChecklistScreen() {
     ].join("\n");
 
     await Share.share({
-      title: "Hevra QA Signoff",
+      title: "KurdLove QA Signoff",
       message: summary
     });
   }
@@ -95,7 +95,7 @@ export default function QaChecklistScreen() {
   return (
     <Screen
       title="QA Signoff"
-      subtitle="A lightweight in-app checklist for final Hevra beta verification."
+      subtitle="A lightweight in-app checklist for final KurdLove beta verification."
       right={
         <Pressable
           accessibilityRole="button"
@@ -206,7 +206,7 @@ export default function QaChecklistScreen() {
           descriptionColor={colors.muted}
         >
           <Text style={[styles.docHint, { color: colors.muted }]}>
-            See `docs/hevra-demo-release-notes.md` and `docs/hevra-demo-qa-checklist.md`.
+            See `docs/KurdLove-demo-release-notes.md` and `docs/KurdLove-demo-qa-checklist.md`.
           </Text>
           <View style={styles.actionRow}>
             <ActionPillButton

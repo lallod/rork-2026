@@ -17,14 +17,14 @@ export default function BlockScreen() {
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.title, { color: colors.text }]}>{moderationTarget?.label ?? "Unknown user"}</Text>
           <Text style={[styles.copy, { color: colors.muted }]}>
-            Blocking hides this person from your experience and prevents further interaction across Hevra.
+            Blocking hides this person from your experience and prevents further interaction across KurdLove.
           </Text>
         </DetailSectionCard>
 
         {didSucceed ? (
           <SuccessStateCard
             title="User blocked"
-            description="This person has been removed from your current Hevra experience."
+            description="This person has been removed from your current KurdLove experience."
             backgroundColor="#FCEDEC"
             borderColor="#E6B8B4"
             titleColor="#B34034"

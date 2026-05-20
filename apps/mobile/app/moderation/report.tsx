@@ -13,7 +13,7 @@ export default function ReportScreen() {
   const { didSucceed, isSubmitting, moderationTarget, reason, setReason, submitReport } = useReportFlow();
 
   return (
-    <Screen title="Report" subtitle="Help keep Hevra safe and respectful.">
+    <Screen title="Report" subtitle="Help keep KurdLove safe and respectful.">
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.target, { color: colors.text }]}>{moderationTarget?.label ?? "Unknown item"}</Text>
@@ -42,7 +42,7 @@ export default function ReportScreen() {
         {didSucceed ? (
           <SuccessStateCard
             title="Report submitted"
-            description="Thanks for helping keep Hevra safe. Your report has been logged for follow-up."
+            description="Thanks for helping keep KurdLove safe. Your report has been logged for follow-up."
           />
         ) : null}
 

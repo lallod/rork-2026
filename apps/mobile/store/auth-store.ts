@@ -91,7 +91,7 @@ export const useAuthStore = create<AuthState>()(
         set({
           user: {
             uid: "demo-user",
-            email: "demo@hevra.app",
+            email: "demo@kurdlove.app",
             displayName,
             onboardingComplete: true
           },
@@ -108,7 +108,7 @@ export const useAuthStore = create<AuthState>()(
       }
     }),
     {
-      name: "hevra-auth-store",
+      name: "KurdLove-auth-store",
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({
         user: state.user

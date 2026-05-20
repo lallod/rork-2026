@@ -18,7 +18,7 @@ import type {
   UserProfile
 } from "@/types";
 
-export const APP_NAME = "Hevra";
+export const APP_NAME = "KurdLove";
 export const APP_VERSION = "0.1 Beta";
 export const APP_CHANNEL = "Community beta";
 
@@ -62,7 +62,7 @@ export const currentUser: UserProfile = {
   city: "Oslo",
   country: "Norway",
   origin: "Sulaymaniyah",
-  bio: "Building warm Kurdish spaces in Oslo. I use Hevra for community questions, events, and discovering people nearby.",
+  bio: "Building warm Kurdish spaces in Oslo. I use KurdLove for community questions, events, and discovering people nearby.",
   avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=900&q=80",
   languages: ["sorani", "norwegian", "english"],
   interests: [interests[0], interests[4], interests[5], interests[6]],

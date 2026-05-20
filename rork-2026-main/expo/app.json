@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Kurdish Dating & Social App",
-    "slug": "kurdish-dating-social",
+    "name": "KurdLove",
+    "slug": "kurdlove",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "rork-app",
+    "scheme": "kurdlove",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
@@ -15,14 +15,14 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.rork.kurdish-dating-social"
+      "bundleIdentifier": "app.rork.kurdlove"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "app.rork.kurdish_dating_social"
+      "package": "app.rork.kurdlove"
     },
     "web": {
       "favicon": "./assets/images/favicon.png"

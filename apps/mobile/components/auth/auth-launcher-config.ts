@@ -6,7 +6,7 @@ export const launcherCards = [
     key: "community",
     scenario: "busy-community",
     title: "Community Tour",
-    body: "Open Hevra in a busy community state and land on Home.",
+    body: "Open KurdLove in a busy community state and land on Home.",
     accentTitle: "Community",
     previewCity: "Stockholm",
     previewMeta: "Home feed, Ask, People",

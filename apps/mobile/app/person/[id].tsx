@@ -46,7 +46,7 @@ export default function PersonDetailScreen() {
             title={isBlocked ? "Profile blocked" : "Profile not found"}
             description={
               isBlocked
-                ? "This person has been removed from your Hevra experience. You can restore them from blocked users in Settings."
+                ? "This person has been removed from your KurdLove experience. You can restore them from blocked users in Settings."
                 : "This profile may be private or unavailable."
             }
             actionLabel={isBlocked ? "Open blocked users" : "Go to Home"}
@@ -86,7 +86,7 @@ export default function PersonDetailScreen() {
             borderColor={colors.border}
             title="Why you are seeing this profile"
             titleColor={colors.text}
-            description="Hevra highlights shared language, city, and interests first so people discovery feels social and relevant, not random."
+            description="KurdLove highlights shared language, city, and interests first so people discovery feels social and relevant, not random."
             descriptionColor={colors.muted}
           >
             <View style={styles.badgeRow}>

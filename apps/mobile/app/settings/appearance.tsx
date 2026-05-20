@@ -8,7 +8,7 @@ import type { ThemeMode } from "@/types";
 
 const themeModes: Array<{ key: ThemeMode; label: string; body: string }> = [
   { key: "system", label: "System", body: "Match the look and feel of the device automatically." },
-  { key: "light", label: "Light", body: "Keep Hevra bright, warm, and presentation-friendly." },
+  { key: "light", label: "Light", body: "Keep KurdLove bright, warm, and presentation-friendly." },
   { key: "dark", label: "Dark", body: "Use the darker palette for late-night browsing and calmer contrast." }
 ];
 
@@ -18,7 +18,7 @@ export default function AppearanceSettingsScreen() {
   const setThemeMode = useAppStore((state) => state.setThemeMode);
 
   return (
-    <Screen title="Appearance" subtitle="Shape how Hevra feels across browsing and daily use.">
+    <Screen title="Appearance" subtitle="Shape how KurdLove feels across browsing and daily use.">
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.kicker, { color: colors.accentAlt }]}>Current appearance</Text>
@@ -26,7 +26,7 @@ export default function AppearanceSettingsScreen() {
             {themeModes.find((item) => item.key === themeMode)?.label ?? themeMode} mode
           </Text>
           <Text style={[styles.body, { color: colors.muted }]}>
-            Hevra is rendering with {isDark ? "the dark" : "the light"} palette right now based on your current preference.
+            KurdLove is rendering with {isDark ? "the dark" : "the light"} palette right now based on your current preference.
           </Text>
         </DetailSectionCard>
 

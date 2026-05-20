@@ -14,7 +14,7 @@ export default function LocationSettingsScreen() {
   const setLocation = useAppStore((state) => state.setLocation);
 
   return (
-    <Screen title="Location" subtitle="Tell Hevra where your local community should feel closest.">
+    <Screen title="Location" subtitle="Tell KurdLove where your local community should feel closest.">
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.kicker, { color: colors.accent }]}>Local relevance</Text>

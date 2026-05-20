@@ -36,7 +36,7 @@ export default function PrivacySettingsScreen() {
   const visibleSignals = Object.values(privacySettings).filter(Boolean).length;
 
   return (
-    <Screen title="Privacy Settings" subtitle="Control how visible and local your Hevra presence should feel.">
+    <Screen title="Privacy Settings" subtitle="Control how visible and local your KurdLove presence should feel.">
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.kicker, { color: colors.accent }]}>Trust and visibility</Text>

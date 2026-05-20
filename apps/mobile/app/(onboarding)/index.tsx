@@ -39,7 +39,7 @@ export default function OnboardingScreen() {
     {
       eyebrow: APP_NAME,
       title: "Meet people, join threads, and move through Kurdish life with ease.",
-      description: "Hevra V2 is designed to feel warmer, more social, and more premium from the very first screen."
+      description: "KurdLove V2 is designed to feel warmer, more social, and more premium from the very first screen."
     },
     {
       eyebrow: "Language",
@@ -59,7 +59,7 @@ export default function OnboardingScreen() {
     {
       eyebrow: "Purpose",
       title: "Why are you here?",
-      description: "This decides what Hevra should prioritize first when you enter the app."
+      description: "This decides what KurdLove should prioritize first when you enter the app."
     }
   ];
 
@@ -109,10 +109,10 @@ export default function OnboardingScreen() {
               {step === 1
                 ? "Language changes the way people, threads, and local discovery feel from the start."
                 : step === 2
-                  ? "Your city lets Hevra surface the people and places that feel genuinely nearby."
+                  ? "Your city lets KurdLove surface the people and places that feel genuinely nearby."
                   : step === 3
                     ? "Interests make the feed feel relevant before you even start searching."
-                    : "Purpose tells Hevra whether to lead with people, events, services, or community conversation."}
+                    : "Purpose tells KurdLove whether to lead with people, events, services, or community conversation."}
             </Text>
           </GlassPanel>
         ) : null}
@@ -226,7 +226,7 @@ export default function OnboardingScreen() {
           <View style={styles.secondarySpacer} />
         )}
         <ActionPillButton
-          label={step === steps.length - 1 ? "Enter Hevra" : "Continue"}
+          label={step === steps.length - 1 ? "Enter KurdLove" : "Continue"}
           backgroundColor={palette.coral}
           textColor="#FFFFFF"
           disabled={!canContinue}

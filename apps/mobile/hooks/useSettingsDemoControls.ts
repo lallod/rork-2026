@@ -132,7 +132,7 @@ export function useSettingsDemoControls() {
     try {
       if (action === "post") {
         const post = await createPost({
-          caption: `Developer demo post from ${city}. Hevra refresh is active across Home and Profile.`,
+          caption: `Developer demo post from ${city}. KurdLove refresh is active across Home and Profile.`,
           mediaUrl: undefined
         });
         addDraftPost(post);
@@ -141,7 +141,7 @@ export function useSettingsDemoControls() {
       if (action === "question") {
         const question = await createQuestion({
           title: `Developer check-in for ${city}`,
-          body: "What feels strongest in the current Hevra demo: Home, Ask, Events, Services, or People?",
+          body: "What feels strongest in the current KurdLove demo: Home, Ask, Events, Services, or People?",
           categoryLabel: "Community"
         });
         addDraftQuestion(question);

@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const AUTH_TOKEN_KEY = "hevra-api-token";
+const AUTH_TOKEN_KEY = "kurdlove-api-token";
 
 let inMemoryToken: string | null = null;
 
