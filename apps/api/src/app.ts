@@ -1,5 +1,6 @@
 import cors from "cors";
 import express from "express";
+import type { Request, Response } from "express";
 import { getCorsOrigins, validateRuntimeEnv } from "./lib/env.js";
 import { apiRouter } from "./routes/api.js";
 
@@ -34,6 +35,9 @@ export const createApp = () => {
       : true
   }));
   app.use(express.json());
+  app.get("/health", (_req: Request, res: Response) => {
+    res.json({ status: "ok" });
+  });
   app.use("/api", apiRouter);
 
   return app;
