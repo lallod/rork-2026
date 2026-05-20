@@ -33,10 +33,11 @@ export default function SocialListScreen() {
     () => requestedUserId ? [currentUser, ...profiles].find((profile) => isSameLiveUserId(profile.id, requestedUserId)) ?? currentUser : currentUser,
     [currentUser, profiles, requestedUserId],
   );
+  const liveOwnerProfileId = toLiveUserId(ownerProfile.id);
   const socialProfilesQuery = useQuery({
-    queryKey: queryKeys.profiles.social(toLiveUserId(ownerProfile.id), mode),
-    queryFn: () => fetchLiveSocialProfiles(ownerProfile.id, mode),
-    enabled: dataSourceMode === "live" && Boolean(ownerProfile.id),
+    queryKey: queryKeys.profiles.social(liveOwnerProfileId, mode),
+    queryFn: () => fetchLiveSocialProfiles(liveOwnerProfileId, mode),
+    enabled: dataSourceMode === "live" && Boolean(liveOwnerProfileId),
     staleTime: 30_000,
   });
   const fallbackProfiles = useMemo(
