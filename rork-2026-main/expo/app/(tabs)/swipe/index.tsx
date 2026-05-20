@@ -6,7 +6,7 @@ import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { X, Heart, Star, RotateCcw, Zap, SlidersHorizontal, Crown } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile } from "@/mocks/users";
@@ -15,6 +15,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import SwipeCard from "@/components/SwipeCard";
 import MatchOverlay from "@/components/MatchOverlay";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import { connectLiveProfile } from "@/lib/api/profiles";
 import { fetchLiveUserPreferences, LiveUserPreference } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
@@ -158,11 +159,13 @@ export default function SwipeScreen() {
   const [showMatch, setShowMatch] = useState(false);
   const [matchedProfile, setMatchedProfile] = useState<UserProfile | null>(null);
   const [swipeHistory, setSwipeHistory] = useState<number[]>([]);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
   const position = useRef(new Animated.ValueXY()).current;
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser, profiles: mockProfiles, isLoading: isAppDataLoading } = useAppData();
+  const queryClient = useQueryClient();
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = toLiveUserId(currentUser.id);
 
@@ -194,6 +197,36 @@ export default function SwipeScreen() {
   const nextCardScale = position.x.interpolate({ inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH], outputRange: [1, 0.95, 1], extrapolate: "clamp" });
   const nextCardOpacity = position.x.interpolate({ inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH], outputRange: [1, 0.7, 1], extrapolate: "clamp" });
 
+  const syncSwipeAction = useCallback(async (profile: UserProfile, direction: "left" | "right" | "up") => {
+    if (direction === "left") {
+      setActionNotice("Profile passed");
+      return;
+    }
+
+    const actionLabel = direction === "up" ? "Super Like" : "Like";
+    if (!isLiveMode) {
+      setActionNotice(`${actionLabel} saved locally`);
+      if (direction === "right" && Math.random() > 0.5) {
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        setMatchedProfile(profile);
+        setShowMatch(true);
+      }
+      return;
+    }
+
+    try {
+      await connectLiveProfile(profile.id, liveCurrentUserId);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.notifications.live(liveCurrentUserId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.messages.conversations(liveCurrentUserId) });
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      setMatchedProfile(profile);
+      setShowMatch(true);
+      setActionNotice(`${actionLabel} synced`);
+    } catch {
+      setActionNotice(`Could not sync ${actionLabel.toLowerCase()}. Try again.`);
+    }
+  }, [isLiveMode, liveCurrentUserId, queryClient]);
+
   const swipeCard = useCallback((direction: "left" | "right" | "up") => {
     const exitDistance = MOBILE_STAGE_WIDTH * 1.5;
     const toValue = direction === "left" ? { x: -exitDistance, y: 0 } : direction === "right" ? { x: exitDistance, y: 0 } : { x: 0, y: -exitDistance };
@@ -202,13 +235,11 @@ export default function SwipeScreen() {
       setSwipeHistory((previous) => [...previous, currentIndex]);
       setCurrentIndex((prev) => prev + 1);
       position.setValue({ x: 0, y: 0 });
-      if (direction === "right" && currentProfile && Math.random() > 0.5) {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        setMatchedProfile(currentProfile);
-        setShowMatch(true);
+      if (currentProfile) {
+        void syncSwipeAction(currentProfile, direction);
       }
     });
-  }, [position, currentIndex, filteredProfiles]);
+  }, [position, currentIndex, filteredProfiles, syncSwipeAction]);
 
   const panResponder = useRef(
     PanResponder.create({
@@ -285,6 +316,12 @@ export default function SwipeScreen() {
       )}
 
       <View style={styles.cardContainer}>
+        {actionNotice ? (
+          <View style={[styles.actionNotice, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
+            <Text style={[styles.actionNoticeText, { color: colors.primary }]}>{actionNotice}</Text>
+          </View>
+        ) : null}
+
         {isLoadingProfiles ? (
           <View style={styles.emptyState} testID="swipe-loading-state">
             <ActivityIndicator color={colors.primary} />
@@ -349,6 +386,8 @@ const styles = StyleSheet.create({
   premiumText: { fontSize: 11, fontWeight: "700" as const },
   filterButton: { width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center" },
   cardContainer: { flex: 1, alignItems: "center", paddingHorizontal: 8, paddingTop: 2 },
+  actionNotice: { alignSelf: "center", borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 8, zIndex: 20 },
+  actionNoticeText: { fontSize: 12, fontWeight: "900" as const },
   cardWrapper: { position: "absolute", width: "100%", alignItems: "center" },
   stamp: { position: "absolute", top: 50, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 3, borderRadius: 12, transform: [{ rotate: "-18deg" }] },
   stampLike: { left: 30 },
