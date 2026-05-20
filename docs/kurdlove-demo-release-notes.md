@@ -95,7 +95,7 @@ For product QA:
 These checks should stay green:
 
 ```bash
-pnpm --filter @kurdconnect/mobile typecheck
+pnpm --filter @kurdlove/mobile typecheck
 pnpm web:smoke
 cd apps/api
 pnpm build

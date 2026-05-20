@@ -1,5 +1,5 @@
 {
-  "name": "@kurdconnect/api",
+  "name": "@kurdlove/api",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -14,7 +14,7 @@
     "smoke": "tsx src/smoke.ts"
   },
   "dependencies": {
-    "@kurdconnect/shared": "workspace:*",
+    "@kurdlove/shared": "workspace:*",
     "@prisma/client": "6.19.0",
     "cors": "^2.8.5",
     "express": "^4.21.0"

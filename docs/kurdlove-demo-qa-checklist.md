@@ -126,7 +126,7 @@ Use this checklist before showing the demo externally or handing it to testers.
 - Run:
 
 ```bash
-pnpm --filter @kurdconnect/mobile typecheck
+pnpm --filter @kurdlove/mobile typecheck
 pnpm web:smoke
 cd apps/api
 pnpm build

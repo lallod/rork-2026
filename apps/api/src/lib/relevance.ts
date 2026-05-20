@@ -1,4 +1,4 @@
-import type { Event, FeedPost, Profile, Question, Service } from "@kurdconnect/shared";
+import type { Event, FeedPost, Profile, Question, Service } from "@kurdlove/shared";
 
 function safeTime(value: string) {
   const time = new Date(value).getTime();

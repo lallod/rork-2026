@@ -25,7 +25,7 @@ importers:
 
   apps/api:
     dependencies:
-      '@kurdconnect/shared':
+      '@kurdlove/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@prisma/client':

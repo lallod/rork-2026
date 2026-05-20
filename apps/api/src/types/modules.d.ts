@@ -27,7 +27,7 @@ declare module "express" {
   export default express;
 }
 
-declare module "@kurdconnect/shared" {
+declare module "@kurdlove/shared" {
   export type Locale = "kurmanji" | "sorani" | "english" | "norwegian" | "swedish";
   export type UserRole = "member" | "organization" | "business" | "admin";
   export type Visibility = "public" | "private";

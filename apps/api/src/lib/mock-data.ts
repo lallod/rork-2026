@@ -1,4 +1,4 @@
-import type { Answer, Event, FeedPost, Membership, Message, MessageRequest, NotificationItem, PostComment, Profile, Question, Report, SavedItem, Service, ServiceReview, UserPreference } from "@kurdconnect/shared";
+import type { Answer, Event, FeedPost, Membership, Message, MessageRequest, NotificationItem, PostComment, Profile, Question, Report, SavedItem, Service, ServiceReview, UserPreference } from "@kurdlove/shared";
 
 export type DemoStore = {
   profiles: Profile[];
