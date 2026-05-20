@@ -234,6 +234,16 @@ export default function UserProfileScreen() {
     setIsBlocked(Boolean(preferencesQuery.data.blockedProfileIds?.some((id) => isSameLiveUserId(id, profile.id))));
   }, [preferencesQuery.data, profile]);
 
+  useEffect(() => {
+    if (!isLiveMode || !profile || isSameLiveUserId(profile.id, currentUser.id)) {
+      return;
+    }
+
+    if (followerProfilesQuery.data) {
+      setIsFollowing(followerProfilesQuery.data.some((item) => isSameLiveUserId(item.id, liveCurrentUserId)));
+    }
+  }, [currentUser.id, followerProfilesQuery.data, isLiveMode, liveCurrentUserId, profile]);
+
   const handleFollow = useCallback(async () => {
     if (!profile) return;
     if (isBlocked) {
