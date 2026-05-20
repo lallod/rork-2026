@@ -287,12 +287,13 @@ async function main() {
     });
     assert(invalidEventStatus === 400, "Invalid event date did not return 400");
 
-    const message = await requestJson<{ messageId: string }>("/api/messages", {
+    const message = await requestJson<{ messageId: string; data?: { type?: string } }>("/api/messages", {
       method: "POST",
       headers: authHeaders,
-      body: JSON.stringify({ senderId: "u-body-spoof", recipientId: "u2", text: "Smoke test message" }),
+      body: JSON.stringify({ senderId: "u-body-spoof", recipientId: "u2", text: "Smoke test message", type: "voice" }),
     });
     assert(message.messageId, "Send message response is missing messageId");
+    assert(message.data?.type === "voice", "Send message response did not preserve message type");
     messageId = message.messageId;
 
     const recipientNotifications = await requestJson<{

@@ -253,6 +253,7 @@ export default function ChatScreen() {
           text,
           sharedServiceId: sharedId,
           senderId: liveCurrentUserId,
+          type,
         });
         queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(liveCurrentUserId, liveRecipientId), (previous = []) => [...previous, sentMessage]);
       } catch (error) {

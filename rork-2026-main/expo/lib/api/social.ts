@@ -17,6 +17,7 @@ export interface SendMessagePayload {
   text: string;
   sharedServiceId?: string;
   senderId: string;
+  type?: LiveMessage["type"];
 }
 
 export interface LiveMessage {
@@ -200,7 +201,7 @@ export async function sendLiveMessage(payload: SendMessagePayload): Promise<Live
     sharedServiceId: payload.sharedServiceId,
     createdAt: new Date().toISOString(),
     read: false,
-    type: "text",
+    type: payload.type ?? "text",
   };
 }
 

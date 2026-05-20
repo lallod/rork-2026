@@ -16,7 +16,7 @@ import SwipeCard from "@/components/SwipeCard";
 import MatchOverlay from "@/components/MatchOverlay";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { connectLiveProfile } from "@/lib/api/profiles";
-import { fetchLiveUserPreferences, LiveUserPreference } from "@/lib/api/settings";
+import { fetchLiveUserPreferences, LiveUserPreference, updateLiveUserPreferences } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
@@ -180,6 +180,37 @@ export default function SwipeScreen() {
     ...(preferencesQuery.data ?? {}),
   }), [preferencesQuery.data]);
 
+  const hidePassedProfile = useCallback(async (profile: UserProfile) => {
+    const passedProfileId = toLiveUserId(profile.id);
+    const currentPreferences = queryClient.getQueryData<LiveUserPreference>(queryKeys.settings.preferences(liveCurrentUserId));
+    const currentHiddenIds = currentPreferences?.hiddenProfileIds ?? activeFilters.hiddenProfileIds ?? [];
+    const nextHiddenIds = [...currentHiddenIds, passedProfileId].filter((id, index, all) => all.findIndex((candidate) => isSameLiveUserId(candidate, id)) === index);
+
+    queryClient.setQueryData<LiveUserPreference | undefined>(queryKeys.settings.preferences(liveCurrentUserId), (previous) => ({
+      userId: liveCurrentUserId,
+      language: previous?.language ?? "English",
+      city: previous?.city ?? "Oslo, Norway",
+      profileVisibility: previous?.profileVisibility ?? "everyone",
+      ageRange: previous?.ageRange ?? activeFilters.ageRange,
+      distance: previous?.distance ?? activeFilters.distance,
+      genderPreference: previous?.genderPreference ?? activeFilters.genderPreference,
+      intent: previous?.intent ?? activeFilters.intent,
+      region: previous?.region ?? activeFilters.region,
+      verifiedOnly: previous?.verifiedOnly ?? activeFilters.verifiedOnly,
+      onlineOnly: previous?.onlineOnly ?? activeFilters.onlineOnly,
+      withPhotosOnly: previous?.withPhotosOnly ?? activeFilters.withPhotosOnly,
+      notifications: previous?.notifications ?? {},
+      blockedProfileIds: previous?.blockedProfileIds ?? activeFilters.blockedProfileIds ?? [],
+      ...previous,
+      hiddenProfileIds: nextHiddenIds,
+      updatedAt: new Date().toISOString(),
+    }));
+
+    if (isLiveMode) {
+      await updateLiveUserPreferences({ hiddenProfileIds: nextHiddenIds }, liveCurrentUserId);
+    }
+  }, [activeFilters, isLiveMode, liveCurrentUserId, queryClient]);
+
   const filteredProfiles = useMemo(
     () => filterProfiles(mockProfiles, activeFilters),
     [activeFilters, mockProfiles],
@@ -199,7 +230,12 @@ export default function SwipeScreen() {
 
   const syncSwipeAction = useCallback(async (profile: UserProfile, direction: "left" | "right" | "up") => {
     if (direction === "left") {
-      setActionNotice("Profile passed");
+      try {
+        await hidePassedProfile(profile);
+        setActionNotice(isLiveMode ? "Profile passed and hidden from dating" : "Profile passed");
+      } catch {
+        setActionNotice("Could not save pass action. Try again.");
+      }
       return;
     }
 
@@ -225,7 +261,7 @@ export default function SwipeScreen() {
     } catch {
       setActionNotice(`Could not sync ${actionLabel.toLowerCase()}. Try again.`);
     }
-  }, [isLiveMode, liveCurrentUserId, queryClient]);
+  }, [hidePassedProfile, isLiveMode, liveCurrentUserId, queryClient]);
 
   const swipeCard = useCallback((direction: "left" | "right" | "up") => {
     const exitDistance = MOBILE_STAGE_WIDTH * 1.5;

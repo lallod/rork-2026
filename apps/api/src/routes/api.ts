@@ -1840,6 +1840,7 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
   }
 
   const sharedServiceId = typeof req.body?.sharedServiceId === "string" ? req.body.sharedServiceId : undefined;
+  const messageType = normalizeMessageType(trimmedString(req.body?.type));
   const db = getPrisma();
 
   if (db) {
@@ -1878,7 +1879,7 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
           recipientId,
           text: messageText || "Shared a service",
           sharedServiceId,
-          type: "text",
+          type: messageType,
           isRead: false
         }
       });
@@ -1919,7 +1920,7 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
       sharedServiceId,
       createdAt: nowIso(),
       read: false,
-      type: "text" as const
+      type: messageType
     };
     store.messages.push(item);
     return item;

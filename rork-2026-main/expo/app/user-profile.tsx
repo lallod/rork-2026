@@ -288,34 +288,6 @@ export default function UserProfileScreen() {
     openChat({ userId: profileShareTarget.id, userName: profileShareTarget.name, draftMessage: `Check out ${profile.name}'s profile.` });
   }, [isBlocked, profile, profileShareTarget]);
 
-  const handleDatingAction = useCallback(async (action: "pass" | "superlike" | "like") => {
-    if (!canUseSwipeActions) {
-      return;
-    }
-    if (isBlocked && action !== "pass") {
-      setActionNotice(action === "like" ? "Unblock this user before liking" : "Unblock this user before sending a Super Like");
-      return;
-    }
-    void Haptics.impactAsync(
-      action === "like" ? Haptics.ImpactFeedbackStyle.Medium :
-      action === "superlike" ? Haptics.ImpactFeedbackStyle.Heavy :
-      Haptics.ImpactFeedbackStyle.Light
-    );
-
-    if (profile && dataSourceMode === "live" && (action === "like" || action === "superlike")) {
-      try {
-        await connectLiveProfile(profile.id, liveCurrentUserId);
-      } catch {
-        setActionNotice("Could not sync match action to live backend");
-        return;
-      }
-    }
-
-    setTimeout(() => {
-      goBackOrReplace(profileBackFallback);
-    }, 300);
-  }, [canUseSwipeActions, dataSourceMode, isBlocked, liveCurrentUserId, profile, profileBackFallback]);
-
   const syncProfileListPreference = useCallback((key: "hiddenProfileIds" | "blockedProfileIds", nextEnabled: boolean) => {
     if (!profile) return;
 
@@ -336,6 +308,38 @@ export default function UserProfileScreen() {
     } : previous);
     preferencesMutation.mutate({ [key]: next });
   }, [isLiveMode, liveCurrentUserId, preferencesMutation, preferencesQuery.data, profile, queryClient]);
+
+  const handleDatingAction = useCallback(async (action: "pass" | "superlike" | "like") => {
+    if (!canUseSwipeActions) {
+      return;
+    }
+    if (isBlocked && action !== "pass") {
+      setActionNotice(action === "like" ? "Unblock this user before liking" : "Unblock this user before sending a Super Like");
+      return;
+    }
+    void Haptics.impactAsync(
+      action === "like" ? Haptics.ImpactFeedbackStyle.Medium :
+      action === "superlike" ? Haptics.ImpactFeedbackStyle.Heavy :
+      Haptics.ImpactFeedbackStyle.Light
+    );
+
+    if (profile && action === "pass") {
+      syncProfileListPreference("hiddenProfileIds", true);
+    }
+
+    if (profile && dataSourceMode === "live" && (action === "like" || action === "superlike")) {
+      try {
+        await connectLiveProfile(profile.id, liveCurrentUserId);
+      } catch {
+        setActionNotice("Could not sync match action to live backend");
+        return;
+      }
+    }
+
+    setTimeout(() => {
+      goBackOrReplace(profileBackFallback);
+    }, 300);
+  }, [canUseSwipeActions, dataSourceMode, isBlocked, liveCurrentUserId, profile, profileBackFallback, syncProfileListPreference]);
 
   const handleHideProfile = useCallback(() => {
     const nextHidden = !isHiddenFromProfile;
