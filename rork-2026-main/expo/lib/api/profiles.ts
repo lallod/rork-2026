@@ -14,6 +14,10 @@ interface LiveProfileResponse {
   data?: UserProfile;
 }
 
+interface LiveSocialProfilesResponse {
+  data: UserProfile[];
+}
+
 interface FollowProfileResponse {
   data?: {
     profileId: string;
@@ -65,6 +69,17 @@ export async function fetchLiveProfile(profileId: string): Promise<UserProfile> 
   }
 
   return profile;
+}
+
+export type SocialProfileMode = "followers" | "following";
+
+export async function fetchLiveSocialProfiles(profileId: string, mode: SocialProfileMode): Promise<UserProfile[]> {
+  const payload = await apiClient.get<LiveSocialProfilesResponse>(`/api/profiles/${encodeURIComponent(profileId)}/social?mode=${encodeURIComponent(mode)}`);
+  if (!Array.isArray(payload.data) || payload.data.some((profile) => !isUserProfile(profile))) {
+    throw new Error("Invalid live profile social payload");
+  }
+
+  return payload.data;
 }
 
 export async function updateLiveCurrentUserProfile(updates: Partial<UserProfile>): Promise<UserProfile> {

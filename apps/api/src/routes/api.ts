@@ -3647,6 +3647,51 @@ apiRouter.get("/profiles/:id", async (req: Request, res: Response) => {
   return res.json({ data: toRorkProfile(profile, getDemoStore().profiles.findIndex((item) => item.id === profile.id)) });
 });
 
+apiRouter.get("/profiles/:id/social", async (req: Request, res: Response) => {
+  const profileId = normalizeParticipantId(req.params.id);
+  const mode = req.query.mode === "following" ? "following" : "followers";
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const profileExists = await db.user.findUnique({ where: { id: profileId }, select: { id: true } });
+      if (!profileExists) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+
+      const follows = await db.profileFollow.findMany({
+        where: mode === "followers" ? { followingId: profileId } : { followerId: profileId },
+        orderBy: { createdAt: "desc" },
+        select: { followerId: true, followingId: true }
+      });
+      const socialIds = follows.map((follow) => mode === "followers" ? follow.followerId : follow.followingId);
+      const users = socialIds.length > 0
+        ? await db.user.findMany({
+          where: { id: { in: socialIds } },
+          include: { profile: true, settings: true }
+        })
+        : [];
+      const usersById = new Map(users.map((user) => [user.id, dbUserToSharedProfile(user)]));
+      const profiles = socialIds.map((id) => usersById.get(id)).filter((profile): profile is NonNullable<typeof profile> => Boolean(profile));
+
+      return res.json({ data: profiles });
+    } catch (error) {
+      console.warn("[database] Profile social lookup failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not load profile social list" });
+    }
+  }
+
+  const profile = findDemoProfileById(req.params.id);
+  if (!profile) {
+    return res.status(404).json({ message: "Profile not found" });
+  }
+
+  const demoProfiles = getDemoStore().profiles
+    .filter((item) => item.role !== "admin" && item.id !== profile.id)
+    .slice(0, mode === "followers" ? 18 : 12);
+  return res.json({ data: demoProfiles });
+});
+
 apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
   const store = getDemoStore();
   const targetId = normalizeParticipantId(req.params.id);

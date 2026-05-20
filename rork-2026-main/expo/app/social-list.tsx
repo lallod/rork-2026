@@ -3,13 +3,15 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-nati
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { ArrowLeft, BadgeCheck, Check, MessageCircle, Search, UserPlus } from "lucide-react-native";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import { firstParam } from "@/lib/routing/params";
 import { openChat } from "@/lib/routing/chat";
-import { followLiveProfile } from "@/lib/api/profiles";
+import { fetchLiveSocialProfiles, followLiveProfile } from "@/lib/api/profiles";
+import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 
@@ -23,6 +25,7 @@ export default function SocialListScreen() {
   const { colors } = useTheme();
   const { currentUser, profiles } = useAppData();
   const { dataSourceMode } = useAppAccess();
+  const queryClient = useQueryClient();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const [followingIds, setFollowingIds] = useState<Set<string>>(() => new Set());
   const [actionNotice, setActionNotice] = useState<string | null>(null);
@@ -30,10 +33,17 @@ export default function SocialListScreen() {
     () => requestedUserId ? [currentUser, ...profiles].find((profile) => isSameLiveUserId(profile.id, requestedUserId)) ?? currentUser : currentUser,
     [currentUser, profiles, requestedUserId],
   );
-  const visibleProfiles = useMemo(
+  const socialProfilesQuery = useQuery({
+    queryKey: queryKeys.profiles.social(toLiveUserId(ownerProfile.id), mode),
+    queryFn: () => fetchLiveSocialProfiles(ownerProfile.id, mode),
+    enabled: dataSourceMode === "live" && Boolean(ownerProfile.id),
+    staleTime: 30_000,
+  });
+  const fallbackProfiles = useMemo(
     () => profiles.filter((profile) => !isSameLiveUserId(profile.id, ownerProfile.id)).slice(0, mode === "followers" ? 18 : 12),
     [mode, ownerProfile.id, profiles]
   );
+  const visibleProfiles = dataSourceMode === "live" ? socialProfilesQuery.data ?? [] : fallbackProfiles;
   const title = mode === "followers" ? "Followers" : "Following";
 
   const setFollowingState = (profileId: string, following: boolean) => {
@@ -61,6 +71,8 @@ export default function SocialListScreen() {
       const syncedFollowing = await followLiveProfile(profile.id, liveCurrentUserId, nextFollowing);
       setFollowingState(profile.id, syncedFollowing);
       setActionNotice(syncedFollowing ? `Following ${profile.name}` : `Unfollowed ${profile.name}`);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.profiles.social(liveCurrentUserId, "following") });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.profiles.social(toLiveUserId(profile.id), "followers") });
     } catch {
       setFollowingState(profile.id, !nextFollowing);
       setActionNotice("Could not sync follow. Try again.");
@@ -87,6 +99,28 @@ export default function SocialListScreen() {
         {actionNotice ? (
           <View style={[styles.noticeCard, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
             <Text style={[styles.noticeText, { color: colors.primary }]}>{actionNotice}</Text>
+          </View>
+        ) : null}
+
+        {dataSourceMode === "live" && socialProfilesQuery.isLoading ? (
+          <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Loading {title.toLowerCase()}...</Text>
+          </View>
+        ) : null}
+
+        {dataSourceMode === "live" && socialProfilesQuery.isError ? (
+          <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Could not load {title.toLowerCase()}</Text>
+            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>Check the connection and try again.</Text>
+          </View>
+        ) : null}
+
+        {!socialProfilesQuery.isLoading && visibleProfiles.length === 0 ? (
+          <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No {title.toLowerCase()} yet</Text>
+            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
+              {mode === "followers" ? "People who follow this profile will show here." : "Profiles followed from this account will show here."}
+            </Text>
           </View>
         ) : null}
 
@@ -137,6 +171,9 @@ const styles = StyleSheet.create({
   content: { padding: 14, paddingBottom: 112, gap: 10 },
   noticeCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10 },
   noticeText: { fontSize: 12, fontWeight: "900" as const },
+  emptyState: { borderWidth: 1, borderRadius: 18, padding: 16, gap: 5 },
+  emptyTitle: { fontSize: 14, fontWeight: "900" as const },
+  emptyText: { fontSize: 12, lineHeight: 17 },
   row: { borderWidth: 1, borderRadius: 18, padding: 11, flexDirection: "row", alignItems: "center", gap: 11 },
   avatar: { width: 50, height: 50, borderRadius: 25 },
   profileText: { flex: 1, minWidth: 0 },

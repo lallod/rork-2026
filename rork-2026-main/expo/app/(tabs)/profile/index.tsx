@@ -16,8 +16,9 @@ import { getProfileHealthReport } from "@/constants/profile-health";
 import { mockPosts } from "@/mocks/posts";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveSavedItems, LiveSavedItem } from "@/lib/api/social";
+import { fetchLiveSocialProfiles } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
-import { toLiveUserId } from "@/lib/api/userIds";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
@@ -37,7 +38,7 @@ type TabKey = "grid" | "saved" | "tagged";
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
-  const { currentUser } = useAppData();
+  const { currentUser, profiles } = useAppData();
   const { isAdmin, dataSourceMode } = useAppAccess();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const [activeTab, setActiveTab] = useState<TabKey>("grid");
@@ -47,7 +48,22 @@ export default function ProfileScreen() {
     enabled: dataSourceMode === "live" && Boolean(liveCurrentUserId),
     staleTime: 30_000,
   });
+  const followerProfilesQuery = useQuery({
+    queryKey: queryKeys.profiles.social(liveCurrentUserId, "followers"),
+    queryFn: () => fetchLiveSocialProfiles(liveCurrentUserId, "followers"),
+    enabled: dataSourceMode === "live" && Boolean(liveCurrentUserId),
+    staleTime: 30_000,
+  });
+  const followingProfilesQuery = useQuery({
+    queryKey: queryKeys.profiles.social(liveCurrentUserId, "following"),
+    queryFn: () => fetchLiveSocialProfiles(liveCurrentUserId, "following"),
+    enabled: dataSourceMode === "live" && Boolean(liveCurrentUserId),
+    staleTime: 30_000,
+  });
   const savedItems = dataSourceMode === "live" ? savedItemsQuery.data ?? [] : [];
+  const localSocialProfiles = profiles.filter((profile) => !isSameLiveUserId(profile.id, currentUser.id));
+  const followerCount = dataSourceMode === "live" ? followerProfilesQuery.data?.length ?? 0 : localSocialProfiles.length;
+  const followingCount = dataSourceMode === "live" ? followingProfilesQuery.data?.length ?? 0 : Math.min(3, localSocialProfiles.length);
   const likedPosts = mockPosts.filter((post) => post.liked);
   const allPhotos = [
     ...currentUser.photos,
@@ -134,7 +150,7 @@ export default function ProfileScreen() {
             </TouchableOpacity>
           </View>
           <View style={styles.statsContainer}>
-            {[{ num: allPhotos.length, label: "posts" }, { num: "1.2K", label: "followers" }, { num: "348", label: "following" }].map((s) => (
+            {[{ num: allPhotos.length, label: "posts" }, { num: followerCount, label: "followers" }, { num: followingCount, label: "following" }].map((s) => (
               <TouchableOpacity
                 key={s.label}
                 testID={`profile-stat-${s.label}`}

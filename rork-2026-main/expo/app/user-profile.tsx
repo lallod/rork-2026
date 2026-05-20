@@ -24,7 +24,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { mockPosts } from "@/mocks/posts";
 import { PROFILE_ENTRY_SOURCE_LABELS, getProfileEntrySource, type ProfileEntrySource } from "@/constants/profile-source";
 import AppBottomNav from "@/components/AppBottomNav";
-import { connectLiveProfile, fetchLiveProfile, followLiveProfile } from "@/lib/api/profiles";
+import { connectLiveProfile, fetchLiveProfile, fetchLiveSocialProfiles, followLiveProfile } from "@/lib/api/profiles";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
@@ -178,6 +178,19 @@ export default function UserProfileScreen() {
   const localProfile = profileLookupIds.map((id) => getUserById(id)).find(Boolean)
     ?? allProfiles.find((p) => profileLookupIds.includes(p.id));
   const profile = isLiveMode ? (liveProfileQuery.data ?? (!liveProfileQuery.isError ? localProfile : undefined)) : localProfile;
+  const socialProfileId = profile ? toLiveUserId(profile.id) : liveProfileId;
+  const followerProfilesQuery = useQuery({
+    queryKey: queryKeys.profiles.social(socialProfileId, "followers"),
+    queryFn: () => fetchLiveSocialProfiles(socialProfileId, "followers"),
+    enabled: isLiveMode && Boolean(profile),
+    staleTime: 30_000,
+  });
+  const followingProfilesQuery = useQuery({
+    queryKey: queryKeys.profiles.social(socialProfileId, "following"),
+    queryFn: () => fetchLiveSocialProfiles(socialProfileId, "following"),
+    enabled: isLiveMode && Boolean(profile),
+    staleTime: 30_000,
+  });
   const profileShareTarget = useMemo(
     () => profile ? getFirstShareTarget(currentUser, mockProfiles, [profile.id]) : null,
     [currentUser, mockProfiles, profile]
@@ -239,12 +252,14 @@ export default function UserProfileScreen() {
     if (dataSourceMode === "live") {
       try {
         await followLiveProfile(profile.id, liveCurrentUserId, nextFollowing);
+        void queryClient.invalidateQueries({ queryKey: queryKeys.profiles.social(liveCurrentUserId, "following") });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.profiles.social(toLiveUserId(profile.id), "followers") });
       } catch {
         setIsFollowing(!nextFollowing);
         setActionNotice("Could not sync follow to live backend");
       }
     }
-  }, [dataSourceMode, followScale, isBlocked, isFollowing, liveCurrentUserId, profile]);
+  }, [dataSourceMode, followScale, isBlocked, isFollowing, liveCurrentUserId, profile, queryClient]);
 
   const handleMessageProfile = useCallback(() => {
     if (!profile) return;
@@ -376,8 +391,9 @@ export default function UserProfileScreen() {
   const entryLabel = PROFILE_ENTRY_SOURCE_LABELS[entrySource];
 
   const userPhotos = [...profile.photos, ...(mockPosts.filter((p) => p.userId === profile.id && p.media).map((p) => p.media as string))];
-  const followerCount = Math.floor(profile.compatibility * 15 + 100);
-  const followingCount = Math.floor(profile.compatibility * 5 + 50);
+  const localSocialProfiles = mockProfiles.filter((item) => !isSameLiveUserId(item.id, profile.id));
+  const followerCount = isLiveMode ? followerProfilesQuery.data?.length ?? 0 : localSocialProfiles.length;
+  const followingCount = isLiveMode ? followingProfilesQuery.data?.length ?? 0 : Math.min(3, localSocialProfiles.length);
 
   const headerOpacity = scrollY.interpolate({ inputRange: [0, 200], outputRange: [0, 1], extrapolate: "clamp" });
 
@@ -524,14 +540,26 @@ export default function UserProfileScreen() {
           <View style={styles.statsAndActions}>
             <View style={styles.statsRow}>
               {[
-                { num: userPhotos.length, label: "posts" },
-                { num: followerCount, label: "followers" },
-                { num: followingCount, label: "following" },
+                { num: userPhotos.length, label: "posts", mode: null },
+                { num: followerCount, label: "followers", mode: "followers" as const },
+                { num: followingCount, label: "following", mode: "following" as const },
               ].map((s) => (
-                <View key={s.label} style={styles.statItem}>
+                <TouchableOpacity
+                  key={s.label}
+                  style={styles.statItem}
+                  activeOpacity={s.mode ? 0.72 : 1}
+                  onPress={() => {
+                    if (!s.mode) {
+                      setActiveTab("photos");
+                      return;
+                    }
+
+                    router.push({ pathname: "/social-list", params: { mode: s.mode, userId: profile.id } });
+                  }}
+                >
                   <Text style={[styles.statNumber, { color: colors.foreground }]}>{s.num}</Text>
                   <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>{s.label}</Text>
-                </View>
+                </TouchableOpacity>
               ))}
               <View style={styles.statItem}>
                 <View style={styles.compatBadge}>
