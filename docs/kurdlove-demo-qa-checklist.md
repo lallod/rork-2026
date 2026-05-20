@@ -1,4 +1,4 @@
-# Hevra Demo QA Checklist
+# KurdLove Demo QA Checklist
 
 ## Goal
 

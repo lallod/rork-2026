@@ -1,8 +1,8 @@
-# Hevra V2 Design Blueprint
+# KurdLove V2 Design Blueprint
 
-Hevra V2 is a full product redesign of the current mobile app.
+KurdLove V2 is a full product redesign of the current mobile app.
 
-The existing app is stable, feature-rich, and beta-ready, but its interaction model and visual system are still rooted in a calm community utility product. V2 shifts Hevra into a more magnetic, image-led, AI-social direction inspired by Instagram, Tinder, and premium consumer apps.
+The existing app is stable, feature-rich, and beta-ready, but its interaction model and visual system are still rooted in a calm community utility product. V2 shifts KurdLove into a more magnetic, image-led, AI-social direction inspired by Instagram, Tinder, and premium consumer apps.
 
 This document defines:
 
@@ -64,7 +64,7 @@ The current design language is driven by:
 
 ## 2. V2 Product Direction
 
-Hevra V2 should feel like:
+KurdLove V2 should feel like:
 
 - a premium AI-social app
 - a Kurdish community product with strong emotional pull

@@ -1,10 +1,10 @@
-# Hevra Mobile App
+# KurdLove Mobile App
 
-Hevra is the new product direction for this repository: a Kurdish community app focused on people, events, services, and community help in a local, language-aware mobile experience.
+KurdLove is the new product direction for this repository: a Kurdish community app focused on people, events, services, and community help in a local, language-aware mobile experience.
 
 ## Product direction
 
-Hevra is being shaped around these core principles:
+KurdLove is being shaped around these core principles:
 
 - community-first
 - local-first
@@ -34,7 +34,7 @@ The repository currently runs on:
 - Rork Expo prototype preview on port 8091
 - legacy KurdMatch web/mobile code kept separately under `kurdmatch2025/`
 
-Important: the active Hevra app lives in `apps/` plus the Rork preview in `rork-2026-main/expo/`. The older `kurdmatch2025/` project is a separate legacy app and should not be treated as the primary implementation target unless it is intentionally migrated.
+Important: the active KurdLove app lives in `apps/` plus the Rork preview in `rork-2026-main/expo/`. The older `kurdmatch2025/` project is a separate legacy app and should not be treated as the primary implementation target unless it is intentionally migrated.
 
 ## Repo layout
 
@@ -64,10 +64,10 @@ To:
 
 See the implementation blueprint here:
 
-- [docs/hevra-product-blueprint.md](/C:/Users/Lallo/Desktop/codex/1/docs/hevra-product-blueprint.md)
-- [docs/hevra-v2-design-blueprint.md](/C:/Users/Lallo/Desktop/codex/1/docs/hevra-v2-design-blueprint.md)
-- [docs/hevra-demo-release-notes.md](/C:/Users/Lallo/Desktop/codex/1/docs/hevra-demo-release-notes.md)
-- [docs/hevra-demo-qa-checklist.md](/C:/Users/Lallo/Desktop/codex/1/docs/hevra-demo-qa-checklist.md)
+- [docs/kurdlove-product-blueprint.md](/C:/Users/Lallo/Desktop/codex/1/docs/kurdlove-product-blueprint.md)
+- [docs/kurdlove-v2-design-blueprint.md](/C:/Users/Lallo/Desktop/codex/1/docs/kurdlove-v2-design-blueprint.md)
+- [docs/kurdlove-demo-release-notes.md](/C:/Users/Lallo/Desktop/codex/1/docs/kurdlove-demo-release-notes.md)
+- [docs/kurdlove-demo-qa-checklist.md](/C:/Users/Lallo/Desktop/codex/1/docs/kurdlove-demo-qa-checklist.md)
 
 ## How to run
 
@@ -134,7 +134,7 @@ Run only a non-interactive mobile web smoke test:
 pnpm web:smoke
 ```
 
-Or run the separate Hevra mobile prototype only:
+Or run the separate KurdLove mobile prototype only:
 
 ```bash
 pnpm mobile:dev
@@ -152,7 +152,7 @@ pnpm ios
 The seeded local API includes:
 
 ```text
-email: demo@hevra.app
+email: demo@kurdlove.app
 password: password123
 ```
 
@@ -170,9 +170,9 @@ pnpm --dir mobile typecheck
 
 ## Recommended next implementation steps
 
-1. Use [docs/hevra-v2-design-blueprint.md](/C:/Users/Lallo/Desktop/codex/1/docs/hevra-v2-design-blueprint.md) to guide the next full visual/product redesign.
+1. Use [docs/kurdlove-v2-design-blueprint.md](/C:/Users/Lallo/Desktop/codex/1/docs/kurdlove-v2-design-blueprint.md) to guide the next full visual/product redesign.
 2. Run manual beta QA across launcher, onboarding, Home, Ask, Services, Events, People, Profile, Settings, Saved, Search, and Notifications.
 3. Use `pnpm web:smoke` plus mobile typecheck/API build before external demos.
 4. Fix only concrete bugs and regressions found in signoff.
-5. Align Prisma models with Hevra domain entities when moving beyond demo persistence.
+5. Align Prisma models with KurdLove domain entities when moving beyond demo persistence.
 6. Add localization files for Sorani, Kurmanji, Norwegian, Swedish, and English.

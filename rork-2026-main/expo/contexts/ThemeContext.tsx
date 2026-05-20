@@ -2,27 +2,32 @@ import { useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import createContextHook from '@nkzw/create-context-hook';
-import { ThemeColors, ThemeName, themes, Friendzy } from '@/constants/colors';
+import { ThemeColors, ThemeName, themes, KurdLoveLight } from '@/constants/colors';
 
 const THEME_STORAGE_KEY = 'app_theme';
+type StoredThemeName = ThemeName | 'friendzy';
+
+function normalizeThemeName(value: StoredThemeName | null | undefined): ThemeName {
+  if (value === 'midnight') return 'midnight';
+  return 'kurdlove';
+}
 
 export const [ThemeProvider, useTheme] = createContextHook(() => {
-  const [colors, setColors] = useState<ThemeColors>(Friendzy);
-  const [themeName, setThemeName] = useState<ThemeName>('friendzy');
+  const [colors, setColors] = useState<ThemeColors>(KurdLoveLight);
+  const [themeName, setThemeName] = useState<ThemeName>('kurdlove');
   const queryClient = useQueryClient();
 
   const themeQuery = useQuery({
     queryKey: ['theme'],
     queryFn: async () => {
       const stored = await AsyncStorage.getItem(THEME_STORAGE_KEY);
-      return (stored as ThemeName) ?? 'friendzy';
+      return normalizeThemeName(stored as StoredThemeName | null);
     },
   });
 
   useEffect(() => {
     if (themeQuery.data) {
-      const name = themeQuery.data;
-      const validName = themes[name] ? name : 'friendzy';
+      const validName = normalizeThemeName(themeQuery.data as StoredThemeName);
       setThemeName(validName);
       setColors(themes[validName]);
     }

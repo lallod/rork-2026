@@ -4,7 +4,7 @@ Last verified: 2026-05-09
 
 ## Active App
 
-The active app is the Hevra monorepo:
+The active app is the KurdLove monorepo:
 
 - `apps/mobile`: Expo mobile app
 - `apps/api`: Express API with Prisma and Postgres support

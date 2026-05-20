@@ -50,7 +50,7 @@ import { logoutLiveUser } from "@/lib/api/auth";
 import { confirmAppAction } from "@/lib/ui/alerts";
 
 const THEME_OPTIONS: { label: string; value: ThemeName; icon: typeof Sun; description: string }[] = [
-  { label: "Friendzy", value: "friendzy", icon: Sun, description: "Soft pink & lavender" },
+  { label: "KurdLove", value: "kurdlove", icon: Sun, description: "Soft blush & deep plum" },
   { label: "Midnight Rose", value: "midnight", icon: Moon, description: "Dark & warm" },
 ];
 

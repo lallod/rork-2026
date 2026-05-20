@@ -31,7 +31,7 @@ In a second terminal:
 pnpm rork:web
 ```
 
-Separate Hevra mobile prototype:
+Separate KurdLove mobile prototype:
 
 ```bash
 pnpm mobile:dev

@@ -1,8 +1,8 @@
-# Hevra Demo Release Notes
+# KurdLove Demo Release Notes
 
 ## Summary
 
-This repository now contains a mature Hevra demo MVP for mobile, backed by demo data, a mock API, local persistence, and demo-control tooling.
+This repository now contains a mature KurdLove demo MVP for mobile, backed by demo data, a mock API, local persistence, and demo-control tooling.
 
 The app is no longer just a static prototype. It supports real flows across onboarding, discovery, content creation, profile activity, saved items, notifications, moderation, and presenter/demo sessions.
 
@@ -14,7 +14,7 @@ Current beta signoff state:
 
 ## Core mobile experience
 
-The Hevra app now includes:
+The KurdLove app now includes:
 
 - onboarding with language, location, interests, and purpose
 - auth launcher with demo tours and presenter quick start
@@ -49,7 +49,7 @@ The app now includes a dedicated demo and presentation layer:
 
 ## Interaction quality
 
-The Hevra demo now supports:
+The KurdLove demo now supports:
 
 - inline save actions on cards and detail screens
 - inline like/comment actions for feed posts

@@ -1,10 +1,10 @@
-# Hevra Product Blueprint
+# KurdLove Product Blueprint
 
 ## Purpose
 
-This document translates the Hevra product strategy into an actionable build plan for the current repository.
+This document translates the KurdLove product strategy into an actionable build plan for the current repository.
 
-The repo contains an active mobile MVP under `apps/mobile`. The current implementation has been moved toward the Hevra direction: local community, services, events, people discovery, and profile flows. Older KurdConnect product material is retained only in legacy docs or the separate `kurdmatch2025` legacy repository.
+The repo contains an active mobile MVP under `apps/mobile`. The current implementation has been moved toward the KurdLove direction: local community, services, events, people discovery, and profile flows. Older product material is retained only in legacy docs or the separate `kurdmatch2025` legacy repository.
 
 - Home
 - Ask
@@ -52,7 +52,7 @@ The API/Prisma layer now supports:
 
 ## Target Product Direction
 
-Hevra should be:
+KurdLove should be:
 
 - community-first
 - local-first
@@ -152,11 +152,11 @@ Status: local API is aligned enough for MVP smoke and backend hardening. Product
 
 ### Existing screen mapping
 
-- current Home feed can become the Hevra Home shell
+- current Home feed can become the KurdLove Home shell
 - People discovery replaces the old dating-first surface in the active MVP navigation
 - old directory/community-club concepts are retired from the active MVP scope
 - Chat should be developed as a focused phase 2 feature
-- current Profile remains but needs a stronger Hevra identity
+- current Profile remains but needs a stronger KurdLove identity
 
 ### Existing domain mapping
 
@@ -184,7 +184,7 @@ The original product vision called for separate native iOS and Android apps. The
 The fastest realistic path is:
 
 - keep the current Expo/React Native app for MVP execution
-- align the product and data model with Hevra now
+- align the product and data model with KurdLove now
 - revisit a full SwiftUI + Jetpack Compose split only if product validation justifies a platform rewrite
 
 This keeps momentum while staying honest about the current codebase.
@@ -211,7 +211,7 @@ Rewrite mock data and copy so Home reflects:
 
 ### Deliverable 3
 
-Replace the Prisma schema with a Hevra-aligned MVP schema.
+Replace the Prisma schema with a KurdLove-aligned MVP schema.
 
 ## Decision Guardrails
 
@@ -224,4 +224,4 @@ To protect the product, use these rules:
 
 ## Working Product Statement
 
-Hevra is a premium Kurdish community app where users can meet people, discover events, find services, and ask their community for help in one local, language-aware mobile experience.
+KurdLove is a premium Kurdish community app where users can meet people, discover events, find services, and ask their community for help in one local, language-aware mobile experience.

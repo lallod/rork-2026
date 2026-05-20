@@ -28,7 +28,7 @@ export const finishPlan: PlanPhase[] = [
         id: 'theme-audit',
         title: 'Theme token audit and cleanup',
         description:
-          'Ensure every screen uses one Friendzy-style token system (colors, radius, spacing, shadow).',
+          'Ensure every screen uses one KurdLove token system (colors, radius, spacing, shadow).',
         owner: 'design',
         priority: 'high',
         status: 'pending',
@@ -190,7 +190,7 @@ export const finishPlan: PlanPhase[] = [
 ];
 
 export const releaseChecklist: string[] = [
-  'All screens use consistent Friendzy theme tokens',
+  'All screens use consistent KurdLove theme tokens',
   'No default large headers; custom top bars only where needed',
   'No blank/white flashes during navigation transitions',
   'Swipe-only like/dislike rule is enforced',

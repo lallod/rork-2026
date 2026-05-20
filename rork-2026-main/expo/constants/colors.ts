@@ -34,7 +34,7 @@ export interface ThemeColors {
   primaryButtonText: string;
 }
 
-export const Friendzy: ThemeColors = {
+export const KurdLoveLight: ThemeColors = {
   background: '#FCFAF8',
   foreground: '#28192C',
   card: '#FFFFFF',
@@ -106,14 +106,14 @@ export const MidnightRose: ThemeColors = {
   primaryButtonText: '#FFFFFF',
 };
 
-export type ThemeName = 'friendzy' | 'midnight';
+export type ThemeName = 'kurdlove' | 'midnight';
 
 export const themes: Record<ThemeName, ThemeColors> = {
-  friendzy: Friendzy,
+  kurdlove: KurdLoveLight,
   midnight: MidnightRose,
 };
 
 export default {
-  light: Friendzy,
+  light: KurdLoveLight,
   dark: MidnightRose,
 };
