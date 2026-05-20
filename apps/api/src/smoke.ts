@@ -193,6 +193,17 @@ async function main() {
     assert(service.provider.priceIndication === "$10", "Service provider did not derive price indication from first listed service");
     serviceId = service.provider.id;
 
+    const serviceReview = await requestJson<{ review: { authorId: string } }>(`/api/services/providers/${service.provider.id}/reviews`, {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        userId: "u-body-spoof",
+        rating: 5,
+        body: "Smoke test auth-owned service review"
+      }),
+    });
+    assert(serviceReview.review.authorId === login.user.id, "Service review trusted body userId over auth user");
+
     const legacyService = await requestJson<{ data: { id: string; ownerId: string } }>("/api/services", {
       method: "POST",
       headers: authHeaders,
@@ -222,6 +233,16 @@ async function main() {
     assert(question.data.id, "Create question response is missing id");
     assert(question.data.authorId === login.user.id, "Question creation trusted body userId over auth user");
     questionId = question.data.id;
+
+    const answer = await requestJson<{ data: { authorId: string } }>(`/api/questions/${question.data.id}/answers`, {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        userId: "u-body-spoof",
+        body: "Smoke test auth-owned answer"
+      }),
+    });
+    assert(answer.data.authorId === login.user.id, "Question answer trusted body userId over auth user");
 
     const createdEvent = await requestJson<{ data: { id: string; organizerId: string; dateLabel: string; timeLabel?: string }; event: { time?: string } }>("/api/events", {
       method: "POST",
