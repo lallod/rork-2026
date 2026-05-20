@@ -12,7 +12,7 @@ The active app is the Hevra monorepo:
 - `packages/shared`: shared types/data
 - `rork-2026-main/expo`: Rork Expo preview/prototype
 
-`kurdmatch2025` is a separate legacy app. It builds, but it still contains older dating/groups/product direction and should only be migrated intentionally.
+`kurdmatch2025` is a separate legacy app. It builds, but it still contains older product direction and should only be migrated intentionally.
 
 ## Local Services
 
@@ -72,4 +72,3 @@ These cannot be completed fully without external accounts/secrets:
 - Stripe/payment keys
 - Firebase/Supabase production keys if those services are reintroduced
 - GitHub push if the local machine is not authenticated
-

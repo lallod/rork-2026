@@ -80,7 +80,7 @@ export default function AuthScreen() {
           </View>
 
           {isRegister ? (
-            <View style={styles.inputGroup}>
+            <View style={styles.inputField}>
               <Text style={[styles.inputLabel, { color: colors.foreground }]}>Display name</Text>
               <View style={[styles.inputShell, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
                 <UserPlus size={17} color={colors.mutedForeground} />
@@ -89,7 +89,7 @@ export default function AuthScreen() {
             </View>
           ) : null}
 
-          <View style={styles.inputGroup}>
+          <View style={styles.inputField}>
             <Text style={[styles.inputLabel, { color: colors.foreground }]}>Email</Text>
             <View style={[styles.inputShell, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
               <Mail size={17} color={colors.mutedForeground} />
@@ -97,7 +97,7 @@ export default function AuthScreen() {
             </View>
           </View>
 
-          <View style={styles.inputGroup}>
+          <View style={styles.inputField}>
             <Text style={[styles.inputLabel, { color: colors.foreground }]}>Password</Text>
             <View style={[styles.inputShell, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
               <Lock size={17} color={colors.mutedForeground} />
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   modeSwitch: { flexDirection: "row", borderRadius: 18, padding: 4, gap: 4 },
   modeButton: { flex: 1, borderRadius: 14, paddingVertical: 10, alignItems: "center" },
   modeText: { fontSize: 13, fontWeight: "900" as const },
-  inputGroup: { gap: 7 },
+  inputField: { gap: 7 },
   inputLabel: { fontSize: 12, fontWeight: "900" as const },
   inputShell: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 17, paddingHorizontal: 12, minHeight: 48, flexDirection: "row", alignItems: "center", gap: 9 },
   input: { flex: 1, fontSize: 14, outlineStyle: "none" as never },

@@ -397,7 +397,7 @@ Suggested files:
 - `apps/mobile/hooks/use-theme-v2.ts`
 - `apps/mobile/components/common-v2/*`
 
-Suggested token groups:
+Suggested token sets:
 
 - `colors.base`
 - `colors.surface`

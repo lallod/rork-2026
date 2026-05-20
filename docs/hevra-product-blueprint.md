@@ -4,7 +4,7 @@
 
 This document translates the Hevra product strategy into an actionable build plan for the current repository.
 
-The repo contains an active mobile MVP under `apps/mobile`. The current implementation has been moved toward the Hevra direction: local community, services, events, people discovery, and profile flows. Older KurdConnect/dating/group material is retained only in legacy docs or the separate `kurdmatch2025` legacy repository.
+The repo contains an active mobile MVP under `apps/mobile`. The current implementation has been moved toward the Hevra direction: local community, services, events, people discovery, and profile flows. Older KurdConnect product material is retained only in legacy docs or the separate `kurdmatch2025` legacy repository.
 
 - Home
 - Ask
@@ -102,7 +102,7 @@ We should not treat this as a full rewrite first. The current repository already
 ### Replaced or repurposed
 
 - `Dating` tab became `People`
-- `Groups` tab was removed from the active app surface
+- the old directory tab was removed from the active app surface
 - `Chat` was removed from the MVP tab bar and remains outside the primary tab flow
 - feed copy and mock data were rewritten to local Kurdish community use cases
 - Prisma schema was reshaped around users, profiles, questions, services, events, saved items, notifications, and reports
@@ -154,7 +154,7 @@ Status: local API is aligned enough for MVP smoke and backend hardening. Product
 
 - current Home feed can become the Hevra Home shell
 - People discovery replaces the old dating-first surface in the active MVP navigation
-- Groups are retired from the active MVP scope
+- old directory/community-club concepts are retired from the active MVP scope
 - Chat should be developed as a focused phase 2 feature
 - current Profile remains but needs a stronger Hevra identity
 
@@ -165,7 +165,7 @@ Status: local API is aligned enough for MVP smoke and backend hardening. Product
 - `Interest` stays
 - `Post` stays but becomes community/feed content
 - `DatingPreference`, `Swipe`, and `Match` should be removed from MVP scope
-- `Group` and `GroupMember` should be removed from MVP scope
+- legacy membership-directory models should be removed from MVP scope
 - new models should be introduced for:
   - Question
   - Answer

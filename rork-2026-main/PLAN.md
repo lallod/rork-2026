@@ -1,62 +1,60 @@
-# Admin-dashboard fase — bygge et ekte kontrollsenter
+# Admin dashboard phase - build a real control center
 
-## Funksjoner
+## Functions
 
-- Bygge ut admin-dashboardet med egne arbeidsområder for grupper, events, brukere og moderering.
-- Gi admin oversikt over nøkkeltall, status og varsler på ett sted.
-- Gjøre det mulig å åpne hver lane som en egen underside med tydelige handlinger.
-- Forberede modereringskø, brukeradministrasjon og innholdskontroll med klare statuser.
-- Sikre at alt fungerer både i demo- og live-modus med tydelige fallback-tilstander.
-- Bevare premium mobilfølelse: rask navigasjon, tydelig hierarki, mikro-interaksjoner.
+- Build the admin dashboard around events, users, and moderation.
+- Give admins one place for key metrics, status, and alerts.
+- Make each lane open a dedicated subpage with clear actions.
+- Prepare moderation queue, user management, and content control with clear states.
+- Keep demo and live modes working with explicit fallback states.
+- Preserve a premium mobile feel: fast navigation, clear hierarchy, and small interactions.
 
 ## Design
 
-- Eget admin-univers med konsekvent topplinje, tydelige statuskort og rolige farger for kontroll.
-- Hver lane skal ha sin egen identitet (ikon, aksent) men dele samme rytme og typografi.
-- Statuspiller, varsler og tomme tilstander skal alltid forklare neste steg.
-- Bruke små animasjoner og haptics på viktige admin-handlinger.
+- Dedicated admin area with a consistent top bar, status cards, and calm control colors.
+- Each lane should have its own icon and accent while sharing the same rhythm and typography.
+- Status pills, notices, and empty states should always explain the next step.
+- Use small animations and haptics for important admin actions.
 
-## Sider / skjermer
+## Pages / Screens
 
-- **Admin · Groups**: Liste over grupper med medlemskap, privat-status, moderering og hurtighandlinger.
-- **Admin · Events**: Oversikt over events med RSVP, kapasitet, publisering og varsler.
-- **Admin · Users**: Bruker-/profilliste med rolle, fullføringsgrad og synlighet.
-- **Admin · Moderation**: Modereringskø med rapporter, status og handlinger (godkjenn/avvis).
+- **Admin - Events**: event overview with RSVP, capacity, publishing, and alerts.
+- **Admin - Users**: user/profile list with role, completion, and visibility.
+- **Admin - Moderation**: moderation queue with reports, status, and actions.
 
-## Plan i riktig rekkefølge
+## Plan
 
-### Fase 1 — Admin-rute og struktur
+### Phase 1 - Admin route and structure
 
-- [x] Opprette `app/admin/` mappe med `_layout.tsx` og felles topplinje.
-- [x] Legge admin-stack inn i root `_layout.tsx`.
-- [x] Beskytte ruter mot ikke-admin med tydelig låst tilstand.
+- [x] Create `app/admin/` with `_layout.tsx` and shared top line.
+- [x] Add admin stack to root `_layout.tsx`.
+- [x] Protect routes for non-admin users with a clear locked state.
 
-### Fase 2 — Admin-undersider
+### Phase 2 - Admin subpages
 
-- [x] Bygge `admin/groups.tsx` med komplett liste, statuspiller og handlinger.
-- [x] Bygge `admin/events.tsx` med RSVP-/kapasitetsoversikt og handlinger.
-- [x] Bygge `admin/users.tsx` med rolle, profilkvalitet og synlighet.
-- [x] Bygge `admin/moderation.tsx` med kø, kategori og handlinger.
+- [x] Build `admin/events.tsx` with RSVP/capacity overview and actions.
+- [x] Build `admin/users.tsx` with role, profile quality, and visibility.
+- [x] Build `admin/moderation.tsx` with queue, category, and actions.
 
-### Fase 3 — Koble dashboard til undersider
+### Phase 3 - Connect dashboard to subpages
 
-- [x] Erstatte audit-lanes i hoved-dashboard med ekte navigasjon til admin-undersider.
-- [x] Legge til varselbadges (åpne saker, manglende profiler osv).
-- [x] Sørge for at quick actions går rett til riktig admin-lane.
+- [x] Replace audit lanes in the main dashboard with real navigation to admin subpages.
+- [x] Add alert badges for open cases and incomplete profiles.
+- [x] Ensure quick actions go directly to the correct admin lane.
 
-### Fase 4 — Innhold, status og kvalitet
+### Phase 4 - Content, state, and quality
 
-- [x] Fylle alle admin-sider med meningsfullt innhold for både demo og live.
-- [x] Tydelige tomme tilstander og feil-tilstander.
-- [x] Mikro-interaksjoner og haptics på viktige handlinger.
+- [x] Fill all admin pages with meaningful content for demo and live modes.
+- [x] Add clear empty states and error states.
+- [x] Add small interactions and haptics for important actions.
 
-### Fase 5 — Validering
+### Phase 5 - Validation
 
-- [x] Kjøre runChecks og fikse alle feil.
-- [x] Sjekke at navigasjon fra alle inngangsporter (profil, settings, groups, events) fortsatt fungerer.
+- [x] Run checks and fix all errors.
+- [x] Verify navigation from profile, settings, services, and events still works.
 
-## Resultat
+## Result
 
-- Admin-dashboardet er ikke lenger bare en oversikt, men et ekte kontrollsenter med egne arbeidsområder.
-- Hver admin-lane har sin egen tydelig side klar for å kobles til live data senere.
-- Appen er klar til neste steg: ekte admin-handlinger og live backend-integrasjon.
+- The admin dashboard is now a real control center, not only an overview.
+- Each admin lane has a clear page ready for live data and backend actions.
+- The app is ready for continued backend integration and production hardening.

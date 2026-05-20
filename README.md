@@ -51,7 +51,7 @@ docs/
 We are moving from:
 
 - Dating
-- Groups
+- legacy directory features
 - generic feed-first MVP
 
 To:

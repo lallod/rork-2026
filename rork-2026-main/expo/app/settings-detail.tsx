@@ -344,9 +344,9 @@ export default function SettingsDetailScreen() {
     }
   }
 
-  function renderOptionGroup(label: string, options: string[], value: string, onChange: (next: string) => void, toPreference?: (next: string) => Partial<LiveUserPreference>) {
+  function renderOptionSet(label: string, options: string[], value: string, onChange: (next: string) => void, toPreference?: (next: string) => Partial<LiveUserPreference>) {
     return (
-      <View style={styles.controlGroup}>
+      <View style={styles.controlSet}>
         <Text style={[styles.controlLabel, { color: colors.foreground }]}>{label}</Text>
         <View style={styles.optionRow}>
           {options.map((option) => {
@@ -390,21 +390,21 @@ export default function SettingsDetailScreen() {
 
   function renderEditableControls() {
     if (sectionKey === "language") {
-      return renderOptionGroup("App language", ["English", "Kurdish", "Norwegian", "Arabic"], language, setLanguage, (next) => ({ language: next }));
+      return renderOptionSet("App language", ["English", "Kurdish", "Norwegian", "Arabic"], language, setLanguage, (next) => ({ language: next }));
     }
     if (sectionKey === "location") {
-      return renderOptionGroup("Discovery city", ["Oslo, Norway", "Berlin, Germany", "Erbil, Kurdistan", "Stockholm, Sweden"], city, setCity, (next) => ({ city: next }));
+      return renderOptionSet("Discovery city", ["Oslo, Norway", "Berlin, Germany", "Erbil, Kurdistan", "Stockholm, Sweden"], city, setCity, (next) => ({ city: next }));
     }
     if (sectionKey === "safety") {
-      return renderOptionGroup("Full profile visibility", ["Everyone", "Premium Only", "Nobody"], visibility, setVisibility, (next) => ({ profileVisibility: visibilityToApi(next) }));
+      return renderOptionSet("Full profile visibility", ["Everyone", "Premium Only", "Nobody"], visibility, setVisibility, (next) => ({ profileVisibility: visibilityToApi(next) }));
     }
     if (sectionKey === "dating") {
       return (
         <View style={[styles.controlsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-          {renderOptionGroup("Age range", ["18-24", "24-34", "35-45", "45+"], ageRange, setAgeRange, (next) => ({ ageRange: next }))}
-          {renderOptionGroup("Distance", ["10 km", "25 km", "50 km", "Worldwide"], distance, setDistance, (next) => ({ distance: next }))}
-          {renderOptionGroup("Show me", ["Everyone", "Women", "Men", "Non-binary"], genderPreference, setGenderPreference, (next) => ({ genderPreference: next }))}
-          {renderOptionGroup("Intent", ["Any", "Serious", "Marriage", "Friendship", "Casual", "Open"], intent, setIntent, (next) => ({ intent: next }))}
+          {renderOptionSet("Age range", ["18-24", "24-34", "35-45", "45+"], ageRange, setAgeRange, (next) => ({ ageRange: next }))}
+          {renderOptionSet("Distance", ["10 km", "25 km", "50 km", "Worldwide"], distance, setDistance, (next) => ({ distance: next }))}
+          {renderOptionSet("Show me", ["Everyone", "Women", "Men", "Non-binary"], genderPreference, setGenderPreference, (next) => ({ genderPreference: next }))}
+          {renderOptionSet("Intent", ["Any", "Serious", "Marriage", "Friendship", "Casual", "Open"], intent, setIntent, (next) => ({ intent: next }))}
         </View>
       );
     }
@@ -481,7 +481,7 @@ const styles = StyleSheet.create({
   actionButton: { marginTop: 14, borderRadius: 16, paddingVertical: 12, alignItems: "center" },
   actionText: { fontSize: 14, fontWeight: "800" as const },
   controlsCard: { borderRadius: 18, borderWidth: 1, padding: 16, gap: 14 },
-  controlGroup: { gap: 9 },
+  controlSet: { gap: 9 },
   controlLabel: { fontSize: 14, fontWeight: "900" as const },
   optionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   optionPill: { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 },
