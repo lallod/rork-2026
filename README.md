@@ -84,7 +84,7 @@ In a second terminal:
 pnpm dev
 ```
 
-Run the Rork Expo web app:
+This starts the Rork/KurdLove Expo web app. You can also run it explicitly:
 
 ```bash
 pnpm rork:web
@@ -134,11 +134,17 @@ Run only a non-interactive mobile web smoke test:
 pnpm web:smoke
 ```
 
-Or run mobile only:
+Or run the separate Hevra mobile prototype only:
 
 ```bash
-cd apps/mobile
-pnpm dev
+pnpm mobile:dev
+```
+
+For native preview of the active Rork/KurdLove app:
+
+```bash
+pnpm android
+pnpm ios
 ```
 
 ## Local demo credentials

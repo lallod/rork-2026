@@ -31,10 +31,10 @@ In a second terminal:
 pnpm rork:web
 ```
 
-Mobile app:
+Separate Hevra mobile prototype:
 
 ```bash
-pnpm dev
+pnpm mobile:dev
 ```
 
 ## Required Environment Variables
@@ -122,4 +122,3 @@ This includes:
 - API smoke
 - mobile Expo Doctor
 - Rork Expo Doctor
-
