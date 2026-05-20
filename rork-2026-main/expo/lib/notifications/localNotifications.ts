@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { mockNotifications, type AppNotification } from "@/mocks/notifications";
 
-const LOCAL_NOTIFICATIONS_STORAGE_KEY = "hevra_local_notifications";
+const LOCAL_NOTIFICATIONS_STORAGE_KEY = "kurdlove_local_notifications";
 
 function isLocalNotification(value: unknown): value is AppNotification {
   if (!value || typeof value !== "object") {

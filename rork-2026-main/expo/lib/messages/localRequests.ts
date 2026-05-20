@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { mockMessageRequests, type MockMessageRequest } from "@/mocks/messageRequests";
 
-const LOCAL_MESSAGE_REQUESTS_STORAGE_KEY = "hevra_local_message_requests";
+const LOCAL_MESSAGE_REQUESTS_STORAGE_KEY = "kurdlove_local_message_requests";
 
 function isMockMessageRequest(value: unknown): value is MockMessageRequest {
   if (!value || typeof value !== "object") {

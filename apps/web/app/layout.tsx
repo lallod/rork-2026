@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "KurdConnect",
+  title: "KurdLove",
   description: "A Kurdish social network MVP for dating, social sharing, services, events, and community discovery."
 };
 

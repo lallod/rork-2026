@@ -85,20 +85,6 @@ export interface PostComment {
   createdAtLabel: string;
 }
 
-export interface DatingProfile extends UserProfile {
-  age: number;
-  matchIntent: "relationship" | "friendship" | "community";
-  distanceKm: number;
-}
-
-export interface MatchThread {
-  id: string;
-  withUser: UserProfile;
-  lastMessage: string;
-  lastSeenAt: string;
-  unreadCount: number;
-}
-
 export interface AuthUser {
   uid: string;
   email: string;

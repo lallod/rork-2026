@@ -40,7 +40,6 @@ function ThemedStack() {
         >
           <Stack.Screen name="auth" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="discover" options={{ headerShown: false }} />
           <Stack.Screen name="user-profile" options={{ headerShown: false }} />
           <Stack.Screen name="service-profile" options={{ headerShown: false }} />
           <Stack.Screen name="social-list" options={{ headerShown: false }} />

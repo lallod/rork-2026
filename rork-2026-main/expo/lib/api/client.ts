@@ -2,7 +2,7 @@ import Constants from "expo-constants";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const API_TIMEOUT_MS = 12_000;
-const AUTH_TOKEN_STORAGE_KEY = "hevra.authToken";
+const AUTH_TOKEN_STORAGE_KEY = "kurdlove.authToken";
 
 let inMemoryAuthToken: string | null = null;
 let inMemoryAccessRole: string | null = null;
@@ -68,7 +68,7 @@ export async function requestJson<T>(endpoint: string, options: ApiRequestOption
       headers.set("Authorization", `Bearer ${authToken}`);
     }
     if (previewRole === "admin" || previewRole === "super_admin") {
-      headers.set("X-Hevra-Preview-Role", previewRole);
+      headers.set("X-KurdLove-Preview-Role", previewRole);
     }
     new Headers(options.headers).forEach((value, key) => {
       headers.set(key, value);

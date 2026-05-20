@@ -54,7 +54,7 @@ function getNotificationDisplayName(item: LiveNotification) {
     return item.entityTitle;
   }
 
-  return item.title.split(" ")[0] || "Hevra";
+  return item.title.split(" ")[0] || "KurdLove";
 }
 
 function extractLeadingActorName(value: string) {

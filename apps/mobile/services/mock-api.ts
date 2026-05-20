@@ -1,4 +1,4 @@
-import { chatThreads, communityQuestions, datingProfiles, events, feedPosts, getAnswersForQuestionId, getCommentsForPostId, getPersonById, getPostById, homePayload, peopleCards, questionCategories, services } from "@/constants/mock-data";
+import { communityQuestions, events, feedPosts, getAnswersForQuestionId, getCommentsForPostId, getPersonById, getPostById, homePayload, peopleCards, questionCategories, services } from "@/constants/mock-data";
 import {
   createFeedPostInApi,
   createPostCommentInApi,
@@ -809,15 +809,4 @@ export async function fetchDemoInspector() {
       ]
     };
   }
-}
-
-// Legacy people/chat APIs kept temporarily while migration is in progress.
-export async function fetchDatingProfiles() {
-  await delay(120);
-  return datingProfiles;
-}
-
-export async function fetchThreads() {
-  await delay(120);
-  return chatThreads;
 }

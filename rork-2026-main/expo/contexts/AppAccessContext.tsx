@@ -4,7 +4,7 @@ import createContextHook from '@nkzw/create-context-hook';
 import { AppRole, DataSourceMode, ROLE_DEFINITIONS } from '@/constants/access-control';
 import { setApiAccessRole } from '@/lib/api/client';
 
-const ACCESS_STATE_STORAGE_KEY = 'hevra_access_state';
+const ACCESS_STATE_STORAGE_KEY = 'kurdlove_access_state';
 const CAN_PERSIST_PREVIEW_ACCESS = process.env.NODE_ENV !== 'production';
 const APP_ROLES: AppRole[] = ['member', 'editor', 'admin', 'super_admin'];
 const DATA_SOURCE_MODES: DataSourceMode[] = ['demo', 'live'];

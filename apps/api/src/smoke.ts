@@ -42,7 +42,7 @@ async function main() {
   let feedPostId: string | undefined;
   let messageId: string | undefined;
   let serviceId: string | undefined;
-  let legacyServiceId: string | undefined;
+  let authOwnedServiceId: string | undefined;
   let questionId: string | undefined;
   let createdEventId: string | undefined;
   let rsvpEventId: string | undefined;
@@ -59,7 +59,7 @@ async function main() {
 
     const login = await requestJson<{ token: string; user: { id: string } }>("/api/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email: "demo@hevra.app", password: "password123" }),
+      body: JSON.stringify({ email: "demo@kurdlove.app", password: "password123" }),
     });
     assert(login.token, "Login response is missing token");
     assert(login.user.id, "Login response is missing user id");
@@ -214,20 +214,20 @@ async function main() {
     });
     assert(serviceReview.review.authorId === login.user.id, "Service review trusted body userId over auth user");
 
-    const legacyService = await requestJson<{ data: { id: string; ownerId: string } }>("/api/services", {
+    const authOwnedService = await requestJson<{ data: { id: string; ownerId: string } }>("/api/services", {
       method: "POST",
       headers: authHeaders,
       body: JSON.stringify({
         userId: "u-body-spoof",
-        name: "Smoke test auth-owned legacy service",
+        name: "Smoke test auth-owned service",
         category: "wellness",
-        description: "Smoke test legacy service",
+        description: "Smoke test service",
         city: "Oslo"
       }),
     });
-    assert(legacyService.data.id, "Create legacy service response is missing id");
-    assert(legacyService.data.ownerId === login.user.id, "Legacy service creation trusted body userId over auth user");
-    legacyServiceId = legacyService.data.id;
+    assert(authOwnedService.data.id, "Create auth-owned service response is missing id");
+    assert(authOwnedService.data.ownerId === login.user.id, "Auth-owned service creation trusted body userId over auth user");
+    authOwnedServiceId = authOwnedService.data.id;
 
     const question = await requestJson<{ data: { id: string; authorId: string } }>("/api/questions", {
       method: "POST",
@@ -363,13 +363,13 @@ async function main() {
       postId: post.postId,
       feedPostId: feedPost.data.id,
       serviceId: service.provider.id,
-      legacyServiceId: legacyService.data.id,
+      authOwnedServiceId: authOwnedService.data.id,
       questionId: question.data.id,
       createdEventId: createdEvent.data.id,
       messageId: message.messageId,
     }, null, 2));
   } finally {
-    await cleanupSmokeArtifacts({ postId, feedPostId, messageId, serviceId, legacyServiceId, questionId, createdEventId, rsvpEventId, authUserId, previousFollow, previousConnection, previousEventRsvp, previousMembership, previousSettingsCity });
+    await cleanupSmokeArtifacts({ postId, feedPostId, messageId, serviceId, authOwnedServiceId, questionId, createdEventId, rsvpEventId, authUserId, previousFollow, previousConnection, previousEventRsvp, previousMembership, previousSettingsCity });
   }
 }
 
@@ -378,7 +378,7 @@ async function cleanupSmokeArtifacts({
   feedPostId,
   messageId,
   serviceId,
-  legacyServiceId,
+  authOwnedServiceId,
   questionId,
   createdEventId,
   rsvpEventId,
@@ -393,7 +393,7 @@ async function cleanupSmokeArtifacts({
   feedPostId?: string;
   messageId?: string;
   serviceId?: string;
-  legacyServiceId?: string;
+  authOwnedServiceId?: string;
   questionId?: string;
   createdEventId?: string;
   rsvpEventId?: string;
@@ -445,14 +445,14 @@ async function cleanupSmokeArtifacts({
     });
     await db.serviceReview.deleteMany({
       where: {
-        serviceId: { in: [serviceId, legacyServiceId].filter((id): id is string => Boolean(id)) }
+        serviceId: { in: [serviceId, authOwnedServiceId].filter((id): id is string => Boolean(id)) }
       }
     });
     await db.service.deleteMany({
       where: {
         OR: [
           serviceId ? { id: serviceId } : undefined,
-          legacyServiceId ? { id: legacyServiceId } : undefined,
+          authOwnedServiceId ? { id: authOwnedServiceId } : undefined,
           { name: { contains: "Smoke test" } }
         ].filter((item): item is NonNullable<typeof item> => Boolean(item))
       }
@@ -571,7 +571,7 @@ async function cleanupSmokeArtifacts({
     };
 
     store.feedPosts = store.feedPosts.filter((post) => post.id !== postId && !isTestText(post.caption));
-    store.services = store.services.filter((service) => service.id !== serviceId && service.id !== legacyServiceId && !isTestText(service.name) && !isTestText(service.description));
+    store.services = store.services.filter((service) => service.id !== serviceId && service.id !== authOwnedServiceId && !isTestText(service.name) && !isTestText(service.description));
     store.answers = store.answers.filter((answer) => answer.questionId !== questionId && !isTestText(answer.body));
     store.questions = store.questions.filter((question) => question.id !== questionId && !isTestText(question.title) && !isTestText(question.body));
     store.events = store.events.filter((event) => event.id !== createdEventId && !isTestText(event.title) && !isTestText(event.description));

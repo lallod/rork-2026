@@ -3,7 +3,7 @@ import path from "node:path";
 import { initialDemoStore, type DemoStore } from "./mock-data.js";
 
 const dataDirectory = path.resolve(process.cwd(), "data");
-const dataFilePath = path.join(dataDirectory, "hevra-demo-store.json");
+const dataFilePath = path.join(dataDirectory, "kurdlove-demo-store.json");
 
 let inMemoryStore: DemoStore | null = null;
 

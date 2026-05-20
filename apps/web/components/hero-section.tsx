@@ -4,7 +4,7 @@ export function HeroSection() {
   return (
     <section className="hero">
       <div className="hero-copy">
-        <p className="eyebrow">KurdConnect</p>
+        <p className="eyebrow">KurdLove</p>
         <h1>One place for Kurdish dating, culture, and community.</h1>
         <p className="lede">
           An MVP that blends swipe discovery, a visual social feed, services, events, and hashtag/location search for people across Kurdistan and the diaspora.
@@ -51,4 +51,3 @@ export function HeroSection() {
     </section>
   );
 }
-

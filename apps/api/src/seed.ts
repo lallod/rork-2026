@@ -45,7 +45,7 @@ function toNotificationType(type: string) {
 }
 
 function getSeedEmail(profileId: string) {
-  return profileId === "u1" ? "demo@hevra.app" : `${profileId}@demo.hevra.app`;
+  return profileId === "u1" ? "demo@kurdlove.app" : `${profileId}@demo.kurdlove.app`;
 }
 
 async function main() {

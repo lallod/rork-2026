@@ -2,14 +2,12 @@ import type {
   AppLanguage,
   CommunityAnswer,
   CommunityQuestion,
-  DatingProfile,
   EventItem,
   FeedPost,
   HomeFilter,
   HomePayload,
   HomeQuickAction,
   InterestTag,
-  MatchThread,
   PersonCard,
   PostComment,
   QuestionCategory,
@@ -446,21 +444,3 @@ export function getPostById(id: string) {
 export function getCommentsForPostId(postId: string) {
   return postComments.filter((item) => item.postId === postId);
 }
-
-// Legacy exports kept temporarily so older files continue to typecheck while the app is migrated.
-export const datingProfiles: DatingProfile[] = peopleCards.map((item, index) => ({
-  ...item.profile,
-  age: item.profile.age ?? 28,
-  matchIntent: index === 0 ? "community" : "friendship",
-  distanceKm: index === 2 ? 2 : 12
-}));
-
-export const chatThreads: MatchThread[] = [
-  {
-    id: "m1",
-    withUser: peopleCards[0].profile,
-    lastMessage: "Let me know if you are coming to the networking night.",
-    lastSeenAt: "2m ago",
-    unreadCount: 2
-  }
-];

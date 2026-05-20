@@ -106,7 +106,7 @@ function sharedRoleToDbRole(role?: string | null): "MEMBER" | "ORGANIZATION" | "
 }
 
 function getSeedEmail(profileId: string) {
-  return profileId === "u1" ? "demo@hevra.app" : `${profileId}@demo.hevra.app`;
+  return profileId === "u1" ? "demo@kurdlove.app" : `${profileId}@demo.kurdlove.app`;
 }
 
 function getPreviewAdminUser(req: Request, authUser?: AuthUser | null): AuthUser | null {
@@ -114,14 +114,14 @@ function getPreviewAdminUser(req: Request, authUser?: AuthUser | null): AuthUser
     return null;
   }
 
-  const previewRole = String(req.header("x-hevra-preview-role") ?? "").toLowerCase();
+  const previewRole = String(req.header("x-kurdlove-preview-role") ?? req.header("x-hevra-preview-role") ?? "").toLowerCase();
   if (previewRole !== "admin" && previewRole !== "super_admin") {
     return null;
   }
 
   return {
     userId: authUser?.userId ?? "preview-admin",
-    email: authUser?.email ?? "preview-admin@hevra.local",
+    email: authUser?.email ?? "preview-admin@kurdlove.local",
     role: "ADMIN"
   };
 }
@@ -856,7 +856,7 @@ function applyDemoPresetToStore(
     store.services.unshift({
       id: `preset-service-${Date.now()}`,
       ownerId: "u3",
-      name: "Hevra Family Support Desk",
+      name: "KurdLove Family Support Desk",
       category: "Translator",
       description: "Practical help with forms, translation, and local systems for new families in Copenhagen.",
       city: "Copenhagen",
@@ -1236,7 +1236,7 @@ apiRouter.get("/health", async (_req: Request, res: Response) => {
 
   res.json({
     status: "ok",
-    service: "hevra-api",
+    service: "kurdlove-api",
     timestamp: new Date().toISOString(),
     databaseConfigured: isDatabaseConfigured(),
     databaseReachable: Boolean(databaseReachable),
@@ -1365,7 +1365,7 @@ apiRouter.post("/auth/login", async (req: Request, res: Response) => {
     token: "demo-jwt-token",
     user: {
       id: "u1",
-      email: email || "demo@hevra.app",
+      email: email || "demo@kurdlove.app",
       displayName: "Roshna Amin",
       onboardingComplete: true
     }
