@@ -206,7 +206,7 @@ export default function SwipeScreen() {
     const actionLabel = direction === "up" ? "Super Like" : "Like";
     if (!isLiveMode) {
       setActionNotice(`${actionLabel} saved locally`);
-      if (direction === "right" && Math.random() > 0.5) {
+      if (direction === "right" && profile.compatibility >= 85) {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         setMatchedProfile(profile);
         setShowMatch(true);

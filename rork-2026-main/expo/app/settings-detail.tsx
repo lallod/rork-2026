@@ -405,9 +405,6 @@ export default function SettingsDetailScreen() {
           {renderOptionGroup("Distance", ["10 km", "25 km", "50 km", "Worldwide"], distance, setDistance, (next) => ({ distance: next }))}
           {renderOptionGroup("Show me", ["Everyone", "Women", "Men", "Non-binary"], genderPreference, setGenderPreference, (next) => ({ genderPreference: next }))}
           {renderOptionGroup("Intent", ["Any", "Serious", "Marriage", "Friendship", "Casual", "Open"], intent, setIntent, (next) => ({ intent: next }))}
-          <TouchableOpacity style={[styles.actionButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.push("/swipe-filters")}>
-            <Text style={[styles.actionText, { color: colors.primaryButtonText }]}>Open advanced filters</Text>
-          </TouchableOpacity>
         </View>
       );
     }
