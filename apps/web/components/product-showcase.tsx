@@ -73,7 +73,7 @@ export function ProductShowcase() {
       <section className="section-grid services-grid">
         <div>
           <p className="section-label">Services</p>
-          <h2>Service profiles replace group discovery.</h2>
+          <h2>Service profiles for trusted local providers.</h2>
           <p className="lede compact">
             Providers can show portfolios, services offered, price indication, reviews, and a message-first contact flow.
           </p>
