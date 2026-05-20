@@ -80,11 +80,11 @@ async function main() {
         settings: {
           upsert: {
             create: {
-              preferredLanguage: profile.languages[0] ?? "english",
+              preferredLanguage: profile.languages[0] ?? "English",
               secondaryLanguages: profile.languages.slice(1)
             },
             update: {
-              preferredLanguage: profile.languages[0] ?? "english",
+              preferredLanguage: profile.languages[0] ?? "English",
               secondaryLanguages: profile.languages.slice(1)
             }
           }
@@ -108,7 +108,7 @@ async function main() {
         },
         settings: {
           create: {
-            preferredLanguage: profile.languages[0] ?? "english",
+            preferredLanguage: profile.languages[0] ?? "English",
             secondaryLanguages: profile.languages.slice(1)
           }
         }

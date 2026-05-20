@@ -28,7 +28,7 @@ export default function SwipeFiltersScreen() {
   const [selectedAge, setSelectedAge] = useState("24-34");
   const [selectedDistance, setSelectedDistance] = useState("50 km");
   const [selectedGender, setSelectedGender] = useState("Everyone");
-  const [selectedIntent, setSelectedIntent] = useState("Serious");
+  const [selectedIntent, setSelectedIntent] = useState("Any");
   const [selectedRegion, setSelectedRegion] = useState("All");
   const [showVerifiedOnly, setShowVerifiedOnly] = useState(false);
   const [showOnlineOnly, setShowOnlineOnly] = useState(false);
@@ -62,7 +62,7 @@ export default function SwipeFiltersScreen() {
     setSelectedAge(AGE_RANGES.includes(preferences.ageRange) ? preferences.ageRange : "24-34");
     setSelectedDistance(DISTANCE_OPTIONS.includes(preferences.distance) ? preferences.distance : "50 km");
     setSelectedGender(GENDER_OPTIONS.includes(preferences.genderPreference ?? "Everyone") ? preferences.genderPreference ?? "Everyone" : "Everyone");
-    setSelectedIntent(INTENT_OPTIONS.includes(preferences.intent) ? preferences.intent : "Serious");
+    setSelectedIntent(INTENT_OPTIONS.includes(preferences.intent) ? preferences.intent : "Any");
     setSelectedRegion(REGIONS.includes(preferences.region ?? "All") ? preferences.region ?? "All" : "All");
     setShowVerifiedOnly(Boolean(preferences.verifiedOnly));
     setShowOnlineOnly(Boolean(preferences.onlineOnly));
@@ -92,7 +92,7 @@ export default function SwipeFiltersScreen() {
       language: previous?.language ?? "English",
       city: previous?.city ?? "Oslo, Norway",
       profileVisibility: previous?.profileVisibility ?? "everyone",
-      intent: previous?.intent ?? "Serious",
+      intent: previous?.intent ?? "Any",
       notifications: previous?.notifications ?? {},
       updatedAt: new Date().toISOString(),
       ...previous,
@@ -106,7 +106,7 @@ export default function SwipeFiltersScreen() {
     setSelectedAge("24-34");
     setSelectedDistance("50 km");
     setSelectedGender("Everyone");
-    setSelectedIntent("Serious");
+    setSelectedIntent("Any");
     setSelectedRegion("All");
     setShowVerifiedOnly(false);
     setShowOnlineOnly(false);

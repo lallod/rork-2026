@@ -202,7 +202,7 @@ export const initialUserPreferences: UserPreference[] = [
     ageRange: "24-34",
     distance: "50 km",
     genderPreference: "Everyone",
-    intent: "Serious",
+    intent: "Any",
     notifications: {
       Push: true,
       Email: false,

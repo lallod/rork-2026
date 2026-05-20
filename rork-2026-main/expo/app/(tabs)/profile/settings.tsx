@@ -200,7 +200,7 @@ export default function SettingsScreen() {
           ageRange: previous?.ageRange ?? preferenceSummary?.ageRange ?? "24-34",
           distance: previous?.distance ?? preferenceSummary?.distance ?? "50 km",
           genderPreference: previous?.genderPreference ?? preferenceSummary?.genderPreference ?? "Everyone",
-          intent: previous?.intent ?? preferenceSummary?.intent ?? "Serious",
+          intent: previous?.intent ?? preferenceSummary?.intent ?? "Any",
           region: previous?.region ?? preferenceSummary?.region,
           verifiedOnly: previous?.verifiedOnly ?? preferenceSummary?.verifiedOnly,
           onlineOnly: previous?.onlineOnly ?? preferenceSummary?.onlineOnly,
@@ -292,7 +292,7 @@ export default function SettingsScreen() {
       items: [
         { label: "Language", subtitle: preferenceSummary?.language ?? "English", icon: Languages, iconColor: "#8B7BAF", type: "navigate" as const },
         { label: "Location", subtitle: preferenceSummary?.city ?? currentUser.location ?? "Oslo, Norway", icon: MapPin, iconColor: colors.success, type: "navigate" as const },
-        { label: "Dating Preferences", subtitle: `${preferenceSummary?.ageRange ?? "24-34"}, ${preferenceSummary?.distance ?? "50 km"}, ${preferenceSummary?.genderPreference ?? "Everyone"}, ${preferenceSummary?.intent ?? "Serious"}`, icon: Heart, iconColor: colors.accent, type: "navigate" as const },
+        { label: "Dating Preferences", subtitle: `${preferenceSummary?.ageRange ?? "24-34"}, ${preferenceSummary?.distance ?? "50 km"}, ${preferenceSummary?.genderPreference ?? "Everyone"}, ${preferenceSummary?.intent ?? "Any"}`, icon: Heart, iconColor: colors.accent, type: "navigate" as const },
       ],
     },
     {

@@ -164,6 +164,24 @@ function normalizeProfileVisibility(value: unknown): ProfileVisibility {
   return "everyone";
 }
 
+function normalizeLanguage(value: unknown) {
+  const language = trimmedString(value);
+  if (!language) {
+    return "English";
+  }
+
+  const canonicalLanguages: Record<string, string> = {
+    english: "English",
+    kurdish: "Kurdish",
+    norwegian: "Norwegian",
+    arabic: "Arabic",
+    sorani: "Sorani",
+    kurmanji: "Kurmanji"
+  };
+
+  return canonicalLanguages[language.toLowerCase()] ?? language;
+}
+
 function normalizeNotifications(value: unknown): Record<string, boolean> {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return { ...defaultUserNotifications };
@@ -207,13 +225,13 @@ function dbSettingsToPreference(settings: {
   const notifications = normalizeNotifications(settings.notifications);
   return {
     userId: settings.userId,
-    language: settings.preferredLanguage ?? "English",
+    language: normalizeLanguage(settings.preferredLanguage),
     city: settings.city ?? "Oslo, Norway",
     profileVisibility: normalizeProfileVisibility(settings.profileVisibility),
     ageRange: settings.ageRange ?? "24-34",
     distance: settings.distance ?? "50 km",
     genderPreference: settings.genderPreference ?? "Everyone",
-    intent: settings.intent ?? "Serious",
+    intent: settings.intent ?? "Any",
     region: settings.region ?? "All",
     verifiedOnly: Boolean(settings.verifiedOnly),
     onlineOnly: Boolean(settings.onlineOnly),
@@ -365,8 +383,8 @@ function dbUserToSharedProfile(user: {
     profileVisibility?: string | null;
   } | null;
 }) {
-  const preferredLanguage = user.settings?.preferredLanguage ?? "english";
-  const secondaryLanguages = user.settings?.secondaryLanguages ?? [];
+  const preferredLanguage = normalizeLanguage(user.settings?.preferredLanguage);
+  const secondaryLanguages = (user.settings?.secondaryLanguages ?? []).map(normalizeLanguage);
 
   return {
     id: user.id,
@@ -1263,7 +1281,7 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
           },
           settings: {
             create: {
-              preferredLanguage: "english",
+              preferredLanguage: "English",
               secondaryLanguages: [],
               city: "Oslo, Norway",
               notifications: defaultUserNotifications,
@@ -1272,7 +1290,7 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
               ageRange: "24-34",
               distance: "50 km",
               genderPreference: "Everyone",
-              intent: "Serious",
+              intent: "Any",
               region: "All",
               verifiedOnly: false,
               onlineOnly: false,
@@ -2111,7 +2129,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       || seedSettingsBeforeCleanup.ageRange !== "24-34"
       || seedSettingsBeforeCleanup.distance !== "50 km"
       || seedSettingsBeforeCleanup.genderPreference !== "Everyone"
-      || seedSettingsBeforeCleanup.intent !== "Serious"
+      || seedSettingsBeforeCleanup.intent !== "Any"
       || seedSettingsBeforeCleanup.region !== "All"
       || seedSettingsBeforeCleanup.verifiedOnly !== false
       || seedSettingsBeforeCleanup.onlineOnly !== false
@@ -2416,7 +2434,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
           ageRange: "24-34",
           distance: "50 km",
           genderPreference: "Everyone",
-          intent: "Serious",
+          intent: "Any",
           region: "All",
           verifiedOnly: false,
           onlineOnly: false,
@@ -2435,7 +2453,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
           ageRange: "24-34",
           distance: "50 km",
           genderPreference: "Everyone",
-          intent: "Serious",
+          intent: "Any",
           region: "All",
           verifiedOnly: false,
           onlineOnly: false,
@@ -2669,7 +2687,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       ageRange: "24-34",
       distance: "50 km",
       genderPreference: "Everyone",
-      intent: "Serious",
+      intent: "Any",
       region: "All",
       verifiedOnly: false,
       onlineOnly: false,
@@ -3249,7 +3267,7 @@ function getOrCreateUserPreference(userId: string) {
       ageRange: "24-34",
       distance: "50 km",
       genderPreference: "Everyone",
-      intent: "Serious",
+      intent: "Any",
       region: "All",
       verifiedOnly: false,
       onlineOnly: false,
@@ -3298,7 +3316,7 @@ apiRouter.get("/settings/preferences", async (req: Request, res: Response) => {
           ageRange: "24-34",
           distance: "50 km",
           genderPreference: "Everyone",
-          intent: "Serious",
+          intent: "Any",
           region: "All",
           verifiedOnly: false,
           onlineOnly: false,
@@ -3387,7 +3405,7 @@ apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => 
           ageRange: typeof req.body?.ageRange === "string" ? req.body.ageRange : "24-34",
           distance: typeof req.body?.distance === "string" ? req.body.distance : "50 km",
           genderPreference: typeof req.body?.genderPreference === "string" ? req.body.genderPreference : "Everyone",
-          intent: typeof req.body?.intent === "string" ? req.body.intent : "Serious",
+          intent: typeof req.body?.intent === "string" ? req.body.intent : "Any",
           region: typeof req.body?.region === "string" ? req.body.region : "All",
           verifiedOnly: typeof req.body?.verifiedOnly === "boolean" ? req.body.verifiedOnly : false,
           onlineOnly: typeof req.body?.onlineOnly === "boolean" ? req.body.onlineOnly : false,
@@ -3442,7 +3460,7 @@ apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => 
         ageRange: "24-34",
         distance: "50 km",
         genderPreference: "Everyone",
-        intent: "Serious",
+        intent: "Any",
         region: "All",
         verifiedOnly: false,
         onlineOnly: false,
@@ -5530,7 +5548,7 @@ apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
             settings: action === "suspend" ? {
               upsert: {
                 create: {
-                  preferredLanguage: "english",
+                  preferredLanguage: "English",
                   secondaryLanguages: [],
                   profileVisibility: "none"
                 },

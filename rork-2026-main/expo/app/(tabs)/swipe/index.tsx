@@ -31,7 +31,7 @@ const DEFAULT_FILTERS: Pick<LiveUserPreference, "ageRange" | "distance" | "gende
   ageRange: "24-34",
   distance: "50 km",
   genderPreference: "Everyone",
-  intent: "Serious",
+  intent: "Any",
   region: "All",
   verifiedOnly: false,
   onlineOnly: false,

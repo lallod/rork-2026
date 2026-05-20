@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
-import { BadgeCheck, Crown, Grid3x3, Bookmark, Heart, Menu, Plus, ChevronDown, UserPlus, ShieldCheck, Settings, Calendar, ChevronRight, CircleAlert, MapPin, Search } from "lucide-react-native";
+import { BadgeCheck, Crown, Grid3x3, Bookmark, Heart, Menu, Plus, ChevronDown, UserPlus, ShieldCheck, Settings, Calendar, ChevronRight, CircleAlert, MapPin, Search, GraduationCap } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
@@ -160,6 +160,12 @@ export default function ProfileScreen() {
           <Text style={[styles.displayName, { color: colors.foreground }]}>{currentUser.name}</Text>
           <Text style={[styles.bioCategory, { color: colors.mutedForeground }]}>{currentUser.occupation}</Text>
           <Text style={[styles.bioText, { color: colors.textSecondary }]}>{currentUser.bio}</Text>
+          {currentUser.education ? (
+            <View style={styles.bioLocationRow}>
+              <GraduationCap size={13} color={colors.accent} />
+              <Text style={[styles.bioLocation, { color: colors.mutedForeground }]}>{currentUser.education}</Text>
+            </View>
+          ) : null}
           <View style={styles.bioLocationRow}>
             <MapPin size={13} color={colors.accent} />
             <Text style={[styles.bioLocation, { color: colors.mutedForeground }]}>{currentUser.location} - From {currentUser.region}</Text>
