@@ -127,6 +127,7 @@ export default function SettingsScreen() {
     : currentUser.premium
       ? "Premium Active"
       : "Free plan";
+  const verificationSubtitle = currentUser.verified ? "Fully verified" : "Verification needed";
 
   useEffect(() => {
     if (!preferencesQuery.data) {
@@ -278,7 +279,7 @@ export default function SettingsScreen() {
       title: "Account",
       items: [
         { label: "Subscription", subtitle: subscriptionSubtitle, icon: CreditCard, iconColor: colors.warning, type: "navigate" as const },
-        { label: "Verification", subtitle: "Fully verified", icon: Shield, iconColor: colors.info, type: "navigate" as const },
+        { label: "Verification", subtitle: verificationSubtitle, icon: Shield, iconColor: colors.info, type: "navigate" as const },
         { label: "Privacy & Safety", subtitle: "Manage blocking & visibility", icon: Lock, iconColor: colors.accent, type: "navigate" as const },
       ],
     },

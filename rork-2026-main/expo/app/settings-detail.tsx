@@ -9,6 +9,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { fetchLiveMembership, type LiveMembership } from "@/lib/api/membership";
+import { createLiveReport } from "@/lib/api/reports";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
@@ -199,6 +200,22 @@ export default function SettingsDetailScreen() {
   });
   const config = useMemo(() => {
     const baseConfig = detailContent[sectionKey] ?? detailContent.help;
+    if (sectionKey === "verification") {
+      return {
+        ...baseConfig,
+        sections: [
+          {
+            title: "Status",
+            body: currentUser.verified
+              ? "Your profile is verified. Verification status is used across dating, services, events, and admin review."
+              : "Your profile is not verified yet. Send a verification request so moderation can review your account.",
+            actionLabel: currentUser.verified ? undefined : "Request Verification",
+          },
+          baseConfig.sections[1],
+        ],
+      };
+    }
+
     if (sectionKey !== "subscription") {
       return baseConfig;
     }
@@ -219,7 +236,7 @@ export default function SettingsDetailScreen() {
         baseConfig.sections[1],
       ],
     };
-  }, [currentUser.premium, isLiveMode, membershipQuery.data, membershipQuery.isLoading, sectionKey]);
+  }, [currentUser.premium, currentUser.verified, isLiveMode, membershipQuery.data, membershipQuery.isLoading, sectionKey]);
   const Icon = config.icon;
 
   const preferencesMutation = useMutation({
@@ -234,6 +251,22 @@ export default function SettingsDetailScreen() {
     },
     onError: () => {
       setSaveNotice("Could not save setting to API");
+    },
+  });
+
+  const verificationMutation = useMutation({
+    mutationFn: () => createLiveReport({
+      entityType: "profile",
+      entityId: liveCurrentUserId,
+      reason: "Verification request",
+      reporterId: liveCurrentUserId,
+    }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.admin.moderation });
+      setSaveNotice("Verification request sent to moderation");
+    },
+    onError: () => {
+      setSaveNotice("Could not send verification request to API");
     },
   });
 
@@ -300,6 +333,14 @@ export default function SettingsDetailScreen() {
     }
     if (label === "Open Swipe Filters") {
       router.push("/swipe-filters");
+      return;
+    }
+    if (label === "Request Verification") {
+      if (isLiveMode) {
+        verificationMutation.mutate();
+      } else {
+        setSaveNotice("Verification request saved locally for preview");
+      }
     }
   }
 
@@ -417,7 +458,7 @@ export default function SettingsDetailScreen() {
             </View>
             <Text style={[styles.cardBody, { color: colors.mutedForeground }]}>{section.body}</Text>
             {section.actionLabel ? (
-              <TouchableOpacity style={[styles.actionButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => handleAction(section.actionLabel)}>
+              <TouchableOpacity testID={`settings-detail-action-${section.actionLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} style={[styles.actionButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => handleAction(section.actionLabel)}>
                 <Text style={[styles.actionText, { color: colors.primaryButtonText }]}>{section.actionLabel}</Text>
               </TouchableOpacity>
             ) : null}
