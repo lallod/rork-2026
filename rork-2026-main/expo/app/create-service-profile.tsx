@@ -327,7 +327,7 @@ export default function CreateServiceProfileScreen() {
       <View style={[styles.footer, { backgroundColor: colors.background, borderTopColor: colors.border }]}>
         <TouchableOpacity testID="create-service-submit" style={[styles.footerButton, { backgroundColor: isSaving || !canCreate ? colors.border : colors.primary }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving || !canCreate} accessibilityState={{ disabled: isSaving || !canCreate }}>
           <Sparkles size={17} color={isSaving || !canCreate ? colors.mutedForeground : colors.primaryButtonText} />
-          <Text style={[styles.footerButtonText, { color: isSaving || !canCreate ? colors.mutedForeground : colors.primaryButtonText }]}>{isSaving ? "Saving..." : "Create preview listing"}</Text>
+          <Text style={[styles.footerButtonText, { color: isSaving || !canCreate ? colors.mutedForeground : colors.primaryButtonText }]}>{isSaving ? "Saving..." : dataSourceMode === "live" ? "Create service profile" : "Create preview listing"}</Text>
           <ChevronRight size={17} color={isSaving || !canCreate ? colors.mutedForeground : colors.primaryButtonText} />
         </TouchableOpacity>
       </View>

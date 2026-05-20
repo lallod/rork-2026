@@ -116,7 +116,6 @@ export default function ServiceProfileScreen() {
     && providerId
     && !localMockProvider
     && !providerFromSource
-    && liveProvidersQuery.isError
   );
   const liveProviderQuery = useQuery({
     queryKey: queryKeys.services.provider(providerId ?? "unknown"),
