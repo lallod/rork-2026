@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
-import { createLivePostComment, fetchLivePostComments, LivePostComment } from "@/lib/api/social";
+import { createLivePostComment, fetchLivePostComments, likeLivePostComment, LivePostComment } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
@@ -74,21 +74,45 @@ function mapLiveComment(comment: LivePostComment, currentUser: ReturnType<typeof
   };
 }
 
-function CommentItem({ comment, isReply = false, onReply }: { comment: Comment; isReply?: boolean; onReply: (comment: Comment) => void }) {
+function CommentItem({ comment, postId, isReply = false, onReply }: { comment: Comment; postId: string; isReply?: boolean; onReply: (comment: Comment) => void }) {
   const { colors } = useTheme();
+  const { currentUser } = useAppData();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const { dataSourceMode } = useAppAccess();
+  const queryClient = useQueryClient();
   const [liked, setLiked] = useState(comment.liked);
   const [likeCount, setLikeCount] = useState(comment.likes);
   const [showReplies, setShowReplies] = useState(false);
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
-  const handleLike = useCallback(() => {
+  const handleLike = useCallback(async () => {
+    const previousLiked = liked;
+    const previousLikeCount = likeCount;
+    const nextLiked = !previousLiked;
+
     Animated.sequence([
       Animated.timing(scaleAnim, { toValue: 1.3, duration: 80, useNativeDriver: Platform.OS !== "web" }),
       Animated.timing(scaleAnim, { toValue: 1, duration: 80, useNativeDriver: Platform.OS !== "web" }),
     ]).start();
-    setLiked((prev) => !prev);
-    setLikeCount((prev) => (liked ? Math.max(0, prev - 1) : prev + 1));
-  }, [liked, scaleAnim]);
+    setLiked(nextLiked);
+    setLikeCount((prev) => (nextLiked ? prev + 1 : Math.max(0, prev - 1)));
+
+    if (dataSourceMode !== "live" || comment.id.startsWith("local-comment-")) {
+      return;
+    }
+
+    try {
+      const synced = await likeLivePostComment(postId, comment.id, liveCurrentUserId, nextLiked);
+      setLiked(synced.liked);
+      setLikeCount(synced.likes);
+      queryClient.setQueryData<LivePostComment[]>(queryKeys.feed.comments(postId), (previous = []) => previous.map((item) => (
+        item.id === comment.id ? { ...item, likes: synced.likes } : item
+      )));
+    } catch {
+      setLiked(previousLiked);
+      setLikeCount(previousLikeCount);
+    }
+  }, [comment.id, dataSourceMode, likeCount, liked, liveCurrentUserId, postId, queryClient, scaleAnim]);
 
   return (
     <View style={[styles.commentItem, isReply && styles.replyItem]}>
@@ -100,7 +124,7 @@ function CommentItem({ comment, isReply = false, onReply }: { comment: Comment; 
         </View>
         <View style={styles.commentActions}>
           <Text style={[styles.commentTime, { color: colors.mutedForeground }]}>{comment.timeAgo}</Text>
-          <TouchableOpacity onPress={handleLike} activeOpacity={0.6}>
+          <TouchableOpacity onPress={handleLike} activeOpacity={0.6} testID={`comment-like-${comment.id}`} accessibilityLabel={liked ? "Unlike comment" : "Like comment"}>
             <View style={styles.commentLikeRow}>
               <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
                 <Heart size={12} color={liked ? colors.primary : colors.mutedForeground} fill={liked ? colors.primary : "none"} />
@@ -120,7 +144,7 @@ function CommentItem({ comment, isReply = false, onReply }: { comment: Comment; 
                 <Text style={[styles.viewRepliesText, { color: colors.accent }]}>View {comment.replies.length} {comment.replies.length === 1 ? "reply" : "replies"}</Text>
               </TouchableOpacity>
             ) : (
-              comment.replies.map((reply) => <CommentItem key={reply.id} comment={reply} isReply onReply={onReply} />)
+              comment.replies.map((reply) => <CommentItem key={reply.id} comment={reply} postId={postId} isReply onReply={onReply} />)
             )}
           </View>
         )}
@@ -236,7 +260,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
           <FlatList
             data={visibleComments}
             keyExtractor={(item) => item.id}
-            renderItem={({ item }) => <CommentItem comment={item} onReply={handleReply} />}
+            renderItem={({ item }) => <CommentItem comment={item} postId={postId} onReply={handleReply} />}
             style={styles.commentsListWrap}
             contentContainerStyle={styles.commentsList}
             showsVerticalScrollIndicator={false}

@@ -4163,6 +4163,81 @@ apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
   });
 });
 
+apiRouter.post("/feed/:postId/comments/:commentId/like", async (req: Request, res: Response) => {
+  const liked = req.body?.liked;
+  if (typeof liked !== "boolean") {
+    return res.status(400).json({ message: "Comment like state is required" });
+  }
+
+  const authUser = getRequestUser(req);
+  const requestedUserId = trimmedString(req.body?.userId);
+  if (!authUser && !requestedUserId) {
+    return res.status(400).json({ message: "Comment like actor is required" });
+  }
+
+  const actorId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const [comment, actor] = await Promise.all([
+        db.postComment.findUnique({ where: { id: req.params.commentId }, select: { id: true, postId: true, likes: true } }),
+        db.user.findUnique({ where: { id: actorId }, select: { id: true } })
+      ]);
+
+      if (!comment || comment.postId !== req.params.postId) {
+        return res.status(404).json({ message: "Comment not found" });
+      }
+
+      if (!actor) {
+        return res.status(404).json({ message: "Comment like actor not found" });
+      }
+
+      const nextLikes = Math.max(0, comment.likes + (liked ? 1 : -1));
+      const updated = await db.postComment.update({
+        where: { id: comment.id },
+        data: { likes: nextLikes },
+        select: { id: true, likes: true }
+      });
+
+      return res.status(201).json({
+        data: {
+          commentId: updated.id,
+          liked,
+          likes: updated.likes,
+          actorId
+        }
+      });
+    } catch (error) {
+      console.warn("[database] Comment like failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not update comment like" });
+    }
+  }
+
+  const updatedComment = mutateDemoStore((store) => {
+    const comment = store.postComments.find((item) => item.id === req.params.commentId && item.postId === req.params.postId);
+    if (!comment) {
+      return null;
+    }
+
+    comment.likes = liked ? comment.likes + 1 : Math.max(0, comment.likes - 1);
+    return comment;
+  });
+
+  if (!updatedComment) {
+    return res.status(404).json({ message: "Comment not found" });
+  }
+
+  return res.status(201).json({
+    data: {
+      commentId: updatedComment.id,
+      liked,
+      likes: updatedComment.likes,
+      actorId
+    }
+  });
+});
+
 apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
   const liked = req.body?.liked;
   if (typeof liked !== "boolean") {

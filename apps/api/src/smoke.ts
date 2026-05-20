@@ -158,12 +158,22 @@ async function main() {
     assert(feedPost.data.authorId === login.user.id, "Feed post creation trusted body userId over auth user");
     feedPostId = feedPost.data.id;
 
-    const comment = await requestJson<{ data: { authorId: string } }>(`/api/feed/${feedPost.data.id}/comments`, {
+    const comment = await requestJson<{ data: { id: string; authorId: string } }>(`/api/feed/${feedPost.data.id}/comments`, {
       method: "POST",
       headers: authHeaders,
       body: JSON.stringify({ userId: "u-body-spoof", body: "Smoke test auth-owned comment" }),
     });
     assert(comment.data.authorId === login.user.id, "Feed comment trusted body userId over auth user");
+
+    const commentLike = await requestJson<{ data: { actorId: string; commentId: string; liked: boolean; likes: number } }>(`/api/feed/${feedPost.data.id}/comments/${comment.data.id}/like`, {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", liked: true }),
+    });
+    assert(commentLike.data.commentId === comment.data.id, "Comment like response comment id does not match");
+    assert(commentLike.data.actorId === login.user.id, "Feed comment like trusted body userId over auth user");
+    assert(commentLike.data.liked === true, "Feed comment like did not return liked state");
+    assert(commentLike.data.likes >= 1, "Feed comment like did not increment likes");
 
     const like = await requestJson<{ data: { actorId: string } }>(`/api/feed/${feedPost.data.id}/like`, {
       method: "POST",

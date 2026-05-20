@@ -131,6 +131,15 @@ interface LikePostResponse {
   };
 }
 
+interface LikePostCommentResponse {
+  data?: {
+    commentId: string;
+    liked: boolean;
+    likes: number;
+    actorId: string;
+  };
+}
+
 interface SaveEntityResponse {
   data?: {
     id: string;
@@ -256,6 +265,18 @@ export async function likeLivePost(postId: string, userId: string, liked = true)
   }
 
   return Boolean(response.data.liked);
+}
+
+export async function likeLivePostComment(postId: string, commentId: string, userId: string, liked = true): Promise<{ liked: boolean; likes: number }> {
+  const response = await apiClient.post<LikePostCommentResponse>(`/api/feed/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}/like`, { userId, liked });
+  if (!response.data?.commentId) {
+    throw new Error("Invalid like post comment payload");
+  }
+
+  return {
+    liked: Boolean(response.data.liked),
+    likes: response.data.likes,
+  };
 }
 
 export async function toggleLiveSavedItem(entityType: string, entityId: string, userId: string): Promise<boolean> {
