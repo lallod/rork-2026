@@ -170,20 +170,32 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setSelectedReaction(type);
     setShowReactions(false);
-    if (!liked) {
-      setLiked(true);
-      setLikeCount((prev) => prev + 1);
-      if (dataSourceMode === "live") {
-        try {
-          await likeLivePost(post.id, liveCurrentUserId, true);
-        } catch {
+    if (liked) return;
+
+    setLiked(true);
+    setLikeCount((prev) => prev + 1);
+
+    if (dataSourceMode === "live") {
+      try {
+        const syncedLiked = await likeLivePost(post.id, liveCurrentUserId, true);
+        queryClient.setQueryData<LiveFeedPost[]>(queryKeys.feed.live, (previous = []) => previous.map((item) => {
+          if (item.id !== post.id) return item;
+          const nextLikes = item.likes + (syncedLiked && !item.liked ? 1 : !syncedLiked && item.liked ? -1 : 0);
+          return { ...item, liked: syncedLiked, likes: Math.max(0, nextLikes) };
+        }));
+
+        if (!syncedLiked) {
           setLiked(false);
           setLikeCount((prev) => Math.max(0, prev - 1));
           setSelectedReaction(null);
         }
+      } catch {
+        setLiked(false);
+        setLikeCount((prev) => Math.max(0, prev - 1));
+        setSelectedReaction(null);
       }
     }
-  }, [dataSourceMode, liked, liveCurrentUserId, post.id]);
+  }, [dataSourceMode, liked, liveCurrentUserId, post.id, queryClient]);
 
   const handleSave = useCallback(async () => {
     const nextSaved = !saved;
@@ -347,7 +359,7 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
           <View style={[styles.reactionPopup, { backgroundColor: colors.card, borderColor: colors.cardBorder }, platformShadow({ color: "#000000", offsetY: 6, radius: 12, opacity: 0.25, elevation: 10 })]}>
             {CLEAN_REACTION_EMOJIS.map((r, idx) => (
               <Animated.View key={r.type} style={{ transform: [{ scale: reactionAnims[idx] }, { translateY: reactionAnims[idx].interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
-                <TouchableOpacity style={styles.reactionEmojiBtn} onPress={() => selectReaction(r.type)} activeOpacity={0.7}>
+                <TouchableOpacity style={styles.reactionEmojiBtn} onPress={() => selectReaction(r.type)} activeOpacity={0.7} testID={`post-reaction-${post.id}-${r.type}`}>
                   <Text style={styles.reactionEmojiLarge}>{r.emoji}</Text>
                 </TouchableOpacity>
               </Animated.View>
