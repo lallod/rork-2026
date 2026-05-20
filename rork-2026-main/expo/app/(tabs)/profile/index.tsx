@@ -15,7 +15,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { getProfileHealthReport } from "@/constants/profile-health";
 import { mockPosts } from "@/mocks/posts";
 import AppBrandBadge from "@/components/AppBrandBadge";
-import { fetchLiveSavedItems, LiveSavedItem } from "@/lib/api/social";
+import { fetchLiveFeedPosts, fetchLiveSavedItems, LiveSavedItem } from "@/lib/api/social";
 import { fetchLiveSocialProfiles } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
@@ -60,11 +60,33 @@ export default function ProfileScreen() {
     enabled: dataSourceMode === "live" && Boolean(liveCurrentUserId),
     staleTime: 30_000,
   });
+  const likedPostsQuery = useQuery({
+    queryKey: queryKeys.feed.live,
+    queryFn: () => fetchLiveFeedPosts(liveCurrentUserId),
+    enabled: dataSourceMode === "live" && Boolean(liveCurrentUserId),
+    staleTime: 30_000,
+  });
   const savedItems = dataSourceMode === "live" ? savedItemsQuery.data ?? [] : [];
   const localSocialProfiles = profiles.filter((profile) => !isSameLiveUserId(profile.id, currentUser.id));
   const followerCount = dataSourceMode === "live" ? followerProfilesQuery.data?.length ?? 0 : localSocialProfiles.length;
   const followingCount = dataSourceMode === "live" ? followingProfilesQuery.data?.length ?? 0 : Math.min(3, localSocialProfiles.length);
-  const likedPosts = mockPosts.filter((post) => post.liked);
+  const likedPosts = dataSourceMode === "live"
+    ? (likedPostsQuery.data ?? [])
+      .filter((post) => post.liked)
+      .map((post) => ({
+        id: post.id,
+        userName: post.author?.name ?? "Community member",
+        content: post.caption,
+        source: "live" as const,
+      }))
+    : mockPosts
+      .filter((post) => post.liked)
+      .map((post) => ({
+        id: post.id,
+        userName: post.userName,
+        content: post.content,
+        source: "mock" as const,
+      }));
   const allPhotos = [
     ...currentUser.photos,
     ...EXTRA_PROFILE_PHOTOS,
@@ -350,7 +372,10 @@ export default function ProfileScreen() {
                   testID={`profile-liked-post-${post.id}`}
                   style={[styles.savedRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
                   activeOpacity={0.78}
-                  onPress={() => router.push({ pathname: "/post-detail", params: { postId: post.id, source: "profile-liked" } })}
+                  onPress={() => router.push({
+                    pathname: "/post-detail",
+                    params: post.source === "mock" ? { postId: post.id, source: "profile-liked" } : { postId: post.id },
+                  })}
                 >
                   <View style={[styles.savedIcon, { backgroundColor: colors.accent + "14" }]}>
                     <Heart size={17} color={colors.accent} fill={colors.accent} />
@@ -366,7 +391,7 @@ export default function ProfileScreen() {
           ) : (
             <View style={styles.emptyTabState}>
               <Heart size={40} color={colors.mutedForeground} />
-              <Text style={[styles.emptyTabTitle, { color: colors.foreground }]}>Liked Posts</Text>
+              <Text style={[styles.emptyTabTitle, { color: colors.foreground }]}>{likedPostsQuery.isLoading ? "Loading liked posts" : "Liked Posts"}</Text>
               <Text style={[styles.emptyTabSub, { color: colors.mutedForeground }]}>Posts you like will appear here</Text>
             </View>
           )
