@@ -187,6 +187,7 @@ export default function ChatScreen() {
   }, [dataSourceMode, hasRecipient, liveCurrentUserId, liveMessagesQuery.data, localFallbackMessages, localMessagesQuery.data]);
   const showTypingIndicator = Boolean(profile) && messages.length > 0 && isTyping;
   const useCompactCallLayout = windowHeight < 380;
+  const useCompactComposerLayout = Platform.OS === "web" && windowHeight < 520;
 
   const startCall = useCallback((type: "voice" | "video") => {
     setIsMicMuted(false);
@@ -411,7 +412,7 @@ export default function ChatScreen() {
       }} />
 
       {showChatActions ? (
-        <View testID="chat-actions-menu" style={[styles.chatActionsMenu, { backgroundColor: colors.card, borderColor: colors.cardBorder }, platformShadow({ color: "#000000", offsetY: 6, radius: 12, opacity: 0.13, elevation: 8 })]}>
+        <View testID="chat-actions-menu" style={[styles.chatActionsMenu, useCompactComposerLayout && styles.chatActionsMenuCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder }, platformShadow({ color: "#000000", offsetY: 6, radius: 12, opacity: 0.13, elevation: 8 })]}>
           <TouchableOpacity testID="chat-action-view-profile" style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
             setShowChatActions(false);
             if (resolvedUserId) {
@@ -572,7 +573,7 @@ export default function ChatScreen() {
 
         {!inputText.trim() && messages.length > 0 && messages.length < 6 && <QuickReplySuggestions onSelect={(text: string) => setInputText(text)} />}
 
-        <View style={[styles.composerContainer, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
+        <View style={[styles.composerContainer, useCompactComposerLayout && styles.composerContainerCompact, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
           <View style={styles.composerRow}>
             <TouchableOpacity testID="chat-attach-image" style={[styles.composerIcon, isBlocked && styles.disabledControl]} activeOpacity={0.6} accessibilityLabel="Attach image" disabled={isBlocked} onPress={() => handleDraftAttachment("image")}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
             <TouchableOpacity testID="chat-insert-gift" style={[styles.composerIcon, isBlocked && styles.disabledControl]} activeOpacity={0.6} accessibilityLabel="Insert gift message" disabled={isBlocked} onPress={() => setInputText((text: string) => text || "I found something you might like.")}><Gift size={19} color={colors.warning} /></TouchableOpacity>
@@ -615,10 +616,11 @@ const styles = StyleSheet.create({
   headerStatus: { fontSize: 11, fontWeight: "500" as const },
   headerActions: { flexDirection: "row", gap: 4 },
   headerActionBtn: { width: 32, height: 32, borderRadius: 16, justifyContent: "center", alignItems: "center" },
-  chatActionsMenu: { position: "absolute", top: Platform.OS === "web" ? 58 : 92, right: 12, zIndex: 30, borderRadius: 18, borderWidth: 1, paddingVertical: 7, minWidth: 212 },
+  chatActionsMenu: { position: "absolute", top: Platform.OS === "web" ? 58 : 92, right: 12, zIndex: 35, elevation: 35, borderRadius: 18, borderWidth: 1, paddingVertical: 7, minWidth: 212 },
+  chatActionsMenuCompact: { top: -18 },
   chatActionRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 11 },
   chatActionText: { fontSize: 13, fontWeight: "800" as const },
-  callOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 40, alignItems: "center", justifyContent: "center", padding: 24 },
+  callOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 45, elevation: 45, alignItems: "center", justifyContent: "center", padding: 24 },
   callOverlayCompact: { bottom: 86, paddingHorizontal: 16, paddingVertical: 10 },
   callAvatarRing: { width: 122, height: 122, borderRadius: 61, borderWidth: 3, padding: 4, marginBottom: 16 },
   callAvatarRingCompact: { display: "none" },
@@ -693,7 +695,8 @@ const styles = StyleSheet.create({
   quickReplyScroll: { paddingHorizontal: 12, gap: 6, paddingBottom: 4 },
   quickReplyChip: { borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
   quickReplyText: { fontSize: 12, fontWeight: "500" as const },
-  composerContainer: { paddingHorizontal: 12, paddingVertical: 8, marginBottom: 70, borderTopWidth: StyleSheet.hairlineWidth },
+  composerContainer: { position: "relative", zIndex: 25, elevation: 25, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 70, borderTopWidth: StyleSheet.hairlineWidth },
+  composerContainerCompact: { marginBottom: 140, transform: [{ translateY: -70 }] },
   composerRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
   composerIcon: { width: 38, height: 38, justifyContent: "center", alignItems: "center" },
   inputWrapper: { flex: 1, flexDirection: "row", alignItems: "flex-end", borderRadius: 24, paddingHorizontal: 16, paddingVertical: 10, gap: 8, minHeight: 44 },
