@@ -752,6 +752,8 @@ export default function UserProfileScreen() {
               <DatingActionButton
                 onPress={() => handleDatingAction("pass")}
                 style={[datingStyles.passBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 })]}
+                testID="user-profile-swipe-pass"
+                accessibilityLabel="Pass profile"
               >
                 <X size={24} color={colors.nope} />
               </DatingActionButton>
@@ -786,6 +788,8 @@ export default function UserProfileScreen() {
               <DatingActionButton
                 onPress={() => handleDatingAction("pass")}
                 style={[datingStyles.passBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 })]}
+                testID="user-profile-swipe-pass"
+                accessibilityLabel="Pass profile"
               >
                 <X size={24} color={colors.nope} />
               </DatingActionButton>
