@@ -35,10 +35,12 @@ import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 import { platformShadow } from "@/lib/ui/shadows";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
 import { fetchLocalFollowIds, saveLocalFollowState } from "@/lib/social/localFollows";
+import { fetchLocalDatingActions, saveLocalDatingAction, type LocalDatingAction } from "@/lib/social/localDatingActions";
 
 const GRID_GAP = 2;
 const GRID_COLS = 3;
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
+const DAILY_DATING_LIMIT_MAX = { likes: 10, superlikes: 3 };
 
 type TabKey = "about" | "culture" | "dating" | "photos";
 
@@ -101,6 +103,11 @@ function getProfileBackFallback(entrySource: ProfileEntrySource) {
 
 function isNotFoundError(error: unknown) {
   return error instanceof Error && /not found|removed/i.test(error.message);
+}
+
+function isSameLocalDay(value: string, now = new Date()) {
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toDateString() === now.toDateString();
 }
 
 function DatingActionButton({
@@ -172,6 +179,7 @@ export default function UserProfileScreen() {
   const isLiveMode = dataSourceMode === "live";
   const liveProfileId = requestedUserId ? (requestedUserId === "me" ? liveCurrentUserId : toLiveUserId(requestedUserId)) : "";
   const preferencesQueryKey = queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode);
+  const localDatingActionsQueryKey = queryKeys.profiles.localDatingActions(liveCurrentUserId);
   const liveProfileQuery = useQuery({
     queryKey: queryKeys.profiles.detail(liveProfileId),
     queryFn: () => fetchLiveProfile(liveProfileId),
@@ -201,6 +209,12 @@ export default function UserProfileScreen() {
     enabled: !isLiveMode && Boolean(profile),
     refetchOnMount: "always",
   });
+  const localDatingActionsQuery = useQuery({
+    queryKey: localDatingActionsQueryKey,
+    queryFn: () => fetchLocalDatingActions(liveCurrentUserId),
+    enabled: !isLiveMode && canUseSwipeActions,
+    refetchOnMount: "always",
+  });
   const profileShareTarget = useMemo(
     () => profile ? getFirstShareTarget(currentUser, mockProfiles, [profile.id]) : null,
     [currentUser, mockProfiles, profile]
@@ -211,6 +225,13 @@ export default function UserProfileScreen() {
     queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
     enabled: Boolean(profile),
   });
+  const dailyDatingCounts = useMemo(() => {
+    const todayActions = (localDatingActionsQuery.data ?? []).filter((action) => isSameLocalDay(action.createdAt));
+    return {
+      likes: todayActions.filter((action) => action.action === "like").length,
+      superlikes: todayActions.filter((action) => action.action === "superlike").length,
+    };
+  }, [localDatingActionsQuery.data]);
 
   useEffect(() => {
     if (isFromSwipe) {
@@ -368,6 +389,14 @@ export default function UserProfileScreen() {
       setActionNotice(action === "like" ? "Unblock this user before liking" : "Unblock this user before sending a Super Like");
       return;
     }
+    if (!isLiveMode && action === "like" && dailyDatingCounts.likes >= DAILY_DATING_LIMIT_MAX.likes) {
+      setActionNotice("Daily like limit reached. Upgrade for more likes.");
+      return;
+    }
+    if (!isLiveMode && action === "superlike" && dailyDatingCounts.superlikes >= DAILY_DATING_LIMIT_MAX.superlikes) {
+      setActionNotice("Daily Super Like limit reached. Upgrade for more Super Likes.");
+      return;
+    }
     void Haptics.impactAsync(
       action === "like" ? Haptics.ImpactFeedbackStyle.Medium :
       action === "superlike" ? Haptics.ImpactFeedbackStyle.Heavy :
@@ -387,10 +416,20 @@ export default function UserProfileScreen() {
       }
     }
 
+    if (profile && !isLiveMode) {
+      try {
+        const nextActions = await saveLocalDatingAction(liveCurrentUserId, profile.id, action);
+        queryClient.setQueryData<LocalDatingAction[]>(localDatingActionsQueryKey, nextActions);
+      } catch {
+        setActionNotice("Could not save dating action locally");
+        return;
+      }
+    }
+
     setTimeout(() => {
       goBackOrReplace(profileBackFallback);
     }, 300);
-  }, [canUseSwipeActions, dataSourceMode, isBlocked, liveCurrentUserId, profile, profileBackFallback, syncProfileListPreference]);
+  }, [canUseSwipeActions, dailyDatingCounts.likes, dailyDatingCounts.superlikes, dataSourceMode, isBlocked, isLiveMode, liveCurrentUserId, localDatingActionsQueryKey, profile, profileBackFallback, queryClient, syncProfileListPreference]);
 
   const handleHideProfile = useCallback(() => {
     const nextHidden = !isHiddenFromProfile;

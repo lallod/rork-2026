@@ -27,7 +27,7 @@ import { clearLocalDatingActions, fetchLocalDatingActions, removeLocalDatingActi
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 const WEB_MIN_STAGE_HEIGHT = 680;
 
-const DAILY_LIMITS = { likes: { used: 7, max: 10 }, superlikes: { used: 1, max: 3 }, boosts: { used: 0, max: 1 } };
+const DAILY_LIMIT_MAX = { likes: 10, superlikes: 3 };
 const DEFAULT_FILTERS: Pick<LiveUserPreference, "ageRange" | "distance" | "genderPreference" | "intent" | "region" | "verifiedOnly" | "onlineOnly" | "withPhotosOnly" | "hiddenProfileIds" | "blockedProfileIds"> = {
   ageRange: "24-34",
   distance: "50 km",
@@ -124,6 +124,11 @@ function profileIdInList(profileIds: string[] | undefined, profileId: string) {
   return Boolean(profileIds?.some((id) => isSameLiveUserId(id, profileId)));
 }
 
+function isSameLocalDay(value: string, now = new Date()) {
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toDateString() === now.toDateString();
+}
+
 function filterProfiles(profiles: UserProfile[], preferences: Partial<LiveUserPreference>) {
   return profiles.filter((profile) => {
     if (profile.role && profile.role !== "member") return false;
@@ -198,6 +203,19 @@ export default function SwipeScreen() {
     () => new Set((localDatingActionsQuery.data ?? []).map((action) => toLiveUserId(action.profileId))),
     [localDatingActionsQuery.data],
   );
+  const dailyLimits = useMemo(() => {
+    const todayActions = (localDatingActionsQuery.data ?? []).filter((action) => isSameLocalDay(action.createdAt));
+    return {
+      likes: {
+        used: todayActions.filter((action) => action.action === "like").length,
+        max: DAILY_LIMIT_MAX.likes,
+      },
+      superlikes: {
+        used: todayActions.filter((action) => action.action === "superlike").length,
+        max: DAILY_LIMIT_MAX.superlikes,
+      },
+    };
+  }, [localDatingActionsQuery.data]);
 
   const hidePassedProfile = useCallback(async (profile: UserProfile) => {
     const passedProfileId = toLiveUserId(profile.id);
@@ -266,7 +284,8 @@ export default function SwipeScreen() {
       try {
         await hidePassedProfile(profile);
         if (!isLiveMode) {
-          await saveLocalDatingAction(liveCurrentUserId, profile.id, "pass");
+          const nextActions = await saveLocalDatingAction(liveCurrentUserId, profile.id, "pass");
+          queryClient.setQueryData<LocalDatingAction[]>(localDatingActionsQueryKey, nextActions);
         }
         setActionNotice(isLiveMode ? "Profile passed and hidden from dating" : "Profile passed");
       } catch {
@@ -284,7 +303,8 @@ export default function SwipeScreen() {
     if (!isLiveMode) {
       try {
         const actionType: LocalDatingActionType = direction === "up" ? "superlike" : "like";
-        await saveLocalDatingAction(liveCurrentUserId, profile.id, actionType);
+        const nextActions = await saveLocalDatingAction(liveCurrentUserId, profile.id, actionType);
+        queryClient.setQueryData<LocalDatingAction[]>(localDatingActionsQueryKey, nextActions);
         setActionNotice(`${actionLabel} saved locally`);
         if (direction === "right" && profile.compatibility >= 85) {
           void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -311,9 +331,18 @@ export default function SwipeScreen() {
       restoreFailedSwipe(profile, swipedIndex);
       setActionNotice(`Could not sync ${actionLabel.toLowerCase()}. Try again.`);
     }
-  }, [hidePassedProfile, isLiveMode, liveCurrentUserId, queryClient, removeLocalProfileAction, restoreFailedSwipe, unhidePassedProfile]);
+  }, [hidePassedProfile, isLiveMode, liveCurrentUserId, localDatingActionsQueryKey, queryClient, removeLocalProfileAction, restoreFailedSwipe, unhidePassedProfile]);
 
   const swipeCard = useCallback((direction: "left" | "right" | "up") => {
+    if (!isLiveMode && direction === "right" && dailyLimits.likes.used >= dailyLimits.likes.max) {
+      setActionNotice("Daily like limit reached. Upgrade for more likes.");
+      return;
+    }
+    if (!isLiveMode && direction === "up" && dailyLimits.superlikes.used >= dailyLimits.superlikes.max) {
+      setActionNotice("Daily Super Like limit reached. Upgrade for more Super Likes.");
+      return;
+    }
+
     const exitDistance = stageWidth * 1.5;
     const toValue = direction === "left" ? { x: -exitDistance, y: 0 } : direction === "right" ? { x: exitDistance, y: 0 } : { x: 0, y: -exitDistance };
     const currentProfile = filteredProfiles[currentIndex];
@@ -327,7 +356,7 @@ export default function SwipeScreen() {
         void syncSwipeAction(currentProfile, direction, currentIndex);
       }
     });
-  }, [position, currentIndex, filteredProfiles, stageWidth, syncSwipeAction]);
+  }, [currentIndex, dailyLimits.likes.max, dailyLimits.likes.used, dailyLimits.superlikes.max, dailyLimits.superlikes.used, filteredProfiles, isLiveMode, position, stageWidth, syncSwipeAction]);
 
   const panResponder = useMemo(
     () => PanResponder.create({
@@ -419,8 +448,8 @@ export default function SwipeScreen() {
       <View style={styles.headerCenter}>
         <Text style={[styles.headerTitle, { color: colors.foreground }]}>Dating</Text>
         <View style={styles.limitsRow}>
-          <View style={styles.limitItem}><Heart size={13} color={colors.accent} /><Text style={[styles.limitText, { color: colors.mutedForeground }]}>{DAILY_LIMITS.likes.used}/{DAILY_LIMITS.likes.max}</Text></View>
-          <View style={styles.limitItem}><Star size={13} color={colors.gold} /><Text style={[styles.limitText, { color: colors.mutedForeground }]}>{DAILY_LIMITS.superlikes.used}/{DAILY_LIMITS.superlikes.max}</Text></View>
+          <View style={styles.limitItem}><Heart size={13} color={colors.accent} /><Text style={[styles.limitText, { color: colors.mutedForeground }]}>{dailyLimits.likes.used}/{dailyLimits.likes.max}</Text></View>
+          <View style={styles.limitItem}><Star size={13} color={colors.gold} /><Text style={[styles.limitText, { color: colors.mutedForeground }]}>{dailyLimits.superlikes.used}/{dailyLimits.superlikes.max}</Text></View>
         </View>
       </View>
       <View style={styles.headerRight}>
@@ -522,7 +551,7 @@ const styles = StyleSheet.create({
   premiumText: { fontSize: 11, fontWeight: "700" as const },
   filterButton: { width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center" },
   cardContainer: { flex: 1, alignItems: "center", paddingHorizontal: 8, paddingTop: 2 },
-  actionNotice: { alignSelf: "center", borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 8, zIndex: 20 },
+  actionNotice: { alignSelf: "center", borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 8, zIndex: 20, pointerEvents: "none" },
   actionNoticeText: { fontSize: 12, fontWeight: "900" as const },
   cardWrapper: { position: "absolute", width: "100%", alignItems: "center" },
   stamp: { position: "absolute", top: 50, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 3, borderRadius: 12, transform: [{ rotate: "-18deg" }] },
