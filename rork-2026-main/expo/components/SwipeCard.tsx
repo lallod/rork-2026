@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from "react";
-import { View, Text, StyleSheet, Dimensions, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, Platform, TouchableOpacity, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { MapPin, BadgeCheck, Crown, Sparkles, Briefcase, ChevronUp } from "lucide-react-native";
 import { router } from "expo-router";
@@ -8,11 +8,6 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile } from "@/mocks/users";
 import { LinearGradient } from "expo-linear-gradient";
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
-const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
-const CARD_WIDTH = MOBILE_STAGE_WIDTH - 20;
-const CARD_HEIGHT = SCREEN_HEIGHT * 0.74;
-
 interface SwipeCardProps {
   profile: UserProfile;
   isTop?: boolean;
@@ -20,8 +15,16 @@ interface SwipeCardProps {
 
 export default React.memo(function SwipeCard({ profile, isTop = false }: SwipeCardProps) {
   const { colors } = useTheme();
+  const { width, height } = useWindowDimensions();
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const photos = profile.photos.length > 0 ? profile.photos : [profile.avatar];
+  const stageWidth = Math.min(width, 430);
+  const cardWidth = stageWidth - 20;
+  const visibleWebCardHeight = Math.max(96, height - 136);
+  const roomyWebCardHeight = Math.max(260, Math.min(height * 0.58, 560));
+  const cardHeight = Platform.OS === "web"
+    ? Math.min(roomyWebCardHeight, visibleWebCardHeight)
+    : Math.min(height * 0.74, 620);
 
   const handlePhotoTap = useCallback((side: "left" | "right") => {
     if (side === "right" && activePhotoIdx < photos.length - 1) {
@@ -41,7 +44,7 @@ export default React.memo(function SwipeCard({ profile, isTop = false }: SwipeCa
 
   return (
     <View
-      style={[styles.card, { backgroundColor: colors.card }, !isTop && styles.cardBehind]}
+      style={[styles.card, { backgroundColor: colors.card, width: cardWidth, height: cardHeight }, !isTop && styles.cardBehind]}
       testID={`swipe-card-${profile.id}`}
       accessibilityElementsHidden={!isTop}
       importantForAccessibility={isTop ? "auto" : "no-hide-descendants"}
@@ -125,7 +128,7 @@ export default React.memo(function SwipeCard({ profile, isTop = false }: SwipeCa
 });
 
 const styles = StyleSheet.create({
-  card: { width: CARD_WIDTH, height: CARD_HEIGHT, borderRadius: 24, overflow: "hidden", position: "absolute", alignSelf: "center" },
+  card: { borderRadius: 24, overflow: "hidden", position: "absolute", alignSelf: "center" },
   cardBehind: { transform: [{ scale: 0.95 }], opacity: 0.7 },
   photo: { width: "100%", height: "100%" },
   photoNavZones: { position: "absolute", top: 0, left: 0, right: 0, height: "55%", flexDirection: "row", zIndex: 5 },

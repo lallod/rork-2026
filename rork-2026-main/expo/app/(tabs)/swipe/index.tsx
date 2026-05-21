@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import {
-  ActivityIndicator, View, Text, StyleSheet, TouchableOpacity, Animated, PanResponder, Dimensions, Platform,
+  ActivityIndicator, View, Text, StyleSheet, TouchableOpacity, Animated, PanResponder, Platform, useWindowDimensions,
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -24,10 +24,8 @@ import { platformShadow } from "@/lib/ui/shadows";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
 import { fetchLocalDatingActions, removeLocalDatingAction, saveLocalDatingAction, type LocalDatingAction, type LocalDatingActionType } from "@/lib/social/localDatingActions";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
-const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
-const SWIPE_THRESHOLD = MOBILE_STAGE_WIDTH * 0.25;
+const WEB_MIN_STAGE_HEIGHT = 680;
 
 const DAILY_LIMITS = { likes: { used: 7, max: 10 }, superlikes: { used: 1, max: 3 }, boosts: { used: 0, max: 1 } };
 const DEFAULT_FILTERS: Pick<LiveUserPreference, "ageRange" | "distance" | "genderPreference" | "intent" | "region" | "verifiedOnly" | "onlineOnly" | "withPhotosOnly" | "hiddenProfileIds" | "blockedProfileIds"> = {
@@ -170,6 +168,7 @@ export default function SwipeScreen() {
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const position = useRef(new Animated.ValueXY()).current;
   const insets = useSafeAreaInsets();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser, profiles: mockProfiles, isLoading: isAppDataLoading } = useAppData();
@@ -245,11 +244,13 @@ export default function SwipeScreen() {
     position.setValue({ x: 0, y: 0 });
   }, [activeFilters.ageRange, activeFilters.blockedProfileIds, activeFilters.distance, activeFilters.genderPreference, activeFilters.intent, activeFilters.onlineOnly, activeFilters.region, activeFilters.verifiedOnly, activeFilters.withPhotosOnly, position]);
 
-  const rotate = position.x.interpolate({ inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH], outputRange: ["-10deg", "0deg", "10deg"], extrapolate: "clamp" });
-  const likeOpacity = position.x.interpolate({ inputRange: [0, SCREEN_WIDTH * 0.15], outputRange: [0, 1], extrapolate: "clamp" });
-  const nopeOpacity = position.x.interpolate({ inputRange: [-SCREEN_WIDTH * 0.15, 0], outputRange: [1, 0], extrapolate: "clamp" });
-  const nextCardScale = position.x.interpolate({ inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH], outputRange: [1, 0.95, 1], extrapolate: "clamp" });
-  const nextCardOpacity = position.x.interpolate({ inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH], outputRange: [1, 0.7, 1], extrapolate: "clamp" });
+  const stageWidth = Math.min(windowWidth, 430);
+  const swipeThreshold = stageWidth * 0.25;
+  const rotate = position.x.interpolate({ inputRange: [-stageWidth, 0, stageWidth], outputRange: ["-10deg", "0deg", "10deg"], extrapolate: "clamp" });
+  const likeOpacity = position.x.interpolate({ inputRange: [0, stageWidth * 0.15], outputRange: [0, 1], extrapolate: "clamp" });
+  const nopeOpacity = position.x.interpolate({ inputRange: [-stageWidth * 0.15, 0], outputRange: [1, 0], extrapolate: "clamp" });
+  const nextCardScale = position.x.interpolate({ inputRange: [-stageWidth, 0, stageWidth], outputRange: [1, 0.95, 1], extrapolate: "clamp" });
+  const nextCardOpacity = position.x.interpolate({ inputRange: [-stageWidth, 0, stageWidth], outputRange: [1, 0.7, 1], extrapolate: "clamp" });
 
   const syncSwipeAction = useCallback(async (profile: UserProfile, direction: "left" | "right" | "up") => {
     if (direction === "left") {
@@ -296,7 +297,7 @@ export default function SwipeScreen() {
   }, [hidePassedProfile, isLiveMode, liveCurrentUserId, queryClient]);
 
   const swipeCard = useCallback((direction: "left" | "right" | "up") => {
-    const exitDistance = MOBILE_STAGE_WIDTH * 1.5;
+    const exitDistance = stageWidth * 1.5;
     const toValue = direction === "left" ? { x: -exitDistance, y: 0 } : direction === "right" ? { x: exitDistance, y: 0 } : { x: 0, y: -exitDistance };
     const currentProfile = filteredProfiles[currentIndex];
     Animated.spring(position, { toValue, useNativeDriver: USE_NATIVE_DRIVER, speed: 20, bounciness: 0 }).start(() => {
@@ -309,21 +310,22 @@ export default function SwipeScreen() {
         void syncSwipeAction(currentProfile, direction);
       }
     });
-  }, [position, currentIndex, filteredProfiles, syncSwipeAction]);
+  }, [position, currentIndex, filteredProfiles, stageWidth, syncSwipeAction]);
 
-  const panResponder = useRef(
-    PanResponder.create({
+  const panResponder = useMemo(
+    () => PanResponder.create({
       onStartShouldSetPanResponder: () => false,
       onMoveShouldSetPanResponder: (_, gs) => Math.abs(gs.dx) > 6 || Math.abs(gs.dy) > 6,
       onPanResponderMove: (_, gs) => { position.setValue({ x: gs.dx, y: gs.dy }); },
       onPanResponderRelease: (_, gs) => {
-        if (gs.dx > SWIPE_THRESHOLD) swipeCard("right");
-        else if (gs.dx < -SWIPE_THRESHOLD) swipeCard("left");
-        else if (gs.dy < -SWIPE_THRESHOLD) swipeCard("up");
+        if (gs.dx > swipeThreshold) swipeCard("right");
+        else if (gs.dx < -swipeThreshold) swipeCard("left");
+        else if (gs.dy < -swipeThreshold) swipeCard("up");
         else Animated.spring(position, { toValue: { x: 0, y: 0 }, useNativeDriver: USE_NATIVE_DRIVER, speed: 20, bounciness: 8 }).start();
       },
-    })
-  ).current;
+    }),
+    [position, swipeCard, swipeThreshold],
+  );
 
   const handleAction = useCallback((action: "nope" | "like" | "superlike" | "rewind" | "boost") => {
     if (action === "rewind") {
@@ -390,7 +392,7 @@ export default function SwipeScreen() {
   );
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+    <View style={[styles.screen, { backgroundColor: colors.background }, Platform.OS === "web" && { minHeight: Math.max(windowHeight, WEB_MIN_STAGE_HEIGHT) }]}>
       {Platform.OS === "web" ? (
         <View style={[styles.customHeader, { paddingTop: insets.top + 4, backgroundColor: colors.glass }]}>{headerContent}</View>
       ) : (
