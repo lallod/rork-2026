@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Animated, Modal, Platform } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Modal, Platform, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { Heart, MessageCircle, X } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -20,6 +20,7 @@ interface MatchOverlayProps {
 export default React.memo(function MatchOverlay({ visible, matchedUser, onClose, onMessage }: MatchOverlayProps) {
   const { colors } = useTheme();
   const { currentUser } = useAppData();
+  const { height } = useWindowDimensions();
   const heartScale = useRef(new Animated.Value(0)).current;
   const avatar1Anim = useRef(new Animated.Value(-100)).current;
   const avatar2Anim = useRef(new Animated.Value(100)).current;
@@ -65,48 +66,53 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
   const avatarRingBg = colors.isDark ? "rgba(26,26,34,0.3)" : "rgba(0,0,0,0.2)";
   const closeBtnBg = colors.isDark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.1)";
   const keepTextColor = colors.isDark ? "rgba(240,237,232,0.5)" : "rgba(255,255,255,0.5)";
+  const compactWeb = Platform.OS === "web" && height < 560;
+  const veryCompactWeb = Platform.OS === "web" && height < 420;
+  const avatarSize = veryCompactWeb ? 66 : compactWeb ? 84 : 110;
+  const avatarRadius = avatarSize / 2;
+  const heartSize = veryCompactWeb ? 38 : compactWeb ? 42 : 48;
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
+      <Animated.View style={[styles.overlay, compactWeb && styles.overlayCompact, { opacity: fadeAnim }]}>
         <LinearGradient colors={[overlayBg, overlayMid, overlayBg]} style={styles.gradient} />
 
-        <TouchableOpacity testID="match-overlay-close" style={[styles.closeBtn, { backgroundColor: closeBtnBg }]} onPress={onClose} activeOpacity={0.7}>
+        <TouchableOpacity testID="match-overlay-close" style={[styles.closeBtn, compactWeb && styles.closeBtnCompact, { backgroundColor: closeBtnBg }]} onPress={onClose} activeOpacity={0.7}>
           <X size={22} color="#FFFFFF" />
         </TouchableOpacity>
 
-        <View style={styles.content}>
-          <View style={styles.avatarsRow}>
+        <View style={[styles.content, compactWeb && styles.contentCompact]}>
+          <View style={[styles.avatarsRow, compactWeb && styles.avatarsRowCompact]}>
             <Animated.View style={[styles.avatarContainer, { transform: [{ translateX: avatar1Anim }] }]}>
-              <View style={[styles.avatarRing, { borderColor: colors.accent, backgroundColor: avatarRingBg }]}>
-                <Image source={{ uri: currentUser.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
+              <View style={[styles.avatarRing, compactWeb && styles.avatarRingCompact, { width: avatarSize, height: avatarSize, borderRadius: avatarRadius, borderColor: colors.accent, backgroundColor: avatarRingBg }]}>
+                <Image source={{ uri: currentUser.avatar }} style={[styles.avatar, { borderRadius: avatarRadius - 3, backgroundColor: colors.secondary }]} contentFit="cover" />
               </View>
               <Text style={styles.avatarName}>{currentUser.name.split(" ")[0]}</Text>
             </Animated.View>
 
-            <Animated.View style={[styles.heartCircle, { transform: [{ scale: heartScale }], backgroundColor: colors.accent }, platformShadow({ color: colors.accent, offsetY: 2, radius: 8, opacity: 0.3, elevation: 4 })]}>
-              <Heart size={24} color="#FFFFFF" fill="#FFFFFF" />
+            <Animated.View style={[styles.heartCircle, { width: heartSize, height: heartSize, borderRadius: heartSize / 2, transform: [{ scale: heartScale }], backgroundColor: colors.accent }, platformShadow({ color: colors.accent, offsetY: 2, radius: 8, opacity: 0.3, elevation: 4 })]}>
+              <Heart size={compactWeb ? 20 : 24} color="#FFFFFF" fill="#FFFFFF" />
             </Animated.View>
 
             <Animated.View style={[styles.avatarContainer, { transform: [{ translateX: avatar2Anim }] }]}>
-              <View style={[styles.avatarRing, { borderColor: colors.accent, backgroundColor: avatarRingBg }]}>
-                <Image source={{ uri: matchedUser.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
+              <View style={[styles.avatarRing, compactWeb && styles.avatarRingCompact, { width: avatarSize, height: avatarSize, borderRadius: avatarRadius, borderColor: colors.accent, backgroundColor: avatarRingBg }]}>
+                <Image source={{ uri: matchedUser.avatar }} style={[styles.avatar, { borderRadius: avatarRadius - 3, backgroundColor: colors.secondary }]} contentFit="cover" />
               </View>
               <Text style={styles.avatarName}>{matchedUser.name.split(" ")[0]}</Text>
             </Animated.View>
           </View>
 
-          <View style={styles.textSection}>
+          <View style={[styles.textSection, compactWeb && styles.textSectionCompact]}>
             <Animated.View style={[styles.accentGlow, { opacity: Animated.add(glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.04] }), glowPulse.interpolate({ inputRange: [0, 1], outputRange: [0, 0.03] })), backgroundColor: colors.accent }]} />
-            <Text style={styles.matchTitle}>It{"'s"} a Match!</Text>
-            <Text style={[styles.matchSubtitle, { color: subtitleColor }]}>You and {matchedUser.name.split(" ")[0]} liked each other</Text>
+            <Text style={[styles.matchTitle, compactWeb && styles.matchTitleCompact]}>It{"'s"} a Match!</Text>
+            <Text style={[styles.matchSubtitle, compactWeb && styles.matchSubtitleCompact, { color: subtitleColor }]}>You and {matchedUser.name.split(" ")[0]} liked each other</Text>
 
-            <TouchableOpacity testID="match-overlay-message" style={[styles.messageBtn, { backgroundColor: colors.primary }]} onPress={onMessage} activeOpacity={0.7}>
+            <TouchableOpacity testID="match-overlay-message" style={[styles.messageBtn, compactWeb && styles.messageBtnCompact, { backgroundColor: colors.primary }]} onPress={onMessage} activeOpacity={0.7}>
               <MessageCircle size={18} color={colors.primaryButtonText} />
               <Text style={[styles.messageBtnText, { color: colors.primaryButtonText }]}>Send a Message</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity testID="match-overlay-keep-swiping" style={styles.keepBtn} onPress={onClose} activeOpacity={0.7}>
+            <TouchableOpacity testID="match-overlay-keep-swiping" style={[styles.keepBtn, compactWeb && styles.keepBtnCompact]} onPress={onClose} activeOpacity={0.7}>
               <Text style={[styles.keepBtnText, { color: keepTextColor }]}>Keep Swiping</Text>
             </TouchableOpacity>
           </View>
@@ -118,21 +124,31 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
 
 const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: "center", alignItems: "center" },
+  overlayCompact: { justifyContent: "flex-start", paddingTop: 14, paddingBottom: 12 },
   gradient: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   closeBtn: { position: "absolute", top: 56, right: 20, width: 40, height: 40, borderRadius: 20, justifyContent: "center", alignItems: "center", zIndex: 10 },
+  closeBtnCompact: { top: 12, right: 14, width: 36, height: 36, borderRadius: 18 },
   content: { alignItems: "center", paddingHorizontal: 24 },
+  contentCompact: { paddingHorizontal: 18, paddingTop: 8 },
   avatarsRow: { flexDirection: "row", alignItems: "center", gap: 0, marginBottom: 32 },
+  avatarsRowCompact: { marginBottom: 12 },
   avatarContainer: { alignItems: "center" },
   avatarRing: { width: 110, height: 110, borderRadius: 55, borderWidth: 2.5, padding: 4 },
+  avatarRingCompact: { borderWidth: 2, padding: 3 },
   avatar: { width: "100%", height: "100%", borderRadius: 52 },
   avatarName: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" as const, marginTop: 8 },
   heartCircle: { width: 48, height: 48, borderRadius: 24, justifyContent: "center", alignItems: "center", marginHorizontal: -14, zIndex: 5 },
   textSection: { alignItems: "center", position: "relative" },
+  textSectionCompact: { width: "100%" },
   accentGlow: { position: "absolute", width: 200, height: 200, borderRadius: 100, top: -80 },
   matchTitle: { color: "#FFFFFF", fontSize: 32, fontWeight: "900" as const, letterSpacing: 0, marginBottom: 8 },
+  matchTitleCompact: { fontSize: 27, marginBottom: 5 },
   matchSubtitle: { fontSize: 15, marginBottom: 32, textAlign: "center" as const },
+  matchSubtitleCompact: { fontSize: 13, marginBottom: 18 },
   messageBtn: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 36, paddingVertical: 16, borderRadius: 26, minWidth: 220, justifyContent: "center", marginBottom: 14 },
+  messageBtnCompact: { paddingHorizontal: 24, paddingVertical: 12, minWidth: 208, marginBottom: 6 },
   messageBtnText: { fontSize: 16, fontWeight: "700" as const },
   keepBtn: { paddingHorizontal: 24, paddingVertical: 12 },
+  keepBtnCompact: { paddingVertical: 8 },
   keepBtnText: { fontSize: 14, fontWeight: "600" as const },
 });

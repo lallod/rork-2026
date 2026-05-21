@@ -233,6 +233,14 @@ export default function SwipeScreen() {
     queryClient.setQueryData<LocalDatingAction[]>(queryKeys.profiles.localDatingActions(liveCurrentUserId), nextActions);
   }, [liveCurrentUserId, queryClient]);
 
+  const restoreFailedSwipe = useCallback((profile: UserProfile, index: number) => {
+    setSwipeHistory((previous) => previous.filter((entry) => (
+      entry.index !== index || !isSameLiveUserId(entry.profile.id, profile.id)
+    )));
+    setCurrentIndex((previous) => Math.min(previous, index));
+    position.setValue({ x: 0, y: 0 });
+  }, [position]);
+
   const filteredProfiles = useMemo(
     () => filterProfiles(mockProfiles, activeFilters).filter((profile) => !localActedProfileIds.has(toLiveUserId(profile.id))),
     [activeFilters, localActedProfileIds, mockProfiles],
@@ -252,7 +260,7 @@ export default function SwipeScreen() {
   const nextCardScale = position.x.interpolate({ inputRange: [-stageWidth, 0, stageWidth], outputRange: [1, 0.95, 1], extrapolate: "clamp" });
   const nextCardOpacity = position.x.interpolate({ inputRange: [-stageWidth, 0, stageWidth], outputRange: [1, 0.7, 1], extrapolate: "clamp" });
 
-  const syncSwipeAction = useCallback(async (profile: UserProfile, direction: "left" | "right" | "up") => {
+  const syncSwipeAction = useCallback(async (profile: UserProfile, direction: "left" | "right" | "up", swipedIndex: number) => {
     if (direction === "left") {
       try {
         await hidePassedProfile(profile);
@@ -261,6 +269,11 @@ export default function SwipeScreen() {
         }
         setActionNotice(isLiveMode ? "Profile passed and hidden from dating" : "Profile passed");
       } catch {
+        restoreFailedSwipe(profile, swipedIndex);
+        void unhidePassedProfile(profile).catch(() => {});
+        if (!isLiveMode) {
+          void removeLocalProfileAction(profile).catch(() => {});
+        }
         setActionNotice("Could not save pass action. Try again.");
       }
       return;
@@ -278,6 +291,8 @@ export default function SwipeScreen() {
           setShowMatch(true);
         }
       } catch {
+        restoreFailedSwipe(profile, swipedIndex);
+        void removeLocalProfileAction(profile).catch(() => {});
         setActionNotice(`Could not save ${actionLabel.toLowerCase()} locally`);
       }
       return;
@@ -292,9 +307,10 @@ export default function SwipeScreen() {
       setShowMatch(true);
       setActionNotice(`${actionLabel} synced`);
     } catch {
+      restoreFailedSwipe(profile, swipedIndex);
       setActionNotice(`Could not sync ${actionLabel.toLowerCase()}. Try again.`);
     }
-  }, [hidePassedProfile, isLiveMode, liveCurrentUserId, queryClient]);
+  }, [hidePassedProfile, isLiveMode, liveCurrentUserId, queryClient, removeLocalProfileAction, restoreFailedSwipe, unhidePassedProfile]);
 
   const swipeCard = useCallback((direction: "left" | "right" | "up") => {
     const exitDistance = stageWidth * 1.5;
@@ -307,7 +323,7 @@ export default function SwipeScreen() {
       setCurrentIndex((prev) => prev + 1);
       position.setValue({ x: 0, y: 0 });
       if (currentProfile) {
-        void syncSwipeAction(currentProfile, direction);
+        void syncSwipeAction(currentProfile, direction, currentIndex);
       }
     });
   }, [position, currentIndex, filteredProfiles, stageWidth, syncSwipeAction]);

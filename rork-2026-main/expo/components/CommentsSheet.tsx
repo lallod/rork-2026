@@ -165,6 +165,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
   const [inputText, setInputText] = useState("");
   const [comments, setComments] = useState<Comment[]>(() => MOCK_COMMENTS);
   const [replyTo, setReplyTo] = useState<Comment | null>(null);
+  const [sendNotice, setSendNotice] = useState<string | null>(null);
   const commentsQuery = useQuery({
     queryKey: queryKeys.feed.comments(postId),
     queryFn: () => fetchLivePostComments(postId),
@@ -207,12 +208,14 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
   const handleSend = useCallback(async () => {
     if (!inputText.trim()) return;
     const trimmedInput = inputText.trim();
+    const previousReplyTo = replyTo;
     const replyMention = replyTo ? `@${replyTo.userName}` : "";
     const body = replyTo
       ? trimmedInput.toLowerCase().startsWith(replyMention.toLowerCase())
         ? trimmedInput
         : `${replyMention} ${trimmedInput}`
       : trimmedInput;
+    setSendNotice(null);
 
     if (usingLiveComments) {
       const optimisticComment: Comment = {
@@ -234,6 +237,9 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
         setComments((items) => items.filter((item) => item.id !== optimisticComment.id));
       } catch {
         setComments((items) => items.filter((item) => item.id !== optimisticComment.id));
+        setInputText(trimmedInput);
+        setReplyTo(previousReplyTo);
+        setSendNotice("Could not post comment. Your draft is still here.");
       }
       return;
     }
@@ -258,8 +264,9 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
       setReplyTo(null);
       onCommentAdded?.();
     } catch {
-      setInputText("");
-      setReplyTo(null);
+      setInputText(trimmedInput);
+      setReplyTo(previousReplyTo);
+      setSendNotice("Could not save comment locally. Your draft is still here.");
     }
   }, [createCommentMutation, currentUser.avatar, currentUser.id, currentUser.name, inputText, onCommentAdded, postId, queryClient, replyTo, usingLiveComments]);
 
@@ -305,6 +312,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
                 </TouchableOpacity>
               </View>
             )}
+            {sendNotice ? <Text style={[styles.sendNotice, { color: colors.destructive }]}>{sendNotice}</Text> : null}
             <View style={styles.inputRow}>
               <TextInput
                 testID="comment-input"
@@ -372,6 +380,7 @@ const styles = StyleSheet.create({
   inputSection: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, paddingTop: 10, paddingBottom: Platform.OS === "web" ? 12 : 30 },
   replyComposerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 4, paddingBottom: 8 },
   replyComposerText: { fontSize: 12, fontWeight: "700" as const },
+  sendNotice: { fontSize: 12, fontWeight: "800" as const, paddingHorizontal: 4, paddingBottom: 8 },
   inputRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
   textInput: { flex: 1, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 10, fontSize: 14, maxHeight: 80, borderWidth: StyleSheet.hairlineWidth },
   sendBtn: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
