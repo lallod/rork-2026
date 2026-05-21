@@ -31,10 +31,12 @@ export default function SocialListScreen() {
   const [followingIds, setFollowingIds] = useState<Set<string>>(() => new Set());
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const ownerProfile = useMemo(
-    () => requestedUserId ? [currentUser, ...profiles].find((profile) => isSameLiveUserId(profile.id, requestedUserId)) ?? currentUser : currentUser,
+    () => requestedUserId
+      ? [currentUser, ...profiles].find((profile) => isSameLiveUserId(profile.id, requestedUserId))
+      : currentUser,
     [currentUser, profiles, requestedUserId],
   );
-  const liveOwnerProfileId = toLiveUserId(ownerProfile.id);
+  const liveOwnerProfileId = ownerProfile ? toLiveUserId(ownerProfile.id) : "";
   const socialProfilesQuery = useQuery({
     queryKey: queryKeys.profiles.social(liveOwnerProfileId, mode),
     queryFn: () => fetchLiveSocialProfiles(liveOwnerProfileId, mode),
@@ -48,8 +50,10 @@ export default function SocialListScreen() {
     refetchOnMount: "always",
   });
   const fallbackProfiles = useMemo(
-    () => profiles.filter((profile) => !isSameLiveUserId(profile.id, ownerProfile.id)).slice(0, mode === "followers" ? 18 : 12),
-    [mode, ownerProfile.id, profiles]
+    () => ownerProfile
+      ? profiles.filter((profile) => !isSameLiveUserId(profile.id, ownerProfile.id)).slice(0, mode === "followers" ? 18 : 12)
+      : [],
+    [mode, ownerProfile, profiles]
   );
   const localFollowingProfiles = useMemo(
     () => profiles.filter((profile) => followingIds.has(profile.id)),
@@ -61,6 +65,7 @@ export default function SocialListScreen() {
       ? localFollowingProfiles
       : fallbackProfiles;
   const title = mode === "followers" ? "Followers" : "Following";
+  const ownerName = ownerProfile?.name ?? "Profile";
 
   useEffect(() => {
     if (dataSourceMode === "live" || !localFollowsQuery.data) {
@@ -112,6 +117,32 @@ export default function SocialListScreen() {
     }
   };
 
+  if (!ownerProfile) {
+    return (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <View style={[styles.header, { borderBottomColor: colors.border }]}>
+          <TouchableOpacity accessibilityLabel="Go back" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/profile")}>
+            <ArrowLeft size={20} color={colors.foreground} />
+          </TouchableOpacity>
+          <View style={styles.headerTextBlock}>
+            <Text style={[styles.title, { color: colors.foreground }]}>{title}</Text>
+            <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>Profile not found</Text>
+          </View>
+          <View style={styles.iconButtonPlaceholder} />
+        </View>
+        <View style={[styles.missingState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Profile not found</Text>
+          <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>This social list belongs to a profile that may have been removed.</Text>
+          <TouchableOpacity accessibilityLabel="Back to profile" style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/profile")}>
+            <Text style={[styles.missingButtonText, { color: colors.primaryButtonText }]}>Back to Profile</Text>
+          </TouchableOpacity>
+        </View>
+        <AppBottomNav active="profile" />
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
@@ -121,7 +152,7 @@ export default function SocialListScreen() {
         </TouchableOpacity>
         <View style={styles.headerTextBlock}>
           <Text style={[styles.title, { color: colors.foreground }]}>{title}</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{ownerProfile.name}</Text>
+          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{ownerName}</Text>
         </View>
         <TouchableOpacity accessibilityLabel="Search people" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/search", params: { query: "" } })}>
           <Search size={19} color={colors.primary} />
@@ -213,14 +244,18 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   iconButton: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   headerTextBlock: { flex: 1 },
+  iconButtonPlaceholder: { width: 40, height: 40 },
   title: { fontSize: 20, fontWeight: "900" as const },
   subtitle: { fontSize: 12, marginTop: 2 },
   content: { padding: 14, paddingBottom: 112, gap: 10 },
   noticeCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10 },
   noticeText: { fontSize: 12, fontWeight: "900" as const },
   emptyState: { borderWidth: 1, borderRadius: 18, padding: 16, gap: 5 },
+  missingState: { borderWidth: 1, borderRadius: 18, padding: 18, gap: 8, margin: 16 },
   emptyTitle: { fontSize: 14, fontWeight: "900" as const },
   emptyText: { fontSize: 12, lineHeight: 17 },
+  missingButton: { alignSelf: "flex-start", borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9, marginTop: 4 },
+  missingButtonText: { fontSize: 12, fontWeight: "900" as const },
   row: { borderWidth: 1, borderRadius: 18, padding: 11, flexDirection: "row", alignItems: "center", gap: 11 },
   avatar: { width: 50, height: 50, borderRadius: 25 },
   profileText: { flex: 1, minWidth: 0 },
