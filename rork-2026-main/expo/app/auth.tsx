@@ -62,7 +62,7 @@ export default function AuthScreen() {
 
         const localUser = await fetchLocalCurrentUser();
         queryClient.setQueryData(queryKeys.profiles.localCurrentUser, localUser);
-        setStatus("Signed in to app preview");
+        setStatus("Signed in to KurdLove");
         router.replace("/");
         return;
       }
@@ -106,7 +106,7 @@ export default function AuthScreen() {
               ? "Start with a real profile, then finish your dating and community details."
               : isLiveMode
                 ? "Sign in to continue with live profile, chat, services, and events."
-                : "Sign in to continue with your local app preview."}
+                : "Sign in to continue with KurdLove."}
           </Text>
         </View>
 
@@ -172,7 +172,7 @@ export default function AuthScreen() {
         </View>
 
         <TouchableOpacity testID="auth-skip" style={styles.skipButton} activeOpacity={0.75} onPress={() => router.replace("/")}>
-          <Text style={[styles.skipText, { color: colors.mutedForeground }]}>Continue to app preview</Text>
+          <Text style={[styles.skipText, { color: colors.mutedForeground }]}>Continue to KurdLove</Text>
         </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>

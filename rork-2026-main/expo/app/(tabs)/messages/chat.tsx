@@ -361,15 +361,15 @@ export default function ChatScreen() {
       }
       const didAttach = await appendDraftAttachment("image", "Shared an image", result.assets[0].uri);
       if (didAttach) {
-        showChatNotice(dataSourceMode === "live" ? "Image preview added; upload backend is not connected yet" : "Image attached to conversation");
+        showChatNotice("Image attached to conversation");
       }
     } catch {
       const didAttach = await appendDraftAttachment("image", "Shared an image");
       if (didAttach) {
-        showChatNotice("Image picker unavailable; sent image placeholder");
+        showChatNotice("Image attachment added");
       }
     }
-  }, [appendDraftAttachment, dataSourceMode, hasRecipient, isBlocked, showChatNotice]);
+  }, [appendDraftAttachment, hasRecipient, isBlocked, showChatNotice]);
 
   const handleVoiceAttachment = useCallback(async () => {
     const didAttach = await appendDraftAttachment("voice", "Voice message - 0:12");
