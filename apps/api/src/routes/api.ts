@@ -3613,21 +3613,23 @@ apiRouter.get("/profiles/discover", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const language = req.query.language;
   const city = req.query.city;
+  const cityFilter = typeof city === "string" && city.trim().length > 0 ? city.trim() : undefined;
+  const languageFilter = typeof language === "string" && language.trim().length > 0 ? language.trim() : undefined;
 
   const dbProfiles = await withDatabase(async (db) => {
     const users = await db.user.findMany({
       where: {
         role: { not: "ADMIN" },
         id: authUser ? { not: authUser.userId } : undefined,
-        profile: typeof city === "string" ? { city } : undefined
+        profile: cityFilter ? { city: { equals: cityFilter, mode: "insensitive" } } : undefined
       },
       include: { profile: true, settings: true },
       orderBy: { createdAt: "desc" }
     });
     return sortProfilesByRelevance(
       users.map(dbUserToSharedProfile),
-      typeof city === "string" ? city : undefined,
-      typeof language === "string" ? language : undefined
+      cityFilter,
+      languageFilter
     );
   });
 
@@ -3637,8 +3639,8 @@ apiRouter.get("/profiles/discover", async (req: Request, res: Response) => {
 
   const filtered = sortProfilesByRelevance(
     store.profiles.filter((profile) => profile.role !== "admin"),
-    typeof city === "string" ? city : undefined,
-    typeof language === "string" ? language : undefined
+    cityFilter,
+    languageFilter
   );
 
   return res.json({ data: filtered });
@@ -4358,13 +4360,15 @@ apiRouter.get("/questions", async (req: Request, res: Response) => {
   const store = getDemoStore();
   const city = req.query.city;
   const language = req.query.language;
+  const cityFilter = typeof city === "string" && city.trim().length > 0 ? city.trim() : undefined;
+  const languageFilter = typeof language === "string" && language.trim().length > 0 ? language.trim() : undefined;
 
   const dbQuestions = await withDatabase(async (db) => {
     const questions = await db.question.findMany({
       where: {
         status: "PUBLISHED",
-        city: typeof city === "string" ? city : undefined,
-        language: typeof language === "string" ? language : undefined
+        city: cityFilter ? { equals: cityFilter, mode: "insensitive" } : undefined,
+        language: languageFilter ? { equals: languageFilter, mode: "insensitive" } : undefined
       },
       include: {
         author: { include: { profile: true, settings: true } },
@@ -4385,8 +4389,8 @@ apiRouter.get("/questions", async (req: Request, res: Response) => {
 
   const filtered = sortQuestionsByRelevance(
     store.questions,
-    typeof city === "string" ? city : undefined,
-    typeof language === "string" ? language : undefined
+    cityFilter,
+    languageFilter
   ).map(enrichQuestion);
 
   return res.json({ data: filtered });
@@ -4613,11 +4617,12 @@ apiRouter.post("/questions/:id/answers", async (req: Request, res: Response) => 
 
 apiRouter.get("/services", async (req: Request, res: Response) => {
   const city = req.query.city;
+  const cityFilter = typeof city === "string" && city.trim().length > 0 ? city.trim() : undefined;
   const dbServices = await withDatabase(async (db) => {
     const services = await db.service.findMany({
       where: {
         status: "PUBLISHED",
-        city: typeof city === "string" ? city : undefined
+        city: cityFilter ? { equals: cityFilter, mode: "insensitive" } : undefined
       },
       include: { reviews: { where: { status: "PUBLISHED" }, select: { rating: true, status: true } } },
       orderBy: { createdAt: "desc" }
@@ -4630,7 +4635,7 @@ apiRouter.get("/services", async (req: Request, res: Response) => {
   }
 
   const store = getDemoStore();
-  const filtered = sortServicesByRelevance(store.services, typeof city === "string" ? city : undefined);
+  const filtered = sortServicesByRelevance(store.services, cityFilter);
   return res.json({ data: filtered, providers: filtered.map(toRorkServiceProvider) });
 });
 
@@ -5033,6 +5038,7 @@ apiRouter.post("/services", async (req: Request, res: Response) => {
 
 apiRouter.get("/events", async (req: Request, res: Response) => {
   const city = req.query.city;
+  const cityFilter = typeof city === "string" && city.trim().length > 0 ? city.trim() : undefined;
   const includeHidden = req.query.includeHidden === "true" || req.query.admin === "true";
   if (includeHidden && !requireAdminRequest(req, res)) {
     return;
@@ -5044,7 +5050,7 @@ apiRouter.get("/events", async (req: Request, res: Response) => {
     const events = await db.event.findMany({
       where: {
         status: includeHidden ? undefined : "PUBLISHED",
-        city: typeof city === "string" ? city : undefined
+        city: cityFilter ? { equals: cityFilter, mode: "insensitive" } : undefined
       },
       include: { _count: { select: { attendees: true } } },
       orderBy: { startsAt: "asc" }
@@ -5065,7 +5071,7 @@ apiRouter.get("/events", async (req: Request, res: Response) => {
   const store = getDemoStore();
   const filtered = sortEventsByRelevance(
     store.events.filter((event) => includeHidden || event.status === "published"),
-    typeof city === "string" ? city : undefined
+    cityFilter
   );
   return res.json({ data: filtered, events: filtered.map(toRorkEvent) });
 });

@@ -106,6 +106,18 @@ async function main() {
     const events = await requestJson<{ events: { id: string; title: string }[] }>("/api/events");
     assert(events.events.length > 0, "Events payload is empty");
 
+    const lowercaseCityQuestions = await requestJson<{ data: { id: string; title: string }[] }>("/api/questions?city=oslo&language=english");
+    assert(lowercaseCityQuestions.data.length > 0, "Questions city/language filters should be case-insensitive");
+
+    const lowercaseCityServices = await requestJson<{ data: { id: string; name: string }[] }>("/api/services?city=oslo");
+    assert(lowercaseCityServices.data.length > 0, "Services city filter should be case-insensitive");
+
+    const lowercaseCityEvents = await requestJson<{ data: { id: string; title: string }[] }>("/api/events?city=oslo");
+    assert(lowercaseCityEvents.data.length > 0, "Events city filter should be case-insensitive");
+
+    const lowercaseCityProfiles = await requestJson<{ data: { id: string; name: string }[] }>("/api/profiles/discover?city=oslo&language=english");
+    assert(lowercaseCityProfiles.data.length > 0, "Profile discovery city/language filters should be case-insensitive");
+
     const profileUpdate = await requestJson<{ user: { name: string } }>("/api/current-user", {
       method: "PATCH",
       headers: authHeaders,
