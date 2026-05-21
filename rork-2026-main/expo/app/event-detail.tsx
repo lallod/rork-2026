@@ -246,7 +246,14 @@ export default function EventDetailScreen() {
           <View style={styles.actionRow}>
             <TouchableOpacity testID="event-share" accessibilityLabel="Share event with match" style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }, !shareTarget && styles.disabledAction]} activeOpacity={0.75} disabled={!shareTarget} onPress={() => {
               if (!shareTarget) return;
-              openChat({ userId: shareTarget.id, userName: shareTarget.name, draftMessage: `Want to go to ${event.title} together?` });
+              openChat({
+                userId: shareTarget.id,
+                userName: shareTarget.name,
+                sharedEventId: event.id,
+                sharedEventName: event.title,
+                sharedEventImage: event.cover,
+                draftMessage: `Want to go to ${event.title} together?`,
+              });
             }}>
               <Share2 size={17} color={colors.primary} />
               <Text style={[styles.secondaryActionText, { color: colors.primary }]}>Share</Text>

@@ -5,7 +5,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
-import { Send, Mic, MicOff, ImagePlus, Smile, Phone, Video, VideoOff, MoreVertical, Shield, Languages, CheckCheck, Check, Sparkles, Gift, MapPin, PhoneOff, UserRound, Flag, Ban } from "lucide-react-native";
+import { Send, Mic, MicOff, ImagePlus, Smile, Phone, Video, VideoOff, MoreVertical, Shield, Languages, CheckCheck, Check, Sparkles, Gift, MapPin, PhoneOff, UserRound, Flag, Ban, ChevronRight, Calendar } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockChatMessages, ChatMessage } from "@/mocks/chatMessages";
 import { useAppData } from "@/contexts/AppDataContext";
@@ -85,33 +85,61 @@ function MatchBanner({ name, avatar }: { name: string; avatar: string }) {
   );
 }
 
-function SharedServiceBanner({ name, image }: { name: string; image?: string }) {
+function SharedContextBanner({
+  name,
+  image,
+  label,
+  meta,
+  icon: Icon,
+  testID,
+  onOpen,
+}: {
+  name: string;
+  image?: string;
+  label: string;
+  meta: string;
+  icon: typeof Sparkles;
+  testID: string;
+  onOpen?: () => void;
+}) {
   const { colors } = useTheme();
+  const Card = onOpen ? TouchableOpacity : View;
   return (
-    <View style={[styles.sharedServiceCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+    <Card
+      testID={testID}
+      accessibilityRole={onOpen ? "button" : undefined}
+      accessibilityLabel={onOpen ? `Open ${label.toLowerCase()} ${name}` : `${label} ${name}`}
+      activeOpacity={onOpen ? 0.75 : undefined}
+      onPress={onOpen}
+      style={[styles.sharedServiceCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
+    >
       {image ? <Image source={{ uri: image }} style={[styles.sharedServiceImage, { backgroundColor: colors.secondary }]} contentFit="cover" /> : null}
       <View style={styles.sharedServiceCopy}>
         <View style={styles.sharedServiceLabelRow}>
-          <Sparkles size={12} color={colors.accent} />
-          <Text style={[styles.sharedServiceLabel, { color: colors.accent }]}>Shared service</Text>
+          <Icon size={12} color={colors.accent} />
+          <Text style={[styles.sharedServiceLabel, { color: colors.accent }]}>{label}</Text>
         </View>
         <Text style={[styles.sharedServiceName, { color: colors.foreground }]} numberOfLines={1}>{name}</Text>
         <View style={styles.sharedServiceMeta}>
           <MapPin size={11} color={colors.mutedForeground} />
-          <Text style={[styles.sharedServiceMetaText, { color: colors.mutedForeground }]}>Send this idea to your match</Text>
+          <Text style={[styles.sharedServiceMetaText, { color: colors.mutedForeground }]}>{meta}</Text>
         </View>
       </View>
-    </View>
+      {onOpen ? <ChevronRight size={17} color={colors.mutedForeground} /> : null}
+    </Card>
   );
 }
 
 export default function ChatScreen() {
-  const params = useLocalSearchParams<{ userId?: string | string[]; userName?: string | string[]; sharedServiceId?: string | string[]; sharedServiceName?: string | string[]; sharedServiceImage?: string | string[]; draftMessage?: string | string[] }>();
+  const params = useLocalSearchParams<{ userId?: string | string[]; userName?: string | string[]; sharedServiceId?: string | string[]; sharedServiceName?: string | string[]; sharedServiceImage?: string | string[]; sharedEventId?: string | string[]; sharedEventName?: string | string[]; sharedEventImage?: string | string[]; draftMessage?: string | string[] }>();
   const { height: windowHeight } = useWindowDimensions();
   const initialDraft = firstParam(params.draftMessage);
   const sharedName = firstParam(params.sharedServiceName);
   const sharedId = firstParam(params.sharedServiceId);
   const sharedImage = firstParam(params.sharedServiceImage);
+  const sharedEventName = firstParam(params.sharedEventName);
+  const sharedEventId = firstParam(params.sharedEventId);
+  const sharedEventImage = firstParam(params.sharedEventImage);
   const resolvedUserId = firstParam(params.userId);
   const resolvedUserName = firstParam(params.userName);
   const [inputText, setInputText] = useState(initialDraft ?? "");
@@ -541,7 +569,28 @@ export default function ChatScreen() {
         </TouchableOpacity>
       </View>
 
-      {sharedName ? <SharedServiceBanner name={sharedName} image={sharedImage} /> : null}
+      {sharedName ? (
+        <SharedContextBanner
+          name={sharedName}
+          image={sharedImage}
+          label="Shared service"
+          meta="Tap to view service profile"
+          icon={Sparkles}
+          testID="chat-shared-service-open"
+          onOpen={sharedId ? () => router.push({ pathname: "/service-profile", params: { providerId: sharedId } }) : undefined}
+        />
+      ) : null}
+      {sharedEventName ? (
+        <SharedContextBanner
+          name={sharedEventName}
+          image={sharedEventImage}
+          label="Shared event"
+          meta="Tap to view event details"
+          icon={Calendar}
+          testID="chat-shared-event-open"
+          onOpen={sharedEventId ? () => router.push({ pathname: "/event-detail", params: { eventId: sharedEventId } }) : undefined}
+        />
+      ) : null}
       {chatNotice && (
         <View style={[styles.chatNotice, { backgroundColor: colors.primary }]}>
           <Text style={[styles.chatNoticeText, { color: colors.primaryButtonText }]}>{chatNotice}</Text>

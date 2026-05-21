@@ -106,7 +106,19 @@ export default function EditProfileScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{
         title: "Edit Profile", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
-        headerRight: () => (<TouchableOpacity style={[styles.saveBtn, { backgroundColor: canSave ? colors.primary : colors.border }]} onPress={handleSave} activeOpacity={0.7} testID="edit-profile-save" accessibilityLabel="Save profile" accessibilityState={{ disabled: !canSave }}><Text style={[styles.saveBtnText, { color: canSave ? colors.primaryButtonText : colors.mutedForeground }]}>Save</Text></TouchableOpacity>),
+        headerRight: () => (
+          <TouchableOpacity
+            style={[styles.saveBtn, { backgroundColor: canSave ? colors.primary : colors.border }]}
+            onPress={handleSave}
+            activeOpacity={0.7}
+            testID="edit-profile-save"
+            accessibilityLabel="Save profile"
+            accessibilityState={{ disabled: !canSave }}
+            disabled={!canSave}
+          >
+            <Text style={[styles.saveBtnText, { color: canSave ? colors.primaryButtonText : colors.mutedForeground }]}>Save</Text>
+          </TouchableOpacity>
+        ),
       }} />
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.brandRow}>
