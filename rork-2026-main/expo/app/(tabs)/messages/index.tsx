@@ -132,7 +132,7 @@ export default function MessagesScreen() {
           accessibilityLabel="Start a new chat"
           style={[styles.newChatButton, { backgroundColor: colors.secondary }]}
           activeOpacity={0.7}
-          onPress={() => router.push({ pathname: "/search", params: { query: "" } })}
+          onPress={() => router.push({ pathname: "/search", params: { filter: "accounts" } })}
         >
           <PenSquare size={17} color={colors.primary} />
         </TouchableOpacity>

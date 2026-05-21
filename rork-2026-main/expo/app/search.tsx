@@ -50,6 +50,11 @@ const FILTERS: { key: SearchFilter; label: string }[] = [
 
 const DEFAULT_SUGGESTED_TAGS = ["Kurdistan", "Newroz", "Stockholm", "KurdishLanguage", "Sorani", "Film", "Community", "Culture"];
 
+function parseSearchFilter(value?: string): SearchFilter {
+  const match = FILTERS.find((filter) => filter.key === value);
+  return match?.key ?? "top";
+}
+
 function normalize(value: string) {
   return value.replace(/^#/, "").trim().toLowerCase();
 }
@@ -132,23 +137,26 @@ function compactLocationLabel(value: string) {
 }
 
 export default function SearchScreen() {
-  const { query } = useLocalSearchParams<{ query?: string }>();
+  const { filter, query } = useLocalSearchParams<{ filter?: string | string[]; query?: string | string[] }>();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser } = useAppData();
   const usingLiveData = dataSourceMode === "live";
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const initialQuery = firstParam(query);
+  const initialFilter = parseSearchFilter(firstParam(filter));
   const [searchQuery, setSearchQuery] = useState(initialQuery ?? "");
-  const [activeFilter, setActiveFilter] = useState<SearchFilter>("top");
+  const [activeFilter, setActiveFilter] = useState<SearchFilter>(initialFilter);
   const effectiveActiveFilter: SearchFilter = searchQuery.trim().startsWith("#") ? "hashtags" : activeFilter;
 
   useEffect(() => {
     setSearchQuery(initialQuery ?? "");
     if (initialQuery?.trim().startsWith("#")) {
       setActiveFilter("hashtags");
+      return;
     }
-  }, [initialQuery]);
+    setActiveFilter(initialFilter);
+  }, [initialFilter, initialQuery]);
 
   useEffect(() => {
     if (searchQuery.trim().startsWith("#")) {

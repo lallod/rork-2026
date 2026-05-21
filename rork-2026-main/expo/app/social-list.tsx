@@ -169,7 +169,7 @@ export default function SocialListScreen() {
           <Text style={[styles.title, { color: colors.foreground }]}>{title}</Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{ownerName}</Text>
         </View>
-        <TouchableOpacity accessibilityLabel="Search people" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/search", params: { query: "" } })}>
+        <TouchableOpacity accessibilityLabel="Search people" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/search", params: { filter: "accounts" } })}>
           <Search size={19} color={colors.primary} />
         </TouchableOpacity>
       </View>

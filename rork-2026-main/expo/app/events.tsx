@@ -32,7 +32,7 @@ function HeaderContent() {
         <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>Meet people around real plans</Text>
       </View>
       <View style={styles.headerActions}>
-        <TouchableOpacity style={[styles.headerIconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} accessibilityLabel="Search events" onPress={() => router.push({ pathname: "/search", params: { query: "event" } })}>
+        <TouchableOpacity style={[styles.headerIconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} accessibilityLabel="Search events" onPress={() => router.push({ pathname: "/search", params: { filter: "events" } })}>
           <Search size={18} color={colors.primary} />
         </TouchableOpacity>
         <TouchableOpacity testID="events-create-event" style={[styles.headerIconButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} accessibilityLabel="Create event" onPress={() => router.push("/create-event")}>
