@@ -8,6 +8,8 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile } from "@/mocks/users";
 import { LinearGradient } from "expo-linear-gradient";
 
+const WEB_MIN_STAGE_HEIGHT = 680;
+
 interface SwipeCardProps {
   profile: UserProfile;
   isTop?: boolean;
@@ -20,8 +22,9 @@ export default React.memo(function SwipeCard({ profile, isTop = false }: SwipeCa
   const photos = profile.photos.length > 0 ? profile.photos : [profile.avatar];
   const stageWidth = Math.min(width, 430);
   const cardWidth = stageWidth - 20;
-  const visibleWebCardHeight = Math.max(96, height - 136);
-  const roomyWebCardHeight = Math.max(260, Math.min(height * 0.58, 560));
+  const effectiveWebHeight = Math.max(height, WEB_MIN_STAGE_HEIGHT);
+  const visibleWebCardHeight = Math.max(420, effectiveWebHeight - 136);
+  const roomyWebCardHeight = Math.max(360, Math.min(effectiveWebHeight * 0.58, 560));
   const cardHeight = Platform.OS === "web"
     ? Math.min(roomyWebCardHeight, visibleWebCardHeight)
     : Math.min(height * 0.74, 620);

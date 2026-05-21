@@ -367,6 +367,12 @@ export default function SwipeScreen() {
   const nextProfile = filteredProfiles[currentIndex + 1];
   const isLoadingProfiles = isLiveMode && (isAppDataLoading || preferencesQuery.isLoading);
   const hasProfiles = !isLoadingProfiles && currentIndex < filteredProfiles.length;
+  const webScreenStyle = Platform.OS === "web"
+    ? ({ maxHeight: windowHeight, overflowX: "hidden", overflowY: "auto" } as const)
+    : null;
+  const webContentStyle = Platform.OS === "web"
+    ? { minHeight: Math.max(windowHeight, WEB_MIN_STAGE_HEIGHT) }
+    : null;
 
   const headerContent = (
     <>
@@ -392,72 +398,75 @@ export default function SwipeScreen() {
   );
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.background }, Platform.OS === "web" && { minHeight: Math.max(windowHeight, WEB_MIN_STAGE_HEIGHT) }]}>
-      {Platform.OS === "web" ? (
-        <View style={[styles.customHeader, { paddingTop: insets.top + 4, backgroundColor: colors.glass }]}>{headerContent}</View>
-      ) : (
-        <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: insets.top + 4 }]}>{headerContent}</BlurView>
-      )}
-
-      <View style={styles.cardContainer}>
-        {actionNotice ? (
-          <View style={[styles.actionNotice, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
-            <Text style={[styles.actionNoticeText, { color: colors.primary }]}>{actionNotice}</Text>
-          </View>
-        ) : null}
-
-        {isLoadingProfiles ? (
-          <View style={styles.emptyState} testID="swipe-loading-state">
-            <ActivityIndicator color={colors.primary} />
-            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Finding profiles</Text>
-            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Applying your filters and loading nearby matches.</Text>
-          </View>
-        ) : !hasProfiles ? (
-          <View style={styles.emptyState}>
-            <View style={[styles.emptyIconWrap, { backgroundColor: colors.accent + "14" }]}><Heart size={36} color={colors.accent} /></View>
-            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No profiles match</Text>
-            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Try expanding your age, gender, intent, region, distance, or online filters</Text>
-            {swipeHistory.length > 0 ? (
-              <TouchableOpacity testID="swipe-empty-rewind" accessibilityLabel="Undo last swipe" style={[styles.emptyRewindButton, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => handleAction("rewind")}>
-                <RotateCcw size={16} color={colors.warning} />
-                <Text style={[styles.emptyRewindText, { color: colors.foreground }]}>Undo last swipe</Text>
-              </TouchableOpacity>
-            ) : null}
-            <TouchableOpacity testID="swipe-empty-adjust-filters" accessibilityLabel="Adjust swipe filters" style={[styles.adjustButton, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/swipe-filters")}>
-              <SlidersHorizontal size={16} color={colors.primaryButtonText} /><Text style={[styles.adjustButtonText, { color: colors.primaryButtonText }]}>Adjust Filters</Text>
-            </TouchableOpacity>
-          </View>
+    <View style={[styles.screen, { backgroundColor: colors.background }, webScreenStyle]}>
+      <View style={[styles.contentShell, webContentStyle]}>
+        {Platform.OS === "web" ? (
+          <View style={[styles.customHeader, { paddingTop: insets.top + 4, backgroundColor: colors.glass }]}>{headerContent}</View>
         ) : (
-          <>
-            {nextProfile && <Animated.View style={[styles.cardWrapper, { transform: [{ scale: nextCardScale }], opacity: nextCardOpacity }]}><SwipeCard profile={nextProfile} /></Animated.View>}
-            {currentProfile && (
-              <Animated.View style={[styles.cardWrapper, { transform: [{ translateX: position.x }, { translateY: position.y }, { rotate }] }]} {...panResponder.panHandlers}>
-                <SwipeCard profile={currentProfile} isTop />
-                <Animated.View style={[styles.stamp, styles.stampLike, { opacity: likeOpacity, borderColor: colors.accent }]}><Text style={[styles.stampLikeText, { color: colors.accent }]}>LIKE</Text></Animated.View>
-                <Animated.View style={[styles.stamp, styles.stampNope, { opacity: nopeOpacity, borderColor: colors.nope }]}><Text style={[styles.stampNopeText, { color: colors.nope }]}>NOPE</Text></Animated.View>
-              </Animated.View>
-            )}
-          </>
+          <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: insets.top + 4 }]}>{headerContent}</BlurView>
+        )}
+
+        <View style={styles.cardContainer}>
+          {actionNotice ? (
+            <View style={[styles.actionNotice, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
+              <Text style={[styles.actionNoticeText, { color: colors.primary }]}>{actionNotice}</Text>
+            </View>
+          ) : null}
+
+          {isLoadingProfiles ? (
+            <View style={styles.emptyState} testID="swipe-loading-state">
+              <ActivityIndicator color={colors.primary} />
+              <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Finding profiles</Text>
+              <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Applying your filters and loading nearby matches.</Text>
+            </View>
+          ) : !hasProfiles ? (
+            <View style={styles.emptyState}>
+              <View style={[styles.emptyIconWrap, { backgroundColor: colors.accent + "14" }]}><Heart size={36} color={colors.accent} /></View>
+              <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No profiles match</Text>
+              <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Try expanding your age, gender, intent, region, distance, or online filters</Text>
+              {swipeHistory.length > 0 ? (
+                <TouchableOpacity testID="swipe-empty-rewind" accessibilityLabel="Undo last swipe" style={[styles.emptyRewindButton, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => handleAction("rewind")}>
+                  <RotateCcw size={16} color={colors.warning} />
+                  <Text style={[styles.emptyRewindText, { color: colors.foreground }]}>Undo last swipe</Text>
+                </TouchableOpacity>
+              ) : null}
+              <TouchableOpacity testID="swipe-empty-adjust-filters" accessibilityLabel="Adjust swipe filters" style={[styles.adjustButton, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/swipe-filters")}>
+                <SlidersHorizontal size={16} color={colors.primaryButtonText} /><Text style={[styles.adjustButtonText, { color: colors.primaryButtonText }]}>Adjust Filters</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <>
+              {nextProfile && <Animated.View style={[styles.cardWrapper, { transform: [{ scale: nextCardScale }], opacity: nextCardOpacity }]}><SwipeCard profile={nextProfile} /></Animated.View>}
+              {currentProfile && (
+                <Animated.View style={[styles.cardWrapper, { transform: [{ translateX: position.x }, { translateY: position.y }, { rotate }] }]} {...panResponder.panHandlers}>
+                  <SwipeCard profile={currentProfile} isTop />
+                  <Animated.View style={[styles.stamp, styles.stampLike, { opacity: likeOpacity, borderColor: colors.accent }]}><Text style={[styles.stampLikeText, { color: colors.accent }]}>LIKE</Text></Animated.View>
+                  <Animated.View style={[styles.stamp, styles.stampNope, { opacity: nopeOpacity, borderColor: colors.nope }]}><Text style={[styles.stampNopeText, { color: colors.nope }]}>NOPE</Text></Animated.View>
+                </Animated.View>
+              )}
+            </>
+          )}
+        </View>
+
+        <MatchOverlay visible={showMatch} matchedUser={matchedProfile} onClose={() => setShowMatch(false)} onMessage={() => { setShowMatch(false); if (matchedProfile) openChat({ userId: matchedProfile.id, userName: matchedProfile.name }); }} />
+
+        {hasProfiles && (
+          <View style={[styles.actionBar, { paddingBottom: insets.bottom + 10 }]} testID="swipe-action-bar">
+            <AnimatedActionButton testID="swipe-action-rewind" onPress={() => handleAction("rewind")} style={[styles.actionRewindStyle, { backgroundColor: colors.card, opacity: swipeHistory.length > 0 ? 1 : 0.45 }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]}><RotateCcw size={20} color={colors.warning} /></AnimatedActionButton>
+            <AnimatedActionButton testID="swipe-action-nope" onPress={() => handleAction("nope")} style={[styles.actionNopeStyle, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><X size={26} color={colors.nope} /></AnimatedActionButton>
+            <AnimatedActionButton testID="swipe-action-superlike" onPress={() => handleAction("superlike")} style={[styles.actionSuperlikeStyle, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Star size={24} color={colors.gold} /></AnimatedActionButton>
+            <AnimatedActionButton testID="swipe-action-like" onPress={() => handleAction("like")} style={[styles.actionLikeStyle, { backgroundColor: colors.primary }, platformShadow({ color: colors.primary, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Heart size={26} color="#FFFFFF" fill="#FFFFFF" /></AnimatedActionButton>
+            <AnimatedActionButton testID="swipe-action-boost" onPress={() => handleAction("boost")} style={[styles.actionBoostStyle, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]}><Zap size={20} color={colors.accent} /></AnimatedActionButton>
+          </View>
         )}
       </View>
-
-      <MatchOverlay visible={showMatch} matchedUser={matchedProfile} onClose={() => setShowMatch(false)} onMessage={() => { setShowMatch(false); if (matchedProfile) openChat({ userId: matchedProfile.id, userName: matchedProfile.name }); }} />
-
-      {hasProfiles && (
-        <View style={[styles.actionBar, { paddingBottom: insets.bottom + 10 }]} testID="swipe-action-bar">
-          <AnimatedActionButton testID="swipe-action-rewind" onPress={() => handleAction("rewind")} style={[styles.actionRewindStyle, { backgroundColor: colors.card, opacity: swipeHistory.length > 0 ? 1 : 0.45 }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]}><RotateCcw size={20} color={colors.warning} /></AnimatedActionButton>
-          <AnimatedActionButton testID="swipe-action-nope" onPress={() => handleAction("nope")} style={[styles.actionNopeStyle, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><X size={26} color={colors.nope} /></AnimatedActionButton>
-          <AnimatedActionButton testID="swipe-action-superlike" onPress={() => handleAction("superlike")} style={[styles.actionSuperlikeStyle, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Star size={24} color={colors.gold} /></AnimatedActionButton>
-          <AnimatedActionButton testID="swipe-action-like" onPress={() => handleAction("like")} style={[styles.actionLikeStyle, { backgroundColor: colors.primary }, platformShadow({ color: colors.primary, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Heart size={26} color="#FFFFFF" fill="#FFFFFF" /></AnimatedActionButton>
-          <AnimatedActionButton testID="swipe-action-boost" onPress={() => handleAction("boost")} style={[styles.actionBoostStyle, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]}><Zap size={20} color={colors.accent} /></AnimatedActionButton>
-        </View>
-      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  contentShell: { flex: 1 },
   customHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 6, zIndex: 10 },
   headerLeft: { flexDirection: "row", alignItems: "center" },
   headerCenter: { flex: 1, alignItems: "center", marginHorizontal: 8 },
