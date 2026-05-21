@@ -4,9 +4,12 @@ import { Stack, router } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Lock, LogIn, Mail, UserPlus } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { loginLiveUser, registerLiveUser } from "@/lib/api/auth";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { currentUser as mockCurrentUser } from "@/mocks/users";
+import { fetchLocalCurrentUser, saveLocalCurrentUser } from "@/lib/profiles/localCurrentUser";
 
 type AuthMode = "login" | "register";
 type ProfileGender = "female" | "male" | "non-binary";
@@ -19,6 +22,7 @@ const GENDER_OPTIONS: { label: string; value: ProfileGender }[] = [
 
 export default function AuthScreen() {
   const { colors } = useTheme();
+  const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<AuthMode>("register");
   const [displayName, setDisplayName] = useState("");
@@ -29,6 +33,7 @@ export default function AuthScreen() {
   const [isBusy, setIsBusy] = useState(false);
 
   const isRegister = mode === "register";
+  const isLiveMode = dataSourceMode === "live";
   const canSubmit = useMemo(() => email.trim().includes("@") && password.length >= 8 && (!isRegister || displayName.trim().length >= 2), [displayName, email, isRegister, password]);
 
   const handleSubmit = async () => {
@@ -36,6 +41,32 @@ export default function AuthScreen() {
     setIsBusy(true);
     setStatus(null);
     try {
+      if (!isLiveMode) {
+        if (isRegister) {
+          const localUser = {
+            ...mockCurrentUser,
+            id: "me",
+            name: displayName.trim(),
+            gender,
+            verified: false,
+            premium: false,
+            online: true,
+            lastActive: "Now",
+          };
+          await saveLocalCurrentUser(localUser);
+          queryClient.setQueryData(queryKeys.profiles.localCurrentUser, localUser);
+          setStatus("Preview account created. Complete your profile next.");
+          router.replace("/edit-profile");
+          return;
+        }
+
+        const localUser = await fetchLocalCurrentUser();
+        queryClient.setQueryData(queryKeys.profiles.localCurrentUser, localUser);
+        setStatus("Signed in to app preview");
+        router.replace("/");
+        return;
+      }
+
       if (isRegister) {
         await registerLiveUser(email.trim(), password, displayName.trim(), gender);
         await queryClient.invalidateQueries({ queryKey: queryKeys.profiles.currentUser });
@@ -71,7 +102,11 @@ export default function AuthScreen() {
           </View>
           <Text style={[styles.title, { color: colors.foreground }]}>{isRegister ? "Create your account" : "Welcome back"}</Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-            {isRegister ? "Start with a real profile, then finish your dating and community details." : "Sign in to continue with live profile, chat, services, and events."}
+            {isRegister
+              ? "Start with a real profile, then finish your dating and community details."
+              : isLiveMode
+                ? "Sign in to continue with live profile, chat, services, and events."
+                : "Sign in to continue with your local app preview."}
           </Text>
         </View>
 
