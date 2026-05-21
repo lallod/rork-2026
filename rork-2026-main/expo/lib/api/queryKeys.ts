@@ -17,6 +17,7 @@ export const queryKeys = {
     localDrafts: ["events", "local-drafts"] as const,
     detail: (eventId: string) => ["events", "live", eventId] as const,
     localRsvp: (userId: string, eventId: string) => ["events", "local-rsvp", userId, eventId] as const,
+    localRsvps: (userId: string, eventIdsKey: string) => ["events", "local-rsvps", userId, eventIdsKey] as const,
   },
   questions: {
     live: ["questions", "live"] as const,

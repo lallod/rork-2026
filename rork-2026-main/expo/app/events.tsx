@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, TextInput, Platform } from "react-native";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
 import { BlurView } from "expo-blur";
@@ -18,6 +18,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalEvents } from "@/lib/events/localEvents";
+import { fetchLocalEventRsvp, saveLocalEventRsvp } from "@/lib/events/localRsvps";
 
 const BASE_CATEGORY_FILTERS = ["All", "Cultural", "Film", "Food", "Music", "Art", "Community"];
 
@@ -87,10 +88,30 @@ function EventCard({ item, onToggleRsvp }: { item: Event; onToggleRsvp: (id: str
   );
 }
 
+function applyLocalRsvpOverrides(sourceEvents: Event[], overrides?: Record<string, boolean>) {
+  if (!overrides) {
+    return sourceEvents;
+  }
+
+  return sourceEvents.map((event) => {
+    const storedRsvp = overrides[event.id];
+    if (typeof storedRsvp !== "boolean" || storedRsvp === event.isRsvp) {
+      return event;
+    }
+
+    return {
+      ...event,
+      isRsvp: storedRsvp,
+      attendees: storedRsvp ? event.attendees + 1 : Math.max(0, event.attendees - 1),
+    };
+  });
+}
+
 export default function EventsScreen() {
   const { colors } = useTheme();
   const { isAdmin, dataSourceMode } = useAppAccess();
   const { currentUser } = useAppData();
+  const queryClient = useQueryClient();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const insets = useSafeAreaInsets();
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -112,10 +133,32 @@ export default function EventsScreen() {
     staleTime: 30_000,
     retry: 1,
   });
+  const sourceEvents = useMemo(
+    () => usingLiveEvents ? (liveEventsQuery.data ?? []) : [...(localDraftEventsQuery.data ?? []), ...mockEvents],
+    [liveEventsQuery.data, localDraftEventsQuery.data, usingLiveEvents],
+  );
+  const sourceEventIdsKey = useMemo(() => sourceEvents.map((event) => event.id).join("|"), [sourceEvents]);
+  const localRsvpsQuery = useQuery({
+    queryKey: queryKeys.events.localRsvps(liveCurrentUserId, sourceEventIdsKey),
+    queryFn: async () => {
+      const rsvpEntries = await Promise.all(sourceEvents.map(async (event) => {
+        const value = await fetchLocalEventRsvp(liveCurrentUserId, event.id);
+        return [event.id, value] as const;
+      }));
+      return rsvpEntries.reduce<Record<string, boolean>>((result, [eventId, value]) => {
+        if (typeof value === "boolean") {
+          result[eventId] = value;
+        }
+        return result;
+      }, {});
+    },
+    enabled: !usingLiveEvents && sourceEvents.length > 0,
+    refetchOnMount: "always",
+  });
 
   useEffect(() => {
-    setEvents(usingLiveEvents ? (liveEventsQuery.data ?? []) : [...(localDraftEventsQuery.data ?? []), ...mockEvents]);
-  }, [liveEventsQuery.data, localDraftEventsQuery.data, usingLiveEvents]);
+    setEvents(usingLiveEvents ? sourceEvents : applyLocalRsvpOverrides(sourceEvents, localRsvpsQuery.data));
+  }, [localRsvpsQuery.data, sourceEvents, usingLiveEvents]);
 
   const categoryFilters = useMemo(() => {
     const eventCategories = events.map((event) => event.category).filter((category) => category.trim().length > 0);
@@ -159,8 +202,21 @@ export default function EventsScreen() {
         setStatusNotice("Live RSVP failed. Demo state restored.");
         setEvents((prev) => prev.map((event) => event.id === eventId ? currentEvent : event));
       });
+      return;
     }
-  }, [events, liveCurrentUserId, usingLiveEvents]);
+
+    void saveLocalEventRsvp(liveCurrentUserId, eventId, nextIsRsvp)
+      .then(() => {
+        queryClient.setQueryData<Record<string, boolean>>(
+          queryKeys.events.localRsvps(liveCurrentUserId, sourceEventIdsKey),
+          (previous = {}) => ({ ...previous, [eventId]: nextIsRsvp }),
+        );
+      })
+      .catch(() => {
+        setStatusNotice("Could not save RSVP locally.");
+        setEvents((prev) => prev.map((event) => event.id === eventId ? currentEvent : event));
+      });
+  }, [events, liveCurrentUserId, queryClient, sourceEventIdsKey, usingLiveEvents]);
 
   const renderEvent = useCallback(({ item }: { item: Event }) => (
     <EventCard item={item} onToggleRsvp={toggleRsvp} />
