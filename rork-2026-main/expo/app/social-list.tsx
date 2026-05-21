@@ -179,9 +179,23 @@ export default function SocialListScreen() {
                 {followingIds.has(profile.id) ? <Check size={15} color={colors.primaryButtonText} /> : <UserPlus size={15} color={colors.primaryButtonText} />}
               </TouchableOpacity>
             ) : (
-              <TouchableOpacity accessibilityLabel={`Message ${profile.name}`} style={[styles.followButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={(event) => { event.stopPropagation(); openChat({ userId: profile.id, userName: profile.name }); }}>
-                <MessageCircle size={15} color={colors.primary} />
-              </TouchableOpacity>
+              <View style={styles.followingActions}>
+                <TouchableOpacity
+                  testID={`social-unfollow-${profile.id}`}
+                  accessibilityLabel={`Unfollow ${profile.name}`}
+                  style={[styles.unfollowButton, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
+                  activeOpacity={0.75}
+                  onPress={(event) => {
+                    event.stopPropagation();
+                    void handleFollowPress(profile);
+                  }}
+                >
+                  <Text style={[styles.unfollowText, { color: colors.foreground }]}>Following</Text>
+                </TouchableOpacity>
+                <TouchableOpacity accessibilityLabel={`Message ${profile.name}`} style={[styles.followButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={(event) => { event.stopPropagation(); openChat({ userId: profile.id, userName: profile.name }); }}>
+                  <MessageCircle size={15} color={colors.primary} />
+                </TouchableOpacity>
+              </View>
             )}
           </TouchableOpacity>
         ))}
@@ -211,5 +225,8 @@ const styles = StyleSheet.create({
   nameRow: { flexDirection: "row", alignItems: "center", gap: 5 },
   name: { fontSize: 15, fontWeight: "800" as const, flexShrink: 1 },
   meta: { fontSize: 12, marginTop: 3 },
+  followingActions: { flexDirection: "row", alignItems: "center", gap: 7 },
   followButton: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  unfollowButton: { minHeight: 34, borderRadius: 17, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 11, alignItems: "center", justifyContent: "center" },
+  unfollowText: { fontSize: 12, fontWeight: "900" as const },
 });
