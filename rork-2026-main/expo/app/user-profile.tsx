@@ -33,6 +33,8 @@ import { firstParam } from "@/lib/routing/params";
 import { openChat } from "@/lib/routing/chat";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 import { platformShadow } from "@/lib/ui/shadows";
+import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
+import { fetchLocalFollowIds, saveLocalFollowState } from "@/lib/social/localFollows";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
@@ -168,6 +170,7 @@ export default function UserProfileScreen() {
   const profileLookupIds = getProfileLookupIds(userId);
   const isLiveMode = dataSourceMode === "live";
   const liveProfileId = userId === "me" ? liveCurrentUserId : toLiveUserId(userId);
+  const preferencesQueryKey = queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode);
   const liveProfileQuery = useQuery({
     queryKey: queryKeys.profiles.detail(liveProfileId),
     queryFn: () => fetchLiveProfile(liveProfileId),
@@ -191,21 +194,27 @@ export default function UserProfileScreen() {
     enabled: isLiveMode && Boolean(profile),
     staleTime: 30_000,
   });
+  const localFollowsQuery = useQuery({
+    queryKey: queryKeys.profiles.localFollows(liveCurrentUserId),
+    queryFn: () => fetchLocalFollowIds(liveCurrentUserId),
+    enabled: !isLiveMode && Boolean(profile),
+    refetchOnMount: "always",
+  });
   const profileShareTarget = useMemo(
     () => profile ? getFirstShareTarget(currentUser, mockProfiles, [profile.id]) : null,
     [currentUser, mockProfiles, profile]
   );
 
   const preferencesQuery = useQuery({
-    queryKey: queryKeys.settings.preferences(liveCurrentUserId),
-    queryFn: () => fetchLiveUserPreferences(liveCurrentUserId),
-    enabled: isLiveMode,
+    queryKey: preferencesQueryKey,
+    queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
+    enabled: Boolean(profile),
   });
 
   const preferencesMutation = useMutation({
     mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
     onSuccess: (preferences) => {
-      queryClient.setQueryData(queryKeys.settings.preferences(liveCurrentUserId), preferences);
+      queryClient.setQueryData(preferencesQueryKey, preferences);
     },
     onError: () => {
       setActionNotice("Could not sync profile action to live backend");
@@ -244,6 +253,14 @@ export default function UserProfileScreen() {
     }
   }, [currentUser.id, followerProfilesQuery.data, isLiveMode, liveCurrentUserId, profile]);
 
+  useEffect(() => {
+    if (isLiveMode || !profile || isSameLiveUserId(profile.id, currentUser.id) || !localFollowsQuery.data) {
+      return;
+    }
+
+    setIsFollowing(localFollowsQuery.data.some((id) => isSameLiveUserId(id, profile.id)));
+  }, [currentUser.id, isLiveMode, localFollowsQuery.data, profile]);
+
   const handleFollow = useCallback(async () => {
     if (!profile) return;
     if (isBlocked) {
@@ -268,6 +285,15 @@ export default function UserProfileScreen() {
         setIsFollowing(!nextFollowing);
         setActionNotice("Could not sync follow to live backend");
       }
+      return;
+    }
+
+    try {
+      const nextFollowIds = await saveLocalFollowState(liveCurrentUserId, profile.id, nextFollowing);
+      queryClient.setQueryData(queryKeys.profiles.localFollows(liveCurrentUserId), nextFollowIds);
+    } catch {
+      setIsFollowing(!nextFollowing);
+      setActionNotice("Could not save follow locally");
     }
   }, [dataSourceMode, followScale, isBlocked, isFollowing, liveCurrentUserId, profile, queryClient]);
 
@@ -301,23 +327,29 @@ export default function UserProfileScreen() {
   const syncProfileListPreference = useCallback((key: "hiddenProfileIds" | "blockedProfileIds", nextEnabled: boolean) => {
     if (!profile) return;
 
-    if (!isLiveMode) {
-      setActionNotice(nextEnabled ? "Profile action saved locally" : "Profile action removed locally");
-      return;
-    }
-
     const current = preferencesQuery.data?.[key] ?? [];
     const profilePreferenceId = toLiveUserId(profile.id);
     const next = nextEnabled
       ? [...current, profilePreferenceId].filter((id, index, all) => all.findIndex((candidate) => isSameLiveUserId(candidate, id)) === index)
       : current.filter((id) => !isSameLiveUserId(id, profile.id));
 
-    queryClient.setQueryData<LiveUserPreference | undefined>(queryKeys.settings.preferences(liveCurrentUserId), (previous) => previous ? {
+    queryClient.setQueryData<LiveUserPreference | undefined>(preferencesQueryKey, (previous) => previous ? {
       ...previous,
       [key]: next,
     } : previous);
+
+    if (!isLiveMode) {
+      void updateLocalUserPreferences({ [key]: next }, liveCurrentUserId)
+        .then((preferences) => {
+          queryClient.setQueryData(preferencesQueryKey, preferences);
+          setActionNotice(nextEnabled ? "Profile action saved locally" : "Profile action removed locally");
+        })
+        .catch(() => setActionNotice("Could not save profile action locally"));
+      return;
+    }
+
     preferencesMutation.mutate({ [key]: next });
-  }, [isLiveMode, liveCurrentUserId, preferencesMutation, preferencesQuery.data, profile, queryClient]);
+  }, [isLiveMode, liveCurrentUserId, preferencesMutation, preferencesQuery.data, preferencesQueryKey, profile, queryClient]);
 
   const handleDatingAction = useCallback(async (action: "pass" | "superlike" | "like") => {
     if (!canUseSwipeActions) {
