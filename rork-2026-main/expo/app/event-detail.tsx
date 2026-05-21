@@ -62,21 +62,22 @@ export default function EventDetailScreen() {
     return (localDraftEventsQuery.data ?? []).find((item) => item.id === eventId)
       ?? mockEvents.find((item) => item.id === eventId);
   }, [eventId, localDraftEventsQuery.data]);
-  const event = liveEventQuery.data ?? (!usingLiveEvents ? fallbackEvent : undefined);
+  const event = liveEventQuery.data ?? (usingLiveEvents && liveEventQuery.isLoading ? undefined : fallbackEvent);
+  const eventUsesLiveApi = Boolean(usingLiveEvents && liveEventQuery.data?.id === event?.id);
   const [localRsvp, setLocalRsvp] = useState<boolean | null>(null);
   const [rsvpNotice, setRsvpNotice] = useState<string | null>(null);
   const [localSaved, setLocalSaved] = useState<boolean | null>(null);
   const localRsvpQuery = useQuery({
     queryKey: queryKeys.events.localRsvp(liveCurrentUserId, event?.id ?? "unknown"),
     queryFn: () => fetchLocalEventRsvp(liveCurrentUserId, event?.id ?? ""),
-    enabled: !usingLiveEvents && Boolean(event?.id),
+    enabled: !eventUsesLiveApi && Boolean(event?.id),
     refetchOnMount: "always",
   });
   const isGoing = localRsvp ?? localRsvpQuery.data ?? event?.isRsvp ?? false;
   const attendeeCount = event ? Math.max(0, event.attendees + (isGoing && !event.isRsvp ? 1 : 0) - (!isGoing && event.isRsvp ? 1 : 0)) : 0;
   const savedItemsQuery = useQuery({
-    queryKey: usingLiveEvents ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId),
-    queryFn: () => usingLiveEvents ? fetchLiveSavedItems(liveCurrentUserId) : fetchLocalSavedItems(liveCurrentUserId),
+    queryKey: eventUsesLiveApi ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId),
+    queryFn: () => eventUsesLiveApi ? fetchLiveSavedItems(liveCurrentUserId) : fetchLocalSavedItems(liveCurrentUserId),
     enabled: Boolean(event?.id),
     staleTime: 10_000,
     refetchOnMount: "always",
@@ -94,7 +95,7 @@ export default function EventDetailScreen() {
     setLocalRsvp(nextIsGoing);
     setRsvpNotice(nextIsGoing ? "RSVP saved" : "RSVP removed");
 
-    if (usingLiveEvents) {
+    if (eventUsesLiveApi) {
       try {
         const syncedEvent = await rsvpLiveEvent(event.id, nextIsGoing, liveCurrentUserId);
         setLocalRsvp(syncedEvent.isRsvp);
@@ -121,7 +122,7 @@ export default function EventDetailScreen() {
     if (!event) return;
     const previousSaved = isSaved;
     setLocalSaved(!previousSaved);
-    if (usingLiveEvents) {
+    if (eventUsesLiveApi) {
       try {
         const syncedSaved = await toggleLiveSavedItem("event", event.id, liveCurrentUserId);
         setLocalSaved(syncedSaved);

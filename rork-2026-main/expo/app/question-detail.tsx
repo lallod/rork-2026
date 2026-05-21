@@ -96,7 +96,7 @@ export default function QuestionDetailScreen() {
   const localAnswersQuery = useQuery({
     queryKey: queryKeys.questions.localAnswers(questionId ?? "unknown"),
     queryFn: () => fetchLocalQuestionAnswers(questionId ?? ""),
-    enabled: !usingLiveQuestion && Boolean(questionId),
+    enabled: Boolean(questionId),
     refetchOnMount: "always",
   });
   const createAnswerMutation = useMutation({
@@ -118,10 +118,11 @@ export default function QuestionDetailScreen() {
     ? (localDraftQuestionsQuery.data ?? []).find((item) => item.id === questionId)
       ?? mockQuestions.find((item) => item.id === questionId)
     : undefined;
-  const question = usingLiveQuestion ? questionQuery.data : mockQuestion;
+  const question = questionQuery.data ?? (usingLiveQuestion && questionQuery.isLoading ? undefined : mockQuestion);
+  const questionUsesLiveApi = Boolean(usingLiveQuestion && questionQuery.data?.id === question?.id);
   const savedItemsQuery = useQuery({
-    queryKey: usingLiveQuestion ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId),
-    queryFn: () => usingLiveQuestion ? fetchLiveSavedItems(liveCurrentUserId) : fetchLocalSavedItems(liveCurrentUserId),
+    queryKey: questionUsesLiveApi ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId),
+    queryFn: () => questionUsesLiveApi ? fetchLiveSavedItems(liveCurrentUserId) : fetchLocalSavedItems(liveCurrentUserId),
     enabled: Boolean(question?.id),
     staleTime: 10_000,
     refetchOnMount: "always",
@@ -129,9 +130,9 @@ export default function QuestionDetailScreen() {
   });
   const authorName = question?.isAnonymous ? "Anonymous" : question?.author?.name ?? (question ? getUserById(question.authorId)?.name : undefined) ?? "Community member";
   const answers = useMemo(() => {
-    const sourceAnswers = usingLiveQuestion ? (answersQuery.data ?? []) : (questionId ? mockQuestionAnswers[questionId] ?? [] : []);
-    return [...localAnswers, ...(usingLiveQuestion ? [] : localAnswersQuery.data ?? []), ...sourceAnswers];
-  }, [answersQuery.data, localAnswers, localAnswersQuery.data, questionId, usingLiveQuestion]);
+    const sourceAnswers = questionUsesLiveApi ? (answersQuery.data ?? []) : (questionId ? mockQuestionAnswers[questionId] ?? [] : []);
+    return [...localAnswers, ...(questionUsesLiveApi ? [] : localAnswersQuery.data ?? []), ...sourceAnswers];
+  }, [answersQuery.data, localAnswers, localAnswersQuery.data, questionId, questionUsesLiveApi]);
   const canSubmit = answerText.trim().length >= 4 && Boolean(questionId);
   const isSaved = localSaved ?? Boolean(question?.id && savedItemsQuery.data?.some((item) => item.entityType === "question" && item.entityId === question.id));
   const questionNotFound = isNotFoundError(questionQuery.error);
@@ -150,7 +151,7 @@ export default function QuestionDetailScreen() {
     };
     setLocalAnswers((items) => [optimisticAnswer, ...items]);
     setAnswerText("");
-    if (!usingLiveQuestion) {
+    if (!questionUsesLiveApi) {
       try {
         const nextAnswers = await prependLocalQuestionAnswer(optimisticAnswer);
         queryClient.setQueryData(queryKeys.questions.localAnswers(questionId ?? "unknown"), nextAnswers);
@@ -172,7 +173,7 @@ export default function QuestionDetailScreen() {
     if (!question) return;
     const previousSaved = isSaved;
     setLocalSaved(!previousSaved);
-    if (!usingLiveQuestion) {
+    if (!questionUsesLiveApi) {
       try {
         const result = await toggleLocalSavedItem({
           entityType: "question",
@@ -286,7 +287,7 @@ export default function QuestionDetailScreen() {
           {answers.length === 0 ? (
             <View style={[styles.emptyAnswers, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <MessageCircle size={26} color={colors.mutedForeground} />
-              <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{usingLiveQuestion && answersQuery.isLoading ? "Loading answers..." : "No answers yet"}</Text>
+              <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{questionUsesLiveApi && answersQuery.isLoading ? "Loading answers..." : "No answers yet"}</Text>
               <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>Be the first to help this thread.</Text>
             </View>
           ) : null}
