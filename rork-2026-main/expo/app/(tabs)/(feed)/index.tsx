@@ -28,6 +28,7 @@ import { fetchLiveFeedPosts, LiveFeedPost } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { platformShadow } from "@/lib/ui/shadows";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { fetchLocalFeedPosts, fetchLocalStories } from "@/lib/feed/localFeed";
 
 type FeedPost = typeof mockPosts[number];
 
@@ -217,14 +218,16 @@ export default function FeedScreen() {
   });
   const localDraftPostsQuery = useQuery<FeedPost[]>({
     queryKey: queryKeys.feed.localDrafts,
-    queryFn: async () => [],
+    queryFn: fetchLocalFeedPosts,
     initialData: [],
+    refetchOnMount: "always",
     staleTime: Infinity,
   });
   const localDraftStoriesQuery = useQuery<Story[]>({
     queryKey: queryKeys.stories.localDrafts,
-    queryFn: async () => [],
+    queryFn: fetchLocalStories,
     initialData: [],
+    refetchOnMount: "always",
     staleTime: Infinity,
   });
   const liveFeedPosts = useMemo(() => liveFeedQuery.data?.map(liveFeedPostToPost) ?? [], [liveFeedQuery.data]);

@@ -14,6 +14,7 @@ import { goBackOrReplace } from "@/lib/routing/navigation";
 import { firstParam } from "@/lib/routing/params";
 import { useAppData } from "@/contexts/AppDataContext";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { fetchLocalFeedPosts } from "@/lib/feed/localFeed";
 
 function extractHashtags(text: string) {
   const seen = new Set<string>();
@@ -85,8 +86,9 @@ export default function PostDetailScreen() {
   const shouldPreferMockPost = source === "profile-liked" || Boolean(postId?.match(/-page-\d+$/));
   const localDraftPostsQuery = useQuery<Post[]>({
     queryKey: queryKeys.feed.localDrafts,
-    queryFn: async () => [],
+    queryFn: fetchLocalFeedPosts,
     initialData: [],
+    refetchOnMount: "always",
     staleTime: Infinity,
   });
   const livePostQuery = useQuery({

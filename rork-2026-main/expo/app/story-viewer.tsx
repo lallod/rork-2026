@@ -17,6 +17,7 @@ import { firstParam } from "@/lib/routing/params";
 import { mockStories, type Story } from "@/mocks/stories";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import { fetchLocalStories } from "@/lib/feed/localFeed";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
@@ -41,8 +42,9 @@ export default function StoryViewerScreen() {
   const { colors } = useTheme();
   const localStoriesQuery = useQuery<Story[]>({
     queryKey: queryKeys.stories.localDrafts,
-    queryFn: async () => [],
+    queryFn: fetchLocalStories,
     initialData: [],
+    refetchOnMount: "always",
     staleTime: Infinity,
   });
   const stories = useMemo(() => [

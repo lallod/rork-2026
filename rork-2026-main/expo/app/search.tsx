@@ -5,7 +5,7 @@ import { Image } from "expo-image";
 import { useQuery } from "@tanstack/react-query";
 import { Calendar, ChevronRight, Hash, HelpCircle, MapPin, Search, Sparkles, User, X } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
-import { mockPosts } from "@/mocks/posts";
+import { mockPosts, type Post } from "@/mocks/posts";
 import { mockProfiles } from "@/mocks/users";
 import { serviceProviders, type ServiceProvider } from "@/mocks/services";
 import { mockEvents, type Event } from "@/mocks/events";
@@ -25,6 +25,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import { fetchLocalServiceProviders } from "@/lib/services/localServices";
 import { fetchLocalEvents } from "@/lib/events/localEvents";
 import { fetchLocalQuestions } from "@/lib/questions/localQuestions";
+import { fetchLocalFeedPosts } from "@/lib/feed/localFeed";
 
 type SearchFilter = "top" | "accounts" | "hashtags" | "locations" | "questions" | "services" | "events";
 
@@ -104,6 +105,17 @@ function livePostToResult(post: LiveFeedPost): ResultItem {
   };
 }
 
+function postToResult(post: Post): ResultItem {
+  return {
+    id: `post-${post.id}`,
+    type: "post",
+    title: post.userName,
+    subtitle: `${post.hashtags.map((tag) => `#${tag}`).join(" ")} - ${post.content.slice(0, 86)}${post.content.length > 86 ? "..." : ""}`,
+    image: post.userAvatar,
+    route: () => router.push({ pathname: "/post-detail", params: { postId: post.id } }),
+  };
+}
+
 function uniqueProfiles<T extends { id: string }>(profiles: T[]) {
   return profiles.filter((profile, index, all) => (
     all.findIndex((candidate) => isSameLiveUserId(candidate.id, profile.id)) === index
@@ -150,6 +162,13 @@ export default function SearchScreen() {
     enabled: usingLiveData,
     staleTime: 30_000,
     retry: 1,
+  });
+  const localDraftPostsQuery = useQuery<Post[]>({
+    queryKey: queryKeys.feed.localDrafts,
+    queryFn: fetchLocalFeedPosts,
+    initialData: [],
+    refetchOnMount: "always",
+    staleTime: Infinity,
   });
 
   const liveProfilesQuery = useQuery({
@@ -216,11 +235,11 @@ export default function SearchScreen() {
   const suggestedTags = useMemo(() => {
     const sourceTags = usingLiveData
       ? (liveFeedQuery.data ?? []).flatMap((post) => extractHashtags(post.caption))
-      : mockPosts.flatMap((post) => post.hashtags);
+      : [...(localDraftPostsQuery.data ?? []), ...mockPosts].flatMap((post) => post.hashtags);
     const uniqueTags = Array.from(new Set(sourceTags.filter((tag) => tag.trim().length > 0)));
 
     return uniqueTags.length > 0 ? uniqueTags.slice(0, 8) : DEFAULT_SUGGESTED_TAGS;
-  }, [liveFeedQuery.data, usingLiveData]);
+  }, [liveFeedQuery.data, localDraftPostsQuery.data, usingLiveData]);
 
   const results = useMemo<ResultItem[]>(() => {
     const needle = normalize(searchQuery);
@@ -234,15 +253,9 @@ export default function SearchScreen() {
     const servicesSource = usingLiveData ? (liveServicesQuery.data ?? []) : [...(localDraftServicesQuery.data ?? []), ...serviceProviders];
     const eventsSource = usingLiveData ? (liveEventsQuery.data ?? []) : [...(localDraftEventsQuery.data ?? []), ...mockEvents];
     const questionsSource = usingLiveData ? (liveQuestionsQuery.data ?? []) : [...(localDraftQuestionsQuery.data ?? []), ...mockQuestions];
+    const postSource = usingLiveData ? [] : [...(localDraftPostsQuery.data ?? []), ...mockPosts];
 
-    const mockPostResults = mockPosts.map<ResultItem>((post) => ({
-      id: `post-${post.id}`,
-      type: "post",
-      title: post.userName,
-      subtitle: `${post.hashtags.map((tag) => `#${tag}`).join(" ")} - ${post.content.slice(0, 86)}${post.content.length > 86 ? "..." : ""}`,
-      image: post.userAvatar,
-      route: () => router.push({ pathname: "/post-detail", params: { postId: post.id } }),
-    }));
+    const mockPostResults = postSource.map(postToResult);
     const livePostResults = liveFeed.map(livePostToResult);
     const postResults = usingLiveData ? livePostResults : mockPostResults;
 
@@ -263,7 +276,7 @@ export default function SearchScreen() {
           return livePost ? hasExactHashtag(extractHashtags(livePost.caption), searchQuery) : false;
         }
 
-        const mockPost = mockPosts.find((candidate) => `post-${candidate.id}` === item.id);
+        const mockPost = postSource.find((candidate) => `post-${candidate.id}` === item.id);
         if (mockPost) {
           return hasExactHashtag(mockPost.hashtags, searchQuery);
         }
@@ -362,6 +375,7 @@ export default function SearchScreen() {
     liveQuestionsQuery.data,
     liveServicesQuery.data,
     localDraftEventsQuery.data,
+    localDraftPostsQuery.data,
     localDraftQuestionsQuery.data,
     localDraftServicesQuery.data,
     searchQuery,

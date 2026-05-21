@@ -19,6 +19,7 @@ import { toLiveUserId } from "@/lib/api/userIds";
 import { showAppAlert } from "@/lib/ui/alerts";
 import { firstParam } from "@/lib/routing/params";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import { prependLocalFeedPost, prependLocalStory } from "@/lib/feed/localFeed";
 
 const SUGGESTED_TAGS = ["Kurdistan", "Newroz", "KurdishMusic", "Culture", "Erbil", "ChefLife", "Diaspora", "Art"];
 const VISIBILITY_OPTIONS = [
@@ -118,7 +119,8 @@ export default function CreatePostScreen() {
         imageUrl: mediaAttachments[0] ?? currentUser.photos[0] ?? currentUser.avatar,
         caption: content.trim(),
       };
-      queryClient.setQueryData<Story[]>(queryKeys.stories.localDrafts, (previous = []) => [story, ...previous.filter((item) => item.id !== story.id)].slice(0, 5));
+      const nextLocalStories = await prependLocalStory(story);
+      queryClient.setQueryData<Story[]>(queryKeys.stories.localDrafts, nextLocalStories);
       router.replace({ pathname: "/story-viewer", params: { storyId: story.id } });
       return;
     }
@@ -160,7 +162,8 @@ export default function CreatePostScreen() {
         saved: false,
         liked: false,
       };
-      queryClient.setQueryData<Post[]>(queryKeys.feed.localDrafts, (previous = []) => [localPost, ...previous]);
+      const nextLocalPosts = await prependLocalFeedPost(localPost);
+      queryClient.setQueryData<Post[]>(queryKeys.feed.localDrafts, nextLocalPosts);
     }
 
     router.replace("/");
