@@ -383,7 +383,7 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
             )}
 
             <View style={styles.createProfileButtonWrap}>
-              <TouchableOpacity style={[styles.createProfileButton, { backgroundColor: colors.primary }]} activeOpacity={0.78} onPress={() => router.push("/create-service-profile")}>
+              <TouchableOpacity testID="service-create-profile-button" style={[styles.createProfileButton, { backgroundColor: colors.primary }]} activeOpacity={0.78} onPress={() => router.push("/create-service-profile")}>
                 <PlusCircle size={18} color={colors.primaryButtonText} />
                 <Text style={[styles.createProfileButtonText, { color: colors.primaryButtonText }]}>Create a Service Profile</Text>
                 <ChevronRight size={17} color={colors.primaryButtonText} />
@@ -392,6 +392,7 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
 
             <View style={styles.sharePanel}>
               <TouchableOpacity
+                testID="service-share-with-match"
                 style={[styles.sharePanelInner, { backgroundColor: colors.primary }]}
                 activeOpacity={0.78}
                 disabled={!shareSuggestion || !shareTarget}
