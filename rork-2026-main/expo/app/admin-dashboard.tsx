@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
   heroCard: { borderRadius: 24, borderWidth: 1, padding: 18 },
   heroBadge: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 12 },
   heroBadgeText: { fontSize: 12, fontWeight: "700" as const },
-  heroTitle: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.5, marginBottom: 8 },
+  heroTitle: { fontSize: 24, fontWeight: "800" as const, letterSpacing: 0, marginBottom: 8 },
   heroSubtitle: { fontSize: 14, lineHeight: 20, marginBottom: 14 },
   heroStatsRow: { flexDirection: "row", gap: 10 },
   heroStat: { flex: 1, borderRadius: 18, padding: 12 },

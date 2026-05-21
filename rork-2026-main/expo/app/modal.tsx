@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   closeBtn: { position: "absolute", top: 14, right: 14, width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(128,128,128,0.12)", justifyContent: "center", alignItems: "center", zIndex: 10 },
   crownWrap: { width: 72, height: 72, borderRadius: 36, justifyContent: "center", alignItems: "center", marginBottom: 16, overflow: "hidden" },
   crownGlow: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 36 },
-  title: { fontSize: 24, fontWeight: "800" as const, letterSpacing: -0.5, marginBottom: 6 },
+  title: { fontSize: 24, fontWeight: "800" as const, letterSpacing: 0, marginBottom: 6 },
   subtitle: { fontSize: 14, textAlign: "center", lineHeight: 20, marginBottom: 24, paddingHorizontal: 8 },
   perksGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 10, marginBottom: 28, width: "100%" },
   perkItem: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9, borderWidth: StyleSheet.hairlineWidth, width: "47%" },

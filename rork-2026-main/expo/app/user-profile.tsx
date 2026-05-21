@@ -1077,7 +1077,7 @@ const styles = StyleSheet.create({
   entryBadge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
   entryBadgeText: { fontSize: 11, fontWeight: "800" as const, letterSpacing: 0.2 },
   heroNameRow: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 6 },
-  heroName: { fontSize: 26, fontWeight: "800" as const, letterSpacing: -0.5 },
+  heroName: { fontSize: 26, fontWeight: "800" as const, letterSpacing: 0 },
   heroDetailRow: { flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 4, flexWrap: "wrap" },
   heroDetailText: { fontSize: 13 },
   detailDot: { width: 3, height: 3, borderRadius: 1.5 },

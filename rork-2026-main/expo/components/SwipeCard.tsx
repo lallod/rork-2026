@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   compatBadge: { flexDirection: "row", alignItems: "center", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4, gap: 4 },
   compatText: { fontSize: 12, fontWeight: "700" as const },
   nameRow: { flexDirection: "row", alignItems: "center", marginBottom: 6 },
-  name: { color: "#FFFFFF", fontSize: 26, fontWeight: "800" as const, letterSpacing: -0.5 },
+  name: { color: "#FFFFFF", fontSize: 26, fontWeight: "800" as const, letterSpacing: 0 },
   badge: { marginLeft: 6 },
   detailsRow: { flexDirection: "row", alignItems: "center", marginBottom: 8, flexWrap: "wrap" },
   detailItem: { flexDirection: "row", alignItems: "center", gap: 4 },

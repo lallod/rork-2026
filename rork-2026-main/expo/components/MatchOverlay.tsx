@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   heartCircle: { width: 48, height: 48, borderRadius: 24, justifyContent: "center", alignItems: "center", marginHorizontal: -14, zIndex: 5 },
   textSection: { alignItems: "center", position: "relative" },
   accentGlow: { position: "absolute", width: 200, height: 200, borderRadius: 100, top: -80 },
-  matchTitle: { color: "#FFFFFF", fontSize: 32, fontWeight: "900" as const, letterSpacing: -0.5, marginBottom: 8 },
+  matchTitle: { color: "#FFFFFF", fontSize: 32, fontWeight: "900" as const, letterSpacing: 0, marginBottom: 8 },
   matchSubtitle: { fontSize: 15, marginBottom: 32, textAlign: "center" as const },
   messageBtn: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 36, paddingVertical: 16, borderRadius: 26, minWidth: 220, justifyContent: "center", marginBottom: 14 },
   messageBtnText: { fontSize: 16, fontWeight: "700" as const },

@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
   content: { alignItems: "center", paddingHorizontal: 32 },
   iconWrap: { width: 88, height: 88, borderRadius: 44, justifyContent: "center", alignItems: "center", marginBottom: 24, position: "relative" },
   iconGlow: { position: "absolute", width: 88, height: 88, borderRadius: 44, borderWidth: 1.5 },
-  code: { fontSize: 56, fontWeight: "900" as const, letterSpacing: -2, marginBottom: 4 },
+  code: { fontSize: 56, fontWeight: "900" as const, letterSpacing: 0, marginBottom: 4 },
   title: { fontSize: 22, fontWeight: "700" as const, marginBottom: 8 },
   subtitle: { fontSize: 14, textAlign: "center", lineHeight: 22, marginBottom: 32 },
   homeBtn: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 24 },

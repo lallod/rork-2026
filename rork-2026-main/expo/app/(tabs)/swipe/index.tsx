@@ -486,7 +486,7 @@ const styles = StyleSheet.create({
   actionBoostStyle: {},
   emptyState: { alignItems: "center", justifyContent: "center", flex: 1, paddingHorizontal: 32 },
   emptyIconWrap: { width: 80, height: 80, borderRadius: 40, justifyContent: "center", alignItems: "center" },
-  emptyTitle: { fontSize: 22, fontWeight: "800" as const, marginTop: 20, letterSpacing: -0.3 },
+  emptyTitle: { fontSize: 22, fontWeight: "800" as const, marginTop: 20, letterSpacing: 0 },
   emptySubtitle: { fontSize: 14, textAlign: "center", marginTop: 8, lineHeight: 20 },
   emptyRewindButton: { marginTop: 18, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", gap: 8 },
   emptyRewindText: { fontSize: 14, fontWeight: "800" as const },
