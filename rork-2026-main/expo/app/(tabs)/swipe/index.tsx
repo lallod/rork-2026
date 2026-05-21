@@ -22,6 +22,7 @@ import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
 import { platformShadow } from "@/lib/ui/shadows";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
+import { fetchLocalDatingActions, saveLocalDatingAction, type LocalDatingActionType } from "@/lib/social/localDatingActions";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
@@ -176,11 +177,21 @@ export default function SwipeScreen() {
     queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
     refetchOnMount: "always",
   });
+  const localDatingActionsQuery = useQuery({
+    queryKey: queryKeys.profiles.localDatingActions(liveCurrentUserId),
+    queryFn: () => fetchLocalDatingActions(liveCurrentUserId),
+    enabled: !isLiveMode,
+    refetchOnMount: "always",
+  });
 
   const activeFilters = useMemo(() => ({
     ...DEFAULT_FILTERS,
     ...(preferencesQuery.data ?? {}),
   }), [preferencesQuery.data]);
+  const localActedProfileIds = useMemo(
+    () => new Set((localDatingActionsQuery.data ?? []).map((action) => toLiveUserId(action.profileId))),
+    [localDatingActionsQuery.data],
+  );
 
   const hidePassedProfile = useCallback(async (profile: UserProfile) => {
     const passedProfileId = toLiveUserId(profile.id);
@@ -216,8 +227,8 @@ export default function SwipeScreen() {
   }, [activeFilters, isLiveMode, liveCurrentUserId, preferencesQueryKey, queryClient]);
 
   const filteredProfiles = useMemo(
-    () => filterProfiles(mockProfiles, activeFilters),
-    [activeFilters, mockProfiles],
+    () => filterProfiles(mockProfiles, activeFilters).filter((profile) => !localActedProfileIds.has(toLiveUserId(profile.id))),
+    [activeFilters, localActedProfileIds, mockProfiles],
   );
 
   useEffect(() => {
@@ -236,6 +247,9 @@ export default function SwipeScreen() {
     if (direction === "left") {
       try {
         await hidePassedProfile(profile);
+        if (!isLiveMode) {
+          await saveLocalDatingAction(liveCurrentUserId, profile.id, "pass");
+        }
         setActionNotice(isLiveMode ? "Profile passed and hidden from dating" : "Profile passed");
       } catch {
         setActionNotice("Could not save pass action. Try again.");
@@ -245,11 +259,17 @@ export default function SwipeScreen() {
 
     const actionLabel = direction === "up" ? "Super Like" : "Like";
     if (!isLiveMode) {
-      setActionNotice(`${actionLabel} saved locally`);
-      if (direction === "right" && profile.compatibility >= 85) {
-        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        setMatchedProfile(profile);
-        setShowMatch(true);
+      try {
+        const actionType: LocalDatingActionType = direction === "up" ? "superlike" : "like";
+        await saveLocalDatingAction(liveCurrentUserId, profile.id, actionType);
+        setActionNotice(`${actionLabel} saved locally`);
+        if (direction === "right" && profile.compatibility >= 85) {
+          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          setMatchedProfile(profile);
+          setShowMatch(true);
+        }
+      } catch {
+        setActionNotice(`Could not save ${actionLabel.toLowerCase()} locally`);
       }
       return;
     }
