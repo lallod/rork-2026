@@ -27,8 +27,8 @@ function validateSession(payload: LiveAuthSession): LiveAuthSession {
   return payload;
 }
 
-export async function registerLiveUser(email: string, password: string, displayName: string): Promise<LiveAuthSession> {
-  const session = validateSession(await apiClient.post<LiveAuthSession>("/api/auth/register", { email, password, displayName }));
+export async function registerLiveUser(email: string, password: string, displayName: string, gender: "male" | "female" | "non-binary"): Promise<LiveAuthSession> {
+  const session = validateSession(await apiClient.post<LiveAuthSession>("/api/auth/register", { email, password, displayName, gender }));
   await setApiAuthToken(session.token);
   return session;
 }

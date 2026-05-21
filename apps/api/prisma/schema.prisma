@@ -124,6 +124,7 @@ model Profile {
   city        String?
   country     String?
   origin      String?
+  gender      String?
   occupation  String?
   education   String?
   interests   String[]

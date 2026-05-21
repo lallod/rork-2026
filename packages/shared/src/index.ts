@@ -9,6 +9,7 @@ export interface Profile {
   city: string;
   country: string;
   origin: string;
+  gender?: "male" | "female" | "non-binary";
   languages: Locale[];
   bio: string;
   interests: string[];

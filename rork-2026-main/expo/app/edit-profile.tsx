@@ -9,6 +9,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { useAppAccess } from "@/contexts/AppAccessContext";
+import { UserProfile } from "@/mocks/users";
 import { updateLiveCurrentUserProfile } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { showAppAlert } from "@/lib/ui/alerts";
@@ -16,6 +17,11 @@ import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { saveLocalCurrentUser } from "@/lib/profiles/localCurrentUser";
 
 const ALL_INTERESTS = ["Poetry", "Hiking", "Photography", "Cooking", "Music", "Travel", "Art", "Film", "Dance", "Fitness", "Reading", "Gaming", "Yoga", "Fashion", "History", "Science", "Language", "Culture", "Sports", "Technology"];
+const GENDER_OPTIONS: { label: string; value: UserProfile["gender"] }[] = [
+  { label: "Woman", value: "female" },
+  { label: "Man", value: "male" },
+  { label: "Non-binary", value: "non-binary" },
+];
 
 export default function EditProfileScreen() {
   const { colors } = useTheme();
@@ -27,6 +33,7 @@ export default function EditProfileScreen() {
   const [occupation, setOccupation] = useState(currentUser.occupation);
   const [education, setEducation] = useState(currentUser.education);
   const [location, setLocation] = useState(currentUser.location);
+  const [gender, setGender] = useState<UserProfile["gender"]>(currentUser.gender);
   const [interests, setInterests] = useState<string[]>(currentUser.interests);
   const [photos, setPhotos] = useState<string[]>(currentUser.photos);
   const [newPhotoUrl, setNewPhotoUrl] = useState("");
@@ -61,6 +68,7 @@ export default function EditProfileScreen() {
       occupation: occupation.trim(),
       education: education.trim(),
       location: location.trim(),
+      gender,
       interests,
       photos,
       avatar: photos[0] ?? currentUser.avatar,
@@ -89,7 +97,7 @@ export default function EditProfileScreen() {
     }
 
     router.replace("/profile");
-  }, [name, bio, occupation, education, location, interests, photos, currentUser, dataSourceMode, queryClient, updateCurrentUser]);
+  }, [name, bio, occupation, education, location, gender, interests, photos, currentUser, dataSourceMode, queryClient, updateCurrentUser]);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -150,6 +158,19 @@ export default function EditProfileScreen() {
               </View>
             ))}
           </View>
+          <View style={[styles.genderCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>Gender</Text>
+            <View style={styles.genderRow}>
+              {GENDER_OPTIONS.map((option) => {
+                const selected = option.value === gender;
+                return (
+                  <TouchableOpacity key={option.value} testID={`edit-profile-gender-${option.value}`} style={[styles.genderOption, { backgroundColor: selected ? colors.primary + "1F" : colors.secondary, borderColor: selected ? colors.primary + "59" : colors.border }]} activeOpacity={0.75} onPress={() => setGender(option.value)}>
+                    <Text style={[styles.genderText, { color: selected ? colors.primary : colors.mutedForeground }]}>{option.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
         </View>
 
         <View style={styles.interestsSection}>
@@ -193,6 +214,10 @@ const styles = StyleSheet.create({
   photoUrlButtonText: { fontSize: 13, fontWeight: "800" as const },
   fieldSection: { paddingHorizontal: 16, paddingTop: 22 },
   fieldCard: { borderRadius: 16, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth },
+  genderCard: { marginTop: 12, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, padding: 16 },
+  genderRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  genderOption: { flexGrow: 1, borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10, alignItems: "center" },
+  genderText: { fontSize: 13, fontWeight: "800" as const },
   field: { paddingHorizontal: 16, paddingVertical: 12 },
   fieldDivider: { height: StyleSheet.hairlineWidth },
   fieldLabel: { fontSize: 12, fontWeight: "600" as const, marginBottom: 6, textTransform: "uppercase" as const, letterSpacing: 0.5 },

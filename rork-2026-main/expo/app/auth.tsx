@@ -9,12 +9,20 @@ import { loginLiveUser, registerLiveUser } from "@/lib/api/auth";
 import { queryKeys } from "@/lib/api/queryKeys";
 
 type AuthMode = "login" | "register";
+type ProfileGender = "female" | "male" | "non-binary";
+
+const GENDER_OPTIONS: { label: string; value: ProfileGender }[] = [
+  { label: "Woman", value: "female" },
+  { label: "Man", value: "male" },
+  { label: "Non-binary", value: "non-binary" },
+];
 
 export default function AuthScreen() {
   const { colors } = useTheme();
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<AuthMode>("register");
   const [displayName, setDisplayName] = useState("");
+  const [gender, setGender] = useState<ProfileGender>("female");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState<string | null>(null);
@@ -29,7 +37,7 @@ export default function AuthScreen() {
     setStatus(null);
     try {
       if (isRegister) {
-        await registerLiveUser(email.trim(), password, displayName.trim());
+        await registerLiveUser(email.trim(), password, displayName.trim(), gender);
         await queryClient.invalidateQueries({ queryKey: queryKeys.profiles.currentUser });
         await queryClient.invalidateQueries({ queryKey: queryKeys.profiles.live });
         setStatus("Account created. Complete your profile next.");
@@ -80,13 +88,28 @@ export default function AuthScreen() {
           </View>
 
           {isRegister ? (
-            <View style={styles.inputField}>
-              <Text style={[styles.inputLabel, { color: colors.foreground }]}>Display name</Text>
-              <View style={[styles.inputShell, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
-                <UserPlus size={17} color={colors.mutedForeground} />
-                <TextInput testID="auth-display-name" style={[styles.input, { color: colors.foreground }]} value={displayName} onChangeText={setDisplayName} placeholder="Your name" placeholderTextColor={colors.mutedForeground} autoCapitalize="words" />
+            <>
+              <View style={styles.inputField}>
+                <Text style={[styles.inputLabel, { color: colors.foreground }]}>Display name</Text>
+                <View style={[styles.inputShell, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
+                  <UserPlus size={17} color={colors.mutedForeground} />
+                  <TextInput testID="auth-display-name" style={[styles.input, { color: colors.foreground }]} value={displayName} onChangeText={setDisplayName} placeholder="Your name" placeholderTextColor={colors.mutedForeground} autoCapitalize="words" />
+                </View>
               </View>
-            </View>
+              <View style={styles.inputField}>
+                <Text style={[styles.inputLabel, { color: colors.foreground }]}>Gender</Text>
+                <View style={styles.genderRow}>
+                  {GENDER_OPTIONS.map((option) => {
+                    const selected = option.value === gender;
+                    return (
+                      <TouchableOpacity key={option.value} testID={`auth-gender-${option.value}`} style={[styles.genderOption, { backgroundColor: selected ? colors.primary : colors.secondary, borderColor: selected ? colors.primary : colors.border }]} activeOpacity={0.75} onPress={() => setGender(option.value)}>
+                        <Text style={[styles.genderText, { color: selected ? colors.primaryButtonText : colors.primary }]}>{option.label}</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+            </>
           ) : null}
 
           <View style={styles.inputField}>
@@ -137,6 +160,9 @@ const styles = StyleSheet.create({
   inputLabel: { fontSize: 12, fontWeight: "900" as const },
   inputShell: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 17, paddingHorizontal: 12, minHeight: 48, flexDirection: "row", alignItems: "center", gap: 9 },
   input: { flex: 1, fontSize: 14, outlineStyle: "none" as never },
+  genderRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  genderOption: { flexGrow: 1, borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10, alignItems: "center" },
+  genderText: { fontSize: 12, fontWeight: "900" as const },
   statusText: { fontSize: 12, fontWeight: "800" as const, lineHeight: 17 },
   submitButton: { minHeight: 48, borderRadius: 18, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
   submitText: { fontSize: 14, fontWeight: "900" as const },

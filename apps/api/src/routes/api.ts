@@ -361,6 +361,13 @@ function nextSharedRole(role?: string | null) {
   return "member";
 }
 
+const VALID_PROFILE_GENDERS = new Set(["male", "female", "non-binary"]);
+
+function normalizeProfileGender(value: unknown) {
+  const normalized = String(value ?? "").trim().toLowerCase();
+  return VALID_PROFILE_GENDERS.has(normalized) ? normalized as "male" | "female" | "non-binary" : null;
+}
+
 function dbUserToSharedProfile(user: {
   id: string;
   displayName: string;
@@ -371,6 +378,7 @@ function dbUserToSharedProfile(user: {
     city?: string | null;
     country?: string | null;
     origin?: string | null;
+    gender?: string | null;
     occupation?: string | null;
     education?: string | null;
     interests?: string[] | null;
@@ -392,6 +400,7 @@ function dbUserToSharedProfile(user: {
     city: user.profile?.city ?? "Oslo",
     country: user.profile?.country ?? "Norway",
     origin: user.profile?.origin ?? "Diaspora",
+    gender: normalizeProfileGender(user.profile?.gender) ?? undefined,
     languages: [preferredLanguage, ...secondaryLanguages].filter(Boolean),
     bio: user.profile?.bio ?? "",
     interests: user.profile?.interests?.length ? user.profile.interests : ["Community", "Culture"],
@@ -1043,7 +1052,7 @@ const rorkProfileDatingIntents: Record<string, "serious" | "casual" | "friendshi
 function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][number], index = 0) {
   const isSelf = profile.id === "u1";
   const demographics = rorkProfileDemographics[profile.id];
-  const gender = demographics?.gender ?? (index % 2 === 0 ? "female" : "male");
+  const gender = normalizeProfileGender((profile as { gender?: unknown }).gender) ?? demographics?.gender ?? (index % 2 === 0 ? "female" : "male");
   const isOnline = demographics?.online ?? index % 2 === 0;
   return {
     id: isSelf ? "me" : profile.id.replace(/^u/, ""),
@@ -1248,6 +1257,7 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
   const email = String(req.body?.email ?? "").trim().toLowerCase();
   const password = String(req.body?.password ?? "");
   const displayName = String(req.body?.displayName ?? req.body?.name ?? "").trim();
+  const gender = normalizeProfileGender(req.body?.gender);
 
   if (!email || !email.includes("@") || password.length < 8) {
     return res.status(400).json({ message: "Valid email and password with at least 8 characters are required" });
@@ -1255,6 +1265,10 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
 
   if (displayName.length < 2) {
     return res.status(400).json({ message: "Display name is required" });
+  }
+
+  if (!gender) {
+    return res.status(400).json({ message: "Gender is required" });
   }
 
   const db = getPrisma();
@@ -1272,6 +1286,7 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
               city: "Oslo",
               country: "Norway",
               origin: "Diaspora",
+              gender,
               occupation: "",
               education: "",
               interests: ["Community", "Culture"],
@@ -1421,6 +1436,7 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
     "bio",
     "avatar",
     "location",
+    "gender",
     "interests",
     "occupation",
     "education",
@@ -1447,6 +1463,7 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
         ? req.body.location.split(",").map((part: string) => part.trim())
         : [];
       const avatarUrl = typeof req.body?.avatar === "string" ? req.body.avatar : undefined;
+      const gender = normalizeProfileGender(req.body?.gender);
       const interests = Array.isArray(req.body?.interests)
         ? req.body.interests.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
         : undefined;
@@ -1465,6 +1482,7 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
                 city: location[0] ?? "Oslo",
                 country: location[1] ?? "Norway",
                 origin: "Diaspora",
+                gender: gender ?? "female",
                 occupation: typeof req.body?.occupation === "string" ? req.body.occupation : "",
                 education: typeof req.body?.education === "string" ? req.body.education : "",
                 interests: interests ?? ["Community", "Culture"],
@@ -1475,6 +1493,7 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
                 avatarUrl,
                 city: location[0],
                 country: location[1],
+                gender: gender ?? undefined,
                 occupation: typeof req.body?.occupation === "string" ? req.body.occupation : undefined,
                 education: typeof req.body?.education === "string" ? req.body.education : undefined,
                 interests,
