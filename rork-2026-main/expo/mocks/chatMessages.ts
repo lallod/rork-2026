@@ -5,6 +5,7 @@ export interface ChatMessage {
   timestamp: string;
   read: boolean;
   type: 'text' | 'voice' | 'image' | 'gif';
+  mediaUri?: string;
   replyTo?: string;
   sharedServiceId?: string;
   sharedEventId?: string;

@@ -5,6 +5,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
+import * as ImagePicker from "expo-image-picker";
 import { Send, Mic, MicOff, ImagePlus, Smile, Phone, Video, VideoOff, MoreVertical, Shield, Languages, CheckCheck, Check, Sparkles, Gift, MapPin, PhoneOff, UserRound, Flag, Ban, ChevronRight, Calendar } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockChatMessages, ChatMessage } from "@/mocks/chatMessages";
@@ -295,17 +296,16 @@ export default function ChatScreen() {
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
   }, [dataSourceMode, hasRecipient, inputText, isBlocked, liveCurrentUserId, liveRecipientId, localFallbackMessages, queryClient, sendScale, sharedEventId, sharedId, showChatNotice]);
 
-  const handleDraftAttachment = useCallback(async (type: "image" | "voice") => {
+  const appendDraftAttachment = useCallback(async (type: "image" | "voice", text: string, mediaUri?: string) => {
     if (!hasRecipient) {
       showChatNotice("Choose a person before sending a message");
-      return;
+      return false;
     }
     if (isBlocked) {
       showChatNotice("Unblock this user before sending a message");
-      return;
+      return false;
     }
 
-    const text = type === "image" ? "Shared an image" : "Voice message";
     if (dataSourceMode === "live") {
       try {
         const sentMessage = await sendLiveMessage({
@@ -316,13 +316,13 @@ export default function ChatScreen() {
           senderId: liveCurrentUserId,
           type,
         });
-        queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(liveCurrentUserId, liveRecipientId), (previous = []) => [...previous, sentMessage]);
+        queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(liveCurrentUserId, liveRecipientId), (previous = []) => [...previous, { ...sentMessage, mediaUri }]);
       } catch (error) {
         showChatNotice(error instanceof Error ? error.message : type === "image" ? "Image attachment failed" : "Voice message failed");
-        return;
+        return false;
       }
     } else {
-      const localMessage = createLocalMessage(text, type, { sharedServiceId: sharedId, sharedEventId });
+      const localMessage = createLocalMessage(text, type, { sharedServiceId: sharedId, sharedEventId }, mediaUri);
       const localThreadKey = queryKeys.messages.localThread(liveCurrentUserId, liveRecipientId);
       const previousMessages = queryClient.getQueryData<ChatMessage[]>(localThreadKey) ?? localFallbackMessages;
       queryClient.setQueryData<ChatMessage[]>(localThreadKey, (previous = localFallbackMessages) => [...previous, localMessage]);
@@ -331,12 +331,51 @@ export default function ChatScreen() {
       } catch {
         queryClient.setQueryData<ChatMessage[]>(localThreadKey, previousMessages);
         showChatNotice(type === "image" ? "Could not save image locally" : "Could not save voice message locally");
-        return;
+        return false;
       }
     }
-    showChatNotice(type === "image" ? "Image attached to conversation" : "Voice message added");
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
+    return true;
   }, [dataSourceMode, hasRecipient, isBlocked, liveCurrentUserId, liveRecipientId, localFallbackMessages, queryClient, sharedEventId, sharedId, showChatNotice]);
+
+  const handleImageAttachment = useCallback(async () => {
+    if (!hasRecipient) {
+      showChatNotice("Choose a person before sending a message");
+      return;
+    }
+    if (isBlocked) {
+      showChatNotice("Unblock this user before sending a message");
+      return;
+    }
+
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        quality: 0.82,
+        allowsEditing: false,
+      });
+      if (result.canceled || !result.assets[0]?.uri) {
+        showChatNotice("No image selected");
+        return;
+      }
+      const didAttach = await appendDraftAttachment("image", "Shared an image", result.assets[0].uri);
+      if (didAttach) {
+        showChatNotice(dataSourceMode === "live" ? "Image preview added; upload backend is not connected yet" : "Image attached to conversation");
+      }
+    } catch {
+      const didAttach = await appendDraftAttachment("image", "Shared an image");
+      if (didAttach) {
+        showChatNotice("Image picker unavailable; sent image placeholder");
+      }
+    }
+  }, [appendDraftAttachment, dataSourceMode, hasRecipient, isBlocked, showChatNotice]);
+
+  const handleVoiceAttachment = useCallback(async () => {
+    const didAttach = await appendDraftAttachment("voice", "Voice message - 0:12");
+    if (didAttach) {
+      showChatNotice("Voice message added");
+    }
+  }, [appendDraftAttachment, showChatNotice]);
 
   const renderMessage = useCallback(({ item, index }: { item: ChatMessage; index: number }) => {
     const isMe = item.senderId === "me";
@@ -359,7 +398,30 @@ export default function ChatScreen() {
           {!isMe && !isConsecutive && <Image source={{ uri: avatarUri }} style={[styles.bubbleAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" />}
           {!isMe && isConsecutive && <View style={styles.bubbleAvatarPlaceholder} />}
           <View style={[styles.bubble, isMe ? [styles.bubbleMe, { backgroundColor: colors.primary }] : [styles.bubbleOther, { backgroundColor: colors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.cardBorder }], isConsecutive && isMe && styles.bubbleMeConsecutive, isConsecutive && !isMe && styles.bubbleOtherConsecutive]}>
-            <Text style={[styles.bubbleText, isMe ? { color: colors.primaryButtonText } : { color: colors.foreground }]}>{item.text}</Text>
+            {item.type === "image" ? (
+              <View style={styles.attachmentBlock}>
+                {item.mediaUri ? (
+                  <Image source={{ uri: item.mediaUri }} style={styles.imageAttachment} contentFit="cover" />
+                ) : (
+                  <View style={[styles.imageAttachmentPlaceholder, { backgroundColor: isMe ? "rgba(255,255,255,0.14)" : colors.secondary }]}>
+                    <ImagePlus size={22} color={isMe ? colors.primaryButtonText : colors.primary} />
+                  </View>
+                )}
+                <Text style={[styles.attachmentCaption, isMe ? { color: colors.primaryButtonText } : { color: colors.foreground }]}>{item.text}</Text>
+              </View>
+            ) : item.type === "voice" ? (
+              <View style={[styles.voiceAttachment, { backgroundColor: isMe ? "rgba(255,255,255,0.14)" : colors.secondary }]}>
+                <Mic size={16} color={isMe ? colors.primaryButtonText : colors.primary} />
+                <View style={styles.voiceBars}>
+                  {[0, 1, 2, 3, 4].map((bar) => (
+                    <View key={bar} style={[styles.voiceBar, { height: 8 + (bar % 3) * 5, backgroundColor: isMe ? colors.primaryButtonText : colors.primary }]} />
+                  ))}
+                </View>
+                <Text style={[styles.voiceLabel, isMe ? { color: colors.primaryButtonText } : { color: colors.foreground }]}>{item.text}</Text>
+              </View>
+            ) : (
+              <Text style={[styles.bubbleText, isMe ? { color: colors.primaryButtonText } : { color: colors.foreground }]}>{item.text}</Text>
+            )}
             {showTranslations && !isMe ? (
               <View style={[styles.translationBox, isMe ? styles.translationBoxMe : { backgroundColor: colors.secondary }]}>
                 <Languages size={11} color={isMe ? colors.primaryButtonText : colors.accent} />
@@ -626,7 +688,7 @@ export default function ChatScreen() {
 
         <View style={[styles.composerContainer, useCompactComposerLayout && styles.composerContainerCompact, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
           <View style={styles.composerRow}>
-            <TouchableOpacity testID="chat-attach-image" style={[styles.composerIcon, isBlocked && styles.disabledControl]} activeOpacity={0.6} accessibilityLabel="Attach image" disabled={isBlocked} onPress={() => handleDraftAttachment("image")}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
+            <TouchableOpacity testID="chat-attach-image" style={[styles.composerIcon, isBlocked && styles.disabledControl]} activeOpacity={0.6} accessibilityLabel="Attach image" disabled={isBlocked} onPress={handleImageAttachment}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
             <TouchableOpacity testID="chat-insert-gift" style={[styles.composerIcon, isBlocked && styles.disabledControl]} activeOpacity={0.6} accessibilityLabel="Insert gift message" disabled={isBlocked} onPress={() => setInputText((text: string) => text || "I found something you might like.")}><Gift size={19} color={colors.warning} /></TouchableOpacity>
             <View style={[styles.inputWrapper, { backgroundColor: colors.card }]}>
               <TextInput testID="chat-message-input" style={[styles.textInput, { color: colors.foreground }, isBlocked && styles.disabledControl, WEB_TEXT_INPUT_RESET]} placeholder={isBlocked ? "Unblock this user to send messages" : "Type a message..."} placeholderTextColor={colors.mutedForeground} value={inputText} onChangeText={setInputText} editable={!isBlocked} multiline maxLength={2000} />
@@ -639,7 +701,7 @@ export default function ChatScreen() {
                 </TouchableOpacity>
               </Animated.View>
             ) : (
-              <TouchableOpacity testID="chat-record-voice" style={[styles.micButton, { backgroundColor: colors.card }, isBlocked && styles.disabledControl]} activeOpacity={0.7} accessibilityLabel="Record voice message" disabled={isBlocked} onPress={() => handleDraftAttachment("voice")}>
+              <TouchableOpacity testID="chat-record-voice" style={[styles.micButton, { backgroundColor: colors.card }, isBlocked && styles.disabledControl]} activeOpacity={0.7} accessibilityLabel="Record voice message" disabled={isBlocked} onPress={handleVoiceAttachment}>
                 <Mic size={19} color={colors.primary} />
               </TouchableOpacity>
             )}
@@ -719,6 +781,14 @@ const styles = StyleSheet.create({
   bubbleOther: { borderBottomLeftRadius: 6 },
   bubbleOtherConsecutive: { borderTopLeftRadius: 6 },
   bubbleText: { fontSize: 14, lineHeight: 20 },
+  attachmentBlock: { gap: 8 },
+  imageAttachment: { width: 206, height: 152, borderRadius: 14 },
+  imageAttachmentPlaceholder: { width: 206, height: 132, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  attachmentCaption: { fontSize: 13, lineHeight: 18, fontWeight: "700" as const },
+  voiceAttachment: { minWidth: 210, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 10, flexDirection: "row", alignItems: "center", gap: 10 },
+  voiceBars: { flexDirection: "row", alignItems: "center", gap: 3 },
+  voiceBar: { width: 3, borderRadius: 2, opacity: 0.82 },
+  voiceLabel: { flex: 1, fontSize: 12, fontWeight: "800" as const },
   translationBox: { marginTop: 8, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 7, flexDirection: "row", alignItems: "flex-start", gap: 6 },
   translationBoxMe: { backgroundColor: "rgba(255,255,255,0.16)" },
   translationText: { flex: 1, fontSize: 12, lineHeight: 17, fontWeight: "600" as const },
@@ -774,6 +844,7 @@ function mapLiveMessageToChat(message: LiveMessage, currentUserId: string): Chat
     timestamp: formatMessageTime(message.createdAt),
     read: message.read,
     type: message.type,
+    mediaUri: message.mediaUri,
     sharedServiceId: message.sharedServiceId,
     sharedEventId: message.sharedEventId,
   };
@@ -798,6 +869,7 @@ function createLocalMessage(
   text: string,
   type: ChatMessage["type"] = "text",
   shared?: Pick<ChatMessage, "sharedServiceId" | "sharedEventId">,
+  mediaUri?: string,
 ): ChatMessage {
   return {
     id: `local-${Date.now()}`,
@@ -806,6 +878,7 @@ function createLocalMessage(
     timestamp: formatMessageTime(new Date().toISOString()),
     read: false,
     type,
+    mediaUri,
     sharedServiceId: shared?.sharedServiceId,
     sharedEventId: shared?.sharedEventId,
   };

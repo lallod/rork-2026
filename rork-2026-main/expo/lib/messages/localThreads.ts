@@ -26,6 +26,7 @@ function isChatMessage(value: unknown): value is ChatMessage {
     && typeof message.timestamp === "string"
     && typeof message.read === "boolean"
     && (message.type === "text" || message.type === "voice" || message.type === "image" || message.type === "gif")
+    && (typeof message.mediaUri === "undefined" || typeof message.mediaUri === "string")
     && (typeof message.replyTo === "undefined" || typeof message.replyTo === "string")
     && (typeof message.sharedServiceId === "undefined" || typeof message.sharedServiceId === "string")
     && (typeof message.sharedEventId === "undefined" || typeof message.sharedEventId === "string");

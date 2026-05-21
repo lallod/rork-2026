@@ -31,6 +31,7 @@ export interface LiveMessage {
   createdAt: string;
   read: boolean;
   type: "text" | "voice" | "image" | "gif";
+  mediaUri?: string;
 }
 
 export interface LiveMessageRequest {
