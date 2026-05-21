@@ -207,6 +207,12 @@ function hasCompatibleFilterValue(values: string[], target: string) {
   });
 }
 
+const AGGREGATE_CATEGORY_IDS = new Set<ServiceCategoryId>(["beauty_selfcare", "wedding", "events", "online"]);
+
+function isAggregateCategory(categoryId: ServiceCategoryId) {
+  return AGGREGATE_CATEGORY_IDS.has(categoryId);
+}
+
 function CategoryButton({ category, selected, onPress }: { category: typeof serviceCategories[number]; selected: boolean; onPress: () => void }) {
   const { colors } = useTheme();
   const Icon = category.icon;
@@ -295,12 +301,12 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
     const normalizedQuery = searchQuery.trim().toLowerCase().replace(/^#/, "");
     const normalizedSubcategory = activeSubcategory ? normalizeFilterValue(activeSubcategory) : null;
     const categoryFilterValues = [selectedCategory.id, ...selectedCategory.subcategories];
+    const allowSubcategoryCategoryMatch = isAggregateCategory(activeCategory);
     return orderedProviders.filter((provider) => {
       const providerFilterValues = [provider.category, ...provider.subcategories];
       const matchesCategory = activeCategory === "all"
         || provider.category === activeCategory
-        || (selectedCategory.id !== "all" && categoryFilterValues.some((categoryValue) => hasCompatibleFilterValue(providerFilterValues, categoryValue)))
-        || hasCompatibleFilterValue(provider.subcategories, activeCategory);
+        || (allowSubcategoryCategoryMatch && categoryFilterValues.some((categoryValue) => hasCompatibleFilterValue(providerFilterValues, categoryValue)));
       const matchesSubcategory = !normalizedSubcategory || hasCompatibleFilterValue(providerFilterValues, activeSubcategory ?? "");
       const matchesQuery = !normalizedQuery
         || provider.businessName.toLowerCase().includes(normalizedQuery)
