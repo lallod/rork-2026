@@ -21,6 +21,8 @@ import { goBackOrReplace } from "@/lib/routing/navigation";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalServiceProviders } from "@/lib/services/localServices";
+import { fetchLocalServiceReviews, prependLocalServiceReview } from "@/lib/services/localServiceReviews";
+import { fetchLocalSavedItems, toggleLocalSavedItem } from "@/lib/social/localSaved";
 
 const CITY_MAP_INFO: Record<string, { area: string; address: string; coordinates: string; query: string }> = {
   Oslo: { area: "Oslo center", address: "Sentrum, Oslo", coordinates: "59.9139, 10.7522", query: "Sentrum Oslo" },
@@ -146,19 +148,25 @@ export default function ServiceProfileScreen() {
   const [localSaved, setLocalSaved] = useState<boolean | null>(null);
   const canSubmitFeedback = feedbackText.trim().length >= 4;
   const savedItemsQuery = useQuery({
-    queryKey: queryKeys.saved.live(liveCurrentUserId),
-    queryFn: () => fetchLiveSavedItems(liveCurrentUserId),
-    enabled: providerUsesLiveApi && Boolean(provider?.id),
+    queryKey: providerUsesLiveApi ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId),
+    queryFn: () => providerUsesLiveApi ? fetchLiveSavedItems(liveCurrentUserId) : fetchLocalSavedItems(liveCurrentUserId),
+    enabled: Boolean(provider?.id),
     staleTime: 10_000,
     retry: 1,
   });
-  const isSaved = localSaved ?? Boolean(providerUsesLiveApi && provider?.id && savedItemsQuery.data?.some((item) => item.entityType === "service" && item.entityId === provider.id));
+  const isSaved = localSaved ?? Boolean(provider?.id && savedItemsQuery.data?.some((item) => item.entityType === "service" && item.entityId === provider.id));
   const liveReviewsQuery = useQuery({
     queryKey: queryKeys.services.reviews(provider?.id ?? "unknown"),
     queryFn: () => fetchLiveServiceReviews(provider?.id ?? ""),
     enabled: providerUsesLiveApi && Boolean(provider?.id),
     staleTime: 10_000,
     retry: 1,
+  });
+  const localReviewsQuery = useQuery({
+    queryKey: ["service-provider-reviews", "local", provider?.id ?? "unknown"] as const,
+    queryFn: () => fetchLocalServiceReviews(provider?.id ?? ""),
+    enabled: !providerUsesLiveApi && Boolean(provider?.id),
+    refetchOnMount: "always",
   });
   const createReviewMutation = useMutation({
     mutationFn: ({ body, rating }: { body: string; rating: number }) => {
@@ -175,7 +183,8 @@ export default function ServiceProfileScreen() {
     },
   });
   const liveReviews = liveReviewsQuery.data?.map(mapLiveReview) ?? [];
-  const visibleReviews = providerUsesLiveApi ? [...localFeedback, ...liveReviews] : [...localFeedback, ...(provider?.reviewHighlights ?? [])];
+  const localReviews = localReviewsQuery.data ?? [];
+  const visibleReviews = providerUsesLiveApi ? [...localFeedback, ...liveReviews] : [...localReviews, ...(provider?.reviewHighlights ?? [])];
   const mapInfo = getMapInfo(provider?.location ?? "Online");
   const providerMessageUserId = provider?.ownerId ?? provider?.id ?? "";
   const isOwnProvider = Boolean(provider?.ownerId && isSameLiveUserId(provider.ownerId, liveCurrentUserId));
@@ -212,6 +221,22 @@ export default function ServiceProfileScreen() {
       } catch {
         setLocalSaved(previousSaved);
       }
+      return;
+    }
+
+    try {
+      const result = await toggleLocalSavedItem({
+        entityType: "service",
+        entityId: provider.id,
+        userId: liveCurrentUserId,
+        entityTitle: provider.businessName,
+        entityMeta: `${provider.location} - ${provider.priceIndication}`,
+        route: "/service-profile",
+      });
+      setLocalSaved(result.saved);
+      queryClient.setQueryData(queryKeys.saved.local(liveCurrentUserId), result.items);
+    } catch {
+      setLocalSaved(previousSaved);
     }
   };
   const openMap = () => {
@@ -236,15 +261,16 @@ export default function ServiceProfileScreen() {
       rating: feedbackRating,
       body,
       date: "Just now",
+      createdAt: new Date().toISOString(),
     };
-    setLocalFeedback((items) => [
-      optimisticReview,
-      ...items,
-    ]);
     setFeedbackText("");
-    setFeedbackNotice("Feedback posted");
 
     if (providerUsesLiveApi) {
+      setLocalFeedback((items) => [
+        optimisticReview,
+        ...items,
+      ]);
+      setFeedbackNotice("Feedback posted");
       try {
         await createReviewMutation.mutateAsync({ body, rating: feedbackRating });
         setLocalFeedback((items) => items.filter((item) => item.id !== optimisticReview.id));
@@ -252,6 +278,15 @@ export default function ServiceProfileScreen() {
         setLocalFeedback((items) => items.filter((item) => item.id !== optimisticReview.id));
         setFeedbackNotice("Could not sync feedback to live backend");
       }
+      return;
+    }
+
+    try {
+      const nextReviews = await prependLocalServiceReview(provider.id, optimisticReview);
+      queryClient.setQueryData(["service-provider-reviews", "local", provider.id] as const, nextReviews);
+      setFeedbackNotice("Feedback posted");
+    } catch {
+      setFeedbackNotice("Could not save feedback locally");
     }
   };
 
@@ -283,8 +318,8 @@ export default function ServiceProfileScreen() {
     );
   }
 
-  const displayedReviewCount = provider.reviews + localFeedback.length;
-  const displayedRating = calculateDisplayedRating(provider.rating, provider.reviews, localFeedback);
+  const displayedReviewCount = provider.reviews + (providerUsesLiveApi ? localFeedback.length : localReviews.length);
+  const displayedRating = calculateDisplayedRating(provider.rating, provider.reviews, providerUsesLiveApi ? localFeedback : localReviews);
   const ratingLabel = formatServiceRating(displayedRating, displayedReviewCount);
   const hasReviews = displayedReviewCount > 0;
 

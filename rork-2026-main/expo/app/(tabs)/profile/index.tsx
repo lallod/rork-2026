@@ -19,6 +19,7 @@ import { fetchLiveFeedPosts, fetchLiveSavedItems, LiveSavedItem } from "@/lib/ap
 import { fetchLiveSocialProfiles } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
+import { fetchLocalSavedItems } from "@/lib/social/localSaved";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
@@ -43,10 +44,11 @@ export default function ProfileScreen() {
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const [activeTab, setActiveTab] = useState<TabKey>("grid");
   const savedItemsQuery = useQuery({
-    queryKey: queryKeys.saved.live(liveCurrentUserId),
-    queryFn: () => fetchLiveSavedItems(liveCurrentUserId),
-    enabled: dataSourceMode === "live" && Boolean(liveCurrentUserId),
+    queryKey: dataSourceMode === "live" ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId),
+    queryFn: () => dataSourceMode === "live" ? fetchLiveSavedItems(liveCurrentUserId) : fetchLocalSavedItems(liveCurrentUserId),
+    enabled: Boolean(liveCurrentUserId),
     staleTime: 30_000,
+    refetchOnMount: "always",
   });
   const followerProfilesQuery = useQuery({
     queryKey: queryKeys.profiles.social(liveCurrentUserId, "followers"),
@@ -66,7 +68,7 @@ export default function ProfileScreen() {
     enabled: dataSourceMode === "live" && Boolean(liveCurrentUserId),
     staleTime: 30_000,
   });
-  const savedItems = dataSourceMode === "live" ? savedItemsQuery.data ?? [] : [];
+  const savedItems = savedItemsQuery.data ?? [];
   const localSocialProfiles = profiles.filter((profile) => !isSameLiveUserId(profile.id, currentUser.id));
   const followerCount = dataSourceMode === "live" ? followerProfilesQuery.data?.length ?? 0 : localSocialProfiles.length;
   const followingCount = dataSourceMode === "live" ? followingProfilesQuery.data?.length ?? 0 : Math.min(3, localSocialProfiles.length);
