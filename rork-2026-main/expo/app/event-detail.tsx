@@ -19,6 +19,8 @@ import { openChat } from "@/lib/routing/chat";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 import { fetchLocalEvents } from "@/lib/events/localEvents";
+import { fetchLocalSavedItems, toggleLocalSavedItem } from "@/lib/social/localSaved";
+import { fetchLocalEventRsvp, saveLocalEventRsvp } from "@/lib/events/localRsvps";
 
 function formatSpotCount(count: number) {
   return `${count} ${count === 1 ? "spot" : "spots"} left`;
@@ -64,13 +66,20 @@ export default function EventDetailScreen() {
   const [localRsvp, setLocalRsvp] = useState<boolean | null>(null);
   const [rsvpNotice, setRsvpNotice] = useState<string | null>(null);
   const [localSaved, setLocalSaved] = useState<boolean | null>(null);
-  const isGoing = localRsvp ?? event?.isRsvp ?? false;
+  const localRsvpQuery = useQuery({
+    queryKey: queryKeys.events.localRsvp(liveCurrentUserId, event?.id ?? "unknown"),
+    queryFn: () => fetchLocalEventRsvp(liveCurrentUserId, event?.id ?? ""),
+    enabled: !usingLiveEvents && Boolean(event?.id),
+    refetchOnMount: "always",
+  });
+  const isGoing = localRsvp ?? localRsvpQuery.data ?? event?.isRsvp ?? false;
   const attendeeCount = event ? Math.max(0, event.attendees + (isGoing && !event.isRsvp ? 1 : 0) - (!isGoing && event.isRsvp ? 1 : 0)) : 0;
   const savedItemsQuery = useQuery({
-    queryKey: queryKeys.saved.live(liveCurrentUserId),
-    queryFn: () => fetchLiveSavedItems(liveCurrentUserId),
-    enabled: usingLiveEvents && Boolean(event?.id),
+    queryKey: usingLiveEvents ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId),
+    queryFn: () => usingLiveEvents ? fetchLiveSavedItems(liveCurrentUserId) : fetchLocalSavedItems(liveCurrentUserId),
+    enabled: Boolean(event?.id),
     staleTime: 10_000,
+    refetchOnMount: "always",
     retry: 1,
   });
   const isSaved = localSaved ?? Boolean(event?.id && savedItemsQuery.data?.some((item) => item.entityType === "event" && item.entityId === event.id));
@@ -95,6 +104,16 @@ export default function EventDetailScreen() {
         setLocalRsvp(isGoing);
         setRsvpNotice("Could not sync RSVP to live backend");
       }
+      return;
+    }
+
+    try {
+      const syncedGoing = await saveLocalEventRsvp(liveCurrentUserId, event.id, nextIsGoing);
+      setLocalRsvp(syncedGoing);
+      queryClient.setQueryData(queryKeys.events.localRsvp(liveCurrentUserId, event.id), syncedGoing);
+    } catch {
+      setLocalRsvp(isGoing);
+      setRsvpNotice("Could not save RSVP locally");
     }
   };
 
@@ -110,6 +129,22 @@ export default function EventDetailScreen() {
       } catch {
         setLocalSaved(previousSaved);
       }
+      return;
+    }
+
+    try {
+      const result = await toggleLocalSavedItem({
+        entityType: "event",
+        entityId: event.id,
+        userId: liveCurrentUserId,
+        entityTitle: event.title,
+        entityMeta: `${event.city} - ${event.date}`,
+        route: "/event-detail",
+      });
+      setLocalSaved(result.saved);
+      queryClient.setQueryData(queryKeys.saved.local(liveCurrentUserId), result.items);
+    } catch {
+      setLocalSaved(previousSaved);
     }
   };
 

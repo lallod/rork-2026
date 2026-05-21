@@ -17,6 +17,8 @@ import { goBackOrReplace } from "@/lib/routing/navigation";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { mockQuestionAnswers, mockQuestions } from "@/mocks/questions";
 import { fetchLocalQuestions } from "@/lib/questions/localQuestions";
+import { fetchLocalSavedItems, toggleLocalSavedItem } from "@/lib/social/localSaved";
+import { fetchLocalQuestionAnswers, prependLocalQuestionAnswer } from "@/lib/questions/localAnswers";
 
 function formatAnswerTime(createdAt?: string) {
   if (!createdAt) return "Just now";
@@ -91,6 +93,12 @@ export default function QuestionDetailScreen() {
     refetchOnMount: "always",
     staleTime: Infinity,
   });
+  const localAnswersQuery = useQuery({
+    queryKey: queryKeys.questions.localAnswers(questionId ?? "unknown"),
+    queryFn: () => fetchLocalQuestionAnswers(questionId ?? ""),
+    enabled: !usingLiveQuestion && Boolean(questionId),
+    refetchOnMount: "always",
+  });
   const createAnswerMutation = useMutation({
     mutationFn: (body: string) => createLiveQuestionAnswer(questionId ?? "", body, liveCurrentUserId),
     onSuccess: (createdAnswer) => {
@@ -112,17 +120,18 @@ export default function QuestionDetailScreen() {
     : undefined;
   const question = usingLiveQuestion ? questionQuery.data : mockQuestion;
   const savedItemsQuery = useQuery({
-    queryKey: queryKeys.saved.live(liveCurrentUserId),
-    queryFn: () => fetchLiveSavedItems(liveCurrentUserId),
-    enabled: usingLiveQuestion && Boolean(question?.id),
+    queryKey: usingLiveQuestion ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId),
+    queryFn: () => usingLiveQuestion ? fetchLiveSavedItems(liveCurrentUserId) : fetchLocalSavedItems(liveCurrentUserId),
+    enabled: Boolean(question?.id),
     staleTime: 10_000,
+    refetchOnMount: "always",
     retry: 1,
   });
   const authorName = question?.isAnonymous ? "Anonymous" : question?.author?.name ?? (question ? getUserById(question.authorId)?.name : undefined) ?? "Community member";
   const answers = useMemo(() => {
     const sourceAnswers = usingLiveQuestion ? (answersQuery.data ?? []) : (questionId ? mockQuestionAnswers[questionId] ?? [] : []);
-    return [...localAnswers, ...sourceAnswers];
-  }, [answersQuery.data, localAnswers, questionId, usingLiveQuestion]);
+    return [...localAnswers, ...(usingLiveQuestion ? [] : localAnswersQuery.data ?? []), ...sourceAnswers];
+  }, [answersQuery.data, localAnswers, localAnswersQuery.data, questionId, usingLiveQuestion]);
   const canSubmit = answerText.trim().length >= 4 && Boolean(questionId);
   const isSaved = localSaved ?? Boolean(question?.id && savedItemsQuery.data?.some((item) => item.entityType === "question" && item.entityId === question.id));
   const questionNotFound = isNotFoundError(questionQuery.error);
@@ -142,6 +151,13 @@ export default function QuestionDetailScreen() {
     setLocalAnswers((items) => [optimisticAnswer, ...items]);
     setAnswerText("");
     if (!usingLiveQuestion) {
+      try {
+        const nextAnswers = await prependLocalQuestionAnswer(optimisticAnswer);
+        queryClient.setQueryData(queryKeys.questions.localAnswers(questionId ?? "unknown"), nextAnswers);
+        setLocalAnswers((items) => items.filter((item) => item.id !== optimisticAnswer.id));
+      } catch {
+        setLocalAnswers((items) => items.filter((item) => item.id !== optimisticAnswer.id));
+      }
       return;
     }
     try {
@@ -157,6 +173,20 @@ export default function QuestionDetailScreen() {
     const previousSaved = isSaved;
     setLocalSaved(!previousSaved);
     if (!usingLiveQuestion) {
+      try {
+        const result = await toggleLocalSavedItem({
+          entityType: "question",
+          entityId: question.id,
+          userId: liveCurrentUserId,
+          entityTitle: question.title,
+          entityMeta: `${question.category} - ${question.city}`,
+          route: "/question-detail",
+        });
+        setLocalSaved(result.saved);
+        queryClient.setQueryData(queryKeys.saved.local(liveCurrentUserId), result.items);
+      } catch {
+        setLocalSaved(previousSaved);
+      }
       return;
     }
     try {

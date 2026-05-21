@@ -20,7 +20,7 @@ import {
   Crown,
   ImageIcon,
 } from "lucide-react-native";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
@@ -33,6 +33,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { openChat } from "@/lib/routing/chat";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 import { platformShadow } from "@/lib/ui/shadows";
+import { fetchLocalSavedItems, toggleLocalSavedItem } from "@/lib/social/localSaved";
 
 interface PostCardProps {
   post: Post;
@@ -106,6 +107,14 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
   const reactionAnims = useRef(CLEAN_REACTION_EMOJIS.map(() => new Animated.Value(0))).current;
   const entranceAnim = useRef(new Animated.Value(0)).current;
   const entranceSlide = useRef(new Animated.Value(20)).current;
+  const localSavedItemsQuery = useQuery({
+    queryKey: queryKeys.saved.local(liveCurrentUserId),
+    queryFn: () => fetchLocalSavedItems(liveCurrentUserId),
+    enabled: dataSourceMode !== "live",
+    staleTime: 10_000,
+    refetchOnMount: "always",
+  });
+  const locallySaved = Boolean(localSavedItemsQuery.data?.some((item) => item.entityType === "post" && item.entityId === post.id));
 
   useEffect(() => {
     const delay = Math.min(index * 80, 400);
@@ -117,10 +126,10 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
 
   useEffect(() => {
     setLiked(post.liked);
-    setSaved(post.saved);
+    setSaved(dataSourceMode === "live" ? post.saved : locallySaved);
     setLikeCount(post.likes);
     setCommentCount(post.comments);
-  }, [post.comments, post.id, post.liked, post.likes, post.saved]);
+  }, [dataSourceMode, locallySaved, post.comments, post.id, post.liked, post.likes, post.saved]);
 
   const handleLike = useCallback(async () => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -213,8 +222,24 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
       } catch {
         setSaved(!nextSaved);
       }
+      return;
     }
-  }, [dataSourceMode, liveCurrentUserId, post.id, queryClient, saved]);
+
+    try {
+      const result = await toggleLocalSavedItem({
+        entityType: "post",
+        entityId: post.id,
+        userId: liveCurrentUserId,
+        entityTitle: post.userName,
+        entityMeta: contentText || "Post",
+        route: "/post-detail",
+      });
+      setSaved(result.saved);
+      queryClient.setQueryData(queryKeys.saved.local(liveCurrentUserId), result.items);
+    } catch {
+      setSaved(!nextSaved);
+    }
+  }, [contentText, dataSourceMode, liveCurrentUserId, post.id, post.userName, queryClient, saved]);
 
   const handleShare = useCallback(() => {
     if (!shareTarget) return;
