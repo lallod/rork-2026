@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { useQuery } from "@tanstack/react-query";
-import { Calendar, Hash, HelpCircle, MapPin, Search, Sparkles, User, X } from "lucide-react-native";
+import { Calendar, ChevronRight, Hash, HelpCircle, MapPin, Search, Sparkles, User, X } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockPosts } from "@/mocks/posts";
 import { mockProfiles } from "@/mocks/users";
@@ -437,7 +437,7 @@ export default function SearchScreen() {
                 <Text style={[styles.resultTitle, { color: colors.foreground }]} numberOfLines={1}>{item.title}</Text>
                 <Text style={[styles.resultSubtitle, { color: colors.mutedForeground }]} numberOfLines={2}>{item.subtitle}</Text>
               </View>
-              <MapPin size={15} color={colors.mutedForeground} />
+              <ChevronRight size={16} color={colors.mutedForeground} />
             </TouchableOpacity>
           ))}
 
