@@ -35,6 +35,7 @@ import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 import { platformShadow } from "@/lib/ui/shadows";
 import { fetchLocalSavedItems, toggleLocalSavedItem } from "@/lib/social/localSaved";
 import { fetchLocalPostComments } from "@/lib/feed/localComments";
+import { fetchLocalPostLike, saveLocalPostLike } from "@/lib/feed/localLikes";
 
 interface PostCardProps {
   post: Post;
@@ -122,8 +123,19 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
     staleTime: 10_000,
     refetchOnMount: "always",
   });
+  const localLikeQuery = useQuery({
+    queryKey: queryKeys.feed.localLike(liveCurrentUserId, post.id),
+    queryFn: () => fetchLocalPostLike(liveCurrentUserId, post.id),
+    enabled: dataSourceMode !== "live",
+    staleTime: 10_000,
+    refetchOnMount: "always",
+  });
   const locallySaved = Boolean(localSavedItemsQuery.data?.some((item) => item.entityType === "post" && item.entityId === post.id));
   const localCommentCount = dataSourceMode !== "live" ? localCommentsQuery.data?.length ?? 0 : 0;
+  const localLike = dataSourceMode !== "live" ? localLikeQuery.data : null;
+  const effectiveLiked = dataSourceMode !== "live" && localLike ? localLike.liked : post.liked;
+  const effectiveReaction = dataSourceMode !== "live" && localLike ? localLike.reactionType : null;
+  const effectiveLikeCount = post.likes + (dataSourceMode !== "live" && localLike && localLike.liked !== post.liked ? (localLike.liked ? 1 : -1) : 0);
 
   useEffect(() => {
     const delay = Math.min(index * 80, 400);
@@ -134,11 +146,12 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
   }, [entranceAnim, entranceSlide, index]);
 
   useEffect(() => {
-    setLiked(post.liked);
+    setLiked(effectiveLiked);
     setSaved(dataSourceMode === "live" ? post.saved : locallySaved);
-    setLikeCount(post.likes);
+    setLikeCount(Math.max(0, effectiveLikeCount));
+    setSelectedReaction(effectiveReaction);
     setCommentCount(post.comments + localCommentCount);
-  }, [dataSourceMode, localCommentCount, locallySaved, post.comments, post.id, post.liked, post.likes, post.saved]);
+  }, [dataSourceMode, effectiveLikeCount, effectiveLiked, effectiveReaction, localCommentCount, locallySaved, post.comments, post.id, post.saved]);
 
   const handleLike = useCallback(async () => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -172,8 +185,18 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
         setLiked(previousLiked);
         applyLikeDelta(previousLiked, nextLiked);
       }
+      return;
     }
-  }, [dataSourceMode, liked, liveCurrentUserId, post.id, queryClient, scaleAnim]);
+
+    try {
+      const storedLike = await saveLocalPostLike(liveCurrentUserId, post.id, nextLiked, nextLiked ? selectedReaction : null);
+      queryClient.setQueryData(queryKeys.feed.localLike(liveCurrentUserId, post.id), storedLike);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.localLikes(liveCurrentUserId) });
+    } catch {
+      setLiked(previousLiked);
+      applyLikeDelta(previousLiked, nextLiked);
+    }
+  }, [dataSourceMode, liked, liveCurrentUserId, post.id, queryClient, scaleAnim, selectedReaction]);
 
   const openReactions = useCallback(() => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -188,7 +211,18 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setSelectedReaction(type);
     setShowReactions(false);
-    if (liked) return;
+    if (liked) {
+      if (dataSourceMode !== "live") {
+        try {
+          const storedLike = await saveLocalPostLike(liveCurrentUserId, post.id, true, type);
+          queryClient.setQueryData(queryKeys.feed.localLike(liveCurrentUserId, post.id), storedLike);
+          void queryClient.invalidateQueries({ queryKey: queryKeys.feed.localLikes(liveCurrentUserId) });
+        } catch {
+          setSelectedReaction(selectedReaction);
+        }
+      }
+      return;
+    }
 
     setLiked(true);
     setLikeCount((prev) => prev + 1);
@@ -212,8 +246,19 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
         setLikeCount((prev) => Math.max(0, prev - 1));
         setSelectedReaction(null);
       }
+      return;
     }
-  }, [dataSourceMode, liked, liveCurrentUserId, post.id, queryClient]);
+
+    try {
+      const storedLike = await saveLocalPostLike(liveCurrentUserId, post.id, true, type);
+      queryClient.setQueryData(queryKeys.feed.localLike(liveCurrentUserId, post.id), storedLike);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.localLikes(liveCurrentUserId) });
+    } catch {
+      setLiked(false);
+      setLikeCount((prev) => Math.max(0, prev - 1));
+      setSelectedReaction(null);
+    }
+  }, [dataSourceMode, liked, liveCurrentUserId, post.id, queryClient, selectedReaction]);
 
   const handleSave = useCallback(async () => {
     const nextSaved = !saved;
