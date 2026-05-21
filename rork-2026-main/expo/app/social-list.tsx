@@ -57,7 +57,7 @@ export default function SocialListScreen() {
   );
   const visibleProfiles = dataSourceMode === "live"
     ? socialProfilesQuery.data ?? []
-    : mode === "following" && localFollowingProfiles.length > 0
+    : mode === "following"
       ? localFollowingProfiles
       : fallbackProfiles;
   const title = mode === "followers" ? "Followers" : "Following";

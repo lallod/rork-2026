@@ -22,6 +22,7 @@ import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { fetchLocalSavedItems } from "@/lib/social/localSaved";
 import { fetchLocalFeedPosts } from "@/lib/feed/localFeed";
 import { fetchLocalPostLikes } from "@/lib/feed/localLikes";
+import { fetchLocalFollowIds } from "@/lib/social/localFollows";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
@@ -84,10 +85,17 @@ export default function ProfileScreen() {
     initialData: [],
     refetchOnMount: "always",
   });
+  const localFollowsQuery = useQuery({
+    queryKey: queryKeys.profiles.localFollows(liveCurrentUserId),
+    queryFn: () => fetchLocalFollowIds(liveCurrentUserId),
+    enabled: dataSourceMode !== "live" && Boolean(liveCurrentUserId),
+    initialData: [],
+    refetchOnMount: "always",
+  });
   const savedItems = savedItemsQuery.data ?? [];
   const localSocialProfiles = profiles.filter((profile) => !isSameLiveUserId(profile.id, currentUser.id));
   const followerCount = dataSourceMode === "live" ? followerProfilesQuery.data?.length ?? 0 : localSocialProfiles.length;
-  const followingCount = dataSourceMode === "live" ? followingProfilesQuery.data?.length ?? 0 : Math.min(3, localSocialProfiles.length);
+  const followingCount = dataSourceMode === "live" ? followingProfilesQuery.data?.length ?? 0 : localFollowsQuery.data.length;
   const likedPosts = dataSourceMode === "live"
     ? (likedPostsQuery.data ?? [])
       .filter((post) => post.liked)
