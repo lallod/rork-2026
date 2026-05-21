@@ -84,8 +84,14 @@ export default function MessageRequestsScreen() {
     const nextRequests = (queryClient.getQueryData<MockMessageRequest[]>(queryKeys.messages.localRequests) ?? localRequestsQuery.data ?? [])
       .filter((item) => item.id !== requestId);
     queryClient.setQueryData<MockMessageRequest[]>(queryKeys.messages.localRequests, nextRequests);
-    void saveLocalMessageRequests(nextRequests);
-    return true;
+    try {
+      await saveLocalMessageRequests(nextRequests);
+      return true;
+    } catch {
+      queryClient.setQueryData<MockMessageRequest[]>(queryKeys.messages.localRequests, localRequestsQuery.data ?? mockMessageRequests);
+      setActionNotice("Could not update this request. Try again.");
+      return false;
+    }
   };
 
   return (

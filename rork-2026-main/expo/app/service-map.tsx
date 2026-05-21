@@ -1,0 +1,224 @@
+import React, { useMemo } from "react";
+import { Linking, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Stack, router, useLocalSearchParams } from "expo-router";
+import { Image } from "expo-image";
+import { ArrowLeft, ExternalLink, MapPin, MessageCircle, Navigation, Star } from "lucide-react-native";
+import { useQuery } from "@tanstack/react-query";
+import { useTheme } from "@/contexts/ThemeContext";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { useAppData } from "@/contexts/AppDataContext";
+import { serviceProviders, type ServiceProvider } from "@/mocks/services";
+import { fetchLiveServiceProvider, fetchLiveServiceProviders } from "@/lib/api/services";
+import { queryKeys } from "@/lib/api/queryKeys";
+import { firstParam } from "@/lib/routing/params";
+import { getServiceMapInfo } from "@/lib/services/mapInfo";
+import { fetchLocalServiceProviders } from "@/lib/services/localServices";
+import { getFirstShareTarget } from "@/lib/routing/shareTarget";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
+import { openChat } from "@/lib/routing/chat";
+import { goBackOrReplace } from "@/lib/routing/navigation";
+import AppBottomNav from "@/components/AppBottomNav";
+
+function formatRatingValue(rating: number) {
+  return rating.toFixed(1).replace(/\.0$/, "");
+}
+
+function ProviderMapPreview({ provider }: { provider: ServiceProvider }) {
+  const { colors } = useTheme();
+  const mapInfo = getServiceMapInfo(provider.location);
+  return (
+    <View style={[styles.mapPanel, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }]}>
+      <View style={styles.mapGrid}>
+        <View style={[styles.mapRoad, styles.mapRoadHorizontal, { backgroundColor: colors.card }]} />
+        <View style={[styles.mapRoad, styles.mapRoadVertical, { backgroundColor: colors.card }]} />
+        <View style={[styles.mapRoad, styles.mapRoadDiagonal, { backgroundColor: colors.card }]} />
+      </View>
+      <View style={[styles.pinBubble, { backgroundColor: colors.primary }]}>
+        <MapPin size={22} color={colors.primaryButtonText} />
+      </View>
+      <View style={[styles.locationCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+        <Text style={[styles.locationTitle, { color: colors.foreground }]}>{mapInfo.area}</Text>
+        <Text style={[styles.locationText, { color: colors.mutedForeground }]}>{mapInfo.address}</Text>
+        <Text style={[styles.coordinateText, { color: colors.primary }]}>{mapInfo.coordinates}</Text>
+      </View>
+    </View>
+  );
+}
+
+export default function ServiceMapScreen() {
+  const params = useLocalSearchParams<{ providerId?: string | string[] }>();
+  const providerId = firstParam(params.providerId);
+  const { colors } = useTheme();
+  const { dataSourceMode } = useAppAccess();
+  const { currentUser, profiles } = useAppData();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const usingLiveProviders = dataSourceMode === "live";
+  const localDraftProvidersQuery = useQuery<ServiceProvider[]>({
+    queryKey: queryKeys.services.localDrafts,
+    queryFn: fetchLocalServiceProviders,
+    initialData: [],
+    refetchOnMount: "always",
+    staleTime: Infinity,
+  });
+  const liveProvidersQuery = useQuery({
+    queryKey: queryKeys.services.providers,
+    queryFn: fetchLiveServiceProviders,
+    enabled: usingLiveProviders,
+    staleTime: 30_000,
+    retry: 1,
+  });
+  const providerSource = useMemo(
+    () => usingLiveProviders ? (liveProvidersQuery.data ?? []) : [...(localDraftProvidersQuery.data ?? []), ...serviceProviders],
+    [liveProvidersQuery.data, localDraftProvidersQuery.data, usingLiveProviders]
+  );
+  const providerFromSource = providerSource.find((item) => item.id === providerId);
+  const fallbackProvider = serviceProviders.find((item) => item.id === providerId);
+  const liveProviderQuery = useQuery({
+    queryKey: queryKeys.services.provider(providerId ?? "unknown"),
+    queryFn: () => fetchLiveServiceProvider(providerId ?? ""),
+    enabled: usingLiveProviders && Boolean(providerId) && !providerFromSource && !fallbackProvider,
+    staleTime: 30_000,
+    retry: 1,
+  });
+  const provider = liveProviderQuery.data ?? providerFromSource ?? fallbackProvider;
+  const shareTarget = useMemo(() => getFirstShareTarget(currentUser, profiles), [currentUser, profiles]);
+
+  if (!provider) {
+    return (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <View style={styles.missingState}>
+          <MapPin size={38} color={colors.mutedForeground} />
+          <Text style={[styles.missingTitle, { color: colors.foreground }]}>Location not found</Text>
+          <Text style={[styles.missingText, { color: colors.mutedForeground }]}>This provider may have been removed or is not available.</Text>
+          <TouchableOpacity style={[styles.primaryButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/discover")}>
+            <Text style={[styles.primaryButtonText, { color: colors.primaryButtonText }]}>Back to services</Text>
+          </TouchableOpacity>
+        </View>
+        <AppBottomNav active="feed" />
+      </View>
+    );
+  }
+
+  const mapInfo = getServiceMapInfo(provider.location);
+  const providerUserId = provider.ownerId ?? provider.id;
+  const isOwnProvider = Boolean(provider.ownerId && isSameLiveUserId(provider.ownerId, liveCurrentUserId));
+  const canContactProvider = Boolean(providerUserId) && !isOwnProvider;
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${provider.businessName}, ${mapInfo.query}`)}`;
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <View style={styles.header}>
+          <TouchableOpacity accessibilityLabel="Back to service profile" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => {
+            if (router.canGoBack()) {
+              router.back();
+              return;
+            }
+            router.replace({ pathname: "/service-profile", params: { providerId: provider.id } } as never);
+          }}>
+            <ArrowLeft size={20} color={colors.foreground} />
+          </TouchableOpacity>
+          <Text style={[styles.headerTitle, { color: colors.foreground }]}>Provider location</Text>
+          <TouchableOpacity testID="service-map-external" accessibilityLabel="Open provider in Google Maps" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => { void Linking.openURL(mapsUrl); }}>
+            <ExternalLink size={18} color={colors.foreground} />
+          </TouchableOpacity>
+        </View>
+
+        <ProviderMapPreview provider={provider} />
+
+        <View style={[styles.providerCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <Image source={{ uri: provider.profileImage }} style={[styles.providerImage, { backgroundColor: colors.secondary }]} contentFit="cover" />
+          <View style={styles.providerInfo}>
+            <Text style={[styles.providerName, { color: colors.foreground }]}>{provider.businessName}</Text>
+            <View style={styles.metaRow}>
+              <MapPin size={13} color={colors.accent} />
+              <Text style={[styles.metaText, { color: colors.textSecondary }]}>{provider.location}</Text>
+              <View style={[styles.metaDot, { backgroundColor: colors.border }]} />
+              <Star size={13} color={colors.warning} fill={colors.warning} />
+              <Text style={[styles.metaText, { color: colors.textSecondary }]}>{formatRatingValue(provider.rating)} ({provider.reviews})</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={[styles.infoCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <View style={styles.infoRow}>
+            <Navigation size={18} color={colors.primary} />
+            <View style={styles.infoTextWrap}>
+              <Text style={[styles.infoTitle, { color: colors.foreground }]}>{mapInfo.area}</Text>
+              <Text style={[styles.infoText, { color: colors.mutedForeground }]}>{mapInfo.address}</Text>
+            </View>
+          </View>
+          <View style={styles.infoDivider} />
+          <Text style={[styles.noteText, { color: colors.mutedForeground }]}>Location is approximate until the provider adds an exact business address. Contact the provider in chat for visit details.</Text>
+        </View>
+
+        <View style={styles.actionsRow}>
+          <TouchableOpacity testID="service-map-message" accessibilityLabel={canContactProvider ? "Message service provider from map" : "This is your service listing"} style={[styles.messageButton, { backgroundColor: canContactProvider ? colors.primary : colors.border }, !canContactProvider && styles.disabledAction]} activeOpacity={0.75} disabled={!canContactProvider} onPress={() => openChat({ userId: providerUserId, userName: provider.businessName })}>
+            <MessageCircle size={18} color={colors.primaryButtonText} />
+            <Text style={[styles.messageButtonText, { color: colors.primaryButtonText }]}>{isOwnProvider ? "Your listing" : "Message"}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity testID="service-map-share" accessibilityLabel="Share provider location with match" style={[styles.secondaryButton, { backgroundColor: colors.card, borderColor: colors.cardBorder }, !shareTarget && styles.disabledAction]} activeOpacity={0.75} disabled={!shareTarget} onPress={() => {
+            if (!shareTarget) return;
+            openChat({
+              userId: shareTarget.id,
+              userName: shareTarget.name,
+              sharedServiceId: provider.id,
+              sharedServiceName: provider.businessName,
+              sharedServiceImage: provider.coverImage,
+              draftMessage: `Want to try ${provider.businessName} in ${provider.location} together?`,
+            });
+          }}>
+            <Text style={[styles.secondaryButtonText, { color: colors.primary }]}>Share</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+      <AppBottomNav active="feed" />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  content: { padding: 16, paddingTop: Platform.OS === "web" ? 18 : 54, paddingBottom: 112, gap: 16 },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  iconButton: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  headerTitle: { fontSize: 17, fontWeight: "900" as const },
+  mapPanel: { height: 330, borderRadius: 28, overflow: "hidden", borderWidth: 1, position: "relative" },
+  mapGrid: { ...StyleSheet.absoluteFillObject, opacity: 0.88 },
+  mapRoad: { position: "absolute", borderRadius: 999 },
+  mapRoadHorizontal: { left: -20, right: -20, top: 132, height: 34, transform: [{ rotate: "-7deg" }] },
+  mapRoadVertical: { top: -30, bottom: -30, left: 156, width: 34, transform: [{ rotate: "13deg" }] },
+  mapRoadDiagonal: { left: -30, right: -30, top: 220, height: 26, transform: [{ rotate: "31deg" }] },
+  pinBubble: { position: "absolute", top: 126, left: "50%", marginLeft: -27, width: 54, height: 54, borderRadius: 27, alignItems: "center", justifyContent: "center" },
+  locationCard: { position: "absolute", left: 18, right: 18, bottom: 18, borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 14 },
+  locationTitle: { fontSize: 16, fontWeight: "900" as const },
+  locationText: { fontSize: 13, marginTop: 4 },
+  coordinateText: { fontSize: 12, fontWeight: "900" as const, marginTop: 8 },
+  providerCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 22, padding: 12, flexDirection: "row", alignItems: "center", gap: 12 },
+  providerImage: { width: 58, height: 58, borderRadius: 20 },
+  providerInfo: { flex: 1 },
+  providerName: { fontSize: 16, fontWeight: "900" as const },
+  metaRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 7 },
+  metaText: { fontSize: 12, fontWeight: "700" as const },
+  metaDot: { width: 4, height: 4, borderRadius: 2, marginHorizontal: 2 },
+  infoCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 22, padding: 14 },
+  infoRow: { flexDirection: "row", gap: 11 },
+  infoTextWrap: { flex: 1 },
+  infoTitle: { fontSize: 15, fontWeight: "900" as const },
+  infoText: { fontSize: 13, marginTop: 4 },
+  infoDivider: { height: StyleSheet.hairlineWidth, backgroundColor: "rgba(0,0,0,0.08)", marginVertical: 13 },
+  noteText: { fontSize: 13, lineHeight: 19 },
+  actionsRow: { flexDirection: "row", gap: 10 },
+  messageButton: { flex: 1.3, minHeight: 48, borderRadius: 24, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  messageButtonText: { fontSize: 14, fontWeight: "900" as const },
+  secondaryButton: { flex: 1, minHeight: 48, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", justifyContent: "center" },
+  secondaryButtonText: { fontSize: 14, fontWeight: "900" as const },
+  disabledAction: { opacity: 0.5 },
+  missingState: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32, gap: 10 },
+  missingTitle: { fontSize: 20, fontWeight: "900" as const, textAlign: "center" as const },
+  missingText: { fontSize: 14, lineHeight: 20, textAlign: "center" as const },
+  primaryButton: { borderRadius: 22, paddingHorizontal: 20, paddingVertical: 12, marginTop: 4 },
+  primaryButtonText: { fontSize: 14, fontWeight: "900" as const },
+});

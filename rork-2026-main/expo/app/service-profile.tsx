@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, Linking, TextInput } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, TextInput } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -23,17 +23,7 @@ import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalServiceProviders } from "@/lib/services/localServices";
 import { fetchLocalServiceReviews, prependLocalServiceReview } from "@/lib/services/localServiceReviews";
 import { fetchLocalSavedItems, toggleLocalSavedItem } from "@/lib/social/localSaved";
-
-const CITY_MAP_INFO: Record<string, { area: string; address: string; coordinates: string; query: string }> = {
-  Oslo: { area: "Oslo center", address: "Sentrum, Oslo", coordinates: "59.9139, 10.7522", query: "Sentrum Oslo" },
-  Berlin: { area: "Berlin city", address: "Mitte, Berlin", coordinates: "52.5200, 13.4050", query: "Mitte Berlin" },
-  Stockholm: { area: "Stockholm city", address: "Norrmalm, Stockholm", coordinates: "59.3293, 18.0686", query: "Norrmalm Stockholm" },
-  Online: { area: "Online service", address: "Available through in-app chat", coordinates: "Remote", query: "Online service" },
-};
-
-function getMapInfo(location: string) {
-  return CITY_MAP_INFO[location] ?? { area: location, address: `${location} area`, coordinates: "Approximate", query: location };
-}
+import { getServiceMapInfo } from "@/lib/services/mapInfo";
 
 function formatReviewDate(createdAt?: string) {
   if (!createdAt) return "Just now";
@@ -184,7 +174,7 @@ export default function ServiceProfileScreen() {
   const liveReviews = liveReviewsQuery.data?.map(mapLiveReview) ?? [];
   const localReviews = localReviewsQuery.data ?? [];
   const visibleReviews = providerUsesLiveApi ? [...localFeedback, ...liveReviews] : [...localReviews, ...(provider?.reviewHighlights ?? [])];
-  const mapInfo = getMapInfo(provider?.location ?? "Online");
+  const mapInfo = getServiceMapInfo(provider?.location ?? "Online");
   const providerMessageUserId = provider?.ownerId ?? provider?.id ?? "";
   const isOwnProvider = Boolean(provider?.ownerId && isSameLiveUserId(provider.ownerId, liveCurrentUserId));
   const canContactProvider = Boolean(providerMessageUserId) && !isOwnProvider;
@@ -244,8 +234,7 @@ export default function ServiceProfileScreen() {
       openProviderMessage();
       return;
     }
-    const encodedQuery = encodeURIComponent(`${provider.businessName}, ${mapInfo.query}`);
-    void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodedQuery}`);
+    router.push({ pathname: "/service-map", params: { providerId: provider.id } });
   };
   const openTagSearch = (tag: string) => {
     router.push({ pathname: "/discover", params: { query: tag } });
