@@ -187,6 +187,26 @@ function normalizeFilterValue(value: string) {
   return value.trim().toLowerCase().replace(/[\s-]+/g, "_");
 }
 
+const FILTER_EQUIVALENTS: Partial<Record<string, string[]>> = {
+  face: ["facial", "facial_cleanse", "skin_care", "skin_glow", "cleanse", "glow_treatment"],
+  facial: ["face", "facial_cleanse"],
+  cleanse: ["facial_cleanse"],
+  glow_treatment: ["skin_glow"],
+};
+
+function expandFilterValue(value: string) {
+  const normalizedValue = normalizeFilterValue(value);
+  return [normalizedValue, ...(FILTER_EQUIVALENTS[normalizedValue] ?? [])];
+}
+
+function hasCompatibleFilterValue(values: string[], target: string) {
+  const targetValues = new Set(expandFilterValue(target));
+  return values.some((value) => {
+    const valueKeys = expandFilterValue(value);
+    return valueKeys.some((key) => targetValues.has(key));
+  });
+}
+
 function CategoryButton({ category, selected, onPress }: { category: typeof serviceCategories[number]; selected: boolean; onPress: () => void }) {
   const { colors } = useTheme();
   const Icon = category.icon;
@@ -274,20 +294,21 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
   const filteredProviders = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase().replace(/^#/, "");
     const normalizedSubcategory = activeSubcategory ? normalizeFilterValue(activeSubcategory) : null;
-    const categorySubcategoryKeys = new Set(selectedCategory.subcategories.map(normalizeFilterValue));
+    const categoryFilterValues = [selectedCategory.id, ...selectedCategory.subcategories];
     return orderedProviders.filter((provider) => {
-      const providerCategoryKey = normalizeFilterValue(provider.category);
-      const providerSubcategoryKeys = provider.subcategories.map(normalizeFilterValue);
+      const providerFilterValues = [provider.category, ...provider.subcategories];
       const matchesCategory = activeCategory === "all"
         || provider.category === activeCategory
-        || (selectedCategory.id !== "all" && categorySubcategoryKeys.has(providerCategoryKey))
-        || (selectedCategory.id !== "all" && providerSubcategoryKeys.some((key) => categorySubcategoryKeys.has(key)))
-        || providerSubcategoryKeys.includes(activeCategory);
-      const matchesSubcategory = !normalizedSubcategory || providerCategoryKey === normalizedSubcategory || providerSubcategoryKeys.includes(normalizedSubcategory);
+        || (selectedCategory.id !== "all" && categoryFilterValues.some((categoryValue) => hasCompatibleFilterValue(providerFilterValues, categoryValue)))
+        || hasCompatibleFilterValue(provider.subcategories, activeCategory);
+      const matchesSubcategory = !normalizedSubcategory || hasCompatibleFilterValue(providerFilterValues, activeSubcategory ?? "");
       const matchesQuery = !normalizedQuery
         || provider.businessName.toLowerCase().includes(normalizedQuery)
+        || provider.category.toLowerCase().replace(/_/g, " ").includes(normalizedQuery)
         || provider.location.toLowerCase().includes(normalizedQuery)
+        || provider.bio.toLowerCase().includes(normalizedQuery)
         || provider.subcategories.some((sub) => sub.toLowerCase().includes(normalizedQuery))
+        || provider.servicesOffered.some((service) => service.name.toLowerCase().includes(normalizedQuery))
         || provider.tags.some((tag) => tag.toLowerCase().replace(/^#/, "").includes(normalizedQuery));
       return matchesCategory && matchesSubcategory && matchesQuery;
     });
