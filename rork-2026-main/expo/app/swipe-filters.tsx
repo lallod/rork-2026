@@ -110,13 +110,19 @@ export default function SwipeFiltersScreen() {
     setSaveNotice(null);
   }, []);
 
+  const applyButton = (
+    <TouchableOpacity testID="swipe-filters-apply" style={[styles.applyBtn, { backgroundColor: colors.primary }, preferencesMutation.isPending && { opacity: 0.65 }]} onPress={handleApply} activeOpacity={0.7} disabled={preferencesMutation.isPending}>
+      <Text style={[styles.applyBtnText, { color: colors.primaryButtonText }]}>{preferencesMutation.isPending ? "Saving..." : "Apply Filters"}</Text>
+    </TouchableOpacity>
+  );
+
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{
         title: "Filters", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
         headerRight: () => <TouchableOpacity onPress={handleReset} activeOpacity={0.7}><Text style={[styles.resetText, { color: colors.primary }]}>Reset</Text></TouchableOpacity>,
       }} />
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[styles.scrollContent, Platform.OS === "web" && styles.scrollContentWeb]} showsVerticalScrollIndicator={false}>
         <View style={styles.brandRow}>
           <AppBrandBadge />
         </View>
@@ -171,20 +177,25 @@ export default function SwipeFiltersScreen() {
         </View>
 
         {saveNotice ? <Text style={[styles.saveNotice, { color: colors.mutedForeground }]}>{saveNotice}</Text> : null}
+        {Platform.OS === "web" ? (
+          <View style={[styles.footerInline, { backgroundColor: colors.secondary, borderTopColor: colors.border }]}>
+            {applyButton}
+          </View>
+        ) : null}
       </ScrollView>
 
-      <View style={[styles.footer, Platform.OS === "web" && styles.footerWeb, { backgroundColor: colors.secondary, borderTopColor: colors.border }]}>
-        <TouchableOpacity testID="swipe-filters-apply" style={[styles.applyBtn, { backgroundColor: colors.primary }, preferencesMutation.isPending && { opacity: 0.65 }]} onPress={handleApply} activeOpacity={0.7} disabled={preferencesMutation.isPending}>
-          <Text style={[styles.applyBtnText, { color: colors.primaryButtonText }]}>{preferencesMutation.isPending ? "Saving..." : "Apply Filters"}</Text>
-        </TouchableOpacity>
-      </View>
+      {Platform.OS !== "web" ? (
+        <View style={[styles.footer, { backgroundColor: colors.secondary, borderTopColor: colors.border }]}>
+          {applyButton}
+        </View>
+      ) : null}
       <AppBottomNav active="dating" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 }, scrollContent: { paddingBottom: 170 }, resetText: { fontSize: 14, fontWeight: "600" as const },
+  screen: { flex: 1 }, scrollContent: { paddingBottom: 170 }, scrollContentWeb: { paddingBottom: 112 }, resetText: { fontSize: 14, fontWeight: "600" as const },
   brandRow: { alignItems: "center", paddingTop: 8, paddingBottom: 4 },
   section: { paddingHorizontal: 16, paddingTop: 20 },
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 },
@@ -207,7 +218,7 @@ const styles = StyleSheet.create({
   premiumBtnText: { fontSize: 12, fontWeight: "700" as const },
   saveNotice: { fontSize: 12, textAlign: "center", marginTop: 14 },
   footer: { position: "absolute", bottom: 70, left: 0, right: 0, borderTopWidth: StyleSheet.hairlineWidth, padding: 16, paddingBottom: 14 },
-  footerWeb: { position: "relative", bottom: undefined, marginBottom: 70 },
+  footerInline: { marginTop: 22, borderTopWidth: StyleSheet.hairlineWidth, padding: 16, paddingBottom: 14 },
   applyBtn: { borderRadius: 28, paddingVertical: 16, alignItems: "center" },
   applyBtnText: { fontSize: 16, fontWeight: "700" as const },
 });
