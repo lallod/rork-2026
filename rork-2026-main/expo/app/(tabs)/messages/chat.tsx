@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import {
-  View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ScrollView,
+  View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ScrollView, useWindowDimensions,
 } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, router, useLocalSearchParams } from "expo-router";
@@ -107,6 +107,7 @@ function SharedServiceBanner({ name, image }: { name: string; image?: string }) 
 
 export default function ChatScreen() {
   const params = useLocalSearchParams<{ userId?: string | string[]; userName?: string | string[]; sharedServiceId?: string | string[]; sharedServiceName?: string | string[]; sharedServiceImage?: string | string[]; draftMessage?: string | string[] }>();
+  const { height: windowHeight } = useWindowDimensions();
   const initialDraft = firstParam(params.draftMessage);
   const sharedName = firstParam(params.sharedServiceName);
   const sharedId = firstParam(params.sharedServiceId);
@@ -185,6 +186,7 @@ export default function ChatScreen() {
     return localMessagesQuery.data ?? localFallbackMessages;
   }, [dataSourceMode, hasRecipient, liveCurrentUserId, liveMessagesQuery.data, localFallbackMessages, localMessagesQuery.data]);
   const showTypingIndicator = Boolean(profile) && messages.length > 0 && isTyping;
+  const useCompactCallLayout = windowHeight < 380;
 
   const startCall = useCallback((type: "voice" | "video") => {
     setIsMicMuted(false);
@@ -455,12 +457,12 @@ export default function ChatScreen() {
       ) : null}
 
       {activeCall ? (
-        <View style={[styles.callOverlay, { backgroundColor: colors.background }]}>
-          <View style={[styles.callAvatarRing, { borderColor: colors.primary }]}>
-            <Image source={{ uri: avatarUri }} style={styles.callAvatar} contentFit="cover" />
+        <View style={[styles.callOverlay, useCompactCallLayout && styles.callOverlayCompact, { backgroundColor: colors.background }]}>
+          <View style={[styles.callAvatarRing, useCompactCallLayout && styles.callAvatarRingCompact, { borderColor: colors.primary }]}>
+            <Image source={{ uri: avatarUri }} style={[styles.callAvatar, useCompactCallLayout && styles.callAvatarCompact]} contentFit="cover" />
           </View>
-          <Text style={[styles.callName, { color: colors.foreground }]}>{displayName}</Text>
-          <Text style={[styles.callStatus, { color: colors.mutedForeground }]}>
+          <Text style={[styles.callName, useCompactCallLayout && styles.callNameCompact, { color: colors.foreground }]}>{displayName}</Text>
+          <Text style={[styles.callStatus, useCompactCallLayout && styles.callStatusCompact, { color: colors.mutedForeground }]}>
             {activeCall === "video"
               ? isCameraOff
                 ? "Video call connecting with camera off"
@@ -469,10 +471,10 @@ export default function ChatScreen() {
                 ? "Voice call connecting while muted"
                 : "Voice call connecting..."}
           </Text>
-          <View style={styles.callControls}>
+          <View style={[styles.callControls, useCompactCallLayout && styles.callControlsCompact]}>
             <TouchableOpacity
               testID="chat-call-toggle-mic"
-              style={[styles.callControlButton, { backgroundColor: isMicMuted ? colors.destructive : colors.secondary }]}
+              style={[styles.callControlButton, useCompactCallLayout && styles.callControlButtonCompact, { backgroundColor: isMicMuted ? colors.destructive : colors.secondary }]}
               activeOpacity={0.75}
               accessibilityLabel={isMicMuted ? "Unmute microphone" : "Mute microphone"}
               onPress={() => {
@@ -488,7 +490,7 @@ export default function ChatScreen() {
             {activeCall === "video" ? (
               <TouchableOpacity
                 testID="chat-call-toggle-camera"
-                style={[styles.callControlButton, { backgroundColor: isCameraOff ? colors.destructive : colors.secondary }]}
+                style={[styles.callControlButton, useCompactCallLayout && styles.callControlButtonCompact, { backgroundColor: isCameraOff ? colors.destructive : colors.secondary }]}
                 activeOpacity={0.75}
                 accessibilityLabel={isCameraOff ? "Turn camera on" : "Turn camera off"}
                 onPress={() => {
@@ -502,7 +504,7 @@ export default function ChatScreen() {
                 {isCameraOff ? <VideoOff size={20} color={colors.primaryButtonText} /> : <Video size={20} color={colors.primary} />}
               </TouchableOpacity>
             ) : null}
-            <TouchableOpacity testID="chat-end-call" style={[styles.callEndButton, { backgroundColor: colors.destructive }]} activeOpacity={0.75} accessibilityLabel="End call" onPress={endCall}>
+            <TouchableOpacity testID="chat-end-call" style={[styles.callEndButton, useCompactCallLayout && styles.callEndButtonCompact, { backgroundColor: colors.destructive }]} activeOpacity={0.75} accessibilityLabel="End call" onPress={endCall}>
               <PhoneOff size={22} color={colors.primaryButtonText} />
             </TouchableOpacity>
           </View>
@@ -605,13 +607,21 @@ const styles = StyleSheet.create({
   chatActionRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 11 },
   chatActionText: { fontSize: 13, fontWeight: "800" as const },
   callOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 40, alignItems: "center", justifyContent: "center", padding: 24 },
+  callOverlayCompact: { bottom: 86, paddingHorizontal: 16, paddingVertical: 10 },
   callAvatarRing: { width: 122, height: 122, borderRadius: 61, borderWidth: 3, padding: 4, marginBottom: 16 },
+  callAvatarRingCompact: { display: "none" },
   callAvatar: { width: "100%", height: "100%", borderRadius: 57 },
+  callAvatarCompact: { borderRadius: 25 },
   callName: { fontSize: 24, fontWeight: "900" as const, textAlign: "center" },
+  callNameCompact: { fontSize: 18 },
   callStatus: { fontSize: 14, fontWeight: "700" as const, marginTop: 7, textAlign: "center" },
+  callStatusCompact: { fontSize: 12, marginTop: 2 },
   callControls: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 28 },
+  callControlsCompact: { gap: 10, marginTop: 10 },
   callControlButton: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center" },
+  callControlButtonCompact: { width: 42, height: 42, borderRadius: 21 },
   callEndButton: { width: 58, height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center" },
+  callEndButtonCompact: { width: 46, height: 46, borderRadius: 23 },
   safetyBanner: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 16, marginTop: 2, marginBottom: 4, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
   safetyText: { fontSize: 11, flex: 1, fontWeight: "500" as const },
   translateBtn: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center" },
