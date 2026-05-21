@@ -142,12 +142,13 @@ function DatingActionButton({
 
 export default function UserProfileScreen() {
   const params = useLocalSearchParams<{ userId?: string | string[]; source?: string | string[] }>();
-  const userId = firstParam(params.userId) ?? "me";
+  const requestedUserId = firstParam(params.userId);
+  const userId = requestedUserId ?? "";
   const source = firstParam(params.source);
   const entrySource = getProfileEntrySource(source);
   const isFromSwipe = entrySource === "swipe";
   const profileBackFallback = getProfileBackFallback(entrySource);
-  const canUseSwipeActions = isFromSwipe && userId !== "me";
+  const canUseSwipeActions = isFromSwipe && Boolean(requestedUserId) && requestedUserId !== "me";
   const [activeTab, setActiveTab] = useState<TabKey>("about");
   const [isFollowing, setIsFollowing] = useState(false);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
@@ -167,9 +168,9 @@ export default function UserProfileScreen() {
   const queryClient = useQueryClient();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const allProfiles = [currentUser, ...mockProfiles];
-  const profileLookupIds = getProfileLookupIds(userId);
+  const profileLookupIds = getProfileLookupIds(requestedUserId);
   const isLiveMode = dataSourceMode === "live";
-  const liveProfileId = userId === "me" ? liveCurrentUserId : toLiveUserId(userId);
+  const liveProfileId = requestedUserId ? (requestedUserId === "me" ? liveCurrentUserId : toLiveUserId(requestedUserId)) : "";
   const preferencesQueryKey = queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode);
   const liveProfileQuery = useQuery({
     queryKey: queryKeys.profiles.detail(liveProfileId),
@@ -412,7 +413,7 @@ export default function UserProfileScreen() {
   }, [activeTab, showDatingTab]);
 
   if (!profile) {
-    const profileNotFound = isNotFoundError(liveProfileQuery.error);
+    const profileNotFound = !requestedUserId || isNotFoundError(liveProfileQuery.error);
     return (
       <View style={[styles.screen, { backgroundColor: colors.background }]}>
         <Stack.Screen options={{ headerShown: false }} />
