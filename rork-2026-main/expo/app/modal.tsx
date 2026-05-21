@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Animated, Dimensions, Pressable, Platform } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Pressable, Platform, ScrollView, useWindowDimensions } from "react-native";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
@@ -7,11 +7,13 @@ import { Crown, Heart, Star, Zap, Eye, Shield, X, Sparkles } from "lucide-react-
 import { useTheme } from "@/contexts/ThemeContext";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
 export default function ModalScreen() {
   const { colors } = useTheme();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const modalWidth = Math.min(Math.max(windowWidth - 40, 240), 380);
+  const modalMaxHeight = Math.max(windowHeight - 32, 220);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(60)).current;
   const crownScale = useRef(new Animated.Value(0)).current;
@@ -51,29 +53,31 @@ export default function ModalScreen() {
       <StatusBar style="light" />
       <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
         <Pressable style={styles.overlayBg} onPress={handleClose} />
-        <Animated.View style={[styles.modal, { borderColor: colors.glassBorder, transform: [{ translateY: slideAnim }] }]}>
+        <Animated.View style={[styles.modal, { width: modalWidth, maxHeight: modalMaxHeight, borderColor: colors.glassBorder, transform: [{ translateY: slideAnim }] }]}>
           <LinearGradient colors={[colors.isDark ? "rgba(42,30,61,0.98)" : "rgba(255,255,255,0.98)", colors.isDark ? "rgba(23,15,33,0.99)" : "rgba(248,232,248,0.99)"]} style={styles.modalGradient} />
           <TouchableOpacity style={styles.closeBtn} accessibilityLabel="Close modal" onPress={handleClose} activeOpacity={0.7}><X size={18} color={colors.mutedForeground} /></TouchableOpacity>
-          <Animated.View style={[styles.crownWrap, { transform: [{ scale: crownScale }] }]}>
-            <LinearGradient colors={[colors.warning + "33", colors.primary + "26"]} style={styles.crownGlow} />
-            <Crown size={36} color={colors.warning} />
-          </Animated.View>
-          <Text style={[styles.title, { color: colors.foreground }]}>Unlock Premium</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>Get the most out of KurdLove with exclusive features</Text>
-          <View style={styles.perksGrid}>
-            {PERKS.map((perk, idx) => (
-              <Animated.View key={perk.label} style={[styles.perkItem, { backgroundColor: colors.glassLight, borderColor: colors.glassBorder, opacity: perkAnims[idx], transform: [{ translateY: perkAnims[idx].interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }]}>
-                <View style={[styles.perkIcon, { backgroundColor: perk.color + "18" }]}><perk.icon size={16} color={perk.color} /></View>
-                <Text style={[styles.perkLabel, { color: colors.textSecondary }]}>{perk.label}</Text>
-              </Animated.View>
-            ))}
-          </View>
-          <TouchableOpacity style={styles.upgradeBtn} activeOpacity={0.7} onPress={() => { handleClose(); setTimeout(() => router.push("/premium"), 300); }}>
-            <LinearGradient colors={[colors.primary, colors.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.upgradeBtnGradient}>
-              <Crown size={16} color="#FFFFFF" /><Text style={styles.upgradeBtnText}>See Plans & Pricing</Text>
-            </LinearGradient>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.laterBtn} onPress={handleClose} activeOpacity={0.7}><Text style={[styles.laterBtnText, { color: colors.mutedForeground }]}>Maybe Later</Text></TouchableOpacity>
+          <ScrollView style={styles.modalScroll} contentContainerStyle={styles.modalContent} showsVerticalScrollIndicator={false}>
+            <Animated.View style={[styles.crownWrap, { transform: [{ scale: crownScale }] }]}>
+              <LinearGradient colors={[colors.warning + "33", colors.primary + "26"]} style={styles.crownGlow} />
+              <Crown size={36} color={colors.warning} />
+            </Animated.View>
+            <Text style={[styles.title, { color: colors.foreground }]}>Unlock Premium</Text>
+            <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>Get the most out of KurdLove with exclusive features</Text>
+            <View style={styles.perksGrid}>
+              {PERKS.map((perk, idx) => (
+                <Animated.View key={perk.label} style={[styles.perkItem, { backgroundColor: colors.glassLight, borderColor: colors.glassBorder, opacity: perkAnims[idx], transform: [{ translateY: perkAnims[idx].interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }]}>
+                  <View style={[styles.perkIcon, { backgroundColor: perk.color + "18" }]}><perk.icon size={16} color={perk.color} /></View>
+                  <Text style={[styles.perkLabel, { color: colors.textSecondary }]}>{perk.label}</Text>
+                </Animated.View>
+              ))}
+            </View>
+            <TouchableOpacity style={styles.upgradeBtn} activeOpacity={0.7} onPress={() => { handleClose(); setTimeout(() => router.push("/premium"), 300); }}>
+              <LinearGradient colors={[colors.primary, colors.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.upgradeBtnGradient}>
+                <Crown size={16} color="#FFFFFF" /><Text style={styles.upgradeBtnText}>See Plans & Pricing</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.laterBtn} onPress={handleClose} activeOpacity={0.7}><Text style={[styles.laterBtnText, { color: colors.mutedForeground }]}>Maybe Later</Text></TouchableOpacity>
+          </ScrollView>
         </Animated.View>
       </Animated.View>
     </View>
@@ -84,7 +88,9 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "transparent" },
   overlay: { flex: 1, justifyContent: "center", alignItems: "center" },
   overlayBg: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.6)" },
-  modal: { width: SCREEN_WIDTH - 40, maxWidth: 380, borderRadius: 28, overflow: "hidden", borderWidth: 1, padding: 28, alignItems: "center" },
+  modal: { maxWidth: 380, borderRadius: 28, overflow: "hidden", borderWidth: 1 },
+  modalScroll: { width: "100%" },
+  modalContent: { padding: 28, alignItems: "center" },
   modalGradient: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   closeBtn: { position: "absolute", top: 14, right: 14, width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(128,128,128,0.12)", justifyContent: "center", alignItems: "center", zIndex: 10 },
   crownWrap: { width: 72, height: 72, borderRadius: 36, justifyContent: "center", alignItems: "center", marginBottom: 16, overflow: "hidden" },

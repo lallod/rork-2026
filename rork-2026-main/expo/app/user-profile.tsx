@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import {
-  View, Text, StyleSheet, TouchableOpacity, Dimensions, Animated, Platform,
+  View, Text, StyleSheet, TouchableOpacity, Animated, Platform, useWindowDimensions,
 } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, router } from "expo-router";
@@ -36,11 +36,8 @@ import { platformShadow } from "@/lib/ui/shadows";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
 import { fetchLocalFollowIds, saveLocalFollowState } from "@/lib/social/localFollows";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
-const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
 const GRID_GAP = 2;
 const GRID_COLS = 3;
-const PHOTO_SIZE = (MOBILE_STAGE_WIDTH - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS;
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
 type TabKey = "about" | "culture" | "dating" | "photos";
@@ -162,12 +159,15 @@ export default function UserProfileScreen() {
   const slideUp = useRef(new Animated.Value(30)).current;
   const actionBarSlide = useRef(new Animated.Value(100)).current;
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser, profiles: mockProfiles, getUserById } = useAppData();
   const queryClient = useQueryClient();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const allProfiles = [currentUser, ...mockProfiles];
+  const mobileStageWidth = Math.min(windowWidth, 430);
+  const photoSize = (mobileStageWidth - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS;
   const profileLookupIds = getProfileLookupIds(requestedUserId);
   const isLiveMode = dataSourceMode === "live";
   const liveProfileId = requestedUserId ? (requestedUserId === "me" ? liveCurrentUserId : toLiveUserId(requestedUserId)) : "";
@@ -729,7 +729,7 @@ export default function UserProfileScreen() {
               {activeTab === "about" && renderAboutTab(profile, colors)}
               {activeTab === "culture" && renderCultureTab(profile, colors)}
               {activeTab === "dating" && renderDatingTab(profile, colors)}
-              {activeTab === "photos" && renderPhotosTab(userPhotos, colors)}
+              {activeTab === "photos" && renderPhotosTab(userPhotos, colors, photoSize)}
             </>
           )}
 
@@ -1001,7 +1001,7 @@ function renderDatingTab(profile: UserProfile, colors: ThemeColors) {
   );
 }
 
-function renderPhotosTab(userPhotos: string[], colors: ThemeColors) {
+function renderPhotosTab(userPhotos: string[], colors: ThemeColors, photoSize: number) {
   return (
     <View style={sectionStyles.photosContainer}>
       {userPhotos.length === 0 ? (
@@ -1013,7 +1013,7 @@ function renderPhotosTab(userPhotos: string[], colors: ThemeColors) {
         <View style={sectionStyles.photoGrid}>
           {userPhotos.map((photo, index) => (
             <TouchableOpacity key={index} activeOpacity={0.85} onPress={() => router.push({ pathname: "/story-viewer", params: { storyId: "profile-photo", photo } })}>
-              <Image source={{ uri: photo }} style={[sectionStyles.gridPhoto, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+              <Image source={{ uri: photo }} style={[sectionStyles.gridPhoto, { width: photoSize, height: photoSize, backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
             </TouchableOpacity>
           ))}
         </View>
@@ -1218,7 +1218,7 @@ const sectionStyles = StyleSheet.create({
   lookingForText: { fontSize: 15, fontWeight: "700" as const },
   photosContainer: { paddingTop: 4 },
   photoGrid: { flexDirection: "row", flexWrap: "wrap", gap: GRID_GAP },
-  gridPhoto: { width: PHOTO_SIZE, height: PHOTO_SIZE },
+  gridPhoto: {},
   emptyPhotos: { alignItems: "center", justifyContent: "center", paddingVertical: 60, gap: 8 },
   emptyText: { fontSize: 17, fontWeight: "700" as const },
 });

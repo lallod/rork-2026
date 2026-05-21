@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, Platform, Animated,
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, Animated, useWindowDimensions,
 } from "react-native";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
@@ -24,12 +24,9 @@ import { fetchLocalFeedPosts } from "@/lib/feed/localFeed";
 import { fetchLocalPostLikes } from "@/lib/feed/localLikes";
 import { fetchLocalFollowIds } from "@/lib/social/localFollows";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
-const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
 const GRID_GAP = 2;
 const GRID_COLS = 3;
-const PHOTO_SIZE = (MOBILE_STAGE_WIDTH - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS;
 
 const EXTRA_PROFILE_PHOTOS = [
   "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&h=400&fit=crop",
@@ -42,6 +39,7 @@ type TabKey = "grid" | "saved" | "tagged";
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
   const { currentUser, profiles } = useAppData();
   const { isAdmin, dataSourceMode } = useAppAccess();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
@@ -92,6 +90,8 @@ export default function ProfileScreen() {
     initialData: [],
     refetchOnMount: "always",
   });
+  const mobileStageWidth = Math.min(windowWidth, 430);
+  const photoSize = (mobileStageWidth - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS;
   const savedItems = savedItemsQuery.data ?? [];
   const localSocialProfiles = profiles.filter((profile) => !isSameLiveUserId(profile.id, currentUser.id));
   const followerCount = dataSourceMode === "live" ? followerProfilesQuery.data?.length ?? 0 : localSocialProfiles.length;
@@ -367,7 +367,7 @@ export default function ProfileScreen() {
                 activeOpacity={0.85}
                 onPress={() => router.push({ pathname: "/story-viewer", params: { storyId: "profile-photo", photo } })}
               >
-                <Image source={{ uri: photo }} style={[styles.gridPhoto, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+                <Image source={{ uri: photo }} style={[styles.gridPhoto, { width: photoSize, height: photoSize, backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
               </TouchableOpacity>
             ))}
           </View>
@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
   tabBar: { flexDirection: "row", borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
   tabItem: { flex: 1, alignItems: "center", paddingVertical: 10, borderBottomWidth: 1.5, borderBottomColor: "transparent" },
   photoGrid: { flexDirection: "row", flexWrap: "wrap", gap: GRID_GAP },
-  gridPhoto: { width: PHOTO_SIZE, height: PHOTO_SIZE },
+  gridPhoto: {},
   emptyTabState: { alignItems: "center", justifyContent: "center", paddingVertical: 50, gap: 8 },
   emptyTabTitle: { fontSize: 17, fontWeight: "700" as const },
   emptyTabSub: { fontSize: 14 },

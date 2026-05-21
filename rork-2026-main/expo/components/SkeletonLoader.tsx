@@ -1,9 +1,10 @@
 import React, { useEffect, useRef } from "react";
-import { View, StyleSheet, Animated, Dimensions, Platform } from "react-native";
+import { View, StyleSheet, Animated, Platform, useWindowDimensions } from "react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
+const GRID_GAP = 8;
+const PROFILE_GRID_GAP = 2;
 
 function SkeletonPulse({ style, color }: { style?: object; color: string }) {
   const opacity = useRef(new Animated.Value(0.3)).current;
@@ -91,6 +92,9 @@ export function MessagesSkeleton() {
 
 export function DiscoverSkeleton() {
   const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const stageWidth = Math.min(width, 430);
+  const discoverCardSize = (stageWidth - 32 - GRID_GAP) / 2;
   return (
     <View style={styles.container}>
       <View style={styles.discoverChipRow}>
@@ -100,7 +104,7 @@ export function DiscoverSkeleton() {
       </View>
       <View style={styles.discoverGrid}>
         {Array.from({ length: 4 }).map((_, i) => (
-          <SkeletonPulse key={i} style={styles.discoverCard} color={colors.secondary} />
+          <SkeletonPulse key={i} style={[styles.discoverCard, { width: discoverCardSize, height: discoverCardSize * 1.3 }]} color={colors.secondary} />
         ))}
       </View>
     </View>
@@ -109,6 +113,9 @@ export function DiscoverSkeleton() {
 
 export function ProfileSkeleton() {
   const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const stageWidth = Math.min(width, 430);
+  const profileGridItemSize = (stageWidth - PROFILE_GRID_GAP * 2) / 3;
   return (
     <View style={styles.container}>
       <View style={styles.profileTop}>
@@ -128,14 +135,12 @@ export function ProfileSkeleton() {
       </View>
       <View style={styles.profileGridRow}>
         {Array.from({ length: 6 }).map((_, i) => (
-          <SkeletonPulse key={i} style={styles.profileGridItem} color={colors.secondary} />
+          <SkeletonPulse key={i} style={[styles.profileGridItem, { width: profileGridItemSize, height: profileGridItemSize }]} color={colors.secondary} />
         ))}
       </View>
     </View>
   );
 }
-
-const GRID_ITEM = (SCREEN_WIDTH - 32 - 8) / 2;
 
 const styles = StyleSheet.create({
   container: { paddingTop: 8 },
@@ -171,8 +176,8 @@ const styles = StyleSheet.create({
   convMessage: { height: 10, borderRadius: 5, width: "80%" },
   discoverChipRow: { flexDirection: "row", paddingHorizontal: 16, gap: 8, paddingBottom: 14 },
   discoverChip: { width: 70, height: 32, borderRadius: 16 },
-  discoverGrid: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 16, gap: 8 },
-  discoverCard: { width: GRID_ITEM, height: GRID_ITEM * 1.3, borderRadius: 16 },
+  discoverGrid: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 16, gap: GRID_GAP },
+  discoverCard: { borderRadius: 16 },
   profileTop: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12 },
   profileAvatar: { width: 86, height: 86, borderRadius: 43, marginRight: 24 },
   profileStats: { flex: 1, flexDirection: "row", justifyContent: "space-around" },
@@ -182,6 +187,6 @@ const styles = StyleSheet.create({
   profileBioLine2: { height: 10, borderRadius: 5, marginHorizontal: 16, marginBottom: 12, width: "60%" },
   profileActionRow: { flexDirection: "row", paddingHorizontal: 16, gap: 6, marginBottom: 14 },
   profileActionBtn: { flex: 1, height: 34, borderRadius: 22 },
-  profileGridRow: { flexDirection: "row", flexWrap: "wrap", gap: 2 },
-  profileGridItem: { width: (SCREEN_WIDTH - 4) / 3, height: (SCREEN_WIDTH - 4) / 3, borderRadius: 0 },
+  profileGridRow: { flexDirection: "row", flexWrap: "wrap", gap: PROFILE_GRID_GAP },
+  profileGridItem: { borderRadius: 0 },
 });

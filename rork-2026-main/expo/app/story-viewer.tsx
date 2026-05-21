@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Animated, Dimensions, TextInput, Platform } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Animated, TextInput, Platform, useWindowDimensions } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
@@ -19,7 +19,6 @@ import { goBackOrReplace } from "@/lib/routing/navigation";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalStories } from "@/lib/feed/localFeed";
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 const STORY_IMAGES = [
   "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=800&h=1200&fit=crop",
@@ -35,6 +34,7 @@ export default function StoryViewerScreen() {
   const storyId = firstParam(params.storyId);
   const photo = firstParam(params.photo);
   const insets = useSafeAreaInsets();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const queryClient = useQueryClient();
   const { dataSourceMode } = useAppAccess();
   const { currentUser } = useAppData();
@@ -163,7 +163,7 @@ export default function StoryViewerScreen() {
 
   return (
     <View style={styles.screen}><Stack.Screen options={{ headerShown: false }} />
-      <Image source={{ uri: storyImage }} style={styles.storyImage} contentFit="cover" transition={200} />
+      <Image source={{ uri: storyImage }} style={[styles.storyImage, { width: windowWidth, height: windowHeight }]} contentFit="cover" transition={200} />
       <LinearGradient colors={[colors.isDark ? "rgba(15,15,20,0.75)" : "rgba(47,29,46,0.7)", "transparent", "transparent", colors.isDark ? "rgba(15,15,20,0.65)" : "rgba(47,29,46,0.6)"]} locations={[0, 0.2, 0.8, 1]} style={styles.overlay} />
       <View style={styles.tapZones}>
         <TouchableOpacity style={styles.tapLeft} activeOpacity={1} onPress={() => handleTap("left")} />
@@ -230,7 +230,7 @@ export default function StoryViewerScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#000" },
-  storyImage: { position: "absolute", width: SCREEN_WIDTH, height: SCREEN_HEIGHT, backgroundColor: "#1A1A22" },
+  storyImage: { position: "absolute", backgroundColor: "#1A1A22" },
   overlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   tapZones: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, flexDirection: "row" },
   tapLeft: { flex: 1 }, tapRight: { flex: 2 },
