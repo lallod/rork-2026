@@ -128,6 +128,11 @@ export default function ProfileScreen() {
   const contentSlide = useRef(new Animated.Value(20)).current;
 
   const openSavedItem = (item: LiveSavedItem) => {
+    if (!item.entityId) {
+      router.push({ pathname: "/search", params: { query: item.entityTitle ?? item.entityMeta ?? "" } });
+      return;
+    }
+
     if (item.entityType === "service" || item.route === "/service-profile") {
       router.push({ pathname: "/service-profile", params: { providerId: item.entityId } });
       return;

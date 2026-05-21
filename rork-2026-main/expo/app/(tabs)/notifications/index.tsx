@@ -112,7 +112,11 @@ export default function NotificationsScreen() {
       return;
     }
     if (notification.type === "event") {
-      router.push({ pathname: "/event-detail", params: { eventId: notification.entityId ?? "e1" } });
+      if (notification.entityId) {
+        router.push({ pathname: "/event-detail", params: { eventId: notification.entityId } });
+        return;
+      }
+      router.push("/events");
       return;
     }
     if (notification.entityType === "service" && notification.entityId) {
