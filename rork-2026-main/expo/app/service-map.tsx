@@ -80,7 +80,8 @@ export default function ServiceMapScreen() {
     staleTime: 30_000,
     retry: 1,
   });
-  const provider = liveProviderQuery.data ?? providerFromSource ?? fallbackProvider;
+  const liveProvider = usingLiveProviders ? liveProviderQuery.data : undefined;
+  const provider = liveProvider ?? providerFromSource ?? fallbackProvider;
   const shareTarget = useMemo(() => getFirstShareTarget(currentUser, profiles), [currentUser, profiles]);
 
   if (!provider) {

@@ -119,8 +119,9 @@ export default function QuestionDetailScreen() {
     ? (localDraftQuestionsQuery.data ?? []).find((item) => item.id === questionId)
       ?? mockQuestions.find((item) => item.id === questionId)
     : undefined;
-  const question = questionQuery.data ?? (usingLiveQuestion && questionQuery.isLoading ? undefined : mockQuestion);
-  const questionUsesLiveApi = Boolean(usingLiveQuestion && questionQuery.data?.id === question?.id);
+  const liveQuestion = usingLiveQuestion ? questionQuery.data : undefined;
+  const question = liveQuestion ?? (usingLiveQuestion && questionQuery.isLoading ? undefined : mockQuestion);
+  const questionUsesLiveApi = Boolean(liveQuestion?.id === question?.id);
   const savedItemsQuery = useQuery({
     queryKey: questionUsesLiveApi ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId),
     queryFn: () => questionUsesLiveApi ? fetchLiveSavedItems(liveCurrentUserId) : fetchLocalSavedItems(liveCurrentUserId),

@@ -118,13 +118,14 @@ export default function ServiceProfileScreen() {
     staleTime: 30_000,
     retry: 1,
   });
-  const provider = liveProviderQuery.data
+  const liveProvider = usingLiveProviders ? liveProviderQuery.data : undefined;
+  const provider = liveProvider
     ?? providerFromSource
     ?? localMockProvider;
   const providerUsesLiveApi = Boolean(
     usingLiveProviders
     && provider
-    && (liveProviderQuery.data?.id === provider.id || providerFromSource?.id === provider.id)
+    && (liveProvider?.id === provider.id || providerFromSource?.id === provider.id)
   );
   const relatedProviders = useMemo(
     () => provider ? providerSource.filter((item) => item.id !== provider.id && (item.businessName === provider.businessName || item.category === provider.category)).slice(0, 3) : [],

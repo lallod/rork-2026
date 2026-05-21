@@ -62,8 +62,9 @@ export default function EventDetailScreen() {
     return (localDraftEventsQuery.data ?? []).find((item) => item.id === eventId)
       ?? mockEvents.find((item) => item.id === eventId);
   }, [eventId, localDraftEventsQuery.data]);
-  const event = liveEventQuery.data ?? (usingLiveEvents && liveEventQuery.isLoading ? undefined : fallbackEvent);
-  const eventUsesLiveApi = Boolean(usingLiveEvents && liveEventQuery.data?.id === event?.id);
+  const liveEvent = usingLiveEvents ? liveEventQuery.data : undefined;
+  const event = liveEvent ?? (usingLiveEvents && liveEventQuery.isLoading ? undefined : fallbackEvent);
+  const eventUsesLiveApi = Boolean(liveEvent?.id === event?.id);
   const [localRsvp, setLocalRsvp] = useState<boolean | null>(null);
   const [rsvpNotice, setRsvpNotice] = useState<string | null>(null);
   const [localSaved, setLocalSaved] = useState<boolean | null>(null);
