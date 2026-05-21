@@ -58,7 +58,7 @@ export interface ServiceProvider {
 export const serviceCategories: ServiceCategory[] = [
   { id: "all", label: "All", icon: Sparkles, audience: "all", subcategories: [] },
   { id: "date_ideas", label: "Date Places", icon: HeartHandshake, audience: "men", subcategories: ["Romantic cafes", "Dinner spots", "Activity dates", "Weekend ideas"] },
-  { id: "beauty_selfcare", label: "Beauty / Self-care", icon: Brush, audience: "women", subcategories: ["Facial cleanse", "Skin glow", "Self-care packages"] },
+  { id: "beauty_selfcare", label: "Beauty / Self-care", icon: Brush, audience: "women", subcategories: ["Hair", "Brows", "Lashes", "Nails", "Feet", "Face", "Wellness", "Makeup", "Hair Removal", "Massage", "Aesthetic Beauty"] },
   { id: "photographers", label: "Photographers", icon: Camera, audience: "all", subcategories: ["Portraits", "Couples", "Engagement", "Events"] },
   { id: "wedding", label: "Wedding Services", icon: CalendarHeart, audience: "all", subcategories: ["Hair", "Makeup", "Photography", "Decoration"] },
   { id: "events", label: "Event Services", icon: BadgeCheck, audience: "all", subcategories: ["Decor", "DJ", "Catering", "Planning"] },

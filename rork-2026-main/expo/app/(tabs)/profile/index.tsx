@@ -153,6 +153,11 @@ export default function ProfileScreen() {
       return;
     }
 
+    if (item.entityType === "person" || item.entityType === "profile" || item.route === "/user-profile") {
+      router.push({ pathname: "/user-profile", params: { userId: item.entityId, source: "saved" } });
+      return;
+    }
+
     router.push({ pathname: "/search", params: { query: item.entityTitle ?? item.entityMeta ?? "" } });
   };
 
@@ -372,9 +377,9 @@ export default function ProfileScreen() {
           savedItems.length > 0 ? (
             <View style={styles.savedList}>
               {savedItems.map((item) => (
-                <TouchableOpacity key={item.id} style={[styles.savedRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.78} onPress={() => openSavedItem(item)}>
+                <TouchableOpacity key={item.id} testID={`profile-saved-item-${item.entityType}-${item.entityId}`} style={[styles.savedRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.78} onPress={() => openSavedItem(item)}>
                   <View style={[styles.savedIcon, { backgroundColor: colors.secondary }]}>
-                    {item.entityType === "event" ? <Calendar size={17} color={colors.primary} /> : item.entityType === "service" ? <MapPin size={17} color={colors.primary} /> : <Bookmark size={17} color={colors.primary} />}
+                    {item.entityType === "event" ? <Calendar size={17} color={colors.primary} /> : item.entityType === "service" ? <MapPin size={17} color={colors.primary} /> : item.entityType === "person" || item.entityType === "profile" ? <UserPlus size={17} color={colors.primary} /> : <Bookmark size={17} color={colors.primary} />}
                   </View>
                   <View style={styles.savedTextBlock}>
                     <Text style={[styles.savedTitle, { color: colors.foreground }]} numberOfLines={1}>{item.entityTitle ?? "Saved item"}</Text>
@@ -388,7 +393,7 @@ export default function ProfileScreen() {
             <View style={styles.emptyTabState}>
               <Bookmark size={40} color={colors.mutedForeground} />
               <Text style={[styles.emptyTabTitle, { color: colors.foreground }]}>{savedItemsQuery.isLoading ? "Loading saved items" : "No saved items yet"}</Text>
-              <Text style={[styles.emptyTabSub, { color: colors.mutedForeground }]}>Save services and events to find them here</Text>
+              <Text style={[styles.emptyTabSub, { color: colors.mutedForeground }]}>Save services, events, posts and people to find them here</Text>
               <TouchableOpacity style={[styles.emptyAction, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.push("/search")}>
                 <Search size={15} color={colors.primaryButtonText} />
                 <Text style={[styles.emptyActionText, { color: colors.primaryButtonText }]}>Explore</Text>

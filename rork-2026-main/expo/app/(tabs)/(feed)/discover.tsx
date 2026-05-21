@@ -276,12 +276,14 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
     const normalizedSubcategory = activeSubcategory ? normalizeFilterValue(activeSubcategory) : null;
     const categorySubcategoryKeys = new Set(selectedCategory.subcategories.map(normalizeFilterValue));
     return orderedProviders.filter((provider) => {
+      const providerCategoryKey = normalizeFilterValue(provider.category);
       const providerSubcategoryKeys = provider.subcategories.map(normalizeFilterValue);
       const matchesCategory = activeCategory === "all"
         || provider.category === activeCategory
+        || (selectedCategory.id !== "all" && categorySubcategoryKeys.has(providerCategoryKey))
         || (selectedCategory.id !== "all" && providerSubcategoryKeys.some((key) => categorySubcategoryKeys.has(key)))
         || providerSubcategoryKeys.includes(activeCategory);
-      const matchesSubcategory = !normalizedSubcategory || providerSubcategoryKeys.includes(normalizedSubcategory);
+      const matchesSubcategory = !normalizedSubcategory || providerCategoryKey === normalizedSubcategory || providerSubcategoryKeys.includes(normalizedSubcategory);
       const matchesQuery = !normalizedQuery
         || provider.businessName.toLowerCase().includes(normalizedQuery)
         || provider.location.toLowerCase().includes(normalizedQuery)
