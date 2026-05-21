@@ -58,6 +58,7 @@ export default function AdminUsersScreen() {
   const handleAction = (userId: string, action: "verify" | "role" | "suspend") => {
     triggerHaptic();
     const label = action === "verify" ? "Verification marked" : action === "role" ? "Role changed" : "Suspension marked";
+    const previousStatus = localStatus[userId];
     setLocalStatus((prev) => ({ ...prev, [userId]: label }));
     setActionNotice(`${label} for user ${userId}`);
     if (dataSourceMode === "live") {
@@ -67,6 +68,15 @@ export default function AdminUsersScreen() {
         void queryClient.invalidateQueries({ queryKey: queryKeys.profiles.live });
         void queryClient.invalidateQueries({ queryKey: queryKeys.profiles.currentUser });
       }).catch(() => {
+        setLocalStatus((prev) => {
+          const next = { ...prev };
+          if (previousStatus) {
+            next[userId] = previousStatus;
+          } else {
+            delete next[userId];
+          }
+          return next;
+        });
         setActionNotice(`Live update failed for user ${userId}`);
       });
     }

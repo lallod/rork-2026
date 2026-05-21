@@ -62,30 +62,35 @@ export default function CreateEventScreen() {
 
     setIsSaving(true);
     if (dataSourceMode !== "live") {
-      const localEvent: Event = {
-        id: `local-event-${Date.now()}`,
-        title: title.trim(),
-        description: description.trim(),
-        cover: coverImageUrl.trim() || SAMPLE_COVER,
-        date: date.trim(),
-        time: time.trim(),
-        location: city.trim(),
-        city: city.trim(),
-        attendees: 1,
-        maxAttendees: 120,
-        organizerId: currentUser.id,
-        organizer: currentUser.name,
-        organizerAvatar: currentUser.avatar,
-        category,
-        isRsvp: true,
-        price: "Free",
-        status: "published",
-      };
-      const nextLocalEvents = await prependLocalEvent(localEvent);
-      queryClient.setQueryData<Event[]>(queryKeys.events.localDrafts, nextLocalEvents);
-      queryClient.setQueryData(queryKeys.events.detail(localEvent.id), localEvent);
-      setIsSaving(false);
-      router.replace({ pathname: "/event-detail", params: { eventId: localEvent.id } });
+      try {
+        const localEvent: Event = {
+          id: `local-event-${Date.now()}`,
+          title: title.trim(),
+          description: description.trim(),
+          cover: coverImageUrl.trim() || SAMPLE_COVER,
+          date: date.trim(),
+          time: time.trim(),
+          location: city.trim(),
+          city: city.trim(),
+          attendees: 1,
+          maxAttendees: 120,
+          organizerId: currentUser.id,
+          organizer: currentUser.name,
+          organizerAvatar: currentUser.avatar,
+          category,
+          isRsvp: true,
+          price: "Free",
+          status: "published",
+        };
+        const nextLocalEvents = await prependLocalEvent(localEvent);
+        queryClient.setQueryData<Event[]>(queryKeys.events.localDrafts, nextLocalEvents);
+        queryClient.setQueryData(queryKeys.events.detail(localEvent.id), localEvent);
+        router.replace({ pathname: "/event-detail", params: { eventId: localEvent.id } });
+      } catch {
+        showAppAlert("Could not publish", "The preview event was not saved. Try again.");
+      } finally {
+        setIsSaving(false);
+      }
       return;
     }
 

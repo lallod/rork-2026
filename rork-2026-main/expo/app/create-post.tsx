@@ -119,9 +119,13 @@ export default function CreatePostScreen() {
         imageUrl: mediaAttachments[0] ?? currentUser.photos[0] ?? currentUser.avatar,
         caption: content.trim(),
       };
-      const nextLocalStories = await prependLocalStory(story);
-      queryClient.setQueryData<Story[]>(queryKeys.stories.localDrafts, nextLocalStories);
-      router.replace({ pathname: "/story-viewer", params: { storyId: story.id } });
+      try {
+        const nextLocalStories = await prependLocalStory(story);
+        queryClient.setQueryData<Story[]>(queryKeys.stories.localDrafts, nextLocalStories);
+        router.replace({ pathname: "/story-viewer", params: { storyId: story.id } });
+      } catch {
+        showAppAlert("Could not post", "The story was not saved locally. Your draft is still here.");
+      }
       return;
     }
 
@@ -162,8 +166,13 @@ export default function CreatePostScreen() {
         saved: false,
         liked: false,
       };
-      const nextLocalPosts = await prependLocalFeedPost(localPost);
-      queryClient.setQueryData<Post[]>(queryKeys.feed.localDrafts, nextLocalPosts);
+      try {
+        const nextLocalPosts = await prependLocalFeedPost(localPost);
+        queryClient.setQueryData<Post[]>(queryKeys.feed.localDrafts, nextLocalPosts);
+      } catch {
+        showAppAlert("Could not post", "The post was not saved locally. Your draft is still here.");
+        return;
+      }
     }
 
     router.replace("/");

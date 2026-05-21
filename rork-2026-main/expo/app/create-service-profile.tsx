@@ -140,34 +140,39 @@ export default function CreateServiceProfileScreen() {
 
     setIsSaving(true);
     if (dataSourceMode !== "live") {
-      const fallbackCoverImage = normalizedCoverImageUrl || SAMPLE_COVER;
-      const provider: ServiceProvider = {
-        id: `local-service-${Date.now()}`,
-        ownerId: liveCurrentUserId,
-        businessName: payload.businessName,
-        category: selectedCategory,
-        subcategories: selectedSubcategories,
-        location: payload.location,
-        bio: payload.bio,
-        profileImage: normalizedProfileImageUrl || SAMPLE_LOGO,
-        coverImage: fallbackCoverImage,
-        gallery: normalizedGalleryImageUrls.length > 0 ? normalizedGalleryImageUrls : [fallbackCoverImage],
-        servicesOffered: normalizedServices,
-        reviewHighlights: [],
-        priceIndication: payload.priceIndication || normalizedServices[0]?.price || "Contact provider",
-        rating: 0,
-        reviews: 0,
-        verified: currentUser.verified,
-        featured: false,
-        trending: false,
-        tags: payload.tags ?? [],
-        audience: selectedCategoryData?.audience ?? "all",
-      };
-      const nextLocalProviders = await prependLocalServiceProvider(provider);
-      queryClient.setQueryData<ServiceProvider[]>(queryKeys.services.localDrafts, nextLocalProviders);
-      queryClient.setQueryData(queryKeys.services.provider(provider.id), provider);
-      setIsSaving(false);
-      router.replace({ pathname: "/service-profile", params: { providerId: provider.id } });
+      try {
+        const fallbackCoverImage = normalizedCoverImageUrl || SAMPLE_COVER;
+        const provider: ServiceProvider = {
+          id: `local-service-${Date.now()}`,
+          ownerId: liveCurrentUserId,
+          businessName: payload.businessName,
+          category: selectedCategory,
+          subcategories: selectedSubcategories,
+          location: payload.location,
+          bio: payload.bio,
+          profileImage: normalizedProfileImageUrl || SAMPLE_LOGO,
+          coverImage: fallbackCoverImage,
+          gallery: normalizedGalleryImageUrls.length > 0 ? normalizedGalleryImageUrls : [fallbackCoverImage],
+          servicesOffered: normalizedServices,
+          reviewHighlights: [],
+          priceIndication: payload.priceIndication || normalizedServices[0]?.price || "Contact provider",
+          rating: 0,
+          reviews: 0,
+          verified: currentUser.verified,
+          featured: false,
+          trending: false,
+          tags: payload.tags ?? [],
+          audience: selectedCategoryData?.audience ?? "all",
+        };
+        const nextLocalProviders = await prependLocalServiceProvider(provider);
+        queryClient.setQueryData<ServiceProvider[]>(queryKeys.services.localDrafts, nextLocalProviders);
+        queryClient.setQueryData(queryKeys.services.provider(provider.id), provider);
+        router.replace({ pathname: "/service-profile", params: { providerId: provider.id } });
+      } catch {
+        showAppAlert("Could not save", "The preview service profile was not saved. Try again.");
+      } finally {
+        setIsSaving(false);
+      }
       return;
     }
 

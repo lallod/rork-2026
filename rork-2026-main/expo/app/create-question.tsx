@@ -41,26 +41,31 @@ export default function CreateQuestionScreen() {
 
     setIsSaving(true);
     if (dataSourceMode !== "live") {
-      const question: LiveQuestion = {
-        id: `local-question-${Date.now()}`,
-        authorId: currentUser.id,
-        title: title.trim(),
-        body: body.trim(),
-        category,
-        city: city.trim(),
-        country: "Norway",
-        language: "english",
-        answersCount: 0,
-        createdAt: new Date().toISOString(),
-        isAnonymous,
-        status: "published",
-        author: isAnonymous ? undefined : currentUser,
-      };
-      const nextLocalQuestions = await prependLocalQuestion(question);
-      queryClient.setQueryData<LiveQuestion[]>(queryKeys.questions.localDrafts, nextLocalQuestions);
-      queryClient.setQueryData(queryKeys.questions.detail(question.id), question);
-      setIsSaving(false);
-      router.replace({ pathname: "/question-detail", params: { questionId: question.id } });
+      try {
+        const question: LiveQuestion = {
+          id: `local-question-${Date.now()}`,
+          authorId: currentUser.id,
+          title: title.trim(),
+          body: body.trim(),
+          category,
+          city: city.trim(),
+          country: "Norway",
+          language: "english",
+          answersCount: 0,
+          createdAt: new Date().toISOString(),
+          isAnonymous,
+          status: "published",
+          author: isAnonymous ? undefined : currentUser,
+        };
+        const nextLocalQuestions = await prependLocalQuestion(question);
+        queryClient.setQueryData<LiveQuestion[]>(queryKeys.questions.localDrafts, nextLocalQuestions);
+        queryClient.setQueryData(queryKeys.questions.detail(question.id), question);
+        router.replace({ pathname: "/question-detail", params: { questionId: question.id } });
+      } catch {
+        showAppAlert("Could not publish", "The preview question was not saved. Try again.");
+      } finally {
+        setIsSaving(false);
+      }
       return;
     }
 
