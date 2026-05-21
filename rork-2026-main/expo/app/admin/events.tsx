@@ -5,15 +5,27 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Calendar, MapPin, Users, DollarSign, CheckCircle2, AlertTriangle, Filter, Eye, EyeOff } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
-import { mockEvents } from "@/mocks/events";
+import { mockEvents, type Event } from "@/mocks/events";
 import AdminLockedView from "@/components/AdminLockedView";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { updateLiveEventPublishState } from "@/lib/api/admin";
 import { fetchLiveAdminEvents } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { fetchLocalEvents, saveLocalEvents } from "@/lib/events/localEvents";
 
 type EventFilter = "all" | "rsvp" | "free" | "paid" | "near_full";
+
+function uniqueEvents(events: Event[]) {
+  const seen = new Set<string>();
+  return events.filter((event) => {
+    if (seen.has(event.id)) {
+      return false;
+    }
+    seen.add(event.id);
+    return true;
+  });
+}
 
 export default function AdminEventsScreen() {
   const { colors } = useTheme();
@@ -30,7 +42,17 @@ export default function AdminEventsScreen() {
     staleTime: 30_000,
     retry: 1,
   });
-  const events = useMemo(() => isLiveMode ? (liveEventsQuery.data ?? []) : mockEvents, [isLiveMode, liveEventsQuery.data]);
+  const localEventsQuery = useQuery({
+    queryKey: queryKeys.events.localDrafts,
+    queryFn: fetchLocalEvents,
+    enabled: !isLiveMode && isAdmin,
+    staleTime: 0,
+    refetchOnMount: "always",
+  });
+  const events = useMemo(() => {
+    if (isLiveMode) return liveEventsQuery.data ?? [];
+    return uniqueEvents([...(localEventsQuery.data ?? []), ...mockEvents]);
+  }, [isLiveMode, liveEventsQuery.data, localEventsQuery.data]);
 
   const filtered = useMemo(() => {
     return events.filter((e) => {
@@ -51,10 +73,34 @@ export default function AdminEventsScreen() {
 
   const handleAction = (eventId: string, action: string) => {
     triggerHaptic();
-    const nextState = action === "hide" ? "hidden" : "published";
+    const nextState: "published" | "hidden" = action === "hide" ? "hidden" : "published";
     const previousState = publishState[eventId];
     setPublishState((prev) => ({ ...prev, [eventId]: nextState }));
     setActionNotice(`Event ${eventId} marked ${nextState}`);
+    if (!isLiveMode && (action === "publish" || action === "hide")) {
+      const localEvents = localEventsQuery.data ?? [];
+      const localEvent = localEvents.find((event) => event.id === eventId);
+      if (!localEvent) return;
+
+      const nextLocalEvents = localEvents.map((event) => (
+        event.id === eventId ? { ...event, status: nextState } : event
+      ));
+      queryClient.setQueryData(queryKeys.events.localDrafts, nextLocalEvents);
+      void saveLocalEvents(nextLocalEvents).catch(() => {
+        queryClient.setQueryData(queryKeys.events.localDrafts, localEvents);
+        setPublishState((prev) => {
+          const next = { ...prev };
+          if (previousState) {
+            next[eventId] = previousState;
+          } else {
+            delete next[eventId];
+          }
+          return next;
+        });
+        setActionNotice(`Local event update failed for ${eventId}`);
+      });
+      return;
+    }
     if (dataSourceMode === "live" && (action === "publish" || action === "hide")) {
       void updateLiveEventPublishState(eventId, action).then(() => {
         void queryClient.invalidateQueries({ queryKey: queryKeys.events.live });

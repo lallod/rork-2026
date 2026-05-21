@@ -8,13 +8,25 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import { ROLE_LABELS, DATA_SOURCE_LABELS } from "@/constants/access-control";
-import { mockEvents } from "@/mocks/events";
+import { mockEvents, type Event } from "@/mocks/events";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveEvents } from "@/lib/api/events";
 import { fetchLiveModerationItems } from "@/lib/api/admin";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { fetchLocalModerationItems } from "@/lib/moderation/localModeration";
+import { fetchLocalEvents } from "@/lib/events/localEvents";
+
+function uniqueEvents(events: Event[]) {
+  const seen = new Set<string>();
+  return events.filter((event) => {
+    if (seen.has(event.id)) {
+      return false;
+    }
+    seen.add(event.id);
+    return true;
+  });
+}
 
 export default function AdminDashboardScreen() {
   const { colors } = useTheme();
@@ -42,7 +54,17 @@ export default function AdminDashboardScreen() {
     initialData: mockModerationQueue,
     refetchOnMount: "always",
   });
-  const events = useMemo(() => isLiveMode ? (liveEventsQuery.data ?? []) : mockEvents, [isLiveMode, liveEventsQuery.data]);
+  const localEventsQuery = useQuery({
+    queryKey: queryKeys.events.localDrafts,
+    queryFn: fetchLocalEvents,
+    enabled: !isLiveMode && isAdmin,
+    staleTime: 0,
+    refetchOnMount: "always",
+  });
+  const events = useMemo(() => {
+    if (isLiveMode) return liveEventsQuery.data ?? [];
+    return uniqueEvents([...(localEventsQuery.data ?? []), ...mockEvents]);
+  }, [isLiveMode, liveEventsQuery.data, localEventsQuery.data]);
   const moderationItems = useMemo(() => isLiveMode ? (liveModerationQuery.data ?? []) : localModerationQuery.data, [isLiveMode, liveModerationQuery.data, localModerationQuery.data]);
 
   const rsvpEvents = useMemo(() => events.filter((event) => event.isRsvp).length, [events]);
@@ -62,8 +84,8 @@ export default function AdminDashboardScreen() {
       {
         id: "events",
         title: "Events publishing",
-        description: dataSourceMode === "live" ? "RSVP and attendee limits are ready for real sync checks." : "Event capacity and RSVP still run on mock state.",
-        statusLabel: dataSourceMode === "live" ? "Ready for sync" : "Needs backend",
+        description: dataSourceMode === "live" ? "RSVP and attendee limits are ready for real sync checks." : "Local preview events and demo events are visible in admin review.",
+        statusLabel: dataSourceMode === "live" ? "Ready for sync" : "Demo ready",
         tone: dataSourceMode === "live" ? colors.success : colors.warning,
         icon: Calendar,
         route: "/admin/events",
@@ -240,7 +262,7 @@ export default function AdminDashboardScreen() {
             </View>
             <View style={styles.panelContent}>
               <Text style={[styles.panelTitle, { color: colors.foreground }]}>Events</Text>
-              <Text style={[styles.panelSubtitle, { color: colors.mutedForeground }]}>{rsvpEvents} RSVP demos - {paidEvents} paid - publishing, capacity and admin alerts</Text>
+              <Text style={[styles.panelSubtitle, { color: colors.mutedForeground }]}>{rsvpEvents} RSVP - {paidEvents} paid - publishing, capacity and admin alerts</Text>
             </View>
             <ChevronRight size={18} color={colors.mutedForeground} />
           </TouchableOpacity>
