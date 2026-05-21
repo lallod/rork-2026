@@ -14,6 +14,7 @@ import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveEvents } from "@/lib/api/events";
 import { fetchLiveModerationItems } from "@/lib/api/admin";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { fetchLocalModerationItems } from "@/lib/moderation/localModeration";
 
 export default function AdminDashboardScreen() {
   const { colors } = useTheme();
@@ -34,8 +35,15 @@ export default function AdminDashboardScreen() {
     staleTime: 20_000,
     retry: 1,
   });
+  const localModerationQuery = useQuery({
+    queryKey: queryKeys.admin.moderationLocal,
+    queryFn: fetchLocalModerationItems,
+    enabled: !isLiveMode && isAdmin,
+    initialData: mockModerationQueue,
+    refetchOnMount: "always",
+  });
   const events = useMemo(() => isLiveMode ? (liveEventsQuery.data ?? []) : mockEvents, [isLiveMode, liveEventsQuery.data]);
-  const moderationItems = useMemo(() => isLiveMode ? (liveModerationQuery.data ?? []) : mockModerationQueue, [isLiveMode, liveModerationQuery.data]);
+  const moderationItems = useMemo(() => isLiveMode ? (liveModerationQuery.data ?? []) : localModerationQuery.data, [isLiveMode, liveModerationQuery.data, localModerationQuery.data]);
 
   const rsvpEvents = useMemo(() => events.filter((event) => event.isRsvp).length, [events]);
   const paidEvents = useMemo(() => events.filter((event) => event.price !== "Free").length, [events]);
