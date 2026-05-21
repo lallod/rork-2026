@@ -82,8 +82,10 @@ export default function SocialListScreen() {
     });
   };
 
-  const handleFollowPress = async (profile: (typeof profiles)[number]) => {
-    const nextFollowing = !followingIds.has(profile.id);
+  const isProfileFollowing = (profileId: string) => mode === "following" || followingIds.has(profileId);
+
+  const handleFollowPress = async (profile: (typeof profiles)[number], nextFollowingOverride?: boolean) => {
+    const nextFollowing = nextFollowingOverride ?? !isProfileFollowing(profile.id);
     setFollowingState(profile.id, nextFollowing);
     setActionNotice(nextFollowing ? `Following ${profile.name}` : `Unfollowed ${profile.name}`);
 
@@ -168,15 +170,15 @@ export default function SocialListScreen() {
             {mode === "followers" ? (
               <TouchableOpacity
                 testID={`social-follow-${profile.id}`}
-                accessibilityLabel={`${followingIds.has(profile.id) ? "Unfollow" : "Follow"} ${profile.name}`}
-                style={[styles.followButton, { backgroundColor: followingIds.has(profile.id) ? colors.success : colors.primary }]}
+                accessibilityLabel={`${isProfileFollowing(profile.id) ? "Unfollow" : "Follow"} ${profile.name}`}
+                style={[styles.followButton, { backgroundColor: isProfileFollowing(profile.id) ? colors.success : colors.primary }]}
                 activeOpacity={0.75}
                 onPress={(event) => {
                   event.stopPropagation();
                   void handleFollowPress(profile);
                 }}
               >
-                {followingIds.has(profile.id) ? <Check size={15} color={colors.primaryButtonText} /> : <UserPlus size={15} color={colors.primaryButtonText} />}
+                {isProfileFollowing(profile.id) ? <Check size={15} color={colors.primaryButtonText} /> : <UserPlus size={15} color={colors.primaryButtonText} />}
               </TouchableOpacity>
             ) : (
               <View style={styles.followingActions}>
@@ -187,7 +189,7 @@ export default function SocialListScreen() {
                   activeOpacity={0.75}
                   onPress={(event) => {
                     event.stopPropagation();
-                    void handleFollowPress(profile);
+                    void handleFollowPress(profile, false);
                   }}
                 >
                   <Text style={[styles.unfollowText, { color: colors.foreground }]}>Following</Text>
