@@ -27,7 +27,7 @@ function getCompletion(profile: UserProfile): number {
 
 export default function AdminUsersScreen() {
   const { colors } = useTheme();
-  const { isAdmin, dataSourceMode } = useAppAccess();
+  const { isAdmin, dataSourceMode, hasLoadedStoredAccess } = useAppAccess();
   const { allProfiles, isLoading } = useAppData();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<UserFilter>("all");
@@ -90,6 +90,7 @@ export default function AdminUsersScreen() {
     { id: "hidden", label: "Hidden" },
   ];
 
+  if (!hasLoadedStoredAccess) return <AdminLockedView loading title="Checking admin access" subtitle="Loading saved access before opening admin tools." />;
   if (!isAdmin) return <AdminLockedView />;
 
   return (

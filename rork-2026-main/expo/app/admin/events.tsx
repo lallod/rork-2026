@@ -17,7 +17,7 @@ type EventFilter = "all" | "rsvp" | "free" | "paid" | "near_full";
 
 export default function AdminEventsScreen() {
   const { colors } = useTheme();
-  const { isAdmin, dataSourceMode } = useAppAccess();
+  const { isAdmin, dataSourceMode, hasLoadedStoredAccess } = useAppAccess();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<EventFilter>("all");
   const [publishState, setPublishState] = useState<Record<string, "published" | "hidden">>({});
@@ -83,6 +83,7 @@ export default function AdminEventsScreen() {
     { id: "near_full", label: "Near full" },
   ];
 
+  if (!hasLoadedStoredAccess) return <AdminLockedView loading title="Checking admin access" subtitle="Loading saved access before opening admin tools." />;
   if (!isAdmin) return <AdminLockedView />;
 
   return (

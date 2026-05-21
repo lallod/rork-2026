@@ -26,7 +26,7 @@ const categoryIcon: Record<ModerationCategory, typeof User> = {
 
 export default function AdminModerationScreen() {
   const { colors } = useTheme();
-  const { isAdmin, dataSourceMode } = useAppAccess();
+  const { isAdmin, dataSourceMode, hasLoadedStoredAccess } = useAppAccess();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<StatusFilter>("open");
   const [actionNotice, setActionNotice] = useState<string | null>(null);
@@ -92,6 +92,7 @@ export default function AdminModerationScreen() {
     { id: "all", label: "All" },
   ];
 
+  if (!hasLoadedStoredAccess) return <AdminLockedView loading title="Checking admin access" subtitle="Loading saved access before opening admin tools." />;
   if (!isAdmin) return <AdminLockedView />;
 
   return (

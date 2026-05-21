@@ -9,9 +9,10 @@ import AppBottomNav from "@/components/AppBottomNav";
 interface AdminLockedViewProps {
   title?: string;
   subtitle?: string;
+  loading?: boolean;
 }
 
-export default function AdminLockedView({ title = "Admin access required", subtitle = "Ask a super admin to unlock these tools." }: AdminLockedViewProps) {
+export default function AdminLockedView({ title = "Admin access required", subtitle = "Ask a super admin to unlock these tools.", loading = false }: AdminLockedViewProps) {
   const { colors } = useTheme();
   const { setDataSourceMode, setRole } = useAppAccess();
   const canEnablePreview = process.env.NODE_ENV !== "production";
@@ -27,16 +28,16 @@ export default function AdminLockedView({ title = "Admin access required", subti
         <AppBrandBadge />
       </View>
       <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-        <CircleAlert size={24} color={colors.warning} />
+        {loading ? <ShieldCheck size={24} color={colors.primary} /> : <CircleAlert size={24} color={colors.warning} />}
         <Text style={[styles.title, { color: colors.foreground }]}>{title}</Text>
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{subtitle}</Text>
-        {canEnablePreview ? (
+        {canEnablePreview && !loading ? (
           <TouchableOpacity testID="admin-preview-unlock" style={[styles.previewButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={enablePreview}>
             <ShieldCheck size={16} color={colors.primaryButtonText} />
             <Text style={[styles.previewButtonText, { color: colors.primaryButtonText }]}>Enable admin preview</Text>
           </TouchableOpacity>
         ) : null}
-        {canEnablePreview ? (
+        {canEnablePreview && !loading ? (
           <Text style={[styles.previewNote, { color: colors.mutedForeground }]}>Preview uses demo data only. Production access still comes from backend admin roles.</Text>
         ) : null}
       </View>

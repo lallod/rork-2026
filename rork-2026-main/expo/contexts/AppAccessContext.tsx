@@ -14,6 +14,7 @@ interface AccessState {
   dataSourceMode: DataSourceMode;
   isAdmin: boolean;
   isSuperAdmin: boolean;
+  hasLoadedStoredAccess: boolean;
   availableRoles: { id: AppRole; label: string; description: string }[];
   setRole: (nextRole: AppRole) => void;
   setDataSourceMode: (nextMode: DataSourceMode) => void;
@@ -101,9 +102,10 @@ export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(
     dataSourceMode,
     isAdmin,
     isSuperAdmin,
+    hasLoadedStoredAccess,
     availableRoles: ROLE_DEFINITIONS,
     setRole,
     setDataSourceMode,
     cycleAdminRole,
-  }), [role, dataSourceMode, isAdmin, isSuperAdmin, setRole, setDataSourceMode, cycleAdminRole]);
+  }), [role, dataSourceMode, isAdmin, isSuperAdmin, hasLoadedStoredAccess, setRole, setDataSourceMode, cycleAdminRole]);
 });
