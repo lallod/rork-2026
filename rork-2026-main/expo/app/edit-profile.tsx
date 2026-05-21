@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView } from "react-native";
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
@@ -28,6 +28,7 @@ export default function EditProfileScreen() {
   const { dataSourceMode } = useAppAccess();
   const { currentUser, updateCurrentUser } = useAppData();
   const queryClient = useQueryClient();
+  const syncedUserIdRef = useRef(currentUser.id);
   const [name, setName] = useState(currentUser.name);
   const [age, setAge] = useState(String(currentUser.age));
   const [bio, setBio] = useState(currentUser.bio);
@@ -44,6 +45,27 @@ export default function EditProfileScreen() {
   const parsedAge = Number.parseInt(age, 10);
   const hasValidAge = Number.isFinite(parsedAge) && parsedAge >= 18 && parsedAge <= 100;
   const canSave = name.trim().length > 0 && hasValidAge && interests.length >= 3 && photos.length > 0;
+
+  useEffect(() => {
+    if (syncedUserIdRef.current === currentUser.id) {
+      return;
+    }
+
+    syncedUserIdRef.current = currentUser.id;
+    setName(currentUser.name);
+    setAge(String(currentUser.age));
+    setBio(currentUser.bio);
+    setAboutMe(currentUser.aboutMe ?? "");
+    setOccupation(currentUser.occupation);
+    setEducation(currentUser.education);
+    setLocation(currentUser.location);
+    setRegion(currentUser.region);
+    setHometown(currentUser.hometown ?? "");
+    setGender(currentUser.gender);
+    setInterests(currentUser.interests);
+    setPhotos(currentUser.photos);
+    setNewPhotoUrl("");
+  }, [currentUser]);
 
   const toggleInterest = useCallback((interest: string) => { setInterests((prev) => prev.includes(interest) ? prev.filter((i) => i !== interest) : [...prev, interest]); }, []);
   const removePhoto = useCallback((photo: string) => {
