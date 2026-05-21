@@ -8,11 +8,12 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import { serviceProviders, type ServiceProvider } from "@/mocks/services";
-import { fetchLiveServiceProvider, fetchLiveServiceProviders } from "@/lib/api/services";
+import { fetchLiveServiceProvider, fetchLiveServiceProviders, fetchLiveServiceReviews } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { firstParam } from "@/lib/routing/params";
 import { getServiceMapInfo } from "@/lib/services/mapInfo";
 import { fetchLocalServiceProviders } from "@/lib/services/localServices";
+import { fetchLocalServiceReviews } from "@/lib/services/localServiceReviews";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
@@ -21,6 +22,16 @@ import AppBottomNav from "@/components/AppBottomNav";
 
 function formatRatingValue(rating: number) {
   return rating.toFixed(1).replace(/\.0$/, "");
+}
+
+function calculateDisplayedRating(baseRating: number, baseReviewCount: number, feedback: { rating: number }[]) {
+  const totalReviewCount = baseReviewCount + feedback.length;
+  if (totalReviewCount === 0) {
+    return 0;
+  }
+
+  const feedbackTotal = feedback.reduce((sum, review) => sum + review.rating, 0);
+  return ((baseRating * baseReviewCount) + feedbackTotal) / totalReviewCount;
 }
 
 function ProviderMapPreview({ provider }: { provider: ServiceProvider }) {
@@ -83,6 +94,20 @@ export default function ServiceMapScreen() {
   const liveProvider = usingLiveProviders ? liveProviderQuery.data : undefined;
   const provider = liveProvider ?? providerFromSource ?? fallbackProvider;
   const shareTarget = useMemo(() => getFirstShareTarget(currentUser, profiles), [currentUser, profiles]);
+  const providerUsesLiveApi = Boolean(usingLiveProviders && provider?.id && (liveProvider?.id === provider.id || providerFromSource?.id === provider.id));
+  const liveReviewsQuery = useQuery({
+    queryKey: queryKeys.services.reviews(provider?.id ?? "unknown"),
+    queryFn: () => fetchLiveServiceReviews(provider?.id ?? ""),
+    enabled: providerUsesLiveApi && Boolean(provider?.id),
+    staleTime: 10_000,
+    retry: 1,
+  });
+  const localReviewsQuery = useQuery({
+    queryKey: ["service-provider-reviews", "local", provider?.id ?? "unknown"] as const,
+    queryFn: () => fetchLocalServiceReviews(provider?.id ?? ""),
+    enabled: !providerUsesLiveApi && Boolean(provider?.id),
+    refetchOnMount: "always",
+  });
 
   if (!provider) {
     return (
@@ -106,6 +131,10 @@ export default function ServiceMapScreen() {
   const isOwnProvider = Boolean(provider.ownerId && isSameLiveUserId(provider.ownerId, liveCurrentUserId));
   const canContactProvider = Boolean(providerUserId) && !isOwnProvider;
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${provider.businessName}, ${mapInfo.query}`)}`;
+  const reviewFeedback = providerUsesLiveApi ? (liveReviewsQuery.data ?? []) : (localReviewsQuery.data ?? []);
+  const displayedReviewCount = provider.reviews + reviewFeedback.length;
+  const displayedRating = calculateDisplayedRating(provider.rating, provider.reviews, reviewFeedback);
+  const ratingText = displayedReviewCount > 0 ? `${formatRatingValue(displayedRating)} (${displayedReviewCount})` : "New";
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -137,8 +166,8 @@ export default function ServiceMapScreen() {
               <MapPin size={13} color={colors.accent} />
               <Text style={[styles.metaText, { color: colors.textSecondary }]}>{provider.location}</Text>
               <View style={[styles.metaDot, { backgroundColor: colors.border }]} />
-              <Star size={13} color={colors.warning} fill={colors.warning} />
-              <Text style={[styles.metaText, { color: colors.textSecondary }]}>{formatRatingValue(provider.rating)} ({provider.reviews})</Text>
+              <Star size={13} color={displayedReviewCount > 0 ? colors.warning : colors.mutedForeground} fill={displayedReviewCount > 0 ? colors.warning : "transparent"} />
+              <Text style={[styles.metaText, { color: colors.textSecondary }]}>{ratingText}</Text>
             </View>
           </View>
         </View>
