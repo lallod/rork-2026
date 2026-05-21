@@ -14,10 +14,12 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { sendLiveMessage, type LiveMessage } from "@/lib/api/social";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
+import type { ChatMessage } from "@/mocks/chatMessages";
 import { mockStories, type Story } from "@/mocks/stories";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalStories } from "@/lib/feed/localFeed";
+import { appendLocalChatMessage } from "@/lib/messages/localThreads";
 
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 const STORY_IMAGES = [
@@ -138,6 +140,29 @@ export default function StoryViewerScreen() {
         setSentReply(error instanceof Error ? error.message : "Could not send reply");
       }
 
+      setTimeout(() => setSentReply(null), 1800);
+      setIsReplyInputFocused(false);
+      replyInputRef.current?.blur();
+      return;
+    }
+
+    if (currentStoryUserId && liveStoryUserId && liveStoryUserId !== liveCurrentUserId) {
+      const localMessage: ChatMessage = {
+        id: `local-story-reply-${Date.now()}`,
+        senderId: "me",
+        text,
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        read: true,
+        type: "text",
+      };
+      try {
+        const nextMessages = await appendLocalChatMessage(liveCurrentUserId, liveStoryUserId, localMessage);
+        queryClient.setQueryData<ChatMessage[]>(queryKeys.messages.localThread(liveCurrentUserId, liveStoryUserId), nextMessages);
+        setSentReply("Reply saved to chat");
+        setReplyText("");
+      } catch {
+        setSentReply("Could not save reply locally");
+      }
       setTimeout(() => setSentReply(null), 1800);
       setIsReplyInputFocused(false);
       replyInputRef.current?.blur();

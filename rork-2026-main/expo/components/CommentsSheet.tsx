@@ -157,7 +157,7 @@ function CommentItem({ comment, postId, isReply = false, onReply }: { comment: C
 export default React.memo(function CommentsSheet({ visible, onClose, postId, onCommentAdded }: CommentsSheetProps) {
   const { colors } = useTheme();
   const { currentUser } = useAppData();
-  const { height: windowHeight } = useWindowDimensions();
+  const { height: windowHeight, width: windowWidth } = useWindowDimensions();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
@@ -204,6 +204,9 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
   const sheetMinHeight = Platform.OS === "web"
     ? Math.min(Math.max(windowHeight * 0.72, 420), sheetMaxHeight)
     : Math.min(windowHeight * 0.62, 560);
+  const sheetWidth = Platform.OS === "web"
+    ? Math.min(WEB_APP_MAX_WIDTH, Math.max(320, windowWidth - 16))
+    : "100%";
 
   const handleSend = useCallback(async () => {
     if (!inputText.trim()) return;
@@ -279,7 +282,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
     <Modal visible={visible} animationType={Platform.OS === "web" ? "none" : "slide"} transparent onRequestClose={onClose}>
       <View style={[styles.overlay, Platform.OS === "web" && styles.webOverlay]}>
         <TouchableOpacity style={[styles.overlayBg, { backgroundColor: colors.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(47,29,46,0.45)' }]} onPress={onClose} activeOpacity={1} />
-        <KeyboardAvoidingView style={[styles.sheet, { backgroundColor: colors.background, maxHeight: sheetMaxHeight, minHeight: sheetMinHeight }]} behavior={Platform.OS === "ios" ? "padding" : undefined} testID="comments-sheet">
+        <KeyboardAvoidingView style={[styles.sheet, { backgroundColor: colors.background, width: sheetWidth, maxHeight: sheetMaxHeight, minHeight: sheetMinHeight }]} behavior={Platform.OS === "ios" ? "padding" : undefined} testID="comments-sheet">
           <View style={[styles.handle, { backgroundColor: colors.border }]} />
           <View style={[styles.sheetHeader, { borderBottomColor: colors.border }]}>
             <Text style={[styles.sheetTitle, { color: colors.foreground }]}>Comments</Text>
@@ -347,11 +350,11 @@ const styles = StyleSheet.create({
   webOverlay: { position: "fixed" as "absolute", top: 0, right: 0, bottom: 0, left: 0, zIndex: 1000 },
   overlayBg: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   sheet: {
-    width: "100%",
     maxWidth: WEB_APP_MAX_WIDTH,
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
     overflow: "hidden",
+    alignSelf: "center",
   },
   handle: { width: 40, height: 4, borderRadius: 2, alignSelf: "center", marginTop: 10, marginBottom: 8 },
   sheetHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },

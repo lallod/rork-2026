@@ -43,6 +43,12 @@ export default function SocialListScreen() {
     enabled: dataSourceMode === "live" && Boolean(liveOwnerProfileId),
     staleTime: 30_000,
   });
+  const liveFollowingQuery = useQuery({
+    queryKey: queryKeys.profiles.social(liveCurrentUserId, "following"),
+    queryFn: () => fetchLiveSocialProfiles(liveCurrentUserId, "following"),
+    enabled: dataSourceMode === "live" && Boolean(liveCurrentUserId),
+    staleTime: 30_000,
+  });
   const localFollowsQuery = useQuery({
     queryKey: queryKeys.profiles.localFollows(liveCurrentUserId),
     queryFn: () => fetchLocalFollowIds(liveCurrentUserId),
@@ -56,7 +62,7 @@ export default function SocialListScreen() {
     [mode, ownerProfile, profiles]
   );
   const localFollowingProfiles = useMemo(
-    () => profiles.filter((profile) => followingIds.has(profile.id)),
+    () => profiles.filter((profile) => followingIds.has(toLiveUserId(profile.id))),
     [followingIds, profiles],
   );
   const visibleProfiles = dataSourceMode === "live"
@@ -72,22 +78,31 @@ export default function SocialListScreen() {
       return;
     }
 
-    setFollowingIds(new Set(localFollowsQuery.data));
+    setFollowingIds(new Set(localFollowsQuery.data.map(toLiveUserId)));
   }, [dataSourceMode, localFollowsQuery.data]);
 
+  useEffect(() => {
+    if (dataSourceMode !== "live" || !liveFollowingQuery.data) {
+      return;
+    }
+
+    setFollowingIds(new Set(liveFollowingQuery.data.map((profile) => toLiveUserId(profile.id))));
+  }, [dataSourceMode, liveFollowingQuery.data]);
+
   const setFollowingState = (profileId: string, following: boolean) => {
+    const normalizedProfileId = toLiveUserId(profileId);
     setFollowingIds((previous) => {
       const next = new Set(previous);
       if (following) {
-        next.add(profileId);
+        next.add(normalizedProfileId);
       } else {
-        next.delete(profileId);
+        next.delete(normalizedProfileId);
       }
       return next;
     });
   };
 
-  const isProfileFollowing = (profileId: string) => mode === "following" || followingIds.has(profileId);
+  const isProfileFollowing = (profileId: string) => followingIds.has(toLiveUserId(profileId));
 
   const handleFollowPress = async (profile: (typeof profiles)[number], nextFollowingOverride?: boolean) => {
     const nextFollowing = nextFollowingOverride ?? !isProfileFollowing(profile.id);
