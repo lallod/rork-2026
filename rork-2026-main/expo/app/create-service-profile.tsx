@@ -16,6 +16,7 @@ import { toLiveUserId } from "@/lib/api/userIds";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { showAppAlert } from "@/lib/ui/alerts";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import { prependLocalServiceProvider } from "@/lib/services/localServices";
 
 type ListingPeriod = "day" | "week" | "month" | "year";
 type ServiceDraft = { id: string; name: string; price: string; duration: string };
@@ -162,7 +163,8 @@ export default function CreateServiceProfileScreen() {
         tags: payload.tags ?? [],
         audience: selectedCategoryData?.audience ?? "all",
       };
-      queryClient.setQueryData<ServiceProvider[]>(queryKeys.services.localDrafts, (previous = []) => [provider, ...previous]);
+      const nextLocalProviders = await prependLocalServiceProvider(provider);
+      queryClient.setQueryData<ServiceProvider[]>(queryKeys.services.localDrafts, nextLocalProviders);
       queryClient.setQueryData(queryKeys.services.provider(provider.id), provider);
       setIsSaving(false);
       router.replace({ pathname: "/service-profile", params: { providerId: provider.id } });

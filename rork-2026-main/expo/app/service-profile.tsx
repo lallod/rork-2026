@@ -20,6 +20,7 @@ import { openChat } from "@/lib/routing/chat";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import { fetchLocalServiceProviders } from "@/lib/services/localServices";
 
 const CITY_MAP_INFO: Record<string, { area: string; address: string; coordinates: string; query: string }> = {
   Oslo: { area: "Oslo center", address: "Sentrum, Oslo", coordinates: "59.9139, 10.7522", query: "Sentrum Oslo" },
@@ -102,8 +103,9 @@ export default function ServiceProfileScreen() {
   });
   const localDraftProvidersQuery = useQuery<ServiceProvider[]>({
     queryKey: queryKeys.services.localDrafts,
-    queryFn: async () => [],
+    queryFn: fetchLocalServiceProviders,
     initialData: [],
+    refetchOnMount: "always",
     staleTime: Infinity,
   });
   const providerSource = useMemo(

@@ -15,6 +15,7 @@ import { toLiveUserId } from "@/lib/api/userIds";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { showAppAlert } from "@/lib/ui/alerts";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import { prependLocalEvent } from "@/lib/events/localEvents";
 import type { Event } from "@/mocks/events";
 
 const CATEGORIES = ["Cultural", "Film", "Food", "Music", "Art", "Community"];
@@ -80,7 +81,8 @@ export default function CreateEventScreen() {
         price: "Free",
         status: "published",
       };
-      queryClient.setQueryData<Event[]>(queryKeys.events.localDrafts, (previous = []) => [localEvent, ...previous]);
+      const nextLocalEvents = await prependLocalEvent(localEvent);
+      queryClient.setQueryData<Event[]>(queryKeys.events.localDrafts, nextLocalEvents);
       queryClient.setQueryData(queryKeys.events.detail(localEvent.id), localEvent);
       setIsSaving(false);
       router.replace({ pathname: "/event-detail", params: { eventId: localEvent.id } });

@@ -12,6 +12,7 @@ import { fetchLiveQuestions, LiveQuestion } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { mockQuestions } from "@/mocks/questions";
+import { fetchLocalQuestions } from "@/lib/questions/localQuestions";
 
 const CATEGORY_FILTERS = ["All", "Community", "Dating", "Culture", "Services", "Events", "Life"];
 
@@ -72,8 +73,9 @@ export default function QuestionsScreen() {
   const usingLiveQuestions = dataSourceMode === "live";
   const localDraftQuestionsQuery = useQuery<LiveQuestion[]>({
     queryKey: queryKeys.questions.localDrafts,
-    queryFn: async () => [],
+    queryFn: fetchLocalQuestions,
     initialData: [],
+    refetchOnMount: "always",
     staleTime: Infinity,
   });
   const questionsQuery = useQuery({

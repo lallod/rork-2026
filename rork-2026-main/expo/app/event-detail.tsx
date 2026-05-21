@@ -18,6 +18,7 @@ import { fetchLiveSavedItems, toggleLiveSavedItem } from "@/lib/api/social";
 import { openChat } from "@/lib/routing/chat";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
+import { fetchLocalEvents } from "@/lib/events/localEvents";
 
 function formatSpotCount(count: number) {
   return `${count} ${count === 1 ? "spot" : "spots"} left`;
@@ -49,8 +50,9 @@ export default function EventDetailScreen() {
   });
   const localDraftEventsQuery = useQuery<Event[]>({
     queryKey: queryKeys.events.localDrafts,
-    queryFn: async () => [],
+    queryFn: fetchLocalEvents,
     initialData: [],
+    refetchOnMount: "always",
     staleTime: Infinity,
   });
   const fallbackEvent = useMemo(() => {

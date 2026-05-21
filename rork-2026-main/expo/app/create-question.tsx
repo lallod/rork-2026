@@ -14,6 +14,7 @@ import { toLiveUserId } from "@/lib/api/userIds";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { showAppAlert } from "@/lib/ui/alerts";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import { prependLocalQuestion } from "@/lib/questions/localQuestions";
 
 const CATEGORIES = ["Community", "Dating", "Culture", "Services", "Events", "Life"];
 
@@ -55,7 +56,8 @@ export default function CreateQuestionScreen() {
         status: "published",
         author: isAnonymous ? undefined : currentUser,
       };
-      queryClient.setQueryData<LiveQuestion[]>(queryKeys.questions.localDrafts, (previous = []) => [question, ...previous]);
+      const nextLocalQuestions = await prependLocalQuestion(question);
+      queryClient.setQueryData<LiveQuestion[]>(queryKeys.questions.localDrafts, nextLocalQuestions);
       queryClient.setQueryData(queryKeys.questions.detail(question.id), question);
       setIsSaving(false);
       router.replace({ pathname: "/question-detail", params: { questionId: question.id } });

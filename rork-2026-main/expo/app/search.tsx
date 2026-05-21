@@ -22,6 +22,9 @@ import { firstParam } from "@/lib/routing/params";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { useAppData } from "@/contexts/AppDataContext";
+import { fetchLocalServiceProviders } from "@/lib/services/localServices";
+import { fetchLocalEvents } from "@/lib/events/localEvents";
+import { fetchLocalQuestions } from "@/lib/questions/localQuestions";
 
 type SearchFilter = "top" | "accounts" | "hashtags" | "locations" | "questions" | "services" | "events";
 
@@ -174,8 +177,9 @@ export default function SearchScreen() {
   });
   const localDraftServicesQuery = useQuery<ServiceProvider[]>({
     queryKey: queryKeys.services.localDrafts,
-    queryFn: async () => [],
+    queryFn: fetchLocalServiceProviders,
     initialData: [],
+    refetchOnMount: "always",
     staleTime: Infinity,
   });
 
@@ -188,8 +192,9 @@ export default function SearchScreen() {
   });
   const localDraftEventsQuery = useQuery<Event[]>({
     queryKey: queryKeys.events.localDrafts,
-    queryFn: async () => [],
+    queryFn: fetchLocalEvents,
     initialData: [],
+    refetchOnMount: "always",
     staleTime: Infinity,
   });
 
@@ -202,8 +207,9 @@ export default function SearchScreen() {
   });
   const localDraftQuestionsQuery = useQuery<LiveQuestion[]>({
     queryKey: queryKeys.questions.localDrafts,
-    queryFn: async () => [],
+    queryFn: fetchLocalQuestions,
     initialData: [],
+    refetchOnMount: "always",
     staleTime: Infinity,
   });
 

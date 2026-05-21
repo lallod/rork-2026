@@ -16,6 +16,7 @@ import { fetchLiveSavedItems, toggleLiveSavedItem } from "@/lib/api/social";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { mockQuestionAnswers, mockQuestions } from "@/mocks/questions";
+import { fetchLocalQuestions } from "@/lib/questions/localQuestions";
 
 function formatAnswerTime(createdAt?: string) {
   if (!createdAt) return "Just now";
@@ -85,8 +86,9 @@ export default function QuestionDetailScreen() {
   });
   const localDraftQuestionsQuery = useQuery<LiveQuestion[]>({
     queryKey: queryKeys.questions.localDrafts,
-    queryFn: async () => [],
+    queryFn: fetchLocalQuestions,
     initialData: [],
+    refetchOnMount: "always",
     staleTime: Infinity,
   });
   const createAnswerMutation = useMutation({

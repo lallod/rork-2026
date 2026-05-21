@@ -17,6 +17,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import { fetchLocalEvents } from "@/lib/events/localEvents";
 
 const BASE_CATEGORY_FILTERS = ["All", "Cultural", "Film", "Food", "Music", "Art", "Community"];
 
@@ -99,8 +100,9 @@ export default function EventsScreen() {
   const usingLiveEvents = dataSourceMode === "live";
   const localDraftEventsQuery = useQuery<Event[]>({
     queryKey: queryKeys.events.localDrafts,
-    queryFn: async () => [],
+    queryFn: fetchLocalEvents,
     initialData: [],
+    refetchOnMount: "always",
     staleTime: Infinity,
   });
   const liveEventsQuery = useQuery({

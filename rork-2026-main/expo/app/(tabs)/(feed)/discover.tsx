@@ -19,6 +19,7 @@ import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import { fetchLocalServiceProviders } from "@/lib/services/localServices";
 
 const CATEGORY_IMAGES: Record<ServiceCategoryId, string> = {
   all: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=300&h=220&fit=crop",
@@ -216,8 +217,9 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
   const [providers, setProviders] = useState<ServiceProvider[]>(serviceProviders);
   const localDraftProvidersQuery = useQuery<ServiceProvider[]>({
     queryKey: queryKeys.services.localDrafts,
-    queryFn: async () => [],
+    queryFn: fetchLocalServiceProviders,
     initialData: [],
+    refetchOnMount: "always",
     staleTime: Infinity,
   });
   const liveProvidersQuery = useQuery({
