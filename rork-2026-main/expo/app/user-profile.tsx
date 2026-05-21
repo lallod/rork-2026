@@ -2,7 +2,7 @@ import React, { useState, useRef, useCallback, useEffect, useMemo } from "react"
 import {
   View, Text, StyleSheet, TouchableOpacity, Animated, Platform, useWindowDimensions,
 } from "react-native";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, router } from "expo-router";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -212,16 +212,6 @@ export default function UserProfileScreen() {
     enabled: Boolean(profile),
   });
 
-  const preferencesMutation = useMutation({
-    mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
-    onSuccess: (preferences) => {
-      queryClient.setQueryData(preferencesQueryKey, preferences);
-    },
-    onError: () => {
-      setActionNotice("Could not sync profile action to live backend");
-    },
-  });
-
   useEffect(() => {
     if (isFromSwipe) {
       Animated.spring(actionBarSlide, { toValue: 0, speed: 14, bounciness: 6, useNativeDriver: USE_NATIVE_DRIVER }).start();
@@ -328,7 +318,8 @@ export default function UserProfileScreen() {
   const syncProfileListPreference = useCallback((key: "hiddenProfileIds" | "blockedProfileIds", nextEnabled: boolean) => {
     if (!profile) return;
 
-    const current = preferencesQuery.data?.[key] ?? [];
+    const previousPreferences = queryClient.getQueryData<LiveUserPreference>(preferencesQueryKey) ?? preferencesQuery.data;
+    const current = previousPreferences?.[key] ?? [];
     const profilePreferenceId = toLiveUserId(profile.id);
     const next = nextEnabled
       ? [...current, profilePreferenceId].filter((id, index, all) => all.findIndex((candidate) => isSameLiveUserId(candidate, id)) === index)
@@ -339,18 +330,35 @@ export default function UserProfileScreen() {
       [key]: next,
     } : previous);
 
+    const restorePreviousPreference = (message: string) => {
+      if (previousPreferences) {
+        queryClient.setQueryData(preferencesQueryKey, previousPreferences);
+      }
+      if (key === "hiddenProfileIds") {
+        setIsHiddenFromProfile(!nextEnabled);
+      } else {
+        setIsBlocked(!nextEnabled);
+      }
+      setActionNotice(message);
+    };
+
     if (!isLiveMode) {
       void updateLocalUserPreferences({ [key]: next }, liveCurrentUserId)
         .then((preferences) => {
           queryClient.setQueryData(preferencesQueryKey, preferences);
           setActionNotice(nextEnabled ? "Profile action saved locally" : "Profile action removed locally");
         })
-        .catch(() => setActionNotice("Could not save profile action locally"));
+        .catch(() => restorePreviousPreference("Could not save profile action locally"));
       return;
     }
 
-    preferencesMutation.mutate({ [key]: next });
-  }, [isLiveMode, liveCurrentUserId, preferencesMutation, preferencesQuery.data, preferencesQueryKey, profile, queryClient]);
+    void updateLiveUserPreferences({ [key]: next }, liveCurrentUserId)
+      .then((preferences) => {
+        queryClient.setQueryData(preferencesQueryKey, preferences);
+        setActionNotice(nextEnabled ? "Profile action synced" : "Profile action removed");
+      })
+      .catch(() => restorePreviousPreference("Could not sync profile action to live backend"));
+  }, [isLiveMode, liveCurrentUserId, preferencesQuery.data, preferencesQueryKey, profile, queryClient]);
 
   const handleDatingAction = useCallback(async (action: "pass" | "superlike" | "like") => {
     if (!canUseSwipeActions) {

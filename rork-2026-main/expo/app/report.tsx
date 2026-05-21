@@ -63,21 +63,27 @@ export default function ReportScreen() {
         return;
       }
     } else {
-      const localReport: ModerationItem = {
-        id: `local-report-${Date.now()}`,
-        category: reportTargetType,
-        title: `${reason} report`,
-        reason: reportReason,
-        reportedBy: currentUser.name,
-        reportedAt: "Just now",
-        severity: "medium",
-        status: "open",
-        target: targetId,
-      };
-      const previousReports = queryClient.getQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal) ?? await fetchLocalModerationItems().catch(() => mockModerationQueue);
-      const nextReports = [localReport, ...previousReports];
-      queryClient.setQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal, nextReports);
-      await saveLocalModerationItems(nextReports);
+      try {
+        const localReport: ModerationItem = {
+          id: `local-report-${Date.now()}`,
+          category: reportTargetType,
+          title: `${reason} report`,
+          reason: reportReason,
+          reportedBy: currentUser.name,
+          reportedAt: "Just now",
+          severity: "medium",
+          status: "open",
+          target: targetId,
+        };
+        const previousReports = queryClient.getQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal) ?? await fetchLocalModerationItems().catch(() => mockModerationQueue);
+        const nextReports = [localReport, ...previousReports];
+        queryClient.setQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal, nextReports);
+        await saveLocalModerationItems(nextReports);
+      } catch {
+        setSubmitError("Could not save this report locally. Try again.");
+        setIsSubmitting(false);
+        return;
+      }
     }
     setIsSubmitting(false);
 
