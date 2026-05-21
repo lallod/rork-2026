@@ -21,6 +21,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
 import { platformShadow } from "@/lib/ui/shadows";
+import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
@@ -168,11 +169,12 @@ export default function SwipeScreen() {
   const queryClient = useQueryClient();
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const preferencesQueryKey = useMemo(() => queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
 
   const preferencesQuery = useQuery({
-    queryKey: queryKeys.settings.preferences(liveCurrentUserId),
-    queryFn: () => fetchLiveUserPreferences(liveCurrentUserId),
-    enabled: isLiveMode,
+    queryKey: preferencesQueryKey,
+    queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
+    refetchOnMount: "always",
   });
 
   const activeFilters = useMemo(() => ({
@@ -182,11 +184,11 @@ export default function SwipeScreen() {
 
   const hidePassedProfile = useCallback(async (profile: UserProfile) => {
     const passedProfileId = toLiveUserId(profile.id);
-    const currentPreferences = queryClient.getQueryData<LiveUserPreference>(queryKeys.settings.preferences(liveCurrentUserId));
+    const currentPreferences = queryClient.getQueryData<LiveUserPreference>(preferencesQueryKey);
     const currentHiddenIds = currentPreferences?.hiddenProfileIds ?? activeFilters.hiddenProfileIds ?? [];
     const nextHiddenIds = [...currentHiddenIds, passedProfileId].filter((id, index, all) => all.findIndex((candidate) => isSameLiveUserId(candidate, id)) === index);
 
-    queryClient.setQueryData<LiveUserPreference | undefined>(queryKeys.settings.preferences(liveCurrentUserId), (previous) => ({
+    queryClient.setQueryData<LiveUserPreference | undefined>(preferencesQueryKey, (previous) => ({
       userId: liveCurrentUserId,
       language: previous?.language ?? "English",
       city: previous?.city ?? "Oslo, Norway",
@@ -208,8 +210,10 @@ export default function SwipeScreen() {
 
     if (isLiveMode) {
       await updateLiveUserPreferences({ hiddenProfileIds: nextHiddenIds }, liveCurrentUserId);
+    } else {
+      await updateLocalUserPreferences({ hiddenProfileIds: nextHiddenIds }, liveCurrentUserId);
     }
-  }, [activeFilters, isLiveMode, liveCurrentUserId, queryClient]);
+  }, [activeFilters, isLiveMode, liveCurrentUserId, preferencesQueryKey, queryClient]);
 
   const filteredProfiles = useMemo(
     () => filterProfiles(mockProfiles, activeFilters),

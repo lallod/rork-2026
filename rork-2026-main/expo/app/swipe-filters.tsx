@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useMemo } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch } from "react-native";
 import { Stack, router } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,6 +11,7 @@ import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveUserPreferences, LiveUserPreference, updateLiveUserPreferences } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
 
 const AGE_RANGES = ["18-24", "24-34", "35-45", "45+"];
 const DISTANCE_OPTIONS = ["10 km", "25 km", "50 km", "Worldwide"];
@@ -25,6 +26,7 @@ export default function SwipeFiltersScreen() {
   const queryClient = useQueryClient();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const isLiveMode = dataSourceMode === "live";
+  const preferencesQueryKey = useMemo(() => queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
   const [selectedAge, setSelectedAge] = useState("24-34");
   const [selectedDistance, setSelectedDistance] = useState("50 km");
   const [selectedGender, setSelectedGender] = useState("Everyone");
@@ -36,15 +38,15 @@ export default function SwipeFiltersScreen() {
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
 
   const preferencesQuery = useQuery({
-    queryKey: queryKeys.settings.preferences(liveCurrentUserId),
-    queryFn: () => fetchLiveUserPreferences(liveCurrentUserId),
-    enabled: isLiveMode,
+    queryKey: preferencesQueryKey,
+    queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
+    refetchOnMount: "always",
   });
 
   const preferencesMutation = useMutation({
     mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
     onSuccess: (preferences) => {
-      queryClient.setQueryData(queryKeys.settings.preferences(liveCurrentUserId), preferences);
+      queryClient.setQueryData(preferencesQueryKey, preferences);
       setSaveNotice("Filters saved");
       router.replace("/swipe");
     },
@@ -87,20 +89,14 @@ export default function SwipeFiltersScreen() {
       return;
     }
 
-    queryClient.setQueryData(queryKeys.settings.preferences(liveCurrentUserId), (previous: LiveUserPreference | undefined) => ({
-      userId: liveCurrentUserId,
-      language: previous?.language ?? "English",
-      city: previous?.city ?? "Oslo, Norway",
-      profileVisibility: previous?.profileVisibility ?? "everyone",
-      intent: previous?.intent ?? "Any",
-      notifications: previous?.notifications ?? {},
-      updatedAt: new Date().toISOString(),
-      ...previous,
-      ...nextPreferences,
-    }));
-    setSaveNotice("Filters saved locally");
-    router.replace("/swipe");
-  }, [buildPreferences, isLiveMode, liveCurrentUserId, preferencesMutation, queryClient]);
+    void updateLocalUserPreferences(nextPreferences, liveCurrentUserId).then((preferences) => {
+      queryClient.setQueryData(preferencesQueryKey, preferences);
+      setSaveNotice("Filters saved locally");
+      router.replace("/swipe");
+    }).catch(() => {
+      setSaveNotice("Could not save filters");
+    });
+  }, [buildPreferences, isLiveMode, liveCurrentUserId, preferencesMutation, preferencesQueryKey, queryClient]);
 
   const handleReset = useCallback(() => {
     setSelectedAge("24-34");

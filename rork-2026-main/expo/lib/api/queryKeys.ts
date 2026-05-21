@@ -42,10 +42,10 @@ export const queryKeys = {
     localRequests: ["message-requests", "local"] as const,
   },
   membership: {
-    current: (userId: string) => ["membership", "live", userId] as const,
+    current: (userId: string, mode: "demo" | "live" = "live") => ["membership", mode, userId] as const,
   },
   settings: {
-    preferences: (userId: string) => ["settings-preferences", "live", userId] as const,
+    preferences: (userId: string, mode: "demo" | "live" = "live") => ["settings-preferences", mode, userId] as const,
   },
   notifications: {
     live: (userId: string) => ["notifications", "live", userId] as const,

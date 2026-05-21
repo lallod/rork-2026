@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, Dimensions, Platform } from "react-native";
 import { Stack } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
@@ -13,6 +13,7 @@ import { checkoutLiveMembership, fetchLiveMembership, restoreLiveMembership, typ
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { platformShadow } from "@/lib/ui/shadows";
+import { activateLocalMembership, fetchLocalMembership } from "@/lib/membership/localMembership";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
@@ -40,21 +41,21 @@ export default function PremiumScreen() {
   const queryClient = useQueryClient();
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const membershipQueryKey = useMemo(() => queryKeys.membership.current(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
   const [selectedPlan, setSelectedPlan] = useState<Exclude<MembershipPlan, "free">>("premium");
-  const [previewPlan, setPreviewPlan] = useState<Exclude<MembershipPlan, "free"> | null>(() => currentUser.premium ? "premium" : null);
   const [purchaseStatus, setPurchaseStatus] = useState<"idle" | "checkout" | "active" | "restored" | "error">("idle");
   const glowAnim = useRef(new Animated.Value(0)).current;
 
   const membershipQuery = useQuery({
-    queryKey: queryKeys.membership.current(liveCurrentUserId),
-    queryFn: () => fetchLiveMembership(liveCurrentUserId),
-    enabled: isLiveMode,
+    queryKey: membershipQueryKey,
+    queryFn: () => isLiveMode ? fetchLiveMembership(liveCurrentUserId) : fetchLocalMembership(liveCurrentUserId),
+    refetchOnMount: "always",
   });
 
   const checkoutMutation = useMutation({
     mutationFn: (plan: Exclude<MembershipPlan, "free">) => checkoutLiveMembership(plan, liveCurrentUserId),
     onSuccess: (membership) => {
-      queryClient.setQueryData(queryKeys.membership.current(liveCurrentUserId), membership);
+      queryClient.setQueryData(membershipQueryKey, membership);
       setSelectedPlan(membership.plan === "gold" ? "gold" : "premium");
       setPurchaseStatus("active");
     },
@@ -64,7 +65,7 @@ export default function PremiumScreen() {
   const restoreMutation = useMutation({
     mutationFn: () => restoreLiveMembership(liveCurrentUserId),
     onSuccess: (membership) => {
-      queryClient.setQueryData(queryKeys.membership.current(liveCurrentUserId), membership);
+      queryClient.setQueryData(membershipQueryKey, membership);
       setSelectedPlan(membership.plan === "gold" ? "gold" : "premium");
       setPurchaseStatus("restored");
     },
@@ -75,7 +76,7 @@ export default function PremiumScreen() {
   const activeLivePlan = activeMembership?.plan !== "free" && (activeMembership?.status === "active" || activeMembership?.status === "restored")
     ? activeMembership.plan
     : null;
-  const activePlan = isLiveMode ? activeLivePlan : previewPlan;
+  const activePlan = activeLivePlan;
   const activePlanName = activePlan === "gold" ? "Gold" : "Premium";
   const selectedPlanName = selectedPlan === "gold" ? "Gold" : "Premium";
   const isBusy = checkoutMutation.isPending || restoreMutation.isPending;
@@ -128,8 +129,10 @@ export default function PremiumScreen() {
       return;
     }
 
-    setPreviewPlan(selectedPlan);
-    setPurchaseStatus("active");
+    void activateLocalMembership(selectedPlan, liveCurrentUserId, "active").then((membership) => {
+      queryClient.setQueryData(membershipQueryKey, membership);
+      setPurchaseStatus("active");
+    }).catch(() => setPurchaseStatus("error"));
   };
 
   const handleRestore = () => {
@@ -138,8 +141,11 @@ export default function PremiumScreen() {
       return;
     }
 
-    setPreviewPlan((current) => current ?? "premium");
-    setPurchaseStatus("restored");
+    void activateLocalMembership(activePlan ?? "premium", liveCurrentUserId, "restored").then((membership) => {
+      queryClient.setQueryData(membershipQueryKey, membership);
+      setSelectedPlan(membership.plan === "gold" ? "gold" : "premium");
+      setPurchaseStatus("restored");
+    }).catch(() => setPurchaseStatus("error"));
   };
 
   return (

@@ -46,6 +46,8 @@ import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPrefe
 import { createLiveReport } from "@/lib/api/reports";
 import { fetchLiveMembership } from "@/lib/api/membership";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { fetchLocalMembership } from "@/lib/membership/localMembership";
+import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
 import { logoutLiveUser } from "@/lib/api/auth";
 import { confirmAppAction } from "@/lib/ui/alerts";
 import { mockModerationQueue, type ModerationItem } from "@/mocks/moderation";
@@ -86,6 +88,8 @@ export default function SettingsScreen() {
   const [profileVisibility, setProfileVisibility] = useState<ProfileVisibility>(currentUser.profileVisibility);
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const isLiveMode = dataSourceMode === "live";
+  const preferencesQueryKey = useMemo(() => queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
+  const membershipQueryKey = useMemo(() => queryKeys.membership.current(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
   const currentUserHealth = useMemo(() => getProfileHealthReport(currentUser), [currentUser]);
   const communityHealth = useMemo(() => profiles.map((profile) => ({ profile, report: getProfileHealthReport(profile) })), [profiles]);
   const profilesWithIssues = useMemo(() => communityHealth.filter((entry) => entry.report.hasIssues), [communityHealth]);
@@ -106,28 +110,24 @@ export default function SettingsScreen() {
   }, [currentUser.profileVisibility]);
 
   const preferencesQuery = useQuery({
-    queryKey: queryKeys.settings.preferences(liveCurrentUserId),
-    queryFn: () => fetchLiveUserPreferences(liveCurrentUserId),
-    enabled: isLiveMode,
+    queryKey: preferencesQueryKey,
+    queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
     staleTime: 10_000,
+    refetchOnMount: "always",
   });
   const preferenceSummary = preferencesQuery.data;
   const membershipQuery = useQuery({
-    queryKey: queryKeys.membership.current(liveCurrentUserId),
-    queryFn: () => fetchLiveMembership(liveCurrentUserId),
-    enabled: isLiveMode,
+    queryKey: membershipQueryKey,
+    queryFn: () => isLiveMode ? fetchLiveMembership(liveCurrentUserId) : fetchLocalMembership(liveCurrentUserId),
     staleTime: 10_000,
+    refetchOnMount: "always",
   });
-  const liveMembership = membershipQuery.data;
-  const hasActiveLiveMembership = Boolean(liveMembership && liveMembership.plan !== "free" && (liveMembership.status === "active" || liveMembership.status === "restored"));
-  const subscriptionSubtitle = isLiveMode
-    ? membershipQuery.isLoading
-      ? "Checking status..."
-      : hasActiveLiveMembership
-        ? `${liveMembership?.plan === "gold" ? "Gold" : "Premium"} Active`
-        : "Free plan"
-    : currentUser.premium
-      ? "Premium Active"
+  const membership = membershipQuery.data;
+  const hasActiveMembership = Boolean(membership && membership.plan !== "free" && (membership.status === "active" || membership.status === "restored"));
+  const subscriptionSubtitle = membershipQuery.isLoading
+    ? "Checking status..."
+    : hasActiveMembership
+      ? `${membership?.plan === "gold" ? "Gold" : "Premium"} Active`
       : "Free plan";
   const verificationSubtitle = currentUser.verified ? "Fully verified" : "Verification needed";
 
@@ -150,7 +150,7 @@ export default function SettingsScreen() {
   const visibilityMutation = useMutation({
     mutationFn: (visibility: ProfileVisibility) => updateLiveUserPreferences({ profileVisibility: visibility }, liveCurrentUserId),
     onSuccess: (preferences) => {
-      queryClient.setQueryData(queryKeys.settings.preferences(liveCurrentUserId), preferences);
+      queryClient.setQueryData(preferencesQueryKey, preferences);
       queryClient.setQueryData<UserProfile | undefined>(queryKeys.profiles.currentUser, (previous) => previous
         ? { ...previous, profileVisibility: preferences.profileVisibility }
         : previous);
@@ -164,7 +164,7 @@ export default function SettingsScreen() {
   const preferencesMutation = useMutation({
     mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
     onSuccess: (preferences) => {
-      queryClient.setQueryData(queryKeys.settings.preferences(liveCurrentUserId), preferences);
+      queryClient.setQueryData(preferencesQueryKey, preferences);
       setSettingsNotice("Settings saved");
     },
     onError: () => {
@@ -214,30 +214,10 @@ export default function SettingsScreen() {
       if (prefKey && isLiveMode) {
         preferencesMutation.mutate({ notifications: { [prefKey]: nextValue } });
       } else if (prefKey) {
-        queryClient.setQueryData<LiveUserPreference | undefined>(queryKeys.settings.preferences(liveCurrentUserId), (previous) => ({
-          userId: liveCurrentUserId,
-          language: previous?.language ?? preferenceSummary?.language ?? "English",
-          city: previous?.city ?? preferenceSummary?.city ?? currentUser.location ?? "Oslo, Norway",
-          profileVisibility: previous?.profileVisibility ?? currentUser.profileVisibility,
-          ageRange: previous?.ageRange ?? preferenceSummary?.ageRange ?? "24-34",
-          distance: previous?.distance ?? preferenceSummary?.distance ?? "50 km",
-          genderPreference: previous?.genderPreference ?? preferenceSummary?.genderPreference ?? "Everyone",
-          intent: previous?.intent ?? preferenceSummary?.intent ?? "Any",
-          region: previous?.region ?? preferenceSummary?.region,
-          verifiedOnly: previous?.verifiedOnly ?? preferenceSummary?.verifiedOnly,
-          onlineOnly: previous?.onlineOnly ?? preferenceSummary?.onlineOnly,
-          withPhotosOnly: previous?.withPhotosOnly ?? preferenceSummary?.withPhotosOnly,
-          hiddenProfileIds: previous?.hiddenProfileIds ?? preferenceSummary?.hiddenProfileIds ?? [],
-          blockedProfileIds: previous?.blockedProfileIds ?? preferenceSummary?.blockedProfileIds ?? [],
-          updatedAt: new Date().toISOString(),
-          notifications: {
-            ...DEFAULT_NOTIFICATION_PREFS,
-            ...(preferenceSummary?.notifications ?? {}),
-            ...(previous?.notifications ?? {}),
-            [prefKey]: nextValue,
-          },
-        }));
-        setSettingsNotice("Setting saved locally");
+        void updateLocalUserPreferences({ notifications: { [prefKey]: nextValue } }, liveCurrentUserId).then((preferences) => {
+          queryClient.setQueryData(preferencesQueryKey, preferences);
+          setSettingsNotice("Setting saved locally");
+        }).catch(() => setSettingsNotice("Could not save setting locally"));
       }
       return { ...prev, [label]: nextValue };
     });
@@ -433,7 +413,10 @@ export default function SettingsScreen() {
                           if (dataSourceMode === "live") {
                             visibilityMutation.mutate(opt.value);
                           } else {
-                            setSettingsNotice("Profile visibility saved locally");
+                            void updateLocalUserPreferences({ profileVisibility: opt.value }, liveCurrentUserId).then((preferences) => {
+                              queryClient.setQueryData(preferencesQueryKey, preferences);
+                              setSettingsNotice("Profile visibility saved locally");
+                            }).catch(() => setSettingsNotice("Could not save profile visibility locally"));
                           }
                         }}
                       >

@@ -12,6 +12,8 @@ import { fetchLiveMembership, type LiveMembership } from "@/lib/api/membership";
 import { createLiveReport } from "@/lib/api/reports";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { fetchLocalMembership } from "@/lib/membership/localMembership";
+import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
 import { firstParam } from "@/lib/routing/params";
 import type { UserProfile } from "@/mocks/users";
 import { mockModerationQueue, type ModerationItem } from "@/mocks/moderation";
@@ -173,6 +175,8 @@ export default function SettingsDetailScreen() {
   const sectionKey = normalizeSectionKey(firstParam(params.section));
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const preferencesQueryKey = useMemo(() => queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
+  const membershipQueryKey = useMemo(() => queryKeys.membership.current(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
   const [language, setLanguage] = useState("English");
   const [city, setCity] = useState(currentUser.location ?? "Oslo, Norway");
   const [visibility, setVisibility] = useState(visibilityFromApi(currentUser.profileVisibility));
@@ -190,15 +194,16 @@ export default function SettingsDetailScreen() {
   });
 
   const preferencesQuery = useQuery({
-    queryKey: queryKeys.settings.preferences(liveCurrentUserId),
-    queryFn: () => fetchLiveUserPreferences(liveCurrentUserId),
-    enabled: isLiveMode,
+    queryKey: preferencesQueryKey,
+    queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
+    refetchOnMount: "always",
   });
   const membershipQuery = useQuery({
-    queryKey: queryKeys.membership.current(liveCurrentUserId),
-    queryFn: () => fetchLiveMembership(liveCurrentUserId),
-    enabled: isLiveMode && sectionKey === "subscription",
+    queryKey: membershipQueryKey,
+    queryFn: () => isLiveMode ? fetchLiveMembership(liveCurrentUserId) : fetchLocalMembership(liveCurrentUserId),
+    enabled: sectionKey === "subscription",
     staleTime: 10_000,
+    refetchOnMount: "always",
   });
   const config = useMemo(() => {
     const baseConfig = detailContent[sectionKey] ?? detailContent.help;
@@ -227,24 +232,23 @@ export default function SettingsDetailScreen() {
       sections: [
         {
           title: "Current plan",
-          body: getMembershipStatusCopy({
-            isLiveMode,
-            isLoading: membershipQuery.isLoading,
-            membership: membershipQuery.data,
-            demoPremium: currentUser.premium,
-          }),
+            body: getMembershipStatusCopy({
+              isLiveMode,
+              isLoading: membershipQuery.isLoading,
+              membership: membershipQuery.data,
+            }),
           actionLabel: "Open Premium",
         },
         baseConfig.sections[1],
       ],
     };
-  }, [currentUser.premium, currentUser.verified, isLiveMode, membershipQuery.data, membershipQuery.isLoading, sectionKey]);
+  }, [currentUser.verified, isLiveMode, membershipQuery.data, membershipQuery.isLoading, sectionKey]);
   const Icon = config.icon;
 
   const preferencesMutation = useMutation({
     mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
     onSuccess: (preferences) => {
-      queryClient.setQueryData(queryKeys.settings.preferences(liveCurrentUserId), preferences);
+      queryClient.setQueryData(preferencesQueryKey, preferences);
       queryClient.setQueryData<UserProfile | undefined>(queryKeys.profiles.currentUser, (previous) => previous
         ? { ...previous, profileVisibility: preferences.profileVisibility }
         : previous);
@@ -312,35 +316,13 @@ export default function SettingsDetailScreen() {
       return;
     }
 
-    if (updates.profileVisibility) {
-      updateCurrentUserVisibility(updates.profileVisibility);
-    }
-
-    const { notifications: notificationUpdates, ...restUpdates } = updates;
-    queryClient.setQueryData<LiveUserPreference | undefined>(queryKeys.settings.preferences(liveCurrentUserId), (previous) => ({
-      userId: liveCurrentUserId,
-      language: previous?.language ?? language,
-      city: previous?.city ?? city,
-      profileVisibility: previous?.profileVisibility ?? visibilityToApi(visibility),
-      ageRange: previous?.ageRange ?? ageRange,
-      distance: previous?.distance ?? distance,
-      genderPreference: previous?.genderPreference ?? genderPreference,
-      intent: previous?.intent ?? intent,
-      region: previous?.region,
-      verifiedOnly: previous?.verifiedOnly,
-      onlineOnly: previous?.onlineOnly,
-      withPhotosOnly: previous?.withPhotosOnly,
-      hiddenProfileIds: previous?.hiddenProfileIds ?? [],
-      blockedProfileIds: previous?.blockedProfileIds ?? [],
-      updatedAt: new Date().toISOString(),
-      ...restUpdates,
-      notifications: {
-        ...notificationPrefs,
-        ...(previous?.notifications ?? {}),
-        ...(notificationUpdates ?? {}),
-      },
-    }));
-    setSaveNotice("Saved locally");
+    void updateLocalUserPreferences(updates, liveCurrentUserId).then((preferences) => {
+      queryClient.setQueryData(preferencesQueryKey, preferences);
+      if (updates.profileVisibility) {
+        updateCurrentUserVisibility(preferences.profileVisibility);
+      }
+      setSaveNotice("Saved locally");
+    }).catch(() => setSaveNotice("Could not save setting locally"));
   }
 
   function handleAction(label?: string) {
@@ -531,21 +513,15 @@ function getMembershipStatusCopy({
   isLiveMode,
   isLoading,
   membership,
-  demoPremium,
 }: {
   isLiveMode: boolean;
   isLoading: boolean;
   membership?: LiveMembership;
-  demoPremium: boolean;
 }) {
-  if (!isLiveMode) {
-    return demoPremium
-      ? "Premium is active in demo mode. Plan changes are managed from the Premium screen."
-      : "This demo account is on the Free plan. Premium and Gold can be previewed from the Premium screen.";
-  }
-
   if (isLoading) {
-    return "Checking the current membership status from the live backend.";
+    return isLiveMode
+      ? "Checking the current membership status from the live backend."
+      : "Checking the current preview membership status.";
   }
 
   const activePaidPlan = membership?.plan !== "free" && (membership?.status === "active" || membership?.status === "restored");
