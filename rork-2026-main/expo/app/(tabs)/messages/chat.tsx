@@ -315,8 +315,9 @@ export default function ChatScreen() {
           sharedEventId,
           senderId: liveCurrentUserId,
           type,
+          mediaUri,
         });
-        queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(liveCurrentUserId, liveRecipientId), (previous = []) => [...previous, { ...sentMessage, mediaUri }]);
+        queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(liveCurrentUserId, liveRecipientId), (previous = []) => [...previous, sentMessage]);
       } catch (error) {
         showChatNotice(error instanceof Error ? error.message : type === "image" ? "Image attachment failed" : "Voice message failed");
         return false;

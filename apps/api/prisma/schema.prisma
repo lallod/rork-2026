@@ -84,6 +84,7 @@ model Message {
   sharedServiceId String?
   sharedEventId   String?
   type            String   @default("text")
+  mediaUri        String?
   isRead          Boolean  @default(false)
   createdAt       DateTime @default(now())
 }

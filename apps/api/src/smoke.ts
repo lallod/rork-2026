@@ -311,14 +311,24 @@ async function main() {
     });
     assert(invalidEventStatus === 400, "Invalid event date did not return 400");
 
-    const message = await requestJson<{ messageId: string; data?: { type?: string } }>("/api/messages", {
+    const smokeMediaUri = "file:///smoke/voice-message.m4a";
+    const message = await requestJson<{ messageId: string; data?: { type?: string; mediaUri?: string } }>("/api/messages", {
       method: "POST",
       headers: authHeaders,
-      body: JSON.stringify({ senderId: "u-body-spoof", recipientId: "u2", text: "Smoke test message", type: "voice" }),
+      body: JSON.stringify({ senderId: "u-body-spoof", recipientId: "u2", text: "Smoke test message", type: "voice", mediaUri: smokeMediaUri }),
     });
     assert(message.messageId, "Send message response is missing messageId");
     assert(message.data?.type === "voice", "Send message response did not preserve message type");
+    assert(message.data?.mediaUri === smokeMediaUri, "Send message response did not preserve mediaUri");
     messageId = message.messageId;
+
+    const messageThread = await requestJson<{ data: { id: string; mediaUri?: string; type?: string }[] }>(
+      `/api/messages/u2?userId=${encodeURIComponent(login.user.id)}`,
+      { headers: authHeaders }
+    );
+    const fetchedMessage = messageThread.data.find((item) => item.id === message.messageId);
+    assert(fetchedMessage?.type === "voice", "Fetched message thread did not preserve message type");
+    assert(fetchedMessage?.mediaUri === smokeMediaUri, "Fetched message thread did not preserve mediaUri");
 
     const sharedEventMessage = await requestJson<{ messageId: string; data?: { sharedEventId?: string } }>("/api/messages", {
       method: "POST",

@@ -183,6 +183,7 @@ export interface Message {
   createdAt: string;
   read: boolean;
   type: "text" | "voice" | "image" | "gif";
+  mediaUri?: string;
 }
 
 export interface MessageRequest {

@@ -309,6 +309,7 @@ function dbMessageToShared(message: {
   sharedServiceId?: string | null;
   sharedEventId?: string | null;
   type?: string | null;
+  mediaUri?: string | null;
   isRead: boolean;
   createdAt: Date;
 }) {
@@ -321,7 +322,8 @@ function dbMessageToShared(message: {
     sharedEventId: message.sharedEventId ?? undefined,
     createdAt: message.createdAt.toISOString(),
     read: message.isRead,
-    type: normalizeMessageType(message.type)
+    type: normalizeMessageType(message.type),
+    mediaUri: message.mediaUri ?? undefined
   } as ReturnType<typeof getDemoStore>["messages"][number];
 }
 
@@ -1890,9 +1892,7 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
   }
   const sharedServiceId = typeof req.body?.sharedServiceId === "string" ? req.body.sharedServiceId : undefined;
   const sharedEventId = typeof req.body?.sharedEventId === "string" ? req.body.sharedEventId : undefined;
-  if (!messageText && !sharedServiceId && !sharedEventId) {
-    return res.status(400).json({ message: "Message text, shared service or shared event is required" });
-  }
+  const mediaUri = trimmedString(req.body?.mediaUri) || undefined;
 
   const recipientId = normalizeLiveUserId(recipientValue);
   if (normalizeParticipantId(senderId) === normalizeParticipantId(recipientId)) {
@@ -1900,6 +1900,10 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
   }
 
   const messageType = normalizeMessageType(trimmedString(req.body?.type));
+  if (!messageText && !sharedServiceId && !sharedEventId && !mediaUri) {
+    return res.status(400).json({ message: "Message text, media, shared service or shared event is required" });
+  }
+  const messageBody = messageText || (mediaUri && messageType === "image" ? "Shared an image" : mediaUri && messageType === "voice" ? "Voice message" : sharedEventId ? "Shared an event" : "Shared a service");
   const db = getPrisma();
 
   if (db) {
@@ -1941,10 +1945,11 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
         data: {
           senderId,
           recipientId,
-          text: messageText || (sharedEventId ? "Shared an event" : "Shared a service"),
+          text: messageBody,
           sharedServiceId,
           sharedEventId,
           type: messageType,
+          mediaUri,
           isRead: false
         }
       });
@@ -1958,7 +1963,7 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
           entityType: sharedEntityType,
           entityId: sharedEntityId,
           title: sharedServiceId ? "Service shared" : sharedEventId ? "Event shared" : "New message",
-          body: messageText || (sharedEventId ? "Shared an event" : "Shared a service")
+          body: messageBody
         }
       }).catch(() => null);
       return res.status(201).json({ messageId: message.id, data: dbMessageToShared(message) });
@@ -1984,12 +1989,13 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
       id: `m-new-${Date.now()}`,
       senderId,
       recipientId,
-      text: messageText || (sharedEventId ? "Shared an event" : "Shared a service"),
+      text: messageBody,
       sharedServiceId,
       sharedEventId,
       createdAt: nowIso(),
       read: false,
-      type: messageType
+      type: messageType,
+      mediaUri
     };
     store.messages.push(item);
     return item;
@@ -1999,7 +2005,7 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
     entityType: sharedServiceId ? "service" : sharedEventId ? "event" : "profile",
     entityId: sharedServiceId ?? sharedEventId ?? senderId,
     title: sharedServiceId ? "Service shared" : sharedEventId ? "Event shared" : "New message",
-    body: messageText || (sharedEventId ? "Shared an event" : "Shared a service"),
+    body: messageBody,
     userId: recipientId
   });
   res.status(201).json({ messageId: message.id, data: message });

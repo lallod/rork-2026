@@ -19,6 +19,7 @@ export interface SendMessagePayload {
   sharedEventId?: string;
   senderId: string;
   type?: LiveMessage["type"];
+  mediaUri?: string;
 }
 
 export interface LiveMessage {
@@ -206,6 +207,7 @@ export async function sendLiveMessage(payload: SendMessagePayload): Promise<Live
     createdAt: new Date().toISOString(),
     read: false,
     type: payload.type ?? "text",
+    mediaUri: payload.mediaUri,
   };
 }
 
