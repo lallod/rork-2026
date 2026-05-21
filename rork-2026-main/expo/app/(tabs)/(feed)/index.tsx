@@ -179,7 +179,9 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
         hitSlop={{ top: 10, right: 10, bottom: 10, left: 10 }}
         onPress={() => router.push("/search")}
       >
-        <Search size={18} color={colors.primary} />
+        <View style={s.searchIconPassthrough}>
+          <Search size={18} color={colors.primary} />
+        </View>
       </TouchableOpacity>
     </>
   );
@@ -308,6 +310,7 @@ export default function FeedScreen() {
 const s = StyleSheet.create({
   screen: { flex: 1 },
   customHeader: {
+    position: "relative",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -347,6 +350,7 @@ const s = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  searchIconPassthrough: { pointerEvents: "none" as const },
   storiesContainer: { paddingTop: 6, paddingBottom: 8 },
   storiesScroll: { paddingHorizontal: 16 },
   composer: {
