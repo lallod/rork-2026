@@ -43,28 +43,15 @@ interface PostCardProps {
   onHidden?: () => void;
 }
 
-const REACTION_EMOJIS = [
-  { type: "love", emoji: "❤️" },
-  { type: "fire", emoji: "🔥" },
-  { type: "haha", emoji: "😂" },
-  { type: "wow", emoji: "😮" },
-  { type: "sad", emoji: "😢" },
-  { type: "applause", emoji: "👏" },
-  { type: "thoughtful", emoji: "🤔" },
+const CLEAN_REACTION_EMOJIS = [
+  { type: "love", emoji: "\u2764\uFE0F" },
+  { type: "fire", emoji: "\uD83D\uDD25" },
+  { type: "haha", emoji: "\uD83D\uDE02" },
+  { type: "wow", emoji: "\uD83D\uDE2E" },
+  { type: "sad", emoji: "\uD83D\uDE22" },
+  { type: "applause", emoji: "\uD83D\uDC4F" },
+  { type: "thoughtful", emoji: "\uD83E\uDD14" },
 ];
-
-const CLEAN_REACTION_EMOJIS = REACTION_EMOJIS.map((reaction) => ({
-  ...reaction,
-  emoji: ({
-    love: "\u2764\uFE0F",
-    fire: "\uD83D\uDD25",
-    haha: "\uD83D\uDE02",
-    wow: "\uD83D\uDE2E",
-    sad: "\uD83D\uDE22",
-    applause: "\uD83D\uDC4F",
-    thoughtful: "\uD83E\uDD14",
-  } as Record<string, string>)[reaction.type] ?? reaction.emoji,
-}));
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
 function uniqueHashtags(tags: string[]) {

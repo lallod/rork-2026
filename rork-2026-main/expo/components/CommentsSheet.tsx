@@ -28,23 +28,10 @@ interface Comment {
 }
 
 const MOCK_COMMENTS: Comment[] = [
-  { id: "cm1", userId: "4", userName: "Naz Barzani", userAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face", text: "This is absolutely beautiful! The golden hour light on the citadel is magical ✨", timeAgo: "1h", likes: 24, liked: true, replies: [{ id: "cm1r1", userId: "2", userName: "Lana Barwari", userAvatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face", text: "Right? I could stare at this all day", timeAgo: "45m", likes: 8, liked: false, replies: [] }] },
-  { id: "cm2", userId: "1", userName: "Dara Hawrami", userAvatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face", text: "6,000 years of history in one frame. Our ancestors built something truly remarkable.", timeAgo: "2h", likes: 31, liked: false, replies: [] },
-  { id: "cm3", userId: "5", userName: "Karwan Soran", userAvatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face", text: "Makes me miss home so much 🏔️", timeAgo: "3h", likes: 15, liked: false, replies: [{ id: "cm3r1", userId: "3", userName: "Rezan Khalid", userAvatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face", text: "Same here brother. We need to plan a trip back!", timeAgo: "2h", likes: 5, liked: false, replies: [] }] },
+  { id: "cm1", userId: "4", userName: "Naz Barzani", userAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face", text: "This is absolutely beautiful! The golden hour light on the citadel is magical \u2728", timeAgo: "1h", likes: 24, liked: true, replies: [{ id: "cm1r1", userId: "2", userName: "Lana Barwari", userAvatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face", text: "Right? I could stare at this all day", timeAgo: "45m", likes: 8, liked: false, replies: [] }] },
+  { id: "cm2", userId: "1", userName: "Dara Hawrami", userAvatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f?w=200&h=200&fit=crop&crop=face", text: "6,000 years of history in one frame. Our ancestors built something truly remarkable.", timeAgo: "2h", likes: 31, liked: false, replies: [] },
+  { id: "cm3", userId: "5", userName: "Karwan Soran", userAvatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face", text: "Makes me miss home so much \uD83C\uDFD4\uFE0F", timeAgo: "3h", likes: 15, liked: false, replies: [{ id: "cm3r1", userId: "3", userName: "Rezan Khalid", userAvatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face", text: "Same here brother. We need to plan a trip back!", timeAgo: "2h", likes: 5, liked: false, replies: [] }] },
 ];
-
-const COMMENT_TEXT_FIXES: Record<string, string> = {
-  cm1: "This is absolutely beautiful! The golden hour light on the citadel is magical \u2728",
-  cm3: "Makes me miss home so much \uD83C\uDFD4\uFE0F",
-};
-
-function normalizeMockComment(comment: Comment): Comment {
-  return {
-    ...comment,
-    text: COMMENT_TEXT_FIXES[comment.id] ?? comment.text,
-    replies: comment.replies.map(normalizeMockComment),
-  };
-}
 
 interface CommentsSheetProps { visible: boolean; onClose: () => void; postId: string; onCommentAdded?: () => void; }
 
@@ -176,7 +163,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
   const queryClient = useQueryClient();
   const usingLiveComments = dataSourceMode === "live";
   const [inputText, setInputText] = useState("");
-  const [comments, setComments] = useState<Comment[]>(() => MOCK_COMMENTS.map(normalizeMockComment));
+  const [comments, setComments] = useState<Comment[]>(() => MOCK_COMMENTS);
   const [replyTo, setReplyTo] = useState<Comment | null>(null);
   const commentsQuery = useQuery({
     queryKey: queryKeys.feed.comments(postId),
