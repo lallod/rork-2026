@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Platform } from "react-native";
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
@@ -54,6 +54,8 @@ export default function CreateServiceProfileScreen() {
   const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
   const [selectedPeriod, setSelectedPeriod] = useState<ListingPeriod>("week");
   const [isSaving, setIsSaving] = useState(false);
+  const scrollViewRef = useRef<ScrollView>(null);
+  const imagesSectionY = useRef(0);
 
   const categoryOptions = useMemo(() => serviceCategories.filter((category) => category.id !== "all"), []);
   const selectedCategoryData = categoryOptions.find((category) => category.id === selectedCategory) ?? categoryOptions[0];
@@ -194,7 +196,7 @@ export default function CreateServiceProfileScreen() {
         <View style={styles.headerButtonPlaceholder} />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <ScrollView ref={scrollViewRef} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={[styles.previewCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <Image source={{ uri: coverImageUrl || SAMPLE_COVER }} style={[styles.previewCover, { backgroundColor: colors.secondary }]} contentFit="cover" />
           <View style={styles.previewBody}>
@@ -305,7 +307,13 @@ export default function CreateServiceProfileScreen() {
           </Text>
         </View>
 
-        <View style={[styles.mediaPanel, { backgroundColor: colors.secondary }]}>
+        <TouchableOpacity
+          testID="create-service-open-images"
+          accessibilityLabel="Open image and gallery fields"
+          style={[styles.mediaPanel, { backgroundColor: colors.secondary }]}
+          activeOpacity={0.75}
+          onPress={() => scrollViewRef.current?.scrollTo({ y: Math.max(imagesSectionY.current - 12, 0), animated: true })}
+        >
           <View style={[styles.mediaIcon, { backgroundColor: colors.card }]}>
             <Camera size={19} color={colors.primary} />
           </View>
@@ -314,9 +322,14 @@ export default function CreateServiceProfileScreen() {
             <Text style={[styles.mediaText, { color: colors.mutedForeground }]}>Add portfolio image URLs for your logo, cover and gallery.</Text>
           </View>
           <Plus size={19} color={colors.primary} />
-        </View>
+        </TouchableOpacity>
 
-        <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+        <View
+          style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
+          onLayout={(event) => {
+            imagesSectionY.current = event.nativeEvent.layout.y;
+          }}
+        >
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Images</Text>
           <Field testID="create-service-profile-image" label="Logo / profile image URL" value={profileImageUrl} onChangeText={setProfileImageUrl} placeholder="https://..." />
           <Field testID="create-service-cover-image" label="Cover image URL" value={coverImageUrl} onChangeText={setCoverImageUrl} placeholder="https://..." />
