@@ -244,7 +244,15 @@ export default function StoryViewerScreen() {
               <Heart size={22} color={liked ? colors.primary : "#F0EDE8"} fill={liked ? colors.primary : "none"} />
             </TouchableOpacity>
           </Animated.View>
-          <TouchableOpacity testID="story-send-reply" style={styles.replyAction} activeOpacity={0.7} accessibilityLabel="Send story reply" onPress={handleReply}>
+          <TouchableOpacity
+            testID="story-send-reply"
+            style={[styles.replyAction, !replyText.trim() && styles.replyActionDisabled]}
+            activeOpacity={0.7}
+            accessibilityLabel="Send story reply"
+            accessibilityState={{ disabled: !replyText.trim() }}
+            disabled={!replyText.trim()}
+            onPress={handleReply}
+          >
             <Send size={22} color={replyText.trim() ? colors.primary : "#F0EDE8"} />
           </TouchableOpacity>
         </View>
@@ -281,6 +289,7 @@ const styles = StyleSheet.create({
   replyInputWrap: { flex: 1, backgroundColor: "rgba(255,255,255,0.12)", borderRadius: 24, borderWidth: 1, overflow: "hidden" },
   replyInput: { color: "#F0EDE8", fontSize: 14, paddingHorizontal: 18, paddingVertical: Platform.OS === "ios" ? 12 : 10 },
   replyAction: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
+  replyActionDisabled: { opacity: 0.55 },
   errorState: { flex: 1, justifyContent: "center", alignItems: "center", gap: 16 },
   errorText: { color: "#F0EDE8", fontSize: 16 },
   closeBtn: { paddingHorizontal: 24, paddingVertical: 10, borderRadius: 20 },

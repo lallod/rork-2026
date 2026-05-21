@@ -673,6 +673,7 @@ export default function UserProfileScreen() {
                       style={[styles.followBtn, { backgroundColor: colors.primary }, isFollowing && { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder }, isBlocked && styles.disabledProfileAction]}
                       onPress={handleFollow}
                       accessibilityState={{ disabled: isBlocked }}
+                      disabled={isBlocked}
                       activeOpacity={0.7}
                     >
                       <Text style={[styles.followBtnText, { color: colors.primaryButtonText }, isFollowing && { color: colors.foreground }]}>
@@ -684,6 +685,7 @@ export default function UserProfileScreen() {
                     testID="user-profile-message"
                     style={[styles.messageBtn, { backgroundColor: colors.card, borderColor: colors.cardBorder }, isBlocked && styles.disabledProfileAction]}
                     accessibilityState={{ disabled: isBlocked }}
+                    disabled={isBlocked}
                     activeOpacity={0.7}
                     onPress={handleMessageProfile}
                   >
