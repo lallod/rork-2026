@@ -307,6 +307,7 @@ function dbMessageToShared(message: {
   recipientId: string;
   text: string;
   sharedServiceId?: string | null;
+  sharedEventId?: string | null;
   type?: string | null;
   isRead: boolean;
   createdAt: Date;
@@ -317,6 +318,7 @@ function dbMessageToShared(message: {
     recipientId: message.recipientId,
     text: message.text,
     sharedServiceId: message.sharedServiceId ?? undefined,
+    sharedEventId: message.sharedEventId ?? undefined,
     createdAt: message.createdAt.toISOString(),
     read: message.isRead,
     type: normalizeMessageType(message.type)
@@ -1849,8 +1851,10 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
   if (!recipientValue) {
     return res.status(400).json({ message: "Message recipient is required" });
   }
-  if (!messageText && !trimmedString(req.body?.sharedServiceId)) {
-    return res.status(400).json({ message: "Message text or shared service is required" });
+  const sharedServiceId = typeof req.body?.sharedServiceId === "string" ? req.body.sharedServiceId : undefined;
+  const sharedEventId = typeof req.body?.sharedEventId === "string" ? req.body.sharedEventId : undefined;
+  if (!messageText && !sharedServiceId && !sharedEventId) {
+    return res.status(400).json({ message: "Message text, shared service or shared event is required" });
   }
 
   const recipientId = normalizeLiveUserId(recipientValue);
@@ -1858,16 +1862,16 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
     return res.status(400).json({ message: "Message recipient must be different from sender" });
   }
 
-  const sharedServiceId = typeof req.body?.sharedServiceId === "string" ? req.body.sharedServiceId : undefined;
   const messageType = normalizeMessageType(trimmedString(req.body?.type));
   const db = getPrisma();
 
   if (db) {
     try {
-      const [sender, recipient, sharedService, senderSettings, recipientSettings] = await Promise.all([
+      const [sender, recipient, sharedService, sharedEvent, senderSettings, recipientSettings] = await Promise.all([
         db.user.findUnique({ where: { id: senderId }, select: { id: true } }),
         db.user.findUnique({ where: { id: recipientId }, select: { id: true } }),
         sharedServiceId ? db.service.findUnique({ where: { id: sharedServiceId }, select: { id: true } }) : Promise.resolve({ id: null }),
+        sharedEventId ? db.event.findUnique({ where: { id: sharedEventId }, select: { id: true } }) : Promise.resolve({ id: null }),
         db.userSettings.findUnique({ where: { userId: senderId }, select: { blockedProfileIds: true } }),
         db.userSettings.findUnique({ where: { userId: recipientId }, select: { blockedProfileIds: true } })
       ]);
@@ -1884,6 +1888,10 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
         return res.status(404).json({ message: "Shared service not found" });
       }
 
+      if (sharedEventId && !sharedEvent) {
+        return res.status(404).json({ message: "Shared event not found" });
+      }
+
       if (participantListIncludes(senderSettings?.blockedProfileIds, recipientId)) {
         return res.status(403).json({ message: "You blocked this user. Unblock them before sending a message." });
       }
@@ -1896,20 +1904,24 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
         data: {
           senderId,
           recipientId,
-          text: messageText || "Shared a service",
+          text: messageText || (sharedEventId ? "Shared an event" : "Shared a service"),
           sharedServiceId,
+          sharedEventId,
           type: messageType,
           isRead: false
         }
       });
+      const sharedNotificationType = sharedServiceId ? "SERVICE" : sharedEventId ? "EVENT" : "CONNECT";
+      const sharedEntityType = sharedServiceId ? "service" : sharedEventId ? "event" : "profile";
+      const sharedEntityId = sharedServiceId ?? sharedEventId ?? senderId;
       await db.notification.create({
         data: {
           userId: recipientId,
-          type: sharedServiceId ? "SERVICE" : "CONNECT",
-          entityType: sharedServiceId ? "service" : "profile",
-          entityId: sharedServiceId ?? senderId,
-          title: sharedServiceId ? "Service shared" : "New message",
-          body: messageText || "Shared a service"
+          type: sharedNotificationType,
+          entityType: sharedEntityType,
+          entityId: sharedEntityId,
+          title: sharedServiceId ? "Service shared" : sharedEventId ? "Event shared" : "New message",
+          body: messageText || (sharedEventId ? "Shared an event" : "Shared a service")
         }
       }).catch(() => null);
       return res.status(201).json({ messageId: message.id, data: dbMessageToShared(message) });
@@ -1935,8 +1947,9 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
       id: `m-new-${Date.now()}`,
       senderId,
       recipientId,
-      text: messageText || "Shared a service",
+      text: messageText || (sharedEventId ? "Shared an event" : "Shared a service"),
       sharedServiceId,
+      sharedEventId,
       createdAt: nowIso(),
       read: false,
       type: messageType
@@ -1945,11 +1958,11 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
     return item;
   });
   createNotification({
-    type: sharedServiceId ? "service" : "connect",
-    entityType: sharedServiceId ? "service" : "profile",
-    entityId: sharedServiceId ?? senderId,
-    title: sharedServiceId ? "Service shared" : "New message",
-    body: messageText || "Shared a service",
+    type: sharedServiceId ? "service" : sharedEventId ? "event" : "connect",
+    entityType: sharedServiceId ? "service" : sharedEventId ? "event" : "profile",
+    entityId: sharedServiceId ?? sharedEventId ?? senderId,
+    title: sharedServiceId ? "Service shared" : sharedEventId ? "Event shared" : "New message",
+    body: messageText || (sharedEventId ? "Shared an event" : "Shared a service"),
     userId: recipientId
   });
   res.status(201).json({ messageId: message.id, data: message });
@@ -2228,6 +2241,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
         recipientId: true,
         text: true,
         sharedServiceId: true,
+        sharedEventId: true,
         type: true,
         isRead: true
       }
@@ -2238,6 +2252,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       recipientId: message.recipientId,
       text: message.text,
       sharedServiceId: message.sharedServiceId ?? null,
+      sharedEventId: message.sharedEventId ?? null,
       type: message.type,
       isRead: Boolean(message.read)
     }));
@@ -2511,6 +2526,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
           recipientId: message.recipientId,
           text: message.text,
           sharedServiceId: message.sharedServiceId,
+          sharedEventId: message.sharedEventId,
           type: message.type,
           isRead: Boolean(message.read),
           createdAt: new Date(message.createdAt)
@@ -2821,6 +2837,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       recipientId: message.recipientId,
       text: message.text,
       sharedServiceId: message.sharedServiceId,
+      sharedEventId: message.sharedEventId,
       type: message.type,
       read: Boolean(message.read)
     });

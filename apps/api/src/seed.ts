@@ -313,6 +313,7 @@ async function main() {
         recipientId: message.recipientId,
         text: message.text,
         sharedServiceId: message.sharedServiceId,
+        sharedEventId: message.sharedEventId,
         type: message.type,
         isRead: Boolean(message.read)
       },
@@ -322,6 +323,7 @@ async function main() {
         recipientId: message.recipientId,
         text: message.text,
         sharedServiceId: message.sharedServiceId,
+        sharedEventId: message.sharedEventId,
         type: message.type,
         isRead: Boolean(message.read),
         createdAt: new Date(message.createdAt)

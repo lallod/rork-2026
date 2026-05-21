@@ -81,6 +81,7 @@ declare module "@kurdlove/shared" {
     recipientId: string;
     text: string;
     sharedServiceId?: string;
+    sharedEventId?: string;
     createdAt: string;
     read: boolean;
     type: "text" | "voice" | "image" | "gif";

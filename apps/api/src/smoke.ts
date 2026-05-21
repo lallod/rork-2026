@@ -41,6 +41,7 @@ async function main() {
   let postId: string | undefined;
   let feedPostId: string | undefined;
   let messageId: string | undefined;
+  let sharedEventMessageId: string | undefined;
   let serviceId: string | undefined;
   let authOwnedServiceId: string | undefined;
   let questionId: string | undefined;
@@ -308,6 +309,20 @@ async function main() {
     assert(message.data?.type === "voice", "Send message response did not preserve message type");
     messageId = message.messageId;
 
+    const sharedEventMessage = await requestJson<{ messageId: string; data?: { sharedEventId?: string } }>("/api/messages", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        senderId: "u-body-spoof",
+        recipientId: "u2",
+        text: "Smoke test shared event",
+        sharedEventId: createdEvent.data.id
+      }),
+    });
+    assert(sharedEventMessage.messageId, "Shared event message response is missing messageId");
+    assert(sharedEventMessage.data?.sharedEventId === createdEvent.data.id, "Shared event message did not preserve sharedEventId");
+    sharedEventMessageId = sharedEventMessage.messageId;
+
     const recipientNotifications = await requestJson<{
       data: { userId: string; type: string; entityType?: string; entityId?: string; body: string }[];
     }>("/api/notifications?userId=u2");
@@ -317,6 +332,11 @@ async function main() {
     assert(messageNotification.type === "connect", "Message notification did not use connect type");
     assert(messageNotification.entityType === "profile", "Message notification did not point to a profile");
     assert(messageNotification.entityId === login.user.id, "Message notification did not point to the sender profile");
+    const sharedEventNotification = recipientNotifications.data.find((notification) => notification.body === "Smoke test shared event");
+    assert(sharedEventNotification, "Recipient did not receive a shared event notification");
+    assert(sharedEventNotification.type === "event", "Shared event notification did not use event type");
+    assert(sharedEventNotification.entityType === "event", "Shared event notification did not point to an event");
+    assert(sharedEventNotification.entityId === createdEvent.data.id, "Shared event notification did not point to the shared event");
 
     const missingNotificationStatus = await requestStatus("/api/notifications/read", {
       method: "POST",
@@ -379,9 +399,10 @@ async function main() {
       questionId: question.data.id,
       createdEventId: createdEvent.data.id,
       messageId: message.messageId,
+      sharedEventMessageId,
     }, null, 2));
   } finally {
-    await cleanupSmokeArtifacts({ postId, feedPostId, messageId, serviceId, authOwnedServiceId, questionId, createdEventId, rsvpEventId, authUserId, previousFollow, previousConnection, previousEventRsvp, previousMembership, previousSettingsCity });
+    await cleanupSmokeArtifacts({ postId, feedPostId, messageId, sharedEventMessageId, serviceId, authOwnedServiceId, questionId, createdEventId, rsvpEventId, authUserId, previousFollow, previousConnection, previousEventRsvp, previousMembership, previousSettingsCity });
   }
 }
 
@@ -389,6 +410,7 @@ async function cleanupSmokeArtifacts({
   postId,
   feedPostId,
   messageId,
+  sharedEventMessageId,
   serviceId,
   authOwnedServiceId,
   questionId,
@@ -404,6 +426,7 @@ async function cleanupSmokeArtifacts({
   postId?: string;
   feedPostId?: string;
   messageId?: string;
+  sharedEventMessageId?: string;
   serviceId?: string;
   authOwnedServiceId?: string;
   questionId?: string;
@@ -451,7 +474,9 @@ async function cleanupSmokeArtifacts({
       where: {
         OR: [
           messageId ? { id: messageId } : undefined,
-          { text: { contains: "Smoke test message" } }
+          sharedEventMessageId ? { id: sharedEventMessageId } : undefined,
+          { text: { contains: "Smoke test message" } },
+          { text: { contains: "Smoke test shared event" } }
         ].filter((item): item is NonNullable<typeof item> => Boolean(item))
       }
     });
@@ -587,8 +612,8 @@ async function cleanupSmokeArtifacts({
     store.answers = store.answers.filter((answer) => answer.questionId !== questionId && !isTestText(answer.body));
     store.questions = store.questions.filter((question) => question.id !== questionId && !isTestText(question.title) && !isTestText(question.body));
     store.events = store.events.filter((event) => event.id !== createdEventId && !isTestText(event.title) && !isTestText(event.description));
-    const smokeMessageTexts = new Set(["Smoke test message", "QA message smoke", "API chat smoke", "API message scan"]);
-    store.messages = store.messages.filter((message) => message.id !== messageId && !smokeMessageTexts.has(message.text));
+    const smokeMessageTexts = new Set(["Smoke test message", "Smoke test shared event", "QA message smoke", "API chat smoke", "API message scan"]);
+    store.messages = store.messages.filter((message) => message.id !== messageId && message.id !== sharedEventMessageId && !smokeMessageTexts.has(message.text));
     store.notifications = store.notifications.filter((notification) => !isTestText(notification.title) && !isTestText(notification.body));
     store.postComments = store.postComments.filter((comment) => !isTestText(comment.body));
     store.feedPosts.forEach((post) => {

@@ -215,7 +215,7 @@ export default function ChatScreen() {
   }, [dataSourceMode, hasRecipient, liveCurrentUserId, liveMessagesQuery.data, localFallbackMessages, localMessagesQuery.data]);
   const showTypingIndicator = Boolean(profile) && messages.length > 0 && isTyping;
   const useCompactCallLayout = windowHeight < 380;
-  const useCompactComposerLayout = Platform.OS === "web" && windowHeight < 520;
+  const useCompactComposerLayout = Platform.OS === "web" && windowHeight < 700;
 
   const startCall = useCallback((type: "voice" | "video") => {
     setIsMicMuted(false);
@@ -239,7 +239,7 @@ export default function ChatScreen() {
 
   useEffect(() => {
     setInputText(initialDraft ?? "");
-  }, [initialDraft, resolvedUserId, sharedId]);
+  }, [initialDraft, resolvedUserId, sharedId, sharedEventId]);
 
   useEffect(() => () => {
     if (chatNoticeTimeoutRef.current) {
@@ -269,6 +269,7 @@ export default function ChatScreen() {
           recipientId: liveRecipientId,
           text: draftText,
           sharedServiceId: sharedId,
+          sharedEventId,
           senderId: liveCurrentUserId,
         });
         queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(liveCurrentUserId, liveRecipientId), (previous = []) => [...previous, sentMessage]);
@@ -277,7 +278,7 @@ export default function ChatScreen() {
         return;
       }
     } else {
-      const localMessage = createLocalMessage(draftText);
+      const localMessage = createLocalMessage(draftText, "text", { sharedServiceId: sharedId, sharedEventId });
       const localThreadKey = queryKeys.messages.localThread(liveCurrentUserId, liveRecipientId);
       const previousMessages = queryClient.getQueryData<ChatMessage[]>(localThreadKey) ?? localFallbackMessages;
       queryClient.setQueryData<ChatMessage[]>(localThreadKey, (previous = localFallbackMessages) => [...previous, localMessage]);
@@ -292,7 +293,7 @@ export default function ChatScreen() {
 
     setInputText("");
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
-  }, [dataSourceMode, hasRecipient, inputText, isBlocked, liveCurrentUserId, liveRecipientId, localFallbackMessages, queryClient, sendScale, sharedId, showChatNotice]);
+  }, [dataSourceMode, hasRecipient, inputText, isBlocked, liveCurrentUserId, liveRecipientId, localFallbackMessages, queryClient, sendScale, sharedEventId, sharedId, showChatNotice]);
 
   const handleDraftAttachment = useCallback(async (type: "image" | "voice") => {
     if (!hasRecipient) {
@@ -311,6 +312,7 @@ export default function ChatScreen() {
           recipientId: liveRecipientId,
           text,
           sharedServiceId: sharedId,
+          sharedEventId,
           senderId: liveCurrentUserId,
           type,
         });
@@ -320,7 +322,7 @@ export default function ChatScreen() {
         return;
       }
     } else {
-      const localMessage = createLocalMessage(text, type);
+      const localMessage = createLocalMessage(text, type, { sharedServiceId: sharedId, sharedEventId });
       const localThreadKey = queryKeys.messages.localThread(liveCurrentUserId, liveRecipientId);
       const previousMessages = queryClient.getQueryData<ChatMessage[]>(localThreadKey) ?? localFallbackMessages;
       queryClient.setQueryData<ChatMessage[]>(localThreadKey, (previous = localFallbackMessages) => [...previous, localMessage]);
@@ -334,7 +336,7 @@ export default function ChatScreen() {
     }
     showChatNotice(type === "image" ? "Image attached to conversation" : "Voice message added");
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
-  }, [dataSourceMode, hasRecipient, isBlocked, liveCurrentUserId, liveRecipientId, localFallbackMessages, queryClient, sharedId, showChatNotice]);
+  }, [dataSourceMode, hasRecipient, isBlocked, liveCurrentUserId, liveRecipientId, localFallbackMessages, queryClient, sharedEventId, sharedId, showChatNotice]);
 
   const renderMessage = useCallback(({ item, index }: { item: ChatMessage; index: number }) => {
     const isMe = item.senderId === "me";
@@ -745,7 +747,7 @@ const styles = StyleSheet.create({
   quickReplyChip: { borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
   quickReplyText: { fontSize: 12, fontWeight: "500" as const },
   composerContainer: { position: "relative", zIndex: 25, elevation: 25, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 70, borderTopWidth: StyleSheet.hairlineWidth },
-  composerContainerCompact: { marginBottom: 140, transform: [{ translateY: -70 }] },
+  composerContainerCompact: { position: "absolute", left: 0, right: 0, bottom: 70, marginBottom: 0 },
   composerRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
   composerIcon: { width: 38, height: 38, justifyContent: "center", alignItems: "center" },
   inputWrapper: { flex: 1, flexDirection: "row", alignItems: "flex-end", borderRadius: 24, paddingHorizontal: 16, paddingVertical: 10, gap: 8, minHeight: 44 },
@@ -772,6 +774,8 @@ function mapLiveMessageToChat(message: LiveMessage, currentUserId: string): Chat
     timestamp: formatMessageTime(message.createdAt),
     read: message.read,
     type: message.type,
+    sharedServiceId: message.sharedServiceId,
+    sharedEventId: message.sharedEventId,
   };
 }
 
@@ -790,7 +794,11 @@ function translateChatMessage(text: string) {
 
   return exactTranslations[text] ?? text;
 }
-function createLocalMessage(text: string, type: ChatMessage["type"] = "text"): ChatMessage {
+function createLocalMessage(
+  text: string,
+  type: ChatMessage["type"] = "text",
+  shared?: Pick<ChatMessage, "sharedServiceId" | "sharedEventId">,
+): ChatMessage {
   return {
     id: `local-${Date.now()}`,
     senderId: "me",
@@ -798,5 +806,7 @@ function createLocalMessage(text: string, type: ChatMessage["type"] = "text"): C
     timestamp: formatMessageTime(new Date().toISOString()),
     read: false,
     type,
+    sharedServiceId: shared?.sharedServiceId,
+    sharedEventId: shared?.sharedEventId,
   };
 }

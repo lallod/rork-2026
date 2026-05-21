@@ -82,6 +82,7 @@ model Message {
   recipientId     String
   text            String
   sharedServiceId String?
+  sharedEventId   String?
   type            String   @default("text")
   isRead          Boolean  @default(false)
   createdAt       DateTime @default(now())

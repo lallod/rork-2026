@@ -16,6 +16,7 @@ export interface SendMessagePayload {
   recipientId: string;
   text: string;
   sharedServiceId?: string;
+  sharedEventId?: string;
   senderId: string;
   type?: LiveMessage["type"];
 }
@@ -26,6 +27,7 @@ export interface LiveMessage {
   recipientId: string;
   text: string;
   sharedServiceId?: string;
+  sharedEventId?: string;
   createdAt: string;
   read: boolean;
   type: "text" | "voice" | "image" | "gif";
@@ -199,6 +201,7 @@ export async function sendLiveMessage(payload: SendMessagePayload): Promise<Live
     recipientId: payload.recipientId,
     text: payload.text,
     sharedServiceId: payload.sharedServiceId,
+    sharedEventId: payload.sharedEventId,
     createdAt: new Date().toISOString(),
     read: false,
     type: payload.type ?? "text",

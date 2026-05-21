@@ -6,6 +6,8 @@ export interface ChatMessage {
   read: boolean;
   type: 'text' | 'voice' | 'image' | 'gif';
   replyTo?: string;
+  sharedServiceId?: string;
+  sharedEventId?: string;
 }
 
 export const mockChatMessages: ChatMessage[] = [
