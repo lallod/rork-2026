@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, Modal, Animated, KeyboardAvoidingView, Platform, Dimensions } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, Modal, Animated, KeyboardAvoidingView, Platform, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { Heart, Send, X, CornerDownRight } from "lucide-react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -12,7 +12,6 @@ import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalPostComments, prependLocalPostComment, type LocalPostComment } from "@/lib/feed/localComments";
 
-const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const WEB_APP_MAX_WIDTH = 430;
 
 interface Comment {
@@ -158,6 +157,7 @@ function CommentItem({ comment, postId, isReply = false, onReply }: { comment: C
 export default React.memo(function CommentsSheet({ visible, onClose, postId, onCommentAdded }: CommentsSheetProps) {
   const { colors } = useTheme();
   const { currentUser } = useAppData();
+  const { height: windowHeight } = useWindowDimensions();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
@@ -196,6 +196,13 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
     ? [...pendingLiveComments, ...(commentsQuery.data?.map((comment) => mapLiveComment(comment, currentUser)) ?? [])]
     : [...(localCommentsQuery.data?.map(mapLocalComment) ?? []), ...comments];
   const isSending = createCommentMutation.isPending;
+  const webAvailableSheetHeight = Math.max(160, windowHeight - 16);
+  const sheetMaxHeight = Platform.OS === "web"
+    ? Math.min(webAvailableSheetHeight, 620)
+    : windowHeight * 0.72;
+  const sheetMinHeight = Platform.OS === "web"
+    ? Math.min(Math.max(windowHeight * 0.72, 420), sheetMaxHeight)
+    : Math.min(windowHeight * 0.62, 560);
 
   const handleSend = useCallback(async () => {
     if (!inputText.trim()) return;
@@ -265,7 +272,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
     <Modal visible={visible} animationType={Platform.OS === "web" ? "none" : "slide"} transparent onRequestClose={onClose}>
       <View style={[styles.overlay, Platform.OS === "web" && styles.webOverlay]}>
         <TouchableOpacity style={[styles.overlayBg, { backgroundColor: colors.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(47,29,46,0.45)' }]} onPress={onClose} activeOpacity={1} />
-        <KeyboardAvoidingView style={[styles.sheet, { backgroundColor: colors.background }]} behavior={Platform.OS === "ios" ? "padding" : undefined} testID="comments-sheet">
+        <KeyboardAvoidingView style={[styles.sheet, { backgroundColor: colors.background, maxHeight: sheetMaxHeight, minHeight: sheetMinHeight }]} behavior={Platform.OS === "ios" ? "padding" : undefined} testID="comments-sheet">
           <View style={[styles.handle, { backgroundColor: colors.border }]} />
           <View style={[styles.sheetHeader, { borderBottomColor: colors.border }]}>
             <Text style={[styles.sheetTitle, { color: colors.foreground }]}>Comments</Text>
@@ -336,8 +343,6 @@ const styles = StyleSheet.create({
     maxWidth: WEB_APP_MAX_WIDTH,
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
-    maxHeight: SCREEN_HEIGHT * 0.72,
-    minHeight: Math.min(SCREEN_HEIGHT * 0.62, 560),
     overflow: "hidden",
   },
   handle: { width: 40, height: 4, borderRadius: 2, alignSelf: "center", marginTop: 10, marginBottom: 8 },
