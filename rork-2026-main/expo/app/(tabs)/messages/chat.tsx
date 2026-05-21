@@ -137,6 +137,7 @@ export default function ChatScreen() {
   const displayName = resolvedUserName ?? profile?.name ?? "Chat";
   const avatarUri = profile?.avatar ?? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face";
   const isOnline = profile?.online ?? false;
+  const localFallbackMessages = useMemo(() => profile ? mockChatMessages : [], [profile]);
   const preferencesQueryKey = queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode);
   const showChatNotice = useCallback((message: string) => {
     if (chatNoticeTimeoutRef.current) {
@@ -155,7 +156,7 @@ export default function ChatScreen() {
   });
   const localMessagesQuery = useQuery<ChatMessage[]>({
     queryKey: queryKeys.messages.localThread(liveCurrentUserId, liveRecipientId),
-    queryFn: () => fetchLocalChatMessages(liveCurrentUserId, liveRecipientId, mockChatMessages),
+    queryFn: () => fetchLocalChatMessages(liveCurrentUserId, liveRecipientId, localFallbackMessages),
     enabled: dataSourceMode !== "live" && hasRecipient,
     refetchOnMount: "always",
   });
@@ -181,8 +182,9 @@ export default function ChatScreen() {
       return (liveMessagesQuery.data ?? []).map((message) => mapLiveMessageToChat(message, liveCurrentUserId));
     }
 
-    return localMessagesQuery.data ?? mockChatMessages;
-  }, [dataSourceMode, hasRecipient, liveCurrentUserId, liveMessagesQuery.data, localMessagesQuery.data]);
+    return localMessagesQuery.data ?? localFallbackMessages;
+  }, [dataSourceMode, hasRecipient, liveCurrentUserId, liveMessagesQuery.data, localFallbackMessages, localMessagesQuery.data]);
+  const showTypingIndicator = Boolean(profile) && messages.length > 0 && isTyping;
 
   const startCall = useCallback((type: "voice" | "video") => {
     setIsMicMuted(false);
@@ -246,9 +248,9 @@ export default function ChatScreen() {
     } else {
       const localMessage = createLocalMessage(draftText);
       const localThreadKey = queryKeys.messages.localThread(liveCurrentUserId, liveRecipientId);
-      queryClient.setQueryData<ChatMessage[]>(localThreadKey, (previous = mockChatMessages) => [...previous, localMessage]);
+      queryClient.setQueryData<ChatMessage[]>(localThreadKey, (previous = localFallbackMessages) => [...previous, localMessage]);
       try {
-        await appendLocalChatMessage(liveCurrentUserId, liveRecipientId, localMessage, mockChatMessages);
+        await appendLocalChatMessage(liveCurrentUserId, liveRecipientId, localMessage, localFallbackMessages);
       } catch {
         showChatNotice("Could not save message locally");
       }
@@ -256,7 +258,7 @@ export default function ChatScreen() {
 
     setInputText("");
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
-  }, [dataSourceMode, hasRecipient, inputText, isBlocked, liveCurrentUserId, liveRecipientId, queryClient, sendScale, sharedId, showChatNotice]);
+  }, [dataSourceMode, hasRecipient, inputText, isBlocked, liveCurrentUserId, liveRecipientId, localFallbackMessages, queryClient, sendScale, sharedId, showChatNotice]);
 
   const handleDraftAttachment = useCallback(async (type: "image" | "voice") => {
     if (!hasRecipient) {
@@ -286,9 +288,9 @@ export default function ChatScreen() {
     } else {
       const localMessage = createLocalMessage(text, type);
       const localThreadKey = queryKeys.messages.localThread(liveCurrentUserId, liveRecipientId);
-      queryClient.setQueryData<ChatMessage[]>(localThreadKey, (previous = mockChatMessages) => [...previous, localMessage]);
+      queryClient.setQueryData<ChatMessage[]>(localThreadKey, (previous = localFallbackMessages) => [...previous, localMessage]);
       try {
-        await appendLocalChatMessage(liveCurrentUserId, liveRecipientId, localMessage, mockChatMessages);
+        await appendLocalChatMessage(liveCurrentUserId, liveRecipientId, localMessage, localFallbackMessages);
       } catch {
         showChatNotice(type === "image" ? "Could not save image locally" : "Could not save voice message locally");
         return;
@@ -296,7 +298,7 @@ export default function ChatScreen() {
     }
     showChatNotice(type === "image" ? "Image attached to conversation" : "Voice message added");
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
-  }, [dataSourceMode, hasRecipient, isBlocked, liveCurrentUserId, liveRecipientId, queryClient, sharedId, showChatNotice]);
+  }, [dataSourceMode, hasRecipient, isBlocked, liveCurrentUserId, liveRecipientId, localFallbackMessages, queryClient, sharedId, showChatNotice]);
 
   const renderMessage = useCallback(({ item, index }: { item: ChatMessage; index: number }) => {
     const isMe = item.senderId === "me";
@@ -551,7 +553,7 @@ export default function ChatScreen() {
       <KeyboardAvoidingView style={styles.chatArea} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={100}>
         <FlatList ref={flatListRef} data={messages} renderItem={renderMessage} keyExtractor={(item) => item.id} contentContainerStyle={styles.messagesList} showsVerticalScrollIndicator={false} inverted={false}
           ListHeaderComponent={profile ? <MatchBanner name={displayName} avatar={avatarUri} /> : null}
-          ListFooterComponent={isTyping ? <TypingIndicator /> : null}
+          ListFooterComponent={showTypingIndicator ? <TypingIndicator /> : null}
         />
 
         {!inputText.trim() && messages.length > 0 && messages.length < 6 && <QuickReplySuggestions onSelect={(text: string) => setInputText(text)} />}
