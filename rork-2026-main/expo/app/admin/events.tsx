@@ -52,6 +52,7 @@ export default function AdminEventsScreen() {
   const handleAction = (eventId: string, action: string) => {
     triggerHaptic();
     const nextState = action === "hide" ? "hidden" : "published";
+    const previousState = publishState[eventId];
     setPublishState((prev) => ({ ...prev, [eventId]: nextState }));
     setActionNotice(`Event ${eventId} marked ${nextState}`);
     if (dataSourceMode === "live" && (action === "publish" || action === "hide")) {
@@ -60,6 +61,15 @@ export default function AdminEventsScreen() {
         void queryClient.invalidateQueries({ queryKey: queryKeys.events.detail(eventId) });
         setPublishState((prev) => ({ ...prev, [eventId]: nextState }));
       }).catch(() => {
+        setPublishState((prev) => {
+          const next = { ...prev };
+          if (previousState) {
+            next[eventId] = previousState;
+          } else {
+            delete next[eventId];
+          }
+          return next;
+        });
         setActionNotice(`Live event update failed for ${eventId}`);
       });
     }
