@@ -291,8 +291,13 @@ export default function SettingsDetailScreen() {
     const previousReports = queryClient.getQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal) ?? await fetchLocalModerationItems().catch(() => mockModerationQueue);
     const nextReports = [localReport, ...previousReports];
     queryClient.setQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal, nextReports);
-    await saveLocalModerationItems(nextReports);
-    setSaveNotice("Verification request saved locally for admin preview");
+    try {
+      await saveLocalModerationItems(nextReports);
+      setSaveNotice("Verification request saved locally for admin preview");
+    } catch {
+      queryClient.setQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal, previousReports);
+      setSaveNotice("Could not save verification request locally");
+    }
   }
 
   useEffect(() => {

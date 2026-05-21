@@ -203,11 +203,17 @@ export default function SettingsScreen() {
     const previousReports = queryClient.getQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal) ?? await fetchLocalModerationItems().catch(() => mockModerationQueue);
     const nextReports = [localReport, ...previousReports];
     queryClient.setQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal, nextReports);
-    await saveLocalModerationItems(nextReports);
-    setSettingsNotice("Account deletion request saved locally for admin preview");
+    try {
+      await saveLocalModerationItems(nextReports);
+      setSettingsNotice("Account deletion request saved locally for admin preview");
+    } catch {
+      queryClient.setQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal, previousReports);
+      setSettingsNotice("Could not save account deletion request locally");
+    }
   };
 
   const handleToggle = (label: string) => {
+    const previousValue = toggles[label];
     setToggles((prev) => {
       const nextValue = !prev[label];
       const prefKey = NOTIFICATION_PREF_KEYS[label];
@@ -217,7 +223,10 @@ export default function SettingsScreen() {
         void updateLocalUserPreferences({ notifications: { [prefKey]: nextValue } }, liveCurrentUserId).then((preferences) => {
           queryClient.setQueryData(preferencesQueryKey, preferences);
           setSettingsNotice("Setting saved locally");
-        }).catch(() => setSettingsNotice("Could not save setting locally"));
+        }).catch(() => {
+          setToggles((current) => ({ ...current, [label]: previousValue }));
+          setSettingsNotice("Could not save setting locally");
+        });
       }
       return { ...prev, [label]: nextValue };
     });
