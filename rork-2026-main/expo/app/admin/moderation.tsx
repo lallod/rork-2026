@@ -59,13 +59,19 @@ export default function AdminModerationScreen() {
     if (Platform.OS !== "web") void Haptics.impactAsync(style);
   };
 
-  const handleResolve = (id: string, action: "resolve" | "dismiss") => {
+  const handleResolve = async (id: string, action: "resolve" | "dismiss") => {
     triggerHaptic(Haptics.ImpactFeedbackStyle.Medium);
     const previousItems = items;
     const nextLocalItems = items.map((m) => m.id === id ? { ...m, status: action === "resolve" ? "resolved" as const : "dismissed" as const } : m);
     if (!isLiveMode) {
       queryClient.setQueryData(queryKeys.admin.moderationLocal, nextLocalItems);
-      void saveLocalModerationItems(nextLocalItems);
+      try {
+        await saveLocalModerationItems(nextLocalItems);
+      } catch {
+        queryClient.setQueryData(queryKeys.admin.moderationLocal, previousItems);
+        setActionNotice(`Could not save moderation update for ${id}`);
+        return;
+      }
     }
     setActionNotice(action === "resolve" ? `Resolved moderation item ${id}` : `Dismissed moderation item ${id}`);
     if (isLiveMode) {
@@ -179,11 +185,11 @@ export default function AdminModerationScreen() {
 
               {item.status !== "resolved" && item.status !== "dismissed" && (
                 <View style={styles.actionRow}>
-                  <TouchableOpacity testID={`admin-mod-resolve-${item.id}`} style={[styles.actionBtn, { backgroundColor: colors.success }]} activeOpacity={0.7} onPress={() => handleResolve(item.id, "resolve")}>
+                  <TouchableOpacity testID={`admin-mod-resolve-${item.id}`} style={[styles.actionBtn, { backgroundColor: colors.success }]} activeOpacity={0.7} onPress={() => { void handleResolve(item.id, "resolve"); }}>
                     <ShieldCheck size={13} color={colors.primaryButtonText} />
                     <Text style={[styles.actionText, { color: colors.primaryButtonText }]}>Resolve</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity testID={`admin-mod-dismiss-${item.id}`} style={[styles.actionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => handleResolve(item.id, "dismiss")}>
+                  <TouchableOpacity testID={`admin-mod-dismiss-${item.id}`} style={[styles.actionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => { void handleResolve(item.id, "dismiss"); }}>
                     <X size={13} color={colors.foreground} />
                     <Text style={[styles.actionText, { color: colors.foreground }]}>Dismiss</Text>
                   </TouchableOpacity>
