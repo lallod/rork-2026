@@ -1,5 +1,5 @@
-import DiscoverScreen from "./(tabs)/(feed)/discover";
+import { Redirect } from "expo-router";
 
 export default function ServicesScreen() {
-  return <DiscoverScreen showBottomNav />;
+  return <Redirect href="/discover" />;
 }
