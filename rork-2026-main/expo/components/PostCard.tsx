@@ -34,6 +34,7 @@ import { openChat } from "@/lib/routing/chat";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 import { platformShadow } from "@/lib/ui/shadows";
 import { fetchLocalSavedItems, toggleLocalSavedItem } from "@/lib/social/localSaved";
+import { fetchLocalPostComments } from "@/lib/feed/localComments";
 
 interface PostCardProps {
   post: Post;
@@ -114,7 +115,15 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
     staleTime: 10_000,
     refetchOnMount: "always",
   });
+  const localCommentsQuery = useQuery({
+    queryKey: queryKeys.feed.localComments(post.id),
+    queryFn: () => fetchLocalPostComments(post.id),
+    enabled: dataSourceMode !== "live",
+    staleTime: 10_000,
+    refetchOnMount: "always",
+  });
   const locallySaved = Boolean(localSavedItemsQuery.data?.some((item) => item.entityType === "post" && item.entityId === post.id));
+  const localCommentCount = dataSourceMode !== "live" ? localCommentsQuery.data?.length ?? 0 : 0;
 
   useEffect(() => {
     const delay = Math.min(index * 80, 400);
@@ -128,8 +137,8 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
     setLiked(post.liked);
     setSaved(dataSourceMode === "live" ? post.saved : locallySaved);
     setLikeCount(post.likes);
-    setCommentCount(post.comments);
-  }, [dataSourceMode, locallySaved, post.comments, post.id, post.liked, post.likes, post.saved]);
+    setCommentCount(post.comments + localCommentCount);
+  }, [dataSourceMode, localCommentCount, locallySaved, post.comments, post.id, post.liked, post.likes, post.saved]);
 
   const handleLike = useCallback(async () => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

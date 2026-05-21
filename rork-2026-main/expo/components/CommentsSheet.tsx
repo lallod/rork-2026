@@ -10,6 +10,7 @@ import { createLivePostComment, fetchLivePostComments, likeLivePostComment, Live
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import { fetchLocalPostComments, prependLocalPostComment, type LocalPostComment } from "@/lib/feed/localComments";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const WEB_APP_MAX_WIDTH = 430;
@@ -71,6 +72,20 @@ function mapLiveComment(comment: LivePostComment, currentUser: ReturnType<typeof
     likes: comment.likes ?? 0,
     liked: false,
     replies: [],
+  };
+}
+
+function mapLocalComment(comment: LocalPostComment): Comment {
+  return {
+    id: comment.id,
+    userId: comment.userId,
+    userName: comment.userName,
+    userAvatar: comment.userAvatar,
+    text: comment.text,
+    timeAgo: comment.timeAgo,
+    likes: comment.likes,
+    liked: comment.liked,
+    replies: comment.replies.map(mapLocalComment),
   };
 }
 
@@ -170,6 +185,12 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
     staleTime: 10_000,
     retry: 1,
   });
+  const localCommentsQuery = useQuery({
+    queryKey: queryKeys.feed.localComments(postId),
+    queryFn: () => fetchLocalPostComments(postId),
+    enabled: visible && !usingLiveComments,
+    refetchOnMount: "always",
+  });
   const createCommentMutation = useMutation({
     mutationFn: (body: string) => createLivePostComment(postId, body, liveCurrentUserId),
     onSuccess: (createdComment) => {
@@ -186,7 +207,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
   const pendingLiveComments = comments.filter((comment) => comment.id.startsWith("local-comment-"));
   const visibleComments = usingLiveComments
     ? [...pendingLiveComments, ...(commentsQuery.data?.map((comment) => mapLiveComment(comment, currentUser)) ?? [])]
-    : comments;
+    : [...(localCommentsQuery.data?.map(mapLocalComment) ?? []), ...comments];
   const isSending = createCommentMutation.isPending;
 
   const handleSend = useCallback(async () => {
@@ -223,8 +244,9 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
       return;
     }
 
-    const newComment: Comment = {
+    const newComment: LocalPostComment = {
       id: `local-comment-${postId}-${Date.now()}`,
+      postId,
       userId: currentUser.id,
       userName: currentUser.name,
       userAvatar: currentUser.avatar,
@@ -233,12 +255,19 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
       likes: 0,
       liked: false,
       replies: [],
+      createdAt: new Date().toISOString(),
     };
-    setComments((items) => [newComment, ...items]);
-    setInputText("");
-    setReplyTo(null);
-    onCommentAdded?.();
-  }, [createCommentMutation, currentUser.avatar, currentUser.id, currentUser.name, inputText, onCommentAdded, postId, replyTo, usingLiveComments]);
+    try {
+      const nextComments = await prependLocalPostComment(newComment);
+      queryClient.setQueryData(queryKeys.feed.localComments(postId), nextComments);
+      setInputText("");
+      setReplyTo(null);
+      onCommentAdded?.();
+    } catch {
+      setInputText("");
+      setReplyTo(null);
+    }
+  }, [createCommentMutation, currentUser.avatar, currentUser.id, currentUser.name, inputText, onCommentAdded, postId, queryClient, replyTo, usingLiveComments]);
 
   const handleReply = useCallback((comment: Comment) => {
     setReplyTo(comment);
