@@ -14,6 +14,15 @@ import { updateLiveUserStatus } from "@/lib/api/admin";
 import { queryKeys } from "@/lib/api/queryKeys";
 
 type UserFilter = "all" | "verified" | "premium" | "incomplete" | "hidden";
+type UserRole = NonNullable<UserProfile["role"]>;
+type LocalProfileOverrides = Record<string, Partial<UserProfile>>;
+
+const roleOrder: UserRole[] = ["member", "business", "organization", "admin"];
+
+function getNextRole(role: UserProfile["role"]): UserRole {
+  const currentIndex = roleOrder.indexOf(role ?? "member");
+  return roleOrder[(currentIndex + 1) % roleOrder.length];
+}
 
 function getCompletion(profile: UserProfile): number {
   let score = 0;
@@ -33,10 +42,15 @@ export default function AdminUsersScreen() {
   const [filter, setFilter] = useState<UserFilter>("all");
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [localStatus, setLocalStatus] = useState<Record<string, string>>({});
+  const [profileOverrides, setProfileOverrides] = useState<LocalProfileOverrides>({});
+
+  const effectiveProfiles = useMemo(() => {
+    return allProfiles.map((profile) => ({ ...profile, ...(profileOverrides[profile.id] ?? {}) }));
+  }, [allProfiles, profileOverrides]);
 
   const enriched = useMemo(() => {
-    return allProfiles.map((p) => ({ profile: p, completion: getCompletion(p) }));
-  }, [allProfiles]);
+    return effectiveProfiles.map((p) => ({ profile: p, completion: getCompletion(p) }));
+  }, [effectiveProfiles]);
 
   const filtered = useMemo(() => {
     return enriched.filter(({ profile, completion }) => {
@@ -48,8 +62,8 @@ export default function AdminUsersScreen() {
     });
   }, [enriched, filter]);
 
-  const verifiedCount = useMemo(() => allProfiles.filter((p) => p.verified).length, [allProfiles]);
-  const premiumCount = useMemo(() => allProfiles.filter((p) => p.premium).length, [allProfiles]);
+  const verifiedCount = useMemo(() => effectiveProfiles.filter((p) => p.verified).length, [effectiveProfiles]);
+  const premiumCount = useMemo(() => effectiveProfiles.filter((p) => p.premium).length, [effectiveProfiles]);
 
   const triggerHaptic = () => {
     if (Platform.OS !== "web") void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -57,17 +71,47 @@ export default function AdminUsersScreen() {
 
   const handleAction = (userId: string, action: "verify" | "role" | "suspend") => {
     triggerHaptic();
-    const label = action === "verify" ? "Verification marked" : action === "role" ? "Role changed" : "Suspension marked";
+    const currentProfile = effectiveProfiles.find((profile) => profile.id === userId);
+    const nextRole = action === "role" ? getNextRole(currentProfile?.role) : undefined;
+    const isCurrentlySuspended = currentProfile?.accountStatus === "suspended" || currentProfile?.profileVisibility === "none";
+    const optimisticUpdate: Partial<UserProfile> = action === "verify"
+      ? { verified: true }
+      : action === "role"
+        ? { role: nextRole }
+        : {
+          accountStatus: isCurrentlySuspended ? "active" : "suspended",
+          profileVisibility: isCurrentlySuspended ? "everyone" : "none",
+          online: isCurrentlySuspended ? currentProfile?.online ?? false : false,
+        };
+    const label = action === "verify"
+      ? "Verification approved"
+      : action === "role"
+        ? `Role changed to ${nextRole}`
+        : isCurrentlySuspended
+          ? "Suspension removed"
+          : "User suspended";
     const previousStatus = localStatus[userId];
+    const previousOverride = profileOverrides[userId];
+    setProfileOverrides((prev) => ({ ...prev, [userId]: { ...(prev[userId] ?? {}), ...optimisticUpdate } }));
     setLocalStatus((prev) => ({ ...prev, [userId]: label }));
     setActionNotice(`${label} for user ${userId}`);
     if (dataSourceMode === "live") {
       void updateLiveUserStatus(userId, action).then((updatedUser) => {
+        setProfileOverrides((prev) => ({ ...prev, [updatedUser.id]: updatedUser }));
         queryClient.setQueryData<UserProfile[]>(queryKeys.profiles.live, (previous = []) => previous.map((profile) => profile.id === updatedUser.id ? updatedUser : profile));
         queryClient.setQueryData<UserProfile>(queryKeys.profiles.currentUser, (previous) => previous?.id === updatedUser.id ? updatedUser : previous);
         void queryClient.invalidateQueries({ queryKey: queryKeys.profiles.live });
         void queryClient.invalidateQueries({ queryKey: queryKeys.profiles.currentUser });
       }).catch(() => {
+        setProfileOverrides((prev) => {
+          const next = { ...prev };
+          if (previousOverride) {
+            next[userId] = previousOverride;
+          } else {
+            delete next[userId];
+          }
+          return next;
+        });
         setLocalStatus((prev) => {
           const next = { ...prev };
           if (previousStatus) {
@@ -160,9 +204,17 @@ export default function AdminUsersScreen() {
                   <Text style={[styles.meta, { color: colors.mutedForeground }]} numberOfLines={1}>{profile.age} - {profile.location}</Text>
                   {profile.occupation ? <Text style={[styles.meta, { color: colors.mutedForeground }]} numberOfLines={1}>{profile.occupation}</Text> : null}
                 </View>
-                <View style={[styles.visibilityPill, { backgroundColor: profile.profileVisibility === "none" ? colors.destructive + "18" : colors.success + "18" }]}>
-                  {profile.profileVisibility === "none" ? <EyeOff size={11} color={colors.destructive} /> : <Eye size={11} color={colors.success} />}
-                  <Text style={[styles.pillText, { color: profile.profileVisibility === "none" ? colors.destructive : colors.success }]}>{profile.profileVisibility}</Text>
+                <View style={styles.statusPillStack}>
+                  {profile.role ? (
+                    <View style={[styles.visibilityPill, { backgroundColor: colors.info + "14" }]}>
+                      <UserCog size={11} color={colors.info} />
+                      <Text style={[styles.pillText, { color: colors.info }]}>{profile.role}</Text>
+                    </View>
+                  ) : null}
+                  <View style={[styles.visibilityPill, { backgroundColor: profile.profileVisibility === "none" ? colors.destructive + "18" : colors.success + "18" }]}>
+                    {profile.profileVisibility === "none" ? <EyeOff size={11} color={colors.destructive} /> : <Eye size={11} color={colors.success} />}
+                    <Text style={[styles.pillText, { color: profile.profileVisibility === "none" ? colors.destructive : colors.success }]}>{profile.accountStatus === "suspended" ? "suspended" : profile.profileVisibility}</Text>
+                  </View>
                 </View>
               </View>
 
@@ -189,17 +241,24 @@ export default function AdminUsersScreen() {
               )}
 
               <View style={styles.actionRow}>
-                <TouchableOpacity testID={`admin-user-verify-${profile.id}`} style={[styles.actionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => handleAction(profile.id, "verify")}>
-                  <ShieldCheck size={13} color={colors.foreground} />
-                  <Text style={[styles.actionText, { color: colors.foreground }]}>Verify</Text>
+                <TouchableOpacity
+                  testID={`admin-user-verify-${profile.id}`}
+                  style={[styles.actionBtn, { backgroundColor: profile.verified ? colors.success + "14" : colors.secondary }, profile.verified && styles.disabledActionBtn]}
+                  activeOpacity={0.7}
+                  disabled={profile.verified}
+                  accessibilityState={{ disabled: profile.verified }}
+                  onPress={() => handleAction(profile.id, "verify")}
+                >
+                  <ShieldCheck size={13} color={profile.verified ? colors.success : colors.foreground} />
+                  <Text style={[styles.actionText, { color: profile.verified ? colors.success : colors.foreground }]}>{profile.verified ? "Verified" : "Verify"}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity testID={`admin-user-role-${profile.id}`} style={[styles.actionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => handleAction(profile.id, "role")}>
                   <UserCog size={13} color={colors.foreground} />
                   <Text style={[styles.actionText, { color: colors.foreground }]}>Role</Text>
                 </TouchableOpacity>
                 <TouchableOpacity testID={`admin-user-suspend-${profile.id}`} style={[styles.actionBtn, { backgroundColor: colors.destructive + "14" }]} activeOpacity={0.7} onPress={() => handleAction(profile.id, "suspend")}>
-                  <EyeOff size={13} color={colors.destructive} />
-                  <Text style={[styles.actionText, { color: colors.destructive }]}>Suspend</Text>
+                  {profile.accountStatus === "suspended" || profile.profileVisibility === "none" ? <Eye size={13} color={colors.destructive} /> : <EyeOff size={13} color={colors.destructive} />}
+                  <Text style={[styles.actionText, { color: colors.destructive }]}>{profile.accountStatus === "suspended" || profile.profileVisibility === "none" ? "Unsuspend" : "Suspend"}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -241,6 +300,7 @@ const styles = StyleSheet.create({
   name: { fontSize: 15, fontWeight: "700" as const, flexShrink: 1 },
   meta: { fontSize: 12 },
   visibilityPill: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
+  statusPillStack: { alignItems: "flex-end", gap: 5 },
   pillText: { fontSize: 10, fontWeight: "700" as const, textTransform: "capitalize" as const },
   completionRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   completionLabel: { fontSize: 11, fontWeight: "600" as const, flex: 1 },
@@ -251,6 +311,7 @@ const styles = StyleSheet.create({
   warnText: { fontSize: 11, fontWeight: "700" as const },
   actionRow: { flexDirection: "row", gap: 8 },
   actionBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, paddingVertical: 9, borderRadius: 12 },
+  disabledActionBtn: { opacity: 0.72 },
   actionText: { fontSize: 12, fontWeight: "700" as const },
   empty: { borderRadius: 18, borderWidth: 1, padding: 18, alignItems: "center" },
   emptyTitle: { fontSize: 14, fontWeight: "700" as const, marginBottom: 4 },

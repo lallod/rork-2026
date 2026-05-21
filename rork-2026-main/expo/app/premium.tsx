@@ -217,12 +217,30 @@ export default function PremiumScreen() {
             </Text>
           </View>
         )}
-        <TouchableOpacity testID="premium-subscribe" accessibilityLabel={activePlan ? "Change membership plan" : "Subscribe to selected membership plan"} style={[styles.subscribeButton, platformShadow({ color: colors.primary, offsetY: 4, radius: 10, opacity: 0.25, elevation: 4 })]} activeOpacity={0.7} onPress={handleSubscribe} disabled={isBusy}>
+        <TouchableOpacity
+          testID="premium-subscribe"
+          accessibilityLabel={activePlan ? "Change membership plan" : "Subscribe to selected membership plan"}
+          accessibilityState={{ disabled: isBusy, busy: isBusy }}
+          style={[styles.subscribeButton, isBusy && styles.disabledButton, platformShadow({ color: colors.primary, offsetY: 4, radius: 10, opacity: 0.25, elevation: 4 })]}
+          activeOpacity={0.7}
+          onPress={handleSubscribe}
+          disabled={isBusy}
+        >
           <LinearGradient colors={[colors.primary, colors.primary + "CC"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.subscribeGradient}>
             <Crown size={18} color={colors.primaryButtonText} /><Text style={[styles.subscribeText, { color: colors.primaryButtonText }]}>{subscribeLabel}</Text>
           </LinearGradient>
         </TouchableOpacity>
-        <TouchableOpacity testID="premium-restore" accessibilityLabel="Restore membership purchase" style={styles.restoreBtn} activeOpacity={0.7} onPress={handleRestore} disabled={isBusy}><Text style={[styles.restoreText, { color: colors.mutedForeground }]}>{restoreLabel}</Text></TouchableOpacity>
+        <TouchableOpacity
+          testID="premium-restore"
+          accessibilityLabel="Restore membership purchase"
+          accessibilityState={{ disabled: isBusy, busy: isBusy }}
+          style={[styles.restoreBtn, isBusy && styles.disabledButton]}
+          activeOpacity={0.7}
+          onPress={handleRestore}
+          disabled={isBusy}
+        >
+          <Text style={[styles.restoreText, { color: colors.mutedForeground }]}>{restoreLabel}</Text>
+        </TouchableOpacity>
         <Text style={[styles.legalText, { color: colors.mutedForeground }]}>{legalCopy}</Text>
         <View style={styles.bottomSpacer} />
       </ScrollView>
@@ -264,6 +282,7 @@ const styles = StyleSheet.create({
   subscribeText: { fontSize: 16, fontWeight: "700" as const },
   restoreBtn: { alignItems: "center", paddingVertical: 12 },
   restoreText: { fontSize: 13, fontWeight: "500" as const },
+  disabledButton: { opacity: 0.58 },
   purchaseStateCard: { marginHorizontal: 16, marginBottom: 12, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   purchaseStateText: { fontSize: 13, fontWeight: "900" as const },
   legalText: { fontSize: 10, lineHeight: 15, textAlign: "center", paddingHorizontal: 24, marginTop: 8 },
