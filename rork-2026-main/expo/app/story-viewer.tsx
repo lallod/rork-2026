@@ -54,7 +54,7 @@ export default function StoryViewerScreen() {
   const initialIndex = stories.findIndex((s) => s.id === storyId);
   const profilePhoto = photo;
   const isProfilePhotoStory = storyId === "profile-photo" && Boolean(profilePhoto);
-  const hasMissingStory = !isProfilePhotoStory && Boolean(storyId) && initialIndex < 0;
+  const hasMissingStory = !isProfilePhotoStory && (!storyId || initialIndex < 0);
   const [currentStoryIdx, setCurrentStoryIdx] = useState(Math.max(0, initialIndex));
   const [replyText, setReplyText] = useState("");
   const [isReplyInputFocused, setIsReplyInputFocused] = useState(false);

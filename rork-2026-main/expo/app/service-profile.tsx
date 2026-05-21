@@ -130,8 +130,7 @@ export default function ServiceProfileScreen() {
   });
   const provider = liveProviderQuery.data
     ?? providerFromSource
-    ?? localMockProvider
-    ?? (!usingLiveProviders && !providerId ? serviceProviders[0] : undefined);
+    ?? localMockProvider;
   const providerUsesLiveApi = Boolean(
     usingLiveProviders
     && provider

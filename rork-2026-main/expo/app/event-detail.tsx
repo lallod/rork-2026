@@ -58,7 +58,7 @@ export default function EventDetailScreen() {
     staleTime: Infinity,
   });
   const fallbackEvent = useMemo(() => {
-    if (!eventId) return mockEvents[0];
+    if (!eventId) return undefined;
     return (localDraftEventsQuery.data ?? []).find((item) => item.id === eventId)
       ?? mockEvents.find((item) => item.id === eventId);
   }, [eventId, localDraftEventsQuery.data]);
