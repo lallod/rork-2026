@@ -37,6 +37,7 @@ export default function EditProfileScreen() {
   const [interests, setInterests] = useState<string[]>(currentUser.interests);
   const [photos, setPhotos] = useState<string[]>(currentUser.photos);
   const [newPhotoUrl, setNewPhotoUrl] = useState("");
+  const canSave = name.trim().length > 0 && interests.length >= 3 && photos.length > 0;
 
   const toggleInterest = useCallback((interest: string) => { setInterests((prev) => prev.includes(interest) ? prev.filter((i) => i !== interest) : [...prev, interest]); }, []);
   const removePhoto = useCallback((photo: string) => {
@@ -61,6 +62,8 @@ export default function EditProfileScreen() {
   }, [newPhotoUrl, photos]);
   const handleSave = useCallback(async () => {
     if (!name.trim()) { showAppAlert("Error", "Name is required"); return; }
+    if (interests.length < 3) { showAppAlert("Add interests", "Select at least 3 interests before saving your profile."); return; }
+    if (photos.length === 0) { showAppAlert("Add a photo", "Add at least one profile photo before saving."); return; }
 
     const updates = {
       name: name.trim(),
@@ -103,7 +106,7 @@ export default function EditProfileScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{
         title: "Edit Profile", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
-        headerRight: () => (<TouchableOpacity style={[styles.saveBtn, { backgroundColor: colors.primary }]} onPress={handleSave} activeOpacity={0.7} testID="edit-profile-save" accessibilityLabel="Save profile"><Text style={[styles.saveBtnText, { color: colors.primaryButtonText }]}>Save</Text></TouchableOpacity>),
+        headerRight: () => (<TouchableOpacity style={[styles.saveBtn, { backgroundColor: canSave ? colors.primary : colors.border }]} onPress={handleSave} activeOpacity={0.7} testID="edit-profile-save" accessibilityLabel="Save profile" accessibilityState={{ disabled: !canSave }}><Text style={[styles.saveBtnText, { color: canSave ? colors.primaryButtonText : colors.mutedForeground }]}>Save</Text></TouchableOpacity>),
       }} />
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.brandRow}>
@@ -175,7 +178,7 @@ export default function EditProfileScreen() {
 
         <View style={styles.interestsSection}>
           <Text style={[styles.sectionLabel, { color: colors.foreground }]}>Interests</Text>
-          <Text style={[styles.interestsHint, { color: colors.mutedForeground }]}>Select at least 3 interests</Text>
+          <Text style={[styles.interestsHint, { color: interests.length >= 3 ? colors.mutedForeground : colors.warning }]}>Select at least 3 interests ({interests.length}/3)</Text>
           <View style={styles.interestsGrid}>
             {ALL_INTERESTS.map((interest) => {
               const selected = interests.includes(interest);
