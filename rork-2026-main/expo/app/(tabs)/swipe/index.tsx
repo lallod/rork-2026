@@ -458,11 +458,12 @@ export default function SwipeScreen() {
   const isLoadingProfiles = isLiveMode && (isAppDataLoading || preferencesQuery.isLoading);
   const hasProfiles = !isLoadingProfiles && currentIndex < filteredProfiles.length;
   const canResetLocalSwipes = !isLiveMode && (localDatingActionsQuery.data?.length ?? 0) > 0;
+  const isCompactWeb = Platform.OS === "web" && windowHeight < 520;
   const webScreenStyle = Platform.OS === "web"
     ? ({ maxHeight: windowHeight, overflowX: "hidden", overflowY: "auto" } as const)
     : null;
   const webContentStyle = Platform.OS === "web"
-    ? { minHeight: Math.max(windowHeight, WEB_MIN_STAGE_HEIGHT) }
+    ? { minHeight: hasProfiles ? Math.max(windowHeight, WEB_MIN_STAGE_HEIGHT) : windowHeight }
     : null;
 
   const headerContent = (
@@ -511,25 +512,27 @@ export default function SwipeScreen() {
               <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Applying your filters and loading nearby matches.</Text>
             </View>
           ) : !hasProfiles ? (
-            <View style={styles.emptyState}>
-              <View style={[styles.emptyIconWrap, { backgroundColor: colors.accent + "14" }]}><Heart size={36} color={colors.accent} /></View>
-              <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No profiles match</Text>
-              <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Try expanding your age, gender, intent, region, distance, or online filters</Text>
-              {swipeHistory.length > 0 ? (
-                <TouchableOpacity testID="swipe-empty-rewind" accessibilityLabel="Undo last swipe" style={[styles.emptyRewindButton, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => handleAction("rewind")}>
-                  <RotateCcw size={16} color={colors.warning} />
-                  <Text style={[styles.emptyRewindText, { color: colors.foreground }]}>Undo last swipe</Text>
+            <View style={[styles.emptyState, isCompactWeb && styles.emptyStateCompact]}>
+              {!isCompactWeb && <View style={[styles.emptyIconWrap, { backgroundColor: colors.accent + "14" }]}><Heart size={36} color={colors.accent} /></View>}
+              <Text style={[styles.emptyTitle, isCompactWeb && styles.emptyTitleCompact, { color: colors.foreground }]}>No profiles match</Text>
+              <Text style={[styles.emptySubtitle, isCompactWeb && styles.emptySubtitleCompact, { color: colors.mutedForeground }]}>Try expanding your age, gender, intent, region, distance, or online filters</Text>
+              <View style={isCompactWeb && styles.emptyActionsCompact}>
+                {swipeHistory.length > 0 ? (
+                  <TouchableOpacity testID="swipe-empty-rewind" accessibilityLabel="Undo last swipe" style={[styles.emptyRewindButton, isCompactWeb && styles.emptyButtonCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => handleAction("rewind")}>
+                    <RotateCcw size={16} color={colors.warning} />
+                    <Text style={[styles.emptyRewindText, isCompactWeb && styles.emptyActionTextCompact, { color: colors.foreground }]}>Undo last swipe</Text>
+                  </TouchableOpacity>
+                ) : null}
+                {canResetLocalSwipes ? (
+                  <TouchableOpacity testID="swipe-empty-reset-local" accessibilityLabel="Show local dating profiles again" style={[styles.emptyResetButton, isCompactWeb && styles.emptyButtonCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={resetLocalSwipes}>
+                    <RotateCcw size={16} color={colors.primary} />
+                    <Text style={[styles.emptyRewindText, isCompactWeb && styles.emptyActionTextCompact, { color: colors.foreground }]}>Show profiles again</Text>
+                  </TouchableOpacity>
+                ) : null}
+                <TouchableOpacity testID="swipe-empty-adjust-filters" accessibilityLabel="Adjust swipe filters" style={[styles.adjustButton, isCompactWeb && styles.adjustButtonCompact, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/swipe-filters")}>
+                  <SlidersHorizontal size={16} color={colors.primaryButtonText} /><Text style={[styles.adjustButtonText, isCompactWeb && styles.emptyActionTextCompact, { color: colors.primaryButtonText }]}>Adjust Filters</Text>
                 </TouchableOpacity>
-              ) : null}
-              {canResetLocalSwipes ? (
-                <TouchableOpacity testID="swipe-empty-reset-local" accessibilityLabel="Show local dating profiles again" style={[styles.emptyResetButton, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={resetLocalSwipes}>
-                  <RotateCcw size={16} color={colors.primary} />
-                  <Text style={[styles.emptyRewindText, { color: colors.foreground }]}>Show profiles again</Text>
-                </TouchableOpacity>
-              ) : null}
-              <TouchableOpacity testID="swipe-empty-adjust-filters" accessibilityLabel="Adjust swipe filters" style={[styles.adjustButton, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/swipe-filters")}>
-                <SlidersHorizontal size={16} color={colors.primaryButtonText} /><Text style={[styles.adjustButtonText, { color: colors.primaryButtonText }]}>Adjust Filters</Text>
-              </TouchableOpacity>
+              </View>
             </View>
           ) : (
             <>
@@ -592,13 +595,20 @@ const styles = StyleSheet.create({
   actionSuperlikeStyle: {},
   actionLikeStyle: {},
   actionBoostStyle: {},
-  emptyState: { alignItems: "center", justifyContent: "center", flex: 1, paddingHorizontal: 32 },
+  emptyState: { alignItems: "center", justifyContent: "center", flex: 1, paddingHorizontal: 32, paddingBottom: 96 },
+  emptyStateCompact: { justifyContent: "flex-start", paddingTop: 4, paddingBottom: 78 },
   emptyIconWrap: { width: 80, height: 80, borderRadius: 40, justifyContent: "center", alignItems: "center" },
   emptyTitle: { fontSize: 22, fontWeight: "800" as const, marginTop: 20, letterSpacing: 0 },
+  emptyTitleCompact: { fontSize: 18, marginTop: 2 },
   emptySubtitle: { fontSize: 14, textAlign: "center", marginTop: 8, lineHeight: 20 },
+  emptySubtitleCompact: { fontSize: 12, marginTop: 3, lineHeight: 16 },
+  emptyActionsCompact: { flexDirection: "row", gap: 8, marginTop: 6, alignSelf: "stretch" },
   emptyRewindButton: { marginTop: 18, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", gap: 8 },
   emptyResetButton: { marginTop: 12, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", gap: 8 },
+  emptyButtonCompact: { flex: 1, justifyContent: "center", marginTop: 0, paddingHorizontal: 10, paddingVertical: 6 },
   emptyRewindText: { fontSize: 14, fontWeight: "800" as const },
+  emptyActionTextCompact: { fontSize: 12 },
   adjustButton: { marginTop: 24, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 24, flexDirection: "row", alignItems: "center", gap: 8 },
+  adjustButtonCompact: { flex: 1, justifyContent: "center", marginTop: 0, paddingHorizontal: 10, paddingVertical: 7 },
   adjustButtonText: { fontSize: 15, fontWeight: "700" as const },
 });
