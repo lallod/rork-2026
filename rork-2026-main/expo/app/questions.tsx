@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { FlatList, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Stack, router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
@@ -14,7 +14,7 @@ import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { mockQuestions } from "@/mocks/questions";
 import { fetchLocalQuestions } from "@/lib/questions/localQuestions";
 
-const CATEGORY_FILTERS = ["All", "Community", "Dating", "Culture", "Services", "Events", "Life"];
+const BASE_CATEGORY_FILTERS = ["All", "Community", "Dating", "Culture", "Services", "Events", "Life"];
 
 function formatQuestionTime(createdAt?: string) {
   if (!createdAt) return "Just now";
@@ -90,6 +90,17 @@ export default function QuestionsScreen() {
     () => usingLiveQuestions ? (questionsQuery.data ?? []) : [...(localDraftQuestionsQuery.data ?? []), ...mockQuestions],
     [localDraftQuestionsQuery.data, questionsQuery.data, usingLiveQuestions],
   );
+  const categoryFilters = useMemo(() => {
+    const questionCategories = questions
+      .map((question) => question.category)
+      .filter((category) => category.trim().length > 0);
+    return Array.from(new Set([...BASE_CATEGORY_FILTERS, ...questionCategories]));
+  }, [questions]);
+  useEffect(() => {
+    if (!categoryFilters.includes(selectedCategory)) {
+      setSelectedCategory("All");
+    }
+  }, [categoryFilters, selectedCategory]);
   const filteredQuestions = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
     return questions.filter((question) => {
@@ -157,7 +168,7 @@ export default function QuestionsScreen() {
             </View>
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
-              {CATEGORY_FILTERS.map((category) => {
+              {categoryFilters.map((category) => {
                 const selected = selectedCategory === category;
                 return (
                   <TouchableOpacity key={category} style={[styles.filterChip, { backgroundColor: selected ? colors.primary : colors.secondary }]} activeOpacity={0.75} onPress={() => setSelectedCategory(category)}>

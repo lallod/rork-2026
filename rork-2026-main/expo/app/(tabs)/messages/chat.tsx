@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useEffect } from "react";
+import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import {
   View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ScrollView,
 } from "react-native";
@@ -172,9 +172,17 @@ export default function ChatScreen() {
     },
     onError: () => showChatNotice("Could not sync block setting"),
   });
-  const messages = dataSourceMode === "live"
-    ? (liveMessagesQuery.data ?? []).map((message) => mapLiveMessageToChat(message, liveCurrentUserId))
-    : (localMessagesQuery.data ?? mockChatMessages);
+  const messages = useMemo(() => {
+    if (!hasRecipient) {
+      return [];
+    }
+
+    if (dataSourceMode === "live") {
+      return (liveMessagesQuery.data ?? []).map((message) => mapLiveMessageToChat(message, liveCurrentUserId));
+    }
+
+    return localMessagesQuery.data ?? mockChatMessages;
+  }, [dataSourceMode, hasRecipient, liveCurrentUserId, liveMessagesQuery.data, localMessagesQuery.data]);
 
   const startCall = useCallback((type: "voice" | "video") => {
     setIsMicMuted(false);
@@ -329,6 +337,33 @@ export default function ChatScreen() {
       </View>
     );
   }, [avatarUri, messages, colors, showTranslations]);
+
+  if (!hasRecipient) {
+    return (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <Stack.Screen
+          options={{
+            title: "Chat",
+            headerStyle: { backgroundColor: colors.background },
+            headerTintColor: colors.foreground,
+            headerShadowVisible: false,
+          }}
+        />
+        <View style={styles.emptyChatState}>
+          <View style={[styles.emptyChatIcon, { backgroundColor: colors.secondary }]}>
+            <UserRound size={30} color={colors.primary} />
+          </View>
+          <Text style={[styles.emptyChatTitle, { color: colors.foreground }]}>Choose a conversation</Text>
+          <Text style={[styles.emptyChatText, { color: colors.mutedForeground }]}>
+            Open a match, provider, event organizer, or message request before sending a chat message.
+          </Text>
+          <TouchableOpacity testID="chat-empty-open-messages" style={[styles.emptyChatButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.replace("/messages")}>
+            <Text style={[styles.emptyChatButtonText, { color: colors.primaryButtonText }]}>Open Messages</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -549,6 +584,12 @@ export default function ChatScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  emptyChatState: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32, gap: 12 },
+  emptyChatIcon: { width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center", marginBottom: 4 },
+  emptyChatTitle: { fontSize: 20, fontWeight: "900" as const, textAlign: "center" as const },
+  emptyChatText: { fontSize: 14, lineHeight: 20, textAlign: "center" as const },
+  emptyChatButton: { borderRadius: 22, paddingHorizontal: 20, paddingVertical: 12, marginTop: 4 },
+  emptyChatButtonText: { fontSize: 14, fontWeight: "900" as const },
   headerLeft: { flexDirection: "row", alignItems: "center" },
   headerUserInfo: { flexDirection: "row", alignItems: "center", gap: 10 },
   headerAvatarWrap: { position: "relative" },
