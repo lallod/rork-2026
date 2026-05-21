@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { serviceCategories, type ProviderAudience, type ServiceCategoryId, type ServiceProvider } from "@/mocks/services";
+import { isLocalQaArtifactText } from "@/lib/dev/localQaArtifacts";
 
 const LOCAL_SERVICE_PROVIDERS_STORAGE_KEY = "kurdlove_local_service_providers";
 const SERVICE_CATEGORY_IDS = new Set<ServiceCategoryId>(serviceCategories.map((category) => category.id));
@@ -73,7 +74,7 @@ export async function fetchLocalServiceProviders(): Promise<ServiceProvider[]> {
   try {
     const parsed = JSON.parse(rawValue) as unknown;
     if (Array.isArray(parsed) && parsed.every(isLocalServiceProvider)) {
-      return parsed;
+      return parsed.filter((provider) => !isLocalQaArtifactText(provider.id, provider.businessName, provider.bio));
     }
   } catch {
     return [];

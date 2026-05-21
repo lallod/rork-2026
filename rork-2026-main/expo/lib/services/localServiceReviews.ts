@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { isLocalQaArtifactText } from "@/lib/dev/localQaArtifacts";
 
 const LOCAL_SERVICE_REVIEWS_STORAGE_KEY = "kurdlove_local_service_reviews";
 
@@ -36,7 +37,7 @@ async function readStoredReviews() {
   try {
     const parsed = JSON.parse(rawValue) as unknown;
     if (Array.isArray(parsed)) {
-      return parsed.filter(isLocalServiceReview);
+      return parsed.filter(isLocalServiceReview).filter((review) => !isLocalQaArtifactText(review.id, review.body));
     }
   } catch {
     return [];

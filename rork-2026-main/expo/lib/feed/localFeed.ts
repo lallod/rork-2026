@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Post } from "@/mocks/posts";
 import type { Story } from "@/mocks/stories";
+import { isLocalQaArtifactText } from "@/lib/dev/localQaArtifacts";
 
 const LOCAL_FEED_POSTS_STORAGE_KEY = "kurdlove_local_feed_posts";
 const LOCAL_STORIES_STORAGE_KEY = "kurdlove_local_stories";
@@ -69,7 +70,7 @@ export async function fetchLocalFeedPosts(): Promise<Post[]> {
   try {
     const parsed = JSON.parse(rawValue) as unknown;
     if (Array.isArray(parsed) && parsed.every(isLocalPost)) {
-      return parsed;
+      return parsed.filter((post) => !isLocalQaArtifactText(post.id, post.content, post.hashtags.join(" ")));
     }
   } catch {
     return [];
@@ -101,7 +102,7 @@ export async function fetchLocalStories(): Promise<Story[]> {
   try {
     const parsed = JSON.parse(rawValue) as unknown;
     if (Array.isArray(parsed) && parsed.every(isLocalStory)) {
-      return parsed;
+      return parsed.filter((story) => !isLocalQaArtifactText(story.id, story.caption));
     }
   } catch {
     return [];

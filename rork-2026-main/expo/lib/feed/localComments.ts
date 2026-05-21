@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { isLocalQaArtifactText } from "@/lib/dev/localQaArtifacts";
 
 const LOCAL_POST_COMMENTS_STORAGE_KEY = "kurdlove_local_post_comments";
 
@@ -45,7 +46,7 @@ async function readStoredComments() {
   try {
     const parsed = JSON.parse(rawValue) as unknown;
     if (Array.isArray(parsed)) {
-      return parsed.filter(isLocalPostComment);
+      return parsed.filter(isLocalPostComment).filter((comment) => !isLocalQaArtifactText(comment.id, comment.text));
     }
   } catch {
     return [];

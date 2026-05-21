@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { LiveQuestion } from "@/lib/api/questions";
+import { isLocalQaArtifactText } from "@/lib/dev/localQaArtifacts";
 
 const LOCAL_QUESTIONS_STORAGE_KEY = "kurdlove_local_questions";
 
@@ -37,7 +38,7 @@ export async function fetchLocalQuestions(): Promise<LiveQuestion[]> {
   try {
     const parsed = JSON.parse(rawValue) as unknown;
     if (Array.isArray(parsed) && parsed.every(isLocalQuestion)) {
-      return parsed;
+      return parsed.filter((question) => !isLocalQaArtifactText(question.id, question.title, question.body));
     }
   } catch {
     return [];

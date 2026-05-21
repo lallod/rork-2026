@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { LiveAnswer } from "@/lib/api/questions";
+import { isLocalQaArtifactText } from "@/lib/dev/localQaArtifacts";
 
 const LOCAL_QUESTION_ANSWERS_STORAGE_KEY = "kurdlove_local_question_answers";
 
@@ -28,7 +29,7 @@ async function readStoredAnswers() {
   try {
     const parsed = JSON.parse(rawValue) as unknown;
     if (Array.isArray(parsed)) {
-      return parsed.filter(isLiveAnswer);
+      return parsed.filter(isLiveAnswer).filter((answer) => !isLocalQaArtifactText(answer.id, answer.body));
     }
   } catch {
     return [];

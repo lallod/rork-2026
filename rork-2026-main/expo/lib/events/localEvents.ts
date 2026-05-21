@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Event } from "@/mocks/events";
+import { isLocalQaArtifactText } from "@/lib/dev/localQaArtifacts";
 
 const LOCAL_EVENTS_STORAGE_KEY = "kurdlove_local_events";
 
@@ -37,7 +38,7 @@ export async function fetchLocalEvents(): Promise<Event[]> {
   try {
     const parsed = JSON.parse(rawValue) as unknown;
     if (Array.isArray(parsed) && parsed.every(isLocalEvent)) {
-      return parsed;
+      return parsed.filter((event) => !isLocalQaArtifactText(event.id, event.title, event.description));
     }
   } catch {
     return [];
