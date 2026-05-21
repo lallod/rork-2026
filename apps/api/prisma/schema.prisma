@@ -121,10 +121,13 @@ model Profile {
   id          String   @id @default(cuid())
   userId      String   @unique
   bio         String?
+  age         Int?
+  aboutMe     String?
   avatarUrl   String?
   city        String?
   country     String?
   origin      String?
+  hometown    String?
   gender      String?
   occupation  String?
   education   String?

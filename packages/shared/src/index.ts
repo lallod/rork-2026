@@ -12,6 +12,9 @@ export interface Profile {
   gender?: "male" | "female" | "non-binary";
   languages: Locale[];
   bio: string;
+  age?: number;
+  aboutMe?: string;
+  hometown?: string;
   interests: string[];
   role: UserRole;
   avatar: string;

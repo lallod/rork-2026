@@ -376,10 +376,13 @@ function dbUserToSharedProfile(user: {
   role: string;
   profile?: {
     bio?: string | null;
+    age?: number | null;
+    aboutMe?: string | null;
     avatarUrl?: string | null;
     city?: string | null;
     country?: string | null;
     origin?: string | null;
+    hometown?: string | null;
     gender?: string | null;
     occupation?: string | null;
     education?: string | null;
@@ -405,6 +408,9 @@ function dbUserToSharedProfile(user: {
     gender: normalizeProfileGender(user.profile?.gender) ?? undefined,
     languages: [preferredLanguage, ...secondaryLanguages].filter(Boolean),
     bio: user.profile?.bio ?? "",
+    age: user.profile?.age ?? undefined,
+    aboutMe: user.profile?.aboutMe ?? undefined,
+    hometown: user.profile?.hometown ?? undefined,
     interests: user.profile?.interests?.length ? user.profile.interests : ["Community", "Culture"],
     role: normalizeRole(user.role),
     avatar: user.profile?.avatarUrl ?? "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80",
@@ -1054,18 +1060,20 @@ const rorkProfileDatingIntents: Record<string, "serious" | "casual" | "friendshi
 function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][number], index = 0) {
   const isSelf = profile.id === "u1";
   const demographics = rorkProfileDemographics[profile.id];
+  const profileExtra = profile as typeof profile & { age?: number; hometown?: string; aboutMe?: string };
   const gender = normalizeProfileGender((profile as { gender?: unknown }).gender) ?? demographics?.gender ?? (index % 2 === 0 ? "female" : "male");
   const isOnline = demographics?.online ?? index % 2 === 0;
+  const profileAge = typeof profileExtra.age === "number" && Number.isFinite(profileExtra.age) ? profileExtra.age : undefined;
   return {
     id: isSelf ? "me" : profile.id.replace(/^u/, ""),
     name: profile.name,
-    age: demographics?.age ?? (isSelf ? 27 : 26 + index),
+    age: profileAge ?? demographics?.age ?? (isSelf ? 27 : 26 + index),
     gender,
     location: `${profile.city}, ${profile.country}`,
     region: profile.origin,
-    hometown: profile.origin,
+    hometown: profileExtra.hometown ?? profile.origin,
     bio: profile.bio,
-    aboutMe: profile.bio,
+    aboutMe: profileExtra.aboutMe ?? profile.bio,
     avatar: profile.avatar,
     photos: profile.photos?.length ? profile.photos : [profile.avatar, profile.avatar],
     verified: Boolean(profile.verified),
@@ -1435,13 +1443,17 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const hasProfileUpdate = [
     "name",
+    "age",
     "bio",
+    "aboutMe",
     "avatar",
     "location",
     "gender",
     "interests",
     "occupation",
     "education",
+    "region",
+    "hometown",
     "photos"
   ].some((key) => Object.prototype.hasOwnProperty.call(req.body ?? {}, key));
 
@@ -1452,6 +1464,10 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
   const nextDisplayName = typeof req.body?.name === "string" ? req.body.name.trim() : undefined;
   if (typeof req.body?.name === "string" && nextDisplayName.length < 2) {
     return res.status(400).json({ message: "Display name must be at least 2 characters" });
+  }
+  const requestedAge = req.body?.age === undefined ? undefined : Number(req.body.age);
+  if (requestedAge !== undefined && (!Number.isFinite(requestedAge) || requestedAge < 18 || requestedAge > 100)) {
+    return res.status(400).json({ message: "Age must be between 18 and 100" });
   }
 
   if (authUser) {
@@ -1480,10 +1496,13 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
             upsert: {
               create: {
                 bio: req.body?.bio ?? "",
+                age: requestedAge !== undefined ? Math.round(requestedAge) : undefined,
+                aboutMe: typeof req.body?.aboutMe === "string" ? req.body.aboutMe : "",
                 avatarUrl,
                 city: location[0] ?? "Oslo",
                 country: location[1] ?? "Norway",
-                origin: "Diaspora",
+                origin: typeof req.body?.region === "string" ? req.body.region : "Diaspora",
+                hometown: typeof req.body?.hometown === "string" ? req.body.hometown : undefined,
                 gender: gender ?? "female",
                 occupation: typeof req.body?.occupation === "string" ? req.body.occupation : "",
                 education: typeof req.body?.education === "string" ? req.body.education : "",
@@ -1492,9 +1511,13 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
               },
               update: {
                 bio: req.body?.bio,
+                age: requestedAge !== undefined ? Math.round(requestedAge) : undefined,
+                aboutMe: typeof req.body?.aboutMe === "string" ? req.body.aboutMe : undefined,
                 avatarUrl,
                 city: location[0],
                 country: location[1],
+                origin: typeof req.body?.region === "string" ? req.body.region : undefined,
+                hometown: typeof req.body?.hometown === "string" ? req.body.hometown : undefined,
                 gender: gender ?? undefined,
                 occupation: typeof req.body?.occupation === "string" ? req.body.occupation : undefined,
                 education: typeof req.body?.education === "string" ? req.body.education : undefined,
@@ -1521,8 +1544,15 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
 
   const updated = mutateDemoStore((store) => {
     const profile = store.profiles.find((item) => item.id === "u1") ?? store.profiles[0];
+    const profileExtra = profile as typeof profile & { age?: number; aboutMe?: string; hometown?: string };
     profile.name = nextDisplayName ?? profile.name;
+    if (requestedAge !== undefined) {
+      profileExtra.age = Math.round(requestedAge);
+    }
     profile.bio = req.body?.bio ?? profile.bio;
+    if (typeof req.body?.aboutMe === "string") {
+      profileExtra.aboutMe = req.body.aboutMe;
+    }
     if (typeof req.body?.avatar === "string") {
       profile.avatar = req.body.avatar;
     }
@@ -1539,6 +1569,12 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
     }
     if (typeof req.body?.education === "string") {
       profile.education = req.body.education;
+    }
+    if (typeof req.body?.region === "string") {
+      profile.origin = req.body.region;
+    }
+    if (typeof req.body?.hometown === "string") {
+      profileExtra.hometown = req.body.hometown;
     }
     if (Array.isArray(req.body?.photos)) {
       profile.photos = req.body.photos;

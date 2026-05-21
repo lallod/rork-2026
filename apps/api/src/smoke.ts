@@ -119,12 +119,22 @@ async function main() {
     const lowercaseCityProfiles = await requestJson<{ data: { id: string; name: string }[] }>("/api/profiles/discover?city=oslo&language=english");
     assert(lowercaseCityProfiles.data.length > 0, "Profile discovery city/language filters should be case-insensitive");
 
-    const profileUpdate = await requestJson<{ user: { name: string } }>("/api/current-user", {
+    const profileUpdate = await requestJson<{ user: { name: string; age: number; aboutMe?: string; hometown?: string; region?: string } }>("/api/current-user", {
       method: "PATCH",
       headers: authHeaders,
-      body: JSON.stringify({ name: currentUser.user.name }),
+      body: JSON.stringify({
+        name: currentUser.user.name,
+        age: 31,
+        aboutMe: "Smoke profile about text",
+        region: "Smoke Region",
+        hometown: "Smoke Hometown"
+      }),
     });
     assert(profileUpdate.user.name === currentUser.user.name, "Profile update response is invalid");
+    assert(profileUpdate.user.age === 31, "Profile update did not persist age");
+    assert(profileUpdate.user.aboutMe === "Smoke profile about text", "Profile update did not persist aboutMe");
+    assert(profileUpdate.user.hometown === "Smoke Hometown", "Profile update did not persist hometown");
+    assert(profileUpdate.user.region === "Smoke Region", "Profile update did not persist region");
 
     const membership = await requestJson<{ membership: { userId: string; plan: string } }>("/api/membership/checkout", {
       method: "POST",
