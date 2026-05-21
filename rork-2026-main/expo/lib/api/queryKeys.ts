@@ -44,6 +44,7 @@ export const queryKeys = {
   },
   messages: {
     thread: (userId: string, recipientId: string) => ["messages", "live", userId, recipientId] as const,
+    localThread: (userId: string, recipientId: string) => ["messages", "local", userId, recipientId] as const,
     conversations: (userId: string) => ["message-conversations", "live", userId] as const,
     requests: (userId: string) => ["message-requests", "live", userId] as const,
     localRequests: ["message-requests", "local"] as const,

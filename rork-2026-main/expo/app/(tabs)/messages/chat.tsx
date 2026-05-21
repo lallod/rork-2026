@@ -17,6 +17,8 @@ import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPrefe
 import { firstParam } from "@/lib/routing/params";
 import { platformShadow } from "@/lib/ui/shadows";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import { appendLocalChatMessage, fetchLocalChatMessages } from "@/lib/messages/localThreads";
+import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
 
 const QUICK_REPLIES = ["Hey! How are you? \u{1F60A}", "What are your plans this weekend?", "Tell me about yourself!", "That's awesome! \u{1F525}", "Would love to chat more!"];
 const SHARED_INTERESTS = ["Photography", "Kurdish Music", "Travel"];
@@ -105,7 +107,6 @@ function SharedServiceBanner({ name, image }: { name: string; image?: string }) 
 
 export default function ChatScreen() {
   const params = useLocalSearchParams<{ userId?: string | string[]; userName?: string | string[]; sharedServiceId?: string | string[]; sharedServiceName?: string | string[]; sharedServiceImage?: string | string[]; draftMessage?: string | string[] }>();
-  const [localMessages, setLocalMessages] = useState<ChatMessage[]>(mockChatMessages);
   const initialDraft = firstParam(params.draftMessage);
   const sharedName = firstParam(params.sharedServiceName);
   const sharedId = firstParam(params.sharedServiceId);
@@ -136,6 +137,7 @@ export default function ChatScreen() {
   const displayName = resolvedUserName ?? profile?.name ?? "Chat";
   const avatarUri = profile?.avatar ?? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face";
   const isOnline = profile?.online ?? false;
+  const preferencesQueryKey = queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode);
   const showChatNotice = useCallback((message: string) => {
     if (chatNoticeTimeoutRef.current) {
       clearTimeout(chatNoticeTimeoutRef.current);
@@ -151,22 +153,28 @@ export default function ChatScreen() {
     queryFn: () => fetchLiveMessages(liveRecipientId, liveCurrentUserId),
     enabled: dataSourceMode === "live" && Boolean(resolvedUserId),
   });
+  const localMessagesQuery = useQuery<ChatMessage[]>({
+    queryKey: queryKeys.messages.localThread(liveCurrentUserId, liveRecipientId),
+    queryFn: () => fetchLocalChatMessages(liveCurrentUserId, liveRecipientId, mockChatMessages),
+    enabled: dataSourceMode !== "live" && hasRecipient,
+    refetchOnMount: "always",
+  });
   const preferencesQuery = useQuery({
-    queryKey: queryKeys.settings.preferences(liveCurrentUserId),
-    queryFn: () => fetchLiveUserPreferences(liveCurrentUserId),
-    enabled: dataSourceMode === "live" && Boolean(resolvedUserId),
+    queryKey: preferencesQueryKey,
+    queryFn: () => dataSourceMode === "live" ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
+    enabled: Boolean(resolvedUserId),
     staleTime: 10_000,
   });
   const preferencesMutation = useMutation({
     mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
     onSuccess: (preferences) => {
-      queryClient.setQueryData(queryKeys.settings.preferences(liveCurrentUserId), preferences);
+      queryClient.setQueryData(preferencesQueryKey, preferences);
     },
     onError: () => showChatNotice("Could not sync block setting"),
   });
   const messages = dataSourceMode === "live"
     ? (liveMessagesQuery.data ?? []).map((message) => mapLiveMessageToChat(message, liveCurrentUserId))
-    : localMessages;
+    : (localMessagesQuery.data ?? mockChatMessages);
 
   const startCall = useCallback((type: "voice" | "video") => {
     setIsMicMuted(false);
@@ -228,7 +236,14 @@ export default function ChatScreen() {
         return;
       }
     } else {
-      setLocalMessages((previous) => [...previous, createLocalMessage(draftText)]);
+      const localMessage = createLocalMessage(draftText);
+      const localThreadKey = queryKeys.messages.localThread(liveCurrentUserId, liveRecipientId);
+      queryClient.setQueryData<ChatMessage[]>(localThreadKey, (previous = mockChatMessages) => [...previous, localMessage]);
+      try {
+        await appendLocalChatMessage(liveCurrentUserId, liveRecipientId, localMessage, mockChatMessages);
+      } catch {
+        showChatNotice("Could not save message locally");
+      }
     }
 
     setInputText("");
@@ -261,7 +276,15 @@ export default function ChatScreen() {
         return;
       }
     } else {
-      setLocalMessages((previous) => [...previous, createLocalMessage(text, type)]);
+      const localMessage = createLocalMessage(text, type);
+      const localThreadKey = queryKeys.messages.localThread(liveCurrentUserId, liveRecipientId);
+      queryClient.setQueryData<ChatMessage[]>(localThreadKey, (previous = mockChatMessages) => [...previous, localMessage]);
+      try {
+        await appendLocalChatMessage(liveCurrentUserId, liveRecipientId, localMessage, mockChatMessages);
+      } catch {
+        showChatNotice(type === "image" ? "Could not save image locally" : "Could not save voice message locally");
+        return;
+      }
     }
     showChatNotice(type === "image" ? "Image attached to conversation" : "Voice message added");
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
@@ -375,6 +398,17 @@ export default function ChatScreen() {
                 ? [...currentBlockedIds, targetBlockedId].filter((id, index, all) => all.findIndex((candidate) => isSameLiveUserId(candidate, id)) === index)
                 : currentBlockedIds.filter((id) => !isSameLiveUserId(id, targetBlockedId));
               preferencesMutation.mutate({ blockedProfileIds: nextBlockedIds });
+            } else if (resolvedUserId) {
+              const currentBlockedIds = preferencesQuery.data?.blockedProfileIds ?? [];
+              const targetBlockedId = toLiveUserId(resolvedUserId);
+              const nextBlockedIds = nextBlocked
+                ? [...currentBlockedIds, targetBlockedId].filter((id, index, all) => all.findIndex((candidate) => isSameLiveUserId(candidate, id)) === index)
+                : currentBlockedIds.filter((id) => !isSameLiveUserId(id, targetBlockedId));
+              void updateLocalUserPreferences({ blockedProfileIds: nextBlockedIds }, liveCurrentUserId)
+                .then((preferences) => {
+                  queryClient.setQueryData(preferencesQueryKey, preferences);
+                })
+                .catch(() => showChatNotice("Could not save block setting locally"));
             }
           }}>
             <Ban size={16} color={colors.destructive} />
