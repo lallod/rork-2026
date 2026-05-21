@@ -171,6 +171,7 @@ export default function SwipeScreen() {
   const [matchedProfile, setMatchedProfile] = useState<UserProfile | null>(null);
   const [swipeHistory, setSwipeHistory] = useState<SwipeHistoryEntry[]>([]);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [localDismissedProfileIds, setLocalDismissedProfileIds] = useState<Set<string>>(() => new Set());
   const position = useRef(new Animated.ValueXY()).current;
   const insets = useSafeAreaInsets();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
@@ -253,6 +254,11 @@ export default function SwipeScreen() {
   }, [liveCurrentUserId, localDatingActionsQueryKey, queryClient]);
 
   const restoreFailedSwipe = useCallback((profile: UserProfile, index: number) => {
+    setLocalDismissedProfileIds((previous) => {
+      const next = new Set(previous);
+      next.delete(toLiveUserId(profile.id));
+      return next;
+    });
     setSwipeHistory((previous) => previous.filter((entry) => (
       entry.index !== index || !isSameLiveUserId(entry.profile.id, profile.id)
     )));
@@ -261,13 +267,17 @@ export default function SwipeScreen() {
   }, [position]);
 
   const filteredProfiles = useMemo(
-    () => filterProfiles(mockProfiles, activeFilters).filter((profile) => !localActedProfileIds.has(toLiveUserId(profile.id))),
-    [activeFilters, localActedProfileIds, mockProfiles],
+    () => filterProfiles(mockProfiles, activeFilters).filter((profile) => {
+      const profileId = toLiveUserId(profile.id);
+      return !localActedProfileIds.has(profileId) && !localDismissedProfileIds.has(profileId);
+    }),
+    [activeFilters, localActedProfileIds, localDismissedProfileIds, mockProfiles],
   );
 
   useEffect(() => {
     setCurrentIndex(0);
     setSwipeHistory([]);
+    setLocalDismissedProfileIds(new Set());
     position.setValue({ x: 0, y: 0 });
   }, [activeFilters.ageRange, activeFilters.blockedProfileIds, activeFilters.distance, activeFilters.genderPreference, activeFilters.intent, activeFilters.onlineOnly, activeFilters.region, activeFilters.verifiedOnly, activeFilters.withPhotosOnly, position]);
 
@@ -349,8 +359,17 @@ export default function SwipeScreen() {
     Animated.spring(position, { toValue, useNativeDriver: USE_NATIVE_DRIVER, speed: 20, bounciness: 0 }).start(() => {
       if (currentProfile) {
         setSwipeHistory((previous) => [...previous, { direction, index: currentIndex, profile: currentProfile }]);
+        if (!isLiveMode) {
+          setLocalDismissedProfileIds((previous) => {
+            const next = new Set(previous);
+            next.add(toLiveUserId(currentProfile.id));
+            return next;
+          });
+        }
       }
-      setCurrentIndex((prev) => prev + 1);
+      if (isLiveMode) {
+        setCurrentIndex((prev) => prev + 1);
+      }
       position.setValue({ x: 0, y: 0 });
       if (currentProfile) {
         void syncSwipeAction(currentProfile, direction, currentIndex);
@@ -379,6 +398,11 @@ export default function SwipeScreen() {
         const nextHistory = [...previous];
         const previousEntry = nextHistory.pop();
         if (previousEntry) {
+          setLocalDismissedProfileIds((previousDismissed) => {
+            const nextDismissed = new Set(previousDismissed);
+            nextDismissed.delete(toLiveUserId(previousEntry.profile.id));
+            return nextDismissed;
+          });
           position.setValue({ x: 0, y: 0 });
           setCurrentIndex(previousEntry.index);
           if (previousEntry.direction === "left") {
@@ -420,6 +444,7 @@ export default function SwipeScreen() {
       queryClient.setQueryData<LocalDatingAction[]>(localDatingActionsQueryKey, []);
       queryClient.setQueryData(preferencesQueryKey, preferences);
       setSwipeHistory([]);
+      setLocalDismissedProfileIds(new Set());
       setCurrentIndex(0);
       position.setValue({ x: 0, y: 0 });
       setActionNotice("Profiles reset");
