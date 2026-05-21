@@ -29,15 +29,21 @@ export default function EditProfileScreen() {
   const { currentUser, updateCurrentUser } = useAppData();
   const queryClient = useQueryClient();
   const [name, setName] = useState(currentUser.name);
+  const [age, setAge] = useState(String(currentUser.age));
   const [bio, setBio] = useState(currentUser.bio);
+  const [aboutMe, setAboutMe] = useState(currentUser.aboutMe ?? "");
   const [occupation, setOccupation] = useState(currentUser.occupation);
   const [education, setEducation] = useState(currentUser.education);
   const [location, setLocation] = useState(currentUser.location);
+  const [region, setRegion] = useState(currentUser.region);
+  const [hometown, setHometown] = useState(currentUser.hometown ?? "");
   const [gender, setGender] = useState<UserProfile["gender"]>(currentUser.gender);
   const [interests, setInterests] = useState<string[]>(currentUser.interests);
   const [photos, setPhotos] = useState<string[]>(currentUser.photos);
   const [newPhotoUrl, setNewPhotoUrl] = useState("");
-  const canSave = name.trim().length > 0 && interests.length >= 3 && photos.length > 0;
+  const parsedAge = Number.parseInt(age, 10);
+  const hasValidAge = Number.isFinite(parsedAge) && parsedAge >= 18 && parsedAge <= 100;
+  const canSave = name.trim().length > 0 && hasValidAge && interests.length >= 3 && photos.length > 0;
 
   const toggleInterest = useCallback((interest: string) => { setInterests((prev) => prev.includes(interest) ? prev.filter((i) => i !== interest) : [...prev, interest]); }, []);
   const removePhoto = useCallback((photo: string) => {
@@ -62,15 +68,20 @@ export default function EditProfileScreen() {
   }, [newPhotoUrl, photos]);
   const handleSave = useCallback(async () => {
     if (!name.trim()) { showAppAlert("Error", "Name is required"); return; }
+    if (!hasValidAge) { showAppAlert("Check age", "Enter an age between 18 and 100 before saving."); return; }
     if (interests.length < 3) { showAppAlert("Add interests", "Select at least 3 interests before saving your profile."); return; }
     if (photos.length === 0) { showAppAlert("Add a photo", "Add at least one profile photo before saving."); return; }
 
     const updates = {
       name: name.trim(),
+      age: parsedAge,
       bio: bio.trim(),
+      aboutMe: aboutMe.trim(),
       occupation: occupation.trim(),
       education: education.trim(),
       location: location.trim(),
+      region: region.trim(),
+      hometown: hometown.trim(),
       gender,
       interests,
       photos,
@@ -100,7 +111,7 @@ export default function EditProfileScreen() {
     }
 
     router.replace("/profile");
-  }, [name, bio, occupation, education, location, gender, interests, photos, currentUser, dataSourceMode, queryClient, updateCurrentUser]);
+  }, [name, hasValidAge, parsedAge, bio, aboutMe, occupation, education, location, region, hometown, gender, interests, photos, currentUser, dataSourceMode, queryClient, updateCurrentUser]);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -158,16 +169,20 @@ export default function EditProfileScreen() {
           <View style={[styles.fieldCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             {[
               { label: "Name", value: name, setter: setName, testID: "edit-profile-name" },
+              { label: "Age", value: age, setter: setAge, maxLength: 3, testID: "edit-profile-age" },
               { label: "Bio", value: bio, setter: setBio, multiline: true, maxLength: 300, testID: "edit-profile-bio" },
+              { label: "About me", value: aboutMe, setter: setAboutMe, multiline: true, maxLength: 600, testID: "edit-profile-about-me" },
               { label: "Occupation", value: occupation, setter: setOccupation, testID: "edit-profile-occupation" },
               { label: "Education", value: education, setter: setEducation, testID: "edit-profile-education" },
               { label: "Location", value: location, setter: setLocation, testID: "edit-profile-location" },
+              { label: "Kurdish region", value: region, setter: setRegion, testID: "edit-profile-region" },
+              { label: "Hometown", value: hometown, setter: setHometown, testID: "edit-profile-hometown" },
             ].map((field, idx, arr) => (
               <View key={field.label}>
                 <View style={styles.field}>
                   <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{field.label}</Text>
-                  <TextInput testID={field.testID} style={[styles.fieldInput, { color: colors.foreground }, field.multiline && styles.fieldInputMultiline, WEB_TEXT_INPUT_RESET]} value={field.value} onChangeText={field.setter} multiline={field.multiline} maxLength={field.maxLength} placeholderTextColor={colors.mutedForeground} />
-                  {field.maxLength && <Text style={[styles.charHint, { color: colors.mutedForeground }]}>{field.value.length}/{field.maxLength}</Text>}
+                  <TextInput testID={field.testID} style={[styles.fieldInput, { color: colors.foreground }, field.multiline && styles.fieldInputMultiline, WEB_TEXT_INPUT_RESET]} value={field.value} onChangeText={field.setter} multiline={field.multiline} maxLength={field.maxLength} keyboardType={field.label === "Age" ? "number-pad" : undefined} placeholderTextColor={colors.mutedForeground} />
+                  {field.maxLength && field.label !== "Age" && <Text style={[styles.charHint, { color: colors.mutedForeground }]}>{field.value.length}/{field.maxLength}</Text>}
                 </View>
                 {idx < arr.length - 1 && <View style={[styles.fieldDivider, { backgroundColor: colors.border }]} />}
               </View>
