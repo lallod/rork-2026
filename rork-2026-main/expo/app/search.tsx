@@ -23,11 +23,11 @@ import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { useAppData } from "@/contexts/AppDataContext";
 
-type SearchFilter = "top" | "accounts" | "hashtags" | "questions" | "services" | "events";
+type SearchFilter = "top" | "accounts" | "hashtags" | "locations" | "questions" | "services" | "events";
 
 type ResultItem = {
   id: string;
-  type: "person" | "post" | "service" | "event" | "question";
+  type: "person" | "post" | "service" | "event" | "question" | "location";
   title: string;
   subtitle: string;
   image?: string;
@@ -38,6 +38,7 @@ const FILTERS: { key: SearchFilter; label: string }[] = [
   { key: "top", label: "Top" },
   { key: "accounts", label: "Accounts" },
   { key: "hashtags", label: "Hashtags" },
+  { key: "locations", label: "Locations" },
   { key: "questions", label: "Questions" },
   { key: "services", label: "Services" },
   { key: "events", label: "Events" },
@@ -104,6 +105,15 @@ function uniqueProfiles<T extends { id: string }>(profiles: T[]) {
   return profiles.filter((profile, index, all) => (
     all.findIndex((candidate) => isSameLiveUserId(candidate.id, profile.id)) === index
   ));
+}
+
+function normalizeLocation(value: string) {
+  return value.trim().replace(/\s+/g, " ");
+}
+
+function compactLocationLabel(value: string) {
+  const [city] = normalizeLocation(value).split(",");
+  return city.trim() || normalizeLocation(value);
 }
 
 export default function SearchScreen() {
@@ -289,10 +299,46 @@ export default function SearchScreen() {
       route: () => router.push({ pathname: "/question-detail", params: { questionId: question.id } }),
     }));
 
+    const locationBuckets = new Map<string, { label: string; count: number; examples: string[] }>();
+    const addLocation = (rawLocation: string | undefined, example: string) => {
+      if (!rawLocation) return;
+      const label = compactLocationLabel(rawLocation);
+      if (!label) return;
+      const key = label.toLowerCase();
+      const existing = locationBuckets.get(key) ?? { label, count: 0, examples: [] };
+      existing.count += 1;
+      if (example && existing.examples.length < 3 && !existing.examples.includes(example)) {
+        existing.examples.push(example);
+      }
+      locationBuckets.set(key, existing);
+    };
+
+    peopleSource.forEach((profile) => addLocation(profile.location, profile.name));
+    servicesSource.forEach((provider) => addLocation(provider.location, provider.businessName));
+    eventsSource.forEach((event) => addLocation(event.city, event.title));
+    questionsSource.forEach((question) => addLocation(question.city, question.title));
+    if (usingLiveData) {
+      liveFeed.forEach((post) => addLocation([post.city, post.country].filter(Boolean).join(", "), post.author?.name ?? "Community post"));
+    }
+
+    const locations = Array.from(locationBuckets.values())
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+      .map<ResultItem>((location) => ({
+        id: `location-${location.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+        type: "location",
+        title: compactLocationLabel(location.label),
+        subtitle: `${location.count} result${location.count === 1 ? "" : "s"} - ${location.examples.join(", ")}`,
+        route: () => {
+          setSearchQuery(compactLocationLabel(location.label));
+          setActiveFilter("top");
+        },
+      }));
+
     const scopedResults = {
-      top: [...people, ...postResults, ...questions, ...services, ...events],
+      top: [...people, ...postResults, ...locations, ...questions, ...services, ...events],
       accounts: people,
       hashtags: postResults,
+      locations,
       questions,
       services,
       events,
@@ -382,6 +428,7 @@ export default function SearchScreen() {
                 <View style={styles.resultTopRow}>
                   {item.type === "person" && <User size={13} color={colors.info} />}
                   {item.type === "post" && <Hash size={13} color={colors.accent} />}
+                  {item.type === "location" && <MapPin size={13} color={colors.success} />}
                   {item.type === "question" && <HelpCircle size={13} color={colors.accent} />}
                   {item.type === "service" && <Sparkles size={13} color={colors.primary} />}
                   {item.type === "event" && <Calendar size={13} color={colors.warning} />}
