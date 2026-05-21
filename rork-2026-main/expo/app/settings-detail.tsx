@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, CheckCircle2, CreditCard, Eye, FileText, Heart, HelpCircle, Languages, Lock, MapPin, Shield } from "lucide-react-native";
+import { Bell, CheckCircle2, CreditCard, Eye, FileText, Heart, HelpCircle, Languages, Lock, MapPin, Shield, UserX } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
@@ -11,7 +11,7 @@ import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPrefe
 import { fetchLiveMembership, type LiveMembership } from "@/lib/api/membership";
 import { createLiveReport } from "@/lib/api/reports";
 import { queryKeys } from "@/lib/api/queryKeys";
-import { toLiveUserId } from "@/lib/api/userIds";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { fetchLocalMembership } from "@/lib/membership/localMembership";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
 import { firstParam } from "@/lib/routing/params";
@@ -169,7 +169,7 @@ function normalizeSectionKey(value?: string) {
 export default function SettingsDetailScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser, updateCurrentUserVisibility } = useAppData();
+  const { allProfiles, currentUser, updateCurrentUserVisibility } = useAppData();
   const queryClient = useQueryClient();
   const params = useLocalSearchParams<{ section?: string | string[] }>();
   const sectionKey = normalizeSectionKey(firstParam(params.section));
@@ -185,6 +185,7 @@ export default function SettingsDetailScreen() {
   const [genderPreference, setGenderPreference] = useState("Everyone");
   const [intent, setIntent] = useState("Any");
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [blockedProfileIds, setBlockedProfileIds] = useState<string[]>([]);
   const [notificationPrefs, setNotificationPrefs] = useState<Record<string, boolean>>({
     Push: true,
     Email: false,
@@ -313,6 +314,7 @@ export default function SettingsDetailScreen() {
     setGenderPreference(preferencesQuery.data.genderPreference ?? "Everyone");
     setIntent(preferencesQuery.data.intent);
     setNotificationPrefs(preferencesQuery.data.notifications);
+    setBlockedProfileIds(preferencesQuery.data.blockedProfileIds ?? []);
   }, [preferencesQuery.data]);
 
   function savePreference(updates: Partial<LiveUserPreference>, onRollback?: () => void) {
@@ -405,6 +407,62 @@ export default function SettingsDetailScreen() {
     );
   }
 
+  function resolveBlockedProfile(profileId: string) {
+    return allProfiles.find((profile) => isSameLiveUserId(profile.id, profileId));
+  }
+
+  function handleUnblockProfile(profileId: string) {
+    const previousBlockedIds = blockedProfileIds;
+    const nextBlockedIds = previousBlockedIds.filter((id) => !isSameLiveUserId(id, profileId));
+    setBlockedProfileIds(nextBlockedIds);
+    savePreference({ blockedProfileIds: nextBlockedIds }, () => setBlockedProfileIds(previousBlockedIds));
+  }
+
+  function renderBlockedProfilesControl() {
+    const uniqueBlockedIds = blockedProfileIds.filter((profileId, index, all) => (
+      all.findIndex((candidate) => isSameLiveUserId(candidate, profileId)) === index
+    ));
+
+    return (
+      <View style={styles.controlSet}>
+        <Text style={[styles.controlLabel, { color: colors.foreground }]}>Blocked profiles</Text>
+        {uniqueBlockedIds.length === 0 ? (
+          <View style={[styles.emptyBlockedCard, { backgroundColor: colors.secondary }]}>
+            <UserX size={17} color={colors.mutedForeground} />
+            <Text style={[styles.emptyBlockedText, { color: colors.mutedForeground }]}>No blocked profiles</Text>
+          </View>
+        ) : (
+          <View style={styles.blockedList}>
+            {uniqueBlockedIds.map((profileId) => {
+              const profile = resolveBlockedProfile(profileId);
+              const label = profile?.name ?? `Profile ${profileId}`;
+              return (
+                <View key={profileId} style={[styles.blockedRow, { backgroundColor: colors.secondary }]}>
+                  <View style={[styles.blockedAvatar, { backgroundColor: colors.primary + "16" }]}>
+                    <UserX size={16} color={colors.primary} />
+                  </View>
+                  <View style={styles.blockedTextBlock}>
+                    <Text style={[styles.blockedName, { color: colors.foreground }]}>{label}</Text>
+                    <Text style={[styles.blockedMeta, { color: colors.mutedForeground }]}>{profile?.location ?? "Blocked profile"}</Text>
+                  </View>
+                  <TouchableOpacity
+                    testID={`settings-detail-unblock-${profileId.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                    accessibilityLabel={`Unblock ${label}`}
+                    style={[styles.unblockButton, { backgroundColor: colors.card }]}
+                    activeOpacity={0.75}
+                    onPress={() => handleUnblockProfile(profileId)}
+                  >
+                    <Text style={[styles.unblockText, { color: colors.primary }]}>Unblock</Text>
+                  </TouchableOpacity>
+                </View>
+              );
+            })}
+          </View>
+        )}
+      </View>
+    );
+  }
+
   function renderEditableControls() {
     if (sectionKey === "language") {
       return renderOptionSet("App language", ["English", "Kurdish", "Norwegian", "Arabic"], language, setLanguage, (next) => ({ language: next }));
@@ -413,7 +471,12 @@ export default function SettingsDetailScreen() {
       return renderOptionSet("Discovery city", ["Oslo, Norway", "Berlin, Germany", "Erbil, Kurdistan", "Stockholm, Sweden"], city, setCity, (next) => ({ city: next }));
     }
     if (sectionKey === "safety") {
-      return renderOptionSet("Full profile visibility", ["Everyone", "Premium Only", "Nobody"], visibility, setVisibility, (next) => ({ profileVisibility: visibilityToApi(next) }));
+      return (
+        <View style={[styles.controlsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          {renderOptionSet("Full profile visibility", ["Everyone", "Premium Only", "Nobody"], visibility, setVisibility, (next) => ({ profileVisibility: visibilityToApi(next) }))}
+          {renderBlockedProfilesControl()}
+        </View>
+      );
     }
     if (sectionKey === "dating") {
       return (
@@ -509,6 +572,16 @@ const styles = StyleSheet.create({
   toggleThumbOn: { transform: [{ translateX: 18 }] },
   noticeCard: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 11 },
   noticeText: { fontSize: 12, fontWeight: "900" as const },
+  emptyBlockedCard: { minHeight: 46, borderRadius: 14, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 },
+  emptyBlockedText: { fontSize: 12, fontWeight: "800" as const },
+  blockedList: { gap: 8 },
+  blockedRow: { borderRadius: 14, paddingHorizontal: 10, paddingVertical: 9, flexDirection: "row", alignItems: "center", gap: 9 },
+  blockedAvatar: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
+  blockedTextBlock: { flex: 1 },
+  blockedName: { fontSize: 13, fontWeight: "900" as const },
+  blockedMeta: { fontSize: 11, marginTop: 2 },
+  unblockButton: { borderRadius: 14, paddingHorizontal: 10, paddingVertical: 7 },
+  unblockText: { fontSize: 11, fontWeight: "900" as const },
 });
 
 function visibilityToApi(value: string): LiveUserPreference["profileVisibility"] {
