@@ -156,6 +156,7 @@ export default function CreateServiceProfileScreen() {
           servicesOffered: normalizedServices,
           reviewHighlights: [],
           priceIndication: payload.priceIndication || normalizedServices[0]?.price || "Contact provider",
+          listingPeriod: selectedPeriod,
           rating: 0,
           reviews: 0,
           verified: currentUser.verified,

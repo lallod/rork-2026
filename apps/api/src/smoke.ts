@@ -205,7 +205,7 @@ async function main() {
     });
     assert(like.data.actorId === login.user.id, "Feed like trusted body userId over auth user");
 
-    const service = await requestJson<{ provider: { id: string; ownerId?: string; priceIndication?: string } }>("/api/services/providers", {
+    const service = await requestJson<{ provider: { id: string; ownerId?: string; priceIndication?: string; listingPeriod?: string } }>("/api/services/providers", {
       method: "POST",
       headers: authHeaders,
       body: JSON.stringify({
@@ -224,6 +224,7 @@ async function main() {
     assert(service.provider.id, "Create service provider response is missing id");
     assert(service.provider.ownerId === login.user.id, "Service provider creation trusted body userId over auth user");
     assert(service.provider.priceIndication === "$10", "Service provider did not derive price indication from first listed service");
+    assert(service.provider.listingPeriod === "week", "Service provider did not return listing period");
     serviceId = service.provider.id;
 
     const serviceReview = await requestJson<{ review: { authorId: string } }>(`/api/services/providers/${service.provider.id}/reviews`, {

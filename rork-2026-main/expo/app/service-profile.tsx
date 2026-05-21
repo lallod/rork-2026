@@ -59,6 +59,14 @@ function formatReviewCount(count: number) {
   return `${count} ${count === 1 ? "review" : "reviews"}`;
 }
 
+function formatListingPeriod(period?: ServiceProvider["listingPeriod"]) {
+  if (period === "day") return "Daily listing";
+  if (period === "week") return "Weekly listing";
+  if (period === "month") return "Monthly listing";
+  if (period === "year") return "Yearly listing";
+  return "Preview listing";
+}
+
 function calculateDisplayedRating(baseRating: number, baseReviewCount: number, feedback: { rating: number }[]) {
   const totalReviewCount = baseReviewCount + feedback.length;
   if (totalReviewCount === 0) {
@@ -367,6 +375,14 @@ export default function ServiceProfileScreen() {
             <Text style={[styles.cardTitle, { color: colors.foreground }]}>About</Text>
           </View>
           <Text style={[styles.bio, { color: colors.textSecondary }]}>{provider.bio}</Text>
+          <View style={styles.listingMetaRow}>
+            <View style={[styles.listingMetaPill, { backgroundColor: colors.secondary }]}>
+              <Text style={[styles.listingMetaText, { color: colors.primary }]}>{formatListingPeriod(provider.listingPeriod)}</Text>
+            </View>
+            <View style={[styles.listingMetaPill, { backgroundColor: colors.secondary }]}>
+              <Text style={[styles.listingMetaText, { color: colors.primary }]}>{provider.servicesOffered.length} service{provider.servicesOffered.length === 1 ? "" : "s"}</Text>
+            </View>
+          </View>
           <View style={styles.tagRow}>
             {provider.tags.map((tag) => (
               <TouchableOpacity
@@ -586,6 +602,9 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 16, fontWeight: "900" as const },
   cardSubtitle: { fontSize: 12, lineHeight: 18, marginTop: 5, marginBottom: 4 },
   bio: { fontSize: 14, lineHeight: 21 },
+  listingMetaRow: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 12 },
+  listingMetaPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  listingMetaText: { fontSize: 11, fontWeight: "900" as const },
   tagRow: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 12 },
   tag: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
   tagText: { fontSize: 11, fontWeight: "800" as const },

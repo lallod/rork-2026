@@ -46,6 +46,7 @@ export interface ServiceProvider {
   servicesOffered: { name: string; price: string; duration?: string }[];
   reviewHighlights?: { id: string; author: string; rating: number; body: string; date: string }[];
   priceIndication: string;
+  listingPeriod?: "day" | "week" | "month" | "year";
   rating: number;
   reviews: number;
   verified: boolean;

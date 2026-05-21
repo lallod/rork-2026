@@ -1188,6 +1188,7 @@ function toRorkServiceProvider(service: ReturnType<typeof getDemoStore>["service
       { name: subcategories[0] ?? service.category, price: service.priceIndication ?? "From $45", duration: "60 min" }
     ],
     priceIndication: service.priceIndication ?? "$45 - $120",
+    listingPeriod: service.listingPeriod === "day" || service.listingPeriod === "week" || service.listingPeriod === "month" || service.listingPeriod === "year" ? service.listingPeriod : undefined,
     rating: service.rating,
     reviews: service.reviews,
     verified: Boolean(service.verified),
