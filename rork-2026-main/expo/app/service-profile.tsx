@@ -264,6 +264,7 @@ export default function ServiceProfileScreen() {
         setLocalFeedback((items) => items.filter((item) => item.id !== optimisticReview.id));
       } catch {
         setLocalFeedback((items) => items.filter((item) => item.id !== optimisticReview.id));
+        setFeedbackText(body);
         setFeedbackNotice("Could not sync feedback to live backend");
       }
       return;
@@ -274,6 +275,7 @@ export default function ServiceProfileScreen() {
       queryClient.setQueryData(["service-provider-reviews", "local", provider.id] as const, nextReviews);
       setFeedbackNotice("Feedback posted");
     } catch {
+      setFeedbackText(body);
       setFeedbackNotice("Could not save feedback locally");
     }
   };

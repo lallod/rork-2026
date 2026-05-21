@@ -315,9 +315,13 @@ export default function SettingsDetailScreen() {
     setNotificationPrefs(preferencesQuery.data.notifications);
   }, [preferencesQuery.data]);
 
-  function savePreference(updates: Partial<LiveUserPreference>) {
+  function savePreference(updates: Partial<LiveUserPreference>, onRollback?: () => void) {
     if (isLiveMode) {
-      preferencesMutation.mutate(updates);
+      preferencesMutation.mutate(updates, {
+        onError: () => {
+          onRollback?.();
+        },
+      });
       return;
     }
 
@@ -327,7 +331,10 @@ export default function SettingsDetailScreen() {
         updateCurrentUserVisibility(preferences.profileVisibility);
       }
       setSaveNotice("Saved locally");
-    }).catch(() => setSaveNotice("Could not save setting locally"));
+    }).catch(() => {
+      onRollback?.();
+      setSaveNotice("Could not save setting locally");
+    });
   }
 
   function handleAction(label?: string) {
@@ -367,8 +374,9 @@ export default function SettingsDetailScreen() {
                 style={[styles.optionPill, { backgroundColor: selected ? colors.primary : colors.secondary }]}
                 activeOpacity={0.75}
                 onPress={() => {
+                  const previousValue = value;
                   onChange(option);
-                  savePreference(toPreference ? toPreference(option) : {});
+                  savePreference(toPreference ? toPreference(option) : {}, () => onChange(previousValue));
                 }}
               >
                 <Text style={[styles.optionText, { color: selected ? colors.primaryButtonText : colors.primary }]}>{option}</Text>
@@ -385,8 +393,9 @@ export default function SettingsDetailScreen() {
     return (
       <TouchableOpacity key={label} testID={`settings-detail-toggle-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} accessibilityLabel={`Toggle ${label}`} style={styles.toggleRow} activeOpacity={0.75} onPress={() => {
         const nextValue = !value;
+        const previousPrefs = notificationPrefs;
         setNotificationPrefs((prefs) => ({ ...prefs, [preferenceKey]: nextValue }));
-        savePreference({ notifications: { [preferenceKey]: nextValue } });
+        savePreference({ notifications: { [preferenceKey]: nextValue } }, () => setNotificationPrefs(previousPrefs));
       }}>
         <Text style={[styles.controlLabel, { color: colors.foreground }]}>{label}</Text>
         <View style={[styles.toggleTrack, { backgroundColor: value ? colors.primary : colors.border }]}>

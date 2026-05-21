@@ -250,11 +250,14 @@ export default function ChatScreen() {
     } else {
       const localMessage = createLocalMessage(draftText);
       const localThreadKey = queryKeys.messages.localThread(liveCurrentUserId, liveRecipientId);
+      const previousMessages = queryClient.getQueryData<ChatMessage[]>(localThreadKey) ?? localFallbackMessages;
       queryClient.setQueryData<ChatMessage[]>(localThreadKey, (previous = localFallbackMessages) => [...previous, localMessage]);
       try {
         await appendLocalChatMessage(liveCurrentUserId, liveRecipientId, localMessage, localFallbackMessages);
       } catch {
-        showChatNotice("Could not save message locally");
+        queryClient.setQueryData<ChatMessage[]>(localThreadKey, previousMessages);
+        showChatNotice("Could not save message locally. Draft is still here.");
+        return;
       }
     }
 
@@ -290,10 +293,12 @@ export default function ChatScreen() {
     } else {
       const localMessage = createLocalMessage(text, type);
       const localThreadKey = queryKeys.messages.localThread(liveCurrentUserId, liveRecipientId);
+      const previousMessages = queryClient.getQueryData<ChatMessage[]>(localThreadKey) ?? localFallbackMessages;
       queryClient.setQueryData<ChatMessage[]>(localThreadKey, (previous = localFallbackMessages) => [...previous, localMessage]);
       try {
         await appendLocalChatMessage(liveCurrentUserId, liveRecipientId, localMessage, localFallbackMessages);
       } catch {
+        queryClient.setQueryData<ChatMessage[]>(localThreadKey, previousMessages);
         showChatNotice(type === "image" ? "Could not save image locally" : "Could not save voice message locally");
         return;
       }
@@ -427,6 +432,7 @@ export default function ChatScreen() {
           </TouchableOpacity>
           <TouchableOpacity testID="chat-action-block" style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
             const nextBlocked = !isBlocked;
+            const previousBlocked = isBlocked;
             setIsBlocked(nextBlocked);
             setShowChatActions(false);
             showChatNotice(nextBlocked ? "User blocked" : "User unblocked");
@@ -436,7 +442,10 @@ export default function ChatScreen() {
               const nextBlockedIds = nextBlocked
                 ? [...currentBlockedIds, targetBlockedId].filter((id, index, all) => all.findIndex((candidate) => isSameLiveUserId(candidate, id)) === index)
                 : currentBlockedIds.filter((id) => !isSameLiveUserId(id, targetBlockedId));
-              preferencesMutation.mutate({ blockedProfileIds: nextBlockedIds });
+              preferencesMutation.mutate(
+                { blockedProfileIds: nextBlockedIds },
+                { onError: () => setIsBlocked(previousBlocked) },
+              );
             } else if (resolvedUserId) {
               const currentBlockedIds = preferencesQuery.data?.blockedProfileIds ?? [];
               const targetBlockedId = toLiveUserId(resolvedUserId);
@@ -447,7 +456,10 @@ export default function ChatScreen() {
                 .then((preferences) => {
                   queryClient.setQueryData(preferencesQueryKey, preferences);
                 })
-                .catch(() => showChatNotice("Could not save block setting locally"));
+                .catch(() => {
+                  setIsBlocked(previousBlocked);
+                  showChatNotice("Could not save block setting locally");
+                });
             }
           }}>
             <Ban size={16} color={colors.destructive} />

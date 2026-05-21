@@ -72,3 +72,10 @@ export async function removeLocalDatingAction(userId: string, profileId: string)
   await saveStoredActions(nextActions);
   return nextActions.filter((item) => item.userId === userId);
 }
+
+export async function clearLocalDatingActions(userId: string) {
+  const actions = await readStoredActions();
+  const nextActions = actions.filter((item) => item.userId !== userId);
+  await saveStoredActions(nextActions);
+  return [];
+}

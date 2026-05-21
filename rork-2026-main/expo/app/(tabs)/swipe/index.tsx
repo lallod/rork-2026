@@ -22,7 +22,7 @@ import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
 import { platformShadow } from "@/lib/ui/shadows";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
-import { fetchLocalDatingActions, removeLocalDatingAction, saveLocalDatingAction, type LocalDatingAction, type LocalDatingActionType } from "@/lib/social/localDatingActions";
+import { clearLocalDatingActions, fetchLocalDatingActions, removeLocalDatingAction, saveLocalDatingAction, type LocalDatingAction, type LocalDatingActionType } from "@/lib/social/localDatingActions";
 
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 const WEB_MIN_STAGE_HEIGHT = 680;
@@ -176,6 +176,7 @@ export default function SwipeScreen() {
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const preferencesQueryKey = useMemo(() => queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
+  const localDatingActionsQueryKey = useMemo(() => queryKeys.profiles.localDatingActions(liveCurrentUserId), [liveCurrentUserId]);
 
   const preferencesQuery = useQuery({
     queryKey: preferencesQueryKey,
@@ -183,7 +184,7 @@ export default function SwipeScreen() {
     refetchOnMount: "always",
   });
   const localDatingActionsQuery = useQuery({
-    queryKey: queryKeys.profiles.localDatingActions(liveCurrentUserId),
+    queryKey: localDatingActionsQueryKey,
     queryFn: () => fetchLocalDatingActions(liveCurrentUserId),
     enabled: !isLiveMode,
     refetchOnMount: "always",
@@ -230,8 +231,8 @@ export default function SwipeScreen() {
 
   const removeLocalProfileAction = useCallback(async (profile: UserProfile) => {
     const nextActions = await removeLocalDatingAction(liveCurrentUserId, profile.id);
-    queryClient.setQueryData<LocalDatingAction[]>(queryKeys.profiles.localDatingActions(liveCurrentUserId), nextActions);
-  }, [liveCurrentUserId, queryClient]);
+    queryClient.setQueryData<LocalDatingAction[]>(localDatingActionsQueryKey, nextActions);
+  }, [liveCurrentUserId, localDatingActionsQueryKey, queryClient]);
 
   const restoreFailedSwipe = useCallback((profile: UserProfile, index: number) => {
     setSwipeHistory((previous) => previous.filter((entry) => (
@@ -379,10 +380,30 @@ export default function SwipeScreen() {
     else if (action === "superlike") swipeCard("up");
   }, [isLiveMode, position, removeLocalProfileAction, swipeCard, unhidePassedProfile]);
 
+  const resetLocalSwipes = useCallback(async () => {
+    if (isLiveMode) {
+      return;
+    }
+
+    try {
+      await clearLocalDatingActions(liveCurrentUserId);
+      const preferences = await updateLocalUserPreferences({ hiddenProfileIds: [] }, liveCurrentUserId);
+      queryClient.setQueryData<LocalDatingAction[]>(localDatingActionsQueryKey, []);
+      queryClient.setQueryData(preferencesQueryKey, preferences);
+      setSwipeHistory([]);
+      setCurrentIndex(0);
+      position.setValue({ x: 0, y: 0 });
+      setActionNotice("Profiles reset");
+    } catch {
+      setActionNotice("Could not reset local swipes");
+    }
+  }, [isLiveMode, liveCurrentUserId, localDatingActionsQueryKey, position, preferencesQueryKey, queryClient]);
+
   const currentProfile = filteredProfiles[currentIndex];
   const nextProfile = filteredProfiles[currentIndex + 1];
   const isLoadingProfiles = isLiveMode && (isAppDataLoading || preferencesQuery.isLoading);
   const hasProfiles = !isLoadingProfiles && currentIndex < filteredProfiles.length;
+  const canResetLocalSwipes = !isLiveMode && (localDatingActionsQuery.data?.length ?? 0) > 0;
   const webScreenStyle = Platform.OS === "web"
     ? ({ maxHeight: windowHeight, overflowX: "hidden", overflowY: "auto" } as const)
     : null;
@@ -444,6 +465,12 @@ export default function SwipeScreen() {
                 <TouchableOpacity testID="swipe-empty-rewind" accessibilityLabel="Undo last swipe" style={[styles.emptyRewindButton, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => handleAction("rewind")}>
                   <RotateCcw size={16} color={colors.warning} />
                   <Text style={[styles.emptyRewindText, { color: colors.foreground }]}>Undo last swipe</Text>
+                </TouchableOpacity>
+              ) : null}
+              {canResetLocalSwipes ? (
+                <TouchableOpacity testID="swipe-empty-reset-local" accessibilityLabel="Show local dating profiles again" style={[styles.emptyResetButton, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={resetLocalSwipes}>
+                  <RotateCcw size={16} color={colors.primary} />
+                  <Text style={[styles.emptyRewindText, { color: colors.foreground }]}>Show profiles again</Text>
                 </TouchableOpacity>
               ) : null}
               <TouchableOpacity testID="swipe-empty-adjust-filters" accessibilityLabel="Adjust swipe filters" style={[styles.adjustButton, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/swipe-filters")}>
@@ -516,6 +543,7 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 22, fontWeight: "800" as const, marginTop: 20, letterSpacing: 0 },
   emptySubtitle: { fontSize: 14, textAlign: "center", marginTop: 8, lineHeight: 20 },
   emptyRewindButton: { marginTop: 18, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", gap: 8 },
+  emptyResetButton: { marginTop: 12, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", gap: 8 },
   emptyRewindText: { fontSize: 14, fontWeight: "800" as const },
   adjustButton: { marginTop: 24, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 24, flexDirection: "row", alignItems: "center", gap: 8 },
   adjustButtonText: { fontSize: 15, fontWeight: "700" as const },
