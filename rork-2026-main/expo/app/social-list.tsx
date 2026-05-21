@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
@@ -14,6 +14,7 @@ import { fetchLiveSocialProfiles, followLiveProfile } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { goBackOrReplace } from "@/lib/routing/navigation";
+import { fetchLocalFollowIds, saveLocalFollowState } from "@/lib/social/localFollows";
 
 type SocialMode = "followers" | "following";
 
@@ -40,12 +41,34 @@ export default function SocialListScreen() {
     enabled: dataSourceMode === "live" && Boolean(liveOwnerProfileId),
     staleTime: 30_000,
   });
+  const localFollowsQuery = useQuery({
+    queryKey: queryKeys.profiles.localFollows(liveCurrentUserId),
+    queryFn: () => fetchLocalFollowIds(liveCurrentUserId),
+    enabled: dataSourceMode !== "live",
+    refetchOnMount: "always",
+  });
   const fallbackProfiles = useMemo(
     () => profiles.filter((profile) => !isSameLiveUserId(profile.id, ownerProfile.id)).slice(0, mode === "followers" ? 18 : 12),
     [mode, ownerProfile.id, profiles]
   );
-  const visibleProfiles = dataSourceMode === "live" ? socialProfilesQuery.data ?? [] : fallbackProfiles;
+  const localFollowingProfiles = useMemo(
+    () => profiles.filter((profile) => followingIds.has(profile.id)),
+    [followingIds, profiles],
+  );
+  const visibleProfiles = dataSourceMode === "live"
+    ? socialProfilesQuery.data ?? []
+    : mode === "following" && localFollowingProfiles.length > 0
+      ? localFollowingProfiles
+      : fallbackProfiles;
   const title = mode === "followers" ? "Followers" : "Following";
+
+  useEffect(() => {
+    if (dataSourceMode === "live" || !localFollowsQuery.data) {
+      return;
+    }
+
+    setFollowingIds(new Set(localFollowsQuery.data));
+  }, [dataSourceMode, localFollowsQuery.data]);
 
   const setFollowingState = (profileId: string, following: boolean) => {
     setFollowingIds((previous) => {
@@ -65,6 +88,13 @@ export default function SocialListScreen() {
     setActionNotice(nextFollowing ? `Following ${profile.name}` : `Unfollowed ${profile.name}`);
 
     if (dataSourceMode !== "live") {
+      try {
+        const nextFollowIds = await saveLocalFollowState(liveCurrentUserId, profile.id, nextFollowing);
+        queryClient.setQueryData(queryKeys.profiles.localFollows(liveCurrentUserId), nextFollowIds);
+      } catch {
+        setFollowingState(profile.id, !nextFollowing);
+        setActionNotice("Could not save follow locally.");
+      }
       return;
     }
 
