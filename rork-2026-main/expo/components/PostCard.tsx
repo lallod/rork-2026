@@ -69,6 +69,20 @@ function uniqueHashtags(tags: string[]) {
     });
 }
 
+function extractHashtags(text: string) {
+  const seen = new Set<string>();
+  return Array.from(text.matchAll(/#([\p{L}\p{N}_]+)/gu))
+    .map((match) => match[1])
+    .filter((tag) => {
+      const key = tag.toLowerCase();
+      if (seen.has(key)) {
+        return false;
+      }
+      seen.add(key);
+      return true;
+    });
+}
+
 function formatCommentCount(count: number) {
   return `${count} ${count === 1 ? "comment" : "comments"}`;
 }
@@ -80,7 +94,7 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
   const queryClient = useQueryClient();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const shareTarget = getFirstShareTarget(currentUser, profiles, [post.userId]);
-  const visibleHashtags = uniqueHashtags(post.hashtags);
+  const visibleHashtags = uniqueHashtags([...post.hashtags, ...extractHashtags(post.content)]);
   const contentText = post.content.trim();
   const [liked, setLiked] = useState(post.liked);
   const [saved, setSaved] = useState(post.saved);

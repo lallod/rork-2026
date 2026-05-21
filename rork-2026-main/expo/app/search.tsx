@@ -82,6 +82,23 @@ function extractHashtags(text: string) {
     });
 }
 
+function getPostHashtags(post: Post) {
+  const seen = new Set<string>();
+  return [...post.hashtags, ...extractHashtags(post.content)]
+    .map((tag) => tag.replace(/^#/, "").trim())
+    .filter((tag) => {
+      if (!tag) {
+        return false;
+      }
+      const key = tag.toLowerCase();
+      if (seen.has(key)) {
+        return false;
+      }
+      seen.add(key);
+      return true;
+    });
+}
+
 function stripHashtags(text: string) {
   const cleanText = text.replace(/(^|\s)#[\p{L}\p{N}_]+/gu, " ").replace(/\s+/g, " ").trim();
   return cleanText.length > 0 ? cleanText : text.trim();
@@ -111,11 +128,12 @@ function livePostToResult(post: LiveFeedPost): ResultItem {
 }
 
 function postToResult(post: Post): ResultItem {
+  const tags = getPostHashtags(post);
   return {
     id: `post-${post.id}`,
     type: "post",
     title: post.userName,
-    subtitle: `${post.hashtags.map((tag) => `#${tag}`).join(" ")} - ${post.content.slice(0, 86)}${post.content.length > 86 ? "..." : ""}`,
+    subtitle: `${tags.map((tag) => `#${tag}`).join(" ")} - ${post.content.slice(0, 86)}${post.content.length > 86 ? "..." : ""}`,
     image: post.userAvatar,
     route: () => router.push({ pathname: "/post-detail", params: { postId: post.id } }),
   };
@@ -243,7 +261,7 @@ export default function SearchScreen() {
   const suggestedTags = useMemo(() => {
     const sourceTags = usingLiveData
       ? (liveFeedQuery.data ?? []).flatMap((post) => extractHashtags(post.caption))
-      : [...(localDraftPostsQuery.data ?? []), ...mockPosts].flatMap((post) => post.hashtags);
+      : [...(localDraftPostsQuery.data ?? []), ...mockPosts].flatMap(getPostHashtags);
     const uniqueTags = Array.from(new Set(sourceTags.filter((tag) => tag.trim().length > 0)));
 
     return uniqueTags.length > 0 ? uniqueTags.slice(0, 8) : DEFAULT_SUGGESTED_TAGS;
@@ -286,7 +304,7 @@ export default function SearchScreen() {
 
         const mockPost = postSource.find((candidate) => `post-${candidate.id}` === item.id);
         if (mockPost) {
-          return hasExactHashtag(mockPost.hashtags, searchQuery);
+          return hasExactHashtag(getPostHashtags(mockPost), searchQuery);
         }
 
         return false;

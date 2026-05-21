@@ -37,6 +37,37 @@ const MOODS = [
   { emoji: "\u2708\uFE0F", label: "Traveling" },
   { emoji: "\uD83C\uDF7D\uFE0F", label: "Foodie" },
 ];
+
+function extractHashtags(text: string) {
+  const seen = new Set<string>();
+  return Array.from(text.matchAll(/#([\p{L}\p{N}_]+)/gu))
+    .map((match) => match[1])
+    .filter((tag) => {
+      const key = tag.toLowerCase();
+      if (seen.has(key)) {
+        return false;
+      }
+      seen.add(key);
+      return true;
+    });
+}
+
+function mergeHashtags(...sources: string[][]) {
+  const seen = new Set<string>();
+  return sources.flat().filter((tag) => {
+    const normalizedTag = tag.replace(/^#/, "").trim();
+    if (!normalizedTag) {
+      return false;
+    }
+    const key = normalizedTag.toLowerCase();
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  }).map((tag) => tag.replace(/^#/, "").trim());
+}
+
 export default function CreatePostScreen() {
   const params = useLocalSearchParams<{ mode?: string | string[] }>();
   const isStoryMode = firstParam(params.mode) === "story";
@@ -129,9 +160,12 @@ export default function CreatePostScreen() {
       return;
     }
 
+    const normalizedContent = content.trim();
+    const postHashtags = mergeHashtags(selectedTags, extractHashtags(normalizedContent));
+
     const payload = {
-      content: content.trim(),
-      tags: selectedTags,
+      content: normalizedContent,
+      tags: postHashtags,
       visibility,
       mood: selectedMood,
       userId: liveCurrentUserId,
@@ -155,9 +189,9 @@ export default function CreatePostScreen() {
         userAvatar: currentUser.avatar,
         userVerified: currentUser.verified,
         userPremium: currentUser.premium,
-        content: content.trim(),
+        content: normalizedContent,
         media: mediaAttachments[0],
-        hashtags: selectedTags,
+        hashtags: postHashtags,
         likes: 0,
         comments: 0,
         shares: 0,
