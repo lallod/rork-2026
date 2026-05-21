@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, Dimensions, Platform } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, Platform, useWindowDimensions } from "react-native";
 import { Stack } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Crown, Heart, Star, Zap, RotateCcw, Eye, Shield, Check, X } from "lucide-react-native";
@@ -15,8 +15,6 @@ import { toLiveUserId } from "@/lib/api/userIds";
 import { platformShadow } from "@/lib/ui/shadows";
 import { activateLocalMembership, fetchLocalMembership } from "@/lib/membership/localMembership";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
-const MOBILE_STAGE_WIDTH = Math.min(SCREEN_WIDTH, 430);
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
 interface PlanFeature { label: string; free: boolean; premium: boolean; gold: boolean; }
@@ -38,6 +36,7 @@ export default function PremiumScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser } = useAppData();
+  const { width } = useWindowDimensions();
   const queryClient = useQueryClient();
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = toLiveUserId(currentUser.id);
@@ -114,6 +113,8 @@ export default function PremiumScreen() {
     { icon: RotateCcw, label: "Rewinds", desc: "Undo accidental swipes", color: colors.accent },
     { icon: Shield, label: "Incognito", desc: "Browse without being seen", color: colors.premiumPurple },
   ];
+  const stageWidth = Math.min(width, 430);
+  const perkCardWidth = (stageWidth - 42) / 2;
 
   useEffect(() => {
     Animated.loop(Animated.sequence([
@@ -166,7 +167,7 @@ export default function PremiumScreen() {
 
         <View style={styles.perksGrid}>
           {PERKS.map((perk) => (
-            <View key={perk.label} style={[styles.perkCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]}>
+            <View key={perk.label} style={[styles.perkCard, { width: perkCardWidth, backgroundColor: colors.card, borderColor: colors.cardBorder }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]}>
               <View style={[styles.perkIconBg, { backgroundColor: perk.color + "18" }]}><perk.icon size={20} color={perk.color} /></View>
               <Text style={[styles.perkLabel, { color: colors.foreground }]}>{perk.label}</Text>
               <Text style={[styles.perkDesc, { color: colors.mutedForeground }]}>{perk.desc}</Text>
@@ -238,7 +239,7 @@ const styles = StyleSheet.create({
   heroTitle: { fontSize: 26, fontWeight: "800" as const, marginTop: 16, letterSpacing: 0 },
   heroSubtitle: { fontSize: 14, marginTop: 6, textAlign: "center", paddingHorizontal: 40 },
   perksGrid: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 16, gap: 10, marginBottom: 24 },
-  perkCard: { width: (MOBILE_STAGE_WIDTH - 42) / 2, borderRadius: 18, padding: 14, borderWidth: StyleSheet.hairlineWidth },
+  perkCard: { borderRadius: 18, padding: 14, borderWidth: StyleSheet.hairlineWidth },
   perkIconBg: { width: 40, height: 40, borderRadius: 14, justifyContent: "center", alignItems: "center", marginBottom: 10 },
   perkLabel: { fontSize: 14, fontWeight: "700" as const },
   perkDesc: { fontSize: 11, marginTop: 3, lineHeight: 15 },

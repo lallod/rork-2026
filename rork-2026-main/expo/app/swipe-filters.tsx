@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useMemo } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch, Platform } from "react-native";
 import { Stack, router } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MapPin, Calendar, Heart, Globe, Sparkles, Crown } from "lucide-react-native";
@@ -173,7 +173,7 @@ export default function SwipeFiltersScreen() {
         {saveNotice ? <Text style={[styles.saveNotice, { color: colors.mutedForeground }]}>{saveNotice}</Text> : null}
       </ScrollView>
 
-      <View style={[styles.footer, { backgroundColor: colors.secondary, borderTopColor: colors.border }]}>
+      <View style={[styles.footer, Platform.OS === "web" && styles.footerWeb, { backgroundColor: colors.secondary, borderTopColor: colors.border }]}>
         <TouchableOpacity testID="swipe-filters-apply" style={[styles.applyBtn, { backgroundColor: colors.primary }, preferencesMutation.isPending && { opacity: 0.65 }]} onPress={handleApply} activeOpacity={0.7} disabled={preferencesMutation.isPending}>
           <Text style={[styles.applyBtnText, { color: colors.primaryButtonText }]}>{preferencesMutation.isPending ? "Saving..." : "Apply Filters"}</Text>
         </TouchableOpacity>
@@ -207,6 +207,7 @@ const styles = StyleSheet.create({
   premiumBtnText: { fontSize: 12, fontWeight: "700" as const },
   saveNotice: { fontSize: 12, textAlign: "center", marginTop: 14 },
   footer: { position: "absolute", bottom: 70, left: 0, right: 0, borderTopWidth: StyleSheet.hairlineWidth, padding: 16, paddingBottom: 14 },
+  footerWeb: { position: "relative", bottom: undefined, marginBottom: 70 },
   applyBtn: { borderRadius: 28, paddingVertical: 16, alignItems: "center" },
   applyBtnText: { fontSize: 16, fontWeight: "700" as const },
 });
