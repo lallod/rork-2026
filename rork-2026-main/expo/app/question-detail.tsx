@@ -70,6 +70,7 @@ export default function QuestionDetailScreen() {
   const [answerText, setAnswerText] = useState("");
   const [localAnswers, setLocalAnswers] = useState<LiveAnswer[]>([]);
   const [localSaved, setLocalSaved] = useState<boolean | null>(null);
+  const [answerNotice, setAnswerNotice] = useState<string | null>(null);
   const usingLiveQuestion = dataSourceMode === "live";
 
   const questionQuery = useQuery({
@@ -140,6 +141,7 @@ export default function QuestionDetailScreen() {
   const submitAnswer = async () => {
     if (!canSubmit) return;
     const body = answerText.trim();
+    setAnswerNotice(null);
     const optimisticAnswer: LiveAnswer = {
       id: `local-answer-${Date.now()}`,
       questionId: questionId ?? "",
@@ -158,6 +160,8 @@ export default function QuestionDetailScreen() {
         setLocalAnswers((items) => items.filter((item) => item.id !== optimisticAnswer.id));
       } catch {
         setLocalAnswers((items) => items.filter((item) => item.id !== optimisticAnswer.id));
+        setAnswerText(body);
+        setAnswerNotice("Could not save answer locally. Your draft is still here.");
       }
       return;
     }
@@ -166,6 +170,8 @@ export default function QuestionDetailScreen() {
       setLocalAnswers((items) => items.filter((item) => item.id !== optimisticAnswer.id));
     } catch {
       setLocalAnswers((items) => items.filter((item) => item.id !== optimisticAnswer.id));
+      setAnswerText(body);
+      setAnswerNotice("Could not post answer to live backend. Your draft is still here.");
     }
   };
 
@@ -275,6 +281,7 @@ export default function QuestionDetailScreen() {
               <Send size={15} color={colors.primaryButtonText} />
               <Text style={[styles.submitText, { color: colors.primaryButtonText }]}>{createAnswerMutation.isPending ? "Posting..." : "Post answer"}</Text>
             </TouchableOpacity>
+            {answerNotice ? <Text style={[styles.answerNotice, { color: colors.mutedForeground }]}>{answerNotice}</Text> : null}
           </View>
 
           <View style={styles.answersHeader}>
@@ -324,6 +331,7 @@ const styles = StyleSheet.create({
   answerInput: { minHeight: 88, borderRadius: 16, paddingHorizontal: 13, paddingVertical: 11, fontSize: 14, lineHeight: 20, textAlignVertical: "top" as const },
   submitButton: { minHeight: 42, borderRadius: 21, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
   submitText: { fontSize: 13, fontWeight: "900" as const },
+  answerNotice: { fontSize: 12, fontWeight: "800" as const, lineHeight: 17 },
   answersHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 },
   answersTitle: { fontSize: 17, fontWeight: "900" as const },
   answersCount: { fontSize: 12, fontWeight: "900" as const },

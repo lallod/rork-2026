@@ -13,6 +13,7 @@ import { updateLiveCurrentUserProfile } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { showAppAlert } from "@/lib/ui/alerts";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import { saveLocalCurrentUser } from "@/lib/profiles/localCurrentUser";
 
 const ALL_INTERESTS = ["Poetry", "Hiking", "Photography", "Cooking", "Music", "Travel", "Art", "Film", "Dance", "Fitness", "Reading", "Gaming", "Yoga", "Fashion", "History", "Science", "Language", "Culture", "Sports", "Technology"];
 
@@ -76,11 +77,19 @@ export default function EditProfileScreen() {
         return;
       }
     } else {
-      updateCurrentUser(updates);
+      const savedUser = { ...currentUser, ...updates };
+      try {
+        await saveLocalCurrentUser(savedUser);
+        queryClient.setQueryData(queryKeys.profiles.localCurrentUser, savedUser);
+        updateCurrentUser(savedUser);
+      } catch {
+        showAppAlert("Could not save", "The profile update was not saved locally. Your edits are still here.");
+        return;
+      }
     }
 
     router.replace("/profile");
-  }, [name, bio, occupation, education, location, interests, photos, currentUser.avatar, dataSourceMode, queryClient, updateCurrentUser]);
+  }, [name, bio, occupation, education, location, interests, photos, currentUser, dataSourceMode, queryClient, updateCurrentUser]);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>

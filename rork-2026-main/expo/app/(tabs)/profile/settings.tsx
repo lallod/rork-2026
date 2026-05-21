@@ -213,22 +213,33 @@ export default function SettingsScreen() {
   };
 
   const handleToggle = (label: string) => {
-    const previousValue = toggles[label];
-    setToggles((prev) => {
-      const nextValue = !prev[label];
-      const prefKey = NOTIFICATION_PREF_KEYS[label];
-      if (prefKey && isLiveMode) {
-        preferencesMutation.mutate({ notifications: { [prefKey]: nextValue } });
-      } else if (prefKey) {
-        void updateLocalUserPreferences({ notifications: { [prefKey]: nextValue } }, liveCurrentUserId).then((preferences) => {
-          queryClient.setQueryData(preferencesQueryKey, preferences);
-          setSettingsNotice("Setting saved locally");
-        }).catch(() => {
-          setToggles((current) => ({ ...current, [label]: previousValue }));
-          setSettingsNotice("Could not save setting locally");
-        });
-      }
-      return { ...prev, [label]: nextValue };
+    const previousValue = toggles[label] ?? false;
+    const nextValue = !previousValue;
+    const prefKey = NOTIFICATION_PREF_KEYS[label];
+    setToggles((prev) => ({ ...prev, [label]: nextValue }));
+
+    if (!prefKey) {
+      return;
+    }
+
+    const rollbackToggle = () => {
+      setToggles((current) => ({ ...current, [label]: previousValue }));
+    };
+
+    if (isLiveMode) {
+      preferencesMutation.mutate(
+        { notifications: { [prefKey]: nextValue } },
+        { onError: rollbackToggle },
+      );
+      return;
+    }
+
+    void updateLocalUserPreferences({ notifications: { [prefKey]: nextValue } }, liveCurrentUserId).then((preferences) => {
+      queryClient.setQueryData(preferencesQueryKey, preferences);
+      setSettingsNotice("Setting saved locally");
+    }).catch(() => {
+      rollbackToggle();
+      setSettingsNotice("Could not save setting locally");
     });
   };
 
@@ -417,15 +428,25 @@ export default function SettingsScreen() {
                         activeOpacity={0.7}
                         onPress={() => {
                           void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                          const previousVisibility = profileVisibility;
                           setProfileVisibility(opt.value);
                           updateCurrentUserVisibility(opt.value);
+                          const rollbackVisibility = () => {
+                            setProfileVisibility(previousVisibility);
+                            updateCurrentUserVisibility(previousVisibility);
+                          };
                           if (dataSourceMode === "live") {
-                            visibilityMutation.mutate(opt.value);
+                            visibilityMutation.mutate(opt.value, {
+                              onError: rollbackVisibility,
+                            });
                           } else {
                             void updateLocalUserPreferences({ profileVisibility: opt.value }, liveCurrentUserId).then((preferences) => {
                               queryClient.setQueryData(preferencesQueryKey, preferences);
                               setSettingsNotice("Profile visibility saved locally");
-                            }).catch(() => setSettingsNotice("Could not save profile visibility locally"));
+                            }).catch(() => {
+                              rollbackVisibility();
+                              setSettingsNotice("Could not save profile visibility locally");
+                            });
                           }
                         }}
                       >
