@@ -14,6 +14,8 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
 import type { UserProfile } from "@/mocks/users";
+import { mockModerationQueue, type ModerationItem } from "@/mocks/moderation";
+import { fetchLocalModerationItems, saveLocalModerationItems } from "@/lib/moderation/localModeration";
 
 type DetailConfig = {
   title: string;
@@ -270,6 +272,25 @@ export default function SettingsDetailScreen() {
     },
   });
 
+  async function saveLocalVerificationRequest() {
+    const localReport: ModerationItem = {
+      id: `local-verification-${Date.now()}`,
+      category: "profile",
+      title: "Verification request",
+      reason: "Verification request",
+      reportedBy: currentUser.name,
+      reportedAt: "Just now",
+      severity: "medium",
+      status: "open",
+      target: currentUser.id,
+    };
+    const previousReports = queryClient.getQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal) ?? await fetchLocalModerationItems().catch(() => mockModerationQueue);
+    const nextReports = [localReport, ...previousReports];
+    queryClient.setQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal, nextReports);
+    await saveLocalModerationItems(nextReports);
+    setSaveNotice("Verification request saved locally for admin preview");
+  }
+
   useEffect(() => {
     if (!preferencesQuery.data) {
       return;
@@ -339,7 +360,7 @@ export default function SettingsDetailScreen() {
       if (isLiveMode) {
         verificationMutation.mutate();
       } else {
-        setSaveNotice("Verification request saved locally for preview");
+        void saveLocalVerificationRequest();
       }
     }
   }

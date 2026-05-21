@@ -53,5 +53,6 @@ export const queryKeys = {
   },
   admin: {
     moderation: ["admin", "moderation", "live"] as const,
+    moderationLocal: ["admin", "moderation", "local"] as const,
   },
 };

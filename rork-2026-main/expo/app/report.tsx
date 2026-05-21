@@ -13,9 +13,12 @@ import { toLiveUserId } from "@/lib/api/userIds";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { firstParam } from "@/lib/routing/params";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import { mockModerationQueue, type ModerationItem } from "@/mocks/moderation";
+import { fetchLocalModerationItems, saveLocalModerationItems } from "@/lib/moderation/localModeration";
 
 const REASONS = ["Harassment", "Fake profile", "Spam", "Unsafe behavior", "Hate speech", "Other"];
 const VALID_TARGET_TYPES = new Set(["post", "question", "service", "event", "profile"]);
+type ReportTargetType = "post" | "question" | "service" | "event" | "profile";
 
 export default function ReportScreen() {
   const params = useLocalSearchParams<{ targetType?: string | string[]; targetId?: string | string[] }>();
@@ -40,22 +43,41 @@ export default function ReportScreen() {
       return;
     }
     const reportReason = details.trim() ? `${reason}: ${details.trim()}` : reason;
+    const reportTargetType = targetType as ReportTargetType;
 
     setSubmitError(null);
 
     setIsSubmitting(true);
-    try {
-      await createLiveReport({
-        entityType: targetType,
-        entityId: targetId,
+    if (dataSourceMode === "live") {
+      try {
+        await createLiveReport({
+          entityType: reportTargetType,
+          entityId: targetId,
+          reason: reportReason,
+          reporterId: liveCurrentUserId,
+        });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.admin.moderation });
+      } catch {
+        setSubmitError("Could not save this report. Check that the API is running and try again.");
+        setIsSubmitting(false);
+        return;
+      }
+    } else {
+      const localReport: ModerationItem = {
+        id: `local-report-${Date.now()}`,
+        category: reportTargetType,
+        title: `${reason} report`,
         reason: reportReason,
-        reporterId: liveCurrentUserId,
-      });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.admin.moderation });
-    } catch {
-      setSubmitError("Could not save this report. Check that the API is running and try again.");
-      setIsSubmitting(false);
-      return;
+        reportedBy: currentUser.name,
+        reportedAt: "Just now",
+        severity: "medium",
+        status: "open",
+        target: targetId,
+      };
+      const previousReports = queryClient.getQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal) ?? await fetchLocalModerationItems().catch(() => mockModerationQueue);
+      const nextReports = [localReport, ...previousReports];
+      queryClient.setQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal, nextReports);
+      await saveLocalModerationItems(nextReports);
     }
     setIsSubmitting(false);
 
@@ -70,7 +92,7 @@ export default function ReportScreen() {
           <ShieldAlert size={28} color={colors.destructive} />
           <Text style={[styles.title, { color: colors.foreground }]}>Report {targetType ?? "content"}</Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-            {hasValidTarget ? (dataSourceMode === "live" ? "Reports sync to moderation for admin review." : "Reports are saved to the API moderation queue.") : "Open this screen from the content or profile you want moderators to review."}
+            {hasValidTarget ? (dataSourceMode === "live" ? "Reports sync to moderation for admin review." : "Reports are saved locally for admin preview.") : "Open this screen from the content or profile you want moderators to review."}
           </Text>
         </View>
 

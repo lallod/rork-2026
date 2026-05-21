@@ -11,6 +11,7 @@ import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveModerationItems, updateLiveModerationItem } from "@/lib/api/admin";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { fetchLocalModerationItems, saveLocalModerationItems } from "@/lib/moderation/localModeration";
 
 type StatusFilter = ModerationStatus | "all";
 
@@ -28,7 +29,6 @@ export default function AdminModerationScreen() {
   const { isAdmin, dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<StatusFilter>("open");
-  const [localItems, setLocalItems] = useState(mockModerationQueue);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const isLiveMode = dataSourceMode === "live";
   const liveModerationQuery = useQuery({
@@ -38,7 +38,14 @@ export default function AdminModerationScreen() {
     staleTime: 20_000,
     retry: 1,
   });
-  const items = useMemo(() => isLiveMode ? (liveModerationQuery.data ?? []) : localItems, [isLiveMode, liveModerationQuery.data, localItems]);
+  const localModerationQuery = useQuery({
+    queryKey: queryKeys.admin.moderationLocal,
+    queryFn: fetchLocalModerationItems,
+    enabled: !isLiveMode && isAdmin,
+    initialData: mockModerationQueue,
+    refetchOnMount: "always",
+  });
+  const items = useMemo(() => isLiveMode ? (liveModerationQuery.data ?? []) : localModerationQuery.data, [isLiveMode, liveModerationQuery.data, localModerationQuery.data]);
 
   const filtered = useMemo(() => {
     return items.filter((m) => filter === "all" ? true : m.status === filter);
@@ -55,7 +62,11 @@ export default function AdminModerationScreen() {
   const handleResolve = (id: string, action: "resolve" | "dismiss") => {
     triggerHaptic(Haptics.ImpactFeedbackStyle.Medium);
     const previousItems = items;
-    setLocalItems((prev) => prev.map((m) => m.id === id ? { ...m, status: action === "resolve" ? "resolved" as const : "dismissed" as const } : m));
+    const nextLocalItems = items.map((m) => m.id === id ? { ...m, status: action === "resolve" ? "resolved" as const : "dismissed" as const } : m);
+    if (!isLiveMode) {
+      queryClient.setQueryData(queryKeys.admin.moderationLocal, nextLocalItems);
+      void saveLocalModerationItems(nextLocalItems);
+    }
     setActionNotice(action === "resolve" ? `Resolved moderation item ${id}` : `Dismissed moderation item ${id}`);
     if (isLiveMode) {
       queryClient.setQueryData<ModerationItem[]>(queryKeys.admin.moderation, (prev = []) => prev.map((m) => m.id === id ? { ...m, status: action === "resolve" ? "resolved" : "dismissed" } : m));

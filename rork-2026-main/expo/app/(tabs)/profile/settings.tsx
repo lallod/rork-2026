@@ -48,6 +48,8 @@ import { fetchLiveMembership } from "@/lib/api/membership";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { logoutLiveUser } from "@/lib/api/auth";
 import { confirmAppAction } from "@/lib/ui/alerts";
+import { mockModerationQueue, type ModerationItem } from "@/mocks/moderation";
+import { fetchLocalModerationItems, saveLocalModerationItems } from "@/lib/moderation/localModeration";
 
 const THEME_OPTIONS: { label: string; value: ThemeName; icon: typeof Sun; description: string }[] = [
   { label: "KurdLove", value: "kurdlove", icon: Sun, description: "Soft blush & deep plum" },
@@ -186,6 +188,25 @@ export default function SettingsScreen() {
     },
   });
 
+  const saveLocalAccountDeletionRequest = async () => {
+    const localReport: ModerationItem = {
+      id: `local-account-delete-${Date.now()}`,
+      category: "profile",
+      title: "Account deletion request",
+      reason: "Account deletion request",
+      reportedBy: currentUser.name,
+      reportedAt: "Just now",
+      severity: "medium",
+      status: "open",
+      target: currentUser.id,
+    };
+    const previousReports = queryClient.getQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal) ?? await fetchLocalModerationItems().catch(() => mockModerationQueue);
+    const nextReports = [localReport, ...previousReports];
+    queryClient.setQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal, nextReports);
+    await saveLocalModerationItems(nextReports);
+    setSettingsNotice("Account deletion request saved locally for admin preview");
+  };
+
   const handleToggle = (label: string) => {
     setToggles((prev) => {
       const nextValue = !prev[label];
@@ -258,7 +279,13 @@ export default function SettingsScreen() {
         "Delete account?",
         "This sends an account deletion request to moderation for review.",
         "Send Request",
-        () => accountDeletionMutation.mutate(),
+        () => {
+          if (isLiveMode) {
+            accountDeletionMutation.mutate();
+            return;
+          }
+          void saveLocalAccountDeletionRequest();
+        },
       );
       return;
     }
