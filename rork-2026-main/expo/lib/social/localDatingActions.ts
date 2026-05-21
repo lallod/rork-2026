@@ -65,3 +65,10 @@ export async function saveLocalDatingAction(userId: string, profileId: string, a
   await saveStoredActions(nextActions);
   return nextActions.filter((item) => item.userId === userId);
 }
+
+export async function removeLocalDatingAction(userId: string, profileId: string) {
+  const actions = await readStoredActions();
+  const nextActions = actions.filter((item) => !(item.userId === userId && item.profileId === profileId));
+  await saveStoredActions(nextActions);
+  return nextActions.filter((item) => item.userId === userId);
+}

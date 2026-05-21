@@ -22,7 +22,7 @@ import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
 import { platformShadow } from "@/lib/ui/shadows";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
-import { fetchLocalDatingActions, saveLocalDatingAction, type LocalDatingActionType } from "@/lib/social/localDatingActions";
+import { fetchLocalDatingActions, removeLocalDatingAction, saveLocalDatingAction, type LocalDatingAction, type LocalDatingActionType } from "@/lib/social/localDatingActions";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
@@ -41,6 +41,12 @@ const DEFAULT_FILTERS: Pick<LiveUserPreference, "ageRange" | "distance" | "gende
   withPhotosOnly: true,
   hiddenProfileIds: [],
   blockedProfileIds: [],
+};
+
+type SwipeHistoryEntry = {
+  direction: "left" | "right" | "up";
+  index: number;
+  profile: UserProfile;
 };
 
 function parseDistance(distance: string) {
@@ -160,7 +166,7 @@ export default function SwipeScreen() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showMatch, setShowMatch] = useState(false);
   const [matchedProfile, setMatchedProfile] = useState<UserProfile | null>(null);
-  const [swipeHistory, setSwipeHistory] = useState<number[]>([]);
+  const [swipeHistory, setSwipeHistory] = useState<SwipeHistoryEntry[]>([]);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const position = useRef(new Animated.ValueXY()).current;
   const insets = useSafeAreaInsets();
@@ -199,32 +205,34 @@ export default function SwipeScreen() {
     const currentHiddenIds = currentPreferences?.hiddenProfileIds ?? activeFilters.hiddenProfileIds ?? [];
     const nextHiddenIds = [...currentHiddenIds, passedProfileId].filter((id, index, all) => all.findIndex((candidate) => isSameLiveUserId(candidate, id)) === index);
 
-    queryClient.setQueryData<LiveUserPreference | undefined>(preferencesQueryKey, (previous) => ({
-      userId: liveCurrentUserId,
-      language: previous?.language ?? "English",
-      city: previous?.city ?? "Oslo, Norway",
-      profileVisibility: previous?.profileVisibility ?? "everyone",
-      ageRange: previous?.ageRange ?? activeFilters.ageRange,
-      distance: previous?.distance ?? activeFilters.distance,
-      genderPreference: previous?.genderPreference ?? activeFilters.genderPreference,
-      intent: previous?.intent ?? activeFilters.intent,
-      region: previous?.region ?? activeFilters.region,
-      verifiedOnly: previous?.verifiedOnly ?? activeFilters.verifiedOnly,
-      onlineOnly: previous?.onlineOnly ?? activeFilters.onlineOnly,
-      withPhotosOnly: previous?.withPhotosOnly ?? activeFilters.withPhotosOnly,
-      notifications: previous?.notifications ?? {},
-      blockedProfileIds: previous?.blockedProfileIds ?? activeFilters.blockedProfileIds ?? [],
-      ...previous,
-      hiddenProfileIds: nextHiddenIds,
-      updatedAt: new Date().toISOString(),
-    }));
+    if (isLiveMode) {
+      await updateLiveUserPreferences({ hiddenProfileIds: nextHiddenIds }, liveCurrentUserId);
+    } else {
+      await updateLocalUserPreferences({ hiddenProfileIds: nextHiddenIds }, liveCurrentUserId);
+    }
+  }, [activeFilters.hiddenProfileIds, isLiveMode, liveCurrentUserId, preferencesQueryKey, queryClient]);
+
+  const unhidePassedProfile = useCallback(async (profile: UserProfile) => {
+    const passedProfileId = toLiveUserId(profile.id);
+    const currentPreferences = queryClient.getQueryData<LiveUserPreference>(preferencesQueryKey);
+    const currentHiddenIds = currentPreferences?.hiddenProfileIds ?? activeFilters.hiddenProfileIds ?? [];
+    const nextHiddenIds = currentHiddenIds.filter((id) => !isSameLiveUserId(id, passedProfileId));
+
+    queryClient.setQueryData<LiveUserPreference | undefined>(preferencesQueryKey, (previous) => previous
+      ? { ...previous, hiddenProfileIds: nextHiddenIds, updatedAt: new Date().toISOString() }
+      : previous);
 
     if (isLiveMode) {
       await updateLiveUserPreferences({ hiddenProfileIds: nextHiddenIds }, liveCurrentUserId);
     } else {
       await updateLocalUserPreferences({ hiddenProfileIds: nextHiddenIds }, liveCurrentUserId);
     }
-  }, [activeFilters, isLiveMode, liveCurrentUserId, preferencesQueryKey, queryClient]);
+  }, [activeFilters.hiddenProfileIds, isLiveMode, liveCurrentUserId, preferencesQueryKey, queryClient]);
+
+  const removeLocalProfileAction = useCallback(async (profile: UserProfile) => {
+    const nextActions = await removeLocalDatingAction(liveCurrentUserId, profile.id);
+    queryClient.setQueryData<LocalDatingAction[]>(queryKeys.profiles.localDatingActions(liveCurrentUserId), nextActions);
+  }, [liveCurrentUserId, queryClient]);
 
   const filteredProfiles = useMemo(
     () => filterProfiles(mockProfiles, activeFilters).filter((profile) => !localActedProfileIds.has(toLiveUserId(profile.id))),
@@ -235,7 +243,7 @@ export default function SwipeScreen() {
     setCurrentIndex(0);
     setSwipeHistory([]);
     position.setValue({ x: 0, y: 0 });
-  }, [activeFilters.ageRange, activeFilters.blockedProfileIds, activeFilters.distance, activeFilters.genderPreference, activeFilters.hiddenProfileIds, activeFilters.intent, activeFilters.onlineOnly, activeFilters.region, activeFilters.verifiedOnly, activeFilters.withPhotosOnly, position]);
+  }, [activeFilters.ageRange, activeFilters.blockedProfileIds, activeFilters.distance, activeFilters.genderPreference, activeFilters.intent, activeFilters.onlineOnly, activeFilters.region, activeFilters.verifiedOnly, activeFilters.withPhotosOnly, position]);
 
   const rotate = position.x.interpolate({ inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH], outputRange: ["-10deg", "0deg", "10deg"], extrapolate: "clamp" });
   const likeOpacity = position.x.interpolate({ inputRange: [0, SCREEN_WIDTH * 0.15], outputRange: [0, 1], extrapolate: "clamp" });
@@ -292,7 +300,9 @@ export default function SwipeScreen() {
     const toValue = direction === "left" ? { x: -exitDistance, y: 0 } : direction === "right" ? { x: exitDistance, y: 0 } : { x: 0, y: -exitDistance };
     const currentProfile = filteredProfiles[currentIndex];
     Animated.spring(position, { toValue, useNativeDriver: USE_NATIVE_DRIVER, speed: 20, bounciness: 0 }).start(() => {
-      setSwipeHistory((previous) => [...previous, currentIndex]);
+      if (currentProfile) {
+        setSwipeHistory((previous) => [...previous, { direction, index: currentIndex, profile: currentProfile }]);
+      }
       setCurrentIndex((prev) => prev + 1);
       position.setValue({ x: 0, y: 0 });
       if (currentProfile) {
@@ -319,10 +329,22 @@ export default function SwipeScreen() {
     if (action === "rewind") {
       setSwipeHistory((previous) => {
         const nextHistory = [...previous];
-        const previousIndex = nextHistory.pop();
-        if (previousIndex !== undefined) {
+        const previousEntry = nextHistory.pop();
+        if (previousEntry) {
           position.setValue({ x: 0, y: 0 });
-          setCurrentIndex(previousIndex);
+          setCurrentIndex(previousEntry.index);
+          if (previousEntry.direction === "left") {
+            void unhidePassedProfile(previousEntry.profile).catch(() => setActionNotice("Could not restore passed profile"));
+          }
+          if (!isLiveMode) {
+            void removeLocalProfileAction(previousEntry.profile).then(() => {
+              setActionNotice("Last swipe undone");
+            }).catch(() => setActionNotice("Could not undo saved swipe"));
+          } else {
+            setActionNotice(previousEntry.direction === "left" ? "Last pass undone" : "Card restored. Live like actions remain synced.");
+          }
+        } else {
+          setActionNotice("No swipe to undo");
         }
         return nextHistory;
       });
@@ -337,7 +359,7 @@ export default function SwipeScreen() {
     if (action === "nope") swipeCard("left");
     else if (action === "like") swipeCard("right");
     else if (action === "superlike") swipeCard("up");
-  }, [position, swipeCard]);
+  }, [isLiveMode, position, removeLocalProfileAction, swipeCard, unhidePassedProfile]);
 
   const currentProfile = filteredProfiles[currentIndex];
   const nextProfile = filteredProfiles[currentIndex + 1];
