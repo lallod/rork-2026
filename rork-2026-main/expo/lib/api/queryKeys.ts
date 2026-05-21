@@ -2,6 +2,7 @@ export const queryKeys = {
   profiles: {
     live: ["profiles", "live"] as const,
     currentUser: ["current-user", "live"] as const,
+    localCurrentUser: ["current-user", "local"] as const,
     detail: (userId: string) => ["profile", "live", userId] as const,
     social: (userId: string, mode: "followers" | "following") => ["profile-social", "live", userId, mode] as const,
     localFollows: (userId: string) => ["profile-social", "local-follows", userId] as const,

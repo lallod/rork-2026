@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import createContextHook from "@nkzw/create-context-hook";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { currentUser as mockCurrentUser, mockProfiles, UserProfile } from "@/mocks/users";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { fetchLiveCurrentUser, fetchLiveProfiles } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId } from "@/lib/api/userIds";
+import { fetchLocalCurrentUser, saveLocalCurrentUser } from "@/lib/profiles/localCurrentUser";
 
 interface AppDataState {
   currentUser: UserProfile;
@@ -25,6 +26,7 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
   const usingLiveData = dataSourceMode === "live";
   const hasPreviewAdminRole = process.env.NODE_ENV !== "production" && (role === "admin" || role === "super_admin");
   const [currentUserOverride, setCurrentUserOverride] = useState<UserProfile | null>(null);
+  const queryClient = useQueryClient();
 
   const liveProfilesQuery = useQuery({
     queryKey: queryKeys.profiles.live,
@@ -41,9 +43,15 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
     staleTime: 30_000,
     retry: 1,
   });
+  const localCurrentUserQuery = useQuery({
+    queryKey: queryKeys.profiles.localCurrentUser,
+    queryFn: fetchLocalCurrentUser,
+    enabled: !usingLiveData,
+    refetchOnMount: "always",
+  });
 
   const profiles = usingLiveData ? (liveProfilesQuery.data ?? []) : mockProfiles;
-  const liveOrMockCurrentUser = usingLiveData ? (liveCurrentUserQuery.data ?? mockCurrentUser) : mockCurrentUser;
+  const liveOrMockCurrentUser = usingLiveData ? (liveCurrentUserQuery.data ?? mockCurrentUser) : (localCurrentUserQuery.data ?? mockCurrentUser);
 
   useEffect(() => {
     setCurrentUserOverride(liveOrMockCurrentUser);
@@ -100,9 +108,13 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
         ...baseUser,
         ...updates,
       };
+      if (!usingLiveData) {
+        queryClient.setQueryData(queryKeys.profiles.localCurrentUser, nextUser);
+        void saveLocalCurrentUser(nextUser);
+      }
       return nextUser;
     });
-  }, [liveOrMockCurrentUser]);
+  }, [liveOrMockCurrentUser, queryClient, usingLiveData]);
 
   const updateCurrentUserVisibility = useCallback((visibility: UserProfile['profileVisibility']) => {
     updateCurrentUser({ profileVisibility: visibility });
