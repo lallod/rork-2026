@@ -185,6 +185,7 @@ export default function SettingsDetailScreen() {
   const [genderPreference, setGenderPreference] = useState("Everyone");
   const [intent, setIntent] = useState("Any");
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [hiddenProfileIds, setHiddenProfileIds] = useState<string[]>([]);
   const [blockedProfileIds, setBlockedProfileIds] = useState<string[]>([]);
   const [notificationPrefs, setNotificationPrefs] = useState<Record<string, boolean>>({
     Push: true,
@@ -314,6 +315,7 @@ export default function SettingsDetailScreen() {
     setGenderPreference(preferencesQuery.data.genderPreference ?? "Everyone");
     setIntent(preferencesQuery.data.intent);
     setNotificationPrefs(preferencesQuery.data.notifications);
+    setHiddenProfileIds(preferencesQuery.data.hiddenProfileIds ?? []);
     setBlockedProfileIds(preferencesQuery.data.blockedProfileIds ?? []);
   }, [preferencesQuery.data]);
 
@@ -418,6 +420,58 @@ export default function SettingsDetailScreen() {
     savePreference({ blockedProfileIds: nextBlockedIds }, () => setBlockedProfileIds(previousBlockedIds));
   }
 
+  function handleUnhideProfile(profileId: string) {
+    const previousHiddenIds = hiddenProfileIds;
+    const nextHiddenIds = previousHiddenIds.filter((id) => !isSameLiveUserId(id, profileId));
+    setHiddenProfileIds(nextHiddenIds);
+    savePreference({ hiddenProfileIds: nextHiddenIds }, () => setHiddenProfileIds(previousHiddenIds));
+  }
+
+  function renderHiddenProfilesControl() {
+    const uniqueHiddenIds = hiddenProfileIds.filter((profileId, index, all) => (
+      all.findIndex((candidate) => isSameLiveUserId(candidate, profileId)) === index
+    ));
+
+    return (
+      <View style={styles.controlSet}>
+        <Text style={[styles.controlLabel, { color: colors.foreground }]}>Hidden profiles</Text>
+        {uniqueHiddenIds.length === 0 ? (
+          <View style={[styles.emptyBlockedCard, { backgroundColor: colors.secondary }]}>
+            <Eye size={17} color={colors.mutedForeground} />
+            <Text style={[styles.emptyBlockedText, { color: colors.mutedForeground }]}>No hidden profiles</Text>
+          </View>
+        ) : (
+          <View style={styles.blockedList}>
+            {uniqueHiddenIds.map((profileId) => {
+              const profile = resolveBlockedProfile(profileId);
+              const label = profile?.name ?? `Profile ${profileId}`;
+              return (
+                <View key={profileId} style={[styles.blockedRow, { backgroundColor: colors.secondary }]}>
+                  <View style={[styles.blockedAvatar, { backgroundColor: colors.primary + "16" }]}>
+                    <Eye size={16} color={colors.primary} />
+                  </View>
+                  <View style={styles.blockedTextBlock}>
+                    <Text style={[styles.blockedName, { color: colors.foreground }]}>{label}</Text>
+                    <Text style={[styles.blockedMeta, { color: colors.mutedForeground }]}>{profile?.location ?? "Hidden profile"}</Text>
+                  </View>
+                  <TouchableOpacity
+                    testID={`settings-detail-unhide-${profileId.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                    accessibilityLabel={`Unhide ${label}`}
+                    style={[styles.unblockButton, { backgroundColor: colors.card }]}
+                    activeOpacity={0.75}
+                    onPress={() => handleUnhideProfile(profileId)}
+                  >
+                    <Text style={[styles.unblockText, { color: colors.primary }]}>Unhide</Text>
+                  </TouchableOpacity>
+                </View>
+              );
+            })}
+          </View>
+        )}
+      </View>
+    );
+  }
+
   function renderBlockedProfilesControl() {
     const uniqueBlockedIds = blockedProfileIds.filter((profileId, index, all) => (
       all.findIndex((candidate) => isSameLiveUserId(candidate, profileId)) === index
@@ -474,6 +528,7 @@ export default function SettingsDetailScreen() {
       return (
         <View style={[styles.controlsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           {renderOptionSet("Full profile visibility", ["Everyone", "Premium Only", "Nobody"], visibility, setVisibility, (next) => ({ profileVisibility: visibilityToApi(next) }))}
+          {renderHiddenProfilesControl()}
           {renderBlockedProfilesControl()}
         </View>
       );
