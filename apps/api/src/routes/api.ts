@@ -1279,6 +1279,8 @@ function getRorkServiceCategories() {
 
 function toRorkEvent(event: ReturnType<typeof getDemoStore>["events"][number] & { isRsvp?: boolean; timeLabel?: string }) {
   const organizer = getDemoStore().profiles.find((profile) => profile.id === event.organizerId);
+  const seedEvent = initialEvents.find((item) => item.id === event.id);
+  const baseAttendeeCount = seedEvent?.attendees ?? event.attendees;
 
   return {
     id: event.id,
@@ -1291,7 +1293,7 @@ function toRorkEvent(event: ReturnType<typeof getDemoStore>["events"][number] & 
     location: `${event.city} community venue`,
     city: event.city,
     attendees: event.attendees,
-    maxAttendees: Math.max(event.attendees + 40, 120),
+    maxAttendees: Math.max(baseAttendeeCount + 40, 120),
     organizer: organizer?.name ?? "KurdLove",
     organizerAvatar: organizer?.avatar ?? "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face",
     category: event.category === "Culture" ? "Cultural" : event.category,
