@@ -352,7 +352,13 @@ export default function AdminDashboardScreen() {
               <CheckCircle2 size={18} color={colors.success} />
             </View>
             <View style={[styles.planDivider, { backgroundColor: colors.border }]} />
-            <View style={styles.planRow}>
+            <TouchableOpacity
+              testID="admin-dashboard-language-plan-nav"
+              accessibilityLabel="Open language settings"
+              style={styles.planRow}
+              activeOpacity={0.75}
+              onPress={() => router.push({ pathname: "/settings-detail", params: { section: "language" } } as never)}
+            >
               <View style={[styles.planIcon, { backgroundColor: colors.info + "18" }]}>
                 <Languages size={16} color={colors.info} />
               </View>
@@ -361,7 +367,7 @@ export default function AdminDashboardScreen() {
                 <Text style={[styles.planSubtitle, { color: colors.mutedForeground }]}>Dashboard copy and admin structure are ready to expand into more languages later.</Text>
               </View>
               <ChevronRight size={18} color={colors.mutedForeground} />
-            </View>
+            </TouchableOpacity>
           </View>
         </View>
 
