@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
-import { ArrowLeft, BadgeCheck, Check, MessageCircle, Search, UserPlus } from "lucide-react-native";
+import { ArrowLeft, BadgeCheck, Check, FileText, Heart, MessageCircle, Search, UserPlus } from "lucide-react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
@@ -11,18 +11,30 @@ import AppBottomNav from "@/components/AppBottomNav";
 import { firstParam } from "@/lib/routing/params";
 import { openChat } from "@/lib/routing/chat";
 import { fetchLiveSocialProfiles, followLiveProfile } from "@/lib/api/profiles";
+import { fetchLiveFeedPosts, type LiveFeedPost } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { fetchLocalFollowIds, saveLocalFollowState } from "@/lib/social/localFollows";
+import { mockPosts, type Post } from "@/mocks/posts";
 
-type SocialMode = "followers" | "following";
+type SocialMode = "followers" | "following" | "posts" | "matches";
+type RelationshipMode = "followers" | "following";
+
+function normalizeSocialMode(value?: string): SocialMode {
+  if (value === "following" || value === "posts" || value === "matches") {
+    return value;
+  }
+
+  return "followers";
+}
 
 export default function SocialListScreen() {
   const params = useLocalSearchParams<{ mode?: string | string[]; type?: string | string[]; userId?: string | string[] }>();
   const requestedMode = (firstParam(params.mode) ?? firstParam(params.type))?.toLowerCase();
   const requestedUserId = firstParam(params.userId);
-  const mode = (requestedMode === "following" ? "following" : "followers") as SocialMode;
+  const mode = normalizeSocialMode(requestedMode);
+  const relationshipMode: RelationshipMode = mode === "following" ? "following" : "followers";
   const { colors } = useTheme();
   const { currentUser, profiles } = useAppData();
   const { dataSourceMode } = useAppAccess();
@@ -38,9 +50,15 @@ export default function SocialListScreen() {
   );
   const liveOwnerProfileId = ownerProfile ? toLiveUserId(ownerProfile.id) : "";
   const socialProfilesQuery = useQuery({
-    queryKey: queryKeys.profiles.social(liveOwnerProfileId, mode),
-    queryFn: () => fetchLiveSocialProfiles(liveOwnerProfileId, mode),
-    enabled: dataSourceMode === "live" && Boolean(liveOwnerProfileId),
+    queryKey: queryKeys.profiles.social(liveOwnerProfileId, relationshipMode),
+    queryFn: () => fetchLiveSocialProfiles(liveOwnerProfileId, relationshipMode),
+    enabled: dataSourceMode === "live" && Boolean(liveOwnerProfileId) && (mode === "followers" || mode === "following"),
+    staleTime: 30_000,
+  });
+  const livePostsQuery = useQuery({
+    queryKey: [...queryKeys.feed.live, "owner", liveOwnerProfileId],
+    queryFn: () => fetchLiveFeedPosts(liveCurrentUserId),
+    enabled: dataSourceMode === "live" && mode === "posts" && Boolean(liveOwnerProfileId),
     staleTime: 30_000,
   });
   const liveFollowingQuery = useQuery({
@@ -57,20 +75,42 @@ export default function SocialListScreen() {
   });
   const fallbackProfiles = useMemo(
     () => ownerProfile
-      ? profiles.filter((profile) => !isSameLiveUserId(profile.id, ownerProfile.id)).slice(0, mode === "followers" ? 18 : 12)
+      ? profiles.filter((profile) => !isSameLiveUserId(profile.id, ownerProfile.id)).slice(0, relationshipMode === "followers" ? 18 : 12)
       : [],
-    [mode, ownerProfile, profiles]
+    [ownerProfile, profiles, relationshipMode]
   );
   const localFollowingProfiles = useMemo(
     () => profiles.filter((profile) => followingIds.has(toLiveUserId(profile.id))),
     [followingIds, profiles],
   );
-  const visibleProfiles = dataSourceMode === "live"
-    ? socialProfilesQuery.data ?? []
-    : mode === "following"
-      ? localFollowingProfiles
-      : fallbackProfiles;
-  const title = mode === "followers" ? "Followers" : "Following";
+  const matchProfiles = useMemo(
+    () => ownerProfile
+      ? profiles
+        .filter((profile) => !isSameLiveUserId(profile.id, ownerProfile.id))
+        .sort((left, right) => right.compatibility - left.compatibility)
+        .slice(0, 20)
+      : [],
+    [ownerProfile, profiles],
+  );
+  const liveOwnerPosts = useMemo(
+    () => (livePostsQuery.data ?? []).filter((post) => isSameLiveUserId(post.authorId, liveOwnerProfileId)),
+    [liveOwnerProfileId, livePostsQuery.data],
+  );
+  const localOwnerPosts = useMemo(
+    () => ownerProfile
+      ? mockPosts.filter((post) => isSameLiveUserId(post.userId, ownerProfile.id))
+      : [],
+    [ownerProfile],
+  );
+  const visibleProfiles = mode === "matches"
+    ? matchProfiles
+    : dataSourceMode === "live"
+      ? socialProfilesQuery.data ?? []
+      : mode === "following"
+        ? localFollowingProfiles
+        : fallbackProfiles;
+  const visiblePosts = dataSourceMode === "live" ? liveOwnerPosts : localOwnerPosts;
+  const title = mode === "posts" ? "Posts" : mode === "matches" ? "Matches" : mode === "followers" ? "Followers" : "Following";
   const ownerName = ownerProfile?.name ?? "Profile";
 
   useEffect(() => {
@@ -181,29 +221,51 @@ export default function SocialListScreen() {
           </View>
         ) : null}
 
-        {dataSourceMode === "live" && socialProfilesQuery.isLoading ? (
+        {mode !== "posts" && dataSourceMode === "live" && socialProfilesQuery.isLoading ? (
           <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Loading {title.toLowerCase()}...</Text>
           </View>
         ) : null}
 
-        {dataSourceMode === "live" && socialProfilesQuery.isError ? (
+        {mode === "posts" && dataSourceMode === "live" && livePostsQuery.isLoading ? (
+          <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Loading posts...</Text>
+          </View>
+        ) : null}
+
+        {mode !== "posts" && dataSourceMode === "live" && socialProfilesQuery.isError ? (
           <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Could not load {title.toLowerCase()}</Text>
             <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>Check the connection and try again.</Text>
           </View>
         ) : null}
 
-        {!socialProfilesQuery.isLoading && visibleProfiles.length === 0 ? (
+        {mode === "posts" && dataSourceMode === "live" && livePostsQuery.isError ? (
+          <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Could not load posts</Text>
+            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>Check the connection and try again.</Text>
+          </View>
+        ) : null}
+
+        {mode === "posts" && !livePostsQuery.isLoading && visiblePosts.length === 0 ? (
+          <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No posts yet</Text>
+            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>Posts from this profile will show here.</Text>
+          </View>
+        ) : null}
+
+        {mode !== "posts" && !socialProfilesQuery.isLoading && visibleProfiles.length === 0 ? (
           <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No {title.toLowerCase()} yet</Text>
             <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-              {mode === "followers" ? "People who follow this profile will show here." : "Profiles followed from this account will show here."}
+              {mode === "matches" ? "Compatible profiles will show here." : mode === "followers" ? "People who follow this profile will show here." : "Profiles followed from this account will show here."}
             </Text>
           </View>
         ) : null}
 
-        {visibleProfiles.map((profile) => (
+        {mode === "posts" ? visiblePosts.map((post) => (
+          <PostRow key={post.id} post={post} colors={colors} />
+        )) : visibleProfiles.map((profile) => (
           <TouchableOpacity key={profile.id} testID={`social-row-${profile.id}`} style={[styles.row, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.78} onPress={() => router.push({ pathname: "/user-profile", params: { userId: profile.id, source: mode } })}>
             <Image source={{ uri: profile.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
             <View style={styles.profileText}>
@@ -226,7 +288,7 @@ export default function SocialListScreen() {
               >
                 {isProfileFollowing(profile.id) ? <Check size={15} color={colors.primaryButtonText} /> : <UserPlus size={15} color={colors.primaryButtonText} />}
               </TouchableOpacity>
-            ) : (
+            ) : mode === "following" ? (
               <View style={styles.followingActions}>
                 <TouchableOpacity
                   testID={`social-unfollow-${profile.id}`}
@@ -244,6 +306,16 @@ export default function SocialListScreen() {
                   <MessageCircle size={15} color={colors.primary} />
                 </TouchableOpacity>
               </View>
+            ) : (
+              <View style={styles.followingActions}>
+                <View style={[styles.matchPill, { backgroundColor: colors.accent + "18" }]}>
+                  <Heart size={13} color={colors.accent} />
+                  <Text style={[styles.matchPillText, { color: colors.accent }]}>{profile.compatibility}%</Text>
+                </View>
+                <TouchableOpacity testID={`social-message-${profile.id}`} accessibilityLabel={`Message ${profile.name}`} style={[styles.followButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={(event) => { event.stopPropagation(); openChat({ userId: profile.id, userName: profile.name }); }}>
+                  <MessageCircle size={15} color={colors.primary} />
+                </TouchableOpacity>
+              </View>
             )}
           </TouchableOpacity>
         ))}
@@ -251,6 +323,46 @@ export default function SocialListScreen() {
 
       <AppBottomNav active="profile" />
     </View>
+  );
+}
+
+function PostRow({ post, colors }: { post: Post | LiveFeedPost; colors: ReturnType<typeof useTheme>["colors"] }) {
+  const isLivePost = "caption" in post;
+  const postId = post.id;
+  const body = isLivePost ? post.caption : post.content;
+  const media = isLivePost ? post.mediaUrl : post.media;
+  const likes = post.likes;
+  const comments = post.comments;
+  const meta = isLivePost
+    ? new Date(post.createdAt).toLocaleDateString()
+    : post.timeAgo;
+
+  return (
+    <TouchableOpacity
+      testID={`social-post-${postId}`}
+      style={[styles.postRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
+      activeOpacity={0.78}
+      onPress={() => router.push({ pathname: "/post-detail", params: { postId } })}
+    >
+      {media ? (
+        <Image source={{ uri: media }} style={[styles.postThumb, { backgroundColor: colors.secondary }]} contentFit="cover" />
+      ) : (
+        <View style={[styles.postThumb, styles.postThumbFallback, { backgroundColor: colors.secondary }]}>
+          <FileText size={21} color={colors.primary} />
+        </View>
+      )}
+      <View style={styles.postTextBlock}>
+        <Text style={[styles.postText, { color: colors.foreground }]} numberOfLines={3}>{body}</Text>
+        <View style={styles.postMetaRow}>
+          <Text style={[styles.postMeta, { color: colors.mutedForeground }]}>{meta}</Text>
+          <View style={styles.postMetric}>
+            <Heart size={12} color={colors.accent} />
+            <Text style={[styles.postMeta, { color: colors.mutedForeground }]}>{likes}</Text>
+          </View>
+          <Text style={[styles.postMeta, { color: colors.mutedForeground }]}>{comments} comments</Text>
+        </View>
+      </View>
+    </TouchableOpacity>
   );
 }
 
@@ -272,12 +384,22 @@ const styles = StyleSheet.create({
   missingButton: { alignSelf: "flex-start", borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9, marginTop: 4 },
   missingButtonText: { fontSize: 12, fontWeight: "900" as const },
   row: { borderWidth: 1, borderRadius: 18, padding: 11, flexDirection: "row", alignItems: "center", gap: 11 },
+  postRow: { borderWidth: 1, borderRadius: 18, padding: 11, flexDirection: "row", alignItems: "center", gap: 11 },
+  postThumb: { width: 64, height: 64, borderRadius: 14 },
+  postThumbFallback: { alignItems: "center", justifyContent: "center" },
+  postTextBlock: { flex: 1, minWidth: 0, gap: 7 },
+  postText: { fontSize: 13, lineHeight: 18, fontWeight: "700" as const },
+  postMetaRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  postMetric: { flexDirection: "row", alignItems: "center", gap: 3 },
+  postMeta: { fontSize: 11, fontWeight: "700" as const },
   avatar: { width: 50, height: 50, borderRadius: 25 },
   profileText: { flex: 1, minWidth: 0 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 5 },
   name: { fontSize: 15, fontWeight: "800" as const, flexShrink: 1 },
   meta: { fontSize: 12, marginTop: 3 },
   followingActions: { flexDirection: "row", alignItems: "center", gap: 7 },
+  matchPill: { minHeight: 34, borderRadius: 17, paddingHorizontal: 10, flexDirection: "row", alignItems: "center", gap: 4 },
+  matchPillText: { fontSize: 12, fontWeight: "900" as const },
   followButton: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   unfollowButton: { minHeight: 34, borderRadius: 17, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 11, alignItems: "center", justifyContent: "center" },
   unfollowText: { fontSize: 12, fontWeight: "900" as const },

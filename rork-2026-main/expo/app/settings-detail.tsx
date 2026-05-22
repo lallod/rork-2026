@@ -99,6 +99,15 @@ const detailContent: Record<string, DetailConfig> = {
       { title: "Read receipts", body: "Control whether chat partners can see when you have read their messages." },
     ],
   },
+  admin: {
+    title: "Admin Access",
+    subtitle: "Review moderation, events, users, and backend readiness.",
+    icon: Shield,
+    sections: [
+      { title: "Dashboard", body: "Admin tools are separated from normal profile settings and require super-admin access in production.", actionLabel: "Open Admin Dashboard" },
+      { title: "Review areas", body: "Admins can review service/event readiness, moderation reports, user roles, verification requests, and account deletion requests." },
+    ],
+  },
   help: {
     title: "Help Center",
     subtitle: "Find guidance for account, dating, safety, and services.",
@@ -147,6 +156,9 @@ const detailContent: Record<string, DetailConfig> = {
 };
 
 const sectionAliases: Record<string, string> = {
+  visibility: "safety",
+  "profile-visibility": "safety",
+  "full-profile-visibility": "safety",
   "privacy-safety": "safety",
   "privacy-and-safety": "safety",
   "dating-preferences": "dating",
