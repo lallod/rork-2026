@@ -83,7 +83,7 @@ export default function PostDetailScreen() {
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const stableMockId = postId?.replace(/-page-\d+$/, "");
   const mockPost = stableMockId ? mockPosts.find((item) => item.id === stableMockId) : undefined;
-  const shouldPreferMockPost = source === "profile-liked" || Boolean(postId?.match(/-page-\d+$/));
+  const shouldPreferMockPost = source === "profile-liked" || source === "search-fallback" || Boolean(postId?.match(/-page-\d+$/));
   const localDraftPostsQuery = useQuery<Post[]>({
     queryKey: queryKeys.feed.localDrafts,
     queryFn: fetchLocalFeedPosts,

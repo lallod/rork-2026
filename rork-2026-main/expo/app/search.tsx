@@ -135,7 +135,7 @@ function livePostToResult(post: LiveFeedPost): ResultItem {
   };
 }
 
-function postToResult(post: Post): ResultItem {
+function postToResult(post: Post, options?: { source?: string }): ResultItem {
   const tags = getPostHashtags(post);
   return {
     id: `post-${post.id}`,
@@ -143,7 +143,7 @@ function postToResult(post: Post): ResultItem {
     title: post.userName,
     subtitle: `${tags.map((tag) => `#${tag}`).join(" ")} - ${post.content.slice(0, 86)}${post.content.length > 86 ? "..." : ""}`,
     image: post.userAvatar,
-    route: () => router.push({ pathname: "/post-detail", params: { postId: post.id } }),
+    route: () => router.push({ pathname: "/post-detail", params: { postId: post.id, source: options?.source } }),
   };
 }
 
@@ -302,8 +302,8 @@ export default function SearchScreen() {
     const fallbackPostSource = [...(localDraftPostsQuery.data ?? []), ...mockPosts];
     const postSource = usingLiveData ? [] : fallbackPostSource;
 
-    const mockPostResults = postSource.map(postToResult);
-    const fallbackPostResults = fallbackPostSource.map(postToResult);
+    const mockPostResults = postSource.map((post) => postToResult(post));
+    const fallbackPostResults = fallbackPostSource.map((post) => postToResult(post, { source: "search-fallback" }));
     const livePostResults = liveFeed.map(livePostToResult);
     const postResults = usingLiveData ? livePostResults : mockPostResults;
 
