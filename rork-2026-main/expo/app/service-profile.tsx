@@ -135,10 +135,29 @@ export default function ServiceProfileScreen() {
     && provider
     && (liveProvider?.id === provider.id || providerFromSource?.id === provider.id)
   );
-  const relatedProviders = useMemo(
-    () => provider ? providerSource.filter((item) => item.id !== provider.id && (item.businessName === provider.businessName || item.category === provider.category)).slice(0, 3) : [],
+  const sameProviderListings = useMemo(
+    () => {
+      if (!provider) return [];
+      const providerBusinessName = provider.businessName.trim().toLowerCase();
+      return providerSource.filter((item) => {
+        if (item.id === provider.id) return false;
+        const sameOwner = Boolean(provider.ownerId && item.ownerId && isSameLiveUserId(item.ownerId, provider.ownerId));
+        const sameBusiness = item.businessName.trim().toLowerCase() === providerBusinessName;
+        return sameOwner || sameBusiness;
+      }).slice(0, 3);
+    },
     [provider, providerSource]
   );
+  const similarProviders = useMemo(
+    () => {
+      if (!provider) return [];
+      const sameProviderIds = new Set(sameProviderListings.map((item) => item.id));
+      return providerSource.filter((item) => item.id !== provider.id && item.category === provider.category && !sameProviderIds.has(item.id)).slice(0, 3);
+    },
+    [provider, providerSource, sameProviderListings]
+  );
+  const relatedProviders = sameProviderListings.length > 0 ? sameProviderListings : similarProviders;
+  const relatedProvidersTitle = sameProviderListings.length > 0 ? "More services from this provider" : "Similar providers";
   const [feedbackText, setFeedbackText] = useState("");
   const [feedbackRating, setFeedbackRating] = useState(5);
   const [localFeedback, setLocalFeedback] = useState<{ id: string; author: string; rating: number; body: string; date: string }[]>([]);
@@ -423,7 +442,7 @@ export default function ServiceProfileScreen() {
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <View style={styles.cardHeader}>
               <Store size={17} color={colors.accent} />
-              <Text style={[styles.cardTitle, { color: colors.foreground }]}>More from similar providers</Text>
+              <Text style={[styles.cardTitle, { color: colors.foreground }]}>{relatedProvidersTitle}</Text>
             </View>
             {relatedProviders.map((item) => (
               <TouchableOpacity
