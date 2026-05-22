@@ -265,7 +265,8 @@ export default function ServiceProfileScreen() {
     router.push({ pathname: "/service-map", params: { providerId: provider.id } });
   };
   const openTagSearch = (tag: string) => {
-    router.push({ pathname: "/discover", params: { query: tag } });
+    const query = tag.startsWith("#") ? tag : `#${tag}`;
+    router.push(`/discover?query=${encodeURIComponent(query)}`);
   };
   const submitFeedback = async () => {
     if (!provider) return;
