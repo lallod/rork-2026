@@ -48,6 +48,7 @@ async function main() {
   let createdEventId: string | undefined;
   let rsvpEventId: string | undefined;
   let authUserId: string | undefined;
+  let registeredUserId: string | undefined;
   let previousFollow: boolean | undefined;
   let previousConnection: boolean | undefined;
   let previousEventRsvp: boolean | undefined;
@@ -72,6 +73,24 @@ async function main() {
       },
     });
     assert(authMe.user.id === login.user.id, "Authenticated user does not match login user");
+
+    const registration = await requestJson<{ token: string; user: { id: string } }>("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify({
+        email: `smoke-register-${Date.now()}@kurdlove.test`,
+        password: "password123",
+        displayName: "Smoke Register",
+        gender: "female"
+      }),
+    });
+    registeredUserId = registration.user.id;
+    const registeredCurrentUser = await requestJson<{ user: { id: string; interests: string[] } }>("/api/current-user", {
+      headers: {
+        Authorization: `Bearer ${registration.token}`,
+      },
+    });
+    assert(registeredCurrentUser.user.id === registeredUserId || registeredCurrentUser.user.id === "me", "Registered current user does not match session");
+    assert(registeredCurrentUser.user.interests.length >= 3, "Registered user should start with enough profile interests to save onboarding");
 
     const authHeaders = {
       Authorization: `Bearer ${login.token}`,
@@ -423,7 +442,7 @@ async function main() {
       sharedEventMessageId,
     }, null, 2));
   } finally {
-    await cleanupSmokeArtifacts({ postId, feedPostId, messageId, sharedEventMessageId, serviceId, authOwnedServiceId, questionId, createdEventId, rsvpEventId, authUserId, previousFollow, previousConnection, previousEventRsvp, previousMembership, previousSettingsCity });
+    await cleanupSmokeArtifacts({ postId, feedPostId, messageId, sharedEventMessageId, serviceId, authOwnedServiceId, questionId, createdEventId, rsvpEventId, authUserId, registeredUserId, previousFollow, previousConnection, previousEventRsvp, previousMembership, previousSettingsCity });
   }
 }
 
@@ -438,6 +457,7 @@ async function cleanupSmokeArtifacts({
   createdEventId,
   rsvpEventId,
   authUserId,
+  registeredUserId,
   previousFollow,
   previousConnection,
   previousEventRsvp,
@@ -454,6 +474,7 @@ async function cleanupSmokeArtifacts({
   createdEventId?: string;
   rsvpEventId?: string;
   authUserId?: string;
+  registeredUserId?: string;
   previousFollow?: boolean;
   previousConnection?: boolean;
   previousEventRsvp?: boolean;
@@ -576,6 +597,24 @@ async function cleanupSmokeArtifacts({
         ].filter((item): item is NonNullable<typeof item> => Boolean(item))
       }
     });
+    if (registeredUserId) {
+      await db.report.deleteMany({ where: { reporterId: registeredUserId } });
+      await db.notification.deleteMany({ where: { userId: registeredUserId } });
+      await db.savedItem.deleteMany({ where: { userId: registeredUserId } });
+      await db.membership.deleteMany({ where: { userId: registeredUserId } });
+      await db.userSettings.deleteMany({ where: { userId: registeredUserId } });
+      await db.serviceReview.deleteMany({ where: { authorId: registeredUserId } });
+      await db.service.deleteMany({ where: { ownerId: registeredUserId } });
+      await db.eventAttendee.deleteMany({ where: { userId: registeredUserId } });
+      await db.event.deleteMany({ where: { organizerId: registeredUserId } });
+      await db.answer.deleteMany({ where: { authorId: registeredUserId } });
+      await db.question.deleteMany({ where: { authorId: registeredUserId } });
+      await db.postLike.deleteMany({ where: { userId: registeredUserId } });
+      await db.postComment.deleteMany({ where: { authorId: registeredUserId } });
+      await db.post.deleteMany({ where: { authorId: registeredUserId } });
+      await db.profile.deleteMany({ where: { userId: registeredUserId } });
+      await db.user.deleteMany({ where: { id: registeredUserId } });
+    }
     if (authUserId && previousMembership !== undefined) {
       if (previousMembership) {
         await db.membership.upsert({
@@ -629,6 +668,8 @@ async function cleanupSmokeArtifacts({
     };
 
     store.feedPosts = store.feedPosts.filter((post) => post.id !== postId && !isTestText(post.caption));
+    store.profiles = store.profiles.filter((profile) => profile.id !== registeredUserId);
+    store.userPreferences = store.userPreferences.filter((preferences) => preferences.userId !== registeredUserId);
     store.services = store.services.filter((service) => service.id !== serviceId && service.id !== authOwnedServiceId && !isTestText(service.name) && !isTestText(service.description));
     store.answers = store.answers.filter((answer) => answer.questionId !== questionId && !isTestText(answer.body));
     store.questions = store.questions.filter((question) => question.id !== questionId && !isTestText(question.title) && !isTestText(question.body));

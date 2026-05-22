@@ -366,10 +366,26 @@ function nextSharedRole(role?: string | null) {
 }
 
 const VALID_PROFILE_GENDERS = new Set(["male", "female", "non-binary"]);
+const DEFAULT_PROFILE_INTERESTS = ["Community", "Culture", "Music"];
 
 function normalizeProfileGender(value: unknown) {
   const normalized = String(value ?? "").trim().toLowerCase();
   return VALID_PROFILE_GENDERS.has(normalized) ? normalized as "male" | "female" | "non-binary" : null;
+}
+
+function ensureProfileInterests(interests?: string[] | null) {
+  const cleanInterests = (interests ?? [])
+    .map((item) => item.trim())
+    .filter((item, index, all) => item.length > 0 && all.indexOf(item) === index);
+
+  for (const fallbackInterest of DEFAULT_PROFILE_INTERESTS) {
+    if (cleanInterests.length >= 3) break;
+    if (!cleanInterests.includes(fallbackInterest)) {
+      cleanInterests.push(fallbackInterest);
+    }
+  }
+
+  return cleanInterests;
 }
 
 function dbUserToSharedProfile(user: {
@@ -413,7 +429,7 @@ function dbUserToSharedProfile(user: {
     age: user.profile?.age ?? undefined,
     aboutMe: user.profile?.aboutMe ?? undefined,
     hometown: user.profile?.hometown ?? undefined,
-    interests: user.profile?.interests?.length ? user.profile.interests : ["Community", "Culture"],
+    interests: ensureProfileInterests(user.profile?.interests),
     role: normalizeRole(user.role),
     avatar: user.profile?.avatarUrl ?? "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80",
     photos: user.profile?.photos ?? [],
@@ -1330,7 +1346,7 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
               gender,
               occupation: "",
               education: "",
-              interests: ["Community", "Culture"],
+              interests: DEFAULT_PROFILE_INTERESTS,
               photos: [],
               isVerified: false
             }
@@ -1388,7 +1404,7 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
       origin: "Diaspora",
       languages: ["english"],
       bio: "",
-      interests: ["Community", "Culture"],
+      interests: DEFAULT_PROFILE_INTERESTS,
       role: "member",
       avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face",
       verified: false,
@@ -1589,7 +1605,7 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
                   gender: gender ?? "female",
                   occupation: typeof req.body?.occupation === "string" ? req.body.occupation : "",
                   education: typeof req.body?.education === "string" ? req.body.education : "",
-                  interests: interests ?? ["Community", "Culture"],
+                  interests: ensureProfileInterests(interests),
                   photos: photos ?? (avatarUrl ? [avatarUrl] : [])
                 },
                 update: {
@@ -1604,7 +1620,7 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
                   gender: gender ?? undefined,
                   occupation: typeof req.body?.occupation === "string" ? req.body.occupation : undefined,
                   education: typeof req.body?.education === "string" ? req.body.education : undefined,
-                  interests,
+                  interests: interests ? ensureProfileInterests(interests) : undefined,
                   photos
                 }
               }
