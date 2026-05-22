@@ -5087,7 +5087,7 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
     createNotification({
       type: "service",
       entityType: "service",
-      entityId: req.params.id,
+      entityId: reviewedService.id,
       title: "New service review",
       body: `${createdReview.body.slice(0, 72)}${createdReview.body.length > 72 ? "..." : ""}`,
       userId: reviewedService.ownerId
@@ -5099,8 +5099,11 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
 
 apiRouter.get("/services/:id", async (req: Request, res: Response) => {
   const dbService = await withDatabase(async (db) => {
-    const service = await db.service.findUnique({
-      where: { id: req.params.id },
+    const legacyProviderName = legacyRorkServiceProviderNamesById.get(req.params.id);
+    const service = await db.service.findFirst({
+      where: legacyProviderName
+        ? { OR: [{ id: req.params.id }, { name: legacyProviderName }] }
+        : { id: req.params.id },
       include: { reviews: { where: { status: "PUBLISHED" }, select: { rating: true, status: true } } }
     });
     return service ? dbServiceToShared(service) : null;
@@ -5110,7 +5113,7 @@ apiRouter.get("/services/:id", async (req: Request, res: Response) => {
     return res.json({ data: dbService });
   }
 
-  const service = getDemoStore().services.find((item) => item.id === req.params.id);
+  const service = findDemoServiceByIdOrLegacyProviderId(req.params.id);
   if (!service) {
     return res.status(404).json({ message: "Service not found" });
   }
@@ -5523,9 +5526,25 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
   const db = getPrisma();
   if (db) {
     try {
+      let savedEntityId = entityId;
+      let serviceTargetExists = 0;
+      if (dbType === "SERVICE") {
+        const legacyProviderName = legacyRorkServiceProviderNamesById.get(entityId);
+        const serviceTarget = await db.service.findFirst({
+          where: legacyProviderName
+            ? { OR: [{ id: entityId }, { name: legacyProviderName }] }
+            : { id: entityId },
+          select: { id: true }
+        });
+        if (serviceTarget) {
+          savedEntityId = serviceTarget.id;
+          serviceTargetExists = 1;
+        }
+      }
+
       const [user, existingItems] = await Promise.all([
         db.user.findUnique({ where: { id: userId }, select: { id: true } }),
-        db.savedItem.findMany({ where: { userId, entityType: dbType, entityId }, orderBy: { createdAt: "desc" } })
+        db.savedItem.findMany({ where: { userId, entityType: dbType, entityId: savedEntityId }, orderBy: { createdAt: "desc" } })
       ]);
 
       if (!user) {
@@ -5548,7 +5567,7 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
         : dbType === "QUESTION"
           ? await db.question.count({ where: { id: entityId } })
           : dbType === "SERVICE"
-            ? await db.service.count({ where: { id: entityId } })
+            ? serviceTargetExists
             : dbType === "EVENT"
               ? await db.event.count({ where: { id: entityId } })
               : await db.user.count({ where: { id: normalizeParticipantId(entityId) } });
@@ -5558,7 +5577,7 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
       }
 
       const created = await db.savedItem.create({
-        data: { userId, entityType: dbType, entityId }
+        data: { userId, entityType: dbType, entityId: savedEntityId }
       });
 
       return res.status(201).json({ data: dbSavedItemToShared(created) });
