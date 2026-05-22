@@ -724,11 +724,39 @@ function toDbNotificationType(type: string): DbNotificationType {
   return "POST";
 }
 
+const legacyRorkServiceProviderNamesById = new Map([
+  ["p1", "Narin Glow Studio"],
+  ["p2", "Azad Barber Lounge"],
+  ["p3", "Lana Hair & Lashes"],
+  ["p4", "Rezan Photo Stories"],
+  ["p5", "Nordic Date Ideas"],
+  ["p6", "Zagros Coaching"],
+  ["p7", "Sora Nail Atelier"],
+  ["p8", "Roya Brow Bar"],
+  ["p9", "Mira Lash Room"],
+  ["p10", "Calm Hands Massage"],
+  ["p11", "Avin Wedding Studio"],
+  ["p12", "Roj Event Collective"],
+  ["p13", "Dilan Makeup House"],
+  ["p14", "Ava Aesthetic Clinic"]
+]);
+
+function findDemoServiceByIdOrLegacyProviderId(serviceId: string) {
+  const store = getDemoStore();
+  const directService = store.services.find((item) => item.id === serviceId);
+  if (directService) return directService;
+
+  const legacyProviderName = legacyRorkServiceProviderNamesById.get(serviceId);
+  if (!legacyProviderName) return undefined;
+
+  return store.services.find((item) => item.name === legacyProviderName);
+}
+
 function demoEntityExists(entityType: string, entityId: string) {
   const store = getDemoStore();
   if (entityType === "post") return store.feedPosts.some((item) => item.id === entityId);
   if (entityType === "question") return store.questions.some((item) => item.id === entityId);
-  if (entityType === "service") return store.services.some((item) => item.id === entityId);
+  if (entityType === "service") return Boolean(findDemoServiceByIdOrLegacyProviderId(entityId));
   if (entityType === "event") return store.events.some((item) => item.id === entityId);
   if (entityType === "person" || entityType === "profile") return Boolean(findDemoProfileById(entityId));
   return false;
@@ -4774,8 +4802,11 @@ apiRouter.get("/services/providers", async (_req: Request, res: Response) => {
 
 apiRouter.get("/services/providers/:id", async (req: Request, res: Response) => {
   const dbProvider = await withDatabase(async (db) => {
-    const service = await db.service.findUnique({
-      where: { id: req.params.id },
+    const legacyProviderName = legacyRorkServiceProviderNamesById.get(req.params.id);
+    const service = await db.service.findFirst({
+      where: legacyProviderName
+        ? { OR: [{ id: req.params.id }, { name: legacyProviderName }] }
+        : { id: req.params.id },
       include: { reviews: { where: { status: "PUBLISHED" }, select: { rating: true, status: true } } }
     });
     return service ? toRorkServiceProvider(dbServiceToShared(service)) : null;
@@ -4785,7 +4816,7 @@ apiRouter.get("/services/providers/:id", async (req: Request, res: Response) => 
     return res.json({ provider: dbProvider });
   }
 
-  const service = getDemoStore().services.find((item) => item.id === req.params.id);
+  const service = findDemoServiceByIdOrLegacyProviderId(req.params.id);
   if (!service) {
     return res.status(404).json({ message: "Service provider not found" });
   }
@@ -4925,8 +4956,13 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
 
 apiRouter.get("/services/providers/:id/reviews", (req: Request, res: Response) => {
   void withDatabase(async (db) => {
+    const legacyProviderName = legacyRorkServiceProviderNamesById.get(req.params.id);
+    const service = legacyProviderName
+      ? await db.service.findFirst({ where: { name: legacyProviderName }, select: { id: true } })
+      : null;
+    const serviceId = service?.id ?? req.params.id;
     const reviews = await db.serviceReview.findMany({
-      where: { serviceId: req.params.id, status: "PUBLISHED" },
+      where: { serviceId, status: "PUBLISHED" },
       include: { author: { include: { profile: true, settings: true } } },
       orderBy: { createdAt: "desc" }
     });
@@ -4936,8 +4972,9 @@ apiRouter.get("/services/providers/:id/reviews", (req: Request, res: Response) =
       return res.json({ reviews: dbReviews });
     }
 
+    const demoService = findDemoServiceByIdOrLegacyProviderId(req.params.id);
     const reviews = getDemoStore().serviceReviews
-      .filter((item) => item.serviceId === req.params.id && item.status === "published")
+      .filter((item) => item.serviceId === (demoService?.id ?? req.params.id) && item.status === "published")
       .map(enrichServiceReview);
 
     return res.json({ reviews });
@@ -4966,8 +5003,14 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
   const db = getPrisma();
   if (db) {
     try {
+      const legacyProviderName = legacyRorkServiceProviderNamesById.get(req.params.id);
       const [service, author] = await Promise.all([
-        db.service.findUnique({ where: { id: req.params.id }, select: { id: true, ownerId: true } }),
+        db.service.findFirst({
+          where: legacyProviderName
+            ? { OR: [{ id: req.params.id }, { name: legacyProviderName }] }
+            : { id: req.params.id },
+          select: { id: true, ownerId: true }
+        }),
         db.user.findUnique({ where: { id: authorId }, select: { id: true } })
       ]);
 
@@ -4981,7 +5024,7 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
 
       const review = await db.serviceReview.create({
         data: {
-          serviceId: req.params.id,
+          serviceId: service.id,
           authorId,
           rating: Number.isFinite(rating) ? Math.min(Math.max(Math.round(rating), 1), 5) : 5,
           body,
@@ -5012,14 +5055,16 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
   }
 
   const createdReview = mutateDemoStore((store) => {
-    const service = store.services.find((existing) => existing.id === req.params.id);
+    const legacyProviderName = legacyRorkServiceProviderNamesById.get(req.params.id);
+    const service = store.services.find((existing) => existing.id === req.params.id)
+      ?? (legacyProviderName ? store.services.find((existing) => existing.name === legacyProviderName) : undefined);
     if (!service) {
       return null;
     }
 
     const item = {
       id: `sr-new-${Date.now()}`,
-      serviceId: req.params.id,
+      serviceId: service.id,
       authorId,
       rating: Number.isFinite(rating) ? Math.min(Math.max(Math.round(rating), 1), 5) : 5,
       body,
@@ -5037,7 +5082,7 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
     return res.status(404).json({ message: "Service provider not found" });
   }
 
-  const reviewedService = getDemoStore().services.find((service) => service.id === req.params.id);
+  const reviewedService = getDemoStore().services.find((service) => service.id === createdReview.serviceId);
   if (reviewedService?.ownerId && reviewedService.ownerId !== createdReview.authorId) {
     createNotification({
       type: "service",
@@ -5712,17 +5757,34 @@ apiRouter.post("/reports", async (req: Request, res: Response) => {
       }
 
       const normalizedEntityId = entityType === "profile" ? normalizeParticipantId(entityId) : entityId;
-      const targetExists = entityType === "post"
-        ? await db.post.count({ where: { id: normalizedEntityId } })
-        : entityType === "question"
-          ? await db.question.count({ where: { id: normalizedEntityId } })
-          : entityType === "service"
-            ? await db.service.count({ where: { id: normalizedEntityId } })
+      let reportEntityId = normalizedEntityId;
+      let targetExists = 0;
+
+      if (entityType === "service") {
+        const legacyProviderName = legacyRorkServiceProviderNamesById.get(entityId);
+        const serviceTarget = await db.service.findFirst({
+          where: legacyProviderName
+            ? { OR: [{ id: normalizedEntityId }, { name: legacyProviderName }] }
+            : { id: normalizedEntityId },
+          select: { id: true }
+        });
+        if (serviceTarget) {
+          reportEntityId = serviceTarget.id;
+          targetExists = 1;
+        }
+      } else {
+        targetExists = entityType === "post"
+          ? await db.post.count({ where: { id: normalizedEntityId } })
+          : entityType === "question"
+            ? await db.question.count({ where: { id: normalizedEntityId } })
             : entityType === "event"
               ? await db.event.count({ where: { id: normalizedEntityId } })
               : await db.user.count({ where: { id: normalizedEntityId } });
+      }
 
-      if (!targetExists) {
+      const targetExistsInFallbackStore = !targetExists && demoReportTargetExists(entityType, entityId);
+
+      if (!targetExists && !targetExistsInFallbackStore) {
         return res.status(404).json({ message: "Report target not found" });
       }
 
@@ -5730,7 +5792,7 @@ apiRouter.post("/reports", async (req: Request, res: Response) => {
         data: {
           reporterId: requestReporterId,
           entityType,
-          entityId: normalizedEntityId,
+          entityId: reportEntityId,
           reason,
           status: "open"
         }
