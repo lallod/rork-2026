@@ -1059,8 +1059,8 @@ const rorkProfileDatingIntents: Record<string, "serious" | "casual" | "friendshi
   u5: "casual"
 };
 
-function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][number], index = 0) {
-  const isSelf = profile.id === "u1";
+function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][number], index = 0, selfId = "u1") {
+  const isSelf = profile.id === selfId;
   const demographics = rorkProfileDemographics[profile.id];
   const profileExtra = profile as typeof profile & { age?: number; hometown?: string; aboutMe?: string };
   const gender = normalizeProfileGender((profile as { gender?: unknown }).gender) ?? demographics?.gender ?? (index % 2 === 0 ? "female" : "male");
@@ -1350,10 +1350,44 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
     }
   }
 
+  const demoUserId = `u-demo-${Date.now()}`;
+  mutateDemoStore((store) => {
+    store.profiles.unshift({
+      id: demoUserId,
+      name: displayName,
+      city: "Oslo",
+      country: "Norway",
+      origin: "Diaspora",
+      languages: ["english"],
+      bio: "",
+      interests: ["Community", "Culture"],
+      role: "member",
+      avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face",
+      verified: false,
+      profileVisibility: "everyone",
+      gender,
+      photos: []
+    } as ReturnType<typeof getDemoStore>["profiles"][number]);
+    store.userPreferences.unshift({
+      userId: demoUserId,
+      language: "English",
+      city: "Oslo, Norway",
+      profileVisibility: "everyone",
+      ageRange: "24-34",
+      distance: "50 km",
+      genderPreference: "Everyone",
+      intent: "Any",
+      notifications: defaultUserNotifications,
+      hiddenProfileIds: [],
+      blockedProfileIds: [],
+      updatedAt: nowIso()
+    });
+  });
+
   return res.status(201).json({
-    token: "demo-jwt-token",
+    token: createToken({ userId: demoUserId, email, role: "MEMBER" }),
     user: {
-      id: "u-new",
+      id: demoUserId,
       email,
       displayName,
       onboardingComplete: false
@@ -1389,11 +1423,12 @@ apiRouter.post("/auth/login", async (req: Request, res: Response) => {
     }
   }
 
+  const demoEmail = email || getSeedEmail("u1");
   return res.json({
-    token: "demo-jwt-token",
+    token: createToken({ userId: "u1", email: demoEmail, role: "MEMBER" }),
     user: {
       id: "u1",
-      email: email || "demo@kurdlove.app",
+      email: demoEmail,
       displayName: "Roshna Amin",
       onboardingComplete: true
     }
@@ -1401,11 +1436,26 @@ apiRouter.post("/auth/login", async (req: Request, res: Response) => {
 });
 
 apiRouter.get("/auth/me", requireAuth, async (_req: Request, res: Response) => {
-  const authUser = res.locals.authUser as { userId: string };
+  const authUser = res.locals.authUser as AuthUser;
   const user = await withDatabase((db) => db.user.findUnique({
     where: { id: authUser.userId },
     include: { profile: true, settings: true }
   }));
+
+  if (!user && !isDatabaseConfigured()) {
+    const profile = getDemoStore().profiles.find((item) => item.id === authUser.userId);
+    if (profile) {
+      return res.json({
+        user: {
+          id: authUser.userId,
+          email: authUser.email,
+          displayName: profile.name,
+          onboardingComplete: Boolean(profile.bio && profile.city && profile.country),
+          profile
+        }
+      });
+    }
+  }
 
   if (!user) {
     return res.status(404).json({ message: "User not found" });
@@ -1434,7 +1484,12 @@ apiRouter.get("/current-user", async (req: Request, res: Response) => {
     }));
 
     if (user) {
-      return res.json({ user: toRorkProfile(dbUserToSharedProfile(user as Parameters<typeof dbUserToSharedProfile>[0]), 0) });
+      return res.json({ user: toRorkProfile(dbUserToSharedProfile(user as Parameters<typeof dbUserToSharedProfile>[0]), 0, authUser.userId) });
+    }
+
+    const demoProfile = getDemoStore().profiles.find((item) => item.id === authUser.userId);
+    if (demoProfile) {
+      return res.json({ user: toRorkProfile(demoProfile, 0, authUser.userId) });
     }
   }
 
@@ -1475,78 +1530,77 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
 
   if (authUser) {
     const db = getPrisma();
-    if (!db) {
-      return res.status(503).json({ message: "Database is not configured for authenticated profile updates" });
-    }
-
-    try {
-      const location = typeof req.body?.location === "string"
-        ? req.body.location.split(",").map((part: string) => part.trim())
-        : [];
-      const avatarUrl = typeof req.body?.avatar === "string" ? req.body.avatar : undefined;
-      const gender = normalizeProfileGender(req.body?.gender);
-      const interests = Array.isArray(req.body?.interests)
-        ? req.body.interests.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
-        : undefined;
-      const photos = Array.isArray(req.body?.photos)
-        ? req.body.photos.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
-        : undefined;
-      const user = await db.user.update({
-        where: { id: authUser.userId },
-        data: {
-          displayName: nextDisplayName,
-          profile: {
-            upsert: {
-              create: {
-                bio: req.body?.bio ?? "",
-                age: requestedAge !== undefined ? Math.round(requestedAge) : undefined,
-                aboutMe: typeof req.body?.aboutMe === "string" ? req.body.aboutMe : "",
-                avatarUrl,
-                city: location[0] ?? "Oslo",
-                country: location[1] ?? "Norway",
-                origin: typeof req.body?.region === "string" ? req.body.region : "Diaspora",
-                hometown: typeof req.body?.hometown === "string" ? req.body.hometown : undefined,
-                gender: gender ?? "female",
-                occupation: typeof req.body?.occupation === "string" ? req.body.occupation : "",
-                education: typeof req.body?.education === "string" ? req.body.education : "",
-                interests: interests ?? ["Community", "Culture"],
-                photos: photos ?? (avatarUrl ? [avatarUrl] : [])
-              },
-              update: {
-                bio: req.body?.bio,
-                age: requestedAge !== undefined ? Math.round(requestedAge) : undefined,
-                aboutMe: typeof req.body?.aboutMe === "string" ? req.body.aboutMe : undefined,
-                avatarUrl,
-                city: location[0],
-                country: location[1],
-                origin: typeof req.body?.region === "string" ? req.body.region : undefined,
-                hometown: typeof req.body?.hometown === "string" ? req.body.hometown : undefined,
-                gender: gender ?? undefined,
-                occupation: typeof req.body?.occupation === "string" ? req.body.occupation : undefined,
-                education: typeof req.body?.education === "string" ? req.body.education : undefined,
-                interests,
-                photos
+    if (db) {
+      try {
+        const location = typeof req.body?.location === "string"
+          ? req.body.location.split(",").map((part: string) => part.trim())
+          : [];
+        const avatarUrl = typeof req.body?.avatar === "string" ? req.body.avatar : undefined;
+        const gender = normalizeProfileGender(req.body?.gender);
+        const interests = Array.isArray(req.body?.interests)
+          ? req.body.interests.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
+          : undefined;
+        const photos = Array.isArray(req.body?.photos)
+          ? req.body.photos.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
+          : undefined;
+        const user = await db.user.update({
+          where: { id: authUser.userId },
+          data: {
+            displayName: nextDisplayName,
+            profile: {
+              upsert: {
+                create: {
+                  bio: req.body?.bio ?? "",
+                  age: requestedAge !== undefined ? Math.round(requestedAge) : undefined,
+                  aboutMe: typeof req.body?.aboutMe === "string" ? req.body.aboutMe : "",
+                  avatarUrl,
+                  city: location[0] ?? "Oslo",
+                  country: location[1] ?? "Norway",
+                  origin: typeof req.body?.region === "string" ? req.body.region : "Diaspora",
+                  hometown: typeof req.body?.hometown === "string" ? req.body.hometown : undefined,
+                  gender: gender ?? "female",
+                  occupation: typeof req.body?.occupation === "string" ? req.body.occupation : "",
+                  education: typeof req.body?.education === "string" ? req.body.education : "",
+                  interests: interests ?? ["Community", "Culture"],
+                  photos: photos ?? (avatarUrl ? [avatarUrl] : [])
+                },
+                update: {
+                  bio: req.body?.bio,
+                  age: requestedAge !== undefined ? Math.round(requestedAge) : undefined,
+                  aboutMe: typeof req.body?.aboutMe === "string" ? req.body.aboutMe : undefined,
+                  avatarUrl,
+                  city: location[0],
+                  country: location[1],
+                  origin: typeof req.body?.region === "string" ? req.body.region : undefined,
+                  hometown: typeof req.body?.hometown === "string" ? req.body.hometown : undefined,
+                  gender: gender ?? undefined,
+                  occupation: typeof req.body?.occupation === "string" ? req.body.occupation : undefined,
+                  education: typeof req.body?.education === "string" ? req.body.education : undefined,
+                  interests,
+                  photos
+                }
               }
             }
-          }
-        },
-        include: { profile: true, settings: true }
-      });
+          },
+          include: { profile: true, settings: true }
+        });
 
-      const updated = dbUserToSharedProfile(user);
-      return res.json({ user: toRorkProfile(updated, 0) });
-    } catch (error) {
-      const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
-      if (code === "P2025") {
-        return res.status(404).json({ message: "User not found" });
+        const updated = dbUserToSharedProfile(user);
+        return res.json({ user: toRorkProfile(updated, 0, authUser.userId) });
+      } catch (error) {
+        const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
+        if (code === "P2025") {
+          return res.status(404).json({ message: "User not found" });
+        }
+        console.warn("[database] Current user update failed", error instanceof Error ? error.message : error);
+        return res.status(500).json({ message: "Could not update current user" });
       }
-      console.warn("[database] Current user update failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not update current user" });
     }
   }
 
+  const targetUserId = authUser?.userId ?? "u1";
   const updated = mutateDemoStore((store) => {
-    const profile = store.profiles.find((item) => item.id === "u1") ?? store.profiles[0];
+    const profile = store.profiles.find((item) => item.id === targetUserId) ?? store.profiles.find((item) => item.id === "u1") ?? store.profiles[0];
     const profileExtra = profile as typeof profile & { age?: number; aboutMe?: string; hometown?: string };
     profile.name = nextDisplayName ?? profile.name;
     if (requestedAge !== undefined) {
@@ -1588,7 +1642,7 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
     return profile;
   });
 
-  res.json({ user: toRorkProfile(updated, 0) });
+  res.json({ user: toRorkProfile(updated, 0, targetUserId) });
 });
 
 apiRouter.get("/membership", async (req: Request, res: Response) => {
