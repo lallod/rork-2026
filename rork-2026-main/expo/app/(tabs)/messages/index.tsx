@@ -96,8 +96,16 @@ export default function MessagesScreen() {
         </View>
         {newMatches.length > 0 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.matchesScroll}>
           {newMatches.map((match) => (
-            <TouchableOpacity key={match.id} testID={`message-new-match-${match.id}`} style={styles.matchItem} activeOpacity={0.7} onPress={() => openChat({ userId: match.id, userName: match.name })}>
-              <View style={[styles.matchCardInner, { backgroundColor: colors.card }]}>
+            <TouchableOpacity
+              key={match.id}
+              testID={`message-new-match-${match.id}`}
+              accessibilityRole="button"
+              accessibilityLabel={`Open chat with ${match.name}`}
+              style={styles.matchItem}
+              activeOpacity={0.7}
+              onPress={() => openChat({ userId: match.id, userName: match.name })}
+            >
+              <View style={[styles.matchCardInner, styles.clickThrough, { backgroundColor: colors.card }]}>
                 <View style={[styles.matchRing, { borderColor: colors.accent }]}>
                   <Image source={{ uri: match.avatar }} style={[styles.matchAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
                   {match.online && <View style={[styles.matchOnlineDot, { backgroundColor: colors.onlineGreen, borderColor: colors.card }]} />}
@@ -105,7 +113,7 @@ export default function MessagesScreen() {
                 <Text style={[styles.matchName, { color: colors.foreground }]} numberOfLines={1}>{match.name}</Text>
                 <Text style={[styles.matchCompat, { color: colors.accent }]}>{match.compatibility}%</Text>
               </View>
-              {match.isNew && <View style={[styles.newDot, { backgroundColor: colors.accent, borderColor: colors.background }]} />}
+              {match.isNew && <View style={[styles.newDot, styles.clickThrough, { backgroundColor: colors.accent, borderColor: colors.background }]} />}
             </TouchableOpacity>
           ))}
         </ScrollView> : <Text style={[styles.emptyMatchesText, { color: colors.mutedForeground }]}>New matches will appear here.</Text>}
@@ -187,6 +195,7 @@ const styles = StyleSheet.create({
   emptyMatchesText: { paddingHorizontal: 16, paddingBottom: 4, fontSize: 12, fontWeight: "700" as const },
   matchItem: { alignItems: "center", position: "relative" },
   matchCardInner: { alignItems: "center", borderRadius: 18, paddingVertical: 10, paddingHorizontal: 12, minWidth: 76 },
+  clickThrough: { pointerEvents: "none" },
   matchRing: { width: 52, height: 52, borderRadius: 26, borderWidth: 2, justifyContent: "center", alignItems: "center", padding: 2 },
   matchAvatar: { width: 42, height: 42, borderRadius: 21 },
   matchOnlineDot: { position: "absolute", bottom: 0, right: 0, width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
