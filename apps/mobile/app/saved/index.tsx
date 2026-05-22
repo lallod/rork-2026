@@ -8,6 +8,7 @@ import { AIInsightChip } from "@/components/common-v2/AIInsightChip";
 import { GlassPanel } from "@/components/common-v2/GlassPanel";
 import { SavedItemCard } from "@/components/saved/SavedItemCard";
 import { useSavedItems } from "@/hooks/use-saved-items";
+import { handleToggleSavedEntry } from "@/services/actions";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import { useAppStore } from "@/store/app-store";
 
@@ -15,7 +16,6 @@ export default function SavedScreen() {
   const { data, isFetching, isLoading } = useSavedItems();
   const { colors, palette, typography } = useThemeV2();
   const savedEntries = useAppStore((state) => state.savedEntries);
-  const toggleSavedEntry = useAppStore((state) => state.toggleSavedEntry);
   const savedEvents = data?.filter((item) => item.entityType === "event").length ?? 0;
   const savedServices = data?.filter((item) => item.entityType === "service").length ?? 0;
 
@@ -70,7 +70,7 @@ export default function SavedScreen() {
                       }
                     }}
                     onRemove={() => {
-                      toggleSavedEntry({
+                      void handleToggleSavedEntry({
                         userId: item.userId,
                         entityType: item.entityType,
                         entityId: item.entityId

@@ -33,10 +33,9 @@ export async function handleToggleProfileConnect(profileId: string) {
 
 export async function handleToggleSavedEntry(entry: Omit<SavedEntry, "id" | "createdAt">) {
   const state = useAppStore.getState();
-  const exists = state.savedEntries.some((item) => item.entityType === entry.entityType && item.entityId === entry.entityId);
-  await saveEntityAction(entry);
+  const result = await saveEntityAction(entry);
 
-  if (!exists) {
+  if (result.saved) {
     let label = getPersonById(entry.entityId)?.profile.name ?? "this person";
 
     if (entry.entityType === "question") {

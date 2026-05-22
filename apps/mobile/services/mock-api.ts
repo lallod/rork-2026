@@ -641,18 +641,29 @@ export async function toggleProfileConnectAction(profileId: string) {
   useAppStore.getState().toggleConnectProfile(profileId);
 }
 
-export async function saveEntityAction(entry: Omit<SavedEntry, "id" | "createdAt">) {
+export async function saveEntityAction(entry: Omit<SavedEntry, "id" | "createdAt">): Promise<{ saved: boolean }> {
   await delay(80);
   const person = entry.entityType === "person" || entry.entityType === "profile" ? getPersonById(entry.entityId) : undefined;
   const normalizedEntry = person ? { ...entry, entityType: "person" as const, entityId: person.profile.id } : entry;
+  const localExists = useAppStore
+    .getState()
+    .savedEntries.some((item) => item.entityType === normalizedEntry.entityType && item.entityId === normalizedEntry.entityId);
+  let nextSaved = !localExists;
 
   try {
-    await saveItemInApi(normalizedEntry);
+    const result = await saveItemInApi(normalizedEntry);
+    nextSaved = !Boolean(result?.data?.removed);
   } catch {
     // Local-first fallback stays in the app store.
   }
 
-  useAppStore.getState().toggleSavedEntry(normalizedEntry);
+  const latestState = useAppStore.getState();
+  const isLocallySaved = latestState.savedEntries.some((item) => item.entityType === normalizedEntry.entityType && item.entityId === normalizedEntry.entityId);
+  if (isLocallySaved !== nextSaved) {
+    latestState.toggleSavedEntry(normalizedEntry);
+  }
+
+  return { saved: nextSaved };
 }
 
 export async function submitReportAction(target: { entityType: string; entityId: string }, reason: string) {
