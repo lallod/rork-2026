@@ -1,10 +1,15 @@
 import { router } from "expo-router";
 
 export function goBackOrReplace(fallbackRoute = "/") {
-  if (router.canGoBack()) {
-    router.back();
+  if (typeof window !== "undefined") {
+    router.replace(fallbackRoute as never);
     return;
   }
 
-  router.replace(fallbackRoute as never);
+  if (!router.canGoBack()) {
+    router.replace(fallbackRoute as never);
+    return;
+  }
+
+  router.back();
 }
