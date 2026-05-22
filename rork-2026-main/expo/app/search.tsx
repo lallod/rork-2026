@@ -147,6 +147,18 @@ function postToResult(post: Post): ResultItem {
   };
 }
 
+function uniqueResults(items: ResultItem[]) {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    if (seen.has(item.id)) {
+      return false;
+    }
+
+    seen.add(item.id);
+    return true;
+  });
+}
+
 function uniqueProfiles<T extends { id: string }>(profiles: T[]) {
   return profiles.filter((profile, index, all) => (
     all.findIndex((candidate) => isSameLiveUserId(candidate.id, profile.id)) === index
@@ -287,9 +299,11 @@ export default function SearchScreen() {
     const servicesSource = usingLiveData ? (liveServicesQuery.data ?? []) : [...(localDraftServicesQuery.data ?? []), ...serviceProviders];
     const eventsSource = usingLiveData ? (liveEventsQuery.data ?? []) : [...(localDraftEventsQuery.data ?? []), ...mockEvents];
     const questionsSource = usingLiveData ? (liveQuestionsQuery.data ?? []) : [...(localDraftQuestionsQuery.data ?? []), ...mockQuestions];
-    const postSource = usingLiveData ? [] : [...(localDraftPostsQuery.data ?? []), ...mockPosts];
+    const fallbackPostSource = [...(localDraftPostsQuery.data ?? []), ...mockPosts];
+    const postSource = usingLiveData ? [] : fallbackPostSource;
 
     const mockPostResults = postSource.map(postToResult);
+    const fallbackPostResults = fallbackPostSource.map(postToResult);
     const livePostResults = liveFeed.map(livePostToResult);
     const postResults = usingLiveData ? livePostResults : mockPostResults;
 
@@ -304,19 +318,17 @@ export default function SearchScreen() {
 
     if (isHashtagSearch) {
       if (!needle) return [];
-      const hashtagPosts = postResults.filter((item) => {
-        if (usingLiveData) {
-          const livePost = liveFeed.find((candidate) => `post-${candidate.id}` === item.id);
-          return livePost ? hasExactHashtag(extractHashtags(livePost.caption), searchQuery) : false;
-        }
-
-        const mockPost = postSource.find((candidate) => `post-${candidate.id}` === item.id);
-        if (mockPost) {
-          return hasExactHashtag(getPostHashtags(mockPost), searchQuery);
-        }
-
-        return false;
+      const liveHashtagPosts = livePostResults.filter((item) => {
+        const livePost = liveFeed.find((candidate) => `post-${candidate.id}` === item.id);
+        return livePost ? hasExactHashtag(extractHashtags(livePost.caption), searchQuery) : false;
       });
+      const fallbackHashtagPosts = fallbackPostResults.filter((item) => {
+        const fallbackPost = fallbackPostSource.find((candidate) => `post-${candidate.id}` === item.id);
+        return fallbackPost ? hasExactHashtag(getPostHashtags(fallbackPost), searchQuery) : false;
+      });
+      const hashtagPosts = usingLiveData
+        ? uniqueResults([...liveHashtagPosts, ...fallbackHashtagPosts])
+        : fallbackHashtagPosts;
       const hashtagServices = services.filter((item) => {
         const provider = servicesSource.find((candidate) => `service-${candidate.id}` === item.id);
         return provider ? hasSearchTagMatch(provider.tags, searchQuery) : false;
