@@ -384,7 +384,7 @@ export default function SettingsScreen() {
         }}
       />
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+      <ScrollView showsVerticalScrollIndicator={false} style={styles.scrollFrame} contentContainerStyle={styles.scrollContent}>
         <View style={styles.versionHeader}>
           <AppBrandBadge />
           <Text style={[styles.version, { color: colors.mutedForeground }]}>Version 1.0.0</Text>
@@ -750,6 +750,7 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  scrollFrame: { marginBottom: 70 },
   scrollContent: { paddingBottom: 136 },
   versionHeader: { alignItems: "center", paddingVertical: 12 },
   globalSettingsNotice: { marginHorizontal: 16, marginBottom: 14, borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10 },

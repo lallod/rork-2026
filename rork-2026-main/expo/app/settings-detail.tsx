@@ -578,7 +578,7 @@ export default function SettingsDetailScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ title: config.title, headerShown: true, headerShadowVisible: false, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground }} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView style={styles.scrollFrame} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={[styles.hero, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <View style={[styles.heroIcon, { backgroundColor: colors.primary + "16" }]}>
             <Icon size={24} color={colors.primary} />
@@ -616,6 +616,7 @@ export default function SettingsDetailScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  scrollFrame: { marginBottom: 70 },
   content: { padding: 18, paddingBottom: 120, gap: 14 },
   hero: { borderRadius: 22, borderWidth: 1, padding: 20, alignItems: "center" },
   heroIcon: { width: 54, height: 54, borderRadius: 27, alignItems: "center", justifyContent: "center", marginBottom: 12 },
