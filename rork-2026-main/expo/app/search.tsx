@@ -108,6 +108,14 @@ function formatReplyCount(count: number) {
   return `${count} ${count === 1 ? "reply" : "replies"}`;
 }
 
+function formatServiceRating(provider: ServiceProvider) {
+  if (!provider.reviews || provider.rating <= 0) {
+    return "New";
+  }
+
+  return `${provider.rating.toFixed(1)} rating`;
+}
+
 function livePostToResult(post: LiveFeedPost): ResultItem {
   const authorName = post.author?.name ?? "Community post";
   const authorAvatar = post.author?.avatar;
@@ -289,7 +297,7 @@ export default function SearchScreen() {
       id: `service-${provider.id}`,
       type: "service",
       title: provider.businessName,
-      subtitle: `${provider.category} - ${provider.location} - ${provider.rating} rating`,
+      subtitle: `${provider.category} - ${provider.location} - ${formatServiceRating(provider)}`,
       image: provider.profileImage,
       route: () => router.push({ pathname: "/service-profile", params: { providerId: provider.id } }),
     }));
