@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { Linking, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
-import { ArrowLeft, ExternalLink, MapPin, MessageCircle, Navigation, Star } from "lucide-react-native";
+import { ArrowLeft, ExternalLink, Layers, MapPin, MessageCircle, Navigation, Star } from "lucide-react-native";
 import { useQuery } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
@@ -51,6 +51,41 @@ function ProviderMapPreview({ provider }: { provider: ServiceProvider }) {
         <Text style={[styles.locationTitle, { color: colors.foreground }]}>{mapInfo.area}</Text>
         <Text style={[styles.locationText, { color: colors.mutedForeground }]}>{mapInfo.address}</Text>
         <Text style={[styles.coordinateText, { color: colors.primary }]}>{mapInfo.coordinates}</Text>
+      </View>
+    </View>
+  );
+}
+
+function ProviderMapOverview({ providers }: { providers: ServiceProvider[] }) {
+  const { colors } = useTheme();
+  const visibleProviders = providers.slice(0, 8);
+
+  return (
+    <View style={[styles.mapPanel, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }]}>
+      <View style={styles.mapGrid}>
+        <View style={[styles.mapRoad, styles.mapRoadHorizontal, { backgroundColor: colors.card }]} />
+        <View style={[styles.mapRoad, styles.mapRoadVertical, { backgroundColor: colors.card }]} />
+        <View style={[styles.mapRoad, styles.mapRoadDiagonal, { backgroundColor: colors.card }]} />
+      </View>
+      {visibleProviders.map((provider, index) => {
+        const pointStyle = overviewPinPositions[index % overviewPinPositions.length];
+        return (
+          <TouchableOpacity
+            key={provider.id}
+            testID={`service-map-overview-pin-${provider.id}`}
+            accessibilityLabel={`Open ${provider.businessName} location`}
+            style={[styles.overviewPin, pointStyle, { backgroundColor: colors.primary }]}
+            activeOpacity={0.8}
+            onPress={() => router.push({ pathname: "/service-map", params: { providerId: provider.id } } as never)}
+          >
+            <MapPin size={14} color={colors.primaryButtonText} />
+          </TouchableOpacity>
+        );
+      })}
+      <View style={[styles.locationCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+        <Text style={[styles.locationTitle, { color: colors.foreground }]}>Service locations</Text>
+        <Text style={[styles.locationText, { color: colors.mutedForeground }]}>Browse providers by area and open a profile for exact details.</Text>
+        <Text style={[styles.coordinateText, { color: colors.primary }]}>{providers.length} provider{providers.length === 1 ? "" : "s"} nearby</Text>
       </View>
     </View>
   );
@@ -108,6 +143,57 @@ export default function ServiceMapScreen() {
     enabled: !providerUsesLiveApi && Boolean(provider?.id),
     refetchOnMount: "always",
   });
+
+  if (!provider && !providerId) {
+    const providersWithLocations = providerSource.filter((item) => item.location);
+    return (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+          <View style={styles.header}>
+            <TouchableOpacity accessibilityLabel="Back to services" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/discover")}>
+              <ArrowLeft size={20} color={colors.foreground} />
+            </TouchableOpacity>
+            <Text style={[styles.headerTitle, { color: colors.foreground }]}>Service map</Text>
+            <TouchableOpacity testID="service-map-open-services" accessibilityLabel="Open services" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push("/discover")}>
+              <Layers size={18} color={colors.foreground} />
+            </TouchableOpacity>
+          </View>
+
+          <ProviderMapOverview providers={providersWithLocations} />
+
+          <View style={styles.providerList}>
+            {providersWithLocations.map((item) => {
+              const mapInfo = getServiceMapInfo(item.location);
+              return (
+                <TouchableOpacity
+                  key={item.id}
+                  testID={`service-map-provider-${item.id}`}
+                  accessibilityLabel={`Open map location for ${item.businessName}`}
+                  style={[styles.providerCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
+                  activeOpacity={0.75}
+                  onPress={() => router.push({ pathname: "/service-map", params: { providerId: item.id } } as never)}
+                >
+                  <Image source={{ uri: item.profileImage }} style={[styles.providerImage, { backgroundColor: colors.secondary }]} contentFit="cover" />
+                  <View style={styles.providerInfo}>
+                    <Text style={[styles.providerName, { color: colors.foreground }]} numberOfLines={1}>{item.businessName}</Text>
+                    <View style={styles.metaRow}>
+                      <MapPin size={13} color={colors.accent} />
+                      <Text style={[styles.metaText, { color: colors.textSecondary }]} numberOfLines={1}>{mapInfo.area}</Text>
+                      <View style={[styles.metaDot, { backgroundColor: colors.border }]} />
+                      <Star size={13} color={colors.warning} fill={colors.warning} />
+                      <Text style={[styles.metaText, { color: colors.textSecondary }]}>{formatRatingValue(item.rating)}</Text>
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </ScrollView>
+        <AppBottomNav active="feed" />
+      </View>
+    );
+  }
 
   if (!provider) {
     return (
@@ -227,6 +313,7 @@ const styles = StyleSheet.create({
   locationText: { fontSize: 13, marginTop: 4 },
   coordinateText: { fontSize: 12, fontWeight: "900" as const, marginTop: 8 },
   providerCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 22, padding: 12, flexDirection: "row", alignItems: "center", gap: 12 },
+  providerList: { gap: 10 },
   providerImage: { width: 58, height: 58, borderRadius: 20 },
   providerInfo: { flex: 1 },
   providerName: { fontSize: 16, fontWeight: "900" as const },
@@ -251,4 +338,16 @@ const styles = StyleSheet.create({
   missingText: { fontSize: 14, lineHeight: 20, textAlign: "center" as const },
   primaryButton: { borderRadius: 22, paddingHorizontal: 20, paddingVertical: 12, marginTop: 4 },
   primaryButtonText: { fontSize: 14, fontWeight: "900" as const },
+  overviewPin: { position: "absolute", width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
 });
+
+const overviewPinPositions = [
+  { top: 70, left: 48 },
+  { top: 102, right: 58 },
+  { top: 164, left: 142 },
+  { top: 214, right: 92 },
+  { top: 240, left: 78 },
+  { top: 58, left: 192 },
+  { top: 178, right: 30 },
+  { top: 118, left: 250 },
+];

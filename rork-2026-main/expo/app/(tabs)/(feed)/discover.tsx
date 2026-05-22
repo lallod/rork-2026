@@ -415,6 +415,10 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
                 <Text style={[styles.createProfileButtonText, { color: colors.primaryButtonText }]}>Create a Service Profile</Text>
                 <ChevronRight size={17} color={colors.primaryButtonText} />
               </TouchableOpacity>
+              <TouchableOpacity testID="service-map-button" style={[styles.mapButton, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.78} onPress={() => router.push("/service-map")}>
+                <MapPin size={17} color={colors.primary} />
+                <Text style={[styles.mapButtonText, { color: colors.primary }]}>Service map</Text>
+              </TouchableOpacity>
             </View>
 
             <View style={styles.sharePanel}>
@@ -496,9 +500,11 @@ const styles = StyleSheet.create({
   visualCategoryOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(28,16,30,0.32)" },
   visualCategoryIcon: { position: "absolute", top: 8, left: 8, width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   visualCategoryText: { position: "absolute", left: 9, right: 8, bottom: 8, color: "#FFFFFF", fontSize: 12, lineHeight: 14, fontWeight: "900" as const },
-  createProfileButtonWrap: { paddingHorizontal: 16, paddingBottom: 16 },
+  createProfileButtonWrap: { paddingHorizontal: 16, paddingBottom: 16, gap: 8 },
   createProfileButton: { minHeight: 46, borderRadius: 23, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   createProfileButtonText: { fontSize: 14, fontWeight: "900" as const },
+  mapButton: { minHeight: 42, borderRadius: 21, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  mapButtonText: { fontSize: 13, fontWeight: "900" as const },
   sectionHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, marginTop: 4, marginBottom: 10 },
   sectionTitle: { fontSize: 17, fontWeight: "800" as const },
   sectionCount: { fontSize: 13, fontWeight: "800" as const },
