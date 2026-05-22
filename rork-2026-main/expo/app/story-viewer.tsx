@@ -179,8 +179,17 @@ export default function StoryViewerScreen() {
   if (!currentStory || hasMissingStory) {
     return (
       <View style={styles.screen}><Stack.Screen options={{ headerShown: false }} />
-        <View style={styles.errorState}><Text style={styles.errorText}>No stories available</Text>
-          <TouchableOpacity accessibilityLabel="Close story" onPress={() => goBackOrReplace("/")} style={[styles.closeBtn, { backgroundColor: colors.primary }]}><Text style={styles.closeBtnText}>Close</Text></TouchableOpacity>
+        <View style={styles.errorState}>
+          <Text style={styles.errorTitle}>Story not found</Text>
+          <Text style={styles.errorText}>This story may have expired or is no longer available.</Text>
+          <TouchableOpacity
+            testID="story-missing-back"
+            accessibilityLabel="Back to feed"
+            onPress={() => goBackOrReplace("/")}
+            style={[styles.closeBtn, { backgroundColor: colors.primary }]}
+          >
+            <Text style={styles.closeBtnText}>Back to feed</Text>
+          </TouchableOpacity>
         </View>
       </View>
     );
@@ -291,7 +300,8 @@ const styles = StyleSheet.create({
   replyAction: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
   replyActionDisabled: { opacity: 0.55 },
   errorState: { flex: 1, justifyContent: "center", alignItems: "center", gap: 16 },
-  errorText: { color: "#F0EDE8", fontSize: 16 },
+  errorTitle: { color: "#F0EDE8", fontSize: 20, fontWeight: "900" as const },
+  errorText: { color: "rgba(240,237,232,0.78)", fontSize: 14, lineHeight: 20, textAlign: "center" as const, paddingHorizontal: 32 },
   closeBtn: { paddingHorizontal: 24, paddingVertical: 10, borderRadius: 20 },
   closeBtnText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" as const },
 });
