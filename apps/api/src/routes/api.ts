@@ -2122,6 +2122,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     "smoke",
     "Media contract",
     "QA ",
+    "QA-",
     "API scan",
     "API question scan",
     "API message scan",
