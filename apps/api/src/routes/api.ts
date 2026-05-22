@@ -1166,6 +1166,13 @@ function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][numb
   };
 }
 
+function toCurrentRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][number], selfId: string) {
+  return {
+    ...toRorkProfile(profile, 0, selfId),
+    id: selfId
+  };
+}
+
 function normalizeRorkServiceCategory(categoryValue: string) {
   const category = categoryValue.toLowerCase().replace(/[\s-]+/g, "_");
   const supportedCategories = new Set([
@@ -1528,12 +1535,12 @@ apiRouter.get("/current-user", async (req: Request, res: Response) => {
     }));
 
     if (user) {
-      return res.json({ user: toRorkProfile(dbUserToSharedProfile(user as Parameters<typeof dbUserToSharedProfile>[0]), 0, authUser.userId) });
+      return res.json({ user: toCurrentRorkProfile(dbUserToSharedProfile(user as Parameters<typeof dbUserToSharedProfile>[0]), authUser.userId) });
     }
 
     const demoProfile = getDemoStore().profiles.find((item) => item.id === authUser.userId);
     if (demoProfile) {
-      return res.json({ user: toRorkProfile(demoProfile, 0, authUser.userId) });
+      return res.json({ user: toCurrentRorkProfile(demoProfile, authUser.userId) });
     }
   }
 
@@ -1630,7 +1637,7 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
         });
 
         const updated = dbUserToSharedProfile(user);
-        return res.json({ user: toRorkProfile(updated, 0, authUser.userId) });
+        return res.json({ user: toCurrentRorkProfile(updated, authUser.userId) });
       } catch (error) {
         const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
         if (code === "P2025") {
@@ -1686,7 +1693,7 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
     return profile;
   });
 
-  res.json({ user: toRorkProfile(updated, 0, targetUserId) });
+  res.json({ user: toCurrentRorkProfile(updated, targetUserId) });
 });
 
 apiRouter.get("/membership", async (req: Request, res: Response) => {

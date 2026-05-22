@@ -89,7 +89,7 @@ async function main() {
         Authorization: `Bearer ${registration.token}`,
       },
     });
-    assert(registeredCurrentUser.user.id === registeredUserId || registeredCurrentUser.user.id === "me", "Registered current user does not match session");
+    assert(registeredCurrentUser.user.id === registeredUserId, "Registered current user does not match session");
     assert(registeredCurrentUser.user.interests.length >= 3, "Registered user should start with enough profile interests to save onboarding");
 
     const authHeaders = {
