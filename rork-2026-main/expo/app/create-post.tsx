@@ -11,7 +11,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { useAppAccess } from "@/contexts/AppAccessContext";
-import { createLivePost } from "@/lib/api/social";
+import { createLivePost, fetchLiveFeedPost, type LiveFeedPost } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { Post } from "@/mocks/posts";
 import type { Story } from "@/mocks/stories";
@@ -175,7 +175,12 @@ export default function CreatePostScreen() {
 
     if (dataSourceMode === "live") {
       try {
-        await createLivePost(payload);
+        const postId = await createLivePost(payload);
+        const createdPost = await fetchLiveFeedPost(postId, liveCurrentUserId);
+        queryClient.setQueryData<LiveFeedPost[]>(queryKeys.feed.live, (previous = []) => [
+          createdPost,
+          ...previous.filter((item) => item.id !== createdPost.id),
+        ]);
         void queryClient.invalidateQueries({ queryKey: queryKeys.feed.live });
       } catch {
         showAppAlert("Could not post", "The post was not saved to the API. Your draft is still here.");
