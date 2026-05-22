@@ -91,6 +91,11 @@ function ProviderMapOverview({ providers }: { providers: ServiceProvider[] }) {
   );
 }
 
+function hasPhysicalLocation(provider: ServiceProvider) {
+  const location = provider.location.trim().toLowerCase();
+  return Boolean(location) && location !== "online" && location !== "remote" && !location.includes("online service");
+}
+
 export default function ServiceMapScreen() {
   const params = useLocalSearchParams<{ providerId?: string | string[] }>();
   const providerId = firstParam(params.providerId);
@@ -145,7 +150,8 @@ export default function ServiceMapScreen() {
   });
 
   if (!provider && !providerId) {
-    const providersWithLocations = providerSource.filter((item) => item.location);
+    const providersWithLocations = providerSource.filter(hasPhysicalLocation);
+    const onlineProviderCount = providerSource.length - providersWithLocations.length;
     return (
       <View style={[styles.screen, { backgroundColor: colors.background }]}>
         <Stack.Screen options={{ headerShown: false }} />
@@ -161,6 +167,15 @@ export default function ServiceMapScreen() {
           </View>
 
           <ProviderMapOverview providers={providersWithLocations} />
+
+          {onlineProviderCount > 0 ? (
+            <View style={[styles.onlineNotice, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+              <Text style={[styles.onlineNoticeTitle, { color: colors.foreground }]}>Online services are not pinned</Text>
+              <Text style={[styles.onlineNoticeText, { color: colors.mutedForeground }]}>
+                {onlineProviderCount} online provider{onlineProviderCount === 1 ? "" : "s"} remain available from Services and chat.
+              </Text>
+            </View>
+          ) : null}
 
           <View style={styles.providerList}>
             {providersWithLocations.map((item) => {
@@ -314,6 +329,9 @@ const styles = StyleSheet.create({
   coordinateText: { fontSize: 12, fontWeight: "900" as const, marginTop: 8 },
   providerCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 22, padding: 12, flexDirection: "row", alignItems: "center", gap: 12 },
   providerList: { gap: 10 },
+  onlineNotice: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 14, gap: 4 },
+  onlineNoticeTitle: { fontSize: 14, fontWeight: "900" as const },
+  onlineNoticeText: { fontSize: 12, lineHeight: 17 },
   providerImage: { width: 58, height: 58, borderRadius: 20 },
   providerInfo: { flex: 1 },
   providerName: { fontSize: 16, fontWeight: "900" as const },
