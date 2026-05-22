@@ -2069,6 +2069,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
           { email: { contains: "debug-" } },
           { email: { contains: "api-profile-exclude-" } },
           { email: { contains: "qa-onboarding-" } },
+          { AND: [{ email: { contains: "qa-" } }, { email: { endsWith: "@example.com" } }] },
           { email: { contains: "automated-qa-" } },
           { email: { contains: "member-test-" } },
           { AND: [{ email: { contains: "member-" } }, { email: { endsWith: "@kurdlove.local" } }] }
