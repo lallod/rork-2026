@@ -459,11 +459,12 @@ export default function SwipeScreen() {
   const hasProfiles = !isLoadingProfiles && currentIndex < filteredProfiles.length;
   const canResetLocalSwipes = !isLiveMode && (localDatingActionsQuery.data?.length ?? 0) > 0;
   const isCompactWeb = Platform.OS === "web" && windowHeight < 520;
+  const isShortWeb = Platform.OS === "web" && windowHeight < WEB_MIN_STAGE_HEIGHT;
   const webScreenStyle = Platform.OS === "web"
     ? ({ maxHeight: windowHeight, overflowX: "hidden", overflowY: "auto" } as const)
     : null;
   const webContentStyle = Platform.OS === "web"
-    ? { minHeight: hasProfiles ? Math.max(windowHeight, WEB_MIN_STAGE_HEIGHT) : windowHeight }
+    ? { minHeight: hasProfiles && !isShortWeb ? Math.max(windowHeight, WEB_MIN_STAGE_HEIGHT) : windowHeight }
     : null;
 
   const headerContent = (

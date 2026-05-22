@@ -177,18 +177,11 @@ export default function SwipeFiltersScreen() {
         </View>
 
         {saveNotice ? <Text style={[styles.saveNotice, { color: colors.mutedForeground }]}>{saveNotice}</Text> : null}
-        {Platform.OS === "web" ? (
-          <View style={[styles.footerInline, { backgroundColor: colors.secondary, borderTopColor: colors.border }]}>
-            {applyButton}
-          </View>
-        ) : null}
       </ScrollView>
 
-      {Platform.OS !== "web" ? (
-        <View style={[styles.footer, { backgroundColor: colors.secondary, borderTopColor: colors.border }]}>
-          {applyButton}
-        </View>
-      ) : null}
+      <View style={[styles.footer, { backgroundColor: colors.secondary, borderTopColor: colors.border }]}>
+        {applyButton}
+      </View>
       <AppBottomNav active="dating" />
     </View>
   );
@@ -218,7 +211,6 @@ const styles = StyleSheet.create({
   premiumBtnText: { fontSize: 12, fontWeight: "700" as const },
   saveNotice: { fontSize: 12, textAlign: "center", marginTop: 14 },
   footer: { position: "absolute", bottom: 70, left: 0, right: 0, borderTopWidth: StyleSheet.hairlineWidth, padding: 16, paddingBottom: 14 },
-  footerInline: { marginTop: 22, borderTopWidth: StyleSheet.hairlineWidth, padding: 16, paddingBottom: 14 },
   applyBtn: { borderRadius: 28, paddingVertical: 16, alignItems: "center" },
   applyBtnText: { fontSize: 16, fontWeight: "700" as const },
 });

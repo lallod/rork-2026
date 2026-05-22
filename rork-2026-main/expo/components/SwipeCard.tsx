@@ -22,9 +22,11 @@ export default React.memo(function SwipeCard({ profile, isTop = false }: SwipeCa
   const photos = profile.photos.length > 0 ? profile.photos : [profile.avatar];
   const stageWidth = Math.min(width, 430);
   const cardWidth = stageWidth - 20;
-  const effectiveWebHeight = Math.max(height, WEB_MIN_STAGE_HEIGHT);
-  const visibleWebCardHeight = Math.max(420, effectiveWebHeight - 136);
-  const roomyWebCardHeight = Math.max(360, Math.min(effectiveWebHeight * 0.58, 560));
+  const isShortWeb = Platform.OS === "web" && height < WEB_MIN_STAGE_HEIGHT;
+  const effectiveWebHeight = isShortWeb ? height : Math.max(height, WEB_MIN_STAGE_HEIGHT);
+  const minWebCardHeight = isShortWeb ? 320 : 420;
+  const visibleWebCardHeight = Math.max(minWebCardHeight, effectiveWebHeight - (isShortWeb ? 210 : 136));
+  const roomyWebCardHeight = Math.max(minWebCardHeight, Math.min(effectiveWebHeight * 0.58, 560));
   const cardHeight = Platform.OS === "web"
     ? Math.min(roomyWebCardHeight, visibleWebCardHeight)
     : Math.min(height * 0.74, 620);

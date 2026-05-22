@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Flag, ShieldAlert } from "lucide-react-native";
@@ -25,6 +25,7 @@ export default function ReportScreen() {
   const targetType = firstParam(params.targetType);
   const targetId = firstParam(params.targetId);
   const { colors } = useTheme();
+  const { height: windowHeight } = useWindowDimensions();
   const { dataSourceMode } = useAppAccess();
   const { currentUser } = useAppData();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
@@ -35,6 +36,7 @@ export default function ReportScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const hasValidTarget = Boolean(targetId && targetType && VALID_TARGET_TYPES.has(targetType));
+  const isShortWeb = Platform.OS === "web" && windowHeight < 620;
   const closeReport = () => goBackOrReplace("/");
 
   const handleSubmit = async () => {
@@ -93,8 +95,8 @@ export default function ReportScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ title: "Report", headerShown: true }} />
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={[styles.hero, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+      <ScrollView contentContainerStyle={[styles.content, isShortWeb && styles.contentCompact]}>
+        <View style={[styles.hero, isShortWeb && styles.heroCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <ShieldAlert size={28} color={colors.destructive} />
           <Text style={[styles.title, { color: colors.foreground }]}>Report {targetType ?? "content"}</Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
@@ -125,7 +127,7 @@ export default function ReportScreen() {
             </View>
             <TextInput
               testID="report-details"
-              style={[styles.detailsInput, { backgroundColor: colors.card, borderColor: colors.cardBorder, color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
+              style={[styles.detailsInput, isShortWeb && styles.detailsInputCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder, color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
               placeholder="Add details for moderators..."
               placeholderTextColor={colors.mutedForeground}
               value={details}
@@ -157,13 +159,16 @@ export default function ReportScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: 16, paddingBottom: 120, gap: 14 },
+  contentCompact: { gap: 10 },
   hero: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 18, alignItems: "center", gap: 8 },
+  heroCompact: { padding: 14, gap: 6 },
   title: { fontSize: 22, fontWeight: "900" as const },
   subtitle: { fontSize: 13, lineHeight: 18, textAlign: "center" as const },
   reasonGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   reasonPill: { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 9 },
   reasonText: { fontSize: 12, fontWeight: "900" as const },
   detailsInput: { minHeight: 120, borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 14, fontSize: 14 },
+  detailsInputCompact: { minHeight: 72, paddingVertical: 11 },
   errorText: { fontSize: 12, fontWeight: "700" as const, lineHeight: 17 },
   primaryButton: { borderRadius: 18, paddingVertical: 13, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 7 },
   primaryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "900" as const },
