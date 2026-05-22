@@ -45,7 +45,7 @@ export default function StoryViewerScreen() {
   const localStoriesQuery = useQuery<Story[]>({
     queryKey: queryKeys.stories.localDrafts,
     queryFn: fetchLocalStories,
-    initialData: [],
+    initialData: () => queryClient.getQueryData<Story[]>(queryKeys.stories.localDrafts) ?? [],
     refetchOnMount: "always",
     staleTime: Infinity,
   });
@@ -56,7 +56,11 @@ export default function StoryViewerScreen() {
   const initialIndex = stories.findIndex((s) => s.id === storyId);
   const profilePhoto = photo;
   const isProfilePhotoStory = storyId === "profile-photo" && Boolean(profilePhoto);
-  const hasMissingStory = !isProfilePhotoStory && (!storyId || initialIndex < 0);
+  const isWaitingForRequestedStory = !isProfilePhotoStory
+    && Boolean(storyId)
+    && initialIndex < 0
+    && localStoriesQuery.isFetching;
+  const hasMissingStory = !isProfilePhotoStory && (!storyId || (initialIndex < 0 && !isWaitingForRequestedStory));
   const [currentStoryIdx, setCurrentStoryIdx] = useState(Math.max(0, initialIndex));
   const [replyText, setReplyText] = useState("");
   const [isReplyInputFocused, setIsReplyInputFocused] = useState(false);
@@ -66,6 +70,7 @@ export default function StoryViewerScreen() {
   const animRef = useRef<Animated.CompositeAnimation | null>(null);
   const heartScale = useRef(new Animated.Value(1)).current;
   const replyInputRef = useRef<TextInput>(null);
+  const syncedStoryIdRef = useRef<string | undefined>(undefined);
 
   const currentStory = isProfilePhotoStory
     ? { id: "profile-photo", userName: "Profile photo", userAvatar: profilePhoto ?? STORY_IMAGES[0] }
@@ -95,7 +100,14 @@ export default function StoryViewerScreen() {
 
   const goPrev = useCallback(() => { if (!isProfilePhotoStory && currentStoryIdx > 0) setCurrentStoryIdx((prev) => prev - 1); }, [currentStoryIdx, isProfilePhotoStory]);
 
-  const shouldPauseProgress = isReplyInputFocused || replyText.trim().length > 0;
+  const shouldPauseProgress = isWaitingForRequestedStory || isReplyInputFocused || replyText.trim().length > 0;
+
+  useEffect(() => {
+    if (!isProfilePhotoStory && storyId && initialIndex >= 0 && syncedStoryIdRef.current !== storyId) {
+      setCurrentStoryIdx(initialIndex);
+      syncedStoryIdRef.current = storyId;
+    }
+  }, [initialIndex, isProfilePhotoStory, storyId]);
 
   useEffect(() => {
     animRef.current?.stop();
@@ -175,6 +187,16 @@ export default function StoryViewerScreen() {
     replyInputRef.current?.blur();
     setTimeout(() => setSentReply(null), 1800);
   }, [currentStoryUserId, dataSourceMode, liveCurrentUserId, liveStoryUserId, queryClient, replyText]);
+
+  if (isWaitingForRequestedStory) {
+    return (
+      <View style={styles.screen}><Stack.Screen options={{ headerShown: false }} />
+        <View style={styles.errorState}>
+          <Text style={styles.errorTitle}>Loading story...</Text>
+        </View>
+      </View>
+    );
+  }
 
   if (!currentStory || hasMissingStory) {
     return (
