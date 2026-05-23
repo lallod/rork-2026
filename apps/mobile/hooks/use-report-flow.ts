@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { router } from "expo-router";
 import { submitReportAction } from "@/services/mock-api";
 import { useAppStore } from "@/store/app-store";
@@ -13,6 +13,13 @@ export function useReportFlow() {
   const [reason, setReason] = useState<(typeof reportReasons)[number]>(reportReasons[0]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [didSucceed, setDidSucceed] = useState(false);
+  const activeTargetKey = moderationTarget ? `${moderationTarget.entityType}:${moderationTarget.entityId}` : "";
+
+  useEffect(() => {
+    setReason(reportReasons[0]);
+    setIsSubmitting(false);
+    setDidSucceed(false);
+  }, [activeTargetKey]);
 
   async function submitReport() {
     if (!moderationTarget || isSubmitting) {

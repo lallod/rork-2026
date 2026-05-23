@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { router } from "expo-router";
 import { appQueryClient } from "@/services/query-client";
 import { useAppStore } from "@/store/app-store";
@@ -11,6 +11,12 @@ export function useBlockFlow() {
   const setModerationTarget = useAppStore((state) => state.setModerationTarget);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [didSucceed, setDidSucceed] = useState(false);
+  const activeTargetKey = moderationTarget ? `${moderationTarget.entityType}:${moderationTarget.entityId}` : "";
+
+  useEffect(() => {
+    setIsSubmitting(false);
+    setDidSucceed(false);
+  }, [activeTargetKey]);
 
   async function submitBlock() {
     if (!moderationTarget || isSubmitting) {

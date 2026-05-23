@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { isBlockedComment, isBlockedFeedPost } from "@/lib/blocked-content";
@@ -17,6 +17,11 @@ export function usePostDetail() {
   const setModerationTarget = useAppStore((state) => state.setModerationTarget);
   const [commentBody, setCommentBody] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    setCommentBody("");
+    setIsSubmitting(false);
+  }, [id]);
 
   const postQuery = useQuery({
     queryKey: ["post-detail", id],

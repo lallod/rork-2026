@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { getQuestionById } from "@/constants/mock-data";
@@ -24,6 +24,11 @@ export function useQuestionDetail() {
   const question = resolvedQuestion && !isBlockedQuestion(blockedUserIds, resolvedQuestion) ? resolvedQuestion : undefined;
   const [answerBody, setAnswerBody] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    setAnswerBody("");
+    setIsSubmitting(false);
+  }, [question?.id]);
 
   const answersQuery = useQuery({
     queryKey: ["question-answers", question?.id],
