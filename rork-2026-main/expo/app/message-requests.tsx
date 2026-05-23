@@ -12,7 +12,7 @@ import { fetchLiveMessageRequests, updateLiveMessageRequest, type LiveMessageReq
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
-import { mockMessageRequests, type MockMessageRequest } from "@/mocks/messageRequests";
+import { type MockMessageRequest } from "@/mocks/messageRequests";
 import { fetchLocalMessageRequests, saveLocalMessageRequests } from "@/lib/messages/localRequests";
 
 export default function MessageRequestsScreen() {
@@ -28,7 +28,6 @@ export default function MessageRequestsScreen() {
   const localRequestsQuery = useQuery({
     queryKey: localMessageRequestsKey,
     queryFn: () => fetchLocalMessageRequests(liveCurrentUserId),
-    initialData: mockMessageRequests,
     refetchOnMount: "always",
   });
   const liveRequestsQuery = useQuery({
@@ -52,7 +51,7 @@ export default function MessageRequestsScreen() {
       }));
     }
 
-    return localRequestsQuery.data;
+    return localRequestsQuery.data ?? [];
   }, [isLiveMode, liveRequestsQuery.data, localRequestsQuery.data]);
 
   const requestActionMutation = useMutation({
@@ -89,7 +88,7 @@ export default function MessageRequestsScreen() {
       await saveLocalMessageRequests(liveCurrentUserId, nextRequests);
       return true;
     } catch {
-      queryClient.setQueryData<MockMessageRequest[]>(localMessageRequestsKey, localRequestsQuery.data ?? mockMessageRequests);
+      queryClient.setQueryData<MockMessageRequest[]>(localMessageRequestsKey, localRequestsQuery.data ?? []);
       setActionNotice("Could not update this request. Try again.");
       return false;
     }

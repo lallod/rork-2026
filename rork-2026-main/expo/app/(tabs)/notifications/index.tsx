@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
-import { mockNotifications, AppNotification } from "@/mocks/notifications";
+import { AppNotification } from "@/mocks/notifications";
 import NotificationItem from "@/components/NotificationItem";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { useAppAccess } from "@/contexts/AppAccessContext";
@@ -57,11 +57,10 @@ export default function NotificationsScreen() {
   const localNotificationsQuery = useQuery({
     queryKey: queryKeys.notifications.local(liveCurrentUserId),
     queryFn: () => fetchLocalNotifications(liveCurrentUserId),
-    initialData: mockNotifications,
     refetchOnMount: "always",
   });
   const notifications = useMemo(
-    () => isLiveMode ? (liveNotificationsQuery.data ?? []) : localNotificationsQuery.data,
+    () => isLiveMode ? (liveNotificationsQuery.data ?? []) : (localNotificationsQuery.data ?? []),
     [isLiveMode, liveNotificationsQuery.data, localNotificationsQuery.data]
   );
 

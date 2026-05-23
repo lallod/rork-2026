@@ -12,9 +12,7 @@ import { fetchLiveNotifications } from "@/lib/api/notifications";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { fetchLocalMessageRequests } from "@/lib/messages/localRequests";
-import { mockMessageRequests } from "@/mocks/messageRequests";
 import { fetchLocalNotifications } from "@/lib/notifications/localNotifications";
-import { mockNotifications } from "@/mocks/notifications";
 
 type NavKey = "feed" | "dating" | "chat" | "alerts" | "profile";
 
@@ -41,7 +39,6 @@ export default function AppBottomNav({ active = "feed" }: { active?: NavKey }) {
   const localMessageRequestsQuery = useQuery({
     queryKey: queryKeys.messages.localRequests(liveCurrentUserId),
     queryFn: () => fetchLocalMessageRequests(liveCurrentUserId),
-    initialData: mockMessageRequests,
     refetchOnMount: "always",
   });
   const liveNotificationsQuery = useQuery({
@@ -53,13 +50,12 @@ export default function AppBottomNav({ active = "feed" }: { active?: NavKey }) {
   const localNotificationsQuery = useQuery({
     queryKey: queryKeys.notifications.local(liveCurrentUserId),
     queryFn: () => fetchLocalNotifications(liveCurrentUserId),
-    initialData: mockNotifications,
     refetchOnMount: "always",
   });
-  const chatUnreadCount = isLiveMode ? (liveMessageRequestsQuery.data?.length ?? 0) : localMessageRequestsQuery.data.length;
+  const chatUnreadCount = isLiveMode ? (liveMessageRequestsQuery.data?.length ?? 0) : (localMessageRequestsQuery.data?.length ?? 0);
   const alertsUnreadCount = isLiveMode
     ? (liveNotificationsQuery.data?.filter((notification) => !notification.read).length ?? 0)
-    : localNotificationsQuery.data.filter((notification) => !notification.read).length;
+    : (localNotificationsQuery.data ?? []).filter((notification) => !notification.read).length;
   const content = (
     <View style={styles.navRow}>
       {NAV_ITEMS.map((item) => {
