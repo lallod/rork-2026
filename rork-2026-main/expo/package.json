@@ -5,7 +5,7 @@
   "scripts": {
     "start": "expo start",
     "start-web": "expo start --web",
-    "start-web-dev": "expo start --web --tunnel",
+    "start-web-dev": "expo start --web --localhost",
     "lint": "expo lint"
   },
   "dependencies": {
@@ -46,7 +46,6 @@
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
-    "@expo/ngrok": "^4.1.0",
     "@playwright/test": "^1.59.1",
     "@types/react": "~19.1.10",
     "eslint": "^9.31.0",
@@ -54,8 +53,11 @@
     "typescript": "~5.9.2"
   },
   "overrides": {
+    "brace-expansion": "^5.0.6",
     "expo-location": "~19.0.8",
-    "postcss": "^8.5.10"
+    "postcss": "^8.5.10",
+    "uuid": "^11.1.1",
+    "ws": "^8.20.1"
   },
   "private": true
 }

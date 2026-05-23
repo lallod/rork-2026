@@ -33,7 +33,6 @@
     "web:smoke": "pnpm mobile:web:smoke"
   },
   "devDependencies": {
-    "@expo/ngrok": "^4.1.0",
     "typescript": "^5.6.3"
   },
   "pnpm": {
@@ -43,6 +42,7 @@
       "effect": "^3.20.0",
       "postcss": "^8.5.10",
       "protobufjs": "^7.5.8",
+      "qs": "^6.15.2",
       "xcode>uuid": "^11.1.1",
       "ws": "^8.20.1"
     }
