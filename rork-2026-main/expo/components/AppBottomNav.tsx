@@ -51,8 +51,8 @@ export default function AppBottomNav({ active = "feed" }: { active?: NavKey }) {
     staleTime: 15_000,
   });
   const localNotificationsQuery = useQuery({
-    queryKey: queryKeys.notifications.local,
-    queryFn: fetchLocalNotifications,
+    queryKey: queryKeys.notifications.local(liveCurrentUserId),
+    queryFn: () => fetchLocalNotifications(liveCurrentUserId),
     initialData: mockNotifications,
     refetchOnMount: "always",
   });

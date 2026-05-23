@@ -55,8 +55,8 @@ export default function NotificationsScreen() {
     enabled: isLiveMode,
   });
   const localNotificationsQuery = useQuery({
-    queryKey: queryKeys.notifications.local,
-    queryFn: fetchLocalNotifications,
+    queryKey: queryKeys.notifications.local(liveCurrentUserId),
+    queryFn: () => fetchLocalNotifications(liveCurrentUserId),
     initialData: mockNotifications,
     refetchOnMount: "always",
   });
@@ -87,10 +87,10 @@ export default function NotificationsScreen() {
       return;
     }
 
-    void markLocalNotificationsRead(notifications).then((nextNotifications) => {
-      queryClient.setQueryData(queryKeys.notifications.local, nextNotifications);
+    void markLocalNotificationsRead(liveCurrentUserId, notifications).then((nextNotifications) => {
+      queryClient.setQueryData(queryKeys.notifications.local(liveCurrentUserId), nextNotifications);
     });
-  }, [isLiveMode, markReadMutation, notifications, queryClient]);
+  }, [isLiveMode, liveCurrentUserId, markReadMutation, notifications, queryClient]);
   const handleRefresh = useCallback(() => {
     if (isLiveMode) {
       void liveNotificationsQuery.refetch();
@@ -103,8 +103,8 @@ export default function NotificationsScreen() {
     if (isLiveMode) {
       markReadMutation.mutate(notification.id);
     } else {
-      void markLocalNotificationsRead(notifications, notification.id).then((nextNotifications) => {
-        queryClient.setQueryData(queryKeys.notifications.local, nextNotifications);
+      void markLocalNotificationsRead(liveCurrentUserId, notifications, notification.id).then((nextNotifications) => {
+        queryClient.setQueryData(queryKeys.notifications.local(liveCurrentUserId), nextNotifications);
       });
     }
     if (notification.type === "match" || notification.type === "superlike") {
@@ -136,7 +136,7 @@ export default function NotificationsScreen() {
       return;
     }
     router.push({ pathname: "/user-profile", params: { userId: notification.userId, source: "notification" } });
-  }, [isLiveMode, markReadMutation, notifications, queryClient]);
+  }, [isLiveMode, liveCurrentUserId, markReadMutation, notifications, queryClient]);
 
   const headerContent = (
     <>

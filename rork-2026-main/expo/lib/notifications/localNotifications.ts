@@ -3,19 +3,35 @@ import { mockNotifications, type AppNotification } from "@/mocks/notifications";
 
 const LOCAL_NOTIFICATIONS_STORAGE_KEY = "kurdlove_local_notifications";
 
-function isLocalNotification(value: unknown): value is AppNotification {
+type StoredLocalNotification = AppNotification & { recipientId?: string };
+
+function isLocalNotification(value: unknown): value is StoredLocalNotification {
   if (!value || typeof value !== "object") {
     return false;
   }
 
-  const item = value as Partial<AppNotification>;
-  return Boolean(item.id && item.type && item.userId && item.userName && item.userAvatar && item.message && item.timeAgo && typeof item.read === "boolean");
+  const item = value as Partial<StoredLocalNotification>;
+  return Boolean(
+    item.id
+    && item.type
+    && item.userId
+    && item.userName
+    && item.userAvatar
+    && item.message
+    && item.timeAgo
+    && typeof item.read === "boolean"
+    && (typeof item.recipientId === "undefined" || typeof item.recipientId === "string")
+  );
 }
 
-export async function fetchLocalNotifications(): Promise<AppNotification[]> {
+function seedNotificationsForUser(userId: string): StoredLocalNotification[] {
+  return mockNotifications.map((notification) => ({ ...notification, recipientId: userId }));
+}
+
+async function readStoredNotifications(): Promise<StoredLocalNotification[]> {
   const rawValue = await AsyncStorage.getItem(LOCAL_NOTIFICATIONS_STORAGE_KEY);
   if (!rawValue) {
-    return mockNotifications;
+    return [];
   }
 
   try {
@@ -24,22 +40,43 @@ export async function fetchLocalNotifications(): Promise<AppNotification[]> {
       return parsed;
     }
   } catch {
-    return mockNotifications;
+    return [];
   }
 
-  return mockNotifications;
+  return [];
 }
 
-export async function saveLocalNotifications(notifications: AppNotification[]) {
+async function saveStoredNotifications(notifications: StoredLocalNotification[]) {
   await AsyncStorage.setItem(LOCAL_NOTIFICATIONS_STORAGE_KEY, JSON.stringify(notifications));
 }
 
-export async function markLocalNotificationsRead(notifications: AppNotification[], notificationId?: string) {
+export async function fetchLocalNotifications(userId: string): Promise<AppNotification[]> {
+  const items = await readStoredNotifications();
+  const userNotifications = items.filter((notification) => notification.recipientId === userId);
+  if (userNotifications.length > 0) {
+    return userNotifications.map(({ recipientId: _recipientId, ...notification }) => notification);
+  }
+
+  const seededNotifications = seedNotificationsForUser(userId);
+  await saveStoredNotifications([...items, ...seededNotifications]);
+  return seededNotifications.map(({ recipientId: _recipientId, ...notification }) => notification);
+}
+
+export async function saveLocalNotifications(userId: string, notifications: AppNotification[]) {
+  const items = await readStoredNotifications();
+  const nextNotifications = [
+    ...items.filter((notification) => notification.recipientId !== userId),
+    ...notifications.map((notification) => ({ ...notification, recipientId: userId })),
+  ];
+  await saveStoredNotifications(nextNotifications);
+}
+
+export async function markLocalNotificationsRead(userId: string, notifications: AppNotification[], notificationId?: string) {
   const nextNotifications = notifications.map((notification) => (
     !notificationId || notification.id === notificationId
       ? { ...notification, read: true }
       : notification
   ));
-  await saveLocalNotifications(nextNotifications);
+  await saveLocalNotifications(userId, nextNotifications);
   return nextNotifications;
 }

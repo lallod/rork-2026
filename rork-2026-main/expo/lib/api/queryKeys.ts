@@ -60,7 +60,7 @@ export const queryKeys = {
   },
   notifications: {
     live: (userId: string) => ["notifications", "live", userId] as const,
-    local: ["notifications", "local"] as const,
+    local: (userId: string) => ["notifications", "local", userId] as const,
   },
   admin: {
     moderation: ["admin", "moderation", "live"] as const,
