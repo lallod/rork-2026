@@ -32,6 +32,26 @@ const MOCK_COMMENTS: Comment[] = [
   { id: "cm3", userId: "5", userName: "Karwan Soran", userAvatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face", text: "Makes me miss home so much \uD83C\uDFD4\uFE0F", timeAgo: "3h", likes: 15, liked: false, replies: [{ id: "cm3r1", userId: "3", userName: "Rezan Khalid", userAvatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face", text: "Same here brother. We need to plan a trip back!", timeAgo: "2h", likes: 5, liked: false, replies: [] }] },
 ];
 
+const MOCK_COMMENTS_BY_POST_ID: Record<string, Comment[]> = {
+  p1: MOCK_COMMENTS,
+  p2: [
+    { id: "cm-p2-1", userId: "3", userName: "Rezan Khalid", userAvatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face", text: "The tanbur with synth layers sounds like a strong direction. Share a preview when it is ready.", timeAgo: "38m", likes: 18, liked: false, replies: [] },
+    { id: "cm-p2-2", userId: "4", userName: "Naz Barzani", userAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face", text: "This blend feels very KurdLove. Traditional roots, modern sound.", timeAgo: "1h", likes: 11, liked: true, replies: [] },
+  ],
+  p3: [
+    { id: "cm-p3-1", userId: "2", userName: "Lana Barwari", userAvatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face", text: "The arches and courtyard references are beautiful. This could become a whole design series.", timeAgo: "52m", likes: 21, liked: false, replies: [] },
+    { id: "cm-p3-2", userId: "1", userName: "Dara Hawrami", userAvatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f?w=200&h=200&fit=crop&crop=face", text: "Honoring tradition without copying it is exactly the hard part. Great topic.", timeAgo: "2h", likes: 14, liked: false, replies: [] },
+  ],
+  p4: [
+    { id: "cm-p4-1", userId: "2", userName: "Lana Barwari", userAvatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face", text: "This looks incredible. I would try this immediately.", timeAgo: "24m", likes: 27, liked: true, replies: [] },
+    { id: "cm-p4-2", userId: "4", userName: "Naz Barzani", userAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face", text: "Kurdish food deserves this kind of presentation. Well done.", timeAgo: "1h", likes: 19, liked: false, replies: [] },
+  ],
+};
+
+function getMockCommentsForPost(postId: string) {
+  return MOCK_COMMENTS_BY_POST_ID[postId] ?? [];
+}
+
 interface CommentsSheetProps { visible: boolean; onClose: () => void; postId: string; onCommentAdded?: () => void; }
 
 function formatCommentTime(createdAt?: string) {
@@ -163,7 +183,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
   const queryClient = useQueryClient();
   const usingLiveComments = dataSourceMode === "live";
   const [inputText, setInputText] = useState("");
-  const [comments, setComments] = useState<Comment[]>(() => MOCK_COMMENTS);
+  const [comments, setComments] = useState<Comment[]>(() => getMockCommentsForPost(postId));
   const [replyTo, setReplyTo] = useState<Comment | null>(null);
   const [sendNotice, setSendNotice] = useState<string | null>(null);
   const commentsQuery = useQuery({
