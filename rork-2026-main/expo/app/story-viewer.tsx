@@ -19,6 +19,7 @@ import { mockStories, type Story } from "@/mocks/stories";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalStories } from "@/lib/feed/localFeed";
+import { fetchLocalStoryLike, saveLocalStoryLike } from "@/lib/feed/localStoryLikes";
 import { appendLocalChatMessage } from "@/lib/messages/localThreads";
 
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
@@ -82,6 +83,14 @@ export default function StoryViewerScreen() {
     ? currentStory.userId
     : undefined;
   const liveStoryUserId = currentStoryUserId ? toLiveUserId(currentStoryUserId) : null;
+  const storyLikeId = isProfilePhotoStory ? `profile-photo:${profilePhoto ?? ""}` : currentStory?.id ?? "";
+  const storyLikeQuery = useQuery<boolean>({
+    queryKey: queryKeys.stories.localLike(liveCurrentUserId, storyLikeId),
+    queryFn: () => fetchLocalStoryLike(liveCurrentUserId, storyLikeId),
+    enabled: Boolean(storyLikeId) && !hasMissingStory,
+    refetchOnMount: "always",
+    staleTime: Infinity,
+  });
 
   const goNext = useCallback(() => {
     if (isProfilePhotoStory) {
@@ -120,15 +129,43 @@ export default function StoryViewerScreen() {
     };
   }, [currentStoryIdx, shouldPauseProgress, startProgress]);
 
+  useEffect(() => {
+    setLiked(false);
+  }, [storyLikeId]);
+
+  useEffect(() => {
+    if (typeof storyLikeQuery.data === "boolean") {
+      setLiked(storyLikeQuery.data);
+    }
+  }, [storyLikeQuery.data, storyLikeId]);
+
   const handleTap = useCallback((side: "left" | "right") => { animRef.current?.stop(); if (side === "right") goNext(); else goPrev(); }, [goNext, goPrev]);
   const handleLike = useCallback(() => {
-    setLiked((prev) => !prev);
+    if (!storyLikeId) {
+      setLiked((prev) => !prev);
+      return;
+    }
+
+    setLiked((previousLiked) => {
+      const nextLiked = !previousLiked;
+      const queryKey = queryKeys.stories.localLike(liveCurrentUserId, storyLikeId);
+
+      queryClient.setQueryData<boolean>(queryKey, nextLiked);
+      void saveLocalStoryLike(liveCurrentUserId, storyLikeId, nextLiked).catch(() => {
+        queryClient.setQueryData<boolean>(queryKey, previousLiked);
+        setLiked(previousLiked);
+        setSentReply("Could not save story like");
+        setTimeout(() => setSentReply(null), 1800);
+      });
+
+      return nextLiked;
+    });
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     Animated.sequence([
       Animated.timing(heartScale, { toValue: 1.4, duration: 100, useNativeDriver: USE_NATIVE_DRIVER }),
       Animated.spring(heartScale, { toValue: 1, speed: 15, bounciness: 10, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start();
-  }, [heartScale]);
+  }, [heartScale, liveCurrentUserId, queryClient, storyLikeId]);
   const handleReply = useCallback(async () => {
     if (!replyText.trim()) return;
 
@@ -311,7 +348,7 @@ const styles = StyleSheet.create({
   userName: { color: "#F0EDE8", fontSize: 15, fontWeight: "700" as const },
   storyTime: { color: "rgba(255,255,255,0.6)", fontSize: 11 },
   closeButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(23,15,33,0.5)", justifyContent: "center", alignItems: "center" },
-  bottomSection: { position: "absolute", bottom: 40, left: 12, right: 12 },
+  bottomSection: { position: "absolute", bottom: 40, left: 12, right: 12, zIndex: 10 },
   captionCard: { backgroundColor: "rgba(0,0,0,0.36)", borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 12 },
   captionText: { color: "#FFFFFF", fontSize: 15, lineHeight: 21, fontWeight: "700" as const },
   sentReplyToast: { alignSelf: "center", backgroundColor: "rgba(255,255,255,0.18)", borderRadius: 16, paddingHorizontal: 12, paddingVertical: 7, marginBottom: 10 },

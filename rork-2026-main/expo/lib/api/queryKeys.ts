@@ -41,6 +41,7 @@ export const queryKeys = {
   },
   stories: {
     localDrafts: ["stories", "local-drafts"] as const,
+    localLike: (userId: string, storyId: string) => ["story-like", "local", userId, storyId] as const,
   },
   saved: {
     live: (userId: string) => ["saved", "live", userId] as const,
