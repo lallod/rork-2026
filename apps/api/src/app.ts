@@ -34,7 +34,7 @@ export const createApp = () => {
         }
       : true
   }));
-  app.use(express.json());
+  app.use(express.json({ limit: "1mb" }));
   app.get("/health", (_req: Request, res: Response) => {
     res.json({ status: "ok" });
   });

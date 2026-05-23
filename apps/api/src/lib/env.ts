@@ -75,7 +75,19 @@ export function getJwtSecret() {
 }
 
 export function validateRuntimeEnv() {
-  if (process.env.NODE_ENV === "production" && isUnsafeJwtSecret(env.jwtSecret || DEV_JWT_SECRET)) {
+  if (process.env.NODE_ENV !== "production") {
+    return;
+  }
+
+  if (isUnsafeJwtSecret(env.jwtSecret || DEV_JWT_SECRET)) {
     throw new Error("JWT_SECRET must be set to a long random value in production.");
+  }
+
+  if (!env.databaseUrl.trim()) {
+    throw new Error("DATABASE_URL must be set in production.");
+  }
+
+  if (getCorsOrigins().length === 0) {
+    throw new Error("CORS_ORIGIN must be set in production.");
   }
 }

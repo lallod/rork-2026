@@ -41,37 +41,37 @@ enum NotificationType {
 }
 
 model User {
-  id            String          @id @default(cuid())
-  email         String          @unique
-  passwordHash  String?
-  displayName   String
-  role          UserRole        @default(MEMBER)
-  profile       Profile?
-  settings      UserSettings?
-  posts         Post[]
-  postComments  PostComment[]
-  postLikes     PostLike[]
-  questions     Question[]
-  services      Service[]
+  id             String          @id @default(cuid())
+  email          String          @unique
+  passwordHash   String?
+  displayName    String
+  role           UserRole        @default(MEMBER)
+  profile        Profile?
+  settings       UserSettings?
+  posts          Post[]
+  postComments   PostComment[]
+  postLikes      PostLike[]
+  questions      Question[]
+  services       Service[]
   serviceReviews ServiceReview[]
-  events        Event[]
-  savedItems    SavedItem[]
-  memberships   Membership[]
-  notifications Notification[]
-  reports       Report[]        @relation("ReportCreator")
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
+  events         Event[]
+  savedItems     SavedItem[]
+  memberships    Membership[]
+  notifications  Notification[]
+  reports        Report[]        @relation("ReportCreator")
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 }
 
 model Membership {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   userId    String
-  plan      String   @default("free")
-  status    String   @default("inactive")
+  plan      String    @default("free")
+  status    String    @default("inactive")
   renewsAt  DateTime?
-  user      User     @relation(fields: [userId], references: [id])
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  user      User      @relation(fields: [userId], references: [id])
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
   @@unique([userId])
 }
@@ -87,6 +87,9 @@ model Message {
   mediaUri        String?
   isRead          Boolean  @default(false)
   createdAt       DateTime @default(now())
+
+  @@index([recipientId, createdAt])
+  @@index([senderId, recipientId, createdAt])
 }
 
 model MessageRequest {
@@ -98,6 +101,9 @@ model MessageRequest {
   message     String
   status      String   @default("pending")
   createdAt   DateTime @default(now())
+
+  @@index([recipientId, status, createdAt])
+  @@index([userId, status, createdAt])
 }
 
 model ProfileFollow {
@@ -107,6 +113,7 @@ model ProfileFollow {
   createdAt   DateTime @default(now())
 
   @@unique([followerId, followingId])
+  @@index([followingId])
 }
 
 model ProfileConnection {
@@ -116,66 +123,71 @@ model ProfileConnection {
   createdAt DateTime @default(now())
 
   @@unique([actorId, targetId])
+  @@index([targetId])
 }
 
 model Profile {
-  id          String   @id @default(cuid())
-  userId      String   @unique
-  bio         String?
-  age         Int?
-  aboutMe     String?
-  avatarUrl   String?
-  city        String?
-  country     String?
-  origin      String?
-  hometown    String?
-  gender      String?
-  occupation  String?
-  education   String?
-  interests   String[]
-  photos      String[]
-  isVerified  Boolean  @default(false)
-  user        User     @relation(fields: [userId], references: [id])
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  bio        String?
+  age        Int?
+  aboutMe    String?
+  avatarUrl  String?
+  city       String?
+  country    String?
+  origin     String?
+  hometown   String?
+  gender     String?
+  occupation String?
+  education  String?
+  interests  String[]
+  photos     String[]
+  isVerified Boolean  @default(false)
+  user       User     @relation(fields: [userId], references: [id])
 }
 
 model UserSettings {
-  id                  String   @id @default(cuid())
-  userId              String   @unique
-  preferredLanguage   String
-  secondaryLanguages  String[]
-  city                String?
-  country             String?
-  notificationsOn     Boolean  @default(true)
-  notifications        Json     @default("{}")
-  peopleDiscoveryOn   Boolean  @default(true)
-  profileVisibility   String   @default("everyone")
-  ageRange            String   @default("24-34")
-  distance            String   @default("50 km")
-  genderPreference    String   @default("Everyone")
-  intent              String   @default("Serious")
-  region              String   @default("All")
-  verifiedOnly        Boolean  @default(false)
-  onlineOnly          Boolean  @default(false)
-  withPhotosOnly      Boolean  @default(true)
-  hiddenProfileIds    String[]
-  blockedProfileIds   String[]
-  user                User     @relation(fields: [userId], references: [id])
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  preferredLanguage  String
+  secondaryLanguages String[]
+  city               String?
+  country            String?
+  notificationsOn    Boolean  @default(true)
+  notifications      Json     @default("{}")
+  peopleDiscoveryOn  Boolean  @default(true)
+  profileVisibility  String   @default("everyone")
+  ageRange           String   @default("24-34")
+  distance           String   @default("50 km")
+  genderPreference   String   @default("Everyone")
+  intent             String   @default("Serious")
+  region             String   @default("All")
+  verifiedOnly       Boolean  @default(false)
+  onlineOnly         Boolean  @default(false)
+  withPhotosOnly     Boolean  @default(true)
+  hiddenProfileIds   String[]
+  blockedProfileIds  String[]
+  user               User     @relation(fields: [userId], references: [id])
 }
 
 model Post {
-  id          String        @id @default(cuid())
-  authorId    String
-  caption     String
-  mediaUrl    String?
-  mediaType   String        @default("status")
-  city        String?
-  country     String?
-  language    String
-  status      ContentStatus @default(PUBLISHED)
-  author      User          @relation(fields: [authorId], references: [id])
-  comments    PostComment[]
-  likes       PostLike[]
-  createdAt   DateTime      @default(now())
+  id        String        @id @default(cuid())
+  authorId  String
+  caption   String
+  mediaUrl  String?
+  mediaType String        @default("status")
+  city      String?
+  country   String?
+  language  String
+  status    ContentStatus @default(PUBLISHED)
+  author    User          @relation(fields: [authorId], references: [id])
+  comments  PostComment[]
+  likes     PostLike[]
+  createdAt DateTime      @default(now())
+
+  @@index([status, createdAt])
+  @@index([authorId, createdAt])
+  @@index([city])
 }
 
 model PostComment {
@@ -188,6 +200,9 @@ model PostComment {
   post      Post          @relation(fields: [postId], references: [id])
   author    User          @relation(fields: [authorId], references: [id])
   createdAt DateTime      @default(now())
+
+  @@index([postId, createdAt])
+  @@index([authorId, createdAt])
 }
 
 model PostLike {
@@ -199,6 +214,7 @@ model PostLike {
   createdAt DateTime @default(now())
 
   @@unique([postId, userId])
+  @@index([userId, createdAt])
 }
 
 model Question {
@@ -215,41 +231,52 @@ model Question {
   author      User          @relation(fields: [authorId], references: [id])
   answers     Answer[]
   createdAt   DateTime      @default(now())
+
+  @@index([status, createdAt])
+  @@index([category, city])
+  @@index([authorId, createdAt])
 }
 
 model Answer {
-  id          String        @id @default(cuid())
-  questionId  String
-  authorId    String
-  body        String
-  isBest      Boolean       @default(false)
-  status      ContentStatus @default(PUBLISHED)
-  question    Question      @relation(fields: [questionId], references: [id])
-  createdAt   DateTime      @default(now())
+  id         String        @id @default(cuid())
+  questionId String
+  authorId   String
+  body       String
+  isBest     Boolean       @default(false)
+  status     ContentStatus @default(PUBLISHED)
+  question   Question      @relation(fields: [questionId], references: [id])
+  createdAt  DateTime      @default(now())
+
+  @@index([questionId, createdAt])
+  @@index([authorId, createdAt])
 }
 
 model Service {
-  id          String        @id @default(cuid())
-  ownerId     String
-  name        String
-  category    String
-  description String
-  city        String?
-  country     String?
-  language    String
-  profileImageUrl String?
-  coverImageUrl   String?
+  id               String          @id @default(cuid())
+  ownerId          String
+  name             String
+  category         String
+  description      String
+  city             String?
+  country          String?
+  language         String
+  profileImageUrl  String?
+  coverImageUrl    String?
   galleryImageUrls String[]
-  servicesOffered Json?
-  tags        String[]
-  subcategories String[]
-  priceIndication String?
-  listingPeriod String?
-  isVerified  Boolean       @default(false)
-  status      ContentStatus @default(PUBLISHED)
-  owner       User          @relation(fields: [ownerId], references: [id])
-  reviews     ServiceReview[]
-  createdAt   DateTime      @default(now())
+  servicesOffered  Json?
+  tags             String[]
+  subcategories    String[]
+  priceIndication  String?
+  listingPeriod    String?
+  isVerified       Boolean         @default(false)
+  status           ContentStatus   @default(PUBLISHED)
+  owner            User            @relation(fields: [ownerId], references: [id])
+  reviews          ServiceReview[]
+  createdAt        DateTime        @default(now())
+
+  @@index([status, category, city])
+  @@index([ownerId, createdAt])
+  @@index([createdAt])
 }
 
 model ServiceReview {
@@ -262,10 +289,13 @@ model ServiceReview {
   service   Service       @relation(fields: [serviceId], references: [id])
   author    User          @relation(fields: [authorId], references: [id])
   createdAt DateTime      @default(now())
+
+  @@index([serviceId, createdAt])
+  @@index([authorId, createdAt])
 }
 
 model Event {
-  id            String        @id @default(cuid())
+  id            String          @id @default(cuid())
   organizerId   String
   title         String
   description   String
@@ -275,21 +305,26 @@ model Event {
   language      String
   coverImageUrl String?
   startsAt      DateTime
-  status        ContentStatus @default(PUBLISHED)
-  organizer     User          @relation(fields: [organizerId], references: [id])
+  status        ContentStatus   @default(PUBLISHED)
+  organizer     User            @relation(fields: [organizerId], references: [id])
   attendees     EventAttendee[]
-  createdAt     DateTime      @default(now())
+  createdAt     DateTime        @default(now())
+
+  @@index([status, startsAt])
+  @@index([category, city])
+  @@index([organizerId, createdAt])
 }
 
 model EventAttendee {
   id        String   @id @default(cuid())
-  eventId    String
-  userId     String
-  status     String   @default("interested")
-  event      Event    @relation(fields: [eventId], references: [id])
-  createdAt  DateTime @default(now())
+  eventId   String
+  userId    String
+  status    String   @default("interested")
+  event     Event    @relation(fields: [eventId], references: [id])
+  createdAt DateTime @default(now())
 
   @@unique([eventId, userId])
+  @@index([userId, createdAt])
 }
 
 model SavedItem {
@@ -299,6 +334,10 @@ model SavedItem {
   entityId   String
   user       User          @relation(fields: [userId], references: [id])
   createdAt  DateTime      @default(now())
+
+  @@index([userId, entityType, entityId])
+  @@index([userId, createdAt])
+  @@index([entityType, entityId])
 }
 
 model Notification {
@@ -312,15 +351,22 @@ model Notification {
   isRead     Boolean          @default(false)
   user       User             @relation(fields: [userId], references: [id])
   createdAt  DateTime         @default(now())
+
+  @@index([userId, isRead, createdAt])
+  @@index([entityType, entityId])
 }
 
 model Report {
-  id          String   @id @default(cuid())
-  reporterId  String
-  entityType  String
-  entityId    String
-  reason      String
-  status      String   @default("open")
-  reporter    User     @relation("ReportCreator", fields: [reporterId], references: [id])
-  createdAt   DateTime @default(now())
+  id         String   @id @default(cuid())
+  reporterId String
+  entityType String
+  entityId   String
+  reason     String
+  status     String   @default("open")
+  reporter   User     @relation("ReportCreator", fields: [reporterId], references: [id])
+  createdAt  DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@index([entityType, entityId])
+  @@index([reporterId, createdAt])
 }
