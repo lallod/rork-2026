@@ -11,6 +11,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalPostComments, prependLocalPostComment, type LocalPostComment } from "@/lib/feed/localComments";
+import { fetchLocalCommentLikes, saveLocalCommentLike, type LocalCommentLike } from "@/lib/feed/localCommentLikes";
 
 const WEB_APP_MAX_WIDTH = 430;
 
@@ -96,6 +97,27 @@ function mapLocalComment(comment: LocalPostComment): Comment {
   };
 }
 
+function applyLocalCommentLikes(comments: Comment[], likes: LocalCommentLike[]) {
+  const likeByCommentId = new Map(likes.map((like) => [like.commentId, like]));
+  const applyLike = (comment: Comment): Comment => {
+    const override = likeByCommentId.get(comment.id);
+    const liked = override?.liked ?? comment.liked;
+    let likeCount = comment.likes;
+    if (override && override.liked !== comment.liked) {
+      likeCount = override.liked ? comment.likes + 1 : Math.max(0, comment.likes - 1);
+    }
+
+    return {
+      ...comment,
+      liked,
+      likes: likeCount,
+      replies: comment.replies.map(applyLike),
+    };
+  };
+
+  return comments.map(applyLike);
+}
+
 function CommentItem({ comment, postId, isReply = false, onReply }: { comment: Comment; postId: string; isReply?: boolean; onReply: (comment: Comment) => void }) {
   const { colors } = useTheme();
   const { currentUser } = useAppData();
@@ -119,7 +141,24 @@ function CommentItem({ comment, postId, isReply = false, onReply }: { comment: C
     setLiked(nextLiked);
     setLikeCount((prev) => (nextLiked ? prev + 1 : Math.max(0, prev - 1)));
 
-    if (dataSourceMode !== "live" || comment.id.startsWith("local-comment-")) {
+    if (dataSourceMode !== "live") {
+      try {
+        const savedLike = await saveLocalCommentLike(liveCurrentUserId, postId, comment.id, nextLiked);
+        queryClient.setQueryData<LocalCommentLike[]>(
+          queryKeys.feed.localCommentLikes(liveCurrentUserId, postId),
+          (previous = []) => [
+            savedLike,
+            ...previous.filter((item) => item.commentId !== comment.id),
+          ],
+        );
+      } catch {
+        setLiked(previousLiked);
+        setLikeCount(previousLikeCount);
+      }
+      return;
+    }
+
+    if (comment.id.startsWith("local-comment-")) {
       return;
     }
 
@@ -200,6 +239,12 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
     enabled: visible && !usingLiveComments,
     refetchOnMount: "always",
   });
+  const localCommentLikesQuery = useQuery({
+    queryKey: queryKeys.feed.localCommentLikes(liveCurrentUserId, postId),
+    queryFn: () => fetchLocalCommentLikes(liveCurrentUserId, postId),
+    enabled: visible && !usingLiveComments,
+    refetchOnMount: "always",
+  });
   const createCommentMutation = useMutation({
     mutationFn: (body: string) => createLivePostComment(postId, body, liveCurrentUserId),
     onSuccess: (createdComment) => {
@@ -216,7 +261,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
   const pendingLiveComments = comments.filter((comment) => comment.id.startsWith("local-comment-"));
   const visibleComments = usingLiveComments
     ? [...pendingLiveComments, ...(commentsQuery.data?.map((comment) => mapLiveComment(comment, currentUser)) ?? [])]
-    : [...(localCommentsQuery.data?.map(mapLocalComment) ?? []), ...comments];
+    : applyLocalCommentLikes([...(localCommentsQuery.data?.map(mapLocalComment) ?? []), ...comments], localCommentLikesQuery.data ?? []);
   const isSending = createCommentMutation.isPending;
   const webAvailableSheetHeight = Math.max(160, windowHeight - 16);
   const sheetMaxHeight = Platform.OS === "web"
