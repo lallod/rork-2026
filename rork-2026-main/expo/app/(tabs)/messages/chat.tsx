@@ -12,6 +12,7 @@ import { mockChatMessages, ChatMessage } from "@/mocks/chatMessages";
 import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { fetchLiveMessages, sendLiveMessage, type LiveMessage } from "@/lib/api/social";
+import { fetchLiveServiceProviders } from "@/lib/api/services";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toDisplayUserId, toLiveUserId } from "@/lib/api/userIds";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
@@ -20,6 +21,8 @@ import { platformShadow } from "@/lib/ui/shadows";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { appendLocalChatMessage, fetchLocalChatMessages } from "@/lib/messages/localThreads";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
+import { fetchLocalServiceProviders } from "@/lib/services/localServices";
+import { serviceProviders, type ServiceProvider } from "@/mocks/services";
 
 const QUICK_REPLIES = ["Hey! How are you? \u{1F60A}", "What are your plans this weekend?", "Tell me about yourself!", "That's awesome! \u{1F525}", "Would love to chat more!"];
 const SHARED_INTERESTS = ["Photography", "Kurdish Music", "Travel"];
@@ -164,8 +167,31 @@ export default function ChatScreen() {
   const liveRecipientId = resolvedUserId ? toLiveUserId(resolvedUserId) : "";
   const profile = resolvedUserId ? getUserById(resolvedUserId) : undefined;
   const liveCurrentUserId = toLiveUserId(currentUser.id);
-  const displayName = resolvedUserName ?? profile?.name ?? "Chat";
-  const avatarUri = profile?.avatar ?? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face";
+  const serviceProvidersQuery = useQuery<ServiceProvider[]>({
+    queryKey: dataSourceMode === "live" ? queryKeys.services.providers : queryKeys.services.localDrafts,
+    queryFn: () => dataSourceMode === "live" ? fetchLiveServiceProviders() : fetchLocalServiceProviders(),
+    enabled: Boolean(sharedId || (resolvedUserId && !profile)),
+    staleTime: 30_000,
+    refetchOnMount: "always",
+  });
+  const serviceProviderSource = useMemo(
+    () => dataSourceMode === "live"
+      ? (serviceProvidersQuery.data ?? [])
+      : [...(serviceProvidersQuery.data ?? []), ...serviceProviders],
+    [dataSourceMode, serviceProvidersQuery.data],
+  );
+  const serviceRecipient = useMemo(() => {
+    if (!resolvedUserId && !sharedId) return undefined;
+    const targetUserId = resolvedUserId ?? "";
+    return serviceProviderSource.find((provider) => (
+      (sharedId && provider.id === sharedId)
+      || provider.id === targetUserId
+      || (provider.ownerId && isSameLiveUserId(provider.ownerId, targetUserId))
+    ));
+  }, [resolvedUserId, serviceProviderSource, sharedId]);
+  const isServiceConversation = Boolean(serviceRecipient && !profile);
+  const displayName = resolvedUserName ?? profile?.name ?? serviceRecipient?.businessName ?? "Chat";
+  const avatarUri = profile?.avatar ?? serviceRecipient?.profileImage ?? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face";
   const isOnline = profile?.online ?? false;
   const localFallbackMessages = useMemo(() => profile ? mockChatMessages : [], [profile]);
   const preferencesQueryKey = queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode);
@@ -508,21 +534,29 @@ export default function ChatScreen() {
         <View testID="chat-actions-menu" style={[styles.chatActionsMenu, useCompactComposerLayout && styles.chatActionsMenuCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder }, platformShadow({ color: "#000000", offsetY: 6, radius: 12, opacity: 0.13, elevation: 8 })]}>
           <TouchableOpacity testID="chat-action-view-profile" style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
             setShowChatActions(false);
+            if (isServiceConversation && serviceRecipient) {
+              router.push({ pathname: "/service-profile", params: { providerId: serviceRecipient.id } });
+              return;
+            }
             if (resolvedUserId) {
               router.push({ pathname: "/user-profile", params: { userId: resolvedUserId } });
             }
           }}>
             <UserRound size={16} color={colors.primary} />
-            <Text style={[styles.chatActionText, { color: colors.foreground }]}>View profile</Text>
+            <Text style={[styles.chatActionText, { color: colors.foreground }]}>{isServiceConversation ? "View service profile" : "View profile"}</Text>
           </TouchableOpacity>
           <TouchableOpacity testID="chat-action-report" style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
             setShowChatActions(false);
+            if (isServiceConversation && serviceRecipient) {
+              router.push({ pathname: "/report", params: { targetType: "service", targetId: serviceRecipient.id } });
+              return;
+            }
             if (resolvedUserId) {
               router.push({ pathname: "/report", params: { targetType: "profile", targetId: resolvedUserId } });
             }
           }}>
             <Flag size={16} color={colors.warning} />
-            <Text style={[styles.chatActionText, { color: colors.foreground }]}>Report conversation</Text>
+            <Text style={[styles.chatActionText, { color: colors.foreground }]}>{isServiceConversation ? "Report provider" : "Report conversation"}</Text>
           </TouchableOpacity>
           <TouchableOpacity testID="chat-action-block" style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
             const nextBlocked = !isBlocked;
@@ -557,7 +591,7 @@ export default function ChatScreen() {
             }
           }}>
             <Ban size={16} color={colors.destructive} />
-            <Text style={[styles.chatActionText, { color: colors.destructive }]}>{isBlocked ? "Unblock user" : "Block user"}</Text>
+            <Text style={[styles.chatActionText, { color: colors.destructive }]}>{isBlocked ? (isServiceConversation ? "Unblock provider" : "Unblock user") : (isServiceConversation ? "Block provider" : "Block user")}</Text>
           </TouchableOpacity>
         </View>
       ) : null}
