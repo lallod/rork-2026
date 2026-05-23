@@ -5,6 +5,11 @@ const LOCAL_MESSAGE_REQUESTS_STORAGE_KEY = "kurdlove_local_message_requests";
 
 type StoredMessageRequest = MockMessageRequest & { recipientId?: string };
 
+interface StoredMessageRequestState {
+  requests: StoredMessageRequest[];
+  seededRecipientIds: string[];
+}
+
 function isMockMessageRequest(value: unknown): value is StoredMessageRequest {
   if (!value || typeof value !== "object") {
     return false;
@@ -26,45 +31,70 @@ function seedRequestsForUser(userId: string): StoredMessageRequest[] {
   return mockMessageRequests.map((request) => ({ ...request, recipientId: userId }));
 }
 
-async function readStoredMessageRequests(): Promise<StoredMessageRequest[]> {
+function normalizeStoredState(value: unknown): StoredMessageRequestState {
+  if (Array.isArray(value) && value.every(isMockMessageRequest)) {
+    const seededRecipientIds = Array.from(new Set(value.map((request) => request.recipientId).filter((recipientId): recipientId is string => Boolean(recipientId))));
+    return { requests: value, seededRecipientIds };
+  }
+
+  if (!value || typeof value !== "object") {
+    return { requests: [], seededRecipientIds: [] };
+  }
+
+  const state = value as Partial<StoredMessageRequestState>;
+  return {
+    requests: Array.isArray(state.requests) ? state.requests.filter(isMockMessageRequest) : [],
+    seededRecipientIds: Array.isArray(state.seededRecipientIds)
+      ? state.seededRecipientIds.filter((recipientId): recipientId is string => typeof recipientId === "string")
+      : [],
+  };
+}
+
+async function readStoredMessageRequestState(): Promise<StoredMessageRequestState> {
   const rawValue = await AsyncStorage.getItem(LOCAL_MESSAGE_REQUESTS_STORAGE_KEY);
   if (!rawValue) {
-    return [];
+    return { requests: [], seededRecipientIds: [] };
   }
 
   try {
     const parsed = JSON.parse(rawValue) as unknown;
-    if (Array.isArray(parsed) && parsed.every(isMockMessageRequest)) {
-      return parsed;
-    }
+    return normalizeStoredState(parsed);
   } catch {
-    return [];
+    return { requests: [], seededRecipientIds: [] };
   }
-
-  return [];
 }
 
-async function saveStoredMessageRequests(requests: StoredMessageRequest[]) {
-  await AsyncStorage.setItem(LOCAL_MESSAGE_REQUESTS_STORAGE_KEY, JSON.stringify(requests));
+async function saveStoredMessageRequestState(state: StoredMessageRequestState) {
+  await AsyncStorage.setItem(LOCAL_MESSAGE_REQUESTS_STORAGE_KEY, JSON.stringify({
+    requests: state.requests,
+    seededRecipientIds: Array.from(new Set(state.seededRecipientIds)),
+  }));
 }
 
 export async function fetchLocalMessageRequests(userId: string): Promise<MockMessageRequest[]> {
-  const requests = await readStoredMessageRequests();
+  const state = await readStoredMessageRequestState();
+  const requests = state.requests;
   const userRequests = requests.filter((request) => request.recipientId === userId);
-  if (userRequests.length > 0) {
+  if (userRequests.length > 0 || state.seededRecipientIds.includes(userId)) {
     return userRequests.map(({ recipientId: _recipientId, ...request }) => request);
   }
 
   const seededRequests = seedRequestsForUser(userId);
-  await saveStoredMessageRequests([...requests, ...seededRequests]);
+  await saveStoredMessageRequestState({
+    requests: [...requests, ...seededRequests],
+    seededRecipientIds: [...state.seededRecipientIds, userId],
+  });
   return seededRequests.map(({ recipientId: _recipientId, ...request }) => request);
 }
 
 export async function saveLocalMessageRequests(userId: string, requests: MockMessageRequest[]) {
-  const storedRequests = await readStoredMessageRequests();
+  const state = await readStoredMessageRequestState();
   const nextRequests = [
-    ...storedRequests.filter((request) => request.recipientId !== userId),
+    ...state.requests.filter((request) => request.recipientId !== userId),
     ...requests.map((request) => ({ ...request, recipientId: userId })),
   ];
-  await saveStoredMessageRequests(nextRequests);
+  await saveStoredMessageRequestState({
+    requests: nextRequests,
+    seededRecipientIds: [...state.seededRecipientIds, userId],
+  });
 }
