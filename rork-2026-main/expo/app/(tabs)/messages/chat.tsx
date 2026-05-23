@@ -135,9 +135,10 @@ function SharedContextBanner({
 }
 
 export default function ChatScreen() {
-  const params = useLocalSearchParams<{ userId?: string | string[]; userName?: string | string[]; sharedServiceId?: string | string[]; sharedServiceName?: string | string[]; sharedServiceImage?: string | string[]; sharedEventId?: string | string[]; sharedEventName?: string | string[]; sharedEventImage?: string | string[]; draftMessage?: string | string[] }>();
+  const params = useLocalSearchParams<{ userId?: string | string[]; userName?: string | string[]; providerId?: string | string[]; sharedServiceId?: string | string[]; sharedServiceName?: string | string[]; sharedServiceImage?: string | string[]; sharedEventId?: string | string[]; sharedEventName?: string | string[]; sharedEventImage?: string | string[]; draftMessage?: string | string[] }>();
   const { height: windowHeight } = useWindowDimensions();
   const initialDraft = firstParam(params.draftMessage);
+  const providerContextId = firstParam(params.providerId);
   const sharedName = firstParam(params.sharedServiceName);
   const sharedId = firstParam(params.sharedServiceId);
   const sharedImage = firstParam(params.sharedServiceImage);
@@ -170,7 +171,7 @@ export default function ChatScreen() {
   const serviceProvidersQuery = useQuery<ServiceProvider[]>({
     queryKey: dataSourceMode === "live" ? queryKeys.services.providers : queryKeys.services.localDrafts,
     queryFn: () => dataSourceMode === "live" ? fetchLiveServiceProviders() : fetchLocalServiceProviders(),
-    enabled: Boolean(sharedId || (resolvedUserId && !profile)),
+    enabled: Boolean(providerContextId || sharedId || (resolvedUserId && !profile)),
     staleTime: 30_000,
     refetchOnMount: "always",
   });
@@ -181,19 +182,21 @@ export default function ChatScreen() {
     [dataSourceMode, serviceProvidersQuery.data],
   );
   const serviceRecipient = useMemo(() => {
-    if (!resolvedUserId && !sharedId) return undefined;
+    if (!resolvedUserId && !sharedId && !providerContextId) return undefined;
     const targetUserId = resolvedUserId ?? "";
     return serviceProviderSource.find((provider) => (
-      (sharedId && provider.id === sharedId)
+      (providerContextId && provider.id === providerContextId)
+      || (sharedId && provider.id === sharedId)
       || provider.id === targetUserId
       || (provider.ownerId && isSameLiveUserId(provider.ownerId, targetUserId))
+      || (resolvedUserName && provider.businessName === resolvedUserName)
     ));
-  }, [resolvedUserId, serviceProviderSource, sharedId]);
-  const isServiceConversation = Boolean(serviceRecipient && !profile);
-  const displayName = resolvedUserName ?? profile?.name ?? serviceRecipient?.businessName ?? "Chat";
-  const avatarUri = profile?.avatar ?? serviceRecipient?.profileImage ?? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face";
-  const isOnline = profile?.online ?? false;
-  const localFallbackMessages = useMemo(() => profile ? mockChatMessages : [], [profile]);
+  }, [providerContextId, resolvedUserId, resolvedUserName, serviceProviderSource, sharedId]);
+  const isServiceConversation = Boolean(providerContextId && serviceRecipient) || Boolean(serviceRecipient && !profile);
+  const displayName = resolvedUserName ?? (isServiceConversation ? serviceRecipient?.businessName : profile?.name) ?? serviceRecipient?.businessName ?? "Chat";
+  const avatarUri = (isServiceConversation ? serviceRecipient?.profileImage : profile?.avatar) ?? serviceRecipient?.profileImage ?? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face";
+  const isOnline = isServiceConversation ? false : profile?.online ?? false;
+  const localFallbackMessages = useMemo(() => profile && !isServiceConversation ? mockChatMessages : [], [isServiceConversation, profile]);
   const preferencesQueryKey = queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode);
   const showChatNotice = useCallback((message: string) => {
     if (chatNoticeTimeoutRef.current) {
@@ -266,7 +269,7 @@ export default function ChatScreen() {
 
   useEffect(() => {
     setInputText(initialDraft ?? "");
-  }, [initialDraft, resolvedUserId, sharedId, sharedEventId]);
+  }, [initialDraft, providerContextId, resolvedUserId, sharedId, sharedEventId]);
 
   useEffect(() => () => {
     if (chatNoticeTimeoutRef.current) {

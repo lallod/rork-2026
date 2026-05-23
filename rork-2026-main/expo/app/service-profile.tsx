@@ -208,7 +208,7 @@ export default function ServiceProfileScreen() {
   const canContactProvider = Boolean(providerMessageUserId) && !isOwnProvider;
   const openProviderMessage = (draftMessage?: string) => {
     if (!provider || !canContactProvider) return;
-    openChat({ userId: providerMessageUserId, userName: provider.businessName, draftMessage });
+    openChat({ userId: providerMessageUserId, userName: provider.businessName, providerId: provider.id, draftMessage });
   };
   const askAboutService = (service: { name: string; price: string; duration?: string }) => {
     if (!provider) return;

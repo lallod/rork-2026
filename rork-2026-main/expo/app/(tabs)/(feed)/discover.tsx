@@ -102,7 +102,7 @@ function ProviderCard({ item, compact = false, onTagPress }: { item: ServiceProv
   const openProviderMessage = (event?: GestureResponderEvent) => {
     event?.stopPropagation();
     if (!canContactProvider) return;
-    openChat({ userId: providerMessageUserId, userName: item.businessName });
+    openChat({ userId: providerMessageUserId, userName: item.businessName, providerId: item.id });
   };
   const shareProvider = (event?: GestureResponderEvent) => {
     event?.stopPropagation();

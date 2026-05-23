@@ -286,7 +286,7 @@ export default function ServiceMapScreen() {
         </View>
 
         <View style={styles.actionsRow}>
-          <TouchableOpacity testID="service-map-message" accessibilityLabel={canContactProvider ? "Message service provider from map" : "This is your service listing"} style={[styles.messageButton, { backgroundColor: canContactProvider ? colors.primary : colors.border }, !canContactProvider && styles.disabledAction]} activeOpacity={0.75} disabled={!canContactProvider} onPress={() => openChat({ userId: providerUserId, userName: provider.businessName })}>
+          <TouchableOpacity testID="service-map-message" accessibilityLabel={canContactProvider ? "Message service provider from map" : "This is your service listing"} style={[styles.messageButton, { backgroundColor: canContactProvider ? colors.primary : colors.border }, !canContactProvider && styles.disabledAction]} activeOpacity={0.75} disabled={!canContactProvider} onPress={() => openChat({ userId: providerUserId, userName: provider.businessName, providerId: provider.id })}>
             <MessageCircle size={18} color={colors.primaryButtonText} />
             <Text style={[styles.messageButtonText, { color: colors.primaryButtonText }]}>{isOwnProvider ? "Your listing" : "Message"}</Text>
           </TouchableOpacity>
