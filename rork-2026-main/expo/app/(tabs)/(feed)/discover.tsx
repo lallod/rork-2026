@@ -237,7 +237,6 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { currentUser } = useAppData();
-  const shareTarget = useFirstShareMatch();
   const { dataSourceMode } = useAppAccess();
   const usingLiveProviders = dataSourceMode === "live";
   const [providers, setProviders] = useState<ServiceProvider[]>(serviceProviders);
@@ -322,7 +321,6 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
 
   const hasSearch = Boolean(searchQuery.trim());
   const visibleProviders = hasActiveFilters || hasSearch ? filteredProviders : orderedProviders;
-  const shareSuggestion = visibleProviders[0];
   const resultTitle = hasActiveFilters ? `${selectedCategory.label} providers` : hasSearch ? "Matching providers" : "Recommended services";
   const categoryColumns = useMemo(() => chunkCategories([serviceCategories[0], ...personalizedCategories]), [personalizedCategories]);
 
@@ -421,35 +419,6 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
               </TouchableOpacity>
             </View>
 
-            <View style={styles.sharePanel}>
-              <TouchableOpacity
-                testID="service-share-with-match"
-                style={[styles.sharePanelInner, { backgroundColor: colors.primary }]}
-                activeOpacity={0.78}
-                disabled={!shareSuggestion || !shareTarget}
-                accessibilityLabel="Share a service with a match"
-                onPress={() => {
-                  if (!shareSuggestion || !shareTarget) return;
-                  openChat({
-                    userId: shareTarget.id,
-                    userName: shareTarget.name,
-                    sharedServiceId: shareSuggestion.id,
-                    sharedServiceName: shareSuggestion.businessName,
-                    sharedServiceImage: shareSuggestion.coverImage,
-                    draftMessage: `Want to try ${shareSuggestion.businessName} together?`,
-                  });
-                }}
-              >
-                <View style={styles.shareCopy}>
-                  <Text style={[styles.shareTitle, { color: colors.primaryButtonText }]}>Share with a match</Text>
-                  <Text style={[styles.shareSubtitle, { color: colors.primaryButtonText }]}>
-                    {shareTarget ? (shareSuggestion ? `Send ${shareSuggestion.businessName} in chat.` : "Choose a provider to share in chat.") : "Available after you have another match."}
-                  </Text>
-                </View>
-                <Send size={22} color={colors.primaryButtonText} />
-              </TouchableOpacity>
-            </View>
-
             <View style={styles.sectionHeaderRow}>
               <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{resultTitle}</Text>
               <View style={[styles.countPill, { backgroundColor: colors.secondary }]}><Clock size={12} color={colors.primary} /><Text style={[styles.countText, { color: colors.primary }]}>{visibleProviders.length}</Text></View>
@@ -480,32 +449,32 @@ const styles = StyleSheet.create({
   feedTabText: { fontSize: 12, fontWeight: "600" as const },
   feedTabTextActive: { fontSize: 12, fontWeight: "700" as const },
   headerSpacer: { width: 36 },
-  listContent: { paddingBottom: 120 },
-  searchContainer: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 10 },
+  listContent: { paddingBottom: 156 },
+  searchContainer: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
   searchBar: { flexDirection: "row", alignItems: "center", borderRadius: 22, paddingHorizontal: 14, paddingVertical: 10, gap: 8, borderWidth: StyleSheet.hairlineWidth },
   searchInput: { flex: 1, fontSize: 14 },
-  marketHero: { marginHorizontal: 16, marginBottom: 14, borderRadius: 24, borderWidth: 1, padding: 16, gap: 14 },
-  marketHeroCopy: { gap: 5 },
+  marketHero: { marginHorizontal: 16, marginBottom: 10, borderRadius: 22, borderWidth: 1, padding: 14, gap: 10 },
+  marketHeroCopy: { gap: 4 },
   marketEyebrow: { fontSize: 11, fontWeight: "900" as const, letterSpacing: 0.8, textTransform: "uppercase" as const },
-  marketTitle: { fontSize: 20, lineHeight: 25, fontWeight: "900" as const },
-  marketBody: { fontSize: 13, lineHeight: 18 },
+  marketTitle: { fontSize: 18, lineHeight: 23, fontWeight: "900" as const },
+  marketBody: { fontSize: 12, lineHeight: 17 },
   marketStats: { flexDirection: "row", gap: 8 },
-  marketStat: { flex: 1, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 11 },
-  marketStatValue: { fontSize: 20, fontWeight: "900" as const },
+  marketStat: { flex: 1, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 9 },
+  marketStatValue: { fontSize: 18, fontWeight: "900" as const },
   marketStatLabel: { fontSize: 11, fontWeight: "700" as const, marginTop: 2 },
-  visualCategoryScroll: { paddingHorizontal: 16, gap: 9, paddingBottom: 12 },
-  visualCategoryColumn: { gap: 8 },
-  visualCategoryCard: { width: 104, height: 74, borderRadius: 18, overflow: "hidden", borderWidth: 2, borderColor: "transparent", position: "relative" },
+  visualCategoryScroll: { paddingHorizontal: 16, gap: 8, paddingBottom: 10 },
+  visualCategoryColumn: { gap: 7 },
+  visualCategoryCard: { width: 100, height: 68, borderRadius: 18, overflow: "hidden", borderWidth: 2, borderColor: "transparent", position: "relative" },
   visualCategoryImage: { width: "100%", height: "100%" },
   visualCategoryOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(28,16,30,0.32)" },
-  visualCategoryIcon: { position: "absolute", top: 8, left: 8, width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  visualCategoryText: { position: "absolute", left: 9, right: 8, bottom: 8, color: "#FFFFFF", fontSize: 12, lineHeight: 14, fontWeight: "900" as const },
-  createProfileButtonWrap: { paddingHorizontal: 16, paddingBottom: 16, gap: 8 },
-  createProfileButton: { minHeight: 46, borderRadius: 23, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  visualCategoryIcon: { position: "absolute", top: 7, left: 7, width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center" },
+  visualCategoryText: { position: "absolute", left: 9, right: 8, bottom: 7, color: "#FFFFFF", fontSize: 12, lineHeight: 14, fontWeight: "900" as const },
+  createProfileButtonWrap: { paddingHorizontal: 16, paddingBottom: 12, gap: 7 },
+  createProfileButton: { minHeight: 42, borderRadius: 21, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   createProfileButtonText: { fontSize: 14, fontWeight: "900" as const },
-  mapButton: { minHeight: 42, borderRadius: 21, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  mapButton: { minHeight: 38, borderRadius: 19, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
   mapButtonText: { fontSize: 13, fontWeight: "900" as const },
-  sectionHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, marginTop: 4, marginBottom: 10 },
+  sectionHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, marginBottom: 10 },
   sectionTitle: { fontSize: 17, fontWeight: "800" as const },
   sectionCount: { fontSize: 13, fontWeight: "800" as const },
   subcategoryBlock: { paddingBottom: 12 },
@@ -513,11 +482,6 @@ const styles = StyleSheet.create({
   subcategoryScroll: { paddingHorizontal: 16, gap: 7 },
   subcategoryPill: { borderRadius: 999, paddingHorizontal: 11, paddingVertical: 7 },
   subcategoryText: { fontSize: 12, fontWeight: "700" as const },
-  sharePanel: { paddingHorizontal: 16, paddingBottom: 16 },
-  sharePanelInner: { flexDirection: "row", alignItems: "center", borderRadius: 22, padding: 15, gap: 12 },
-  shareCopy: { flex: 1 },
-  shareTitle: { fontSize: 16, fontWeight: "900" as const },
-  shareSubtitle: { fontSize: 12, lineHeight: 17, marginTop: 3, opacity: 0.86 },
   providerCard: { marginHorizontal: 16, marginBottom: 14, borderRadius: 20, borderWidth: 1, overflow: "hidden" },
   compactProviderCard: { width: 246, borderRadius: 20, borderWidth: 1, overflow: "hidden" },
   providerCover: { width: "100%", height: 150 },
