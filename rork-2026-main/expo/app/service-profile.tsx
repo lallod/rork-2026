@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, TextInput } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
@@ -163,6 +163,14 @@ export default function ServiceProfileScreen() {
   const [localFeedback, setLocalFeedback] = useState<{ id: string; author: string; rating: number; body: string; date: string }[]>([]);
   const [feedbackNotice, setFeedbackNotice] = useState<string | null>(null);
   const [localSaved, setLocalSaved] = useState<boolean | null>(null);
+  const activeProviderId = provider?.id ?? providerId ?? "";
+  useEffect(() => {
+    setFeedbackText("");
+    setFeedbackRating(5);
+    setLocalFeedback([]);
+    setFeedbackNotice(null);
+    setLocalSaved(null);
+  }, [activeProviderId]);
   const canSubmitFeedback = feedbackText.trim().length >= 4;
   const savedItemsQuery = useQuery({
     queryKey: providerUsesLiveApi ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId),

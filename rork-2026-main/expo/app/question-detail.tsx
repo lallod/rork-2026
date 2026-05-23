@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -122,6 +122,13 @@ export default function QuestionDetailScreen() {
   const liveQuestion = usingLiveQuestion ? questionQuery.data : undefined;
   const question = liveQuestion ?? (usingLiveQuestion && questionQuery.isLoading ? undefined : mockQuestion);
   const questionUsesLiveApi = Boolean(liveQuestion?.id === question?.id);
+  const activeQuestionId = question?.id ?? questionId ?? "";
+  useEffect(() => {
+    setAnswerText("");
+    setLocalAnswers([]);
+    setLocalSaved(null);
+    setAnswerNotice(null);
+  }, [activeQuestionId]);
   const savedItemsQuery = useQuery({
     queryKey: questionUsesLiveApi ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId),
     queryFn: () => questionUsesLiveApi ? fetchLiveSavedItems(liveCurrentUserId) : fetchLocalSavedItems(liveCurrentUserId),

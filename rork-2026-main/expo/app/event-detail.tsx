@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
@@ -68,6 +68,12 @@ export default function EventDetailScreen() {
   const [localRsvp, setLocalRsvp] = useState<boolean | null>(null);
   const [rsvpNotice, setRsvpNotice] = useState<string | null>(null);
   const [localSaved, setLocalSaved] = useState<boolean | null>(null);
+  const activeEventId = event?.id ?? eventId ?? "";
+  useEffect(() => {
+    setLocalRsvp(null);
+    setRsvpNotice(null);
+    setLocalSaved(null);
+  }, [activeEventId]);
   const localRsvpQuery = useQuery({
     queryKey: queryKeys.events.localRsvp(liveCurrentUserId, event?.id ?? "unknown"),
     queryFn: () => fetchLocalEventRsvp(liveCurrentUserId, event?.id ?? ""),
