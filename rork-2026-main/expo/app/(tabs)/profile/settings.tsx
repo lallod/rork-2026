@@ -537,6 +537,19 @@ export default function SettingsScreen() {
 
                       <View style={styles.adminShortcutGrid}>
                         <TouchableOpacity
+                          testID="settings-open-admin-services"
+                          accessibilityLabel="Open admin services"
+                          style={[styles.adminShortcutButton, { backgroundColor: colors.secondary, borderColor: colors.border }]}
+                          activeOpacity={0.7}
+                          onPress={() => {
+                            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                            router.push("/admin/services");
+                          }}
+                        >
+                          <Sparkles size={16} color={colors.primary} />
+                          <Text style={[styles.adminShortcutText, { color: colors.foreground }]}>Services</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
                           testID="settings-open-admin-events"
                           accessibilityLabel="Open admin events"
                           style={[styles.adminShortcutButton, { backgroundColor: colors.secondary, borderColor: colors.border }]}
