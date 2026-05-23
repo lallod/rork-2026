@@ -158,6 +158,10 @@ export default function QuestionDetailScreen() {
       try {
         const nextAnswers = await prependLocalQuestionAnswer(optimisticAnswer);
         queryClient.setQueryData(queryKeys.questions.localAnswers(questionId ?? "unknown"), nextAnswers);
+        queryClient.setQueryData<Record<string, number>>(queryKeys.questions.localAnswerCounts, (previous = {}) => ({
+          ...previous,
+          [optimisticAnswer.questionId]: nextAnswers.length,
+        }));
         setLocalAnswers((items) => items.filter((item) => item.id !== optimisticAnswer.id));
       } catch {
         setLocalAnswers((items) => items.filter((item) => item.id !== optimisticAnswer.id));

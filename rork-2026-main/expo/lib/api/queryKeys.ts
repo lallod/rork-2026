@@ -28,6 +28,7 @@ export const queryKeys = {
     detail: (questionId: string) => ["questions", "live", questionId] as const,
     answers: (questionId: string) => ["question-answers", "live", questionId] as const,
     localAnswers: (questionId: string) => ["question-answers", "local", questionId] as const,
+    localAnswerCounts: ["question-answer-counts", "local"] as const,
   },
   feed: {
     live: ["feed", "live"] as const,

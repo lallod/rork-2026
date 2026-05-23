@@ -47,6 +47,18 @@ export async function fetchLocalQuestionAnswers(questionId: string): Promise<Liv
   return answers.filter((answer) => answer.questionId === questionId);
 }
 
+export async function fetchLocalQuestionAnswerCounts(): Promise<Record<string, number>> {
+  const answers = await readStoredAnswers();
+  return answers.reduce<Record<string, number>>((counts, answer) => {
+    if (answer.status !== "published") {
+      return counts;
+    }
+
+    counts[answer.questionId] = (counts[answer.questionId] ?? 0) + 1;
+    return counts;
+  }, {});
+}
+
 export async function prependLocalQuestionAnswer(answer: LiveAnswer) {
   const answers = await readStoredAnswers();
   const nextAnswers = [

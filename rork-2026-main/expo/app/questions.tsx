@@ -13,6 +13,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { mockQuestions } from "@/mocks/questions";
 import { fetchLocalQuestions } from "@/lib/questions/localQuestions";
+import { fetchLocalQuestionAnswerCounts } from "@/lib/questions/localAnswers";
 
 const BASE_CATEGORY_FILTERS = ["All", "Community", "Dating", "Culture", "Services", "Events", "Life"];
 
@@ -85,11 +86,26 @@ export default function QuestionsScreen() {
     staleTime: 30_000,
     retry: 1,
   });
+  const localAnswerCountsQuery = useQuery<Record<string, number>>({
+    queryKey: queryKeys.questions.localAnswerCounts,
+    queryFn: fetchLocalQuestionAnswerCounts,
+    initialData: {},
+    enabled: !usingLiveQuestions,
+    refetchOnMount: "always",
+    staleTime: 0,
+  });
 
-  const questions = useMemo(
-    () => usingLiveQuestions ? (questionsQuery.data ?? []) : [...(localDraftQuestionsQuery.data ?? []), ...mockQuestions],
-    [localDraftQuestionsQuery.data, questionsQuery.data, usingLiveQuestions],
-  );
+  const questions = useMemo(() => {
+    if (usingLiveQuestions) {
+      return questionsQuery.data ?? [];
+    }
+
+    const localAnswerCounts = localAnswerCountsQuery.data ?? {};
+    return [...(localDraftQuestionsQuery.data ?? []), ...mockQuestions].map((question) => ({
+      ...question,
+      answersCount: question.answersCount + (localAnswerCounts[question.id] ?? 0),
+    }));
+  }, [localAnswerCountsQuery.data, localDraftQuestionsQuery.data, questionsQuery.data, usingLiveQuestions]);
   const categoryFilters = useMemo(() => {
     const questionCategories = questions
       .map((question) => question.category)

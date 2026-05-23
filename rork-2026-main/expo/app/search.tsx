@@ -25,6 +25,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import { fetchLocalServiceProviders } from "@/lib/services/localServices";
 import { fetchLocalEvents } from "@/lib/events/localEvents";
 import { fetchLocalQuestions } from "@/lib/questions/localQuestions";
+import { fetchLocalQuestionAnswerCounts } from "@/lib/questions/localAnswers";
 import { fetchLocalFeedPosts } from "@/lib/feed/localFeed";
 
 type SearchFilter = "top" | "accounts" | "hashtags" | "locations" | "questions" | "services" | "events";
@@ -277,6 +278,14 @@ export default function SearchScreen() {
     refetchOnMount: "always",
     staleTime: Infinity,
   });
+  const localAnswerCountsQuery = useQuery<Record<string, number>>({
+    queryKey: queryKeys.questions.localAnswerCounts,
+    queryFn: fetchLocalQuestionAnswerCounts,
+    initialData: {},
+    enabled: !usingLiveData,
+    refetchOnMount: "always",
+    staleTime: 0,
+  });
 
   const suggestedTags = useMemo(() => {
     const sourceTags = usingLiveData
@@ -298,7 +307,13 @@ export default function SearchScreen() {
       : [currentUser, ...mockProfiles]);
     const servicesSource = usingLiveData ? (liveServicesQuery.data ?? []) : [...(localDraftServicesQuery.data ?? []), ...serviceProviders];
     const eventsSource = usingLiveData ? (liveEventsQuery.data ?? []) : [...(localDraftEventsQuery.data ?? []), ...mockEvents];
-    const questionsSource = usingLiveData ? (liveQuestionsQuery.data ?? []) : [...(localDraftQuestionsQuery.data ?? []), ...mockQuestions];
+    const localAnswerCounts = localAnswerCountsQuery.data ?? {};
+    const questionsSource = usingLiveData
+      ? (liveQuestionsQuery.data ?? [])
+      : [...(localDraftQuestionsQuery.data ?? []), ...mockQuestions].map((question) => ({
+        ...question,
+        answersCount: question.answersCount + (localAnswerCounts[question.id] ?? 0),
+      }));
     const fallbackPostSource = [...(localDraftPostsQuery.data ?? []), ...mockPosts];
     const postSource = usingLiveData ? [] : fallbackPostSource;
 
@@ -422,6 +437,7 @@ export default function SearchScreen() {
     liveServicesQuery.data,
     localDraftEventsQuery.data,
     localDraftPostsQuery.data,
+    localAnswerCountsQuery.data,
     localDraftQuestionsQuery.data,
     localDraftServicesQuery.data,
     searchQuery,
