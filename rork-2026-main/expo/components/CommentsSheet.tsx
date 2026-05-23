@@ -49,7 +49,8 @@ const MOCK_COMMENTS_BY_POST_ID: Record<string, Comment[]> = {
 };
 
 function getMockCommentsForPost(postId: string) {
-  return MOCK_COMMENTS_BY_POST_ID[postId] ?? [];
+  const basePostId = postId.replace(/-page-\d+$/, "");
+  return MOCK_COMMENTS_BY_POST_ID[basePostId] ?? [];
 }
 
 interface CommentsSheetProps { visible: boolean; onClose: () => void; postId: string; onCommentAdded?: () => void; }
