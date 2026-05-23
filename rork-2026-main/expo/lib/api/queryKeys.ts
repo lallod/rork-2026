@@ -50,7 +50,7 @@ export const queryKeys = {
     localThread: (userId: string, recipientId: string) => ["messages", "local", userId, recipientId] as const,
     conversations: (userId: string) => ["message-conversations", "live", userId] as const,
     requests: (userId: string) => ["message-requests", "live", userId] as const,
-    localRequests: ["message-requests", "local"] as const,
+    localRequests: (userId: string) => ["message-requests", "local", userId] as const,
   },
   membership: {
     current: (userId: string, mode: "demo" | "live" = "live") => ["membership", mode, userId] as const,

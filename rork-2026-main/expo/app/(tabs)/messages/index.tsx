@@ -36,8 +36,8 @@ export default function MessagesScreen() {
     enabled: dataSourceMode === "live",
   });
   const localMessageRequestsQuery = useQuery({
-    queryKey: queryKeys.messages.localRequests,
-    queryFn: fetchLocalMessageRequests,
+    queryKey: queryKeys.messages.localRequests(liveCurrentUserId),
+    queryFn: () => fetchLocalMessageRequests(liveCurrentUserId),
     initialData: mockMessageRequests,
     refetchOnMount: "always",
   });

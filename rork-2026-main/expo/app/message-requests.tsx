@@ -24,9 +24,10 @@ export default function MessageRequestsScreen() {
   const [pendingRequestId, setPendingRequestId] = useState<string | null>(null);
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const localMessageRequestsKey = queryKeys.messages.localRequests(liveCurrentUserId);
   const localRequestsQuery = useQuery({
-    queryKey: queryKeys.messages.localRequests,
-    queryFn: fetchLocalMessageRequests,
+    queryKey: localMessageRequestsKey,
+    queryFn: () => fetchLocalMessageRequests(liveCurrentUserId),
     initialData: mockMessageRequests,
     refetchOnMount: "always",
   });
@@ -81,14 +82,14 @@ export default function MessageRequestsScreen() {
       }
     }
 
-    const nextRequests = (queryClient.getQueryData<MockMessageRequest[]>(queryKeys.messages.localRequests) ?? localRequestsQuery.data ?? [])
+    const nextRequests = (queryClient.getQueryData<MockMessageRequest[]>(localMessageRequestsKey) ?? localRequestsQuery.data ?? [])
       .filter((item) => item.id !== requestId);
-    queryClient.setQueryData<MockMessageRequest[]>(queryKeys.messages.localRequests, nextRequests);
+    queryClient.setQueryData<MockMessageRequest[]>(localMessageRequestsKey, nextRequests);
     try {
-      await saveLocalMessageRequests(nextRequests);
+      await saveLocalMessageRequests(liveCurrentUserId, nextRequests);
       return true;
     } catch {
-      queryClient.setQueryData<MockMessageRequest[]>(queryKeys.messages.localRequests, localRequestsQuery.data ?? mockMessageRequests);
+      queryClient.setQueryData<MockMessageRequest[]>(localMessageRequestsKey, localRequestsQuery.data ?? mockMessageRequests);
       setActionNotice("Could not update this request. Try again.");
       return false;
     }
