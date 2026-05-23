@@ -54,7 +54,7 @@ async function saveStoredSavedItems(items: Array<LiveSavedItem & { userId?: stri
 
 export async function fetchLocalSavedItems(userId: string): Promise<LiveSavedItem[]> {
   const items = await readStoredSavedItems();
-  return items.filter((item) => !item.userId || item.userId === userId);
+  return items.filter((item) => item.userId === userId);
 }
 
 export async function toggleLocalSavedItem(payload: ToggleLocalSavedItemPayload): Promise<{ saved: boolean; items: LiveSavedItem[] }> {
