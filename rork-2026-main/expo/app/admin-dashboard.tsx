@@ -207,7 +207,7 @@ export default function AdminDashboardScreen() {
               testID="admin-dashboard-quick-services"
               style={[styles.heroActionButton, { backgroundColor: colors.secondary }]}
               activeOpacity={0.7}
-              onPress={() => router.push("/discover")}
+              onPress={() => router.push("/admin/services")}
             >
               <Hash size={16} color={colors.primary} />
               <Text style={[styles.heroActionText, { color: colors.foreground }]}>Services</Text>
