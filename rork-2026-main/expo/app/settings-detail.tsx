@@ -207,6 +207,10 @@ export default function SettingsDetailScreen() {
     "Online status": true,
   });
 
+  useEffect(() => {
+    setSaveNotice(null);
+  }, [sectionKey]);
+
   const preferencesQuery = useQuery({
     queryKey: preferencesQueryKey,
     queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),

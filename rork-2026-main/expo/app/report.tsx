@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -36,8 +36,17 @@ export default function ReportScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const hasValidTarget = Boolean(targetId && targetType && VALID_TARGET_TYPES.has(targetType));
+  const activeTargetKey = `${targetType ?? ""}:${targetId ?? ""}`;
   const isShortWeb = Platform.OS === "web" && windowHeight < 620;
   const closeReport = () => goBackOrReplace("/");
+
+  useEffect(() => {
+    setReason(REASONS[0]);
+    setDetails("");
+    setSubmitted(false);
+    setIsSubmitting(false);
+    setSubmitError(null);
+  }, [activeTargetKey]);
 
   const handleSubmit = async () => {
     if (!hasValidTarget || !targetType || !targetId) {

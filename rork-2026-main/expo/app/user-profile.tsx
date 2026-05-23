@@ -232,11 +232,20 @@ export default function UserProfileScreen() {
       superlikes: todayActions.filter((action) => action.action === "superlike").length,
     };
   }, [localDatingActionsQuery.data]);
+  const activeProfileId = profile?.id ?? requestedUserId ?? "";
 
   useEffect(() => {
-    if (isFromSwipe) {
-      Animated.spring(actionBarSlide, { toValue: 0, speed: 14, bounciness: 6, useNativeDriver: USE_NATIVE_DRIVER }).start();
-    }
+    setActiveTab("about");
+    setIsFollowing(false);
+    setActionNotice(null);
+    setActivePhotoIdx(0);
+    setShowProfileOptions(false);
+    setIsBlocked(false);
+    setIsHiddenFromProfile(false);
+  }, [activeProfileId]);
+
+  useEffect(() => {
+    Animated.spring(actionBarSlide, { toValue: isFromSwipe ? 0 : 100, speed: 14, bounciness: 6, useNativeDriver: USE_NATIVE_DRIVER }).start();
   }, [isFromSwipe, actionBarSlide]);
 
   useEffect(() => {

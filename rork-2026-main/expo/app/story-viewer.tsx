@@ -130,6 +130,10 @@ export default function StoryViewerScreen() {
   }, [currentStoryIdx, shouldPauseProgress, startProgress]);
 
   useEffect(() => {
+    setReplyText("");
+    setSentReply(null);
+    setIsReplyInputFocused(false);
+    replyInputRef.current?.blur();
     setLiked(false);
   }, [storyLikeId]);
 

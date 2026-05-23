@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform,
 } from "react-native";
@@ -87,6 +87,19 @@ export default function CreatePostScreen() {
   const [newMediaUrl, setNewMediaUrl] = useState("");
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
   const mediaInputRef = useRef<TextInput>(null);
+
+  useEffect(() => {
+    setContent("");
+    setSelectedTags([]);
+    setVisibility("Public");
+    setVisibilityIdx(0);
+    setShowTagSuggestions(false);
+    setSelectedMood(null);
+    setShowMoods(false);
+    setMediaAttachments([]);
+    setNewMediaUrl("");
+    setSelectedLocation(null);
+  }, [isStoryMode]);
 
   const toggleTag = useCallback((tag: string) => {
     setSelectedTags((prev) => prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag]);

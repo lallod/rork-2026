@@ -269,6 +269,13 @@ export default function ChatScreen() {
 
   useEffect(() => {
     setInputText(initialDraft ?? "");
+    setChatNotice(null);
+    setShowTranslations(false);
+    setActiveCall(null);
+    setIsMicMuted(false);
+    setIsCameraOff(false);
+    setShowChatActions(false);
+    setIsBlocked(false);
   }, [initialDraft, providerContextId, resolvedUserId, sharedId, sharedEventId]);
 
   useEffect(() => () => {
