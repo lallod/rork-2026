@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ShieldAlert, ShieldCheck, X, Clock, Filter, User, FileText, Calendar, MessageCircle, HelpCircle } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
-import { mockModerationQueue, ModerationCategory, ModerationItem, ModerationStatus } from "@/mocks/moderation";
+import { ModerationCategory, ModerationItem, ModerationStatus } from "@/mocks/moderation";
 import AdminLockedView from "@/components/AdminLockedView";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
@@ -42,10 +42,9 @@ export default function AdminModerationScreen() {
     queryKey: queryKeys.admin.moderationLocal,
     queryFn: fetchLocalModerationItems,
     enabled: !isLiveMode && isAdmin,
-    initialData: mockModerationQueue,
     refetchOnMount: "always",
   });
-  const items = useMemo(() => isLiveMode ? (liveModerationQuery.data ?? []) : localModerationQuery.data, [isLiveMode, liveModerationQuery.data, localModerationQuery.data]);
+  const items = useMemo(() => isLiveMode ? (liveModerationQuery.data ?? []) : (localModerationQuery.data ?? []), [isLiveMode, liveModerationQuery.data, localModerationQuery.data]);
 
   const filtered = useMemo(() => {
     return items.filter((m) => filter === "all" ? true : m.status === filter);

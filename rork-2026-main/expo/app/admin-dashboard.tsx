@@ -3,7 +3,6 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-nati
 import { Stack, router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { ShieldCheck, Database, Sparkles, Calendar, ChevronRight, UserCog, Languages, CircleAlert, CheckCircle2, Settings, RefreshCcw, BadgeAlert, Globe2, ShieldAlert, Hash } from "lucide-react-native";
-import { mockModerationQueue } from "@/mocks/moderation";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
@@ -51,7 +50,6 @@ export default function AdminDashboardScreen() {
     queryKey: queryKeys.admin.moderationLocal,
     queryFn: fetchLocalModerationItems,
     enabled: !isLiveMode && isAdmin,
-    initialData: mockModerationQueue,
     refetchOnMount: "always",
   });
   const localEventsQuery = useQuery({
@@ -65,7 +63,7 @@ export default function AdminDashboardScreen() {
     if (isLiveMode) return liveEventsQuery.data ?? [];
     return uniqueEvents([...(localEventsQuery.data ?? []), ...mockEvents]);
   }, [isLiveMode, liveEventsQuery.data, localEventsQuery.data]);
-  const moderationItems = useMemo(() => isLiveMode ? (liveModerationQuery.data ?? []) : localModerationQuery.data, [isLiveMode, liveModerationQuery.data, localModerationQuery.data]);
+  const moderationItems = useMemo(() => isLiveMode ? (liveModerationQuery.data ?? []) : (localModerationQuery.data ?? []), [isLiveMode, liveModerationQuery.data, localModerationQuery.data]);
 
   const rsvpEvents = useMemo(() => events.filter((event) => event.isRsvp).length, [events]);
   const paidEvents = useMemo(() => events.filter((event) => event.price !== "Free").length, [events]);
