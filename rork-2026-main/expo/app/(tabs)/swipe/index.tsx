@@ -41,6 +41,17 @@ const DEFAULT_FILTERS: Pick<LiveUserPreference, "ageRange" | "distance" | "gende
   blockedProfileIds: [],
 };
 
+const RESETTABLE_DATING_FILTERS: Pick<LiveUserPreference, "ageRange" | "distance" | "genderPreference" | "intent" | "region" | "verifiedOnly" | "onlineOnly" | "withPhotosOnly"> = {
+  ageRange: DEFAULT_FILTERS.ageRange,
+  distance: DEFAULT_FILTERS.distance,
+  genderPreference: DEFAULT_FILTERS.genderPreference,
+  intent: DEFAULT_FILTERS.intent,
+  region: DEFAULT_FILTERS.region,
+  verifiedOnly: DEFAULT_FILTERS.verifiedOnly,
+  onlineOnly: DEFAULT_FILTERS.onlineOnly,
+  withPhotosOnly: DEFAULT_FILTERS.withPhotosOnly,
+};
+
 type SwipeHistoryEntry = {
   direction: "left" | "right" | "up";
   index: number;
@@ -453,6 +464,22 @@ export default function SwipeScreen() {
     }
   }, [isLiveMode, liveCurrentUserId, localDatingActionsQueryKey, position, preferencesQueryKey, queryClient]);
 
+  const resetDatingFilters = useCallback(async () => {
+    try {
+      const preferences = isLiveMode
+        ? await updateLiveUserPreferences(RESETTABLE_DATING_FILTERS, liveCurrentUserId)
+        : await updateLocalUserPreferences(RESETTABLE_DATING_FILTERS, liveCurrentUserId);
+      queryClient.setQueryData(preferencesQueryKey, preferences);
+      setSwipeHistory([]);
+      setLocalDismissedProfileIds(new Set());
+      setCurrentIndex(0);
+      position.setValue({ x: 0, y: 0 });
+      setActionNotice(isLiveMode ? "Filters reset" : "Filters reset locally");
+    } catch {
+      setActionNotice("Could not reset filters");
+    }
+  }, [isLiveMode, liveCurrentUserId, position, preferencesQueryKey, queryClient]);
+
   const currentProfile = filteredProfiles[currentIndex];
   const nextProfile = filteredProfiles[currentIndex + 1];
   const isLoadingProfiles = isLiveMode && (isAppDataLoading || preferencesQuery.isLoading);
@@ -501,7 +528,7 @@ export default function SwipeScreen() {
 
         <View style={styles.cardContainer}>
           {actionNotice ? (
-            <View style={[styles.actionNotice, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
+            <View testID="swipe-action-notice" style={[styles.actionNotice, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
               <Text style={[styles.actionNoticeText, { color: colors.primary }]}>{actionNotice}</Text>
             </View>
           ) : null}
@@ -527,9 +554,13 @@ export default function SwipeScreen() {
                 {canResetLocalSwipes ? (
                   <TouchableOpacity testID="swipe-empty-reset-local" accessibilityLabel="Show local dating profiles again" style={[styles.emptyResetButton, isCompactWeb && styles.emptyButtonCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={resetLocalSwipes}>
                     <RotateCcw size={16} color={colors.primary} />
-                    <Text style={[styles.emptyRewindText, isCompactWeb && styles.emptyActionTextCompact, { color: colors.foreground }]}>Show profiles again</Text>
+                    <Text style={[styles.emptyRewindText, isCompactWeb && styles.emptyActionTextCompact, { color: colors.foreground }]}>Reset swipes</Text>
                   </TouchableOpacity>
                 ) : null}
+                <TouchableOpacity testID="swipe-empty-reset-filters" accessibilityLabel="Reset dating filters" style={[styles.emptyResetButton, isCompactWeb && styles.emptyButtonCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={resetDatingFilters}>
+                  <SlidersHorizontal size={16} color={colors.primary} />
+                  <Text style={[styles.emptyRewindText, isCompactWeb && styles.emptyActionTextCompact, { color: colors.foreground }]}>Reset filters</Text>
+                </TouchableOpacity>
                 <TouchableOpacity testID="swipe-empty-adjust-filters" accessibilityLabel="Adjust swipe filters" style={[styles.adjustButton, isCompactWeb && styles.adjustButtonCompact, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/swipe-filters")}>
                   <SlidersHorizontal size={16} color={colors.primaryButtonText} /><Text style={[styles.adjustButtonText, isCompactWeb && styles.emptyActionTextCompact, { color: colors.primaryButtonText }]}>Adjust Filters</Text>
                 </TouchableOpacity>
@@ -537,9 +568,9 @@ export default function SwipeScreen() {
             </View>
           ) : (
             <>
-              {nextProfile && <Animated.View style={[styles.cardWrapper, { transform: [{ scale: nextCardScale }], opacity: nextCardOpacity }]}><SwipeCard profile={nextProfile} /></Animated.View>}
+              {nextProfile && <Animated.View style={[styles.cardWrapper, actionNotice && styles.cardWrapperWithNotice, { transform: [{ scale: nextCardScale }], opacity: nextCardOpacity }]}><SwipeCard profile={nextProfile} /></Animated.View>}
               {currentProfile && (
-                <Animated.View style={[styles.cardWrapper, { transform: [{ translateX: position.x }, { translateY: position.y }, { rotate }] }]} {...panResponder.panHandlers}>
+                <Animated.View style={[styles.cardWrapper, actionNotice && styles.cardWrapperWithNotice, { transform: [{ translateX: position.x }, { translateY: position.y }, { rotate }] }]} {...panResponder.panHandlers}>
                   <SwipeCard profile={currentProfile} isTop />
                   <Animated.View style={[styles.stamp, styles.stampLike, { opacity: likeOpacity, borderColor: colors.accent }]}><Text style={[styles.stampLikeText, { color: colors.accent }]}>LIKE</Text></Animated.View>
                   <Animated.View style={[styles.stamp, styles.stampNope, { opacity: nopeOpacity, borderColor: colors.nope }]}><Text style={[styles.stampNopeText, { color: colors.nope }]}>NOPE</Text></Animated.View>
@@ -583,6 +614,7 @@ const styles = StyleSheet.create({
   actionNotice: { alignSelf: "center", borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 8, zIndex: 20, pointerEvents: "none" },
   actionNoticeText: { fontSize: 12, fontWeight: "900" as const },
   cardWrapper: { position: "absolute", width: "100%", alignItems: "center" },
+  cardWrapperWithNotice: { top: 42 },
   stamp: { position: "absolute", top: 50, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 3, borderRadius: 12, transform: [{ rotate: "-18deg" }] },
   stampLike: { left: 30 },
   stampLikeText: { fontSize: 30, fontWeight: "900" as const, letterSpacing: 2 },
