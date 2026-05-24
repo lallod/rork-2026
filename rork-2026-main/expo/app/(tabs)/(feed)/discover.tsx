@@ -207,6 +207,15 @@ function hasCompatibleFilterValue(values: string[], target: string) {
   });
 }
 
+function normalizeHashtagQuery(value: string) {
+  return value.trim().toLowerCase().replace(/^#/, "");
+}
+
+function hasExactProviderTag(provider: ServiceProvider, query: string) {
+  const normalizedQuery = normalizeHashtagQuery(query);
+  return provider.tags.some((tag) => normalizeHashtagQuery(tag) === normalizedQuery);
+}
+
 const AGGREGATE_CATEGORY_IDS = new Set<ServiceCategoryId>(["beauty_selfcare", "wedding", "events", "online"]);
 
 function isAggregateCategory(categoryId: ServiceCategoryId) {
@@ -297,7 +306,9 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
   }, [currentUser.gender, currentUser.interests, providers]);
 
   const filteredProviders = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLowerCase().replace(/^#/, "");
+    const trimmedQuery = searchQuery.trim();
+    const normalizedQuery = normalizeHashtagQuery(trimmedQuery);
+    const isHashtagQuery = trimmedQuery.startsWith("#");
     const normalizedSubcategory = activeSubcategory ? normalizeFilterValue(activeSubcategory) : null;
     const categoryFilterValues = [selectedCategory.id, ...selectedCategory.subcategories];
     const allowSubcategoryCategoryMatch = isAggregateCategory(activeCategory);
@@ -308,13 +319,16 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
         || (allowSubcategoryCategoryMatch && categoryFilterValues.some((categoryValue) => hasCompatibleFilterValue(providerFilterValues, categoryValue)));
       const matchesSubcategory = !normalizedSubcategory || hasCompatibleFilterValue(providerFilterValues, activeSubcategory ?? "");
       const matchesQuery = !normalizedQuery
-        || provider.businessName.toLowerCase().includes(normalizedQuery)
-        || provider.category.toLowerCase().replace(/_/g, " ").includes(normalizedQuery)
-        || provider.location.toLowerCase().includes(normalizedQuery)
-        || provider.bio.toLowerCase().includes(normalizedQuery)
-        || provider.subcategories.some((sub) => sub.toLowerCase().includes(normalizedQuery))
-        || provider.servicesOffered.some((service) => service.name.toLowerCase().includes(normalizedQuery))
-        || provider.tags.some((tag) => tag.toLowerCase().replace(/^#/, "").includes(normalizedQuery));
+        || (isHashtagQuery && hasExactProviderTag(provider, normalizedQuery))
+        || (!isHashtagQuery && (
+          provider.businessName.toLowerCase().includes(normalizedQuery)
+          || provider.category.toLowerCase().replace(/_/g, " ").includes(normalizedQuery)
+          || provider.location.toLowerCase().includes(normalizedQuery)
+          || provider.bio.toLowerCase().includes(normalizedQuery)
+          || provider.subcategories.some((sub) => sub.toLowerCase().includes(normalizedQuery))
+          || provider.servicesOffered.some((service) => service.name.toLowerCase().includes(normalizedQuery))
+          || provider.tags.some((tag) => tag.toLowerCase().replace(/^#/, "").includes(normalizedQuery))
+        ));
       return matchesCategory && matchesSubcategory && matchesQuery;
     });
   }, [activeCategory, activeSubcategory, orderedProviders, searchQuery, selectedCategory]);
