@@ -274,7 +274,7 @@ export default function ServiceProfileScreen() {
   };
   const openTagSearch = (tag: string) => {
     const query = tag.startsWith("#") ? tag : `#${tag}`;
-    router.push({ pathname: "/discover", params: { query } });
+    router.push(`/discover?query=${encodeURIComponent(query)}` as never);
   };
   const submitFeedback = async () => {
     if (!provider) return;
