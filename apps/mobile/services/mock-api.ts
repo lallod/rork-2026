@@ -110,8 +110,9 @@ export async function fetchPeople() {
 
 export async function fetchNotifications() {
   await delay(120);
+  const { profile } = useAppStore.getState();
   try {
-    return (await fetchNotificationsFromApi()).map(resolveNotification);
+    return (await fetchNotificationsFromApi(profile.id)).map(resolveNotification);
   } catch {
     return [
       resolveNotification({
@@ -149,8 +150,9 @@ export async function markNotificationReadAction(notificationId?: string) {
 
 export async function fetchSavedItems() {
   await delay(120);
+  const { profile } = useAppStore.getState();
   try {
-    return (await fetchSavedFromApi()).map(resolveSavedEntry);
+    return (await fetchSavedFromApi(profile.id)).map(resolveSavedEntry);
   } catch {
     return [
       resolveSavedEntry({ id: "save-1", userId: "self", entityType: "event", entityId: "e1", createdAt: "2026-03-31T10:00:00.000Z" }),
@@ -643,16 +645,18 @@ export async function toggleProfileConnectAction(profileId: string) {
 
 export async function saveEntityAction(entry: Omit<SavedEntry, "id" | "createdAt">): Promise<{ saved: boolean }> {
   await delay(80);
+  const state = useAppStore.getState();
   const person = entry.entityType === "person" || entry.entityType === "profile" ? getPersonById(entry.entityId) : undefined;
-  const normalizedEntry = person ? { ...entry, entityType: "person" as const, entityId: person.profile.id } : entry;
-  const localExists = useAppStore
-    .getState()
-    .savedEntries.some((item) => item.entityType === normalizedEntry.entityType && item.entityId === normalizedEntry.entityId);
+  const normalizedTarget = person ? { ...entry, entityType: "person" as const, entityId: person.profile.id } : entry;
+  const normalizedEntry = { ...normalizedTarget, userId: state.profile.id };
+  const localExists = state.savedEntries.some(
+    (item) => item.userId === normalizedEntry.userId && item.entityType === normalizedEntry.entityType && item.entityId === normalizedEntry.entityId
+  );
   let nextSaved = !localExists;
 
   try {
     const result = await saveItemInApi(normalizedEntry);
-    nextSaved = !Boolean(result?.data?.removed);
+    nextSaved = !Boolean(result?.removed);
   } catch {
     // Local-first fallback stays in the app store.
   }

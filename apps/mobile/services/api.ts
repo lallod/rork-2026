@@ -348,8 +348,8 @@ export async function fetchProfileFromApi(profileId: string) {
   return request<any>(`/api/profiles/${encodeURIComponent(normalizeProfileApiId(profileId))}`);
 }
 
-export async function fetchNotificationsFromApi() {
-  return request<ResolvedAppNotification[]>(`/api/notifications?userId=${currentUser.id}`);
+export async function fetchNotificationsFromApi(userId: string) {
+  return request<ResolvedAppNotification[]>(`/api/notifications?userId=${encodeURIComponent(userId)}`);
 }
 
 export async function markNotificationsReadInApi(userId: string, notificationId?: string) {
@@ -359,8 +359,8 @@ export async function markNotificationsReadInApi(userId: string, notificationId?
   });
 }
 
-export async function fetchSavedFromApi() {
-  return request<ResolvedSavedEntry[]>(`/api/saved?userId=${currentUser.id}`);
+export async function fetchSavedFromApi(userId: string) {
+  return request<ResolvedSavedEntry[]>(`/api/saved?userId=${encodeURIComponent(userId)}`);
 }
 
 export async function fetchQuestionAnswersFromApi(questionId: string): Promise<CommunityAnswer[]> {
@@ -471,8 +471,22 @@ export async function connectProfileInApi(profileId: string, userId: string) {
   });
 }
 
-export async function saveItemInApi(payload: { userId: string; entityType: string; entityId: string }) {
-  return request<any>("/api/saved", {
+export async function saveItemInApi(payload: { userId: string; entityType: string; entityId: string }): Promise<{
+  id: string;
+  userId?: string;
+  entityType: string;
+  entityId: string;
+  createdAt?: string;
+  removed?: boolean;
+}> {
+  return request<{
+    id: string;
+    userId?: string;
+    entityType: string;
+    entityId: string;
+    createdAt?: string;
+    removed?: boolean;
+  }>("/api/saved", {
     method: "POST",
     body: JSON.stringify(payload)
   });

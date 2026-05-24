@@ -224,6 +224,30 @@ async function main() {
     });
     assert(like.data.actorId === login.user.id, "Feed like trusted body userId over auth user");
 
+    const savedPost = await requestJson<{ data: { entityId: string; removed?: boolean } }>("/api/saved", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", entityType: "post", entityId: feedPost.data.id }),
+    });
+    assert(savedPost.data.entityId === feedPost.data.id, "Saved post response target does not match");
+    assert(savedPost.data.removed !== true, "First saved post toggle incorrectly returned removed");
+
+    const unsavedPost = await requestJson<{ data: { entityId: string; removed?: boolean } }>("/api/saved", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", entityType: "post", entityId: feedPost.data.id }),
+    });
+    assert(unsavedPost.data.entityId === feedPost.data.id, "Unsave post response target does not match");
+    assert(unsavedPost.data.removed === true, "Second saved post toggle did not return removed");
+
+    const savedItemsAfterToggle = await requestJson<{ data: { entityType: string; entityId: string }[] }>(`/api/saved?userId=${encodeURIComponent(login.user.id)}`, {
+      headers: authHeaders,
+    });
+    assert(
+      !savedItemsAfterToggle.data.some((item) => item.entityType === "post" && item.entityId === feedPost.data.id),
+      "Saved items still contained post after unsave toggle"
+    );
+
     const service = await requestJson<{ provider: { id: string; ownerId?: string; priceIndication?: string; listingPeriod?: string } }>("/api/services/providers", {
       method: "POST",
       headers: authHeaders,

@@ -441,7 +441,9 @@ export const useAppStore = create<AppState>()(
       },
       toggleSavedEntry(entry) {
         set((state) => {
-          const existing = state.savedEntries.find((item) => item.entityType === entry.entityType && item.entityId === entry.entityId);
+          const existing = state.savedEntries.find(
+            (item) => item.userId === entry.userId && item.entityType === entry.entityType && item.entityId === entry.entityId
+          );
           if (existing) {
             return {
               activeDemoScenario: null,
