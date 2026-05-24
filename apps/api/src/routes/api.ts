@@ -65,12 +65,12 @@ function normalizeUserId(input: unknown) {
     return "u1";
   }
 
-  return /^\d+$/.test(input) ? `u${input}` : input;
+  return normalizeLegacyNumericUserId(input);
 }
 
 function normalizeParticipantId(input: string) {
   const normalizedInput = input.replace(/^api-person-/, "");
-  return /^\d+$/.test(normalizedInput) ? `u${normalizedInput}` : normalizedInput;
+  return normalizeLegacyNumericUserId(normalizedInput);
 }
 
 function participantIdsMatch(left: string, right: string) {
@@ -82,7 +82,15 @@ function participantListIncludes(ids: string[] | null | undefined, targetId: str
 }
 
 function normalizeLiveUserId(input: string) {
-  return /^\d+$/.test(input) ? `u${input}` : input;
+  return normalizeLegacyNumericUserId(input);
+}
+
+function normalizeLegacyNumericUserId(input: string) {
+  if (!/^\d+$/.test(input)) {
+    return input;
+  }
+
+  return `u${Number(input) + 1}`;
 }
 
 function trimmedString(input: unknown) {
