@@ -1948,6 +1948,7 @@ apiRouter.post("/membership/restore", async (req: Request, res: Response) => {
 
 apiRouter.get("/profiles", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
+  const selfProfileId = authUser?.userId ?? "u1";
   const dbProfiles = await withDatabase(async (db) => {
     const users = await db.user.findMany({
       where: {
@@ -1959,7 +1960,7 @@ apiRouter.get("/profiles", async (req: Request, res: Response) => {
     });
 
     return (users as Parameters<typeof dbUserToSharedProfile>[0][])
-      .map((user, index) => toRorkProfile(dbUserToSharedProfile(user), index))
+      .map((user, index) => toRorkProfile(dbUserToSharedProfile(user), index, selfProfileId))
       .filter((profile) => profile.id !== "me");
   });
 
@@ -1967,7 +1968,7 @@ apiRouter.get("/profiles", async (req: Request, res: Response) => {
     return res.json({ profiles: dbProfiles });
   }
 
-  const profiles = getDemoStore().profiles.map((profile, index) => toRorkProfile(profile, index)).filter((profile) => profile.id !== "me");
+  const profiles = getDemoStore().profiles.map((profile, index) => toRorkProfile(profile, index, selfProfileId)).filter((profile) => profile.id !== "me");
   return res.json({ profiles });
 });
 
@@ -3928,6 +3929,8 @@ apiRouter.get("/profiles/discover", async (req: Request, res: Response) => {
 });
 
 apiRouter.get("/profiles/:id", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const selfProfileId = authUser?.userId ?? "u1";
   const profileId = normalizeParticipantId(req.params.id);
   const dbProfile = await withDatabase(async (db) => {
     const user = await db.user.findUnique({
@@ -3938,7 +3941,7 @@ apiRouter.get("/profiles/:id", async (req: Request, res: Response) => {
   });
 
   if (dbProfile) {
-    return res.json({ data: toRorkProfile(dbProfile, 0) });
+    return res.json({ data: toRorkProfile(dbProfile, 0, selfProfileId) });
   }
 
   const lookupIds = [req.params.id, profileId, profileId.replace(/^u/, ""), req.params.id.replace(/^api-person-/, "").replace(/^u/, "")];
@@ -3947,7 +3950,7 @@ apiRouter.get("/profiles/:id", async (req: Request, res: Response) => {
     return res.status(404).json({ message: "Profile not found" });
   }
 
-  return res.json({ data: toRorkProfile(profile, getDemoStore().profiles.findIndex((item) => item.id === profile.id)) });
+  return res.json({ data: toRorkProfile(profile, getDemoStore().profiles.findIndex((item) => item.id === profile.id), selfProfileId) });
 });
 
 apiRouter.get("/profiles/:id/social", async (req: Request, res: Response) => {
@@ -6070,7 +6073,8 @@ apiRouter.get("/reports", async (req: Request, res: Response) => {
 });
 
 apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
-  if (!requireAdminRequest(req, res)) {
+  const adminUser = requireAdminRequest(req, res);
+  if (!adminUser) {
     return;
   }
 
@@ -6116,7 +6120,7 @@ apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
           },
           include: { profile: true, settings: true }
         });
-        return res.json({ user: toRorkProfile(dbUserToSharedProfile(updated), 0) });
+        return res.json({ user: toRorkProfile(dbUserToSharedProfile(updated), 0, adminUser.userId) });
       }
 
       if (action === "role") {
@@ -6128,10 +6132,10 @@ apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
           },
           include: { profile: true, settings: true }
         });
-        return res.json({ user: toRorkProfile(dbUserToSharedProfile(updated), 0) });
+        return res.json({ user: toRorkProfile(dbUserToSharedProfile(updated), 0, adminUser.userId) });
       }
 
-      return res.json({ user: toRorkProfile(dbUserToSharedProfile(existing), 0) });
+      return res.json({ user: toRorkProfile(dbUserToSharedProfile(existing), 0, adminUser.userId) });
     } catch (error) {
       console.warn("[database] Admin user update failed", error instanceof Error ? error.message : error);
       return res.status(500).json({ message: "Could not update user" });
@@ -6151,7 +6155,7 @@ apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
     return res.status(404).json({ message: "User not found" });
   }
 
-  return res.json({ user: toRorkProfile(updated, 0) });
+  return res.json({ user: toRorkProfile(updated, 0, adminUser.userId) });
 });
 
 apiRouter.patch("/admin/moderation/:id", async (req: Request, res: Response) => {

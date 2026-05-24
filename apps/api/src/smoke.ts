@@ -125,6 +125,18 @@ async function main() {
     });
     assert(registeredCurrentUser.user.id === registeredUserId, "Registered current user does not match session");
     assert(registeredCurrentUser.user.interests.length >= 3, "Registered user should start with enough profile interests to save onboarding");
+    const registeredAuthHeaders = {
+      Authorization: `Bearer ${registration.token}`,
+    };
+    const registeredProfiles = await requestJson<{ profiles: { id: string }[] }>("/api/profiles", {
+      headers: registeredAuthHeaders,
+    });
+    assert(!registeredProfiles.profiles.some((profile) => profile.id === "me"), "Profiles list leaked a non-current profile as me");
+    assert(registeredProfiles.profiles.some((profile) => profile.id === login.user.id), "Profiles list hid the seeded current user for another account");
+    const seededProfileForRegisteredUser = await requestJson<{ data: { id: string } }>(`/api/profiles/${encodeURIComponent(login.user.id)}`, {
+      headers: registeredAuthHeaders,
+    });
+    assert(seededProfileForRegisteredUser.data.id === login.user.id, "Profile detail mapped another user as me");
 
     const authHeaders = {
       Authorization: `Bearer ${login.token}`,
