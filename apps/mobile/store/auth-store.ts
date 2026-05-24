@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create, createJSONStorage, persist } from "@/lib/zustand-runtime";
+import { clearAuthToken } from "@/services/auth-token";
 import type { AuthUser, ProfileGender } from "@/types";
 import { signInWithEmail, signOutUser, signUpWithEmail } from "@/services/firebase/auth";
 
@@ -88,6 +89,7 @@ export const useAuthStore = create<AuthState>()(
         }));
       },
       startDemoSession(displayName = "Roshna Amin") {
+        void clearAuthToken();
         set({
           user: {
             uid: "demo-user",
@@ -100,6 +102,7 @@ export const useAuthStore = create<AuthState>()(
         });
       },
       resetDemoSession() {
+        void clearAuthToken();
         set({
           user: null,
           loading: false,

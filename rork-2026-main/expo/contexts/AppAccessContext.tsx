@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import createContextHook from '@nkzw/create-context-hook';
 import { AppRole, DataSourceMode, ROLE_DEFINITIONS } from '@/constants/access-control';
-import { getApiAuthToken, setApiAccessRole, validateStoredApiAuthToken } from '@/lib/api/client';
+import { getApiAuthToken, setApiAccessRole, setApiAuthToken, validateStoredApiAuthToken } from '@/lib/api/client';
 
 const ACCESS_STATE_STORAGE_KEY = 'kurdlove_access_state';
 const CAN_PERSIST_PREVIEW_ACCESS = process.env.NODE_ENV !== 'production';
@@ -103,6 +103,9 @@ export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(
   }, []);
 
   const setDataSourceMode = useCallback((nextMode: DataSourceMode) => {
+    if (nextMode === 'demo') {
+      void setApiAuthToken(null);
+    }
     setDataSourceModeState(nextMode);
   }, []);
 
