@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View, Image, Platform } from "react-native";
 import * as Haptics from "expo-haptics";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, Crown, Eye, Filter, MapPin, MessageCircle, Sparkles, Star } from "lucide-react-native";
 import { router } from "expo-router";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -10,8 +10,9 @@ import AdminLockedView from "@/components/AdminLockedView";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveServiceProviders } from "@/lib/api/services";
+import { updateLiveServiceAdminState } from "@/lib/api/admin";
 import { queryKeys } from "@/lib/api/queryKeys";
-import { fetchLocalServiceProviders } from "@/lib/services/localServices";
+import { fetchLocalServiceProviders, saveLocalServiceProviders } from "@/lib/services/localServices";
 import { serviceCategories, serviceProviders, type ServiceProvider } from "@/mocks/services";
 
 type ServiceFilter = "all" | "featured" | "trending" | "verified" | "paid";
@@ -42,9 +43,42 @@ function formatListingPeriod(period: ServiceProvider["listingPeriod"]) {
   return "No paid listing";
 }
 
+function normalizeAdminTag(tag: string) {
+  return `#${tag.toLowerCase().replace(/^#/, "")}`;
+}
+
+function hasAdminTag(provider: ServiceProvider, tag: string) {
+  const normalizedTag = normalizeAdminTag(tag);
+  return provider.tags.some((item) => normalizeAdminTag(item) === normalizedTag);
+}
+
+function withAdminTag(provider: ServiceProvider, tag: string) {
+  const normalizedTag = normalizeAdminTag(tag);
+  const tags = hasAdminTag(provider, tag) ? provider.tags : [...provider.tags, normalizedTag];
+  return { ...provider, tags };
+}
+
+function providerIsFeatured(provider: ServiceProvider, localState: LocalServiceState) {
+  return Boolean(provider.featured || hasAdminTag(provider, "featured") || localState[provider.id] === "featured");
+}
+
+function providerIsReviewed(provider: ServiceProvider, localState: LocalServiceState) {
+  return Boolean(provider.adminReviewed || hasAdminTag(provider, "reviewed") || localState[provider.id] === "reviewed");
+}
+
+function applyProviderAdminState(provider: ServiceProvider, action: "featured" | "reviewed") {
+  const taggedProvider = withAdminTag(provider, action === "featured" ? "featured" : "reviewed");
+  return {
+    ...taggedProvider,
+    featured: action === "featured" ? true : taggedProvider.featured,
+    adminReviewed: action === "reviewed" ? true : taggedProvider.adminReviewed,
+  };
+}
+
 export default function AdminServicesScreen() {
   const { colors } = useTheme();
   const { isAdmin, dataSourceMode, hasLoadedStoredAccess } = useAppAccess();
+  const queryClient = useQueryClient();
   const [filter, setFilter] = useState<ServiceFilter>("all");
   const [localState, setLocalState] = useState<LocalServiceState>({});
   const [actionNotice, setActionNotice] = useState<string | null>(null);
@@ -71,7 +105,7 @@ export default function AdminServicesScreen() {
   }, [isLiveMode, liveServicesQuery.data, localServicesQuery.data]);
 
   const filtered = useMemo(() => providers.filter((provider) => {
-    if (filter === "featured") return provider.featured || localState[provider.id] === "featured";
+    if (filter === "featured") return providerIsFeatured(provider, localState);
     if (filter === "trending") return provider.trending;
     if (filter === "verified") return provider.verified;
     if (filter === "paid") return isPaidListing(provider);
@@ -80,7 +114,7 @@ export default function AdminServicesScreen() {
 
   const stats = useMemo(() => ({
     providers: providers.length,
-    featured: providers.filter((provider) => provider.featured || localState[provider.id] === "featured").length,
+    featured: providers.filter((provider) => providerIsFeatured(provider, localState)).length,
     paid: providers.filter(isPaidListing).length,
   }), [localState, providers]);
 
@@ -90,8 +124,49 @@ export default function AdminServicesScreen() {
 
   const markProvider = (provider: ServiceProvider, action: "featured" | "reviewed") => {
     triggerHaptic();
+    const previousState = localState[provider.id];
     setLocalState((current) => ({ ...current, [provider.id]: action }));
-    setActionNotice(`${provider.businessName} marked ${action} in admin review`);
+
+    if (isLiveMode) {
+      void updateLiveServiceAdminState(provider.id, action === "featured" ? "feature" : "review").then((updatedProvider) => {
+        queryClient.setQueryData<ServiceProvider[]>(queryKeys.services.providers, (previous = []) => (
+          previous.map((item) => item.id === updatedProvider.id ? updatedProvider : item)
+        ));
+        queryClient.setQueryData(queryKeys.services.provider(updatedProvider.id), updatedProvider);
+        void queryClient.invalidateQueries({ queryKey: queryKeys.services.providers });
+        setActionNotice(`${updatedProvider.businessName} ${action} saved to live admin data`);
+      }).catch(() => {
+        setLocalState((current) => {
+          const next = { ...current };
+          if (previousState) next[provider.id] = previousState;
+          else delete next[provider.id];
+          return next;
+        });
+        setActionNotice(`Could not save ${provider.businessName} to live admin data`);
+      });
+      return;
+    }
+
+    const localProviders = localServicesQuery.data ?? [];
+    if (localProviders.some((item) => item.id === provider.id)) {
+      const nextProviders = localProviders.map((item) => item.id === provider.id ? applyProviderAdminState(item, action) : item);
+      queryClient.setQueryData<ServiceProvider[]>(queryKeys.services.localDrafts, nextProviders);
+      void saveLocalServiceProviders(nextProviders).then(() => {
+        setActionNotice(`${provider.businessName} ${action} saved locally`);
+      }).catch(() => {
+        queryClient.setQueryData<ServiceProvider[]>(queryKeys.services.localDrafts, localProviders);
+        setLocalState((current) => {
+          const next = { ...current };
+          if (previousState) next[provider.id] = previousState;
+          else delete next[provider.id];
+          return next;
+        });
+        setActionNotice(`Could not save ${provider.businessName} locally`);
+      });
+      return;
+    }
+
+    setActionNotice(`${provider.businessName} marked ${action} for this admin session`);
   };
 
   const filters: { id: ServiceFilter; label: string }[] = [
@@ -170,6 +245,8 @@ export default function AdminServicesScreen() {
           {filtered.map((provider) => {
             const reviewState = localState[provider.id];
             const listingLabel = formatListingPeriod(provider.listingPeriod);
+            const isFeatured = providerIsFeatured(provider, localState);
+            const isReviewed = providerIsReviewed(provider, localState);
             return (
               <View key={provider.id} testID={`admin-service-${provider.id}`} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 <Image source={{ uri: provider.coverImage }} style={[styles.cover, { backgroundColor: colors.secondary }]} />
@@ -177,7 +254,7 @@ export default function AdminServicesScreen() {
                   <View style={styles.titleRow}>
                     <Text style={[styles.title, { color: colors.foreground }]} numberOfLines={1}>{provider.businessName}</Text>
                     {provider.verified ? <BadgeCheck size={15} color={colors.info} /> : null}
-                    {provider.featured || reviewState === "featured" ? <Crown size={15} color={colors.accent} /> : null}
+                    {isFeatured ? <Crown size={15} color={colors.accent} /> : null}
                   </View>
                   <View style={styles.metaRow}>
                     <MapPin size={12} color={colors.mutedForeground} />
@@ -199,6 +276,11 @@ export default function AdminServicesScreen() {
                         <Text style={[styles.pillText, { color: colors.primary }]}>{reviewState}</Text>
                       </View>
                     ) : null}
+                    {isReviewed && !reviewState ? (
+                      <View style={[styles.pill, { backgroundColor: colors.info + "14" }]}>
+                        <Text style={[styles.pillText, { color: colors.info }]}>reviewed</Text>
+                      </View>
+                    ) : null}
                   </View>
                   <View style={styles.actionRow}>
                     <TouchableOpacity
@@ -212,21 +294,25 @@ export default function AdminServicesScreen() {
                     </TouchableOpacity>
                     <TouchableOpacity
                       testID={`admin-service-feature-${provider.id}`}
-                      style={[styles.secondaryButton, { backgroundColor: colors.secondary }]}
+                      style={[styles.secondaryButton, { backgroundColor: colors.secondary }, isFeatured && styles.disabledActionButton]}
                       activeOpacity={0.75}
+                      disabled={isFeatured}
+                      accessibilityState={{ disabled: isFeatured }}
                       onPress={() => markProvider(provider, "featured")}
                     >
-                      <Sparkles size={14} color={colors.accent} />
-                      <Text style={[styles.secondaryText, { color: colors.accent }]}>Feature</Text>
+                      <Sparkles size={14} color={isFeatured ? colors.mutedForeground : colors.accent} />
+                      <Text style={[styles.secondaryText, { color: isFeatured ? colors.mutedForeground : colors.accent }]}>{isFeatured ? "Featured" : "Feature"}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       testID={`admin-service-review-${provider.id}`}
-                      style={[styles.primaryButton, { backgroundColor: colors.primary }]}
+                      style={[styles.primaryButton, { backgroundColor: isReviewed ? colors.secondary : colors.primary }, isReviewed && styles.disabledActionButton]}
                       activeOpacity={0.75}
+                      disabled={isReviewed}
+                      accessibilityState={{ disabled: isReviewed }}
                       onPress={() => markProvider(provider, "reviewed")}
                     >
-                      <MessageCircle size={14} color={colors.primaryButtonText} />
-                      <Text style={[styles.primaryText, { color: colors.primaryButtonText }]}>Review</Text>
+                      <MessageCircle size={14} color={isReviewed ? colors.mutedForeground : colors.primaryButtonText} />
+                      <Text style={[styles.primaryText, { color: isReviewed ? colors.mutedForeground : colors.primaryButtonText }]}>{isReviewed ? "Reviewed" : "Review"}</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -269,6 +355,7 @@ const styles = StyleSheet.create({
   actionRow: { flexDirection: "row", gap: 8, marginTop: 2 },
   secondaryButton: { flex: 1, minHeight: 38, borderRadius: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
   primaryButton: { flex: 1, minHeight: 38, borderRadius: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
+  disabledActionButton: { opacity: 0.72 },
   secondaryText: { fontSize: 12, fontWeight: "900" as const },
   primaryText: { fontSize: 12, fontWeight: "900" as const },
 });

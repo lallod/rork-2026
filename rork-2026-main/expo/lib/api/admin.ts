@@ -2,6 +2,7 @@ import { apiClient } from "@/lib/api/client";
 import { ModerationItem } from "@/mocks/moderation";
 import { UserProfile } from "@/mocks/users";
 import { Event } from "@/mocks/events";
+import { ServiceProvider } from "@/mocks/services";
 
 interface AdminUserResponse {
   user: UserProfile;
@@ -13,6 +14,10 @@ interface AdminModerationResponse {
 
 interface AdminEventResponse {
   event: Event;
+}
+
+interface AdminServiceResponse {
+  provider: ServiceProvider;
 }
 
 interface ReportItem {
@@ -87,4 +92,13 @@ export async function updateLiveEventPublishState(eventId: string, action: "publ
   }
 
   return payload.event;
+}
+
+export async function updateLiveServiceAdminState(providerId: string, action: "feature" | "review"): Promise<ServiceProvider> {
+  const payload = await apiClient.patch<AdminServiceResponse>(`/api/admin/services/${encodeURIComponent(providerId)}`, { action });
+  if (!payload.provider?.id) {
+    throw new Error("Invalid admin service payload");
+  }
+
+  return payload.provider;
 }

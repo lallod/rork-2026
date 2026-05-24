@@ -62,6 +62,7 @@ function isLocalServiceProvider(value: unknown): value is ServiceProvider {
     && (typeof provider.ownerId === "undefined" || typeof provider.ownerId === "string")
     && (typeof provider.featured === "undefined" || typeof provider.featured === "boolean")
     && (typeof provider.trending === "undefined" || typeof provider.trending === "boolean")
+    && (typeof provider.adminReviewed === "undefined" || typeof provider.adminReviewed === "boolean")
     && (typeof provider.reviewHighlights === "undefined" || (Array.isArray(provider.reviewHighlights) && provider.reviewHighlights.every(isReviewHighlight)));
 }
 

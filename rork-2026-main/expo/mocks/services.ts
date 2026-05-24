@@ -52,6 +52,7 @@ export interface ServiceProvider {
   verified: boolean;
   featured?: boolean;
   trending?: boolean;
+  adminReviewed?: boolean;
   tags: string[];
   audience: ProviderAudience;
 }

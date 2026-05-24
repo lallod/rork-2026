@@ -1272,6 +1272,9 @@ function toRorkServiceProvider(service: ReturnType<typeof getDemoStore>["service
     : categoryDefaults.length > 0
       ? categoryDefaults
       : [service.category];
+  const tags = service.tags?.length ? service.tags : [`#${service.category.toLowerCase().replace(/\s+/g, "")}`, `#${service.city.toLowerCase()}`];
+  const isFeaturedByAdmin = hasServiceAdminTag(tags, "featured");
+  const isReviewedByAdmin = hasServiceAdminTag(tags, "reviewed");
   return {
     id: service.id,
     ownerId: service.ownerId,
@@ -1297,11 +1300,30 @@ function toRorkServiceProvider(service: ReturnType<typeof getDemoStore>["service
     rating: service.rating,
     reviews: service.reviews,
     verified: Boolean(service.verified),
-    featured: Boolean(service.verified),
+    featured: Boolean(service.verified) || isFeaturedByAdmin,
     trending: service.reviews > 20,
-    tags: service.tags?.length ? service.tags : [`#${service.category.toLowerCase().replace(/\s+/g, "")}`, `#${service.city.toLowerCase()}`],
+    adminReviewed: isReviewedByAdmin,
+    tags,
     audience: categoryDefinition?.audience ?? "all"
   };
+}
+
+function normalizeServiceAdminTag(value: string) {
+  return `#${value.toLowerCase().replace(/^#/, "")}`;
+}
+
+function hasServiceAdminTag(tags: string[] | undefined, value: string) {
+  const normalizedTag = normalizeServiceAdminTag(value);
+  return Boolean(tags?.some((tag) => normalizeServiceAdminTag(tag) === normalizedTag));
+}
+
+function withServiceAdminTag(tags: string[] | undefined, value: string) {
+  const normalizedTag = normalizeServiceAdminTag(value);
+  const currentTags = tags ?? [];
+  if (currentTags.some((tag) => normalizeServiceAdminTag(tag) === normalizedTag)) {
+    return currentTags;
+  }
+  return [...currentTags, normalizedTag];
 }
 
 function getRorkServiceCategories() {
@@ -6272,6 +6294,67 @@ apiRouter.patch("/admin/events/:id", async (req: Request, res: Response) => {
   }
 
   return res.json({ event: toRorkEvent(updated) });
+});
+
+apiRouter.patch("/admin/services/:id", async (req: Request, res: Response) => {
+  if (!requireAdminRequest(req, res)) {
+    return;
+  }
+
+  const db = getPrisma();
+  const action = typeof req.body?.action === "string" ? req.body.action : "";
+
+  if (action !== "feature" && action !== "review") {
+    return res.status(400).json({ message: "Unsupported admin service action" });
+  }
+
+  const adminTag = action === "feature" ? "featured" : "reviewed";
+
+  if (db) {
+    try {
+      const legacyProviderName = legacyRorkServiceProviderNamesById.get(req.params.id);
+      const serviceLookup: Array<{ id?: string; name?: string }> = [{ id: req.params.id }];
+      if (legacyProviderName) {
+        serviceLookup.push({ name: legacyProviderName });
+      }
+      const service = await db.service.findFirst({
+        where: { OR: serviceLookup },
+        include: { reviews: true }
+      });
+      if (!service) {
+        return res.status(404).json({ message: "Service provider not found" });
+      }
+
+      const updated = await db.service.update({
+        where: { id: service.id },
+        data: {
+          status: "PUBLISHED",
+          tags: withServiceAdminTag(service.tags, adminTag)
+        },
+        include: { reviews: true }
+      });
+      return res.json({ provider: toRorkServiceProvider(dbServiceToShared(updated)) });
+    } catch (error) {
+      console.warn("[database] Admin service update failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not update service provider" });
+    }
+  }
+
+  const updated = mutateDemoStore((store) => {
+    const legacyProviderName = legacyRorkServiceProviderNamesById.get(req.params.id);
+    const service = store.services.find((item) => item.id === req.params.id)
+      ?? (legacyProviderName ? store.services.find((item) => item.name === legacyProviderName) : undefined);
+    if (!service) return null;
+    service.status = "published";
+    service.tags = withServiceAdminTag(service.tags, adminTag);
+    return service;
+  });
+
+  if (!updated) {
+    return res.status(404).json({ message: "Service provider not found" });
+  }
+
+  return res.json({ provider: toRorkServiceProvider(updated) });
 });
 
 apiRouter.post("/demo/reset", (_req: Request, res: Response) => {

@@ -327,6 +327,28 @@ async function main() {
     });
     assert(serviceReview.review.authorId === login.user.id, "Service review trusted body userId over auth user");
 
+    const adminPreviewHeaders = {
+      ...authHeaders,
+      "x-kurdlove-preview-role": "admin",
+    };
+    const featuredService = await requestJson<{ provider: { id: string; featured?: boolean; tags?: string[] } }>(`/api/admin/services/${service.provider.id}`, {
+      method: "PATCH",
+      headers: adminPreviewHeaders,
+      body: JSON.stringify({ action: "feature" }),
+    });
+    assert(featuredService.provider.id === service.provider.id, "Admin service feature response id does not match");
+    assert(featuredService.provider.featured === true, "Admin service feature did not mark provider as featured");
+    assert(featuredService.provider.tags?.some((tag) => tag.toLowerCase() === "#featured"), "Admin service feature did not persist featured tag");
+
+    const reviewedService = await requestJson<{ provider: { id: string; adminReviewed?: boolean; tags?: string[] } }>(`/api/admin/services/${service.provider.id}`, {
+      method: "PATCH",
+      headers: adminPreviewHeaders,
+      body: JSON.stringify({ action: "review" }),
+    });
+    assert(reviewedService.provider.id === service.provider.id, "Admin service review response id does not match");
+    assert(reviewedService.provider.adminReviewed === true, "Admin service review did not mark provider as reviewed");
+    assert(reviewedService.provider.tags?.some((tag) => tag.toLowerCase() === "#reviewed"), "Admin service review did not persist reviewed tag");
+
     const authOwnedService = await requestJson<{ data: { id: string; ownerId: string } }>("/api/services", {
       method: "POST",
       headers: authHeaders,
@@ -493,6 +515,11 @@ async function main() {
       body: JSON.stringify({ action: "publish" }),
     });
     assert(unauthAdminStatus === 401, "Unauthenticated admin event update did not return 401");
+    const unauthAdminServiceStatus = await requestStatus(`/api/admin/services/${service.provider.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ action: "feature" }),
+    });
+    assert(unauthAdminServiceStatus === 401, "Unauthenticated admin service update did not return 401");
 
     console.log(JSON.stringify({
       status: "ok",
