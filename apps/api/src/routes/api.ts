@@ -174,7 +174,10 @@ function requireDevelopmentRequest(res: Response) {
 }
 
 function rejectUnauthenticatedProduction(authUser: AuthUser | null, res: Response) {
-  if (process.env.NODE_ENV === "production" && !authUser) {
+  const method = res.req?.method?.toUpperCase();
+  const isMutation = method === "POST" || method === "PATCH" || method === "PUT" || method === "DELETE";
+
+  if ((process.env.NODE_ENV === "production" || isMutation) && !authUser) {
     res.status(401).json({ message: "Authentication required" });
     return true;
   }

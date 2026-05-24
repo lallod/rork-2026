@@ -22,7 +22,7 @@ const GENDER_OPTIONS: { label: string; value: ProfileGender }[] = [
 
 export default function AuthScreen() {
   const { colors } = useTheme();
-  const { dataSourceMode } = useAppAccess();
+  const { dataSourceMode, setDataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<AuthMode>("register");
   const [displayName, setDisplayName] = useState("");
@@ -171,7 +171,15 @@ export default function AuthScreen() {
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity testID="auth-skip" style={styles.skipButton} activeOpacity={0.75} onPress={() => router.replace("/")}>
+        <TouchableOpacity
+          testID="auth-skip"
+          style={styles.skipButton}
+          activeOpacity={0.75}
+          onPress={() => {
+            setDataSourceMode("demo");
+            router.replace("/");
+          }}
+        >
           <Text style={[styles.skipText, { color: colors.mutedForeground }]}>Continue to KurdLove</Text>
         </TouchableOpacity>
       </ScrollView>

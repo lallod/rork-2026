@@ -74,6 +74,40 @@ async function main() {
     });
     assert(authMe.user.id === login.user.id, "Authenticated user does not match login user");
 
+    const unauthenticatedMutationStatuses = await Promise.all([
+      requestStatus("/api/feed", {
+        method: "POST",
+        body: JSON.stringify({ userId: login.user.id, caption: "Smoke test unauthenticated feed post" }),
+      }),
+      requestStatus("/api/messages", {
+        method: "POST",
+        body: JSON.stringify({ senderId: login.user.id, recipientId: "u2", text: "Smoke test unauthenticated message" }),
+      }),
+      requestStatus("/api/settings/preferences", {
+        method: "PATCH",
+        body: JSON.stringify({ userId: login.user.id, city: "Smoke Unauth City" }),
+      }),
+      requestStatus("/api/saved", {
+        method: "POST",
+        body: JSON.stringify({ userId: login.user.id, entityType: "post", entityId: "p1" }),
+      }),
+      requestStatus("/api/events", {
+        method: "POST",
+        body: JSON.stringify({
+          userId: login.user.id,
+          title: "Smoke test unauthenticated event",
+          description: "Smoke test unauthenticated event body",
+          category: "Community",
+          city: "Oslo",
+          startsAt: "2026-06-14T21:00:00"
+        }),
+      }),
+    ]);
+    assert(
+      unauthenticatedMutationStatuses.every((status) => status === 401),
+      `Unauthenticated mutations should return 401, got ${unauthenticatedMutationStatuses.join(", ")}`
+    );
+
     const registration = await requestJson<{ token: string; user: { id: string } }>("/api/auth/register", {
       method: "POST",
       body: JSON.stringify({
