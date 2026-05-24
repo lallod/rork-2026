@@ -31,7 +31,15 @@ function categoryLabel(categoryId: ServiceProvider["category"]) {
 }
 
 function isPaidListing(provider: ServiceProvider) {
-  return Boolean(provider.listingPeriod && provider.listingPeriod !== "day");
+  return Boolean(provider.listingPeriod);
+}
+
+function formatListingPeriod(period: ServiceProvider["listingPeriod"]) {
+  if (period === "day") return "Daily listing";
+  if (period === "week") return "Weekly listing";
+  if (period === "month") return "Monthly listing";
+  if (period === "year") return "Yearly listing";
+  return "No paid listing";
 }
 
 export default function AdminServicesScreen() {
@@ -161,7 +169,7 @@ export default function AdminServicesScreen() {
         <View style={styles.list}>
           {filtered.map((provider) => {
             const reviewState = localState[provider.id];
-            const listingLabel = provider.listingPeriod ? `${provider.listingPeriod} listing` : "unpaid preview";
+            const listingLabel = formatListingPeriod(provider.listingPeriod);
             return (
               <View key={provider.id} testID={`admin-service-${provider.id}`} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 <Image source={{ uri: provider.coverImage }} style={[styles.cover, { backgroundColor: colors.secondary }]} />
