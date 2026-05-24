@@ -160,6 +160,7 @@ export default function UserProfileScreen() {
   const [showProfileOptions, setShowProfileOptions] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
   const [isHiddenFromProfile, setIsHiddenFromProfile] = useState(false);
+  const [showStickyHeader, setShowStickyHeader] = useState(false);
   const followScale = useRef(new Animated.Value(1)).current;
   const scrollY = useRef(new Animated.Value(0)).current;
   const fadeIn = useRef(new Animated.Value(0)).current;
@@ -468,6 +469,17 @@ export default function UserProfileScreen() {
     }
   }, [activeTab, showDatingTab]);
 
+  const handleScroll = useMemo(() => Animated.event(
+    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+    {
+      useNativeDriver: USE_NATIVE_DRIVER,
+      listener: (event: { nativeEvent: { contentOffset: { y: number } } }) => {
+        const nextVisible = event.nativeEvent.contentOffset.y > 120;
+        setShowStickyHeader((current) => current === nextVisible ? current : nextVisible);
+      },
+    },
+  ), [scrollY]);
+
   if (!profile) {
     const profileNotFound = !requestedUserId || isNotFoundError(liveProfileQuery.error);
     return (
@@ -522,12 +534,12 @@ export default function UserProfileScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
 
-      <Animated.View style={[styles.stickyHeader, { paddingTop: insets.top + 4, opacity: headerOpacity, backgroundColor: colors.glass }]}>
+      <Animated.View pointerEvents={showStickyHeader ? "auto" : "none"} style={[styles.stickyHeader, { paddingTop: insets.top + 4, opacity: headerOpacity, backgroundColor: colors.glass }]}>
         <TouchableOpacity accessibilityLabel="Go back" style={styles.headerBackBtn} onPress={() => goBackOrReplace(profileBackFallback)} activeOpacity={0.7}>
           <ChevronLeft size={24} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={[styles.stickyHeaderName, { color: colors.foreground }]} numberOfLines={1}>{profile.name}</Text>
-        <TouchableOpacity testID="user-profile-options-button" style={styles.headerMoreBtn} activeOpacity={0.7} accessibilityLabel="Profile options" onPress={() => setShowProfileOptions((value) => !value)}>
+        <TouchableOpacity testID={showStickyHeader ? "user-profile-options-button" : undefined} style={styles.headerMoreBtn} activeOpacity={0.7} accessibilityLabel={showStickyHeader ? "Profile options" : undefined} onPress={() => setShowProfileOptions((value) => !value)}>
           <MoreHorizontal size={22} color={colors.foreground} />
         </TouchableOpacity>
       </Animated.View>
@@ -560,7 +572,7 @@ export default function UserProfileScreen() {
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
         bounces={false}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: USE_NATIVE_DRIVER })}
+        onScroll={handleScroll}
         scrollEventThrottle={16}
       >
         <View style={{ height: HERO_HEIGHT }}>
@@ -604,8 +616,8 @@ export default function UserProfileScreen() {
             <ChevronLeft size={22} color="#FFFFFF" />
           </TouchableOpacity>
           <TouchableOpacity
-            testID="user-profile-hero-options-button"
-            accessibilityLabel="Profile options"
+            testID={!showStickyHeader ? "user-profile-hero-options-button" : undefined}
+            accessibilityLabel={!showStickyHeader ? "Profile options" : undefined}
             style={[styles.floatingMore, { top: insets.top + 8 }]}
             onPress={() => setShowProfileOptions((value) => !value)}
             activeOpacity={0.7}
