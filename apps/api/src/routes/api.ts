@@ -5621,38 +5621,58 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
       orderBy: { createdAt: "desc" }
     });
 
-    const itemsWithPreviews = await Promise.all(items.map(async (item) => {
-      const entityType = item.entityType === "PROFILE" ? "person" : item.entityType.toLowerCase();
-      let preview = {};
+    const idsByType = items.reduce((acc, item) => {
+      acc[item.entityType].push(item.entityType === "PROFILE" ? normalizeParticipantId(item.entityId) : item.entityId);
+      return acc;
+    }, {
+      POST: [] as string[],
+      QUESTION: [] as string[],
+      SERVICE: [] as string[],
+      EVENT: [] as string[],
+      PROFILE: [] as string[]
+    });
 
+    const [posts, questions, services, events, profileUsers] = await Promise.all([
+      db.post.findMany({ where: { id: { in: idsByType.POST } }, select: { id: true, caption: true } }),
+      db.question.findMany({ where: { id: { in: idsByType.QUESTION } }, select: { id: true, title: true } }),
+      db.service.findMany({ where: { id: { in: idsByType.SERVICE } }, select: { id: true, name: true } }),
+      db.event.findMany({ where: { id: { in: idsByType.EVENT } }, select: { id: true, title: true } }),
+      db.user.findMany({ where: { id: { in: idsByType.PROFILE } }, include: { profile: true, settings: true } })
+    ]);
+
+    const postById = new Map(posts.map((item) => [item.id, item]));
+    const questionById = new Map(questions.map((item) => [item.id, item]));
+    const serviceById = new Map(services.map((item) => [item.id, item]));
+    const eventById = new Map(events.map((item) => [item.id, item]));
+    const profileUserById = new Map(profileUsers.map((item) => [item.id, item]));
+
+    const itemsWithPreviews = items.map((item) => {
+      const sharedItem = dbSavedItemToShared(item);
       if (item.entityType === "POST") {
-        const post = await db.post.findUnique({ where: { id: item.entityId }, select: { caption: true } });
-        if (!post) return null;
-        preview = { entityTitle: post?.caption ?? "Post", entityMeta: "Post", route: "/post-detail" };
-      } else if (item.entityType === "QUESTION") {
-        const question = await db.question.findUnique({ where: { id: item.entityId }, select: { title: true } });
-        if (!question) return null;
-        preview = { entityTitle: question?.title ?? "Question", entityMeta: "Question", route: "/question-detail" };
-      } else if (item.entityType === "SERVICE") {
-        const service = await db.service.findUnique({ where: { id: item.entityId }, select: { name: true } });
-        if (!service) return null;
-        preview = { entityTitle: service?.name ?? "Service", entityMeta: "Service", route: "/service-profile" };
-      } else if (item.entityType === "EVENT") {
-        const event = await db.event.findUnique({ where: { id: item.entityId }, select: { title: true } });
-        if (!event) return null;
-        preview = { entityTitle: event?.title ?? "Event", entityMeta: "Event", route: "/event-detail" };
-      } else if (item.entityType === "PROFILE") {
-        const profileUser = await db.user.findUnique({ where: { id: normalizeParticipantId(item.entityId) }, select: { displayName: true } });
+        const post = postById.get(item.entityId);
+        return post ? { ...sharedItem, entityTitle: post.caption ?? "Post", entityMeta: "Post", route: "/post-detail" } : null;
+      }
+      if (item.entityType === "QUESTION") {
+        const question = questionById.get(item.entityId);
+        return question ? { ...sharedItem, entityTitle: question.title ?? "Question", entityMeta: "Question", route: "/question-detail" } : null;
+      }
+      if (item.entityType === "SERVICE") {
+        const service = serviceById.get(item.entityId);
+        return service ? { ...sharedItem, entityTitle: service.name ?? "Service", entityMeta: "Service", route: "/service-profile" } : null;
+      }
+      if (item.entityType === "EVENT") {
+        const event = eventById.get(item.entityId);
+        return event ? { ...sharedItem, entityTitle: event.title ?? "Event", entityMeta: "Event", route: "/event-detail" } : null;
+      }
+      if (item.entityType === "PROFILE") {
+        const profileUser = profileUserById.get(normalizeParticipantId(item.entityId));
         if (!profileUser) return null;
-        preview = { entityTitle: profileUser.displayName, entityMeta: "Person", route: "/user-profile" };
+        const profile = dbUserToSharedProfile(profileUser);
+        return { ...sharedItem, entityTitle: profile.name, entityMeta: "Person", entityAvatar: profile.avatar, route: "/user-profile" };
       }
 
-      return {
-        ...dbSavedItemToShared(item),
-        entityType,
-        ...preview
-      };
-    }));
+      return sharedItem;
+    });
 
     const orphanIds = itemsWithPreviews
       .map((item, index) => item ? null : items[index]?.id)
