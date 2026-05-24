@@ -13,10 +13,16 @@ import { fetchLiveServiceProviders } from "@/lib/api/services";
 import { updateLiveServiceAdminState } from "@/lib/api/admin";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { fetchLocalServiceProviders, saveLocalServiceProviders } from "@/lib/services/localServices";
+import {
+  fetchLocalServiceAdminState,
+  mergeLocalServiceAdminState,
+  updateLocalServiceAdminState,
+  type LocalServiceAdminAction,
+  type LocalServiceAdminState,
+} from "@/lib/services/localServiceAdminState";
 import { serviceCategories, serviceProviders, type ServiceProvider } from "@/mocks/services";
 
 type ServiceFilter = "all" | "featured" | "trending" | "verified" | "paid";
-type LocalServiceState = Record<string, "featured" | "reviewed">;
 
 function uniqueProviders(providers: ServiceProvider[]) {
   const seen = new Set<string>();
@@ -58,15 +64,15 @@ function withAdminTag(provider: ServiceProvider, tag: string) {
   return { ...provider, tags };
 }
 
-function providerIsFeatured(provider: ServiceProvider, localState: LocalServiceState) {
-  return Boolean(provider.featured || hasAdminTag(provider, "featured") || localState[provider.id] === "featured");
+function providerIsFeatured(provider: ServiceProvider, localState: LocalServiceAdminState) {
+  return Boolean(provider.featured || hasAdminTag(provider, "featured") || localState[provider.id]?.featured);
 }
 
-function providerIsReviewed(provider: ServiceProvider, localState: LocalServiceState) {
-  return Boolean(provider.adminReviewed || hasAdminTag(provider, "reviewed") || localState[provider.id] === "reviewed");
+function providerIsReviewed(provider: ServiceProvider, localState: LocalServiceAdminState) {
+  return Boolean(provider.adminReviewed || hasAdminTag(provider, "reviewed") || localState[provider.id]?.reviewed);
 }
 
-function applyProviderAdminState(provider: ServiceProvider, action: "featured" | "reviewed") {
+function applyProviderAdminState(provider: ServiceProvider, action: LocalServiceAdminAction) {
   const taggedProvider = withAdminTag(provider, action === "featured" ? "featured" : "reviewed");
   return {
     ...taggedProvider,
@@ -80,7 +86,7 @@ export default function AdminServicesScreen() {
   const { isAdmin, dataSourceMode, hasLoadedStoredAccess } = useAppAccess();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<ServiceFilter>("all");
-  const [localState, setLocalState] = useState<LocalServiceState>({});
+  const [localState, setLocalState] = useState<LocalServiceAdminState>({});
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const isLiveMode = dataSourceMode === "live";
 
@@ -98,6 +104,17 @@ export default function AdminServicesScreen() {
     staleTime: 0,
     refetchOnMount: "always",
   });
+  const localAdminStateQuery = useQuery({
+    queryKey: queryKeys.services.localAdminState,
+    queryFn: fetchLocalServiceAdminState,
+    enabled: !isLiveMode && isAdmin,
+    staleTime: 0,
+    refetchOnMount: "always",
+  });
+
+  const effectiveLocalState = useMemo(() => (
+    mergeLocalServiceAdminState(localAdminStateQuery.data ?? {}, localState)
+  ), [localAdminStateQuery.data, localState]);
 
   const providers = useMemo(() => {
     if (isLiveMode) return liveServicesQuery.data ?? [];
@@ -105,27 +122,27 @@ export default function AdminServicesScreen() {
   }, [isLiveMode, liveServicesQuery.data, localServicesQuery.data]);
 
   const filtered = useMemo(() => providers.filter((provider) => {
-    if (filter === "featured") return providerIsFeatured(provider, localState);
+    if (filter === "featured") return providerIsFeatured(provider, effectiveLocalState);
     if (filter === "trending") return provider.trending;
     if (filter === "verified") return provider.verified;
     if (filter === "paid") return isPaidListing(provider);
     return true;
-  }), [filter, localState, providers]);
+  }), [effectiveLocalState, filter, providers]);
 
   const stats = useMemo(() => ({
     providers: providers.length,
-    featured: providers.filter((provider) => providerIsFeatured(provider, localState)).length,
+    featured: providers.filter((provider) => providerIsFeatured(provider, effectiveLocalState)).length,
     paid: providers.filter(isPaidListing).length,
-  }), [localState, providers]);
+  }), [effectiveLocalState, providers]);
 
   const triggerHaptic = () => {
     if (Platform.OS !== "web") void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   };
 
-  const markProvider = (provider: ServiceProvider, action: "featured" | "reviewed") => {
+  const markProvider = (provider: ServiceProvider, action: LocalServiceAdminAction) => {
     triggerHaptic();
     const previousState = localState[provider.id];
-    setLocalState((current) => ({ ...current, [provider.id]: action }));
+    setLocalState((current) => mergeLocalServiceAdminState(current, { [provider.id]: { [action]: true } }));
 
     if (isLiveMode) {
       void updateLiveServiceAdminState(provider.id, action === "featured" ? "feature" : "review").then((updatedProvider) => {
@@ -166,7 +183,18 @@ export default function AdminServicesScreen() {
       return;
     }
 
-    setActionNotice(`${provider.businessName} marked ${action} for this admin session`);
+    void updateLocalServiceAdminState(provider.id, action).then((nextState) => {
+      queryClient.setQueryData<LocalServiceAdminState>(queryKeys.services.localAdminState, nextState);
+      setActionNotice(`${provider.businessName} ${action} saved locally`);
+    }).catch(() => {
+      setLocalState((current) => {
+        const next = { ...current };
+        if (previousState) next[provider.id] = previousState;
+        else delete next[provider.id];
+        return next;
+      });
+      setActionNotice(`Could not save ${provider.businessName} locally`);
+    });
   };
 
   const filters: { id: ServiceFilter; label: string }[] = [
@@ -243,10 +271,10 @@ export default function AdminServicesScreen() {
 
         <View style={styles.list}>
           {filtered.map((provider) => {
-            const reviewState = localState[provider.id];
+            const reviewState = effectiveLocalState[provider.id];
             const listingLabel = formatListingPeriod(provider.listingPeriod);
-            const isFeatured = providerIsFeatured(provider, localState);
-            const isReviewed = providerIsReviewed(provider, localState);
+            const isFeatured = providerIsFeatured(provider, effectiveLocalState);
+            const isReviewed = providerIsReviewed(provider, effectiveLocalState);
             return (
               <View key={provider.id} testID={`admin-service-${provider.id}`} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 <Image source={{ uri: provider.coverImage }} style={[styles.cover, { backgroundColor: colors.secondary }]} />
@@ -271,12 +299,12 @@ export default function AdminServicesScreen() {
                     <View style={[styles.pill, { backgroundColor: isPaidListing(provider) ? colors.success + "16" : colors.warning + "16" }]}>
                       <Text style={[styles.pillText, { color: isPaidListing(provider) ? colors.success : colors.warning }]}>{listingLabel}</Text>
                     </View>
-                    {reviewState ? (
+                    {reviewState?.featured ? (
                       <View style={[styles.pill, { backgroundColor: colors.primary + "14" }]}>
-                        <Text style={[styles.pillText, { color: colors.primary }]}>{reviewState}</Text>
+                        <Text style={[styles.pillText, { color: colors.primary }]}>featured</Text>
                       </View>
                     ) : null}
-                    {isReviewed && !reviewState ? (
+                    {isReviewed ? (
                       <View style={[styles.pill, { backgroundColor: colors.info + "14" }]}>
                         <Text style={[styles.pillText, { color: colors.info }]}>reviewed</Text>
                       </View>
