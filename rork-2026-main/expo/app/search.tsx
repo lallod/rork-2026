@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
@@ -185,23 +185,37 @@ export default function SearchScreen() {
   const initialQuery = firstParam(query);
   const initialFilter = parseSearchFilter(firstParam(filter));
   const [searchQuery, setSearchQuery] = useState(initialQuery ?? "");
-  const [activeFilter, setActiveFilter] = useState<SearchFilter>(initialFilter);
+  const [activeFilter, setActiveFilter] = useState<SearchFilter>(initialQuery?.trim().startsWith("#") ? "hashtags" : initialFilter);
+  const forcedHashtagFilterRef = useRef(Boolean(initialQuery?.trim().startsWith("#")));
   const effectiveActiveFilter: SearchFilter = searchQuery.trim().startsWith("#") ? "hashtags" : activeFilter;
 
   useEffect(() => {
-    setSearchQuery(initialQuery ?? "");
-    if (initialQuery?.trim().startsWith("#")) {
+    const nextQuery = initialQuery ?? "";
+    setSearchQuery(nextQuery);
+    if (nextQuery.trim().startsWith("#")) {
+      forcedHashtagFilterRef.current = true;
       setActiveFilter("hashtags");
       return;
     }
+
+    forcedHashtagFilterRef.current = false;
     setActiveFilter(initialFilter);
   }, [initialFilter, initialQuery]);
 
-  useEffect(() => {
-    if (searchQuery.trim().startsWith("#")) {
+  function handleSearchQueryChange(nextQuery: string) {
+    const nextIsHashtagSearch = nextQuery.trim().startsWith("#");
+    setSearchQuery(nextQuery);
+    if (nextIsHashtagSearch) {
+      forcedHashtagFilterRef.current = true;
       setActiveFilter("hashtags");
+      return;
     }
-  }, [searchQuery]);
+
+    if (forcedHashtagFilterRef.current && activeFilter === "hashtags") {
+      forcedHashtagFilterRef.current = false;
+      setActiveFilter("top");
+    }
+  }
 
   const liveFeedQuery = useQuery({
     queryKey: queryKeys.feed.live,
@@ -409,6 +423,7 @@ export default function SearchScreen() {
         title: compactLocationLabel(location.label),
         subtitle: `${location.count} result${location.count === 1 ? "" : "s"} - ${location.examples.join(", ")}`,
         route: () => {
+          forcedHashtagFilterRef.current = false;
           setSearchQuery(compactLocationLabel(location.label));
           setActiveFilter("top");
         },
@@ -455,13 +470,13 @@ export default function SearchScreen() {
             placeholder="Search"
             placeholderTextColor={colors.mutedForeground}
             value={searchQuery}
-            onChangeText={setSearchQuery}
+            onChangeText={handleSearchQueryChange}
             autoFocus={!query}
             returnKeyType="search"
             testID="global-search-input"
           />
           {searchQuery.length > 0 && (
-            <TouchableOpacity activeOpacity={0.7} accessibilityLabel="Clear search" onPress={() => setSearchQuery("")}>
+            <TouchableOpacity activeOpacity={0.7} accessibilityLabel="Clear search" onPress={() => handleSearchQueryChange("")}>
               <X size={17} color={colors.mutedForeground} />
             </TouchableOpacity>
           )}
@@ -477,7 +492,10 @@ export default function SearchScreen() {
                 accessibilityLabel={`Show ${filter.label.toLowerCase()} search results`}
                 style={[styles.filterPill, { backgroundColor: active ? colors.primary : colors.secondary }]}
                 activeOpacity={0.75}
-                onPress={() => setActiveFilter(filter.key)}
+                onPress={() => {
+                  forcedHashtagFilterRef.current = false;
+                  setActiveFilter(filter.key);
+                }}
               >
                 <Text style={[styles.filterText, { color: active ? colors.primaryButtonText : colors.primary }]}>{filter.label}</Text>
               </TouchableOpacity>
@@ -488,6 +506,7 @@ export default function SearchScreen() {
         <View style={styles.tagsRow}>
           {suggestedTags.map((tag) => (
             <TouchableOpacity key={tag} testID={`search-tag-${tag.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} accessibilityLabel={`Search hashtag ${tag}`} style={[styles.tagPill, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => {
+              forcedHashtagFilterRef.current = true;
               setActiveFilter("hashtags");
               setSearchQuery(`#${tag}`);
             }}>
