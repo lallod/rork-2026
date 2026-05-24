@@ -3249,6 +3249,14 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
         verified: boolean;
         createdAt: string;
       }>();
+      const unreadCountsBySender = new Map<string, number>();
+
+      messages.forEach((message) => {
+        if (message.recipientId !== normalizedUserId || message.isRead) {
+          return;
+        }
+        unreadCountsBySender.set(message.senderId, (unreadCountsBySender.get(message.senderId) ?? 0) + 1);
+      });
 
       messages.forEach((message) => {
         const otherUserId = message.senderId === normalizedUserId ? message.recipientId : message.senderId;
@@ -3256,7 +3264,6 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
           return;
         }
         const profile = usersById.get(otherUserId) ?? findDemoProfileById(otherUserId);
-        const unreadCount = messages.filter((item) => item.senderId === otherUserId && item.recipientId === normalizedUserId && !item.isRead).length;
         conversationsByUser.set(otherUserId, {
           id: `conversation-${otherUserId}`,
           userId: otherUserId,
@@ -3264,7 +3271,7 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
           userAvatar: profile?.avatar ?? "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face",
           lastMessage: message.text,
           lastMessageTime: formatRelativeShort(message.createdAt.toISOString()),
-          unreadCount,
+          unreadCount: unreadCountsBySender.get(otherUserId) ?? 0,
           online: false,
           isTyping: false,
           muted: false,
@@ -3295,24 +3302,32 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
     verified: boolean;
     createdAt: string;
   }>();
+  const normalizedMessages = store.messages.map((message) => ({
+    ...message,
+    normalizedSenderId: normalizeParticipantId(message.senderId),
+    normalizedRecipientId: normalizeParticipantId(message.recipientId)
+  }));
+  const unreadCountsBySender = new Map<string, number>();
 
-  store.messages
+  normalizedMessages.forEach((message) => {
+    if (message.normalizedRecipientId !== normalizedUserId || message.read) {
+      return;
+    }
+    unreadCountsBySender.set(message.normalizedSenderId, (unreadCountsBySender.get(message.normalizedSenderId) ?? 0) + 1);
+  });
+
+  normalizedMessages
     .filter((message) => {
-      const senderId = normalizeParticipantId(message.senderId);
-      const recipientId = normalizeParticipantId(message.recipientId);
-      return senderId === normalizedUserId || recipientId === normalizedUserId;
+      return message.normalizedSenderId === normalizedUserId || message.normalizedRecipientId === normalizedUserId;
     })
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .forEach((message) => {
-      const senderId = normalizeParticipantId(message.senderId);
-      const recipientId = normalizeParticipantId(message.recipientId);
-      const otherUserId = senderId === normalizedUserId ? recipientId : senderId;
+      const otherUserId = message.normalizedSenderId === normalizedUserId ? message.normalizedRecipientId : message.normalizedSenderId;
       if (otherUserId === normalizedUserId || conversationsByUser.has(otherUserId)) {
         return;
       }
 
       const profile = store.profiles.find((item) => item.id === otherUserId);
-      const unreadCount = store.messages.filter((item) => normalizeParticipantId(item.senderId) === otherUserId && normalizeParticipantId(item.recipientId) === normalizedUserId && !item.read).length;
       conversationsByUser.set(otherUserId, {
         id: `conversation-${otherUserId}`,
         userId: otherUserId,
@@ -3320,7 +3335,7 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
         userAvatar: profile?.avatar ?? "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face",
         lastMessage: message.text,
         lastMessageTime: formatRelativeShort(message.createdAt),
-        unreadCount,
+        unreadCount: unreadCountsBySender.get(otherUserId) ?? 0,
         online: false,
         isTyping: false,
         muted: false,

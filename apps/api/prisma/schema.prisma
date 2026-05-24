@@ -89,6 +89,7 @@ model Message {
   createdAt       DateTime @default(now())
 
   @@index([recipientId, createdAt])
+  @@index([senderId, createdAt])
   @@index([senderId, recipientId, createdAt])
 }
 
