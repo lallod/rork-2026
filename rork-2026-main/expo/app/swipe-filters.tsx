@@ -173,7 +173,7 @@ export default function SwipeFiltersScreen() {
         <View style={[styles.premiumBanner, { backgroundColor: colors.warning + "14", borderColor: colors.warning + "33" }]}>
           <Crown size={20} color={colors.warning} />
           <View style={styles.premiumInfo}><Text style={[styles.premiumTitle, { color: colors.warning }]}>Advanced Filters</Text><Text style={[styles.premiumDesc, { color: colors.mutedForeground }]}>Education, height, religion, and more</Text></View>
-          <TouchableOpacity style={[styles.premiumBtn, { backgroundColor: colors.warning }]} activeOpacity={0.7} onPress={() => router.push("/premium")}><Text style={[styles.premiumBtnText, { color: colors.background }]}>Upgrade</Text></TouchableOpacity>
+          <TouchableOpacity testID="swipe-filters-upgrade" style={[styles.premiumBtn, { backgroundColor: colors.warning }]} activeOpacity={0.7} onPress={() => router.push("/premium")}><Text style={[styles.premiumBtnText, { color: colors.background }]}>Upgrade</Text></TouchableOpacity>
         </View>
 
         {saveNotice ? <Text style={[styles.saveNotice, { color: colors.mutedForeground }]}>{saveNotice}</Text> : null}
@@ -188,7 +188,7 @@ export default function SwipeFiltersScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 }, scrollContent: { paddingBottom: 170 }, scrollContentWeb: { paddingBottom: 112 }, resetText: { fontSize: 14, fontWeight: "600" as const },
+  screen: { flex: 1 }, scrollContent: { paddingBottom: 170 }, scrollContentWeb: { paddingBottom: 220 }, resetText: { fontSize: 14, fontWeight: "600" as const },
   brandRow: { alignItems: "center", paddingTop: 8, paddingBottom: 4 },
   section: { paddingHorizontal: 16, paddingTop: 20 },
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 },
