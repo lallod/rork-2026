@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Platform } from "react-native";
 import * as Haptics from "expo-haptics";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ShieldCheck, BadgeCheck, Crown, Eye, EyeOff, Filter, UserCog, AlertTriangle } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
@@ -12,6 +12,12 @@ import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { updateLiveUserStatus } from "@/lib/api/admin";
 import { queryKeys } from "@/lib/api/queryKeys";
+import {
+  fetchLocalAdminProfileState,
+  mergeLocalAdminProfileState,
+  updateLocalAdminProfileState,
+  type LocalAdminProfileState,
+} from "@/lib/profiles/localAdminProfileState";
 
 type UserFilter = "all" | "verified" | "premium" | "incomplete" | "hidden";
 type UserRole = NonNullable<UserProfile["role"]>;
@@ -43,10 +49,23 @@ export default function AdminUsersScreen() {
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [localStatus, setLocalStatus] = useState<Record<string, string>>({});
   const [profileOverrides, setProfileOverrides] = useState<LocalProfileOverrides>({});
+  const isLiveMode = dataSourceMode === "live";
+
+  const localAdminProfileStateQuery = useQuery({
+    queryKey: queryKeys.profiles.localAdminState,
+    queryFn: fetchLocalAdminProfileState,
+    enabled: !isLiveMode && isAdmin,
+    staleTime: 0,
+    refetchOnMount: "always",
+  });
+
+  const effectiveProfileOverrides = useMemo(() => (
+    mergeLocalAdminProfileState(localAdminProfileStateQuery.data ?? {}, profileOverrides)
+  ), [localAdminProfileStateQuery.data, profileOverrides]);
 
   const effectiveProfiles = useMemo(() => {
-    return allProfiles.map((profile) => ({ ...profile, ...(profileOverrides[profile.id] ?? {}) }));
-  }, [allProfiles, profileOverrides]);
+    return allProfiles.map((profile) => ({ ...profile, ...(effectiveProfileOverrides[profile.id] ?? {}) }));
+  }, [allProfiles, effectiveProfileOverrides]);
 
   const enriched = useMemo(() => {
     return effectiveProfiles.map((p) => ({ profile: p, completion: getCompletion(p) }));
@@ -95,7 +114,7 @@ export default function AdminUsersScreen() {
     setProfileOverrides((prev) => ({ ...prev, [userId]: { ...(prev[userId] ?? {}), ...optimisticUpdate } }));
     setLocalStatus((prev) => ({ ...prev, [userId]: label }));
     setActionNotice(`${label} for user ${userId}`);
-    if (dataSourceMode === "live") {
+    if (isLiveMode) {
       void updateLiveUserStatus(userId, action).then((updatedUser) => {
         setProfileOverrides((prev) => ({ ...prev, [updatedUser.id]: updatedUser }));
         queryClient.setQueryData<UserProfile[]>(queryKeys.profiles.live, (previous = []) => previous.map((profile) => profile.id === updatedUser.id ? updatedUser : profile));
@@ -123,7 +142,33 @@ export default function AdminUsersScreen() {
         });
         setActionNotice(`Live update failed for user ${userId}`);
       });
+      return;
     }
+
+    void updateLocalAdminProfileState(userId, optimisticUpdate).then((nextProfileState) => {
+      queryClient.setQueryData<LocalAdminProfileState>(queryKeys.profiles.localAdminState, nextProfileState);
+      setActionNotice(`${label} saved locally for user ${userId}`);
+    }).catch(() => {
+      setProfileOverrides((prev) => {
+        const next = { ...prev };
+        if (previousOverride) {
+          next[userId] = previousOverride;
+        } else {
+          delete next[userId];
+        }
+        return next;
+      });
+      setLocalStatus((prev) => {
+        const next = { ...prev };
+        if (previousStatus) {
+          next[userId] = previousStatus;
+        } else {
+          delete next[userId];
+        }
+        return next;
+      });
+      setActionNotice(`Local update failed for user ${userId}`);
+    });
   };
 
   const filters: { id: UserFilter; label: string }[] = [

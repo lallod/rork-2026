@@ -7,6 +7,7 @@ export const queryKeys = {
     social: (userId: string, mode: "followers" | "following") => ["profile-social", "live", userId, mode] as const,
     localFollows: (userId: string) => ["profile-social", "local-follows", userId] as const,
     localDatingActions: (userId: string) => ["profile-dating-actions", "local", userId] as const,
+    localAdminState: ["profiles", "local-admin-state"] as const,
   },
   services: {
     providers: ["service-providers", "live"] as const,
@@ -19,6 +20,7 @@ export const queryKeys = {
   events: {
     live: ["events", "live"] as const,
     localDrafts: ["events", "local-drafts"] as const,
+    localAdminState: ["events", "local-admin-state"] as const,
     detail: (eventId: string) => ["events", "live", eventId] as const,
     localRsvp: (userId: string, eventId: string) => ["events", "local-rsvp", userId, eventId] as const,
     localRsvps: (userId: string, eventIdsKey: string) => ["events", "local-rsvps", userId, eventIdsKey] as const,

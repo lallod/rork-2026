@@ -13,6 +13,11 @@ import { updateLiveEventPublishState } from "@/lib/api/admin";
 import { fetchLiveAdminEvents } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { fetchLocalEvents, saveLocalEvents } from "@/lib/events/localEvents";
+import {
+  fetchLocalEventAdminState,
+  updateLocalEventAdminState,
+  type LocalEventAdminState,
+} from "@/lib/events/localEventAdminState";
 
 type EventFilter = "all" | "rsvp" | "free" | "paid" | "near_full";
 
@@ -49,10 +54,31 @@ export default function AdminEventsScreen() {
     staleTime: 0,
     refetchOnMount: "always",
   });
+  const localEventAdminStateQuery = useQuery({
+    queryKey: queryKeys.events.localAdminState,
+    queryFn: fetchLocalEventAdminState,
+    enabled: !isLiveMode && isAdmin,
+    staleTime: 0,
+    refetchOnMount: "always",
+  });
+  const effectivePublishState = useMemo(() => {
+    const persistedState = localEventAdminStateQuery.data ?? {};
+    const nextState = Object.entries(persistedState).reduce<Record<string, "published" | "hidden">>((merged, [eventId, item]) => {
+      if (item.status === "published" || item.status === "hidden") {
+        merged[eventId] = item.status;
+      }
+      return merged;
+    }, {});
+    return { ...nextState, ...publishState };
+  }, [localEventAdminStateQuery.data, publishState]);
+
   const events = useMemo(() => {
     if (isLiveMode) return liveEventsQuery.data ?? [];
-    return uniqueEvents([...(localEventsQuery.data ?? []), ...mockEvents]);
-  }, [isLiveMode, liveEventsQuery.data, localEventsQuery.data]);
+    return uniqueEvents([...(localEventsQuery.data ?? []), ...mockEvents]).map((event) => {
+      const localStatus = effectivePublishState[event.id];
+      return localStatus ? { ...event, status: localStatus } : event;
+    });
+  }, [effectivePublishState, isLiveMode, liveEventsQuery.data, localEventsQuery.data]);
 
   const filtered = useMemo(() => {
     return events.filter((e) => {
@@ -80,7 +106,24 @@ export default function AdminEventsScreen() {
     if (!isLiveMode && (action === "publish" || action === "hide")) {
       const localEvents = localEventsQuery.data ?? [];
       const localEvent = localEvents.find((event) => event.id === eventId);
-      if (!localEvent) return;
+      if (!localEvent) {
+        void updateLocalEventAdminState(eventId, nextState).then((nextAdminState) => {
+          queryClient.setQueryData<LocalEventAdminState>(queryKeys.events.localAdminState, nextAdminState);
+          setActionNotice(`Event ${eventId} saved ${nextState} locally`);
+        }).catch(() => {
+          setPublishState((prev) => {
+            const next = { ...prev };
+            if (previousState) {
+              next[eventId] = previousState;
+            } else {
+              delete next[eventId];
+            }
+            return next;
+          });
+          setActionNotice(`Local event update failed for ${eventId}`);
+        });
+        return;
+      }
 
       const nextLocalEvents = localEvents.map((event) => (
         event.id === eventId ? { ...event, status: nextState } : event
@@ -228,12 +271,12 @@ export default function AdminEventsScreen() {
                       <Text style={[styles.pillText, { color: colors.destructive }]}>Near full</Text>
                     </View>
                   )}
-                  {publishState[event.id] && (
-                    <View style={[styles.warnPill, { backgroundColor: publishState[event.id] === "published" ? colors.success + "18" : colors.destructive + "14" }]}>
-                      <Text style={[styles.pillText, { color: publishState[event.id] === "published" ? colors.success : colors.destructive }]}>{publishState[event.id]}</Text>
+                  {effectivePublishState[event.id] && (
+                    <View style={[styles.warnPill, { backgroundColor: effectivePublishState[event.id] === "published" ? colors.success + "18" : colors.destructive + "14" }]}>
+                      <Text style={[styles.pillText, { color: effectivePublishState[event.id] === "published" ? colors.success : colors.destructive }]}>{effectivePublishState[event.id]}</Text>
                     </View>
                   )}
-                  {!publishState[event.id] && event.status && event.status !== "published" && (
+                  {!effectivePublishState[event.id] && event.status && event.status !== "published" && (
                     <View style={[styles.warnPill, { backgroundColor: colors.destructive + "14" }]}>
                       <Text style={[styles.pillText, { color: colors.destructive }]}>{event.status}</Text>
                     </View>
