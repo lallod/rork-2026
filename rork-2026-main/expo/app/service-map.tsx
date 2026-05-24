@@ -254,9 +254,14 @@ export default function ServiceMapScreen() {
             <ArrowLeft size={20} color={colors.foreground} />
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: colors.foreground }]}>Provider location</Text>
-          <TouchableOpacity testID="service-map-external" accessibilityLabel="Open provider in Google Maps" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => { void Linking.openURL(mapsUrl); }}>
-            <ExternalLink size={18} color={colors.foreground} />
-          </TouchableOpacity>
+          <View style={styles.headerActions}>
+            <TouchableOpacity testID="service-map-open-services" accessibilityLabel="Open services" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push("/discover")}>
+              <Layers size={18} color={colors.foreground} />
+            </TouchableOpacity>
+            <TouchableOpacity testID="service-map-external" accessibilityLabel="Open provider in Google Maps" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => { void Linking.openURL(mapsUrl); }}>
+              <ExternalLink size={18} color={colors.foreground} />
+            </TouchableOpacity>
+          </View>
         </View>
 
         <ProviderMapPreview provider={provider} />
@@ -316,6 +321,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: 16, paddingTop: Platform.OS === "web" ? 18 : 54, paddingBottom: 112, gap: 16 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
   iconButton: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   headerTitle: { fontSize: 17, fontWeight: "900" as const },
   mapPanel: { height: 330, borderRadius: 28, overflow: "hidden", borderWidth: 1, position: "relative" },
