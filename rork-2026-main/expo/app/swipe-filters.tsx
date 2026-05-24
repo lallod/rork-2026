@@ -37,6 +37,15 @@ export default function SwipeFiltersScreen() {
   const [showWithPhotosOnly, setShowWithPhotosOnly] = useState(true);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
 
+  const returnToSwipe = useCallback(() => {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+
+    router.replace("/swipe");
+  }, []);
+
   const preferencesQuery = useQuery({
     queryKey: preferencesQueryKey,
     queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
@@ -48,7 +57,7 @@ export default function SwipeFiltersScreen() {
     onSuccess: (preferences) => {
       queryClient.setQueryData(preferencesQueryKey, preferences);
       setSaveNotice("Filters saved");
-      router.replace("/swipe");
+      returnToSwipe();
     },
     onError: () => {
       setSaveNotice("Could not save filters");
@@ -92,11 +101,11 @@ export default function SwipeFiltersScreen() {
     void updateLocalUserPreferences(nextPreferences, liveCurrentUserId).then((preferences) => {
       queryClient.setQueryData(preferencesQueryKey, preferences);
       setSaveNotice("Filters saved locally");
-      router.replace("/swipe");
+      returnToSwipe();
     }).catch(() => {
       setSaveNotice("Could not save filters");
     });
-  }, [buildPreferences, isLiveMode, liveCurrentUserId, preferencesMutation, preferencesQueryKey, queryClient]);
+  }, [buildPreferences, isLiveMode, liveCurrentUserId, preferencesMutation, preferencesQueryKey, queryClient, returnToSwipe]);
 
   const handleReset = useCallback(() => {
     setSelectedAge("24-34");

@@ -93,6 +93,16 @@ function normalizeLegacyNumericUserId(input: string) {
   return `u${Number(input) + 1}`;
 }
 
+function toLegacyDisplayUserId(input: string) {
+  const match = input.match(/^u(\d+)$/);
+  if (!match) {
+    return input;
+  }
+
+  const numericId = Number(match[1]);
+  return numericId <= 1 ? input : String(numericId - 1);
+}
+
 function trimmedString(input: unknown) {
   return typeof input === "string" ? input.trim() : "";
 }
@@ -1150,7 +1160,7 @@ function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][numb
   const isOnline = demographics?.online ?? index % 2 === 0;
   const profileAge = typeof profileExtra.age === "number" && Number.isFinite(profileExtra.age) ? profileExtra.age : undefined;
   return {
-    id: isSelf ? "me" : profile.id.replace(/^u/, ""),
+    id: isSelf ? "me" : toLegacyDisplayUserId(profile.id),
     name: profile.name,
     age: profileAge ?? demographics?.age ?? (isSelf ? 27 : 26 + index),
     gender,
