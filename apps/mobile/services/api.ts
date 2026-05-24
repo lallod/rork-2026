@@ -1,5 +1,5 @@
 import { currentUser, homePayload } from "@/constants/mock-data";
-import { getAuthToken } from "@/services/auth-token";
+import { clearAuthToken, getAuthToken } from "@/services/auth-token";
 import { useAppStore } from "@/store/app-store";
 import type { AppLanguage, CommunityAnswer, CommunityQuestion, EventItem, FeedPost, HomePayload, InterestTag, PersonCard, PostComment, QuestionCategory, ResolvedAppNotification, ResolvedSavedEntry, ServiceItem, UserKind, UserProfile } from "@/types";
 
@@ -274,7 +274,21 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     }
   });
   if (!response.ok) {
-    throw new Error(`API request failed for ${path}`);
+    if (response.status === 401 && token) {
+      await clearAuthToken();
+    }
+
+    let message = `API request failed for ${path}`;
+    try {
+      const payload = (await response.json()) as { message?: unknown };
+      if (typeof payload.message === "string" && payload.message.trim().length > 0) {
+        message = payload.message.trim();
+      }
+    } catch {
+      // Keep the generic path-specific error when the API returns an empty body.
+    }
+
+    throw new Error(message);
   }
 
   const json = (await response.json()) as ApiEnvelope<T> | T;

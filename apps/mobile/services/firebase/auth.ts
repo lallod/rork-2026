@@ -65,11 +65,10 @@ export async function signInWithEmail(email: string, password: string) {
     return toAuthUser(response);
   }
 
-  await setAuthToken("demo-jwt-token");
+  await clearAuthToken();
   return {
     ...demoUser,
-    email,
-    token: "demo-jwt-token"
+    email
   };
 }
 
@@ -80,13 +79,12 @@ export async function signUpWithEmail(email: string, displayName: string, passwo
     return toAuthUser(response);
   }
 
-  await setAuthToken("demo-jwt-token");
+  await clearAuthToken();
   return {
     uid: "new-user",
     email,
     displayName,
-    onboardingComplete: false,
-    token: "demo-jwt-token"
+    onboardingComplete: false
   } satisfies AuthUser;
 }
 
