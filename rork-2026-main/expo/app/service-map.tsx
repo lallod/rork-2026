@@ -129,14 +129,14 @@ export default function ServiceMapScreen() {
   const liveProviderQuery = useQuery({
     queryKey: queryKeys.services.provider(providerId ?? "unknown"),
     queryFn: () => fetchLiveServiceProvider(providerId ?? ""),
-    enabled: Boolean(providerId) && !providerFromSource && !fallbackProvider && hasApiBaseUrl,
+    enabled: usingLiveProviders && Boolean(providerId) && !providerFromSource && !fallbackProvider && hasApiBaseUrl,
     staleTime: 30_000,
     retry: 1,
   });
   const liveProvider = liveProviderQuery.data;
   const provider = liveProvider ?? providerFromSource ?? fallbackProvider;
   const shareTarget = useMemo(() => getFirstShareTarget(currentUser, profiles), [currentUser, profiles]);
-  const providerUsesLiveApi = Boolean(provider?.id && (liveProvider?.id === provider.id || (usingLiveProviders && providerFromSource?.id === provider.id)));
+  const providerUsesLiveApi = Boolean(provider?.id && usingLiveProviders && (liveProvider?.id === provider.id || providerFromSource?.id === provider.id));
   const liveReviewsQuery = useQuery({
     queryKey: queryKeys.services.reviews(provider?.id ?? "unknown"),
     queryFn: () => fetchLiveServiceReviews(provider?.id ?? ""),

@@ -15,10 +15,12 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { getProfileHealthReport } from "@/constants/profile-health";
 import { mockPosts } from "@/mocks/posts";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import { fetchLiveMembership } from "@/lib/api/membership";
 import { fetchLiveFeedPosts, fetchLiveSavedItems, LiveSavedItem } from "@/lib/api/social";
 import { fetchLiveSocialProfiles } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
+import { fetchLocalMembership } from "@/lib/membership/localMembership";
 import { fetchLocalSavedItems } from "@/lib/social/localSaved";
 import { fetchLocalFeedPosts } from "@/lib/feed/localFeed";
 import { fetchLocalPostLikes } from "@/lib/feed/localLikes";
@@ -90,6 +92,12 @@ export default function ProfileScreen() {
     initialData: [],
     refetchOnMount: "always",
   });
+  const membershipQuery = useQuery({
+    queryKey: queryKeys.membership.current(liveCurrentUserId, dataSourceMode),
+    queryFn: () => dataSourceMode === "live" ? fetchLiveMembership(liveCurrentUserId) : fetchLocalMembership(liveCurrentUserId),
+    enabled: Boolean(liveCurrentUserId),
+    staleTime: 10_000,
+  });
   const mobileStageWidth = Math.min(windowWidth, 430);
   const photoSize = (mobileStageWidth - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS;
   const savedItems = savedItemsQuery.data ?? [];
@@ -123,6 +131,10 @@ export default function ProfileScreen() {
   ];
   const healthReport = getProfileHealthReport(currentUser);
   const topIssues = healthReport.issues.slice(0, 3);
+  const hasPremiumAccess = Boolean(
+    currentUser.premium
+    || (membershipQuery.data?.plan !== "free" && (membershipQuery.data?.status === "active" || membershipQuery.data?.status === "restored"))
+  );
   const { colors } = useTheme();
   const headerFade = useRef(new Animated.Value(0)).current;
   const contentSlide = useRef(new Animated.Value(20)).current;
@@ -176,7 +188,7 @@ export default function ProfileScreen() {
       <View style={styles.headerCenter}>
         <Text style={[styles.username, { color: colors.foreground }]}>{currentUser.name.replace(" ", ".").toLowerCase()}</Text>
         {currentUser.verified && <BadgeCheck size={17} color={colors.info} />}
-        {currentUser.premium && <Crown size={15} color={colors.gold} />}
+        {hasPremiumAccess && <Crown size={15} color={colors.gold} />}
         <ChevronDown size={15} color={colors.mutedForeground} />
       </View>
       <View style={styles.headerRight}>

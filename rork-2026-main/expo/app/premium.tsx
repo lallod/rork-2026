@@ -29,7 +29,7 @@ const FEATURES: PlanFeature[] = [
   { label: "Advanced Filters", free: false, premium: true, gold: true },
   { label: "Read Receipts", free: false, premium: true, gold: true },
   { label: "Incognito Mode", free: false, premium: false, gold: true },
-  { label: "AI Matchmaker", free: false, premium: false, gold: true },
+  { label: "Priority Discovery", free: false, premium: false, gold: true },
 ];
 
 export default function PremiumScreen() {

@@ -116,7 +116,8 @@ export default function ServiceProfileScreen() {
   );
   const providerFromSource = providerSource.find((item) => item.id === providerId);
   const shouldFetchLiveProviderDetail = Boolean(
-    providerId
+    usingLiveProviders
+    && providerId
     && !localMockProvider
     && !providerFromSource
     && hasApiBaseUrl
@@ -134,7 +135,8 @@ export default function ServiceProfileScreen() {
     ?? localMockProvider;
   const providerUsesLiveApi = Boolean(
     provider
-    && (liveProvider?.id === provider.id || (usingLiveProviders && providerFromSource?.id === provider.id))
+    && usingLiveProviders
+    && (liveProvider?.id === provider.id || providerFromSource?.id === provider.id)
   );
   const sameProviderListings = useMemo(
     () => {

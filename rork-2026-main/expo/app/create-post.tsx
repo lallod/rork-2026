@@ -137,7 +137,7 @@ export default function CreatePostScreen() {
     setSelectedLocation((prev) => prev ? null : currentUser.location);
   }, [currentUser.location]);
 
-  const applyAiDraft = useCallback(() => {
+  const applyQuickDraft = useCallback(() => {
     const firstName = currentUser.name.split(" ")[0];
     setContent((prev) => prev.trim() ? prev : `A small update from ${firstName}: grateful for good people, good conversations and moments worth sharing.`);
     setSelectedTags((prev) => Array.from(new Set([...prev, "Kurdistan", "Culture"])));
@@ -382,7 +382,7 @@ export default function CreatePostScreen() {
             { icon: MapPin, color: colors.success, label: selectedLocation ? "Remove" : "Location", onPress: toggleLocation },
             { icon: Smile, color: colors.warning, label: "Feeling", onPress: () => setShowMoods(true) },
             { icon: Users, color: colors.info, label: "Tag", onPress: () => setShowTagSuggestions(true) },
-            { icon: Sparkles, color: "#A78BFA", label: "AI Write", onPress: applyAiDraft },
+            { icon: Sparkles, color: "#A78BFA", label: "Quick Draft", onPress: applyQuickDraft },
           ].map((item) => (
             <TouchableOpacity key={item.label} style={styles.toolbarItem} activeOpacity={0.7} onPress={item.onPress}>
               <item.icon size={20} color={item.color} /><Text style={[styles.toolbarLabel, { color: colors.mutedForeground }]}>{item.label}</Text>

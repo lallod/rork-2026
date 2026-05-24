@@ -181,7 +181,6 @@ export default function CreateServiceProfileScreen() {
         };
         const nextLocalProviders = await prependLocalServiceProvider(provider);
         queryClient.setQueryData<ServiceProvider[]>(queryKeys.services.localDrafts, nextLocalProviders);
-        queryClient.setQueryData(queryKeys.services.provider(provider.id), provider);
         router.replace({ pathname: "/service-profile", params: { providerId: provider.id } });
       } catch {
         showAppAlert("Could not save", "The preview service profile was not saved. Try again.");

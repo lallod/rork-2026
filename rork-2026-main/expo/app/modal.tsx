@@ -24,7 +24,7 @@ export default function ModalScreen() {
     { icon: Zap, label: "Profile Boosts", color: colors.warning },
     { icon: Eye, label: "See Who Likes You", color: colors.info },
     { icon: Shield, label: "Incognito Mode", color: "#A78BFA" },
-    { icon: Sparkles, label: "AI Matchmaker", color: colors.accent },
+    { icon: Sparkles, label: "Priority Discovery", color: colors.accent },
   ];
 
   const perkAnims = useRef(PERKS.map(() => new Animated.Value(0))).current;

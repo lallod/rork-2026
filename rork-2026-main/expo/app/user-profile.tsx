@@ -24,6 +24,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { mockPosts } from "@/mocks/posts";
 import { PROFILE_ENTRY_SOURCE_LABELS, getProfileEntrySource, type ProfileEntrySource } from "@/constants/profile-source";
 import AppBottomNav from "@/components/AppBottomNav";
+import { fetchLiveMembership } from "@/lib/api/membership";
 import { connectLiveProfile, fetchLiveProfile, fetchLiveSocialProfiles, followLiveProfile } from "@/lib/api/profiles";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
@@ -33,6 +34,7 @@ import { firstParam } from "@/lib/routing/params";
 import { openChat } from "@/lib/routing/chat";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 import { platformShadow } from "@/lib/ui/shadows";
+import { fetchLocalMembership } from "@/lib/membership/localMembership";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
 import { fetchLocalFollowIds, saveLocalFollowState } from "@/lib/social/localFollows";
 import { fetchLocalDatingActions, saveLocalDatingAction, type LocalDatingAction } from "@/lib/social/localDatingActions";
@@ -226,6 +228,16 @@ export default function UserProfileScreen() {
     queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
     enabled: Boolean(profile),
   });
+  const membershipQuery = useQuery({
+    queryKey: queryKeys.membership.current(liveCurrentUserId, dataSourceMode),
+    queryFn: () => isLiveMode ? fetchLiveMembership(liveCurrentUserId) : fetchLocalMembership(liveCurrentUserId),
+    enabled: Boolean(profile),
+    staleTime: 10_000,
+  });
+  const hasPremiumAccess = Boolean(
+    currentUser.premium
+    || (membershipQuery.data?.plan !== "free" && (membershipQuery.data?.status === "active" || membershipQuery.data?.status === "restored"))
+  );
   const dailyDatingCounts = useMemo(() => {
     const todayActions = (localDatingActionsQuery.data ?? []).filter((action) => isSameLocalDay(action.createdAt));
     return {
@@ -500,7 +512,7 @@ export default function UserProfileScreen() {
     );
   }
 
-  const isPremiumLocked = profile.profileVisibility === 'premium' && !currentUser.premium && !isOwnProfile;
+  const isPremiumLocked = profile.profileVisibility === 'premium' && !hasPremiumAccess && !isOwnProfile;
   const isHidden = profile.profileVisibility === 'none' && !isOwnProfile;
   const profileModeLabel = isFromSwipe ? "Dating profile" : "Community profile";
   const entryLabel = PROFILE_ENTRY_SOURCE_LABELS[entrySource];
