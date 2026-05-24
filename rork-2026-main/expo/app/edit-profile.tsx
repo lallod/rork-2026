@@ -45,6 +45,12 @@ export default function EditProfileScreen() {
   const parsedAge = Number.parseInt(age, 10);
   const hasValidAge = Number.isFinite(parsedAge) && parsedAge >= 18 && parsedAge <= 100;
   const canSave = name.trim().length > 0 && hasValidAge && interests.length >= 3 && photos.length > 0;
+  const saveIssues = [
+    !name.trim() ? "Add your name" : null,
+    !hasValidAge ? "Enter an age from 18 to 100" : null,
+    interests.length < 3 ? "Select at least 3 interests" : null,
+    photos.length === 0 ? "Add at least one profile photo" : null,
+  ].filter((item): item is string => Boolean(item));
 
   useEffect(() => {
     if (syncedUserIdRef.current === currentUser.id) {
@@ -157,6 +163,12 @@ export default function EditProfileScreen() {
         <View style={styles.brandRow}>
           <AppBrandBadge />
         </View>
+        {!canSave ? (
+          <View testID="edit-profile-save-requirements" style={[styles.requirementsCard, { backgroundColor: colors.warning + "14", borderColor: colors.warning + "33" }]}>
+            <Text style={[styles.requirementsTitle, { color: colors.foreground }]}>Complete before saving</Text>
+            <Text style={[styles.requirementsText, { color: colors.mutedForeground }]}>{saveIssues.join("; ")}</Text>
+          </View>
+        ) : null}
         <View style={styles.photosSection}>
           <Text style={[styles.sectionLabel, { color: colors.foreground }]}>Photos</Text>
           <View style={styles.photosGrid}>
@@ -249,6 +261,9 @@ export default function EditProfileScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 }, scrollContent: { paddingBottom: 130 },
   brandRow: { alignItems: "center", paddingTop: 8, paddingBottom: 8 },
+  requirementsCard: { marginHorizontal: 16, marginTop: 4, borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10 },
+  requirementsTitle: { fontSize: 13, fontWeight: "800" as const },
+  requirementsText: { fontSize: 12, lineHeight: 17, marginTop: 3 },
   saveBtn: { paddingHorizontal: 20, paddingVertical: 8, borderRadius: 20 },
   saveBtnText: { fontSize: 14, fontWeight: "700" as const },
   photosSection: { paddingHorizontal: 16, paddingTop: 12 },

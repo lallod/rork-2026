@@ -53,6 +53,7 @@ function parseTimeParts(timeValue: string) {
   const minute = Number(match[2] ?? "0");
   const meridiem = match[3];
   if (hour > 23 || minute > 59) return undefined;
+  if (meridiem && (hour < 1 || hour > 12)) return undefined;
   if (meridiem === "pm" && hour < 12) hour += 12;
   if (meridiem === "am" && hour === 12) hour = 0;
 
