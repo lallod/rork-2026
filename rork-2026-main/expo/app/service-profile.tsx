@@ -11,6 +11,7 @@ import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { createLiveServiceReview, fetchLiveServiceProvider, fetchLiveServiceProviders, fetchLiveServiceReviews, LiveServiceReview } from "@/lib/api/services";
+import { getApiBaseUrl } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
@@ -84,6 +85,7 @@ export default function ServiceProfileScreen() {
   const { dataSourceMode } = useAppAccess();
   const { currentUser, profiles } = useAppData();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const hasApiBaseUrl = Boolean(getApiBaseUrl());
   const shareTarget = useMemo(
     () => getFirstShareTarget(currentUser, profiles),
     [currentUser, profiles]
@@ -114,10 +116,10 @@ export default function ServiceProfileScreen() {
   );
   const providerFromSource = providerSource.find((item) => item.id === providerId);
   const shouldFetchLiveProviderDetail = Boolean(
-    usingLiveProviders
-    && providerId
+    providerId
     && !localMockProvider
     && !providerFromSource
+    && hasApiBaseUrl
   );
   const liveProviderQuery = useQuery({
     queryKey: queryKeys.services.provider(providerId ?? "unknown"),
@@ -126,14 +128,13 @@ export default function ServiceProfileScreen() {
     staleTime: 30_000,
     retry: 1,
   });
-  const liveProvider = usingLiveProviders ? liveProviderQuery.data : undefined;
+  const liveProvider = liveProviderQuery.data;
   const provider = liveProvider
     ?? providerFromSource
     ?? localMockProvider;
   const providerUsesLiveApi = Boolean(
-    usingLiveProviders
-    && provider
-    && (liveProvider?.id === provider.id || providerFromSource?.id === provider.id)
+    provider
+    && (liveProvider?.id === provider.id || (usingLiveProviders && providerFromSource?.id === provider.id))
   );
   const sameProviderListings = useMemo(
     () => {
@@ -274,7 +275,7 @@ export default function ServiceProfileScreen() {
   };
   const openTagSearch = (tag: string) => {
     const query = tag.startsWith("#") ? tag : `#${tag}`;
-    router.push(`/discover?query=${encodeURIComponent(query)}` as never);
+    router.push({ pathname: "/discover", params: { query } } as never);
   };
   const submitFeedback = async () => {
     if (!provider) return;

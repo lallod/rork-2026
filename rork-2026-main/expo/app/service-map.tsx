@@ -9,6 +9,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import { serviceProviders, type ServiceProvider } from "@/mocks/services";
 import { fetchLiveServiceProvider, fetchLiveServiceProviders, fetchLiveServiceReviews } from "@/lib/api/services";
+import { getApiBaseUrl } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { firstParam } from "@/lib/routing/params";
 import { getServiceMapInfo } from "@/lib/services/mapInfo";
@@ -104,6 +105,7 @@ export default function ServiceMapScreen() {
   const { currentUser, profiles } = useAppData();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const usingLiveProviders = dataSourceMode === "live";
+  const hasApiBaseUrl = Boolean(getApiBaseUrl());
   const localDraftProvidersQuery = useQuery<ServiceProvider[]>({
     queryKey: queryKeys.services.localDrafts,
     queryFn: fetchLocalServiceProviders,
@@ -127,14 +129,14 @@ export default function ServiceMapScreen() {
   const liveProviderQuery = useQuery({
     queryKey: queryKeys.services.provider(providerId ?? "unknown"),
     queryFn: () => fetchLiveServiceProvider(providerId ?? ""),
-    enabled: usingLiveProviders && Boolean(providerId) && !providerFromSource && !fallbackProvider,
+    enabled: Boolean(providerId) && !providerFromSource && !fallbackProvider && hasApiBaseUrl,
     staleTime: 30_000,
     retry: 1,
   });
-  const liveProvider = usingLiveProviders ? liveProviderQuery.data : undefined;
+  const liveProvider = liveProviderQuery.data;
   const provider = liveProvider ?? providerFromSource ?? fallbackProvider;
   const shareTarget = useMemo(() => getFirstShareTarget(currentUser, profiles), [currentUser, profiles]);
-  const providerUsesLiveApi = Boolean(usingLiveProviders && provider?.id && (liveProvider?.id === provider.id || providerFromSource?.id === provider.id));
+  const providerUsesLiveApi = Boolean(provider?.id && (liveProvider?.id === provider.id || (usingLiveProviders && providerFromSource?.id === provider.id)));
   const liveReviewsQuery = useQuery({
     queryKey: queryKeys.services.reviews(provider?.id ?? "unknown"),
     queryFn: () => fetchLiveServiceReviews(provider?.id ?? ""),
