@@ -81,6 +81,10 @@ export async function requestJson<T>(endpoint: string, options: ApiRequestOption
     });
 
     if (!response.ok) {
+      if (response.status === 401 && authToken) {
+        await setApiAuthToken(null);
+      }
+
       let message = `Request failed (${response.status})`;
       try {
         const errorPayload = await response.json() as { message?: unknown };
@@ -97,6 +101,25 @@ export async function requestJson<T>(endpoint: string, options: ApiRequestOption
     return data;
   } finally {
     clearTimeout(timeout);
+  }
+}
+
+export async function validateStoredApiAuthToken(): Promise<boolean> {
+  const authToken = await getApiAuthToken();
+  if (!authToken) {
+    return false;
+  }
+
+  if (authToken.split(".").length !== 3) {
+    await setApiAuthToken(null);
+    return false;
+  }
+
+  try {
+    await requestJson<{ user: { id: string } }>("/api/auth/me", { timeoutMs: 4_000 });
+    return true;
+  } catch {
+    return false;
   }
 }
 

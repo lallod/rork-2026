@@ -8,8 +8,6 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { loginLiveUser, registerLiveUser } from "@/lib/api/auth";
 import { queryKeys } from "@/lib/api/queryKeys";
-import { currentUser as mockCurrentUser } from "@/mocks/users";
-import { fetchLocalCurrentUser, saveLocalCurrentUser } from "@/lib/profiles/localCurrentUser";
 
 type AuthMode = "login" | "register";
 type ProfileGender = "female" | "male" | "non-binary";
@@ -22,7 +20,7 @@ const GENDER_OPTIONS: { label: string; value: ProfileGender }[] = [
 
 export default function AuthScreen() {
   const { colors } = useTheme();
-  const { dataSourceMode, setDataSourceMode } = useAppAccess();
+  const { setDataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<AuthMode>("register");
   const [displayName, setDisplayName] = useState("");
@@ -33,7 +31,6 @@ export default function AuthScreen() {
   const [isBusy, setIsBusy] = useState(false);
 
   const isRegister = mode === "register";
-  const isLiveMode = dataSourceMode === "live";
   const canSubmit = useMemo(() => email.trim().includes("@") && password.length >= 8 && (!isRegister || displayName.trim().length >= 2), [displayName, email, isRegister, password]);
 
   const handleSubmit = async () => {
@@ -41,34 +38,9 @@ export default function AuthScreen() {
     setIsBusy(true);
     setStatus(null);
     try {
-      if (!isLiveMode) {
-        if (isRegister) {
-          const localUser = {
-            ...mockCurrentUser,
-            id: "me",
-            name: displayName.trim(),
-            gender,
-            verified: false,
-            premium: false,
-            online: true,
-            lastActive: "Now",
-          };
-          await saveLocalCurrentUser(localUser);
-          queryClient.setQueryData(queryKeys.profiles.localCurrentUser, localUser);
-          setStatus("Preview account created. Complete your profile next.");
-          router.replace("/edit-profile");
-          return;
-        }
-
-        const localUser = await fetchLocalCurrentUser();
-        queryClient.setQueryData(queryKeys.profiles.localCurrentUser, localUser);
-        setStatus("Signed in to KurdLove");
-        router.replace("/");
-        return;
-      }
-
       if (isRegister) {
         await registerLiveUser(email.trim(), password, displayName.trim(), gender);
+        setDataSourceMode("live");
         await queryClient.invalidateQueries({ queryKey: queryKeys.profiles.currentUser });
         await queryClient.invalidateQueries({ queryKey: queryKeys.profiles.live });
         setStatus("Account created. Complete your profile next.");
@@ -77,6 +49,7 @@ export default function AuthScreen() {
       }
 
       await loginLiveUser(email.trim(), password);
+      setDataSourceMode("live");
       await queryClient.invalidateQueries({ queryKey: queryKeys.profiles.currentUser });
       await queryClient.invalidateQueries({ queryKey: queryKeys.profiles.live });
       setStatus("Signed in");
@@ -104,9 +77,7 @@ export default function AuthScreen() {
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
             {isRegister
               ? "Start with a real profile, then finish your dating and community details."
-              : isLiveMode
-                ? "Sign in to continue with live profile, chat, services, and events."
-                : "Sign in to continue with KurdLove."}
+              : "Sign in to continue with live profile, chat, services, and events."}
           </Text>
         </View>
 

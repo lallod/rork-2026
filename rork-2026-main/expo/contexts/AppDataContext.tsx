@@ -22,7 +22,7 @@ interface AppDataState {
 }
 
 export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() => {
-  const { dataSourceMode, role, setRole } = useAppAccess();
+  const { dataSourceMode, role, setDataSourceMode, setRole } = useAppAccess();
   const usingLiveData = dataSourceMode === "live";
   const hasPreviewAdminRole = process.env.NODE_ENV !== "production" && (role === "admin" || role === "super_admin");
   const [currentUserOverride, setCurrentUserOverride] = useState<UserProfile | null>(null);
@@ -77,6 +77,17 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
       setRole("member");
     }
   }, [hasPreviewAdminRole, liveCurrentUserQuery.data, liveCurrentUserQuery.isLoading, role, setRole, usingLiveData]);
+
+  useEffect(() => {
+    if (!usingLiveData || liveCurrentUserQuery.isLoading || !liveCurrentUserQuery.isError) {
+      return;
+    }
+
+    const message = liveCurrentUserQuery.error instanceof Error ? liveCurrentUserQuery.error.message.toLowerCase() : "";
+    if (message.includes("authentication required") || message.includes("unauthorized")) {
+      setDataSourceMode("demo");
+    }
+  }, [liveCurrentUserQuery.error, liveCurrentUserQuery.isError, liveCurrentUserQuery.isLoading, setDataSourceMode, usingLiveData]);
 
   const currentUser = currentUserOverride ?? liveOrMockCurrentUser;
   const allProfiles = useMemo(() => [currentUser, ...profiles], [currentUser, profiles]);

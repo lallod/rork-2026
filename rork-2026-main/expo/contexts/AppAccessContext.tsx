@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import createContextHook from '@nkzw/create-context-hook';
 import { AppRole, DataSourceMode, ROLE_DEFINITIONS } from '@/constants/access-control';
-import { setApiAccessRole } from '@/lib/api/client';
+import { getApiAuthToken, setApiAccessRole, validateStoredApiAuthToken } from '@/lib/api/client';
 
 const ACCESS_STATE_STORAGE_KEY = 'kurdlove_access_state';
 const CAN_PERSIST_PREVIEW_ACCESS = process.env.NODE_ENV !== 'production';
@@ -31,7 +31,7 @@ function isDataSourceMode(value: unknown): value is DataSourceMode {
 
 export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(() => {
   const [role, setRoleState] = useState<AppRole>('member');
-  const [dataSourceMode, setDataSourceModeState] = useState<DataSourceMode>('live');
+  const [dataSourceMode, setDataSourceModeState] = useState<DataSourceMode>('demo');
   const [hasLoadedStoredAccess, setHasLoadedStoredAccess] = useState(!CAN_PERSIST_PREVIEW_ACCESS);
 
   useEffect(() => {
@@ -41,18 +41,34 @@ export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(
 
     let isMounted = true;
 
-    AsyncStorage.getItem(ACCESS_STATE_STORAGE_KEY)
-      .then((rawValue) => {
-        if (!isMounted || !rawValue) {
+    Promise.all([AsyncStorage.getItem(ACCESS_STATE_STORAGE_KEY), getApiAuthToken()])
+      .then(async ([rawValue, authToken]) => {
+        if (!isMounted) {
           return;
         }
 
-        const parsed = JSON.parse(rawValue) as Partial<{ role: unknown; dataSourceMode: unknown }>;
+        const parsed = rawValue
+          ? JSON.parse(rawValue) as Partial<{ role: unknown; dataSourceMode: unknown }>
+          : {};
         if (isAppRole(parsed.role)) {
           setRoleState(parsed.role);
         }
-        if (isDataSourceMode(parsed.dataSourceMode)) {
-          setDataSourceModeState(parsed.dataSourceMode);
+
+        const storedMode = isDataSourceMode(parsed.dataSourceMode) ? parsed.dataSourceMode : null;
+        const requestedMode = storedMode ?? (authToken ? "live" : "demo");
+        if (requestedMode !== "live" || !authToken) {
+          setDataSourceModeState("demo");
+          return;
+        }
+
+        const hasValidSession = await validateStoredApiAuthToken();
+        if (isMounted && hasValidSession) {
+          setDataSourceModeState("live");
+          return;
+        }
+
+        if (isMounted) {
+          setDataSourceModeState("demo");
         }
       })
       .catch(() => undefined)
