@@ -107,6 +107,15 @@ function trimmedString(input: unknown) {
   return typeof input === "string" ? input.trim() : "";
 }
 
+function isHttpUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 function normalizeRole(role?: string | null) {
   const lower = String(role ?? "MEMBER").toLowerCase();
   if (lower === "organization") return "organization";
@@ -5045,7 +5054,7 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
   const profileImageUrl = typeof req.body?.profileImageUrl === "string" && req.body.profileImageUrl.trim().length > 0 ? req.body.profileImageUrl.trim() : null;
   const coverImageUrl = typeof req.body?.coverImageUrl === "string" && req.body.coverImageUrl.trim().length > 0 ? req.body.coverImageUrl.trim() : null;
   const galleryImageUrls = Array.isArray(req.body?.galleryImageUrls)
-    ? req.body.galleryImageUrls.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
+    ? req.body.galleryImageUrls.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0).map((item: string) => item.trim())
     : [];
   const tags = Array.isArray(req.body?.tags)
     ? req.body.tags.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
@@ -5059,6 +5068,12 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
     .filter((item: { name: string; price: string; duration?: string }) => item.name.length > 0);
   if (!businessName || !category || !bio || !location || subcategories.length === 0 || servicesOffered.length === 0) {
     return res.status(400).json({ message: "Provider name, category, subcategories, location, bio and services are required" });
+  }
+  const invalidServiceImageUrl = [profileImageUrl, coverImageUrl, ...galleryImageUrls]
+    .filter((item): item is string => Boolean(item))
+    .find((item) => !isHttpUrl(item));
+  if (invalidServiceImageUrl) {
+    return res.status(400).json({ message: "Service image URLs must start with http:// or https://" });
   }
 
   const db = getPrisma();
@@ -5554,12 +5569,16 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
   const title = trimmedString(req.body?.title);
   const description = trimmedString(req.body?.description);
   const city = trimmedString(req.body?.city);
+  const coverImageUrl = trimmedString(req.body?.coverImageUrl);
   const startsAt = parseEventStartsAt(req.body?.startsAt);
   if (!title || !description || !city) {
     return res.status(400).json({ message: "Event title, description and city are required" });
   }
   if (!startsAt) {
     return res.status(400).json({ message: "Valid event date and time are required" });
+  }
+  if (coverImageUrl && !isHttpUrl(coverImageUrl)) {
+    return res.status(400).json({ message: "Event cover image URL must start with http:// or https://" });
   }
 
   const db = getPrisma();
@@ -5580,7 +5599,7 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
           city,
           country: req.body?.country ?? "Norway",
           language: req.body?.language ?? "english",
-          coverImageUrl: req.body?.coverImageUrl ?? null,
+          coverImageUrl: coverImageUrl || null,
           startsAt,
           status: "PUBLISHED"
         },
@@ -5607,7 +5626,7 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
       dateLabel: formatEventDateLabel(startsAt),
       timeLabel: formatEventTimeLabel(startsAt),
       attendees: 1,
-      coverImage: store.events[0]?.coverImage ?? "",
+      coverImage: (coverImageUrl || store.events[0]?.coverImage) ?? "",
       status: "published" as const
     };
     store.events.unshift(item);

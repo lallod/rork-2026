@@ -17,6 +17,7 @@ import { showAppAlert } from "@/lib/ui/alerts";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { prependLocalEvent } from "@/lib/events/localEvents";
 import type { Event } from "@/mocks/events";
+import { isHttpUrl } from "@/lib/validation/urls";
 
 const CATEGORIES = ["Cultural", "Film", "Food", "Music", "Art", "Community"];
 const SAMPLE_COVER = "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&h=540&fit=crop";
@@ -106,6 +107,8 @@ export default function CreateEventScreen() {
   const previewDate = date.trim() || "Date";
   const previewTime = time.trim() || "Time";
   const previewCity = city.trim() || "City";
+  const trimmedCoverImageUrl = coverImageUrl.trim();
+  const previewCoverImageUrl = trimmedCoverImageUrl && isHttpUrl(trimmedCoverImageUrl) ? trimmedCoverImageUrl : SAMPLE_COVER;
   const footerContentColor = canPublish && !isSaving ? colors.primaryButtonText : colors.mutedForeground;
 
   const handleSave = async () => {
@@ -117,6 +120,11 @@ export default function CreateEventScreen() {
       showAppAlert("Invalid date or time", "Use a clear date and time, for example June 14, 2026 and 7:00 PM.");
       return;
     }
+    const normalizedCoverImageUrl = coverImageUrl.trim();
+    if (normalizedCoverImageUrl && !isHttpUrl(normalizedCoverImageUrl)) {
+      showAppAlert("Invalid cover image URL", "Use a full image URL that starts with http:// or https://.");
+      return;
+    }
 
     setIsSaving(true);
     if (dataSourceMode !== "live") {
@@ -125,7 +133,7 @@ export default function CreateEventScreen() {
           id: `local-event-${Date.now()}`,
           title: title.trim(),
           description: description.trim(),
-          cover: coverImageUrl.trim() || SAMPLE_COVER,
+          cover: normalizedCoverImageUrl || SAMPLE_COVER,
           date: date.trim(),
           time: time.trim(),
           location: city.trim(),
@@ -161,7 +169,7 @@ export default function CreateEventScreen() {
         city: city.trim(),
         country: "Norway",
         language: "english",
-        coverImageUrl: coverImageUrl.trim() || undefined,
+        coverImageUrl: normalizedCoverImageUrl || undefined,
         startsAt,
       });
       void queryClient.invalidateQueries({ queryKey: queryKeys.events.live });
@@ -192,7 +200,7 @@ export default function CreateEventScreen() {
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={[styles.previewCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            <Image source={{ uri: coverImageUrl || SAMPLE_COVER }} style={[styles.previewCover, { backgroundColor: colors.secondary }]} contentFit="cover" />
+            <Image source={{ uri: previewCoverImageUrl }} style={[styles.previewCover, { backgroundColor: colors.secondary }]} contentFit="cover" />
             <View style={styles.previewBody}>
               <View style={[styles.previewIcon, { backgroundColor: colors.primary + "18" }]}>
                 <Calendar size={19} color={colors.primary} />

@@ -316,6 +316,24 @@ async function main() {
     assert(service.provider.listingPeriod === "week", "Service provider did not return listing period");
     serviceId = service.provider.id;
 
+    const invalidServiceImageStatus = await requestStatus("/api/services/providers", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        userId: "u-body-spoof",
+        businessName: "Smoke test invalid image service",
+        category: "wellness",
+        subcategories: ["Wellness"],
+        location: "Oslo",
+        bio: "Smoke test invalid image provider profile",
+        profileImageUrl: "ftp://invalid-image.example/profile.jpg",
+        servicesOffered: [
+          { name: "Smoke test consultation", price: "$10", duration: "30 min" }
+        ]
+      }),
+    });
+    assert(invalidServiceImageStatus === 400, "Invalid service image URL did not return 400");
+
     const serviceReview = await requestJson<{ review: { authorId: string } }>(`/api/services/providers/${service.provider.id}/reviews`, {
       method: "POST",
       headers: authHeaders,
@@ -389,7 +407,8 @@ async function main() {
     });
     assert(answer.data.authorId === login.user.id, "Question answer trusted body userId over auth user");
 
-    const createdEvent = await requestJson<{ data: { id: string; organizerId: string; dateLabel: string; timeLabel?: string }; event: { time?: string } }>("/api/events", {
+    const smokeEventCoverImageUrl = "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&h=540&fit=crop";
+    const createdEvent = await requestJson<{ data: { id: string; organizerId: string; dateLabel: string; timeLabel?: string; coverImage?: string }; event: { time?: string; cover?: string } }>("/api/events", {
       method: "POST",
       headers: authHeaders,
       body: JSON.stringify({
@@ -398,6 +417,7 @@ async function main() {
         description: "Smoke test event description",
         category: "Community",
         city: "Oslo",
+        coverImageUrl: smokeEventCoverImageUrl,
         startsAt: "2026-06-14T21:00:00"
       }),
     });
@@ -406,6 +426,8 @@ async function main() {
     assert(createdEvent.data.dateLabel !== "Coming soon", "Event creation returned placeholder date label");
     assert(createdEvent.data.timeLabel === "9:00 PM", "Event creation did not preserve the startsAt time label");
     assert(createdEvent.event.time === "9:00 PM", "Rork event response did not preserve the startsAt time");
+    assert(createdEvent.data.coverImage === smokeEventCoverImageUrl, "Event creation did not preserve the submitted cover image");
+    assert(createdEvent.event.cover === smokeEventCoverImageUrl, "Rork event response did not preserve the submitted cover image");
     createdEventId = createdEvent.data.id;
 
     const invalidEventStatus = await requestStatus("/api/events", {
@@ -421,6 +443,21 @@ async function main() {
       }),
     });
     assert(invalidEventStatus === 400, "Invalid event date did not return 400");
+
+    const invalidEventCoverStatus = await requestStatus("/api/events", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        userId: "u-body-spoof",
+        title: "Smoke test invalid event cover",
+        description: "Smoke test invalid cover image",
+        category: "Community",
+        city: "Oslo",
+        coverImageUrl: "ftp://invalid-image.example/event.jpg",
+        startsAt: "2026-06-14T21:00:00"
+      }),
+    });
+    assert(invalidEventCoverStatus === 400, "Invalid event cover image URL did not return 400");
 
     const smokeMediaUri = "file:///smoke/voice-message.m4a";
     const message = await requestJson<{ messageId: string; data?: { type?: string; mediaUri?: string } }>("/api/messages", {

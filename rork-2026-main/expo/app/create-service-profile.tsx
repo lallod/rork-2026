@@ -17,6 +17,7 @@ import { goBackOrReplace } from "@/lib/routing/navigation";
 import { showAppAlert } from "@/lib/ui/alerts";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { prependLocalServiceProvider } from "@/lib/services/localServices";
+import { isHttpUrl, splitUrlLines } from "@/lib/validation/urls";
 
 type ListingPeriod = "day" | "week" | "month" | "year";
 type ServiceDraft = { id: string; name: string; price: string; duration: string };
@@ -60,6 +61,10 @@ export default function CreateServiceProfileScreen() {
 
   const categoryOptions = useMemo(() => serviceCategories.filter((category) => category.id !== "all"), []);
   const selectedCategoryData = categoryOptions.find((category) => category.id === selectedCategory) ?? categoryOptions[0];
+  const trimmedProfileImageUrl = profileImageUrl.trim();
+  const trimmedCoverImageUrl = coverImageUrl.trim();
+  const previewProfileImageUrl = trimmedProfileImageUrl && isHttpUrl(trimmedProfileImageUrl) ? trimmedProfileImageUrl : SAMPLE_LOGO;
+  const previewCoverImageUrl = trimmedCoverImageUrl && isHttpUrl(trimmedCoverImageUrl) ? trimmedCoverImageUrl : SAMPLE_COVER;
   const hasNamedService = servicesOffered.some((service) => service.name.trim().length > 0);
   const canCreate = Boolean(businessName.trim() && location.trim() && bio.trim() && selectedSubcategories.length > 0 && hasNamedService);
 
@@ -115,7 +120,16 @@ export default function CreateServiceProfileScreen() {
 
     const normalizedProfileImageUrl = profileImageUrl.trim();
     const normalizedCoverImageUrl = coverImageUrl.trim();
-    const normalizedGalleryImageUrls = galleryUrls.split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
+    const normalizedGalleryImageUrls = splitUrlLines(galleryUrls);
+    const invalidImageUrl = [
+      normalizedProfileImageUrl,
+      normalizedCoverImageUrl,
+      ...normalizedGalleryImageUrls,
+    ].filter(Boolean).find((value) => !isHttpUrl(value));
+    if (invalidImageUrl) {
+      showAppAlert("Invalid image URL", `Use full image URLs that start with http:// or https://.\n\nCheck: ${invalidImageUrl}`);
+      return;
+    }
     const payload: CreateServiceProfilePayload = {
       userId: liveCurrentUserId,
       businessName: businessName.trim(),
@@ -206,9 +220,9 @@ export default function CreateServiceProfileScreen() {
 
       <ScrollView ref={scrollViewRef} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={[styles.previewCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-          <Image source={{ uri: coverImageUrl || SAMPLE_COVER }} style={[styles.previewCover, { backgroundColor: colors.secondary }]} contentFit="cover" />
+          <Image source={{ uri: previewCoverImageUrl }} style={[styles.previewCover, { backgroundColor: colors.secondary }]} contentFit="cover" />
           <View style={styles.previewBody}>
-            <Image source={{ uri: profileImageUrl || SAMPLE_LOGO }} style={[styles.previewLogo, { backgroundColor: colors.secondary, borderColor: colors.card }]} contentFit="cover" />
+            <Image source={{ uri: previewProfileImageUrl }} style={[styles.previewLogo, { backgroundColor: colors.secondary, borderColor: colors.card }]} contentFit="cover" />
             <View style={styles.previewCopy}>
               <View style={styles.previewNameRow}>
                 <Text style={[styles.previewName, { color: colors.foreground }]} numberOfLines={1}>{businessName || "Business name"}</Text>
