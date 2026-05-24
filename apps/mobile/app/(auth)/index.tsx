@@ -18,12 +18,14 @@ import { APP_NAME } from "@/constants/mock-data";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import { useAppStore } from "@/store/app-store";
 import { useAuthStore } from "@/store/auth-store";
+import type { ProfileGender } from "@/types";
 
 export default function AuthScreen() {
   const router = useRouter();
   const { colors, palette, typography } = useThemeV2();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [displayName, setDisplayName] = useState("Roshna Amin");
+  const [gender, setGender] = useState<ProfileGender>("female");
   const [email, setEmail] = useState("demo@kurdlove.app");
   const [password, setPassword] = useState("password123");
   const { apiStatus, dataModeLabel, lastUpdatedLabel, refreshLauncherApiStatus } = useLauncherPreview();
@@ -174,7 +176,7 @@ export default function AuthScreen() {
       if (mode === "login") {
         await signIn(email, password);
       } else {
-        await signUp(email, displayName, password);
+        await signUp(email, displayName, password, gender);
       }
 
       router.replace("/(tabs)");
@@ -304,6 +306,7 @@ export default function AuthScreen() {
             <AuthFormCard
               mode={mode}
               displayName={displayName}
+              gender={gender}
               email={email}
               password={password}
               loading={loading}
@@ -315,6 +318,10 @@ export default function AuthScreen() {
               onDisplayNameChange={(value) => {
                 clearAuthError();
                 setDisplayName(value);
+              }}
+              onGenderChange={(value) => {
+                clearAuthError();
+                setGender(value);
               }}
               onEmailChange={(value) => {
                 clearAuthError();

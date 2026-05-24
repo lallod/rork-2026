@@ -1,4 +1,4 @@
-import type { AuthUser } from "@/types";
+import type { AuthUser, ProfileGender } from "@/types";
 import { clearAuthToken, setAuthToken } from "@/services/auth-token";
 import { getApiBaseUrl } from "@/services/api";
 
@@ -73,8 +73,8 @@ export async function signInWithEmail(email: string, password: string) {
   };
 }
 
-export async function signUpWithEmail(email: string, displayName: string, password: string) {
-  const response = await requestAuth("/api/auth/register", { email, displayName, password });
+export async function signUpWithEmail(email: string, displayName: string, password: string, gender: ProfileGender) {
+  const response = await requestAuth("/api/auth/register", { email, displayName, password, gender });
   if (response) {
     await setAuthToken(response.token);
     return toAuthUser(response);

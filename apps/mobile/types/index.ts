@@ -1,6 +1,7 @@
 export type AppLanguage = "kurmanji" | "sorani" | "english" | "norwegian" | "swedish";
 export type ThemeMode = "light" | "dark" | "system";
 export type UserKind = "member" | "organization" | "business";
+export type ProfileGender = "female" | "male" | "non-binary";
 export type DemoScenario = "fresh-user" | "busy-community" | "events-heavy" | "services-heavy" | null;
 export type DemoGuideFlow = "community" | "events" | "services" | null;
 export type StatusBadgeTone = "accent" | "neutral" | "success";

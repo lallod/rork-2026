@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create, createJSONStorage, persist } from "@/lib/zustand-runtime";
-import type { AuthUser } from "@/types";
+import type { AuthUser, ProfileGender } from "@/types";
 import { signInWithEmail, signOutUser, signUpWithEmail } from "@/services/firebase/auth";
 
 type AuthState = {
@@ -8,7 +8,7 @@ type AuthState = {
   loading: boolean;
   error: string | null;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, displayName: string, password: string) => Promise<void>;
+  signUp: (email: string, displayName: string, password: string, gender: ProfileGender) => Promise<void>;
   signOut: () => Promise<void>;
   clearError: () => void;
   completeOnboarding: () => void;
@@ -43,10 +43,10 @@ export const useAuthStore = create<AuthState>()(
           set({ loading: false });
         }
       },
-      async signUp(email, displayName, password) {
+      async signUp(email, displayName, password, gender) {
         set({ loading: true, error: null });
         try {
-          const user = await signUpWithEmail(email, displayName, password);
+          const user = await signUpWithEmail(email, displayName, password, gender);
           set({ user, error: null });
         } catch (error) {
           set({ error: getAuthErrorMessage(error) });

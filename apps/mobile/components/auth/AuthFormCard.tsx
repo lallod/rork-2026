@@ -3,16 +3,25 @@ import { ActionPillButton } from "@/components/common/ActionPillButton";
 import { BadgeLabel } from "@/components/common/BadgeLabel";
 import { CardSurface } from "@/components/common/CardSurface";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
+import type { ProfileGender } from "@/types";
+
+const GENDER_OPTIONS: { label: string; value: ProfileGender }[] = [
+  { label: "Woman", value: "female" },
+  { label: "Man", value: "male" },
+  { label: "Non-binary", value: "non-binary" }
+];
 
 type AuthFormCardProps = {
   mode: "login" | "signup";
   displayName: string;
+  gender: ProfileGender;
   email: string;
   password: string;
   loading: boolean;
   error?: string | null;
   onModeChange: (mode: "login" | "signup") => void;
   onDisplayNameChange: (value: string) => void;
+  onGenderChange: (value: ProfileGender) => void;
   onEmailChange: (value: string) => void;
   onPasswordChange: (value: string) => void;
   onSubmit: () => void;
@@ -21,12 +30,14 @@ type AuthFormCardProps = {
 export function AuthFormCard({
   mode,
   displayName,
+  gender,
   email,
   password,
   loading,
   error,
   onModeChange,
   onDisplayNameChange,
+  onGenderChange,
   onEmailChange,
   onPasswordChange,
   onSubmit
@@ -51,13 +62,41 @@ export function AuthFormCard({
         </Pressable>
       </View>
       {mode === "signup" ? (
-        <TextInput
-          value={displayName}
-          onChangeText={onDisplayNameChange}
-          placeholder="Display name"
-          style={[styles.input, { backgroundColor: colors.backgroundElevated, color: colors.text, borderColor: colors.border }]}
-          placeholderTextColor={colors.muted}
-        />
+        <>
+          <TextInput
+            value={displayName}
+            onChangeText={onDisplayNameChange}
+            placeholder="Display name"
+            style={[styles.input, { backgroundColor: colors.backgroundElevated, color: colors.text, borderColor: colors.border }]}
+            placeholderTextColor={colors.muted}
+          />
+          <View style={styles.genderGroup}>
+            <Text style={[styles.genderLabel, { color: colors.muted }]}>Gender</Text>
+            <View style={styles.genderRow}>
+              {GENDER_OPTIONS.map((option) => {
+                const selected = option.value === gender;
+                return (
+                  <Pressable
+                    key={option.value}
+                    testID={`auth-gender-${option.value}`}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    style={[
+                      styles.genderOption,
+                      {
+                        backgroundColor: selected ? palette.coral : colors.backgroundElevated,
+                        borderColor: selected ? palette.coral : colors.border
+                      }
+                    ]}
+                    onPress={() => onGenderChange(option.value)}
+                  >
+                    <Text style={[styles.genderText, { color: selected ? "#FFFFFF" : colors.text }]}>{option.label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        </>
       ) : null}
       <TextInput value={email} onChangeText={onEmailChange} placeholder="Email" style={[styles.input, { backgroundColor: colors.backgroundElevated, color: colors.text, borderColor: colors.border }]} placeholderTextColor={colors.muted} autoCapitalize="none" />
       <TextInput value={password} onChangeText={onPasswordChange} placeholder="Password" style={[styles.input, { backgroundColor: colors.backgroundElevated, color: colors.text, borderColor: colors.border }]} placeholderTextColor={colors.muted} secureTextEntry />
@@ -129,6 +168,31 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     paddingHorizontal: 14,
     borderWidth: 1,
+  },
+  genderGroup: {
+    gap: 8
+  },
+  genderLabel: {
+    fontSize: 12,
+    fontWeight: "800"
+  },
+  genderRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8
+  },
+  genderOption: {
+    flexGrow: 1,
+    borderWidth: 1,
+    borderRadius: 16,
+    minHeight: 42,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 12
+  },
+  genderText: {
+    fontSize: 12,
+    fontWeight: "800"
   },
   errorBox: {
     borderWidth: 1,
