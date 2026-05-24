@@ -21,11 +21,67 @@ import type { Event } from "@/mocks/events";
 const CATEGORIES = ["Cultural", "Film", "Food", "Music", "Art", "Community"];
 const SAMPLE_COVER = "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&h=540&fit=crop";
 
+function parseDateParts(dateValue: string) {
+  const value = dateValue.trim();
+  if (!value) return undefined;
+
+  const isoMatch = value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (isoMatch) {
+    return { year: Number(isoMatch[1]), month: Number(isoMatch[2]), day: Number(isoMatch[3]) };
+  }
+
+  const regionalMatch = value.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+  if (regionalMatch) {
+    return { year: Number(regionalMatch[3]), month: Number(regionalMatch[2]), day: Number(regionalMatch[1]) };
+  }
+
+  const monthNameValue = value.replace(/^([a-z]+)\s+(\d{1,2})\s+(\d{4})$/i, "$1 $2, $3");
+  const parsed = new Date(`${monthNameValue} 12:00`);
+  if (Number.isNaN(parsed.getTime())) return undefined;
+
+  return { year: parsed.getFullYear(), month: parsed.getMonth() + 1, day: parsed.getDate() };
+}
+
+function parseTimeParts(timeValue: string) {
+  const value = timeValue.trim().toLowerCase().replace(/\./g, "");
+  if (!value) return undefined;
+
+  const match = value.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/);
+  if (!match) return undefined;
+
+  let hour = Number(match[1]);
+  const minute = Number(match[2] ?? "0");
+  const meridiem = match[3];
+  if (hour > 23 || minute > 59) return undefined;
+  if (meridiem === "pm" && hour < 12) hour += 12;
+  if (meridiem === "am" && hour === 12) hour = 0;
+
+  return { hour, minute };
+}
+
 function buildStartsAt(dateValue: string, timeValue: string) {
-  const parsed = new Date(`${dateValue.trim()} ${timeValue.trim()}`);
-  if (Number.isNaN(parsed.getTime())) {
+  const dateParts = parseDateParts(dateValue);
+  const timeParts = parseTimeParts(timeValue);
+  if (!dateParts || !timeParts) {
     return undefined;
   }
+
+  const parsed = new Date(
+    dateParts.year,
+    dateParts.month - 1,
+    dateParts.day,
+    timeParts.hour,
+    timeParts.minute,
+  );
+  if (
+    Number.isNaN(parsed.getTime())
+    || parsed.getFullYear() !== dateParts.year
+    || parsed.getMonth() !== dateParts.month - 1
+    || parsed.getDate() !== dateParts.day
+  ) {
+    return undefined;
+  }
+
   return parsed.toISOString();
 }
 
@@ -44,7 +100,8 @@ export default function CreateEventScreen() {
   const [category, setCategory] = useState("Cultural");
   const [isSaving, setIsSaving] = useState(false);
   const startsAt = useMemo(() => buildStartsAt(date, time), [date, time]);
-  const canPublish = Boolean(title.trim() && description.trim() && city.trim() && startsAt);
+  const hasDateAndTime = Boolean(date.trim() && time.trim());
+  const canPublish = Boolean(title.trim() && description.trim() && city.trim() && hasDateAndTime);
   const previewDate = date.trim() || "Date";
   const previewTime = time.trim() || "Time";
   const previewCity = city.trim() || "City";

@@ -245,7 +245,7 @@ export default function ProfileScreen() {
           ) : null}
           <View style={styles.bioLocationRow}>
             <MapPin size={13} color={colors.accent} />
-            <Text style={[styles.bioLocation, { color: colors.mutedForeground }]}>{currentUser.location} - From {currentUser.region}</Text>
+            <Text style={[styles.bioLocation, { color: colors.mutedForeground }]}>{currentUser.location} - From {currentUser.hometown || currentUser.region}</Text>
           </View>
         </View>
 
