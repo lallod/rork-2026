@@ -533,7 +533,7 @@ export default function UserProfileScreen() {
       </Animated.View>
 
       {showProfileOptions && (
-        <View testID="user-profile-options-menu" style={[styles.profileOptionsMenu, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+        <View testID="user-profile-options-menu" style={[styles.profileOptionsMenu, { top: insets.top + 52, backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <TouchableOpacity testID="user-profile-share" style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleShareProfile}>
             <Text style={[styles.profileOptionText, { color: colors.foreground }]}>Share in chat</Text>
           </TouchableOpacity>
@@ -602,6 +602,15 @@ export default function UserProfileScreen() {
             activeOpacity={0.7}
           >
             <ChevronLeft size={22} color="#FFFFFF" />
+          </TouchableOpacity>
+          <TouchableOpacity
+            testID="user-profile-hero-options-button"
+            accessibilityLabel="Profile options"
+            style={[styles.floatingMore, { top: insets.top + 8 }]}
+            onPress={() => setShowProfileOptions((value) => !value)}
+            activeOpacity={0.7}
+          >
+            <MoreHorizontal size={22} color="#FFFFFF" />
           </TouchableOpacity>
           <View style={styles.heroInfo}>
             <View style={styles.heroModeRow}>
@@ -1132,6 +1141,10 @@ const styles = StyleSheet.create({
   heroTapRight: { flex: 1 },
   floatingBack: {
     position: "absolute", left: 12, width: 36, height: 36, borderRadius: 18,
+    backgroundColor: "rgba(0,0,0,0.35)", justifyContent: "center", alignItems: "center", zIndex: 10,
+  },
+  floatingMore: {
+    position: "absolute", right: 12, width: 36, height: 36, borderRadius: 18,
     backgroundColor: "rgba(0,0,0,0.35)", justifyContent: "center", alignItems: "center", zIndex: 10,
   },
   heroInfo: { position: "absolute", bottom: 0, left: 0, right: 0, paddingHorizontal: 16, paddingBottom: 16 },
