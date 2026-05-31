@@ -1,0 +1,721 @@
+import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
+import {
+  ActivityIndicator, View, Text, StyleSheet, TouchableOpacity, Animated, PanResponder, Platform, useWindowDimensions,
+} from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BlurView } from "expo-blur";
+import * as Haptics from "@/lib/ui/haptics";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { X, Heart, Star, RotateCcw, Zap, SlidersHorizontal, Crown } from "lucide-react-native";
+import { useTheme } from "@/contexts/ThemeContext";
+import { UserProfile } from "@/mocks/users";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { useAppData } from "@/contexts/AppDataContext";
+import SwipeCard from "@/components/SwipeCard";
+import MatchOverlay from "@/components/MatchOverlay";
+import AppBrandBadge from "@/components/AppBrandBadge";
+import { connectLiveProfile, fetchLiveSocialProfiles } from "@/lib/api/profiles";
+import { fetchLiveUserPreferences, LiveUserPreference, updateLiveUserPreferences } from "@/lib/api/settings";
+import { queryKeys } from "@/lib/api/queryKeys";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
+import { openChat } from "@/lib/routing/chat";
+import { platformShadow } from "@/lib/ui/shadows";
+import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
+import { clearLocalDatingActions, fetchLocalDatingActions, removeLocalDatingAction, saveLocalDatingAction, type LocalDatingAction, type LocalDatingActionType } from "@/lib/social/localDatingActions";
+import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
+
+const USE_NATIVE_DRIVER = Platform.OS !== "web";
+const WEB_MIN_STAGE_HEIGHT = 680;
+
+const DAILY_LIMIT_MAX = { likes: 10, superlikes: 3 };
+const DEFAULT_FILTERS: Pick<LiveUserPreference, "ageRange" | "distance" | "genderPreference" | "intent" | "region" | "verifiedOnly" | "onlineOnly" | "withPhotosOnly" | "hiddenProfileIds" | "blockedProfileIds"> = {
+  ageRange: "24-34",
+  distance: "Worldwide",
+  genderPreference: "Everyone",
+  intent: "Any",
+  region: "All",
+  verifiedOnly: false,
+  onlineOnly: false,
+  withPhotosOnly: true,
+  hiddenProfileIds: [],
+  blockedProfileIds: [],
+};
+
+const RESETTABLE_DATING_FILTERS: Pick<LiveUserPreference, "ageRange" | "distance" | "genderPreference" | "intent" | "region" | "verifiedOnly" | "onlineOnly" | "withPhotosOnly"> = {
+  ageRange: DEFAULT_FILTERS.ageRange,
+  distance: DEFAULT_FILTERS.distance,
+  genderPreference: DEFAULT_FILTERS.genderPreference,
+  intent: DEFAULT_FILTERS.intent,
+  region: DEFAULT_FILTERS.region,
+  verifiedOnly: DEFAULT_FILTERS.verifiedOnly,
+  onlineOnly: DEFAULT_FILTERS.onlineOnly,
+  withPhotosOnly: DEFAULT_FILTERS.withPhotosOnly,
+};
+
+type SwipeHistoryEntry = {
+  direction: "left" | "right" | "up";
+  index: number;
+  profile: UserProfile;
+};
+
+function parseDistance(distance: string) {
+  const normalized = distance.replace(",", "");
+  const match = normalized.match(/\d+/);
+  return match ? Number(match[0]) : null;
+}
+
+function matchesAgeRange(age: number, range?: string) {
+  if (!range) {
+    return true;
+  }
+
+  if (range.endsWith("+")) {
+    const minAge = Number(range.replace("+", ""));
+    return Number.isFinite(minAge) ? age >= minAge : true;
+  }
+
+  const [minAge, maxAge] = range.split("-").map((part) => Number(part.trim()));
+  if (!Number.isFinite(minAge) || !Number.isFinite(maxAge)) {
+    return true;
+  }
+
+  return age >= minAge && age <= maxAge;
+}
+
+function matchesDistance(distance: string, selectedDistance?: string) {
+  if (!selectedDistance || selectedDistance === "Worldwide" || selectedDistance === "Anywhere") {
+    return true;
+  }
+
+  const profileDistance = parseDistance(distance);
+  const maxDistance = parseDistance(selectedDistance);
+  if (profileDistance === null || maxDistance === null) {
+    return true;
+  }
+
+  return profileDistance <= maxDistance;
+}
+
+function matchesRegion(profile: UserProfile, region?: string) {
+  if (!region || region === "All") {
+    return true;
+  }
+
+  if (region === "Diaspora") {
+    const locationText = `${profile.location} ${profile.hometown ?? ""}`.toLowerCase();
+    return !["erbil", "sulaymaniyah", "duhok", "kirkuk"].some((city) => locationText.includes(city));
+  }
+
+  const searchable = `${profile.region} ${profile.hometown ?? ""} ${profile.location}`.toLowerCase();
+  return searchable.includes(region.toLowerCase());
+}
+
+function matchesGenderPreference(profile: UserProfile, genderPreference?: string) {
+  if (!genderPreference || genderPreference === "Everyone") {
+    return true;
+  }
+
+  const normalizedPreference = genderPreference.toLowerCase();
+  if (normalizedPreference === "women") return profile.gender === "female";
+  if (normalizedPreference === "men") return profile.gender === "male";
+  if (normalizedPreference === "non-binary") return profile.gender === "non-binary";
+  return true;
+}
+
+function matchesIntent(profile: UserProfile, intent?: string) {
+  if (!intent || intent === "Any") {
+    return true;
+  }
+
+  const profileIntent = profile.dating.lookingFor.toLowerCase();
+  return profileIntent === intent.toLowerCase();
+}
+
+function profileIdInList(profileIds: string[] | undefined, profileId: string) {
+  return Boolean(profileIds?.some((id) => isSameLiveUserId(id, profileId)));
+}
+
+function isSameLocalDay(value: string, now = new Date()) {
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toDateString() === now.toDateString();
+}
+
+function filterProfiles(profiles: UserProfile[], preferences: Partial<LiveUserPreference>) {
+  return profiles.filter((profile) => {
+    if (!isPublicProfile(profile)) return false;
+    if (profile.role && profile.role !== "member") return false;
+    if (profileIdInList(preferences.hiddenProfileIds, profile.id) || profileIdInList(preferences.blockedProfileIds, profile.id)) return false;
+    if (!matchesAgeRange(profile.age, preferences.ageRange)) return false;
+    if (!matchesDistance(profile.distance, preferences.distance)) return false;
+    if (!matchesGenderPreference(profile, preferences.genderPreference)) return false;
+    if (!matchesIntent(profile, preferences.intent)) return false;
+    if (!matchesRegion(profile, preferences.region)) return false;
+    if (preferences.verifiedOnly && !profile.verified) return false;
+    if (preferences.onlineOnly && !profile.online) return false;
+    if ((preferences.withPhotosOnly ?? true) && profile.photos.length === 0 && !profile.avatar) return false;
+    return true;
+  });
+}
+
+function AnimatedActionButton({ onPress, style, children, large = false, testID, accessibilityLabel, disabled = false }: { onPress: () => void; style: object; children: React.ReactNode; large?: boolean; testID?: string; accessibilityLabel: string; disabled?: boolean }) {
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+  const handlePress = useCallback(() => {
+    if (disabled) {
+      return;
+    }
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Animated.sequence([
+      Animated.timing(scaleAnim, { toValue: 0.88, duration: 80, useNativeDriver: USE_NATIVE_DRIVER }),
+      Animated.spring(scaleAnim, { toValue: 1, speed: 18, bounciness: 10, useNativeDriver: USE_NATIVE_DRIVER }),
+    ]).start();
+    onPress();
+  }, [disabled, onPress, scaleAnim]);
+
+  return (
+    <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+      <TouchableOpacity
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityState={{ disabled }}
+        aria-disabled={disabled}
+        style={[large ? styles.actionLarge : styles.actionSmall, style]}
+        onPress={handlePress}
+        activeOpacity={0.7}
+        disabled={disabled}
+      >
+        {children}
+      </TouchableOpacity>
+    </Animated.View>
+  );
+}
+
+export default function SwipeScreen() {
+  const params = useLocalSearchParams<{ notice?: string | string[] }>();
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [showMatch, setShowMatch] = useState(false);
+  const [matchedProfile, setMatchedProfile] = useState<UserProfile | null>(null);
+  const [swipeHistory, setSwipeHistory] = useState<SwipeHistoryEntry[]>([]);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [localDismissedProfileIds, setLocalDismissedProfileIds] = useState<Set<string>>(() => new Set());
+  const position = useRef(new Animated.ValueXY()).current;
+  const insets = useSafeAreaInsets();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const { colors } = useTheme();
+  const { dataSourceMode } = useAppAccess();
+  const { currentUser, profiles: mockProfiles, isLoading: isAppDataLoading } = useAppData();
+  const queryClient = useQueryClient();
+  const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const preferencesQueryKey = useMemo(() => queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
+  const localDatingActionsQueryKey = useMemo(() => queryKeys.profiles.localDatingActions(liveCurrentUserId), [liveCurrentUserId]);
+  const liveConnectionsQueryKey = useMemo(() => queryKeys.profiles.social(liveCurrentUserId, "connections"), [liveCurrentUserId]);
+  const routeNotice = Array.isArray(params.notice) ? params.notice[0] : params.notice;
+
+  const preferencesQuery = useQuery({
+    queryKey: preferencesQueryKey,
+    queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
+    refetchOnMount: "always",
+  });
+  const localDatingActionsQuery = useQuery({
+    queryKey: localDatingActionsQueryKey,
+    queryFn: () => fetchLocalDatingActions(liveCurrentUserId),
+    enabled: !isLiveMode,
+    refetchOnMount: "always",
+  });
+  const liveConnectionsQuery = useQuery({
+    queryKey: liveConnectionsQueryKey,
+    queryFn: () => fetchLiveSocialProfiles(liveCurrentUserId, "connections"),
+    enabled: isLiveMode,
+    refetchOnMount: "always",
+    staleTime: 30_000,
+  });
+
+  const activeFilters = useMemo(() => ({
+    ...DEFAULT_FILTERS,
+    ...(preferencesQuery.data ?? {}),
+  }), [preferencesQuery.data]);
+
+  useEffect(() => {
+    if (routeNotice === "filters-saved") {
+      setActionNotice("Filters saved");
+    }
+  }, [routeNotice]);
+  const localActedProfileIds = useMemo(
+    () => new Set((localDatingActionsQuery.data ?? []).map((action) => toLiveUserId(action.profileId))),
+    [localDatingActionsQuery.data],
+  );
+  const liveConnectedProfileIds = useMemo(
+    () => new Set((liveConnectionsQuery.data ?? []).map((profile) => toLiveUserId(profile.id))),
+    [liveConnectionsQuery.data],
+  );
+  const actedProfileIds = isLiveMode ? liveConnectedProfileIds : localActedProfileIds;
+  const dailyLimits = useMemo(() => {
+    const todayActions = (localDatingActionsQuery.data ?? []).filter((action) => isSameLocalDay(action.createdAt));
+    return {
+      likes: {
+        used: todayActions.filter((action) => action.action === "like").length,
+        max: DAILY_LIMIT_MAX.likes,
+      },
+      superlikes: {
+        used: todayActions.filter((action) => action.action === "superlike").length,
+        max: DAILY_LIMIT_MAX.superlikes,
+      },
+    };
+  }, [localDatingActionsQuery.data]);
+
+  const hidePassedProfile = useCallback(async (profile: UserProfile) => {
+    const passedProfileId = toLiveUserId(profile.id);
+    const currentPreferences = queryClient.getQueryData<LiveUserPreference>(preferencesQueryKey);
+    const currentHiddenIds = currentPreferences?.hiddenProfileIds ?? activeFilters.hiddenProfileIds ?? [];
+    const nextHiddenIds = [...currentHiddenIds, passedProfileId].filter((id, index, all) => all.findIndex((candidate) => isSameLiveUserId(candidate, id)) === index);
+
+    const preferences = isLiveMode
+      ? await updateLiveUserPreferences({ hiddenProfileIds: nextHiddenIds }, liveCurrentUserId)
+      : await updateLocalUserPreferences({ hiddenProfileIds: nextHiddenIds }, liveCurrentUserId);
+    queryClient.setQueryData(preferencesQueryKey, preferences);
+  }, [activeFilters.hiddenProfileIds, isLiveMode, liveCurrentUserId, preferencesQueryKey, queryClient]);
+
+  const unhidePassedProfile = useCallback(async (profile: UserProfile) => {
+    const passedProfileId = toLiveUserId(profile.id);
+    const currentPreferences = queryClient.getQueryData<LiveUserPreference>(preferencesQueryKey);
+    const currentHiddenIds = currentPreferences?.hiddenProfileIds ?? activeFilters.hiddenProfileIds ?? [];
+    const nextHiddenIds = currentHiddenIds.filter((id) => !isSameLiveUserId(id, passedProfileId));
+
+    queryClient.setQueryData<LiveUserPreference | undefined>(preferencesQueryKey, (previous) => previous
+      ? { ...previous, hiddenProfileIds: nextHiddenIds, updatedAt: new Date().toISOString() }
+      : previous);
+
+    if (isLiveMode) {
+      await updateLiveUserPreferences({ hiddenProfileIds: nextHiddenIds }, liveCurrentUserId);
+    } else {
+      await updateLocalUserPreferences({ hiddenProfileIds: nextHiddenIds }, liveCurrentUserId);
+    }
+  }, [activeFilters.hiddenProfileIds, isLiveMode, liveCurrentUserId, preferencesQueryKey, queryClient]);
+
+  const removeLocalProfileAction = useCallback(async (profile: UserProfile) => {
+    const nextActions = await removeLocalDatingAction(liveCurrentUserId, profile.id);
+    queryClient.setQueryData<LocalDatingAction[]>(localDatingActionsQueryKey, nextActions);
+  }, [liveCurrentUserId, localDatingActionsQueryKey, queryClient]);
+
+  const restoreFailedSwipe = useCallback((profile: UserProfile, index: number) => {
+    setLocalDismissedProfileIds((previous) => {
+      const next = new Set(previous);
+      next.delete(toLiveUserId(profile.id));
+      return next;
+    });
+    setSwipeHistory((previous) => previous.filter((entry) => (
+      entry.index !== index || !isSameLiveUserId(entry.profile.id, profile.id)
+    )));
+    setCurrentIndex((previous) => Math.min(previous, index));
+    position.setValue({ x: 0, y: 0 });
+  }, [position]);
+
+  const filteredProfiles = useMemo(
+    () => filterProfiles(mockProfiles, activeFilters).filter((profile) => {
+      const profileId = toLiveUserId(profile.id);
+      if (profile.id === "me" || isSameLiveUserId(profile.id, currentUser.id)) {
+        return false;
+      }
+      return !actedProfileIds.has(profileId) && !localDismissedProfileIds.has(profileId);
+    }),
+    [actedProfileIds, activeFilters, currentUser.id, localDismissedProfileIds, mockProfiles],
+  );
+
+  useEffect(() => {
+    setCurrentIndex(0);
+    setSwipeHistory([]);
+    setLocalDismissedProfileIds(new Set());
+    position.setValue({ x: 0, y: 0 });
+  }, [activeFilters.ageRange, activeFilters.distance, activeFilters.genderPreference, activeFilters.intent, activeFilters.onlineOnly, activeFilters.region, activeFilters.verifiedOnly, activeFilters.withPhotosOnly, position]);
+
+  const stageWidth = Math.min(windowWidth, 430);
+  const swipeThreshold = stageWidth * 0.25;
+  const rotate = position.x.interpolate({ inputRange: [-stageWidth, 0, stageWidth], outputRange: ["-10deg", "0deg", "10deg"], extrapolate: "clamp" });
+  const likeOpacity = position.x.interpolate({ inputRange: [0, stageWidth * 0.15], outputRange: [0, 1], extrapolate: "clamp" });
+  const nopeOpacity = position.x.interpolate({ inputRange: [-stageWidth * 0.15, 0], outputRange: [1, 0], extrapolate: "clamp" });
+  const nextCardScale = position.x.interpolate({ inputRange: [-stageWidth, 0, stageWidth], outputRange: [1, 0.95, 1], extrapolate: "clamp" });
+  const nextCardOpacity = position.x.interpolate({ inputRange: [-stageWidth, 0, stageWidth], outputRange: [1, 0.7, 1], extrapolate: "clamp" });
+
+  const syncSwipeAction = useCallback(async (profile: UserProfile, direction: "left" | "right" | "up", swipedIndex: number) => {
+    if (direction === "left") {
+      try {
+        await hidePassedProfile(profile);
+        if (!isLiveMode) {
+          const nextActions = await saveLocalDatingAction(liveCurrentUserId, profile.id, "pass");
+          queryClient.setQueryData<LocalDatingAction[]>(localDatingActionsQueryKey, nextActions);
+        }
+        setActionNotice(isLiveMode ? "Profile passed and hidden from dating" : "Profile passed");
+      } catch {
+        restoreFailedSwipe(profile, swipedIndex);
+        void unhidePassedProfile(profile).catch(() => {});
+        if (!isLiveMode) {
+          void removeLocalProfileAction(profile).catch(() => {});
+        }
+        setActionNotice("Could not save pass action. Try again.");
+      }
+      return;
+    }
+
+    const actionLabel = direction === "up" ? "Super Like" : "Like";
+    if (!isLiveMode) {
+      try {
+        const actionType: LocalDatingActionType = direction === "up" ? "superlike" : "like";
+        const nextActions = await saveLocalDatingAction(liveCurrentUserId, profile.id, actionType);
+        queryClient.setQueryData<LocalDatingAction[]>(localDatingActionsQueryKey, nextActions);
+        setActionNotice(`${actionLabel} saved`);
+        if (direction === "right" && profile.compatibility >= 85) {
+          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          setMatchedProfile(profile);
+          setShowMatch(true);
+        }
+      } catch {
+        restoreFailedSwipe(profile, swipedIndex);
+        void removeLocalProfileAction(profile).catch(() => {});
+        setActionNotice(`Could not save ${actionLabel.toLowerCase()}`);
+      }
+      return;
+    }
+
+    try {
+      await connectLiveProfile(profile.id, liveCurrentUserId);
+      queryClient.setQueryData<UserProfile[]>(liveConnectionsQueryKey, (previous = []) => (
+        previous.some((item) => isSameLiveUserId(item.id, profile.id)) ? previous : [profile, ...previous]
+      ));
+      void queryClient.invalidateQueries({ queryKey: liveConnectionsQueryKey });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.notifications.live(liveCurrentUserId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.messages.conversations(liveCurrentUserId) });
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      setMatchedProfile(profile);
+      setShowMatch(true);
+      setActionNotice(`${actionLabel} synced`);
+    } catch {
+      restoreFailedSwipe(profile, swipedIndex);
+      setActionNotice(`Could not sync ${actionLabel.toLowerCase()}. Try again.`);
+    }
+  }, [hidePassedProfile, isLiveMode, liveConnectionsQueryKey, liveCurrentUserId, localDatingActionsQueryKey, queryClient, removeLocalProfileAction, restoreFailedSwipe, unhidePassedProfile]);
+
+  const undoLiveConnection = useCallback(async (profile: UserProfile) => {
+    queryClient.setQueryData<UserProfile[]>(liveConnectionsQueryKey, (previous = []) => (
+      previous.filter((item) => !isSameLiveUserId(item.id, profile.id))
+    ));
+
+    try {
+      await connectLiveProfile(profile.id, liveCurrentUserId, false);
+      void queryClient.invalidateQueries({ queryKey: liveConnectionsQueryKey });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.notifications.live(liveCurrentUserId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.messages.conversations(liveCurrentUserId) });
+      setActionNotice("Last swipe undone");
+    } catch {
+      queryClient.setQueryData<UserProfile[]>(liveConnectionsQueryKey, (previous = []) => (
+        previous.some((item) => isSameLiveUserId(item.id, profile.id)) ? previous : [profile, ...previous]
+      ));
+      setActionNotice("Could not undo saved connection");
+    }
+  }, [liveConnectionsQueryKey, liveCurrentUserId, queryClient]);
+
+  const swipeCard = useCallback((direction: "left" | "right" | "up") => {
+    if (!isLiveMode && direction === "right" && dailyLimits.likes.used >= dailyLimits.likes.max) {
+      setActionNotice("Daily like limit reached. Upgrade for more likes.");
+      return;
+    }
+    if (!isLiveMode && direction === "up" && dailyLimits.superlikes.used >= dailyLimits.superlikes.max) {
+      setActionNotice("Daily Super Like limit reached. Upgrade for more Super Likes.");
+      return;
+    }
+
+    const exitDistance = stageWidth * 1.5;
+    const toValue = direction === "left" ? { x: -exitDistance, y: 0 } : direction === "right" ? { x: exitDistance, y: 0 } : { x: 0, y: -exitDistance };
+    const currentProfile = filteredProfiles[currentIndex];
+    Animated.spring(position, { toValue, useNativeDriver: USE_NATIVE_DRIVER, speed: 20, bounciness: 0 }).start(() => {
+      if (currentProfile) {
+        setSwipeHistory((previous) => [...previous, { direction, index: currentIndex, profile: currentProfile }]);
+        setLocalDismissedProfileIds((previous) => {
+          const next = new Set(previous);
+          next.add(toLiveUserId(currentProfile.id));
+          return next;
+        });
+      }
+      position.setValue({ x: 0, y: 0 });
+      if (currentProfile) {
+        void syncSwipeAction(currentProfile, direction, currentIndex);
+      }
+    });
+  }, [currentIndex, dailyLimits.likes.max, dailyLimits.likes.used, dailyLimits.superlikes.max, dailyLimits.superlikes.used, filteredProfiles, isLiveMode, position, stageWidth, syncSwipeAction]);
+
+  const panResponder = useMemo(
+    () => PanResponder.create({
+      onStartShouldSetPanResponder: () => false,
+      onMoveShouldSetPanResponder: (_, gs) => Math.abs(gs.dx) > 6 || Math.abs(gs.dy) > 6,
+      onPanResponderMove: (_, gs) => { position.setValue({ x: gs.dx, y: gs.dy }); },
+      onPanResponderRelease: (_, gs) => {
+        if (gs.dx > swipeThreshold) swipeCard("right");
+        else if (gs.dx < -swipeThreshold) swipeCard("left");
+        else if (gs.dy < -swipeThreshold) swipeCard("up");
+        else Animated.spring(position, { toValue: { x: 0, y: 0 }, useNativeDriver: USE_NATIVE_DRIVER, speed: 20, bounciness: 8 }).start();
+      },
+    }),
+    [position, swipeCard, swipeThreshold],
+  );
+
+  const handleAction = useCallback((action: "nope" | "like" | "superlike" | "rewind" | "boost") => {
+    if (action === "rewind") {
+      setSwipeHistory((previous) => {
+        const nextHistory = [...previous];
+        const previousEntry = nextHistory.pop();
+        if (previousEntry) {
+          setLocalDismissedProfileIds((previousDismissed) => {
+            const nextDismissed = new Set(previousDismissed);
+            nextDismissed.delete(toLiveUserId(previousEntry.profile.id));
+            return nextDismissed;
+          });
+          position.setValue({ x: 0, y: 0 });
+          setCurrentIndex(previousEntry.index);
+          if (previousEntry.direction === "left") {
+            void unhidePassedProfile(previousEntry.profile).catch(() => setActionNotice("Could not restore passed profile"));
+          }
+          if (!isLiveMode) {
+            void removeLocalProfileAction(previousEntry.profile).then(() => {
+              setActionNotice("Last swipe undone");
+            }).catch(() => setActionNotice("Could not undo saved swipe"));
+          } else if (previousEntry.direction === "left") {
+            setActionNotice("Last pass undone");
+          } else {
+            void undoLiveConnection(previousEntry.profile);
+          }
+        } else {
+          setActionNotice("No swipe to undo");
+        }
+        return nextHistory;
+      });
+      return;
+    }
+
+    if (action === "boost") {
+      router.push("/premium");
+      return;
+    }
+
+    if (action === "nope") swipeCard("left");
+    else if (action === "like") swipeCard("right");
+    else if (action === "superlike") swipeCard("up");
+  }, [isLiveMode, position, removeLocalProfileAction, swipeCard, undoLiveConnection, unhidePassedProfile]);
+
+  const resetLocalSwipes = useCallback(async () => {
+    if (isLiveMode) {
+      return;
+    }
+
+    try {
+      const passedProfileIds = (localDatingActionsQuery.data ?? [])
+        .filter((action) => action.action === "pass")
+        .map((action) => toLiveUserId(action.profileId));
+      const currentHiddenIds = queryClient.getQueryData<LiveUserPreference>(preferencesQueryKey)?.hiddenProfileIds ?? activeFilters.hiddenProfileIds ?? [];
+      const nextHiddenIds = currentHiddenIds.filter((profileId) => (
+        !passedProfileIds.some((passedProfileId) => isSameLiveUserId(passedProfileId, profileId))
+      ));
+
+      await clearLocalDatingActions(liveCurrentUserId);
+      const preferences = await updateLocalUserPreferences({ hiddenProfileIds: nextHiddenIds }, liveCurrentUserId);
+      queryClient.setQueryData<LocalDatingAction[]>(localDatingActionsQueryKey, []);
+      queryClient.setQueryData(preferencesQueryKey, preferences);
+      setSwipeHistory([]);
+      setLocalDismissedProfileIds(new Set());
+      setCurrentIndex(0);
+      position.setValue({ x: 0, y: 0 });
+      setActionNotice("Profiles reset");
+    } catch {
+      setActionNotice("Could not reset profiles");
+    }
+  }, [activeFilters.hiddenProfileIds, isLiveMode, liveCurrentUserId, localDatingActionsQuery.data, localDatingActionsQueryKey, position, preferencesQueryKey, queryClient]);
+
+  const resetDatingFilters = useCallback(async () => {
+    try {
+      const preferences = isLiveMode
+        ? await updateLiveUserPreferences(RESETTABLE_DATING_FILTERS, liveCurrentUserId)
+        : await updateLocalUserPreferences(RESETTABLE_DATING_FILTERS, liveCurrentUserId);
+      queryClient.setQueryData(preferencesQueryKey, preferences);
+      setSwipeHistory([]);
+      setLocalDismissedProfileIds(new Set());
+      setCurrentIndex(0);
+      position.setValue({ x: 0, y: 0 });
+      setActionNotice("Filters reset");
+    } catch {
+      setActionNotice("Could not reset filters");
+    }
+  }, [isLiveMode, liveCurrentUserId, position, preferencesQueryKey, queryClient]);
+
+  const currentProfile = filteredProfiles[currentIndex];
+  const nextProfile = filteredProfiles[currentIndex + 1];
+  const isLoadingProfiles = isLiveMode && (isAppDataLoading || preferencesQuery.isLoading || liveConnectionsQuery.isLoading);
+  const hasProfiles = !isLoadingProfiles && currentIndex < filteredProfiles.length;
+  const canResetLocalSwipes = !isLiveMode && (localDatingActionsQuery.data?.length ?? 0) > 0;
+  const isCompactWeb = Platform.OS === "web" && windowHeight < 520;
+  const isShortWeb = Platform.OS === "web" && windowHeight < WEB_MIN_STAGE_HEIGHT;
+  const effectiveWebHeight = isShortWeb ? windowHeight : Math.max(windowHeight, WEB_MIN_STAGE_HEIGHT);
+  const minWebCardHeight = isShortWeb ? 320 : 420;
+  const visibleWebCardHeight = Math.max(minWebCardHeight, effectiveWebHeight - (isShortWeb ? 210 : 136));
+  const roomyWebCardHeight = Math.max(minWebCardHeight, Math.min(effectiveWebHeight * 0.58, 560));
+  const webCardStageHeight = Math.min(roomyWebCardHeight, visibleWebCardHeight);
+  const webCardContainerStyle = Platform.OS === "web" && hasProfiles
+    ? { flexGrow: 0, flexShrink: 0, flexBasis: webCardStageHeight + (actionNotice ? 50 : 0) + 12, height: webCardStageHeight + (actionNotice ? 50 : 0) + 12 }
+    : null;
+  const webScreenStyle = Platform.OS === "web"
+    ? ({ maxHeight: windowHeight, overflowX: "hidden", overflowY: "auto" } as const)
+    : null;
+  const webContentStyle = Platform.OS === "web"
+    ? { minHeight: hasProfiles && !isShortWeb ? Math.max(windowHeight, WEB_MIN_STAGE_HEIGHT) : windowHeight }
+    : null;
+
+  const headerContent = (
+    <>
+      <View style={styles.headerLeft}>
+        <AppBrandBadge />
+      </View>
+      <View style={styles.headerCenter}>
+        <Text style={[styles.headerTitle, { color: colors.foreground }]}>Dating</Text>
+        <View style={styles.limitsRow}>
+          <View style={styles.limitItem}><Heart size={13} color={colors.accent} /><Text style={[styles.limitText, { color: colors.mutedForeground }]}>{dailyLimits.likes.used}/{dailyLimits.likes.max}</Text></View>
+          <View style={styles.limitItem}><Star size={13} color={colors.gold} /><Text style={[styles.limitText, { color: colors.mutedForeground }]}>{dailyLimits.superlikes.used}/{dailyLimits.superlikes.max}</Text></View>
+        </View>
+      </View>
+      <View style={styles.headerRight}>
+        <TouchableOpacity testID="swipe-premium-button" accessibilityRole="button" accessibilityLabel="Open premium" style={[styles.premiumPill, { backgroundColor: colors.accent + "18" }]} activeOpacity={0.7} onPress={() => router.push("/premium")}>
+          <Crown size={12} color={colors.accent} /><Text style={[styles.premiumText, { color: colors.accent }]}>Premium</Text>
+        </TouchableOpacity>
+        <TouchableOpacity testID="swipe-filter-button" accessibilityRole="button" accessibilityLabel="Open swipe filters" style={[styles.filterButton, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/swipe-filters")}>
+          <SlidersHorizontal size={17} color={colors.primary} />
+        </TouchableOpacity>
+      </View>
+    </>
+  );
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }, webScreenStyle]}>
+      <View style={[styles.contentShell, webContentStyle]}>
+        {Platform.OS === "web" ? (
+          <View style={[styles.customHeader, { paddingTop: insets.top + 4, backgroundColor: colors.glass }]}>{headerContent}</View>
+        ) : (
+          <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: insets.top + 4 }]}>{headerContent}</BlurView>
+        )}
+
+        <View style={[styles.cardContainer, webCardContainerStyle]}>
+          {actionNotice ? (
+            <View testID="swipe-action-notice" style={[styles.actionNotice, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
+              <Text style={[styles.actionNoticeText, { color: colors.primary }]}>{actionNotice}</Text>
+            </View>
+          ) : null}
+
+          {isLoadingProfiles ? (
+            <View style={styles.emptyState} testID="swipe-loading-state">
+              <ActivityIndicator color={colors.primary} />
+              <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Finding profiles</Text>
+              <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Applying your filters and loading nearby matches.</Text>
+            </View>
+          ) : !hasProfiles ? (
+            <View style={[styles.emptyState, isCompactWeb && styles.emptyStateCompact]}>
+              {!isCompactWeb && <View style={[styles.emptyIconWrap, { backgroundColor: colors.accent + "14" }]}><Heart size={36} color={colors.accent} /></View>}
+              <Text style={[styles.emptyTitle, isCompactWeb && styles.emptyTitleCompact, { color: colors.foreground }]}>No profiles match</Text>
+              <Text style={[styles.emptySubtitle, isCompactWeb && styles.emptySubtitleCompact, { color: colors.mutedForeground }]}>Try expanding your age, gender, intent, region, distance, or online filters</Text>
+              <View style={isCompactWeb && styles.emptyActionsCompact}>
+                {swipeHistory.length > 0 ? (
+                  <TouchableOpacity testID="swipe-empty-rewind" accessibilityRole="button" accessibilityLabel="Undo last swipe" style={[styles.emptyRewindButton, isCompactWeb && styles.emptyButtonCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => handleAction("rewind")}>
+                    <RotateCcw size={16} color={colors.warning} />
+                    <Text style={[styles.emptyRewindText, isCompactWeb && styles.emptyActionTextCompact, { color: colors.foreground }]}>Undo last swipe</Text>
+                  </TouchableOpacity>
+                ) : null}
+                {canResetLocalSwipes ? (
+                  <TouchableOpacity testID="swipe-empty-reset-local" accessibilityRole="button" accessibilityLabel="Show local dating profiles again" style={[styles.emptyResetButton, isCompactWeb && styles.emptyButtonCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={resetLocalSwipes}>
+                    <RotateCcw size={16} color={colors.primary} />
+                    <Text style={[styles.emptyRewindText, isCompactWeb && styles.emptyActionTextCompact, { color: colors.foreground }]}>Reset swipes</Text>
+                  </TouchableOpacity>
+                ) : null}
+                <TouchableOpacity testID="swipe-empty-reset-filters" accessibilityRole="button" accessibilityLabel="Reset dating filters" style={[styles.emptyResetButton, isCompactWeb && styles.emptyButtonCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={resetDatingFilters}>
+                  <SlidersHorizontal size={16} color={colors.primary} />
+                  <Text style={[styles.emptyRewindText, isCompactWeb && styles.emptyActionTextCompact, { color: colors.foreground }]}>Reset filters</Text>
+                </TouchableOpacity>
+                <TouchableOpacity testID="swipe-empty-adjust-filters" accessibilityRole="button" accessibilityLabel="Adjust swipe filters" style={[styles.adjustButton, isCompactWeb && styles.adjustButtonCompact, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/swipe-filters")}>
+                  <SlidersHorizontal size={16} color={colors.primaryButtonText} /><Text style={[styles.adjustButtonText, isCompactWeb && styles.emptyActionTextCompact, { color: colors.primaryButtonText }]}>Adjust Filters</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : (
+            <>
+              {nextProfile && <Animated.View style={[styles.cardWrapper, actionNotice && styles.cardWrapperWithNotice, { transform: [{ scale: nextCardScale }], opacity: nextCardOpacity }]}><SwipeCard profile={nextProfile} /></Animated.View>}
+              {currentProfile && (
+                <Animated.View style={[styles.cardWrapper, actionNotice && styles.cardWrapperWithNotice, { transform: [{ translateX: position.x }, { translateY: position.y }, { rotate }] }]} {...panResponder.panHandlers}>
+                  <SwipeCard profile={currentProfile} isTop />
+                  <Animated.View style={[styles.stamp, styles.stampLike, { opacity: likeOpacity, borderColor: colors.accent }]}><Text style={[styles.stampLikeText, { color: colors.accent }]}>LIKE</Text></Animated.View>
+                  <Animated.View style={[styles.stamp, styles.stampNope, { opacity: nopeOpacity, borderColor: colors.nope }]}><Text style={[styles.stampNopeText, { color: colors.nope }]}>NOPE</Text></Animated.View>
+                </Animated.View>
+              )}
+            </>
+          )}
+        </View>
+
+        <MatchOverlay visible={showMatch} matchedUser={matchedProfile} onClose={() => setShowMatch(false)} onMessage={() => { setShowMatch(false); if (matchedProfile) openChat({ userId: matchedProfile.id, userName: matchedProfile.name }); }} />
+
+        {hasProfiles && (
+          <View style={[styles.actionBar, { paddingBottom: insets.bottom + 10 }]} testID="swipe-action-bar">
+            <AnimatedActionButton testID="swipe-action-rewind" accessibilityLabel="Rewind last profile" disabled={swipeHistory.length === 0} onPress={() => handleAction("rewind")} style={[styles.actionRewindStyle, { backgroundColor: colors.card, opacity: swipeHistory.length > 0 ? 1 : 0.45 }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]}><RotateCcw size={20} color={colors.warning} /></AnimatedActionButton>
+            <AnimatedActionButton testID="swipe-action-nope" accessibilityLabel="Pass profile" onPress={() => handleAction("nope")} style={[styles.actionNopeStyle, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><X size={26} color={colors.nope} /></AnimatedActionButton>
+            <AnimatedActionButton testID="swipe-action-superlike" accessibilityLabel="Super like profile" onPress={() => handleAction("superlike")} style={[styles.actionSuperlikeStyle, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Star size={24} color={colors.gold} /></AnimatedActionButton>
+            <AnimatedActionButton testID="swipe-action-like" accessibilityLabel="Like profile" onPress={() => handleAction("like")} style={[styles.actionLikeStyle, { backgroundColor: colors.primary }, platformShadow({ color: colors.primary, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Heart size={26} color="#FFFFFF" fill="#FFFFFF" /></AnimatedActionButton>
+            <AnimatedActionButton testID="swipe-action-boost" accessibilityLabel="Boost profile" onPress={() => handleAction("boost")} style={[styles.actionBoostStyle, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]}><Zap size={20} color={colors.accent} /></AnimatedActionButton>
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  contentShell: { flex: 1 },
+  customHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 6, zIndex: 10 },
+  headerLeft: { flexDirection: "row", alignItems: "center" },
+  headerCenter: { flex: 1, alignItems: "center", marginHorizontal: 8 },
+  headerTitle: { fontSize: 17, fontWeight: "900" as const },
+  headerRight: { flexDirection: "row", alignItems: "center", gap: 8 },
+  limitsRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  limitItem: { flexDirection: "row", alignItems: "center", gap: 3 },
+  limitText: { fontSize: 11, fontWeight: "600" as const },
+  premiumPill: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 22, paddingHorizontal: 12, paddingVertical: 7 },
+  premiumText: { fontSize: 11, fontWeight: "700" as const },
+  filterButton: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
+  cardContainer: { flex: 1, alignItems: "center", paddingHorizontal: 8, paddingTop: 2, position: "relative" },
+  actionNotice: { alignSelf: "center", borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 8, zIndex: 20 },
+  actionNoticeText: { fontSize: 12, fontWeight: "900" as const },
+  cardWrapper: { position: "absolute", width: "100%", alignItems: "center" },
+  cardWrapperWithNotice: { top: 42 },
+  stamp: { position: "absolute", top: 50, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 3, borderRadius: 12, transform: [{ rotate: "-18deg" }] },
+  stampLike: { left: 30 },
+  stampLikeText: { fontSize: 30, fontWeight: "900" as const, letterSpacing: 2 },
+  stampNope: { right: 30, transform: [{ rotate: "18deg" }] },
+  stampNopeText: { fontSize: 30, fontWeight: "900" as const, letterSpacing: 2 },
+  actionBar: { flexDirection: "row", justifyContent: "center", alignItems: "center", paddingTop: 10, marginBottom: 70, gap: 14, position: "relative", zIndex: 40, elevation: 8 },
+  actionSmall: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
+  actionLarge: { width: 56, height: 56, borderRadius: 28, justifyContent: "center", alignItems: "center" },
+  actionRewindStyle: {},
+  actionNopeStyle: {},
+  actionSuperlikeStyle: {},
+  actionLikeStyle: {},
+  actionBoostStyle: {},
+  emptyState: { alignItems: "center", justifyContent: "center", flex: 1, paddingHorizontal: 32, paddingBottom: 96 },
+  emptyStateCompact: { justifyContent: "flex-start", paddingTop: 4, paddingBottom: 78 },
+  emptyIconWrap: { width: 80, height: 80, borderRadius: 40, justifyContent: "center", alignItems: "center" },
+  emptyTitle: { fontSize: 22, fontWeight: "800" as const, marginTop: 20, letterSpacing: 0 },
+  emptyTitleCompact: { fontSize: 18, marginTop: 2 },
+  emptySubtitle: { fontSize: 14, textAlign: "center", marginTop: 8, lineHeight: 20 },
+  emptySubtitleCompact: { fontSize: 12, marginTop: 3, lineHeight: 16 },
+  emptyActionsCompact: { flexDirection: "row", gap: 8, marginTop: 6, alignSelf: "stretch" },
+  emptyRewindButton: { marginTop: 18, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", gap: 8 },
+  emptyResetButton: { marginTop: 12, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", gap: 8 },
+  emptyButtonCompact: { flex: 1, justifyContent: "center", marginTop: 0, paddingHorizontal: 10, paddingVertical: 6 },
+  emptyRewindText: { fontSize: 14, fontWeight: "800" as const },
+  emptyActionTextCompact: { fontSize: 12 },
+  adjustButton: { marginTop: 24, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 24, flexDirection: "row", alignItems: "center", gap: 8 },
+  adjustButtonCompact: { flex: 1, justifyContent: "center", marginTop: 0, paddingHorizontal: 10, paddingVertical: 7 },
+  adjustButtonText: { fontSize: 15, fontWeight: "700" as const },
+});

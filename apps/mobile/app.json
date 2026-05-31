@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "KurdLove",
+    "slug": "kurdlove",
+    "version": "1.0.0",
+    "scheme": "kurdlove",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "backgroundColor": "#F8F6F3"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-image-picker",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kurdlove.app"
+    },
+    "android": {
+      "package": "com.kurdlove.app"
+    }
+  }
+}

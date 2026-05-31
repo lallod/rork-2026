@@ -1,0 +1,50 @@
+{
+  "name": "kurdlove-monorepo",
+  "private": true,
+  "packageManager": "pnpm@9.12.0",
+  "scripts": {
+    "dev": "pnpm rork:web",
+    "check": "pnpm mobile:typecheck && pnpm api:build && pnpm web:build && pnpm rork:check",
+    "ready": "pnpm check && pnpm mobile:web:smoke && pnpm api:smoke",
+    "doctor": "pnpm mobile:doctor && pnpm rork:doctor",
+    "ci:check": "pnpm audit --prod && pnpm ready && pnpm run doctor",
+    "mobile:typecheck": "pnpm --filter @kurdlove/mobile typecheck",
+    "mobile:dev": "pnpm --filter @kurdlove/mobile dev",
+    "mobile:android": "pnpm --filter @kurdlove/mobile android",
+    "mobile:ios": "pnpm --filter @kurdlove/mobile ios",
+    "mobile:doctor": "cd apps/mobile && npx expo-doctor",
+    "mobile:web:smoke": "pnpm --filter @kurdlove/mobile web:smoke",
+    "web:build": "pnpm --filter @kurdlove/web build",
+    "api:dev": "pnpm --filter @kurdlove/api dev",
+    "api:build": "pnpm --filter @kurdlove/api build",
+    "api:smoke": "pnpm --filter @kurdlove/api smoke",
+    "api:db:generate": "pnpm --filter @kurdlove/api db:generate",
+    "api:db:push": "pnpm --filter @kurdlove/api db:push",
+    "api:db:seed": "pnpm --filter @kurdlove/api db:seed",
+    "api:db:studio": "pnpm --filter @kurdlove/api db:studio",
+    "rork:web": "cd rork-2026-main/expo && npx expo start --web --port 8091 --localhost",
+    "rork:check": "cd rork-2026-main/expo && npx tsc --noEmit && npm run lint",
+    "rork:doctor": "cd rork-2026-main/expo && npx expo-doctor",
+    "rork:android": "cd rork-2026-main/expo && npx expo start --android",
+    "rork:ios": "cd rork-2026-main/expo && npx expo start --ios",
+    "android": "pnpm rork:android",
+    "ios": "pnpm rork:ios",
+    "start": "pnpm rork:web",
+    "web:smoke": "pnpm mobile:web:smoke"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "@xmldom/xmldom": "^0.8.13",
+      "brace-expansion": "^5.0.6",
+      "effect": "^3.20.0",
+      "postcss": "^8.5.10",
+      "protobufjs": "^7.5.8",
+      "qs": "^6.15.2",
+      "xcode>uuid": "^11.1.1",
+      "ws": "^8.20.1"
+    }
+  }
+}

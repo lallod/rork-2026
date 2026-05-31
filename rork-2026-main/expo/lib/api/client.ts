@@ -1,0 +1,156 @@
+import Constants from "expo-constants";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+const API_TIMEOUT_MS = 12_000;
+const AUTH_TOKEN_STORAGE_KEY = "kurdlove.authToken";
+
+type ApiQueryValue = string | number | boolean | null | undefined;
+
+let inMemoryAuthToken: string | null = null;
+let inMemoryAccessRole: string | null = null;
+
+export function setApiAccessRole(role: string | null) {
+  inMemoryAccessRole = role;
+}
+
+export async function setApiAuthToken(token: string | null) {
+  inMemoryAuthToken = token;
+  if (token) {
+    await AsyncStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
+    return;
+  }
+
+  await AsyncStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+}
+
+export async function getApiAuthToken(): Promise<string | null> {
+  if (inMemoryAuthToken) {
+    return inMemoryAuthToken;
+  }
+
+  inMemoryAuthToken = await AsyncStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+  return inMemoryAuthToken;
+}
+
+export function getApiBaseUrl(): string | null {
+  const envBaseUrl = process.env.EXPO_PUBLIC_RORK_API_BASE_URL ?? null;
+  const extraBaseUrl = (Constants.expoConfig?.extra as { apiBaseUrl?: string } | undefined)?.apiBaseUrl ?? null;
+  const baseUrl = envBaseUrl ?? extraBaseUrl;
+
+  if (!baseUrl) {
+    return null;
+  }
+
+  return baseUrl.replace(/\/$/, "").replace(/\/api$/, "");
+}
+
+export function withApiQuery(endpoint: string, params: object) {
+  const queryParams = new URLSearchParams();
+  (Object.entries(params) as [string, ApiQueryValue][]).forEach(([key, value]) => {
+    if (value === null || value === undefined) {
+      return;
+    }
+
+    const normalizedValue = String(value).trim();
+    if (!normalizedValue) {
+      return;
+    }
+
+    queryParams.set(key, normalizedValue);
+  });
+
+  const query = queryParams.toString();
+  if (!query) {
+    return endpoint;
+  }
+
+  return `${endpoint}${endpoint.includes("?") ? "&" : "?"}${query}`;
+}
+
+interface ApiRequestOptions extends RequestInit {
+  timeoutMs?: number;
+}
+
+export async function requestJson<T>(endpoint: string, options: ApiRequestOptions = {}): Promise<T> {
+  const baseUrl = getApiBaseUrl();
+
+  if (!baseUrl) {
+    throw new Error("API base URL is not configured");
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, options.timeoutMs ?? API_TIMEOUT_MS);
+
+  const url = `${baseUrl}${endpoint}`;
+
+  try {
+    const authToken = await getApiAuthToken();
+    const previewRole = process.env.NODE_ENV !== "production" ? inMemoryAccessRole?.toLowerCase() : null;
+    const headers = new Headers({ "Content-Type": "application/json" });
+    if (authToken) {
+      headers.set("Authorization", `Bearer ${authToken}`);
+    }
+    if (previewRole === "admin" || previewRole === "super_admin") {
+      headers.set("X-KurdLove-Preview-Role", previewRole);
+    }
+    new Headers(options.headers).forEach((value, key) => {
+      headers.set(key, value);
+    });
+
+    const response = await fetch(url, {
+      ...options,
+      headers,
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      if (response.status === 401 && authToken) {
+        await setApiAuthToken(null);
+      }
+
+      let message = `Request failed (${response.status})`;
+      try {
+        const errorPayload = await response.json() as { message?: unknown };
+        if (typeof errorPayload.message === "string" && errorPayload.message.trim()) {
+          message = errorPayload.message;
+        }
+      } catch {
+        // Keep the status-based fallback when the response is not JSON.
+      }
+      throw new Error(message);
+    }
+
+    const data = (await response.json()) as T;
+    return data;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+export async function validateStoredApiAuthToken(): Promise<boolean> {
+  const authToken = await getApiAuthToken();
+  if (!authToken) {
+    return false;
+  }
+
+  if (authToken.split(".").length !== 3) {
+    await setApiAuthToken(null);
+    return false;
+  }
+
+  try {
+    await requestJson<{ user: { id: string } }>("/api/auth/me", { timeoutMs: 4_000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export const apiClient = {
+  get: <T>(endpoint: string) => requestJson<T>(endpoint),
+  post: <T>(endpoint: string, body: unknown) => requestJson<T>(endpoint, { method: "POST", body: JSON.stringify(body) }),
+  patch: <T>(endpoint: string, body: unknown) => requestJson<T>(endpoint, { method: "PATCH", body: JSON.stringify(body) }),
+  delete: <T>(endpoint: string) => requestJson<T>(endpoint, { method: "DELETE" }),
+};

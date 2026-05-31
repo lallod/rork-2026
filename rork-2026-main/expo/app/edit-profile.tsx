@@ -1,0 +1,366 @@
+import React, { useEffect, useRef, useState, useCallback } from "react";
+import { ActivityIndicator, View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView } from "react-native";
+import { Stack, router } from "expo-router";
+import { Image } from "expo-image";
+import { X, Plus } from "lucide-react-native";
+import { useQueryClient } from "@tanstack/react-query";
+import { useTheme } from "@/contexts/ThemeContext";
+import { useAppData } from "@/contexts/AppDataContext";
+import AppBottomNav from "@/components/AppBottomNav";
+import AppBrandBadge from "@/components/AppBrandBadge";
+import { useAppAccess } from "@/contexts/AppAccessContext";
+import { UserProfile } from "@/mocks/users";
+import { updateLiveCurrentUserProfile } from "@/lib/api/profiles";
+import { queryKeys } from "@/lib/api/queryKeys";
+import { showAppAlert } from "@/lib/ui/alerts";
+import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import { saveLocalCurrentUser } from "@/lib/profiles/localCurrentUser";
+
+const ALL_INTERESTS = ["Community", "Poetry", "Hiking", "Photography", "Cooking", "Music", "Travel", "Art", "Film", "Dance", "Fitness", "Reading", "Gaming", "Yoga", "Fashion", "History", "Science", "Language", "Culture", "Sports", "Technology"];
+const GENDER_OPTIONS: { label: string; value: UserProfile["gender"] }[] = [
+  { label: "Woman", value: "female" },
+  { label: "Man", value: "male" },
+  { label: "Non-binary", value: "non-binary" },
+];
+const normalizeAgeValue = (value: string) => value.replace(/\D/g, "").slice(0, 3);
+const getEditableAgeValue = (age: number) => (Number.isFinite(age) && age >= 18 && age <= 100 ? String(age) : "");
+const normalizeTestIdValue = (value: string) => value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const isHttpPhotoUrl = (value?: string) => Boolean(value && /^https?:\/\/\S+$/i.test(value.trim()));
+const getEditablePhotos = (user: UserProfile) => {
+  const photos = Array.from(new Set(user.photos.map((photo) => photo.trim()).filter(isHttpPhotoUrl)));
+  if (photos.length > 0) {
+    return photos;
+  }
+
+  return isHttpPhotoUrl(user.avatar) ? [user.avatar.trim()] : [];
+};
+const getEditableProfileSyncKey = (user: UserProfile) => JSON.stringify({
+  id: user.id,
+  name: user.name,
+  age: user.age,
+  bio: user.bio,
+  aboutMe: user.aboutMe,
+  occupation: user.occupation,
+  education: user.education,
+  location: user.location,
+  region: user.region,
+  hometown: user.hometown,
+  gender: user.gender,
+  interests: user.interests,
+  photos: getEditablePhotos(user),
+});
+
+export default function EditProfileScreen() {
+  const { colors } = useTheme();
+  const { dataSourceMode } = useAppAccess();
+  const { currentUser, updateCurrentUser, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
+  const queryClient = useQueryClient();
+  const syncedUserKeyRef = useRef(getEditableProfileSyncKey(currentUser));
+  const [name, setName] = useState(currentUser.name);
+  const [age, setAge] = useState(getEditableAgeValue(currentUser.age));
+  const [bio, setBio] = useState(currentUser.bio);
+  const [aboutMe, setAboutMe] = useState(currentUser.aboutMe ?? "");
+  const [occupation, setOccupation] = useState(currentUser.occupation);
+  const [education, setEducation] = useState(currentUser.education);
+  const [location, setLocation] = useState(currentUser.location);
+  const [region, setRegion] = useState(currentUser.region);
+  const [hometown, setHometown] = useState(currentUser.hometown ?? "");
+  const [gender, setGender] = useState<UserProfile["gender"]>(currentUser.gender);
+  const [interests, setInterests] = useState<string[]>(currentUser.interests);
+  const [photos, setPhotos] = useState<string[]>(() => getEditablePhotos(currentUser));
+  const [newPhotoUrl, setNewPhotoUrl] = useState("");
+  const parsedAge = Number.parseInt(age, 10);
+  const hasValidName = name.trim().length >= 2;
+  const hasValidAge = Number.isFinite(parsedAge) && parsedAge >= 18 && parsedAge <= 100;
+  const canSave = hasValidName && hasValidAge && interests.length >= 3 && photos.length > 0;
+  const saveIssues = [
+    !hasValidName ? "Name must be at least 2 characters" : null,
+    !hasValidAge ? "Enter an age from 18 to 100" : null,
+    interests.length < 3 ? "Select at least 3 interests" : null,
+    photos.length === 0 ? "Add at least one profile photo" : null,
+  ].filter((item): item is string => Boolean(item));
+
+  useEffect(() => {
+    const currentUserKey = getEditableProfileSyncKey(currentUser);
+    if (syncedUserKeyRef.current === currentUserKey) {
+      return;
+    }
+
+    syncedUserKeyRef.current = currentUserKey;
+    setName(currentUser.name);
+    setAge(getEditableAgeValue(currentUser.age));
+    setBio(currentUser.bio);
+    setAboutMe(currentUser.aboutMe ?? "");
+    setOccupation(currentUser.occupation);
+    setEducation(currentUser.education);
+    setLocation(currentUser.location);
+    setRegion(currentUser.region);
+    setHometown(currentUser.hometown ?? "");
+    setGender(currentUser.gender);
+    setInterests(currentUser.interests);
+    setPhotos(getEditablePhotos(currentUser));
+    setNewPhotoUrl("");
+  }, [currentUser]);
+
+  const toggleInterest = useCallback((interest: string) => { setInterests((prev) => prev.includes(interest) ? prev.filter((i) => i !== interest) : [...prev, interest]); }, []);
+  const handleAgeChange = useCallback((value: string) => {
+    setAge(normalizeAgeValue(value));
+  }, []);
+  const removePhoto = useCallback((photo: string) => {
+    setPhotos((prev) => prev.length <= 1 ? prev : prev.filter((item) => item !== photo));
+  }, []);
+  const addPhoto = useCallback(() => {
+    const trimmedUrl = newPhotoUrl.trim();
+    if (!trimmedUrl) {
+      showAppAlert("Missing photo URL", "Paste an image URL before adding a profile photo.");
+      return;
+    }
+    if (!/^https?:\/\/\S+$/i.test(trimmedUrl)) {
+      showAppAlert("Invalid photo URL", "Use a full image URL that starts with http:// or https://.");
+      return;
+    }
+    if (photos.includes(trimmedUrl)) {
+      showAppAlert("Photo already added", "This photo URL is already in your profile.");
+      return;
+    }
+    setPhotos((prev) => [...prev, trimmedUrl]);
+    setNewPhotoUrl("");
+  }, [newPhotoUrl, photos]);
+  const handleSave = useCallback(async () => {
+    if (!name.trim()) { showAppAlert("Error", "Name is required"); return; }
+    if (!hasValidAge) { showAppAlert("Check age", "Enter an age between 18 and 100 before saving."); return; }
+    if (interests.length < 3) { showAppAlert("Add interests", "Select at least 3 interests before saving your profile."); return; }
+    if (photos.length === 0) { showAppAlert("Add a photo", "Add at least one profile photo before saving."); return; }
+
+    const uniquePhotos = Array.from(new Set(photos.map((photo) => photo.trim()).filter(Boolean)));
+    const updates = {
+      name: name.trim(),
+      age: parsedAge,
+      bio: bio.trim(),
+      aboutMe: aboutMe.trim(),
+      occupation: occupation.trim(),
+      education: education.trim(),
+      location: location.trim(),
+      region: region.trim(),
+      hometown: hometown.trim(),
+      gender,
+      interests,
+      photos: uniquePhotos,
+      avatar: uniquePhotos[0] ?? currentUser.avatar,
+    };
+
+    if (dataSourceMode === "live") {
+      try {
+        const savedUser = await updateLiveCurrentUserProfile(updates);
+        queryClient.setQueryData(queryKeys.profiles.currentUser, savedUser);
+        void queryClient.invalidateQueries({ queryKey: queryKeys.profiles.live });
+        updateCurrentUser(savedUser);
+      } catch {
+        showAppAlert("Could not save", "The profile update was not saved. Your edits were not applied.");
+        return;
+      }
+    } else {
+      const savedUser = { ...currentUser, ...updates };
+      try {
+        await saveLocalCurrentUser(savedUser);
+        queryClient.setQueryData(queryKeys.profiles.localCurrentUser, savedUser);
+        updateCurrentUser(savedUser);
+      } catch {
+        showAppAlert("Could not save", "The profile update was not saved. Your edits are still here.");
+        return;
+      }
+    }
+
+    router.replace("/profile");
+  }, [name, hasValidAge, parsedAge, bio, aboutMe, occupation, education, location, region, hometown, gender, interests, photos, currentUser, dataSourceMode, queryClient, updateCurrentUser]);
+
+  if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
+    return (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <Stack.Screen options={{
+          title: "Edit Profile",
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.foreground,
+          headerShadowVisible: false,
+          headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
+        }} />
+        <View style={styles.stateContent}>
+          <View style={[styles.stateCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            {isCurrentUserLoading ? <ActivityIndicator color={colors.primary} /> : null}
+            <Text style={[styles.stateTitle, { color: colors.foreground }]}>
+              {isCurrentUserLoading ? "Loading your profile" : "Could not load profile"}
+            </Text>
+            <Text style={[styles.stateText, { color: colors.mutedForeground }]}>
+              {isCurrentUserLoading ? "Waiting for your live account before opening profile edits." : errorMessage ?? "Sign in again before editing your live profile."}
+            </Text>
+          </View>
+        </View>
+        <AppBottomNav active="profile" />
+      </View>
+    );
+  }
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <Stack.Screen options={{
+        title: "Edit Profile", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
+        headerRight: () => (
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={[styles.saveBtn, { backgroundColor: canSave ? colors.primary : colors.border }]}
+            onPress={handleSave}
+            activeOpacity={0.7}
+            testID="edit-profile-save"
+            accessibilityLabel="Save profile"
+            accessibilityState={{ disabled: !canSave }}
+            aria-disabled={!canSave}
+            disabled={!canSave}
+          >
+            <Text style={[styles.saveBtnText, { color: canSave ? colors.primaryButtonText : colors.mutedForeground }]}>Save</Text>
+          </TouchableOpacity>
+        ),
+      }} />
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <View style={styles.brandRow}>
+          <AppBrandBadge />
+        </View>
+        {!canSave ? (
+          <View testID="edit-profile-save-requirements" style={[styles.requirementsCard, { backgroundColor: colors.warning + "14", borderColor: colors.warning + "33" }]}>
+            <Text style={[styles.requirementsTitle, { color: colors.foreground }]}>Complete before saving</Text>
+            <Text style={[styles.requirementsText, { color: colors.mutedForeground }]}>{saveIssues.join("; ")}</Text>
+          </View>
+        ) : null}
+        <View style={styles.photosSection}>
+          <Text style={[styles.sectionLabel, { color: colors.foreground }]}>Photos</Text>
+          <View style={styles.photosGrid}>
+            {photos.map((photo, idx) => (
+              <View key={`${photo}-${idx}`} style={styles.photoWrapper}>
+                <Image source={{ uri: photo }} style={[styles.photoImg, { backgroundColor: colors.secondary }]} contentFit="cover" />
+                <TouchableOpacity testID={`edit-profile-remove-photo-${idx}`} accessibilityRole="button" style={[styles.photoRemove, photos.length <= 1 && styles.photoRemoveDisabled]} activeOpacity={0.7} accessibilityLabel={`Remove profile photo ${idx + 1}`} accessibilityState={{ disabled: photos.length <= 1 }} aria-disabled={photos.length <= 1} onPress={() => removePhoto(photo)} disabled={photos.length <= 1}><X size={14} color="#FFFFFF" /></TouchableOpacity>
+                {idx === 0 && <View style={[styles.primaryLabel, { backgroundColor: colors.primary + "D9" }]}><Text style={styles.primaryLabelText}>Primary</Text></View>}
+              </View>
+            ))}
+          </View>
+          <View style={[styles.photoUrlRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <TextInput
+              testID="edit-profile-photo-url"
+              accessibilityLabel="Profile photo URL"
+              style={[styles.photoUrlInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
+              value={newPhotoUrl}
+              onChangeText={setNewPhotoUrl}
+              placeholder="Paste image URL"
+              placeholderTextColor={colors.mutedForeground}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            <TouchableOpacity testID="edit-profile-add-photo" accessibilityRole="button" style={[styles.photoUrlButton, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={addPhoto} accessibilityLabel="Add profile photo from URL">
+              <Plus size={17} color={colors.primaryButtonText} />
+              <Text style={[styles.photoUrlButtonText, { color: colors.primaryButtonText }]}>Add</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View style={styles.fieldSection}>
+          <Text style={[styles.sectionLabel, { color: colors.foreground }]}>Basic Info</Text>
+          <View style={[styles.fieldCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            {[
+              { label: "Name", value: name, setter: setName, testID: "edit-profile-name" },
+              { label: "Age", value: age, setter: handleAgeChange, maxLength: 3, testID: "edit-profile-age" },
+              { label: "Bio", value: bio, setter: setBio, multiline: true, maxLength: 300, testID: "edit-profile-bio" },
+              { label: "About me", value: aboutMe, setter: setAboutMe, multiline: true, maxLength: 600, testID: "edit-profile-about-me" },
+              { label: "Occupation", value: occupation, setter: setOccupation, testID: "edit-profile-occupation" },
+              { label: "Education", value: education, setter: setEducation, testID: "edit-profile-education" },
+              { label: "Location", value: location, setter: setLocation, testID: "edit-profile-location" },
+              { label: "Kurdish region", value: region, setter: setRegion, testID: "edit-profile-region" },
+              { label: "Hometown", value: hometown, setter: setHometown, testID: "edit-profile-hometown" },
+            ].map((field, idx, arr) => (
+              <View key={field.label}>
+                <View style={styles.field}>
+                  <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{field.label}</Text>
+                  <TextInput testID={field.testID} accessibilityLabel={field.label} style={[styles.fieldInput, { color: colors.foreground }, field.multiline && styles.fieldInputMultiline, WEB_TEXT_INPUT_RESET]} value={field.value} onChangeText={field.setter} multiline={field.multiline} maxLength={field.maxLength} keyboardType={field.label === "Age" ? "number-pad" : undefined} placeholderTextColor={colors.mutedForeground} />
+                  {field.maxLength && field.label !== "Age" && <Text style={[styles.charHint, { color: colors.mutedForeground }]}>{field.value.length}/{field.maxLength}</Text>}
+                </View>
+                {idx < arr.length - 1 && <View style={[styles.fieldDivider, { backgroundColor: colors.border }]} />}
+              </View>
+            ))}
+          </View>
+          <View style={[styles.genderCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>Gender</Text>
+            <View style={styles.genderRow}>
+              {GENDER_OPTIONS.map((option) => {
+                const selected = option.value === gender;
+                return (
+                  <TouchableOpacity key={option.value} testID={`edit-profile-gender-${option.value}`} accessibilityRole="radio" accessibilityLabel={`Gender ${option.label}`} accessibilityState={{ checked: selected }} aria-checked={selected} style={[styles.genderOption, { backgroundColor: selected ? colors.primary + "1F" : colors.secondary, borderColor: selected ? colors.primary + "59" : colors.border }]} activeOpacity={0.75} onPress={() => setGender(option.value)}>
+                    <Text style={[styles.genderText, { color: selected ? colors.primary : colors.mutedForeground }]}>{option.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.interestsSection}>
+          <Text style={[styles.sectionLabel, { color: colors.foreground }]}>Interests</Text>
+          <Text style={[styles.interestsHint, { color: interests.length >= 3 ? colors.mutedForeground : colors.warning }]}>Select at least 3 interests ({interests.length}/3)</Text>
+          <View style={styles.interestsGrid}>
+            {ALL_INTERESTS.map((interest) => {
+              const selected = interests.includes(interest);
+              return (
+                <TouchableOpacity key={interest} testID={`edit-profile-interest-${normalizeTestIdValue(interest)}`} accessibilityRole="checkbox" accessibilityLabel={`Toggle interest ${interest}`} accessibilityState={{ checked: selected }} aria-checked={selected} style={[styles.interestChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selected && { backgroundColor: colors.primary + "1F", borderColor: colors.primary + "59" }]} onPress={() => toggleInterest(interest)} activeOpacity={0.7}>
+                  <Text style={[styles.interestChipText, { color: colors.mutedForeground }, selected && { color: colors.primary, fontWeight: "600" as const }]}>{interest}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+        <View style={styles.bottomSpacer} />
+      </ScrollView>
+      <AppBottomNav active="profile" />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 }, scrollContent: { paddingBottom: 130 },
+  stateContent: { flex: 1, justifyContent: "center", paddingHorizontal: 18 },
+  stateCard: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 18, alignItems: "center", gap: 10 },
+  stateTitle: { fontSize: 17, fontWeight: "800" as const, textAlign: "center" as const },
+  stateText: { fontSize: 13, lineHeight: 19, textAlign: "center" as const },
+  brandRow: { alignItems: "center", paddingTop: 8, paddingBottom: 8 },
+  requirementsCard: { marginHorizontal: 16, marginTop: 4, borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10 },
+  requirementsTitle: { fontSize: 13, fontWeight: "800" as const },
+  requirementsText: { fontSize: 12, lineHeight: 17, marginTop: 3 },
+  saveBtn: { minHeight: 44, justifyContent: "center", paddingHorizontal: 20, paddingVertical: 10, borderRadius: 22 },
+  saveBtnText: { fontSize: 14, fontWeight: "700" as const },
+  photosSection: { paddingHorizontal: 16, paddingTop: 12 },
+  sectionLabel: { fontSize: 16, fontWeight: "700" as const, marginBottom: 10 },
+  photosGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  photoWrapper: { width: 100, height: 130, borderRadius: 14, overflow: "hidden", position: "relative" },
+  photoImg: { width: "100%", height: "100%" },
+  photoRemove: { position: "absolute", top: 6, right: 6, width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(239,68,68,0.85)", justifyContent: "center", alignItems: "center" },
+  photoRemoveDisabled: { opacity: 0.35 },
+  primaryLabel: { position: "absolute", bottom: 6, left: 6, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  primaryLabelText: { color: "#FFFFFF", fontSize: 9, fontWeight: "700" as const },
+  photoUrlRow: { minHeight: 50, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", gap: 10, marginTop: 12, paddingHorizontal: 12, paddingVertical: 8 },
+  photoUrlInput: { flex: 1, minHeight: 44, fontSize: 14, fontWeight: "600" as const },
+  photoUrlButton: { minHeight: 44, borderRadius: 22, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
+  photoUrlButtonText: { fontSize: 13, fontWeight: "800" as const },
+  fieldSection: { paddingHorizontal: 16, paddingTop: 22 },
+  fieldCard: { borderRadius: 16, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth },
+  genderCard: { marginTop: 12, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, padding: 16 },
+  genderRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  genderOption: { flexGrow: 1, minHeight: 44, borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 10, alignItems: "center", justifyContent: "center" },
+  genderText: { fontSize: 13, fontWeight: "800" as const },
+  field: { paddingHorizontal: 16, paddingVertical: 12 },
+  fieldDivider: { height: StyleSheet.hairlineWidth },
+  fieldLabel: { fontSize: 12, fontWeight: "600" as const, marginBottom: 6, textTransform: "uppercase" as const, letterSpacing: 0.5 },
+  fieldInput: { minHeight: 44, fontSize: 15, padding: 0 },
+  fieldInputMultiline: { minHeight: 60, textAlignVertical: "top" },
+  charHint: { fontSize: 11, marginTop: 4, alignSelf: "flex-end" },
+  interestsSection: { paddingHorizontal: 16, paddingTop: 22 },
+  interestsHint: { fontSize: 12, marginBottom: 12, marginTop: -8 },
+  interestsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  interestChip: { minHeight: 44, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 10, borderWidth: 1, justifyContent: "center" },
+  interestChipText: { fontSize: 13, fontWeight: "500" as const },
+  bottomSpacer: { height: 90 },
+});
