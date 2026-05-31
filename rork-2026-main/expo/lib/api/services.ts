@@ -1,5 +1,15 @@
-import { apiClient } from "@/lib/api/client";
+import { apiClient, withApiQuery } from "@/lib/api/client";
 import { ProviderAudience, ServiceCategoryId, ServiceProvider } from "@/mocks/services";
+
+export interface ServiceProviderQueryParams {
+  city?: string;
+  category?: string;
+  subcategory?: string;
+  query?: string;
+  q?: string;
+  tag?: string;
+  limit?: number;
+}
 
 export interface LiveServiceCategory {
   id: ServiceCategoryId;
@@ -67,8 +77,8 @@ export async function fetchLiveServiceCategories(): Promise<LiveServiceCategory[
   return payload.categories;
 }
 
-export async function fetchLiveServiceProviders(): Promise<ServiceProvider[]> {
-  const payload = await apiClient.get<LiveServiceProvidersResponse>("/api/services/providers");
+export async function fetchLiveServiceProviders(params: ServiceProviderQueryParams = {}): Promise<ServiceProvider[]> {
+  const payload = await apiClient.get<LiveServiceProvidersResponse>(withApiQuery("/api/services/providers", params));
   if (!Array.isArray(payload.providers)) {
     throw new Error("Invalid live service providers payload");
   }

@@ -42,12 +42,12 @@ export default function FeedbackSettingsScreen() {
   }
 
   return (
-    <Screen title="Send Feedback" subtitle="Capture bugs, ideas, and trust signals directly during beta use.">
+    <Screen title="Send Feedback" subtitle="Capture bugs, ideas, and trust signals directly during product use.">
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <DetailSectionCard
           backgroundColor={colors.card}
           borderColor={colors.border}
-          title="Beta feedback"
+          title="Product feedback"
           titleColor={colors.text}
           description={`You have logged ${feedbackEntries.length} feedback note${feedbackEntries.length === 1 ? "" : "s"} in this session.`}
           descriptionColor={colors.muted}
@@ -56,7 +56,7 @@ export default function FeedbackSettingsScreen() {
         {didSucceed ? (
           <SuccessStateCard
             title="Feedback saved"
-            description="Your note is now part of this KurdLove beta review flow and can be picked up during QA."
+            description="Your note is now part of the KurdLove review flow and can be picked up during QA."
           />
         ) : null}
 

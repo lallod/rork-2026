@@ -1,4 +1,4 @@
-import { apiClient } from "@/lib/api/client";
+import { apiClient, withApiQuery } from "@/lib/api/client";
 import { UserProfile } from "@/mocks/users";
 import { Conversation } from "@/mocks/conversations";
 
@@ -12,11 +12,30 @@ export interface CreatePostPayload {
   location?: string | null;
 }
 
+export interface FeedQueryParams {
+  userId?: string;
+  authorId?: string;
+  city?: string;
+  country?: string;
+  query?: string;
+  tag?: string;
+  likedOnly?: boolean;
+  limit?: number;
+  offset?: number;
+}
+
 export interface SendMessagePayload {
   recipientId: string;
   text: string;
   sharedServiceId?: string;
+  sharedServiceName?: string;
+  sharedServiceImage?: string;
   sharedEventId?: string;
+  sharedEventName?: string;
+  sharedEventImage?: string;
+  sharedProfileId?: string;
+  sharedProfileName?: string;
+  sharedProfileImage?: string;
   senderId: string;
   type?: LiveMessage["type"];
   mediaUri?: string;
@@ -28,7 +47,14 @@ export interface LiveMessage {
   recipientId: string;
   text: string;
   sharedServiceId?: string;
+  sharedServiceName?: string;
+  sharedServiceImage?: string;
   sharedEventId?: string;
+  sharedEventName?: string;
+  sharedEventImage?: string;
+  sharedProfileId?: string;
+  sharedProfileName?: string;
+  sharedProfileImage?: string;
   createdAt: string;
   read: boolean;
   type: "text" | "voice" | "image" | "gif";
@@ -52,6 +78,7 @@ export interface LivePostComment {
   authorId: string;
   body: string;
   likes: number;
+  liked?: boolean;
   createdAt: string;
   author?: {
     id: string;
@@ -168,13 +195,12 @@ export async function createLivePost(payload: CreatePostPayload): Promise<string
 }
 
 function withUserQuery(endpoint: string, userId?: string) {
-  if (!userId) return endpoint;
-  const separator = endpoint.includes("?") ? "&" : "?";
-  return `${endpoint}${separator}userId=${encodeURIComponent(userId)}`;
+  return withApiQuery(endpoint, { userId });
 }
 
-export async function fetchLiveFeedPosts(userId?: string): Promise<LiveFeedPost[]> {
-  const response = await apiClient.get<FeedResponse>(withUserQuery("/api/feed", userId));
+export async function fetchLiveFeedPosts(userIdOrParams?: string | FeedQueryParams): Promise<LiveFeedPost[]> {
+  const params = typeof userIdOrParams === "string" ? { userId: userIdOrParams } : userIdOrParams ?? {};
+  const response = await apiClient.get<FeedResponse>(withApiQuery("/api/feed", params));
   if (!Array.isArray(response.data)) {
     throw new Error("Invalid live feed payload");
   }
@@ -203,7 +229,14 @@ export async function sendLiveMessage(payload: SendMessagePayload): Promise<Live
     recipientId: payload.recipientId,
     text: payload.text,
     sharedServiceId: payload.sharedServiceId,
+    sharedServiceName: payload.sharedServiceName,
+    sharedServiceImage: payload.sharedServiceImage,
     sharedEventId: payload.sharedEventId,
+    sharedEventName: payload.sharedEventName,
+    sharedEventImage: payload.sharedEventImage,
+    sharedProfileId: payload.sharedProfileId,
+    sharedProfileName: payload.sharedProfileName,
+    sharedProfileImage: payload.sharedProfileImage,
     createdAt: new Date().toISOString(),
     read: false,
     type: payload.type ?? "text",
@@ -247,8 +280,8 @@ export async function updateLiveMessageRequest(requestId: string, action: "accep
   return response.data;
 }
 
-export async function fetchLivePostComments(postId: string): Promise<LivePostComment[]> {
-  const response = await apiClient.get<PostCommentsResponse>(`/api/feed/${encodeURIComponent(postId)}/comments`);
+export async function fetchLivePostComments(postId: string, userId?: string): Promise<LivePostComment[]> {
+  const response = await apiClient.get<PostCommentsResponse>(withUserQuery(`/api/feed/${encodeURIComponent(postId)}/comments`, userId));
   if (!Array.isArray(response.data)) {
     throw new Error("Invalid post comments payload");
   }

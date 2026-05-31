@@ -35,6 +35,9 @@ export function SelectionOptionCard({
 }: SelectionOptionCardProps) {
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ selected }}
       style={[
         styles.card,
         {

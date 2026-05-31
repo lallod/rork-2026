@@ -17,6 +17,20 @@ import {
 } from "./lib/mock-data.js";
 import { hashPassword } from "./lib/auth.js";
 
+function assertDemoSeedAllowed() {
+  if (process.env.NODE_ENV !== "production") {
+    return;
+  }
+
+  if (process.env.ALLOW_PRODUCTION_DEMO_SEED === "true") {
+    return;
+  }
+
+  throw new Error("Refusing to seed demo users in production. Set ALLOW_PRODUCTION_DEMO_SEED=true only for an intentional production demo reset.");
+}
+
+assertDemoSeedAllowed();
+
 const prisma = new PrismaClient();
 
 function toRole(role: string) {
@@ -61,18 +75,34 @@ async function main() {
           upsert: {
             create: {
               bio: profile.bio,
+              age: null,
+              aboutMe: null,
               avatarUrl: profile.avatar,
               city: profile.city,
               country: profile.country,
               origin: profile.origin,
+              hometown: null,
+              gender: null,
+              occupation: profile.occupation ?? null,
+              education: profile.education ?? null,
+              interests: profile.interests,
+              photos: profile.photos ?? [],
               isVerified: Boolean(profile.verified)
             },
             update: {
               bio: profile.bio,
+              age: null,
+              aboutMe: null,
               avatarUrl: profile.avatar,
               city: profile.city,
               country: profile.country,
               origin: profile.origin,
+              hometown: null,
+              gender: null,
+              occupation: profile.occupation ?? null,
+              education: profile.education ?? null,
+              interests: profile.interests,
+              photos: profile.photos ?? [],
               isVerified: Boolean(profile.verified)
             }
           }
@@ -81,11 +111,13 @@ async function main() {
           upsert: {
             create: {
               preferredLanguage: profile.languages[0] ?? "English",
-              secondaryLanguages: profile.languages.slice(1)
+              secondaryLanguages: profile.languages.slice(1),
+              profileVisibility: "everyone"
             },
             update: {
               preferredLanguage: profile.languages[0] ?? "English",
-              secondaryLanguages: profile.languages.slice(1)
+              secondaryLanguages: profile.languages.slice(1),
+              profileVisibility: "everyone"
             }
           }
         }
@@ -99,17 +131,26 @@ async function main() {
         profile: {
           create: {
             bio: profile.bio,
+            age: null,
+            aboutMe: null,
             avatarUrl: profile.avatar,
             city: profile.city,
             country: profile.country,
             origin: profile.origin,
+            hometown: null,
+            gender: null,
+            occupation: profile.occupation ?? null,
+            education: profile.education ?? null,
+            interests: profile.interests,
+            photos: profile.photos ?? [],
             isVerified: Boolean(profile.verified)
           }
         },
         settings: {
           create: {
             preferredLanguage: profile.languages[0] ?? "English",
-            secondaryLanguages: profile.languages.slice(1)
+            secondaryLanguages: profile.languages.slice(1),
+            profileVisibility: "everyone"
           }
         }
       }
@@ -313,7 +354,14 @@ async function main() {
         recipientId: message.recipientId,
         text: message.text,
         sharedServiceId: message.sharedServiceId,
+        sharedServiceName: message.sharedServiceName,
+        sharedServiceImage: message.sharedServiceImage,
         sharedEventId: message.sharedEventId,
+        sharedEventName: message.sharedEventName,
+        sharedEventImage: message.sharedEventImage,
+        sharedProfileId: message.sharedProfileId,
+        sharedProfileName: message.sharedProfileName,
+        sharedProfileImage: message.sharedProfileImage,
         type: message.type,
         isRead: Boolean(message.read)
       },
@@ -323,7 +371,14 @@ async function main() {
         recipientId: message.recipientId,
         text: message.text,
         sharedServiceId: message.sharedServiceId,
+        sharedServiceName: message.sharedServiceName,
+        sharedServiceImage: message.sharedServiceImage,
         sharedEventId: message.sharedEventId,
+        sharedEventName: message.sharedEventName,
+        sharedEventImage: message.sharedEventImage,
+        sharedProfileId: message.sharedProfileId,
+        sharedProfileName: message.sharedProfileName,
+        sharedProfileImage: message.sharedProfileImage,
         type: message.type,
         isRead: Boolean(message.read),
         createdAt: new Date(message.createdAt)

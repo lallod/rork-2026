@@ -11,19 +11,19 @@ const quickSteps = [
   {
     title: "Explore Home",
     body: "Start in Home to see the community feed, local questions, services, and event signals.",
-    route: "/(tabs)" as const,
+    route: "/" as const,
     label: "Open Home"
   },
   {
     title: "Ask the community",
     body: "Use Ask to read questions, answer people, or publish your own community question.",
-    route: "/(tabs)/ask" as const,
+    route: "/ask" as const,
     label: "Open Ask"
   },
   {
     title: "Find people, services, and events",
     body: "Use People, Services, and Events to discover trusted connections and useful local activity.",
-    route: "/(tabs)/people" as const,
+    route: "/people" as const,
     label: "Open People"
   },
   {
@@ -53,10 +53,11 @@ export default function GettingStartedScreen() {
   return (
     <Screen
       title="Getting Started"
-      subtitle="A quick path through the most important parts of KurdLove for first-time beta users."
+      subtitle="A quick path through the most important parts of KurdLove for first-time users."
       right={
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Share getting started"
           onPress={() => {
             void handleShareGettingStarted();
           }}

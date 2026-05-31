@@ -43,7 +43,7 @@ export function useLauncherPreview() {
     return unsubscribe;
   }, [refreshLauncherApiStatus]);
 
-  const dataModeLabel = apiStatus?.reachable ? "API live" : "Fallback";
+  const dataModeLabel = apiStatus?.reachable ? "API live" : "Device data";
   const lastUpdatedLabel = apiStatus?.timestamp
     ? new Date(apiStatus.timestamp).toLocaleTimeString("en-GB", {
         hour: "2-digit",

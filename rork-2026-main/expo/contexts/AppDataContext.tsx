@@ -7,12 +7,16 @@ import { fetchLiveCurrentUser, fetchLiveProfiles } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId } from "@/lib/api/userIds";
 import { fetchLocalCurrentUser, saveLocalCurrentUser } from "@/lib/profiles/localCurrentUser";
+import { fetchLocalAdminProfileState } from "@/lib/profiles/localAdminProfileState";
+import { applyLocalAdminProfileStateToProfiles } from "@/lib/profiles/publicProfileVisibility";
 
 interface AppDataState {
   currentUser: UserProfile;
   profiles: UserProfile[];
   allProfiles: UserProfile[];
   isLoading: boolean;
+  isCurrentUserLoading: boolean;
+  isCurrentUserError: boolean;
   isError: boolean;
   errorMessage: string | null;
   usingLiveData: boolean;
@@ -21,11 +25,15 @@ interface AppDataState {
   updateCurrentUserVisibility: (visibility: UserProfile['profileVisibility']) => void;
 }
 
+type CurrentUserOverride = {
+  mode: "demo" | "live";
+  user: UserProfile;
+};
+
 export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() => {
   const { dataSourceMode, role, setDataSourceMode, setRole } = useAppAccess();
   const usingLiveData = dataSourceMode === "live";
-  const hasPreviewAdminRole = process.env.NODE_ENV !== "production" && (role === "admin" || role === "super_admin");
-  const [currentUserOverride, setCurrentUserOverride] = useState<UserProfile | null>(null);
+  const [currentUserOverride, setCurrentUserOverride] = useState<CurrentUserOverride | null>(null);
   const queryClient = useQueryClient();
 
   const liveProfilesQuery = useQuery({
@@ -49,13 +57,35 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
     enabled: !usingLiveData,
     refetchOnMount: "always",
   });
+  const localAdminProfileStateQuery = useQuery({
+    queryKey: queryKeys.profiles.localAdminState,
+    queryFn: fetchLocalAdminProfileState,
+    enabled: !usingLiveData,
+    refetchOnMount: "always",
+    staleTime: 0,
+  });
 
-  const profiles = usingLiveData ? (liveProfilesQuery.data ?? []) : mockProfiles;
-  const liveOrMockCurrentUser = usingLiveData ? (liveCurrentUserQuery.data ?? mockCurrentUser) : (localCurrentUserQuery.data ?? mockCurrentUser);
+  const baseProfiles = usingLiveData ? (liveProfilesQuery.data ?? []) : mockProfiles;
+  const profiles = useMemo(
+    () => usingLiveData
+      ? baseProfiles
+      : applyLocalAdminProfileStateToProfiles(baseProfiles, localAdminProfileStateQuery.data),
+    [baseProfiles, localAdminProfileStateQuery.data, usingLiveData],
+  );
+  const currentUserOverrideForMode = currentUserOverride?.mode === dataSourceMode ? currentUserOverride.user : null;
+  const localCurrentUser = localCurrentUserQuery.data ?? mockCurrentUser;
+  const liveOrMockCurrentUser = usingLiveData ? (liveCurrentUserQuery.data ?? mockCurrentUser) : localCurrentUser;
 
   useEffect(() => {
-    setCurrentUserOverride(liveOrMockCurrentUser);
-  }, [liveOrMockCurrentUser]);
+    if (usingLiveData) {
+      if (liveCurrentUserQuery.data) {
+        setCurrentUserOverride({ mode: "live", user: liveCurrentUserQuery.data });
+      }
+      return;
+    }
+
+    setCurrentUserOverride({ mode: "demo", user: localCurrentUser });
+  }, [liveCurrentUserQuery.data, localCurrentUser, usingLiveData]);
 
   useEffect(() => {
     if (!usingLiveData) {
@@ -64,19 +94,16 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
 
     if (liveCurrentUserQuery.data) {
       const liveRole = liveCurrentUserQuery.data.role === "admin" ? "admin" : "member";
-      if (liveRole === "member" && hasPreviewAdminRole) {
-        return;
-      }
       if (role !== liveRole) {
         setRole(liveRole);
       }
       return;
     }
 
-    if (!liveCurrentUserQuery.isLoading && !hasPreviewAdminRole) {
+    if (!liveCurrentUserQuery.isLoading) {
       setRole("member");
     }
-  }, [hasPreviewAdminRole, liveCurrentUserQuery.data, liveCurrentUserQuery.isLoading, role, setRole, usingLiveData]);
+  }, [liveCurrentUserQuery.data, liveCurrentUserQuery.isLoading, role, setRole, usingLiveData]);
 
   useEffect(() => {
     if (!usingLiveData || liveCurrentUserQuery.isLoading || !liveCurrentUserQuery.isError) {
@@ -89,9 +116,11 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
     }
   }, [liveCurrentUserQuery.error, liveCurrentUserQuery.isError, liveCurrentUserQuery.isLoading, setDataSourceMode, usingLiveData]);
 
-  const currentUser = currentUserOverride ?? liveOrMockCurrentUser;
+  const currentUser = currentUserOverrideForMode ?? liveOrMockCurrentUser;
   const allProfiles = useMemo(() => [currentUser, ...profiles], [currentUser, profiles]);
-  const isLoading = usingLiveData && (liveProfilesQuery.isLoading || liveCurrentUserQuery.isLoading);
+  const isCurrentUserLoading = usingLiveData && liveCurrentUserQuery.isLoading && !liveCurrentUserQuery.data && !currentUserOverrideForMode;
+  const isCurrentUserError = usingLiveData && liveCurrentUserQuery.isError && !liveCurrentUserQuery.data && !currentUserOverrideForMode;
+  const isLoading = usingLiveData && (liveProfilesQuery.isLoading || isCurrentUserLoading);
   const isError = usingLiveData && (liveProfilesQuery.isError || liveCurrentUserQuery.isError);
 
   const errorMessage = useMemo(() => {
@@ -113,8 +142,8 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
   }, [currentUser, profiles]);
 
   const updateCurrentUser = useCallback((updates: Partial<UserProfile>) => {
-    setCurrentUserOverride((previousUser) => {
-      const baseUser = previousUser ?? liveOrMockCurrentUser;
+    setCurrentUserOverride((previousOverride) => {
+      const baseUser = previousOverride?.mode === dataSourceMode ? previousOverride.user : liveOrMockCurrentUser;
       const nextUser: UserProfile = {
         ...baseUser,
         ...updates,
@@ -123,9 +152,9 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
         queryClient.setQueryData(queryKeys.profiles.localCurrentUser, nextUser);
         void saveLocalCurrentUser(nextUser);
       }
-      return nextUser;
+      return { mode: dataSourceMode, user: nextUser };
     });
-  }, [liveOrMockCurrentUser, queryClient, usingLiveData]);
+  }, [dataSourceMode, liveOrMockCurrentUser, queryClient, usingLiveData]);
 
   const updateCurrentUserVisibility = useCallback((visibility: UserProfile['profileVisibility']) => {
     updateCurrentUser({ profileVisibility: visibility });
@@ -136,11 +165,13 @@ export const [AppDataProvider, useAppData] = createContextHook<AppDataState>(() 
     profiles,
     allProfiles,
     isLoading,
+    isCurrentUserLoading,
+    isCurrentUserError,
     isError,
     errorMessage,
     usingLiveData,
     getUserById,
     updateCurrentUser,
     updateCurrentUserVisibility,
-  }), [currentUser, profiles, allProfiles, isLoading, isError, errorMessage, usingLiveData, getUserById, updateCurrentUser, updateCurrentUserVisibility]);
+  }), [currentUser, profiles, allProfiles, isLoading, isCurrentUserLoading, isCurrentUserError, isError, errorMessage, usingLiveData, getUserById, updateCurrentUser, updateCurrentUserVisibility]);
 });

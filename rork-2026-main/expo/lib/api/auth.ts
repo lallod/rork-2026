@@ -13,6 +13,11 @@ export interface LiveAuthSession {
   user: LiveAuthUser;
 }
 
+export type LiveRegisterProfileInput = {
+  age?: number;
+  photoUrl?: string;
+};
+
 interface AuthMeResponse {
   user: LiveAuthUser & {
     profile?: unknown;
@@ -27,8 +32,15 @@ function validateSession(payload: LiveAuthSession): LiveAuthSession {
   return payload;
 }
 
-export async function registerLiveUser(email: string, password: string, displayName: string, gender: "male" | "female" | "non-binary"): Promise<LiveAuthSession> {
-  const session = validateSession(await apiClient.post<LiveAuthSession>("/api/auth/register", { email, password, displayName, gender }));
+export async function registerLiveUser(email: string, password: string, displayName: string, gender: "male" | "female" | "non-binary", profile?: LiveRegisterProfileInput): Promise<LiveAuthSession> {
+  const session = validateSession(await apiClient.post<LiveAuthSession>("/api/auth/register", {
+    email,
+    password,
+    displayName,
+    gender,
+    age: profile?.age,
+    photoUrl: profile?.photoUrl,
+  }));
   await setApiAuthToken(session.token);
   return session;
 }

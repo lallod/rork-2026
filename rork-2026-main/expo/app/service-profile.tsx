@@ -9,9 +9,10 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { serviceProviders, type ServiceProvider } from "@/mocks/services";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { createLiveServiceReview, fetchLiveServiceProvider, fetchLiveServiceProviders, fetchLiveServiceReviews, LiveServiceReview } from "@/lib/api/services";
-import { getApiBaseUrl } from "@/lib/api/client";
+import { getApiAuthToken, getApiBaseUrl } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
@@ -21,10 +22,15 @@ import { openChat } from "@/lib/routing/chat";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
-import { fetchLocalServiceProviders } from "@/lib/services/localServices";
+import { fetchLocalServiceProvider, fetchLocalServiceProviders } from "@/lib/services/localServices";
+import { fetchLocalServiceAdminState } from "@/lib/services/localServiceAdminState";
+import { applyLocalServiceAdminStateToProviders } from "@/lib/services/publicServiceAdminState";
+import { filterPublicServiceProviders, isPublicServiceProvider } from "@/lib/services/publicServiceVisibility";
 import { fetchLocalServiceReviews, prependLocalServiceReview } from "@/lib/services/localServiceReviews";
 import { fetchLocalSavedItems, toggleLocalSavedItem } from "@/lib/social/localSaved";
 import { getServiceMapInfo } from "@/lib/services/mapInfo";
+
+type ServiceReviewRow = { id: string; author: string; rating: number; body: string; date: string };
 
 function formatReviewDate(createdAt?: string) {
   if (!createdAt) return "Just now";
@@ -48,6 +54,16 @@ function mapLiveReview(review: LiveServiceReview) {
   };
 }
 
+function uniqueReviewRows(reviews: ServiceReviewRow[]) {
+  const seen = new Set<string>();
+  return reviews.filter((review) => {
+    if (!review.id) return true;
+    if (seen.has(review.id)) return false;
+    seen.add(review.id);
+    return true;
+  });
+}
+
 function formatRatingValue(rating: number) {
   return rating.toFixed(1).replace(/\.0$/, "");
 }
@@ -65,7 +81,23 @@ function formatListingPeriod(period?: ServiceProvider["listingPeriod"]) {
   if (period === "week") return "Weekly listing";
   if (period === "month") return "Monthly listing";
   if (period === "year") return "Yearly listing";
-  return "Preview listing";
+  return "Active listing";
+}
+
+function hasText(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function normalizeServiceTagId(tag: string) {
+  return tag.trim().toLowerCase().replace(/^#+/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "tag";
+}
+
+function isLocalServiceProviderId(value?: string) {
+  return Boolean(value?.startsWith("local-service-"));
+}
+
+function isNotFoundError(error: unknown) {
+  return error instanceof Error && /not found|removed|404/i.test(error.message);
 }
 
 function calculateDisplayedRating(baseRating: number, baseReviewCount: number, feedback: { rating: number }[]) {
@@ -79,26 +111,26 @@ function calculateDisplayedRating(baseRating: number, baseReviewCount: number, f
 }
 
 export default function ServiceProfileScreen() {
-  const params = useLocalSearchParams<{ providerId?: string | string[] }>();
-  const providerId = firstParam(params.providerId);
+  const params = useLocalSearchParams<{ providerId?: string | string[]; id?: string | string[] }>();
+  const providerId = firstParam(params.providerId) ?? firstParam(params.id);
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser, profiles } = useAppData();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const { currentUser, profiles, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
+  const usingLiveProviders = dataSourceMode === "live";
+  const liveCurrentUserId = usingLiveProviders && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const hasApiBaseUrl = Boolean(getApiBaseUrl());
   const shareTarget = useMemo(
     () => getFirstShareTarget(currentUser, profiles),
     [currentUser, profiles]
   );
   const queryClient = useQueryClient();
-  const usingLiveProviders = dataSourceMode === "live";
   const localMockProvider = useMemo(
     () => serviceProviders.find((item) => item.id === providerId),
     [providerId]
   );
   const liveProvidersQuery = useQuery({
     queryKey: queryKeys.services.providers,
-    queryFn: fetchLiveServiceProviders,
+    queryFn: () => fetchLiveServiceProviders(),
     enabled: usingLiveProviders,
     staleTime: 30_000,
     retry: 1,
@@ -110,14 +142,37 @@ export default function ServiceProfileScreen() {
     refetchOnMount: "always",
     staleTime: Infinity,
   });
+  const localServiceAdminStateQuery = useQuery({
+    queryKey: queryKeys.services.localAdminState,
+    queryFn: fetchLocalServiceAdminState,
+    enabled: !usingLiveProviders,
+    refetchOnMount: "always",
+    staleTime: 0,
+  });
+  const localProviderDetailQuery = useQuery<ServiceProvider | null>({
+    queryKey: queryKeys.services.localProvider(providerId ?? "unknown"),
+    queryFn: async () => (await fetchLocalServiceProvider(providerId ?? "")) ?? null,
+    enabled: !usingLiveProviders && Boolean(providerId),
+    refetchOnMount: "always",
+    staleTime: Infinity,
+  });
   const providerSource = useMemo(
-    () => usingLiveProviders ? (liveProvidersQuery.data ?? []) : [...(localDraftProvidersQuery.data ?? []), ...serviceProviders],
-    [liveProvidersQuery.data, localDraftProvidersQuery.data, usingLiveProviders]
+    () => usingLiveProviders
+      ? (liveProvidersQuery.data ?? [])
+      : filterPublicServiceProviders(
+        applyLocalServiceAdminStateToProviders(
+          [...(localDraftProvidersQuery.data ?? []), ...serviceProviders],
+          localServiceAdminStateQuery.data,
+        ),
+        profiles,
+        currentUser.id,
+      ),
+    [currentUser.id, liveProvidersQuery.data, localDraftProvidersQuery.data, localServiceAdminStateQuery.data, profiles, usingLiveProviders]
   );
   const providerFromSource = providerSource.find((item) => item.id === providerId);
   const shouldFetchLiveProviderDetail = Boolean(
-    usingLiveProviders
-    && providerId
+    providerId
+    && !isLocalServiceProviderId(providerId)
     && !localMockProvider
     && !providerFromSource
     && hasApiBaseUrl
@@ -127,17 +182,25 @@ export default function ServiceProfileScreen() {
     queryFn: () => fetchLiveServiceProvider(providerId ?? ""),
     enabled: shouldFetchLiveProviderDetail,
     staleTime: 30_000,
-    retry: 1,
+    retry: (failureCount, error) => !isNotFoundError(error) && failureCount < 1,
   });
   const liveProvider = liveProviderQuery.data;
+  const publicLocalProviderDetail = localProviderDetailQuery.data && isPublicServiceProvider(localProviderDetailQuery.data, profiles, currentUser.id)
+    ? localProviderDetailQuery.data
+    : null;
+  const publicLocalMockProvider = localMockProvider && isPublicServiceProvider(localMockProvider, profiles, currentUser.id)
+    ? localMockProvider
+    : undefined;
   const provider = liveProvider
+    ?? publicLocalProviderDetail
     ?? providerFromSource
-    ?? localMockProvider;
+    ?? publicLocalMockProvider;
   const providerUsesLiveApi = Boolean(
     provider
-    && usingLiveProviders
-    && (liveProvider?.id === provider.id || providerFromSource?.id === provider.id)
+    && hasApiBaseUrl
+    && (liveProvider?.id === provider.id || (usingLiveProviders && providerFromSource?.id === provider.id))
   );
+  const shouldUseLiveSavedItems = usingLiveProviders && providerUsesLiveApi;
   const sameProviderListings = useMemo(
     () => {
       if (!provider) return [];
@@ -147,7 +210,7 @@ export default function ServiceProfileScreen() {
         const sameOwner = Boolean(provider.ownerId && item.ownerId && isSameLiveUserId(item.ownerId, provider.ownerId));
         const sameBusiness = item.businessName.trim().toLowerCase() === providerBusinessName;
         return sameOwner || sameBusiness;
-      }).slice(0, 3);
+      });
     },
     [provider, providerSource]
   );
@@ -163,22 +226,25 @@ export default function ServiceProfileScreen() {
   const relatedProvidersTitle = sameProviderListings.length > 0 ? "More services from this provider" : "Similar providers";
   const [feedbackText, setFeedbackText] = useState("");
   const [feedbackRating, setFeedbackRating] = useState(5);
-  const [localFeedback, setLocalFeedback] = useState<{ id: string; author: string; rating: number; body: string; date: string }[]>([]);
+  const [localFeedback, setLocalFeedback] = useState<ServiceReviewRow[]>([]);
   const [feedbackNotice, setFeedbackNotice] = useState<string | null>(null);
+  const [serviceNotice, setServiceNotice] = useState<string | null>(null);
   const [localSaved, setLocalSaved] = useState<boolean | null>(null);
   const activeProviderId = provider?.id ?? providerId ?? "";
+  const isOwnProvider = Boolean(provider?.ownerId && isSameLiveUserId(provider.ownerId, liveCurrentUserId));
   useEffect(() => {
     setFeedbackText("");
     setFeedbackRating(5);
     setLocalFeedback([]);
     setFeedbackNotice(null);
+    setServiceNotice(null);
     setLocalSaved(null);
   }, [activeProviderId]);
-  const canSubmitFeedback = feedbackText.trim().length >= 4;
+  const canSubmitFeedback = !isOwnProvider && feedbackText.trim().length >= 4;
   const savedItemsQuery = useQuery({
-    queryKey: providerUsesLiveApi ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId),
-    queryFn: () => providerUsesLiveApi ? fetchLiveSavedItems(liveCurrentUserId) : fetchLocalSavedItems(liveCurrentUserId),
-    enabled: Boolean(provider?.id),
+    queryKey: shouldUseLiveSavedItems ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId),
+    queryFn: () => shouldUseLiveSavedItems ? fetchLiveSavedItems(liveCurrentUserId) : fetchLocalSavedItems(liveCurrentUserId),
+    enabled: usingLiveProviders ? shouldUseLiveSavedItems && !isCurrentUserLoading && Boolean(provider?.id) : Boolean(provider?.id),
     staleTime: 10_000,
     retry: 1,
   });
@@ -193,7 +259,7 @@ export default function ServiceProfileScreen() {
   const localReviewsQuery = useQuery({
     queryKey: ["service-provider-reviews", "local", provider?.id ?? "unknown"] as const,
     queryFn: () => fetchLocalServiceReviews(provider?.id ?? ""),
-    enabled: !providerUsesLiveApi && Boolean(provider?.id),
+    enabled: !usingLiveProviders && !providerUsesLiveApi && Boolean(provider?.id),
     refetchOnMount: "always",
   });
   const createReviewMutation = useMutation({
@@ -210,12 +276,19 @@ export default function ServiceProfileScreen() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.services.providers });
     },
   });
-  const liveReviews = liveReviewsQuery.data?.map(mapLiveReview) ?? [];
+  const liveReviews = useMemo(() => liveReviewsQuery.data?.map(mapLiveReview) ?? [], [liveReviewsQuery.data]);
+  const liveReviewIds = useMemo(() => new Set(liveReviews.map((review) => review.id)), [liveReviews]);
   const localReviews = localReviewsQuery.data ?? [];
-  const visibleReviews = providerUsesLiveApi ? [...localFeedback, ...liveReviews] : [...localReviews, ...(provider?.reviewHighlights ?? [])];
+  useEffect(() => {
+    if (!providerUsesLiveApi || localFeedback.length === 0 || liveReviewIds.size === 0) return;
+    setLocalFeedback((items) => items.filter((item) => !liveReviewIds.has(item.id)));
+  }, [providerUsesLiveApi, localFeedback.length, liveReviewIds]);
+  const visibleLocalReviews = uniqueReviewRows([...localFeedback, ...localReviews]);
+  const visibleReviews = providerUsesLiveApi
+    ? uniqueReviewRows([...localFeedback, ...liveReviews])
+    : uniqueReviewRows([...visibleLocalReviews, ...(provider?.reviewHighlights ?? [])]);
   const mapInfo = getServiceMapInfo(provider?.location ?? "Online");
   const providerMessageUserId = provider?.ownerId ?? provider?.id ?? "";
-  const isOwnProvider = Boolean(provider?.ownerId && isSameLiveUserId(provider.ownerId, liveCurrentUserId));
   const canContactProvider = Boolean(providerMessageUserId) && !isOwnProvider;
   const openProviderMessage = (draftMessage?: string) => {
     if (!provider || !canContactProvider) return;
@@ -240,14 +313,18 @@ export default function ServiceProfileScreen() {
   const toggleSaved = async () => {
     if (!provider) return;
     const previousSaved = isSaved;
-    setLocalSaved(!previousSaved);
-    if (providerUsesLiveApi) {
+    const nextSaved = !previousSaved;
+    setLocalSaved(nextSaved);
+    setServiceNotice(nextSaved ? "Service saved" : "Service removed from saved");
+    if (shouldUseLiveSavedItems) {
       try {
         const syncedSaved = await toggleLiveSavedItem("service", provider.id, liveCurrentUserId);
         setLocalSaved(syncedSaved);
+        setServiceNotice(syncedSaved ? "Service saved" : "Service removed from saved");
         void queryClient.invalidateQueries({ queryKey: queryKeys.saved.live(liveCurrentUserId) });
       } catch {
         setLocalSaved(previousSaved);
+        setServiceNotice("Could not update saved service");
       }
       return;
     }
@@ -262,9 +339,11 @@ export default function ServiceProfileScreen() {
         route: "/service-profile",
       });
       setLocalSaved(result.saved);
+      setServiceNotice(result.saved ? "Service saved" : "Service removed from saved");
       queryClient.setQueryData(queryKeys.saved.local(liveCurrentUserId), result.items);
     } catch {
       setLocalSaved(previousSaved);
+      setServiceNotice("Could not update saved service");
     }
   };
   const openMap = () => {
@@ -273,18 +352,20 @@ export default function ServiceProfileScreen() {
       openProviderMessage();
       return;
     }
-    router.push({ pathname: "/service-map", params: { providerId: provider.id } });
+    router.replace({ pathname: "/service-map", params: { providerId: provider.id, source: "profile" } } as never);
   };
   const openTagSearch = (tag: string) => {
-    const query = tag.startsWith("#") ? tag : `#${tag}`;
-    router.push({ pathname: "/discover", params: { query } } as never);
+    const normalizedTag = tag.trim().replace(/^#+/, "");
+    const query = normalizedTag ? `#${normalizedTag}` : "";
+    router.push({ pathname: "/search", params: { query, filter: "hashtags" } } as never);
   };
   const submitFeedback = async () => {
     if (!provider) return;
     const body = feedbackText.trim();
     if (body.length < 4) return;
+    const localReviewId = `local-review-${provider.id}-${liveCurrentUserId}`;
     const optimisticReview = {
-      id: `local-review-${Date.now()}`,
+      id: localReviewId,
       author: "You",
       rating: feedbackRating,
       body,
@@ -293,42 +374,81 @@ export default function ServiceProfileScreen() {
     };
     setFeedbackText("");
 
+    const saveLocalFeedback = async (notice = "Feedback posted") => {
+      const nextReviews = await prependLocalServiceReview(provider.id, optimisticReview);
+      queryClient.setQueryData(["service-provider-reviews", "local", provider.id] as const, nextReviews);
+      setLocalFeedback((items) => uniqueReviewRows([
+        optimisticReview,
+        ...items,
+      ]));
+      setFeedbackNotice(notice);
+    };
+
     if (providerUsesLiveApi) {
+      const authToken = await getApiAuthToken();
+      if (!authToken) {
+        try {
+          await saveLocalFeedback("Feedback posted on this device");
+        } catch {
+          setFeedbackText(body);
+          setFeedbackNotice("Could not save feedback. Try again.");
+        }
+        return;
+      }
+
       setLocalFeedback((items) => [
         optimisticReview,
         ...items,
       ]);
       setFeedbackNotice("Feedback posted");
       try {
-        await createReviewMutation.mutateAsync({ body, rating: feedbackRating });
-        setLocalFeedback((items) => items.filter((item) => item.id !== optimisticReview.id));
+        const savedReview = await createReviewMutation.mutateAsync({ body, rating: feedbackRating });
+        const persistedReview = mapLiveReview(savedReview);
+        setLocalFeedback((items) => [
+          persistedReview,
+          ...items.filter((item) => item.id !== optimisticReview.id && item.id !== persistedReview.id),
+        ]);
       } catch {
-        setLocalFeedback((items) => items.filter((item) => item.id !== optimisticReview.id));
-        setFeedbackText(body);
-        setFeedbackNotice("Could not sync feedback to live backend");
+        try {
+          await saveLocalFeedback("Feedback posted on this device");
+        } catch {
+          setLocalFeedback((items) => items.filter((item) => item.id !== optimisticReview.id));
+          setFeedbackText(body);
+          setFeedbackNotice("Could not save feedback. Try again.");
+        }
       }
       return;
     }
 
     try {
-      const nextReviews = await prependLocalServiceReview(provider.id, optimisticReview);
-      queryClient.setQueryData(["service-provider-reviews", "local", provider.id] as const, nextReviews);
-      setFeedbackNotice("Feedback posted");
+      await saveLocalFeedback();
     } catch {
       setFeedbackText(body);
-      setFeedbackNotice("Could not save feedback locally");
+      setFeedbackNotice("Could not save feedback. Try again.");
     }
   };
 
-  const isProviderMissingLoading = !provider && (
+  if (usingLiveProviders && (isCurrentUserLoading || isCurrentUserError)) {
+    return <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
+
+  const providerNotFound = !provider && (
+    isNotFoundError(liveProviderQuery.error)
+    || isNotFoundError(liveProvidersQuery.error)
+  );
+  const hasProviderConnectionError = !provider && (
+    !providerNotFound
+    && ((liveProvidersQuery.isError && !liveProvidersQuery.data)
+      || liveProviderQuery.isError)
+  );
+  const isProviderMissingLoading = !provider && !providerNotFound && !hasProviderConnectionError && (
     (liveProviderQuery.isLoading && !liveProviderQuery.isError)
     || (liveProvidersQuery.isLoading && !liveProvidersQuery.isError && !liveProvidersQuery.data)
   );
-  const hasProviderConnectionError = !provider && liveProvidersQuery.isError && !liveProvidersQuery.data;
 
   if (!provider) {
     return (
-      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <View testID="service-profile-missing-state" style={[styles.screen, { backgroundColor: colors.background }]}>
         <Stack.Screen options={{ headerShown: false }} />
         <View style={styles.missingState}>
           <AppBrandBadge />
@@ -337,9 +457,9 @@ export default function ServiceProfileScreen() {
             {isProviderMissingLoading ? "Loading service profile..." : "Service profile not found"}
           </Text>
           <Text style={[styles.missingText, { color: colors.mutedForeground }]}>
-            {hasProviderConnectionError ? "Check that the API is running, then go back and try again." : "This provider may have been removed or is not available in live mode."}
+            {hasProviderConnectionError ? "Connection unavailable. Go back and try again." : "This provider may have been removed or is not available."}
           </Text>
-          <TouchableOpacity accessibilityLabel="Back to services" style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/discover")}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to services" style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/discover")}>
             <Text style={[styles.missingButtonText, { color: colors.primaryButtonText }]}>Go Back</Text>
           </TouchableOpacity>
         </View>
@@ -348,19 +468,19 @@ export default function ServiceProfileScreen() {
     );
   }
 
-  const displayedReviewCount = provider.reviews + (providerUsesLiveApi ? localFeedback.length : localReviews.length);
-  const displayedRating = calculateDisplayedRating(provider.rating, provider.reviews, providerUsesLiveApi ? localFeedback : localReviews);
+  const displayedReviewCount = provider.reviews + (providerUsesLiveApi ? localFeedback.length : visibleLocalReviews.length);
+  const displayedRating = calculateDisplayedRating(provider.rating, provider.reviews, providerUsesLiveApi ? localFeedback : visibleLocalReviews);
   const ratingLabel = formatServiceRating(displayedRating, displayedReviewCount);
   const hasReviews = displayedReviewCount > 0;
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <ScrollView style={styles.scrollArea} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={styles.hero}>
           <Image source={{ uri: provider.coverImage }} style={[styles.cover, { backgroundColor: colors.secondary }]} contentFit="cover" />
           <LinearGradient colors={["rgba(0,0,0,0.1)", "rgba(0,0,0,0.65)"]} style={styles.heroOverlay} />
-          <TouchableOpacity accessibilityLabel="Back to services" style={styles.backButton} activeOpacity={0.75} onPress={() => goBackOrReplace("/discover")}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to services" style={styles.backButton} activeOpacity={0.75} onPress={() => goBackOrReplace("/discover")}>
             <ArrowLeft size={21} color="#FFFFFF" />
           </TouchableOpacity>
           <View style={styles.brandOverlay}>
@@ -384,21 +504,31 @@ export default function ServiceProfileScreen() {
         </View>
 
         <View style={styles.actions}>
-          <TouchableOpacity testID="service-profile-message" accessibilityLabel={isOwnProvider ? "This is your service listing" : "Message service provider"} style={[styles.primaryAction, { backgroundColor: canContactProvider ? colors.primary : colors.border }, !canContactProvider && styles.disabledAction]} activeOpacity={0.75} disabled={!canContactProvider} onPress={() => openProviderMessage()}>
+          <TouchableOpacity testID="service-profile-message" accessibilityRole="button" accessibilityLabel={isOwnProvider ? "This is your service listing" : "Message service provider"} accessibilityState={{ disabled: !canContactProvider }} aria-disabled={!canContactProvider} style={[styles.primaryAction, { backgroundColor: canContactProvider ? colors.primary : colors.border }, !canContactProvider && styles.disabledAction]} activeOpacity={0.75} disabled={!canContactProvider} onPress={() => openProviderMessage()}>
             <MessageCircle size={17} color={colors.primaryButtonText} />
             <Text style={[styles.primaryActionText, { color: colors.primaryButtonText }]} numberOfLines={1}>{isOwnProvider ? "Your Listing" : "Message"}</Text>
           </TouchableOpacity>
-          <TouchableOpacity testID="service-profile-share" accessibilityLabel="Share service with match" style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }, !shareTarget && styles.disabledAction]} activeOpacity={0.75} disabled={!shareTarget} onPress={shareProvider}>
+          <TouchableOpacity testID="service-profile-share" accessibilityRole="button" accessibilityLabel="Share service with match" accessibilityState={{ disabled: !shareTarget }} aria-disabled={!shareTarget} style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }, !shareTarget && styles.disabledAction]} activeOpacity={0.75} disabled={!shareTarget} onPress={shareProvider}>
             <Send size={17} color={colors.primary} />
             <Text style={[styles.secondaryActionText, { color: colors.foreground }]} numberOfLines={1}>Share</Text>
           </TouchableOpacity>
-          <TouchableOpacity testID="service-profile-save" accessibilityLabel={isSaved ? "Remove saved service" : "Save service"} style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={toggleSaved}>
-            <Bookmark size={18} color={isSaved ? colors.gold : colors.primary} fill={isSaved ? colors.gold : "transparent"} />
-          </TouchableOpacity>
-          <TouchableOpacity testID="service-profile-report" accessibilityLabel="Report service provider" style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/report", params: { targetType: "service", targetId: provider.id } })}>
-            <Flag size={18} color={colors.destructive} />
-          </TouchableOpacity>
+          {!isOwnProvider ? (
+            <>
+              <TouchableOpacity testID="service-profile-save" accessibilityRole="button" accessibilityLabel={isSaved ? "Remove saved service" : "Save service"} style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={toggleSaved}>
+                <Bookmark size={18} color={isSaved ? colors.gold : colors.primary} fill={isSaved ? colors.gold : "transparent"} />
+              </TouchableOpacity>
+              <TouchableOpacity testID="service-profile-report" accessibilityRole="button" accessibilityLabel="Report service provider" style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/report", params: { targetType: "service", targetId: provider.id } })}>
+                <Flag size={18} color={colors.destructive} />
+              </TouchableOpacity>
+            </>
+          ) : null}
         </View>
+
+        {serviceNotice ? (
+          <View testID="service-profile-save-notice" style={[styles.noticeCard, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
+            <Text style={[styles.noticeText, { color: colors.primary }]}>{serviceNotice}</Text>
+          </View>
+        ) : null}
 
         <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <View style={styles.cardHeader}>
@@ -418,7 +548,8 @@ export default function ServiceProfileScreen() {
             {provider.tags.map((tag) => (
               <TouchableOpacity
                 key={tag}
-                testID={`service-profile-tag-${tag.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                testID={`service-profile-tag-${normalizeServiceTagId(tag)}`}
+                accessibilityRole="button"
                 accessibilityLabel={`Find services tagged ${tag}`}
                 style={[styles.tag, { backgroundColor: colors.accent + "12" }]}
                 activeOpacity={0.75}
@@ -432,16 +563,16 @@ export default function ServiceProfileScreen() {
 
         <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <Text style={[styles.cardTitle, { color: colors.foreground }]}>Services offered</Text>
-          <Text style={[styles.cardSubtitle, { color: colors.mutedForeground }]}>All services from this provider. Booking is not active yet; contact happens through in-app messages.</Text>
+          <Text style={[styles.cardSubtitle, { color: colors.mutedForeground }]}>All services from this provider. Contact happens through in-app messages.</Text>
           {provider.servicesOffered.map((service, index) => (
             <View key={service.name} style={[styles.serviceRow, index > 0 && { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
               <View style={styles.serviceInfo}>
                 <Text style={[styles.serviceName, { color: colors.foreground }]}>{service.name}</Text>
-                {service.duration && <Text style={[styles.serviceDuration, { color: colors.mutedForeground }]}>{service.duration}</Text>}
+                {hasText(service.duration) ? <Text style={[styles.serviceDuration, { color: colors.mutedForeground }]}>{service.duration}</Text> : null}
               </View>
               <View style={styles.serviceActionWrap}>
                 <Text style={[styles.servicePrice, { color: colors.primary }]}>{service.price}</Text>
-                <TouchableOpacity testID={`service-profile-ask-${index}`} accessibilityLabel={isOwnProvider ? `This is your listed service ${service.name}` : `Ask about ${service.name}`} style={[styles.serviceMessageButton, { backgroundColor: colors.secondary }, !canContactProvider && styles.disabledAction]} activeOpacity={0.75} disabled={!canContactProvider} onPress={() => askAboutService(service)}>
+                <TouchableOpacity testID={`service-profile-ask-${index}`} accessibilityRole="button" accessibilityLabel={isOwnProvider ? `This is your listed service ${service.name}` : `Ask about ${service.name}`} accessibilityState={{ disabled: !canContactProvider }} aria-disabled={!canContactProvider} style={[styles.serviceMessageButton, { backgroundColor: colors.secondary }, !canContactProvider && styles.disabledAction]} activeOpacity={0.75} disabled={!canContactProvider} onPress={() => askAboutService(service)}>
                   <MessageCircle size={13} color={colors.primary} />
                   <Text style={[styles.serviceMessageText, { color: colors.primary }]}>{isOwnProvider ? "Listed" : "Ask"}</Text>
                 </TouchableOpacity>
@@ -459,6 +590,9 @@ export default function ServiceProfileScreen() {
             {relatedProviders.map((item) => (
               <TouchableOpacity
                 key={item.id}
+                testID={`service-profile-related-${item.id}`}
+                accessibilityRole="button"
+                accessibilityLabel={`Open service profile for ${item.businessName}`}
                 style={[styles.relatedRow, { borderTopColor: colors.border }]}
                 activeOpacity={0.75}
                 onPress={() => router.push({ pathname: "/service-profile", params: { providerId: item.id } })}
@@ -499,7 +633,7 @@ export default function ServiceProfileScreen() {
               <Text style={[styles.locationAddress, { color: colors.mutedForeground }]}>{mapInfo.address}</Text>
               <Text style={[styles.locationCoordinates, { color: colors.mutedForeground }]}>{mapInfo.coordinates}</Text>
             </View>
-            <TouchableOpacity testID="service-profile-map" accessibilityLabel={provider.location === "Online" ? (canContactProvider ? "Message online service provider" : "This online service is your listing") : "Open service map location"} style={[styles.openMapButton, { backgroundColor: colors.secondary }, provider.location === "Online" && !canContactProvider && styles.disabledAction]} activeOpacity={0.75} disabled={provider.location === "Online" && !canContactProvider} onPress={openMap}>
+            <TouchableOpacity testID="service-profile-map" accessibilityRole="button" accessibilityLabel={provider.location === "Online" ? (canContactProvider ? "Message online service provider" : "This online service is your listing") : "Open service map location"} accessibilityState={{ disabled: provider.location === "Online" && !canContactProvider }} aria-disabled={provider.location === "Online" && !canContactProvider} style={[styles.openMapButton, { backgroundColor: colors.secondary }, provider.location === "Online" && !canContactProvider && styles.disabledAction]} activeOpacity={0.75} disabled={provider.location === "Online" && !canContactProvider} onPress={openMap}>
               {provider.location === "Online" ? <MessageCircle size={15} color={colors.primary} /> : <Navigation size={15} color={colors.primary} />}
               <Text style={[styles.openMapText, { color: colors.primary }]}>{provider.location === "Online" ? "Message" : "Map"}</Text>
             </TouchableOpacity>
@@ -545,7 +679,10 @@ export default function ServiceProfileScreen() {
                     <TouchableOpacity
                       key={star}
                       testID={`service-profile-feedback-rating-${star}`}
+                      accessibilityRole="radio"
                       accessibilityLabel={`Rate ${star} star${star === 1 ? "" : "s"}`}
+                      accessibilityState={{ checked: star === feedbackRating }}
+                      aria-checked={star === feedbackRating}
                       style={styles.feedbackRatingButton}
                       activeOpacity={0.72}
                       onPress={() => setFeedbackRating(star)}
@@ -559,23 +696,29 @@ export default function ServiceProfileScreen() {
             <TextInput
               testID="service-profile-feedback-input"
               accessibilityLabel="Service provider feedback"
-              style={[styles.feedbackInput, { backgroundColor: colors.secondary, color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
+              style={[styles.feedbackInput, { backgroundColor: colors.secondary, color: colors.foreground }, isOwnProvider && styles.disabledAction, WEB_TEXT_INPUT_RESET]}
               value={feedbackText}
               onChangeText={setFeedbackText}
-              placeholder="Write feedback for this provider..."
+              placeholder={isOwnProvider ? "Customer feedback appears here..." : "Write feedback for this provider..."}
               placeholderTextColor={colors.mutedForeground}
               multiline
+              accessibilityState={{ disabled: isOwnProvider }}
+              aria-disabled={isOwnProvider}
+              editable={!isOwnProvider}
             />
             <TouchableOpacity
               testID="service-profile-feedback-submit"
-              accessibilityLabel="Submit service feedback"
+              accessibilityRole="button"
+              accessibilityLabel={isOwnProvider ? "Cannot review your own service listing" : "Submit service feedback"}
+              accessibilityState={{ disabled: !canSubmitFeedback || createReviewMutation.isPending }}
+              aria-disabled={!canSubmitFeedback || createReviewMutation.isPending}
               style={[styles.feedbackButton, { backgroundColor: canSubmitFeedback ? colors.primary : colors.border }]}
               activeOpacity={0.75}
               disabled={!canSubmitFeedback || createReviewMutation.isPending}
               onPress={submitFeedback}
             >
               <ThumbsUp size={15} color={colors.primaryButtonText} />
-              <Text style={[styles.feedbackButtonText, { color: colors.primaryButtonText }]}>{createReviewMutation.isPending ? "Posting..." : "Post feedback"}</Text>
+              <Text style={[styles.feedbackButtonText, { color: colors.primaryButtonText }]}>{isOwnProvider ? "Your listing" : createReviewMutation.isPending ? "Posting..." : "Post feedback"}</Text>
             </TouchableOpacity>
             {feedbackNotice ? <Text style={[styles.feedbackNotice, { color: colors.mutedForeground }]}>{feedbackNotice}</Text> : null}
           </View>
@@ -603,16 +746,17 @@ export default function ServiceProfileScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { paddingBottom: 112 },
+  scrollArea: { flex: 1, minHeight: 0, marginBottom: 70 },
+  content: { paddingBottom: 24 },
   missingState: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32, gap: 12 },
   missingTitle: { fontSize: 20, fontWeight: "900" as const, textAlign: "center" as const },
   missingText: { fontSize: 14, lineHeight: 20, textAlign: "center" as const },
-  missingButton: { borderRadius: 22, paddingHorizontal: 22, paddingVertical: 12, marginTop: 4 },
+  missingButton: { minHeight: 44, borderRadius: 22, paddingHorizontal: 22, paddingVertical: 12, marginTop: 4, justifyContent: "center" },
   missingButtonText: { fontSize: 14, fontWeight: "900" as const },
   hero: { height: 330, position: "relative" },
   cover: { width: "100%", height: "100%" },
   heroOverlay: { ...StyleSheet.absoluteFillObject },
-  backButton: { position: "absolute", top: Platform.OS === "web" ? 16 : 48, left: 16, width: 38, height: 38, borderRadius: 19, backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "center" },
+  backButton: { position: "absolute", top: Platform.OS === "web" ? 16 : 48, left: 16, width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "center" },
   brandOverlay: { position: "absolute", top: Platform.OS === "web" ? 18 : 50, right: 16 },
   heroInfo: { position: "absolute", left: 16, right: 16, bottom: 18, flexDirection: "row", alignItems: "center", gap: 12 },
   logo: { width: 68, height: 68, borderRadius: 22, borderWidth: 3 },
@@ -637,7 +781,7 @@ const styles = StyleSheet.create({
   listingMetaPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
   listingMetaText: { fontSize: 11, fontWeight: "900" as const },
   tagRow: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 12 },
-  tag: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  tag: { minHeight: 40, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, justifyContent: "center" },
   tagText: { fontSize: 11, fontWeight: "800" as const },
   serviceRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 12 },
   serviceInfo: { flex: 1 },
@@ -645,8 +789,10 @@ const styles = StyleSheet.create({
   serviceDuration: { fontSize: 12, marginTop: 3 },
   serviceActionWrap: { alignItems: "flex-end", gap: 7, marginLeft: 10 },
   servicePrice: { fontSize: 13, fontWeight: "900" as const },
-  serviceMessageButton: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  serviceMessageButton: { minHeight: 40, flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
   serviceMessageText: { fontSize: 11, fontWeight: "900" as const },
+  noticeCard: { marginHorizontal: 16, marginBottom: 12, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 14, paddingVertical: 10 },
+  noticeText: { fontSize: 12, fontWeight: "900" as const, textAlign: "center" as const },
   relatedRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 11, borderTopWidth: StyleSheet.hairlineWidth },
   relatedImage: { width: 54, height: 54, borderRadius: 14 },
   relatedCopy: { flex: 1 },
@@ -668,7 +814,7 @@ const styles = StyleSheet.create({
   locationArea: { fontSize: 15, fontWeight: "900" as const },
   locationAddress: { fontSize: 12, fontWeight: "700" as const, marginTop: 3 },
   locationCoordinates: { fontSize: 11, marginTop: 2 },
-  openMapButton: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 16, paddingHorizontal: 11, paddingVertical: 8 },
+  openMapButton: { minHeight: 40, flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8 },
   openMapText: { fontSize: 12, fontWeight: "900" as const },
   gallery: { flexDirection: "row", gap: 7 },
   galleryImage: { flex: 1, height: 104, borderRadius: 14 },
@@ -682,9 +828,9 @@ const styles = StyleSheet.create({
   feedbackRatingRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   feedbackRatingLabel: { fontSize: 13, fontWeight: "900" as const },
   feedbackRatingStars: { flexDirection: "row", alignItems: "center", gap: 2 },
-  feedbackRatingButton: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
+  feedbackRatingButton: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   feedbackInput: { minHeight: 78, borderRadius: 16, paddingHorizontal: 13, paddingVertical: 11, fontSize: 14, textAlignVertical: "top" as const },
-  feedbackButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 18, paddingVertical: 11 },
+  feedbackButton: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 22, paddingVertical: 11 },
   feedbackButtonText: { fontSize: 13, fontWeight: "900" as const },
   feedbackNotice: { fontSize: 12, fontWeight: "800" as const },
   reviewRow: { paddingTop: 13, marginTop: 13 },

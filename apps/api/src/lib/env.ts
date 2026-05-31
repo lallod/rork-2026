@@ -35,11 +35,37 @@ function loadDotEnv() {
 
 loadDotEnv();
 
+function parsePort(value: string | undefined) {
+  const port = Number(value ?? 4000);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error("PORT must be an integer between 1 and 65535.");
+  }
+
+  return port;
+}
+
+function parseBoolean(value: string | undefined, fallback: boolean) {
+  if (value === undefined || value.trim() === "") {
+    return fallback;
+  }
+
+  const normalized = value.trim().toLowerCase();
+  if (["1", "true", "yes", "on"].includes(normalized)) {
+    return true;
+  }
+  if (["0", "false", "no", "off"].includes(normalized)) {
+    return false;
+  }
+
+  throw new Error("Boolean environment values must be true or false.");
+}
+
 export const env = {
-  port: Number(process.env.PORT ?? 4000),
+  port: parsePort(process.env.PORT),
   databaseUrl: process.env.DATABASE_URL ?? "",
   jwtSecret: process.env.JWT_SECRET ?? "",
-  corsOrigin: process.env.CORS_ORIGIN ?? ""
+  corsOrigin: process.env.CORS_ORIGIN ?? "",
+  allowPreviewMembershipCheckout: parseBoolean(process.env.ALLOW_PREVIEW_MEMBERSHIP_CHECKOUT, process.env.NODE_ENV !== "production")
 };
 
 const DEV_JWT_SECRET = "dev-only-change-before-production";
@@ -63,6 +89,10 @@ export function getCorsOrigins() {
 
 export function isDatabaseConfigured() {
   return Boolean(env.databaseUrl.trim());
+}
+
+export function isPreviewMembershipCheckoutAllowed() {
+  return process.env.NODE_ENV !== "production" && env.allowPreviewMembershipCheckout;
 }
 
 export function getJwtSecret() {

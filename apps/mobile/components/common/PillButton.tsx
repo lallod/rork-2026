@@ -4,7 +4,7 @@ import { palette, radius } from "@/constants/theme";
 
 export function PillButton({ children, onPress, secondary = false }: PropsWithChildren<{ onPress?: () => void; secondary?: boolean }>) {
   return (
-    <Pressable onPress={onPress} style={[styles.button, secondary ? styles.secondary : styles.primary]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={typeof children === "string" ? children : undefined} onPress={onPress} style={[styles.button, secondary ? styles.secondary : styles.primary]}>
       <Text style={[styles.label, secondary ? styles.secondaryLabel : styles.primaryLabel]}>{children}</Text>
     </Pressable>
   );

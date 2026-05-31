@@ -13,7 +13,7 @@ const qaSections = [
     id: "launcher",
     eyebrow: "1. Launcher",
     title: "Launcher and setup",
-    body: "Verify featured scenario, walkthroughs, presenter quick start, quick presets, and launcher preview refresh.",
+    body: "Verify featured scenario, walkthroughs, presenter quick start, quick presets, and launcher status refresh.",
     actions: [
       { label: "Open launcher", route: "/" as const },
       { label: "Open settings", route: "/settings" as const }
@@ -25,11 +25,11 @@ const qaSections = [
     title: "Onboarding, Home, Ask, Events, Services, People",
     body: "Walk through the main product surfaces and confirm save, create, and detail flows still feel coherent.",
     actions: [
-      { label: "Open Home", route: "/(tabs)" as const },
-      { label: "Open Ask", route: "/(tabs)/ask" as const },
-      { label: "Open Events", route: "/(tabs)/events" as const },
-      { label: "Open Services", route: "/(tabs)/services" as const },
-      { label: "Open People", route: "/(tabs)/people" as const }
+      { label: "Open Home", route: "/" as const },
+      { label: "Open Ask", route: "/ask" as const },
+      { label: "Open Events", route: "/events" as const },
+      { label: "Open Services", route: "/services" as const },
+      { label: "Open People", route: "/people" as const }
     ]
   },
   {
@@ -41,7 +41,7 @@ const qaSections = [
       { label: "Open Search", route: "/search" as const },
       { label: "Open Saved", route: "/saved" as const },
       { label: "Open Notifications", route: "/notifications" as const },
-      { label: "Open Profile", route: "/(tabs)/profile" as const }
+      { label: "Open Profile", route: "/profile" as const }
     ]
   },
   {
@@ -61,8 +61,8 @@ const qaSections = [
     title: "Report and block flows",
     body: "Use a person, question, event, or service detail page to verify moderation actions still land cleanly and show success feedback.",
     actions: [
-      { label: "Open People", route: "/(tabs)/people" as const },
-      { label: "Open Ask", route: "/(tabs)/ask" as const }
+      { label: "Open People", route: "/people" as const },
+      { label: "Open Ask", route: "/ask" as const }
     ]
   }
 ] as const;
@@ -95,10 +95,11 @@ export default function QaChecklistScreen() {
   return (
     <Screen
       title="QA Signoff"
-      subtitle="A lightweight in-app checklist for final KurdLove beta verification."
+      subtitle="A lightweight in-app checklist for final KurdLove verification."
       right={
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Share QA signoff"
           onPress={() => {
             void handleShareQaSummary();
           }}
@@ -121,7 +122,7 @@ export default function QaChecklistScreen() {
           borderColor={colors.border}
           title="How to use this screen"
           titleColor={colors.text}
-          description="Run through the sections below before a beta handoff. Each card points to the most useful place to continue testing."
+          description="Run through the sections below before handoff. Each card points to the most useful place to continue testing."
           descriptionColor={colors.muted}
         >
           <View style={styles.progressRow}>

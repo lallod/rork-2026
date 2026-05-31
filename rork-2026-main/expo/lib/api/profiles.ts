@@ -71,7 +71,7 @@ export async function fetchLiveProfile(profileId: string): Promise<UserProfile> 
   return profile;
 }
 
-export type SocialProfileMode = "followers" | "following";
+export type SocialProfileMode = "followers" | "following" | "connections";
 
 export async function fetchLiveSocialProfiles(profileId: string, mode: SocialProfileMode): Promise<UserProfile[]> {
   const payload = await apiClient.get<LiveSocialProfilesResponse>(`/api/profiles/${encodeURIComponent(profileId)}/social?mode=${encodeURIComponent(mode)}`);
@@ -100,8 +100,8 @@ export async function followLiveProfile(profileId: string, userId: string, follo
   return Boolean(payload.data.following);
 }
 
-export async function connectLiveProfile(profileId: string, userId: string): Promise<boolean> {
-  const payload = await apiClient.post<ConnectProfileResponse>(`/api/profiles/${encodeURIComponent(profileId)}/connect`, { userId });
+export async function connectLiveProfile(profileId: string, userId: string, connected = true): Promise<boolean> {
+  const payload = await apiClient.post<ConnectProfileResponse>(`/api/profiles/${encodeURIComponent(profileId)}/connect`, { userId, connected });
   if (!payload.data?.profileId) {
     throw new Error("Invalid connect profile payload");
   }

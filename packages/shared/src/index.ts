@@ -179,7 +179,14 @@ export interface Message {
   recipientId: string;
   text: string;
   sharedServiceId?: string;
+  sharedServiceName?: string;
+  sharedServiceImage?: string;
   sharedEventId?: string;
+  sharedEventName?: string;
+  sharedEventImage?: string;
+  sharedProfileId?: string;
+  sharedProfileName?: string;
+  sharedProfileImage?: string;
   createdAt: string;
   read: boolean;
   type: "text" | "voice" | "image" | "gif";

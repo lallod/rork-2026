@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Stack, router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
@@ -8,14 +8,24 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
-import { fetchLiveQuestions, LiveQuestion } from "@/lib/api/questions";
+import { fetchLiveQuestions, type LiveAnswer, type LiveQuestion } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
-import { mockQuestions } from "@/mocks/questions";
+import { mockQuestionAnswers, mockQuestions } from "@/mocks/questions";
 import { fetchLocalQuestions } from "@/lib/questions/localQuestions";
 import { fetchLocalQuestionAnswerCounts } from "@/lib/questions/localAnswers";
+import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 
 const BASE_CATEGORY_FILTERS = ["All", "Community", "Dating", "Culture", "Services", "Events", "Life"];
+
+function normalizeTestIdValue(value: string) {
+  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function normalizeSearchText(value: unknown) {
+  return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
 
 function formatQuestionTime(createdAt?: string) {
   if (!createdAt) return "Just now";
@@ -38,6 +48,8 @@ function QuestionCard({ item }: { item: LiveQuestion }) {
   return (
     <TouchableOpacity
       testID={`question-card-${item.id}`}
+      accessibilityRole="button"
+      accessibilityLabel={`Open question ${item.title}`}
       style={[styles.questionCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
       activeOpacity={0.78}
       onPress={() => router.push({ pathname: "/question-detail", params: { questionId: item.id } })}
@@ -67,11 +79,46 @@ function QuestionCard({ item }: { item: LiveQuestion }) {
 export default function QuestionsScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser } = useAppData();
+  const { currentUser, profiles } = useAppData();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const city = currentUser.location?.split(",")[0]?.trim();
   const usingLiveQuestions = dataSourceMode === "live";
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const canShowProfileId = useCallback((userId?: string) => {
+    if (!userId || isSameLiveUserId(userId, currentUser.id) || isSameLiveUserId(userId, liveCurrentUserId)) {
+      return true;
+    }
+
+    const profile = profiles.find((item) => isSameLiveUserId(item.id, userId));
+    return !profile || isPublicProfile(profile);
+  }, [currentUser.id, liveCurrentUserId, profiles]);
+  const canShowQuestion = useCallback((question: LiveQuestion) => {
+    const isOwnQuestion = isSameLiveUserId(question.authorId, currentUser.id) || isSameLiveUserId(question.authorId, liveCurrentUserId);
+    if (question.status !== "published" && !isOwnQuestion) {
+      return false;
+    }
+
+    if (!isOwnQuestion && question.author && !isPublicProfile(question.author)) {
+      return false;
+    }
+
+    return isOwnQuestion || canShowProfileId(question.authorId);
+  }, [canShowProfileId, currentUser.id, liveCurrentUserId]);
+  const canShowAnswer = useCallback((answer: LiveAnswer) => {
+    const isOwnAnswer = isSameLiveUserId(answer.authorId, currentUser.id) || isSameLiveUserId(answer.authorId, liveCurrentUserId);
+    if (answer.status !== "published" && !isOwnAnswer) {
+      return false;
+    }
+
+    return isOwnAnswer || canShowProfileId(answer.authorId);
+  }, [canShowProfileId, currentUser.id, liveCurrentUserId]);
+  const liveQuestionParams = useMemo(() => ({
+    category: selectedCategory === "All" ? undefined : selectedCategory,
+    query: searchQuery.trim(),
+    limit: selectedCategory !== "All" || searchQuery.trim() ? 120 : undefined,
+  }), [searchQuery, selectedCategory]);
+  const liveQuestionFiltersKey = JSON.stringify(liveQuestionParams);
   const localDraftQuestionsQuery = useQuery<LiveQuestion[]>({
     queryKey: queryKeys.questions.localDrafts,
     queryFn: fetchLocalQuestions,
@@ -80,8 +127,8 @@ export default function QuestionsScreen() {
     staleTime: Infinity,
   });
   const questionsQuery = useQuery({
-    queryKey: queryKeys.questions.live,
-    queryFn: () => fetchLiveQuestions(),
+    queryKey: queryKeys.questions.liveFiltered(liveQuestionFiltersKey),
+    queryFn: () => fetchLiveQuestions(liveQuestionParams),
     enabled: usingLiveQuestions,
     staleTime: 30_000,
     retry: 1,
@@ -97,19 +144,19 @@ export default function QuestionsScreen() {
 
   const questions = useMemo(() => {
     if (usingLiveQuestions) {
-      return questionsQuery.data ?? [];
+      return (questionsQuery.data ?? []).filter(canShowQuestion);
     }
 
     const localAnswerCounts = localAnswerCountsQuery.data ?? {};
     return [...(localDraftQuestionsQuery.data ?? []), ...mockQuestions].map((question) => ({
       ...question,
-      answersCount: question.answersCount + (localAnswerCounts[question.id] ?? 0),
-    }));
-  }, [localAnswerCountsQuery.data, localDraftQuestionsQuery.data, questionsQuery.data, usingLiveQuestions]);
+      answersCount: (mockQuestionAnswers[question.id]?.filter(canShowAnswer).length ?? question.answersCount) + (localAnswerCounts[question.id] ?? 0),
+    })).filter(canShowQuestion);
+  }, [canShowAnswer, canShowQuestion, localAnswerCountsQuery.data, localDraftQuestionsQuery.data, questionsQuery.data, usingLiveQuestions]);
   const categoryFilters = useMemo(() => {
     const questionCategories = questions
       .map((question) => question.category)
-      .filter((category) => category.trim().length > 0);
+      .filter((category) => normalizeSearchText(category).length > 0);
     return Array.from(new Set([...BASE_CATEGORY_FILTERS, ...questionCategories]));
   }, [questions]);
   useEffect(() => {
@@ -118,14 +165,15 @@ export default function QuestionsScreen() {
     }
   }, [categoryFilters, selectedCategory]);
   const filteredQuestions = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLowerCase();
+    const normalizedQuery = normalizeSearchText(searchQuery);
+    const normalizedSelectedCategory = normalizeSearchText(selectedCategory);
     return questions.filter((question) => {
-      const matchesCategory = selectedCategory === "All" || question.category.toLowerCase() === selectedCategory.toLowerCase();
+      const matchesCategory = selectedCategory === "All" || normalizeSearchText(question.category) === normalizedSelectedCategory;
       const matchesQuery = !normalizedQuery
-        || question.title.toLowerCase().includes(normalizedQuery)
-        || question.body.toLowerCase().includes(normalizedQuery)
-        || question.city.toLowerCase().includes(normalizedQuery)
-        || question.category.toLowerCase().includes(normalizedQuery);
+        || normalizeSearchText(question.title).includes(normalizedQuery)
+        || normalizeSearchText(question.body).includes(normalizedQuery)
+        || normalizeSearchText(question.city).includes(normalizedQuery)
+        || normalizeSearchText(question.category).includes(normalizedQuery);
       return matchesCategory && matchesQuery;
     });
   }, [questions, searchQuery, selectedCategory]);
@@ -139,7 +187,7 @@ export default function QuestionsScreen() {
           <Text style={[styles.headerTitle, { color: colors.foreground }]}>Questions</Text>
           <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>Ask, answer and discover local advice</Text>
         </View>
-        <TouchableOpacity testID="questions-create" style={[styles.headerButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.push("/create-question")}>
+        <TouchableOpacity testID="questions-create" accessibilityRole="button" accessibilityLabel="Create question" style={[styles.headerButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.push("/create-question")}>
           <Plus size={18} color={colors.primaryButtonText} />
         </TouchableOpacity>
       </View>
@@ -170,6 +218,7 @@ export default function QuestionsScreen() {
               <Search size={17} color={colors.mutedForeground} />
               <TextInput
                 testID="questions-search-input"
+                accessibilityLabel="Search questions"
                 style={[styles.searchInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
                 placeholder="Search questions, city or category..."
                 placeholderTextColor={colors.mutedForeground}
@@ -177,7 +226,7 @@ export default function QuestionsScreen() {
                 onChangeText={setSearchQuery}
               />
               {searchQuery.length > 0 ? (
-                <TouchableOpacity accessibilityLabel="Clear questions search" activeOpacity={0.7} onPress={() => setSearchQuery("")}>
+                <TouchableOpacity testID="questions-clear-search" accessibilityRole="button" accessibilityLabel="Clear questions search" style={styles.searchClearButton} activeOpacity={0.7} onPress={() => setSearchQuery("")}>
                   <X size={17} color={colors.mutedForeground} />
                 </TouchableOpacity>
               ) : null}
@@ -187,7 +236,17 @@ export default function QuestionsScreen() {
               {categoryFilters.map((category) => {
                 const selected = selectedCategory === category;
                 return (
-                  <TouchableOpacity key={category} style={[styles.filterChip, { backgroundColor: selected ? colors.primary : colors.secondary }]} activeOpacity={0.75} onPress={() => setSelectedCategory(category)}>
+                  <TouchableOpacity
+                    key={category}
+                    testID={`questions-category-${normalizeTestIdValue(category)}`}
+                    accessibilityRole="radio"
+                    accessibilityLabel={`Filter questions by ${category}`}
+                    accessibilityState={{ checked: selected }}
+                    aria-checked={selected}
+                    style={[styles.filterChip, { backgroundColor: selected ? colors.primary : colors.secondary }]}
+                    activeOpacity={0.75}
+                    onPress={() => setSelectedCategory(category)}
+                  >
                     <Text style={[styles.filterText, { color: selected ? colors.primaryButtonText : colors.primary }]}>{category}</Text>
                   </TouchableOpacity>
                 );
@@ -204,7 +263,7 @@ export default function QuestionsScreen() {
           <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <HelpCircle size={32} color={colors.mutedForeground} />
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{usingLiveQuestions && questionsQuery.isLoading ? "Loading questions..." : usingLiveQuestions && questionsQuery.isError ? "Could not load questions" : "No questions found"}</Text>
-            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>{usingLiveQuestions && questionsQuery.isError ? "Check that the API is running, then try again." : "Try another filter or ask the first question."}</Text>
+            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>{usingLiveQuestions && questionsQuery.isError ? "Connection unavailable. Try again in a moment." : "Try another filter or ask the first question."}</Text>
           </View>
         }
       />
@@ -219,7 +278,7 @@ const styles = StyleSheet.create({
   headerCopy: { flex: 1, alignItems: "center" },
   headerTitle: { fontSize: 17, fontWeight: "900" as const },
   headerSubtitle: { fontSize: 11, fontWeight: "700" as const, marginTop: 1 },
-  headerButton: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  headerButton: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   listContent: { paddingBottom: 112 },
   heroCard: { margin: 16, borderRadius: 22, borderWidth: 1, padding: 15, flexDirection: "row", alignItems: "center", gap: 12 },
   heroIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
@@ -229,9 +288,10 @@ const styles = StyleSheet.create({
   cityPill: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 6 },
   cityText: { fontSize: 11, fontWeight: "900" as const },
   searchBar: { marginHorizontal: 16, marginBottom: 12, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 13, paddingVertical: 10, flexDirection: "row", alignItems: "center", gap: 8 },
-  searchInput: { flex: 1, fontSize: 14 },
+  searchInput: { flex: 1, fontSize: 14, minHeight: 40 },
+  searchClearButton: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   filterRow: { paddingHorizontal: 16, gap: 8, paddingBottom: 14 },
-  filterChip: { borderRadius: 999, paddingHorizontal: 13, paddingVertical: 8 },
+  filterChip: { minHeight: 40, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, justifyContent: "center" },
   filterText: { fontSize: 12, fontWeight: "900" as const },
   sectionHeader: { paddingHorizontal: 16, paddingBottom: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sectionTitle: { fontSize: 17, fontWeight: "900" as const },

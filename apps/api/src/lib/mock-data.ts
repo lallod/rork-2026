@@ -1,6 +1,15 @@
 import type { Answer, Event, FeedPost, Membership, Message, MessageRequest, NotificationItem, PostComment, Profile, Question, Report, SavedItem, Service, ServiceReview, UserPreference } from "@kurdlove/shared";
 
+export type DemoAuthUser = {
+  id: string;
+  email: string;
+  passwordHash: string;
+  displayName: string;
+  createdAt: string;
+};
+
 export type DemoStore = {
+  authUsers: DemoAuthUser[];
   profiles: Profile[];
   feedPosts: FeedPost[];
   postComments: PostComment[];
@@ -200,7 +209,7 @@ export const initialUserPreferences: UserPreference[] = [
     city: "Oslo, Norway",
     profileVisibility: "everyone",
     ageRange: "24-34",
-    distance: "50 km",
+    distance: "Worldwide",
     genderPreference: "Everyone",
     intent: "Any",
     notifications: {
@@ -287,7 +296,7 @@ export const initialServices: Service[] = [
     language: "norwegian",
     rating: 4.9,
     reviews: 47,
-    subcategories: ["Coaching", "Consulting", "Lessons"],
+    subcategories: ["Coaching", "Design", "Consulting", "Lessons"],
     priceIndication: "$45 - $120",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face",
@@ -299,6 +308,7 @@ export const initialServices: Service[] = [
     ],
     servicesOffered: [
       { name: "Document translation", price: "From $45", duration: "48h" },
+      { name: "Profile design review", price: "From $50", duration: "45 min" },
       { name: "Certified form review", price: "From $80", duration: "24h" }
     ],
     tags: ["#translation", "#online", "#oslo"],
@@ -308,7 +318,7 @@ export const initialServices: Service[] = [
   {
     id: "s2",
     ownerId: "u5",
-    name: "Amed Barber Studio",
+    name: "Azad Barber Lounge",
     category: "barber",
     description: "Premium Kurdish barber with classic and modern cuts near the city center.",
     city: "Stockholm",
@@ -345,7 +355,7 @@ export const initialServices: Service[] = [
     language: "norwegian",
     rating: 4.9,
     reviews: 86,
-    subcategories: ["Facial cleanse", "Skin glow", "Self-care packages"],
+    subcategories: ["Facial cleanse", "Skin glow", "Self-care", "Self-care packages", "Relaxation", "Skin care"],
     priceIndication: "$65 - $120",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face",
@@ -357,6 +367,7 @@ export const initialServices: Service[] = [
     ],
     servicesOffered: [
       { name: "Deep facial cleanse", price: "From $65", duration: "60 min" },
+      { name: "Relaxation skin care", price: "From $85", duration: "75 min" },
       { name: "Glow care package", price: "From $95", duration: "90 min" }
     ],
     tags: ["#facial", "#cleanse", "#wellness", "#oslo"],
@@ -374,7 +385,7 @@ export const initialServices: Service[] = [
     language: "english",
     rating: 4.8,
     reviews: 42,
-    subcategories: ["Styling", "Extensions", "Lash extensions", "Lash refill"],
+    subcategories: ["Haircut", "Coloring", "Styling", "Extensions", "Keratin", "Lash extensions", "Lash refill"],
     priceIndication: "$90 - $180",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=240&h=240&fit=crop&crop=face",
@@ -385,7 +396,10 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
+      { name: "Women's haircut", price: "From $70", duration: "60 min" },
+      { name: "Color refresh", price: "From $120", duration: "120 min" },
       { name: "Event hair styling", price: "From $90", duration: "75 min" },
+      { name: "Keratin smoothing", price: "From $160", duration: "150 min" },
       { name: "Lash extensions", price: "From $110", duration: "120 min" }
     ],
     tags: ["#hair", "#lashes", "#beauty"],
@@ -432,7 +446,7 @@ export const initialServices: Service[] = [
     language: "english",
     rating: 4.7,
     reviews: 33,
-    subcategories: ["Romantic cafes", "Activity dates", "Weekend ideas"],
+    subcategories: ["Romantic cafes", "Dinner spots", "Activity dates", "Weekend ideas"],
     priceIndication: "$25 - $60",
     listingPeriod: "week",
     profileImageUrl: "https://images.unsplash.com/photo-1520975954732-35dd22299614?w=240&h=240&fit=crop",
@@ -444,6 +458,7 @@ export const initialServices: Service[] = [
     ],
     servicesOffered: [
       { name: "Custom date plan", price: "From $25" },
+      { name: "Dinner spot shortlist", price: "From $30" },
       { name: "Weekend date guide", price: "From $45" }
     ],
     tags: ["#dateideas", "#oslo", "#romantic"],
@@ -933,6 +948,7 @@ export const initialReports: Report[] = [
 ];
 
 export const initialDemoStore: DemoStore = {
+  authUsers: [],
   profiles: initialProfiles,
   feedPosts: initialFeedPosts,
   postComments: initialPostComments,

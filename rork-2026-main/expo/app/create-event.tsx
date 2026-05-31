@@ -9,13 +9,14 @@ import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { createLiveEvent } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { showAppAlert } from "@/lib/ui/alerts";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
-import { prependLocalEvent } from "@/lib/events/localEvents";
+import { fetchLocalEvents, prependLocalEvent } from "@/lib/events/localEvents";
 import type { Event } from "@/mocks/events";
 import { isHttpUrl } from "@/lib/validation/urls";
 
@@ -89,7 +90,7 @@ function buildStartsAt(dateValue: string, timeValue: string) {
 
 export default function CreateEventScreen() {
   const { colors } = useTheme();
-  const { currentUser } = useAppData();
+  const { currentUser, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
@@ -111,6 +112,15 @@ export default function CreateEventScreen() {
   const previewCoverImageUrl = trimmedCoverImageUrl && isHttpUrl(trimmedCoverImageUrl) ? trimmedCoverImageUrl : SAMPLE_COVER;
   const footerContentColor = canPublish && !isSaving ? colors.primaryButtonText : colors.mutedForeground;
 
+  if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
+    return (
+      <>
+        <Stack.Screen options={{ headerShown: false }} />
+        <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />
+      </>
+    );
+  }
+
   const handleSave = async () => {
     if (!title.trim() || !description.trim() || !city.trim()) {
       showAppAlert("Missing details", "Add title, description and city before publishing.");
@@ -118,6 +128,10 @@ export default function CreateEventScreen() {
     }
     if (!startsAt) {
       showAppAlert("Invalid date or time", "Use a clear date and time, for example June 14, 2026 and 7:00 PM.");
+      return;
+    }
+    if (new Date(startsAt).getTime() <= Date.now()) {
+      showAppAlert("Event date must be in the future", "Choose a future date and time before publishing.");
       return;
     }
     const normalizedCoverImageUrl = coverImageUrl.trim();
@@ -148,12 +162,14 @@ export default function CreateEventScreen() {
           price: "Free",
           status: "published",
         };
-        const nextLocalEvents = await prependLocalEvent(localEvent);
-        queryClient.setQueryData<Event[]>(queryKeys.events.localDrafts, nextLocalEvents);
+        await prependLocalEvent(localEvent);
+        const visibleLocalEvents = await fetchLocalEvents();
+        queryClient.setQueryData<Event[]>(queryKeys.events.localDrafts, visibleLocalEvents);
+        queryClient.setQueryData(queryKeys.events.localDetail(localEvent.id), localEvent);
         queryClient.setQueryData(queryKeys.events.detail(localEvent.id), localEvent);
         router.replace({ pathname: "/event-detail", params: { eventId: localEvent.id } });
       } catch {
-        showAppAlert("Could not publish", "The preview event was not saved. Try again.");
+        showAppAlert("Could not publish", "The event was not saved. Try again.");
       } finally {
         setIsSaving(false);
       }
@@ -176,7 +192,7 @@ export default function CreateEventScreen() {
       queryClient.setQueryData(queryKeys.events.detail(event.id), event);
       router.replace({ pathname: "/event-detail", params: { eventId: event.id } });
     } catch {
-      showAppAlert("Could not publish", "The event was not saved. Check that the API is running and try again.");
+      showAppAlert("Could not publish", "The event was not saved. Check your connection and try again.");
     } finally {
       setIsSaving(false);
     }
@@ -186,7 +202,7 @@ export default function CreateEventScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={[styles.header, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
-        <TouchableOpacity accessibilityLabel="Back to events" style={[styles.headerButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/events")}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to events" style={[styles.headerButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/events")}>
           <ArrowLeft size={20} color={colors.foreground} />
         </TouchableOpacity>
         <View style={styles.headerTitleWrap}>
@@ -197,7 +213,7 @@ export default function CreateEventScreen() {
         <View style={styles.headerButtonPlaceholder} />
       </View>
 
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView style={styles.formFrame} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={[styles.previewCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Image source={{ uri: previewCoverImageUrl }} style={[styles.previewCover, { backgroundColor: colors.secondary }]} contentFit="cover" />
@@ -232,7 +248,7 @@ export default function CreateEventScreen() {
               {CATEGORIES.map((item) => {
                 const selected = item === category;
                 return (
-                  <TouchableOpacity key={item} testID={`create-event-category-${item.toLowerCase()}`} style={[styles.categoryChip, { backgroundColor: selected ? colors.primary : colors.secondary, borderColor: selected ? colors.primary : colors.cardBorder }]} activeOpacity={0.75} onPress={() => setCategory(item)}>
+                  <TouchableOpacity key={item} testID={`create-event-category-${item.toLowerCase()}`} accessibilityRole="radio" accessibilityLabel={`Choose ${item} event category`} accessibilityState={{ checked: selected }} aria-checked={selected} style={[styles.categoryChip, { backgroundColor: selected ? colors.primary : colors.secondary, borderColor: selected ? colors.primary : colors.cardBorder }]} activeOpacity={0.75} onPress={() => setCategory(item)}>
                     {selected ? <Check size={13} color={colors.primaryButtonText} /> : <Sparkles size={13} color={colors.primary} />}
                     <Text style={[styles.categoryText, { color: selected ? colors.primaryButtonText : colors.foreground }]}>{item}</Text>
                   </TouchableOpacity>
@@ -247,16 +263,17 @@ export default function CreateEventScreen() {
             <Field label="Time" value={time} onChangeText={setTime} placeholder="7:00 PM" icon="time" testID="create-event-time" />
             <Field label="Cover image URL" value={coverImageUrl} onChangeText={setCoverImageUrl} placeholder="https://..." icon="image" testID="create-event-cover" />
           </View>
+
+          <View style={[styles.submitCard, { backgroundColor: colors.background, borderTopColor: colors.border }]}>
+            <TouchableOpacity testID="create-event-submit" accessibilityRole="button" accessibilityLabel="Publish event" accessibilityState={{ disabled: isSaving || !canPublish }} aria-disabled={isSaving || !canPublish} style={[styles.footerButton, { backgroundColor: canPublish && !isSaving ? colors.primary : colors.border }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving || !canPublish}>
+              <Calendar size={17} color={footerContentColor} />
+              <Text style={[styles.footerButtonText, { color: footerContentColor }]}>{isSaving ? "Publishing..." : "Publish Event"}</Text>
+              <ChevronRight size={17} color={footerContentColor} />
+            </TouchableOpacity>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <View style={[styles.footer, { backgroundColor: colors.background, borderTopColor: colors.border }]}>
-        <TouchableOpacity testID="create-event-submit" accessibilityState={{ disabled: isSaving || !canPublish }} style={[styles.footerButton, { backgroundColor: canPublish && !isSaving ? colors.primary : colors.border }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving || !canPublish}>
-          <Calendar size={17} color={footerContentColor} />
-          <Text style={[styles.footerButtonText, { color: footerContentColor }]}>{isSaving ? "Publishing..." : "Publish Event"}</Text>
-          <ChevronRight size={17} color={footerContentColor} />
-        </TouchableOpacity>
-      </View>
       <AppBottomNav active="feed" />
     </View>
   );
@@ -272,6 +289,7 @@ function Field({ label, value, onChangeText, placeholder, multiline = false, ico
         {!multiline ? <Icon size={15} color={colors.primary} /> : null}
         <TextInput
           testID={testID}
+          accessibilityLabel={label}
           style={[styles.fieldInput, { color: colors.foreground }, multiline && styles.fieldInputMultiline, WEB_TEXT_INPUT_RESET]}
           value={value}
           onChangeText={onChangeText}
@@ -287,14 +305,14 @@ function Field({ label, value, onChangeText, placeholder, multiline = false, ico
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  flex: { flex: 1 },
+  formFrame: { flex: 1, marginBottom: 76 },
   header: { flexDirection: "row", alignItems: "center", paddingTop: Platform.OS === "web" ? 16 : 52, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
-  headerButton: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  headerButton: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   headerButtonPlaceholder: { width: 38 },
   headerTitleWrap: { flex: 1, alignItems: "center" },
   headerTitle: { fontSize: 16, fontWeight: "900" as const, marginTop: 5 },
   headerSubtitle: { fontSize: 11, fontWeight: "700" as const, marginTop: 2 },
-  content: { padding: 16, paddingBottom: 190 },
+  content: { padding: 16, paddingBottom: 24 },
   previewCard: { borderRadius: 22, borderWidth: 1, overflow: "hidden", marginBottom: 14 },
   previewCover: { width: "100%", height: 150 },
   previewBody: { flexDirection: "row", alignItems: "center", gap: 11, padding: 13 },
@@ -315,9 +333,9 @@ const styles = StyleSheet.create({
   fieldInput: { flex: 1, minHeight: 40, fontSize: 14, fontWeight: "600" as const },
   fieldInputMultiline: { minHeight: 82, lineHeight: 20 },
   categoryGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  categoryChip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, paddingHorizontal: 11, paddingVertical: 8 },
+  categoryChip: { minHeight: 40, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
   categoryText: { fontSize: 12, fontWeight: "800" as const },
-  footer: { position: "absolute", left: 0, right: 0, bottom: 0, borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 84 },
+  submitCard: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: 2, paddingTop: 12 },
   footerButton: { minHeight: 48, borderRadius: 24, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   footerButtonText: { fontSize: 14, fontWeight: "900" as const },
 });

@@ -32,7 +32,7 @@ export function SavedItemCard({ item, onOpen, onRemove }: SavedItemCardProps) {
   const { colors } = useTheme();
 
   return (
-    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={onOpen} gap={8}>
+    <CardSurface backgroundColor={colors.card} borderColor={colors.border} gap={8}>
       <View style={styles.headerRow}>
         <SignalTypeIcon kind={item.entityType} />
         <View style={styles.badgeRow}>

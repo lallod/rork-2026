@@ -30,6 +30,7 @@ export const PersonCard = memo(function PersonCard({
   statusBadges = []
 }: PersonCardProps) {
   const { colors } = useTheme();
+  const hasInlineActions = Boolean(onPress || onFollow || onConnect || onSave);
 
   function getBadgeColors(tone?: StatusBadgeTone) {
     if (tone === "success") {
@@ -42,7 +43,7 @@ export const PersonCard = memo(function PersonCard({
   }
 
   return (
-    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={onPress} direction="row" gap={14}>
+    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={hasInlineActions ? undefined : onPress} direction="row" gap={14}>
       <Image source={{ uri: person.profile.avatar }} style={styles.avatar} />
       <View style={styles.copy}>
         <Text style={[styles.name, { color: colors.text }]}>{person.profile.name}</Text>
@@ -64,6 +65,21 @@ export const PersonCard = memo(function PersonCard({
           {person.distanceLabel} - {person.profile.languages.join(", ")}
         </Text>
         <View style={styles.actionRow}>
+          {onPress ? (
+            <ActionPillButton
+              label="Profile"
+              backgroundColor={colors.background}
+              textColor={colors.text}
+              borderColor={colors.border}
+              minHeight={38}
+              fontSize={13}
+              fullWidth={false}
+              onPress={(event) => {
+                event.stopPropagation();
+                onPress();
+              }}
+            />
+          ) : null}
           <ActionPillButton
             label={isConnected ? "Connected" : "Connect"}
             backgroundColor={colors.accent}
@@ -144,6 +160,7 @@ const styles = StyleSheet.create({
   },
   actionRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 10,
     marginTop: 4
   }

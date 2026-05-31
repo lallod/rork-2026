@@ -1,14 +1,41 @@
 import { useEffect, useState } from "react";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { appQueryClient } from "@/services/query-client";
 import { useAppStore } from "@/store/app-store";
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+function firstParam(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function formatFallbackLabel(entityId: string) {
+  return `profile ${entityId}`;
+}
+
 export function useBlockFlow() {
-  const moderationTarget = useAppStore((state) => state.moderationTarget);
+  const params = useLocalSearchParams<{
+    entityType?: string;
+    entityId?: string;
+    targetType?: string;
+    targetId?: string;
+    userId?: string;
+    label?: string;
+    name?: string;
+  }>();
+  const storedModerationTarget = useAppStore((state) => state.moderationTarget);
   const blockUser = useAppStore((state) => state.blockUser);
   const setModerationTarget = useAppStore((state) => state.setModerationTarget);
+  const entityType = firstParam(params.entityType) ?? firstParam(params.targetType) ?? "profile";
+  const entityId = firstParam(params.entityId) ?? firstParam(params.targetId) ?? firstParam(params.userId);
+  const routeLabel = firstParam(params.label) ?? firstParam(params.name);
+  const moderationTarget = storedModerationTarget ?? (entityId
+    ? {
+        entityType,
+        entityId,
+        label: routeLabel ?? formatFallbackLabel(entityId)
+      }
+    : null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [didSucceed, setDidSucceed] = useState(false);
   const activeTargetKey = moderationTarget ? `${moderationTarget.entityType}:${moderationTarget.entityId}` : "";

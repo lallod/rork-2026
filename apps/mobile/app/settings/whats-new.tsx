@@ -11,7 +11,7 @@ const releaseHighlights = [
     body: "Home, Ask, People, Events, and Services now work together as one coherent Kurdish community experience instead of feeling like isolated screens."
   },
   {
-    title: "Real beta tooling inside the app",
+    title: "Real product tooling inside the app",
     body: "KurdLove now includes QA signoff, feedback capture, feedback review, guided presets, snapshot sharing, and launch-ready status checks directly in mobile."
   },
   {
@@ -20,7 +20,7 @@ const releaseHighlights = [
   },
   {
     title: "A more complete settings experience",
-    body: "Language, appearance, location, purpose, support, account, about, guidelines, and beta readiness now make Settings feel much closer to a real product."
+    body: "Language, appearance, location, purpose, support, account, about, guidelines, and readiness tools now make Settings feel much closer to a real product."
   }
 ] as const;
 
@@ -43,10 +43,11 @@ export default function WhatsNewScreen() {
   return (
     <Screen
       title="What's New"
-      subtitle={`A quick look at what has been added to ${APP_NAME} in this beta build.`}
+      subtitle={`A quick look at what has been added to ${APP_NAME}.`}
       right={
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Share what's new"
           onPress={() => {
             void handleShareWhatsNew();
           }}

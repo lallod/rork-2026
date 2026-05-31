@@ -23,7 +23,7 @@ const faqItems = [
     answer: "Presenter mode hides the more technical testing tools and keeps the app cleaner when showing it to partners, investors, or stakeholders."
   },
   {
-    question: "How do I leave beta feedback?",
+    question: "How do I leave feedback?",
     answer: "Open Support or Settings and use the feedback flow. Notes can be reviewed, filtered, shared, and marked as reviewed later."
   }
 ] as const;
@@ -47,10 +47,11 @@ export default function FaqScreen() {
   return (
     <Screen
       title="FAQ"
-      subtitle="Quick answers to the most common questions about using KurdLove in this beta build."
+      subtitle="Quick answers to the most common questions about using KurdLove."
       right={
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Share FAQ"
           onPress={() => {
             void handleShareFaq();
           }}

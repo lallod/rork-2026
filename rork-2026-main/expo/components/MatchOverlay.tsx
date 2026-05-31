@@ -77,7 +77,7 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
       <Animated.View style={[styles.overlay, compactWeb && styles.overlayCompact, { opacity: fadeAnim }]}>
         <LinearGradient colors={[overlayBg, overlayMid, overlayBg]} style={styles.gradient} />
 
-        <TouchableOpacity testID="match-overlay-close" style={[styles.closeBtn, compactWeb && styles.closeBtnCompact, { backgroundColor: closeBtnBg }]} onPress={onClose} activeOpacity={0.7}>
+        <TouchableOpacity testID="match-overlay-close" accessibilityRole="button" accessibilityLabel="Close match dialog" style={[styles.closeBtn, compactWeb && styles.closeBtnCompact, { backgroundColor: closeBtnBg }]} onPress={onClose} activeOpacity={0.7}>
           <X size={22} color="#FFFFFF" />
         </TouchableOpacity>
 
@@ -107,12 +107,12 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
             <Text style={[styles.matchTitle, compactWeb && styles.matchTitleCompact]}>It{"'s"} a Match!</Text>
             <Text style={[styles.matchSubtitle, compactWeb && styles.matchSubtitleCompact, { color: subtitleColor }]}>You and {matchedUser.name.split(" ")[0]} liked each other</Text>
 
-            <TouchableOpacity testID="match-overlay-message" style={[styles.messageBtn, compactWeb && styles.messageBtnCompact, { backgroundColor: colors.primary }]} onPress={onMessage} activeOpacity={0.7}>
+            <TouchableOpacity testID="match-overlay-message" accessibilityRole="button" accessibilityLabel="Send a message" style={[styles.messageBtn, compactWeb && styles.messageBtnCompact, { backgroundColor: colors.primary }]} onPress={onMessage} activeOpacity={0.7}>
               <MessageCircle size={18} color={colors.primaryButtonText} />
               <Text style={[styles.messageBtnText, { color: colors.primaryButtonText }]}>Send a Message</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity testID="match-overlay-keep-swiping" style={[styles.keepBtn, compactWeb && styles.keepBtnCompact]} onPress={onClose} activeOpacity={0.7}>
+            <TouchableOpacity testID="match-overlay-keep-swiping" accessibilityRole="button" accessibilityLabel="Keep swiping" style={[styles.keepBtn, compactWeb && styles.keepBtnCompact]} onPress={onClose} activeOpacity={0.7}>
               <Text style={[styles.keepBtnText, { color: keepTextColor }]}>Keep Swiping</Text>
             </TouchableOpacity>
           </View>

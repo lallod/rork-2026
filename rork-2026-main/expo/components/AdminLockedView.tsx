@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { CircleAlert, ShieldCheck } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
+import { ADMIN_PREVIEW_UNLOCK_ENABLED } from "@/constants/access-control";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import AppBottomNav from "@/components/AppBottomNav";
 
@@ -14,12 +15,11 @@ interface AdminLockedViewProps {
 
 export default function AdminLockedView({ title = "Admin access required", subtitle = "Ask a super admin to unlock these tools.", loading = false }: AdminLockedViewProps) {
   const { colors } = useTheme();
-  const { setDataSourceMode, setRole } = useAppAccess();
-  const canEnablePreview = process.env.NODE_ENV !== "production";
+  const { dataSourceMode, setRole } = useAppAccess();
+  const canEnablePreview = ADMIN_PREVIEW_UNLOCK_ENABLED && dataSourceMode !== "live";
 
   const enablePreview = () => {
     setRole("super_admin");
-    setDataSourceMode("demo");
   };
 
   return (
@@ -32,13 +32,13 @@ export default function AdminLockedView({ title = "Admin access required", subti
         <Text style={[styles.title, { color: colors.foreground }]}>{title}</Text>
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{subtitle}</Text>
         {canEnablePreview && !loading ? (
-          <TouchableOpacity testID="admin-preview-unlock" style={[styles.previewButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={enablePreview}>
+          <TouchableOpacity testID="admin-preview-unlock" accessibilityRole="button" accessibilityLabel="Unlock admin tools" style={[styles.previewButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={enablePreview}>
             <ShieldCheck size={16} color={colors.primaryButtonText} />
-            <Text style={[styles.previewButtonText, { color: colors.primaryButtonText }]}>Enable admin preview</Text>
+            <Text style={[styles.previewButtonText, { color: colors.primaryButtonText }]}>Unlock admin tools</Text>
           </TouchableOpacity>
         ) : null}
         {canEnablePreview && !loading ? (
-          <Text style={[styles.previewNote, { color: colors.mutedForeground }]}>Preview uses demo data only. Production access still comes from backend admin roles.</Text>
+          <Text style={[styles.previewNote, { color: colors.mutedForeground }]}>Admin access is restricted and must be assigned by a super admin.</Text>
         ) : null}
       </View>
       <AppBottomNav active="profile" />

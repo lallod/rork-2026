@@ -33,6 +33,7 @@ export default function DemoSnapshotScreen() {
           {!appState.presenterMode ? (
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel="Share snapshot"
               onPress={() => {
                 void handleShareSnapshot();
               }}
@@ -50,6 +51,7 @@ export default function DemoSnapshotScreen() {
           ) : null}
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel="Refresh snapshot"
             onPress={refreshSnapshot}
             style={({ pressed }) => [
               styles.refreshButton,

@@ -1,12 +1,42 @@
-import { Alert } from "react-native";
 import { useRouter } from "expo-router";
 import { resumeDemoScenarioSession } from "@/lib/demo-session";
 import { refreshDemoQueries, resetDemoEnvironment } from "@/lib/demo-tools";
+import { confirmAppAction } from "@/lib/ui-alerts";
 import { applyDemoPreset } from "@/services/mock-api";
 import { useAppStore } from "@/store/app-store";
 
 type DemoFlow = "community" | "events" | "services";
 type DemoPreset = "fresh-user" | "busy-community" | "events-heavy" | "services-heavy";
+
+function getInternalDemoRoute(route: string) {
+  if (route === "/" || route === "/(tabs)") {
+    return "/(tabs)";
+  }
+
+  if (route.startsWith("/(tabs)/")) {
+    return route;
+  }
+
+  if (["/ask", "/services", "/events", "/people", "/profile"].includes(route)) {
+    return `/(tabs)${route}`;
+  }
+
+  return route;
+}
+
+function replaceDemoRoute(router: ReturnType<typeof useRouter>, route: string) {
+  const internalRoute = getInternalDemoRoute(route);
+
+  if (internalRoute === "/(tabs)") {
+    router.replace("/(tabs)");
+    return;
+  }
+
+  router.replace("/(tabs)");
+  setTimeout(() => {
+    router.replace(internalRoute as never);
+  }, 120);
+}
 
 export function useDemoLauncherControls(refreshLauncherApiStatus: () => Promise<void>) {
   const router = useRouter();
@@ -18,7 +48,7 @@ export function useDemoLauncherControls(refreshLauncherApiStatus: () => Promise<
     const scenario =
       flow === "events" ? "events-heavy" : flow === "services" ? "services-heavy" : "busy-community";
     const route = await resumeDemoScenarioSession(scenario, presenter);
-    router.replace(route);
+    replaceDemoRoute(router, route);
   }
 
   async function applyQuickPreset(preset: DemoPreset) {
@@ -33,7 +63,7 @@ export function useDemoLauncherControls(refreshLauncherApiStatus: () => Promise<
   function openPresetDestination(preset: DemoPreset) {
     void (async () => {
       const route = await resumeDemoScenarioSession(preset, false);
-      router.replace(route);
+      replaceDemoRoute(router, route);
     })();
   }
 
@@ -49,32 +79,23 @@ export function useDemoLauncherControls(refreshLauncherApiStatus: () => Promise<
     void (async () => {
       const nextScenario = scenario === "custom" ? "busy-community" : scenario;
       const route = await resumeDemoScenarioSession(nextScenario, presenterMode);
-      router.replace((lastRoute ?? route) as never);
+      replaceDemoRoute(router, lastRoute ?? route);
     })();
   }
 
   function handleResetTools() {
-    Alert.alert(
-      "Reset demo tools?",
-      "This clears the local demo session, presenter mode, last demo summary, and refreshes preview data on the launcher.",
-      [
-        {
-          text: "Cancel",
-          style: "cancel"
-        },
-        {
-          text: "Reset",
-          style: "destructive",
-          onPress: () => {
-            void (async () => {
-              await resetDemoEnvironment(false);
-              setLastDemoSummary(null);
-              await refreshLauncherApiStatus();
-              router.replace("/");
-            })();
-          }
-        }
-      ]
+    confirmAppAction(
+      "Reset session tools?",
+      "This clears the local guided session, presenter mode, last session summary, and refreshes launcher status data.",
+      "Reset",
+      () => {
+        void (async () => {
+          await resetDemoEnvironment(false);
+          setLastDemoSummary(null);
+          await refreshLauncherApiStatus();
+          router.replace("/");
+        })();
+      }
     );
   }
 

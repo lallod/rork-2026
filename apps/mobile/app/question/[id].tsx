@@ -25,13 +25,14 @@ export default function QuestionDetailScreen() {
     otherAnswers,
     question,
     questionBadges,
+    questionQuery,
     reportQuestion,
     setAnswerBody,
     submitAnswer,
     toggleSaveQuestion
   } = useQuestionDetail();
 
-  if (!question && answersQuery.isLoading) {
+  if (!question && (questionQuery.isLoading || answersQuery.isLoading)) {
     return (
       <Screen title="Thread" subtitle="Forum detail">
         <View style={styles.content}>
@@ -50,7 +51,7 @@ export default function QuestionDetailScreen() {
             description="This thread may have been removed or is no longer available."
             actionLabel="Go to Forum"
             onAction={() => {
-              router.replace("/(tabs)/ask");
+              router.replace("/ask");
             }}
           />
         </View>

@@ -37,7 +37,42 @@ function isLocalPostComment(value: unknown): value is LocalPostComment {
     && typeof comment.createdAt === "string";
 }
 
-async function readStoredComments() {
+function isMentionOnlyComment(text: string) {
+  const wordsAfterAt = text.trim().match(/^@([\p{L}\p{M}'-]+(?:\s+[\p{L}\p{M}'-]+){0,2})$/u)?.[1];
+  return Boolean(wordsAfterAt);
+}
+
+function isVisibleLocalComment(comment: LocalPostComment) {
+  return !isLocalQaArtifactText(comment.id, comment.text) && !isMentionOnlyComment(comment.text);
+}
+
+function normalizeDedupeText(value: string) {
+  return value.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function getLocalCommentDedupeKey(comment: LocalPostComment) {
+  return [
+    comment.postId,
+    comment.userId,
+    normalizeDedupeText(comment.text),
+  ].join("|");
+}
+
+function dedupeLocalComments(comments: LocalPostComment[]) {
+  const seenIds = new Set<string>();
+  const seenContentKeys = new Set<string>();
+  return comments.filter((comment) => {
+    const contentKey = getLocalCommentDedupeKey(comment);
+    if (seenIds.has(comment.id) || seenContentKeys.has(contentKey)) {
+      return false;
+    }
+    seenIds.add(comment.id);
+    seenContentKeys.add(contentKey);
+    return true;
+  });
+}
+
+async function readStoredCommentsRaw() {
   const rawValue = await AsyncStorage.getItem(LOCAL_POST_COMMENTS_STORAGE_KEY);
   if (!rawValue) {
     return [];
@@ -46,7 +81,7 @@ async function readStoredComments() {
   try {
     const parsed = JSON.parse(rawValue) as unknown;
     if (Array.isArray(parsed)) {
-      return parsed.filter(isLocalPostComment).filter((comment) => !isLocalQaArtifactText(comment.id, comment.text));
+      return dedupeLocalComments(parsed.filter(isLocalPostComment));
     }
   } catch {
     return [];
@@ -55,21 +90,29 @@ async function readStoredComments() {
   return [];
 }
 
+async function readVisibleStoredComments() {
+  const comments = await readStoredCommentsRaw();
+  return comments.filter(isVisibleLocalComment);
+}
+
 async function saveStoredComments(comments: LocalPostComment[]) {
-  await AsyncStorage.setItem(LOCAL_POST_COMMENTS_STORAGE_KEY, JSON.stringify(comments));
+  await AsyncStorage.setItem(LOCAL_POST_COMMENTS_STORAGE_KEY, JSON.stringify(dedupeLocalComments(comments)));
 }
 
 export async function fetchLocalPostComments(postId: string): Promise<LocalPostComment[]> {
-  const comments = await readStoredComments();
+  const comments = await readVisibleStoredComments();
   return comments.filter((comment) => comment.postId === postId);
 }
 
 export async function prependLocalPostComment(comment: LocalPostComment) {
-  const comments = await readStoredComments();
-  const nextComments = [
-    comment,
-    ...comments.filter((item) => item.id !== comment.id),
-  ];
+  const comments = (await readStoredCommentsRaw()).filter(isVisibleLocalComment);
+  const commentDedupeKey = getLocalCommentDedupeKey(comment);
+  const nextComments = !isVisibleLocalComment(comment)
+    ? comments
+    : [
+      comment,
+      ...comments.filter((item) => item.id !== comment.id && getLocalCommentDedupeKey(item) !== commentDedupeKey),
+    ];
   await saveStoredComments(nextComments);
-  return nextComments.filter((item) => item.postId === comment.postId);
+  return nextComments.filter((item) => item.postId === comment.postId && isVisibleLocalComment(item));
 }

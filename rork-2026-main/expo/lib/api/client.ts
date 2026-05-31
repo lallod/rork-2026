@@ -4,6 +4,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 const API_TIMEOUT_MS = 12_000;
 const AUTH_TOKEN_STORAGE_KEY = "kurdlove.authToken";
 
+type ApiQueryValue = string | number | boolean | null | undefined;
+
 let inMemoryAuthToken: string | null = null;
 let inMemoryAccessRole: string | null = null;
 
@@ -39,7 +41,30 @@ export function getApiBaseUrl(): string | null {
     return null;
   }
 
-  return baseUrl.replace(/\/$/, "");
+  return baseUrl.replace(/\/$/, "").replace(/\/api$/, "");
+}
+
+export function withApiQuery(endpoint: string, params: object) {
+  const queryParams = new URLSearchParams();
+  (Object.entries(params) as [string, ApiQueryValue][]).forEach(([key, value]) => {
+    if (value === null || value === undefined) {
+      return;
+    }
+
+    const normalizedValue = String(value).trim();
+    if (!normalizedValue) {
+      return;
+    }
+
+    queryParams.set(key, normalizedValue);
+  });
+
+  const query = queryParams.toString();
+  if (!query) {
+    return endpoint;
+  }
+
+  return `${endpoint}${endpoint.includes("?") ? "&" : "?"}${query}`;
 }
 
 interface ApiRequestOptions extends RequestInit {

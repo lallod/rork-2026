@@ -23,7 +23,6 @@ export function ProfileActivityCard({ badgeLabel, title, body, actionLabel = "Op
       style={styles.card}
       padding={18}
       gap={8}
-      onPress={onPress}
     >
       <View style={styles.headerRow}>
         <SignalTypeIcon kind={badgeLabel} />

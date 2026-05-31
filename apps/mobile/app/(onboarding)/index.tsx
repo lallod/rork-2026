@@ -96,16 +96,16 @@ export default function OnboardingScreen() {
         <GlassPanel glow="match">
           <View style={styles.headerCopy}>
             <Text style={[styles.eyebrow, { color: palette.ice }]}>{current.eyebrow}</Text>
-            <Text style={[styles.title, { color: colors.text, fontSize: typography.display.lg }]}>{current.title}</Text>
-            <Text style={[styles.description, { color: colors.muted }]}>{current.description}</Text>
+            <Text style={[styles.title, { color: palette.white, fontSize: typography.display.lg }]}>{current.title}</Text>
+            <Text style={[styles.description, { color: palette.mist }]}>{current.description}</Text>
           </View>
           <AIInsightChip label={`Step ${stepLabel}`} tone="mint" />
         </GlassPanel>
 
         {step > 0 ? (
           <GlassPanel glow="default">
-            <Text style={[styles.whyTitle, { color: colors.text }]}>Why this matters</Text>
-            <Text style={[styles.whyBody, { color: colors.muted }]}>
+            <Text style={[styles.whyTitle, { color: palette.white }]}>Why this matters</Text>
+            <Text style={[styles.whyBody, { color: palette.mist }]}>
               {step === 1
                 ? "Language changes the way people, threads, and local discovery feel from the start."
                 : step === 2
@@ -120,8 +120,8 @@ export default function OnboardingScreen() {
         <View style={styles.panel}>
           {step === 0 ? (
             <GlassPanel glow="default">
-              <Text style={[styles.welcomeTitle, { color: colors.text }]}>Built for Kurdish community life</Text>
-              <Text style={[styles.welcomeBody, { color: colors.muted }]}>
+              <Text style={[styles.welcomeTitle, { color: palette.white }]}>Built for Kurdish community life</Text>
+              <Text style={[styles.welcomeBody, { color: palette.mist }]}>
                 Social enough to feel addictive, useful enough to help every day, and local enough to matter in your city.
               </Text>
             </GlassPanel>
@@ -135,7 +135,7 @@ export default function OnboardingScreen() {
                   <SelectionOptionCard
                     key={item.code}
                     title={item.label}
-                    description={item.code === "norwegian" ? "Strong for Oslo and Norway" : "Available in beta"}
+                    description={item.code === "norwegian" ? "Strong for Oslo and Norway" : "Available in KurdLove"}
                     selected={selected}
                     onPress={() => setLanguage(item.code)}
                     selectedBackgroundColor={palette.coral}

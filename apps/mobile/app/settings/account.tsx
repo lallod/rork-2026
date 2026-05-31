@@ -1,8 +1,9 @@
-import { Alert, ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, StyleSheet, Text } from "react-native";
 import { router } from "expo-router";
 import { ActionPillButton } from "@/components/common/ActionPillButton";
 import { DetailSectionCard } from "@/components/common/DetailSectionCard";
 import { Screen } from "@/components/common/Screen";
+import { confirmAppAction } from "@/lib/ui-alerts";
 import { appQueryClient } from "@/services/query-client";
 import { useTheme } from "@/hooks/use-theme";
 import { useAppStore } from "@/store/app-store";
@@ -28,34 +29,30 @@ export default function AccountSettingsScreen() {
   }
 
   function confirmRestartOnboarding() {
-    Alert.alert("Restart onboarding?", "This sends you back through the setup flow without deleting your account.", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Restart",
-        style: "destructive",
-        onPress: () => {
-          resetSessionUi();
-          restartOnboarding();
-              router.replace("/(onboarding)");
-        }
+    confirmAppAction(
+      "Restart onboarding?",
+      "This sends you back through the setup flow without deleting your account.",
+      "Restart",
+      () => {
+        resetSessionUi();
+        restartOnboarding();
+        router.replace("/(onboarding)");
       }
-    ]);
+    );
   }
 
   function confirmSignOut() {
-    Alert.alert("Sign out?", "You will return to the KurdLove launcher and can sign in again anytime.", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Sign out",
-        style: "destructive",
-        onPress: () => {
-          resetSessionUi();
-          void signOut().finally(() => {
-            router.replace("/(auth)");
-          });
-        }
+    confirmAppAction(
+      "Sign out?",
+      "You will return to the KurdLove launcher and can sign in again anytime.",
+      "Sign out",
+      () => {
+        resetSessionUi();
+        void signOut().finally(() => {
+          router.replace("/(auth)");
+        });
       }
-    ]);
+    );
   }
 
   return (

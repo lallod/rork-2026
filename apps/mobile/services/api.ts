@@ -69,10 +69,23 @@ function normalizeKind(value: unknown): UserKind {
   return "member";
 }
 
-function normalizeUserProfile(profile: unknown, fallback: UserProfile = currentUser): UserProfile {
+function getLocationParts(value: unknown) {
+  if (typeof value !== "string") {
+    return { city: undefined, country: undefined };
+  }
+
+  const [city, ...countryParts] = value.split(",").map((part) => part.trim()).filter(Boolean);
+  return {
+    city,
+    country: countryParts.join(", ") || undefined
+  };
+}
+
+export function normalizeUserProfile(profile: unknown, fallback: UserProfile = currentUser): UserProfile {
   const source = (profile && typeof profile === "object" ? profile : {}) as Record<string, unknown>;
-  const city = String(source.city ?? fallback.city);
-  const country = String(source.country ?? fallback.country);
+  const location = getLocationParts(source.location);
+  const city = String(source.city ?? location.city ?? fallback.city);
+  const country = String(source.country ?? location.country ?? fallback.country);
   const name = String(source.name ?? source.displayName ?? fallback.name);
 
   return {
@@ -167,7 +180,7 @@ function normalizeService(service: unknown): ServiceItem {
 
 function normalizeEvent(event: unknown): EventItem {
   const source = (event && typeof event === "object" ? event : {}) as Record<string, unknown>;
-  const dateLabel = String(source.dateLabel ?? formatEventDateLabel(source.startsAt));
+  const dateLabel = String(source.dateLabel ?? source.date ?? formatEventDateLabel(source.startsAt));
   return {
     id: String(source.id ?? `event-${Date.now()}`),
     title: String(source.title ?? "Event"),
@@ -176,7 +189,7 @@ function normalizeEvent(event: unknown): EventItem {
     country: String(source.country ?? currentUser.country),
     dateLabel,
     attendees: Number(source.attendees ?? 0),
-    coverImage: String(source.coverImage ?? source.coverImageUrl ?? ""),
+    coverImage: String(source.coverImage ?? source.coverImageUrl ?? source.cover ?? ""),
     category: String(source.category ?? "Community"),
     ...getEventDateParts(dateLabel)
   };
@@ -338,7 +351,7 @@ export async function fetchEventsFromApi(city: string): Promise<EventItem[]> {
 
 export async function fetchEventFromApi(eventId: string) {
   const response = await request<any>(`/api/events/${encodeURIComponent(eventId)}`);
-  return response?.event ?? response;
+  return normalizeEvent(response?.event ?? response);
 }
 
 export async function fetchPeopleFromApi(city: string, language: string): Promise<PersonCard[]> {
@@ -360,6 +373,26 @@ export async function fetchFeedFromApi(city: string, country: string): Promise<F
 
 export async function fetchProfileFromApi(profileId: string) {
   return request<any>(`/api/profiles/${encodeURIComponent(normalizeProfileApiId(profileId))}`);
+}
+
+export async function fetchCurrentUserFromApi(): Promise<UserProfile> {
+  const payload = await request<{ user: unknown }>("/api/current-user");
+  return normalizeUserProfile(payload.user);
+}
+
+export async function updateCurrentUserProfileInApi(updates: {
+  name?: string;
+  bio?: string;
+  avatar?: string;
+  location?: string;
+  interests?: string[];
+}): Promise<UserProfile> {
+  const payload = await request<{ user: unknown }>("/api/current-user", {
+    method: "PATCH",
+    body: JSON.stringify(updates)
+  });
+
+  return normalizeUserProfile(payload.user);
 }
 
 export async function fetchNotificationsFromApi(userId: string) {
@@ -407,7 +440,7 @@ export async function createQuestionInApi(payload: {
 export async function createFeedPostInApi(payload: {
   userId: string;
   caption: string;
-  mediaUrl?: string | null;
+  mediaUrl?: string;
   type: "image" | "status";
   city: string;
   country: string;

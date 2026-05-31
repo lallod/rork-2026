@@ -25,6 +25,7 @@ export const QuestionCard = memo(function QuestionCard({
   onOpen
 }: QuestionCardProps) {
   const { colors } = useTheme();
+  const hasInlineActions = Boolean(onSave || onOpen);
 
   function getBadgeColors(tone?: StatusBadgeTone) {
     if (tone === "success") {
@@ -37,7 +38,7 @@ export const QuestionCard = memo(function QuestionCard({
   }
 
   return (
-    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={onPress} gap={10}>
+    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={hasInlineActions ? undefined : onPress} gap={10}>
       <View style={styles.badgeRow}>
         <BadgeLabel label={question.category.label} textColor={colors.accent} />
         {statusBadges.map((badge) => (
@@ -106,6 +107,7 @@ const styles = StyleSheet.create({
   },
   actionRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 10
   }
 });

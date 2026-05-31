@@ -22,6 +22,7 @@ export const ServiceCard = memo(function ServiceCard({
   statusBadges = []
 }: ServiceCardProps) {
   const { colors } = useTheme();
+  const hasInlineActions = Boolean(onPress || onSave);
 
   function getBadgeColors(tone?: StatusBadgeTone) {
     if (tone === "success") {
@@ -34,7 +35,7 @@ export const ServiceCard = memo(function ServiceCard({
   }
 
   return (
-    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={onPress} gap={10}>
+    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={hasInlineActions ? undefined : onPress} gap={10}>
       <View style={styles.header}>
         <Text style={[styles.name, { color: colors.text }]}>{service.name}</Text>
         {service.verified ? <BadgeLabel label="Verified" textColor={colors.accent} /> : null}
@@ -55,21 +56,37 @@ export const ServiceCard = memo(function ServiceCard({
       <Text style={[styles.meta, { color: colors.muted }]}>
         {service.rating.toFixed(1)} rating from {service.reviews} reviews
       </Text>
-      {onSave ? (
+      {onPress || onSave ? (
         <View style={styles.actionRow}>
-          <ActionPillButton
-            label={isSaved ? "Saved" : "Save"}
-            backgroundColor={colors.background}
-            textColor={isSaved ? colors.accent : colors.text}
-            borderColor={colors.border}
-            minHeight={38}
-            fontSize={13}
-            fullWidth={false}
-            onPress={(pressEvent) => {
-              pressEvent.stopPropagation();
-              onSave();
-            }}
-          />
+          {onPress ? (
+            <ActionPillButton
+              label="Open"
+              backgroundColor={colors.accent}
+              textColor="#FFFFFF"
+              minHeight={38}
+              fontSize={13}
+              fullWidth={false}
+              onPress={(pressEvent) => {
+                pressEvent.stopPropagation();
+                onPress();
+              }}
+            />
+          ) : null}
+          {onSave ? (
+            <ActionPillButton
+              label={isSaved ? "Saved" : "Save"}
+              backgroundColor={colors.background}
+              textColor={isSaved ? colors.accent : colors.text}
+              borderColor={colors.border}
+              minHeight={38}
+              fontSize={13}
+              fullWidth={false}
+              onPress={(pressEvent) => {
+                pressEvent.stopPropagation();
+                onSave();
+              }}
+            />
+          ) : null}
         </View>
       ) : null}
     </CardSurface>
@@ -103,6 +120,7 @@ const styles = StyleSheet.create({
   },
   actionRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 10,
     marginTop: 2
   }

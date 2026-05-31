@@ -6,6 +6,32 @@ const LOCAL_SERVICE_PROVIDERS_STORAGE_KEY = "kurdlove_local_service_providers";
 const SERVICE_CATEGORY_IDS = new Set<ServiceCategoryId>(serviceCategories.map((category) => category.id));
 const PROVIDER_AUDIENCES = new Set<ProviderAudience>(["all", "men", "women"]);
 
+function normalizeDedupeText(value: string) {
+  return value.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function getLocalServiceProviderDedupeKey(provider: ServiceProvider) {
+  return [
+    provider.ownerId ?? "",
+    normalizeDedupeText(provider.businessName),
+    normalizeDedupeText(provider.location),
+    provider.category,
+    normalizeDedupeText(provider.bio),
+  ].join("|");
+}
+
+function dedupeLocalServiceProviders(providers: ServiceProvider[]) {
+  const seenKeys = new Set<string>();
+  return providers.filter((provider) => {
+    const key = getLocalServiceProviderDedupeKey(provider);
+    if (seenKeys.has(key)) {
+      return false;
+    }
+    seenKeys.add(key);
+    return true;
+  });
+}
+
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
@@ -66,7 +92,7 @@ function isLocalServiceProvider(value: unknown): value is ServiceProvider {
     && (typeof provider.reviewHighlights === "undefined" || (Array.isArray(provider.reviewHighlights) && provider.reviewHighlights.every(isReviewHighlight)));
 }
 
-export async function fetchLocalServiceProviders(): Promise<ServiceProvider[]> {
+async function readLocalServiceProviders(): Promise<ServiceProvider[]> {
   const rawValue = await AsyncStorage.getItem(LOCAL_SERVICE_PROVIDERS_STORAGE_KEY);
   if (!rawValue) {
     return [];
@@ -75,7 +101,7 @@ export async function fetchLocalServiceProviders(): Promise<ServiceProvider[]> {
   try {
     const parsed = JSON.parse(rawValue) as unknown;
     if (Array.isArray(parsed) && parsed.every(isLocalServiceProvider)) {
-      return parsed.filter((provider) => !isLocalQaArtifactText(provider.id, provider.businessName, provider.bio));
+      return parsed;
     }
   } catch {
     return [];
@@ -84,15 +110,34 @@ export async function fetchLocalServiceProviders(): Promise<ServiceProvider[]> {
   return [];
 }
 
+export async function fetchLocalServiceProviders(): Promise<ServiceProvider[]> {
+  const providers = await readLocalServiceProviders();
+  return dedupeLocalServiceProviders(providers.filter((provider) => !isLocalQaArtifactText(provider.id, provider.businessName, provider.bio)));
+}
+
+export async function fetchLocalServiceProvidersForWrite(): Promise<ServiceProvider[]> {
+  return readLocalServiceProviders();
+}
+
+export async function fetchLocalServiceProvider(providerId: string): Promise<ServiceProvider | undefined> {
+  const providers = await readLocalServiceProviders();
+  return providers.find((provider) => provider.id === providerId);
+}
+
 export async function saveLocalServiceProviders(providers: ServiceProvider[]) {
   await AsyncStorage.setItem(LOCAL_SERVICE_PROVIDERS_STORAGE_KEY, JSON.stringify(providers));
 }
 
 export async function prependLocalServiceProvider(provider: ServiceProvider) {
-  const currentProviders = await fetchLocalServiceProviders();
+  const providerDedupeKey = getLocalServiceProviderDedupeKey(provider);
+  const currentProviders = (await readLocalServiceProviders()).filter((item) => (
+    !isLocalQaArtifactText(item.id, item.businessName, item.bio)
+    && item.id !== provider.id
+    && getLocalServiceProviderDedupeKey(item) !== providerDedupeKey
+  ));
   const nextProviders = [
     provider,
-    ...currentProviders.filter((item) => item.id !== provider.id),
+    ...currentProviders,
   ];
   await saveLocalServiceProviders(nextProviders);
   return nextProviders;

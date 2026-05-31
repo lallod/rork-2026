@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
@@ -6,27 +6,32 @@ import { useQuery } from "@tanstack/react-query";
 import { Calendar, ChevronRight, Hash, HelpCircle, MapPin, Search, Sparkles, User, X } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockPosts, type Post } from "@/mocks/posts";
-import { mockProfiles } from "@/mocks/users";
-import { serviceProviders, type ServiceProvider } from "@/mocks/services";
+import { serviceCategories, serviceProviders, type ServiceProvider } from "@/mocks/services";
 import { mockEvents, type Event } from "@/mocks/events";
-import { mockQuestions } from "@/mocks/questions";
+import { mockQuestionAnswers, mockQuestions } from "@/mocks/questions";
 import AppBottomNav from "@/components/AppBottomNav";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { fetchLiveCurrentUser, fetchLiveProfiles } from "@/lib/api/profiles";
 import { fetchLiveServiceProviders } from "@/lib/api/services";
 import { fetchLiveEvents } from "@/lib/api/events";
 import { fetchLiveFeedPosts, LiveFeedPost } from "@/lib/api/social";
-import { fetchLiveQuestions, type LiveQuestion } from "@/lib/api/questions";
+import { fetchLiveQuestions, type LiveAnswer, type LiveQuestion } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { firstParam } from "@/lib/routing/params";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { useAppData } from "@/contexts/AppDataContext";
 import { fetchLocalServiceProviders } from "@/lib/services/localServices";
+import { fetchLocalServiceAdminState } from "@/lib/services/localServiceAdminState";
+import { applyLocalServiceAdminStateToProviders } from "@/lib/services/publicServiceAdminState";
+import { filterPublicServiceProviders } from "@/lib/services/publicServiceVisibility";
 import { fetchLocalEvents } from "@/lib/events/localEvents";
+import { fetchLocalEventAdminState } from "@/lib/events/localEventAdminState";
+import { getPublicEvents } from "@/lib/events/publicEventVisibility";
 import { fetchLocalQuestions } from "@/lib/questions/localQuestions";
 import { fetchLocalQuestionAnswerCounts } from "@/lib/questions/localAnswers";
 import { fetchLocalFeedPosts } from "@/lib/feed/localFeed";
+import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 
 type SearchFilter = "top" | "accounts" | "hashtags" | "locations" | "questions" | "services" | "events";
 
@@ -36,6 +41,7 @@ type ResultItem = {
   title: string;
   subtitle: string;
   image?: string;
+  searchableText?: string;
   route: () => void;
 };
 
@@ -57,7 +63,46 @@ function parseSearchFilter(value?: string): SearchFilter {
 }
 
 function normalize(value: string) {
-  return value.replace(/^#/, "").trim().toLowerCase();
+  return value.replace(/^#+/, "").trim().toLowerCase();
+}
+
+function getResultTypeBoost(type: ResultItem["type"]) {
+  if (type === "person") return 6;
+  if (type === "service") return 5;
+  if (type === "post") return 4;
+  if (type === "event" || type === "question") return 3;
+  return 1;
+}
+
+function getSearchResultScore(item: ResultItem, needle: string) {
+  if (!needle) return 0;
+
+  const title = normalize(item.title);
+  const subtitle = normalize(item.subtitle);
+  const searchableText = normalize(item.searchableText ?? `${item.title} ${item.subtitle}`);
+  let score = getResultTypeBoost(item.type);
+
+  if (title === needle) {
+    score += 100;
+  } else if (title.startsWith(needle)) {
+    score += 85;
+  } else if (title.includes(needle)) {
+    score += 70;
+  }
+
+  if (subtitle.includes(needle)) {
+    score += 25;
+  }
+  if (searchableText.includes(needle)) {
+    score += 10;
+  }
+
+  return score;
+}
+
+function toHashtagQuery(tag: string) {
+  const normalizedTag = tag.trim().replace(/^#+/, "");
+  return normalizedTag ? `#${normalizedTag}` : "";
 }
 
 function hasExactHashtag(tags: string[], queryValue: string) {
@@ -67,6 +112,16 @@ function hasExactHashtag(tags: string[], queryValue: string) {
 
 function hasSearchTagMatch(tags: string[] | undefined, queryValue: string) {
   return Array.isArray(tags) && hasExactHashtag(tags, queryValue);
+}
+
+function hasPartialHashtag(tags: string[] | undefined, queryValue: string) {
+  const tagNeedle = normalize(queryValue);
+  if (!Array.isArray(tags)) return false;
+
+  const searchableTags = tags.map((tag) => normalize(tag)).filter(Boolean);
+  if (!tagNeedle) return searchableTags.length > 0;
+
+  return searchableTags.some((tag) => tag.includes(tagNeedle));
 }
 
 function extractHashtags(text: string) {
@@ -86,7 +141,7 @@ function extractHashtags(text: string) {
 function getPostHashtags(post: Post) {
   const seen = new Set<string>();
   return [...post.hashtags, ...extractHashtags(post.content)]
-    .map((tag) => tag.replace(/^#/, "").trim())
+    .map((tag) => tag.replace(/^#+/, "").trim())
     .filter((tag) => {
       if (!tag) {
         return false;
@@ -117,6 +172,10 @@ function formatServiceRating(provider: ServiceProvider) {
   return `${provider.rating.toFixed(1)} rating`;
 }
 
+function formatServiceCategory(provider: ServiceProvider) {
+  return serviceCategories.find((category) => category.id === provider.category)?.label ?? provider.category.replace(/_/g, " ");
+}
+
 function livePostToResult(post: LiveFeedPost): ResultItem {
   const authorName = post.author?.name ?? "Community post";
   const authorAvatar = post.author?.avatar;
@@ -132,6 +191,7 @@ function livePostToResult(post: LiveFeedPost): ResultItem {
     title: authorName,
     subtitle: `${tagText}${locationText}${caption.slice(0, 86)}${caption.length > 86 ? "..." : ""}`,
     image: authorAvatar ?? post.mediaUrl,
+    searchableText: `${authorName} ${post.caption} ${tags.join(" ")} ${location}`,
     route: () => router.push({ pathname: "/post-detail", params: { postId: post.id } }),
   };
 }
@@ -144,20 +204,9 @@ function postToResult(post: Post, options?: { source?: string }): ResultItem {
     title: post.userName,
     subtitle: `${tags.map((tag) => `#${tag}`).join(" ")} - ${post.content.slice(0, 86)}${post.content.length > 86 ? "..." : ""}`,
     image: post.userAvatar,
+    searchableText: `${post.userName} ${post.content} ${tags.join(" ")}`,
     route: () => router.push({ pathname: "/post-detail", params: { postId: post.id, source: options?.source } }),
   };
-}
-
-function uniqueResults(items: ResultItem[]) {
-  const seen = new Set<string>();
-  return items.filter((item) => {
-    if (seen.has(item.id)) {
-      return false;
-    }
-
-    seen.add(item.id);
-    return true;
-  });
 }
 
 function uniqueProfiles<T extends { id: string }>(profiles: T[]) {
@@ -175,19 +224,78 @@ function compactLocationLabel(value: string) {
   return city.trim() || normalizeLocation(value);
 }
 
+function normalizeTestIdValue(value: string) {
+  return value.trim().toLowerCase().replace(/^#+/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "value";
+}
+
 export default function SearchScreen() {
   const { filter, query } = useLocalSearchParams<{ filter?: string | string[]; query?: string | string[] }>();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser } = useAppData();
+  const { currentUser, profiles: localProfiles } = useAppData();
   const usingLiveData = dataSourceMode === "live";
   const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const canShowProfileId = useCallback((userId?: string) => {
+    if (!userId || isSameLiveUserId(userId, currentUser.id) || isSameLiveUserId(userId, liveCurrentUserId)) {
+      return true;
+    }
+
+    const profile = localProfiles.find((item) => isSameLiveUserId(item.id, userId));
+    return !profile || isPublicProfile(profile);
+  }, [currentUser.id, liveCurrentUserId, localProfiles]);
+  const canShowQuestion = useCallback((question: LiveQuestion) => {
+    const isOwnQuestion = isSameLiveUserId(question.authorId, currentUser.id) || isSameLiveUserId(question.authorId, liveCurrentUserId);
+    if (question.status !== "published" && !isOwnQuestion) {
+      return false;
+    }
+
+    if (!isOwnQuestion && question.author && !isPublicProfile(question.author)) {
+      return false;
+    }
+
+    return isOwnQuestion || canShowProfileId(question.authorId);
+  }, [canShowProfileId, currentUser.id, liveCurrentUserId]);
+  const canShowAnswer = useCallback((answer: LiveAnswer) => {
+    const isOwnAnswer = isSameLiveUserId(answer.authorId, currentUser.id) || isSameLiveUserId(answer.authorId, liveCurrentUserId);
+    if (answer.status !== "published" && !isOwnAnswer) {
+      return false;
+    }
+
+    return isOwnAnswer || canShowProfileId(answer.authorId);
+  }, [canShowProfileId, currentUser.id, liveCurrentUserId]);
   const initialQuery = firstParam(query);
   const initialFilter = parseSearchFilter(firstParam(filter));
   const [searchQuery, setSearchQuery] = useState(initialQuery ?? "");
   const [activeFilter, setActiveFilter] = useState<SearchFilter>(initialQuery?.trim().startsWith("#") ? "hashtags" : initialFilter);
   const forcedHashtagFilterRef = useRef(Boolean(initialQuery?.trim().startsWith("#")));
   const effectiveActiveFilter: SearchFilter = searchQuery.trim().startsWith("#") ? "hashtags" : activeFilter;
+  const trimmedSearchQuery = searchQuery.trim();
+  const liveSearchTag = trimmedSearchQuery.startsWith("#") ? normalize(trimmedSearchQuery) : "";
+  const liveSearchText = trimmedSearchQuery.startsWith("#") ? "" : trimmedSearchQuery;
+  const liveFeedParams = useMemo(() => ({
+    userId: liveCurrentUserId,
+    query: liveSearchText,
+    tag: liveSearchTag,
+    limit: trimmedSearchQuery ? 80 : undefined,
+  }), [liveCurrentUserId, liveSearchTag, liveSearchText, trimmedSearchQuery]);
+  const liveServicesParams = useMemo(() => ({
+    query: liveSearchText,
+    tag: liveSearchTag,
+    limit: trimmedSearchQuery ? 80 : undefined,
+  }), [liveSearchTag, liveSearchText, trimmedSearchQuery]);
+  const liveEventsParams = useMemo(() => ({
+    userId: liveCurrentUserId,
+    query: liveSearchText,
+    limit: liveSearchText ? 80 : undefined,
+  }), [liveCurrentUserId, liveSearchText]);
+  const liveQuestionsParams = useMemo(() => ({
+    query: liveSearchText,
+    limit: liveSearchText ? 80 : undefined,
+  }), [liveSearchText]);
+  const liveFeedFiltersKey = JSON.stringify(liveFeedParams);
+  const liveServicesFiltersKey = JSON.stringify(liveServicesParams);
+  const liveEventsFiltersKey = JSON.stringify(liveEventsParams);
+  const liveQuestionsFiltersKey = JSON.stringify(liveQuestionsParams);
 
   useEffect(() => {
     const nextQuery = initialQuery ?? "";
@@ -217,9 +325,21 @@ export default function SearchScreen() {
     }
   }
 
+  function replaceSearchRoute(nextQuery: string, nextFilter: SearchFilter) {
+    const params: Record<string, string> = {};
+    const trimmedQuery = nextQuery.trim();
+    if (trimmedQuery) {
+      params.query = trimmedQuery;
+    }
+    if (nextFilter !== "top" || trimmedQuery.startsWith("#")) {
+      params.filter = trimmedQuery.startsWith("#") ? "hashtags" : nextFilter;
+    }
+    router.replace({ pathname: "/search", params } as never);
+  }
+
   const liveFeedQuery = useQuery({
-    queryKey: queryKeys.feed.live,
-    queryFn: () => fetchLiveFeedPosts(liveCurrentUserId),
+    queryKey: queryKeys.feed.liveFiltered(liveFeedFiltersKey),
+    queryFn: () => fetchLiveFeedPosts(liveFeedParams),
     enabled: usingLiveData,
     staleTime: 30_000,
     retry: 1,
@@ -249,8 +369,8 @@ export default function SearchScreen() {
   });
 
   const liveServicesQuery = useQuery({
-    queryKey: queryKeys.services.providers,
-    queryFn: fetchLiveServiceProviders,
+    queryKey: queryKeys.services.providersFiltered(liveServicesFiltersKey),
+    queryFn: () => fetchLiveServiceProviders(liveServicesParams),
     enabled: usingLiveData,
     staleTime: 30_000,
     retry: 1,
@@ -262,10 +382,17 @@ export default function SearchScreen() {
     refetchOnMount: "always",
     staleTime: Infinity,
   });
+  const localServiceAdminStateQuery = useQuery({
+    queryKey: queryKeys.services.localAdminState,
+    queryFn: fetchLocalServiceAdminState,
+    enabled: !usingLiveData,
+    refetchOnMount: "always",
+    staleTime: 0,
+  });
 
   const liveEventsQuery = useQuery({
-    queryKey: queryKeys.events.live,
-    queryFn: () => fetchLiveEvents(liveCurrentUserId),
+    queryKey: queryKeys.events.liveFiltered(liveEventsFiltersKey),
+    queryFn: () => fetchLiveEvents(liveEventsParams),
     enabled: usingLiveData,
     staleTime: 30_000,
     retry: 1,
@@ -277,10 +404,17 @@ export default function SearchScreen() {
     refetchOnMount: "always",
     staleTime: Infinity,
   });
+  const localEventAdminStateQuery = useQuery({
+    queryKey: queryKeys.events.localAdminState,
+    queryFn: fetchLocalEventAdminState,
+    enabled: !usingLiveData,
+    refetchOnMount: "always",
+    staleTime: 0,
+  });
 
   const liveQuestionsQuery = useQuery({
-    queryKey: queryKeys.questions.live,
-    queryFn: () => fetchLiveQuestions(),
+    queryKey: queryKeys.questions.liveFiltered(liveQuestionsFiltersKey),
+    queryFn: () => fetchLiveQuestions(liveQuestionsParams),
     enabled: usingLiveData,
     staleTime: 30_000,
     retry: 1,
@@ -302,33 +436,73 @@ export default function SearchScreen() {
   });
 
   const suggestedTags = useMemo(() => {
-    const sourceTags = usingLiveData
-      ? (liveFeedQuery.data ?? []).flatMap((post) => extractHashtags(post.caption))
-      : [...(localDraftPostsQuery.data ?? []), ...mockPosts].flatMap(getPostHashtags);
-    const uniqueTags = Array.from(new Set(sourceTags.filter((tag) => tag.trim().length > 0)));
+    const postTags = usingLiveData
+      ? (liveFeedQuery.data ?? [])
+        .filter((post) => canShowProfileId(post.author?.id ?? post.authorId))
+        .flatMap((post) => extractHashtags(post.caption))
+      : [...(localDraftPostsQuery.data ?? []), ...mockPosts]
+        .filter((post) => canShowProfileId(post.userId))
+        .flatMap(getPostHashtags);
+    const serviceTags = usingLiveData
+      ? (liveServicesQuery.data ?? []).flatMap((provider) => provider.tags ?? [])
+      : filterPublicServiceProviders(
+        applyLocalServiceAdminStateToProviders(
+          [...(localDraftServicesQuery.data ?? []), ...serviceProviders],
+          localServiceAdminStateQuery.data,
+        ),
+        localProfiles,
+        currentUser.id,
+      ).flatMap((provider) => provider.tags ?? []);
+    const sourceTags = [...postTags, ...serviceTags];
+    const uniqueTags = Array.from(sourceTags.reduce((tagsByKey, tag) => {
+      const trimmedTag = tag.trim();
+      const normalizedTag = normalize(trimmedTag);
+      if (trimmedTag && normalizedTag && !tagsByKey.has(normalizedTag)) {
+        tagsByKey.set(normalizedTag, trimmedTag);
+      }
+      return tagsByKey;
+    }, new Map<string, string>()).values());
+    const tagNeedle = normalize(searchQuery);
+
+    if (tagNeedle) {
+      return uniqueTags.filter((tag) => normalize(tag).includes(tagNeedle)).slice(0, 8);
+    }
 
     return uniqueTags.length > 0 ? uniqueTags.slice(0, 8) : DEFAULT_SUGGESTED_TAGS;
-  }, [liveFeedQuery.data, localDraftPostsQuery.data, usingLiveData]);
+  }, [canShowProfileId, currentUser.id, liveFeedQuery.data, liveServicesQuery.data, localDraftPostsQuery.data, localDraftServicesQuery.data, localProfiles, localServiceAdminStateQuery.data, searchQuery, usingLiveData]);
 
   const results = useMemo<ResultItem[]>(() => {
     const needle = normalize(searchQuery);
     const isHashtagSearch = searchQuery.trim().startsWith("#");
-    const liveFeed = usingLiveData ? (liveFeedQuery.data ?? []) : [];
+    const liveFeed = usingLiveData
+      ? (liveFeedQuery.data ?? []).filter((post) => canShowProfileId(post.author?.id ?? post.authorId))
+      : [];
     const liveCurrentUser = usingLiveData ? liveCurrentUserQuery.data : undefined;
     const liveProfiles = usingLiveData ? (liveProfilesQuery.data ?? []) : [];
     const peopleSource = uniqueProfiles(usingLiveData
       ? [liveCurrentUser, ...liveProfiles].filter((profile): profile is NonNullable<typeof liveCurrentUser> => Boolean(profile))
-      : [currentUser, ...mockProfiles]);
-    const servicesSource = usingLiveData ? (liveServicesQuery.data ?? []) : [...(localDraftServicesQuery.data ?? []), ...serviceProviders];
-    const eventsSource = usingLiveData ? (liveEventsQuery.data ?? []) : [...(localDraftEventsQuery.data ?? []), ...mockEvents];
+      : [currentUser, ...localProfiles]).filter((profile) => isSameLiveUserId(profile.id, currentUser.id) || isPublicProfile(profile));
+    const servicesSource = usingLiveData
+      ? (liveServicesQuery.data ?? [])
+      : filterPublicServiceProviders(
+        applyLocalServiceAdminStateToProviders(
+          [...(localDraftServicesQuery.data ?? []), ...serviceProviders],
+          localServiceAdminStateQuery.data,
+        ),
+        localProfiles,
+        currentUser.id,
+      );
+    const eventsSource = usingLiveData
+      ? (liveEventsQuery.data ?? [])
+      : getPublicEvents([...(localDraftEventsQuery.data ?? []), ...mockEvents], localEventAdminStateQuery.data);
     const localAnswerCounts = localAnswerCountsQuery.data ?? {};
     const questionsSource = usingLiveData
-      ? (liveQuestionsQuery.data ?? [])
+      ? (liveQuestionsQuery.data ?? []).filter(canShowQuestion)
       : [...(localDraftQuestionsQuery.data ?? []), ...mockQuestions].map((question) => ({
         ...question,
-        answersCount: question.answersCount + (localAnswerCounts[question.id] ?? 0),
-      }));
-    const fallbackPostSource = [...(localDraftPostsQuery.data ?? []), ...mockPosts];
+        answersCount: (mockQuestionAnswers[question.id]?.filter(canShowAnswer).length ?? question.answersCount) + (localAnswerCounts[question.id] ?? 0),
+      })).filter(canShowQuestion);
+    const fallbackPostSource = [...(localDraftPostsQuery.data ?? []), ...mockPosts].filter((post) => canShowProfileId(post.userId));
     const postSource = usingLiveData ? [] : fallbackPostSource;
 
     const mockPostResults = postSource.map((post) => postToResult(post));
@@ -340,27 +514,40 @@ export default function SearchScreen() {
       id: `service-${provider.id}`,
       type: "service",
       title: provider.businessName,
-      subtitle: `${provider.category} - ${provider.location} - ${formatServiceRating(provider)}`,
+      subtitle: `${formatServiceCategory(provider)} - ${provider.location} - ${formatServiceRating(provider)}`,
       image: provider.profileImage,
+      searchableText: [
+        provider.businessName,
+        formatServiceCategory(provider),
+        provider.category,
+        provider.location,
+        provider.bio,
+        provider.priceIndication,
+        ...(provider.subcategories ?? []),
+        ...(provider.tags ?? []),
+        ...(provider.servicesOffered ?? []).flatMap((service) => [service.name, service.price, service.duration ?? ""]),
+      ].join(" "),
       route: () => router.push({ pathname: "/service-profile", params: { providerId: provider.id } }),
     }));
 
-    if (isHashtagSearch) {
-      if (!needle) return [];
+    if (effectiveActiveFilter === "hashtags") {
       const liveHashtagPosts = livePostResults.filter((item) => {
         const livePost = liveFeed.find((candidate) => `post-${candidate.id}` === item.id);
-        return livePost ? hasExactHashtag(extractHashtags(livePost.caption), searchQuery) : false;
+        if (!livePost) return false;
+        const tags = extractHashtags(livePost.caption);
+        return isHashtagSearch ? hasExactHashtag(tags, searchQuery) : hasPartialHashtag(tags, searchQuery);
       });
       const fallbackHashtagPosts = fallbackPostResults.filter((item) => {
         const fallbackPost = fallbackPostSource.find((candidate) => `post-${candidate.id}` === item.id);
-        return fallbackPost ? hasExactHashtag(getPostHashtags(fallbackPost), searchQuery) : false;
+        if (!fallbackPost) return false;
+        const tags = getPostHashtags(fallbackPost);
+        return isHashtagSearch ? hasExactHashtag(tags, searchQuery) : hasPartialHashtag(tags, searchQuery);
       });
-      const hashtagPosts = usingLiveData
-        ? uniqueResults([...liveHashtagPosts, ...fallbackHashtagPosts])
-        : fallbackHashtagPosts;
+      const hashtagPosts = usingLiveData ? liveHashtagPosts : fallbackHashtagPosts;
       const hashtagServices = services.filter((item) => {
         const provider = servicesSource.find((candidate) => `service-${candidate.id}` === item.id);
-        return provider ? hasSearchTagMatch(provider.tags, searchQuery) : false;
+        if (!provider) return false;
+        return isHashtagSearch ? hasSearchTagMatch(provider.tags, searchQuery) : hasPartialHashtag(provider.tags, searchQuery);
       });
 
       return [...hashtagPosts, ...hashtagServices].slice(0, 24);
@@ -372,6 +559,7 @@ export default function SearchScreen() {
       title: profile.name,
       subtitle: `${profile.location} - ${profile.interests.slice(0, 2).join(", ")}`,
       image: profile.avatar,
+      searchableText: `${profile.name} ${profile.location} ${profile.interests.join(" ")} ${profile.aboutMe ?? ""} ${profile.hometown ?? ""} ${profile.region ?? ""}`,
       route: () => router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "search" } }),
     }));
 
@@ -381,6 +569,7 @@ export default function SearchScreen() {
       title: event.title,
       subtitle: `${event.city} - ${event.date} - ${event.price}`,
       image: event.cover,
+      searchableText: `${event.title} ${event.description} ${event.category} ${event.city} ${event.location} ${event.organizer} ${event.price} ${event.date} ${event.time}`,
       route: () => router.push({ pathname: "/event-detail", params: { eventId: event.id } }),
     }));
 
@@ -390,6 +579,7 @@ export default function SearchScreen() {
       title: question.title,
       subtitle: `${question.category} - ${question.city} - ${formatReplyCount(question.answersCount)}`,
       image: question.author?.avatar,
+      searchableText: `${question.title} ${question.body} ${question.category} ${question.city} ${question.country} ${question.language} ${question.author?.name ?? ""}`,
       route: () => router.push({ pathname: "/question-detail", params: { questionId: question.id } }),
     }));
 
@@ -422,10 +612,13 @@ export default function SearchScreen() {
         type: "location",
         title: compactLocationLabel(location.label),
         subtitle: `${location.count} result${location.count === 1 ? "" : "s"} - ${location.examples.join(", ")}`,
+        searchableText: `${location.label} ${location.examples.join(" ")}`,
         route: () => {
           forcedHashtagFilterRef.current = false;
-          setSearchQuery(compactLocationLabel(location.label));
-          setActiveFilter("top");
+          const nextQuery = compactLocationLabel(location.label);
+          setSearchQuery(nextQuery);
+          setActiveFilter("locations");
+          replaceSearchRoute(nextQuery, "locations");
         },
       }));
 
@@ -437,13 +630,22 @@ export default function SearchScreen() {
       questions,
       services,
       events,
-    }[activeFilter];
+    }[effectiveActiveFilter];
 
     if (!needle) return scopedResults.slice(0, 18);
-    return scopedResults.filter((item) => normalize(`${item.title} ${item.subtitle}`).includes(needle)).slice(0, 24);
+    return scopedResults
+      .map((item, index) => ({ item, index }))
+      .filter(({ item }) => normalize(item.searchableText ?? `${item.title} ${item.subtitle}`).includes(needle))
+      .map(({ item, index }) => ({ item, index, score: getSearchResultScore(item, needle) }))
+      .sort((a, b) => b.score - a.score || a.index - b.index)
+      .map(({ item }) => item)
+      .slice(0, 24);
   }, [
-    activeFilter,
+    canShowProfileId,
+    canShowAnswer,
+    canShowQuestion,
     currentUser,
+    effectiveActiveFilter,
     liveCurrentUserQuery.data,
     liveEventsQuery.data,
     liveFeedQuery.data,
@@ -451,10 +653,13 @@ export default function SearchScreen() {
     liveQuestionsQuery.data,
     liveServicesQuery.data,
     localDraftEventsQuery.data,
+    localEventAdminStateQuery.data,
     localDraftPostsQuery.data,
     localAnswerCountsQuery.data,
     localDraftQuestionsQuery.data,
     localDraftServicesQuery.data,
+    localServiceAdminStateQuery.data,
+    localProfiles,
     searchQuery,
     usingLiveData,
   ]);
@@ -462,21 +667,27 @@ export default function SearchScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ title: "Search", headerShown: true }} />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView style={styles.scrollArea} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={[styles.searchBox, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <Search size={18} color={colors.primary} />
           <TextInput
             style={[styles.input, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
+            accessibilityLabel="Search"
             placeholder="Search"
             placeholderTextColor={colors.mutedForeground}
             value={searchQuery}
             onChangeText={handleSearchQueryChange}
             autoFocus={!query}
             returnKeyType="search"
-            testID="global-search-input"
+            testID="search-input"
           />
           {searchQuery.length > 0 && (
-            <TouchableOpacity activeOpacity={0.7} accessibilityLabel="Clear search" onPress={() => handleSearchQueryChange("")}>
+            <TouchableOpacity testID="search-clear" accessibilityRole="button" activeOpacity={0.7} accessibilityLabel="Clear search" style={styles.clearButton} onPress={() => {
+              forcedHashtagFilterRef.current = false;
+              setSearchQuery("");
+              setActiveFilter("top");
+              replaceSearchRoute("", "top");
+            }}>
               <X size={17} color={colors.mutedForeground} />
             </TouchableOpacity>
           )}
@@ -489,12 +700,16 @@ export default function SearchScreen() {
               <TouchableOpacity
                 key={filter.key}
                 testID={`search-filter-${filter.key}`}
+                accessibilityRole="radio"
                 accessibilityLabel={`Show ${filter.label.toLowerCase()} search results`}
+                accessibilityState={{ checked: active }}
+                aria-checked={active}
                 style={[styles.filterPill, { backgroundColor: active ? colors.primary : colors.secondary }]}
                 activeOpacity={0.75}
                 onPress={() => {
                   forcedHashtagFilterRef.current = false;
                   setActiveFilter(filter.key);
+                  replaceSearchRoute(searchQuery, filter.key);
                 }}
               >
                 <Text style={[styles.filterText, { color: active ? colors.primaryButtonText : colors.primary }]}>{filter.label}</Text>
@@ -505,10 +720,12 @@ export default function SearchScreen() {
 
         <View style={styles.tagsRow}>
           {suggestedTags.map((tag) => (
-            <TouchableOpacity key={tag} testID={`search-tag-${tag.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} accessibilityLabel={`Search hashtag ${tag}`} style={[styles.tagPill, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => {
+            <TouchableOpacity key={tag} testID={`search-tag-${normalizeTestIdValue(tag)}`} accessibilityRole="button" accessibilityLabel={`Search suggested hashtag ${tag}`} style={[styles.tagPill, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => {
               forcedHashtagFilterRef.current = true;
               setActiveFilter("hashtags");
-              setSearchQuery(`#${tag}`);
+              const nextQuery = toHashtagQuery(tag);
+              setSearchQuery(nextQuery);
+              replaceSearchRoute(nextQuery, "hashtags");
             }}>
               <Hash size={12} color={colors.primary} />
               <Text style={[styles.tagText, { color: colors.primary }]}>{tag}</Text>
@@ -517,13 +734,13 @@ export default function SearchScreen() {
         </View>
 
         <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{searchQuery.trim().startsWith("#") ? `Posts with ${searchQuery.trim()}` : searchQuery.trim() ? "Results" : "Explore"}</Text>
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{searchQuery.trim().startsWith("#") ? `Results with ${toHashtagQuery(searchQuery)}` : searchQuery.trim() ? "Results" : "Explore"}</Text>
           <Text style={[styles.resultCount, { color: colors.mutedForeground }]}>{results.length}</Text>
         </View>
 
         <View style={styles.resultsList}>
           {results.map((item) => (
-            <TouchableOpacity key={item.id} testID={`search-result-${item.id}`} style={[styles.resultCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={item.route}>
+            <TouchableOpacity key={item.id} testID={`search-result-${normalizeTestIdValue(item.id)}`} accessibilityRole="button" accessibilityLabel={`Open ${item.type} result ${item.title}`} style={[styles.resultCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={item.route}>
               {item.image ? <Image source={{ uri: item.image }} style={[styles.resultImage, { backgroundColor: colors.secondary }]} contentFit="cover" /> : <View style={[styles.resultImage, { backgroundColor: colors.secondary }]} />}
               <View style={styles.resultBody}>
                 <View style={styles.resultTopRow}>
@@ -558,14 +775,16 @@ export default function SearchScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: 16, paddingBottom: 96, gap: 14 },
+  scrollArea: { flex: 1, minHeight: 0, marginBottom: 70 },
+  content: { padding: 16, paddingBottom: 24, gap: 14 },
   searchBox: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: StyleSheet.hairlineWidth, borderRadius: 22, paddingHorizontal: 14, paddingVertical: 11 },
-  input: { flex: 1, fontSize: 15 },
+  input: { flex: 1, fontSize: 15, minHeight: 40 },
+  clearButton: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   filtersRow: { gap: 8, paddingRight: 12 },
-  filterPill: { borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
+  filterPill: { minHeight: 40, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, justifyContent: "center" },
   filterText: { fontSize: 12, fontWeight: "900" as const },
   tagsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  tagPill: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 7 },
+  tagPill: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 40, borderRadius: 20, paddingHorizontal: 11, paddingVertical: 8 },
   tagText: { fontSize: 12, fontWeight: "800" as const },
   sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 2 },
   sectionTitle: { fontSize: 18, fontWeight: "900" as const },

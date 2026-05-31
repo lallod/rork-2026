@@ -34,7 +34,7 @@ export default function ServiceDetailScreen() {
             description="This listing may have moved or been removed."
             actionLabel="Go to Services"
             onAction={() => {
-              router.replace("/(tabs)/services");
+              router.replace("/services");
             }}
           />
         </View>

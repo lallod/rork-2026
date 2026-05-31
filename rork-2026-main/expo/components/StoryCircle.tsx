@@ -64,6 +64,8 @@ export default React.memo(function StoryCircle({ story, onPress }: StoryCirclePr
       onPress={onPress}
       activeOpacity={0.7}
       testID={`story-${story.id}`}
+      accessibilityRole="button"
+      accessibilityLabel={story.isOwn ? "Open your story" : `Open ${story.userName} story`}
     >
       <Animated.View style={hasUnseenStory ? { transform: [{ scale: pulseAnim }] } : undefined}>
         {ringContent}

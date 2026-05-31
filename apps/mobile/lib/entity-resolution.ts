@@ -1,6 +1,90 @@
 import { getEventById, getPersonById, getPostById, getQuestionById, getServiceById } from "@/constants/mock-data";
 import type { AppNotification, EntityRoute, ResolvedAppNotification, ResolvedSavedEntry, SavedEntry } from "@/types";
 
+const entityRoutes = new Set<EntityRoute>(["/question/[id]", "/service/[id]", "/event/[id]", "/person/[id]", "/post/[id]"]);
+
+const legacyEntityRoutes: Record<string, EntityRoute> = {
+  "/question-detail": "/question/[id]",
+  "/event-detail": "/event/[id]",
+  "/service-profile": "/service/[id]",
+  "/user-profile": "/person/[id]",
+  "/post-detail": "/post/[id]"
+};
+
+const savedEntityTypes = new Set<SavedEntry["entityType"]>(["question", "service", "event", "person", "profile", "post"]);
+const notificationTypes = new Set<AppNotification["type"]>([
+  "answer",
+  "follow",
+  "connect",
+  "event",
+  "service",
+  "like",
+  "comment",
+  "question",
+  "post"
+]);
+const notificationEntityTypes = new Set<NonNullable<AppNotification["entityType"]>>(["question", "event", "service", "profile", "post"]);
+
+type SavedEntryLike = Omit<SavedEntry, "entityType" | "userId"> & {
+  entityType?: string;
+  entityTitle?: string;
+  entityMeta?: string;
+  route?: string;
+  userId?: string;
+};
+
+type NotificationLike = Omit<AppNotification, "type" | "entityType"> & {
+  entityType?: string;
+  entityTitle?: string;
+  entityMeta?: string;
+  route?: string;
+  type?: string;
+};
+
+export function normalizeEntityRoute(route?: string): EntityRoute | undefined {
+  if (!route) {
+    return undefined;
+  }
+
+  if (entityRoutes.has(route as EntityRoute)) {
+    return route as EntityRoute;
+  }
+
+  return legacyEntityRoutes[route];
+}
+
+function normalizeSavedEntityType(value: unknown): SavedEntry["entityType"] | undefined {
+  if (value === "profile") {
+    return "person";
+  }
+
+  if (savedEntityTypes.has(value as SavedEntry["entityType"])) {
+    return value as SavedEntry["entityType"];
+  }
+
+  return undefined;
+}
+
+function normalizeNotificationType(value: unknown): AppNotification["type"] {
+  if (notificationTypes.has(value as AppNotification["type"])) {
+    return value as AppNotification["type"];
+  }
+
+  return "post";
+}
+
+function normalizeNotificationEntityType(value: unknown): AppNotification["entityType"] | undefined {
+  if (value === "person") {
+    return "profile";
+  }
+
+  if (notificationEntityTypes.has(value as NonNullable<AppNotification["entityType"]>)) {
+    return value as AppNotification["entityType"];
+  }
+
+  return undefined;
+}
+
 function getEntityResolution(entityType?: string, entityId?: string): { entityTitle?: string; entityMeta?: string; route?: EntityRoute } {
   if (!entityType || !entityId) {
     return {};
@@ -49,28 +133,35 @@ function getEntityResolution(entityType?: string, entityId?: string): { entityTi
   return {};
 }
 
-export function resolveSavedEntry(entry: SavedEntry | ResolvedSavedEntry): ResolvedSavedEntry {
+export function resolveSavedEntry(entry: SavedEntry | ResolvedSavedEntry | SavedEntryLike): ResolvedSavedEntry {
+  const entityType = normalizeSavedEntityType(entry.entityType);
   const normalizedEntry = {
     ...entry,
-    entityType: entry.entityType === "profile" ? "person" : entry.entityType
-  } as SavedEntry | ResolvedSavedEntry;
-  const resolved = getEntityResolution(normalizedEntry.entityType, normalizedEntry.entityId);
+    entityType: entityType ?? "post",
+    userId: entry.userId ?? "self"
+  } as SavedEntry;
+  const resolved = entityType ? getEntityResolution(entityType, normalizedEntry.entityId) : {};
   return {
     ...resolved,
     ...normalizedEntry,
     entityTitle: (entry as ResolvedSavedEntry).entityTitle ?? resolved.entityTitle,
     entityMeta: (entry as ResolvedSavedEntry).entityMeta ?? resolved.entityMeta,
-    route: resolved.route ?? (entry as ResolvedSavedEntry).route
+    route: resolved.route ?? normalizeEntityRoute((entry as SavedEntryLike).route)
   };
 }
 
-export function resolveNotification(item: AppNotification | ResolvedAppNotification): ResolvedAppNotification {
-  const resolved = getEntityResolution(item.entityType, item.entityId);
+export function resolveNotification(item: AppNotification | ResolvedAppNotification | NotificationLike): ResolvedAppNotification {
+  const normalizedItem = {
+    ...item,
+    entityType: normalizeNotificationEntityType(item.entityType),
+    type: normalizeNotificationType(item.type)
+  } as AppNotification;
+  const resolved = getEntityResolution(normalizedItem.entityType, normalizedItem.entityId);
   return {
     ...resolved,
-    ...item,
+    ...normalizedItem,
     entityTitle: (item as ResolvedAppNotification).entityTitle ?? resolved.entityTitle,
     entityMeta: (item as ResolvedAppNotification).entityMeta ?? resolved.entityMeta,
-    route: resolved.route ?? (item as ResolvedAppNotification).route
+    route: resolved.route ?? normalizeEntityRoute((item as NotificationLike).route)
   };
 }

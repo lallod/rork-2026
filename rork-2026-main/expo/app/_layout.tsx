@@ -1,18 +1,20 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { Stack, router, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { StatusBar } from "expo-status-bar";
 import { ThemeProvider, useTheme } from "@/contexts/ThemeContext";
-import { AppAccessProvider } from "@/contexts/AppAccessContext";
+import { AppAccessProvider, useAppAccess } from "@/contexts/AppAccessContext";
 import { AppDataProvider } from "@/contexts/AppDataContext";
+import AppAlertHost from "@/components/AppAlertHost";
 import { platformShadow } from "@/lib/ui/shadows";
 
 void SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient();
+const REQUIRE_AUTH = process.env.NODE_ENV === "production" || process.env.EXPO_PUBLIC_REQUIRE_AUTH === "true";
 
 function ThemedStack() {
   const { colors } = useTheme();
@@ -57,6 +59,7 @@ function ThemedStack() {
           <Stack.Screen name="admin" options={{ headerShown: false }} />
           <Stack.Screen name="modal" options={{ presentation: "modal", headerShown: false }} />
         </Stack>
+        <AppAlertHost />
       </View>
     </View>
   );
@@ -66,11 +69,57 @@ function RootLayoutNav() {
   return (
     <ThemeProvider>
       <AppAccessProvider>
-        <AppDataProvider>
-          <ThemedStack />
-        </AppDataProvider>
+        <AccessReadyGate />
       </AppAccessProvider>
     </ThemeProvider>
+  );
+}
+
+function AccessReadyGate() {
+  const { colors } = useTheme();
+  const { dataSourceMode, hasLoadedStoredAccess } = useAppAccess();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!hasLoadedStoredAccess || !REQUIRE_AUTH) {
+      return;
+    }
+
+    if (dataSourceMode !== "live" && pathname !== "/auth") {
+      router.replace("/auth");
+    }
+  }, [dataSourceMode, hasLoadedStoredAccess, pathname]);
+
+  if (!hasLoadedStoredAccess) {
+    return (
+      <View style={[styles.stage, { backgroundColor: colors.background }]}>
+        <StatusBar style={colors.statusBar} />
+        <View testID="access-ready-state" style={[styles.appSurface, styles.loadingSurface, { backgroundColor: colors.background }]}>
+          <ActivityIndicator color={colors.primary} />
+          <Text style={[styles.loadingTitle, { color: colors.foreground }]}>Loading KurdLove</Text>
+          <Text style={[styles.loadingText, { color: colors.mutedForeground }]}>Checking your session before opening the app.</Text>
+        </View>
+      </View>
+    );
+  }
+
+  if (REQUIRE_AUTH && dataSourceMode !== "live" && pathname !== "/auth") {
+    return (
+      <View style={[styles.stage, { backgroundColor: colors.background }]}>
+        <StatusBar style={colors.statusBar} />
+        <View testID="auth-redirect-state" style={[styles.appSurface, styles.loadingSurface, { backgroundColor: colors.background }]}>
+          <ActivityIndicator color={colors.primary} />
+          <Text style={[styles.loadingTitle, { color: colors.foreground }]}>Opening sign in</Text>
+          <Text style={[styles.loadingText, { color: colors.mutedForeground }]}>A real account is required before using KurdLove.</Text>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <AppDataProvider>
+      <ThemedStack />
+    </AppDataProvider>
   );
 }
 
@@ -84,6 +133,21 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: Platform.OS === "web" ? 430 : undefined,
     overflow: "hidden",
+  },
+  loadingSurface: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 24,
+    gap: 10,
+  },
+  loadingTitle: {
+    fontSize: 17,
+    fontWeight: "900" as const,
+  },
+  loadingText: {
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: "center" as const,
   },
 });
 

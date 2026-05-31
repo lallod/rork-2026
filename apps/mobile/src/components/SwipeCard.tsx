@@ -27,6 +27,8 @@ export function SwipeCard({ name, age, city, origin, bio, badges, onPass, onLike
       <View style={styles.actions}>
         <Pressable
           accessibilityLabel={`Pass on ${name}`}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !onPass }}
           disabled={!onPass}
           onPress={onPass}
           style={[styles.secondaryButton, !onPass && styles.disabledButton]}
@@ -36,6 +38,8 @@ export function SwipeCard({ name, age, city, origin, bio, badges, onPass, onLike
         </Pressable>
         <Pressable
           accessibilityLabel={`Like ${name}`}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !onLike }}
           disabled={!onLike}
           onPress={onLike}
           style={[styles.primaryButton, !onLike && styles.disabledButton]}

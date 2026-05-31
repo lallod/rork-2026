@@ -9,13 +9,15 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { checkoutLiveMembership, fetchLiveMembership, restoreLiveMembership, type MembershipPlan } from "@/lib/api/membership";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { platformShadow } from "@/lib/ui/shadows";
-import { activateLocalMembership, fetchLocalMembership } from "@/lib/membership/localMembership";
+import { activateLocalMembership, fetchLocalMembership, resetLocalMembership } from "@/lib/membership/localMembership";
 
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
+const PAYMENTS_ENABLED = process.env.EXPO_PUBLIC_PAYMENTS_ENABLED === "true";
 
 interface PlanFeature { label: string; free: boolean; premium: boolean; gold: boolean; }
 
@@ -35,19 +37,21 @@ const FEATURES: PlanFeature[] = [
 export default function PremiumScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser } = useAppData();
+  const { currentUser, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const { width } = useWindowDimensions();
   const queryClient = useQueryClient();
   const isLiveMode = dataSourceMode === "live";
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const membershipQueryKey = useMemo(() => queryKeys.membership.current(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
   const [selectedPlan, setSelectedPlan] = useState<Exclude<MembershipPlan, "free">>("premium");
-  const [purchaseStatus, setPurchaseStatus] = useState<"idle" | "checkout" | "active" | "restored" | "error">("idle");
+  const [purchaseStatus, setPurchaseStatus] = useState<"idle" | "checkout" | "restoring" | "active" | "restored" | "error">("idle");
+  const [isResettingMembership, setIsResettingMembership] = useState(false);
   const glowAnim = useRef(new Animated.Value(0)).current;
 
   const membershipQuery = useQuery({
     queryKey: membershipQueryKey,
     queryFn: () => isLiveMode ? fetchLiveMembership(liveCurrentUserId) : fetchLocalMembership(liveCurrentUserId),
+    enabled: !isLiveMode || !isCurrentUserLoading,
     refetchOnMount: "always",
   });
 
@@ -72,33 +76,62 @@ export default function PremiumScreen() {
   });
 
   const activeMembership = membershipQuery.data;
+  const activeMembershipPlan = activeMembership?.plan;
+  const activeMembershipStatus = activeMembership?.status;
   const activeLivePlan = activeMembership?.plan !== "free" && (activeMembership?.status === "active" || activeMembership?.status === "restored")
     ? activeMembership.plan
     : null;
   const activePlan = activeLivePlan;
   const activePlanName = activePlan === "gold" ? "Gold" : "Premium";
   const selectedPlanName = selectedPlan === "gold" ? "Gold" : "Premium";
-  const isBusy = checkoutMutation.isPending || restoreMutation.isPending;
+  const hasLivePaymentProvider = isLiveMode && PAYMENTS_ENABLED;
+  const paymentSetupMissing = isLiveMode && !hasLivePaymentProvider && process.env.NODE_ENV === "production";
+  const isBusy = checkoutMutation.isPending || restoreMutation.isPending || isResettingMembership;
+  const actionDisabled = isBusy || paymentSetupMissing;
   const subscribeLabel = isBusy
-    ? "Working..."
+    ? hasLivePaymentProvider ? "Processing..." : "Saving..."
+    : paymentSetupMissing
+      ? "Payments unavailable"
     : activePlan
-      ? isLiveMode ? "Change Plan" : "Change Preview Plan"
-      : isLiveMode ? "Activate Plan" : "Activate Preview Plan";
-  const restoreLabel = isLiveMode ? "Restore Purchase" : "Restore Preview Purchase";
-  const legalCopy = isLiveMode
-    ? "Membership changes sync to the live API in this build. Connect App Store, Google Play or Stripe billing before production subscriptions can charge customers."
-    : "Preview billing is local/API-only in this build. Connect App Store, Google Play or Stripe billing before production subscriptions can charge customers.";
+      ? hasLivePaymentProvider ? "Change Plan" : "Change Preview"
+      : hasLivePaymentProvider ? "Continue to Checkout" : "Activate Preview";
+  const restoreLabel = paymentSetupMissing ? "Restore unavailable" : hasLivePaymentProvider ? "Restore Purchase" : "Restore Preview";
+  const subscribeAccessibilityLabel = activePlan
+    ? hasLivePaymentProvider ? "Change membership plan" : "Change preview membership plan"
+    : paymentSetupMissing
+      ? "Membership payments unavailable"
+      : hasLivePaymentProvider ? "Continue to membership checkout" : "Activate preview membership plan";
+  const restoreAccessibilityLabel = paymentSetupMissing ? "Membership restore unavailable" : hasLivePaymentProvider ? "Restore membership purchase" : "Restore preview membership";
+  const legalCopy = hasLivePaymentProvider
+    ? "Membership changes update your account benefits. Payment confirmation will be shown before any paid renewal is activated."
+    : paymentSetupMissing
+      ? "Paid memberships require a connected payment provider before Premium or Gold can be activated in live mode."
+    : "Membership benefits can be activated for this account. Payment collection is added when Stripe or app-store billing is enabled.";
   const purchaseStateText = purchaseStatus === "error"
-    ? "Membership action failed. Check API connection."
+    ? paymentSetupMissing
+      ? "Payments are not configured for live memberships yet."
+      : hasLivePaymentProvider
+      ? "Membership action failed. Check your connection and try again."
+      : "Membership could not be saved. Try again."
+    : purchaseStatus === "checkout"
+      ? hasLivePaymentProvider
+        ? "Opening membership checkout..."
+        : "Saving preview membership..."
+      : purchaseStatus === "restoring"
+        ? hasLivePaymentProvider
+          ? "Restoring membership purchase..."
+          : "Restoring preview membership..."
     : purchaseStatus === "restored"
-      ? `${activePlan ? activePlanName : selectedPlanName} purchase restored`
+      ? hasLivePaymentProvider
+        ? `${activePlan ? activePlanName : selectedPlanName} purchase restored`
+        : `${activePlan ? activePlanName : selectedPlanName} membership restored`
       : activePlan
-        ? isLiveMode
+        ? hasLivePaymentProvider
           ? `${activePlanName} membership synced`
-          : `${activePlanName} preview membership active`
+          : `${activePlanName} membership active`
         : purchaseStatus === "active"
           ? `${selectedPlanName} membership active`
-          : "Checkout ready";
+          : hasLivePaymentProvider ? "Checkout ready" : "Preview ready";
 
   const PLANS: { id: Exclude<MembershipPlan, "free">; name: string; price: string; period: string; color: string; popular: boolean }[] = [
     { id: "premium", name: "Premium", price: "$14.99", period: "/month", color: colors.primary, popular: true },
@@ -123,7 +156,32 @@ export default function PremiumScreen() {
     ])).start();
   }, [glowAnim]);
 
+  useEffect(() => {
+    if (!activeMembershipPlan || !activeMembershipStatus) return;
+    const loadedPlan = activeMembershipPlan;
+    const isActiveMembership = activeMembershipStatus === "active" || activeMembershipStatus === "restored";
+    if (isActiveMembership && (loadedPlan === "premium" || loadedPlan === "gold")) {
+      setSelectedPlan(loadedPlan);
+      return;
+    }
+    setSelectedPlan("premium");
+  }, [activeMembershipPlan, activeMembershipStatus]);
+
+  if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
+    return (
+      <>
+        <Stack.Screen options={{ title: "Premium", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false }} />
+        <LiveCurrentUserState activeTab="profile" isError={isCurrentUserError} errorMessage={errorMessage} />
+      </>
+    );
+  }
+
   const handleSubscribe = () => {
+    if (paymentSetupMissing) {
+      setPurchaseStatus("error");
+      return;
+    }
+
     setPurchaseStatus("checkout");
     if (isLiveMode) {
       checkoutMutation.mutate(selectedPlan);
@@ -137,6 +195,12 @@ export default function PremiumScreen() {
   };
 
   const handleRestore = () => {
+    if (paymentSetupMissing) {
+      setPurchaseStatus("error");
+      return;
+    }
+
+    setPurchaseStatus("restoring");
     if (isLiveMode) {
       restoreMutation.mutate();
       return;
@@ -149,21 +213,42 @@ export default function PremiumScreen() {
     }).catch(() => setPurchaseStatus("error"));
   };
 
+  const handleResetMembership = () => {
+    if (isLiveMode) {
+      return;
+    }
+
+    setIsResettingMembership(true);
+    void resetLocalMembership(liveCurrentUserId).then((membership) => {
+      queryClient.setQueryData(membershipQueryKey, membership);
+      setSelectedPlan("premium");
+      setPurchaseStatus("idle");
+    }).catch(() => setPurchaseStatus("error"))
+      .finally(() => setIsResettingMembership(false));
+  };
+
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ title: "", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false }} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        <View style={styles.brandRow}>
-          <AppBrandBadge />
-        </View>
-        <View style={styles.heroSection}>
-          <Animated.View style={[styles.glowCircle, { backgroundColor: colors.gold, opacity: glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0.3, 0.6] }) }]} />
-          <Crown size={48} color={colors.gold} />
-          <Text style={[styles.heroTitle, { color: colors.foreground }]}>{activePlan ? `${activePlan === "gold" ? "Gold" : "Premium"} Active` : "Upgrade to Premium"}</Text>
-          <Text style={[styles.heroSubtitle, { color: colors.mutedForeground }]}>
-            {activePlan ? "Your membership is active across the app." : "Unlock all features and find your match faster"}
-          </Text>
-        </View>
+      <View style={styles.scrollFrame}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+          <View style={styles.brandRow}>
+            <AppBrandBadge />
+          </View>
+          <View style={styles.heroSection}>
+            <Animated.View style={[styles.glowCircle, { backgroundColor: colors.gold, opacity: glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0.3, 0.6] }) }]} />
+            <Crown size={48} color={colors.gold} />
+            <Text style={[styles.heroTitle, { color: colors.foreground }]}>
+              {activePlan ? `${activePlan === "gold" ? "Gold" : "Premium"} ${hasLivePaymentProvider ? "Active" : "Preview Active"}` : "Upgrade to Premium"}
+            </Text>
+            <Text style={[styles.heroSubtitle, { color: colors.mutedForeground }]}>
+              {activePlan
+                ? hasLivePaymentProvider
+                  ? "Your membership is active across the app."
+                  : "Preview benefits are active on this account while payments are disabled."
+                : "Unlock all features and find your match faster"}
+            </Text>
+          </View>
 
         <View style={styles.perksGrid}>
           {PERKS.map((perk) => (
@@ -179,7 +264,17 @@ export default function PremiumScreen() {
           <Text style={[styles.plansTitle, { color: colors.foreground }]}>Choose Your Plan</Text>
           <View style={styles.plansRow}>
             {PLANS.map((plan) => (
-              <TouchableOpacity key={plan.id} testID={`premium-plan-${plan.id}`} accessibilityLabel={`Select ${plan.name} plan`} style={[styles.planCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedPlan === plan.id && { backgroundColor: plan.color + "0A", borderColor: plan.color }]} onPress={() => setSelectedPlan(plan.id)} activeOpacity={0.7}>
+              <TouchableOpacity
+                key={plan.id}
+                testID={`premium-plan-${plan.id}`}
+                accessibilityRole="radio"
+                accessibilityLabel={`Select ${plan.name} plan`}
+                accessibilityState={{ checked: selectedPlan === plan.id }}
+                aria-checked={selectedPlan === plan.id}
+                style={[styles.planCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedPlan === plan.id && { backgroundColor: plan.color + "0A", borderColor: plan.color }]}
+                onPress={() => setSelectedPlan(plan.id)}
+                activeOpacity={0.7}
+              >
                 {plan.popular && <View style={[styles.popularBadge, { backgroundColor: plan.color }]}><Text style={styles.popularText}>Popular</Text></View>}
                 <Text style={[styles.planName, { color: colors.foreground }]}>{plan.name}</Text>
                 <Text style={[styles.planPrice, { color: plan.color }]}>{plan.price}</Text>
@@ -211,7 +306,11 @@ export default function PremiumScreen() {
 
         {(purchaseStatus !== "idle" || activePlan) && (
           <View style={[styles.purchaseStateCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            {purchaseStatus === "error" ? <X size={17} color={colors.destructive} /> : <Check size={17} color={colors.success} />}
+            {purchaseStatus === "error"
+              ? <X size={17} color={colors.destructive} />
+              : purchaseStatus === "checkout" || purchaseStatus === "restoring"
+                ? <Zap size={17} color={colors.primary} />
+                : <Check size={17} color={colors.success} />}
             <Text style={[styles.purchaseStateText, { color: colors.foreground }]}>
               {purchaseStateText}
             </Text>
@@ -219,12 +318,14 @@ export default function PremiumScreen() {
         )}
         <TouchableOpacity
           testID="premium-subscribe"
-          accessibilityLabel={activePlan ? "Change membership plan" : "Subscribe to selected membership plan"}
-          accessibilityState={{ disabled: isBusy, busy: isBusy }}
-          style={[styles.subscribeButton, isBusy && styles.disabledButton, platformShadow({ color: colors.primary, offsetY: 4, radius: 10, opacity: 0.25, elevation: 4 })]}
+          accessibilityRole="button"
+          accessibilityLabel={subscribeAccessibilityLabel}
+          accessibilityState={{ disabled: actionDisabled, busy: isBusy }}
+          aria-disabled={actionDisabled}
+          style={[styles.subscribeButton, actionDisabled && styles.disabledButton, platformShadow({ color: colors.primary, offsetY: 4, radius: 10, opacity: 0.25, elevation: 4 })]}
           activeOpacity={0.7}
           onPress={handleSubscribe}
-          disabled={isBusy}
+          disabled={actionDisabled}
         >
           <LinearGradient colors={[colors.primary, colors.primary + "CC"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.subscribeGradient}>
             <Crown size={18} color={colors.primaryButtonText} /><Text style={[styles.subscribeText, { color: colors.primaryButtonText }]}>{subscribeLabel}</Text>
@@ -232,25 +333,43 @@ export default function PremiumScreen() {
         </TouchableOpacity>
         <TouchableOpacity
           testID="premium-restore"
-          accessibilityLabel="Restore membership purchase"
-          accessibilityState={{ disabled: isBusy, busy: isBusy }}
-          style={[styles.restoreBtn, isBusy && styles.disabledButton]}
+          accessibilityRole="button"
+          accessibilityLabel={restoreAccessibilityLabel}
+          accessibilityState={{ disabled: actionDisabled, busy: isBusy }}
+          aria-disabled={actionDisabled}
+          style={[styles.restoreBtn, actionDisabled && styles.disabledButton]}
           activeOpacity={0.7}
           onPress={handleRestore}
-          disabled={isBusy}
+          disabled={actionDisabled}
         >
           <Text style={[styles.restoreText, { color: colors.mutedForeground }]}>{restoreLabel}</Text>
         </TouchableOpacity>
+        {!isLiveMode && activePlan ? (
+          <TouchableOpacity
+            testID="premium-reset-membership"
+            accessibilityRole="button"
+            accessibilityLabel="Reset membership plan"
+            accessibilityState={{ disabled: isBusy, busy: isResettingMembership }}
+            aria-disabled={isBusy}
+            style={[styles.previewResetBtn, isBusy && styles.disabledButton]}
+            activeOpacity={0.7}
+            onPress={handleResetMembership}
+            disabled={isBusy}
+          >
+            <Text style={[styles.previewResetText, { color: colors.destructive }]}>{isResettingMembership ? "Resetting..." : "Reset Plan"}</Text>
+          </TouchableOpacity>
+        ) : null}
         <Text style={[styles.legalText, { color: colors.mutedForeground }]}>{legalCopy}</Text>
-        <View style={styles.bottomSpacer} />
-      </ScrollView>
+          <View style={styles.bottomSpacer} />
+        </ScrollView>
+      </View>
       <AppBottomNav active="profile" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 }, scrollContent: { paddingBottom: 130 },
+  screen: { flex: 1 }, scrollFrame: { flex: 1, marginBottom: 70, overflow: "hidden" }, scrollContent: { paddingBottom: 130 },
   brandRow: { alignItems: "center", paddingTop: 4, paddingBottom: 4 },
   heroSection: { alignItems: "center", paddingTop: 12, paddingBottom: 24, position: "relative" },
   glowCircle: { position: "absolute", width: 120, height: 120, borderRadius: 60, top: 0 },
@@ -280,8 +399,10 @@ const styles = StyleSheet.create({
   subscribeButton: { marginHorizontal: 16, borderRadius: 26, overflow: "hidden", marginBottom: 12 },
   subscribeGradient: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 8, paddingVertical: 16 },
   subscribeText: { fontSize: 16, fontWeight: "700" as const },
-  restoreBtn: { alignItems: "center", paddingVertical: 12 },
+  restoreBtn: { minHeight: 44, alignItems: "center", justifyContent: "center", paddingVertical: 12 },
   restoreText: { fontSize: 13, fontWeight: "500" as const },
+  previewResetBtn: { minHeight: 44, alignItems: "center", justifyContent: "center", paddingVertical: 10, marginTop: -4 },
+  previewResetText: { fontSize: 13, fontWeight: "700" as const },
   disabledButton: { opacity: 0.58 },
   purchaseStateCard: { marginHorizontal: 16, marginBottom: 12, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   purchaseStateText: { fontSize: 13, fontWeight: "900" as const },

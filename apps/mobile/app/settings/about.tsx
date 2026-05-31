@@ -22,7 +22,7 @@ export default function AboutSettingsScreen() {
       `Version: ${APP_VERSION}`,
       `Channel: ${APP_CHANNEL}`,
       "A Kurdish community app built for real local use.",
-      `Beta status: ${readinessLabel}`,
+      `Readiness: ${readinessLabel}`,
       `QA signoff: ${qaCompletedCount}/${qaTotalCount}`,
       `Open feedback: ${openFeedbackCount}`,
       `Scenario: ${activeDemoScenario ?? "Personalized session"}`
@@ -35,7 +35,7 @@ export default function AboutSettingsScreen() {
   }
 
   return (
-    <Screen title="About KurdLove" subtitle="Product context, beta status, and a quick summary of what this app is built to do.">
+    <Screen title="About KurdLove" subtitle="Product context, readiness, and a quick summary of what this app is built to do.">
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.kicker, { color: colors.accent }]}>{APP_NAME}</Text>
@@ -49,7 +49,7 @@ export default function AboutSettingsScreen() {
         </DetailSectionCard>
 
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
-          <Text style={[styles.title, { color: colors.text }]}>Current beta status</Text>
+          <Text style={[styles.title, { color: colors.text }]}>Current readiness</Text>
           <Text style={[styles.summary, { color: colors.text }]}>{readinessLabel}</Text>
           <Text style={[styles.body, { color: colors.muted }]}>
             QA signoff is at {qaCompletedCount}/{qaTotalCount}, with {openFeedbackCount} open feedback note{openFeedbackCount === 1 ? "" : "s"}.
@@ -118,7 +118,7 @@ export default function AboutSettingsScreen() {
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.title, { color: colors.text }]}>What KurdLove includes</Text>
           <Text style={[styles.body, { color: colors.muted }]}>
-            Community feed, Ask, Events, Services, People, Search, Saved, Notifications, Profile, moderation flows, and an in-app QA and support layer for beta testing.
+            Community feed, Ask, Events, Services, People, Search, Saved, Notifications, Profile, moderation flows, and an in-app QA and support layer for product review.
           </Text>
         </DetailSectionCard>
 

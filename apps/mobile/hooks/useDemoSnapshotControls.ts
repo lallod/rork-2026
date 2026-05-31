@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { resumeDemoScenarioSession } from "@/lib/demo-session";
-import { resolveNotification, resolveSavedEntry } from "@/lib/entity-resolution";
+import { normalizeEntityRoute, resolveNotification, resolveSavedEntry } from "@/lib/entity-resolution";
 import { fetchDemoInspector, getApiStatus } from "@/services/mock-api";
 import { useAuthStore } from "@/store/auth-store";
 import { useAppStore } from "@/store/app-store";
@@ -184,8 +184,13 @@ export function useDemoSnapshotControls() {
       return;
     }
 
-    if (route.includes("[id]") && id) {
-      router.push({ pathname: route as never, params: { id } });
+    const entityRoute = normalizeEntityRoute(route);
+    if (entityRoute && id) {
+      router.push({ pathname: entityRoute as never, params: { id } });
+      return;
+    }
+
+    if (route.includes("[id]")) {
       return;
     }
 

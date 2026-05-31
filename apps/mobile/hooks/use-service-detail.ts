@@ -57,10 +57,10 @@ export function useServiceDetail() {
       type: "service",
       entityType: "service",
       entityId: service.id,
-      title: `Contact request: ${service.name}`,
-      body: `Your message request for ${service.name} is ready in notifications.`
+      title: `Message started: ${service.name}`,
+      body: `Your conversation with ${service.name} is ready in messages.`
     });
-    router.push("/notifications");
+    router.push({ pathname: "/messages/service-contact", params: { serviceId: service.id } });
   }
 
   return {

@@ -1,6 +1,7 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useRouter } from "expo-router";
 import { isNotificationEnabled } from "@/lib/user-preferences";
+import { normalizeEntityRoute } from "@/lib/entity-resolution";
 import { useSavedItems } from "@/hooks/use-saved-items";
 import { useAppStore } from "@/store/app-store";
 
@@ -24,6 +25,14 @@ export function useProfileOverview() {
   const localNotifications = useAppStore((state) => state.localNotifications);
   const savedEntries = useAppStore((state) => state.savedEntries);
   const { data: savedItems, isLoading: isSavedLoading } = useSavedItems();
+  const openEntityRoute = useCallback((route: string | undefined, id: string | undefined) => {
+    const pathname = normalizeEntityRoute(route);
+    if (!pathname || !id) {
+      return;
+    }
+
+    router.push({ pathname: pathname as never, params: { id } });
+  }, [router]);
 
   const activityCards = useMemo(
     () => [
@@ -79,13 +88,9 @@ export function useProfileOverview() {
       (savedItems ?? []).slice(0, 6).map((item) => ({
         ...item,
         title: item.entityTitle ?? "Saved item",
-        onPress: () => {
-          if (item.route && item.entityId) {
-            router.push({ pathname: item.route, params: { id: item.entityId } });
-          }
-        }
+        onPress: () => openEntityRoute(item.route, item.entityId)
       })),
-    [router, savedItems]
+    [openEntityRoute, savedItems]
   );
 
   const recentSignals = useMemo(

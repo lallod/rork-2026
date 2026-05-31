@@ -10,6 +10,7 @@ type ActionPillButtonProps = {
   fontSize?: number;
   disabled?: boolean;
   fullWidth?: boolean;
+  testID?: string;
 };
 
 export function ActionPillButton({
@@ -21,10 +22,15 @@ export function ActionPillButton({
   minHeight = 48,
   fontSize = 14,
   disabled = false,
-  fullWidth = true
+  fullWidth = true,
+  testID
 }: ActionPillButtonProps) {
   return (
     <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
       disabled={disabled}
       style={[
         styles.button,

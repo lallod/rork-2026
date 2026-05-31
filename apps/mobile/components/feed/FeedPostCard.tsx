@@ -30,6 +30,7 @@ export const FeedPostCard = memo(function FeedPostCard({
   onComment
 }: FeedPostCardProps) {
   const { colors } = useTheme();
+  const hasInlineActions = Boolean(onPress || onLike || onComment);
 
   function getBadgeColors(tone?: StatusBadgeTone) {
     if (tone === "success") {
@@ -42,7 +43,7 @@ export const FeedPostCard = memo(function FeedPostCard({
   }
 
   return (
-    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={onPress}>
+    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={hasInlineActions ? undefined : onPress}>
       <View style={styles.header}>
         <Image source={{ uri: post.author.avatar }} style={styles.avatar} />
         <View style={styles.copy}>
@@ -68,8 +69,23 @@ export const FeedPostCard = memo(function FeedPostCard({
         leftColor={colors.muted}
         rightColor={colors.muted}
       />
-      {onLike || onComment ? (
+      {onPress || onLike || onComment ? (
         <View style={styles.actionRow}>
+          {onPress ? (
+            <ActionPillButton
+              label="Open"
+              onPress={(event) => {
+                event.stopPropagation();
+                onPress();
+              }}
+              backgroundColor={colors.background}
+              textColor={colors.text}
+              borderColor={colors.border}
+              minHeight={40}
+              fontSize={13}
+              fullWidth={false}
+            />
+          ) : null}
           {onLike ? (
             <ActionPillButton
               label={isLiked ? "Liked" : "Like"}
@@ -141,6 +157,7 @@ const styles = StyleSheet.create({
   },
   actionRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 10
   }
 });

@@ -1,4 +1,4 @@
-import { apiClient } from "@/lib/api/client";
+import { apiClient, withApiQuery } from "@/lib/api/client";
 import type { UserProfile } from "@/mocks/users";
 
 export interface LiveQuestion {
@@ -55,9 +55,18 @@ export interface CreateQuestionPayload {
   isAnonymous?: boolean;
 }
 
-export async function fetchLiveQuestions(city?: string): Promise<LiveQuestion[]> {
-  const query = city ? `?city=${encodeURIComponent(city)}` : "";
-  const payload = await apiClient.get<QuestionListResponse>(`/api/questions${query}`);
+export interface QuestionQueryParams {
+  city?: string;
+  language?: string;
+  category?: string;
+  query?: string;
+  q?: string;
+  limit?: number;
+}
+
+export async function fetchLiveQuestions(cityOrParams?: string | QuestionQueryParams): Promise<LiveQuestion[]> {
+  const params = typeof cityOrParams === "string" ? { city: cityOrParams } : cityOrParams ?? {};
+  const payload = await apiClient.get<QuestionListResponse>(withApiQuery("/api/questions", params));
   if (!Array.isArray(payload.data)) {
     throw new Error("Invalid live questions payload");
   }

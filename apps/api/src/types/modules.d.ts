@@ -81,7 +81,14 @@ declare module "@kurdlove/shared" {
     recipientId: string;
     text: string;
     sharedServiceId?: string;
+    sharedServiceName?: string;
+    sharedServiceImage?: string;
     sharedEventId?: string;
+    sharedEventName?: string;
+    sharedEventImage?: string;
+    sharedProfileId?: string;
+    sharedProfileName?: string;
+    sharedProfileImage?: string;
     createdAt: string;
     read: boolean;
     type: "text" | "voice" | "image" | "gif";
@@ -201,6 +208,7 @@ declare module "@kurdlove/shared" {
     attendees: number;
     coverImage: string;
     status: ContentStatus;
+    isRsvp?: boolean;
   }
 
   export interface SavedItem {

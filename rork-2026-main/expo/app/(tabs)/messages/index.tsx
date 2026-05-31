@@ -12,6 +12,7 @@ import { mockConversations, Conversation } from "@/mocks/conversations";
 import ConversationItem from "@/components/ConversationItem";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { fetchLiveConversations, fetchLiveMessageRequests } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
@@ -20,34 +21,52 @@ import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalMessageRequests } from "@/lib/messages/localRequests";
+import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 
 export default function MessagesScreen() {
   const [searchQuery, setSearchQuery] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const { currentUser, profiles } = useAppData();
+  const { currentUser, profiles, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const { dataSourceMode } = useAppAccess();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const messageRequestsQuery = useQuery({
     queryKey: queryKeys.messages.requests(liveCurrentUserId),
     queryFn: () => fetchLiveMessageRequests(liveCurrentUserId),
-    enabled: dataSourceMode === "live",
+    enabled: isLiveMode && !isCurrentUserLoading,
   });
   const localMessageRequestsQuery = useQuery({
     queryKey: queryKeys.messages.localRequests(liveCurrentUserId),
     queryFn: () => fetchLocalMessageRequests(liveCurrentUserId),
+    enabled: dataSourceMode !== "live",
     refetchOnMount: "always",
   });
   const liveConversationsQuery = useQuery({
     queryKey: queryKeys.messages.conversations(liveCurrentUserId),
     queryFn: () => fetchLiveConversations(liveCurrentUserId),
-    enabled: dataSourceMode === "live",
+    enabled: isLiveMode && !isCurrentUserLoading,
     staleTime: 10_000,
   });
-  const requestCount = dataSourceMode === "live" ? (messageRequestsQuery.data?.length ?? 0) : (localMessageRequestsQuery.data?.length ?? 0);
+  const requestCount = useMemo(() => {
+    const canShowRequester = (requesterId: string) => {
+      if (isSameLiveUserId(requesterId, currentUser.id) || isSameLiveUserId(requesterId, liveCurrentUserId)) {
+        return true;
+      }
+
+      const profile = profiles.find((item) => isSameLiveUserId(item.id, requesterId));
+      return !profile || isPublicProfile(profile);
+    };
+
+    if (dataSourceMode === "live") {
+      return (messageRequestsQuery.data ?? []).filter((request) => canShowRequester(request.userId)).length;
+    }
+
+    return (localMessageRequestsQuery.data ?? []).filter((request) => canShowRequester(request.requesterId)).length;
+  }, [currentUser.id, dataSourceMode, liveCurrentUserId, localMessageRequestsQuery.data, messageRequestsQuery.data, profiles]);
   const chatProfiles = useMemo(
-    () => profiles.filter((profile) => !isSameLiveUserId(profile.id, currentUser.id)),
+    () => profiles.filter((profile) => !isSameLiveUserId(profile.id, currentUser.id) && isPublicProfile(profile)),
     [currentUser.id, profiles]
   );
 
@@ -63,8 +82,20 @@ export default function MessagesScreen() {
     [chatProfiles]
   );
 
-  const conversations = dataSourceMode === "live" ? (liveConversationsQuery.data ?? []) : mockConversations;
-  const filteredConversations = searchQuery ? conversations.filter((c) => c.userName.toLowerCase().includes(searchQuery.toLowerCase())) : conversations;
+  const conversations = useMemo(
+    () => dataSourceMode === "live" ? (liveConversationsQuery.data ?? []) : mockConversations,
+    [dataSourceMode, liveConversationsQuery.data],
+  );
+  const visibleConversations = useMemo(
+    () => conversations.filter((conversation) => {
+      const profile = profiles.find((item) => isSameLiveUserId(item.id, conversation.userId));
+      return !profile || isPublicProfile(profile);
+    }),
+    [conversations, profiles],
+  );
+  const filteredConversations = searchQuery
+    ? visibleConversations.filter((c) => c.userName.toLowerCase().includes(searchQuery.toLowerCase()))
+    : visibleConversations;
 
   const renderItem = useCallback(({ item, index }: { item: Conversation; index: number }) => (
     <ConversationItem conversation={item} index={index} onPress={() => openChat({ userId: item.userId, userName: item.userName })} />
@@ -74,13 +105,13 @@ export default function MessagesScreen() {
   const renderSeparator = useCallback(() => <View style={[styles.separator, { backgroundColor: colors.border }]} />, [colors]);
   const handleRefresh = useCallback(() => {
     setRefreshing(true);
-    if (dataSourceMode === "live") {
+    if (isLiveMode) {
       void Promise.all([liveConversationsQuery.refetch(), messageRequestsQuery.refetch()]).finally(() => setRefreshing(false));
       return;
     }
 
-    setTimeout(() => setRefreshing(false), 500);
-  }, [dataSourceMode, liveConversationsQuery, messageRequestsQuery]);
+    void localMessageRequestsQuery.refetch().finally(() => setRefreshing(false));
+  }, [isLiveMode, liveConversationsQuery, localMessageRequestsQuery, messageRequestsQuery]);
 
   const ListHeader = useCallback(() => (
     <View>
@@ -103,7 +134,7 @@ export default function MessagesScreen() {
               activeOpacity={0.7}
               onPress={() => openChat({ userId: match.id, userName: match.name })}
             >
-              <View style={[styles.matchCardInner, styles.clickThrough, { backgroundColor: colors.card }]}>
+              <View style={[styles.matchCardInner, { backgroundColor: colors.card }]}>
                 <View style={[styles.matchRing, { borderColor: colors.accent }]}>
                   <Image source={{ uri: match.avatar }} style={[styles.matchAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
                   {match.online && <View style={[styles.matchOnlineDot, { backgroundColor: colors.onlineGreen, borderColor: colors.card }]} />}
@@ -111,17 +142,21 @@ export default function MessagesScreen() {
                 <Text style={[styles.matchName, { color: colors.foreground }]} numberOfLines={1}>{match.name}</Text>
                 <Text style={[styles.matchCompat, { color: colors.accent }]}>{match.compatibility}%</Text>
               </View>
-              {match.isNew && <View style={[styles.newDot, styles.clickThrough, { backgroundColor: colors.accent, borderColor: colors.background }]} />}
+              {match.isNew && <View style={[styles.newDot, { backgroundColor: colors.accent, borderColor: colors.background }]} />}
             </TouchableOpacity>
           ))}
         </ScrollView> : <Text style={[styles.emptyMatchesText, { color: colors.mutedForeground }]}>New matches will appear here.</Text>}
       </View>
       <View style={styles.conversationsHeader}>
         <Text style={[styles.conversationsLabel, { color: colors.foreground }]}>Messages</Text>
-        <TouchableOpacity testID="messages-requests-link" activeOpacity={0.7} onPress={() => router.push("/message-requests")}><Text style={[styles.requestsLink, { color: colors.accent }]}>Requests ({requestCount})</Text></TouchableOpacity>
+        <TouchableOpacity testID="messages-requests-link" accessibilityRole="button" accessibilityLabel="Open message requests" style={styles.requestsLinkButton} activeOpacity={0.7} onPress={() => router.push("/message-requests")}><Text style={[styles.requestsLink, { color: colors.accent }]}>Requests ({requestCount})</Text></TouchableOpacity>
       </View>
     </View>
   ), [colors, newMatches, requestCount]);
+
+  if (isLiveMode && (isCurrentUserLoading || isCurrentUserError)) {
+    return <LiveCurrentUserState activeTab="chat" isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
 
   function HeaderContent() {
     return (
@@ -135,6 +170,7 @@ export default function MessagesScreen() {
         </View>
         <TouchableOpacity
           testID="messages-new-chat"
+          accessibilityRole="button"
           accessibilityLabel="Start a new chat"
           style={[styles.newChatButton, { backgroundColor: colors.secondary }]}
           activeOpacity={0.7}
@@ -160,8 +196,8 @@ export default function MessagesScreen() {
       <View style={styles.searchContainer}>
         <View style={[styles.searchBar, { backgroundColor: colors.card }]}>
           <Search size={17} color={colors.mutedForeground} />
-          <TextInput style={[styles.searchInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} placeholder="Search conversations..." placeholderTextColor={colors.mutedForeground} value={searchQuery} onChangeText={setSearchQuery} />
-          {searchQuery.length > 0 && <TouchableOpacity accessibilityLabel="Clear message search" onPress={() => setSearchQuery("")} activeOpacity={0.6}><X size={16} color={colors.mutedForeground} /></TouchableOpacity>}
+          <TextInput testID="messages-search-input" accessibilityLabel="Search conversations" style={[styles.searchInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} placeholder="Search conversations..." placeholderTextColor={colors.mutedForeground} value={searchQuery} onChangeText={setSearchQuery} />
+          {searchQuery.length > 0 && <TouchableOpacity testID="messages-clear-search" accessibilityRole="button" accessibilityLabel="Clear message search" onPress={() => setSearchQuery("")} activeOpacity={0.6}><X size={16} color={colors.mutedForeground} /></TouchableOpacity>}
         </View>
       </View>
       <FlatList data={filteredConversations} renderItem={renderItem} keyExtractor={keyExtractor} ItemSeparatorComponent={renderSeparator} ListHeaderComponent={ListHeader} showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}
@@ -180,10 +216,10 @@ const styles = StyleSheet.create({
   headerCenter: { flex: 1, alignItems: "center", marginHorizontal: 12 },
   headerTitle: { fontSize: 17, fontWeight: "900" as const },
   headerSubtitle: { fontSize: 11, fontWeight: "700" as const, marginTop: 1 },
-  newChatButton: { width: 36, height: 36, borderRadius: 18, justifyContent: "center", alignItems: "center" },
+  newChatButton: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
   searchContainer: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 6 },
   searchBar: { flexDirection: "row", alignItems: "center", borderRadius: 22, paddingHorizontal: 14, paddingVertical: 10, gap: 8 },
-  searchInput: { flex: 1, fontSize: 14 },
+  searchInput: { flex: 1, fontSize: 14, minHeight: 40 },
   matchesSection: { paddingTop: 6, paddingBottom: 10 },
   matchesHeader: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 16, marginBottom: 10 },
   sectionLabel: { fontSize: 14, fontWeight: "700" as const, flex: 1 },
@@ -193,7 +229,6 @@ const styles = StyleSheet.create({
   emptyMatchesText: { paddingHorizontal: 16, paddingBottom: 4, fontSize: 12, fontWeight: "700" as const },
   matchItem: { alignItems: "center", position: "relative" },
   matchCardInner: { alignItems: "center", borderRadius: 18, paddingVertical: 10, paddingHorizontal: 12, minWidth: 76 },
-  clickThrough: { pointerEvents: "none" },
   matchRing: { width: 52, height: 52, borderRadius: 26, borderWidth: 2, justifyContent: "center", alignItems: "center", padding: 2 },
   matchAvatar: { width: 42, height: 42, borderRadius: 21 },
   matchOnlineDot: { position: "absolute", bottom: 0, right: 0, width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
@@ -202,6 +237,7 @@ const styles = StyleSheet.create({
   newDot: { position: "absolute", top: 4, right: 4, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
   conversationsHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6 },
   conversationsLabel: { fontSize: 14, fontWeight: "700" as const },
+  requestsLinkButton: { minHeight: 40, justifyContent: "center", paddingHorizontal: 6 },
   requestsLink: { fontSize: 13, fontWeight: "600" as const },
   list: { paddingBottom: 100 },
   separator: { height: StyleSheet.hairlineWidth, marginLeft: 80 },

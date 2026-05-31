@@ -6,13 +6,16 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
-import { Send, Mic, MicOff, ImagePlus, Smile, Phone, Video, VideoOff, MoreVertical, Shield, Languages, CheckCheck, Check, Sparkles, Gift, MapPin, PhoneOff, UserRound, Flag, Ban, ChevronRight, Calendar } from "lucide-react-native";
+import { Send, Mic, ImagePlus, Smile, Phone, Video, MoreVertical, Shield, Languages, CheckCheck, Check, Sparkles, Gift, MapPin, PhoneOff, UserRound, Flag, Ban, ChevronRight, Calendar, Star, BadgeCheck } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockChatMessages, ChatMessage } from "@/mocks/chatMessages";
 import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { fetchLiveMessages, sendLiveMessage, type LiveMessage } from "@/lib/api/social";
-import { fetchLiveServiceProviders } from "@/lib/api/services";
+import { getApiBaseUrl } from "@/lib/api/client";
+import { fetchLiveServiceProvider, fetchLiveServiceProviders } from "@/lib/api/services";
+import { fetchLiveEvents } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toDisplayUserId, toLiveUserId } from "@/lib/api/userIds";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
@@ -22,23 +25,79 @@ import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { appendLocalChatMessage, fetchLocalChatMessages } from "@/lib/messages/localThreads";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
 import { fetchLocalServiceProviders } from "@/lib/services/localServices";
+import { fetchLocalServiceReviews } from "@/lib/services/localServiceReviews";
+import { filterPublicServiceProviders } from "@/lib/services/publicServiceVisibility";
+import { fetchLocalServiceAdminState } from "@/lib/services/localServiceAdminState";
+import { applyLocalServiceAdminStateToProviders } from "@/lib/services/publicServiceAdminState";
+import { fetchLocalEvents } from "@/lib/events/localEvents";
+import { fetchLocalEventAdminState } from "@/lib/events/localEventAdminState";
+import { getPublicEvents } from "@/lib/events/publicEventVisibility";
 import { serviceProviders, type ServiceProvider } from "@/mocks/services";
+import { mockEvents, type Event } from "@/mocks/events";
+import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 
 const QUICK_REPLIES = ["Hey! How are you? \u{1F60A}", "What are your plans this weekend?", "Tell me about yourself!", "That's awesome! \u{1F525}", "Would love to chat more!"];
+const SERVICE_QUICK_REPLIES = ["Can you send more details?", "What times are available this week?", "Can you share price options?", "Where are you located?"];
 const SHARED_INTERESTS = ["Photography", "Kurdish Music", "Travel"];
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
+const ONE_TIME_CHAT_PARAM_KEYS = [
+  "draftMessage",
+  "sharedServiceId",
+  "sharedServiceName",
+  "sharedServiceImage",
+  "sharedEventId",
+  "sharedEventName",
+  "sharedEventImage",
+  "sharedProfileId",
+  "sharedProfileName",
+  "sharedProfileImage",
+];
+type SharedChatContext = Pick<ChatMessage, "sharedServiceId" | "sharedServiceName" | "sharedServiceImage" | "sharedEventId" | "sharedEventName" | "sharedEventImage" | "sharedProfileId" | "sharedProfileName" | "sharedProfileImage">;
 
-function QuickReplySuggestions({ onSelect }: { onSelect: (text: string) => void }) {
+function normalizeTestIdValue(value: string) {
+  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function isLocalServiceProviderId(value?: string) {
+  return Boolean(value?.startsWith("local-service-"));
+}
+
+function calculateDisplayedServiceRating(baseRating: number, baseReviewCount: number, feedback: { rating: number }[]) {
+  const totalReviewCount = baseReviewCount + feedback.length;
+  if (totalReviewCount === 0) {
+    return { rating: 0, reviews: 0 };
+  }
+
+  const feedbackTotal = feedback.reduce((sum, review) => sum + review.rating, 0);
+  return {
+    rating: ((baseRating * baseReviewCount) + feedbackTotal) / totalReviewCount,
+    reviews: totalReviewCount,
+  };
+}
+
+function formatServiceIntroRating(rating: number, reviews: number) {
+  return reviews > 0 ? `${rating.toFixed(1).replace(/\.0$/, "")} (${reviews})` : "New";
+}
+
+function QuickReplySuggestions({
+  onSelect,
+  replies = QUICK_REPLIES,
+  label = "Suggested",
+}: {
+  onSelect: (text: string) => void;
+  replies?: string[];
+  label?: string;
+}) {
   const { colors } = useTheme();
   return (
     <View style={[styles.quickReplySection, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
       <View style={styles.quickReplyHeader}>
         <Sparkles size={12} color={colors.accent} />
-        <Text style={[styles.quickReplyLabel, { color: colors.mutedForeground }]}>Suggested</Text>
+        <Text style={[styles.quickReplyLabel, { color: colors.mutedForeground }]}>{label}</Text>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quickReplyScroll}>
-        {QUICK_REPLIES.map((reply) => (
-          <TouchableOpacity key={reply} style={[styles.quickReplyChip, { backgroundColor: colors.card }]} onPress={() => onSelect(reply)} activeOpacity={0.7}>
+        {replies.map((reply) => (
+          <TouchableOpacity key={reply} testID={`chat-quick-reply-${normalizeTestIdValue(reply)}`} accessibilityRole="button" accessibilityLabel={`Use quick reply ${reply}`} style={[styles.quickReplyChip, { backgroundColor: colors.card }]} onPress={() => onSelect(reply)} activeOpacity={0.7}>
             <Text style={[styles.quickReplyText, { color: colors.textSecondary }]}>{reply}</Text>
           </TouchableOpacity>
         ))}
@@ -134,8 +193,94 @@ function SharedContextBanner({
   );
 }
 
+function ServiceConversationIntro({
+  provider,
+  displayRating,
+  displayReviews,
+  onViewProfile,
+  onPrompt,
+}: {
+  provider: ServiceProvider;
+  displayRating: number;
+  displayReviews: number;
+  onViewProfile: () => void;
+  onPrompt: (text: string) => void;
+}) {
+  const { colors } = useTheme();
+  const ratingLabel = formatServiceIntroRating(displayRating, displayReviews);
+  const firstService = provider.servicesOffered[0];
+  const promptText = firstService
+    ? `Hi ${provider.businessName}, I want to ask about ${firstService.name}${firstService.price ? ` (${firstService.price})` : ""}.`
+    : `Hi ${provider.businessName}, I want to ask about your services.`;
+
+  return (
+    <View testID="chat-service-intro" style={[styles.serviceIntroCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+      <Image source={{ uri: provider.coverImage }} style={[styles.serviceIntroCover, { backgroundColor: colors.secondary }]} contentFit="cover" />
+      <View style={styles.serviceIntroBody}>
+        <View style={styles.serviceIntroHeader}>
+          <Image source={{ uri: provider.profileImage }} style={[styles.serviceIntroLogo, { backgroundColor: colors.secondary, borderColor: colors.card }]} contentFit="cover" />
+          <View style={styles.serviceIntroTitleWrap}>
+            <View style={styles.serviceIntroNameRow}>
+              <Text style={[styles.serviceIntroName, { color: colors.foreground }]} numberOfLines={1}>{provider.businessName}</Text>
+              {provider.verified ? <BadgeCheck size={15} color={colors.info} /> : null}
+            </View>
+            <Text style={[styles.serviceIntroSub, { color: colors.mutedForeground }]} numberOfLines={1}>{provider.subcategories.slice(0, 2).join(" / ") || "Service provider"}</Text>
+          </View>
+        </View>
+
+        <View style={styles.serviceIntroMetaRow}>
+          <View style={[styles.serviceIntroMetaPill, { backgroundColor: colors.secondary }]}>
+            <MapPin size={12} color={colors.accent} />
+            <Text style={[styles.serviceIntroMetaText, { color: colors.textSecondary }]}>{provider.location}</Text>
+          </View>
+          <View style={[styles.serviceIntroMetaPill, { backgroundColor: colors.secondary }]}>
+            <Star size={12} color={displayReviews > 0 ? colors.warning : colors.mutedForeground} fill={displayReviews > 0 ? colors.warning : "transparent"} />
+            <Text style={[styles.serviceIntroMetaText, { color: colors.textSecondary }]}>{ratingLabel}</Text>
+          </View>
+        </View>
+
+        <Text style={[styles.serviceIntroText, { color: colors.mutedForeground }]}>
+          Ask about services, prices and availability directly in chat.
+        </Text>
+
+        <View style={styles.serviceIntroActions}>
+          <TouchableOpacity testID="chat-service-intro-view-profile" accessibilityRole="button" accessibilityLabel="View service profile" style={[styles.serviceIntroSecondaryButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={onViewProfile}>
+            <Text style={[styles.serviceIntroSecondaryText, { color: colors.foreground }]}>View profile</Text>
+          </TouchableOpacity>
+          <TouchableOpacity testID="chat-service-intro-ask" accessibilityRole="button" accessibilityLabel="Write a service question" style={[styles.serviceIntroPrimaryButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => onPrompt(promptText)}>
+            <Send size={14} color={colors.primaryButtonText} />
+            <Text style={[styles.serviceIntroPrimaryText, { color: colors.primaryButtonText }]}>Ask now</Text>
+          </TouchableOpacity>
+        </View>
+
+        {provider.servicesOffered.length > 0 ? (
+          <View style={styles.serviceIntroServices}>
+            {provider.servicesOffered.slice(0, 2).map((service) => (
+              <TouchableOpacity
+                key={`${provider.id}-${service.name}`}
+                testID={`chat-service-intro-service-${normalizeTestIdValue(service.name)}`}
+                accessibilityRole="button"
+                accessibilityLabel={`Ask about ${service.name}`}
+                style={[styles.serviceIntroServiceRow, { backgroundColor: colors.secondary }]}
+                activeOpacity={0.75}
+                onPress={() => onPrompt(`Hi ${provider.businessName}, I want to ask about ${service.name}${service.price ? ` (${service.price})` : ""}.`)}
+              >
+                <View style={styles.serviceIntroServiceText}>
+                  <Text style={[styles.serviceIntroServiceName, { color: colors.foreground }]} numberOfLines={1}>{service.name}</Text>
+                  <Text style={[styles.serviceIntroServicePrice, { color: colors.mutedForeground }]}>{[service.price, service.duration].filter(Boolean).join(" / ")}</Text>
+                </View>
+                <ChevronRight size={16} color={colors.mutedForeground} />
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
 export default function ChatScreen() {
-  const params = useLocalSearchParams<{ userId?: string | string[]; userName?: string | string[]; providerId?: string | string[]; sharedServiceId?: string | string[]; sharedServiceName?: string | string[]; sharedServiceImage?: string | string[]; sharedEventId?: string | string[]; sharedEventName?: string | string[]; sharedEventImage?: string | string[]; draftMessage?: string | string[] }>();
+  const params = useLocalSearchParams<{ userId?: string | string[]; recipientId?: string | string[]; userName?: string | string[]; name?: string | string[]; displayName?: string | string[]; recipientName?: string | string[]; providerId?: string | string[]; sharedServiceId?: string | string[]; sharedServiceName?: string | string[]; sharedServiceImage?: string | string[]; sharedEventId?: string | string[]; sharedEventName?: string | string[]; sharedEventImage?: string | string[]; sharedProfileId?: string | string[]; sharedProfileName?: string | string[]; sharedProfileImage?: string | string[]; draftMessage?: string | string[] }>();
   const { height: windowHeight } = useWindowDimensions();
   const initialDraft = firstParam(params.draftMessage);
   const providerContextId = firstParam(params.providerId);
@@ -145,29 +290,60 @@ export default function ChatScreen() {
   const sharedEventName = firstParam(params.sharedEventName);
   const sharedEventId = firstParam(params.sharedEventId);
   const sharedEventImage = firstParam(params.sharedEventImage);
-  const resolvedUserId = firstParam(params.userId);
-  const resolvedUserName = firstParam(params.userName);
+  const sharedProfileId = firstParam(params.sharedProfileId);
+  const sharedProfileName = firstParam(params.sharedProfileName);
+  const sharedProfileImage = firstParam(params.sharedProfileImage);
+  const rawUserId = firstParam(params.userId) ?? firstParam(params.recipientId);
+  const rawUserName = firstParam(params.userName) ?? firstParam(params.name) ?? firstParam(params.displayName) ?? firstParam(params.recipientName);
   const [inputText, setInputText] = useState(initialDraft ?? "");
+  const [hasConsumedComposerContext, setHasConsumedComposerContext] = useState(false);
   const [chatNotice, setChatNotice] = useState<string | null>(null);
   const [showTranslations, setShowTranslations] = useState(false);
   const [activeCall, setActiveCall] = useState<"voice" | "video" | null>(null);
-  const [isMicMuted, setIsMicMuted] = useState(false);
-  const [isCameraOff, setIsCameraOff] = useState(false);
   const [showChatActions, setShowChatActions] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
   const [isTyping] = useState(true);
   const flatListRef = useRef<FlatList>(null);
   const sendScale = useRef(new Animated.Value(1)).current;
   const chatNoticeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrollToLatestMessage = useCallback((animated = true) => {
+    [50, 220, 520].forEach((delay) => {
+      setTimeout(() => flatListRef.current?.scrollToEnd({ animated }), delay);
+    });
+  }, []);
   const { colors } = useTheme();
-  const { currentUser, getUserById } = useAppData();
+  const { currentUser, getUserById, profiles, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const { dataSourceMode } = useAppAccess();
+  const isLiveMode = dataSourceMode === "live";
+  const hasApiBaseUrl = Boolean(getApiBaseUrl());
   const queryClient = useQueryClient();
+  const canShowProfileId = useCallback((userId?: string) => {
+    if (!userId || isSameLiveUserId(userId, currentUser.id) || isSameLiveUserId(userId, toLiveUserId(currentUser.id))) {
+      return true;
+    }
 
+    const candidate = profiles.find((item) => isSameLiveUserId(item.id, userId));
+    return !candidate || isPublicProfile(candidate);
+  }, [currentUser.id, profiles]);
+
+  const legacyNamedProfile = useMemo(() => {
+    if (!rawUserName) return undefined;
+    const lookupName = rawUserName.trim().toLowerCase();
+
+    return profiles.find((item) => {
+      if (!canShowProfileId(item.id)) return false;
+      const fullName = item.name.trim().toLowerCase();
+      const firstName = fullName.split(/\s+/)[0];
+      return fullName === lookupName || firstName === lookupName;
+    });
+  }, [canShowProfileId, profiles, rawUserName]);
+  const resolvedUserId = legacyNamedProfile && (!rawUserId || !isSameLiveUserId(rawUserId, legacyNamedProfile.id)) ? legacyNamedProfile.id : rawUserId;
+  const resolvedUserName = rawUserName ?? legacyNamedProfile?.name;
   const hasRecipient = Boolean(resolvedUserId);
-  const liveRecipientId = resolvedUserId ? toLiveUserId(resolvedUserId) : "";
-  const profile = resolvedUserId ? getUserById(resolvedUserId) : undefined;
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const rawLiveRecipientId = resolvedUserId ? toLiveUserId(resolvedUserId) : "";
+  const rawProfile = resolvedUserId ? getUserById(resolvedUserId) : undefined;
+  const profile = rawProfile && canShowProfileId(rawProfile.id) ? rawProfile : undefined;
+  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const serviceProvidersQuery = useQuery<ServiceProvider[]>({
     queryKey: dataSourceMode === "live" ? queryKeys.services.providers : queryKeys.services.localDrafts,
     queryFn: () => dataSourceMode === "live" ? fetchLiveServiceProviders() : fetchLocalServiceProviders(),
@@ -175,12 +351,45 @@ export default function ChatScreen() {
     staleTime: 30_000,
     refetchOnMount: "always",
   });
-  const serviceProviderSource = useMemo(
+  const localServiceAdminStateQuery = useQuery({
+    queryKey: queryKeys.services.localAdminState,
+    queryFn: fetchLocalServiceAdminState,
+    enabled: dataSourceMode !== "live" && Boolean(providerContextId || sharedId || (resolvedUserId && !profile)),
+    refetchOnMount: "always",
+    staleTime: 0,
+  });
+  const baseServiceProviderSource = useMemo(
     () => dataSourceMode === "live"
       ? (serviceProvidersQuery.data ?? [])
-      : [...(serviceProvidersQuery.data ?? []), ...serviceProviders],
-    [dataSourceMode, serviceProvidersQuery.data],
+      : applyLocalServiceAdminStateToProviders(
+        [...(serviceProvidersQuery.data ?? []), ...serviceProviders],
+        localServiceAdminStateQuery.data,
+      ),
+    [dataSourceMode, localServiceAdminStateQuery.data, serviceProvidersQuery.data],
   );
+  const missingServiceContextId = useMemo(() => {
+    const candidates = [providerContextId, sharedId].filter((value): value is string => Boolean(value));
+    return candidates.find((candidate) => !isLocalServiceProviderId(candidate) && !baseServiceProviderSource.some((provider) => provider.id === candidate));
+  }, [baseServiceProviderSource, providerContextId, sharedId]);
+  const liveServiceProviderQuery = useQuery({
+    queryKey: queryKeys.services.provider(missingServiceContextId ?? "unknown"),
+    queryFn: () => fetchLiveServiceProvider(missingServiceContextId ?? ""),
+    enabled: Boolean(missingServiceContextId && hasApiBaseUrl),
+    staleTime: 30_000,
+    retry: 1,
+  });
+  const serviceProviderSource = useMemo(() => {
+    const liveProvider = liveServiceProviderQuery.data;
+    const mergedProviders = liveProvider?.id
+      ? [
+        liveProvider,
+        ...baseServiceProviderSource.filter((provider) => provider.id !== liveProvider.id),
+      ]
+      : baseServiceProviderSource;
+
+    return filterPublicServiceProviders(mergedProviders, profiles, currentUser.id);
+  }, [baseServiceProviderSource, currentUser.id, liveServiceProviderQuery.data, profiles]);
+
   const serviceRecipient = useMemo(() => {
     if (!resolvedUserId && !sharedId && !providerContextId) return undefined;
     const targetUserId = resolvedUserId ?? "";
@@ -192,8 +401,114 @@ export default function ChatScreen() {
       || (resolvedUserName && provider.businessName === resolvedUserName)
     ));
   }, [providerContextId, resolvedUserId, resolvedUserName, serviceProviderSource, sharedId]);
-  const isServiceConversation = Boolean(providerContextId && serviceRecipient) || Boolean(serviceRecipient && !profile);
-  const displayName = resolvedUserName ?? (isServiceConversation ? serviceRecipient?.businessName : profile?.name) ?? serviceRecipient?.businessName ?? "Chat";
+  const sharedServiceProvider = useMemo(() => {
+    if (!sharedId) return undefined;
+    return serviceProviderSource.find((provider) => provider.id === sharedId);
+  }, [serviceProviderSource, sharedId]);
+  const sharedEventsQuery = useQuery<Event[]>({
+    queryKey: dataSourceMode === "live" ? queryKeys.events.live : queryKeys.events.localDrafts,
+    queryFn: () => dataSourceMode === "live" ? fetchLiveEvents() : fetchLocalEvents(),
+    enabled: dataSourceMode !== "live" || Boolean(sharedEventId && !sharedEventName),
+    staleTime: 30_000,
+    refetchOnMount: "always",
+  });
+  const localEventAdminStateQuery = useQuery({
+    queryKey: queryKeys.events.localAdminState,
+    queryFn: fetchLocalEventAdminState,
+    enabled: dataSourceMode !== "live",
+    refetchOnMount: "always",
+    staleTime: 0,
+  });
+  const sharedEventSource = useMemo(
+    () => dataSourceMode === "live"
+      ? (sharedEventsQuery.data ?? [])
+      : localEventAdminStateQuery.isLoading
+        ? []
+      : getPublicEvents([...(sharedEventsQuery.data ?? []), ...mockEvents], localEventAdminStateQuery.data),
+    [dataSourceMode, localEventAdminStateQuery.data, localEventAdminStateQuery.isLoading, sharedEventsQuery.data]
+  );
+  const sharedEvent = useMemo(() => {
+    if (!sharedEventId) return undefined;
+    return sharedEventSource.find((event) => event.id === sharedEventId);
+  }, [sharedEventId, sharedEventSource]);
+  const sharedProfile = useMemo(() => {
+    if (!sharedProfileId || !canShowProfileId(sharedProfileId)) return undefined;
+    return profiles.find((candidate) => isSameLiveUserId(candidate.id, sharedProfileId));
+  }, [canShowProfileId, profiles, sharedProfileId]);
+  const localServiceReviewsQuery = useQuery({
+    queryKey: ["service-provider-reviews", "local", serviceRecipient?.id ?? "unknown"] as const,
+    queryFn: () => fetchLocalServiceReviews(serviceRecipient?.id ?? ""),
+    enabled: dataSourceMode !== "live" && Boolean(serviceRecipient?.id),
+    refetchOnMount: "always",
+  });
+  const serviceIntroMetrics = useMemo(() => {
+    if (!serviceRecipient) {
+      return { rating: 0, reviews: 0 };
+    }
+
+    const localReviews = dataSourceMode !== "live" ? (localServiceReviewsQuery.data ?? []) : [];
+    return calculateDisplayedServiceRating(serviceRecipient.rating, serviceRecipient.reviews, localReviews);
+  }, [dataSourceMode, localServiceReviewsQuery.data, serviceRecipient]);
+  const resolvedSharedServiceName = sharedName ?? sharedServiceProvider?.businessName;
+  const resolvedSharedServiceImage = sharedImage ?? sharedServiceProvider?.coverImage ?? sharedServiceProvider?.profileImage;
+  const canShowSharedEvent = !sharedEventId || dataSourceMode === "live" || Boolean(sharedEvent);
+  const resolvedSharedEventName = canShowSharedEvent ? sharedEventName ?? sharedEvent?.title : undefined;
+  const resolvedSharedEventImage = canShowSharedEvent ? sharedEventImage ?? sharedEvent?.cover : undefined;
+  const canShowSharedProfile = !sharedProfileId || canShowProfileId(sharedProfileId);
+  const resolvedSharedProfileName = canShowSharedProfile ? sharedProfileName ?? sharedProfile?.name : undefined;
+  const resolvedSharedProfileImage = canShowSharedProfile ? sharedProfileImage ?? sharedProfile?.avatar : undefined;
+  const outboundSharedContext = useMemo<SharedChatContext>(() => ({
+    sharedServiceId: hasConsumedComposerContext ? undefined : sharedId,
+    sharedServiceName: hasConsumedComposerContext ? undefined : resolvedSharedServiceName,
+    sharedServiceImage: hasConsumedComposerContext ? undefined : resolvedSharedServiceImage,
+    sharedEventId: hasConsumedComposerContext || !canShowSharedEvent ? undefined : sharedEventId,
+    sharedEventName: hasConsumedComposerContext ? undefined : resolvedSharedEventName,
+    sharedEventImage: hasConsumedComposerContext ? undefined : resolvedSharedEventImage,
+    sharedProfileId: hasConsumedComposerContext || !canShowSharedProfile ? undefined : sharedProfileId,
+    sharedProfileName: hasConsumedComposerContext ? undefined : resolvedSharedProfileName,
+    sharedProfileImage: hasConsumedComposerContext ? undefined : resolvedSharedProfileImage,
+  }), [canShowSharedEvent, canShowSharedProfile, hasConsumedComposerContext, resolvedSharedEventImage, resolvedSharedEventName, resolvedSharedProfileImage, resolvedSharedProfileName, resolvedSharedServiceImage, resolvedSharedServiceName, sharedEventId, sharedId, sharedProfileId]);
+  const shouldShowOneTimeSharedContext = !hasConsumedComposerContext;
+  const hasOneTimeComposerContext = Boolean(
+    initialDraft
+    || sharedId
+    || sharedName
+    || sharedImage
+    || sharedEventId
+    || sharedEventName
+    || sharedEventImage
+    || sharedProfileId
+    || sharedProfileName
+    || sharedProfileImage,
+  );
+  const clearSentComposerContext = useCallback(() => {
+    if (!hasOneTimeComposerContext) {
+      return;
+    }
+
+    setHasConsumedComposerContext(true);
+    if (Platform.OS === "web" && typeof window !== "undefined") {
+      const nextParams = new URLSearchParams(window.location.search);
+      ONE_TIME_CHAT_PARAM_KEYS.forEach((key) => nextParams.delete(key));
+      const nextSearch = nextParams.toString();
+      const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash}`;
+      window.history.replaceState(window.history.state, "", nextUrl);
+      return;
+    }
+
+    const cleanedParams: Record<string, string> = {};
+    if (rawUserId) cleanedParams.userId = rawUserId;
+    if (rawUserName) cleanedParams.userName = rawUserName;
+    if (providerContextId) cleanedParams.providerId = providerContextId;
+    router.replace({ pathname: "/messages/chat", params: cleanedParams } as never);
+  }, [hasOneTimeComposerContext, providerContextId, rawUserId, rawUserName]);
+  const serviceContextLookupPending = Boolean((providerContextId || sharedId) && !serviceRecipient && (serviceProvidersQuery.isLoading || liveServiceProviderQuery.isLoading));
+  const recipientLookupPending = serviceContextLookupPending || Boolean(hasRecipient && !profile && !serviceRecipient && serviceProvidersQuery.isLoading);
+  const hasResolvedRecipient = Boolean(hasRecipient && (profile || serviceRecipient));
+  const isServiceConversation = hasResolvedRecipient && (Boolean(providerContextId && serviceRecipient) || Boolean(serviceRecipient && !profile));
+  const liveRecipientId = isServiceConversation && serviceRecipient?.ownerId ? toLiveUserId(serviceRecipient.ownerId) : rawLiveRecipientId;
+  const localThreadRecipientId = isServiceConversation && serviceRecipient?.id ? `service:${serviceRecipient.id}:${liveRecipientId}` : liveRecipientId;
+  const displayName = (isServiceConversation ? serviceRecipient?.businessName : profile?.name) ?? resolvedUserName ?? serviceRecipient?.businessName ?? "Chat";
   const avatarUri = (isServiceConversation ? serviceRecipient?.profileImage : profile?.avatar) ?? serviceRecipient?.profileImage ?? "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face";
   const isOnline = isServiceConversation ? false : profile?.online ?? false;
   const localFallbackMessages = useMemo(() => profile && !isServiceConversation ? mockChatMessages : [], [isServiceConversation, profile]);
@@ -211,18 +526,18 @@ export default function ChatScreen() {
   const liveMessagesQuery = useQuery({
     queryKey: queryKeys.messages.thread(liveCurrentUserId, liveRecipientId),
     queryFn: () => fetchLiveMessages(liveRecipientId, liveCurrentUserId),
-    enabled: dataSourceMode === "live" && Boolean(resolvedUserId),
+    enabled: isLiveMode && !isCurrentUserLoading && hasResolvedRecipient,
   });
   const localMessagesQuery = useQuery<ChatMessage[]>({
-    queryKey: queryKeys.messages.localThread(liveCurrentUserId, liveRecipientId),
-    queryFn: () => fetchLocalChatMessages(liveCurrentUserId, liveRecipientId, localFallbackMessages),
-    enabled: dataSourceMode !== "live" && hasRecipient,
+    queryKey: queryKeys.messages.localThread(liveCurrentUserId, localThreadRecipientId),
+    queryFn: () => fetchLocalChatMessages(liveCurrentUserId, localThreadRecipientId, localFallbackMessages),
+    enabled: dataSourceMode !== "live" && hasResolvedRecipient,
     refetchOnMount: "always",
   });
   const preferencesQuery = useQuery({
     queryKey: preferencesQueryKey,
     queryFn: () => dataSourceMode === "live" ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
-    enabled: Boolean(resolvedUserId),
+    enabled: isLiveMode ? !isCurrentUserLoading && hasResolvedRecipient : hasResolvedRecipient,
     staleTime: 10_000,
   });
   const preferencesMutation = useMutation({
@@ -233,7 +548,7 @@ export default function ChatScreen() {
     onError: () => showChatNotice("Could not sync block setting"),
   });
   const messages = useMemo(() => {
-    if (!hasRecipient) {
+    if (!hasResolvedRecipient) {
       return [];
     }
 
@@ -242,22 +557,48 @@ export default function ChatScreen() {
     }
 
     return localMessagesQuery.data ?? localFallbackMessages;
-  }, [dataSourceMode, hasRecipient, liveCurrentUserId, liveMessagesQuery.data, localFallbackMessages, localMessagesQuery.data]);
+  }, [dataSourceMode, hasResolvedRecipient, liveCurrentUserId, liveMessagesQuery.data, localFallbackMessages, localMessagesQuery.data]);
+  const showFullServiceIntro = Boolean(isServiceConversation && serviceRecipient && messages.length === 0);
+  const showCompactServiceContext = Boolean(isServiceConversation && serviceRecipient && messages.length > 0 && !resolvedSharedServiceName);
   const showTypingIndicator = Boolean(profile) && messages.length > 0 && isTyping;
   const useCompactCallLayout = windowHeight < 380;
   const useCompactComposerLayout = Platform.OS === "web" && windowHeight < 700;
+  const canStartChatCall = hasResolvedRecipient && !isBlocked;
 
   const startCall = useCallback((type: "voice" | "video") => {
-    setIsMicMuted(false);
-    setIsCameraOff(false);
+    if (!hasResolvedRecipient) {
+      showChatNotice("Choose a valid conversation before starting a call");
+      return;
+    }
+    if (isBlocked) {
+      showChatNotice("Unblock this user before starting a call");
+      return;
+    }
+
     setActiveCall(type);
-  }, []);
+  }, [hasResolvedRecipient, isBlocked, showChatNotice]);
 
   const endCall = useCallback(() => {
     setActiveCall(null);
-    setIsMicMuted(false);
-    setIsCameraOff(false);
   }, []);
+
+  const addCallRequestToComposer = useCallback(() => {
+    if (!activeCall) return;
+    const callLabel = activeCall === "video" ? "video call" : "voice call";
+    const requestText = `Can we start a ${callLabel}?`;
+    setInputText((currentText) => {
+      const trimmedText = currentText.trim();
+      if (!trimmedText) {
+        return requestText;
+      }
+      if (trimmedText.includes(requestText)) {
+        return currentText;
+      }
+      return `${trimmedText}\n${requestText}`;
+    });
+    setActiveCall(null);
+    showChatNotice(`${activeCall === "video" ? "Video" : "Voice"} call request added to composer`);
+  }, [activeCall, showChatNotice]);
 
   useEffect(() => {
     if (!resolvedUserId || !preferencesQuery.data) {
@@ -269,14 +610,15 @@ export default function ChatScreen() {
 
   useEffect(() => {
     setInputText(initialDraft ?? "");
+    setHasConsumedComposerContext(false);
     setChatNotice(null);
     setShowTranslations(false);
     setActiveCall(null);
-    setIsMicMuted(false);
-    setIsCameraOff(false);
     setShowChatActions(false);
-    setIsBlocked(false);
-  }, [initialDraft, providerContextId, resolvedUserId, sharedId, sharedEventId]);
+    if (!resolvedUserId) {
+      setIsBlocked(false);
+    }
+  }, [initialDraft, providerContextId, resolvedUserId, sharedId, sharedEventId, sharedProfileId]);
 
   useEffect(() => () => {
     if (chatNoticeTimeoutRef.current) {
@@ -286,12 +628,16 @@ export default function ChatScreen() {
 
   const handleSend = useCallback(async () => {
     if (!inputText.trim()) return;
-    if (!hasRecipient) {
-      showChatNotice("Choose a person before sending a message");
+    if (!hasResolvedRecipient) {
+      showChatNotice("Choose a valid conversation before sending a message");
       return;
     }
     if (isBlocked) {
       showChatNotice("Unblock this user before sending a message");
+      return;
+    }
+    if (isLiveMode && !liveCurrentUserId) {
+      showChatNotice("Wait for your profile to finish loading before sending.");
       return;
     }
 
@@ -300,55 +646,58 @@ export default function ChatScreen() {
       Animated.timing(sendScale, { toValue: 0.8, duration: 60, useNativeDriver: USE_NATIVE_DRIVER }),
       Animated.timing(sendScale, { toValue: 1, duration: 60, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start();
-    if (dataSourceMode === "live") {
+    if (isLiveMode) {
       try {
         const sentMessage = await sendLiveMessage({
           recipientId: liveRecipientId,
           text: draftText,
-          sharedServiceId: sharedId,
-          sharedEventId,
+          ...outboundSharedContext,
           senderId: liveCurrentUserId,
         });
         queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(liveCurrentUserId, liveRecipientId), (previous = []) => [...previous, sentMessage]);
       } catch (error) {
-        showChatNotice(error instanceof Error ? error.message : "Live message failed. Draft is still here.");
+        showChatNotice(error instanceof Error ? error.message : "Message failed. Draft is still here.");
         return;
       }
     } else {
-      const localMessage = createLocalMessage(draftText, "text", { sharedServiceId: sharedId, sharedEventId });
-      const localThreadKey = queryKeys.messages.localThread(liveCurrentUserId, liveRecipientId);
+      const localMessage = createLocalMessage(draftText, "text", outboundSharedContext);
+      const localThreadKey = queryKeys.messages.localThread(liveCurrentUserId, localThreadRecipientId);
       const previousMessages = queryClient.getQueryData<ChatMessage[]>(localThreadKey) ?? localFallbackMessages;
       queryClient.setQueryData<ChatMessage[]>(localThreadKey, (previous = localFallbackMessages) => [...previous, localMessage]);
       try {
-        await appendLocalChatMessage(liveCurrentUserId, liveRecipientId, localMessage, localFallbackMessages);
+        await appendLocalChatMessage(liveCurrentUserId, localThreadRecipientId, localMessage, localFallbackMessages);
       } catch {
         queryClient.setQueryData<ChatMessage[]>(localThreadKey, previousMessages);
-        showChatNotice("Could not save message locally. Draft is still here.");
+        showChatNotice("Could not save message. Draft is still here.");
         return;
       }
     }
 
     setInputText("");
-    setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
-  }, [dataSourceMode, hasRecipient, inputText, isBlocked, liveCurrentUserId, liveRecipientId, localFallbackMessages, queryClient, sendScale, sharedEventId, sharedId, showChatNotice]);
+    clearSentComposerContext();
+    scrollToLatestMessage();
+  }, [clearSentComposerContext, hasResolvedRecipient, inputText, isBlocked, isLiveMode, liveCurrentUserId, liveRecipientId, localFallbackMessages, localThreadRecipientId, outboundSharedContext, queryClient, scrollToLatestMessage, sendScale, showChatNotice]);
 
   const appendDraftAttachment = useCallback(async (type: "image" | "voice", text: string, mediaUri?: string) => {
-    if (!hasRecipient) {
-      showChatNotice("Choose a person before sending a message");
+    if (!hasResolvedRecipient) {
+      showChatNotice("Choose a valid conversation before sending a message");
       return false;
     }
     if (isBlocked) {
       showChatNotice("Unblock this user before sending a message");
       return false;
     }
+    if (isLiveMode && !liveCurrentUserId) {
+      showChatNotice("Wait for your profile to finish loading before sending.");
+      return false;
+    }
 
-    if (dataSourceMode === "live") {
+    if (isLiveMode) {
       try {
         const sentMessage = await sendLiveMessage({
           recipientId: liveRecipientId,
           text,
-          sharedServiceId: sharedId,
-          sharedEventId,
+          ...outboundSharedContext,
           senderId: liveCurrentUserId,
           type,
           mediaUri,
@@ -359,25 +708,25 @@ export default function ChatScreen() {
         return false;
       }
     } else {
-      const localMessage = createLocalMessage(text, type, { sharedServiceId: sharedId, sharedEventId }, mediaUri);
-      const localThreadKey = queryKeys.messages.localThread(liveCurrentUserId, liveRecipientId);
+      const localMessage = createLocalMessage(text, type, outboundSharedContext, mediaUri);
+      const localThreadKey = queryKeys.messages.localThread(liveCurrentUserId, localThreadRecipientId);
       const previousMessages = queryClient.getQueryData<ChatMessage[]>(localThreadKey) ?? localFallbackMessages;
       queryClient.setQueryData<ChatMessage[]>(localThreadKey, (previous = localFallbackMessages) => [...previous, localMessage]);
       try {
-        await appendLocalChatMessage(liveCurrentUserId, liveRecipientId, localMessage, localFallbackMessages);
+        await appendLocalChatMessage(liveCurrentUserId, localThreadRecipientId, localMessage, localFallbackMessages);
       } catch {
         queryClient.setQueryData<ChatMessage[]>(localThreadKey, previousMessages);
-        showChatNotice(type === "image" ? "Could not save image locally" : "Could not save voice message locally");
+        showChatNotice(type === "image" ? "Could not save image" : "Could not save voice message");
         return false;
       }
     }
-    setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 50);
+    scrollToLatestMessage();
     return true;
-  }, [dataSourceMode, hasRecipient, isBlocked, liveCurrentUserId, liveRecipientId, localFallbackMessages, queryClient, sharedEventId, sharedId, showChatNotice]);
+  }, [hasResolvedRecipient, isBlocked, isLiveMode, liveCurrentUserId, liveRecipientId, localFallbackMessages, localThreadRecipientId, outboundSharedContext, queryClient, scrollToLatestMessage, showChatNotice]);
 
   const handleImageAttachment = useCallback(async () => {
-    if (!hasRecipient) {
-      showChatNotice("Choose a person before sending a message");
+    if (!hasResolvedRecipient) {
+      showChatNotice("Choose a valid conversation before sending a message");
       return;
     }
     if (isBlocked) {
@@ -387,7 +736,7 @@ export default function ChatScreen() {
 
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        mediaTypes: ["images"],
         quality: 0.82,
         allowsEditing: false,
       });
@@ -405,7 +754,7 @@ export default function ChatScreen() {
         showChatNotice("Image attachment added");
       }
     }
-  }, [appendDraftAttachment, hasRecipient, isBlocked, showChatNotice]);
+  }, [appendDraftAttachment, hasResolvedRecipient, isBlocked, showChatNotice]);
 
   const handleVoiceAttachment = useCallback(async () => {
     const didAttach = await appendDraftAttachment("voice", "Voice message - 0:12");
@@ -419,6 +768,39 @@ export default function ChatScreen() {
     const prevMsg = index > 0 ? messages[index - 1] : null;
     const showDate = !prevMsg || prevMsg.timestamp !== item.timestamp;
     const isConsecutive = prevMsg && prevMsg.senderId === item.senderId && !showDate;
+    const messageSharedService = item.sharedServiceId ? serviceProviderSource.find((provider) => provider.id === item.sharedServiceId) : undefined;
+    const messageSharedEvent = item.sharedEventId ? sharedEventSource.find((event) => event.id === item.sharedEventId) : undefined;
+    const canShowMessageSharedEvent = !item.sharedEventId || dataSourceMode === "live" || Boolean(messageSharedEvent);
+    const canShowMessageSharedProfile = item.sharedProfileId ? canShowProfileId(item.sharedProfileId) : false;
+    const messageSharedProfile = canShowMessageSharedProfile && item.sharedProfileId ? profiles.find((candidate) => isSameLiveUserId(candidate.id, item.sharedProfileId)) : undefined;
+    const sharedPreview = item.sharedProfileId && canShowMessageSharedProfile
+      ? {
+        kind: "profile" as const,
+        label: "Shared profile",
+        name: item.sharedProfileName ?? messageSharedProfile?.name ?? "Shared profile",
+        image: item.sharedProfileImage ?? messageSharedProfile?.avatar,
+        icon: UserRound,
+        onPress: () => router.push({ pathname: "/user-profile", params: { userId: item.sharedProfileId, source: "chat-message" } }),
+      }
+      : item.sharedServiceId
+        ? {
+          kind: "service" as const,
+          label: "Shared service",
+          name: item.sharedServiceName ?? messageSharedService?.businessName ?? "Shared service",
+          image: item.sharedServiceImage ?? messageSharedService?.coverImage ?? messageSharedService?.profileImage,
+          icon: Sparkles,
+          onPress: () => router.push({ pathname: "/service-profile", params: { providerId: item.sharedServiceId } }),
+        }
+        : item.sharedEventId && canShowMessageSharedEvent
+          ? {
+            kind: "event" as const,
+            label: "Shared event",
+            name: item.sharedEventName ?? messageSharedEvent?.title ?? "Shared event",
+            image: item.sharedEventImage ?? messageSharedEvent?.cover,
+            icon: Calendar,
+            onPress: () => router.push({ pathname: "/event-detail", params: { eventId: item.sharedEventId } }),
+          }
+          : null;
 
     return (
       <View>
@@ -435,6 +817,29 @@ export default function ChatScreen() {
           {!isMe && !isConsecutive && <Image source={{ uri: avatarUri }} style={[styles.bubbleAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" />}
           {!isMe && isConsecutive && <View style={styles.bubbleAvatarPlaceholder} />}
           <View style={[styles.bubble, isMe ? [styles.bubbleMe, { backgroundColor: colors.primary }] : [styles.bubbleOther, { backgroundColor: colors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.cardBorder }], isConsecutive && isMe && styles.bubbleMeConsecutive, isConsecutive && !isMe && styles.bubbleOtherConsecutive]}>
+            {sharedPreview ? (
+              <TouchableOpacity
+                testID={`chat-message-shared-${sharedPreview.kind}-${item.id}`}
+                accessibilityRole="button"
+                accessibilityLabel={`Open ${sharedPreview.label.toLowerCase()} ${sharedPreview.name}`}
+                activeOpacity={0.75}
+                onPress={sharedPreview.onPress}
+                style={[styles.messageSharedPreview, { backgroundColor: isMe ? "rgba(255,255,255,0.14)" : colors.secondary }]}
+              >
+                <View style={[styles.messageSharedThumb, { backgroundColor: isMe ? "rgba(255,255,255,0.16)" : colors.background }]}>
+                  {sharedPreview.image ? (
+                    <Image source={{ uri: sharedPreview.image }} style={styles.messageSharedImage} contentFit="cover" />
+                  ) : (
+                    <sharedPreview.icon size={15} color={isMe ? colors.primaryButtonText : colors.primary} />
+                  )}
+                </View>
+                <View style={styles.messageSharedCopy}>
+                  <Text style={[styles.messageSharedLabel, { color: isMe ? "rgba(255,255,255,0.72)" : colors.accent }]}>{sharedPreview.label}</Text>
+                  <Text style={[styles.messageSharedName, { color: isMe ? colors.primaryButtonText : colors.foreground }]} numberOfLines={1}>{sharedPreview.name}</Text>
+                </View>
+                <ChevronRight size={14} color={isMe ? "rgba(255,255,255,0.7)" : colors.mutedForeground} />
+              </TouchableOpacity>
+            ) : null}
             {item.type === "image" ? (
               <View style={styles.attachmentBlock}>
                 {item.mediaUri ? (
@@ -475,14 +880,32 @@ export default function ChatScreen() {
         </View>
       </View>
     );
-  }, [avatarUri, messages, colors, showTranslations]);
+  }, [avatarUri, canShowProfileId, colors, dataSourceMode, messages, profiles, serviceProviderSource, sharedEventSource, showTranslations]);
 
-  if (!hasRecipient) {
+  if (isLiveMode && (isCurrentUserLoading || isCurrentUserError)) {
+    return <LiveCurrentUserState activeTab="chat" isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
+
+  if (!hasRecipient || recipientLookupPending || !hasResolvedRecipient) {
+    const emptyTitle = recipientLookupPending
+      ? "Opening conversation"
+      : hasRecipient
+        ? "Conversation not found"
+        : "Choose a conversation";
+    const emptyMessage = recipientLookupPending
+      ? "Checking whether this chat belongs to a member, provider, or event organizer."
+      : hasRecipient
+        ? "This chat target could not be found. Open an existing conversation or contact the provider/profile again."
+        : "Open a match, provider, event organizer, or message request before sending a chat message.";
+
     return (
       <View style={[styles.screen, { backgroundColor: colors.background }]}>
         <Stack.Screen
           options={{
             title: "Chat",
+            headerTitle: "Chat",
+            headerLeft: () => null,
+            headerRight: () => null,
             headerStyle: { backgroundColor: colors.background },
             headerTintColor: colors.foreground,
             headerShadowVisible: false,
@@ -492,11 +915,9 @@ export default function ChatScreen() {
           <View style={[styles.emptyChatIcon, { backgroundColor: colors.secondary }]}>
             <UserRound size={30} color={colors.primary} />
           </View>
-          <Text style={[styles.emptyChatTitle, { color: colors.foreground }]}>Choose a conversation</Text>
-          <Text style={[styles.emptyChatText, { color: colors.mutedForeground }]}>
-            Open a match, provider, event organizer, or message request before sending a chat message.
-          </Text>
-          <TouchableOpacity testID="chat-empty-open-messages" style={[styles.emptyChatButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.replace("/messages")}>
+          <Text style={[styles.emptyChatTitle, { color: colors.foreground }]}>{emptyTitle}</Text>
+          <Text style={[styles.emptyChatText, { color: colors.mutedForeground }]}>{emptyMessage}</Text>
+          <TouchableOpacity testID="chat-empty-open-messages" accessibilityRole="button" accessibilityLabel="Open messages" style={[styles.emptyChatButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.replace("/messages")}>
             <Text style={[styles.emptyChatButtonText, { color: colors.primaryButtonText }]}>Open Messages</Text>
           </TouchableOpacity>
         </View>
@@ -524,13 +945,33 @@ export default function ChatScreen() {
         ),
         headerRight: () => (
           <View style={styles.headerActions}>
-            <TouchableOpacity testID="chat-start-voice-call" style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Start voice call" onPress={() => startCall("voice")}>
+            <TouchableOpacity
+              testID="chat-start-voice-call"
+              accessibilityRole="button"
+              style={[styles.headerActionBtn, { backgroundColor: colors.secondary }, !canStartChatCall && styles.disabledControl]}
+              activeOpacity={0.7}
+              accessibilityLabel={canStartChatCall ? "Request voice call" : "Voice call unavailable while blocked"}
+              accessibilityState={{ disabled: !canStartChatCall }}
+              aria-disabled={!canStartChatCall}
+              disabled={!canStartChatCall}
+              onPress={() => startCall("voice")}
+            >
               <Phone size={17} color={colors.primary} />
             </TouchableOpacity>
-            <TouchableOpacity testID="chat-start-video-call" style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Start video call" onPress={() => startCall("video")}>
+            <TouchableOpacity
+              testID="chat-start-video-call"
+              accessibilityRole="button"
+              style={[styles.headerActionBtn, { backgroundColor: colors.secondary }, !canStartChatCall && styles.disabledControl]}
+              activeOpacity={0.7}
+              accessibilityLabel={canStartChatCall ? "Request video call" : "Video call unavailable while blocked"}
+              accessibilityState={{ disabled: !canStartChatCall }}
+              aria-disabled={!canStartChatCall}
+              disabled={!canStartChatCall}
+              onPress={() => startCall("video")}
+            >
               <Video size={17} color={colors.primary} />
             </TouchableOpacity>
-            <TouchableOpacity testID="chat-open-actions" style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} accessibilityLabel="Open chat options" onPress={() => setShowChatActions((value) => !value)}>
+            <TouchableOpacity testID="chat-open-actions" accessibilityRole="button" accessibilityLabel="Open chat options" accessibilityState={{ expanded: showChatActions }} aria-expanded={showChatActions} style={[styles.headerActionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => setShowChatActions((value) => !value)}>
               <MoreVertical size={17} color={colors.primary} />
             </TouchableOpacity>
           </View>
@@ -542,7 +983,7 @@ export default function ChatScreen() {
 
       {showChatActions ? (
         <View testID="chat-actions-menu" style={[styles.chatActionsMenu, useCompactComposerLayout && styles.chatActionsMenuCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder }, platformShadow({ color: "#000000", offsetY: 6, radius: 12, opacity: 0.13, elevation: 8 })]}>
-          <TouchableOpacity testID="chat-action-view-profile" style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
+          <TouchableOpacity testID="chat-action-view-profile" accessibilityRole="button" accessibilityLabel={isServiceConversation ? "View service profile" : "View profile"} style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
             setShowChatActions(false);
             if (isServiceConversation && serviceRecipient) {
               router.push({ pathname: "/service-profile", params: { providerId: serviceRecipient.id } });
@@ -555,7 +996,7 @@ export default function ChatScreen() {
             <UserRound size={16} color={colors.primary} />
             <Text style={[styles.chatActionText, { color: colors.foreground }]}>{isServiceConversation ? "View service profile" : "View profile"}</Text>
           </TouchableOpacity>
-          <TouchableOpacity testID="chat-action-report" style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
+          <TouchableOpacity testID="chat-action-report" accessibilityRole="button" accessibilityLabel={isServiceConversation ? "Report provider" : "Report conversation"} style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
             setShowChatActions(false);
             if (isServiceConversation && serviceRecipient) {
               router.push({ pathname: "/report", params: { targetType: "service", targetId: serviceRecipient.id } });
@@ -568,12 +1009,15 @@ export default function ChatScreen() {
             <Flag size={16} color={colors.warning} />
             <Text style={[styles.chatActionText, { color: colors.foreground }]}>{isServiceConversation ? "Report provider" : "Report conversation"}</Text>
           </TouchableOpacity>
-          <TouchableOpacity testID="chat-action-block" style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
+          <TouchableOpacity testID="chat-action-block" accessibilityRole="button" accessibilityLabel={isBlocked ? (isServiceConversation ? "Unblock provider" : "Unblock user") : (isServiceConversation ? "Block provider" : "Block user")} style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
             const nextBlocked = !isBlocked;
             const previousBlocked = isBlocked;
             setIsBlocked(nextBlocked);
             setShowChatActions(false);
             showChatNotice(nextBlocked ? "User blocked" : "User unblocked");
+            if (nextBlocked) {
+              endCall();
+            }
             if (dataSourceMode === "live" && resolvedUserId) {
               const currentBlockedIds = preferencesQuery.data?.blockedProfileIds ?? [];
               const targetBlockedId = toLiveUserId(resolvedUserId);
@@ -596,7 +1040,7 @@ export default function ChatScreen() {
                 })
                 .catch(() => {
                   setIsBlocked(previousBlocked);
-                  showChatNotice("Could not save block setting locally");
+                  showChatNotice("Could not save block setting");
                 });
             }
           }}>
@@ -614,47 +1058,22 @@ export default function ChatScreen() {
           <Text style={[styles.callName, useCompactCallLayout && styles.callNameCompact, { color: colors.foreground }]}>{displayName}</Text>
           <Text style={[styles.callStatus, useCompactCallLayout && styles.callStatusCompact, { color: colors.mutedForeground }]}>
             {activeCall === "video"
-              ? isCameraOff
-                ? "Video call connecting with camera off"
-                : "Video call connecting..."
-              : isMicMuted
-                ? "Voice call connecting while muted"
-                : "Voice call connecting..."}
+              ? "Add a video-call request to chat. The receiver can answer in messages."
+              : "Add a voice-call request to chat. The receiver can answer in messages."}
           </Text>
           <View style={[styles.callControls, useCompactCallLayout && styles.callControlsCompact]}>
             <TouchableOpacity
-              testID="chat-call-toggle-mic"
-              style={[styles.callControlButton, useCompactCallLayout && styles.callControlButtonCompact, { backgroundColor: isMicMuted ? colors.destructive : colors.secondary }]}
+              testID="chat-call-add-request"
+              accessibilityRole="button"
+              style={[styles.callRequestButton, useCompactCallLayout && styles.callRequestButtonCompact, { backgroundColor: colors.primary }]}
               activeOpacity={0.75}
-              accessibilityLabel={isMicMuted ? "Unmute microphone" : "Mute microphone"}
-              onPress={() => {
-                setIsMicMuted((value) => {
-                  const nextValue = !value;
-                  showChatNotice(nextValue ? "Microphone muted" : "Microphone on");
-                  return nextValue;
-                });
-              }}
+              accessibilityLabel={`Add ${activeCall === "video" ? "video" : "voice"} call request to message composer`}
+              onPress={addCallRequestToComposer}
             >
-              {isMicMuted ? <MicOff size={20} color={colors.primaryButtonText} /> : <Mic size={20} color={colors.primary} />}
+              <Send size={18} color={colors.primaryButtonText} />
+              <Text style={[styles.callRequestButtonText, { color: colors.primaryButtonText }]}>Add request</Text>
             </TouchableOpacity>
-            {activeCall === "video" ? (
-              <TouchableOpacity
-                testID="chat-call-toggle-camera"
-                style={[styles.callControlButton, useCompactCallLayout && styles.callControlButtonCompact, { backgroundColor: isCameraOff ? colors.destructive : colors.secondary }]}
-                activeOpacity={0.75}
-                accessibilityLabel={isCameraOff ? "Turn camera on" : "Turn camera off"}
-                onPress={() => {
-                  setIsCameraOff((value) => {
-                    const nextValue = !value;
-                    showChatNotice(nextValue ? "Camera off" : "Camera on");
-                    return nextValue;
-                  });
-                }}
-              >
-                {isCameraOff ? <VideoOff size={20} color={colors.primaryButtonText} /> : <Video size={20} color={colors.primary} />}
-              </TouchableOpacity>
-            ) : null}
-            <TouchableOpacity testID="chat-end-call" style={[styles.callEndButton, useCompactCallLayout && styles.callEndButtonCompact, { backgroundColor: colors.destructive }]} activeOpacity={0.75} accessibilityLabel="End call" onPress={endCall}>
+            <TouchableOpacity testID="chat-end-call" accessibilityRole="button" style={[styles.callEndButton, useCompactCallLayout && styles.callEndButtonCompact, { backgroundColor: colors.destructive }]} activeOpacity={0.75} accessibilityLabel="Cancel call request" onPress={endCall}>
               <PhoneOff size={22} color={colors.primaryButtonText} />
             </TouchableOpacity>
           </View>
@@ -666,9 +1085,12 @@ export default function ChatScreen() {
         <Text style={[styles.safetyText, { color: colors.info }]}>Never share personal info early. Report anything suspicious.</Text>
         <TouchableOpacity
           testID="chat-toggle-translations"
+          accessibilityRole="switch"
           style={[styles.translateBtn, { backgroundColor: showTranslations ? colors.accent : colors.accent + "14" }]}
           activeOpacity={0.7}
           accessibilityLabel={showTranslations ? "Hide chat translations" : "Show chat translations"}
+          accessibilityState={{ checked: showTranslations }}
+          aria-checked={showTranslations}
           onPress={() => {
             setShowTranslations((value) => !value);
             showChatNotice(showTranslations ? "Translations hidden" : "Translations shown");
@@ -678,10 +1100,10 @@ export default function ChatScreen() {
         </TouchableOpacity>
       </View>
 
-      {sharedName ? (
+      {shouldShowOneTimeSharedContext && resolvedSharedServiceName ? (
         <SharedContextBanner
-          name={sharedName}
-          image={sharedImage}
+          name={resolvedSharedServiceName}
+          image={resolvedSharedServiceImage}
           label="Shared service"
           meta="Tap to view service profile"
           icon={Sparkles}
@@ -689,10 +1111,21 @@ export default function ChatScreen() {
           onOpen={sharedId ? () => router.push({ pathname: "/service-profile", params: { providerId: sharedId } }) : undefined}
         />
       ) : null}
-      {sharedEventName ? (
+      {showCompactServiceContext && serviceRecipient ? (
         <SharedContextBanner
-          name={sharedEventName}
-          image={sharedEventImage}
+          name={serviceRecipient.businessName}
+          image={serviceRecipient.coverImage}
+          label="Service chat"
+          meta={`${serviceRecipient.location} - tap to view profile`}
+          icon={Sparkles}
+          testID="chat-service-context-open"
+          onOpen={() => router.push({ pathname: "/service-profile", params: { providerId: serviceRecipient.id } })}
+        />
+      ) : null}
+      {shouldShowOneTimeSharedContext && resolvedSharedEventName ? (
+        <SharedContextBanner
+          name={resolvedSharedEventName}
+          image={resolvedSharedEventImage}
           label="Shared event"
           meta="Tap to view event details"
           icon={Calendar}
@@ -700,8 +1133,19 @@ export default function ChatScreen() {
           onOpen={sharedEventId ? () => router.push({ pathname: "/event-detail", params: { eventId: sharedEventId } }) : undefined}
         />
       ) : null}
+      {shouldShowOneTimeSharedContext && resolvedSharedProfileName ? (
+        <SharedContextBanner
+          name={resolvedSharedProfileName}
+          image={resolvedSharedProfileImage}
+          label="Shared profile"
+          meta="Tap to view profile"
+          icon={UserRound}
+          testID="chat-shared-profile-open"
+          onOpen={sharedProfileId ? () => router.push({ pathname: "/user-profile", params: { userId: sharedProfileId, source: "chat-share" } }) : undefined}
+        />
+      ) : null}
       {chatNotice && (
-        <View style={[styles.chatNotice, { backgroundColor: colors.primary }]}>
+        <View testID="chat-notice" style={[styles.chatNotice, { backgroundColor: colors.primary }]}>
           <Text style={[styles.chatNoticeText, { color: colors.primaryButtonText }]}>{chatNotice}</Text>
         </View>
       )}
@@ -712,7 +1156,7 @@ export default function ChatScreen() {
         </View>
       ) : null}
 
-      {profile && (
+      {profile && !isServiceConversation && (
         <View style={[styles.sharedInterestsBar, { borderBottomColor: colors.border }]}>
           <Text style={[styles.sharedLabel, { color: colors.mutedForeground }]}>You both like:</Text>
           {SHARED_INTERESTS.map((interest) => (
@@ -725,28 +1169,46 @@ export default function ChatScreen() {
 
       <KeyboardAvoidingView style={styles.chatArea} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={100}>
         <FlatList ref={flatListRef} data={messages} renderItem={renderMessage} keyExtractor={(item) => item.id} contentContainerStyle={styles.messagesList} showsVerticalScrollIndicator={false} inverted={false}
-          ListHeaderComponent={profile ? <MatchBanner name={displayName} avatar={avatarUri} /> : null}
+          ListHeaderComponent={profile && !isServiceConversation
+            ? <MatchBanner name={displayName} avatar={avatarUri} />
+            : showFullServiceIntro && serviceRecipient
+              ? (
+                <ServiceConversationIntro
+                  provider={serviceRecipient}
+                  displayRating={serviceIntroMetrics.rating}
+                  displayReviews={serviceIntroMetrics.reviews}
+                  onViewProfile={() => router.push({ pathname: "/service-profile", params: { providerId: serviceRecipient.id } })}
+                  onPrompt={(text) => setInputText(text)}
+                />
+              )
+              : null}
           ListFooterComponent={showTypingIndicator ? <TypingIndicator /> : null}
         />
 
-        {!inputText.trim() && messages.length > 0 && messages.length < 6 && <QuickReplySuggestions onSelect={(text: string) => setInputText(text)} />}
+        {!inputText.trim() && messages.length > 0 && !isBlocked && (
+          <QuickReplySuggestions
+            onSelect={(text: string) => setInputText(text)}
+            replies={isServiceConversation ? SERVICE_QUICK_REPLIES : QUICK_REPLIES}
+            label={isServiceConversation ? "Service questions" : "Suggested"}
+          />
+        )}
 
         <View style={[styles.composerContainer, useCompactComposerLayout && styles.composerContainerCompact, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
           <View style={styles.composerRow}>
-            <TouchableOpacity testID="chat-attach-image" style={[styles.composerIcon, isBlocked && styles.disabledControl]} activeOpacity={0.6} accessibilityLabel="Attach image" disabled={isBlocked} onPress={handleImageAttachment}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
-            <TouchableOpacity testID="chat-insert-gift" style={[styles.composerIcon, isBlocked && styles.disabledControl]} activeOpacity={0.6} accessibilityLabel="Insert gift message" disabled={isBlocked} onPress={() => setInputText((text: string) => text || "I found something you might like.")}><Gift size={19} color={colors.warning} /></TouchableOpacity>
+            <TouchableOpacity testID="chat-attach-image" accessibilityRole="button" style={[styles.composerIcon, isBlocked && styles.disabledControl]} activeOpacity={0.6} accessibilityLabel="Attach image" accessibilityState={{ disabled: isBlocked }} aria-disabled={isBlocked} disabled={isBlocked} onPress={handleImageAttachment}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
+            <TouchableOpacity testID="chat-insert-gift" accessibilityRole="button" style={[styles.composerIcon, isBlocked && styles.disabledControl]} activeOpacity={0.6} accessibilityLabel="Insert gift message" accessibilityState={{ disabled: isBlocked }} aria-disabled={isBlocked} disabled={isBlocked} onPress={() => setInputText((text: string) => `${text.trim()}${text.trim() ? " " : ""}I found something you might like.`)}><Gift size={19} color={colors.warning} /></TouchableOpacity>
             <View style={[styles.inputWrapper, { backgroundColor: colors.card }]}>
-              <TextInput testID="chat-message-input" style={[styles.textInput, { color: colors.foreground }, isBlocked && styles.disabledControl, WEB_TEXT_INPUT_RESET]} placeholder={isBlocked ? "Unblock this user to send messages" : "Type a message..."} placeholderTextColor={colors.mutedForeground} value={inputText} onChangeText={setInputText} editable={!isBlocked} multiline maxLength={2000} />
-              <TouchableOpacity testID="chat-insert-smile" activeOpacity={0.6} accessibilityLabel="Insert smile" disabled={isBlocked} style={isBlocked && styles.disabledControl} onPress={() => setInputText((text: string) => `${text}${text ? " " : ""}:)`)}><Smile size={19} color={colors.mutedForeground} /></TouchableOpacity>
+              <TextInput testID="chat-message-input" accessibilityLabel="Message text" accessibilityState={{ disabled: isBlocked }} aria-disabled={isBlocked} style={[styles.textInput, { color: colors.foreground }, isBlocked && styles.disabledControl, WEB_TEXT_INPUT_RESET]} placeholder={isBlocked ? "Unblock this user to send messages" : "Type a message..."} placeholderTextColor={colors.mutedForeground} value={inputText} onChangeText={setInputText} editable={!isBlocked} multiline maxLength={2000} />
+              <TouchableOpacity testID="chat-insert-smile" accessibilityRole="button" activeOpacity={0.6} accessibilityLabel="Insert smile" accessibilityState={{ disabled: isBlocked }} aria-disabled={isBlocked} disabled={isBlocked} style={[styles.inlineComposerIcon, isBlocked && styles.disabledControl]} onPress={() => setInputText((text: string) => `${text}${text ? " " : ""}:)`)}><Smile size={19} color={colors.mutedForeground} /></TouchableOpacity>
             </View>
             {inputText.trim() ? (
               <Animated.View style={{ transform: [{ scale: sendScale }] }}>
-                <TouchableOpacity testID="chat-send-message" style={[styles.sendButton, { backgroundColor: colors.primary }, isBlocked && styles.disabledControl]} onPress={handleSend} activeOpacity={0.7} accessibilityLabel="Send message" disabled={isBlocked}>
+                <TouchableOpacity testID="chat-send-message" accessibilityRole="button" style={[styles.sendButton, { backgroundColor: colors.primary }, isBlocked && styles.disabledControl]} onPress={handleSend} activeOpacity={0.7} accessibilityLabel="Send message" accessibilityState={{ disabled: isBlocked }} aria-disabled={isBlocked} disabled={isBlocked}>
                   <Send size={17} color={colors.primaryButtonText} />
                 </TouchableOpacity>
               </Animated.View>
             ) : (
-              <TouchableOpacity testID="chat-record-voice" style={[styles.micButton, { backgroundColor: colors.card }, isBlocked && styles.disabledControl]} activeOpacity={0.7} accessibilityLabel="Record voice message" disabled={isBlocked} onPress={handleVoiceAttachment}>
+              <TouchableOpacity testID="chat-record-voice" accessibilityRole="button" style={[styles.micButton, { backgroundColor: colors.card }, isBlocked && styles.disabledControl]} activeOpacity={0.7} accessibilityLabel="Send quick voice note" accessibilityState={{ disabled: isBlocked }} aria-disabled={isBlocked} disabled={isBlocked} onPress={handleVoiceAttachment}>
                 <Mic size={19} color={colors.primary} />
               </TouchableOpacity>
             )}
@@ -763,7 +1225,7 @@ const styles = StyleSheet.create({
   emptyChatIcon: { width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center", marginBottom: 4 },
   emptyChatTitle: { fontSize: 20, fontWeight: "900" as const, textAlign: "center" as const },
   emptyChatText: { fontSize: 14, lineHeight: 20, textAlign: "center" as const },
-  emptyChatButton: { borderRadius: 22, paddingHorizontal: 20, paddingVertical: 12, marginTop: 4 },
+  emptyChatButton: { minHeight: 44, borderRadius: 22, paddingHorizontal: 20, paddingVertical: 12, marginTop: 4, justifyContent: "center" },
   emptyChatButtonText: { fontSize: 14, fontWeight: "900" as const },
   headerLeft: { flexDirection: "row", alignItems: "center" },
   headerUserInfo: { flexDirection: "row", alignItems: "center", gap: 10 },
@@ -773,7 +1235,7 @@ const styles = StyleSheet.create({
   headerName: { fontSize: 15, fontWeight: "700" as const },
   headerStatus: { fontSize: 11, fontWeight: "500" as const },
   headerActions: { flexDirection: "row", gap: 4 },
-  headerActionBtn: { width: 32, height: 32, borderRadius: 16, justifyContent: "center", alignItems: "center" },
+  headerActionBtn: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
   chatActionsMenu: { position: "absolute", top: Platform.OS === "web" ? 58 : 92, right: 12, zIndex: 35, elevation: 35, borderRadius: 18, borderWidth: 1, paddingVertical: 7, minWidth: 212 },
   chatActionsMenuCompact: { top: -18 },
   chatActionRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 11 },
@@ -790,13 +1252,14 @@ const styles = StyleSheet.create({
   callStatusCompact: { fontSize: 12, marginTop: 2 },
   callControls: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 28 },
   callControlsCompact: { gap: 10, marginTop: 10 },
-  callControlButton: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center" },
-  callControlButtonCompact: { width: 42, height: 42, borderRadius: 21 },
+  callRequestButton: { minHeight: 52, borderRadius: 26, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  callRequestButtonCompact: { minHeight: 46, borderRadius: 23, paddingHorizontal: 14 },
+  callRequestButtonText: { fontSize: 14, fontWeight: "900" as const },
   callEndButton: { width: 58, height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center" },
   callEndButtonCompact: { width: 46, height: 46, borderRadius: 23 },
   safetyBanner: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 16, marginTop: 2, marginBottom: 4, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
   safetyText: { fontSize: 11, flex: 1, fontWeight: "500" as const },
-  translateBtn: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center" },
+  translateBtn: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
   chatNotice: { alignSelf: "center", borderRadius: 16, paddingHorizontal: 12, paddingVertical: 7, marginBottom: 5 },
   chatNoticeText: { fontSize: 12, fontWeight: "900" as const },
   blockedBanner: { flexDirection: "row", alignItems: "center", gap: 7, marginHorizontal: 16, marginBottom: 8, borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 9 },
@@ -820,13 +1283,19 @@ const styles = StyleSheet.create({
   messageBubbleRowOther: { alignSelf: "flex-start" },
   bubbleAvatar: { width: 28, height: 28, borderRadius: 14, marginRight: 8, marginTop: 2 },
   bubbleAvatarPlaceholder: { width: 28, marginRight: 8 },
-  bubble: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 9, maxWidth: "100%" },
+  bubble: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 9, maxWidth: "100%", minWidth: 0, flexShrink: 1 },
   bubbleMe: { borderBottomRightRadius: 6 },
   bubbleMeConsecutive: { borderTopRightRadius: 6 },
   bubbleOther: { borderBottomLeftRadius: 6 },
   bubbleOtherConsecutive: { borderTopLeftRadius: 6 },
-  bubbleText: { fontSize: 14, lineHeight: 20 },
-  attachmentBlock: { gap: 8 },
+  bubbleText: { fontSize: 14, lineHeight: 20, flexShrink: 1, flexWrap: "wrap" },
+  messageSharedPreview: { minWidth: 210, maxWidth: 250, borderRadius: 15, padding: 8, flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 7 },
+  messageSharedThumb: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  messageSharedImage: { width: "100%", height: "100%" },
+  messageSharedCopy: { flex: 1, minWidth: 0 },
+  messageSharedLabel: { fontSize: 10, fontWeight: "900" as const, textTransform: "uppercase" as const },
+  messageSharedName: { marginTop: 2, fontSize: 12, fontWeight: "900" as const },
+  attachmentBlock: { gap: 8, maxWidth: "100%" },
   imageAttachment: { width: 206, height: 152, borderRadius: 14 },
   imageAttachmentPlaceholder: { width: 206, height: 132, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   attachmentCaption: { fontSize: 13, lineHeight: 18, fontWeight: "700" as const },
@@ -855,20 +1324,44 @@ const styles = StyleSheet.create({
   sharedServiceName: { fontSize: 14, fontWeight: "900" as const, marginTop: 3 },
   sharedServiceMeta: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
   sharedServiceMetaText: { fontSize: 11, fontWeight: "600" as const },
+  serviceIntroCard: { marginVertical: 6, borderRadius: 20, borderWidth: 1, overflow: "hidden" },
+  serviceIntroCover: { width: "100%", height: 94 },
+  serviceIntroBody: { padding: 12, gap: 9 },
+  serviceIntroHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
+  serviceIntroLogo: { width: 42, height: 42, borderRadius: 21, borderWidth: 2 },
+  serviceIntroTitleWrap: { flex: 1 },
+  serviceIntroNameRow: { flexDirection: "row", alignItems: "center", gap: 5 },
+  serviceIntroName: { flex: 1, fontSize: 16, fontWeight: "900" as const },
+  serviceIntroSub: { marginTop: 2, fontSize: 12, fontWeight: "600" as const },
+  serviceIntroMetaRow: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
+  serviceIntroMetaPill: { minHeight: 40, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 7, flexDirection: "row", alignItems: "center", gap: 5 },
+  serviceIntroMetaText: { fontSize: 11, fontWeight: "800" as const },
+  serviceIntroText: { fontSize: 13, lineHeight: 18, fontWeight: "600" as const },
+  serviceIntroServices: { gap: 7 },
+  serviceIntroServiceRow: { minHeight: 42, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 8, flexDirection: "row", alignItems: "center", gap: 8 },
+  serviceIntroServiceText: { flex: 1 },
+  serviceIntroServiceName: { fontSize: 13, fontWeight: "900" as const },
+  serviceIntroServicePrice: { marginTop: 2, fontSize: 11, fontWeight: "700" as const },
+  serviceIntroActions: { flexDirection: "row", gap: 8 },
+  serviceIntroSecondaryButton: { flex: 1, minHeight: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
+  serviceIntroSecondaryText: { fontSize: 13, fontWeight: "900" as const },
+  serviceIntroPrimaryButton: { flex: 1, minHeight: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 6, paddingHorizontal: 12 },
+  serviceIntroPrimaryText: { fontSize: 13, fontWeight: "900" as const },
   quickReplySection: { paddingBottom: 6, borderTopWidth: StyleSheet.hairlineWidth },
   quickReplyHeader: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 },
   quickReplyLabel: { fontSize: 11, fontWeight: "600" as const },
   quickReplyScroll: { paddingHorizontal: 12, gap: 6, paddingBottom: 4 },
-  quickReplyChip: { borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
+  quickReplyChip: { minHeight: 40, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, justifyContent: "center" },
   quickReplyText: { fontSize: 12, fontWeight: "500" as const },
   composerContainer: { position: "relative", zIndex: 25, elevation: 25, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 70, borderTopWidth: StyleSheet.hairlineWidth },
   composerContainerCompact: { position: "absolute", left: 0, right: 0, bottom: 70, marginBottom: 0 },
   composerRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
-  composerIcon: { width: 38, height: 38, justifyContent: "center", alignItems: "center" },
+  composerIcon: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
+  inlineComposerIcon: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
   inputWrapper: { flex: 1, flexDirection: "row", alignItems: "flex-end", borderRadius: 24, paddingHorizontal: 16, paddingVertical: 10, gap: 8, minHeight: 44 },
-  textInput: { flex: 1, fontSize: 14, maxHeight: 100, paddingTop: 0, paddingBottom: 0 },
-  sendButton: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
-  micButton: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
+  textInput: { minHeight: 44, flex: 1, fontSize: 14, maxHeight: 100, paddingTop: 0, paddingBottom: 0 },
+  sendButton: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
+  micButton: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
   disabledControl: { opacity: 0.45 },
 });
 
@@ -891,7 +1384,14 @@ function mapLiveMessageToChat(message: LiveMessage, currentUserId: string): Chat
     type: message.type,
     mediaUri: message.mediaUri,
     sharedServiceId: message.sharedServiceId,
+    sharedServiceName: message.sharedServiceName,
+    sharedServiceImage: message.sharedServiceImage,
     sharedEventId: message.sharedEventId,
+    sharedEventName: message.sharedEventName,
+    sharedEventImage: message.sharedEventImage,
+    sharedProfileId: message.sharedProfileId,
+    sharedProfileName: message.sharedProfileName,
+    sharedProfileImage: message.sharedProfileImage,
   };
 }
 
@@ -913,7 +1413,7 @@ function translateChatMessage(text: string) {
 function createLocalMessage(
   text: string,
   type: ChatMessage["type"] = "text",
-  shared?: Pick<ChatMessage, "sharedServiceId" | "sharedEventId">,
+  shared?: SharedChatContext,
   mediaUri?: string,
 ): ChatMessage {
   return {
@@ -925,6 +1425,13 @@ function createLocalMessage(
     type,
     mediaUri,
     sharedServiceId: shared?.sharedServiceId,
+    sharedServiceName: shared?.sharedServiceName,
+    sharedServiceImage: shared?.sharedServiceImage,
     sharedEventId: shared?.sharedEventId,
+    sharedEventName: shared?.sharedEventName,
+    sharedEventImage: shared?.sharedEventImage,
+    sharedProfileId: shared?.sharedProfileId,
+    sharedProfileName: shared?.sharedProfileName,
+    sharedProfileImage: shared?.sharedProfileImage,
   };
 }

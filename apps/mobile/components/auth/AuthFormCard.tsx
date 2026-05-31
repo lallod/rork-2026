@@ -43,27 +43,47 @@ export function AuthFormCard({
   onSubmit
 }: AuthFormCardProps) {
   const { colors, palette } = useThemeV2();
+  const canSubmit =
+    mode === "login"
+      ? email.trim().length > 0 && password.length > 0
+      : displayName.trim().length >= 2 && email.trim().length > 0 && password.length >= 8;
 
   return (
     <CardSurface backgroundColor={colors.panelStrong} borderColor={colors.border} padding={16} gap={12}>
       <View style={styles.header}>
         <View style={styles.headerCopy}>
           <Text style={[styles.title, { color: colors.text }]}>{mode === "login" ? "Enter KurdLove" : "Create your profile"}</Text>
-          <Text style={[styles.subtitle, { color: colors.muted }]}>Use the current beta sign-in flow while the full account experience continues to mature.</Text>
+          <Text style={[styles.subtitle, { color: colors.muted }]}>Sign in or create an account to personalize dating, services, events, and community discovery.</Text>
         </View>
-        <BadgeLabel label="Preview auth" textColor={palette.ice} backgroundColor="rgba(255,255,255,0.06)" borderColor={colors.border} />
+        <BadgeLabel label="Account access" textColor={palette.ice} backgroundColor="rgba(255,255,255,0.06)" borderColor={colors.border} />
       </View>
       <View style={[styles.toggleRow, { backgroundColor: "rgba(255,255,255,0.04)" }]}>
-        <Pressable style={[styles.toggle, mode === "login" && styles.toggleActive, mode === "login" ? { backgroundColor: palette.coral } : null]} onPress={() => onModeChange("login")}>
+        <Pressable
+          testID="auth-mode-login"
+          accessibilityRole="tab"
+          accessibilityLabel="Login mode"
+          accessibilityState={{ selected: mode === "login" }}
+          style={[styles.toggle, mode === "login" && styles.toggleActive, mode === "login" ? { backgroundColor: palette.coral } : null]}
+          onPress={() => onModeChange("login")}
+        >
           <Text style={[styles.toggleText, { color: colors.muted }, mode === "login" && styles.toggleTextActive]}>Login</Text>
         </Pressable>
-        <Pressable style={[styles.toggle, mode === "signup" && styles.toggleActive, mode === "signup" ? { backgroundColor: palette.coral } : null]} onPress={() => onModeChange("signup")}>
+        <Pressable
+          testID="auth-mode-signup"
+          accessibilityRole="tab"
+          accessibilityLabel="Sign up mode"
+          accessibilityState={{ selected: mode === "signup" }}
+          style={[styles.toggle, mode === "signup" && styles.toggleActive, mode === "signup" ? { backgroundColor: palette.coral } : null]}
+          onPress={() => onModeChange("signup")}
+        >
           <Text style={[styles.toggleText, { color: colors.muted }, mode === "signup" && styles.toggleTextActive]}>Sign up</Text>
         </Pressable>
       </View>
       {mode === "signup" ? (
         <>
           <TextInput
+            testID="auth-display-name"
+            accessibilityLabel="Display name"
             value={displayName}
             onChangeText={onDisplayNameChange}
             placeholder="Display name"
@@ -80,6 +100,7 @@ export function AuthFormCard({
                     key={option.value}
                     testID={`auth-gender-${option.value}`}
                     accessibilityRole="button"
+                    accessibilityLabel={`Select ${option.label}`}
                     accessibilityState={{ selected }}
                     style={[
                       styles.genderOption,
@@ -98,8 +119,8 @@ export function AuthFormCard({
           </View>
         </>
       ) : null}
-      <TextInput value={email} onChangeText={onEmailChange} placeholder="Email" style={[styles.input, { backgroundColor: colors.backgroundElevated, color: colors.text, borderColor: colors.border }]} placeholderTextColor={colors.muted} autoCapitalize="none" />
-      <TextInput value={password} onChangeText={onPasswordChange} placeholder="Password" style={[styles.input, { backgroundColor: colors.backgroundElevated, color: colors.text, borderColor: colors.border }]} placeholderTextColor={colors.muted} secureTextEntry />
+      <TextInput testID="auth-email" accessibilityLabel="Email" value={email} onChangeText={onEmailChange} placeholder="Email" style={[styles.input, { backgroundColor: colors.backgroundElevated, color: colors.text, borderColor: colors.border }]} placeholderTextColor={colors.muted} autoCapitalize="none" />
+      <TextInput testID="auth-password" accessibilityLabel="Password" value={password} onChangeText={onPasswordChange} placeholder="Password" style={[styles.input, { backgroundColor: colors.backgroundElevated, color: colors.text, borderColor: colors.border }]} placeholderTextColor={colors.muted} secureTextEntry />
       {error ? (
         <View style={[styles.errorBox, { backgroundColor: "rgba(255, 92, 92, 0.12)", borderColor: "rgba(255, 92, 92, 0.28)" }]}>
           <Text style={[styles.errorText, { color: "#FFD3D3" }]}>{error}</Text>
@@ -108,16 +129,20 @@ export function AuthFormCard({
       <ActionPillButton
         label={loading ? "Please wait" : mode === "login" ? "Enter KurdLove" : "Create account"}
         onPress={() => {
+          if (!canSubmit) {
+            return;
+          }
           onSubmit();
         }}
         backgroundColor={palette.coral}
         textColor="#FFF8F0"
-        disabled={loading}
+        disabled={loading || !canSubmit}
         minHeight={52}
         fontSize={14}
+        testID="auth-submit"
       />
       <Text style={[styles.helper, { color: colors.muted }]}>
-        Login connects to the local API when it is configured, with a local demo fallback for preview sessions.
+        Login connects to the API when configured and keeps your session available on this device when offline.
       </Text>
     </CardSurface>
   );

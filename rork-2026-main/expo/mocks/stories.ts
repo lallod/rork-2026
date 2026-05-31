@@ -19,6 +19,8 @@ export const mockStories: Story[] = [
     seen: false,
     hasNew: false,
     isOwn: true,
+    imageUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800&h=1200&fit=crop&crop=face',
+    caption: 'Share a quick update from your day.',
   },
   {
     id: 's1',
@@ -28,6 +30,8 @@ export const mockStories: Story[] = [
     seen: false,
     hasNew: true,
     isOwn: false,
+    imageUrl: 'https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=800&h=1200&fit=crop',
+    caption: 'Architecture walk after class. The old stone details still inspire every sketch.',
   },
   {
     id: 's2',
@@ -37,6 +41,8 @@ export const mockStories: Story[] = [
     seen: false,
     hasNew: true,
     isOwn: false,
+    imageUrl: 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=800&h=1200&fit=crop',
+    caption: 'Golden hour in Erbil. This city makes ordinary evenings feel cinematic.',
   },
   {
     id: 's3',
@@ -46,6 +52,8 @@ export const mockStories: Story[] = [
     seen: true,
     hasNew: true,
     isOwn: false,
+    imageUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&h=1200&fit=crop',
+    caption: 'Studio night. Tanbur samples, warm synths, and too much coffee.',
   },
   {
     id: 's4',
@@ -55,6 +63,8 @@ export const mockStories: Story[] = [
     seen: true,
     hasNew: false,
     isOwn: false,
+    imageUrl: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800&h=1200&fit=crop',
+    caption: 'Opening a small art wall for Kurdish calligraphy this weekend.',
   },
   {
     id: 's5',
@@ -64,5 +74,7 @@ export const mockStories: Story[] = [
     seen: false,
     hasNew: true,
     isOwn: false,
+    imageUrl: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&h=1200&fit=crop',
+    caption: 'Testing a new kubba plate tonight. Feedback from friends is mandatory.',
   },
 ];

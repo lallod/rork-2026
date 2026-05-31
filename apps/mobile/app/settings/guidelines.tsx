@@ -51,6 +51,7 @@ export default function CommunityGuidelinesScreen() {
       right={
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Share community guidelines"
           onPress={() => {
             void handleShareGuidelines();
           }}

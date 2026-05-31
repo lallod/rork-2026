@@ -10,6 +10,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { createLivePost, fetchLiveFeedPost, type LiveFeedPost } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
@@ -19,7 +20,7 @@ import { toLiveUserId } from "@/lib/api/userIds";
 import { showAppAlert } from "@/lib/ui/alerts";
 import { firstParam } from "@/lib/routing/params";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
-import { prependLocalFeedPost, prependLocalStory } from "@/lib/feed/localFeed";
+import { fetchLocalFeedPosts, fetchLocalStories, prependLocalFeedPost, prependLocalStory } from "@/lib/feed/localFeed";
 
 const SUGGESTED_TAGS = ["Kurdistan", "Newroz", "KurdishMusic", "Culture", "Erbil", "ChefLife", "Diaspora", "Art"];
 const VISIBILITY_OPTIONS = [
@@ -55,7 +56,7 @@ function extractHashtags(text: string) {
 function mergeHashtags(...sources: string[][]) {
   const seen = new Set<string>();
   return sources.flat().filter((tag) => {
-    const normalizedTag = tag.replace(/^#/, "").trim();
+    const normalizedTag = tag.replace(/^#+/, "").trim();
     if (!normalizedTag) {
       return false;
     }
@@ -65,14 +66,23 @@ function mergeHashtags(...sources: string[][]) {
     }
     seen.add(key);
     return true;
-  }).map((tag) => tag.replace(/^#/, "").trim());
+  }).map((tag) => tag.replace(/^#+/, "").trim());
+}
+
+function stripInlineHashtags(text: string) {
+  const cleanText = text.replace(/(^|\s)#[\p{L}\p{N}_]+/gu, " ").replace(/\s+/g, " ").trim();
+  return cleanText.length > 0 ? cleanText : text.trim();
+}
+
+function normalizeTestIdValue(value: string) {
+  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
 export default function CreatePostScreen() {
   const params = useLocalSearchParams<{ mode?: string | string[] }>();
   const isStoryMode = firstParam(params.mode) === "story";
   const { colors } = useTheme();
-  const { currentUser } = useAppData();
+  const { currentUser, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
@@ -139,7 +149,7 @@ export default function CreatePostScreen() {
 
   const applyQuickDraft = useCallback(() => {
     const firstName = currentUser.name.split(" ")[0];
-    setContent((prev) => prev.trim() ? prev : `A small update from ${firstName}: grateful for good people, good conversations and moments worth sharing.`);
+    setContent((prev) => prev.trim() ? prev : `${firstName} found something worth sharing with the community today: a local recommendation, a small moment, and a reason to connect.`);
     setSelectedTags((prev) => Array.from(new Set([...prev, "Kurdistan", "Culture"])));
   }, [currentUser.name]);
 
@@ -164,11 +174,25 @@ export default function CreatePostScreen() {
         caption: content.trim(),
       };
       try {
-        const nextLocalStories = await prependLocalStory(story);
-        queryClient.setQueryData<Story[]>(queryKeys.stories.localDrafts, nextLocalStories);
-        router.replace({ pathname: "/story-viewer", params: { storyId: story.id } });
+        await prependLocalStory(story);
+        const visibleLocalStories = await fetchLocalStories();
+        queryClient.setQueryData<Story[]>(queryKeys.stories.localDrafts, visibleLocalStories);
+        queryClient.setQueryData(queryKeys.stories.localDetail(story.id), story);
+        const storyParams: Record<string, string> = {
+          storyId: story.id,
+          storyCaption: story.caption ?? "",
+          storyImageUrl: story.imageUrl ?? "",
+          storyUserId: story.userId,
+          storyUserName: story.userName,
+          storyUserAvatar: story.userAvatar,
+        };
+        if (Platform.OS === "web" && typeof window !== "undefined") {
+          window.location.replace(`/story-viewer?${new URLSearchParams(storyParams).toString()}`);
+          return;
+        }
+        router.replace({ pathname: "/story-viewer", params: storyParams });
       } catch {
-        showAppAlert("Could not post", "The story was not saved locally. Your draft is still here.");
+        showAppAlert("Could not post", "The story was not saved. Your draft is still here.");
       }
       return;
     }
@@ -196,7 +220,7 @@ export default function CreatePostScreen() {
         ]);
         void queryClient.invalidateQueries({ queryKey: queryKeys.feed.live });
       } catch {
-        showAppAlert("Could not post", "The post was not saved to the API. Your draft is still here.");
+        showAppAlert("Could not post", "The post was not saved. Your draft is still here.");
         return;
       }
     } else {
@@ -207,7 +231,7 @@ export default function CreatePostScreen() {
         userAvatar: currentUser.avatar,
         userVerified: currentUser.verified,
         userPremium: currentUser.premium,
-        content: normalizedContent,
+        content: stripInlineHashtags(normalizedContent),
         media: mediaAttachments[0],
         hashtags: postHashtags,
         likes: 0,
@@ -219,10 +243,12 @@ export default function CreatePostScreen() {
         liked: false,
       };
       try {
-        const nextLocalPosts = await prependLocalFeedPost(localPost);
-        queryClient.setQueryData<Post[]>(queryKeys.feed.localDrafts, nextLocalPosts);
+        await prependLocalFeedPost(localPost);
+        const visibleLocalPosts = await fetchLocalFeedPosts();
+        queryClient.setQueryData<Post[]>(queryKeys.feed.localDrafts, visibleLocalPosts);
+        queryClient.setQueryData(queryKeys.feed.localDetail(localPost.id), localPost);
       } catch {
-        showAppAlert("Could not post", "The post was not saved locally. Your draft is still here.");
+        showAppAlert("Could not post", "The post was not saved. Your draft is still here.");
         return;
       }
     }
@@ -236,12 +262,21 @@ export default function CreatePostScreen() {
   const selectedMoodEmoji = MOODS.find((mood) => mood.label === selectedMood)?.emoji;
   const canSubmit = Boolean(content.trim() || mediaAttachments.length > 0);
 
+  if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
+    return (
+      <>
+        <Stack.Screen options={{ title: isStoryMode ? "Create Story" : "Create Post" }} />
+        <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />
+      </>
+    );
+  }
+
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{
         title: isStoryMode ? "Create Story" : "Create Post", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
         headerRight: () => (
-          <TouchableOpacity testID="create-post-submit" accessibilityLabel={isStoryMode ? "Publish story" : "Publish post"} style={[styles.postButton, { backgroundColor: colors.primary }, !canSubmit && { backgroundColor: colors.border }]} onPress={handlePost} activeOpacity={0.7} disabled={!canSubmit}>
+          <TouchableOpacity testID="create-post-submit" accessibilityRole="button" accessibilityLabel={isStoryMode ? "Publish story" : "Publish post"} accessibilityState={{ disabled: !canSubmit }} aria-disabled={!canSubmit} style={[styles.postButton, { backgroundColor: colors.primary }, !canSubmit && { backgroundColor: colors.border }]} onPress={handlePost} activeOpacity={0.7} disabled={!canSubmit}>
             <Text style={[styles.postButtonText, { color: colors.primaryButtonText }, !canSubmit && { color: colors.mutedForeground }]}>{isStoryMode ? "Story" : "Post"}</Text>
           </TouchableOpacity>
         ),
@@ -257,7 +292,7 @@ export default function CreatePostScreen() {
               <View style={styles.userMeta}>
                 <Text style={[styles.userName, { color: colors.foreground }]}>{currentUser.name}</Text>
                 <View style={styles.metaRow}>
-                  <TouchableOpacity style={[styles.visibilityPill, { backgroundColor: colors.accent + "18" }]} activeOpacity={0.7} onPress={cycleVisibility}>
+                  <TouchableOpacity testID="create-post-visibility" accessibilityRole="button" accessibilityLabel={`Visibility ${visibility}`} style={[styles.visibilityPill, { backgroundColor: colors.accent + "18" }]} activeOpacity={0.7} onPress={cycleVisibility}>
                     <VisIcon size={11} color={colors.accent} /><Text style={[styles.visibilityText, { color: colors.accent }]}>{visibility}</Text><ChevronDown size={10} color={colors.accent} />
                   </TouchableOpacity>
                   {selectedMood && (
@@ -281,7 +316,7 @@ export default function CreatePostScreen() {
                 <Text style={[styles.storyModeText, { color: colors.mutedForeground }]}>Share a quick moment. Add text, media, or both; it opens in the story viewer after publishing.</Text>
               </View>
             )}
-            <TextInput testID="create-post-content" style={[styles.textInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} placeholder={isStoryMode ? `Add a story note, ${currentUser.name.split(" ")[0]}...` : `What's on your mind, ${currentUser.name.split(" ")[0]}?`} placeholderTextColor={colors.mutedForeground} value={content} onChangeText={setContent} multiline maxLength={maxChars} textAlignVertical="top" autoFocus />
+            <TextInput testID="create-post-content" accessibilityLabel={isStoryMode ? "Story content" : "Post content"} style={[styles.textInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} placeholder={isStoryMode ? `Add a story note, ${currentUser.name.split(" ")[0]}...` : `What's on your mind, ${currentUser.name.split(" ")[0]}?`} placeholderTextColor={colors.mutedForeground} value={content} onChangeText={setContent} multiline maxLength={maxChars} textAlignVertical="top" autoFocus />
             <View style={styles.charCountRow}>
               <View style={[styles.charBar, { backgroundColor: colors.border }]}>
                 <View style={[styles.charBarFill, { width: `${Math.min((charCount / maxChars) * 100, 100)}%`, backgroundColor: colors.primary }, charCount > maxChars * 0.9 && { backgroundColor: colors.warning }]} />
@@ -294,7 +329,7 @@ export default function CreatePostScreen() {
             <View style={styles.selectedTagsSection}>
               <View style={styles.selectedTagsRow}>
                 {selectedTags.map((tag) => (
-                  <TouchableOpacity key={tag} style={[styles.selectedTag, { backgroundColor: colors.accent + "1F", borderColor: colors.accent + "40" }]} onPress={() => toggleTag(tag)} activeOpacity={0.7}>
+                  <TouchableOpacity key={tag} testID={`create-post-selected-tag-${normalizeTestIdValue(tag)}`} accessibilityRole="button" accessibilityLabel={`Remove hashtag ${tag}`} style={[styles.selectedTag, { backgroundColor: colors.accent + "1F", borderColor: colors.accent + "40" }]} onPress={() => toggleTag(tag)} activeOpacity={0.7}>
                     <Text style={[styles.selectedTagText, { color: colors.accent }]}>#{tag}</Text><X size={12} color={colors.accent} />
                   </TouchableOpacity>
                 ))}
@@ -308,7 +343,7 @@ export default function CreatePostScreen() {
                 {mediaAttachments.map((media) => (
                   <View key={media} style={[styles.mediaTile, { backgroundColor: colors.secondary }]}>
                     <Image source={{ uri: media }} style={styles.mediaTileImage} contentFit="cover" />
-                    <TouchableOpacity style={styles.mediaRemove} activeOpacity={0.7} onPress={() => setMediaAttachments((prev) => prev.filter((item) => item !== media))}>
+                    <TouchableOpacity testID={`create-post-remove-media-${mediaAttachments.indexOf(media)}`} accessibilityRole="button" accessibilityLabel="Remove media attachment" style={styles.mediaRemove} activeOpacity={0.7} onPress={() => setMediaAttachments((prev) => prev.filter((item) => item !== media))}>
                       <X size={12} color="#FFFFFF" />
                     </TouchableOpacity>
                   </View>
@@ -327,6 +362,7 @@ export default function CreatePostScreen() {
                 <TextInput
                   ref={mediaInputRef}
                   testID="create-post-media-url"
+                  accessibilityLabel="Media URL"
                   style={[styles.addMediaInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
                   value={newMediaUrl}
                   onChangeText={setNewMediaUrl}
@@ -335,7 +371,7 @@ export default function CreatePostScreen() {
                   autoCapitalize="none"
                   autoCorrect={false}
                 />
-                <TouchableOpacity testID="create-post-add-media" style={[styles.addMediaButton, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={addMedia}>
+                <TouchableOpacity testID="create-post-add-media" accessibilityRole="button" accessibilityLabel="Add media URL" style={[styles.addMediaButton, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={addMedia}>
                   <Text style={[styles.addMediaButtonText, { color: colors.primaryButtonText }]}>Add</Text>
                 </TouchableOpacity>
               </View>
@@ -343,14 +379,14 @@ export default function CreatePostScreen() {
           </View>
 
           <View style={styles.tagSection}>
-            <TouchableOpacity style={styles.tagToggle} onPress={() => setShowTagSuggestions(!showTagSuggestions)} activeOpacity={0.7}>
+            <TouchableOpacity testID="create-post-toggle-tags" accessibilityRole="button" accessibilityLabel="Toggle hashtag suggestions" accessibilityState={{ expanded: showTagSuggestions }} aria-expanded={showTagSuggestions} style={styles.tagToggle} onPress={() => setShowTagSuggestions(!showTagSuggestions)} activeOpacity={0.7}>
               <Hash size={16} color={colors.accent} /><Text style={[styles.tagToggleText, { color: colors.foreground }]}>Add Hashtags</Text>
               <ChevronDown size={14} color={colors.accent} style={showTagSuggestions ? { transform: [{ rotate: "180deg" }] } : undefined} />
             </TouchableOpacity>
             {showTagSuggestions && (
               <View style={styles.tagSuggestions}>
                 {SUGGESTED_TAGS.map((tag) => (
-                  <TouchableOpacity key={tag} style={[styles.tagChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedTags.includes(tag) && { backgroundColor: colors.primary + "1F", borderColor: colors.primary + "4D" }]} onPress={() => toggleTag(tag)} activeOpacity={0.7}>
+                  <TouchableOpacity key={tag} testID={`create-post-tag-${normalizeTestIdValue(tag)}`} accessibilityRole="checkbox" accessibilityLabel={`Toggle hashtag ${tag}`} accessibilityState={{ checked: selectedTags.includes(tag) }} aria-checked={selectedTags.includes(tag)} style={[styles.tagChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedTags.includes(tag) && { backgroundColor: colors.primary + "1F", borderColor: colors.primary + "4D" }]} onPress={() => toggleTag(tag)} activeOpacity={0.7}>
                     <Text style={[styles.tagChipText, { color: colors.mutedForeground }, selectedTags.includes(tag) && { color: colors.primary }]}>#{tag}</Text>
                   </TouchableOpacity>
                 ))}
@@ -359,14 +395,14 @@ export default function CreatePostScreen() {
           </View>
 
           <View style={styles.moodSection}>
-            <TouchableOpacity style={styles.tagToggle} onPress={() => setShowMoods(!showMoods)} activeOpacity={0.7}>
+            <TouchableOpacity testID="create-post-toggle-moods" accessibilityRole="button" accessibilityLabel="Toggle feeling and activity options" accessibilityState={{ expanded: showMoods }} aria-expanded={showMoods} style={styles.tagToggle} onPress={() => setShowMoods(!showMoods)} activeOpacity={0.7}>
               <Smile size={16} color={colors.warning} /><Text style={[styles.tagToggleText, { color: colors.foreground }]}>Feeling / Activity</Text>
               <ChevronDown size={14} color={colors.warning} style={showMoods ? { transform: [{ rotate: "180deg" }] } : undefined} />
             </TouchableOpacity>
             {showMoods && (
               <View style={styles.moodGrid}>
                 {MOODS.map((mood) => (
-                  <TouchableOpacity key={mood.label} style={[styles.moodChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedMood === mood.label && { backgroundColor: colors.warning + "1F", borderColor: colors.warning + "4D" }]} onPress={() => setSelectedMood(selectedMood === mood.label ? null : mood.label)} activeOpacity={0.7}>
+                  <TouchableOpacity key={mood.label} testID={`create-post-mood-${normalizeTestIdValue(mood.label)}`} accessibilityRole="checkbox" accessibilityLabel={`Toggle mood ${mood.label}`} accessibilityState={{ checked: selectedMood === mood.label }} aria-checked={selectedMood === mood.label} style={[styles.moodChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedMood === mood.label && { backgroundColor: colors.warning + "1F", borderColor: colors.warning + "4D" }]} onPress={() => setSelectedMood(selectedMood === mood.label ? null : mood.label)} activeOpacity={0.7}>
                     <Text style={styles.moodEmoji}>{mood.emoji}</Text>
                     <Text style={[styles.moodLabel, { color: colors.mutedForeground }, selectedMood === mood.label && { color: colors.warning, fontWeight: "600" as const }]}>{mood.label}</Text>
                   </TouchableOpacity>
@@ -384,7 +420,7 @@ export default function CreatePostScreen() {
             { icon: Users, color: colors.info, label: "Tag", onPress: () => setShowTagSuggestions(true) },
             { icon: Sparkles, color: "#A78BFA", label: "Quick Draft", onPress: applyQuickDraft },
           ].map((item) => (
-            <TouchableOpacity key={item.label} style={styles.toolbarItem} activeOpacity={0.7} onPress={item.onPress}>
+            <TouchableOpacity key={item.label} testID={`create-post-toolbar-${normalizeTestIdValue(item.label)}`} accessibilityRole="button" accessibilityLabel={item.label} style={styles.toolbarItem} activeOpacity={0.7} onPress={item.onPress}>
               <item.icon size={20} color={item.color} /><Text style={[styles.toolbarLabel, { color: colors.mutedForeground }]}>{item.label}</Text>
             </TouchableOpacity>
           ))}
@@ -398,7 +434,7 @@ export default function CreatePostScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 }, flex: { flex: 1 }, scrollContent: { paddingBottom: 180 },
   brandRow: { alignItems: "center", paddingTop: 8, paddingBottom: 4 },
-  postButton: { paddingHorizontal: 20, paddingVertical: 8, borderRadius: 20 },
+  postButton: { minHeight: 40, paddingHorizontal: 20, paddingVertical: 8, borderRadius: 20, justifyContent: "center" },
   postButtonText: { fontSize: 14, fontWeight: "700" as const },
   composerSection: { paddingHorizontal: 16, paddingTop: 12 },
   userRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 },
@@ -406,7 +442,7 @@ const styles = StyleSheet.create({
   userMeta: { flex: 1 },
   userName: { fontSize: 15, fontWeight: "700" as const },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 3, flexWrap: "wrap" },
-  visibilityPill: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
+  visibilityPill: { minHeight: 40, flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 20 },
   visibilityText: { fontSize: 11, fontWeight: "600" as const },
   moodBadge: { flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
   moodBadgeEmoji: { fontSize: 12 },
@@ -434,21 +470,21 @@ const styles = StyleSheet.create({
   addMediaText: { fontSize: 14, fontWeight: "600" as const },
   addMediaHint: { fontSize: 12 },
   addMediaInputRow: { minHeight: 44, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "stretch", marginTop: 4, paddingHorizontal: 10, paddingVertical: 6 },
-  addMediaInput: { flex: 1, minHeight: 32, fontSize: 13, fontWeight: "600" as const },
-  addMediaButton: { minHeight: 32, borderRadius: 16, paddingHorizontal: 13, justifyContent: "center", alignItems: "center" },
+  addMediaInput: { flex: 1, minHeight: 40, fontSize: 13, fontWeight: "600" as const },
+  addMediaButton: { minHeight: 40, borderRadius: 20, paddingHorizontal: 14, justifyContent: "center", alignItems: "center" },
   addMediaButtonText: { fontSize: 13, fontWeight: "800" as const },
   tagSection: { paddingHorizontal: 16, paddingTop: 16 },
-  tagToggle: { flexDirection: "row", alignItems: "center", gap: 8 },
+  tagToggle: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8 },
   tagToggleText: { fontSize: 14, fontWeight: "600" as const, flex: 1 },
   tagSuggestions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
-  tagChip: { borderRadius: 16, paddingHorizontal: 14, paddingVertical: 7, borderWidth: 1 },
+  tagChip: { minHeight: 40, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, justifyContent: "center" },
   tagChipText: { fontSize: 13, fontWeight: "500" as const },
   moodSection: { paddingHorizontal: 16, paddingTop: 16 },
   moodGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
-  moodChip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1 },
+  moodChip: { minHeight: 40, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1 },
   moodEmoji: { fontSize: 16 },
   moodLabel: { fontSize: 13, fontWeight: "500" as const },
   toolbar: { flexDirection: "row", borderTopWidth: StyleSheet.hairlineWidth, paddingVertical: 10, paddingHorizontal: 12, paddingBottom: 16, marginBottom: 70 },
-  toolbarItem: { flex: 1, alignItems: "center", gap: 3 },
+  toolbarItem: { minHeight: 44, flex: 1, alignItems: "center", justifyContent: "center", gap: 3 },
   toolbarLabel: { fontSize: 10, fontWeight: "600" as const },
 });

@@ -17,7 +17,6 @@ import { AIInsightChip } from "@/components/common-v2/AIInsightChip";
 import { GlassPanel } from "@/components/common-v2/GlassPanel";
 import { StoryRingAvatar } from "@/components/common-v2/StoryRingAvatar";
 import { ServiceCard } from "@/components/services/ServiceCard";
-import { currentUser } from "@/constants/mock-data";
 import { radius } from "@/constants/theme";
 import { useHome } from "@/hooks/use-home";
 import { useTheme } from "@/hooks/use-theme";
@@ -33,6 +32,7 @@ export default function HomeScreen() {
   const { colors: v2Colors, palette, radius: v2Radius, typography } = useThemeV2();
   const city = useAppStore((state) => state.city);
   const country = useAppStore((state) => state.country);
+  const profileName = useAppStore((state) => state.profile.name);
   const purpose = useAppStore((state) => state.onboardingPurpose);
   const draftedPosts = useAppStore((state) => state.draftedPosts);
   const draftedPostComments = useAppStore((state) => state.draftedPostComments);
@@ -90,7 +90,7 @@ export default function HomeScreen() {
             title="Feed is getting ready"
             description="We could not load your local feed right now."
             actionLabel="Open Forum"
-            onAction={() => router.push("/(tabs)/ask")}
+            onAction={() => router.push("/ask")}
           />
         </View>
       </Screen>
@@ -98,7 +98,7 @@ export default function HomeScreen() {
   }
 
   return (
-    <Screen title="Feed" subtitle={`${currentUser.name.split(" ")[0]}, your social pulse in ${city}${purpose ? ` for ${purpose.toLowerCase()}` : ""}.`}>
+    <Screen title="Feed" subtitle={`${profileName.split(" ")[0] || "Your"}, your social pulse in ${city}${purpose ? ` for ${purpose.toLowerCase()}` : ""}.`}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {activeDemoGuide === "community" ? (
           <DemoGuideBanner
@@ -118,7 +118,7 @@ export default function HomeScreen() {
                 </View>
 
                 <View style={styles.heroCopy}>
-                  <Text style={[styles.heroTitle, { color: v2Colors.text, fontSize: typography.display.lg }]}>A softer AI-social feed for Kurdish life nearby.</Text>
+                  <Text style={[styles.heroTitle, { color: palette.white, fontSize: typography.display.lg }]}>A softer personalized social feed for Kurdish life nearby.</Text>
                   <Text style={[styles.heroBody, { color: palette.mist }]}>
                     Stories, community threads, events, and trusted services are layered together like one premium social surface.
                   </Text>
@@ -126,15 +126,15 @@ export default function HomeScreen() {
 
                 <View style={styles.heroMetaRow}>
                   <View style={styles.heroMetric}>
-                    <Text style={[styles.heroMetricValue, { color: v2Colors.text }]}>{visibleQuestionCount}</Text>
+                    <Text style={[styles.heroMetricValue, { color: palette.white }]}>{visibleQuestionCount}</Text>
                     <Text style={[styles.heroMetricLabel, { color: palette.mist }]}>threads</Text>
                   </View>
                   <View style={styles.heroMetric}>
-                    <Text style={[styles.heroMetricValue, { color: v2Colors.text }]}>{visibleEvents.length}</Text>
+                    <Text style={[styles.heroMetricValue, { color: palette.white }]}>{visibleEvents.length}</Text>
                     <Text style={[styles.heroMetricLabel, { color: palette.mist }]}>events</Text>
                   </View>
                   <View style={styles.heroMetric}>
-                    <Text style={[styles.heroMetricValue, { color: v2Colors.text }]}>{savedCount}</Text>
+                    <Text style={[styles.heroMetricValue, { color: palette.white }]}>{savedCount}</Text>
                     <Text style={[styles.heroMetricLabel, { color: palette.mist }]}>saved</Text>
                   </View>
                 </View>
@@ -161,7 +161,7 @@ export default function HomeScreen() {
 
         <RevealBlock delay={110}>
           <GlassPanel glow="default">
-            <Pressable style={[styles.searchCard, { backgroundColor: colors.card, borderColor: colors.border }]} onPress={() => router.push("/search")}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Open search" style={[styles.searchCard, { backgroundColor: colors.card, borderColor: colors.border }]} onPress={() => router.push("/search")}>
               <Ionicons name="search-outline" size={20} color={colors.muted} />
               <TextInput
                 editable={false}
@@ -175,7 +175,7 @@ export default function HomeScreen() {
             </Pressable>
 
             <View style={styles.quickActionsGrid}>
-              <Pressable style={styles.quickActionTile} onPress={() => router.push("/create/post")}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Create post" style={styles.quickActionTile} onPress={() => router.push("/create/post")}>
                 <View style={[styles.quickActionIcon, { backgroundColor: "rgba(255,107,122,0.18)" }]}>
                   <Ionicons name="add-circle-outline" size={20} color={palette.coral} />
                 </View>
@@ -183,7 +183,7 @@ export default function HomeScreen() {
                 <Text style={[styles.quickActionBody, { color: v2Colors.muted }]}>Share a local moment</Text>
               </Pressable>
 
-              <Pressable style={styles.quickActionTile} onPress={() => router.push("/(tabs)/ask")}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Open forum" style={styles.quickActionTile} onPress={() => router.push("/ask")}>
                 <View style={[styles.quickActionIcon, { backgroundColor: "rgba(132,228,255,0.18)" }]}>
                   <Ionicons name="chatbubble-ellipses-outline" size={20} color={palette.ice} />
                 </View>
@@ -191,7 +191,7 @@ export default function HomeScreen() {
                 <Text style={[styles.quickActionBody, { color: v2Colors.muted }]}>Join a live thread</Text>
               </Pressable>
 
-              <Pressable style={styles.quickActionTile} onPress={() => router.push("/(tabs)/people")}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Open matching" style={styles.quickActionTile} onPress={() => router.push("/people")}>
                 <View style={[styles.quickActionIcon, { backgroundColor: "rgba(255,138,216,0.18)" }]}>
                   <Ionicons name="heart-outline" size={20} color={palette.aurora} />
                 </View>
@@ -199,7 +199,7 @@ export default function HomeScreen() {
                 <Text style={[styles.quickActionBody, { color: v2Colors.muted }]}>Swipe people nearby</Text>
               </Pressable>
 
-              <Pressable style={styles.quickActionTile} onPress={() => router.push("/(tabs)/events")}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Open events" style={styles.quickActionTile} onPress={() => router.push("/events")}>
                 <View style={[styles.quickActionIcon, { backgroundColor: "rgba(123,242,198,0.18)" }]}>
                   <Ionicons name="calendar-outline" size={20} color={palette.mint} />
                 </View>

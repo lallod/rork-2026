@@ -46,6 +46,7 @@ function normalizeLoadedStore(store: Partial<DemoStore> | null | undefined): Dem
   const fallback = createInitialStore();
 
   return {
+    authUsers: mergeFallbackById(store?.authUsers, fallback.authUsers),
     profiles: mergeFallbackById(store?.profiles, fallback.profiles),
     feedPosts: mergeFallbackById(store?.feedPosts, fallback.feedPosts),
     postComments: mergeFallbackById(store?.postComments, fallback.postComments),

@@ -6,7 +6,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { appQueryClient } from "@/services/query-client";
-import { useAuthStore } from "@/store/auth-store";
+import { syncAuthenticatedProfile, useAuthStore } from "@/store/auth-store";
 
 function AppNavigator() {
   const user = useAuthStore((state) => state.user);
@@ -14,6 +14,12 @@ function AppNavigator() {
   const rootSegment = segments[0];
   const isAuthRoute = rootSegment === "(auth)";
   const isOnboardingRoute = rootSegment === "(onboarding)";
+
+  useEffect(() => {
+    if (user?.token) {
+      syncAuthenticatedProfile(user);
+    }
+  }, [user?.token, user?.uid, user?.displayName]);
 
   useEffect(() => {
     // Keep auth gating centralized without stealing valid deep links from logged-in users.

@@ -31,10 +31,27 @@ function seedRequestsForUser(userId: string): StoredMessageRequest[] {
   return mockMessageRequests.map((request) => ({ ...request, recipientId: userId }));
 }
 
+function getRequestDedupeKey(request: StoredMessageRequest) {
+  return `${request.recipientId ?? ""}|${request.id}`;
+}
+
+function dedupeMessageRequests(requests: StoredMessageRequest[]) {
+  const seen = new Set<string>();
+  return requests.filter((request) => {
+    const key = getRequestDedupeKey(request);
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+}
+
 function normalizeStoredState(value: unknown): StoredMessageRequestState {
   if (Array.isArray(value) && value.every(isMockMessageRequest)) {
-    const seededRecipientIds = Array.from(new Set(value.map((request) => request.recipientId).filter((recipientId): recipientId is string => Boolean(recipientId))));
-    return { requests: value, seededRecipientIds };
+    const requests = dedupeMessageRequests(value);
+    const seededRecipientIds = Array.from(new Set(requests.map((request) => request.recipientId).filter((recipientId): recipientId is string => Boolean(recipientId))));
+    return { requests, seededRecipientIds };
   }
 
   if (!value || typeof value !== "object") {
@@ -42,8 +59,9 @@ function normalizeStoredState(value: unknown): StoredMessageRequestState {
   }
 
   const state = value as Partial<StoredMessageRequestState>;
+  const requests = Array.isArray(state.requests) ? dedupeMessageRequests(state.requests.filter(isMockMessageRequest)) : [];
   return {
-    requests: Array.isArray(state.requests) ? state.requests.filter(isMockMessageRequest) : [],
+    requests,
     seededRecipientIds: Array.isArray(state.seededRecipientIds)
       ? state.seededRecipientIds.filter((recipientId): recipientId is string => typeof recipientId === "string")
       : [],
@@ -66,7 +84,7 @@ async function readStoredMessageRequestState(): Promise<StoredMessageRequestStat
 
 async function saveStoredMessageRequestState(state: StoredMessageRequestState) {
   await AsyncStorage.setItem(LOCAL_MESSAGE_REQUESTS_STORAGE_KEY, JSON.stringify({
-    requests: state.requests,
+    requests: dedupeMessageRequests(state.requests),
     seededRecipientIds: Array.from(new Set(state.seededRecipientIds)),
   }));
 }

@@ -8,7 +8,14 @@ export interface ChatMessage {
   mediaUri?: string;
   replyTo?: string;
   sharedServiceId?: string;
+  sharedServiceName?: string;
+  sharedServiceImage?: string;
   sharedEventId?: string;
+  sharedEventName?: string;
+  sharedEventImage?: string;
+  sharedProfileId?: string;
+  sharedProfileName?: string;
+  sharedProfileImage?: string;
 }
 
 export const mockChatMessages: ChatMessage[] = [

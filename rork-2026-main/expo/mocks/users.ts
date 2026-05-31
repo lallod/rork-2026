@@ -475,7 +475,7 @@ export const mockProfiles: UserProfile[] = [
     avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200&h=200&fit=crop&crop=face',
     photos: [
       'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=600&h=800&fit=crop&crop=face',
-      'https://images.unsplash.com/photo-1488161628813-04466f0cc7d4?w=600&h=800&fit=crop&crop=face',
+      'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600&h=800&fit=crop&crop=face',
     ],
     verified: true,
     premium: true,

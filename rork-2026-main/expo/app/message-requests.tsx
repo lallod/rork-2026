@@ -7,52 +7,68 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import AppBottomNav from "@/components/AppBottomNav";
 import { fetchLiveMessageRequests, updateLiveMessageRequest, type LiveMessageRequest } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
-import { toLiveUserId } from "@/lib/api/userIds";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
 import { type MockMessageRequest } from "@/mocks/messageRequests";
 import { fetchLocalMessageRequests, saveLocalMessageRequests } from "@/lib/messages/localRequests";
+import { appendLocalChatMessage } from "@/lib/messages/localThreads";
+import type { ChatMessage } from "@/mocks/chatMessages";
+import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 
 export default function MessageRequestsScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser } = useAppData();
+  const { currentUser, profiles, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const queryClient = useQueryClient();
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [pendingRequestId, setPendingRequestId] = useState<string | null>(null);
   const isLiveMode = dataSourceMode === "live";
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const localMessageRequestsKey = queryKeys.messages.localRequests(liveCurrentUserId);
   const localRequestsQuery = useQuery({
     queryKey: localMessageRequestsKey,
     queryFn: () => fetchLocalMessageRequests(liveCurrentUserId),
+    enabled: !isLiveMode,
     refetchOnMount: "always",
   });
   const liveRequestsQuery = useQuery({
     queryKey: queryKeys.messages.requests(liveCurrentUserId),
     queryFn: () => fetchLiveMessageRequests(liveCurrentUserId),
-    enabled: isLiveMode,
+    enabled: isLiveMode && !isCurrentUserLoading,
   });
   const visibleRequests = useMemo(() => {
+    const canShowRequester = (requesterId: string) => {
+      if (isSameLiveUserId(requesterId, currentUser.id) || isSameLiveUserId(requesterId, liveCurrentUserId)) {
+        return true;
+      }
+
+      const profile = profiles.find((item) => isSameLiveUserId(item.id, requesterId));
+      return !profile || isPublicProfile(profile);
+    };
+
     if (isLiveMode) {
       if (!liveRequestsQuery.data) {
         return [];
       }
 
-      return liveRequestsQuery.data.map((request) => ({
-        id: request.id,
-        requesterId: request.userId,
-        name: request.name,
-        avatar: request.avatar,
-        message: request.message,
-        time: formatRequestTime(request.createdAt),
-      }));
+      return liveRequestsQuery.data
+        .filter((request) => canShowRequester(request.userId))
+        .map((request) => ({
+          id: request.id,
+          requesterId: request.userId,
+          name: request.name,
+          avatar: request.avatar,
+          message: request.message,
+          time: formatRequestTime(request.createdAt),
+        }));
     }
 
-    return localRequestsQuery.data ?? [];
-  }, [isLiveMode, liveRequestsQuery.data, localRequestsQuery.data]);
+    return (localRequestsQuery.data ?? []).filter((request) => canShowRequester(request.requesterId));
+  }, [currentUser.id, isLiveMode, liveCurrentUserId, liveRequestsQuery.data, localRequestsQuery.data, profiles]);
 
   const requestActionMutation = useMutation({
     mutationFn: ({ requestId, action }: { requestId: string; action: "accept" | "decline" }) => updateLiveMessageRequest(requestId, action, liveCurrentUserId),
@@ -66,12 +82,12 @@ export default function MessageRequestsScreen() {
     },
   });
 
-  const removeRequest = async (requestId: string, action: "accept" | "decline") => {
+  const removeRequest = async (request: MockMessageRequest, action: "accept" | "decline") => {
     setActionNotice(null);
     if (isLiveMode) {
-      setPendingRequestId(requestId);
+      setPendingRequestId(request.id);
       try {
-        await requestActionMutation.mutateAsync({ requestId, action });
+        await requestActionMutation.mutateAsync({ requestId: request.id, action });
         return true;
       } catch {
         setActionNotice("Could not update this request. Try again.");
@@ -81,18 +97,32 @@ export default function MessageRequestsScreen() {
       }
     }
 
-    const nextRequests = (queryClient.getQueryData<MockMessageRequest[]>(localMessageRequestsKey) ?? localRequestsQuery.data ?? [])
-      .filter((item) => item.id !== requestId);
+    const previousRequests = queryClient.getQueryData<MockMessageRequest[]>(localMessageRequestsKey) ?? localRequestsQuery.data ?? [];
+    const nextRequests = previousRequests.filter((item) => item.id !== request.id);
     queryClient.setQueryData<MockMessageRequest[]>(localMessageRequestsKey, nextRequests);
     try {
+      if (action === "accept") {
+        const requesterId = toLiveUserId(request.requesterId);
+        const messages = await appendLocalChatMessage(
+          liveCurrentUserId,
+          requesterId,
+          createLocalRequestMessage(request),
+          [],
+        );
+        queryClient.setQueryData<ChatMessage[]>(queryKeys.messages.localThread(liveCurrentUserId, requesterId), messages);
+      }
       await saveLocalMessageRequests(liveCurrentUserId, nextRequests);
       return true;
     } catch {
-      queryClient.setQueryData<MockMessageRequest[]>(localMessageRequestsKey, localRequestsQuery.data ?? []);
+      queryClient.setQueryData<MockMessageRequest[]>(localMessageRequestsKey, previousRequests);
       setActionNotice("Could not update this request. Try again.");
       return false;
     }
   };
+
+  if (isLiveMode && (isCurrentUserLoading || isCurrentUserError)) {
+    return <LiveCurrentUserState activeTab="chat" isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -120,7 +150,7 @@ export default function MessageRequestsScreen() {
 
         {isLiveMode && liveRequestsQuery.isError ? (
           <View style={[styles.noticeCard, { backgroundColor: colors.destructive + "12", borderColor: colors.destructive + "33" }]}>
-            <Text style={[styles.noticeText, { color: colors.destructive }]}>Could not load live message requests.</Text>
+            <Text style={[styles.noticeText, { color: colors.destructive }]}>Could not load message requests.</Text>
           </View>
         ) : null}
 
@@ -136,25 +166,31 @@ export default function MessageRequestsScreen() {
               <View style={styles.actionsRow}>
                 <TouchableOpacity
                   testID={`message-request-decline-${request.id}`}
+                  accessibilityRole="button"
                   accessibilityLabel={`Decline request from ${request.name}`}
+                  accessibilityState={{ disabled: pendingRequestId === request.id }}
+                  aria-disabled={pendingRequestId === request.id}
                   style={[styles.secondaryButton, { backgroundColor: colors.secondary }]}
                   activeOpacity={0.75}
                   disabled={pendingRequestId === request.id}
-                  onPress={() => { void removeRequest(request.id, "decline"); }}
+                  onPress={() => { void removeRequest(request, "decline"); }}
                 >
                   <X size={15} color={colors.mutedForeground} />
                   <Text style={[styles.secondaryText, { color: colors.mutedForeground }]}>Decline</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   testID={`message-request-accept-${request.id}`}
+                  accessibilityRole="button"
                   accessibilityLabel={`Accept request from ${request.name}`}
+                  accessibilityState={{ disabled: pendingRequestId === request.id }}
+                  aria-disabled={pendingRequestId === request.id}
                   style={[styles.primaryButton, { backgroundColor: colors.primary }]}
                   activeOpacity={0.75}
                   disabled={pendingRequestId === request.id}
                   onPress={async () => {
                     const targetUserId = request.requesterId;
                     const targetName = request.name;
-                    const updated = await removeRequest(request.id, "accept");
+                    const updated = await removeRequest(request, "accept");
                     if (updated) {
                       openChat({ userId: targetUserId, userName: targetName });
                     }
@@ -179,6 +215,21 @@ export default function MessageRequestsScreen() {
       <AppBottomNav active="chat" />
     </View>
   );
+}
+
+function createLocalRequestMessage(request: MockMessageRequest): ChatMessage {
+  return {
+    id: `accepted-${request.id}`,
+    senderId: toLiveUserId(request.requesterId),
+    text: request.message,
+    timestamp: formatAcceptedRequestTime(new Date()),
+    read: false,
+    type: "text",
+  };
+}
+
+function formatAcceptedRequestTime(date: Date) {
+  return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
 const styles = StyleSheet.create({

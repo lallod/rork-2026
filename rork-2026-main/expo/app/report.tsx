@@ -1,47 +1,225 @@
 import React, { useEffect, useState } from "react";
 import { Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Flag, ShieldAlert } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
+import { getApiAuthToken, getApiBaseUrl } from "@/lib/api/client";
+import { fetchLiveEvent } from "@/lib/api/events";
+import { fetchLiveProfile } from "@/lib/api/profiles";
+import { fetchLiveQuestion } from "@/lib/api/questions";
 import { createLiveReport } from "@/lib/api/reports";
 import { queryKeys } from "@/lib/api/queryKeys";
-import { toLiveUserId } from "@/lib/api/userIds";
+import { fetchLiveServiceProvider } from "@/lib/api/services";
+import { fetchLiveFeedPost } from "@/lib/api/social";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { firstParam } from "@/lib/routing/params";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { mockModerationQueue, type ModerationItem } from "@/mocks/moderation";
-import { fetchLocalModerationItems, saveLocalModerationItems } from "@/lib/moderation/localModeration";
+import { dedupeLocalModerationItems, fetchLocalModerationItemsForWrite, saveLocalModerationItems } from "@/lib/moderation/localModeration";
+import { mockPosts } from "@/mocks/posts";
+import { mockQuestions } from "@/mocks/questions";
+import { mockEvents } from "@/mocks/events";
+import { serviceProviders } from "@/mocks/services";
+import { fetchLocalFeedPosts } from "@/lib/feed/localFeed";
+import { fetchLocalQuestions } from "@/lib/questions/localQuestions";
+import { fetchLocalEvents } from "@/lib/events/localEvents";
+import { fetchLocalEventAdminState } from "@/lib/events/localEventAdminState";
+import { getPublicEvents } from "@/lib/events/publicEventVisibility";
+import { fetchLocalServiceProviders } from "@/lib/services/localServices";
+import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 
 const REASONS = ["Harassment", "Fake profile", "Spam", "Unsafe behavior", "Hate speech", "Other"];
 const VALID_TARGET_TYPES = new Set(["post", "question", "service", "event", "profile"]);
 type ReportTargetType = "post" | "question" | "service" | "event" | "profile";
 
+function hasSupportedTarget(value?: string): value is ReportTargetType {
+  return Boolean(value && VALID_TARGET_TYPES.has(value));
+}
+
+function targetMatchesProfileId(profileId: string, targetId: string) {
+  return profileId === targetId || isSameLiveUserId(profileId, targetId);
+}
+
+function getReportSubmitError(error: unknown, fallback: string) {
+  return error instanceof Error && error.message.trim() ? error.message : fallback;
+}
+
 export default function ReportScreen() {
-  const params = useLocalSearchParams<{ targetType?: string | string[]; targetId?: string | string[] }>();
-  const targetType = firstParam(params.targetType);
-  const targetId = firstParam(params.targetId);
+  const params = useLocalSearchParams<{
+    targetType?: string | string[];
+    targetId?: string | string[];
+    entityType?: string | string[];
+    entityId?: string | string[];
+    type?: string | string[];
+    id?: string | string[];
+  }>();
+  const targetType = firstParam(params.targetType) ?? firstParam(params.entityType) ?? firstParam(params.type);
+  const targetId = firstParam(params.targetId) ?? firstParam(params.entityId) ?? firstParam(params.id);
   const { colors } = useTheme();
   const { height: windowHeight } = useWindowDimensions();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser } = useAppData();
+  const { currentUser, profiles } = useAppData();
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const queryClient = useQueryClient();
-  const [reason, setReason] = useState(REASONS[0]);
+  const [reason, setReason] = useState<string | null>(null);
   const [details, setDetails] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const hasValidTarget = Boolean(targetId && targetType && VALID_TARGET_TYPES.has(targetType));
+  const hasRecognizedTarget = Boolean(targetId && hasSupportedTarget(targetType));
+  const isLiveMode = dataSourceMode === "live";
+  const hasApiBaseUrl = Boolean(getApiBaseUrl());
+  const localPostsQuery = useQuery({
+    queryKey: queryKeys.feed.localDrafts,
+    queryFn: fetchLocalFeedPosts,
+    enabled: !isLiveMode && targetType === "post",
+    initialData: [],
+  });
+  const localQuestionsQuery = useQuery({
+    queryKey: queryKeys.questions.localDrafts,
+    queryFn: fetchLocalQuestions,
+    enabled: !isLiveMode && targetType === "question",
+    initialData: [],
+  });
+  const localEventsQuery = useQuery({
+    queryKey: queryKeys.events.localDrafts,
+    queryFn: fetchLocalEvents,
+    enabled: !isLiveMode && targetType === "event",
+    initialData: [],
+  });
+  const localEventAdminStateQuery = useQuery({
+    queryKey: queryKeys.events.localAdminState,
+    queryFn: fetchLocalEventAdminState,
+    enabled: !isLiveMode && targetType === "event",
+    refetchOnMount: "always",
+    staleTime: 0,
+  });
+  const localServicesQuery = useQuery({
+    queryKey: queryKeys.services.localDrafts,
+    queryFn: fetchLocalServiceProviders,
+    enabled: !isLiveMode && targetType === "service",
+    initialData: [],
+  });
+  const canShowProfileId = (profileId?: string) => {
+    if (!profileId || isSameLiveUserId(profileId, currentUser.id) || isSameLiveUserId(profileId, liveCurrentUserId)) {
+      return true;
+    }
+
+    const profile = profiles.find((item) => isSameLiveUserId(item.id, profileId));
+    return !profile || isPublicProfile(profile);
+  };
+  const localLookupLoading = !isLiveMode && hasRecognizedTarget && (
+    (targetType === "post" && localPostsQuery.isLoading)
+    || (targetType === "question" && localQuestionsQuery.isLoading)
+    || (targetType === "event" && (localEventsQuery.isLoading || localEventAdminStateQuery.isLoading))
+    || (targetType === "service" && localServicesQuery.isLoading)
+  );
+  const rawLocalPosts = [...localPostsQuery.data, ...mockPosts];
+  const rawLocalQuestions = [...localQuestionsQuery.data, ...mockQuestions];
+  const rawLocalEvents = [...localEventsQuery.data, ...mockEvents];
+  const rawLocalServices = [...localServicesQuery.data, ...serviceProviders];
+  const localPosts = rawLocalPosts.filter((item) => canShowProfileId(item.userId));
+  const localQuestions = rawLocalQuestions.filter((item) => {
+    const isOwnQuestion = isSameLiveUserId(item.authorId, currentUser.id);
+    return (item.status === "published" || isOwnQuestion) && canShowProfileId(item.authorId);
+  });
+  const localEvents = getPublicEvents(rawLocalEvents, localEventAdminStateQuery.data);
+  const localServices = rawLocalServices.filter((item) => !item.ownerId || canShowProfileId(item.ownerId));
+  const rawLocalTargetExists = Boolean(targetId && hasSupportedTarget(targetType) && (
+    (targetType === "post" && rawLocalPosts.some((item) => item.id === targetId))
+    || (targetType === "question" && rawLocalQuestions.some((item) => item.id === targetId))
+    || (targetType === "event" && rawLocalEvents.some((item) => item.id === targetId))
+    || (targetType === "service" && rawLocalServices.some((item) => item.id === targetId))
+    || (targetType === "profile" && [currentUser, ...profiles].some((item) => targetMatchesProfileId(item.id, targetId)))
+  ));
+  const localTargetExists = Boolean(targetId && hasSupportedTarget(targetType) && (
+    (targetType === "post" && localPosts.some((item) => item.id === targetId))
+    || (targetType === "question" && localQuestions.some((item) => item.id === targetId))
+    || (targetType === "event" && localEvents.some((item) => item.id === targetId))
+    || (targetType === "service" && localServices.some((item) => item.id === targetId))
+    || (targetType === "profile" && [currentUser, ...profiles].some((item) => targetMatchesProfileId(item.id, targetId)))
+  ));
+  const isOwnTarget = Boolean(targetId && hasSupportedTarget(targetType) && (
+    (targetType === "post" && localPosts.some((item) => item.id === targetId && isSameLiveUserId(item.userId, currentUser.id)))
+    || (targetType === "question" && localQuestions.some((item) => item.id === targetId && isSameLiveUserId(item.authorId, currentUser.id)))
+    || (targetType === "event" && localEvents.some((item) => item.id === targetId && isSameLiveUserId(item.organizerId, currentUser.id)))
+    || (targetType === "service" && localServices.some((item) => item.id === targetId && item.ownerId && isSameLiveUserId(item.ownerId, currentUser.id)))
+    || (targetType === "profile" && targetMatchesProfileId(currentUser.id, targetId))
+  ));
+  const shouldLookupLiveTarget = hasRecognizedTarget && hasApiBaseUrl && (isLiveMode || !rawLocalTargetExists);
+  const livePostQuery = useQuery({
+    queryKey: queryKeys.feed.detail(targetId ?? "unknown"),
+    queryFn: () => fetchLiveFeedPost(targetId ?? "", liveCurrentUserId),
+    enabled: shouldLookupLiveTarget && targetType === "post",
+    retry: false,
+  });
+  const liveQuestionQuery = useQuery({
+    queryKey: queryKeys.questions.detail(targetId ?? "unknown"),
+    queryFn: () => fetchLiveQuestion(targetId ?? ""),
+    enabled: shouldLookupLiveTarget && targetType === "question",
+    retry: false,
+  });
+  const liveEventQuery = useQuery({
+    queryKey: queryKeys.events.detail(targetId ?? "unknown"),
+    queryFn: () => fetchLiveEvent(targetId ?? "", liveCurrentUserId),
+    enabled: shouldLookupLiveTarget && targetType === "event",
+    retry: false,
+  });
+  const liveServiceQuery = useQuery({
+    queryKey: queryKeys.services.provider(targetId ?? "unknown"),
+    queryFn: () => fetchLiveServiceProvider(targetId ?? ""),
+    enabled: shouldLookupLiveTarget && targetType === "service",
+    retry: false,
+  });
+  const liveProfileQuery = useQuery({
+    queryKey: queryKeys.profiles.detail(targetId ?? "unknown"),
+    queryFn: () => fetchLiveProfile(targetId ?? ""),
+    enabled: shouldLookupLiveTarget && targetType === "profile",
+    retry: false,
+  });
+  const liveLookupLoading = shouldLookupLiveTarget && (
+    (targetType === "post" && livePostQuery.isLoading)
+    || (targetType === "question" && liveQuestionQuery.isLoading)
+    || (targetType === "event" && liveEventQuery.isLoading)
+    || (targetType === "service" && liveServiceQuery.isLoading)
+    || (targetType === "profile" && liveProfileQuery.isLoading)
+  );
+  const liveTargetExists = Boolean(
+    (targetType === "post" && livePostQuery.data?.id)
+    || (targetType === "question" && liveQuestionQuery.data?.id)
+    || (targetType === "event" && liveEventQuery.data?.id)
+    || (targetType === "service" && liveServiceQuery.data?.id)
+    || (targetType === "profile" && liveProfileQuery.data?.id)
+  );
+  const liveTargetOwnerId =
+    targetType === "post" ? livePostQuery.data?.authorId
+      : targetType === "question" ? liveQuestionQuery.data?.authorId
+        : targetType === "event" ? liveEventQuery.data?.organizerId
+          : targetType === "service" ? liveServiceQuery.data?.ownerId
+            : targetType === "profile" ? liveProfileQuery.data?.id
+              : undefined;
+  const isOwnLiveTarget = Boolean(liveTargetOwnerId && (
+    isSameLiveUserId(liveTargetOwnerId, currentUser.id)
+    || isSameLiveUserId(liveTargetOwnerId, liveCurrentUserId)
+  ));
+  const isCheckingTarget = localLookupLoading || liveLookupLoading;
+  const targetExists = isLiveMode ? liveTargetExists : (localTargetExists || liveTargetExists);
+  const hasValidTarget = hasRecognizedTarget && targetExists && !isOwnTarget && !isOwnLiveTarget;
+  const hasSelectedReason = Boolean(reason);
+  const submitDisabled = isSubmitting || isCheckingTarget || isOwnTarget || isOwnLiveTarget || !hasValidTarget || !hasSelectedReason;
+  const submitLabel = isCheckingTarget ? "Checking content..." : isOwnTarget || isOwnLiveTarget ? "Cannot report your own content" : !hasValidTarget ? "Open content first" : !hasSelectedReason ? "Choose a reason" : isSubmitting ? "Submitting..." : "Submit report";
+  const submitContentColor = submitDisabled ? colors.mutedForeground : "#FFFFFF";
   const activeTargetKey = `${targetType ?? ""}:${targetId ?? ""}`;
   const isShortWeb = Platform.OS === "web" && windowHeight < 620;
   const closeReport = () => goBackOrReplace("/");
 
   useEffect(() => {
-    setReason(REASONS[0]);
+    setReason(null);
     setDetails("");
     setSubmitted(false);
     setIsSubmitting(false);
@@ -49,8 +227,16 @@ export default function ReportScreen() {
   }, [activeTargetKey]);
 
   const handleSubmit = async () => {
+    if (isOwnTarget || isOwnLiveTarget) {
+      setSubmitError("You cannot report your own content.");
+      return;
+    }
     if (!hasValidTarget || !targetType || !targetId) {
-      setSubmitError("Missing report target. Open report from a profile, post, service or event.");
+      setSubmitError(hasRecognizedTarget ? "This content could not be found. Open report from the item itself." : "Missing report target. Open report from a profile, post, service or event.");
+      return;
+    }
+    if (!reason) {
+      setSubmitError("Choose a report reason before submitting.");
       return;
     }
     const reportReason = details.trim() ? `${reason}: ${details.trim()}` : reason;
@@ -58,8 +244,52 @@ export default function ReportScreen() {
 
     setSubmitError(null);
 
+    const saveLocalReport = async () => {
+      const localReport: ModerationItem = {
+        id: `local-report-${Date.now()}`,
+        category: reportTargetType,
+        title: `${reason} report`,
+        reason: reportReason,
+        reportedBy: currentUser.name,
+        reportedAt: "Just now",
+        severity: "medium",
+        status: "open",
+        target: targetId,
+      };
+      const previousReports = await fetchLocalModerationItemsForWrite().catch(() => queryClient.getQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal) ?? mockModerationQueue);
+      const nextReports = dedupeLocalModerationItems([localReport, ...previousReports]);
+      queryClient.setQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal, nextReports);
+      await saveLocalModerationItems(nextReports);
+    };
+
     setIsSubmitting(true);
-    if (dataSourceMode === "live") {
+    if (dataSourceMode === "live" || liveTargetExists) {
+      let authToken: string | null = null;
+      try {
+        authToken = await getApiAuthToken();
+      } catch {
+        authToken = null;
+      }
+
+      if (!authToken) {
+        if (dataSourceMode === "live") {
+          setSubmitError("Sign in before submitting reports to moderation.");
+          setIsSubmitting(false);
+          return;
+        }
+
+        try {
+          await saveLocalReport();
+        } catch {
+          setSubmitError("Could not save this report. Try again.");
+          setIsSubmitting(false);
+          return;
+        }
+        setIsSubmitting(false);
+        setSubmitted(true);
+        return;
+      }
+
       try {
         await createLiveReport({
           entityType: reportTargetType,
@@ -68,30 +298,16 @@ export default function ReportScreen() {
           reporterId: liveCurrentUserId,
         });
         void queryClient.invalidateQueries({ queryKey: queryKeys.admin.moderation });
-      } catch {
-        setSubmitError("Could not save this report. Check that the API is running and try again.");
+      } catch (error) {
+        setSubmitError(getReportSubmitError(error, "Could not save this report. Check your connection and try again."));
         setIsSubmitting(false);
         return;
       }
     } else {
       try {
-        const localReport: ModerationItem = {
-          id: `local-report-${Date.now()}`,
-          category: reportTargetType,
-          title: `${reason} report`,
-          reason: reportReason,
-          reportedBy: currentUser.name,
-          reportedAt: "Just now",
-          severity: "medium",
-          status: "open",
-          target: targetId,
-        };
-        const previousReports = queryClient.getQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal) ?? await fetchLocalModerationItems().catch(() => mockModerationQueue);
-        const nextReports = [localReport, ...previousReports];
-        queryClient.setQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal, nextReports);
-        await saveLocalModerationItems(nextReports);
+        await saveLocalReport();
       } catch {
-        setSubmitError("Could not save this report locally. Try again.");
+        setSubmitError("Could not save this report. Try again.");
         setIsSubmitting(false);
         return;
       }
@@ -109,7 +325,7 @@ export default function ReportScreen() {
           <ShieldAlert size={28} color={colors.destructive} />
           <Text style={[styles.title, { color: colors.foreground }]}>Report {targetType ?? "content"}</Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-            {hasValidTarget ? (dataSourceMode === "live" ? "Reports sync to moderation for admin review." : "Reports are saved locally for admin preview.") : "Open this screen from the content or profile you want moderators to review."}
+            {isCheckingTarget ? "Checking that this content exists before sending it to moderation." : isOwnTarget || isOwnLiveTarget ? "You cannot report your own content." : hasValidTarget ? "Reports are sent to moderation for review." : hasRecognizedTarget ? "This content could not be found. Open report from the item itself." : "Open this screen from the content or profile you want moderators to review."}
           </Text>
         </View>
 
@@ -118,7 +334,7 @@ export default function ReportScreen() {
             <CheckCircle2 size={30} color={colors.success} />
             <Text style={[styles.successTitle, { color: colors.foreground }]}>Report submitted</Text>
             <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>Target: {targetId ?? "unknown"}</Text>
-            <TouchableOpacity testID="report-done" accessibilityLabel="Close submitted report" style={[styles.primaryButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={closeReport}>
+            <TouchableOpacity testID="report-done" accessibilityRole="button" accessibilityLabel="Close submitted report" style={[styles.primaryButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={closeReport}>
               <Text style={[styles.primaryText, { color: colors.primaryButtonText }]}>Done</Text>
             </TouchableOpacity>
           </View>
@@ -128,7 +344,17 @@ export default function ReportScreen() {
               {REASONS.map((item) => {
                 const active = item === reason;
                 return (
-                  <TouchableOpacity key={item} testID={`report-reason-${item.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} style={[styles.reasonPill, { backgroundColor: active ? colors.primary : colors.secondary }]} activeOpacity={0.75} onPress={() => setReason(item)}>
+                  <TouchableOpacity
+                    key={item}
+                    testID={`report-reason-${item.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                    accessibilityRole="radio"
+                    accessibilityLabel={`Report reason ${item}`}
+                    accessibilityState={{ checked: active }}
+                    aria-checked={active}
+                    style={[styles.reasonPill, { backgroundColor: active ? colors.primary : colors.secondary }]}
+                    activeOpacity={0.75}
+                    onPress={() => setReason(item)}
+                  >
                     <Text style={[styles.reasonText, { color: active ? colors.primaryButtonText : colors.primary }]}>{item}</Text>
                   </TouchableOpacity>
                 );
@@ -136,6 +362,7 @@ export default function ReportScreen() {
             </View>
             <TextInput
               testID="report-details"
+              accessibilityLabel="Report details"
               style={[styles.detailsInput, isShortWeb && styles.detailsInputCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder, color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
               placeholder="Add details for moderators..."
               placeholderTextColor={colors.mutedForeground}
@@ -147,15 +374,17 @@ export default function ReportScreen() {
             {submitError ? <Text style={[styles.errorText, { color: colors.destructive }]}>{submitError}</Text> : null}
             <TouchableOpacity
               testID="report-submit"
-              accessibilityLabel="Submit report"
-              accessibilityState={{ disabled: isSubmitting || !hasValidTarget }}
-              style={[styles.primaryButton, { backgroundColor: isSubmitting || !hasValidTarget ? colors.border : colors.destructive }]}
+              accessibilityRole="button"
+              accessibilityLabel={!hasValidTarget ? "Open content before submitting a report" : !hasSelectedReason ? "Choose a report reason" : "Submit report"}
+              accessibilityState={{ disabled: submitDisabled }}
+              aria-disabled={submitDisabled}
+              style={[styles.primaryButton, { backgroundColor: submitDisabled ? colors.border : colors.destructive }]}
               activeOpacity={0.75}
               onPress={handleSubmit}
-              disabled={isSubmitting || !hasValidTarget}
+              disabled={submitDisabled}
             >
-              <Flag size={16} color="#FFFFFF" />
-              <Text style={styles.primaryText}>{isSubmitting ? "Submitting..." : "Submit report"}</Text>
+              <Flag size={16} color={submitContentColor} />
+              <Text style={[styles.primaryText, { color: submitContentColor }]}>{submitLabel}</Text>
             </TouchableOpacity>
           </>
         )}
@@ -174,7 +403,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 22, fontWeight: "900" as const },
   subtitle: { fontSize: 13, lineHeight: 18, textAlign: "center" as const },
   reasonGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  reasonPill: { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 9 },
+  reasonPill: { minHeight: 40, borderRadius: 20, paddingHorizontal: 13, paddingVertical: 9, justifyContent: "center" },
   reasonText: { fontSize: 12, fontWeight: "900" as const },
   detailsInput: { minHeight: 120, borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 14, fontSize: 14 },
   detailsInputCompact: { minHeight: 72, paddingVertical: 11 },

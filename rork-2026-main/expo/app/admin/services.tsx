@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View, Image, Platform } from "react-native";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/lib/ui/haptics";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, Crown, Eye, Filter, MapPin, MessageCircle, Sparkles, Star } from "lucide-react-native";
 import { router } from "expo-router";
@@ -12,7 +12,7 @@ import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveServiceProviders } from "@/lib/api/services";
 import { updateLiveServiceAdminState } from "@/lib/api/admin";
 import { queryKeys } from "@/lib/api/queryKeys";
-import { fetchLocalServiceProviders, saveLocalServiceProviders } from "@/lib/services/localServices";
+import { fetchLocalServiceProviders, fetchLocalServiceProvidersForWrite, saveLocalServiceProviders } from "@/lib/services/localServices";
 import {
   fetchLocalServiceAdminState,
   mergeLocalServiceAdminState,
@@ -50,7 +50,7 @@ function formatListingPeriod(period: ServiceProvider["listingPeriod"]) {
 }
 
 function normalizeAdminTag(tag: string) {
-  return `#${tag.toLowerCase().replace(/^#/, "")}`;
+  return `#${tag.toLowerCase().replace(/^#+/, "")}`;
 }
 
 function hasAdminTag(provider: ServiceProvider, tag: string) {
@@ -92,7 +92,7 @@ export default function AdminServicesScreen() {
 
   const liveServicesQuery = useQuery({
     queryKey: queryKeys.services.providers,
-    queryFn: fetchLiveServiceProviders,
+    queryFn: () => fetchLiveServiceProviders(),
     enabled: isLiveMode && isAdmin,
     staleTime: 30_000,
     retry: 1,
@@ -139,7 +139,7 @@ export default function AdminServicesScreen() {
     if (Platform.OS !== "web") void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   };
 
-  const markProvider = (provider: ServiceProvider, action: LocalServiceAdminAction) => {
+  const markProvider = async (provider: ServiceProvider, action: LocalServiceAdminAction) => {
     triggerHaptic();
     const previousState = localState[provider.id];
     setLocalState((current) => mergeLocalServiceAdminState(current, { [provider.id]: { [action]: true } }));
@@ -151,7 +151,7 @@ export default function AdminServicesScreen() {
         ));
         queryClient.setQueryData(queryKeys.services.provider(updatedProvider.id), updatedProvider);
         void queryClient.invalidateQueries({ queryKey: queryKeys.services.providers });
-        setActionNotice(`${updatedProvider.businessName} ${action} saved to live admin data`);
+        setActionNotice(`${updatedProvider.businessName} ${action} saved`);
       }).catch(() => {
         setLocalState((current) => {
           const next = { ...current };
@@ -159,33 +159,35 @@ export default function AdminServicesScreen() {
           else delete next[provider.id];
           return next;
         });
-        setActionNotice(`Could not save ${provider.businessName} to live admin data`);
+        setActionNotice(`Could not save ${provider.businessName}`);
       });
       return;
     }
 
-    const localProviders = localServicesQuery.data ?? [];
+    const visibleLocalProviders = localServicesQuery.data ?? [];
+    const localProviders = await fetchLocalServiceProvidersForWrite().catch(() => visibleLocalProviders);
     if (localProviders.some((item) => item.id === provider.id)) {
       const nextProviders = localProviders.map((item) => item.id === provider.id ? applyProviderAdminState(item, action) : item);
-      queryClient.setQueryData<ServiceProvider[]>(queryKeys.services.localDrafts, nextProviders);
+      const nextVisibleProviders = visibleLocalProviders.map((item) => item.id === provider.id ? applyProviderAdminState(item, action) : item);
+      queryClient.setQueryData<ServiceProvider[]>(queryKeys.services.localDrafts, nextVisibleProviders);
       void saveLocalServiceProviders(nextProviders).then(() => {
-        setActionNotice(`${provider.businessName} ${action} saved locally`);
+        setActionNotice(`${provider.businessName} ${action} saved`);
       }).catch(() => {
-        queryClient.setQueryData<ServiceProvider[]>(queryKeys.services.localDrafts, localProviders);
+        queryClient.setQueryData<ServiceProvider[]>(queryKeys.services.localDrafts, visibleLocalProviders);
         setLocalState((current) => {
           const next = { ...current };
           if (previousState) next[provider.id] = previousState;
           else delete next[provider.id];
           return next;
         });
-        setActionNotice(`Could not save ${provider.businessName} locally`);
+        setActionNotice(`Could not save ${provider.businessName}`);
       });
       return;
     }
 
     void updateLocalServiceAdminState(provider.id, action).then((nextState) => {
       queryClient.setQueryData<LocalServiceAdminState>(queryKeys.services.localAdminState, nextState);
-      setActionNotice(`${provider.businessName} ${action} saved locally`);
+      setActionNotice(`${provider.businessName} ${action} saved`);
     }).catch(() => {
       setLocalState((current) => {
         const next = { ...current };
@@ -193,7 +195,7 @@ export default function AdminServicesScreen() {
         else delete next[provider.id];
         return next;
       });
-      setActionNotice(`Could not save ${provider.businessName} locally`);
+      setActionNotice(`Could not save ${provider.businessName}`);
     });
   };
 
@@ -238,6 +240,10 @@ export default function AdminServicesScreen() {
               <TouchableOpacity
                 key={item.id}
                 testID={`admin-services-filter-${item.id}`}
+                accessibilityRole="radio"
+                accessibilityLabel={`Filter admin services by ${item.label}`}
+                accessibilityState={{ checked: active }}
+                aria-checked={active}
                 style={[styles.filterChip, { backgroundColor: active ? colors.primary : colors.card, borderColor: active ? colors.primary : colors.cardBorder }]}
                 activeOpacity={0.7}
                 onPress={() => {
@@ -259,19 +265,18 @@ export default function AdminServicesScreen() {
 
         {isLiveMode && liveServicesQuery.isLoading ? (
           <View style={[styles.noticeCard, { backgroundColor: colors.info + "12", borderColor: colors.info + "33" }]}>
-            <Text style={[styles.noticeText, { color: colors.info }]}>Loading live service providers...</Text>
+            <Text style={[styles.noticeText, { color: colors.info }]}>Loading service providers...</Text>
           </View>
         ) : null}
 
         {isLiveMode && liveServicesQuery.isError ? (
           <View style={[styles.noticeCard, { backgroundColor: colors.destructive + "12", borderColor: colors.destructive + "33" }]}>
-            <Text style={[styles.noticeText, { color: colors.destructive }]}>Could not load live services.</Text>
+            <Text style={[styles.noticeText, { color: colors.destructive }]}>Could not load services.</Text>
           </View>
         ) : null}
 
         <View style={styles.list}>
           {filtered.map((provider) => {
-            const reviewState = effectiveLocalState[provider.id];
             const listingLabel = formatListingPeriod(provider.listingPeriod);
             const isFeatured = providerIsFeatured(provider, effectiveLocalState);
             const isReviewed = providerIsReviewed(provider, effectiveLocalState);
@@ -299,7 +304,7 @@ export default function AdminServicesScreen() {
                     <View style={[styles.pill, { backgroundColor: isPaidListing(provider) ? colors.success + "16" : colors.warning + "16" }]}>
                       <Text style={[styles.pillText, { color: isPaidListing(provider) ? colors.success : colors.warning }]}>{listingLabel}</Text>
                     </View>
-                    {reviewState?.featured ? (
+                    {isFeatured ? (
                       <View style={[styles.pill, { backgroundColor: colors.primary + "14" }]}>
                         <Text style={[styles.pillText, { color: colors.primary }]}>featured</Text>
                       </View>
@@ -313,6 +318,8 @@ export default function AdminServicesScreen() {
                   <View style={styles.actionRow}>
                     <TouchableOpacity
                       testID={`admin-service-open-${provider.id}`}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Open ${provider.businessName}`}
                       style={[styles.secondaryButton, { backgroundColor: colors.secondary }]}
                       activeOpacity={0.75}
                       onPress={() => router.push({ pathname: "/service-profile", params: { providerId: provider.id } } as never)}
@@ -322,22 +329,28 @@ export default function AdminServicesScreen() {
                     </TouchableOpacity>
                     <TouchableOpacity
                       testID={`admin-service-feature-${provider.id}`}
+                      accessibilityRole="button"
+                      accessibilityLabel={isFeatured ? `${provider.businessName} is featured` : `Feature ${provider.businessName}`}
                       style={[styles.secondaryButton, { backgroundColor: colors.secondary }, isFeatured && styles.disabledActionButton]}
                       activeOpacity={0.75}
                       disabled={isFeatured}
                       accessibilityState={{ disabled: isFeatured }}
-                      onPress={() => markProvider(provider, "featured")}
+                      aria-disabled={isFeatured}
+                      onPress={() => { void markProvider(provider, "featured"); }}
                     >
                       <Sparkles size={14} color={isFeatured ? colors.mutedForeground : colors.accent} />
                       <Text style={[styles.secondaryText, { color: isFeatured ? colors.mutedForeground : colors.accent }]}>{isFeatured ? "Featured" : "Feature"}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       testID={`admin-service-review-${provider.id}`}
+                      accessibilityRole="button"
+                      accessibilityLabel={isReviewed ? `${provider.businessName} is reviewed` : `Mark ${provider.businessName} reviewed`}
                       style={[styles.primaryButton, { backgroundColor: isReviewed ? colors.secondary : colors.primary }, isReviewed && styles.disabledActionButton]}
                       activeOpacity={0.75}
                       disabled={isReviewed}
                       accessibilityState={{ disabled: isReviewed }}
-                      onPress={() => markProvider(provider, "reviewed")}
+                      aria-disabled={isReviewed}
+                      onPress={() => { void markProvider(provider, "reviewed"); }}
                     >
                       <MessageCircle size={14} color={isReviewed ? colors.mutedForeground : colors.primaryButtonText} />
                       <Text style={[styles.primaryText, { color: isReviewed ? colors.mutedForeground : colors.primaryButtonText }]}>{isReviewed ? "Reviewed" : "Review"}</Text>
@@ -363,7 +376,7 @@ const styles = StyleSheet.create({
   statValue: { fontSize: 20, fontWeight: "900" as const },
   statLabel: { fontSize: 11, marginTop: 4, lineHeight: 14 },
   filterRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
-  filterChip: { borderRadius: 999, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
+  filterChip: { minHeight: 36, borderRadius: 999, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8, justifyContent: "center" },
   filterChipText: { fontSize: 12, fontWeight: "900" as const },
   noticeCard: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10 },
   noticeText: { fontSize: 12, fontWeight: "900" as const },

@@ -4,6 +4,7 @@ node_modules
 dist
 build
 coverage
+artifacts/
 apps/api/data/
 apps/web/package-lock.json
 kurdmatch2025/

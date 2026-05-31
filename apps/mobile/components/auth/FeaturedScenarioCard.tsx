@@ -1,5 +1,4 @@
 import { StyleSheet, Text, View } from "react-native";
-import { ActionPillButton } from "@/components/common/ActionPillButton";
 import { BadgeLabel } from "@/components/common/BadgeLabel";
 import { CardSurface } from "@/components/common/CardSurface";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
@@ -65,10 +64,12 @@ export function FeaturedScenarioCard({
       </View>
       <View style={styles.footer}>
         <View style={styles.footerCopy}>
-          <Text style={[styles.footerLabel, { color: colors.text }]}>Live preview</Text>
+          <Text style={[styles.footerLabel, { color: colors.text }]}>Live status</Text>
           <Text style={[styles.footnote, { color: colors.muted }]}>{footnote}</Text>
         </View>
-        <ActionPillButton label={buttonLabel} onPress={onPress} backgroundColor="#171717" textColor="#FFF8F0" fullWidth={false} minHeight={42} fontSize={12} />
+        <View style={styles.inlineAction}>
+          <Text style={styles.inlineActionText}>{buttonLabel}</Text>
+        </View>
       </View>
     </CardSurface>
   );
@@ -153,5 +154,18 @@ const styles = StyleSheet.create({
   footnote: {
     fontSize: 11,
     lineHeight: 16
+  },
+  inlineAction: {
+    minHeight: 42,
+    borderRadius: 999,
+    backgroundColor: "#171717",
+    paddingHorizontal: 16,
+    alignItems: "center",
+    justifyContent: "center"
+  },
+  inlineActionText: {
+    color: "#FFF8F0",
+    fontSize: 12,
+    fontWeight: "800"
   }
 });

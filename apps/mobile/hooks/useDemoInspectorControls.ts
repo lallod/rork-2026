@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { resumeDemoScenarioSession } from "@/lib/demo-session";
+import { normalizeEntityRoute } from "@/lib/entity-resolution";
 import { fetchDemoInspector } from "@/services/mock-api";
 import { useAppStore } from "@/store/app-store";
 
@@ -32,11 +33,12 @@ export function useDemoInspectorControls() {
   const scenarioLabel = activeDemoScenario ? scenarioLabels[activeDemoScenario] : "Custom session";
 
   function openResolvedRoute(route: string | undefined, id: string | undefined) {
-    if (!route || !id) {
+    const resolvedRoute = normalizeEntityRoute(route);
+    if (!resolvedRoute || !id) {
       return;
     }
 
-    router.push({ pathname: route as never, params: { id } });
+    router.push({ pathname: resolvedRoute as never, params: { id } });
   }
 
   function openStaticRoute(pathname: string, id: string) {

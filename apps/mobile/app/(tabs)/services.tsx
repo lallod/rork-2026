@@ -102,7 +102,7 @@ export default function ServicesScreen() {
             </View>
             <View style={styles.actionRow}>
               <ActionChip label="Add service" onPress={() => router.push("/create/service")} />
-              <ActionChip label="Open Feed" onPress={() => router.push("/(tabs)")} />
+              <ActionChip label="Open Feed" onPress={() => router.push("/")} />
             </View>
           </GlassPanel>
         </RevealBlock>
@@ -115,6 +115,9 @@ export default function ServicesScreen() {
               return (
                 <Pressable
                   key={category.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Filter services by ${category.label}`}
+                  accessibilityState={{ selected: isSelected }}
                   onPress={() => setSelectedCategoryId(category.id)}
                   style={({ pressed }) => [styles.categoryPressable, pressed ? styles.categoryPressed : null]}
                 >
@@ -235,9 +238,16 @@ function ActionChip({ label, onPress }: { label: string; onPress: () => void }) 
   const { colors } = useThemeV2();
 
   return (
-    <Text onPress={onPress} style={[styles.actionChip, { color: colors.text, borderColor: colors.border }]}>
-      {label}
-    </Text>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [styles.actionChip, { borderColor: colors.border }, pressed ? styles.actionChipPressed : null]}
+    >
+      <Text numberOfLines={1} style={[styles.actionChipLabel, { color: colors.text }]}>
+        {label}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -310,13 +320,19 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 999,
     paddingHorizontal: 14,
-    textAlignVertical: "center",
-    includeFontPadding: false,
     paddingTop: 10,
     paddingBottom: 10,
-    fontSize: 12,
-    fontWeight: "700",
+    alignItems: "center",
+    justifyContent: "center",
     overflow: "hidden"
+  },
+  actionChipPressed: {
+    opacity: 0.78
+  },
+  actionChipLabel: {
+    includeFontPadding: false,
+    fontSize: 12,
+    fontWeight: "700"
   },
   categoryRow: {
     gap: 12,

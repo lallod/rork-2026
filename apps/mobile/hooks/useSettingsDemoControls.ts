@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Alert } from "react-native";
 import { router } from "expo-router";
 import { useNotifications } from "@/hooks/use-notifications";
 import { resumeDemoScenarioSession } from "@/lib/demo-session";
 import { fetchDemoApiStatus, refreshDemoQueries, reseedBackendDemo, resetDemoEnvironment, syncLocalDemoFromBackend } from "@/lib/demo-tools";
+import { confirmAppAction } from "@/lib/ui-alerts";
 import { applyDemoPreset, createPost, createQuestion } from "@/services/mock-api";
 import { useAppStore } from "@/store/app-store";
 
@@ -103,22 +103,13 @@ export function useSettingsDemoControls() {
   }
 
   function handleResetDemo() {
-    Alert.alert(
+    confirmAppAction(
       "Reset demo data?",
       "This clears local onboarding choices, saved items, activity, profile edits, and session data on this device.",
-      [
-        {
-          text: "Cancel",
-          style: "cancel"
-        },
-        {
-          text: "Reset",
-          style: "destructive",
-          onPress: () => {
-            void performReset();
-          }
-        }
-      ]
+      "Reset",
+      () => {
+        void performReset();
+      }
     );
   }
 

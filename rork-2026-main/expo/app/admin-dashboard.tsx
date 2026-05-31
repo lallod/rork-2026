@@ -6,7 +6,7 @@ import { ShieldCheck, Database, Sparkles, Calendar, ChevronRight, UserCog, Langu
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
-import { ROLE_LABELS, DATA_SOURCE_LABELS } from "@/constants/access-control";
+import { ADMIN_PREVIEW_UNLOCK_ENABLED, ROLE_LABELS, DATA_SOURCE_LABELS } from "@/constants/access-control";
 import { mockEvents, type Event } from "@/mocks/events";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
@@ -29,7 +29,7 @@ function uniqueEvents(events: Event[]) {
 
 export default function AdminDashboardScreen() {
   const { colors } = useTheme();
-  const { isAdmin, isSuperAdmin, role, dataSourceMode, setDataSourceMode, setRole } = useAppAccess();
+  const { isAdmin, isSuperAdmin, role, dataSourceMode, setRole } = useAppAccess();
   const { profiles, usingLiveData, isLoading, isError, errorMessage } = useAppData();
   const isLiveMode = dataSourceMode === "live";
   const liveEventsQuery = useQuery({
@@ -71,10 +71,9 @@ export default function AdminDashboardScreen() {
   const profilesMissingJob = useMemo(() => profiles.filter((profile) => !profile.occupation?.trim()).length, [profiles]);
   const openModerationCount = useMemo(() => moderationItems.filter((m) => m.status === "open").length, [moderationItems]);
   const inReviewCount = useMemo(() => moderationItems.filter((m) => m.status === "in_review").length, [moderationItems]);
-  const canEnableAdminPreview = process.env.NODE_ENV !== "production";
+  const canEnableAdminPreview = ADMIN_PREVIEW_UNLOCK_ENABLED && dataSourceMode !== "live";
   const enableAdminPreview = () => {
     setRole("super_admin");
-    setDataSourceMode("demo");
   };
 
   const connectionItems = useMemo(() => {
@@ -82,8 +81,8 @@ export default function AdminDashboardScreen() {
       {
         id: "events",
         title: "Events publishing",
-        description: dataSourceMode === "live" ? "RSVP and attendee limits are ready for real sync checks." : "Local preview events and demo events are visible in admin review.",
-        statusLabel: dataSourceMode === "live" ? "Ready for sync" : "Demo ready",
+        description: dataSourceMode === "live" ? "RSVP and attendee limits are ready for connected checks." : "Review events are visible in admin review.",
+        statusLabel: dataSourceMode === "live" ? "Ready" : "Review ready",
         tone: dataSourceMode === "live" ? colors.success : colors.warning,
         icon: Calendar,
         route: "/admin/events",
@@ -92,7 +91,7 @@ export default function AdminDashboardScreen() {
       {
         id: "profiles",
         title: "Profile completeness",
-        description: `${profilesMissingBio + profilesMissingJob} profile fields are still incomplete across the audited community sample.`,
+        description: `${profilesMissingBio + profilesMissingJob} profile fields are still incomplete across the audited community set.`,
         statusLabel: profilesMissingBio + profilesMissingJob === 0 ? "Healthy" : "Needs review",
         tone: profilesMissingBio + profilesMissingJob === 0 ? colors.success : colors.info,
         icon: BadgeAlert,
@@ -111,12 +110,12 @@ export default function AdminDashboardScreen() {
       },
       {
         id: "language",
-        title: "Language expansion",
-        description: "Role structure and admin labels are ready for future multilingual rollout on mobile first.",
-        statusLabel: "Planned",
+        title: "Language settings",
+        description: "Open the user-facing language controls used by settings and future recommendation logic.",
+        statusLabel: "Ready",
         tone: colors.accent,
         icon: Globe2,
-        route: "/profile/settings",
+        route: "/settings-detail?section=language",
         testID: "admin-audit-language",
       },
     ];
@@ -124,7 +123,7 @@ export default function AdminDashboardScreen() {
 
   if (!isAdmin) {
     return (
-      <View style={[styles.screen, styles.centered, { backgroundColor: colors.background }]} testID="admin-locked-view"> 
+      <View style={[styles.screen, styles.centered, { backgroundColor: colors.background }]} testID="admin-dashboard-locked-view">
         <Stack.Screen
           options={{
             headerShown: true,
@@ -140,13 +139,13 @@ export default function AdminDashboardScreen() {
           <Text style={[styles.lockedTitle, { color: colors.foreground }]}>Admin access required</Text>
           <Text style={[styles.lockedSubtitle, { color: colors.mutedForeground }]}>Ask a super admin to unlock dashboard tools on mobile.</Text>
           {canEnableAdminPreview ? (
-            <TouchableOpacity testID="admin-dashboard-preview-unlock" style={[styles.previewButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={enableAdminPreview}>
+            <TouchableOpacity testID="admin-dashboard-preview-unlock" accessibilityRole="button" accessibilityLabel="Unlock admin tools" style={[styles.previewButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={enableAdminPreview}>
               <ShieldCheck size={16} color={colors.primaryButtonText} />
-              <Text style={[styles.previewButtonText, { color: colors.primaryButtonText }]}>Enable admin preview</Text>
+              <Text style={[styles.previewButtonText, { color: colors.primaryButtonText }]}>Unlock admin tools</Text>
             </TouchableOpacity>
           ) : null}
           {canEnableAdminPreview ? (
-            <Text style={[styles.previewNote, { color: colors.mutedForeground }]}>Preview uses demo data only. Production access still requires a backend admin role.</Text>
+            <Text style={[styles.previewNote, { color: colors.mutedForeground }]}>Admin access is restricted and must be assigned by a super admin.</Text>
           ) : null}
         </View>
         <AppBottomNav active="profile" />
@@ -167,6 +166,8 @@ export default function AdminDashboardScreen() {
           headerRight: () => (
             <TouchableOpacity
               testID="admin-dashboard-settings-nav"
+              accessibilityRole="button"
+              accessibilityLabel="Open admin settings"
               style={[styles.headerAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
               activeOpacity={0.7}
               onPress={() => router.push("/profile/settings")}
@@ -188,7 +189,7 @@ export default function AdminDashboardScreen() {
             <Text style={[styles.heroBadgeText, { color: dataSourceMode === "live" ? colors.success : colors.warning }]}>{DATA_SOURCE_LABELS[dataSourceMode]}</Text>
           </View>
           <Text style={[styles.heroTitle, { color: colors.foreground }]}>Mobile-first admin control center</Text>
-          <Text style={[styles.heroSubtitle, { color: colors.mutedForeground }]}>Continue the plan with services, paid listings, events, role control and live-data readiness.</Text>
+          <Text style={[styles.heroSubtitle, { color: colors.mutedForeground }]}>Continue the plan with services, paid listings, events, role control and launch readiness.</Text>
           <View style={styles.heroStatsRow}>
             <View style={[styles.heroStat, { backgroundColor: colors.secondary }]}> 
               <Text style={[styles.heroStatValue, { color: colors.foreground }]}>{ROLE_LABELS[role]}</Text>
@@ -203,6 +204,8 @@ export default function AdminDashboardScreen() {
           <View style={styles.heroQuickActions}>
             <TouchableOpacity
               testID="admin-dashboard-quick-services"
+              accessibilityRole="button"
+              accessibilityLabel="Open admin services"
               style={[styles.heroActionButton, { backgroundColor: colors.secondary }]}
               activeOpacity={0.7}
               onPress={() => router.push("/admin/services")}
@@ -212,6 +215,8 @@ export default function AdminDashboardScreen() {
             </TouchableOpacity>
             <TouchableOpacity
               testID="admin-dashboard-quick-events"
+              accessibilityRole="button"
+              accessibilityLabel="Open admin events shortcut"
               style={[styles.heroActionButton, { backgroundColor: colors.secondary }]}
               activeOpacity={0.7}
               onPress={() => router.push("/admin/events")}
@@ -221,6 +226,8 @@ export default function AdminDashboardScreen() {
             </TouchableOpacity>
             <TouchableOpacity
               testID="admin-dashboard-quick-settings"
+              accessibilityRole="button"
+              accessibilityLabel="Open settings"
               style={[styles.heroActionButton, { backgroundColor: colors.secondary }]}
               activeOpacity={0.7}
               onPress={() => router.push("/profile/settings")}
@@ -232,15 +239,15 @@ export default function AdminDashboardScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>Connection status</Text>
+          <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>Readiness status</Text>
           <View style={[styles.healthCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}> 
             <View style={styles.healthRow}>
               <View style={[styles.healthIconWrap, { backgroundColor: (usingLiveData ? colors.success : colors.warning) + "18" }]}> 
                 {isLoading ? <RefreshCcw size={16} color={colors.info} /> : usingLiveData ? <Database size={16} color={colors.success} /> : <Sparkles size={16} color={colors.warning} />}
               </View>
               <View style={styles.healthContent}>
-                <Text style={[styles.healthTitle, { color: colors.foreground }]}>{isLoading ? "Checking live connection" : usingLiveData ? "Live mode enabled" : "Demo mode enabled"}</Text>
-                <Text style={[styles.healthSubtitle, { color: colors.mutedForeground }]}>{isError ? (errorMessage ?? "Could not validate the live API connection.") : usingLiveData ? "Live profile queries are active for this mobile audit." : "Safe fallback is active until database endpoints are ready."}</Text>
+                <Text style={[styles.healthTitle, { color: colors.foreground }]}>{isLoading ? "Checking connection" : usingLiveData ? "Connected mode enabled" : "Review mode enabled"}</Text>
+                <Text style={[styles.healthSubtitle, { color: colors.mutedForeground }]}>{isError ? (errorMessage ?? "Could not validate the current connection.") : usingLiveData ? "Profile checks are active for this review." : "Safe review mode is active for this session."}</Text>
               </View>
             </View>
             {isError && (
@@ -254,7 +261,7 @@ export default function AdminDashboardScreen() {
 
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>Ready now</Text>
-          <TouchableOpacity testID="admin-dashboard-events-nav" style={[styles.panelCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/admin/events")}>
+          <TouchableOpacity testID="admin-dashboard-events-nav" accessibilityRole="button" accessibilityLabel="Open event publishing review" style={[styles.panelCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/admin/events")}>
             <View style={[styles.panelIcon, { backgroundColor: colors.warning + "18" }]}>
               <Calendar size={18} color={colors.warning} />
             </View>
@@ -265,7 +272,7 @@ export default function AdminDashboardScreen() {
             <ChevronRight size={18} color={colors.mutedForeground} />
           </TouchableOpacity>
 
-          <TouchableOpacity testID="admin-dashboard-users-nav" style={[styles.panelCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/admin/users")}>
+          <TouchableOpacity testID="admin-dashboard-users-nav" accessibilityRole="button" accessibilityLabel="Open admin users" style={[styles.panelCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/admin/users")}>
             <View style={[styles.panelIcon, { backgroundColor: colors.primary + "18" }]}>
               <UserCog size={18} color={colors.primary} />
             </View>
@@ -276,7 +283,7 @@ export default function AdminDashboardScreen() {
             <ChevronRight size={18} color={colors.mutedForeground} />
           </TouchableOpacity>
 
-          <TouchableOpacity testID="admin-dashboard-moderation-nav" style={[styles.panelCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/admin/moderation")}>
+          <TouchableOpacity testID="admin-dashboard-moderation-nav" accessibilityRole="button" accessibilityLabel="Open admin moderation" style={[styles.panelCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/admin/moderation")}>
             <View style={[styles.panelIcon, { backgroundColor: (openModerationCount > 0 ? colors.destructive : colors.success) + "18" }]}>
               <ShieldAlert size={18} color={openModerationCount > 0 ? colors.destructive : colors.success} />
             </View>
@@ -302,6 +309,8 @@ export default function AdminDashboardScreen() {
                 <TouchableOpacity
                   key={item.id}
                   testID={item.testID}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open ${item.title}`}
                   style={[styles.auditCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
                   activeOpacity={0.7}
                   onPress={() => router.push(item.route as never)}
@@ -344,14 +353,15 @@ export default function AdminDashboardScreen() {
                 <Database size={16} color={colors.accent} />
               </View>
               <View style={styles.planContent}>
-                <Text style={[styles.planTitle, { color: colors.foreground }]}>Data source switch</Text>
-                <Text style={[styles.planSubtitle, { color: colors.mutedForeground }]}>Demo vs live database mode is ready so admin can show what is not connected yet.</Text>
+                <Text style={[styles.planTitle, { color: colors.foreground }]}>Review mode switch</Text>
+                <Text style={[styles.planSubtitle, { color: colors.mutedForeground }]}>Admins can switch review mode and verify what is ready before launch.</Text>
               </View>
               <CheckCircle2 size={18} color={colors.success} />
             </View>
             <View style={[styles.planDivider, { backgroundColor: colors.border }]} />
             <TouchableOpacity
               testID="admin-dashboard-language-plan-nav"
+              accessibilityRole="button"
               accessibilityLabel="Open language settings"
               style={styles.planRow}
               activeOpacity={0.75}
@@ -370,9 +380,9 @@ export default function AdminDashboardScreen() {
         </View>
 
         {isSuperAdmin && (
-          <TouchableOpacity testID="admin-dashboard-permissions-nav" style={[styles.footerCard, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/profile/settings")}>
+          <TouchableOpacity testID="admin-dashboard-permissions-nav" accessibilityRole="button" accessibilityLabel="Manage mode and permissions" style={[styles.footerCard, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/profile/settings")}>
             <Text style={[styles.footerTitle, { color: colors.primaryButtonText }]}>Manage mode and permissions</Text>
-            <Text style={[styles.footerSubtitle, { color: colors.primaryButtonText }]}>Open settings to switch live/demo mode and cycle admin roles.</Text>
+            <Text style={[styles.footerSubtitle, { color: colors.primaryButtonText }]}>Open settings to manage review mode and admin roles.</Text>
           </TouchableOpacity>
         )}
       </ScrollView>
@@ -386,7 +396,7 @@ const styles = StyleSheet.create({
   centered: { justifyContent: "center", padding: 20 },
   content: { padding: 16, paddingBottom: 120, gap: 16 },
   brandRow: { alignItems: "center", marginBottom: -4 },
-  headerAction: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 7, borderWidth: 1 },
+  headerAction: { minHeight: 36, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 18, paddingHorizontal: 10, paddingVertical: 7, borderWidth: 1 },
   headerActionText: { fontSize: 12, fontWeight: "700" as const },
   heroCard: { borderRadius: 24, borderWidth: 1, padding: 18 },
   heroBadge: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 12 },

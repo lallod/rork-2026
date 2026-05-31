@@ -18,6 +18,7 @@ export function DemoGuideBanner({ title, body, onDismiss }: DemoGuideBannerProps
       <Text style={[styles.body, { color: colors.muted }]}>{body}</Text>
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel="Close guide"
         onPress={onDismiss}
         style={({ pressed }) => [
           styles.button,

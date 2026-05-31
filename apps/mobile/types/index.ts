@@ -34,7 +34,7 @@ export interface DemoSessionSummary {
   presenterMode: boolean;
   city: string;
   country: string;
-  lastRoute: "/(tabs)" | "/(tabs)/events" | "/(tabs)/services";
+  lastRoute: "/" | "/events" | "/services";
   localOverrideCount: number;
   createdItemsCount: number;
   notificationsCount: number;

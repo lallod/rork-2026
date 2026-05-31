@@ -7,7 +7,7 @@
     "check": "pnpm mobile:typecheck && pnpm api:build && pnpm web:build && pnpm rork:check",
     "ready": "pnpm check && pnpm mobile:web:smoke && pnpm api:smoke",
     "doctor": "pnpm mobile:doctor && pnpm rork:doctor",
-    "ci:check": "pnpm audit --prod && pnpm ready && pnpm doctor",
+    "ci:check": "pnpm audit --prod && pnpm ready && pnpm run doctor",
     "mobile:typecheck": "pnpm --filter @kurdlove/mobile typecheck",
     "mobile:dev": "pnpm --filter @kurdlove/mobile dev",
     "mobile:android": "pnpm --filter @kurdlove/mobile android",

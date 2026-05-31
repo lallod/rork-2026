@@ -16,7 +16,9 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { fetchLocalFollowIds, saveLocalFollowState } from "@/lib/social/localFollows";
+import { fetchLocalFeedPosts } from "@/lib/feed/localFeed";
 import { mockPosts, type Post } from "@/mocks/posts";
+import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 
 type SocialMode = "followers" | "following" | "posts" | "matches";
 type RelationshipMode = "followers" | "following";
@@ -42,6 +44,7 @@ export default function SocialListScreen() {
   const liveCurrentUserId = toLiveUserId(currentUser.id);
   const [followingIds, setFollowingIds] = useState<Set<string>>(() => new Set());
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const publicProfiles = useMemo(() => profiles.filter(isPublicProfile), [profiles]);
   const ownerProfile = useMemo(
     () => requestedUserId
       ? [currentUser, ...profiles].find((profile) => isSameLiveUserId(profile.id, requestedUserId))
@@ -57,9 +60,16 @@ export default function SocialListScreen() {
   });
   const livePostsQuery = useQuery({
     queryKey: [...queryKeys.feed.live, "owner", liveOwnerProfileId],
-    queryFn: () => fetchLiveFeedPosts(liveCurrentUserId),
+    queryFn: () => fetchLiveFeedPosts({ userId: liveCurrentUserId, authorId: liveOwnerProfileId, limit: 100 }),
     enabled: dataSourceMode === "live" && mode === "posts" && Boolean(liveOwnerProfileId),
     staleTime: 30_000,
+  });
+  const localDraftPostsQuery = useQuery<Post[]>({
+    queryKey: queryKeys.feed.localDrafts,
+    queryFn: fetchLocalFeedPosts,
+    enabled: dataSourceMode !== "live" && mode === "posts",
+    initialData: [],
+    refetchOnMount: "always",
   });
   const liveFollowingQuery = useQuery({
     queryKey: queryKeys.profiles.social(liveCurrentUserId, "following"),
@@ -75,22 +85,31 @@ export default function SocialListScreen() {
   });
   const fallbackProfiles = useMemo(
     () => ownerProfile
-      ? profiles.filter((profile) => !isSameLiveUserId(profile.id, ownerProfile.id)).slice(0, relationshipMode === "followers" ? 18 : 12)
+      ? publicProfiles.filter((profile) => !isSameLiveUserId(profile.id, ownerProfile.id))
       : [],
-    [ownerProfile, profiles, relationshipMode]
+    [ownerProfile, publicProfiles]
   );
   const localFollowingProfiles = useMemo(
-    () => profiles.filter((profile) => followingIds.has(toLiveUserId(profile.id))),
-    [followingIds, profiles],
+    () => publicProfiles.filter((profile) => followingIds.has(toLiveUserId(profile.id))),
+    [followingIds, publicProfiles],
   );
+  const fallbackFollowingProfiles = useMemo(() => {
+    if (!ownerProfile) {
+      return [];
+    }
+
+    return isSameLiveUserId(ownerProfile.id, currentUser.id)
+      ? localFollowingProfiles
+      : publicProfiles.filter((profile) => !isSameLiveUserId(profile.id, ownerProfile.id)).slice(0, 3);
+  }, [currentUser.id, localFollowingProfiles, ownerProfile, publicProfiles]);
   const matchProfiles = useMemo(
     () => ownerProfile
-      ? profiles
+      ? publicProfiles
         .filter((profile) => !isSameLiveUserId(profile.id, ownerProfile.id))
         .sort((left, right) => right.compatibility - left.compatibility)
         .slice(0, 20)
       : [],
-    [ownerProfile, profiles],
+    [ownerProfile, publicProfiles],
   );
   const liveOwnerPosts = useMemo(
     () => (livePostsQuery.data ?? []).filter((post) => isSameLiveUserId(post.authorId, liveOwnerProfileId)),
@@ -98,16 +117,16 @@ export default function SocialListScreen() {
   );
   const localOwnerPosts = useMemo(
     () => ownerProfile
-      ? mockPosts.filter((post) => isSameLiveUserId(post.userId, ownerProfile.id))
+      ? [...(localDraftPostsQuery.data ?? []), ...mockPosts].filter((post) => isSameLiveUserId(post.userId, ownerProfile.id))
       : [],
-    [ownerProfile],
+    [localDraftPostsQuery.data, ownerProfile],
   );
   const visibleProfiles = mode === "matches"
     ? matchProfiles
     : dataSourceMode === "live"
       ? socialProfilesQuery.data ?? []
       : mode === "following"
-        ? localFollowingProfiles
+        ? fallbackFollowingProfiles
         : fallbackProfiles;
   const visiblePosts = dataSourceMode === "live" ? liveOwnerPosts : localOwnerPosts;
   const title = mode === "posts" ? "Posts" : mode === "matches" ? "Matches" : mode === "followers" ? "Followers" : "Following";
@@ -155,7 +174,7 @@ export default function SocialListScreen() {
         queryClient.setQueryData(queryKeys.profiles.localFollows(liveCurrentUserId), nextFollowIds);
       } catch {
         setFollowingState(profile.id, !nextFollowing);
-        setActionNotice("Could not save follow locally.");
+        setActionNotice("Could not save follow.");
       }
       return;
     }
@@ -177,7 +196,7 @@ export default function SocialListScreen() {
       <View style={[styles.screen, { backgroundColor: colors.background }]}>
         <Stack.Screen options={{ headerShown: false }} />
         <View style={[styles.header, { borderBottomColor: colors.border }]}>
-          <TouchableOpacity accessibilityLabel="Go back" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/profile")}>
+          <TouchableOpacity testID="social-list-missing-back-icon" accessibilityRole="button" accessibilityLabel="Go back" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/profile")}>
             <ArrowLeft size={20} color={colors.foreground} />
           </TouchableOpacity>
           <View style={styles.headerTextBlock}>
@@ -189,7 +208,7 @@ export default function SocialListScreen() {
         <View style={[styles.missingState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Profile not found</Text>
           <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>This social list belongs to a profile that may have been removed.</Text>
-          <TouchableOpacity accessibilityLabel="Back to profile" style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/profile")}>
+          <TouchableOpacity testID="social-list-missing-back-profile" accessibilityRole="button" accessibilityLabel="Back to profile" style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/profile")}>
             <Text style={[styles.missingButtonText, { color: colors.primaryButtonText }]}>Back to Profile</Text>
           </TouchableOpacity>
         </View>
@@ -202,14 +221,14 @@ export default function SocialListScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={[styles.header, { borderBottomColor: colors.border }]}>
-        <TouchableOpacity accessibilityLabel="Go back" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/profile")}>
+        <TouchableOpacity testID="social-list-back" accessibilityRole="button" accessibilityLabel="Go back" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/profile")}>
           <ArrowLeft size={20} color={colors.foreground} />
         </TouchableOpacity>
         <View style={styles.headerTextBlock}>
           <Text style={[styles.title, { color: colors.foreground }]}>{title}</Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{ownerName}</Text>
         </View>
-        <TouchableOpacity accessibilityLabel="Search people" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/search", params: { filter: "accounts" } })}>
+        <TouchableOpacity testID="social-list-search" accessibilityRole="button" accessibilityLabel="Search people" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/search", params: { filter: "accounts" } })}>
           <Search size={19} color={colors.primary} />
         </TouchableOpacity>
       </View>
@@ -266,32 +285,58 @@ export default function SocialListScreen() {
         {mode === "posts" ? visiblePosts.map((post) => (
           <PostRow key={post.id} post={post} colors={colors} />
         )) : visibleProfiles.map((profile) => (
-          <TouchableOpacity key={profile.id} testID={`social-row-${profile.id}`} style={[styles.row, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.78} onPress={() => router.push({ pathname: "/user-profile", params: { userId: profile.id, source: mode } })}>
-            <Image source={{ uri: profile.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
-            <View style={styles.profileText}>
-              <View style={styles.nameRow}>
-                <Text style={[styles.name, { color: colors.foreground }]} numberOfLines={1}>{profile.name}</Text>
-                {profile.verified ? <BadgeCheck size={14} color={colors.info} /> : null}
+          <View key={profile.id} testID={`social-row-${profile.id}`} style={[styles.row, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <TouchableOpacity
+              testID={`social-open-${profile.id}`}
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${profile.name} profile`}
+              style={styles.profileOpenButton}
+              activeOpacity={0.78}
+              onPress={() => router.push({ pathname: "/user-profile", params: { userId: profile.id, source: mode } })}
+            >
+              <Image source={{ uri: profile.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
+              <View style={styles.profileText}>
+                <View style={styles.nameRow}>
+                  <Text style={[styles.name, { color: colors.foreground }]} numberOfLines={1}>{profile.name}</Text>
+                  {profile.verified ? <BadgeCheck size={14} color={colors.info} /> : null}
+                </View>
+                <Text style={[styles.meta, { color: colors.mutedForeground }]} numberOfLines={1}>{profile.occupation} - {profile.location}</Text>
               </View>
-              <Text style={[styles.meta, { color: colors.mutedForeground }]} numberOfLines={1}>{profile.occupation} - {profile.location}</Text>
-            </View>
+            </TouchableOpacity>
             {mode === "followers" ? (
-              <TouchableOpacity
-                testID={`social-follow-${profile.id}`}
-                accessibilityLabel={`${isProfileFollowing(profile.id) ? "Unfollow" : "Follow"} ${profile.name}`}
-                style={[styles.followButton, { backgroundColor: isProfileFollowing(profile.id) ? colors.success : colors.primary }]}
-                activeOpacity={0.75}
-                onPress={(event) => {
-                  event.stopPropagation();
-                  void handleFollowPress(profile);
-                }}
-              >
-                {isProfileFollowing(profile.id) ? <Check size={15} color={colors.primaryButtonText} /> : <UserPlus size={15} color={colors.primaryButtonText} />}
-              </TouchableOpacity>
+              <View style={styles.followingActions}>
+                <TouchableOpacity
+                  testID={`social-follow-${profile.id}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${isProfileFollowing(profile.id) ? "Unfollow" : "Follow"} ${profile.name}`}
+                  style={[styles.followButton, { backgroundColor: isProfileFollowing(profile.id) ? colors.success : colors.primary }]}
+                  activeOpacity={0.75}
+                  onPress={(event) => {
+                    event.stopPropagation();
+                    void handleFollowPress(profile);
+                  }}
+                >
+                  {isProfileFollowing(profile.id) ? <Check size={15} color={colors.primaryButtonText} /> : <UserPlus size={15} color={colors.primaryButtonText} />}
+                </TouchableOpacity>
+                <TouchableOpacity
+                  testID={`social-message-${profile.id}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Message ${profile.name}`}
+                  style={[styles.followButton, { backgroundColor: colors.secondary }]}
+                  activeOpacity={0.75}
+                  onPress={(event) => {
+                    event.stopPropagation();
+                    openChat({ userId: profile.id, userName: profile.name });
+                  }}
+                >
+                  <MessageCircle size={15} color={colors.primary} />
+                </TouchableOpacity>
+              </View>
             ) : mode === "following" ? (
               <View style={styles.followingActions}>
                 <TouchableOpacity
                   testID={`social-unfollow-${profile.id}`}
+                  accessibilityRole="button"
                   accessibilityLabel={`Unfollow ${profile.name}`}
                   style={[styles.unfollowButton, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
                   activeOpacity={0.75}
@@ -302,7 +347,7 @@ export default function SocialListScreen() {
                 >
                   <Text style={[styles.unfollowText, { color: colors.foreground }]}>Following</Text>
                 </TouchableOpacity>
-                <TouchableOpacity accessibilityLabel={`Message ${profile.name}`} style={[styles.followButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={(event) => { event.stopPropagation(); openChat({ userId: profile.id, userName: profile.name }); }}>
+                <TouchableOpacity testID={`social-following-message-${profile.id}`} accessibilityRole="button" accessibilityLabel={`Message ${profile.name}`} style={[styles.followButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={(event) => { event.stopPropagation(); openChat({ userId: profile.id, userName: profile.name }); }}>
                   <MessageCircle size={15} color={colors.primary} />
                 </TouchableOpacity>
               </View>
@@ -312,12 +357,12 @@ export default function SocialListScreen() {
                   <Heart size={13} color={colors.accent} />
                   <Text style={[styles.matchPillText, { color: colors.accent }]}>{profile.compatibility}%</Text>
                 </View>
-                <TouchableOpacity testID={`social-message-${profile.id}`} accessibilityLabel={`Message ${profile.name}`} style={[styles.followButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={(event) => { event.stopPropagation(); openChat({ userId: profile.id, userName: profile.name }); }}>
+                <TouchableOpacity testID={`social-message-${profile.id}`} accessibilityRole="button" accessibilityLabel={`Message ${profile.name}`} style={[styles.followButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={(event) => { event.stopPropagation(); openChat({ userId: profile.id, userName: profile.name }); }}>
                   <MessageCircle size={15} color={colors.primary} />
                 </TouchableOpacity>
               </View>
             )}
-          </TouchableOpacity>
+          </View>
         ))}
       </ScrollView>
 
@@ -340,6 +385,8 @@ function PostRow({ post, colors }: { post: Post | LiveFeedPost; colors: ReturnTy
   return (
     <TouchableOpacity
       testID={`social-post-${postId}`}
+      accessibilityRole="button"
+      accessibilityLabel="Open social post"
       style={[styles.postRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
       activeOpacity={0.78}
       onPress={() => router.push({ pathname: "/post-detail", params: { postId } })}
@@ -384,6 +431,7 @@ const styles = StyleSheet.create({
   missingButton: { alignSelf: "flex-start", borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9, marginTop: 4 },
   missingButtonText: { fontSize: 12, fontWeight: "900" as const },
   row: { borderWidth: 1, borderRadius: 18, padding: 11, flexDirection: "row", alignItems: "center", gap: 11 },
+  profileOpenButton: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 11 },
   postRow: { borderWidth: 1, borderRadius: 18, padding: 11, flexDirection: "row", alignItems: "center", gap: 11 },
   postThumb: { width: 64, height: 64, borderRadius: 14 },
   postThumbFallback: { alignItems: "center", justifyContent: "center" },
@@ -400,7 +448,7 @@ const styles = StyleSheet.create({
   followingActions: { flexDirection: "row", alignItems: "center", gap: 7 },
   matchPill: { minHeight: 34, borderRadius: 17, paddingHorizontal: 10, flexDirection: "row", alignItems: "center", gap: 4 },
   matchPillText: { fontSize: 12, fontWeight: "900" as const },
-  followButton: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
-  unfollowButton: { minHeight: 34, borderRadius: 17, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 11, alignItems: "center", justifyContent: "center" },
+  followButton: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  unfollowButton: { minHeight: 44, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
   unfollowText: { fontSize: 12, fontWeight: "900" as const },
 });

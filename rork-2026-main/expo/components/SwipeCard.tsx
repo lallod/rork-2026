@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Platform, TouchableOpacity, useWindowDimensions
 import { Image } from "expo-image";
 import { MapPin, BadgeCheck, Crown, Sparkles, Briefcase, ChevronUp } from "lucide-react-native";
 import { router } from "expo-router";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/lib/ui/haptics";
 import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile } from "@/mocks/users";
 import { LinearGradient } from "expo-linear-gradient";
@@ -30,6 +30,8 @@ export default React.memo(function SwipeCard({ profile, isTop = false }: SwipeCa
   const cardHeight = Platform.OS === "web"
     ? Math.min(roomyWebCardHeight, visibleWebCardHeight)
     : Math.min(height * 0.74, 620);
+  const canGoPreviousPhoto = activePhotoIdx > 0;
+  const canGoNextPhoto = activePhotoIdx < photos.length - 1;
 
   const handlePhotoTap = useCallback((side: "left" | "right") => {
     if (side === "right" && activePhotoIdx < photos.length - 1) {
@@ -46,9 +48,11 @@ export default React.memo(function SwipeCard({ profile, isTop = false }: SwipeCa
   const badgeBgOnline = colors.isDark ? "rgba(74,158,110,0.22)" : "rgba(39,174,96,0.18)";
   const badgeBgCompat = colors.isDark ? "rgba(232,168,124,0.22)" : "rgba(214,133,198,0.2)";
   const chipBg = colors.isDark ? "rgba(232,168,124,0.22)" : "rgba(214,133,198,0.2)";
+  const webAccessibilityProps = Platform.OS === "web" && !isTop ? { "aria-hidden": true } : {};
 
   return (
     <View
+      {...webAccessibilityProps}
       style={[styles.card, { backgroundColor: colors.card, width: cardWidth, height: cardHeight }, !isTop && styles.cardBehind]}
       testID={`swipe-card-${profile.id}`}
       accessibilityElementsHidden={!isTop}
@@ -57,8 +61,8 @@ export default React.memo(function SwipeCard({ profile, isTop = false }: SwipeCa
       <Image source={{ uri: photos[activePhotoIdx] }} style={[styles.photo, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
       {isTop && photos.length > 1 && (
         <View style={styles.photoNavZones}>
-          <TouchableOpacity style={styles.photoNavLeft} activeOpacity={1} onPress={() => handlePhotoTap("left")} />
-          <TouchableOpacity style={styles.photoNavRight} activeOpacity={1} onPress={() => handlePhotoTap("right")} />
+          <TouchableOpacity testID={`swipe-card-${profile.id}-previous-photo`} accessibilityRole="button" accessibilityLabel={`Previous photo for ${profile.name}`} accessibilityState={{ disabled: !canGoPreviousPhoto }} aria-disabled={!canGoPreviousPhoto} style={styles.photoNavLeft} activeOpacity={1} disabled={!canGoPreviousPhoto} onPress={() => handlePhotoTap("left")} />
+          <TouchableOpacity testID={`swipe-card-${profile.id}-next-photo`} accessibilityRole="button" accessibilityLabel={`Next photo for ${profile.name}`} accessibilityState={{ disabled: !canGoNextPhoto }} aria-disabled={!canGoNextPhoto} style={styles.photoNavRight} activeOpacity={1} disabled={!canGoNextPhoto} onPress={() => handlePhotoTap("right")} />
         </View>
       )}
       {photos.length > 1 && (
@@ -112,20 +116,27 @@ export default React.memo(function SwipeCard({ profile, isTop = false }: SwipeCa
               </View>
             )}
           </View>
-          <TouchableOpacity
-            testID={isTop ? "swipe-card-view-profile" : undefined}
-            accessibilityLabel="View full dating profile"
-            style={[styles.viewProfileBtn, { backgroundColor: "rgba(255,255,255,0.15)" }]}
-            activeOpacity={0.7}
-            disabled={!isTop}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "swipe" } });
-            }}
-          >
-            <ChevronUp size={14} color="rgba(255,255,255,0.9)" />
-            <Text style={styles.viewProfileText}>View Full Profile</Text>
-          </TouchableOpacity>
+          {isTop ? (
+            <TouchableOpacity
+              testID="swipe-card-view-profile"
+              accessibilityRole="button"
+              accessibilityLabel={`View full dating profile for ${profile.name}`}
+              style={[styles.viewProfileBtn, { backgroundColor: "rgba(255,255,255,0.15)" }]}
+              activeOpacity={0.7}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                router.push({ pathname: "/user-profile", params: { userId: profile.id, source: "swipe" } });
+              }}
+            >
+              <ChevronUp size={14} color="rgba(255,255,255,0.9)" />
+              <Text style={styles.viewProfileText}>View Full Profile</Text>
+            </TouchableOpacity>
+          ) : (
+            <View style={[styles.viewProfileBtn, { backgroundColor: "rgba(255,255,255,0.15)" }]}>
+              <ChevronUp size={14} color="rgba(255,255,255,0.9)" />
+              <Text style={styles.viewProfileText}>View Full Profile</Text>
+            </View>
+          )}
         </View>
       </View>
     </View>
@@ -165,7 +176,7 @@ const styles = StyleSheet.create({
   moreChipText: { color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "600" as const },
   viewProfileBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5,
-    marginTop: 10, borderRadius: 20, paddingVertical: 7, paddingHorizontal: 16,
+    marginTop: 10, minHeight: 44, borderRadius: 22, paddingVertical: 9, paddingHorizontal: 18,
     alignSelf: "center",
   },
   viewProfileText: { color: "rgba(255,255,255,0.9)", fontSize: 12, fontWeight: "600" as const },

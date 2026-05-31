@@ -7,7 +7,7 @@ import {
   Animated,
   Platform,
 } from "react-native";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/lib/ui/haptics";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import {
@@ -24,11 +24,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
-import { Post } from "@/mocks/posts";
+import { mockPosts, type Post } from "@/mocks/posts";
 import CommentsSheet from "@/components/CommentsSheet";
 import { router } from "expo-router";
 import { likeLivePost, toggleLiveSavedItem, type LiveFeedPost } from "@/lib/api/social";
-import { toLiveUserId } from "@/lib/api/userIds";
+import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { openChat } from "@/lib/routing/chat";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
@@ -36,12 +36,57 @@ import { platformShadow } from "@/lib/ui/shadows";
 import { fetchLocalSavedItems, toggleLocalSavedItem } from "@/lib/social/localSaved";
 import { fetchLocalPostComments } from "@/lib/feed/localComments";
 import { fetchLocalPostLike, saveLocalPostLike } from "@/lib/feed/localLikes";
+import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 
 interface PostCardProps {
   post: Post;
   index?: number;
   onHidden?: () => void;
 }
+
+type WebMenuEvent =
+  | React.MouseEvent<HTMLElement>
+  | React.PointerEvent<HTMLElement>
+  | React.TouchEvent<HTMLElement>;
+
+const WEB_OPTIONS_DETAILS_STYLE: React.CSSProperties = {
+  position: "relative",
+  width: 44,
+  height: 44,
+  zIndex: 60,
+};
+
+const WEB_OPTIONS_MENU_STYLE: React.CSSProperties = {
+  position: "absolute",
+  top: 48,
+  right: 0,
+  width: 190,
+  borderWidth: StyleSheet.hairlineWidth,
+  borderStyle: "solid",
+  borderRadius: 14,
+  overflow: "hidden",
+  zIndex: 50,
+  boxShadow: "0 14px 28px rgba(43, 21, 46, 0.14)",
+};
+
+const WEB_OPTION_BUTTON_STYLE: React.CSSProperties = {
+  minHeight: 44,
+  width: "100%",
+  borderTopWidth: 0,
+  borderRightWidth: 0,
+  borderBottomWidth: StyleSheet.hairlineWidth,
+  borderLeftWidth: 0,
+  borderStyle: "solid",
+  backgroundColor: "transparent",
+  textAlign: "left",
+  paddingTop: 10,
+  paddingRight: 12,
+  paddingBottom: 10,
+  paddingLeft: 12,
+  fontSize: 13,
+  fontWeight: 800,
+  cursor: "pointer",
+};
 
 const CLEAN_REACTION_EMOJIS = [
   { type: "love", emoji: "\u2764\uFE0F" },
@@ -87,15 +132,23 @@ function formatCommentCount(count: number) {
   return `${count} ${count === 1 ? "comment" : "comments"}`;
 }
 
+function isLocalOrMockPostId(postId: string) {
+  const stablePostId = postId.replace(/-page-\d+$/, "");
+  return stablePostId.startsWith("local-post-") || mockPosts.some((item) => item.id === stablePostId);
+}
+
 export default React.memo(function PostCard({ post, index = 0, onHidden }: PostCardProps) {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser, profiles } = useAppData();
+  const { currentUser, profiles, isCurrentUserLoading, isCurrentUserError } = useAppData();
   const queryClient = useQueryClient();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const useLivePostInteractions = dataSourceMode === "live" && !isLocalOrMockPostId(post.id);
+  const liveCurrentUserId = useLivePostInteractions && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
+  const canUseLiveIdentity = !useLivePostInteractions || (!isCurrentUserLoading && !isCurrentUserError && Boolean(liveCurrentUserId));
   const shareTarget = getFirstShareTarget(currentUser, profiles, [post.userId]);
-  const visibleHashtags = uniqueHashtags([...post.hashtags, ...extractHashtags(post.content)]);
   const contentText = post.content.trim();
+  const visibleHashtags = uniqueHashtags([...post.hashtags, ...extractHashtags(contentText)]);
+  const isOwnPost = Boolean(liveCurrentUserId && isSameLiveUserId(post.userId, liveCurrentUserId));
   const [liked, setLiked] = useState(post.liked);
   const [saved, setSaved] = useState(post.saved);
   const [likeCount, setLikeCount] = useState(post.likes);
@@ -110,33 +163,36 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
   const reactionAnims = useRef(CLEAN_REACTION_EMOJIS.map(() => new Animated.Value(0))).current;
   const entranceAnim = useRef(new Animated.Value(0)).current;
   const entranceSlide = useRef(new Animated.Value(20)).current;
+  const webMenuActionGuardRef = useRef(0);
   const localSavedItemsQuery = useQuery({
     queryKey: queryKeys.saved.local(liveCurrentUserId),
     queryFn: () => fetchLocalSavedItems(liveCurrentUserId),
-    enabled: dataSourceMode !== "live",
+    enabled: !useLivePostInteractions,
     staleTime: 10_000,
     refetchOnMount: "always",
   });
   const localCommentsQuery = useQuery({
     queryKey: queryKeys.feed.localComments(post.id),
     queryFn: () => fetchLocalPostComments(post.id),
-    enabled: dataSourceMode !== "live",
+    enabled: !useLivePostInteractions,
     staleTime: 10_000,
     refetchOnMount: "always",
   });
   const localLikeQuery = useQuery({
     queryKey: queryKeys.feed.localLike(liveCurrentUserId, post.id),
     queryFn: () => fetchLocalPostLike(liveCurrentUserId, post.id),
-    enabled: dataSourceMode !== "live",
+    enabled: !useLivePostInteractions,
     staleTime: 10_000,
     refetchOnMount: "always",
   });
   const locallySaved = Boolean(localSavedItemsQuery.data?.some((item) => item.entityType === "post" && item.entityId === post.id));
-  const localCommentCount = dataSourceMode !== "live" ? localCommentsQuery.data?.length ?? 0 : 0;
-  const localLike = dataSourceMode !== "live" ? localLikeQuery.data : null;
-  const effectiveLiked = dataSourceMode !== "live" && localLike ? localLike.liked : post.liked;
-  const effectiveReaction = dataSourceMode !== "live" && localLike ? localLike.reactionType : null;
-  const effectiveLikeCount = post.likes + (dataSourceMode !== "live" && localLike && localLike.liked !== post.liked ? (localLike.liked ? 1 : -1) : 0);
+  const localCommentCount = !useLivePostInteractions ? localCommentsQuery.data?.length ?? 0 : 0;
+  const localLike = !useLivePostInteractions ? localLikeQuery.data : null;
+  const effectiveLiked = !useLivePostInteractions && localLike ? localLike.liked : post.liked;
+  const effectiveReaction = !useLivePostInteractions && localLike ? localLike.reactionType : null;
+  const effectiveLikeCount = post.likes + (!useLivePostInteractions && localLike && localLike.liked !== post.liked ? (localLike.liked ? 1 : -1) : 0);
+  const authorProfile = [currentUser, ...profiles].find((profile) => isSameLiveUserId(profile.id, post.userId));
+  const isAuthorHiddenByAdmin = Boolean(authorProfile && !isSameLiveUserId(authorProfile.id, currentUser.id) && !isPublicProfile(authorProfile));
 
   useEffect(() => {
     const delay = Math.min(index * 80, 400);
@@ -148,11 +204,29 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
 
   useEffect(() => {
     setLiked(effectiveLiked);
-    setSaved(dataSourceMode === "live" ? post.saved : locallySaved);
+    setSaved(useLivePostInteractions ? post.saved : locallySaved);
     setLikeCount(Math.max(0, effectiveLikeCount));
     setSelectedReaction(effectiveReaction);
     setCommentCount(post.comments + localCommentCount);
-  }, [dataSourceMode, effectiveLikeCount, effectiveLiked, effectiveReaction, localCommentCount, locallySaved, post.comments, post.id, post.saved]);
+  }, [effectiveLikeCount, effectiveLiked, effectiveReaction, localCommentCount, locallySaved, post.comments, post.id, post.saved, useLivePostInteractions]);
+
+  const openPostOptions = useCallback(() => {
+    setShowOptions(true);
+  }, []);
+
+  const runWebMenuAction = useCallback((event: WebMenuEvent, action: () => void) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const now = Date.now();
+    if (now - webMenuActionGuardRef.current < 250) {
+      return;
+    }
+
+    webMenuActionGuardRef.current = now;
+    event.currentTarget.closest("details")?.removeAttribute("open");
+    action();
+  }, []);
 
   const handleLike = useCallback(async () => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -170,7 +244,8 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
     setLiked(nextLiked);
     applyLikeDelta(nextLiked, previousLiked);
 
-    if (dataSourceMode === "live") {
+    if (useLivePostInteractions) {
+      if (!canUseLiveIdentity) return;
       try {
         const syncedLiked = await likeLivePost(post.id, liveCurrentUserId, nextLiked);
         if (syncedLiked !== nextLiked) {
@@ -197,7 +272,7 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
       setLiked(previousLiked);
       applyLikeDelta(previousLiked, nextLiked);
     }
-  }, [dataSourceMode, liked, liveCurrentUserId, post.id, queryClient, scaleAnim, selectedReaction]);
+  }, [canUseLiveIdentity, liked, liveCurrentUserId, post.id, queryClient, scaleAnim, selectedReaction, useLivePostInteractions]);
 
   const openReactions = useCallback(() => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -213,7 +288,7 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
     setSelectedReaction(type);
     setShowReactions(false);
     if (liked) {
-      if (dataSourceMode !== "live") {
+      if (!useLivePostInteractions) {
         try {
           const storedLike = await saveLocalPostLike(liveCurrentUserId, post.id, true, type);
           queryClient.setQueryData(queryKeys.feed.localLike(liveCurrentUserId, post.id), storedLike);
@@ -228,7 +303,8 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
     setLiked(true);
     setLikeCount((prev) => prev + 1);
 
-    if (dataSourceMode === "live") {
+    if (useLivePostInteractions) {
+      if (!canUseLiveIdentity) return;
       try {
         const syncedLiked = await likeLivePost(post.id, liveCurrentUserId, true);
         queryClient.setQueryData<LiveFeedPost[]>(queryKeys.feed.live, (previous = []) => previous.map((item) => {
@@ -259,14 +335,18 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
       setLikeCount((prev) => Math.max(0, prev - 1));
       setSelectedReaction(null);
     }
-  }, [dataSourceMode, liked, liveCurrentUserId, post.id, queryClient, selectedReaction]);
+  }, [canUseLiveIdentity, liked, liveCurrentUserId, post.id, queryClient, selectedReaction, useLivePostInteractions]);
 
   const handleSave = useCallback(async () => {
     const nextSaved = !saved;
     setSaved(nextSaved);
     setShowOptions(false);
 
-    if (dataSourceMode === "live") {
+    if (useLivePostInteractions) {
+      if (!canUseLiveIdentity) {
+        setSaved(!nextSaved);
+        return;
+      }
       try {
         const syncedSaved = await toggleLiveSavedItem("post", post.id, liveCurrentUserId);
         setSaved(syncedSaved);
@@ -294,7 +374,7 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
     } catch {
       setSaved(!nextSaved);
     }
-  }, [contentText, dataSourceMode, liveCurrentUserId, post.id, post.userName, queryClient, saved]);
+  }, [canUseLiveIdentity, contentText, liveCurrentUserId, post.id, post.userName, queryClient, saved, useLivePostInteractions]);
 
   const handleShare = useCallback(() => {
     if (!shareTarget) return;
@@ -316,12 +396,20 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
     return map[type] ?? "\u2764\uFE0F";
   };
 
-  if (hidden) return null;
+  if (hidden || isAuthorHiddenByAdmin) return null;
+
+  const postLabel = contentText.length > 0
+    ? `${post.userName}'s post: ${contentText.slice(0, 54)}${contentText.length > 54 ? "..." : ""}`
+    : `${post.userName}'s post`;
+  const isWeb = Platform.OS === "web";
+  const webMoreButtonStyle = isWeb
+    ? StyleSheet.flatten([styles.moreButton, styles.webMoreButton])
+    : undefined;
 
   return (
     <Animated.View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, opacity: entranceAnim, transform: [{ translateY: entranceSlide }] }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]} testID={`post-${post.id}`}>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.userRow} activeOpacity={0.7} onPress={() => router.push({ pathname: "/user-profile", params: { userId: post.userId, source: "feed" } })}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Open ${post.userName} profile`} style={styles.userRow} activeOpacity={0.7} onPress={() => router.push({ pathname: "/user-profile", params: { userId: post.userId, source: "feed" } })}>
           <Image source={{ uri: post.userAvatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
           <View style={styles.userInfo}>
             <View style={styles.nameRow}>
@@ -332,20 +420,97 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
             <Text style={[styles.time, { color: colors.mutedForeground }]}>{post.timeAgo}</Text>
           </View>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.moreButton} activeOpacity={0.6} accessibilityLabel="Post options" testID={`post-options-${post.id}`} onPress={() => setShowOptions((value) => !value)}>
-          <MoreHorizontal size={20} color={colors.mutedForeground} />
-        </TouchableOpacity>
+        {isWeb ? (
+          <details data-testid={`post-options-menu-${post.id}`} style={WEB_OPTIONS_DETAILS_STYLE}>
+            <summary role="button" tabIndex={0} aria-label={`Post options for ${postLabel}`} data-testid={`post-options-${post.id}`} style={webMoreButtonStyle as React.CSSProperties}>
+              <MoreHorizontal size={20} color={colors.mutedForeground} />
+            </summary>
+            <div style={{ ...WEB_OPTIONS_MENU_STYLE, backgroundColor: colors.cardAlt, borderColor: colors.cardBorder }}>
+              <button
+                type="button"
+                data-testid={`post-option-view-profile-${post.id}`}
+                aria-label={`View ${post.userName} profile`}
+                style={{ ...WEB_OPTION_BUTTON_STYLE, color: colors.foreground, borderBottomColor: colors.cardBorder }}
+                onPointerDown={(event) => runWebMenuAction(event, () => router.push({ pathname: "/user-profile", params: { userId: post.userId, source: "feed-options" } }))}
+                onTouchEnd={(event) => runWebMenuAction(event, () => router.push({ pathname: "/user-profile", params: { userId: post.userId, source: "feed-options" } }))}
+                onClick={(event) => runWebMenuAction(event, () => router.push({ pathname: "/user-profile", params: { userId: post.userId, source: "feed-options" } }))}
+              >
+                View profile
+              </button>
+              <button
+                type="button"
+                data-testid={`post-option-save-${post.id}`}
+                aria-label={saved ? `Remove saved ${postLabel}` : `Save ${postLabel}`}
+                style={{ ...WEB_OPTION_BUTTON_STYLE, color: colors.foreground, borderBottomColor: colors.cardBorder }}
+                onPointerDown={(event) => runWebMenuAction(event, () => void handleSave())}
+                onTouchEnd={(event) => runWebMenuAction(event, () => void handleSave())}
+                onClick={(event) => runWebMenuAction(event, () => void handleSave())}
+              >
+                {saved ? "Remove saved post" : "Save post"}
+              </button>
+              <button
+                type="button"
+                data-testid={`post-option-hide-${post.id}`}
+                aria-label={`Hide ${postLabel}`}
+                style={{ ...WEB_OPTION_BUTTON_STYLE, color: colors.foreground, borderBottomColor: colors.cardBorder }}
+                onPointerDown={(event) => runWebMenuAction(event, () => {
+                  if (onHidden) {
+                    onHidden();
+                    return;
+                  }
+                  setHidden(true);
+                })}
+                onTouchEnd={(event) => runWebMenuAction(event, () => {
+                  if (onHidden) {
+                    onHidden();
+                    return;
+                  }
+                  setHidden(true);
+                })}
+                onClick={(event) => runWebMenuAction(event, () => {
+                  if (onHidden) {
+                    onHidden();
+                    return;
+                  }
+                  setHidden(true);
+                })}
+              >
+                Hide this post
+              </button>
+              {!isOwnPost ? (
+                <button
+                  type="button"
+                  data-testid={`post-option-report-${post.id}`}
+                  aria-label={`Report ${postLabel}`}
+                  style={{ ...WEB_OPTION_BUTTON_STYLE, color: colors.destructive, borderBottomWidth: 0 }}
+                  onPointerDown={(event) => runWebMenuAction(event, () => router.push({ pathname: "/report", params: { targetType: "post", targetId: post.id } }))}
+                  onTouchEnd={(event) => runWebMenuAction(event, () => router.push({ pathname: "/report", params: { targetType: "post", targetId: post.id } }))}
+                  onClick={(event) => runWebMenuAction(event, () => router.push({ pathname: "/report", params: { targetType: "post", targetId: post.id } }))}
+                >
+                  Report post
+                </button>
+              ) : null}
+            </div>
+          </details>
+        ) : (
+          <TouchableOpacity style={styles.moreButton} accessibilityRole="button" accessibilityLabel={`Post options for ${postLabel}`} testID={`post-options-${post.id}`} activeOpacity={0.7} onPress={openPostOptions} onPressIn={openPostOptions}>
+            <MoreHorizontal size={20} color={colors.mutedForeground} />
+          </TouchableOpacity>
+        )}
       </View>
 
-      {showOptions && (
+      {!isWeb && showOptions && (
         <View style={[styles.optionsMenu, { backgroundColor: colors.cardAlt, borderColor: colors.cardBorder }]}>
-          <TouchableOpacity style={styles.optionItem} activeOpacity={0.7} onPress={() => router.push({ pathname: "/user-profile", params: { userId: post.userId, source: "feed-options" } })}>
+          <TouchableOpacity testID={`post-option-view-profile-${post.id}`} accessibilityRole="button" accessibilityLabel={`View ${post.userName} profile`} style={styles.optionItem} activeOpacity={0.7} onPress={() => router.push({ pathname: "/user-profile", params: { userId: post.userId, source: "feed-options" } })}>
             <Text style={[styles.optionText, { color: colors.foreground }]}>View profile</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.optionItem} activeOpacity={0.7} onPress={handleSave}>
+          <TouchableOpacity testID={`post-option-save-${post.id}`} accessibilityRole="button" accessibilityLabel={saved ? `Remove saved ${postLabel}` : `Save ${postLabel}`} style={styles.optionItem} activeOpacity={0.7} onPress={handleSave}>
             <Text style={[styles.optionText, { color: colors.foreground }]}>{saved ? "Remove saved post" : "Save post"}</Text>
           </TouchableOpacity>
           <TouchableOpacity
+            testID={`post-option-hide-${post.id}`}
+            accessibilityRole="button"
+            accessibilityLabel={`Hide ${postLabel}`}
             style={styles.optionItem}
             activeOpacity={0.7}
             onPress={() => {
@@ -359,14 +524,16 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
           >
             <Text style={[styles.optionText, { color: colors.foreground }]}>Hide this post</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.optionItem} activeOpacity={0.7} onPress={() => router.push({ pathname: "/report", params: { targetType: "post", targetId: post.id } })}>
-            <Text style={[styles.optionText, { color: colors.destructive }]}>Report post</Text>
-          </TouchableOpacity>
+          {!isOwnPost ? (
+            <TouchableOpacity testID={`post-option-report-${post.id}`} accessibilityRole="button" accessibilityLabel={`Report ${postLabel}`} style={styles.optionItem} activeOpacity={0.7} onPress={() => router.push({ pathname: "/report", params: { targetType: "post", targetId: post.id } })}>
+              <Text style={[styles.optionText, { color: colors.destructive }]}>Report post</Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
       )}
 
       {contentText.length > 0 && (
-        <TouchableOpacity activeOpacity={0.82} accessibilityLabel="Open post detail" testID={`post-open-${post.id}`} onPress={openPostDetail}>
+        <TouchableOpacity activeOpacity={0.82} accessibilityRole="button" accessibilityLabel={`Open ${postLabel}`} testID={`post-open-${post.id}`} onPress={openPostDetail}>
           <Text style={[styles.content, { color: colors.foreground }]}>{contentText}</Text>
         </TouchableOpacity>
       )}
@@ -374,7 +541,7 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
       {visibleHashtags.length > 0 && (
         <View style={styles.hashtagRow}>
           {visibleHashtags.map((tag) => (
-            <TouchableOpacity key={tag} activeOpacity={0.7} accessibilityLabel={`Search hashtag ${tag}`} testID={`post-hashtag-${post.id}-${tag.toLowerCase()}`} onPress={() => router.push({ pathname: "/search", params: { query: `#${tag}` } })}>
+            <TouchableOpacity key={tag} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={`Search hashtag ${tag} from ${postLabel}`} testID={`post-hashtag-${post.id}-${tag.toLowerCase()}`} style={styles.hashtagButton} onPress={() => router.push({ pathname: "/search", params: { query: `#${tag}`, filter: "hashtags" } })}>
               <Text style={[styles.hashtag, { color: colors.accent }]}>#{tag}</Text>
             </TouchableOpacity>
           ))}
@@ -382,7 +549,7 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
       )}
 
       {post.media && (
-        <TouchableOpacity style={[styles.mediaFrame, { backgroundColor: colors.secondary }]} activeOpacity={0.9} accessibilityLabel="Open post media" testID={`post-media-open-${post.id}`} onPress={openPostDetail}>
+        <TouchableOpacity style={[styles.mediaFrame, { backgroundColor: colors.secondary }]} activeOpacity={0.9} accessibilityRole="button" accessibilityLabel={`Open media for ${postLabel}`} testID={`post-media-open-${post.id}`} onPress={openPostDetail}>
           <LinearGradient
             colors={[colors.secondary, colors.accent + "18", colors.info + "16"]}
             start={{ x: 0, y: 0 }}
@@ -424,7 +591,7 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
       <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
       <View style={styles.actions}>
-        <TouchableOpacity style={styles.actionButton} onPress={handleLike} onLongPress={openReactions} activeOpacity={0.6} accessibilityLabel={liked ? "Unlike post" : "Like post"} testID={`like-${post.id}`}>
+        <TouchableOpacity style={styles.actionButton} onPress={handleLike} onLongPress={openReactions} activeOpacity={0.6} accessibilityRole="button" accessibilityLabel={liked ? `Unlike ${postLabel}` : `Like ${postLabel}`} testID={`like-${post.id}`}>
           <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
             {selectedReaction ? (
               <Text style={styles.selectedReactionEmoji}>{CLEAN_REACTION_EMOJIS.find((r) => r.type === selectedReaction)?.emoji ?? "\u2764\uFE0F"}</Text>
@@ -439,7 +606,7 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
           <View style={[styles.reactionPopup, { backgroundColor: colors.card, borderColor: colors.cardBorder }, platformShadow({ color: "#000000", offsetY: 6, radius: 12, opacity: 0.25, elevation: 10 })]}>
             {CLEAN_REACTION_EMOJIS.map((r, idx) => (
               <Animated.View key={r.type} style={{ transform: [{ scale: reactionAnims[idx] }, { translateY: reactionAnims[idx].interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
-                <TouchableOpacity style={styles.reactionEmojiBtn} onPress={() => selectReaction(r.type)} activeOpacity={0.7} testID={`post-reaction-${post.id}-${r.type}`}>
+                <TouchableOpacity style={styles.reactionEmojiBtn} accessibilityRole="button" accessibilityLabel={`React with ${r.type}`} onPress={() => selectReaction(r.type)} activeOpacity={0.7} testID={`post-reaction-${post.id}-${r.type}`}>
                   <Text style={styles.reactionEmojiLarge}>{r.emoji}</Text>
                 </TouchableOpacity>
               </Animated.View>
@@ -447,17 +614,17 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
           </View>
         )}
 
-        <TouchableOpacity style={styles.actionButton} activeOpacity={0.6} accessibilityLabel="Open comments" testID={`comments-${post.id}`} onPress={() => setShowComments(true)}>
+        <TouchableOpacity style={styles.actionButton} activeOpacity={0.6} accessibilityRole="button" accessibilityLabel={`Open comments for ${postLabel}`} testID={`comments-${post.id}`} onPress={() => setShowComments(true)}>
           <MessageCircle size={20} color={colors.mutedForeground} />
           <Text style={[styles.actionText, { color: colors.mutedForeground }]}>{commentCount}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={[styles.actionButton, !shareTarget && styles.disabledAction]} activeOpacity={0.6} accessibilityLabel="Share post" testID={`share-${post.id}`} disabled={!shareTarget} onPress={handleShare}>
+        <TouchableOpacity style={[styles.actionButton, !shareTarget && styles.disabledAction]} activeOpacity={0.6} accessibilityRole="button" accessibilityLabel={`Share ${postLabel}`} accessibilityState={{ disabled: !shareTarget }} aria-disabled={!shareTarget} testID={`share-${post.id}`} disabled={!shareTarget} onPress={handleShare}>
           <Share2 size={20} color={colors.mutedForeground} />
           <Text style={[styles.actionText, { color: colors.mutedForeground }]}>{post.shares}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.actionButton} onPress={handleSave} activeOpacity={0.6} accessibilityLabel={saved ? "Remove saved post" : "Save post"} testID={`save-${post.id}`}>
+        <TouchableOpacity style={styles.actionButton} onPress={handleSave} activeOpacity={0.6} accessibilityRole="button" accessibilityLabel={saved ? `Remove saved ${postLabel}` : `Save ${postLabel}`} testID={`save-${post.id}`}>
           <Bookmark size={20} color={saved ? colors.gold : colors.mutedForeground} fill={saved ? colors.gold : "none"} />
         </TouchableOpacity>
       </View>
@@ -475,7 +642,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     borderWidth: StyleSheet.hairlineWidth,
   },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, paddingTop: 12, paddingBottom: 8 },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, paddingTop: 12, paddingBottom: 8, zIndex: 20 },
   userRow: { flexDirection: "row", alignItems: "center", flex: 1 },
   avatar: { width: 40, height: 40, borderRadius: 20 },
   userInfo: { marginLeft: 10, flex: 1 },
@@ -483,7 +650,8 @@ const styles = StyleSheet.create({
   userName: { fontSize: 14, fontWeight: "700" as const },
   badge: { marginLeft: 4 },
   time: { fontSize: 12, marginTop: 1 },
-  moreButton: { padding: 4 },
+  moreButton: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
+  webMoreButton: { borderWidth: 0, padding: 0, backgroundColor: "transparent", cursor: "pointer" } as const,
   optionsMenu: {
     marginHorizontal: 14,
     marginBottom: 10,
@@ -492,12 +660,15 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   optionItem: {
+    minHeight: 44,
     paddingHorizontal: 12,
     paddingVertical: 10,
+    justifyContent: "center",
   },
   optionText: { fontSize: 13, fontWeight: "800" as const },
   content: { fontSize: 14, lineHeight: 20, paddingHorizontal: 14, marginBottom: 6 },
   hashtagRow: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 14, marginBottom: 8, gap: 6 },
+  hashtagButton: { minWidth: 44, minHeight: 40, justifyContent: "center" },
   hashtag: { fontSize: 13, fontWeight: "500" as const },
   mediaFrame: { width: "100%", height: 210, overflow: "hidden" },
   media: { width: "100%", height: "100%" },
@@ -511,7 +682,7 @@ const styles = StyleSheet.create({
   commentCount: { fontSize: 12 },
   divider: { height: StyleSheet.hairlineWidth, marginHorizontal: 14 },
   actions: { flexDirection: "row", justifyContent: "space-around", paddingVertical: 8, paddingHorizontal: 6 },
-  actionButton: { flexDirection: "row", alignItems: "center", paddingVertical: 6, paddingHorizontal: 10, gap: 6 },
+  actionButton: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingVertical: 8, paddingHorizontal: 10, gap: 6 },
   disabledAction: { opacity: 0.5 },
   actionText: { fontSize: 13, fontWeight: "500" as const },
   selectedReactionEmoji: { fontSize: 18 },

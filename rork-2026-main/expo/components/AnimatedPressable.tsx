@@ -1,6 +1,6 @@
 import React, { useRef, useCallback } from "react";
-import { Animated, TouchableOpacity, StyleSheet, ViewStyle, Platform } from "react-native";
-import * as Haptics from "expo-haptics";
+import { Animated, TouchableOpacity, StyleSheet, ViewStyle, Platform, AccessibilityRole } from "react-native";
+import * as Haptics from "@/lib/ui/haptics";
 
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
@@ -13,6 +13,8 @@ interface AnimatedPressableProps {
   haptic?: boolean;
   disabled?: boolean;
   testID?: string;
+  accessibilityLabel?: string;
+  accessibilityRole?: AccessibilityRole;
 }
 
 export default React.memo(function AnimatedPressable({
@@ -24,6 +26,8 @@ export default React.memo(function AnimatedPressable({
   haptic = true,
   disabled = false,
   testID,
+  accessibilityLabel,
+  accessibilityRole = "button",
 }: AnimatedPressableProps) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
@@ -61,6 +65,10 @@ export default React.memo(function AnimatedPressable({
         activeOpacity={activeOpacity}
         disabled={disabled}
         testID={testID}
+        accessibilityRole={accessibilityRole}
+        accessibilityLabel={accessibilityLabel}
+        accessibilityState={{ disabled }}
+        aria-disabled={disabled}
         style={styles.inner}
       >
         {children}

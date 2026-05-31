@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Animated, Platform } from "react-native";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/lib/ui/haptics";
 import { Image } from "expo-image";
 import { BadgeCheck, VolumeX } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -42,11 +42,11 @@ export default React.memo(function ConversationItem({ conversation, onPress, ind
       accessibilityRole="button"
       accessibilityLabel={`Open chat with ${conversation.userName}`}
     >
-      <View style={[styles.avatarContainer, styles.clickThrough]}>
+      <View style={styles.avatarContainer}>
         <Image source={{ uri: conversation.userAvatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
         {conversation.online && <View style={[styles.onlineDot, { backgroundColor: colors.onlineGreen, borderColor: colors.background }]} />}
       </View>
-      <View style={[styles.content, styles.clickThrough]}>
+      <View style={styles.content}>
         <View style={styles.topRow}>
           <View style={styles.nameRow}>
             <Text style={[styles.name, { color: colors.foreground }, conversation.unreadCount > 0 && styles.nameUnread]} numberOfLines={1}>{conversation.userName}</Text>
@@ -74,7 +74,6 @@ export default React.memo(function ConversationItem({ conversation, onPress, ind
 const styles = StyleSheet.create({
   container: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 10 },
   avatarContainer: { position: "relative" },
-  clickThrough: { pointerEvents: "none" },
   avatar: { width: 50, height: 50, borderRadius: 25 },
   onlineDot: { position: "absolute", bottom: 1, right: 1, width: 14, height: 14, borderRadius: 7, borderWidth: 2.5 },
   content: { flex: 1, marginLeft: 12 },

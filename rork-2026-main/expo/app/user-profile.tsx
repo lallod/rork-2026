@@ -8,9 +8,9 @@ import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/lib/ui/haptics";
 import {
-  MapPin, BadgeCheck, Crown, Heart, ChevronLeft, Grid3x3, MoreHorizontal,
+  MapPin, BadgeCheck, Crown, Heart, Bookmark, ChevronLeft, Grid3x3, MoreHorizontal,
   Sparkles, Briefcase, GraduationCap, Ruler, Cigarette, Wine, Baby, BookHeart,
   Globe, Music, ChefHat, Flame, Church, Users, MessageCircle, Shield, Star,
   Languages, Mountain, Calendar, Flag, HeartHandshake, CircleDot, Brain,
@@ -25,7 +25,9 @@ import { mockPosts } from "@/mocks/posts";
 import { PROFILE_ENTRY_SOURCE_LABELS, getProfileEntrySource, type ProfileEntrySource } from "@/constants/profile-source";
 import AppBottomNav from "@/components/AppBottomNav";
 import { fetchLiveMembership } from "@/lib/api/membership";
+import { getApiBaseUrl } from "@/lib/api/client";
 import { connectLiveProfile, fetchLiveProfile, fetchLiveSocialProfiles, followLiveProfile } from "@/lib/api/profiles";
+import { fetchLiveFeedPosts, fetchLiveSavedItems, toggleLiveSavedItem, type LiveSavedItem } from "@/lib/api/social";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
@@ -38,6 +40,9 @@ import { fetchLocalMembership } from "@/lib/membership/localMembership";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
 import { fetchLocalFollowIds, saveLocalFollowState } from "@/lib/social/localFollows";
 import { fetchLocalDatingActions, saveLocalDatingAction, type LocalDatingAction } from "@/lib/social/localDatingActions";
+import { fetchLocalSavedItems, toggleLocalSavedItem } from "@/lib/social/localSaved";
+import { fetchLocalFeedPosts } from "@/lib/feed/localFeed";
+import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 
 const GRID_GAP = 2;
 const GRID_COLS = 3;
@@ -107,6 +112,10 @@ function isNotFoundError(error: unknown) {
   return error instanceof Error && /not found|removed/i.test(error.message);
 }
 
+function hasText(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
 function isSameLocalDay(value: string, now = new Date()) {
   const date = new Date(value);
   return Number.isFinite(date.getTime()) && date.toDateString() === now.toDateString();
@@ -139,7 +148,7 @@ function DatingActionButton({
 
   return (
     <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-      <TouchableOpacity testID={testID} accessibilityLabel={accessibilityLabel} style={[large ? datingStyles.actionLarge : datingStyles.actionSmall, style]} onPress={handlePress} activeOpacity={0.7}>
+      <TouchableOpacity testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel} style={[large ? datingStyles.actionLarge : datingStyles.actionSmall, style]} onPress={handlePress} activeOpacity={0.7}>
         {children}
       </TouchableOpacity>
     </Animated.View>
@@ -147,8 +156,8 @@ function DatingActionButton({
 }
 
 export default function UserProfileScreen() {
-  const params = useLocalSearchParams<{ userId?: string | string[]; source?: string | string[] }>();
-  const requestedUserId = firstParam(params.userId);
+  const params = useLocalSearchParams<{ userId?: string | string[]; id?: string | string[]; source?: string | string[] }>();
+  const requestedUserId = firstParam(params.userId) ?? firstParam(params.id);
   const userId = requestedUserId ?? "";
   const source = firstParam(params.source);
   const entrySource = getProfileEntrySource(source);
@@ -180,19 +189,22 @@ export default function UserProfileScreen() {
   const photoSize = (mobileStageWidth - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS;
   const profileLookupIds = getProfileLookupIds(requestedUserId);
   const isLiveMode = dataSourceMode === "live";
+  const hasApiBaseUrl = Boolean(getApiBaseUrl());
   const liveProfileId = requestedUserId ? (requestedUserId === "me" ? liveCurrentUserId : toLiveUserId(requestedUserId)) : "";
   const preferencesQueryKey = queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode);
   const localDatingActionsQueryKey = queryKeys.profiles.localDatingActions(liveCurrentUserId);
+  const localProfile = profileLookupIds.map((id) => getUserById(id)).find(Boolean)
+    ?? allProfiles.find((p) => profileLookupIds.includes(p.id));
+  const shouldFetchLiveProfile = hasApiBaseUrl && Boolean(liveProfileId) && (isLiveMode || !localProfile);
   const liveProfileQuery = useQuery({
     queryKey: queryKeys.profiles.detail(liveProfileId),
     queryFn: () => fetchLiveProfile(liveProfileId),
-    enabled: isLiveMode && Boolean(liveProfileId),
+    enabled: shouldFetchLiveProfile,
     staleTime: 30_000,
     retry: false,
   });
-  const localProfile = profileLookupIds.map((id) => getUserById(id)).find(Boolean)
-    ?? allProfiles.find((p) => profileLookupIds.includes(p.id));
-  const profile = isLiveMode ? (liveProfileQuery.data ?? (!liveProfileQuery.isError ? localProfile : undefined)) : localProfile;
+  const profile = liveProfileQuery.data
+    ?? (isLiveMode ? (!liveProfileQuery.isError ? localProfile : undefined) : localProfile);
   const socialProfileId = profile ? toLiveUserId(profile.id) : liveProfileId;
   const followerProfilesQuery = useQuery({
     queryKey: queryKeys.profiles.social(socialProfileId, "followers"),
@@ -234,6 +246,27 @@ export default function UserProfileScreen() {
     enabled: Boolean(profile),
     staleTime: 10_000,
   });
+  const savedItemsQueryKey = dataSourceMode === "live" ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId);
+  const savedItemsQuery = useQuery({
+    queryKey: savedItemsQueryKey,
+    queryFn: () => dataSourceMode === "live" ? fetchLiveSavedItems(liveCurrentUserId) : fetchLocalSavedItems(liveCurrentUserId),
+    enabled: Boolean(profile && liveCurrentUserId),
+    staleTime: 30_000,
+    refetchOnMount: "always",
+  });
+  const liveProfilePostsQuery = useQuery({
+    queryKey: queryKeys.feed.liveFiltered(JSON.stringify({ userId: liveCurrentUserId, authorId: socialProfileId, limit: 100 })),
+    queryFn: () => fetchLiveFeedPosts({ userId: liveCurrentUserId, authorId: socialProfileId, limit: 100 }),
+    enabled: isLiveMode && Boolean(profile && socialProfileId),
+    staleTime: 30_000,
+  });
+  const localDraftPostsQuery = useQuery({
+    queryKey: queryKeys.feed.localDrafts,
+    queryFn: fetchLocalFeedPosts,
+    enabled: !isLiveMode && Boolean(profile),
+    initialData: [],
+    refetchOnMount: "always",
+  });
   const hasPremiumAccess = Boolean(
     currentUser.premium
     || (membershipQuery.data?.plan !== "free" && (membershipQuery.data?.status === "active" || membershipQuery.data?.status === "restored"))
@@ -246,6 +279,10 @@ export default function UserProfileScreen() {
     };
   }, [localDatingActionsQuery.data]);
   const activeProfileId = profile?.id ?? requestedUserId ?? "";
+  const isProfileSaved = Boolean(profile && (savedItemsQuery.data ?? []).some((item: LiveSavedItem) => (
+    (item.entityType === "person" || item.entityType === "profile" || item.route === "/user-profile")
+    && isSameLiveUserId(item.entityId, profile.id)
+  )));
 
   useEffect(() => {
     setActiveTab("about");
@@ -317,7 +354,7 @@ export default function UserProfileScreen() {
         void queryClient.invalidateQueries({ queryKey: queryKeys.profiles.social(toLiveUserId(profile.id), "followers") });
       } catch {
         setIsFollowing(!nextFollowing);
-        setActionNotice("Could not sync follow to live backend");
+        setActionNotice("Could not save follow. Try again.");
       }
       return;
     }
@@ -327,7 +364,7 @@ export default function UserProfileScreen() {
       queryClient.setQueryData(queryKeys.profiles.localFollows(liveCurrentUserId), nextFollowIds);
     } catch {
       setIsFollowing(!nextFollowing);
-      setActionNotice("Could not save follow locally");
+      setActionNotice("Could not save follow");
     }
   }, [dataSourceMode, followScale, isBlocked, isFollowing, liveCurrentUserId, profile, queryClient]);
 
@@ -355,8 +392,75 @@ export default function UserProfileScreen() {
     }
 
     setShowProfileOptions(false);
-    openChat({ userId: profileShareTarget.id, userName: profileShareTarget.name, draftMessage: `Check out ${profile.name}'s profile.` });
+    openChat({
+      userId: profileShareTarget.id,
+      userName: profileShareTarget.name,
+      sharedProfileId: profile.id,
+      sharedProfileName: profile.name,
+      sharedProfileImage: profile.avatar,
+      draftMessage: `Check out ${profile.name}'s profile.`,
+    });
   }, [isBlocked, profile, profileShareTarget]);
+
+  const handleSaveProfile = useCallback(async () => {
+    if (!profile || isSameLiveUserId(profile.id, currentUser.id) || isSameLiveUserId(profile.id, liveCurrentUserId)) {
+      return;
+    }
+
+    setShowProfileOptions(false);
+    const nextSaved = !isProfileSaved;
+    const previousItems = queryClient.getQueryData<LiveSavedItem[]>(savedItemsQueryKey) ?? [];
+    const profileSavedItem: LiveSavedItem = {
+      id: `saved-profile-${profile.id}`,
+      entityType: "person",
+      entityId: profile.id,
+      entityTitle: profile.name,
+      entityMeta: [profile.location, "Person"].filter(Boolean).join(" · "),
+      route: "/user-profile",
+      createdAt: new Date().toISOString(),
+    };
+    const nextItems = nextSaved
+      ? [profileSavedItem, ...previousItems.filter((item) => !(
+        (item.entityType === "person" || item.entityType === "profile" || item.route === "/user-profile")
+        && isSameLiveUserId(item.entityId, profile.id)
+      ))]
+      : previousItems.filter((item) => !(
+        (item.entityType === "person" || item.entityType === "profile" || item.route === "/user-profile")
+        && isSameLiveUserId(item.entityId, profile.id)
+      ));
+
+    queryClient.setQueryData<LiveSavedItem[]>(savedItemsQueryKey, nextItems);
+    setActionNotice(nextSaved ? "Profile saved" : "Profile removed from saved");
+
+    if (dataSourceMode === "live") {
+      try {
+        const syncedSaved = await toggleLiveSavedItem("profile", profile.id, liveCurrentUserId);
+        if (syncedSaved !== nextSaved) {
+          void queryClient.invalidateQueries({ queryKey: savedItemsQueryKey });
+        }
+      } catch {
+        queryClient.setQueryData<LiveSavedItem[]>(savedItemsQueryKey, previousItems);
+        setActionNotice("Could not update saved profile");
+      }
+      return;
+    }
+
+    try {
+      const result = await toggleLocalSavedItem({
+        entityType: "profile",
+        entityId: profile.id,
+        userId: liveCurrentUserId,
+        entityTitle: profile.name,
+        entityMeta: [profile.location, "Person"].filter(Boolean).join(" · "),
+        route: "/user-profile",
+      });
+      queryClient.setQueryData<LiveSavedItem[]>(savedItemsQueryKey, result.items);
+      setActionNotice(result.saved ? "Profile saved" : "Profile removed from saved");
+    } catch {
+      queryClient.setQueryData<LiveSavedItem[]>(savedItemsQueryKey, previousItems);
+      setActionNotice("Could not update saved profile");
+    }
+  }, [currentUser.id, dataSourceMode, isProfileSaved, liveCurrentUserId, profile, queryClient, savedItemsQueryKey]);
 
   const syncProfileListPreference = useCallback((key: "hiddenProfileIds" | "blockedProfileIds", nextEnabled: boolean) => {
     if (!profile) return;
@@ -389,9 +493,9 @@ export default function UserProfileScreen() {
       void updateLocalUserPreferences({ [key]: next }, liveCurrentUserId)
         .then((preferences) => {
           queryClient.setQueryData(preferencesQueryKey, preferences);
-          setActionNotice(nextEnabled ? "Profile action saved locally" : "Profile action removed locally");
+          setActionNotice(nextEnabled ? "Profile action saved" : "Profile action removed");
         })
-        .catch(() => restorePreviousPreference("Could not save profile action locally"));
+        .catch(() => restorePreviousPreference("Could not save profile action"));
       return;
     }
 
@@ -400,7 +504,7 @@ export default function UserProfileScreen() {
         queryClient.setQueryData(preferencesQueryKey, preferences);
         setActionNotice(nextEnabled ? "Profile action synced" : "Profile action removed");
       })
-      .catch(() => restorePreviousPreference("Could not sync profile action to live backend"));
+      .catch(() => restorePreviousPreference("Could not save profile action"));
   }, [isLiveMode, liveCurrentUserId, preferencesQuery.data, preferencesQueryKey, profile, queryClient]);
 
   const handleDatingAction = useCallback(async (action: "pass" | "superlike" | "like") => {
@@ -433,7 +537,7 @@ export default function UserProfileScreen() {
       try {
         await connectLiveProfile(profile.id, liveCurrentUserId);
       } catch {
-        setActionNotice("Could not sync match action to live backend");
+        setActionNotice("Could not save match action");
         return;
       }
     }
@@ -443,7 +547,7 @@ export default function UserProfileScreen() {
         const nextActions = await saveLocalDatingAction(liveCurrentUserId, profile.id, action);
         queryClient.setQueryData<LocalDatingAction[]>(localDatingActionsQueryKey, nextActions);
       } catch {
-        setActionNotice("Could not save dating action locally");
+        setActionNotice("Could not save dating action");
         return;
       }
     }
@@ -502,12 +606,31 @@ export default function UserProfileScreen() {
             {liveProfileQuery.isLoading ? "Loading profile..." : profileNotFound ? "Profile not found" : "Could not load profile"}
           </Text>
           <Text style={[styles.errorSubtitle, { color: colors.mutedForeground }]}>
-            {profileNotFound ? "This profile may have been removed or is not available." : liveProfileQuery.isError ? "Check that the API is running, then go back and try again." : "This profile may have been removed or is not available."}
+            {profileNotFound ? "This profile may have been removed or is not available." : liveProfileQuery.isError ? "Connection unavailable. Go back and try again." : "This profile may have been removed or is not available."}
           </Text>
-          <TouchableOpacity accessibilityLabel="Go back" style={[styles.backBtn, { backgroundColor: colors.primary }]} onPress={() => goBackOrReplace(profileBackFallback)}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" style={[styles.backBtn, { backgroundColor: colors.primary }]} onPress={() => goBackOrReplace(profileBackFallback)}>
             <Text style={[styles.backBtnText, { color: colors.primaryButtonText }]}>Go Back</Text>
           </TouchableOpacity>
         </View>
+      </View>
+    );
+  }
+
+  const isAdminUnavailable = !isOwnProfile && (profile.accountStatus === "suspended" || profile.profileVisibility === "none");
+  if (isAdminUnavailable) {
+    return (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <View style={styles.errorState}>
+          <Text style={[styles.errorTitle, { color: colors.foreground }]}>Profile not available</Text>
+          <Text style={[styles.errorSubtitle, { color: colors.mutedForeground }]}>
+            This profile may have been hidden, suspended, or removed.
+          </Text>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" style={[styles.backBtn, { backgroundColor: colors.primary }]} onPress={() => goBackOrReplace(profileBackFallback)}>
+            <Text style={[styles.backBtnText, { color: colors.primaryButtonText }]}>Go Back</Text>
+          </TouchableOpacity>
+        </View>
+        <AppBottomNav active={isFromSwipe ? "dating" : "feed"} />
       </View>
     );
   }
@@ -517,10 +640,19 @@ export default function UserProfileScreen() {
   const profileModeLabel = isFromSwipe ? "Dating profile" : "Community profile";
   const entryLabel = PROFILE_ENTRY_SOURCE_LABELS[entrySource];
 
-  const userPhotos = [...profile.photos, ...(mockPosts.filter((p) => p.userId === profile.id && p.media).map((p) => p.media as string))];
-  const localSocialProfiles = mockProfiles.filter((item) => !isSameLiveUserId(item.id, profile.id));
-  const followerCount = isLiveMode ? followerProfilesQuery.data?.length ?? 0 : localSocialProfiles.length;
-  const followingCount = isLiveMode ? followingProfilesQuery.data?.length ?? 0 : Math.min(3, localSocialProfiles.length);
+  const liveProfilePosts = (liveProfilePostsQuery.data ?? []).filter((post) => isSameLiveUserId(post.authorId, socialProfileId));
+  const localProfilePosts = [...(localDraftPostsQuery.data ?? []), ...mockPosts].filter((post) => isSameLiveUserId(post.userId, profile.id));
+  const profileFeedPosts = isLiveMode ? liveProfilePosts : localProfilePosts;
+  const profilePostMedia = isLiveMode
+    ? liveProfilePosts.map((post) => post.mediaUrl).filter(hasText)
+    : localProfilePosts.map((post) => post.media).filter(hasText);
+  const userPhotos = [...profile.photos, ...profilePostMedia];
+  const profilePostCount = profileFeedPosts.length;
+  const localSocialProfiles = mockProfiles.filter((item) => !isSameLiveUserId(item.id, profile.id) && isPublicProfile(item));
+  const liveFollowerProfiles = (followerProfilesQuery.data ?? []).filter(isPublicProfile);
+  const liveFollowingProfiles = (followingProfilesQuery.data ?? []).filter(isPublicProfile);
+  const followerCount = isLiveMode ? liveFollowerProfiles.length : localSocialProfiles.length;
+  const followingCount = isLiveMode ? liveFollowingProfiles.length : Math.min(3, localSocialProfiles.length);
 
   const headerOpacity = scrollY.interpolate({ inputRange: [0, 200], outputRange: [0, 1], extrapolate: "clamp" });
 
@@ -546,30 +678,45 @@ export default function UserProfileScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
 
-      <Animated.View style={[styles.stickyHeader, { paddingTop: insets.top + 4, opacity: headerOpacity, backgroundColor: colors.glass, pointerEvents: showStickyHeader ? "auto" : "none" }]}>
-        <TouchableOpacity accessibilityLabel="Go back" style={styles.headerBackBtn} onPress={() => goBackOrReplace(profileBackFallback)} activeOpacity={0.7}>
+      <Animated.View style={[styles.stickyHeader, { paddingTop: insets.top + 4, opacity: headerOpacity, backgroundColor: colors.glass, display: showStickyHeader ? "flex" : "none" }]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" style={styles.headerBackBtn} onPress={() => goBackOrReplace(profileBackFallback)} activeOpacity={0.7}>
           <ChevronLeft size={24} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={[styles.stickyHeaderName, { color: colors.foreground }]} numberOfLines={1}>{profile.name}</Text>
-        <TouchableOpacity testID={showStickyHeader ? "user-profile-options-button" : undefined} style={styles.headerMoreBtn} activeOpacity={0.7} accessibilityLabel={showStickyHeader ? "Profile options" : undefined} onPress={() => setShowProfileOptions((value) => !value)}>
+        <TouchableOpacity testID={showStickyHeader ? "user-profile-options-button" : undefined} accessibilityRole="button" accessibilityLabel={showStickyHeader ? "Profile options" : undefined} accessibilityState={{ expanded: showProfileOptions }} aria-expanded={showProfileOptions} style={styles.headerMoreBtn} activeOpacity={0.7} onPress={() => setShowProfileOptions((value) => !value)}>
           <MoreHorizontal size={22} color={colors.foreground} />
         </TouchableOpacity>
       </Animated.View>
 
       {showProfileOptions && (
         <View testID="user-profile-options-menu" style={[styles.profileOptionsMenu, { top: insets.top + 52, backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-          <TouchableOpacity testID="user-profile-share" style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleShareProfile}>
+          <TouchableOpacity testID="user-profile-share" accessibilityRole="button" accessibilityLabel="Share profile in chat" style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleShareProfile}>
             <Text style={[styles.profileOptionText, { color: colors.foreground }]}>Share in chat</Text>
           </TouchableOpacity>
-          <TouchableOpacity testID="user-profile-hide" style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleHideProfile}>
-            <Text style={[styles.profileOptionText, { color: colors.foreground }]}>{isHiddenFromProfile ? "Show profile again" : "Hide this profile"}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity testID="user-profile-block" style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleBlockProfile}>
-            <Text style={[styles.profileOptionText, { color: colors.destructive }]}>{isBlocked ? "Unblock user" : "Block user"}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity testID="user-profile-report" style={styles.profileOptionItem} activeOpacity={0.75} onPress={() => router.push({ pathname: "/report", params: { targetType: "profile", targetId: profile.id } })}>
-            <Text style={[styles.profileOptionText, { color: colors.destructive }]}>Report profile</Text>
-          </TouchableOpacity>
+          {isOwnProfile ? (
+            <TouchableOpacity testID="user-profile-edit-menu" accessibilityRole="button" accessibilityLabel="Edit your profile" style={styles.profileOptionItem} activeOpacity={0.75} onPress={() => {
+              setShowProfileOptions(false);
+              router.push("/edit-profile");
+            }}>
+              <Text style={[styles.profileOptionText, { color: colors.foreground }]}>Edit profile</Text>
+            </TouchableOpacity>
+          ) : (
+            <>
+              <TouchableOpacity testID="user-profile-save" accessibilityRole="button" accessibilityLabel={isProfileSaved ? "Remove profile from saved" : "Save profile"} style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleSaveProfile}>
+                <Bookmark size={15} color={colors.foreground} fill={isProfileSaved ? colors.foreground : "transparent"} />
+                <Text style={[styles.profileOptionText, { color: colors.foreground }]}>{isProfileSaved ? "Remove saved" : "Save profile"}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity testID="user-profile-hide" accessibilityRole="button" accessibilityLabel={isHiddenFromProfile ? "Show profile again" : "Hide this profile"} style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleHideProfile}>
+                <Text style={[styles.profileOptionText, { color: colors.foreground }]}>{isHiddenFromProfile ? "Show profile again" : "Hide this profile"}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity testID="user-profile-block" accessibilityRole="button" accessibilityLabel={isBlocked ? "Unblock user" : "Block user"} style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleBlockProfile}>
+                <Text style={[styles.profileOptionText, { color: colors.destructive }]}>{isBlocked ? "Unblock user" : "Block user"}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity testID="user-profile-report" accessibilityRole="button" accessibilityLabel="Report profile" style={styles.profileOptionItem} activeOpacity={0.75} onPress={() => router.push({ pathname: "/report", params: { targetType: "profile", targetId: profile.id } })}>
+                <Text style={[styles.profileOptionText, { color: colors.destructive }]}>Report profile</Text>
+              </TouchableOpacity>
+            </>
+          )}
         </View>
       )}
 
@@ -582,6 +729,7 @@ export default function UserProfileScreen() {
       )}
 
       <Animated.ScrollView
+        style={[styles.profileScroller, canUseSwipeActions && !isOwnProfile && styles.profileScrollerWithActionBar]}
         showsVerticalScrollIndicator={false}
         bounces={false}
         onScroll={handleScroll}
@@ -599,17 +747,23 @@ export default function UserProfileScreen() {
               {profile.photos.map((_, idx) => (
                 <TouchableOpacity
                   key={idx}
-                  style={[styles.heroDot, idx === activePhotoIdx && styles.heroDotActive]}
+                  testID={`user-profile-photo-dot-${idx}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Show profile photo ${idx + 1}`}
+                  accessibilityState={{ selected: idx === activePhotoIdx }}
+                  style={styles.heroDotButton}
                   onPress={() => setActivePhotoIdx(idx)}
                   activeOpacity={0.7}
-                />
+                >
+                  <View style={[styles.heroDot, idx === activePhotoIdx && styles.heroDotActive]} />
+                </TouchableOpacity>
               ))}
             </View>
           )}
           {profile.photos.length > 1 && (
             <View style={styles.heroTapZones}>
-              <TouchableOpacity style={styles.heroTapLeft} activeOpacity={1} onPress={() => setActivePhotoIdx((p) => Math.max(0, p - 1))} />
-              <TouchableOpacity style={styles.heroTapRight} activeOpacity={1} onPress={() => setActivePhotoIdx((p) => Math.min(profile.photos.length - 1, p + 1))} />
+              <TouchableOpacity testID="user-profile-photo-previous" accessibilityRole="button" accessibilityLabel="Show previous profile photo" style={styles.heroTapLeft} activeOpacity={1} onPress={() => setActivePhotoIdx((p) => Math.max(0, p - 1))} />
+              <TouchableOpacity testID="user-profile-photo-next" accessibilityRole="button" accessibilityLabel="Show next profile photo" style={styles.heroTapRight} activeOpacity={1} onPress={() => setActivePhotoIdx((p) => Math.min(profile.photos.length - 1, p + 1))} />
             </View>
           )}
           <LinearGradient
@@ -621,6 +775,8 @@ export default function UserProfileScreen() {
             style={styles.heroGradient}
           />
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
             style={[styles.floatingBack, { top: insets.top + 8 }]}
             onPress={() => goBackOrReplace(profileBackFallback)}
             activeOpacity={0.7}
@@ -629,7 +785,10 @@ export default function UserProfileScreen() {
           </TouchableOpacity>
           <TouchableOpacity
             testID={!showStickyHeader ? "user-profile-hero-options-button" : undefined}
+            accessibilityRole="button"
             accessibilityLabel={!showStickyHeader ? "Profile options" : undefined}
+            accessibilityState={{ expanded: showProfileOptions }}
+            aria-expanded={showProfileOptions}
             style={[styles.floatingMore, { top: insets.top + 8 }]}
             onPress={() => setShowProfileOptions((value) => !value)}
             activeOpacity={0.7}
@@ -655,12 +814,12 @@ export default function UserProfileScreen() {
             <View style={styles.heroDetailRow}>
               <MapPin size={14} color={colors.accent} />
               <Text style={[styles.heroDetailText, { color: colors.textSecondary }]}>{profile.location}</Text>
-              {profile.hometown && (
+              {hasText(profile.hometown) ? (
                 <>
                   <View style={[styles.detailDot, { backgroundColor: colors.mutedForeground }]} />
                   <Text style={[styles.heroDetailText, { color: colors.textSecondary }]}>From {profile.hometown}</Text>
                 </>
-              )}
+              ) : null}
             </View>
             <View style={styles.heroDetailRow}>
               <Briefcase size={14} color={colors.accent} />
@@ -676,20 +835,18 @@ export default function UserProfileScreen() {
           <View style={styles.statsAndActions}>
             <View style={styles.statsRow}>
               {[
-                { num: userPhotos.length, label: "posts", mode: null },
+                { num: profilePostCount, label: "posts", mode: "posts" as const },
                 { num: followerCount, label: "followers", mode: "followers" as const },
                 { num: followingCount, label: "following", mode: "following" as const },
               ].map((s) => (
                 <TouchableOpacity
                   key={s.label}
+                  testID={`user-profile-stat-${s.label}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${s.num} ${s.label}`}
                   style={styles.statItem}
-                  activeOpacity={s.mode ? 0.72 : 1}
+                  activeOpacity={0.72}
                   onPress={() => {
-                    if (!s.mode) {
-                      setActiveTab("photos");
-                      return;
-                    }
-
                     router.push({ pathname: "/social-list", params: { mode: s.mode, userId: profile.id } });
                   }}
                 >
@@ -712,9 +869,12 @@ export default function UserProfileScreen() {
                   <Animated.View style={[styles.followBtnWrap, { transform: [{ scale: followScale }] }]}>
                     <TouchableOpacity
                       testID="user-profile-follow"
+                      accessibilityRole="button"
+                      accessibilityLabel={isBlocked ? "User blocked" : isFollowing ? "Unfollow profile" : "Follow profile"}
                       style={[styles.followBtn, { backgroundColor: colors.primary }, isFollowing && { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder }, isBlocked && styles.disabledProfileAction]}
                       onPress={handleFollow}
                       accessibilityState={{ disabled: isBlocked }}
+                      aria-disabled={isBlocked}
                       disabled={isBlocked}
                       activeOpacity={0.7}
                     >
@@ -725,8 +885,11 @@ export default function UserProfileScreen() {
                   </Animated.View>
                   <TouchableOpacity
                     testID="user-profile-message"
+                    accessibilityRole="button"
+                    accessibilityLabel="Message profile"
                     style={[styles.messageBtn, { backgroundColor: colors.card, borderColor: colors.cardBorder }, isBlocked && styles.disabledProfileAction]}
                     accessibilityState={{ disabled: isBlocked }}
+                    aria-disabled={isBlocked}
                     disabled={isBlocked}
                     activeOpacity={0.7}
                     onPress={handleMessageProfile}
@@ -744,6 +907,9 @@ export default function UserProfileScreen() {
               )}
               {isOwnProfile && (
                 <TouchableOpacity
+                  testID="user-profile-edit-own"
+                  accessibilityRole="button"
+                  accessibilityLabel="Edit profile"
                   style={[styles.editOwnBtn, { backgroundColor: colors.primary }]}
                   onPress={() => router.push("/edit-profile")}
                   activeOpacity={0.7}
@@ -792,6 +958,9 @@ export default function UserProfileScreen() {
               </Text>
               {isPremiumLocked && (
                 <TouchableOpacity
+                  testID="user-profile-upgrade"
+                  accessibilityRole="button"
+                  accessibilityLabel="Upgrade to premium"
                   style={[styles.upgradeCta, { backgroundColor: colors.primary }]}
                   onPress={() => router.push("/premium")}
                   activeOpacity={0.7}
@@ -807,6 +976,11 @@ export default function UserProfileScreen() {
                 {tabs.map((tab) => (
                   <TouchableOpacity
                     key={tab.key}
+                    testID={`user-profile-tab-${tab.key}`}
+                    accessibilityRole="tab"
+                    accessibilityLabel={`${tab.label} tab`}
+                    accessibilityState={{ selected: activeTab === tab.key }}
+                    aria-selected={activeTab === tab.key}
                     style={[styles.tabItem, activeTab === tab.key && { borderBottomColor: colors.primary }]}
                     onPress={() => { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setActiveTab(tab.key); }}
                     activeOpacity={0.7}
@@ -820,7 +994,7 @@ export default function UserProfileScreen() {
               {activeTab === "about" && renderAboutTab(profile, colors)}
               {activeTab === "culture" && renderCultureTab(profile, colors)}
               {activeTab === "dating" && renderDatingTab(profile, colors)}
-              {activeTab === "photos" && renderPhotosTab(userPhotos, colors, photoSize)}
+              {activeTab === "photos" && renderPhotosTab(profile, userPhotos, colors, photoSize)}
             </>
           )}
 
@@ -835,7 +1009,7 @@ export default function UserProfileScreen() {
               <DatingActionButton
                 onPress={() => handleDatingAction("pass")}
                 style={[datingStyles.passBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 })]}
-                testID="user-profile-swipe-pass"
+                testID="user-profile-swipe-pass-web"
                 accessibilityLabel="Pass profile"
               >
                 <X size={24} color={colors.nope} />
@@ -843,7 +1017,7 @@ export default function UserProfileScreen() {
               <DatingActionButton
                 onPress={() => handleDatingAction("superlike")}
                 style={[datingStyles.superlikeBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 }), isBlocked && styles.disabledProfileAction]}
-                testID="user-profile-swipe-superlike"
+                testID="user-profile-swipe-superlike-web"
                 accessibilityLabel="Super Like profile"
               >
                 <Star size={22} color={colors.gold} />
@@ -851,7 +1025,7 @@ export default function UserProfileScreen() {
               <DatingActionButton
                 onPress={() => handleDatingAction("like")}
                 style={[datingStyles.likeBtn, { backgroundColor: colors.primary }, platformShadow({ color: colors.primary, offsetY: 3, radius: 12, opacity: 0.15, elevation: 4 }), isBlocked && styles.disabledProfileAction]}
-                testID="user-profile-swipe-like"
+                testID="user-profile-swipe-like-web"
                 accessibilityLabel="Like profile"
                 large
               >
@@ -860,7 +1034,7 @@ export default function UserProfileScreen() {
               <DatingActionButton
                 onPress={handleMessageProfile}
                 style={[datingStyles.msgBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 }), isBlocked && styles.disabledProfileAction]}
-                testID="user-profile-swipe-message"
+                testID="user-profile-swipe-message-web"
                 accessibilityLabel="Message profile"
               >
                 <Send size={20} color={colors.accent} />
@@ -871,7 +1045,7 @@ export default function UserProfileScreen() {
               <DatingActionButton
                 onPress={() => handleDatingAction("pass")}
                 style={[datingStyles.passBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 })]}
-                testID="user-profile-swipe-pass"
+                testID="user-profile-swipe-pass-native"
                 accessibilityLabel="Pass profile"
               >
                 <X size={24} color={colors.nope} />
@@ -879,7 +1053,7 @@ export default function UserProfileScreen() {
               <DatingActionButton
                 onPress={() => handleDatingAction("superlike")}
                 style={[datingStyles.superlikeBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 }), isBlocked && styles.disabledProfileAction]}
-                testID="user-profile-swipe-superlike"
+                testID="user-profile-swipe-superlike-native"
                 accessibilityLabel="Super Like profile"
               >
                 <Star size={22} color={colors.gold} />
@@ -887,7 +1061,7 @@ export default function UserProfileScreen() {
               <DatingActionButton
                 onPress={() => handleDatingAction("like")}
                 style={[datingStyles.likeBtn, { backgroundColor: colors.primary }, platformShadow({ color: colors.primary, offsetY: 3, radius: 12, opacity: 0.15, elevation: 4 }), isBlocked && styles.disabledProfileAction]}
-                testID="user-profile-swipe-like"
+                testID="user-profile-swipe-like-native"
                 accessibilityLabel="Like profile"
                 large
               >
@@ -896,7 +1070,7 @@ export default function UserProfileScreen() {
               <DatingActionButton
                 onPress={handleMessageProfile}
                 style={[datingStyles.msgBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 }), isBlocked && styles.disabledProfileAction]}
-                testID="user-profile-swipe-message"
+                testID="user-profile-swipe-message-native"
                 accessibilityLabel="Message profile"
               >
                 <Send size={20} color={colors.accent} />
@@ -954,20 +1128,20 @@ function ChipRow({ items, colors, accentColor }: { items: string[]; colors: Them
 function renderAboutTab(profile: UserProfile, colors: ThemeColors) {
   return (
     <View style={sectionStyles.tabContent}>
-      {profile.aboutMe && (
+      {hasText(profile.aboutMe) ? (
         <SectionCard title="About Me" icon={BookHeart} colors={colors}>
           <Text style={[sectionStyles.aboutText, { color: colors.textSecondary }]}>{profile.aboutMe}</Text>
         </SectionCard>
-      )}
+      ) : null}
 
       <SectionCard title="Basic Info" icon={Users} colors={colors}>
         <InfoRow label="Location" value={profile.location} icon={MapPin} colors={colors} />
-        {profile.hometown && <InfoRow label="Hometown" value={profile.hometown} icon={Mountain} colors={colors} />}
+        {hasText(profile.hometown) ? <InfoRow label="Hometown" value={profile.hometown} icon={Mountain} colors={colors} /> : null}
         <InfoRow label="Region" value={profile.region} icon={Flag} colors={colors} />
         <InfoRow label="Occupation" value={profile.occupation} icon={Briefcase} colors={colors} />
         <InfoRow label="Education" value={profile.education} icon={GraduationCap} colors={colors} />
-        {profile.zodiacSign && <InfoRow label="Zodiac" value={profile.zodiacSign} icon={Star} colors={colors} />}
-        {profile.personalityType && <InfoRow label="Personality" value={profile.personalityType} icon={Brain} colors={colors} />}
+        {hasText(profile.zodiacSign) ? <InfoRow label="Zodiac" value={profile.zodiacSign} icon={Star} colors={colors} /> : null}
+        {hasText(profile.personalityType) ? <InfoRow label="Personality" value={profile.personalityType} icon={Brain} colors={colors} /> : null}
       </SectionCard>
 
       <SectionCard title="Interests" icon={Sparkles} colors={colors}>
@@ -988,10 +1162,10 @@ function renderCultureTab(profile: UserProfile, colors: ThemeColors) {
       <SectionCard title="Language & Identity" icon={Languages} colors={colors}>
         <InfoRow label="Kurdish Dialect" value={culture.dialect} icon={Globe} colors={colors} />
         <InfoRow label="Kurdish Level" value={TONGUE_LABELS[culture.motherTongueLevel]} icon={Languages} colors={colors} />
-        {culture.tribe && <InfoRow label="Tribe" value={culture.tribe} icon={Users} colors={colors} />}
-        {culture.diasporaGeneration && (
+        {hasText(culture.tribe) ? <InfoRow label="Tribe" value={culture.tribe} icon={Users} colors={colors} /> : null}
+        {hasText(culture.diasporaGeneration) ? (
           <InfoRow label="Generation" value={GENERATION_LABELS[culture.diasporaGeneration]} icon={Flag} colors={colors} />
-        )}
+        ) : null}
         {culture.otherLanguages.length > 0 && (
           <View style={sectionStyles.infoRow}>
             <Globe size={15} color={colors.mutedForeground} />
@@ -1019,11 +1193,11 @@ function renderCultureTab(profile: UserProfile, colors: ThemeColors) {
         <ChipRow items={culture.kurdishValues} colors={colors} accentColor={colors.primary} />
       </SectionCard>
 
-      {culture.newrozCelebration && (
+      {hasText(culture.newrozCelebration) ? (
         <SectionCard title="Newroz Celebration" icon={Flame} colors={colors}>
           <Text style={[sectionStyles.aboutText, { color: colors.textSecondary }]}>{culture.newrozCelebration}</Text>
         </SectionCard>
-      )}
+      ) : null}
 
       {culture.kurdishHeroes && culture.kurdishHeroes.length > 0 && (
         <SectionCard title="Kurdish Heroes" icon={Shield} colors={colors}>
@@ -1031,11 +1205,11 @@ function renderCultureTab(profile: UserProfile, colors: ThemeColors) {
         </SectionCard>
       )}
 
-      {culture.connectionToHomeland && (
+      {hasText(culture.connectionToHomeland) ? (
         <SectionCard title="Connection to Homeland" icon={Mountain} colors={colors}>
           <Text style={[sectionStyles.aboutText, { color: colors.textSecondary }]}>{culture.connectionToHomeland}</Text>
         </SectionCard>
-      )}
+      ) : null}
     </View>
   );
 }
@@ -1055,8 +1229,8 @@ function renderDatingTab(profile: UserProfile, colors: ThemeColors) {
       </SectionCard>
 
       <SectionCard title="About Me" icon={Users} colors={colors}>
-        {dating.height && <InfoRow label="Height" value={dating.height} icon={Ruler} colors={colors} />}
-        {dating.bodyType && <InfoRow label="Body Type" value={dating.bodyType} icon={Users} colors={colors} />}
+        {hasText(dating.height) ? <InfoRow label="Height" value={dating.height} icon={Ruler} colors={colors} /> : null}
+        {hasText(dating.bodyType) ? <InfoRow label="Body Type" value={dating.bodyType} icon={Users} colors={colors} /> : null}
         <InfoRow label="Smoking" value={dating.smoking.charAt(0).toUpperCase() + dating.smoking.slice(1)} icon={Cigarette} colors={colors} />
         <InfoRow label="Drinking" value={dating.drinking.charAt(0).toUpperCase() + dating.drinking.slice(1)} icon={Wine} colors={colors} />
       </SectionCard>
@@ -1075,11 +1249,11 @@ function renderDatingTab(profile: UserProfile, colors: ThemeColors) {
         </View>
       </SectionCard>
 
-      {dating.idealDate && (
+      {hasText(dating.idealDate) ? (
         <SectionCard title="Ideal Date" icon={Calendar} colors={colors}>
           <Text style={[sectionStyles.aboutText, { color: colors.textSecondary }]}>{dating.idealDate}</Text>
         </SectionCard>
-      )}
+      ) : null}
 
       {dating.greenFlags && dating.greenFlags.length > 0 && (
         <SectionCard title="Green Flags" icon={Sparkles} colors={colors}>
@@ -1096,7 +1270,7 @@ function renderDatingTab(profile: UserProfile, colors: ThemeColors) {
   );
 }
 
-function renderPhotosTab(userPhotos: string[], colors: ThemeColors, photoSize: number) {
+function renderPhotosTab(profile: UserProfile, userPhotos: string[], colors: ThemeColors, photoSize: number) {
   return (
     <View style={sectionStyles.photosContainer}>
       {userPhotos.length === 0 ? (
@@ -1107,7 +1281,23 @@ function renderPhotosTab(userPhotos: string[], colors: ThemeColors, photoSize: n
       ) : (
         <View style={sectionStyles.photoGrid}>
           {userPhotos.map((photo, index) => (
-            <TouchableOpacity key={index} activeOpacity={0.85} onPress={() => router.push({ pathname: "/story-viewer", params: { storyId: "profile-photo", photo } })}>
+            <TouchableOpacity
+              key={index}
+              testID={`user-profile-grid-photo-${index}`}
+              accessibilityRole="button"
+              accessibilityLabel={`Open profile photo ${index + 1}`}
+              activeOpacity={0.85}
+              onPress={() => router.push({
+                pathname: "/story-viewer",
+                params: {
+                  storyId: "profile-photo",
+                  photo,
+                  userId: profile.id,
+                  userName: profile.name,
+                  userAvatar: profile.avatar,
+                },
+              })}
+            >
               <Image source={{ uri: photo }} style={[sectionStyles.gridPhoto, { width: photoSize, height: photoSize, backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
             </TouchableOpacity>
           ))}
@@ -1119,6 +1309,8 @@ function renderPhotosTab(userPhotos: string[], colors: ThemeColors, photoSize: n
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  profileScroller: { flex: 1 },
+  profileScrollerWithActionBar: { marginBottom: 94 },
   errorState: { flex: 1, justifyContent: "center", alignItems: "center", gap: 12, paddingHorizontal: 32 },
   errorTitle: { fontSize: 18, fontWeight: "700" as const, textAlign: "center" as const },
   errorSubtitle: { fontSize: 14, lineHeight: 20, textAlign: "center" as const },
@@ -1142,7 +1334,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     overflow: "hidden",
   },
-  profileOptionItem: { paddingHorizontal: 14, paddingVertical: 11 },
+  profileOptionItem: { paddingHorizontal: 14, paddingVertical: 11, flexDirection: "row", alignItems: "center", gap: 8 },
   profileOptionText: { fontSize: 13, fontWeight: "800" as const },
   profileStateBanner: {
     position: "absolute",
@@ -1157,18 +1349,19 @@ const styles = StyleSheet.create({
   profileStateText: { fontSize: 12, fontWeight: "900" as const },
   heroImage: { width: "100%", height: "100%", position: "absolute" },
   heroGradient: { position: "absolute", bottom: 0, left: 0, right: 0, height: "60%" },
-  heroDotsRow: { position: "absolute", top: 10, left: 12, right: 12, flexDirection: "row", gap: 4, zIndex: 6 },
+  heroDotsRow: { position: "absolute", top: 0, left: 12, right: 12, flexDirection: "row", gap: 4, zIndex: 6 },
+  heroDotButton: { flex: 1, minHeight: 40, justifyContent: "center" },
   heroDot: { flex: 1, height: 3, borderRadius: 1.5, backgroundColor: "rgba(255,255,255,0.35)" },
   heroDotActive: { backgroundColor: "rgba(255,255,255,0.95)" },
   heroTapZones: { position: "absolute", top: 0, left: 0, right: 0, height: "60%", flexDirection: "row", zIndex: 5 },
   heroTapLeft: { flex: 1 },
   heroTapRight: { flex: 1 },
   floatingBack: {
-    position: "absolute", left: 12, width: 36, height: 36, borderRadius: 18,
+    position: "absolute", left: 12, width: 44, height: 44, borderRadius: 22,
     backgroundColor: "rgba(0,0,0,0.35)", justifyContent: "center", alignItems: "center", zIndex: 10,
   },
   floatingMore: {
-    position: "absolute", right: 12, width: 36, height: 36, borderRadius: 18,
+    position: "absolute", right: 12, width: 44, height: 44, borderRadius: 22,
     backgroundColor: "rgba(0,0,0,0.35)", justifyContent: "center", alignItems: "center", zIndex: 10,
   },
   heroInfo: { position: "absolute", bottom: 0, left: 0, right: 0, paddingHorizontal: 16, paddingBottom: 16 },
@@ -1182,7 +1375,7 @@ const styles = StyleSheet.create({
   detailDot: { width: 3, height: 3, borderRadius: 1.5 },
   statsAndActions: { paddingHorizontal: 16, paddingTop: 14 },
   statsRow: { flexDirection: "row", justifyContent: "space-around", paddingBottom: 14 },
-  statItem: { alignItems: "center" },
+  statItem: { minWidth: 64, minHeight: 44, alignItems: "center", justifyContent: "center" },
   statNumber: { fontSize: 17, fontWeight: "700" as const },
   statLabel: { fontSize: 12, marginTop: 2 },
   compatBadge: { flexDirection: "row", alignItems: "center", gap: 4 },

@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { ImageBackground, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { EmptyState } from "@/components/common/EmptyState";
 import { DemoGuideBanner } from "@/components/common/DemoGuideBanner";
@@ -61,7 +61,7 @@ export default function EventsScreen() {
                 </View>
 
                 <View style={styles.heroCopy}>
-                  <Text style={[styles.heroTitle, { color: colors.text, fontSize: typography.display.lg }]}>Community nights, family moments, and cultural scenes that feel alive.</Text>
+                  <Text style={[styles.heroTitle, { color: palette.white, fontSize: typography.display.lg }]}>Community nights, family moments, and cultural scenes that feel alive.</Text>
                   <Text style={[styles.heroBody, { color: palette.mist }]}>
                     Events should feel less like a directory and more like a social invitation into Kurdish life around {city}.
                   </Text>
@@ -85,7 +85,7 @@ export default function EventsScreen() {
             </View>
             <View style={styles.actionRow}>
               <ActionChip label="Start event" onPress={() => router.push("/create/event")} />
-              <ActionChip label="Open Match" onPress={() => router.push("/(tabs)/people")} />
+              <ActionChip label="Open Match" onPress={() => router.push("/people")} />
             </View>
           </GlassPanel>
         </RevealBlock>
@@ -184,12 +184,12 @@ export default function EventsScreen() {
 }
 
 function MetricBubble({ value, label }: { value: string; label: string }) {
-  const { colors } = useThemeV2();
+  const { palette } = useThemeV2();
 
   return (
     <View style={styles.metricBubble}>
-      <Text style={[styles.metricValue, { color: colors.text }]}>{value}</Text>
-      <Text style={[styles.metricLabel, { color: colors.muted }]}>{label}</Text>
+      <Text style={[styles.metricValue, { color: palette.white }]}>{value}</Text>
+      <Text style={[styles.metricLabel, { color: palette.mist }]}>{label}</Text>
     </View>
   );
 }
@@ -198,9 +198,16 @@ function ActionChip({ label, onPress }: { label: string; onPress: () => void }) 
   const { colors } = useThemeV2();
 
   return (
-    <Text onPress={onPress} style={[styles.actionChip, { color: colors.text, borderColor: colors.border }]}>
-      {label}
-    </Text>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [styles.actionChip, { borderColor: colors.border }, pressed ? styles.actionChipPressed : null]}
+    >
+      <Text numberOfLines={1} style={[styles.actionChipLabel, { color: colors.text }]}>
+        {label}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -289,13 +296,19 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 999,
     paddingHorizontal: 14,
-    textAlignVertical: "center",
-    includeFontPadding: false,
     paddingTop: 10,
     paddingBottom: 10,
-    fontSize: 12,
-    fontWeight: "700",
+    alignItems: "center",
+    justifyContent: "center",
     overflow: "hidden"
+  },
+  actionChipPressed: {
+    opacity: 0.78
+  },
+  actionChipLabel: {
+    includeFontPadding: false,
+    fontSize: 12,
+    fontWeight: "700"
   },
   sectionBlock: {
     gap: 12

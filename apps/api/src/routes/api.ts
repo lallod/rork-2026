@@ -1,12 +1,61 @@
 import { Request, Response, Router } from "express";
 import { createToken, getRequestUser, hashPassword, requireAuth, verifyPassword, type AuthUser } from "../lib/auth.js";
 import { getDemoStore, getDemoStoreFilePath, mutateDemoStore, resetDemoStore, saveDemoStore } from "../lib/demo-store.js";
-import { isDatabaseConfigured } from "../lib/env.js";
+import { isDatabaseConfigured, isPreviewMembershipCheckoutAllowed } from "../lib/env.js";
 import { initialEvents, initialFeedPosts, initialMemberships, initialMessageRequests, initialMessages, initialNotifications, initialProfiles, initialQuestions, initialSavedItems, initialServiceReviews, initialServices } from "../lib/mock-data.js";
 import { getPrisma, withDatabase } from "../lib/prisma.js";
 import { sortEventsByRelevance, sortFeedByRelevance, sortProfilesByRelevance, sortQuestionsByRelevance, sortServicesByRelevance } from "../lib/relevance.js";
+import type { FeedPost, Question, Service } from "@kurdlove/shared";
 
 export const apiRouter = Router();
+
+const routerMethods = ["get", "post", "patch", "put", "delete"] as const;
+type RouterMethod = typeof routerMethods[number];
+type ApiRouter = ReturnType<typeof Router>;
+type RouteHandler = (req: Request, res: Response, next: (error?: unknown) => void) => unknown;
+type MutableRouter = Record<RouterMethod, (...args: unknown[]) => ApiRouter>;
+
+function isPromiseLike(value: unknown): value is Promise<unknown> {
+  return typeof value === "object"
+    && value !== null
+    && "catch" in value
+    && typeof (value as { catch?: unknown }).catch === "function";
+}
+
+function wrapAsyncHandler(handler: RouteHandler): RouteHandler {
+  return (req: Request, res: Response, next: (error?: unknown) => void) => {
+    try {
+      const result = handler(req, res, next);
+      if (isPromiseLike(result)) {
+        void result.catch(next);
+      }
+    } catch (error) {
+      next(error);
+    }
+  };
+}
+
+function wrapRouterAsyncHandlers(router: ApiRouter) {
+  const mutableRouter = router as unknown as MutableRouter;
+
+  routerMethods.forEach((method) => {
+    const original = mutableRouter[method].bind(router);
+
+    mutableRouter[method] = (...args: unknown[]) => {
+      const wrappedArgs = args.map((arg, index) => {
+        if (index === 0 || typeof arg !== "function") {
+          return arg;
+        }
+
+        return wrapAsyncHandler(arg as RouteHandler);
+      });
+
+      return original(...wrappedArgs);
+    };
+  });
+}
+
+wrapRouterAsyncHandlers(apiRouter);
 
 function nowIso() {
   return new Date().toISOString();
@@ -49,6 +98,21 @@ function formatEventTimeLabel(input: unknown) {
   return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
 }
 
+function formatEventDisplayDate(dateLabel: string, startsAt?: string | Date | null) {
+  if (dateLabel.includes(",")) {
+    return dateLabel;
+  }
+
+  const date = typeof startsAt === "string" || startsAt instanceof Date
+    ? new Date(startsAt)
+    : null;
+  const year = date && !Number.isNaN(date.getTime())
+    ? date.getFullYear()
+    : 2026;
+
+  return `${dateLabel}, ${year}`;
+}
+
 function parseEventStartsAt(input: unknown) {
   if (typeof input !== "string" && !(input instanceof Date)) {
     return null;
@@ -58,6 +122,10 @@ function parseEventStartsAt(input: unknown) {
   return Number.isNaN(date.getTime())
     ? null
     : date;
+}
+
+function isFutureEventDate(date: Date) {
+  return date.getTime() > Date.now();
 }
 
 function normalizeUserId(input: unknown) {
@@ -105,6 +173,39 @@ function toLegacyDisplayUserId(input: string) {
 
 function trimmedString(input: unknown) {
   return typeof input === "string" ? input.trim() : "";
+}
+
+function parseListLimit(input: unknown, fallback = 50, max = 100) {
+  const rawValue = Array.isArray(input) ? input[0] : input;
+  const parsed = typeof rawValue === "string" ? Number(rawValue) : Number.NaN;
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    return fallback;
+  }
+
+  return Math.min(parsed, max);
+}
+
+function parseListOffset(input: unknown, max = 5000) {
+  const rawValue = Array.isArray(input) ? input[0] : input;
+  const parsed = typeof rawValue === "string" ? Number(rawValue) : Number.NaN;
+  if (!Number.isInteger(parsed) || parsed < 0) {
+    return 0;
+  }
+
+  return Math.min(parsed, max);
+}
+
+function isPlainObject(input: unknown): input is Record<string, unknown> {
+  return Boolean(input && typeof input === "object" && !Array.isArray(input));
+}
+
+function rejectNonObjectBody(req: Request, res: Response) {
+  if (req.body !== undefined && req.body !== null && !isPlainObject(req.body)) {
+    res.status(400).json({ message: "Request body must be an object" });
+    return true;
+  }
+
+  return false;
 }
 
 function isHttpUrl(value: string) {
@@ -182,6 +283,21 @@ function requireDevelopmentRequest(res: Response) {
   return true;
 }
 
+function shouldUseDemoFallbackOnDatabaseError(label: string, error: unknown) {
+  const renderedError = error instanceof Error ? error.message : error;
+  if (process.env.NODE_ENV === "production") {
+    console.warn(`[database] ${label}`, renderedError);
+    return false;
+  }
+
+  console.warn(`[database] ${label}; using demo store`, renderedError);
+  return true;
+}
+
+function isPrismaUniqueConstraintError(error: unknown) {
+  return Boolean(error && typeof error === "object" && "code" in error && String(error.code) === "P2002");
+}
+
 function rejectUnauthenticatedProduction(authUser: AuthUser | null, res: Response) {
   const method = res.req?.method?.toUpperCase();
   const isMutation = method === "POST" || method === "PATCH" || method === "PUT" || method === "DELETE";
@@ -193,6 +309,95 @@ function rejectUnauthenticatedProduction(authUser: AuthUser | null, res: Respons
 
   return false;
 }
+
+function requireAuthenticatedUser(req: Request, res: Response) {
+  const authUser = getRequestUser(req);
+  if (!authUser) {
+    res.status(401).json({ message: "Authentication required" });
+    return null;
+  }
+
+  return authUser;
+}
+
+function isMutationRequest(req: Request) {
+  const method = req.method.toUpperCase();
+  return method === "POST" || method === "PATCH" || method === "PUT" || method === "DELETE";
+}
+
+function isDevelopmentOnlyRequest(req: Request) {
+  return req.path === "/dev/cleanup-smoke"
+    || req.path === "/demo/reset"
+    || req.path === "/demo/preset"
+    || req.path === "/demo/summary"
+    || req.path === "/demo/inspector"
+    || req.path === "/moderation/check-text";
+}
+
+function isPublicMutationRequest(req: Request) {
+  if (req.method.toUpperCase() !== "POST") {
+    return false;
+  }
+
+  return req.path === "/auth/register"
+    || req.path === "/auth/login"
+    || (process.env.NODE_ENV !== "production" && (
+      req.path === "/dev/cleanup-smoke"
+      || req.path === "/demo/reset"
+      || req.path === "/demo/preset"
+      || req.path === "/moderation/check-text"
+    ));
+}
+
+function isPublicReadRequest(req: Request) {
+  if (req.method.toUpperCase() !== "GET") {
+    return false;
+  }
+
+  return req.path === "/health"
+    || (process.env.NODE_ENV !== "production" && (
+      req.path === "/demo/summary"
+      || req.path === "/demo/inspector"
+    ));
+}
+
+apiRouter.use((req: Request, res: Response, next: () => void) => {
+  if (process.env.NODE_ENV === "production" && isDevelopmentOnlyRequest(req)) {
+    res.status(404).json({ message: "Not found" });
+    return;
+  }
+
+  next();
+});
+
+apiRouter.use((req: Request, res: Response, next: () => void) => {
+  const shouldRequireAuth = isMutationRequest(req)
+    ? !isPublicMutationRequest(req)
+    : process.env.NODE_ENV === "production" && !isPublicReadRequest(req);
+
+  if (!shouldRequireAuth) {
+    return next();
+  }
+
+  const authUser = getRequestUser(req);
+  if (authUser || getPreviewAdminUser(req, authUser)) {
+    return next();
+  }
+
+  return res.status(401).json({ message: "Authentication required" });
+});
+
+apiRouter.use((req: Request, res: Response, next: () => void) => {
+  if (!isMutationRequest(req)) {
+    return next();
+  }
+
+  if (rejectNonObjectBody(req, res)) {
+    return;
+  }
+
+  return next();
+});
 
 function getOptionalViewerId(req: Request, authUser: AuthUser | null) {
   if (authUser) {
@@ -290,7 +495,7 @@ function dbSettingsToPreference(settings: {
     city: settings.city ?? "Oslo, Norway",
     profileVisibility: normalizeProfileVisibility(settings.profileVisibility),
     ageRange: settings.ageRange ?? "24-34",
-    distance: settings.distance ?? "50 km",
+    distance: settings.distance ?? "Worldwide",
     genderPreference: settings.genderPreference ?? "Everyone",
     intent: settings.intent ?? "Any",
     region: settings.region ?? "All",
@@ -346,6 +551,16 @@ function dbMembershipToShared(membership: {
   };
 }
 
+function hasActivePaidMembership(membership?: { plan?: string | null; status?: string | null } | null) {
+  if (!membership) {
+    return false;
+  }
+
+  const plan = normalizeMembershipPlan(membership.plan);
+  const status = normalizeMembershipStatus(membership.status);
+  return plan !== "free" && (status === "active" || status === "restored");
+}
+
 function normalizeMessageType(value?: string | null): "text" | "voice" | "image" | "gif" {
   if (value === "voice" || value === "image" || value === "gif") {
     return value;
@@ -368,7 +583,14 @@ function dbMessageToShared(message: {
   recipientId: string;
   text: string;
   sharedServiceId?: string | null;
+  sharedServiceName?: string | null;
+  sharedServiceImage?: string | null;
   sharedEventId?: string | null;
+  sharedEventName?: string | null;
+  sharedEventImage?: string | null;
+  sharedProfileId?: string | null;
+  sharedProfileName?: string | null;
+  sharedProfileImage?: string | null;
   type?: string | null;
   mediaUri?: string | null;
   isRead: boolean;
@@ -380,7 +602,14 @@ function dbMessageToShared(message: {
     recipientId: message.recipientId,
     text: message.text,
     sharedServiceId: message.sharedServiceId ?? undefined,
+    sharedServiceName: message.sharedServiceName ?? undefined,
+    sharedServiceImage: message.sharedServiceImage ?? undefined,
     sharedEventId: message.sharedEventId ?? undefined,
+    sharedEventName: message.sharedEventName ?? undefined,
+    sharedEventImage: message.sharedEventImage ?? undefined,
+    sharedProfileId: message.sharedProfileId ?? undefined,
+    sharedProfileName: message.sharedProfileName ?? undefined,
+    sharedProfileImage: message.sharedProfileImage ?? undefined,
     createdAt: message.createdAt.toISOString(),
     read: message.isRead,
     type: normalizeMessageType(message.type),
@@ -591,15 +820,20 @@ function dbServiceToShared(service: {
   isVerified: boolean;
   status: string;
   reviews?: { rating: number; status: string }[];
+  reviewSummary?: { count: number; averageRating: number | null };
 }) {
   const storedMetadata = getDemoStore().services.find((item) => item.id === service.id);
   const seedMetadata = initialServices.find((item) => item.id === service.id);
   const localMetadata = seedMetadata ? { ...storedMetadata, ...seedMetadata } : storedMetadata;
   const publishedReviews = service.reviews?.filter((review) => dbStatusToShared(review.status) === "published") ?? [];
   const localReviewCount = typeof localMetadata?.reviews === "number" ? localMetadata.reviews : 0;
-  const reviewCount = localReviewCount + publishedReviews.length;
+  const liveReviewCount = typeof service.reviewSummary?.count === "number" ? service.reviewSummary.count : publishedReviews.length;
+  const liveReviewTotal = typeof service.reviewSummary?.count === "number"
+    ? (service.reviewSummary.averageRating ?? 0) * service.reviewSummary.count
+    : publishedReviews.reduce((sum, review) => sum + review.rating, 0);
+  const reviewCount = localReviewCount + liveReviewCount;
   const rating = reviewCount > 0
-    ? Number((((localMetadata?.rating ?? 0) * localReviewCount + publishedReviews.reduce((sum, review) => sum + review.rating, 0)) / reviewCount).toFixed(1))
+    ? Number((((localMetadata?.rating ?? 0) * localReviewCount + liveReviewTotal) / reviewCount).toFixed(1))
     : service.isVerified ? 4.9 : 5;
 
   return {
@@ -624,6 +858,39 @@ function dbServiceToShared(service: {
     verified: service.isVerified,
     status: dbStatusToShared(service.status)
   } as ReturnType<typeof getDemoStore>["services"][number];
+}
+
+type DbServiceForShared = Parameters<typeof dbServiceToShared>[0];
+type ApiPrismaClient = NonNullable<ReturnType<typeof getPrisma>>;
+
+async function withServiceReviewSummaries(db: ApiPrismaClient, services: DbServiceForShared[]) {
+  const serviceIds = services.map((service) => service.id);
+  if (serviceIds.length === 0) {
+    return services;
+  }
+
+  const reviewSummaries = await db.serviceReview.groupBy({
+    by: ["serviceId"],
+    where: {
+      serviceId: { in: serviceIds },
+      status: "PUBLISHED",
+      author: publicDbUserRelationWhere()
+    },
+    _avg: { rating: true },
+    _count: { _all: true }
+  });
+  const summariesByServiceId = new Map(reviewSummaries.map((summary) => [
+    summary.serviceId,
+    {
+      count: typeof summary._count === "object" ? summary._count._all ?? 0 : 0,
+      averageRating: summary._avg?.rating ?? null
+    }
+  ]));
+
+  return services.map((service) => ({
+    ...service,
+    reviewSummary: summariesByServiceId.get(service.id)
+  }));
 }
 
 function dbServiceReviewToShared(review: {
@@ -679,6 +946,7 @@ function dbEventToShared(event: {
     country: event.country ?? "Norway",
     language: event.language,
     dateLabel: formatEventDateLabel(event.startsAt),
+    startsAt: event.startsAt.toISOString(),
     timeLabel: formatEventTimeLabel(event.startsAt),
     attendees: (seedMetadata?.attendees ?? 0) + liveAttendees,
     coverImage: event.coverImageUrl ?? "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80",
@@ -790,6 +1058,36 @@ function toDbSavedItemType(entityType: string) {
   return null;
 }
 
+function toSharedSavedEntityType(entityType: string) {
+  const normalizedType = entityType.toLowerCase();
+  if (normalizedType === "profile" || normalizedType === "person") {
+    return "person" as const;
+  }
+  return normalizedType as "post" | "question" | "service" | "event" | "person";
+}
+
+function getCanonicalSavedEntityId(entityType: string, entityId: string) {
+  const sharedType = toSharedSavedEntityType(entityType);
+  if (sharedType === "person") {
+    return normalizeParticipantId(entityId);
+  }
+
+  if (sharedType === "service") {
+    return findDemoServiceByIdOrLegacyProviderId(entityId)?.id ?? entityId;
+  }
+
+  return entityId;
+}
+
+function getSavedEntityKey(entityType: string, entityId: string) {
+  const sharedType = toSharedSavedEntityType(entityType);
+  return `${sharedType}:${getCanonicalSavedEntityId(sharedType, entityId)}`;
+}
+
+function isSameSavedTarget(item: { userId: string; entityType: string; entityId: string }, userId: string, entityType: string, entityId: string) {
+  return item.userId === userId && getSavedEntityKey(item.entityType, item.entityId) === getSavedEntityKey(entityType, entityId);
+}
+
 type DbNotificationType = "ANSWER" | "FOLLOW" | "CONNECT" | "EVENT" | "SERVICE" | "LIKE" | "COMMENT" | "QUESTION" | "POST";
 
 function toDbNotificationType(type: string): DbNotificationType {
@@ -815,7 +1113,11 @@ const legacyRorkServiceProviderNamesById = new Map([
   ["p11", "Avin Wedding Studio"],
   ["p12", "Roj Event Collective"],
   ["p13", "Dilan Makeup House"],
-  ["p14", "Ava Aesthetic Clinic"]
+  ["p14", "Ava Aesthetic Clinic"],
+  ["p15", "Silk Hair Removal"],
+  ["p16", "Sipan Foot Care"],
+  ["p17", "Zerin Face Studio"],
+  ["p18", "Kurdish-Norwegian Translation"]
 ]);
 
 function findDemoServiceByIdOrLegacyProviderId(serviceId: string) {
@@ -861,6 +1163,25 @@ function findDemoProfileById(profileId: string) {
   return getDemoStore().profiles.find((item) => lookupIds.includes(item.id) || lookupIds.includes(item.id.replace(/^u/, "")));
 }
 
+function getDemoReportTargetOwnerId(entityType: string, entityId: string) {
+  const store = getDemoStore();
+  if (entityType === "profile") return findDemoProfileById(entityId)?.id ?? null;
+  if (entityType === "post") return store.feedPosts.find((item) => item.id === entityId)?.authorId ?? null;
+  if (entityType === "question") return store.questions.find((item) => item.id === entityId)?.authorId ?? null;
+  if (entityType === "service") return findDemoServiceByIdOrLegacyProviderId(entityId)?.ownerId ?? null;
+  if (entityType === "event") return store.events.find((item) => item.id === entityId)?.organizerId ?? null;
+  return null;
+}
+
+function isAllowedSelfProfileModerationRequest(entityType: string, reason: string) {
+  if (entityType !== "profile") {
+    return false;
+  }
+
+  const normalizedReason = reason.trim().toLowerCase();
+  return normalizedReason === "verification request" || normalizedReason === "account deletion request";
+}
+
 function createNotification(
   input: Omit<ReturnType<typeof getDemoStore>["notifications"][number], "id" | "createdAt" | "read" | "userId"> & { userId?: string }
 ) {
@@ -874,6 +1195,85 @@ function createNotification(
   getDemoStore().notifications.unshift(item);
   saveDemoStore();
   return item;
+}
+
+function createNotificationOnce(
+  input: Omit<ReturnType<typeof getDemoStore>["notifications"][number], "id" | "createdAt" | "read" | "userId"> & { userId?: string }
+) {
+  const userId = normalizeUserId(input.userId);
+  const existing = getDemoStore().notifications.some((item) => (
+    item.userId === userId
+    && item.type === input.type
+    && item.entityType === input.entityType
+    && item.entityId === input.entityId
+    && item.title === input.title
+    && !item.read
+  ));
+  if (existing) {
+    return null;
+  }
+
+  return createNotification({ ...input, userId });
+}
+
+type DemoFeedPostWithLikeState = ReturnType<typeof getDemoStore>["feedPosts"][number] & { likedBy?: string[] };
+type DemoPostCommentWithLikeState = ReturnType<typeof getDemoStore>["postComments"][number] & { likedBy?: string[] };
+
+function getDemoLikedBy(item: { likedBy?: string[] }) {
+  const likedBy = item.likedBy;
+  return Array.isArray(likedBy) ? likedBy.map(normalizeUserId) : [];
+}
+
+function getDemoPostLikedBy(post: ReturnType<typeof getDemoStore>["feedPosts"][number]) {
+  return getDemoLikedBy(post as DemoFeedPostWithLikeState);
+}
+
+function getDemoCommentLikedBy(comment: ReturnType<typeof getDemoStore>["postComments"][number]) {
+  return getDemoLikedBy(comment as DemoPostCommentWithLikeState);
+}
+
+function isDemoPostLikedBy(post: ReturnType<typeof getDemoStore>["feedPosts"][number], userId?: string | null) {
+  if (!userId) {
+    return false;
+  }
+  const normalizedUserId = normalizeUserId(userId);
+  return getDemoPostLikedBy(post).some((likedUserId) => participantIdsMatch(likedUserId, normalizedUserId));
+}
+
+function isDemoCommentLikedBy(comment: ReturnType<typeof getDemoStore>["postComments"][number], userId?: string | null) {
+  if (!userId) {
+    return false;
+  }
+  const normalizedUserId = normalizeUserId(userId);
+  return getDemoCommentLikedBy(comment).some((likedUserId) => participantIdsMatch(likedUserId, normalizedUserId));
+}
+
+function setDemoLikeState(item: { likes: number; likedBy?: string[] }, userId: string, liked: boolean) {
+  const normalizedUserId = normalizeUserId(userId);
+  const likedBy = getDemoLikedBy(item);
+  const alreadyLiked = likedBy.some((likedUserId) => participantIdsMatch(likedUserId, normalizedUserId));
+
+  if (liked && !alreadyLiked) {
+    item.likedBy = [normalizedUserId, ...likedBy];
+    item.likes += 1;
+    return true;
+  }
+
+  if (!liked && alreadyLiked) {
+    item.likedBy = likedBy.filter((likedUserId) => !participantIdsMatch(likedUserId, normalizedUserId));
+    item.likes = Math.max(0, item.likes - 1);
+    return true;
+  }
+
+  return false;
+}
+
+function setDemoPostLikeState(post: ReturnType<typeof getDemoStore>["feedPosts"][number], userId: string, liked: boolean) {
+  return setDemoLikeState(post as DemoFeedPostWithLikeState, userId, liked);
+}
+
+function setDemoCommentLikeState(comment: ReturnType<typeof getDemoStore>["postComments"][number], userId: string, liked: boolean) {
+  return setDemoLikeState(comment as DemoPostCommentWithLikeState, userId, liked);
 }
 
 function applyDemoPresetToStore(
@@ -1019,6 +1419,7 @@ function enrichFeedPost(post: ReturnType<typeof getDemoStore>["feedPosts"][numbe
   const store = getDemoStore();
   return {
     ...post,
+    comments: getVisibleDemoCommentCount(post.id),
     author: store.profiles.find((profile) => profile.id === post.authorId)
   };
 }
@@ -1041,9 +1442,11 @@ function enrichServiceReview(review: ReturnType<typeof getDemoStore>["serviceRev
 
 function enrichQuestion(question: ReturnType<typeof getDemoStore>["questions"][number]) {
   const store = getDemoStore();
+  const author = store.profiles.find((profile) => profile.id === question.authorId);
   return {
     ...question,
-    author: store.profiles.find((profile) => profile.id === question.authorId)
+    answersCount: store.answers.filter((answer) => answer.questionId === question.id && isPublicDemoAnswer(answer)).length,
+    author
   };
 }
 
@@ -1055,10 +1458,110 @@ function enrichAnswer(answer: ReturnType<typeof getDemoStore>["answers"][number]
   };
 }
 
+function isPublicSharedProfile(profile?: ReturnType<typeof getDemoStore>["profiles"][number] | null) {
+  const profileState = profile as (ReturnType<typeof getDemoStore>["profiles"][number] & { accountStatus?: string }) | undefined | null;
+  return Boolean(profileState && profileState.role !== "admin" && profileState.accountStatus !== "suspended" && profileState.profileVisibility !== "none");
+}
+
+function publicDbUserWhere() {
+  return {
+    role: { not: "ADMIN" as const },
+    OR: [
+      { settings: { is: null } },
+      { settings: { is: { profileVisibility: { not: "none" as const } } } }
+    ]
+  };
+}
+
+function publicDbUserRelationWhere() {
+  return { is: publicDbUserWhere() };
+}
+
+function publicServiceOwnerDbWhere() {
+  return publicDbUserWhere();
+}
+
+function publicServiceOwnerRelationWhere() {
+  return { is: publicServiceOwnerDbWhere() };
+}
+
+function isPublicDemoProfileId(profileId: string) {
+  const profile = getDemoStore().profiles.find((item) => item.id === profileId);
+  return isPublicSharedProfile(profile);
+}
+
+function isPublicDemoServiceOwnerId(profileId: string) {
+  const profile = getDemoStore().profiles.find((item) => item.id === profileId);
+  return isPublicSharedProfile(profile);
+}
+
+function isPublicDemoFeedPost(post: ReturnType<typeof getDemoStore>["feedPosts"][number]) {
+  return isPublicDemoProfileId(post.authorId);
+}
+
+function isPublicDemoPostComment(comment: ReturnType<typeof getDemoStore>["postComments"][number]) {
+  return comment.status === "published" && isPublicDemoProfileId(comment.authorId);
+}
+
+function getVisibleDemoCommentCount(postId: string) {
+  return getDemoStore().postComments.filter((comment) => comment.postId === postId && isPublicDemoPostComment(comment)).length;
+}
+
+function isPublicDemoService(service: ReturnType<typeof getDemoStore>["services"][number]) {
+  return service.status === "published"
+    && typeof service.ownerId === "string"
+    && isPublicDemoServiceOwnerId(service.ownerId);
+}
+
+function isPublicDemoEvent(event: ReturnType<typeof getDemoStore>["events"][number]) {
+  return event.status === "published" && typeof event.organizerId === "string" && isPublicDemoProfileId(event.organizerId);
+}
+
+function isPublicDemoQuestion(question: ReturnType<typeof getDemoStore>["questions"][number]) {
+  return question.status === "published" && isPublicDemoProfileId(question.authorId);
+}
+
+function isPublicDemoAnswer(answer: ReturnType<typeof getDemoStore>["answers"][number]) {
+  return answer.status === "published" && isPublicDemoProfileId(answer.authorId);
+}
+
+function isVisibleDemoEntityRef(entityType?: string | null, entityId?: string | null) {
+  const ref = normalizeEntityPreviewRef(entityType, entityId);
+  if (!ref) {
+    return true;
+  }
+
+  const store = getDemoStore();
+  if (ref.type === "question") {
+    const question = store.questions.find((item) => item.id === ref.id);
+    return Boolean(question && isPublicDemoQuestion(question));
+  }
+  if (ref.type === "event") {
+    const event = store.events.find((item) => item.id === ref.id);
+    return Boolean(event && isPublicDemoEvent(event));
+  }
+  if (ref.type === "service") {
+    const service = findDemoServiceByIdOrLegacyProviderId(ref.id);
+    return Boolean(service && isPublicDemoService(service));
+  }
+  if (ref.type === "profile") {
+    return isPublicDemoProfileId(ref.id);
+  }
+  if (ref.type === "post") {
+    const post = store.feedPosts.find((item) => item.id === ref.id);
+    return Boolean(post && isPublicDemoFeedPost(post));
+  }
+
+  return false;
+}
+
 function resolveEntityPreview(entityType?: string, entityId?: string) {
   const store = getDemoStore();
 
   if (!entityType || !entityId) {
+    return {};
+  }
+  if (!isVisibleDemoEntityRef(entityType, entityId)) {
     return {};
   }
 
@@ -1090,57 +1593,104 @@ function resolveEntityPreview(entityType?: string, entityId?: string) {
   return {};
 }
 
-async function resolveDbEntityPreview(
-  db: NonNullable<ReturnType<typeof getPrisma>>,
-  entityType?: string | null,
-  entityId?: string | null
-) {
+type EntityPreview = {
+  entityTitle?: string;
+  entityMeta?: string;
+  entityAvatar?: string;
+  route?: string;
+};
+
+type EntityPreviewType = "question" | "event" | "service" | "profile" | "post";
+
+function normalizeEntityPreviewRef(entityType?: string | null, entityId?: string | null): { type: EntityPreviewType; id: string } | null {
   const normalizedEntityType = String(entityType ?? "").toLowerCase();
   if (!normalizedEntityType || !entityId) {
-    return {};
-  }
-
-  if (normalizedEntityType === "question") {
-    const question = await db.question.findUnique({ where: { id: entityId }, select: { title: true } });
-    return { entityTitle: question?.title ?? "Question", entityMeta: "Question", route: "/question-detail" };
-  }
-
-  if (normalizedEntityType === "event") {
-    const event = await db.event.findUnique({ where: { id: entityId }, select: { title: true } });
-    return { entityTitle: event?.title ?? "Event", entityMeta: "Event", route: "/event-detail" };
-  }
-
-  if (normalizedEntityType === "service") {
-    const service = await db.service.findUnique({ where: { id: entityId }, select: { name: true } });
-    return { entityTitle: service?.name ?? "Service", entityMeta: "Service", route: "/service-profile" };
+    return null;
   }
 
   if (normalizedEntityType === "profile" || normalizedEntityType === "person") {
-    const profileUserId = normalizeParticipantId(entityId);
-    const user = await db.user.findUnique({
-      where: { id: profileUserId },
-      include: { profile: true, settings: true }
-    });
-    if (!user) {
-      return { entityTitle: "Person", entityMeta: "Person", route: "/user-profile" };
+    return { type: "profile", id: normalizeParticipantId(entityId) };
+  }
+
+  if (normalizedEntityType === "question" || normalizedEntityType === "event" || normalizedEntityType === "service" || normalizedEntityType === "post") {
+    return { type: normalizedEntityType, id: entityId };
+  }
+
+  return null;
+}
+
+function entityPreviewKey(entityType?: string | null, entityId?: string | null) {
+  const ref = normalizeEntityPreviewRef(entityType, entityId);
+  return ref ? `${ref.type}:${ref.id}` : "";
+}
+
+async function resolveDbEntityPreviews(
+  db: NonNullable<ReturnType<typeof getPrisma>>,
+  entities: { entityType?: string | null; entityId?: string | null }[]
+) {
+  const idsByType = {
+    question: new Set<string>(),
+    event: new Set<string>(),
+    service: new Set<string>(),
+    profile: new Set<string>(),
+    post: new Set<string>()
+  };
+  const previews = new Map<string, EntityPreview>();
+
+  entities.forEach((entity) => {
+    const ref = normalizeEntityPreviewRef(entity.entityType, entity.entityId);
+    if (!ref) {
+      return;
     }
+    idsByType[ref.type].add(ref.id);
+  });
 
+  const [questions, events, services, profileUsers, posts] = await Promise.all([
+    db.question.findMany({ where: { id: { in: Array.from(idsByType.question) }, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true, title: true } }),
+    db.event.findMany({ where: { id: { in: Array.from(idsByType.event) }, status: "PUBLISHED", organizer: publicDbUserRelationWhere() }, select: { id: true, title: true } }),
+    db.service.findMany({ where: { id: { in: Array.from(idsByType.service) }, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() }, select: { id: true, name: true } }),
+    db.user.findMany({ where: { id: { in: Array.from(idsByType.profile) }, ...publicDbUserWhere() }, include: { profile: true, settings: true } }),
+    db.post.findMany({ where: { id: { in: Array.from(idsByType.post) }, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true, caption: true } })
+  ]);
+
+  questions.forEach((question) => {
+    previews.set(`question:${question.id}`, { entityTitle: question.title, entityMeta: "Question", route: "/question-detail" });
+  });
+  events.forEach((event) => {
+    previews.set(`event:${event.id}`, { entityTitle: event.title, entityMeta: "Event", route: "/event-detail" });
+  });
+  services.forEach((service) => {
+    previews.set(`service:${service.id}`, { entityTitle: service.name, entityMeta: "Service", route: "/service-profile" });
+  });
+  profileUsers.forEach((user) => {
     const profile = dbUserToSharedProfile(user);
-    return { entityTitle: profile.name, entityMeta: "Person", entityAvatar: profile.avatar, route: "/user-profile" };
+    previews.set(`profile:${user.id}`, { entityTitle: profile.name, entityMeta: "Person", entityAvatar: profile.avatar, route: "/user-profile" });
+  });
+  posts.forEach((post) => {
+    previews.set(`post:${post.id}`, { entityTitle: post.caption, entityMeta: "Post", route: "/post-detail" });
+  });
+
+  return previews;
+}
+
+function getResolvedEntityPreview(previews: Map<string, EntityPreview>, entityType?: string | null, entityId?: string | null) {
+  const key = entityPreviewKey(entityType, entityId);
+  if (!key) {
+    return {};
   }
 
-  if (normalizedEntityType === "post") {
-    const post = await db.post.findUnique({ where: { id: entityId }, select: { caption: true } });
-    return { entityTitle: post?.caption ?? "Post", entityMeta: "Post", route: "/post-detail" };
-  }
+  return previews.get(key) ?? {};
+}
 
-  return {};
+function hasResolvedEntityPreview(previews: Map<string, EntityPreview>, entityType?: string | null, entityId?: string | null) {
+  const key = entityPreviewKey(entityType, entityId);
+  return !key || previews.has(key);
 }
 
 function dedupeSavedItems<T extends { entityType: string; entityId: string }>(items: T[]) {
   const seen = new Set<string>();
   return items.filter((item) => {
-    const key = `${item.entityType.toLowerCase()}:${item.entityId}`;
+    const key = getSavedEntityKey(item.entityType, item.entityId);
     if (seen.has(key)) {
       return false;
     }
@@ -1182,9 +1732,9 @@ function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][numb
     bio: profile.bio,
     aboutMe: profileExtra.aboutMe ?? profile.bio,
     avatar: profile.avatar,
-    photos: profile.photos?.length ? profile.photos : [profile.avatar, profile.avatar],
+    photos: profile.photos?.length ? profile.photos : [profile.avatar],
     verified: Boolean(profile.verified),
-    premium: demographics?.premium ?? (isSelf || index % 2 === 0),
+    premium: demographics?.premium ?? false,
     online: isOnline,
     lastActive: isOnline ? "Now" : "Recently",
     interests: profile.interests,
@@ -1227,10 +1777,17 @@ function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][numb
   };
 }
 
-function toCurrentRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][number], selfId: string) {
+function toCurrentRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][number], selfId: string, options?: { premium?: boolean }) {
+  const profileExtra = profile as typeof profile & { age?: number };
+  const profileAge = typeof profileExtra.age === "number" && Number.isFinite(profileExtra.age) ? profileExtra.age : 0;
+  const profilePhotos = Array.isArray(profile.photos) ? profile.photos.filter((photo) => typeof photo === "string" && photo.trim().length > 0) : [];
+
   return {
     ...toRorkProfile(profile, 0, selfId),
-    id: selfId
+    id: selfId,
+    age: profileAge,
+    photos: profilePhotos,
+    premium: Boolean(options?.premium)
   };
 }
 
@@ -1273,15 +1830,18 @@ function normalizeRorkServiceCategory(categoryValue: string) {
 }
 
 function toRorkServiceProvider(service: ReturnType<typeof getDemoStore>["services"][number]) {
-  const category = normalizeRorkServiceCategory(service.category);
+  const rawCategory = service.category || "online";
+  const category = normalizeRorkServiceCategory(rawCategory);
   const categoryDefinition = getRorkServiceCategories().find((item) => item.id === category);
   const categoryDefaults = categoryDefinition?.subcategories ?? [];
   const subcategories = service.subcategories?.length
     ? service.subcategories
     : categoryDefaults.length > 0
       ? categoryDefaults
-      : [service.category];
-  const tags = service.tags?.length ? service.tags : [`#${service.category.toLowerCase().replace(/\s+/g, "")}`, `#${service.city.toLowerCase()}`];
+      : [rawCategory];
+  const categoryTag = normalizeSearchText(rawCategory).replace(/\s+/g, "") || "service";
+  const cityTag = normalizeSearchText(service.city).replace(/\s+/g, "") || "online";
+  const tags = service.tags?.length ? service.tags : [`#${categoryTag}`, `#${cityTag}`];
   const isFeaturedByAdmin = hasServiceAdminTag(tags, "featured");
   const isReviewedByAdmin = hasServiceAdminTag(tags, "reviewed");
   return {
@@ -1290,7 +1850,7 @@ function toRorkServiceProvider(service: ReturnType<typeof getDemoStore>["service
     businessName: service.name,
     category,
     subcategories,
-    location: service.city,
+    location: service.city ?? "Online",
     bio: service.description,
     profileImage: service.profileImageUrl ?? "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face",
     coverImage: service.coverImageUrl ?? (category === "barber"
@@ -1302,7 +1862,7 @@ function toRorkServiceProvider(service: ReturnType<typeof getDemoStore>["service
       "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=500&h=500&fit=crop"
     ],
     servicesOffered: service.servicesOffered?.length ? service.servicesOffered : [
-      { name: subcategories[0] ?? service.category, price: service.priceIndication ?? "From $45", duration: "60 min" }
+      { name: subcategories[0] ?? rawCategory, price: service.priceIndication ?? "From $45", duration: "60 min" }
     ],
     priceIndication: service.priceIndication ?? "$45 - $120",
     listingPeriod: service.listingPeriod === "day" || service.listingPeriod === "week" || service.listingPeriod === "month" || service.listingPeriod === "year" ? service.listingPeriod : undefined,
@@ -1318,7 +1878,7 @@ function toRorkServiceProvider(service: ReturnType<typeof getDemoStore>["service
 }
 
 function normalizeServiceAdminTag(value: string) {
-  return `#${value.toLowerCase().replace(/^#/, "")}`;
+  return `#${value.toLowerCase().replace(/^#+/, "")}`;
 }
 
 function hasServiceAdminTag(tags: string[] | undefined, value: string) {
@@ -1339,7 +1899,7 @@ function getRorkServiceCategories() {
   return [
     { id: "all", label: "All", audience: "all", subcategories: [] },
     { id: "date_ideas", label: "Date Places", audience: "men", subcategories: ["Romantic cafes", "Dinner spots", "Activity dates", "Weekend ideas"] },
-    { id: "beauty_selfcare", label: "Beauty / Self-care", audience: "women", subcategories: ["Facial cleanse", "Skin glow", "Self-care packages"] },
+    { id: "beauty_selfcare", label: "Beauty / Self-care", audience: "women", subcategories: ["Hair", "Brows", "Lashes", "Nails", "Feet", "Face", "Wellness", "Makeup", "Hair Removal", "Massage", "Aesthetic Beauty"] },
     { id: "photographers", label: "Photographers", audience: "all", subcategories: ["Portraits", "Couples", "Engagement", "Events"] },
     { id: "wedding", label: "Wedding Services", audience: "all", subcategories: ["Hair", "Makeup", "Photography", "Decoration"] },
     { id: "events", label: "Event Services", audience: "all", subcategories: ["Decor", "DJ", "Catering", "Planning"] },
@@ -1360,6 +1920,197 @@ function getRorkServiceCategories() {
   ];
 }
 
+const SERVICE_FILTER_EQUIVALENTS: Partial<Record<string, string[]>> = {
+  aesthetic: ["aesthetic_beauty"],
+  aesthetic_beauty: ["aesthetic"],
+  face: ["facial", "facial_cleanse", "skin_care", "skin_glow", "cleanse", "glow_treatment"],
+  facial: ["face", "facial_cleanse"],
+  cleanse: ["facial_cleanse"],
+  dinner_spots: ["romantic_cafes", "activity_dates", "weekend_ideas"],
+  glow_treatment: ["skin_glow"],
+  photographer: ["photographers", "photography"],
+  photographers: ["photographer", "photography"],
+  photography: ["photographer", "photographers"],
+};
+
+const AGGREGATE_SERVICE_CATEGORY_IDS = new Set(["beauty_selfcare", "wedding", "events", "online"]);
+
+function normalizeSearchText(value: unknown) {
+  return typeof value === "string" ? value.trim().toLowerCase().replace(/^#+/, "") : "";
+}
+
+function searchValueIncludes(value: unknown, query: string) {
+  return normalizeSearchText(value).includes(query);
+}
+
+function normalizeServiceFilterValue(value: string) {
+  return normalizeSearchText(value).replace(/[\s-]+/g, "_");
+}
+
+function expandServiceFilterValue(value: string) {
+  const normalizedValue = normalizeServiceFilterValue(value);
+  return [normalizedValue, ...(SERVICE_FILTER_EQUIVALENTS[normalizedValue] ?? [])];
+}
+
+function hasCompatibleServiceFilterValue(values: string[], target: string) {
+  const targetValues = new Set(expandServiceFilterValue(target));
+  return values.some((value) => expandServiceFilterValue(value).some((key) => targetValues.has(key)));
+}
+
+function resolveServiceCategoryFilter(value?: string) {
+  if (!value) return undefined;
+
+  const normalizedValue = normalizeServiceFilterValue(value);
+  if (!normalizedValue || normalizedValue === "all") return undefined;
+
+  const categoryIds = new Set(getRorkServiceCategories().map((category) => category.id));
+  if (categoryIds.has(normalizedValue)) return normalizedValue;
+
+  const resolvedCategory = normalizeRorkServiceCategory(value);
+  if (categoryIds.has(resolvedCategory) && (resolvedCategory !== "online" || normalizedValue.includes("online"))) {
+    return resolvedCategory;
+  }
+
+  return undefined;
+}
+
+function serviceMatchesMarketplaceFilters(service: Service, filters: { category?: string; subcategory?: string; query?: string; tag?: string }) {
+  const normalizedCategory = normalizeRorkServiceCategory(service.category);
+  const serviceCategoryValues = [
+    normalizedCategory,
+    service.category,
+  ];
+  const serviceValues = [
+    ...serviceCategoryValues,
+    ...(service.subcategories ?? []),
+  ];
+  const categoryFilter = resolveServiceCategoryFilter(filters.category);
+
+  if (categoryFilter) {
+    const categoryDefinition = getRorkServiceCategories().find((category) => category.id === categoryFilter);
+    const matchesDirectCategory = normalizedCategory === categoryFilter || hasCompatibleServiceFilterValue(serviceCategoryValues, categoryFilter);
+    const matchesAggregateCategory = AGGREGATE_SERVICE_CATEGORY_IDS.has(categoryFilter)
+      && Boolean(categoryDefinition?.subcategories.some((subcategory) => hasCompatibleServiceFilterValue(serviceValues, subcategory)));
+
+    if (!matchesDirectCategory && !matchesAggregateCategory) {
+      return false;
+    }
+  }
+
+  if (filters.subcategory && !hasCompatibleServiceFilterValue(serviceValues, filters.subcategory)) {
+    return false;
+  }
+
+  const rawQuery = filters.tag || filters.query;
+  const normalizedQuery = normalizeSearchText(rawQuery);
+  if (!normalizedQuery) {
+    return true;
+  }
+
+  const isHashtagQuery = Boolean(filters.tag) || rawQuery?.trim().startsWith("#");
+  const tags = service.tags ?? [];
+  if (isHashtagQuery) {
+    return tags.some((tag) => normalizeSearchText(tag) === normalizedQuery);
+  }
+
+  return [
+    service.name,
+    service.description,
+    service.city,
+    service.country,
+    service.category,
+    ...(service.subcategories ?? []),
+    ...(service.servicesOffered ?? []).map((item) => item.name),
+    ...tags,
+  ].some((value) => searchValueIncludes(value, normalizedQuery));
+}
+
+function filterServicesForMarketplace(services: Service[], filters: { city?: string; category?: string; subcategory?: string; query?: string; tag?: string; limit: number }) {
+  return sortServicesByRelevance(services, filters.city)
+    .filter((service) => serviceMatchesMarketplaceFilters(service, filters))
+    .slice(0, filters.limit);
+}
+
+function filterEventsForMarketplace(
+  events: ReturnType<typeof getDemoStore>["events"],
+  filters: { city?: string; category?: string; query?: string; limit: number }
+) {
+  const categoryFilter = normalizeSearchText(filters.category);
+  const queryFilter = normalizeSearchText(filters.query);
+  return sortEventsByRelevance(events, filters.city)
+    .filter((event) => {
+      const matchesCategory = !categoryFilter || normalizeSearchText(event.category) === categoryFilter;
+      const matchesQuery = !queryFilter || [
+        event.title,
+        event.description,
+        event.category,
+        event.city,
+        event.country,
+      ].some((value) => searchValueIncludes(value, queryFilter));
+      return matchesCategory && matchesQuery;
+    })
+    .slice(0, filters.limit);
+}
+
+function getUnfilteredMarketplaceTake(limit: number, hasFilters: boolean) {
+  const multiplier = hasFilters ? 10 : 3;
+  const minimum = hasFilters ? 200 : 60;
+  const maximum = hasFilters ? 1000 : 300;
+  return Math.min(Math.max(limit * multiplier, minimum), maximum);
+}
+
+function filterQuestionsForMarketplace(
+  questions: Question[],
+  filters: { city?: string; language?: string; category?: string; query?: string; limit: number }
+) {
+  const categoryFilter = normalizeSearchText(filters.category);
+  const queryFilter = normalizeSearchText(filters.query);
+  return sortQuestionsByRelevance(questions, filters.city, filters.language)
+    .filter((question) => {
+      const matchesCategory = !categoryFilter || normalizeSearchText(question.category) === categoryFilter;
+      const matchesQuery = !queryFilter || [
+        question.title,
+        question.body,
+        question.category,
+        question.city,
+        question.language,
+      ].some((value) => searchValueIncludes(value, queryFilter));
+      return matchesCategory && matchesQuery;
+    })
+    .slice(0, filters.limit);
+}
+
+function postHasExactHashtag(post: FeedPost, tag: string) {
+  const normalizedTag = tag.trim().toLowerCase().replace(/^#+/, "");
+  if (!normalizedTag) return true;
+
+  return Array.from(post.caption.matchAll(/#([\p{L}\p{N}_]+)/gu))
+    .some((match) => match[1].toLowerCase() === normalizedTag);
+}
+
+function filterFeedForMarketplace(
+  posts: FeedPost[],
+  filters: { city?: string; country?: string; query?: string; tag?: string; limit: number; offset?: number }
+) {
+  const rawQuery = filters.tag || filters.query;
+  const normalizedQuery = normalizeSearchText(rawQuery);
+  const isHashtagQuery = Boolean(filters.tag) || rawQuery?.trim().startsWith("#");
+  const offset = filters.offset ?? 0;
+  return sortFeedByRelevance(posts, filters.city, filters.country)
+    .filter((post) => {
+      if (!normalizedQuery) return true;
+      if (isHashtagQuery) return postHasExactHashtag(post, normalizedQuery);
+
+      return [
+        post.caption,
+        post.city,
+        post.country,
+        post.language,
+      ].some((value) => searchValueIncludes(value, normalizedQuery));
+    })
+    .slice(offset, offset + filters.limit);
+}
+
 function toRorkEvent(event: ReturnType<typeof getDemoStore>["events"][number] & { isRsvp?: boolean; timeLabel?: string }) {
   const organizer = getDemoStore().profiles.find((profile) => profile.id === event.organizerId);
   const seedEvent = initialEvents.find((item) => item.id === event.id);
@@ -1371,7 +2122,7 @@ function toRorkEvent(event: ReturnType<typeof getDemoStore>["events"][number] & 
     title: event.title,
     description: event.description,
     cover: event.coverImage,
-    date: event.dateLabel.includes(",") ? event.dateLabel : `${event.dateLabel}, 2026`,
+    date: formatEventDisplayDate(event.dateLabel, event.startsAt),
     time: event.timeLabel ?? "7:00 PM",
     location: `${event.city} community venue`,
     city: event.city,
@@ -1387,17 +2138,34 @@ function toRorkEvent(event: ReturnType<typeof getDemoStore>["events"][number] & 
 }
 
 apiRouter.get("/health", async (_req: Request, res: Response) => {
-  const databaseReachable = await withDatabase(async (db) => {
-    await db.$queryRaw`SELECT 1`;
-    return true;
-  });
+  let databaseReachable = false;
 
-  res.json({
-    status: "ok",
+  try {
+    databaseReachable = Boolean(await withDatabase(async (db) => {
+      await db.$queryRaw`SELECT 1`;
+      return true;
+    }));
+  } catch {
+    databaseReachable = false;
+  }
+
+  const databaseConfigured = isDatabaseConfigured();
+  const status = databaseConfigured && !databaseReachable ? "degraded" : "ok";
+  const publicHealth = {
+    status,
     service: "kurdlove-api",
-    timestamp: new Date().toISOString(),
-    databaseConfigured: isDatabaseConfigured(),
-    databaseReachable: Boolean(databaseReachable),
+    timestamp: new Date().toISOString()
+  };
+
+  if (process.env.NODE_ENV === "production") {
+    res.status(status === "ok" ? 200 : 503).json(publicHealth);
+    return;
+  }
+
+  res.status(status === "ok" ? 200 : 503).json({
+    ...publicHealth,
+    databaseConfigured,
+    databaseReachable,
     demoStoreFile: getDemoStoreFilePath()
   });
 });
@@ -1407,6 +2175,10 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
   const password = String(req.body?.password ?? "");
   const displayName = String(req.body?.displayName ?? req.body?.name ?? "").trim();
   const gender = normalizeProfileGender(req.body?.gender);
+  const requestedAge = Number.parseInt(String(req.body?.age ?? ""), 10);
+  const age = Number.isFinite(requestedAge) && requestedAge >= 18 && requestedAge <= 100 ? requestedAge : undefined;
+  const rawPhotoUrl = String(req.body?.photoUrl ?? req.body?.avatarUrl ?? "").trim();
+  const photoUrl = rawPhotoUrl.length > 0 && /^https?:\/\/\S+$/i.test(rawPhotoUrl) ? rawPhotoUrl : "";
 
   if (!email || !email.includes("@") || password.length < 8) {
     return res.status(400).json({ message: "Valid email and password with at least 8 characters are required" });
@@ -1418,6 +2190,14 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
 
   if (!gender) {
     return res.status(400).json({ message: "Gender is required" });
+  }
+
+  if (req.body?.age !== undefined && age === undefined) {
+    return res.status(400).json({ message: "Age must be between 18 and 100" });
+  }
+
+  if (rawPhotoUrl && !photoUrl) {
+    return res.status(400).json({ message: "Profile photo URL must start with http:// or https://" });
   }
 
   const db = getPrisma();
@@ -1432,6 +2212,8 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
           profile: {
             create: {
               bio: "",
+              age,
+              avatarUrl: photoUrl || undefined,
               city: "Oslo",
               country: "Norway",
               origin: "Diaspora",
@@ -1439,7 +2221,7 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
               occupation: "",
               education: "",
               interests: DEFAULT_PROFILE_INTERESTS,
-              photos: [],
+              photos: photoUrl ? [photoUrl] : [],
               isVerified: false
             }
           },
@@ -1452,7 +2234,7 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
               notificationsOn: true,
               profileVisibility: "everyone",
               ageRange: "24-34",
-              distance: "50 km",
+              distance: "Worldwide",
               genderPreference: "Everyone",
               intent: "Any",
               region: "All",
@@ -1481,13 +2263,22 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
       if (code === "P2002") {
         return res.status(409).json({ message: "Email is already registered" });
       }
-      console.warn("[database] Registration failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not register account" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Registration failed", error)) {
+        return res.status(500).json({ message: "Could not register account" });
+      }
     }
   }
 
   const demoUserId = `u-demo-${Date.now()}`;
   mutateDemoStore((store) => {
+    store.authUsers = store.authUsers.filter((user) => user.email !== email);
+    store.authUsers.unshift({
+      id: demoUserId,
+      email,
+      passwordHash: hashPassword(password),
+      displayName,
+      createdAt: nowIso()
+    });
     store.profiles.unshift({
       id: demoUserId,
       name: displayName,
@@ -1498,11 +2289,12 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
       bio: "",
       interests: DEFAULT_PROFILE_INTERESTS,
       role: "member",
-      avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face",
       verified: false,
       profileVisibility: "everyone",
       gender,
-      photos: []
+      avatar: photoUrl || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face",
+      photos: photoUrl ? [photoUrl] : [],
+      age
     } as ReturnType<typeof getDemoStore>["profiles"][number]);
     store.userPreferences.unshift({
       userId: demoUserId,
@@ -1510,7 +2302,7 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
       city: "Oslo, Norway",
       profileVisibility: "everyone",
       ageRange: "24-34",
-      distance: "50 km",
+      distance: "Worldwide",
       genderPreference: "Everyone",
       intent: "Any",
       notifications: defaultUserNotifications,
@@ -1536,6 +2328,10 @@ apiRouter.post("/auth/login", async (req: Request, res: Response) => {
   const password = String(req.body?.password ?? "");
   const db = getPrisma();
 
+  if (!email || !email.includes("@") || !password) {
+    return res.status(400).json({ message: "Valid email and password are required" });
+  }
+
   if (db) {
     try {
       const user = await db.user.findUnique({ where: { email }, include: { profile: true, settings: true } });
@@ -1554,18 +2350,41 @@ apiRouter.post("/auth/login", async (req: Request, res: Response) => {
         }
       });
     } catch (error) {
-      console.warn("[database] Login failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not sign in" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Login failed", error)) {
+        return res.status(500).json({ message: "Could not sign in" });
+      }
     }
   }
 
-  const demoEmail = email || getSeedEmail("u1");
+  const store = getDemoStore();
+  const demoAuthUser = email ? store.authUsers.find((user) => user.email === email) : undefined;
+  if (demoAuthUser) {
+    if (!verifyPassword(password, demoAuthUser.passwordHash)) {
+      return res.status(401).json({ message: "Invalid email or password" });
+    }
+    const demoProfile = store.profiles.find((profile) => profile.id === demoAuthUser.id);
+    return res.json({
+      token: createToken({ userId: demoAuthUser.id, email: demoAuthUser.email, role: "MEMBER" }),
+      user: {
+        id: demoAuthUser.id,
+        email: demoAuthUser.email,
+        displayName: demoProfile?.name ?? demoAuthUser.displayName,
+        onboardingComplete: Boolean(demoProfile?.bio && demoProfile?.city && demoProfile?.country)
+      }
+    });
+  }
+
+  const seededProfile = store.profiles.find((profile) => getSeedEmail(profile.id) === email);
+  if (!seededProfile || password !== "password123") {
+    return res.status(401).json({ message: "Invalid email or password" });
+  }
+  const demoEmail = email;
   return res.json({
-    token: createToken({ userId: "u1", email: demoEmail, role: "MEMBER" }),
+    token: createToken({ userId: seededProfile.id, email: demoEmail, role: "MEMBER" }),
     user: {
-      id: "u1",
+      id: seededProfile.id,
       email: demoEmail,
-      displayName: "Roshna Amin",
+      displayName: seededProfile.name,
       onboardingComplete: true
     }
   });
@@ -1612,29 +2431,33 @@ apiRouter.get("/auth/me", requireAuth, async (_req: Request, res: Response) => {
 });
 
 apiRouter.get("/current-user", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  if (authUser) {
-    const user = await withDatabase((db) => db.user.findUnique({
-      where: { id: authUser.userId },
-      include: { profile: true, settings: true }
-    }));
+  const user = await withDatabase((db) => db.user.findUnique({
+    where: { id: authUser.userId },
+    include: { profile: true, settings: true, memberships: true }
+  }));
 
-    if (user) {
-      return res.json({ user: toCurrentRorkProfile(dbUserToSharedProfile(user as Parameters<typeof dbUserToSharedProfile>[0]), authUser.userId) });
-    }
-
-    const demoProfile = getDemoStore().profiles.find((item) => item.id === authUser.userId);
-    if (demoProfile) {
-      return res.json({ user: toCurrentRorkProfile(demoProfile, authUser.userId) });
-    }
+  if (user) {
+    return res.json({
+      user: toCurrentRorkProfile(
+        dbUserToSharedProfile(user as Parameters<typeof dbUserToSharedProfile>[0]),
+        authUser.userId,
+        { premium: hasActivePaidMembership(user.memberships[0]) }
+      )
+    });
   }
 
-  const profile = getDemoStore().profiles.find((item) => item.id === "u1") ?? getDemoStore().profiles[0];
-  res.json({ user: toRorkProfile(profile, 0) });
+  const demoProfile = getDemoStore().profiles.find((item) => item.id === authUser.userId);
+  if (demoProfile) {
+    const demoMembership = getDemoStore().memberships.find((item) => item.userId === authUser.userId);
+    return res.json({ user: toCurrentRorkProfile(demoProfile, authUser.userId, { premium: hasActivePaidMembership(demoMembership) }) });
+  }
+
+  return res.status(404).json({ message: "User not found" });
 });
 
 apiRouter.patch("/current-user", async (req: Request, res: Response) => {
@@ -1671,6 +2494,37 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
   if (requestedAge !== undefined && (!Number.isFinite(requestedAge) || requestedAge < 18 || requestedAge > 100)) {
     return res.status(400).json({ message: "Age must be between 18 and 100" });
   }
+  const profileStringFields = ["name", "bio", "aboutMe", "avatar", "location", "gender", "occupation", "education", "region", "hometown"] as const;
+  const invalidStringField = profileStringFields.find((field) => Object.prototype.hasOwnProperty.call(req.body ?? {}, field) && typeof req.body?.[field] !== "string");
+  if (invalidStringField) {
+    return res.status(400).json({ message: `${invalidStringField} must be a string` });
+  }
+  if (Object.prototype.hasOwnProperty.call(req.body ?? {}, "interests") && !Array.isArray(req.body?.interests)) {
+    return res.status(400).json({ message: "Interests must be an array of strings" });
+  }
+  if (Object.prototype.hasOwnProperty.call(req.body ?? {}, "photos") && !Array.isArray(req.body?.photos)) {
+    return res.status(400).json({ message: "Photos must be an array of image URLs" });
+  }
+  const invalidInterest = Array.isArray(req.body?.interests)
+    ? req.body.interests.find((item: unknown) => typeof item !== "string")
+    : undefined;
+  if (invalidInterest !== undefined) {
+    return res.status(400).json({ message: "Interests must be an array of strings" });
+  }
+  const invalidPhoto = Array.isArray(req.body?.photos)
+    ? req.body.photos.find((item: unknown) => typeof item !== "string")
+    : undefined;
+  if (invalidPhoto !== undefined) {
+    return res.status(400).json({ message: "Photos must be an array of image URLs" });
+  }
+  const requestedAvatar = typeof req.body?.avatar === "string" ? req.body.avatar.trim() : "";
+  const requestedPhotos: string[] = Array.isArray(req.body?.photos)
+    ? (req.body.photos as string[]).map((item) => item.trim()).filter(Boolean)
+    : [];
+  const invalidPhotoUrl = [requestedAvatar, ...requestedPhotos].filter(Boolean).find((item) => !isHttpUrl(item));
+  if (invalidPhotoUrl) {
+    return res.status(400).json({ message: "Profile image URLs must start with http:// or https://" });
+  }
 
   if (authUser) {
     const db = getPrisma();
@@ -1679,13 +2533,13 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
         const location = typeof req.body?.location === "string"
           ? req.body.location.split(",").map((part: string) => part.trim())
           : [];
-        const avatarUrl = typeof req.body?.avatar === "string" ? req.body.avatar : undefined;
+        const avatarUrl = requestedAvatar || undefined;
         const gender = normalizeProfileGender(req.body?.gender);
-        const interests = Array.isArray(req.body?.interests)
-          ? req.body.interests.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
+        const interests: string[] | undefined = Array.isArray(req.body?.interests)
+          ? Array.from(new Set((req.body.interests as string[]).map((item) => item.trim()).filter(Boolean)))
           : undefined;
-        const photos = Array.isArray(req.body?.photos)
-          ? req.body.photos.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
+        const photos: string[] | undefined = Array.isArray(req.body?.photos)
+          ? Array.from(new Set(requestedPhotos))
           : undefined;
         const user = await db.user.update({
           where: { id: authUser.userId },
@@ -1726,18 +2580,19 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
               }
             }
           },
-          include: { profile: true, settings: true }
+          include: { profile: true, settings: true, memberships: true }
         });
 
         const updated = dbUserToSharedProfile(user);
-        return res.json({ user: toCurrentRorkProfile(updated, authUser.userId) });
+        return res.json({ user: toCurrentRorkProfile(updated, authUser.userId, { premium: hasActivePaidMembership(user.memberships[0]) }) });
       } catch (error) {
         const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
         if (code === "P2025") {
           return res.status(404).json({ message: "User not found" });
         }
-        console.warn("[database] Current user update failed", error instanceof Error ? error.message : error);
-        return res.status(500).json({ message: "Could not update current user" });
+        if (!shouldUseDemoFallbackOnDatabaseError("Current user update failed", error)) {
+          return res.status(500).json({ message: "Could not update current user" });
+        }
       }
     }
   }
@@ -1745,7 +2600,7 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
   const targetUserId = authUser?.userId ?? "u1";
   const updated = mutateDemoStore((store) => {
     const profile = store.profiles.find((item) => item.id === targetUserId) ?? store.profiles.find((item) => item.id === "u1") ?? store.profiles[0];
-    const profileExtra = profile as typeof profile & { age?: number; aboutMe?: string; hometown?: string };
+    const profileExtra = profile as typeof profile & { age?: number; aboutMe?: string; gender?: "male" | "female" | "non-binary"; hometown?: string };
     profile.name = nextDisplayName ?? profile.name;
     if (requestedAge !== undefined) {
       profileExtra.age = Math.round(requestedAge);
@@ -1764,6 +2619,10 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
     }
     if (Array.isArray(req.body?.interests)) {
       profile.interests = req.body.interests;
+    }
+    const nextGender = normalizeProfileGender(req.body?.gender);
+    if (nextGender) {
+      profileExtra.gender = nextGender;
     }
     if (typeof req.body?.occupation === "string") {
       profile.occupation = req.body.occupation;
@@ -1786,20 +2645,17 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
     return profile;
   });
 
-  res.json({ user: toCurrentRorkProfile(updated, targetUserId) });
+  const targetMembership = getDemoStore().memberships.find((item) => item.userId === targetUserId);
+  res.json({ user: toCurrentRorkProfile(updated, targetUserId, { premium: hasActivePaidMembership(targetMembership) }) });
 });
 
 apiRouter.get("/membership", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.query.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Membership user is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const userId = authUser.userId;
   const db = getPrisma();
   if (db) {
     try {
@@ -1813,8 +2669,9 @@ apiRouter.get("/membership", async (req: Request, res: Response) => {
         return res.json({ membership: dbMembershipToShared(membership) });
       }
     } catch (error) {
-      console.warn("[database] Membership lookup failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not load membership" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Membership lookup failed", error)) {
+        return res.status(500).json({ message: "Could not load membership" });
+      }
     }
   }
 
@@ -1848,6 +2705,9 @@ apiRouter.post("/membership/checkout", async (req: Request, res: Response) => {
   if (!requestedPlan) {
     return res.status(400).json({ message: "Membership plan is required" });
   }
+  if (!isPreviewMembershipCheckoutAllowed()) {
+    return res.status(503).json({ message: "Membership checkout is not configured. Connect a payment provider before activating paid plans." });
+  }
 
   const now = nowIso();
   const renewsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
@@ -1876,8 +2736,9 @@ apiRouter.post("/membership/checkout", async (req: Request, res: Response) => {
       });
       return res.status(201).json({ membership: dbMembershipToShared(membership) });
     } catch (error) {
-      console.warn("[database] Membership checkout failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not update membership" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Membership checkout failed", error)) {
+        return res.status(500).json({ message: "Could not update membership" });
+      }
     }
   }
 
@@ -1909,12 +2770,19 @@ apiRouter.post("/membership/checkout", async (req: Request, res: Response) => {
 
 apiRouter.post("/membership/restore", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
+  if (rejectNonObjectBody(req, res)) {
+    return;
+  }
+
   const requestedUserId = trimmedString(req.body?.userId);
   if (!authUser && !requestedUserId) {
     return res.status(400).json({ message: "Membership user is required" });
   }
   if (rejectUnauthenticatedProduction(authUser, res)) {
     return;
+  }
+  if (!isPreviewMembershipCheckoutAllowed()) {
+    return res.status(503).json({ message: "Membership restore is not configured. Connect a payment provider before restoring paid plans." });
   }
 
   const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
@@ -1946,8 +2814,9 @@ apiRouter.post("/membership/restore", async (req: Request, res: Response) => {
       });
       return res.json({ membership: dbMembershipToShared(membership) });
     } catch (error) {
-      console.warn("[database] Membership restore failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not restore membership" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Membership restore failed", error)) {
+        return res.status(500).json({ message: "Could not restore membership" });
+      }
     }
   }
 
@@ -1979,6 +2848,11 @@ apiRouter.post("/membership/restore", async (req: Request, res: Response) => {
 
 apiRouter.get("/profiles", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
+  if (rejectUnauthenticatedProduction(authUser, res)) {
+    return;
+  }
+
+  const limit = parseListLimit(req.query.limit);
   const selfProfileId = authUser?.userId ?? "u1";
   const dbProfiles = await withDatabase(async (db) => {
     const users = await db.user.findMany({
@@ -1987,7 +2861,8 @@ apiRouter.get("/profiles", async (req: Request, res: Response) => {
         id: authUser ? { not: authUser.userId } : undefined
       },
       include: { profile: true, settings: true },
-      orderBy: { createdAt: "desc" }
+      orderBy: { createdAt: "desc" },
+      take: limit
     });
 
     return (users as Parameters<typeof dbUserToSharedProfile>[0][])
@@ -1999,12 +2874,27 @@ apiRouter.get("/profiles", async (req: Request, res: Response) => {
     return res.json({ profiles: dbProfiles });
   }
 
-  const profiles = getDemoStore().profiles.map((profile, index) => toRorkProfile(profile, index, selfProfileId)).filter((profile) => profile.id !== "me");
+  const profiles = getDemoStore().profiles.map((profile, index) => toRorkProfile(profile, index, selfProfileId)).filter((profile) => profile.id !== "me").slice(0, limit);
   return res.json({ profiles });
 });
 
 apiRouter.post("/posts", async (req: Request, res: Response) => {
-  const media = Array.isArray(req.body?.media) ? req.body.media.filter((item: unknown) => typeof item === "string") : [];
+  if (Object.prototype.hasOwnProperty.call(req.body ?? {}, "media") && !Array.isArray(req.body?.media)) {
+    return res.status(400).json({ message: "Post media must be an array of URLs" });
+  }
+  const invalidMediaItem = Array.isArray(req.body?.media)
+    ? req.body.media.find((item: unknown) => typeof item !== "string")
+    : undefined;
+  if (invalidMediaItem !== undefined) {
+    return res.status(400).json({ message: "Post media must be an array of URLs" });
+  }
+  const media = Array.isArray(req.body?.media)
+    ? Array.from(new Set((req.body.media as string[]).map((item) => item.trim()).filter(Boolean)))
+    : [];
+  const invalidMediaUrl = media.find((item) => !isHttpUrl(item));
+  if (invalidMediaUrl) {
+    return res.status(400).json({ message: "Post media URLs must start with http:// or https://" });
+  }
   const location = typeof req.body?.location === "string" ? req.body.location.split(",").map((part: string) => part.trim()) : [];
   const requestedTags = Array.isArray(req.body?.tags) ? req.body.tags.filter((item: unknown) => typeof item === "string") as string[] : [];
   const content = trimmedString(req.body?.content);
@@ -2015,7 +2905,7 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
   const contentTagKeys = new Set(Array.from(content.matchAll(/#([\p{L}\p{N}_]+)/gu)).map((match) => match[1].toLowerCase()));
   const seenRequestedTags = new Set<string>();
   const tags = requestedTags
-    .map((tag) => tag.replace(/^#/, "").trim())
+    .map((tag) => tag.replace(/^#+/, "").trim())
     .filter(Boolean)
     .filter((tag) => {
       const key = tag.toLowerCase();
@@ -2025,7 +2915,7 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
       seenRequestedTags.add(key);
       return true;
   });
-  const tagSuffix = tags.length > 0 ? `\n\n${tags.map((tag) => `#${tag.replace(/^#/, "")}`).join(" ")}` : "";
+  const tagSuffix = tags.length > 0 ? `\n\n${tags.map((tag) => `#${tag.replace(/^#+/, "")}`).join(" ")}` : "";
   const caption = content ? `${content}${tagSuffix}` : tagSuffix.trim();
   const authUser = getRequestUser(req);
   const requestedUserId = trimmedString(req.body?.userId);
@@ -2043,7 +2933,7 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
     const authorId = authUser?.userId ?? requestUserId;
 
     try {
-      const user = await db.user.findUnique({ where: { id: authorId }, select: { id: true } });
+      const user = await db.user.findFirst({ where: { id: authorId, ...publicDbUserWhere() }, select: { id: true } });
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
@@ -2062,15 +2952,21 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
       });
       return res.status(201).json({ postId: post.id });
     } catch (error) {
-      console.warn("[database] Legacy post creation failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not create post" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Legacy post creation failed", error)) {
+        return res.status(500).json({ message: "Could not create post" });
+      }
     }
+  }
+
+  const demoAuthorId = authUser?.userId ?? requestUserId;
+  if (!isPublicDemoProfileId(demoAuthorId)) {
+    return res.status(404).json({ message: "User not found" });
   }
 
   const createdPost = mutateDemoStore((store) => {
     const item = {
       id: `p-new-${Date.now()}`,
-      authorId: authUser?.userId ?? requestUserId,
+      authorId: demoAuthorId,
       caption,
       mediaUrl: media[0],
       type: media[0] ? "image" as const : "status" as const,
@@ -2105,7 +3001,14 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
     return res.status(400).json({ message: "Message recipient is required" });
   }
   const sharedServiceId = typeof req.body?.sharedServiceId === "string" ? req.body.sharedServiceId : undefined;
+  const sharedServiceName = trimmedString(req.body?.sharedServiceName) || undefined;
+  const sharedServiceImage = trimmedString(req.body?.sharedServiceImage) || undefined;
   const sharedEventId = typeof req.body?.sharedEventId === "string" ? req.body.sharedEventId : undefined;
+  const sharedEventName = trimmedString(req.body?.sharedEventName) || undefined;
+  const sharedEventImage = trimmedString(req.body?.sharedEventImage) || undefined;
+  const sharedProfileId = typeof req.body?.sharedProfileId === "string" ? req.body.sharedProfileId : undefined;
+  const sharedProfileName = trimmedString(req.body?.sharedProfileName) || undefined;
+  const sharedProfileImage = trimmedString(req.body?.sharedProfileImage) || undefined;
   const mediaUri = trimmedString(req.body?.mediaUri) || undefined;
 
   const recipientId = normalizeLiveUserId(recipientValue);
@@ -2114,19 +3017,20 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
   }
 
   const messageType = normalizeMessageType(trimmedString(req.body?.type));
-  if (!messageText && !sharedServiceId && !sharedEventId && !mediaUri) {
-    return res.status(400).json({ message: "Message text, media, shared service or shared event is required" });
+  if (!messageText && !sharedServiceId && !sharedEventId && !sharedProfileId && !mediaUri) {
+    return res.status(400).json({ message: "Message text, media, shared service, shared event or shared profile is required" });
   }
-  const messageBody = messageText || (mediaUri && messageType === "image" ? "Shared an image" : mediaUri && messageType === "voice" ? "Voice message" : sharedEventId ? "Shared an event" : "Shared a service");
+  const messageBody = messageText || (mediaUri && messageType === "image" ? "Shared an image" : mediaUri && messageType === "voice" ? "Voice message" : sharedProfileId ? "Shared a profile" : sharedEventId ? "Shared an event" : "Shared a service");
   const db = getPrisma();
 
   if (db) {
     try {
-      const [sender, recipient, sharedService, sharedEvent, senderSettings, recipientSettings] = await Promise.all([
-        db.user.findUnique({ where: { id: senderId }, select: { id: true } }),
-        db.user.findUnique({ where: { id: recipientId }, select: { id: true } }),
-        sharedServiceId ? db.service.findUnique({ where: { id: sharedServiceId }, select: { id: true } }) : Promise.resolve({ id: null }),
-        sharedEventId ? db.event.findUnique({ where: { id: sharedEventId }, select: { id: true } }) : Promise.resolve({ id: null }),
+      const [sender, recipient, sharedService, sharedEvent, sharedProfile, senderSettings, recipientSettings] = await Promise.all([
+        db.user.findFirst({ where: { id: senderId, ...publicDbUserWhere() }, select: { id: true } }),
+        db.user.findFirst({ where: { id: recipientId, ...publicDbUserWhere() }, select: { id: true } }),
+        sharedServiceId ? db.service.findFirst({ where: { id: sharedServiceId, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() }, select: { id: true } }) : Promise.resolve({ id: null }),
+        sharedEventId ? db.event.findFirst({ where: { id: sharedEventId, status: "PUBLISHED", organizer: publicDbUserRelationWhere() }, select: { id: true } }) : Promise.resolve({ id: null }),
+        sharedProfileId ? db.user.findFirst({ where: { id: normalizeLiveUserId(sharedProfileId), ...publicDbUserWhere() }, select: { id: true } }) : Promise.resolve({ id: null }),
         db.userSettings.findUnique({ where: { userId: senderId }, select: { blockedProfileIds: true } }),
         db.userSettings.findUnique({ where: { userId: recipientId }, select: { blockedProfileIds: true } })
       ]);
@@ -2147,6 +3051,10 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
         return res.status(404).json({ message: "Shared event not found" });
       }
 
+      if (sharedProfileId && !sharedProfile) {
+        return res.status(404).json({ message: "Shared profile not found" });
+      }
+
       if (participantListIncludes(senderSettings?.blockedProfileIds, recipientId)) {
         return res.status(403).json({ message: "You blocked this user. Unblock them before sending a message." });
       }
@@ -2161,7 +3069,14 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
           recipientId,
           text: messageBody,
           sharedServiceId,
+          sharedServiceName,
+          sharedServiceImage,
           sharedEventId,
+          sharedEventName,
+          sharedEventImage,
+          sharedProfileId: sharedProfileId ? normalizeLiveUserId(sharedProfileId) : undefined,
+          sharedProfileName,
+          sharedProfileImage,
           type: messageType,
           mediaUri,
           isRead: false
@@ -2169,25 +3084,42 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
       });
       const sharedNotificationType = sharedServiceId ? "SERVICE" : sharedEventId ? "EVENT" : "CONNECT";
       const sharedEntityType = sharedServiceId ? "service" : sharedEventId ? "event" : "profile";
-      const sharedEntityId = sharedServiceId ?? sharedEventId ?? senderId;
+      const sharedEntityId = sharedServiceId ?? sharedEventId ?? (sharedProfileId ? normalizeLiveUserId(sharedProfileId) : senderId);
       await db.notification.create({
         data: {
           userId: recipientId,
           type: sharedNotificationType,
           entityType: sharedEntityType,
           entityId: sharedEntityId,
-          title: sharedServiceId ? "Service shared" : sharedEventId ? "Event shared" : "New message",
+          title: sharedServiceId ? "Service shared" : sharedEventId ? "Event shared" : sharedProfileId ? "Profile shared" : "New message",
           body: messageBody
         }
       }).catch(() => null);
       return res.status(201).json({ messageId: message.id, data: dbMessageToShared(message) });
     } catch (error) {
-      console.warn("[database] Message validation failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not save message" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Message validation failed", error)) {
+        return res.status(500).json({ message: "Could not save message" });
+      }
     }
   }
 
   const demoStore = getDemoStore();
+  if (!isPublicDemoProfileId(senderId)) {
+    return res.status(404).json({ message: "Message sender not found" });
+  }
+  if (!isPublicDemoProfileId(recipientId)) {
+    return res.status(404).json({ message: "Message recipient not found" });
+  }
+  if (sharedServiceId && !isVisibleDemoEntityRef("service", sharedServiceId)) {
+    return res.status(404).json({ message: "Shared service not found" });
+  }
+  if (sharedEventId && !isVisibleDemoEntityRef("event", sharedEventId)) {
+    return res.status(404).json({ message: "Shared event not found" });
+  }
+  if (sharedProfileId && !isVisibleDemoEntityRef("profile", normalizeLiveUserId(sharedProfileId))) {
+    return res.status(404).json({ message: "Shared profile not found" });
+  }
+
   const senderPreference = demoStore.userPreferences.find((item) => participantIdsMatch(item.userId, senderId));
   const recipientPreference = demoStore.userPreferences.find((item) => participantIdsMatch(item.userId, recipientId));
   if (participantListIncludes(senderPreference?.blockedProfileIds, recipientId)) {
@@ -2205,7 +3137,14 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
       recipientId,
       text: messageBody,
       sharedServiceId,
+      sharedServiceName,
+      sharedServiceImage,
       sharedEventId,
+      sharedEventName,
+      sharedEventImage,
+      sharedProfileId: sharedProfileId ? normalizeLiveUserId(sharedProfileId) : undefined,
+      sharedProfileName,
+      sharedProfileImage,
       createdAt: nowIso(),
       read: false,
       type: messageType,
@@ -2217,16 +3156,19 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
   createNotification({
     type: sharedServiceId ? "service" : sharedEventId ? "event" : "connect",
     entityType: sharedServiceId ? "service" : sharedEventId ? "event" : "profile",
-    entityId: sharedServiceId ?? sharedEventId ?? senderId,
-    title: sharedServiceId ? "Service shared" : sharedEventId ? "Event shared" : "New message",
+    entityId: sharedServiceId ?? sharedEventId ?? (sharedProfileId ? normalizeLiveUserId(sharedProfileId) : senderId),
+    title: sharedServiceId ? "Service shared" : sharedEventId ? "Event shared" : sharedProfileId ? "Profile shared" : "New message",
     body: messageBody,
     userId: recipientId
   });
   res.status(201).json({ messageId: message.id, data: message });
 });
 
-apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
+apiRouter.post("/dev/cleanup-smoke", async (req: Request, res: Response) => {
   if (!requireDevelopmentRequest(res)) {
+    return;
+  }
+  if (rejectNonObjectBody(req, res)) {
     return;
   }
 
@@ -2237,6 +3179,8 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     "QA ",
     "QA-",
     "API scan",
+    "API comment scan",
+    "comment scan",
     "API question scan",
     "API message scan",
     "Codex live metrics",
@@ -2244,19 +3188,54 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     "Automated QA",
     "Runtime QA",
     "Runtime report QA",
+    "runtime check",
     "Runtime feedback QA",
     "Mobile QA report",
     "Account deletion request",
     "normalization scan",
     "Automated",
     "Where should we meet after Newroz",
+    "Where can families meet this weekend",
+    "Looking for a calm local place",
     "Test User",
+    "New User ",
+    "New User Flow",
+    "Profile smoke",
+    "Profile Flow",
+    "Codex Remaining QA",
+    "Codex Service QA",
+    "Codex Profile Flow",
     "Edit Flow User",
+    "Flow User",
+    "Frontend Clean User",
+    "Clean User",
+    "Nora Baran",
+    "Rojin Amedi",
     "Profile Exclude User",
     "Share Auth User",
     "Profile Scan",
     "Scan User",
+    "Route Scan User",
+    "Nav Scan User",
+    "Hashtag Scan User",
+    "Comments Scan User",
+    "Settings Scan User",
+    "Login Return",
+    "Profile Login",
+    "Delete Confirm User",
+    "Logout Confirm User",
+    "Delete User",
+    "Logout User",
+    "Saved User",
+    "Fresh Profile",
+    "CRUD Audit",
     "Codex Auth",
+    "Codex User",
+    "Codex Route QA",
+    "Codex Flow",
+    "CodexFlow",
+    "Codex Wellness",
+    "Codex Culture Night",
     "Contract",
     "Debug",
     "Playwright",
@@ -2266,27 +3245,83 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     "Voice message",
     "Hello from QA",
     "Looks great",
+    "hellooooo",
+    "A small update from Shilan:",
+    "A small update from Roshna:",
+    "Where can I find good Kurdish food",
+    "Test Culture Night",
+    "Arian Daily Wellness",
+    "Daily Paid Test",
+    "Test Wellness",
+    "Daily wellness",
     "Want to try",
     "I found something you might like.",
     "Useful community note",
-    "Premium self-care services for dates, events and everyday confidence."
+    "Premium self-care services for dates, events and everyday confidence.",
+    "Temporary market",
+    "Runtime comment",
+    "Runtime report detail",
+    "Runtime smoke",
+    "Email Cleanup Probe",
+    "Sunday community coffee",
+    "Small community meetup",
+    "Community dinner planning for this weekend with music and food"
   ];
+  const requestCleanupMarkers = [req.body?.marker, ...(Array.isArray(req.body?.markers) ? req.body.markers : [])]
+    .filter((value): value is string => typeof value === "string")
+    .map((value) => value.trim())
+    .filter((value) => value.length >= 6 && value.length <= 120);
+  const requestCleanupEmails = [req.body?.email, ...(Array.isArray(req.body?.emails) ? req.body.emails : [])]
+    .filter((value): value is string => typeof value === "string")
+    .map((value) => value.trim().toLowerCase())
+    .filter((value) => value.includes("@") && value.length <= 254);
+  const cleanupTextPatterns = [...testTextPatterns, ...requestCleanupMarkers];
   const isTestText = (value?: string | null) => {
     const normalized = value?.toLowerCase() ?? "";
-    return testTextPatterns.some((pattern) => normalized.includes(pattern.toLowerCase()));
+    return cleanupTextPatterns.some((pattern) => normalized.includes(pattern.toLowerCase()));
   };
   const dbRemoved = await withDatabase(async (db) => {
     const testUsers = await db.user.findMany({
       where: {
         OR: [
-          ...testTextPatterns.map((pattern) => ({ displayName: { contains: pattern } })),
+          ...(requestCleanupEmails.length > 0 ? [{ email: { in: requestCleanupEmails } }] : []),
+          ...cleanupTextPatterns.map((pattern) => ({ displayName: { contains: pattern, mode: "insensitive" as const } })),
+          ...requestCleanupMarkers.map((marker) => ({ email: { contains: marker.toLowerCase() } })),
           { email: { contains: "playwright-" } },
           { email: { contains: "playwright-edit-" } },
           { email: { contains: "share-auth-" } },
+          { email: { contains: "crud.audit" } },
           { email: { contains: "codex-auth-" } },
+          { AND: [{ email: { startsWith: "codex" } }, { email: { endsWith: "@example.com" } }] },
+          { email: { contains: "codex-smoke-" } },
+          { email: { contains: "codex-user-" } },
+          { email: { contains: "codex-debug-" } },
+          { email: { contains: "codex-route-" } },
+          { email: { contains: "codex-flow-" } },
+          { email: { contains: "remaining-ui-" } },
+          { email: { contains: "profile-flow-" } },
+          { email: { contains: "email-cleanup-" } },
+          { email: { contains: "codex-service-flow-" } },
           { email: { contains: "contract-" } },
           { email: { contains: "debug-" } },
+          { AND: [{ email: { startsWith: "route-" } }, { email: { endsWith: "@example.com" } }] },
+          { AND: [{ email: { startsWith: "scan-" } }, { email: { endsWith: "@example.com" } }] },
+          { AND: [{ email: { startsWith: "nav-" } }, { email: { endsWith: "@example.com" } }] },
+          { AND: [{ email: { startsWith: "hashtag-" } }, { email: { endsWith: "@example.com" } }] },
+          { AND: [{ email: { startsWith: "comments-" } }, { email: { endsWith: "@example.com" } }] },
+          { AND: [{ email: { startsWith: "flow-" } }, { email: { endsWith: "@example.com" } }] },
+          { AND: [{ email: { startsWith: "settings-" } }, { email: { endsWith: "@example.com" } }] },
+          { email: { contains: "browsercheck" } },
+          { email: { contains: "profilecheck" } },
           { email: { contains: "api-profile-exclude-" } },
+          { AND: [{ email: { startsWith: "api." } }, { email: { endsWith: "@kurdlove.test" } }] },
+          { AND: [{ email: { startsWith: "new-user-" } }, { email: { endsWith: "@kurdlove.test" } }] },
+          { AND: [{ email: { startsWith: "new-user-" } }, { email: { endsWith: "@example.com" } }] },
+          { AND: [{ email: { startsWith: "newuser-" } }, { email: { endsWith: "@example.com" } }] },
+          { AND: [{ email: { startsWith: "profile-smoke-" } }, { email: { endsWith: "@example.com" } }] },
+          { AND: [{ email: { startsWith: "security-" } }, { email: { endsWith: "@example.com" } }] },
+          { AND: [{ email: { startsWith: "validation-" } }, { email: { endsWith: "@example.com" } }] },
+          { email: { contains: "smoke-register-" } },
           { email: { contains: "qa-onboarding-" } },
           { AND: [{ email: { contains: "qa-" } }, { email: { endsWith: "@example.com" } }] },
           { email: { contains: "automated-qa-" } },
@@ -2303,9 +3338,11 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       const testPosts = await db.post.findMany({ where: { authorId: { in: testUserIds } }, select: { id: true } });
       const testServices = await db.service.findMany({ where: { ownerId: { in: testUserIds } }, select: { id: true } });
       const testEvents = await db.event.findMany({ where: { organizerId: { in: testUserIds } }, select: { id: true } });
+      const testPostIds = testPosts.map((post) => post.id);
+      await db.postCommentLike.deleteMany({ where: { OR: [{ userId: { in: testUserIds } }, { comment: { postId: { in: testPostIds } } }] } });
       await Promise.all([
-        db.postLike.deleteMany({ where: { OR: [{ userId: { in: testUserIds } }, { postId: { in: testPosts.map((post) => post.id) } }] } }),
-        db.postComment.deleteMany({ where: { OR: [{ authorId: { in: testUserIds } }, { postId: { in: testPosts.map((post) => post.id) } }] } })
+        db.postLike.deleteMany({ where: { OR: [{ userId: { in: testUserIds } }, { postId: { in: testPostIds } }] } }),
+        db.postComment.deleteMany({ where: { OR: [{ authorId: { in: testUserIds } }, { postId: { in: testPostIds } }] } })
       ]);
       await db.serviceReview.deleteMany({ where: { OR: [{ authorId: { in: testUserIds } }, { serviceId: { in: testServices.map((service) => service.id) } }] } });
       await Promise.all([
@@ -2423,7 +3460,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       || JSON.stringify(normalizeNotifications(seedSettingsBeforeCleanup.notifications)) !== JSON.stringify(defaultUserNotifications)
       || seedSettingsBeforeCleanup.profileVisibility !== "everyone"
       || seedSettingsBeforeCleanup.ageRange !== "24-34"
-      || seedSettingsBeforeCleanup.distance !== "50 km"
+      || seedSettingsBeforeCleanup.distance !== "Worldwide"
       || seedSettingsBeforeCleanup.genderPreference !== "Everyone"
       || seedSettingsBeforeCleanup.intent !== "Any"
       || seedSettingsBeforeCleanup.region !== "All"
@@ -2504,7 +3541,14 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
         recipientId: true,
         text: true,
         sharedServiceId: true,
+        sharedServiceName: true,
+        sharedServiceImage: true,
         sharedEventId: true,
+        sharedEventName: true,
+        sharedEventImage: true,
+        sharedProfileId: true,
+        sharedProfileName: true,
+        sharedProfileImage: true,
         type: true,
         isRead: true
       }
@@ -2515,7 +3559,14 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       recipientId: message.recipientId,
       text: message.text,
       sharedServiceId: message.sharedServiceId ?? null,
+      sharedServiceName: message.sharedServiceName ?? null,
+      sharedServiceImage: message.sharedServiceImage ?? null,
       sharedEventId: message.sharedEventId ?? null,
+      sharedEventName: message.sharedEventName ?? null,
+      sharedEventImage: message.sharedEventImage ?? null,
+      sharedProfileId: message.sharedProfileId ?? null,
+      sharedProfileName: message.sharedProfileName ?? null,
+      sharedProfileImage: message.sharedProfileImage ?? null,
       type: message.type,
       isRead: Boolean(message.read)
     }));
@@ -2574,10 +3625,14 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       displayName: profile.name,
       role: sharedRoleToDbRole(profile.role),
       bio: profile.bio,
+      age: null,
+      aboutMe: null,
       avatarUrl: profile.avatar,
       city: profile.city,
       country: profile.country,
       origin: profile.origin,
+      hometown: null,
+      gender: null,
       occupation: profile.occupation ?? null,
       education: profile.education ?? null,
       interests: profile.interests,
@@ -2594,10 +3649,14 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
         profile: {
           select: {
             bio: true,
+            age: true,
+            aboutMe: true,
             avatarUrl: true,
             city: true,
             country: true,
             origin: true,
+            hometown: true,
+            gender: true,
             occupation: true,
             education: true,
             interests: true,
@@ -2613,10 +3672,14 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       displayName: user.displayName,
       role: user.role,
       bio: user.profile?.bio ?? null,
+      age: user.profile?.age ?? null,
+      aboutMe: user.profile?.aboutMe ?? null,
       avatarUrl: user.profile?.avatarUrl ?? null,
       city: user.profile?.city ?? null,
       country: user.profile?.country ?? null,
       origin: user.profile?.origin ?? null,
+      hometown: user.profile?.hometown ?? null,
+      gender: user.profile?.gender ?? null,
       occupation: user.profile?.occupation ?? null,
       education: user.profile?.education ?? null,
       interests: user.profile?.interests ?? [],
@@ -2638,6 +3701,14 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       status: sharedStatusToDb(review.status)
     }));
     const seedServiceReviewsNeedReset = JSON.stringify(seedServiceReviewsBeforeCleanup.sort((left, right) => left.id.localeCompare(right.id))) !== JSON.stringify(expectedSeedServiceReviews.sort((left, right) => left.id.localeCompare(right.id)));
+    const postCommentLikes = await db.postCommentLike.deleteMany({
+      where: {
+        OR: [
+          { comment: { postId: { in: postIdsByContent } } },
+          { commentId: { in: postCommentIdsByContent } }
+        ]
+      }
+    });
     const [postLikes, postComments, answers, eventAttendees, serviceReviews, savedItems] = await Promise.all([
       db.postLike.deleteMany({ where: { postId: { in: postIdsByContent } } }),
       db.postComment.deleteMany({
@@ -2730,7 +3801,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
           notifications: defaultUserNotifications,
           profileVisibility: "everyone",
           ageRange: "24-34",
-          distance: "50 km",
+          distance: "Worldwide",
           genderPreference: "Everyone",
           intent: "Any",
           region: "All",
@@ -2749,7 +3820,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
           notifications: defaultUserNotifications,
           profileVisibility: "everyone",
           ageRange: "24-34",
-          distance: "50 km",
+          distance: "Worldwide",
           genderPreference: "Everyone",
           intent: "Any",
           region: "All",
@@ -2789,7 +3860,14 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
           recipientId: message.recipientId,
           text: message.text,
           sharedServiceId: message.sharedServiceId,
+          sharedServiceName: message.sharedServiceName,
+          sharedServiceImage: message.sharedServiceImage,
           sharedEventId: message.sharedEventId,
+          sharedEventName: message.sharedEventName,
+          sharedEventImage: message.sharedEventImage,
+          sharedProfileId: message.sharedProfileId,
+          sharedProfileName: message.sharedProfileName,
+          sharedProfileImage: message.sharedProfileImage,
           type: message.type,
           isRead: Boolean(message.read),
           createdAt: new Date(message.createdAt)
@@ -2822,10 +3900,14 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
             upsert: {
               create: {
                 bio: profile.bio,
+                age: null,
+                aboutMe: null,
                 avatarUrl: profile.avatar,
                 city: profile.city,
                 country: profile.country,
                 origin: profile.origin,
+                hometown: null,
+                gender: null,
                 occupation: profile.occupation,
                 education: profile.education,
                 interests: profile.interests,
@@ -2834,10 +3916,14 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
               },
               update: {
                 bio: profile.bio,
+                age: null,
+                aboutMe: null,
                 avatarUrl: profile.avatar,
                 city: profile.city,
                 country: profile.country,
                 origin: profile.origin,
+                hometown: null,
+                gender: null,
                 occupation: profile.occupation,
                 education: profile.education,
                 interests: profile.interests,
@@ -2868,37 +3954,70 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
             }
           }
         }
-      }))).then(async () => Promise.all(initialEvents.map((event) => {
-        const startsAt = new Date(event.startsAt ?? "2026-06-21T18:00:00.000Z");
-        return db.event.upsert({
-          where: { id: event.id },
-          update: {
-            organizerId: event.organizerId ?? "u1",
-            title: event.title,
-            description: event.description,
-            category: event.category,
-            city: event.city,
-            country: event.country,
-            language: event.language,
-            coverImageUrl: event.coverImage,
-            startsAt,
-            status: sharedStatusToDb(event.status)
-          },
-          create: {
-            id: event.id,
-            organizerId: event.organizerId ?? "u1",
-            title: event.title,
-            description: event.description,
-            category: event.category,
-            city: event.city,
-            country: event.country,
-            language: event.language,
-            coverImageUrl: event.coverImage,
-            startsAt,
-            status: sharedStatusToDb(event.status)
-          }
-        });
-      }))),
+      }))).then(async () => {
+        await Promise.all(initialEvents.map((event) => {
+          const startsAt = new Date(event.startsAt ?? "2026-06-21T18:00:00.000Z");
+          return db.event.upsert({
+            where: { id: event.id },
+            update: {
+              organizerId: event.organizerId ?? "u1",
+              title: event.title,
+              description: event.description,
+              category: event.category,
+              city: event.city,
+              country: event.country,
+              language: event.language,
+              coverImageUrl: event.coverImage,
+              startsAt,
+              status: sharedStatusToDb(event.status)
+            },
+            create: {
+              id: event.id,
+              organizerId: event.organizerId ?? "u1",
+              title: event.title,
+              description: event.description,
+              category: event.category,
+              city: event.city,
+              country: event.country,
+              language: event.language,
+              coverImageUrl: event.coverImage,
+              startsAt,
+              status: sharedStatusToDb(event.status)
+            }
+          });
+        }));
+
+        await Promise.all(initialServices.map((service) => {
+          const serviceData = {
+            ownerId: service.ownerId ?? "u1",
+            name: service.name,
+            category: service.category,
+            description: service.description,
+            city: service.city,
+            country: service.country,
+            language: service.language,
+            profileImageUrl: service.profileImageUrl,
+            coverImageUrl: service.coverImageUrl,
+            galleryImageUrls: service.galleryImageUrls ?? [],
+            servicesOffered: service.servicesOffered ?? undefined,
+            tags: service.tags ?? [],
+            subcategories: service.subcategories ?? [],
+            priceIndication: service.priceIndication,
+            listingPeriod: service.listingPeriod,
+            isVerified: Boolean(service.verified),
+            status: sharedStatusToDb(service.status)
+          };
+
+          return db.service.upsert({
+            where: { id: service.id },
+            update: serviceData,
+            create: {
+              id: service.id,
+              ...serviceData
+            }
+          });
+        }));
+      }),
       db.serviceReview.deleteMany({ where: { serviceId: { in: seedServiceIds } } }).then(async () => db.serviceReview.createMany({
         data: initialServiceReviews.map((review) => ({
           id: review.id,
@@ -2915,6 +4034,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     return {
       feedPosts: posts.count,
       postLikes: postLikes.count,
+      postCommentLikes: postCommentLikes.count,
       postComments: postComments.count,
       answers: answers.count,
       eventAttendees: eventAttendees.count,
@@ -2984,7 +4104,7 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       city: "Oslo, Norway",
       profileVisibility: "everyone",
       ageRange: "24-34",
-      distance: "50 km",
+      distance: "Worldwide",
       genderPreference: "Everyone",
       intent: "Any",
       region: "All",
@@ -3100,7 +4220,14 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
       recipientId: message.recipientId,
       text: message.text,
       sharedServiceId: message.sharedServiceId,
+      sharedServiceName: message.sharedServiceName,
+      sharedServiceImage: message.sharedServiceImage,
       sharedEventId: message.sharedEventId,
+      sharedEventName: message.sharedEventName,
+      sharedEventImage: message.sharedEventImage,
+      sharedProfileId: message.sharedProfileId,
+      sharedProfileName: message.sharedProfileName,
+      sharedProfileImage: message.sharedProfileImage,
       type: message.type,
       read: Boolean(message.read)
     });
@@ -3160,8 +4287,19 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
         .filter((event) => isTestText(event.title) || isTestText(event.description))
         .map((event) => event.id)
     );
+    const cleanupAuthUserIds = new Set(
+      store.authUsers
+        .filter((user) => (
+          requestCleanupEmails.includes(user.email.toLowerCase())
+          || requestCleanupMarkers.some((marker) => user.email.toLowerCase().includes(marker.toLowerCase()))
+          || isTestText(user.email)
+          || isTestText(user.displayName)
+        ))
+        .map((user) => user.id)
+    );
 
-    store.messages = store.messages.filter((message) => !isTestText(message.text));
+    store.authUsers = store.authUsers.filter((user) => !cleanupAuthUserIds.has(user.id));
+    store.messages = store.messages.filter((message) => !isTestText(message.text) && !cleanupAuthUserIds.has(message.senderId) && !cleanupAuthUserIds.has(message.recipientId));
     store.messages = store.messages.filter((message) => !isSeedConversationMessage(message));
     store.feedPosts = store.feedPosts.filter((post) => !isTestText(post.caption));
     store.notifications = store.notifications.filter((notification) => !isTestText(notification.title) && !isTestText(notification.body));
@@ -3174,7 +4312,10 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
     ));
     store.postComments = store.postComments.filter((comment) => !isTestText(comment.body));
     store.reports = store.reports.filter((report) => !isTestText(report.reason));
-    store.profiles = store.profiles.filter((profile) => !isTestText(profile.name));
+    store.userPreferences = store.userPreferences.filter((preferences) => !cleanupAuthUserIds.has(preferences.userId));
+    store.memberships = store.memberships.filter((membership) => !cleanupAuthUserIds.has(membership.userId));
+    store.messageRequests = store.messageRequests.filter((request) => !cleanupAuthUserIds.has(request.userId) && !cleanupAuthUserIds.has(request.recipientId));
+    store.profiles = store.profiles.filter((profile) => !isTestText(profile.name) && !cleanupAuthUserIds.has(profile.id));
     store.profiles = [
       ...expectedSeedProfiles.map((profile) => ({ ...profile })),
       ...store.profiles.filter((profile) => !seedProfileIdsSet.has(profile.id))
@@ -3255,28 +4396,31 @@ apiRouter.post("/dev/cleanup-smoke", async (_req: Request, res: Response) => {
 });
 
 apiRouter.get("/messages/conversations", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.query.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Conversation user is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const userId = authUser.userId;
   const normalizedUserId = normalizeParticipantId(userId);
+  const limit = parseListLimit(req.query.limit, 100, 500);
   const db = getPrisma();
 
   if (db) {
     try {
+      const currentUser = await db.user.findFirst({ where: { id: normalizedUserId, ...publicDbUserWhere() }, select: { id: true } });
+      if (!currentUser) {
+        return res.status(404).json({ message: "Message user not found" });
+      }
+
       const messages = await db.message.findMany({
         where: { OR: [{ senderId: normalizedUserId }, { recipientId: normalizedUserId }] },
-        orderBy: { createdAt: "desc" }
+        orderBy: { createdAt: "desc" },
+        take: limit
       });
       const otherUserIds = Array.from(new Set(messages.map((message) => message.senderId === normalizedUserId ? message.recipientId : message.senderId)));
       const users = await db.user.findMany({
-        where: { id: { in: otherUserIds } },
+        where: { id: { in: otherUserIds }, ...publicDbUserWhere() },
         include: { profile: true, settings: true }
       });
       const usersById = new Map(users.map((user) => [user.id, dbUserToSharedProfile(user as Parameters<typeof dbUserToSharedProfile>[0])]));
@@ -3308,7 +4452,10 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
         if (otherUserId === normalizedUserId || conversationsByUser.has(otherUserId)) {
           return;
         }
-        const profile = usersById.get(otherUserId) ?? findDemoProfileById(otherUserId);
+        const profile = usersById.get(otherUserId);
+        if (!profile) {
+          return;
+        }
         conversationsByUser.set(otherUserId, {
           id: `conversation-${otherUserId}`,
           userId: otherUserId,
@@ -3327,12 +4474,17 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
 
       return res.json({ data: Array.from(conversationsByUser.values()) });
     } catch (error) {
-      console.warn("[database] Conversation lookup failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not load conversations" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Conversation lookup failed", error)) {
+        return res.status(500).json({ message: "Could not load conversations" });
+      }
     }
   }
 
   const store = getDemoStore();
+  if (!isPublicDemoProfileId(normalizedUserId)) {
+    return res.status(404).json({ message: "Message user not found" });
+  }
+
   const conversationsByUser = new Map<string, {
     id: string;
     userId: string;
@@ -3366,9 +4518,14 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
       return message.normalizedSenderId === normalizedUserId || message.normalizedRecipientId === normalizedUserId;
     })
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, limit)
     .forEach((message) => {
       const otherUserId = message.normalizedSenderId === normalizedUserId ? message.normalizedRecipientId : message.normalizedSenderId;
       if (otherUserId === normalizedUserId || conversationsByUser.has(otherUserId)) {
+        return;
+      }
+
+      if (!isPublicDemoProfileId(otherUserId)) {
         return;
       }
 
@@ -3393,23 +4550,31 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
 });
 
 apiRouter.get("/messages/:recipientId", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.query.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Message thread user is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const userId = authUser.userId;
   const recipientId = req.params.recipientId;
   const normalizedRecipientId = normalizeParticipantId(recipientId);
+  const limit = parseListLimit(req.query.limit, 100, 500);
   const db = getPrisma();
 
   if (db) {
     try {
       const normalizedUserId = normalizeParticipantId(userId);
+      const [sender, recipient] = await Promise.all([
+        db.user.findFirst({ where: { id: normalizedUserId, ...publicDbUserWhere() }, select: { id: true } }),
+        db.user.findFirst({ where: { id: normalizedRecipientId, ...publicDbUserWhere() }, select: { id: true } })
+      ]);
+      if (!sender) {
+        return res.status(404).json({ message: "Message user not found" });
+      }
+      if (!recipient) {
+        return res.status(404).json({ message: "Message recipient not found" });
+      }
+
       const messages = await db.message.findMany({
         where: {
           OR: [
@@ -3419,13 +4584,23 @@ apiRouter.get("/messages/:recipientId", async (req: Request, res: Response) => {
             { senderId: recipientId, recipientId: userId }
           ]
         },
-        orderBy: { createdAt: "asc" }
+        orderBy: { createdAt: "desc" },
+        take: limit
       });
-      return res.json({ data: messages.map(dbMessageToShared) });
+      return res.json({ data: messages.reverse().map(dbMessageToShared) });
     } catch (error) {
-      console.warn("[database] Message thread lookup failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not load messages" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Message thread lookup failed", error)) {
+        return res.status(500).json({ message: "Could not load messages" });
+      }
     }
+  }
+
+  const normalizedUserId = normalizeParticipantId(userId);
+  if (!isPublicDemoProfileId(normalizedUserId)) {
+    return res.status(404).json({ message: "Message user not found" });
+  }
+  if (!isPublicDemoProfileId(normalizedRecipientId)) {
+    return res.status(404).json({ message: "Message recipient not found" });
   }
 
   const messages = getDemoStore().messages
@@ -3434,40 +4609,41 @@ apiRouter.get("/messages/:recipientId", async (req: Request, res: Response) => {
       const recipient = item.recipientId === recipientId || item.recipientId === normalizedRecipientId || item.recipientId === userId;
       return sender && recipient;
     })
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .slice(-limit);
 
   return res.json({ data: messages });
 });
 
 apiRouter.get("/message-requests", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.query.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Message request user is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const userId = authUser.userId;
+  const limit = parseListLimit(req.query.limit);
   const db = getPrisma();
 
   if (db) {
     try {
       const requests = await db.messageRequest.findMany({
         where: { recipientId: userId, status: "pending" },
-        orderBy: { createdAt: "desc" }
+        orderBy: { createdAt: "desc" },
+        take: limit
       });
       return res.json({ data: requests.map(dbMessageRequestToShared) });
     } catch (error) {
-      console.warn("[database] Message request lookup failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not load message requests" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Message request lookup failed", error)) {
+        return res.status(500).json({ message: "Could not load message requests" });
+      }
     }
   }
 
   const requests = getDemoStore().messageRequests
     .filter((item) => item.recipientId === userId && item.status === "pending")
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, limit);
 
   return res.json({ data: requests });
 });
@@ -3526,8 +4702,9 @@ apiRouter.post("/message-requests/:requestId/:action", async (req: Request, res:
       }
       return res.json({ data: dbMessageRequestToShared(updated) });
     } catch (error) {
-      console.warn("[database] Message request update failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not update message request" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Message request update failed", error)) {
+        return res.status(500).json({ message: "Could not update message request" });
+      }
     }
   }
 
@@ -3592,7 +4769,7 @@ function getOrCreateUserPreference(userId: string) {
       city: "Oslo, Norway",
       profileVisibility: "everyone" as const,
       ageRange: "24-34",
-      distance: "50 km",
+      distance: "Worldwide",
       genderPreference: "Everyone",
       intent: "Any",
       region: "All",
@@ -3612,16 +4789,12 @@ function getOrCreateUserPreference(userId: string) {
 }
 
 apiRouter.get("/settings/preferences", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.query.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Settings user is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const userId = authUser.userId;
   const db = getPrisma();
 
   if (db) {
@@ -3644,7 +4817,7 @@ apiRouter.get("/settings/preferences", async (req: Request, res: Response) => {
           notificationsOn: true,
           profileVisibility: "everyone",
           ageRange: "24-34",
-          distance: "50 km",
+          distance: "Worldwide",
           genderPreference: "Everyone",
           intent: "Any",
           region: "All",
@@ -3658,8 +4831,9 @@ apiRouter.get("/settings/preferences", async (req: Request, res: Response) => {
 
       return res.json({ data: dbSettingsToPreference(settings) });
     } catch (error) {
-      console.warn("[database] Settings preference lookup failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not load settings preferences" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Settings preference lookup failed", error)) {
+        return res.status(500).json({ message: "Could not load settings preferences" });
+      }
     }
   }
 
@@ -3736,7 +4910,7 @@ apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => 
           notifications: nextNotifications,
           profileVisibility: normalizeProfileVisibility(req.body?.profileVisibility),
           ageRange: typeof req.body?.ageRange === "string" ? req.body.ageRange : "24-34",
-          distance: typeof req.body?.distance === "string" ? req.body.distance : "50 km",
+          distance: typeof req.body?.distance === "string" ? req.body.distance : "Worldwide",
           genderPreference: typeof req.body?.genderPreference === "string" ? req.body.genderPreference : "Everyone",
           intent: typeof req.body?.intent === "string" ? req.body.intent : "Any",
           region: typeof req.body?.region === "string" ? req.body.region : "All",
@@ -3777,8 +4951,9 @@ apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => 
 
       return res.json({ data: dbSettingsToPreference(settings) });
     } catch (error) {
-      console.warn("[database] Settings preference update failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not update settings preferences" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Settings preference update failed", error)) {
+        return res.status(500).json({ message: "Could not update settings preferences" });
+      }
     }
   }
 
@@ -3791,7 +4966,7 @@ apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => 
         city: "Oslo, Norway",
         profileVisibility: "everyone" as const,
         ageRange: "24-34",
-        distance: "50 km",
+        distance: "Worldwide",
         genderPreference: "Everyone",
         intent: "Any",
         region: "All",
@@ -3851,23 +5026,26 @@ apiRouter.get("/home", async (req: Request, res: Response) => {
   const store = getDemoStore();
   const city = typeof req.query.city === "string" ? req.query.city : "Oslo";
   const country = typeof req.query.country === "string" ? req.query.country : "Norway";
+  const publicStoreServices = store.services.filter(isPublicDemoService);
+  const publicStoreEvents = store.events.filter(isPublicDemoEvent);
+  const publicStoreFeedPosts = store.feedPosts.filter(isPublicDemoFeedPost);
+  const publicStoreQuestions = store.questions.filter(isPublicDemoQuestion);
 
   const dbHome = await withDatabase(async (db) => {
     const [services, events, posts, questions] = await Promise.all([
       db.service.findMany({
-        where: { status: "PUBLISHED" },
-        include: { reviews: true },
+        where: { status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() },
         orderBy: { createdAt: "desc" },
         take: 30
       }),
       db.event.findMany({
-        where: { status: "PUBLISHED" },
+        where: { status: "PUBLISHED", organizer: publicDbUserRelationWhere() },
         include: { _count: { select: { attendees: true } } },
         orderBy: { startsAt: "asc" },
         take: 30
       }),
       db.post.findMany({
-        where: { status: "PUBLISHED" },
+        where: { status: "PUBLISHED", author: publicDbUserRelationWhere() },
         include: {
           author: { include: { profile: true, settings: true } },
           _count: { select: { comments: true, likes: true } }
@@ -3876,28 +5054,28 @@ apiRouter.get("/home", async (req: Request, res: Response) => {
         take: 50
       }),
       db.question.findMany({
-        where: { status: "PUBLISHED" },
+        where: { status: "PUBLISHED", author: publicDbUserRelationWhere() },
         include: { _count: { select: { answers: true } } },
         orderBy: { createdAt: "desc" },
         take: 30
       })
     ]);
 
-    const dbServices = services.map(dbServiceToShared);
+    const dbServices = (await withServiceReviewSummaries(db, services)).map(dbServiceToShared);
     const dbEvents = events.map(dbEventToShared);
     const dbFeed = posts.map((post) => ({
       ...dbPostToShared(post),
       author: post.author ? dbUserToSharedProfile(post.author) : undefined
     }));
     const dbQuestions = questions.map(dbQuestionToShared);
-    const sortedQuestions = sortQuestionsByRelevance(dbQuestions.length ? dbQuestions : store.questions, city);
+    const sortedQuestions = sortQuestionsByRelevance(dbQuestions.length ? dbQuestions : publicStoreQuestions, city);
     const nearYouQuestion = enrichQuestion(sortedQuestions.find((item) => item.city === city) ?? sortedQuestions[0]);
 
     return {
       nearYouQuestion,
-      recommendedServices: sortServicesByRelevance(dbServices.length ? dbServices : store.services, city).slice(0, 6),
-      upcomingEvents: sortEventsByRelevance(dbEvents.length ? dbEvents : store.events, city).slice(0, 6),
-      communityFeed: sortFeedByRelevance(dbFeed.length ? dbFeed : store.feedPosts.map(enrichFeedPost), city, country).slice(0, 8)
+      recommendedServices: sortServicesByRelevance(dbServices.length ? dbServices : publicStoreServices, city).slice(0, 6),
+      upcomingEvents: sortEventsByRelevance(dbEvents.length ? dbEvents : publicStoreEvents, city).slice(0, 6),
+      communityFeed: sortFeedByRelevance(dbFeed.length ? dbFeed : publicStoreFeedPosts.map(enrichFeedPost), city, country).slice(0, 8)
     };
   });
 
@@ -3905,10 +5083,10 @@ apiRouter.get("/home", async (req: Request, res: Response) => {
     return res.json({ data: dbHome });
   }
 
-  const recommendedServices = sortServicesByRelevance(store.services, city).slice(0, 6);
-  const upcomingEvents = sortEventsByRelevance(store.events, city).slice(0, 6);
-  const communityFeed = sortFeedByRelevance(store.feedPosts, city, country).map(enrichFeedPost).slice(0, 8);
-  const sortedQuestions = sortQuestionsByRelevance(store.questions, city);
+  const recommendedServices = sortServicesByRelevance(publicStoreServices, city).slice(0, 6);
+  const upcomingEvents = sortEventsByRelevance(publicStoreEvents, city).slice(0, 6);
+  const communityFeed = sortFeedByRelevance(publicStoreFeedPosts, city, country).map(enrichFeedPost).slice(0, 8);
+  const sortedQuestions = sortQuestionsByRelevance(publicStoreQuestions, city);
   const nearYouQuestion = enrichQuestion(sortedQuestions.find((item) => item.city === city) ?? sortedQuestions[0]);
 
   res.json({
@@ -3924,10 +5102,15 @@ apiRouter.get("/home", async (req: Request, res: Response) => {
 apiRouter.get("/profiles/discover", async (req: Request, res: Response) => {
   const store = getDemoStore();
   const authUser = getRequestUser(req);
+  if (rejectUnauthenticatedProduction(authUser, res)) {
+    return;
+  }
+
   const language = req.query.language;
   const city = req.query.city;
   const cityFilter = typeof city === "string" && city.trim().length > 0 ? city.trim() : undefined;
   const languageFilter = typeof language === "string" && language.trim().length > 0 ? language.trim() : undefined;
+  const limit = parseListLimit(req.query.limit);
 
   const dbProfiles = await withDatabase(async (db) => {
     const users = await db.user.findMany({
@@ -3937,7 +5120,8 @@ apiRouter.get("/profiles/discover", async (req: Request, res: Response) => {
         profile: cityFilter ? { city: { equals: cityFilter, mode: "insensitive" } } : undefined
       },
       include: { profile: true, settings: true },
-      orderBy: { createdAt: "desc" }
+      orderBy: { createdAt: "desc" },
+      take: limit
     });
     return sortProfilesByRelevance(
       users.map(dbUserToSharedProfile),
@@ -3954,13 +5138,17 @@ apiRouter.get("/profiles/discover", async (req: Request, res: Response) => {
     store.profiles.filter((profile) => profile.role !== "admin"),
     cityFilter,
     languageFilter
-  );
+  ).slice(0, limit);
 
   return res.json({ data: filtered });
 });
 
 apiRouter.get("/profiles/:id", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
+  if (rejectUnauthenticatedProduction(authUser, res)) {
+    return;
+  }
+
   const selfProfileId = authUser?.userId ?? "u1";
   const profileId = normalizeParticipantId(req.params.id);
   const dbProfile = await withDatabase(async (db) => {
@@ -3972,12 +5160,15 @@ apiRouter.get("/profiles/:id", async (req: Request, res: Response) => {
   });
 
   if (dbProfile) {
+    if (!participantIdsMatch(selfProfileId, dbProfile.id) && !isPublicSharedProfile(dbProfile)) {
+      return res.status(404).json({ message: "Profile not found" });
+    }
     return res.json({ data: toRorkProfile(dbProfile, 0, selfProfileId) });
   }
 
   const lookupIds = [req.params.id, profileId, profileId.replace(/^u/, ""), req.params.id.replace(/^api-person-/, "").replace(/^u/, "")];
   const profile = getDemoStore().profiles.find((item) => lookupIds.includes(item.id) || lookupIds.includes(item.id.replace(/^u/, "")));
-  if (!profile) {
+  if (!profile || (!participantIdsMatch(selfProfileId, profile.id) && !isPublicSharedProfile(profile))) {
     return res.status(404).json({ message: "Profile not found" });
   }
 
@@ -3985,47 +5176,73 @@ apiRouter.get("/profiles/:id", async (req: Request, res: Response) => {
 });
 
 apiRouter.get("/profiles/:id/social", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  if (rejectUnauthenticatedProduction(authUser, res)) {
+    return;
+  }
+
   const profileId = normalizeParticipantId(req.params.id);
-  const mode = req.query.mode === "following" ? "following" : "followers";
+  const requestedMode = req.query.mode;
+  const mode = requestedMode === "following" || requestedMode === "connections" ? requestedMode : "followers";
+  const limit = parseListLimit(req.query.limit);
   const db = getPrisma();
+  const requesterId = authUser?.userId ?? "u1";
 
   if (db) {
     try {
-      const profileExists = await db.user.findUnique({ where: { id: profileId }, select: { id: true } });
+      const profileExists = await db.user.findUnique({
+        where: { id: profileId },
+        include: { profile: true, settings: true }
+      });
       if (!profileExists) {
         return res.status(404).json({ message: "Profile not found" });
       }
+      const ownerProfile = dbUserToSharedProfile(profileExists);
+      if (!participantIdsMatch(requesterId, ownerProfile.id) && !isPublicSharedProfile(ownerProfile)) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
 
-      const follows = await db.profileFollow.findMany({
-        where: mode === "followers" ? { followingId: profileId } : { followerId: profileId },
-        orderBy: { createdAt: "desc" },
-        select: { followerId: true, followingId: true }
-      });
-      const socialIds = follows.map((follow) => mode === "followers" ? follow.followerId : follow.followingId);
+      const socialIds = mode === "connections"
+        ? (await db.profileConnection.findMany({
+          where: { actorId: profileId },
+          orderBy: { createdAt: "desc" },
+          select: { targetId: true },
+          take: limit
+        })).map((connection) => connection.targetId)
+        : (await db.profileFollow.findMany({
+          where: mode === "followers" ? { followingId: profileId } : { followerId: profileId },
+          orderBy: { createdAt: "desc" },
+          select: { followerId: true, followingId: true },
+          take: limit
+        })).map((follow) => mode === "followers" ? follow.followerId : follow.followingId);
       const users = socialIds.length > 0
         ? await db.user.findMany({
-          where: { id: { in: socialIds } },
+          where: { id: { in: socialIds }, ...publicDbUserWhere() },
           include: { profile: true, settings: true }
         })
         : [];
       const usersById = new Map(users.map((user) => [user.id, dbUserToSharedProfile(user)]));
-      const profiles = socialIds.map((id) => usersById.get(id)).filter((profile): profile is NonNullable<typeof profile> => Boolean(profile));
+      const profiles = socialIds
+        .map((id) => usersById.get(id))
+        .filter((profile): profile is NonNullable<typeof profile> => Boolean(profile))
+        .map((profile, index) => toRorkProfile(profile, index, "__social-list__"));
 
       return res.json({ data: profiles });
     } catch (error) {
-      console.warn("[database] Profile social lookup failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not load profile social list" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Profile social lookup failed", error)) {
+        return res.status(500).json({ message: "Could not load profile social list" });
+      }
     }
   }
 
   const profile = findDemoProfileById(req.params.id);
-  if (!profile) {
+  if (!profile || (!participantIdsMatch(requesterId, profile.id) && !isPublicSharedProfile(profile))) {
     return res.status(404).json({ message: "Profile not found" });
   }
 
   const demoProfiles = getDemoStore().profiles
-    .filter((item) => item.role !== "admin" && item.id !== profile.id)
-    .slice(0, mode === "followers" ? 18 : 12);
+    .filter((item) => isPublicSharedProfile(item) && item.id !== profile.id)
+    .slice(0, Math.min(limit, mode === "followers" ? 18 : mode === "following" ? 12 : 0));
   return res.json({ data: demoProfiles });
 });
 
@@ -4046,14 +5263,17 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
   if (typeof following !== "boolean") {
     return res.status(400).json({ message: "Follow state is required" });
   }
+  if (participantIdsMatch(actorId, targetId)) {
+    return res.status(400).json({ message: "Users cannot follow themselves" });
+  }
 
   const db = getPrisma();
 
   if (db) {
     try {
       const [target, actor] = await Promise.all([
-        db.user.findUnique({ where: { id: targetId }, select: { id: true, displayName: true } }),
-        db.user.findUnique({ where: { id: actorId }, select: { id: true, displayName: true } })
+        db.user.findFirst({ where: { id: targetId, ...publicDbUserWhere() }, select: { id: true, displayName: true } }),
+        db.user.findFirst({ where: { id: actorId, ...publicDbUserWhere() }, select: { id: true, displayName: true } })
       ]);
 
       if (!target) {
@@ -4065,21 +5285,27 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
       }
 
       if (following) {
+        const existingFollow = await db.profileFollow.findUnique({
+          where: { followerId_followingId: { followerId: actor.id, followingId: target.id } },
+          select: { id: true }
+        });
         await db.profileFollow.upsert({
           where: { followerId_followingId: { followerId: actor.id, followingId: target.id } },
           update: {},
           create: { followerId: actor.id, followingId: target.id }
         });
-        await db.notification.create({
-          data: {
-            userId: target.id,
-            type: "FOLLOW",
-            entityType: "profile",
-            entityId: actor.id,
-            title: "New follower",
-            body: `${actor.displayName} followed you.`
-          }
-        });
+        if (!existingFollow) {
+          await db.notification.create({
+            data: {
+              userId: target.id,
+              type: "FOLLOW",
+              entityType: "profile",
+              entityId: actor.id,
+              title: "New follower",
+              body: `${actor.displayName} followed you.`
+            }
+          });
+        }
       } else {
         await db.profileFollow.deleteMany({ where: { followerId: actor.id, followingId: target.id } });
       }
@@ -4092,20 +5318,24 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
         }
       });
     } catch (error) {
-      console.warn("[database] Profile follow failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not update follow" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Profile follow failed", error)) {
+        return res.status(500).json({ message: "Could not update follow" });
+      }
     }
   }
 
   const target = findDemoProfileById(req.params.id);
   const actor = findDemoProfileById(actorId);
 
-  if (!target) {
+  if (!target || !isPublicSharedProfile(target)) {
     return res.status(404).json({ message: "Profile not found" });
+  }
+  if (!actor || !isPublicSharedProfile(actor)) {
+    return res.status(404).json({ message: "Actor not found" });
   }
 
   if (following) {
-    createNotification({
+    createNotificationOnce({
       type: "follow",
       entityType: "profile",
       entityId: actor?.id ?? actorId,
@@ -4127,6 +5357,10 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
 apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
   const targetId = normalizeParticipantId(req.params.id);
   const authUser = getRequestUser(req);
+  if (rejectNonObjectBody(req, res)) {
+    return;
+  }
+
   const requestedUserId = trimmedString(req.body?.userId);
   if (!authUser && !requestedUserId) {
     return res.status(400).json({ message: "Connection actor is required" });
@@ -4136,13 +5370,17 @@ apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
   }
 
   const actorId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const connected = req.body?.connected !== false;
+  if (participantIdsMatch(actorId, targetId)) {
+    return res.status(400).json({ message: "Users cannot connect with themselves" });
+  }
   const db = getPrisma();
 
   if (db) {
     try {
       const [target, actor] = await Promise.all([
-        db.user.findUnique({ where: { id: targetId }, select: { id: true, displayName: true } }),
-        db.user.findUnique({ where: { id: actorId }, select: { id: true, displayName: true } })
+        db.user.findFirst({ where: { id: targetId, ...publicDbUserWhere() }, select: { id: true, displayName: true } }),
+        db.user.findFirst({ where: { id: actorId, ...publicDbUserWhere() }, select: { id: true, displayName: true } })
       ]);
 
       if (!target) {
@@ -4153,21 +5391,48 @@ apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
         return res.status(404).json({ message: "Actor not found" });
       }
 
-      await db.notification.create({
-        data: {
-          userId: target.id,
-          type: "CONNECT",
-          entityType: "profile",
-          entityId: actor.id,
-          title: "Connection started",
-          body: `${actor.displayName} connected with you.`
-        }
+      if (!connected) {
+        await Promise.all([
+          db.profileConnection.deleteMany({ where: { actorId: actor.id, targetId: target.id } }),
+          db.notification.deleteMany({
+            where: {
+              userId: target.id,
+              type: "CONNECT",
+              entityType: "profile",
+              entityId: actor.id
+            }
+          })
+        ]);
+        return res.status(201).json({
+          data: {
+            profileId: target.id,
+            connected: false,
+            actorId: actor.id
+          }
+        });
+      }
+
+      const existingConnection = await db.profileConnection.findUnique({
+        where: { actorId_targetId: { actorId: actor.id, targetId: target.id } },
+        select: { id: true }
       });
       await db.profileConnection.upsert({
         where: { actorId_targetId: { actorId: actor.id, targetId: target.id } },
         update: {},
         create: { actorId: actor.id, targetId: target.id }
       });
+      if (!existingConnection) {
+        await db.notification.create({
+          data: {
+            userId: target.id,
+            type: "CONNECT",
+            entityType: "profile",
+            entityId: actor.id,
+            title: "Connection started",
+            body: `${actor.displayName} connected with you.`
+          }
+        });
+      }
 
       return res.status(201).json({
         data: {
@@ -4177,19 +5442,34 @@ apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
         }
       });
     } catch (error) {
-      console.warn("[database] Profile connect failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not update connection" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Profile connect failed", error)) {
+        return res.status(500).json({ message: "Could not update connection" });
+      }
     }
   }
 
   const target = findDemoProfileById(req.params.id);
   const actor = findDemoProfileById(actorId);
 
-  if (!target) {
+  if (!target || !isPublicSharedProfile(target)) {
     return res.status(404).json({ message: "Profile not found" });
   }
+  if (!actor || !isPublicSharedProfile(actor)) {
+    return res.status(404).json({ message: "Actor not found" });
+  }
 
-  createNotification({
+  if (!connected) {
+    res.status(201).json({
+      data: {
+        profileId: target.id,
+        connected: false,
+        actorId
+      }
+    });
+    return;
+  }
+
+  createNotificationOnce({
     type: "connect",
     entityType: "profile",
     entityId: actor?.id ?? actorId,
@@ -4210,37 +5490,73 @@ apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
 apiRouter.get("/feed", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const viewerId = getOptionalViewerId(req, authUser);
+  const limit = parseListLimit(req.query.limit);
+  const offset = parseListOffset(req.query.offset);
+  const city = req.query.city;
+  const country = req.query.country;
+  const cityFilter = typeof city === "string" && city.trim().length > 0 ? city.trim() : undefined;
+  const countryFilter = typeof country === "string" && country.trim().length > 0 ? country.trim() : undefined;
+  const searchFilter = typeof req.query.query === "string" ? req.query.query : typeof req.query.q === "string" ? req.query.q : undefined;
+  const tagFilter = typeof req.query.tag === "string" ? req.query.tag : undefined;
+  const authorIdFilter = typeof req.query.authorId === "string" && req.query.authorId.trim().length > 0 ? normalizeUserId(req.query.authorId.trim()) : undefined;
+  const likedOnly = req.query.likedOnly === "true" || req.query.liked === "true";
+  const hasInMemoryFeedFilters = Boolean(searchFilter || tagFilter);
+
+  if (likedOnly && !viewerId) {
+    return res.json({ data: [] });
+  }
 
   const dbFeed = await withDatabase(async (db) => {
     const posts = await db.post.findMany({
-      where: { status: "PUBLISHED" },
+      where: {
+        status: "PUBLISHED",
+        authorId: authorIdFilter,
+        likes: likedOnly && viewerId ? { some: { userId: viewerId } } : undefined,
+        city: cityFilter ? { equals: cityFilter, mode: "insensitive" } : undefined,
+        country: countryFilter ? { equals: countryFilter, mode: "insensitive" } : undefined
+      },
       include: {
         author: { include: { profile: true, settings: true } },
         _count: { select: { comments: true, likes: true } }
       },
       orderBy: { createdAt: "desc" },
-      take: 50
+      take: Math.min(offset + getUnfilteredMarketplaceTake(limit, hasInMemoryFeedFilters), 5000)
     });
+    const visiblePosts = posts.map((post) => ({
+        ...dbPostToShared(post),
+        author: post.author ? dbUserToSharedProfile(post.author) : undefined
+      }))
+      .filter((post) => isPublicSharedProfile(post.author));
+    const filteredPosts = filterFeedForMarketplace(
+      visiblePosts,
+      { city: cityFilter, country: countryFilter, query: searchFilter, tag: tagFilter, limit, offset }
+    );
 
-    const postIds = posts.map((post) => post.id);
-    const [likedPosts, savedPosts] = viewerId && postIds.length > 0
+    const postIds = filteredPosts.map((post) => post.id);
+    const [visibleCommentGroups, likedPosts, savedPosts] = postIds.length > 0
       ? await Promise.all([
-        db.postLike.findMany({
+        db.postComment.groupBy({
+          by: ["postId"],
+          where: { postId: { in: postIds }, status: "PUBLISHED", author: publicDbUserRelationWhere() },
+          _count: { _all: true }
+        }),
+        viewerId ? db.postLike.findMany({
           where: { userId: viewerId, postId: { in: postIds } },
           select: { postId: true }
-        }),
-        db.savedItem.findMany({
+        }) : Promise.resolve([]),
+        viewerId ? db.savedItem.findMany({
           where: { userId: viewerId, entityType: "POST", entityId: { in: postIds } },
           select: { entityId: true }
-        })
+        }) : Promise.resolve([])
       ])
-      : [[], []];
+      : [[], [], []];
+    const visibleCommentCounts = new Map(visibleCommentGroups.map((group) => [group.postId, group._count._all]));
     const likedPostIds = new Set(likedPosts.map((item) => item.postId));
     const savedPostIds = new Set(savedPosts.map((item) => item.entityId));
 
-    return posts.map((post) => ({
-      ...dbPostToShared(post),
-      author: post.author ? dbUserToSharedProfile(post.author) : undefined,
+    return filteredPosts.map((post) => ({
+      ...post,
+      comments: visibleCommentCounts.get(post.id) ?? 0,
       liked: likedPostIds.has(post.id),
       saved: savedPostIds.has(post.id)
     }));
@@ -4251,10 +5567,20 @@ apiRouter.get("/feed", async (req: Request, res: Response) => {
   }
 
   const store = getDemoStore();
-  const feed = store.feedPosts.map((post) => ({
+  const feed = filterFeedForMarketplace(store.feedPosts
+    .filter(isPublicDemoFeedPost)
+    .filter((post) => !authorIdFilter || participantIdsMatch(post.authorId, authorIdFilter))
+    .filter((post) => !likedOnly || isDemoPostLikedBy(post, viewerId))
+    .map(enrichFeedPost), {
+    city: cityFilter,
+    country: countryFilter,
+    query: searchFilter,
+    tag: tagFilter,
+    limit,
+    offset
+  }).map((post) => ({
     ...post,
-    author: store.profiles.find((profile) => profile.id === post.authorId),
-    liked: false,
+    liked: isDemoPostLikedBy(post, viewerId),
     saved: viewerId ? store.savedItems.some((item) => item.userId === viewerId && item.entityType === "post" && item.entityId === post.id) : false
   }));
 
@@ -4274,20 +5600,31 @@ apiRouter.get("/feed/:id", async (req: Request, res: Response) => {
       }
     });
 
-    if (!post) {
+    if (!post || post.status !== "PUBLISHED") {
       return null;
     }
 
-    const [likedPost, savedPost] = viewerId
-      ? await Promise.all([
-        db.postLike.findUnique({ where: { postId_userId: { postId: post.id, userId: viewerId } }, select: { id: true } }),
-        db.savedItem.findFirst({ where: { userId: viewerId, entityType: "POST", entityId: post.id }, select: { id: true } })
-      ])
-      : [null, null];
+    const author = post.author ? dbUserToSharedProfile(post.author) : undefined;
+    if (!isPublicSharedProfile(author)) {
+      return null;
+    }
+
+    const [visibleCommentCount, likedPost, savedPost] = await Promise.all([
+      db.postComment.count({
+        where: { postId: post.id, status: "PUBLISHED", author: publicDbUserRelationWhere() }
+      }),
+      viewerId
+        ? db.postLike.findUnique({ where: { postId_userId: { postId: post.id, userId: viewerId } }, select: { id: true } })
+        : Promise.resolve(null),
+      viewerId
+        ? db.savedItem.findFirst({ where: { userId: viewerId, entityType: "POST", entityId: post.id }, select: { id: true } })
+        : Promise.resolve(null)
+    ]);
 
     return {
       ...dbPostToShared(post),
-      author: post.author ? dbUserToSharedProfile(post.author) : undefined,
+      author,
+      comments: visibleCommentCount,
       liked: Boolean(likedPost),
       saved: Boolean(savedPost)
     };
@@ -4299,36 +5636,73 @@ apiRouter.get("/feed/:id", async (req: Request, res: Response) => {
 
   const store = getDemoStore();
   const post = store.feedPosts.find((item) => item.id === req.params.id);
-  if (!post) {
+  if (!post || !isPublicDemoFeedPost(post)) {
     return res.status(404).json({ message: "Post not found" });
   }
 
   return res.json({
     data: {
       ...enrichFeedPost(post),
-      liked: false,
+      liked: isDemoPostLikedBy(post, viewerId),
       saved: viewerId ? getDemoStore().savedItems.some((item) => item.userId === viewerId && item.entityType === "post" && item.entityId === post.id) : false
     }
   });
 });
 
 apiRouter.get("/feed/:id/comments", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const viewerId = getOptionalViewerId(req, authUser);
+  const limit = parseListLimit(req.query.limit);
+
   const dbComments = await withDatabase(async (db) => {
-    const comments = await db.postComment.findMany({
+    const post = await db.post.findUnique({
+      where: { id: req.params.id },
+      include: { author: { include: { profile: true, settings: true } } }
+    });
+    const postAuthor = post?.author ? dbUserToSharedProfile(post.author) : undefined;
+    if (!post || post.status !== "PUBLISHED" || !isPublicSharedProfile(postAuthor)) {
+      return [];
+    }
+
+    const comments = (await db.postComment.findMany({
       where: { postId: req.params.id, status: "PUBLISHED" },
       include: { author: { include: { profile: true, settings: true } } },
-      orderBy: { createdAt: "desc" }
-    });
+      orderBy: { createdAt: "desc" },
+      take: limit
+    })).filter((comment) => isPublicSharedProfile(comment.author ? dbUserToSharedProfile(comment.author) : undefined));
 
-    return comments.map(dbPostCommentToShared);
+    const commentIds = comments.map((comment) => comment.id);
+    const likedCommentIds = viewerId && commentIds.length > 0
+      ? new Set((await db.postCommentLike.findMany({
+        where: { userId: viewerId, commentId: { in: commentIds } },
+        select: { commentId: true }
+      })).map((like) => like.commentId))
+      : new Set<string>();
+
+    return comments.map((comment) => ({
+      ...dbPostCommentToShared(comment),
+      liked: likedCommentIds.has(comment.id)
+    }));
   });
 
   if (dbComments) {
     return res.json({ data: dbComments });
   }
 
+  const demoPost = getDemoStore().feedPosts.find((item) => item.id === req.params.id);
+  if (!demoPost || !isPublicDemoFeedPost(demoPost)) {
+    return res.json({ data: [] });
+  }
+
   res.json({
-    data: getDemoStore().postComments.filter((item) => item.postId === req.params.id).map(enrichPostComment)
+    data: getDemoStore().postComments
+      .filter((item) => item.postId === req.params.id)
+      .filter(isPublicDemoPostComment)
+      .slice(0, limit)
+      .map((comment) => ({
+        ...enrichPostComment(comment),
+        liked: isDemoCommentLikedBy(comment, viewerId)
+      }))
   });
 });
 
@@ -4348,12 +5722,23 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
   if (!caption) {
     return res.status(400).json({ message: "Post caption is required" });
   }
+  const mediaUrl = trimmedString(req.body?.mediaUrl) || null;
+  if (Object.prototype.hasOwnProperty.call(req.body ?? {}, "mediaUrl") && typeof req.body?.mediaUrl !== "string") {
+    return res.status(400).json({ message: "Post media URL must be a string" });
+  }
+  if (mediaUrl && !isHttpUrl(mediaUrl)) {
+    return res.status(400).json({ message: "Post media URL must start with http:// or https://" });
+  }
+  const postType = typeof req.body?.type === "string" && req.body.type.trim().length > 0 ? req.body.type.trim() : "status";
+  const city = typeof req.body?.city === "string" && req.body.city.trim().length > 0 ? req.body.city.trim() : "Oslo";
+  const country = typeof req.body?.country === "string" && req.body.country.trim().length > 0 ? req.body.country.trim() : "Norway";
+  const language = typeof req.body?.language === "string" && req.body.language.trim().length > 0 ? req.body.language.trim() : "english";
 
   const db = getPrisma();
 
   if (db) {
     try {
-      const user = await db.user.findUnique({ where: { id: authorId }, select: { id: true } });
+      const user = await db.user.findFirst({ where: { id: authorId, ...publicDbUserWhere() }, select: { id: true } });
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
@@ -4362,19 +5747,24 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
         data: {
           authorId,
           caption,
-          mediaUrl: req.body?.mediaUrl ?? null,
-          mediaType: req.body?.type ?? "status",
-          city: req.body?.city ?? "Oslo",
-          country: req.body?.country ?? "Norway",
-          language: req.body?.language ?? "english",
+          mediaUrl,
+          mediaType: postType,
+          city,
+          country,
+          language,
           status: "PUBLISHED"
         }
       });
       return res.status(201).json({ data: dbPostToShared(created) });
     } catch (error) {
-      console.warn("[database] Feed post creation failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not create post" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Feed post creation failed", error)) {
+        return res.status(500).json({ message: "Could not create post" });
+      }
     }
+  }
+
+  if (!isPublicDemoProfileId(authorId)) {
+    return res.status(404).json({ message: "User not found" });
   }
 
   const createdPost = mutateDemoStore((store) => {
@@ -4382,18 +5772,19 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
       id: `p-new-${Date.now()}`,
       authorId,
       caption,
-      mediaUrl: req.body?.mediaUrl ?? null,
-      type: req.body?.type ?? "status",
+      mediaUrl: mediaUrl ?? undefined,
+      type: postType,
       likes: 0,
       comments: 0,
-      city: req.body?.city ?? "Oslo",
-      country: req.body?.country ?? "Norway",
-      language: req.body?.language ?? "english",
+      city,
+      country,
+      language,
       createdAt: nowIso()
     };
     store.feedPosts.unshift(item);
     return item;
   });
+
   createNotification({
     type: "post",
     entityType: "post",
@@ -4403,9 +5794,7 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
     userId: authorId
   });
 
-  res.status(201).json({
-    data: createdPost
-  });
+  res.status(201).json({ data: createdPost });
 });
 
 apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
@@ -4428,8 +5817,8 @@ apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
   if (db) {
     try {
       const [post, author] = await Promise.all([
-        db.post.findUnique({ where: { id: req.params.id }, select: { id: true, authorId: true, caption: true } }),
-        db.user.findUnique({ where: { id: authorId }, select: { id: true } })
+        db.post.findFirst({ where: { id: req.params.id, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true, authorId: true, caption: true } }),
+        db.user.findFirst({ where: { id: authorId, ...publicDbUserWhere() }, select: { id: true } })
       ]);
 
       if (!post) {
@@ -4465,15 +5854,19 @@ apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
 
       return res.status(201).json({ data: dbPostCommentToShared(created) });
     } catch (error) {
-      console.warn("[database] Feed comment creation failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not create comment" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Feed comment creation failed", error)) {
+        return res.status(500).json({ message: "Could not create comment" });
+      }
     }
   }
 
   const demoPost = getDemoStore().feedPosts.find((item) => item.id === req.params.id);
 
-  if (!demoPost) {
+  if (!demoPost || !isPublicDemoFeedPost(demoPost)) {
     return res.status(404).json({ message: "Post not found" });
+  }
+  if (!isPublicDemoProfileId(authorId)) {
+    return res.status(404).json({ message: "Comment author not found" });
   }
 
   const createdComment = mutateDemoStore((store) => {
@@ -4531,8 +5924,17 @@ apiRouter.post("/feed/:postId/comments/:commentId/like", async (req: Request, re
   if (db) {
     try {
       const [comment, actor] = await Promise.all([
-        db.postComment.findUnique({ where: { id: req.params.commentId }, select: { id: true, postId: true, likes: true } }),
-        db.user.findUnique({ where: { id: actorId }, select: { id: true } })
+        db.postComment.findFirst({
+          where: {
+            id: req.params.commentId,
+            postId: req.params.postId,
+            status: "PUBLISHED",
+            author: publicDbUserRelationWhere(),
+            post: { is: { status: "PUBLISHED", author: publicDbUserRelationWhere() } }
+          },
+          select: { id: true, postId: true, likes: true }
+        }),
+        db.user.findFirst({ where: { id: actorId, ...publicDbUserWhere() }, select: { id: true } })
       ]);
 
       if (!comment || comment.postId !== req.params.postId) {
@@ -4543,7 +5945,17 @@ apiRouter.post("/feed/:postId/comments/:commentId/like", async (req: Request, re
         return res.status(404).json({ message: "Comment like actor not found" });
       }
 
-      const nextLikes = Math.max(0, comment.likes + (liked ? 1 : -1));
+      if (liked) {
+        await db.postCommentLike.upsert({
+          where: { commentId_userId: { commentId: comment.id, userId: actor.id } },
+          update: {},
+          create: { commentId: comment.id, userId: actor.id }
+        });
+      } else {
+        await db.postCommentLike.deleteMany({ where: { commentId: comment.id, userId: actor.id } });
+      }
+
+      const nextLikes = await db.postCommentLike.count({ where: { commentId: comment.id } });
       const updated = await db.postComment.update({
         where: { id: comment.id },
         data: { likes: nextLikes },
@@ -4559,18 +5971,20 @@ apiRouter.post("/feed/:postId/comments/:commentId/like", async (req: Request, re
         }
       });
     } catch (error) {
-      console.warn("[database] Comment like failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not update comment like" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Comment like failed", error)) {
+        return res.status(500).json({ message: "Could not update comment like" });
+      }
     }
   }
 
   const updatedComment = mutateDemoStore((store) => {
     const comment = store.postComments.find((item) => item.id === req.params.commentId && item.postId === req.params.postId);
-    if (!comment) {
+    const post = store.feedPosts.find((item) => item.id === req.params.postId);
+    if (!comment || !post || !isPublicDemoPostComment(comment) || !isPublicDemoFeedPost(post) || !isPublicDemoProfileId(actorId)) {
       return null;
     }
 
-    comment.likes = liked ? comment.likes + 1 : Math.max(0, comment.likes - 1);
+    setDemoCommentLikeState(comment, actorId, liked);
     return comment;
   });
 
@@ -4609,8 +6023,8 @@ apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
   if (db) {
     try {
       const [post, user] = await Promise.all([
-        db.post.findUnique({ where: { id: req.params.id }, select: { id: true, authorId: true, caption: true } }),
-        db.user.findUnique({ where: { id: userId }, select: { id: true } })
+        db.post.findFirst({ where: { id: req.params.id, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true, authorId: true, caption: true } }),
+        db.user.findFirst({ where: { id: userId, ...publicDbUserWhere() }, select: { id: true } })
       ]);
 
       if (!post) {
@@ -4621,6 +6035,10 @@ apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
         return res.status(404).json({ message: "User not found" });
       }
 
+      const existingLike = await db.postLike.findUnique({
+        where: { postId_userId: { postId: post.id, userId } },
+        select: { id: true }
+      });
       if (liked) {
         await db.postLike.upsert({
           where: { postId_userId: { postId: post.id, userId } },
@@ -4628,7 +6046,7 @@ apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
           create: { postId: post.id, userId }
         });
 
-        if (post.authorId !== userId) {
+        if (!existingLike && post.authorId !== userId) {
           await db.notification.create({
             data: {
               userId: post.authorId,
@@ -4652,23 +6070,27 @@ apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
         }
       });
     } catch (error) {
-      console.warn("[database] Feed like failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not update post like" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Feed like failed", error)) {
+        return res.status(500).json({ message: "Could not update post like" });
+      }
     }
+  }
+
+  const demoPost = getDemoStore().feedPosts.find((existing) => existing.id === req.params.id);
+  if (!demoPost || !isPublicDemoFeedPost(demoPost) || !isPublicDemoProfileId(userId)) {
+    return res.status(404).json({ message: "Post not found" });
   }
 
   const post = mutateDemoStore((store) => {
     let item = store.feedPosts.find((existing) => existing.id === req.params.id);
     if (item) {
-      item.likes = liked ? item.likes + 1 : Math.max(0, item.likes - 1);
+      setDemoPostLikeState(item, userId, liked);
     }
     return item;
   });
-  if (!post) {
-    return res.status(404).json({ message: "Post not found" });
-  }
-  if (post && liked && post.authorId !== userId) {
-    createNotification({
+
+  if (post && liked && isDemoPostLikedBy(post, userId) && post.authorId !== userId) {
+    createNotificationOnce({
       type: "like",
       entityType: "post",
       entityId: post.id,
@@ -4693,6 +6115,10 @@ apiRouter.get("/questions", async (req: Request, res: Response) => {
   const language = req.query.language;
   const cityFilter = typeof city === "string" && city.trim().length > 0 ? city.trim() : undefined;
   const languageFilter = typeof language === "string" && language.trim().length > 0 ? language.trim() : undefined;
+  const categoryFilter = typeof req.query.category === "string" ? req.query.category : undefined;
+  const searchFilter = typeof req.query.query === "string" ? req.query.query : typeof req.query.q === "string" ? req.query.q : undefined;
+  const limit = parseListLimit(req.query.limit);
+  const hasInMemoryQuestionFilters = Boolean(categoryFilter || searchFilter);
 
   const dbQuestions = await withDatabase(async (db) => {
     const questions = await db.question.findMany({
@@ -4705,24 +6131,42 @@ apiRouter.get("/questions", async (req: Request, res: Response) => {
         author: { include: { profile: true, settings: true } },
         _count: { select: { answers: true } }
       },
-      orderBy: { createdAt: "desc" }
+      orderBy: { createdAt: "desc" },
+      take: getUnfilteredMarketplaceTake(limit, hasInMemoryQuestionFilters)
     });
 
-    return questions.map((question) => ({
-      ...dbQuestionToShared(question),
-      author: question.author ? dbUserToSharedProfile(question.author) : undefined
-    }));
+    const visibleQuestions = questions.map((question) => ({
+        ...dbQuestionToShared(question),
+        author: question.author ? dbUserToSharedProfile(question.author) : undefined
+      }))
+      .filter((question) => question.status === "published" && isPublicSharedProfile(question.author));
+    const visibleQuestionIds = visibleQuestions.map((question) => question.id);
+    const visibleAnswerGroups = visibleQuestionIds.length > 0
+      ? await db.answer.groupBy({
+        by: ["questionId"],
+        where: { questionId: { in: visibleQuestionIds }, status: "PUBLISHED", author: publicDbUserRelationWhere() },
+        _count: { _all: true }
+      })
+      : [];
+    const visibleAnswerCounts = new Map(visibleAnswerGroups.map((group) => [group.questionId, group._count._all]));
+
+    return filterQuestionsForMarketplace(
+      visibleQuestions.map((question) => ({
+        ...question,
+        answersCount: visibleAnswerCounts.get(question.id) ?? 0
+      })),
+      { city: cityFilter, language: languageFilter, category: categoryFilter, query: searchFilter, limit }
+    );
   });
 
   if (dbQuestions) {
     return res.json({ data: dbQuestions });
   }
 
-  const filtered = sortQuestionsByRelevance(
-    store.questions,
-    cityFilter,
-    languageFilter
-  ).map(enrichQuestion);
+  const filtered = filterQuestionsForMarketplace(
+    store.questions.filter(isPublicDemoQuestion).map(enrichQuestion),
+    { city: cityFilter, language: languageFilter, category: categoryFilter, query: searchFilter, limit }
+  );
 
   return res.json({ data: filtered });
 });
@@ -4736,7 +6180,23 @@ apiRouter.get("/questions/:id", async (req: Request, res: Response) => {
         _count: { select: { answers: true } }
       }
     });
-    return question ? { ...dbQuestionToShared(question), author: question.author ? dbUserToSharedProfile(question.author) : undefined } : null;
+    if (!question) {
+      return null;
+    }
+
+    const sharedQuestion = {
+      ...dbQuestionToShared(question),
+      author: question.author ? dbUserToSharedProfile(question.author) : undefined
+    };
+    if (sharedQuestion.status !== "published" || !isPublicSharedProfile(sharedQuestion.author)) {
+      return null;
+    }
+
+    const visibleAnswerCount = await db.answer.count({
+      where: { questionId: question.id, status: "PUBLISHED", author: publicDbUserRelationWhere() }
+    });
+
+    return { ...sharedQuestion, answersCount: visibleAnswerCount };
   });
 
   if (dbQuestion) {
@@ -4744,7 +6204,7 @@ apiRouter.get("/questions/:id", async (req: Request, res: Response) => {
   }
 
   const question = getDemoStore().questions.find((item) => item.id === req.params.id);
-  if (!question) {
+  if (!question || !isPublicDemoQuestion(question)) {
     return res.status(404).json({ message: "Question not found" });
   }
 
@@ -4752,20 +6212,44 @@ apiRouter.get("/questions/:id", async (req: Request, res: Response) => {
 });
 
 apiRouter.get("/questions/:id/answers", async (req: Request, res: Response) => {
+  const limit = parseListLimit(req.query.limit);
+
   const dbAnswers = await withDatabase(async (db) => {
+    const question = await db.question.findUnique({
+      where: { id: req.params.id },
+      include: { author: { include: { profile: true, settings: true } } }
+    });
+    const sharedQuestionAuthor = question?.author ? dbUserToSharedProfile(question.author) : undefined;
+    if (!question || dbStatusToShared(question.status) !== "published" || !isPublicSharedProfile(sharedQuestionAuthor)) {
+      return [];
+    }
+
     const answers = await db.answer.findMany({
       where: { questionId: req.params.id, status: "PUBLISHED" },
-      orderBy: [{ isBest: "desc" }, { createdAt: "asc" }]
+      include: { author: { include: { profile: true, settings: true } } },
+      orderBy: [{ isBest: "desc" }, { createdAt: "asc" }],
+      take: limit
     });
-    return answers.map(dbAnswerToShared);
+    return answers
+      .filter((answer) => isPublicSharedProfile(answer.author ? dbUserToSharedProfile(answer.author) : undefined))
+      .map(dbAnswerToShared);
   });
 
   if (dbAnswers) {
     return res.json({ data: dbAnswers });
   }
 
+  const demoQuestion = getDemoStore().questions.find((item) => item.id === req.params.id);
+  if (!demoQuestion || !isPublicDemoQuestion(demoQuestion)) {
+    return res.json({ data: [] });
+  }
+
   return res.json({
-    data: getDemoStore().answers.filter((item) => item.questionId === req.params.id).map(enrichAnswer)
+    data: getDemoStore().answers
+      .filter((item) => item.questionId === req.params.id)
+      .filter(isPublicDemoAnswer)
+      .slice(0, limit)
+      .map(enrichAnswer)
   });
 });
 
@@ -4792,7 +6276,7 @@ apiRouter.post("/questions", async (req: Request, res: Response) => {
 
   if (db) {
     try {
-      const author = await db.user.findUnique({ where: { id: authorId }, select: { id: true } });
+      const author = await db.user.findFirst({ where: { id: authorId, ...publicDbUserWhere() }, select: { id: true } });
       if (!author) {
         return res.status(404).json({ message: "Question author not found" });
       }
@@ -4813,9 +6297,14 @@ apiRouter.post("/questions", async (req: Request, res: Response) => {
       });
       return res.status(201).json({ data: dbQuestionToShared(question) });
     } catch (error) {
-      console.warn("[database] Question creation failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not create question" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Question creation failed", error)) {
+        return res.status(500).json({ message: "Could not create question" });
+      }
     }
+  }
+
+  if (!isPublicDemoProfileId(authorId)) {
+    return res.status(404).json({ message: "Question author not found" });
   }
 
   const createdQuestion = mutateDemoStore((store) => {
@@ -4863,15 +6352,15 @@ apiRouter.post("/questions/:id/answers", async (req: Request, res: Response) => 
   const body = trimmedString(req.body?.body);
   const db = getPrisma();
 
-  if (body.length < 4) {
-    return res.status(400).json({ message: "Answer body is required" });
+  if (body.length <= 8) {
+    return res.status(400).json({ message: "Answer must be at least 9 characters" });
   }
 
   if (db) {
     try {
       const [question, author] = await Promise.all([
-        db.question.findUnique({ where: { id: req.params.id }, select: { id: true, title: true, authorId: true } }),
-        db.user.findUnique({ where: { id: authorId }, select: { id: true } })
+        db.question.findFirst({ where: { id: req.params.id, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true, title: true, authorId: true } }),
+        db.user.findFirst({ where: { id: authorId, ...publicDbUserWhere() }, select: { id: true } })
       ]);
 
       if (!question) {
@@ -4906,14 +6395,15 @@ apiRouter.post("/questions/:id/answers", async (req: Request, res: Response) => 
 
       return res.status(201).json({ data: dbAnswerToShared(answer) });
     } catch (error) {
-      console.warn("[database] Answer create failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not create answer" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Answer create failed", error)) {
+        return res.status(500).json({ message: "Could not create answer" });
+      }
     }
   }
 
   const createdAnswer = mutateDemoStore((store) => {
     const question = store.questions.find((existing) => existing.id === req.params.id);
-    if (!question) {
+    if (!question || !isPublicDemoQuestion(question) || !isPublicDemoProfileId(authorId)) {
       return null;
     }
 
@@ -4955,16 +6445,31 @@ apiRouter.post("/questions/:id/answers", async (req: Request, res: Response) => 
 apiRouter.get("/services", async (req: Request, res: Response) => {
   const city = req.query.city;
   const cityFilter = typeof city === "string" && city.trim().length > 0 ? city.trim() : undefined;
+  const limit = parseListLimit(req.query.limit);
+  const categoryFilter = typeof req.query.category === "string" ? req.query.category : undefined;
+  const subcategoryFilter = typeof req.query.subcategory === "string" ? req.query.subcategory : undefined;
+  const searchFilter = typeof req.query.query === "string" ? req.query.query : typeof req.query.q === "string" ? req.query.q : undefined;
+  const tagFilter = typeof req.query.tag === "string" ? req.query.tag : undefined;
+  const take = getUnfilteredMarketplaceTake(limit, Boolean(categoryFilter || subcategoryFilter || searchFilter || tagFilter));
   const dbServices = await withDatabase(async (db) => {
     const services = await db.service.findMany({
       where: {
         status: "PUBLISHED",
+        owner: publicServiceOwnerRelationWhere(),
         city: cityFilter ? { equals: cityFilter, mode: "insensitive" } : undefined
       },
-      include: { reviews: { where: { status: "PUBLISHED" }, select: { rating: true, status: true } } },
-      orderBy: { createdAt: "desc" }
+      orderBy: { createdAt: "desc" },
+      take
     });
-    return services.map(dbServiceToShared);
+    const servicesWithReviewSummaries = await withServiceReviewSummaries(db, services);
+    return filterServicesForMarketplace(servicesWithReviewSummaries.map(dbServiceToShared), {
+      city: cityFilter,
+      category: categoryFilter,
+      subcategory: subcategoryFilter,
+      query: searchFilter,
+      tag: tagFilter,
+      limit
+    });
   });
 
   if (dbServices) {
@@ -4972,25 +6477,59 @@ apiRouter.get("/services", async (req: Request, res: Response) => {
   }
 
   const store = getDemoStore();
-  const filtered = sortServicesByRelevance(store.services, cityFilter);
+  const filtered = filterServicesForMarketplace(store.services.filter(isPublicDemoService), {
+    city: cityFilter,
+    category: categoryFilter,
+    subcategory: subcategoryFilter,
+    query: searchFilter,
+    tag: tagFilter,
+    limit
+  });
   return res.json({ data: filtered, providers: filtered.map(toRorkServiceProvider) });
 });
 
-apiRouter.get("/services/providers", async (_req: Request, res: Response) => {
+apiRouter.get("/services/providers", async (req: Request, res: Response) => {
+  const limit = parseListLimit(req.query.limit);
+  const city = req.query.city;
+  const cityFilter = typeof city === "string" && city.trim().length > 0 ? city.trim() : undefined;
+  const categoryFilter = typeof req.query.category === "string" ? req.query.category : undefined;
+  const subcategoryFilter = typeof req.query.subcategory === "string" ? req.query.subcategory : undefined;
+  const searchFilter = typeof req.query.query === "string" ? req.query.query : typeof req.query.q === "string" ? req.query.q : undefined;
+  const tagFilter = typeof req.query.tag === "string" ? req.query.tag : undefined;
+  const take = getUnfilteredMarketplaceTake(limit, Boolean(categoryFilter || subcategoryFilter || searchFilter || tagFilter));
   const dbProviders = await withDatabase(async (db) => {
     const services = await db.service.findMany({
-      where: { status: "PUBLISHED" },
-      include: { reviews: { where: { status: "PUBLISHED" }, select: { rating: true, status: true } } },
-      orderBy: { createdAt: "desc" }
+      where: {
+        status: "PUBLISHED",
+        owner: publicServiceOwnerRelationWhere(),
+        city: cityFilter ? { equals: cityFilter, mode: "insensitive" } : undefined
+      },
+      orderBy: { createdAt: "desc" },
+      take
     });
-    return services.map(dbServiceToShared).map(toRorkServiceProvider);
+    const servicesWithReviewSummaries = await withServiceReviewSummaries(db, services);
+    return filterServicesForMarketplace(servicesWithReviewSummaries.map(dbServiceToShared), {
+      city: cityFilter,
+      category: categoryFilter,
+      subcategory: subcategoryFilter,
+      query: searchFilter,
+      tag: tagFilter,
+      limit
+    }).map(toRorkServiceProvider);
   });
 
   if (dbProviders) {
     return res.json({ providers: dbProviders });
   }
 
-  const providers = getDemoStore().services.map(toRorkServiceProvider);
+  const providers = filterServicesForMarketplace(getDemoStore().services.filter(isPublicDemoService), {
+    city: cityFilter,
+    category: categoryFilter,
+    subcategory: subcategoryFilter,
+    query: searchFilter,
+    tag: tagFilter,
+    limit
+  }).map(toRorkServiceProvider);
   return res.json({ providers });
 });
 
@@ -4998,12 +6537,16 @@ apiRouter.get("/services/providers/:id", async (req: Request, res: Response) => 
   const dbProvider = await withDatabase(async (db) => {
     const legacyProviderName = legacyRorkServiceProviderNamesById.get(req.params.id);
     const service = await db.service.findFirst({
-      where: legacyProviderName
-        ? { OR: [{ id: req.params.id }, { name: legacyProviderName }] }
-        : { id: req.params.id },
-      include: { reviews: { where: { status: "PUBLISHED" }, select: { rating: true, status: true } } }
+      where: {
+        status: "PUBLISHED",
+        owner: publicServiceOwnerRelationWhere(),
+        ...(legacyProviderName
+          ? { OR: [{ id: req.params.id }, { name: legacyProviderName }] }
+          : { id: req.params.id })
+      }
     });
-    return service ? toRorkServiceProvider(dbServiceToShared(service)) : null;
+    const [serviceWithReviewSummary] = service ? await withServiceReviewSummaries(db, [service]) : [];
+    return serviceWithReviewSummary ? toRorkServiceProvider(dbServiceToShared(serviceWithReviewSummary)) : null;
   });
 
   if (dbProvider) {
@@ -5011,7 +6554,7 @@ apiRouter.get("/services/providers/:id", async (req: Request, res: Response) => 
   }
 
   const service = findDemoServiceByIdOrLegacyProviderId(req.params.id);
-  if (!service) {
+  if (!service || !isPublicDemoService(service)) {
     return res.status(404).json({ message: "Service provider not found" });
   }
 
@@ -5081,7 +6624,7 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
 
   if (db) {
     try {
-      const owner = await db.user.findUnique({ where: { id: ownerId }, select: { id: true } });
+      const owner = await db.user.findFirst({ where: { id: ownerId, ...publicServiceOwnerDbWhere() }, select: { id: true } });
       if (!owner) {
         return res.status(404).json({ message: "User not found" });
       }
@@ -5122,9 +6665,14 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
       });
       return res.status(201).json({ provider: toRorkServiceProvider(sharedService) });
     } catch (error) {
-      console.warn("[database] Service provider creation failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not create service provider" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Service provider creation failed", error)) {
+        return res.status(500).json({ message: "Could not create service provider" });
+      }
     }
+  }
+
+  if (!isPublicDemoServiceOwnerId(ownerId)) {
+    return res.status(404).json({ message: "User not found" });
   }
 
   const createdService = mutateDemoStore((store) => {
@@ -5157,36 +6705,50 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
   return res.status(201).json({ provider: toRorkServiceProvider(createdService) });
 });
 
-apiRouter.get("/services/providers/:id/reviews", (req: Request, res: Response) => {
-  void withDatabase(async (db) => {
+apiRouter.get("/services/providers/:id/reviews", async (req: Request, res: Response) => {
+  const limit = parseListLimit(req.query.limit);
+
+  const dbReviews = await withDatabase(async (db) => {
     const legacyProviderName = legacyRorkServiceProviderNamesById.get(req.params.id);
     const service = legacyProviderName
-      ? await db.service.findFirst({ where: { name: legacyProviderName }, select: { id: true } })
+      ? await db.service.findFirst({ where: { name: legacyProviderName, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() }, select: { id: true } })
       : null;
     const serviceId = service?.id ?? req.params.id;
+    const publicService = service ?? await db.service.findFirst({
+      where: { id: serviceId, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() },
+      select: { id: true }
+    });
+    if (!publicService) {
+      return [];
+    }
     const reviews = await db.serviceReview.findMany({
-      where: { serviceId, status: "PUBLISHED" },
+      where: { serviceId: publicService.id, status: "PUBLISHED", author: publicDbUserRelationWhere() },
       include: { author: { include: { profile: true, settings: true } } },
-      orderBy: { createdAt: "desc" }
+      orderBy: { createdAt: "desc" },
+      take: limit
     });
     return reviews.map(dbServiceReviewToShared);
-  }).then((dbReviews) => {
-    if (dbReviews) {
-      return res.json({ reviews: dbReviews });
-    }
-
-    const demoService = findDemoServiceByIdOrLegacyProviderId(req.params.id);
-    const reviews = getDemoStore().serviceReviews
-      .filter((item) => item.serviceId === (demoService?.id ?? req.params.id) && item.status === "published")
-      .map(enrichServiceReview);
-
-    return res.json({ reviews });
   });
+
+  if (dbReviews) {
+    return res.json({ reviews: dbReviews });
+  }
+
+  const demoService = findDemoServiceByIdOrLegacyProviderId(req.params.id);
+  if (!demoService || !isPublicDemoService(demoService)) {
+    return res.json({ reviews: [] });
+  }
+  const reviews = getDemoStore().serviceReviews
+    .filter((item) => item.serviceId === demoService.id && item.status === "published" && isPublicDemoProfileId(item.authorId))
+    .slice(0, limit)
+    .map(enrichServiceReview);
+
+  return res.json({ reviews });
 });
 
 apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Response) => {
   const rating = Number(req.body?.rating);
-  const body = String(req.body?.body ?? "").trim();
+  const body = trimmedString(req.body?.body) || trimmedString(req.body?.comment);
   const authUser = getRequestUser(req);
   const requestedUserId = trimmedString(req.body?.userId);
   if (!authUser && !requestedUserId) {
@@ -5213,11 +6775,11 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
       const [service, author] = await Promise.all([
         db.service.findFirst({
           where: legacyProviderName
-            ? { OR: [{ id: req.params.id }, { name: legacyProviderName }] }
-            : { id: req.params.id },
+            ? { status: "PUBLISHED", owner: publicServiceOwnerRelationWhere(), OR: [{ id: req.params.id }, { name: legacyProviderName }] }
+            : { id: req.params.id, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() },
           select: { id: true, ownerId: true }
         }),
-        db.user.findUnique({ where: { id: authorId }, select: { id: true } })
+        db.user.findFirst({ where: { id: authorId, ...publicDbUserWhere() }, select: { id: true } })
       ]);
 
       if (!service) {
@@ -5228,35 +6790,77 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
         return res.status(404).json({ message: "Review author not found" });
       }
 
-      const review = await db.serviceReview.create({
-        data: {
-          serviceId: service.id,
-          authorId,
-          rating: Number.isFinite(rating) ? Math.min(Math.max(Math.round(rating), 1), 5) : 5,
-          body,
-          status: "PUBLISHED"
-        },
+      if (participantIdsMatch(service.ownerId, authorId)) {
+        return res.status(400).json({ message: "You cannot review your own service listing" });
+      }
+
+      const normalizedRating = Number.isFinite(rating) ? Math.min(Math.max(Math.round(rating), 1), 5) : 5;
+      const reviewIdentity = { serviceId: service.id, authorId };
+      const existingReview = await db.serviceReview.findUnique({
+        where: { serviceId_authorId: reviewIdentity },
         include: { author: { include: { profile: true, settings: true } } }
       });
-
-      if (service.ownerId !== authorId) {
-        await db.notification.create({
+      if (existingReview) {
+        const updatedReview = await db.serviceReview.update({
+          where: { serviceId_authorId: reviewIdentity },
           data: {
-            userId: service.ownerId,
-            type: "SERVICE",
-            entityType: "service",
-            entityId: service.id,
-            title: "New service review",
-            body: `${body.slice(0, 72)}${body.length > 72 ? "..." : ""}`
-          }
+            rating: normalizedRating,
+            body,
+            status: "PUBLISHED"
+          },
+          include: { author: { include: { profile: true, settings: true } } }
         });
+
+        return res.json({ review: dbServiceReviewToShared(updatedReview) });
       }
+
+      let review;
+      try {
+        review = await db.serviceReview.create({
+          data: {
+            serviceId: service.id,
+            authorId,
+            rating: normalizedRating,
+            body,
+            status: "PUBLISHED"
+          },
+          include: { author: { include: { profile: true, settings: true } } }
+        });
+      } catch (error) {
+        if (!isPrismaUniqueConstraintError(error)) {
+          throw error;
+        }
+
+        const updatedReview = await db.serviceReview.update({
+          where: { serviceId_authorId: reviewIdentity },
+          data: {
+            rating: normalizedRating,
+            body,
+            status: "PUBLISHED"
+          },
+          include: { author: { include: { profile: true, settings: true } } }
+        });
+
+        return res.json({ review: dbServiceReviewToShared(updatedReview) });
+      }
+
+      await db.notification.create({
+        data: {
+          userId: service.ownerId,
+          type: "SERVICE",
+          entityType: "service",
+          entityId: service.id,
+          title: "New service review",
+          body: `${body.slice(0, 72)}${body.length > 72 ? "..." : ""}`
+        }
+      });
 
       const dbReview = dbServiceReviewToShared(review);
       return res.status(201).json({ review: dbReview });
     } catch (error) {
-      console.warn("[database] Service review create failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not create service review" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Service review create failed", error)) {
+        return res.status(500).json({ message: "Could not create service review" });
+      }
     }
   }
 
@@ -5264,15 +6868,33 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
     const legacyProviderName = legacyRorkServiceProviderNamesById.get(req.params.id);
     const service = store.services.find((existing) => existing.id === req.params.id)
       ?? (legacyProviderName ? store.services.find((existing) => existing.name === legacyProviderName) : undefined);
-    if (!service) {
+    if (!service || !isPublicDemoService(service) || !isPublicDemoProfileId(authorId)) {
       return null;
+    }
+    if (service.ownerId && participantIdsMatch(service.ownerId, authorId)) {
+      return "self-review";
+    }
+
+    const normalizedRating = Number.isFinite(rating) ? Math.min(Math.max(Math.round(rating), 1), 5) : 5;
+    const existingReview = store.serviceReviews.find((review) => review.serviceId === service.id && participantIdsMatch(review.authorId, authorId));
+    if (existingReview) {
+      existingReview.rating = normalizedRating;
+      existingReview.body = body;
+      existingReview.status = "published";
+      existingReview.createdAt = nowIso();
+      const publishedReviews = store.serviceReviews.filter((review) => review.serviceId === service.id && review.status === "published");
+      service.reviews = publishedReviews.length;
+      service.rating = publishedReviews.length > 0
+        ? Number((publishedReviews.reduce((sum, review) => sum + review.rating, 0) / publishedReviews.length).toFixed(1))
+        : 5;
+      return existingReview;
     }
 
     const item = {
       id: `sr-new-${Date.now()}`,
       serviceId: service.id,
       authorId,
-      rating: Number.isFinite(rating) ? Math.min(Math.max(Math.round(rating), 1), 5) : 5,
+      rating: normalizedRating,
       body,
       createdAt: nowIso(),
       status: "published" as const
@@ -5284,12 +6906,16 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
     return item;
   });
 
+  if (createdReview === "self-review") {
+    return res.status(400).json({ message: "You cannot review your own service listing" });
+  }
+
   if (!createdReview) {
     return res.status(404).json({ message: "Service provider not found" });
   }
 
   const reviewedService = getDemoStore().services.find((service) => service.id === createdReview.serviceId);
-  if (reviewedService?.ownerId && reviewedService.ownerId !== createdReview.authorId) {
+  if (reviewedService?.ownerId) {
     createNotification({
       type: "service",
       entityType: "service",
@@ -5307,12 +6933,16 @@ apiRouter.get("/services/:id", async (req: Request, res: Response) => {
   const dbService = await withDatabase(async (db) => {
     const legacyProviderName = legacyRorkServiceProviderNamesById.get(req.params.id);
     const service = await db.service.findFirst({
-      where: legacyProviderName
-        ? { OR: [{ id: req.params.id }, { name: legacyProviderName }] }
-        : { id: req.params.id },
-      include: { reviews: { where: { status: "PUBLISHED" }, select: { rating: true, status: true } } }
+      where: {
+        status: "PUBLISHED",
+        owner: publicServiceOwnerRelationWhere(),
+        ...(legacyProviderName
+          ? { OR: [{ id: req.params.id }, { name: legacyProviderName }] }
+          : { id: req.params.id })
+      }
     });
-    return service ? dbServiceToShared(service) : null;
+    const [serviceWithReviewSummary] = service ? await withServiceReviewSummaries(db, [service]) : [];
+    return serviceWithReviewSummary ? dbServiceToShared(serviceWithReviewSummary) : null;
   });
 
   if (dbService) {
@@ -5320,7 +6950,7 @@ apiRouter.get("/services/:id", async (req: Request, res: Response) => {
   }
 
   const service = findDemoServiceByIdOrLegacyProviderId(req.params.id);
-  if (!service) {
+  if (!service || !isPublicDemoService(service)) {
     return res.status(404).json({ message: "Service not found" });
   }
 
@@ -5351,7 +6981,7 @@ apiRouter.post("/services", async (req: Request, res: Response) => {
 
   if (db) {
     try {
-      const owner = await db.user.findUnique({ where: { id: ownerId }, select: { id: true } });
+      const owner = await db.user.findFirst({ where: { id: ownerId, ...publicServiceOwnerDbWhere() }, select: { id: true } });
       if (!owner) {
         return res.status(404).json({ message: "User not found" });
       }
@@ -5371,9 +7001,14 @@ apiRouter.post("/services", async (req: Request, res: Response) => {
       });
       return res.status(201).json({ data: dbServiceToShared(service) });
     } catch (error) {
-      console.warn("[database] Service creation failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not create service" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Service creation failed", error)) {
+        return res.status(500).json({ message: "Could not create service" });
+      }
     }
+  }
+
+  if (!isPublicDemoServiceOwnerId(ownerId)) {
+    return res.status(404).json({ message: "User not found" });
   }
 
   const createdService = mutateDemoStore((store) => {
@@ -5411,6 +7046,8 @@ apiRouter.post("/services", async (req: Request, res: Response) => {
 apiRouter.get("/events", async (req: Request, res: Response) => {
   const city = req.query.city;
   const cityFilter = typeof city === "string" && city.trim().length > 0 ? city.trim() : undefined;
+  const categoryFilter = typeof req.query.category === "string" ? req.query.category : undefined;
+  const searchFilter = typeof req.query.query === "string" ? req.query.query : typeof req.query.q === "string" ? req.query.q : undefined;
   const includeHidden = req.query.includeHidden === "true" || req.query.admin === "true";
   if (includeHidden && !requireAdminRequest(req, res)) {
     return;
@@ -5418,14 +7055,18 @@ apiRouter.get("/events", async (req: Request, res: Response) => {
 
   const authUser = getRequestUser(req);
   const userId = getOptionalViewerId(req, authUser);
+  const limit = parseListLimit(req.query.limit);
+  const take = getUnfilteredMarketplaceTake(limit, Boolean(categoryFilter || searchFilter || includeHidden));
   const dbEvents = await withDatabase(async (db) => {
     const events = await db.event.findMany({
       where: {
         status: includeHidden ? undefined : "PUBLISHED",
+        organizer: includeHidden ? undefined : publicDbUserRelationWhere(),
         city: cityFilter ? { equals: cityFilter, mode: "insensitive" } : undefined
       },
       include: { _count: { select: { attendees: true } } },
-      orderBy: { startsAt: "asc" }
+      orderBy: { startsAt: "asc" },
+      take
     });
     const rsvpedEventIds = userId
       ? new Set((await db.eventAttendee.findMany({
@@ -5433,7 +7074,10 @@ apiRouter.get("/events", async (req: Request, res: Response) => {
         select: { eventId: true }
       })).map((attendee) => attendee.eventId))
       : new Set<string>();
-    return events.map((event) => ({ ...dbEventToShared(event), isRsvp: rsvpedEventIds.has(event.id) }));
+    return filterEventsForMarketplace(
+      events.map((event) => ({ ...dbEventToShared(event), isRsvp: rsvpedEventIds.has(event.id) })),
+      { city: cityFilter, category: categoryFilter, query: searchFilter, limit }
+    );
   });
 
   if (dbEvents) {
@@ -5441,9 +7085,9 @@ apiRouter.get("/events", async (req: Request, res: Response) => {
   }
 
   const store = getDemoStore();
-  const filtered = sortEventsByRelevance(
-    store.events.filter((event) => includeHidden || event.status === "published"),
-    cityFilter
+  const filtered = filterEventsForMarketplace(
+    store.events.filter((event) => includeHidden || isPublicDemoEvent(event)),
+    { city: cityFilter, category: categoryFilter, query: searchFilter, limit }
   );
   return res.json({ data: filtered, events: filtered.map(toRorkEvent) });
 });
@@ -5471,8 +7115,8 @@ apiRouter.patch("/events/:id/rsvp", async (req: Request, res: Response) => {
 
     try {
       const [eventExists, userExists] = await Promise.all([
-        db.event.findUnique({ where: { id: req.params.id }, select: { id: true } }),
-        db.user.findUnique({ where: { id: userId }, select: { id: true } })
+        db.event.findFirst({ where: { id: req.params.id, status: "PUBLISHED", organizer: publicDbUserRelationWhere() }, select: { id: true, organizerId: true } }),
+        db.user.findFirst({ where: { id: userId, ...publicDbUserWhere() }, select: { id: true } })
       ]);
 
       if (!eventExists) {
@@ -5481,6 +7125,10 @@ apiRouter.patch("/events/:id/rsvp", async (req: Request, res: Response) => {
 
       if (!userExists) {
         return res.status(404).json({ message: "User not found" });
+      }
+
+      if (participantIdsMatch(eventExists.organizerId, userId)) {
+        return res.status(400).json({ message: "Event organizer cannot RSVP to their own event" });
       }
 
       if (isRsvp) {
@@ -5504,20 +7152,32 @@ apiRouter.patch("/events/:id/rsvp", async (req: Request, res: Response) => {
       const dbEvent = dbEventToShared(event);
       return res.json({ event: { ...toRorkEvent(dbEvent), isRsvp } });
     } catch (error) {
-      console.warn("[database] Event RSVP failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not update RSVP" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Event RSVP failed", error)) {
+        return res.status(500).json({ message: "Could not update RSVP" });
+      }
     }
   }
 
   const updated = mutateDemoStore((store) => {
     const event = store.events.find((item) => item.id === req.params.id);
-    if (!event) return null;
-    event.attendees = isRsvp ? event.attendees + 1 : Math.max(0, event.attendees - 1);
+    if (!event || !isPublicDemoEvent(event) || !isPublicDemoProfileId(requestUserId)) return null;
+    if (participantIdsMatch(event.organizerId ?? "", requestUserId)) {
+      return "self-rsvp";
+    }
+    const wasRsvp = Boolean(event.isRsvp);
+    if (wasRsvp !== isRsvp) {
+      event.attendees = isRsvp ? event.attendees + 1 : Math.max(0, event.attendees - 1);
+    }
+    event.isRsvp = isRsvp;
     return event;
   });
 
   if (!updated) {
     return res.status(404).json({ message: "Event not found" });
+  }
+
+  if (updated === "self-rsvp") {
+    return res.status(400).json({ message: "Event organizer cannot RSVP to their own event" });
   }
 
   return res.json({ event: { ...toRorkEvent(updated), isRsvp } });
@@ -5531,7 +7191,11 @@ apiRouter.get("/events/:id", async (req: Request, res: Response) => {
       where: { id: req.params.id },
       include: { _count: { select: { attendees: true } } }
     });
-    if (!event) {
+    if (!event || event.status !== "PUBLISHED") {
+      return null;
+    }
+    const organizer = await db.user.findFirst({ where: { id: event.organizerId, ...publicDbUserWhere() }, select: { id: true } });
+    if (!organizer) {
       return null;
     }
     const isRsvp = userId
@@ -5546,7 +7210,7 @@ apiRouter.get("/events/:id", async (req: Request, res: Response) => {
   }
 
   const event = getDemoStore().events.find((item) => item.id === req.params.id);
-  if (!event) {
+  if (!event || !isPublicDemoEvent(event)) {
     return res.status(404).json({ message: "Event not found" });
   }
 
@@ -5577,6 +7241,9 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
   if (!startsAt) {
     return res.status(400).json({ message: "Valid event date and time are required" });
   }
+  if (!isFutureEventDate(startsAt)) {
+    return res.status(400).json({ message: "Event date and time must be in the future" });
+  }
   if (coverImageUrl && !isHttpUrl(coverImageUrl)) {
     return res.status(400).json({ message: "Event cover image URL must start with http:// or https://" });
   }
@@ -5585,7 +7252,7 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
 
   if (db) {
     try {
-      const organizer = await db.user.findUnique({ where: { id: organizerId }, select: { id: true } });
+      const organizer = await db.user.findFirst({ where: { id: organizerId, ...publicDbUserWhere() }, select: { id: true } });
       if (!organizer) {
         return res.status(404).json({ message: "User not found" });
       }
@@ -5608,9 +7275,14 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
       const sharedEvent = dbEventToShared(event);
       return res.status(201).json({ data: sharedEvent, event: toRorkEvent(sharedEvent) });
     } catch (error) {
-      console.warn("[database] Event creation failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not create event" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Event creation failed", error)) {
+        return res.status(500).json({ message: "Could not create event" });
+      }
     }
+  }
+
+  if (!isPublicDemoProfileId(organizerId)) {
+    return res.status(404).json({ message: "User not found" });
   }
 
   const createdEvent = mutateDemoStore((store) => {
@@ -5624,6 +7296,7 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
       country: req.body?.country ?? "Norway",
       language: req.body?.language ?? "english",
       dateLabel: formatEventDateLabel(startsAt),
+      startsAt: startsAt.toISOString(),
       timeLabel: formatEventTimeLabel(startsAt),
       attendees: 1,
       coverImage: (coverImageUrl || store.events[0]?.coverImage) ?? "",
@@ -5648,21 +7321,19 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
 });
 
 apiRouter.get("/saved", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.query.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Saved item user is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const userId = authUser.userId;
+  const limit = parseListLimit(req.query.limit);
 
   const dbSaved = await withDatabase(async (db) => {
     const items = await db.savedItem.findMany({
       where: { userId },
-      orderBy: { createdAt: "desc" }
+      orderBy: { createdAt: "desc" },
+      take: limit
     });
 
     const idsByType = items.reduce((acc, item) => {
@@ -5677,11 +7348,11 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
     });
 
     const [posts, questions, services, events, profileUsers] = await Promise.all([
-      db.post.findMany({ where: { id: { in: idsByType.POST } }, select: { id: true, caption: true } }),
-      db.question.findMany({ where: { id: { in: idsByType.QUESTION } }, select: { id: true, title: true } }),
-      db.service.findMany({ where: { id: { in: idsByType.SERVICE } }, select: { id: true, name: true } }),
-      db.event.findMany({ where: { id: { in: idsByType.EVENT } }, select: { id: true, title: true } }),
-      db.user.findMany({ where: { id: { in: idsByType.PROFILE } }, include: { profile: true, settings: true } })
+      db.post.findMany({ where: { id: { in: idsByType.POST }, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true, caption: true } }),
+      db.question.findMany({ where: { id: { in: idsByType.QUESTION }, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true, title: true } }),
+      db.service.findMany({ where: { id: { in: idsByType.SERVICE }, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() }, select: { id: true, name: true } }),
+      db.event.findMany({ where: { id: { in: idsByType.EVENT }, status: "PUBLISHED", organizer: publicDbUserRelationWhere() }, select: { id: true, title: true } }),
+      db.user.findMany({ where: { id: { in: idsByType.PROFILE }, ...publicDbUserWhere() }, include: { profile: true, settings: true } })
     ]);
 
     const postById = new Map(posts.map((item) => [item.id, item]));
@@ -5718,14 +7389,6 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
       return sharedItem;
     });
 
-    const orphanIds = itemsWithPreviews
-      .map((item, index) => item ? null : items[index]?.id)
-      .filter((id): id is string => Boolean(id));
-
-    if (orphanIds.length > 0) {
-      await db.savedItem.deleteMany({ where: { id: { in: orphanIds } } });
-    }
-
     return dedupeSavedItems(itemsWithPreviews.filter((item): item is NonNullable<typeof item> => Boolean(item)));
   });
 
@@ -5736,7 +7399,8 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
   return res.json({
     data: dedupeSavedItems(getDemoStore().savedItems
       .filter((item) => item.userId === userId)
-      .filter((item) => demoEntityExists(item.entityType, item.entityId))
+      .filter((item) => isVisibleDemoEntityRef(item.entityType, item.entityId))
+      .slice(0, limit)
       .map((item) => ({
         ...item,
         ...resolveEntityPreview(item.entityType, item.entityId)
@@ -5766,30 +7430,32 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
   if (!dbType) {
     return res.status(400).json({ message: "Unsupported saved item type" });
   }
-  const savedEntityType = entityType === "profile" ? "person" : entityType as "post" | "question" | "service" | "event" | "person";
+  const savedEntityType = toSharedSavedEntityType(entityType);
 
   const db = getPrisma();
   if (db) {
     try {
-      let savedEntityId = entityId;
+      let savedEntityId = dbType === "PROFILE" ? normalizeParticipantId(entityId) : entityId;
+      const savedEntityLookupIds = new Set<string>([entityId, savedEntityId]);
       let serviceTargetExists = 0;
       if (dbType === "SERVICE") {
         const legacyProviderName = legacyRorkServiceProviderNamesById.get(entityId);
         const serviceTarget = await db.service.findFirst({
           where: legacyProviderName
-            ? { OR: [{ id: entityId }, { name: legacyProviderName }] }
-            : { id: entityId },
+            ? { status: "PUBLISHED", owner: publicServiceOwnerRelationWhere(), OR: [{ id: entityId }, { name: legacyProviderName }] }
+            : { id: entityId, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() },
           select: { id: true }
         });
         if (serviceTarget) {
           savedEntityId = serviceTarget.id;
+          savedEntityLookupIds.add(serviceTarget.id);
           serviceTargetExists = 1;
         }
       }
 
       const [user, existingItems] = await Promise.all([
         db.user.findUnique({ where: { id: userId }, select: { id: true } }),
-        db.savedItem.findMany({ where: { userId, entityType: dbType, entityId: savedEntityId }, orderBy: { createdAt: "desc" } })
+        db.savedItem.findMany({ where: { userId, entityType: dbType, entityId: { in: Array.from(savedEntityLookupIds) } }, orderBy: { createdAt: "desc" } })
       ]);
 
       if (!user) {
@@ -5808,36 +7474,55 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
       }
 
       const entityExists = dbType === "POST"
-        ? await db.post.count({ where: { id: entityId } })
+        ? await db.post.count({ where: { id: entityId, status: "PUBLISHED", author: publicDbUserRelationWhere() } })
         : dbType === "QUESTION"
-          ? await db.question.count({ where: { id: entityId } })
+          ? await db.question.count({ where: { id: entityId, status: "PUBLISHED", author: publicDbUserRelationWhere() } })
           : dbType === "SERVICE"
             ? serviceTargetExists
             : dbType === "EVENT"
-              ? await db.event.count({ where: { id: entityId } })
-              : await db.user.count({ where: { id: normalizeParticipantId(entityId) } });
+              ? await db.event.count({ where: { id: entityId, status: "PUBLISHED", organizer: publicDbUserRelationWhere() } })
+              : await db.user.count({ where: { id: savedEntityId, ...publicDbUserWhere() } });
 
       if (!entityExists) {
         return res.status(404).json({ message: "Saved item target not found" });
       }
 
-      const created = await db.savedItem.create({
-        data: { userId, entityType: dbType, entityId: savedEntityId }
-      });
+      let created;
+      try {
+        created = await db.savedItem.create({
+          data: { userId, entityType: dbType, entityId: savedEntityId }
+        });
+      } catch (error) {
+        const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
+        if (code !== "P2002") {
+          throw error;
+        }
+
+        const concurrentSavedItem = await db.savedItem.findFirst({
+          where: { userId, entityType: dbType, entityId: savedEntityId },
+          orderBy: { createdAt: "desc" }
+        });
+        if (!concurrentSavedItem) {
+          throw error;
+        }
+        return res.status(200).json({ data: dbSavedItemToShared(concurrentSavedItem) });
+      }
 
       return res.status(201).json({ data: dbSavedItemToShared(created) });
     } catch (error) {
-      console.warn("[database] Saved item update failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not update saved item" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Saved item update failed", error)) {
+        return res.status(500).json({ message: "Could not update saved item" });
+      }
     }
   }
 
   const result = mutateDemoStore((store) => {
-    const existingItems = store.savedItems.filter((item) => item.userId === userId && item.entityType === entityType && item.entityId === entityId);
+    const canonicalEntityId = getCanonicalSavedEntityId(savedEntityType, entityId);
+    const existingItems = store.savedItems.filter((item) => isSameSavedTarget(item, userId, savedEntityType, entityId));
     const existing = existingItems[0];
 
     if (existing) {
-      store.savedItems = store.savedItems.filter((item) => !(item.userId === userId && item.entityType === entityType && item.entityId === entityId));
+      store.savedItems = store.savedItems.filter((item) => !isSameSavedTarget(item, userId, savedEntityType, entityId));
       return {
         statusCode: 200,
         data: {
@@ -5847,7 +7532,7 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
       };
     }
 
-    if (!demoEntityExists(entityType, entityId)) {
+    if (!isVisibleDemoEntityRef(savedEntityType, entityId)) {
       return {
         statusCode: 404,
         data: null
@@ -5858,7 +7543,7 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
       id: `saved-new-${Date.now()}`,
       userId,
       entityType: savedEntityType,
-      entityId,
+      entityId: canonicalEntityId,
       createdAt: nowIso()
     };
     store.savedItems.unshift(createdSavedItem);
@@ -5877,28 +7562,27 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
 });
 
 apiRouter.get("/notifications", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.query.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Notification user is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const userId = authUser.userId;
+  const limit = parseListLimit(req.query.limit);
 
   const dbNotifications = await withDatabase(async (db) => {
     const notifications = await db.notification.findMany({
       where: { userId },
-      orderBy: { createdAt: "desc" }
+      orderBy: { createdAt: "desc" },
+      take: limit
     });
-    return Promise.all(
-      notifications.map(async (notification) => ({
+    const previews = await resolveDbEntityPreviews(db, notifications);
+    return notifications
+      .filter((notification) => hasResolvedEntityPreview(previews, notification.entityType, notification.entityId))
+      .map((notification) => ({
         ...dbNotificationToShared(notification),
-        ...(await resolveDbEntityPreview(db, notification.entityType, notification.entityId))
-      }))
-    );
+        ...getResolvedEntityPreview(previews, notification.entityType, notification.entityId)
+      }));
   });
 
   if (dbNotifications) {
@@ -5908,6 +7592,8 @@ apiRouter.get("/notifications", async (req: Request, res: Response) => {
   return res.json({
     data: getDemoStore().notifications
       .filter((item) => item.userId === userId)
+      .filter((item) => isVisibleDemoEntityRef(item.entityType, item.entityId))
+      .slice(0, limit)
       .map((item) => ({
         ...item,
         ...resolveEntityPreview(item.entityType, item.entityId)
@@ -5917,6 +7603,10 @@ apiRouter.get("/notifications", async (req: Request, res: Response) => {
 
 apiRouter.post("/notifications/read", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
+  if (rejectNonObjectBody(req, res)) {
+    return;
+  }
+
   const requestedUserId = trimmedString(req.body?.userId);
   if (!authUser && !requestedUserId) {
     return res.status(400).json({ message: "Notification user is required" });
@@ -5926,7 +7616,16 @@ apiRouter.post("/notifications/read", async (req: Request, res: Response) => {
   }
 
   const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
-  const notificationId = typeof req.body?.notificationId === "string" ? req.body.notificationId : null;
+  const hasNotificationId = Object.prototype.hasOwnProperty.call(req.body ?? {}, "notificationId");
+  if (hasNotificationId && typeof req.body?.notificationId !== "string") {
+    return res.status(400).json({ message: "Notification id must be a string" });
+  }
+
+  const notificationId = hasNotificationId ? trimmedString(req.body.notificationId) : null;
+  if (hasNotificationId && !notificationId) {
+    return res.status(400).json({ message: "Notification id must not be empty" });
+  }
+  const limit = parseListLimit(req.body?.limit);
   const db = getPrisma();
 
   if (db) {
@@ -5947,19 +7646,22 @@ apiRouter.post("/notifications/read", async (req: Request, res: Response) => {
 
       const notifications = await db.notification.findMany({
         where: { userId },
-        orderBy: { createdAt: "desc" }
+        orderBy: { createdAt: "desc" },
+        take: limit
       });
+      const previews = await resolveDbEntityPreviews(db, notifications);
       return res.json({
-        data: await Promise.all(
-          notifications.map(async (notification) => ({
+        data: notifications
+          .filter((notification) => hasResolvedEntityPreview(previews, notification.entityType, notification.entityId))
+          .map((notification) => ({
             ...dbNotificationToShared(notification),
-            ...(await resolveDbEntityPreview(db, notification.entityType, notification.entityId))
+            ...getResolvedEntityPreview(previews, notification.entityType, notification.entityId)
           }))
-        )
       });
     } catch (error) {
-      console.warn("[database] Notification read update failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not update notifications" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Notification read update failed", error)) {
+        return res.status(500).json({ message: "Could not update notifications" });
+      }
     }
   }
 
@@ -5975,11 +7677,13 @@ apiRouter.post("/notifications/read", async (req: Request, res: Response) => {
       }
     });
 
-    return {
-      matched,
-      data: store.notifications
-        .filter((item) => item.userId === userId)
-        .map((item) => ({
+      return {
+        matched,
+        data: store.notifications
+          .filter((item) => item.userId === userId)
+          .filter((item) => isVisibleDemoEntityRef(item.entityType, item.entityId))
+          .slice(0, limit)
+          .map((item) => ({
           ...item,
           ...resolveEntityPreview(item.entityType, item.entityId)
         }))
@@ -6031,34 +7735,66 @@ apiRouter.post("/reports", async (req: Request, res: Response) => {
 
       const normalizedEntityId = entityType === "profile" ? normalizeParticipantId(entityId) : entityId;
       let reportEntityId = normalizedEntityId;
-      let targetExists = 0;
+      let targetExists = false;
+      let targetOwnerId: string | null = null;
 
       if (entityType === "service") {
         const legacyProviderName = legacyRorkServiceProviderNamesById.get(entityId);
         const serviceTarget = await db.service.findFirst({
           where: legacyProviderName
-            ? { OR: [{ id: normalizedEntityId }, { name: legacyProviderName }] }
-            : { id: normalizedEntityId },
-          select: { id: true }
+            ? { status: "PUBLISHED", owner: publicServiceOwnerRelationWhere(), OR: [{ id: normalizedEntityId }, { name: legacyProviderName }] }
+            : { id: normalizedEntityId, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() },
+          select: { id: true, ownerId: true }
         });
         if (serviceTarget) {
           reportEntityId = serviceTarget.id;
-          targetExists = 1;
+          targetExists = true;
+          targetOwnerId = serviceTarget.ownerId;
         }
       } else {
-        targetExists = entityType === "post"
-          ? await db.post.count({ where: { id: normalizedEntityId } })
-          : entityType === "question"
-            ? await db.question.count({ where: { id: normalizedEntityId } })
-            : entityType === "event"
-              ? await db.event.count({ where: { id: normalizedEntityId } })
-              : await db.user.count({ where: { id: normalizedEntityId } });
+        if (entityType === "post") {
+          const target = await db.post.findUnique({ where: { id: normalizedEntityId }, select: { id: true, authorId: true } });
+          targetExists = Boolean(target);
+          targetOwnerId = target?.authorId ?? null;
+        } else if (entityType === "question") {
+          const target = await db.question.findUnique({ where: { id: normalizedEntityId }, select: { id: true, authorId: true } });
+          targetExists = Boolean(target);
+          targetOwnerId = target?.authorId ?? null;
+        } else if (entityType === "event") {
+          const target = await db.event.findUnique({ where: { id: normalizedEntityId }, select: { id: true, organizerId: true } });
+          targetExists = Boolean(target);
+          targetOwnerId = target?.organizerId ?? null;
+        } else {
+          const target = await db.user.findUnique({ where: { id: normalizedEntityId }, select: { id: true } });
+          targetExists = Boolean(target);
+          targetOwnerId = target?.id ?? null;
+        }
       }
 
-      const targetExistsInFallbackStore = !targetExists && demoReportTargetExists(entityType, entityId);
+      const fallbackTargetOwnerId = !targetExists ? getDemoReportTargetOwnerId(entityType, entityId) : null;
+      const targetExistsInFallbackStore = Boolean(fallbackTargetOwnerId);
 
       if (!targetExists && !targetExistsInFallbackStore) {
         return res.status(404).json({ message: "Report target not found" });
+      }
+
+      const resolvedTargetOwnerId = targetOwnerId ?? fallbackTargetOwnerId;
+      if (resolvedTargetOwnerId && participantIdsMatch(resolvedTargetOwnerId, requestReporterId) && !isAllowedSelfProfileModerationRequest(entityType, reason)) {
+        return res.status(400).json({ message: "You cannot report your own content" });
+      }
+
+      const existingOpenReport = await db.report.findFirst({
+        where: {
+          reporterId: requestReporterId,
+          entityType,
+          entityId: reportEntityId,
+          reason,
+          status: { in: ["open", "reviewing"] }
+        },
+        orderBy: { createdAt: "desc" }
+      });
+      if (existingOpenReport) {
+        return res.json({ data: existingOpenReport });
       }
 
       const report = await db.report.create({
@@ -6073,8 +7809,9 @@ apiRouter.post("/reports", async (req: Request, res: Response) => {
 
       return res.status(201).json({ data: report });
     } catch (error) {
-      console.warn("[database] Report create failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not create report" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Report create failed", error)) {
+        return res.status(500).json({ message: "Could not create report" });
+      }
     }
   }
 
@@ -6082,13 +7819,30 @@ apiRouter.post("/reports", async (req: Request, res: Response) => {
     return res.status(404).json({ message: "Report target not found" });
   }
 
+  const demoTargetOwnerId = getDemoReportTargetOwnerId(entityType, entityId);
+  if (demoTargetOwnerId && participantIdsMatch(demoTargetOwnerId, requestReporterId) && !isAllowedSelfProfileModerationRequest(entityType, reason)) {
+    return res.status(400).json({ message: "You cannot report your own content" });
+  }
+
   const reportEntityType = entityType as "post" | "question" | "service" | "event" | "profile";
+  const normalizedReportEntityId = entityType === "profile" ? normalizeParticipantId(entityId) : entityId;
   const createdReport = mutateDemoStore((store) => {
+    const existingOpenReport = store.reports.find((item) => (
+      item.reporterId === requestReporterId
+      && item.entityType === reportEntityType
+      && item.entityId === normalizedReportEntityId
+      && item.reason === reason
+      && (item.status === "open" || item.status === "reviewing")
+    ));
+    if (existingOpenReport) {
+      return existingOpenReport;
+    }
+
     const item = {
       id: `r-new-${Date.now()}`,
       reporterId: requestReporterId,
       entityType: reportEntityType,
-      entityId: entityType === "profile" ? normalizeParticipantId(entityId) : entityId,
+      entityId: normalizedReportEntityId,
       reason,
       status: "open" as const
     };
@@ -6104,13 +7858,14 @@ apiRouter.get("/reports", async (req: Request, res: Response) => {
     return;
   }
 
-  const dbReports = await withDatabase((db) => db.report.findMany({ orderBy: { createdAt: "desc" } }));
+  const limit = parseListLimit(req.query.limit);
+  const dbReports = await withDatabase((db) => db.report.findMany({ orderBy: { createdAt: "desc" }, take: limit }));
 
   if (dbReports) {
     return res.json({ data: dbReports });
   }
 
-  return res.json({ data: getDemoStore().reports });
+  return res.json({ data: getDemoStore().reports.slice(0, limit) });
 });
 
 apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
@@ -6138,24 +7893,40 @@ apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
         return res.status(404).json({ message: "User not found" });
       }
 
-      if (action === "verify" || action === "suspend") {
+      if ((action === "role" || action === "suspend") && participantIdsMatch(existing.id, adminUser.userId)) {
+        return res.status(400).json({ message: "Admins cannot change their own role or suspension status" });
+      }
+
+      if (action === "verify") {
         const updated = await db.user.update({
           where: { id: existing.id },
           data: {
-            settings: action === "suspend" ? {
+            profile: {
+              upsert: {
+                create: { isVerified: true },
+                update: { isVerified: true }
+              }
+            }
+          },
+          include: { profile: true, settings: true }
+        });
+        return res.json({ user: toRorkProfile(dbUserToSharedProfile(updated), 0, adminUser.userId) });
+      }
+
+      if (action === "suspend") {
+        const isCurrentlySuspended = normalizeProfileVisibility(existing.settings?.profileVisibility) === "none";
+        const nextVisibility = isCurrentlySuspended ? "everyone" : "none";
+        const updated = await db.user.update({
+          where: { id: existing.id },
+          data: {
+            settings: {
               upsert: {
                 create: {
                   preferredLanguage: "English",
                   secondaryLanguages: [],
-                  profileVisibility: "none"
+                  profileVisibility: nextVisibility
                 },
-                update: { profileVisibility: "none" }
-              }
-            } : undefined,
-            profile: {
-              upsert: {
-                create: { isVerified: action === "verify" },
-                update: { isVerified: action === "verify" }
+                update: { profileVisibility: nextVisibility }
               }
             }
           },
@@ -6178,16 +7949,24 @@ apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
 
       return res.json({ user: toRorkProfile(dbUserToSharedProfile(existing), 0, adminUser.userId) });
     } catch (error) {
-      console.warn("[database] Admin user update failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not update user" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Admin user update failed", error)) {
+        return res.status(500).json({ message: "Could not update user" });
+      }
     }
+  }
+
+  if ((action === "role" || action === "suspend") && participantIdsMatch(requestedUserId, adminUser.userId)) {
+    return res.status(400).json({ message: "Admins cannot change their own role or suspension status" });
   }
 
   const updated = mutateDemoStore((store) => {
     const profile = store.profiles.find((item) => item.id === requestedUserId || item.id === req.params.id || item.id === `u${req.params.id}`);
     if (!profile) return null;
     if (action === "verify") profile.verified = true;
-    if (action === "suspend") profile.verified = false;
+    if (action === "suspend") {
+      const isCurrentlySuspended = profile.profileVisibility === "none";
+      profile.profileVisibility = isCurrentlySuspended ? "everyone" : "none";
+    }
     if (action === "role") profile.role = typeof req.body?.role === "string" ? normalizeRole(req.body.role) : nextSharedRole(profile.role);
     return profile;
   });
@@ -6239,8 +8018,9 @@ apiRouter.patch("/admin/moderation/:id", async (req: Request, res: Response) => 
         }
       });
     } catch (error) {
-      console.warn("[database] Moderation update failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not update moderation item" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Moderation update failed", error)) {
+        return res.status(500).json({ message: "Could not update moderation item" });
+      }
     }
   }
 
@@ -6296,8 +8076,9 @@ apiRouter.patch("/admin/events/:id", async (req: Request, res: Response) => {
       });
       return res.json({ event: toRorkEvent(dbEventToShared(updated)) });
     } catch (error) {
-      console.warn("[database] Admin event update failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not update event" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Admin event update failed", error)) {
+        return res.status(500).json({ message: "Could not update event" });
+      }
     }
   }
 
@@ -6337,8 +8118,7 @@ apiRouter.patch("/admin/services/:id", async (req: Request, res: Response) => {
         serviceLookup.push({ name: legacyProviderName });
       }
       const service = await db.service.findFirst({
-        where: { OR: serviceLookup },
-        include: { reviews: true }
+        where: { OR: serviceLookup }
       });
       if (!service) {
         return res.status(404).json({ message: "Service provider not found" });
@@ -6349,13 +8129,14 @@ apiRouter.patch("/admin/services/:id", async (req: Request, res: Response) => {
         data: {
           status: "PUBLISHED",
           tags: withServiceAdminTag(service.tags, adminTag)
-        },
-        include: { reviews: true }
+        }
       });
-      return res.json({ provider: toRorkServiceProvider(dbServiceToShared(updated)) });
+      const [updatedWithReviewSummary] = await withServiceReviewSummaries(db, [updated]);
+      return res.json({ provider: toRorkServiceProvider(dbServiceToShared(updatedWithReviewSummary)) });
     } catch (error) {
-      console.warn("[database] Admin service update failed", error instanceof Error ? error.message : error);
-      return res.status(500).json({ message: "Could not update service provider" });
+      if (!shouldUseDemoFallbackOnDatabaseError("Admin service update failed", error)) {
+        return res.status(500).json({ message: "Could not update service provider" });
+      }
     }
   }
 
@@ -6376,8 +8157,11 @@ apiRouter.patch("/admin/services/:id", async (req: Request, res: Response) => {
   return res.json({ provider: toRorkServiceProvider(updated) });
 });
 
-apiRouter.post("/demo/reset", (_req: Request, res: Response) => {
+apiRouter.post("/demo/reset", (req: Request, res: Response) => {
   if (!requireDevelopmentRequest(res)) {
+    return;
+  }
+  if (rejectNonObjectBody(req, res)) {
     return;
   }
 
@@ -6486,7 +8270,15 @@ apiRouter.post("/moderation/check-text", (req: Request, res: Response) => {
     return;
   }
 
-  const text = String(req.body?.text ?? "");
+  if (!isPlainObject(req.body)) {
+    return res.status(400).json({ message: "Request body must be an object" });
+  }
+
+  if (typeof req.body.text !== "string" || !req.body.text.trim()) {
+    return res.status(400).json({ message: "Text is required" });
+  }
+
+  const text = req.body.text;
   const flagged = /(hate|violence)/i.test(text);
 
   res.json({

@@ -18,6 +18,16 @@ const DISTANCE_OPTIONS = ["10 km", "25 km", "50 km", "Worldwide"];
 const GENDER_OPTIONS = ["Everyone", "Women", "Men", "Non-binary"];
 const INTENT_OPTIONS = ["Any", "Serious", "Marriage", "Friendship", "Casual", "Open"];
 const REGIONS = ["All", "Erbil", "Sulaymaniyah", "Duhok", "Kirkuk", "Diaspora"];
+const DEFAULT_FILTER_PREFERENCES: Partial<LiveUserPreference> = {
+  ageRange: "24-34",
+  distance: "Worldwide",
+  genderPreference: "Everyone",
+  intent: "Any",
+  region: "All",
+  verifiedOnly: false,
+  onlineOnly: false,
+  withPhotosOnly: true,
+};
 
 export default function SwipeFiltersScreen() {
   const { colors } = useTheme();
@@ -28,7 +38,7 @@ export default function SwipeFiltersScreen() {
   const isLiveMode = dataSourceMode === "live";
   const preferencesQueryKey = useMemo(() => queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
   const [selectedAge, setSelectedAge] = useState("24-34");
-  const [selectedDistance, setSelectedDistance] = useState("50 km");
+  const [selectedDistance, setSelectedDistance] = useState("Worldwide");
   const [selectedGender, setSelectedGender] = useState("Everyone");
   const [selectedIntent, setSelectedIntent] = useState("Any");
   const [selectedRegion, setSelectedRegion] = useState("All");
@@ -37,9 +47,9 @@ export default function SwipeFiltersScreen() {
   const [showWithPhotosOnly, setShowWithPhotosOnly] = useState(true);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
 
-  const returnToSwipe = useCallback(() => {
-    if (router.canGoBack()) {
-      router.back();
+  const returnToSwipe = useCallback((notice?: "filters-saved") => {
+    if (notice) {
+      router.replace({ pathname: "/swipe", params: { notice } } as never);
       return;
     }
 
@@ -57,7 +67,7 @@ export default function SwipeFiltersScreen() {
     onSuccess: (preferences) => {
       queryClient.setQueryData(preferencesQueryKey, preferences);
       setSaveNotice("Filters saved");
-      returnToSwipe();
+      returnToSwipe("filters-saved");
     },
     onError: () => {
       setSaveNotice("Could not save filters");
@@ -71,7 +81,7 @@ export default function SwipeFiltersScreen() {
     }
 
     setSelectedAge(AGE_RANGES.includes(preferences.ageRange) ? preferences.ageRange : "24-34");
-    setSelectedDistance(DISTANCE_OPTIONS.includes(preferences.distance) ? preferences.distance : "50 km");
+    setSelectedDistance(DISTANCE_OPTIONS.includes(preferences.distance) ? preferences.distance : "Worldwide");
     setSelectedGender(GENDER_OPTIONS.includes(preferences.genderPreference ?? "Everyone") ? preferences.genderPreference ?? "Everyone" : "Everyone");
     setSelectedIntent(INTENT_OPTIONS.includes(preferences.intent) ? preferences.intent : "Any");
     setSelectedRegion(REGIONS.includes(preferences.region ?? "All") ? preferences.region ?? "All" : "All");
@@ -100,27 +110,39 @@ export default function SwipeFiltersScreen() {
 
     void updateLocalUserPreferences(nextPreferences, liveCurrentUserId).then((preferences) => {
       queryClient.setQueryData(preferencesQueryKey, preferences);
-      setSaveNotice("Filters saved locally");
-      returnToSwipe();
+      setSaveNotice("Filters saved");
+      returnToSwipe("filters-saved");
     }).catch(() => {
       setSaveNotice("Could not save filters");
     });
   }, [buildPreferences, isLiveMode, liveCurrentUserId, preferencesMutation, preferencesQueryKey, queryClient, returnToSwipe]);
 
   const handleReset = useCallback(() => {
-    setSelectedAge("24-34");
-    setSelectedDistance("50 km");
-    setSelectedGender("Everyone");
-    setSelectedIntent("Any");
-    setSelectedRegion("All");
-    setShowVerifiedOnly(false);
-    setShowOnlineOnly(false);
-    setShowWithPhotosOnly(true);
-    setSaveNotice(null);
-  }, []);
+    setSelectedAge(DEFAULT_FILTER_PREFERENCES.ageRange ?? "24-34");
+    setSelectedDistance(DEFAULT_FILTER_PREFERENCES.distance ?? "Worldwide");
+    setSelectedGender(DEFAULT_FILTER_PREFERENCES.genderPreference ?? "Everyone");
+    setSelectedIntent(DEFAULT_FILTER_PREFERENCES.intent ?? "Any");
+    setSelectedRegion(DEFAULT_FILTER_PREFERENCES.region ?? "All");
+    setShowVerifiedOnly(Boolean(DEFAULT_FILTER_PREFERENCES.verifiedOnly));
+    setShowOnlineOnly(Boolean(DEFAULT_FILTER_PREFERENCES.onlineOnly));
+    setShowWithPhotosOnly(DEFAULT_FILTER_PREFERENCES.withPhotosOnly ?? true);
+
+    if (isLiveMode) {
+      preferencesMutation.mutate(DEFAULT_FILTER_PREFERENCES);
+      return;
+    }
+
+    void updateLocalUserPreferences(DEFAULT_FILTER_PREFERENCES, liveCurrentUserId).then((preferences) => {
+      queryClient.setQueryData(preferencesQueryKey, preferences);
+      setSaveNotice("Filters saved");
+      returnToSwipe("filters-saved");
+    }).catch(() => {
+      setSaveNotice("Could not save filters");
+    });
+  }, [isLiveMode, liveCurrentUserId, preferencesMutation, preferencesQueryKey, queryClient, returnToSwipe]);
 
   const applyButton = (
-    <TouchableOpacity testID="swipe-filters-apply" style={[styles.applyBtn, { backgroundColor: colors.primary }, preferencesMutation.isPending && { opacity: 0.65 }]} onPress={handleApply} activeOpacity={0.7} disabled={preferencesMutation.isPending}>
+    <TouchableOpacity testID="swipe-filters-apply" accessibilityRole="button" accessibilityLabel="Apply swipe filters" accessibilityState={{ disabled: preferencesMutation.isPending }} aria-disabled={preferencesMutation.isPending} style={[styles.applyBtn, { backgroundColor: colors.primary }, preferencesMutation.isPending && { opacity: 0.65 }]} onPress={handleApply} activeOpacity={0.7} disabled={preferencesMutation.isPending}>
       <Text style={[styles.applyBtnText, { color: colors.primaryButtonText }]}>{preferencesMutation.isPending ? "Saving..." : "Apply Filters"}</Text>
     </TouchableOpacity>
   );
@@ -129,97 +151,119 @@ export default function SwipeFiltersScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{
         title: "Filters", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
-        headerRight: () => <TouchableOpacity onPress={handleReset} activeOpacity={0.7}><Text style={[styles.resetText, { color: colors.primary }]}>Reset</Text></TouchableOpacity>,
+        headerRight: () => (
+          <TouchableOpacity testID="swipe-filters-reset" accessibilityRole="button" accessibilityLabel="Reset swipe filters" style={styles.resetButton} onPress={handleReset} activeOpacity={0.7}>
+            <Text style={[styles.resetText, { color: colors.primary }]}>Reset</Text>
+          </TouchableOpacity>
+        ),
       }} />
-      <ScrollView contentContainerStyle={[styles.scrollContent, Platform.OS === "web" && styles.scrollContentWeb]} showsVerticalScrollIndicator={false}>
-        <View style={styles.brandRow}>
-          <AppBrandBadge />
-        </View>
-        {[
-          { title: "Age Range", icon: Calendar, iconColor: colors.accent, options: AGE_RANGES, selected: selectedAge, setter: setSelectedAge },
-          { title: "Maximum Distance", icon: MapPin, iconColor: colors.accent, options: DISTANCE_OPTIONS, selected: selectedDistance, setter: setSelectedDistance },
-          { title: "Show Me", icon: Heart, iconColor: colors.primary, options: GENDER_OPTIONS, selected: selectedGender, setter: setSelectedGender },
-          { title: "Dating Intent", icon: Sparkles, iconColor: colors.accent, options: INTENT_OPTIONS, selected: selectedIntent, setter: setSelectedIntent },
-          { title: "Region", icon: Globe, iconColor: colors.accent, options: REGIONS, selected: selectedRegion, setter: setSelectedRegion },
-        ].map((section) => (
-          <View key={section.title} style={styles.section}>
-            <View style={styles.sectionHeader}><section.icon size={16} color={section.iconColor} /><Text style={[styles.sectionTitle, { color: colors.foreground }]}>{section.title}</Text></View>
-            <View style={styles.chipRow}>
-              {section.options.map((opt) => (
-                <TouchableOpacity key={opt} testID={`swipe-filter-${section.title.toLowerCase().replace(/\s+/g, "-")}-${opt.toLowerCase().replace(/\s+/g, "-")}`} style={[styles.chip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, section.selected === opt && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }]} onPress={() => section.setter(opt)} activeOpacity={0.7}>
-                  <Text style={[styles.chipText, { color: colors.mutedForeground }, section.selected === opt && { color: colors.primary }]}>{opt}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+      <View style={styles.scrollFrame}>
+        <ScrollView contentContainerStyle={[styles.scrollContent, Platform.OS === "web" && styles.scrollContentWeb]} showsVerticalScrollIndicator={false}>
+          <View style={styles.brandRow}>
+            <AppBrandBadge />
           </View>
-        ))}
-
-        <View style={[styles.toggleSection, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           {[
-            { label: "Verified Only", desc: "Show only verified profiles", testID: "swipe-filter-verified-only", icon: <Sparkles size={16} color={colors.info} />, value: showVerifiedOnly, setter: setShowVerifiedOnly },
-            { label: "Online Now", desc: "Show only people who are online", testID: "swipe-filter-online-only", icon: <View style={[styles.onlineDot, { backgroundColor: colors.onlineGreen }]} />, value: showOnlineOnly, setter: setShowOnlineOnly },
-            { label: "With Photos Only", desc: "Profiles with at least one photo", testID: "swipe-filter-with-photos-only", icon: <Heart size={16} color={colors.primary} />, value: showWithPhotosOnly, setter: setShowWithPhotosOnly },
-          ].map((toggle, idx, arr) => (
-            <View key={toggle.label}>
-              <TouchableOpacity
-                testID={`${toggle.testID}-row`}
-                accessibilityLabel={`Toggle ${toggle.label}`}
-                style={styles.toggleRow}
-                activeOpacity={0.75}
-                onPress={() => toggle.setter(!toggle.value)}
-              >
-                <View style={styles.toggleInfo}>
-                  {toggle.icon}
-                  <View><Text style={[styles.toggleLabel, { color: colors.foreground }]}>{toggle.label}</Text><Text style={[styles.toggleDesc, { color: colors.mutedForeground }]}>{toggle.desc}</Text></View>
-                </View>
-                <Switch testID={toggle.testID} accessibilityLabel={toggle.label} value={toggle.value} onValueChange={toggle.setter} trackColor={{ false: colors.border, true: colors.primary }} thumbColor={colors.isDark ? colors.foreground : "#FFFFFF"} />
-              </TouchableOpacity>
-              {idx < arr.length - 1 && <View style={[styles.toggleDivider, { backgroundColor: colors.border }]} />}
+            { title: "Age Range", icon: Calendar, iconColor: colors.accent, options: AGE_RANGES, selected: selectedAge, setter: setSelectedAge },
+            { title: "Maximum Distance", icon: MapPin, iconColor: colors.accent, options: DISTANCE_OPTIONS, selected: selectedDistance, setter: setSelectedDistance },
+            { title: "Show Me", icon: Heart, iconColor: colors.primary, options: GENDER_OPTIONS, selected: selectedGender, setter: setSelectedGender },
+            { title: "Dating Intent", icon: Sparkles, iconColor: colors.accent, options: INTENT_OPTIONS, selected: selectedIntent, setter: setSelectedIntent },
+            { title: "Region", icon: Globe, iconColor: colors.accent, options: REGIONS, selected: selectedRegion, setter: setSelectedRegion },
+          ].map((section) => (
+            <View key={section.title} style={styles.section}>
+              <View style={styles.sectionHeader}><section.icon size={16} color={section.iconColor} /><Text style={[styles.sectionTitle, { color: colors.foreground }]}>{section.title}</Text></View>
+              <View style={styles.chipRow}>
+                {section.options.map((opt) => (
+                  <TouchableOpacity
+                    key={opt}
+                    testID={`swipe-filter-${section.title.toLowerCase().replace(/\s+/g, "-")}-${opt.toLowerCase().replace(/\s+/g, "-")}`}
+                    accessibilityRole="radio"
+                    accessibilityLabel={`${section.title}: ${opt}`}
+                    accessibilityState={{ checked: section.selected === opt }}
+                    aria-checked={section.selected === opt}
+                    style={[styles.chip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, section.selected === opt && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }]}
+                    onPress={() => section.setter(opt)}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={[styles.chipText, { color: colors.mutedForeground }, section.selected === opt && { color: colors.primary }]}>{opt}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
             </View>
           ))}
-        </View>
 
-        <View style={[styles.premiumBanner, { backgroundColor: colors.warning + "14", borderColor: colors.warning + "33" }]}>
-          <Crown size={20} color={colors.warning} />
-          <View style={styles.premiumInfo}><Text style={[styles.premiumTitle, { color: colors.warning }]}>Advanced Filters</Text><Text style={[styles.premiumDesc, { color: colors.mutedForeground }]}>Education, height, religion, and more</Text></View>
-          <TouchableOpacity testID="swipe-filters-upgrade" style={[styles.premiumBtn, { backgroundColor: colors.warning }]} activeOpacity={0.7} onPress={() => router.push("/premium")}><Text style={[styles.premiumBtnText, { color: colors.background }]}>Upgrade</Text></TouchableOpacity>
-        </View>
+          <View style={[styles.toggleSection, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            {[
+              { label: "Verified Only", desc: "Show only verified profiles", testID: "swipe-filter-verified-only", icon: <Sparkles size={16} color={colors.info} />, value: showVerifiedOnly, setter: setShowVerifiedOnly },
+              { label: "Online Now", desc: "Show only people who are online", testID: "swipe-filter-online-only", icon: <View style={[styles.onlineDot, { backgroundColor: colors.onlineGreen }]} />, value: showOnlineOnly, setter: setShowOnlineOnly },
+              { label: "With Photos Only", desc: "Profiles with at least one photo", testID: "swipe-filter-with-photos-only", icon: <Heart size={16} color={colors.primary} />, value: showWithPhotosOnly, setter: setShowWithPhotosOnly },
+            ].map((toggle, idx, arr) => (
+              <View key={toggle.label}>
+                <TouchableOpacity
+                  testID={`${toggle.testID}-row`}
+                  accessibilityRole="switch"
+                  accessibilityLabel={`Toggle ${toggle.label}`}
+                  accessibilityState={{ checked: toggle.value }}
+                  aria-checked={toggle.value}
+                  style={styles.toggleRow}
+                  activeOpacity={0.75}
+                  onPress={() => toggle.setter(!toggle.value)}
+                >
+                  <View style={styles.toggleInfo}>
+                    {toggle.icon}
+                    <View><Text style={[styles.toggleLabel, { color: colors.foreground }]}>{toggle.label}</Text><Text style={[styles.toggleDesc, { color: colors.mutedForeground }]}>{toggle.desc}</Text></View>
+                  </View>
+                  <Switch testID={toggle.testID} accessibilityLabel={toggle.label} style={styles.switchControl} value={toggle.value} onValueChange={toggle.setter} trackColor={{ false: colors.border, true: colors.primary }} thumbColor={colors.isDark ? colors.foreground : "#FFFFFF"} />
+                </TouchableOpacity>
+                {idx < arr.length - 1 && <View style={[styles.toggleDivider, { backgroundColor: colors.border }]} />}
+              </View>
+            ))}
+          </View>
 
-        {saveNotice ? <Text style={[styles.saveNotice, { color: colors.mutedForeground }]}>{saveNotice}</Text> : null}
-      </ScrollView>
+          <View style={[styles.premiumBanner, { backgroundColor: colors.warning + "14", borderColor: colors.warning + "33" }]}>
+            <Crown size={20} color={colors.warning} />
+            <View style={styles.premiumInfo}><Text style={[styles.premiumTitle, { color: colors.warning }]}>Advanced Filters</Text><Text style={[styles.premiumDesc, { color: colors.mutedForeground }]}>Education, height, religion, and more</Text></View>
+            <TouchableOpacity testID="swipe-filters-upgrade" accessibilityRole="button" accessibilityLabel="Open premium filters upgrade" style={[styles.premiumBtn, { backgroundColor: colors.warning }]} activeOpacity={0.7} onPress={() => router.push("/premium")}><Text style={[styles.premiumBtnText, { color: colors.background }]}>Upgrade</Text></TouchableOpacity>
+          </View>
 
-      <View style={[styles.footer, { backgroundColor: colors.secondary, borderTopColor: colors.border }]}>
-        {applyButton}
+          {saveNotice ? <Text style={[styles.saveNotice, { color: colors.mutedForeground }]}>{saveNotice}</Text> : null}
+          <View style={[styles.applyCard, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
+            {applyButton}
+          </View>
+        </ScrollView>
       </View>
+
       <AppBottomNav active="dating" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 }, scrollContent: { paddingBottom: 170 }, scrollContentWeb: { paddingBottom: 220 }, resetText: { fontSize: 14, fontWeight: "600" as const },
+  screen: { flex: 1 }, scrollFrame: { flex: 1, marginBottom: 70, overflow: "hidden" }, scrollContent: { paddingBottom: 130 }, scrollContentWeb: { paddingBottom: 160 },
+  resetButton: { minHeight: 44, justifyContent: "center", paddingHorizontal: 6 },
+  resetText: { fontSize: 14, fontWeight: "600" as const },
   brandRow: { alignItems: "center", paddingTop: 8, paddingBottom: 4 },
-  section: { paddingHorizontal: 16, paddingTop: 20 },
-  sectionHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 },
+  section: { paddingHorizontal: 16, paddingTop: 14 },
+  sectionHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 },
   sectionTitle: { fontSize: 16, fontWeight: "700" as const },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderRadius: 20, paddingHorizontal: 18, paddingVertical: 10, borderWidth: 1 },
+  chip: { minHeight: 40, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 8, borderWidth: 1, justifyContent: "center" },
   chipText: { fontSize: 13, fontWeight: "600" as const },
-  toggleSection: { marginHorizontal: 16, marginTop: 22, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
+  toggleSection: { marginHorizontal: 16, marginTop: 72, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
   toggleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 12 },
   toggleInfo: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
   toggleLabel: { fontSize: 14, fontWeight: "600" as const },
   toggleDesc: { fontSize: 11, marginTop: 1 },
+  switchControl: { minWidth: 44, minHeight: 44 },
   toggleDivider: { height: StyleSheet.hairlineWidth, marginLeft: 44 },
   onlineDot: { width: 16, height: 16, borderRadius: 8 },
   premiumBanner: { flexDirection: "row", alignItems: "center", marginHorizontal: 16, marginTop: 22, borderRadius: 16, padding: 16, borderWidth: 1 },
   premiumInfo: { flex: 1, marginLeft: 12 },
   premiumTitle: { fontSize: 14, fontWeight: "700" as const },
   premiumDesc: { fontSize: 11, marginTop: 2 },
-  premiumBtn: { borderRadius: 16, paddingHorizontal: 16, paddingVertical: 8 },
+  premiumBtn: { minHeight: 44, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 10, justifyContent: "center" },
   premiumBtnText: { fontSize: 12, fontWeight: "700" as const },
   saveNotice: { fontSize: 12, textAlign: "center", marginTop: 14 },
-  footer: { position: "absolute", bottom: 70, left: 0, right: 0, borderTopWidth: StyleSheet.hairlineWidth, padding: 16, paddingBottom: 14 },
+  applyCard: { marginHorizontal: 16, marginTop: 18, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, padding: 10 },
   applyBtn: { borderRadius: 28, paddingVertical: 16, alignItems: "center" },
   applyBtnText: { fontSize: 16, fontWeight: "700" as const },
 });

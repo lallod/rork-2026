@@ -6,6 +6,7 @@ import { Screen } from "@/components/common/Screen";
 import { SettingsActionCard } from "@/components/settings/SettingsActionCard";
 import { palette, radius } from "@/constants/theme";
 import { useSettingsDemoControls } from "@/hooks/useSettingsDemoControls";
+import { ALLOW_DEMO_TOOLS } from "@/lib/demo-access";
 import { useAppStore } from "@/store/app-store";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuthStore } from "@/store/auth-store";
@@ -107,7 +108,7 @@ export default function SettingsScreen() {
   return (
     <Screen title="Settings" subtitle="Language, location, and experience preferences.">
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
+        {ALLOW_DEMO_TOOLS ? <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.label, { color: colors.accentAlt }]}>Presenter mode</Text>
           <Text style={[styles.supportingText, { color: colors.muted }]}>
             Hide the most technical testing tools and keep KurdLove cleaner for investor, partner, or stakeholder presentations.
@@ -121,7 +122,7 @@ export default function SettingsScreen() {
               setPresenterMode(!presenterMode);
             }}
           />
-        </DetailSectionCard>
+        </DetailSectionCard> : null}
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.label, { color: colors.accent }]}>Language</Text>
           <Text style={[styles.value, { color: colors.text }]}>{language}</Text>
@@ -241,7 +242,7 @@ export default function SettingsScreen() {
             />
             <SettingsActionCard
               title="Legal & privacy"
-              body="A simple in-app overview of beta expectations, privacy controls, and safety foundations."
+              body="A simple in-app overview of platform expectations, privacy controls, and safety foundations."
               backgroundColor={colors.background}
               borderColor={colors.border}
               titleColor={colors.text}
@@ -263,7 +264,7 @@ export default function SettingsScreen() {
             />
             <SettingsActionCard
               title="Getting started"
-              body="A short guide to the key KurdLove flows for first-time beta users."
+              body="A short guide to the key KurdLove flows for first-time users."
               backgroundColor={colors.background}
               borderColor={colors.border}
               titleColor={colors.text}
@@ -274,7 +275,7 @@ export default function SettingsScreen() {
             />
             <SettingsActionCard
               title="FAQ"
-              body="Quick answers to common questions about how KurdLove works in this beta build."
+              body="Quick answers to common questions about how KurdLove works."
               backgroundColor={colors.background}
               borderColor={colors.border}
               titleColor={colors.text}
@@ -296,7 +297,7 @@ export default function SettingsScreen() {
             />
             <SettingsActionCard
               title="About KurdLove"
-              body="Product summary, beta readiness, and a simple overview of what this app includes."
+              body="Product summary, readiness, and a simple overview of what this app includes."
               backgroundColor={colors.background}
               borderColor={colors.border}
               titleColor={colors.text}
@@ -307,7 +308,7 @@ export default function SettingsScreen() {
             />
             <SettingsActionCard
               title="What's new"
-              body="A short in-app summary of the latest beta improvements and product progress."
+              body="A short in-app summary of the latest improvements and product progress."
               backgroundColor={colors.background}
               borderColor={colors.border}
               titleColor={colors.text}
@@ -390,16 +391,16 @@ export default function SettingsScreen() {
             </Text>
           </View>
         </DetailSectionCard>
-        {!presenterMode ? <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
+        {ALLOW_DEMO_TOOLS && !presenterMode ? <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.label, { color: colors.accentAlt }]}>Data mode</Text>
           <Text style={[styles.value, { color: colors.text }]}>{apiStatus?.modeLabel ?? "Checking connection..."}</Text>
           <Text style={[styles.supportingText, { color: colors.muted }]}>
             {apiStatus
               ? apiStatus.reachable
-                ? `${apiStatus.service} is live and sample data changes persist across API restarts.`
+                ? `${apiStatus.service} is live and account data changes persist across API restarts.`
                 : apiStatus.configured
-                  ? "API is configured, but the app is currently using safe local fallback data."
-                  : "No API URL is configured, so KurdLove is running fully in local sample mode."
+                  ? "API is configured, and the app is currently using device-saved data until the connection is reachable."
+                  : "No API URL is configured, so KurdLove is running with device-saved data."
               : "Checking whether the KurdLove API is available for this build."}
           </Text>
           <View style={styles.statusRow}>
@@ -420,7 +421,7 @@ export default function SettingsScreen() {
                   }
                 ]}
             >
-              {apiStatus?.reachable ? "API connected" : apiStatus?.configured ? "Fallback active" : "Local only"}
+              {apiStatus?.reachable ? "API connected" : apiStatus?.configured ? "Device sync active" : "Device only"}
               </Text>
             </View>
             <ActionPillButton
@@ -438,7 +439,7 @@ export default function SettingsScreen() {
             <Text style={[styles.footnote, { color: colors.muted }]}>Last API heartbeat: {apiStatus.timestamp}</Text>
           ) : null}
           {apiStatus?.demoStoreFile ? (
-            <Text style={[styles.footnote, { color: colors.muted }]}>Sample store: {apiStatus.demoStoreFile}</Text>
+            <Text style={[styles.footnote, { color: colors.muted }]}>Data store: {apiStatus.demoStoreFile}</Text>
           ) : null}
           {apiStatus?.counts ? (
             <View style={styles.metricsSection}>
@@ -503,10 +504,10 @@ export default function SettingsScreen() {
             }}
           />
         </DetailSectionCard> : null}
-        {!presenterMode ? <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
+        {ALLOW_DEMO_TOOLS && !presenterMode ? <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.label, { color: colors.accentAlt }]}>Developer actions</Text>
           <Text style={[styles.supportingText, { color: colors.muted }]}>
-            Trigger live sample activity directly from settings to test refresh, notifications, and local state behavior.
+            Trigger test activity directly from settings to verify refresh, notifications, and device state behavior.
           </Text>
           <ActionPillButton
             label="Open QA Signoff"
@@ -537,24 +538,26 @@ export default function SettingsScreen() {
           />
           <View style={styles.actionGrid}>
             <SettingsActionCard
-              title="Create sample post"
+              title="Create test post"
               body="Adds a new Home post and refreshes active queries."
               backgroundColor={colors.background}
               borderColor={colors.border}
               titleColor={colors.text}
               bodyColor={colors.muted}
+              metaLabel="Create"
               disabled={isRunningDevAction}
               onPress={() => {
                 void runDeveloperAction("post");
               }}
             />
             <SettingsActionCard
-              title="Create sample question"
+              title="Create test question"
               body="Publishes a quick Ask prompt for live testing."
               backgroundColor={colors.background}
               borderColor={colors.border}
               titleColor={colors.text}
               bodyColor={colors.muted}
+              metaLabel="Create"
               disabled={isRunningDevAction}
               onPress={() => {
                 void runDeveloperAction("question");
@@ -567,6 +570,7 @@ export default function SettingsScreen() {
               borderColor={colors.border}
               titleColor={colors.text}
               bodyColor={colors.muted}
+              metaLabel="Send"
               disabled={isRunningDevAction}
               onPress={() => {
                 void runDeveloperAction("notification");
@@ -579,6 +583,7 @@ export default function SettingsScreen() {
               borderColor={colors.border}
               titleColor={colors.text}
               bodyColor={colors.muted}
+              metaLabel="Mark"
               disabled={isRunningDevAction}
               onPress={() => {
                 void runDeveloperAction("mark-read");
@@ -586,7 +591,7 @@ export default function SettingsScreen() {
             />
           </View>
         </DetailSectionCard> : null}
-        <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
+        {ALLOW_DEMO_TOOLS ? <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.label, { color: colors.accent }]}>Scenario presets</Text>
           <Text style={[styles.supportingText, { color: colors.muted }]}>
             Instantly switch KurdLove into a curated state with tuned language, location, interests, and local activity.
@@ -604,6 +609,7 @@ export default function SettingsScreen() {
                     borderColor={isActive ? colors.accent : colors.border}
                     titleColor={colors.text}
                     bodyColor={colors.muted}
+                    metaLabel="Apply"
                     disabled={isApplyingPreset}
                     active={isActive}
                     activeColor={colors.accent}
@@ -615,8 +621,8 @@ export default function SettingsScreen() {
               }
             )}
           </View>
-        </DetailSectionCard>
-        <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
+        </DetailSectionCard> : null}
+        {ALLOW_DEMO_TOOLS ? <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
           <Text style={[styles.label, { color: colors.accentAlt }]}>Guided walkthrough</Text>
           <Text style={[styles.supportingText, { color: colors.muted }]}>
             Launch a guided KurdLove walkthrough and jump straight into the strongest product surface for that story.
@@ -629,6 +635,7 @@ export default function SettingsScreen() {
               borderColor={colors.border}
               titleColor={colors.text}
               bodyColor={colors.muted}
+              metaLabel="Run"
               disabled={isRunningWalkthrough}
               onPress={() => {
                 void runDemoWalkthrough("community");
@@ -641,6 +648,7 @@ export default function SettingsScreen() {
               borderColor={colors.border}
               titleColor={colors.text}
               bodyColor={colors.muted}
+              metaLabel="Run"
               disabled={isRunningWalkthrough}
               onPress={() => {
                 void runDemoWalkthrough("events");
@@ -653,26 +661,27 @@ export default function SettingsScreen() {
               borderColor={colors.border}
               titleColor={colors.text}
               bodyColor={colors.muted}
+              metaLabel="Run"
               disabled={isRunningWalkthrough}
               onPress={() => {
                 void runDemoWalkthrough("services");
               }}
             />
           </View>
-        </DetailSectionCard>
-        <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
-          <Text style={[styles.label, { color: "#C84A2A" }]}>Reset sample data</Text>
+        </DetailSectionCard> : null}
+        {ALLOW_DEMO_TOOLS ? <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
+          <Text style={[styles.label, { color: "#C84A2A" }]}>Reset test data</Text>
           <Text style={[styles.supportingText, { color: colors.muted }]}>
-            Restart KurdLove from a clean sample state for onboarding, local actions, notifications, and saved content.
+            Restart KurdLove from a clean test state for onboarding, local actions, notifications, and saved content.
           </Text>
           <ActionPillButton
-            label={isResetting ? "Resetting..." : "Reset sample data"}
+            label={isResetting ? "Resetting..." : "Reset test data"}
             backgroundColor="#C84A2A"
             textColor="#FFFFFF"
             disabled={isResetting}
             onPress={handleResetDemo}
           />
-        </DetailSectionCard>
+        </DetailSectionCard> : null}
       </ScrollView>
     </Screen>
   );

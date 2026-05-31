@@ -1,8 +1,9 @@
 import { useState, type PropsWithChildren, type ReactNode } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { BlurView } from "expo-blur";
 import { router } from "expo-router";
 import { resetDemoEnvironment } from "@/lib/demo-tools";
+import { confirmAppAction } from "@/lib/ui-alerts";
 import { useTheme } from "@/hooks/use-theme";
 import { useAppStore } from "@/store/app-store";
 import { useAuthStore } from "@/store/auth-store";
@@ -59,10 +60,10 @@ export function Screen({ title, subtitle, right, children }: PropsWithChildren<{
         country: state.country,
         lastRoute:
           activeDemoGuide === "events"
-            ? "/(tabs)/events"
+            ? "/events"
             : activeDemoGuide === "services"
-              ? "/(tabs)/services"
-              : "/(tabs)",
+              ? "/services"
+              : "/",
         localOverrideCount,
         createdItemsCount,
         notificationsCount: state.localNotifications.length,
@@ -80,24 +81,15 @@ export function Screen({ title, subtitle, right, children }: PropsWithChildren<{
       return;
     }
 
-    Alert.alert(
+    confirmAppAction(
       presenterMode ? "End presenter session?" : "Return to launcher?",
       presenterMode
         ? "This closes the current presenter flow, clears temporary activity, and returns KurdLove to the launcher."
         : "This clears the current session state and returns KurdLove to the launcher.",
-      [
-        {
-          text: "Cancel",
-          style: "cancel"
-        },
-        {
-          text: presenterMode ? "End session" : "Return",
-          style: "destructive",
-          onPress: () => {
-            void returnToLauncher();
-          }
-        }
-      ]
+      presenterMode ? "End session" : "Return",
+      () => {
+        void returnToLauncher();
+      }
     );
   }
 
@@ -112,6 +104,8 @@ export function Screen({ title, subtitle, right, children }: PropsWithChildren<{
           {shouldShowLauncherChip ? (
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel={isReturningToLauncher ? "Returning to launcher" : launcherLabel}
+              accessibilityState={{ disabled: isReturningToLauncher }}
               disabled={isReturningToLauncher}
               onPress={() => {
                 confirmReturnToLauncher();
@@ -133,6 +127,7 @@ export function Screen({ title, subtitle, right, children }: PropsWithChildren<{
           {presenterMode ? (
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel="Turn off presenter mode"
               onPress={() => {
                 setPresenterMode(false);
               }}

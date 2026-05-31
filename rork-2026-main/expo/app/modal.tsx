@@ -7,7 +7,8 @@ import { Crown, Heart, Star, Zap, Eye, Shield, X, Sparkles } from "lucide-react-
 import { useTheme } from "@/contexts/ThemeContext";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 
-const USE_NATIVE_DRIVER = Platform.OS !== "web";
+const IS_WEB = Platform.OS === "web";
+const USE_NATIVE_DRIVER = !IS_WEB;
 
 export default function ModalScreen() {
   const { colors } = useTheme();
@@ -16,7 +17,7 @@ export default function ModalScreen() {
   const modalMaxHeight = Math.max(windowHeight - 32, 220);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(60)).current;
-  const crownScale = useRef(new Animated.Value(0)).current;
+  const crownScale = useRef(new Animated.Value(IS_WEB ? 1 : 0)).current;
 
   const PERKS = [
     { icon: Heart, label: "Unlimited Likes", color: colors.primary },
@@ -27,13 +28,19 @@ export default function ModalScreen() {
     { icon: Sparkles, label: "Priority Discovery", color: colors.accent },
   ];
 
-  const perkAnims = useRef(PERKS.map(() => new Animated.Value(0))).current;
+  const perkAnims = useRef(PERKS.map(() => new Animated.Value(IS_WEB ? 1 : 0))).current;
 
   useEffect(() => {
     Animated.parallel([
       Animated.timing(fadeAnim, { toValue: 1, duration: 300, useNativeDriver: USE_NATIVE_DRIVER }),
       Animated.spring(slideAnim, { toValue: 0, speed: 12, bounciness: 6, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start(() => {
+      if (IS_WEB) {
+        crownScale.setValue(1);
+        perkAnims.forEach((anim) => anim.setValue(1));
+        return;
+      }
+
       Animated.spring(crownScale, { toValue: 1, speed: 6, bounciness: 14, useNativeDriver: USE_NATIVE_DRIVER }).start();
       perkAnims.forEach((anim, idx) => {
         Animated.timing(anim, { toValue: 1, duration: 250, delay: idx * 80, useNativeDriver: USE_NATIVE_DRIVER }).start();
@@ -52,10 +59,15 @@ export default function ModalScreen() {
     <View style={styles.screen}>
       <StatusBar style="light" />
       <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
-        <Pressable style={styles.overlayBg} onPress={handleClose} />
+        <Pressable
+          accessibilityLabel="Close modal"
+          accessibilityRole="button"
+          style={styles.overlayBg}
+          onPress={handleClose}
+        />
         <Animated.View style={[styles.modal, { width: modalWidth, maxHeight: modalMaxHeight, borderColor: colors.glassBorder, transform: [{ translateY: slideAnim }] }]}>
           <LinearGradient colors={[colors.isDark ? "rgba(42,30,61,0.98)" : "rgba(255,255,255,0.98)", colors.isDark ? "rgba(23,15,33,0.99)" : "rgba(248,232,248,0.99)"]} style={styles.modalGradient} />
-          <TouchableOpacity style={styles.closeBtn} accessibilityLabel="Close modal" onPress={handleClose} activeOpacity={0.7}><X size={18} color={colors.mutedForeground} /></TouchableOpacity>
+          <TouchableOpacity testID="premium-modal-close" accessibilityRole="button" accessibilityLabel="Close modal" style={styles.closeBtn} onPress={handleClose} activeOpacity={0.7}><X size={18} color={colors.mutedForeground} /></TouchableOpacity>
           <ScrollView style={styles.modalScroll} contentContainerStyle={styles.modalContent} showsVerticalScrollIndicator={false}>
             <Animated.View style={[styles.crownWrap, { transform: [{ scale: crownScale }] }]}>
               <LinearGradient colors={[colors.warning + "33", colors.primary + "26"]} style={styles.crownGlow} />
@@ -71,12 +83,12 @@ export default function ModalScreen() {
                 </Animated.View>
               ))}
             </View>
-            <TouchableOpacity style={styles.upgradeBtn} activeOpacity={0.7} onPress={() => { handleClose(); setTimeout(() => router.push("/premium"), 300); }}>
+            <TouchableOpacity testID="premium-modal-open-plans" accessibilityRole="button" accessibilityLabel="See plans and pricing" style={styles.upgradeBtn} activeOpacity={0.7} onPress={() => { handleClose(); setTimeout(() => router.push("/premium"), 300); }}>
               <LinearGradient colors={[colors.primary, colors.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.upgradeBtnGradient}>
                 <Crown size={16} color="#FFFFFF" /><Text style={styles.upgradeBtnText}>See Plans & Pricing</Text>
               </LinearGradient>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.laterBtn} onPress={handleClose} activeOpacity={0.7}><Text style={[styles.laterBtnText, { color: colors.mutedForeground }]}>Maybe Later</Text></TouchableOpacity>
+            <TouchableOpacity testID="premium-modal-later" accessibilityRole="button" accessibilityLabel="Maybe later" style={styles.laterBtn} onPress={handleClose} activeOpacity={0.7}><Text style={[styles.laterBtnText, { color: colors.mutedForeground }]}>Maybe Later</Text></TouchableOpacity>
           </ScrollView>
         </Animated.View>
       </Animated.View>
@@ -92,7 +104,7 @@ const styles = StyleSheet.create({
   modalScroll: { width: "100%" },
   modalContent: { padding: 28, alignItems: "center" },
   modalGradient: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
-  closeBtn: { position: "absolute", top: 14, right: 14, width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(128,128,128,0.12)", justifyContent: "center", alignItems: "center", zIndex: 10 },
+  closeBtn: { position: "absolute", top: 14, right: 14, width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(128,128,128,0.12)", justifyContent: "center", alignItems: "center", zIndex: 10 },
   crownWrap: { width: 72, height: 72, borderRadius: 36, justifyContent: "center", alignItems: "center", marginBottom: 16, overflow: "hidden" },
   crownGlow: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 36 },
   title: { fontSize: 24, fontWeight: "800" as const, letterSpacing: 0, marginBottom: 6 },
@@ -104,6 +116,6 @@ const styles = StyleSheet.create({
   upgradeBtn: { width: "100%", borderRadius: 24, overflow: "hidden", marginBottom: 10 },
   upgradeBtnGradient: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 8, paddingVertical: 15 },
   upgradeBtnText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" as const },
-  laterBtn: { paddingVertical: 10 },
+  laterBtn: { minHeight: 44, paddingVertical: 10, justifyContent: "center" },
   laterBtnText: { fontSize: 13, fontWeight: "500" as const },
 });

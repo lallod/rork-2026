@@ -93,7 +93,7 @@ export default function EditProfileScreen() {
               });
               setLocation(city.trim(), country.trim());
               await delay(700);
-              router.replace("/(tabs)/profile");
+              router.replace("/profile");
             })();
           }}
         />

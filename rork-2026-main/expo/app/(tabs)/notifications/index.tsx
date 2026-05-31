@@ -1,16 +1,20 @@
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useEffect, useMemo } from "react";
 import {
-  View, Text, StyleSheet, SectionList, TouchableOpacity, RefreshControl, Platform,
+  View, Text, StyleSheet, SectionList, TouchableOpacity, RefreshControl, Platform, ScrollView,
 } from "react-native";
 import { Settings, CheckCheck, Sparkles } from "lucide-react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { AppNotification } from "@/mocks/notifications";
+import { mockPosts } from "@/mocks/posts";
+import { mockEvents } from "@/mocks/events";
+import { mockQuestions } from "@/mocks/questions";
 import NotificationItem from "@/components/NotificationItem";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import { fetchLiveNotifications, markLiveNotificationsRead } from "@/lib/api/notifications";
@@ -18,11 +22,40 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
 import { fetchLocalNotifications, markLocalNotificationsRead } from "@/lib/notifications/localNotifications";
+import { firstParam } from "@/lib/routing/params";
+import { fetchLocalEvents } from "@/lib/events/localEvents";
+import { fetchLocalEventAdminState } from "@/lib/events/localEventAdminState";
+import { applyLocalEventAdminState } from "@/lib/events/publicEventVisibility";
+import { isNotificationVisible } from "@/lib/notifications/visibility";
 
-type FilterType = "all" | "unread" | "matches" | "social";
+type FilterType = "all" | "unread" | "matches" | "social" | "events" | "services";
 const FILTERS: { label: string; value: FilterType }[] = [
-  { label: "All", value: "all" }, { label: "Unread", value: "unread" }, { label: "Matches", value: "matches" }, { label: "Social", value: "social" },
+  { label: "All", value: "all" },
+  { label: "Unread", value: "unread" },
+  { label: "Matches", value: "matches" },
+  { label: "Social", value: "social" },
+  { label: "Events", value: "events" },
+  { label: "Services", value: "services" },
 ];
+
+function normalizeNotificationFilter(value?: string): FilterType {
+  return FILTERS.some((filter) => filter.value === value) ? value as FilterType : "all";
+}
+
+function getNotificationFilterHref(filter: FilterType) {
+  return filter === "all" ? "/notifications" : `/notifications?filter=${encodeURIComponent(filter)}`;
+}
+
+function syncWebNotificationFilterUrl(filter: FilterType) {
+  if (Platform.OS !== "web" || typeof window === "undefined" || typeof window.history?.replaceState !== "function") {
+    return;
+  }
+
+  const href = getNotificationFilterHref(filter);
+  if (window.location.pathname === "/notifications" && `${window.location.pathname}${window.location.search}` !== href) {
+    window.history.replaceState(window.history.state, "", href);
+  }
+}
 
 function sectionNotifications(notifications: AppNotification[]) {
   const today: AppNotification[] = []; const yesterday: AppNotification[] = []; const earlier: AppNotification[] = [];
@@ -41,28 +74,76 @@ function sectionNotifications(notifications: AppNotification[]) {
 }
 
 export default function NotificationsScreen() {
-  const [activeFilter, setActiveFilter] = useState<FilterType>("all");
+  const params = useLocalSearchParams<{ filter?: string | string[] }>();
+  const initialFilter = normalizeNotificationFilter(firstParam(params.filter));
+  const [activeFilter, setActiveFilter] = useState<FilterType>(initialFilter);
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser } = useAppData();
+  const { currentUser, profiles, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const queryClient = useQueryClient();
   const isLiveMode = dataSourceMode === "live";
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
+
+  useEffect(() => {
+    setActiveFilter(initialFilter);
+  }, [initialFilter]);
+
+  useEffect(() => {
+    syncWebNotificationFilterUrl(initialFilter);
+    const timer = Platform.OS === "web" && typeof window !== "undefined"
+      ? window.setTimeout(() => syncWebNotificationFilterUrl(initialFilter), 120)
+      : undefined;
+    return () => {
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [initialFilter]);
   const liveNotificationsQuery = useQuery({
     queryKey: queryKeys.notifications.live(liveCurrentUserId),
     queryFn: () => fetchLiveNotifications(liveCurrentUserId),
-    enabled: isLiveMode,
+    enabled: isLiveMode && !isCurrentUserLoading,
   });
   const localNotificationsQuery = useQuery({
     queryKey: queryKeys.notifications.local(liveCurrentUserId),
     queryFn: () => fetchLocalNotifications(liveCurrentUserId),
+    enabled: !isLiveMode,
+    refetchOnMount: "always",
+  });
+  const localEventAdminStateQuery = useQuery({
+    queryKey: queryKeys.events.localAdminState,
+    queryFn: fetchLocalEventAdminState,
+    enabled: !isLiveMode,
+    refetchOnMount: "always",
+    staleTime: 0,
+  });
+  const localEventsQuery = useQuery({
+    queryKey: queryKeys.events.localDrafts,
+    queryFn: fetchLocalEvents,
+    enabled: !isLiveMode,
+    initialData: [],
     refetchOnMount: "always",
   });
   const notifications = useMemo(
     () => isLiveMode ? (liveNotificationsQuery.data ?? []) : (localNotificationsQuery.data ?? []),
     [isLiveMode, liveNotificationsQuery.data, localNotificationsQuery.data]
   );
+  const localEventsWithAdminState = useMemo(
+    () => applyLocalEventAdminState([...(localEventsQuery.data ?? []), ...mockEvents], localEventAdminStateQuery.data),
+    [localEventAdminStateQuery.data, localEventsQuery.data]
+  );
+  const visibleNotifications = useMemo(() => {
+    return notifications.filter((notification) => isNotificationVisible({
+      notification,
+      currentUserId: currentUser.id,
+      liveCurrentUserId,
+      profiles,
+      posts: mockPosts,
+      questions: mockQuestions,
+      events: localEventsWithAdminState,
+      isLiveMode,
+      isLocalEventAdminStateLoading: localEventAdminStateQuery.isLoading,
+    }));
+  }, [currentUser.id, isLiveMode, liveCurrentUserId, localEventAdminStateQuery.isLoading, localEventsWithAdminState, notifications, profiles]);
 
   const markReadMutation = useMutation({
     mutationFn: (notificationId?: string) => markLiveNotificationsRead(notificationId, liveCurrentUserId),
@@ -71,15 +152,17 @@ export default function NotificationsScreen() {
     },
   });
 
-  const filteredNotifications = notifications.filter((n) => {
+  const filteredNotifications = visibleNotifications.filter((n) => {
     if (activeFilter === "unread") return !n.read;
     if (activeFilter === "matches") return n.type === "match" || n.type === "superlike";
-    if (activeFilter === "social") return n.type === "like" || n.type === "comment" || n.type === "follow";
+    if (activeFilter === "social") return n.type === "like" || n.type === "comment" || n.type === "follow" || n.type === "mention";
+    if (activeFilter === "events") return n.type === "event" || n.entityType === "event";
+    if (activeFilter === "services") return n.entityType === "service";
     return true;
   });
 
   const sections = sectionNotifications(filteredNotifications);
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  const unreadCount = visibleNotifications.filter((n) => !n.read).length;
   const markAllRead = useCallback(() => {
     if (isLiveMode) {
       markReadMutation.mutate(undefined);
@@ -137,6 +220,10 @@ export default function NotificationsScreen() {
     router.push({ pathname: "/user-profile", params: { userId: notification.userId, source: "notification" } });
   }, [isLiveMode, liveCurrentUserId, markReadMutation, notifications, queryClient]);
 
+  if (isLiveMode && (isCurrentUserLoading || isCurrentUserError)) {
+    return <LiveCurrentUserState activeTab="alerts" isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
+
   const headerContent = (
     <>
       <View style={styles.headerLeft}>
@@ -144,15 +231,17 @@ export default function NotificationsScreen() {
       </View>
       <View style={styles.headerCenter}>
         <View style={styles.titleRow}>
-          <Text style={[styles.headerTitle, { color: colors.foreground }]}>Alerts</Text>
+          <Text style={[styles.headerTitle, { color: colors.foreground }]}>Notifications</Text>
           {unreadCount > 0 && <View style={[styles.countBadge, { backgroundColor: colors.accent }]}><Text style={[styles.countText, { color: "#FFFFFF" }]}>{unreadCount}</Text></View>}
         </View>
         <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>Activity and updates</Text>
       </View>
       <View style={styles.headerRight}>
-        {unreadCount > 0 && <TouchableOpacity testID="notifications-mark-all-read" style={[styles.markReadButton, { backgroundColor: colors.accent + "14" }]} accessibilityLabel="Mark all notifications read" onPress={markAllRead} activeOpacity={0.7}><CheckCheck size={16} color={colors.accent} /></TouchableOpacity>}
+        {unreadCount > 0 && <TouchableOpacity testID="notifications-mark-all-read" accessibilityRole="button" style={[styles.markReadButton, { backgroundColor: colors.accent + "14" }]} accessibilityLabel="Mark all notifications read" onPress={markAllRead} activeOpacity={0.7}><CheckCheck size={16} color={colors.accent} /></TouchableOpacity>}
         <TouchableOpacity
           testID="notifications-settings-button"
+          accessibilityRole="button"
+          accessibilityLabel="Open notification settings"
           style={[styles.settingsButton, { backgroundColor: colors.secondary }]}
           activeOpacity={0.7}
           onPress={() => router.push({ pathname: "/settings-detail", params: { section: "notifications" } } as never)}
@@ -171,20 +260,26 @@ export default function NotificationsScreen() {
         <BlurView tint={colors.blurTint} intensity={60} style={[styles.customHeader, { paddingTop: insets.top + 4 }]}>{headerContent}</BlurView>
       )}
 
-      <View style={styles.filterRow}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
         {FILTERS.map((filter) => (
           <TouchableOpacity
             key={filter.value}
             testID={`notifications-filter-${filter.value}`}
+            accessibilityRole="radio"
             accessibilityLabel={`Show ${filter.label.toLowerCase()} notifications`}
+            accessibilityState={{ checked: activeFilter === filter.value }}
+            aria-checked={activeFilter === filter.value}
             style={[styles.filterChip, { backgroundColor: colors.card }, activeFilter === filter.value && { backgroundColor: colors.primary }]}
-            onPress={() => setActiveFilter(filter.value)}
+            onPress={() => {
+              setActiveFilter(filter.value);
+              syncWebNotificationFilterUrl(filter.value);
+            }}
             activeOpacity={0.7}
           >
             <Text style={[styles.filterText, { color: colors.mutedForeground }, activeFilter === filter.value && { color: colors.primaryButtonText }]}>{filter.label}</Text>
           </TouchableOpacity>
         ))}
-      </View>
+      </ScrollView>
 
       <SectionList sections={sections}
         renderItem={({ item, index }) => <NotificationItem notification={item} index={index} onPress={() => handleNotificationPress(item)} />}
@@ -195,7 +290,7 @@ export default function NotificationsScreen() {
           <View style={styles.emptyState}>
             <View style={[styles.emptyIconWrap, { backgroundColor: colors.card }]}><Sparkles size={32} color={colors.mutedForeground} /></View>
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{liveNotificationsQuery.isLoading ? "Loading notifications..." : liveNotificationsQuery.isError ? "Could not load notifications" : "No notifications"}</Text>
-            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{liveNotificationsQuery.isError ? "Check that the API is running, then pull to refresh." : "We will let you know when something happens"}</Text>
+            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{liveNotificationsQuery.isError ? "Connection unavailable. Pull to refresh and try again." : "We will let you know when something happens"}</Text>
           </View>
         }
       />
@@ -214,10 +309,10 @@ const styles = StyleSheet.create({
   countBadge: { borderRadius: 10, minWidth: 20, height: 20, justifyContent: "center", alignItems: "center", paddingHorizontal: 6 },
   countText: { fontSize: 11, fontWeight: "700" as const },
   headerRight: { flexDirection: "row", gap: 8 },
-  markReadButton: { width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center" },
-  settingsButton: { width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center" },
+  markReadButton: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
+  settingsButton: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
   filterRow: { flexDirection: "row", paddingHorizontal: 16, paddingVertical: 8, gap: 6 },
-  filterChip: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: 20 },
+  filterChip: { minHeight: 40, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, justifyContent: "center" },
   filterText: { fontSize: 13, fontWeight: "600" as const },
   sectionHeader: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
   sectionTitle: { fontSize: 12, fontWeight: "700" as const, textTransform: "uppercase" as const, letterSpacing: 0.8 },

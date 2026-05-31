@@ -64,11 +64,11 @@ export default function SearchScreen() {
   const normalized = normalizeSearchTerm(query);
 
   const results = useMemo(() => {
-    const allQuestions = questionData ?? [...draftedQuestions, ...communityQuestions];
-    const allServices = serviceData ?? [...draftedServices, ...services];
-    const allEvents = eventData ?? [...draftedEvents, ...events];
+    const allQuestions = uniqueById([...draftedQuestions, ...(questionData ?? []), ...communityQuestions], (item) => item.id);
+    const allServices = uniqueById([...draftedServices, ...(serviceData ?? []), ...services], (item) => item.id);
+    const allEvents = uniqueById([...draftedEvents, ...(eventData ?? []), ...events], (item) => item.id);
     const visibleQuestions = allQuestions.filter((item) => !isBlockedQuestion(blockedUserIds, item));
-    const visiblePeople = (peopleData ?? peopleCards).filter((item) => !isBlockedPersonCard(blockedUserIds, item));
+    const visiblePeople = uniqueById([...(peopleData ?? []), ...peopleCards], (item) => item.profile.id).filter((item) => !isBlockedPersonCard(blockedUserIds, item));
 
     if (!normalized) {
       return {
@@ -324,6 +324,18 @@ export default function SearchScreen() {
 
 function normalizeSearchTerm(value: string) {
   return value.trim().toLowerCase().replace(/^#/, "").replace(/[_-]+/g, " ");
+}
+
+function uniqueById<T>(items: T[], getId: (item: T) => string) {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const id = getId(item);
+    if (seen.has(id)) {
+      return false;
+    }
+    seen.add(id);
+    return true;
+  });
 }
 
 function toSearchIndex(...parts: Array<string | undefined>) {

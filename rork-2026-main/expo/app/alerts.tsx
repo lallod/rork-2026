@@ -1,5 +1,5 @@
-import { Redirect } from "expo-router";
+import { LegacyRedirect } from "@/lib/routing/legacyRedirect";
 
 export default function AlertsScreen() {
-  return <Redirect href="/notifications" />;
+  return <LegacyRedirect pathname="/notifications" />;
 }

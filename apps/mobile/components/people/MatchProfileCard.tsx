@@ -27,10 +27,10 @@ export function MatchProfileCard({
   statusBadges = [],
   onPress
 }: MatchProfileCardProps) {
-  const { colors, gradients, palette, radius, typography } = useThemeV2();
+  const { palette, radius, typography } = useThemeV2();
 
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.wrap, pressed ? styles.pressed : null]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`Open ${person.profile.name} profile`} onPress={onPress} style={({ pressed }) => [styles.wrap, pressed ? styles.pressed : null]}>
       <GlassPanel glow="match" style={styles.panel} contentStyle={styles.panelContent}>
         <ImageBackground source={{ uri: person.profile.avatar }} style={styles.heroImage} imageStyle={{ borderRadius: radius.lg }}>
           <LinearGradient colors={["rgba(5,5,12,0.05)", "rgba(7,7,15,0.72)", "rgba(6,6,14,0.96)"]} style={styles.heroOverlay}>
@@ -59,13 +59,13 @@ export function MatchProfileCard({
             <View style={styles.bottomCopy}>
               <AIInsightChip label={insight} tone="ice" />
               <View style={styles.nameRow}>
-                <Text style={[styles.name, { color: colors.text, fontSize: typography.display.md }]}>{person.profile.name}</Text>
-                {person.profile.age ? <Text style={[styles.age, { color: colors.text }]}>{person.profile.age}</Text> : null}
+                <Text style={[styles.name, { color: palette.white, fontSize: typography.display.md }]}>{person.profile.name}</Text>
+                {person.profile.age ? <Text style={[styles.age, { color: palette.white }]}>{person.profile.age}</Text> : null}
               </View>
-              <Text style={[styles.meta, { color: colors.muted }]}>
+              <Text style={[styles.meta, { color: palette.mist }]}>
                 {person.profile.city}, {person.profile.country} · {person.distanceLabel}
               </Text>
-              <Text style={[styles.bio, { color: colors.text }]} numberOfLines={3}>
+              <Text style={[styles.bio, { color: palette.white }]} numberOfLines={3}>
                 {person.profile.bio}
               </Text>
               <View style={styles.badgeRow}>

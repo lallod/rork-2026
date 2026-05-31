@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { mockNotifications, type AppNotification } from "@/mocks/notifications";
+import { isLocalQaArtifactText } from "@/lib/dev/localQaArtifacts";
 
 const LOCAL_NOTIFICATIONS_STORAGE_KEY = "kurdlove_local_notifications";
 
@@ -28,6 +29,22 @@ function seedNotificationsForUser(userId: string): StoredLocalNotification[] {
   return mockNotifications.map((notification) => ({ ...notification, recipientId: userId }));
 }
 
+function getNotificationDedupeKey(notification: StoredLocalNotification) {
+  return `${notification.recipientId ?? ""}|${notification.id}`;
+}
+
+function dedupeStoredNotifications(notifications: StoredLocalNotification[]) {
+  const seen = new Set<string>();
+  return notifications.filter((notification) => {
+    const key = getNotificationDedupeKey(notification);
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+}
+
 async function readStoredNotifications(): Promise<StoredLocalNotification[]> {
   const rawValue = await AsyncStorage.getItem(LOCAL_NOTIFICATIONS_STORAGE_KEY);
   if (!rawValue) {
@@ -37,7 +54,7 @@ async function readStoredNotifications(): Promise<StoredLocalNotification[]> {
   try {
     const parsed = JSON.parse(rawValue) as unknown;
     if (Array.isArray(parsed) && parsed.every(isLocalNotification)) {
-      return parsed;
+      return dedupeStoredNotifications(parsed);
     }
   } catch {
     return [];
@@ -47,13 +64,26 @@ async function readStoredNotifications(): Promise<StoredLocalNotification[]> {
 }
 
 async function saveStoredNotifications(notifications: StoredLocalNotification[]) {
-  await AsyncStorage.setItem(LOCAL_NOTIFICATIONS_STORAGE_KEY, JSON.stringify(notifications));
+  await AsyncStorage.setItem(LOCAL_NOTIFICATIONS_STORAGE_KEY, JSON.stringify(dedupeStoredNotifications(notifications)));
 }
 
 export async function fetchLocalNotifications(userId: string): Promise<AppNotification[]> {
   const items = await readStoredNotifications();
-  const userNotifications = items.filter((notification) => notification.recipientId === userId);
+  const storedUserNotifications = items.filter((notification) => notification.recipientId === userId);
+  const userNotifications = items.filter((notification) => notification.recipientId === userId && !isLocalQaArtifactText(
+    notification.id,
+    notification.message,
+    notification.userName,
+    notification.entityId,
+  ));
   if (userNotifications.length > 0) {
+    const storedUserNotificationIds = new Set(storedUserNotifications.map((notification) => notification.id));
+    const missingSeedNotifications = seedNotificationsForUser(userId).filter((notification) => !storedUserNotificationIds.has(notification.id));
+    if (missingSeedNotifications.length > 0) {
+      await saveStoredNotifications([...items, ...missingSeedNotifications]);
+      return [...userNotifications, ...missingSeedNotifications].map(({ recipientId: _recipientId, ...notification }) => notification);
+    }
+
     return userNotifications.map(({ recipientId: _recipientId, ...notification }) => notification);
   }
 

@@ -2,19 +2,22 @@ import React, { useState, useRef, useEffect } from "react";
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, Animated, useWindowDimensions,
 } from "react-native";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/lib/ui/haptics";
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
-import { BadgeCheck, Crown, Grid3x3, Bookmark, Heart, Menu, Plus, ChevronDown, UserPlus, ShieldCheck, Settings, Calendar, ChevronRight, CircleAlert, MapPin, Search, GraduationCap } from "lucide-react-native";
+import { BadgeCheck, Crown, Grid3x3, Bookmark, Heart, Menu, Plus, ChevronDown, UserPlus, ShieldCheck, Settings, Calendar, ChevronRight, CircleAlert, MapPin, Search, GraduationCap, FileText } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { getProfileHealthReport } from "@/constants/profile-health";
 import { mockPosts } from "@/mocks/posts";
+import { mockQuestions } from "@/mocks/questions";
+import { mockEvents } from "@/mocks/events";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { fetchLiveMembership } from "@/lib/api/membership";
 import { fetchLiveFeedPosts, fetchLiveSavedItems, LiveSavedItem } from "@/lib/api/social";
 import { fetchLiveSocialProfiles } from "@/lib/api/profiles";
@@ -25,50 +28,58 @@ import { fetchLocalSavedItems } from "@/lib/social/localSaved";
 import { fetchLocalFeedPosts } from "@/lib/feed/localFeed";
 import { fetchLocalPostLikes } from "@/lib/feed/localLikes";
 import { fetchLocalFollowIds } from "@/lib/social/localFollows";
+import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
+import { fetchLocalEvents } from "@/lib/events/localEvents";
+import { fetchLocalEventAdminState } from "@/lib/events/localEventAdminState";
+import { applyLocalEventAdminState, isPublicEventStatus } from "@/lib/events/publicEventVisibility";
 
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 const GRID_GAP = 2;
 const GRID_COLS = 3;
 
-const EXTRA_PROFILE_PHOTOS = [
-  "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&h=400&fit=crop",
-  "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=400&h=400&fit=crop",
-  "https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=400&h=400&fit=crop",
-  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&h=400&fit=crop",
-];
+type TabKey = "grid" | "saved" | "liked";
 
-type TabKey = "grid" | "saved" | "tagged";
+function formatProfileHandle(name: string) {
+  return name.trim().replace(/\s+/g, ".").toLowerCase();
+}
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
-  const { currentUser, profiles } = useAppData();
+  const { currentUser, profiles, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const { isAdmin, dataSourceMode } = useAppAccess();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const [activeTab, setActiveTab] = useState<TabKey>("grid");
   const savedItemsQuery = useQuery({
     queryKey: dataSourceMode === "live" ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId),
     queryFn: () => dataSourceMode === "live" ? fetchLiveSavedItems(liveCurrentUserId) : fetchLocalSavedItems(liveCurrentUserId),
-    enabled: Boolean(liveCurrentUserId),
+    enabled: isLiveMode ? !isCurrentUserLoading && Boolean(liveCurrentUserId) : Boolean(liveCurrentUserId),
     staleTime: 30_000,
     refetchOnMount: "always",
   });
   const followerProfilesQuery = useQuery({
     queryKey: queryKeys.profiles.social(liveCurrentUserId, "followers"),
     queryFn: () => fetchLiveSocialProfiles(liveCurrentUserId, "followers"),
-    enabled: dataSourceMode === "live" && Boolean(liveCurrentUserId),
+    enabled: isLiveMode && !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 30_000,
   });
   const followingProfilesQuery = useQuery({
     queryKey: queryKeys.profiles.social(liveCurrentUserId, "following"),
     queryFn: () => fetchLiveSocialProfiles(liveCurrentUserId, "following"),
-    enabled: dataSourceMode === "live" && Boolean(liveCurrentUserId),
+    enabled: isLiveMode && !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 30_000,
   });
   const likedPostsQuery = useQuery({
-    queryKey: queryKeys.feed.live,
-    queryFn: () => fetchLiveFeedPosts(liveCurrentUserId),
-    enabled: dataSourceMode === "live" && Boolean(liveCurrentUserId),
+    queryKey: [...queryKeys.feed.live, "liked", liveCurrentUserId],
+    queryFn: () => fetchLiveFeedPosts({ userId: liveCurrentUserId, likedOnly: true, limit: 100 }),
+    enabled: isLiveMode && !isCurrentUserLoading && Boolean(liveCurrentUserId),
+    staleTime: 30_000,
+  });
+  const liveOwnPostsQuery = useQuery({
+    queryKey: [...queryKeys.feed.live, "author", liveCurrentUserId],
+    queryFn: () => fetchLiveFeedPosts({ userId: liveCurrentUserId, authorId: liveCurrentUserId, limit: 100 }),
+    enabled: isLiveMode && !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 30_000,
   });
   const localDraftPostsQuery = useQuery({
@@ -85,6 +96,20 @@ export default function ProfileScreen() {
     initialData: [],
     refetchOnMount: "always",
   });
+  const localEventAdminStateQuery = useQuery({
+    queryKey: queryKeys.events.localAdminState,
+    queryFn: fetchLocalEventAdminState,
+    enabled: dataSourceMode !== "live",
+    refetchOnMount: "always",
+    staleTime: 0,
+  });
+  const localEventsQuery = useQuery({
+    queryKey: queryKeys.events.localDrafts,
+    queryFn: fetchLocalEvents,
+    enabled: dataSourceMode !== "live",
+    initialData: [],
+    refetchOnMount: "always",
+  });
   const localFollowsQuery = useQuery({
     queryKey: queryKeys.profiles.localFollows(liveCurrentUserId),
     queryFn: () => fetchLocalFollowIds(liveCurrentUserId),
@@ -95,17 +120,65 @@ export default function ProfileScreen() {
   const membershipQuery = useQuery({
     queryKey: queryKeys.membership.current(liveCurrentUserId, dataSourceMode),
     queryFn: () => dataSourceMode === "live" ? fetchLiveMembership(liveCurrentUserId) : fetchLocalMembership(liveCurrentUserId),
-    enabled: Boolean(liveCurrentUserId),
+    enabled: isLiveMode ? !isCurrentUserLoading && Boolean(liveCurrentUserId) : Boolean(liveCurrentUserId),
     staleTime: 10_000,
   });
   const mobileStageWidth = Math.min(windowWidth, 430);
   const photoSize = (mobileStageWidth - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS;
   const savedItems = savedItemsQuery.data ?? [];
-  const localSocialProfiles = profiles.filter((profile) => !isSameLiveUserId(profile.id, currentUser.id));
-  const followerCount = dataSourceMode === "live" ? followerProfilesQuery.data?.length ?? 0 : localSocialProfiles.length;
-  const followingCount = dataSourceMode === "live" ? followingProfilesQuery.data?.length ?? 0 : localFollowsQuery.data.length;
+  const canShowProfileId = (userId?: string) => {
+    if (!userId || isSameLiveUserId(userId, currentUser.id) || isSameLiveUserId(userId, liveCurrentUserId)) {
+      return true;
+    }
+
+    const profile = profiles.find((item) => isSameLiveUserId(item.id, userId));
+    return !profile || isPublicProfile(profile);
+  };
+  const canShowSavedItem = (item: LiveSavedItem) => {
+    if ((item.entityType === "person" || item.entityType === "profile" || item.route === "/user-profile") && !canShowProfileId(item.entityId)) {
+      return false;
+    }
+
+    if (item.entityType === "post" || item.route === "/post-detail") {
+      const post = mockPosts.find((candidate) => candidate.id === item.entityId);
+      if (post && !canShowProfileId(post.userId)) {
+        return false;
+      }
+    }
+
+    if (item.entityType === "question" || item.route === "/question-detail") {
+      const question = mockQuestions.find((candidate) => candidate.id === item.entityId);
+      const isOwnQuestion = question && isSameLiveUserId(question.authorId, currentUser.id);
+      if (question && question.status !== "published" && !isOwnQuestion) {
+        return false;
+      }
+      if (question && !canShowProfileId(question.authorId)) {
+        return false;
+      }
+    }
+
+    if ((item.entityType === "event" || item.route === "/event-detail") && dataSourceMode !== "live") {
+      if (localEventAdminStateQuery.isLoading) {
+        return false;
+      }
+
+      const event = applyLocalEventAdminState([...(localEventsQuery.data ?? []), ...mockEvents], localEventAdminStateQuery.data).find((candidate) => candidate.id === item.entityId);
+      if (event && !isPublicEventStatus(event.status)) {
+        return false;
+      }
+    }
+
+    return true;
+  };
+  const visibleSavedItems = savedItems.filter(canShowSavedItem);
+  const localSocialProfiles = profiles.filter((profile) => !isSameLiveUserId(profile.id, currentUser.id) && isPublicProfile(profile));
+  const liveFollowerProfiles = (followerProfilesQuery.data ?? []).filter(isPublicProfile);
+  const liveFollowingProfiles = (followingProfilesQuery.data ?? []).filter(isPublicProfile);
+  const followerCount = dataSourceMode === "live" ? liveFollowerProfiles.length : localSocialProfiles.length;
+  const followingCount = dataSourceMode === "live" ? liveFollowingProfiles.length : localFollowsQuery.data.filter(canShowProfileId).length;
   const likedPosts = dataSourceMode === "live"
     ? (likedPostsQuery.data ?? [])
+      .filter((post) => post.author ? isPublicProfile(post.author) || canShowProfileId(post.author.id) : canShowProfileId(post.authorId))
       .filter((post) => post.liked)
       .map((post) => ({
         id: post.id,
@@ -114,6 +187,7 @@ export default function ProfileScreen() {
         source: "live" as const,
       }))
     : [...(localDraftPostsQuery.data ?? []), ...mockPosts]
+      .filter((post) => canShowProfileId(post.userId))
       .filter((post) => {
         const localLike = localPostLikesQuery.data?.find((item) => item.postId === post.id);
         return localLike ? localLike.liked : post.liked;
@@ -124,17 +198,33 @@ export default function ProfileScreen() {
         content: post.content,
         source: "mock" as const,
       }));
-  const allPhotos = [
-    ...currentUser.photos,
-    ...EXTRA_PROFILE_PHOTOS,
-    ...mockPosts.filter((p) => p.media).map((p) => p.media as string),
-  ];
+  const liveOwnPosts = dataSourceMode === "live"
+    ? (liveOwnPostsQuery.data ?? [])
+      .filter((post) => isSameLiveUserId(post.authorId, liveCurrentUserId))
+      .map((post) => ({
+        id: post.id,
+        media: post.mediaUrl,
+        content: post.caption,
+      }))
+    : [];
+  const localOwnPosts = dataSourceMode !== "live"
+    ? [...(localDraftPostsQuery.data ?? []), ...mockPosts]
+      .filter((post) => isSameLiveUserId(post.userId, currentUser.id))
+      .map((post) => ({
+        id: post.id,
+        media: post.media,
+        content: post.content,
+      }))
+    : [];
+  const profileGridPosts = dataSourceMode === "live" ? liveOwnPosts : localOwnPosts;
+  const profilePostCount = profileGridPosts.length;
   const healthReport = getProfileHealthReport(currentUser);
   const topIssues = healthReport.issues.slice(0, 3);
   const hasPremiumAccess = Boolean(
     currentUser.premium
     || (membershipQuery.data?.plan !== "free" && (membershipQuery.data?.status === "active" || membershipQuery.data?.status === "restored"))
   );
+  const profileHandle = formatProfileHandle(currentUser.name);
   const { colors } = useTheme();
   const headerFade = useRef(new Animated.Value(0)).current;
   const contentSlide = useRef(new Animated.Value(20)).current;
@@ -180,20 +270,24 @@ export default function ProfileScreen() {
     ]).start();
   }, [headerFade, contentSlide]);
 
+  if (isLiveMode && (isCurrentUserLoading || isCurrentUserError)) {
+    return <LiveCurrentUserState activeTab="profile" isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
+
   const headerContent = (
     <>
       <View style={styles.headerLeft}>
         <AppBrandBadge />
       </View>
       <View style={styles.headerCenter}>
-        <Text style={[styles.username, { color: colors.foreground }]}>{currentUser.name.replace(" ", ".").toLowerCase()}</Text>
+        <Text style={[styles.username, { color: colors.foreground }]}>{profileHandle}</Text>
         {currentUser.verified && <BadgeCheck size={17} color={colors.info} />}
         {hasPremiumAccess && <Crown size={15} color={colors.gold} />}
         <ChevronDown size={15} color={colors.mutedForeground} />
       </View>
       <View style={styles.headerRight}>
-        <TouchableOpacity testID="profile-create-post-button" style={styles.headerBtn} accessibilityLabel="Create profile post" onPress={() => router.push("/create-post")} activeOpacity={0.7}><Plus size={22} color={colors.foreground} /></TouchableOpacity>
-        <TouchableOpacity testID="profile-settings-button" style={styles.headerBtn} accessibilityLabel="Open profile settings" onPress={() => router.push("/profile/settings")} activeOpacity={0.7}><Menu size={22} color={colors.foreground} /></TouchableOpacity>
+        <TouchableOpacity testID="profile-create-post-button" accessibilityRole="button" style={styles.headerBtn} accessibilityLabel="Create profile post" onPress={() => router.push("/create-post")} activeOpacity={0.7}><Plus size={22} color={colors.foreground} /></TouchableOpacity>
+        <TouchableOpacity testID="profile-settings-button" accessibilityRole="button" style={styles.headerBtn} accessibilityLabel="Open profile settings" onPress={() => router.push("/profile/settings")} activeOpacity={0.7}><Menu size={22} color={colors.foreground} /></TouchableOpacity>
       </View>
     </>
   );
@@ -214,27 +308,25 @@ export default function ProfileScreen() {
             </View>
             <TouchableOpacity
               testID="profile-add-story"
+              accessibilityRole="button"
               accessibilityLabel="Create profile story"
               style={[styles.addStoryBadge, { backgroundColor: colors.primary, borderColor: colors.background }]}
               activeOpacity={0.7}
               onPress={() => router.push({ pathname: "/create-post", params: { mode: "story" } })}
             >
-              <Plus size={12} color="#FFFFFF" />
+              <Plus size={15} color="#FFFFFF" />
             </TouchableOpacity>
           </View>
           <View style={styles.statsContainer}>
-            {[{ num: allPhotos.length, label: "posts" }, { num: followerCount, label: "followers" }, { num: followingCount, label: "following" }].map((s) => (
+            {[{ num: profilePostCount, label: "posts" }, { num: followerCount, label: "followers" }, { num: followingCount, label: "following" }].map((s) => (
               <TouchableOpacity
                 key={s.label}
                 testID={`profile-stat-${s.label}`}
+                accessibilityRole="button"
+                accessibilityLabel={`Open ${s.label}`}
                 style={styles.statItem}
                 activeOpacity={0.7}
                 onPress={() => {
-                  if (s.label === "posts") {
-                    setActiveTab("grid");
-                    return;
-                  }
-
                   router.push({ pathname: "/social-list", params: { mode: s.label } });
                 }}
               >
@@ -262,13 +354,13 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.actionRow}>
-          <TouchableOpacity testID="profile-edit-button" style={[styles.editProfileBtn, { backgroundColor: colors.primary }]} onPress={() => { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/edit-profile"); }} activeOpacity={0.7}>
+          <TouchableOpacity testID="profile-edit-button" accessibilityRole="button" accessibilityLabel="Edit profile" style={[styles.editProfileBtn, { backgroundColor: colors.primary }]} onPress={() => { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/edit-profile"); }} activeOpacity={0.7}>
             <Text style={[styles.editProfileText, { color: colors.primaryButtonText }]}>Edit profile</Text>
           </TouchableOpacity>
-          <TouchableOpacity testID="profile-premium-button" style={[styles.shareProfileBtn, { backgroundColor: colors.card }]} onPress={() => { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/premium"); }} activeOpacity={0.7}>
+          <TouchableOpacity testID="profile-premium-button" accessibilityRole="button" accessibilityLabel="Open premium" style={[styles.shareProfileBtn, { backgroundColor: colors.card }]} onPress={() => { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/premium"); }} activeOpacity={0.7}>
             <Text style={[styles.shareProfileText, { color: colors.foreground }]}>Premium</Text>
           </TouchableOpacity>
-          <TouchableOpacity testID="profile-discover-button" style={[styles.discoverBtn, { backgroundColor: colors.card }]} activeOpacity={0.7} onPress={() => router.push("/swipe")}>
+          <TouchableOpacity testID="profile-discover-button" accessibilityRole="button" accessibilityLabel="Open dating discovery" style={[styles.discoverBtn, { backgroundColor: colors.card }]} activeOpacity={0.7} onPress={() => router.push("/swipe")}>
             <UserPlus size={16} color={colors.primary} />
           </TouchableOpacity>
         </View>
@@ -282,7 +374,7 @@ export default function ProfileScreen() {
               <Text style={[styles.healthTitle, { color: colors.foreground }]}>Profile readiness</Text>
               <Text style={[styles.healthSubtitle, { color: colors.mutedForeground }]}>{healthReport.completionScore}% complete - {healthReport.hasIssues ? "finish missing fields before admin review" : "ready for stronger visibility and matching"}</Text>
             </View>
-            <TouchableOpacity testID="profile-health-settings-nav" style={[styles.healthAction, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push("/profile/settings")}>
+            <TouchableOpacity testID="profile-health-action" accessibilityRole="button" accessibilityLabel={healthReport.hasIssues ? "Edit profile readiness issues" : "Open profile settings from readiness panel"} style={[styles.healthAction, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => router.push(healthReport.hasIssues ? "/edit-profile" : "/profile/settings")}>
               <Settings size={15} color={colors.primary} />
             </TouchableOpacity>
           </View>
@@ -314,7 +406,7 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.quickLinkRow}>
-          <TouchableOpacity testID="profile-quick-events" style={[styles.quickLinkCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/events")}>
+          <TouchableOpacity testID="profile-quick-events" accessibilityRole="button" accessibilityLabel="Open events" style={[styles.quickLinkCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/events")}>
             <Calendar size={16} color={colors.primary} />
             <Text style={[styles.quickLinkText, { color: colors.foreground }]}>Events</Text>
             <ChevronRight size={15} color={colors.mutedForeground} />
@@ -322,12 +414,12 @@ export default function ProfileScreen() {
         </View>
 
         {isAdmin && (
-          <TouchableOpacity testID="profile-admin-overview-nav" style={[styles.adminCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/admin-dashboard")}>
+          <TouchableOpacity testID="profile-admin-overview-nav" accessibilityRole="button" accessibilityLabel="Open admin dashboard" style={[styles.adminCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.7} onPress={() => router.push("/admin-dashboard")}>
             <View style={[styles.adminIconWrap, { backgroundColor: (dataSourceMode === "live" ? colors.success : colors.warning) + "18" }]}> 
               <ShieldCheck size={17} color={dataSourceMode === "live" ? colors.success : colors.warning} />
             </View>
             <View style={styles.adminCardContent}>
-              <Text style={[styles.adminCardTitle, { color: colors.foreground }]}>{dataSourceMode === "live" ? "Admin dashboard is live-ready" : "Admin dashboard still uses fallback data"}</Text>
+              <Text style={[styles.adminCardTitle, { color: colors.foreground }]}>{dataSourceMode === "live" ? "Admin dashboard is connected" : "Admin dashboard is in review mode"}</Text>
               <Text style={[styles.adminCardSubtitle, { color: colors.mutedForeground }]}>Review roles, events and connection status from one control center.</Text>
             </View>
             <ChevronRight size={16} color={colors.mutedForeground} />
@@ -335,17 +427,17 @@ export default function ProfileScreen() {
         )}
 
         <View style={styles.highlightsRow}>
-          <TouchableOpacity style={styles.highlightItem} activeOpacity={0.7} onPress={() => router.push("/create-post")}>
+          <TouchableOpacity testID="profile-highlight-new" accessibilityRole="button" accessibilityLabel="Create new highlight post" style={styles.highlightItem} activeOpacity={0.7} onPress={() => router.push("/create-post")}>
             <View style={[styles.highlightCircle, { borderColor: colors.border, backgroundColor: colors.secondary }]}><Plus size={20} color={colors.mutedForeground} /></View>
             <Text style={[styles.highlightLabel, { color: colors.foreground }]}>New</Text>
           </TouchableOpacity>
           {[
-            { label: "Travel", query: "travel", img: "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=200&h=200&fit=crop" },
-            { label: "Food", query: "food", img: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=200&h=200&fit=crop" },
-            { label: "Music", query: "music", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=200&h=200&fit=crop" },
-            { label: "Art", query: "art", img: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=200&h=200&fit=crop" },
+            { label: "Design", query: "#Architecture", img: "https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=200&h=200&fit=crop" },
+            { label: "Food", query: "#KurdishFood", img: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=200&h=200&fit=crop" },
+            { label: "Culture", query: "#Kurdish", img: "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=200&h=200&fit=crop" },
+            { label: "Modern", query: "#Design", img: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=200&h=200&fit=crop" },
           ].map((item) => (
-            <TouchableOpacity key={item.label} style={styles.highlightItem} activeOpacity={0.7} onPress={() => router.push({ pathname: "/search", params: { query: item.query } })}>
+            <TouchableOpacity key={item.label} testID={`profile-highlight-${item.label.toLowerCase()}`} accessibilityRole="button" accessibilityLabel={`Search ${item.label}`} style={styles.highlightItem} activeOpacity={0.7} onPress={() => router.push({ pathname: "/search", params: { query: item.query, filter: "hashtags" } })}>
               <View style={[styles.highlightCircleActive, { borderColor: colors.accent }]}>
                 <Image source={{ uri: item.img }} style={styles.highlightImage} contentFit="cover" />
               </View>
@@ -355,11 +447,14 @@ export default function ProfileScreen() {
         </View>
 
         <View style={[styles.tabBar, { borderTopColor: colors.border, borderBottomColor: colors.border }]}>
-          {([["grid", Grid3x3], ["saved", Bookmark], ["tagged", Heart]] as const).map(([key, Icon]) => (
+          {([["grid", Grid3x3], ["saved", Bookmark], ["liked", Heart]] as const).map(([key, Icon]) => (
             <TouchableOpacity
               key={key}
               testID={`profile-tab-${key}`}
+              accessibilityRole="tab"
               accessibilityLabel={`Open ${key} profile tab`}
+              accessibilityState={{ selected: activeTab === key }}
+              aria-selected={activeTab === key}
               style={[styles.tabItem, activeTab === key && { borderBottomColor: colors.primary }]}
               onPress={() => setActiveTab(key as TabKey)}
               activeOpacity={0.7}
@@ -370,26 +465,46 @@ export default function ProfileScreen() {
         </View>
 
         {activeTab === "grid" && (
-          <View style={styles.photoGrid}>
-            {allPhotos.map((photo, index) => (
-              <TouchableOpacity
-                key={index}
-                testID={`profile-photo-${index}`}
-                accessibilityLabel={`Open profile photo ${index + 1}`}
-                activeOpacity={0.85}
-                onPress={() => router.push({ pathname: "/story-viewer", params: { storyId: "profile-photo", photo } })}
-              >
-                <Image source={{ uri: photo }} style={[styles.gridPhoto, { width: photoSize, height: photoSize, backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+          profileGridPosts.length > 0 ? (
+            <View style={styles.photoGrid}>
+              {profileGridPosts.map((post, index) => (
+                <TouchableOpacity
+                  key={post.id}
+                  testID={`profile-post-${post.id}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open profile post ${index + 1}`}
+                  activeOpacity={0.85}
+                  onPress={() => router.push({ pathname: "/post-detail", params: { postId: post.id, source: "profile-grid" } })}
+                >
+                  {post.media ? (
+                    <Image source={{ uri: post.media }} style={[styles.gridPhoto, { width: photoSize, height: photoSize, backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+                  ) : (
+                    <View style={[styles.gridPhoto, styles.textPostTile, { width: photoSize, height: photoSize, backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+                      <FileText size={22} color={colors.primary} />
+                      <Text style={[styles.textPostPreview, { color: colors.foreground }]} numberOfLines={4}>{post.content}</Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              ))}
+            </View>
+          ) : (
+            <View style={styles.emptyTabState}>
+              <Grid3x3 size={40} color={colors.mutedForeground} />
+              <Text style={[styles.emptyTabTitle, { color: colors.foreground }]}>No posts yet</Text>
+              <Text style={[styles.emptyTabSub, { color: colors.mutedForeground }]}>Create your first post to show it on your profile grid</Text>
+              <TouchableOpacity testID="profile-empty-create-post" accessibilityRole="button" accessibilityLabel="Create post" style={[styles.emptyAction, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.push("/create-post")}>
+                <Plus size={15} color={colors.primaryButtonText} />
+                <Text style={[styles.emptyActionText, { color: colors.primaryButtonText }]}>Create post</Text>
               </TouchableOpacity>
-            ))}
-          </View>
+            </View>
+          )
         )}
 
         {activeTab === "saved" && (
-          savedItems.length > 0 ? (
+          visibleSavedItems.length > 0 ? (
             <View style={styles.savedList}>
-              {savedItems.map((item) => (
-                <TouchableOpacity key={item.id} testID={`profile-saved-item-${item.entityType}-${item.entityId}`} style={[styles.savedRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.78} onPress={() => openSavedItem(item)}>
+              {visibleSavedItems.map((item) => (
+                <TouchableOpacity key={item.id} testID={`profile-saved-item-${item.entityType}-${item.entityId}`} accessibilityRole="button" accessibilityLabel={`Open saved ${item.entityType}: ${item.entityTitle ?? "Saved item"}`} style={[styles.savedRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.78} onPress={() => openSavedItem(item)}>
                   <View style={[styles.savedIcon, { backgroundColor: colors.secondary }]}>
                     {item.entityType === "event" ? <Calendar size={17} color={colors.primary} /> : item.entityType === "service" ? <MapPin size={17} color={colors.primary} /> : item.entityType === "person" || item.entityType === "profile" ? <UserPlus size={17} color={colors.primary} /> : <Bookmark size={17} color={colors.primary} />}
                   </View>
@@ -406,7 +521,7 @@ export default function ProfileScreen() {
               <Bookmark size={40} color={colors.mutedForeground} />
               <Text style={[styles.emptyTabTitle, { color: colors.foreground }]}>{savedItemsQuery.isLoading ? "Loading saved items" : "No saved items yet"}</Text>
               <Text style={[styles.emptyTabSub, { color: colors.mutedForeground }]}>Save services, events, posts and people to find them here</Text>
-              <TouchableOpacity style={[styles.emptyAction, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.push("/search")}>
+              <TouchableOpacity testID="profile-empty-explore" accessibilityRole="button" accessibilityLabel="Explore saved items" style={[styles.emptyAction, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.push("/search")}>
                 <Search size={15} color={colors.primaryButtonText} />
                 <Text style={[styles.emptyActionText, { color: colors.primaryButtonText }]}>Explore</Text>
               </TouchableOpacity>
@@ -414,13 +529,15 @@ export default function ProfileScreen() {
           )
         )}
 
-        {activeTab === "tagged" && (
+        {activeTab === "liked" && (
           likedPosts.length > 0 ? (
             <View style={styles.savedList}>
               {likedPosts.map((post) => (
                 <TouchableOpacity
                   key={post.id}
                   testID={`profile-liked-post-${post.id}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open liked post by ${post.userName}`}
                   style={[styles.savedRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
                   activeOpacity={0.78}
                   onPress={() => router.push({
@@ -461,15 +578,15 @@ const styles = StyleSheet.create({
   headerCenter: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, marginHorizontal: 8 },
   username: { fontSize: 15, fontWeight: "900" as const, letterSpacing: 0 },
   headerRight: { flexDirection: "row", alignItems: "center", gap: 8 },
-  headerBtn: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  headerBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   scrollContent: { paddingBottom: 136 },
   profileInfoSection: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 },
   avatarContainer: { position: "relative", marginRight: 22 },
   avatarRing: { width: 84, height: 84, borderRadius: 42, borderWidth: 2.5, padding: 2.5, justifyContent: "center", alignItems: "center" },
   avatar: { width: 74, height: 74, borderRadius: 37 },
-  addStoryBadge: { position: "absolute", bottom: 0, right: 0, width: 24, height: 24, borderRadius: 12, justifyContent: "center", alignItems: "center", borderWidth: 2.5 },
+  addStoryBadge: { position: "absolute", bottom: -6, right: -6, width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center", borderWidth: 2.5 },
   statsContainer: { flex: 1, flexDirection: "row", justifyContent: "space-around" },
-  statItem: { alignItems: "center" },
+  statItem: { minWidth: 54, minHeight: 44, alignItems: "center", justifyContent: "center" },
   statNumber: { fontSize: 17, fontWeight: "700" as const },
   statLabel: { fontSize: 12, marginTop: 1 },
   bioSection: { paddingHorizontal: 16, paddingBottom: 10 },
@@ -479,18 +596,18 @@ const styles = StyleSheet.create({
   bioLocationRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
   bioLocation: { fontSize: 13, flex: 1 },
   actionRow: { flexDirection: "row", paddingHorizontal: 16, gap: 6, paddingBottom: 12 },
-  editProfileBtn: { flex: 1, borderRadius: 22, paddingVertical: 9, alignItems: "center" },
+  editProfileBtn: { flex: 1, minHeight: 44, borderRadius: 22, paddingVertical: 10, alignItems: "center", justifyContent: "center" },
   editProfileText: { fontSize: 14, fontWeight: "600" as const },
-  shareProfileBtn: { flex: 1, borderRadius: 22, paddingVertical: 9, alignItems: "center" },
+  shareProfileBtn: { flex: 1, minHeight: 44, borderRadius: 22, paddingVertical: 10, alignItems: "center", justifyContent: "center" },
   shareProfileText: { fontSize: 14, fontWeight: "600" as const },
-  discoverBtn: { borderRadius: 22, paddingHorizontal: 12, paddingVertical: 9, justifyContent: "center", alignItems: "center" },
+  discoverBtn: { minWidth: 44, minHeight: 44, borderRadius: 22, paddingHorizontal: 13, paddingVertical: 10, justifyContent: "center", alignItems: "center" },
   healthCard: { marginHorizontal: 16, marginBottom: 12, borderRadius: 22, borderWidth: 1, padding: 14, gap: 12 },
   healthHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
   healthIconWrap: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
   healthContent: { flex: 1 },
   healthTitle: { fontSize: 15, fontWeight: "800" as const },
   healthSubtitle: { fontSize: 12, lineHeight: 17, marginTop: 3 },
-  healthAction: { width: 34, height: 34, borderRadius: 17, justifyContent: "center", alignItems: "center" },
+  healthAction: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
   healthStatsRow: { flexDirection: "row", gap: 8 },
   healthStatCard: { flex: 1, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 11 },
   healthStatValue: { fontSize: 16, fontWeight: "800" as const },
@@ -517,6 +634,8 @@ const styles = StyleSheet.create({
   tabItem: { flex: 1, alignItems: "center", paddingVertical: 10, borderBottomWidth: 1.5, borderBottomColor: "transparent" },
   photoGrid: { flexDirection: "row", flexWrap: "wrap", gap: GRID_GAP },
   gridPhoto: {},
+  textPostTile: { borderWidth: StyleSheet.hairlineWidth, padding: 10, justifyContent: "center", gap: 8 },
+  textPostPreview: { fontSize: 11, lineHeight: 15, fontWeight: "800" as const },
   emptyTabState: { alignItems: "center", justifyContent: "center", paddingVertical: 50, gap: 8 },
   emptyTabTitle: { fontSize: 17, fontWeight: "700" as const },
   emptyTabSub: { fontSize: 14 },

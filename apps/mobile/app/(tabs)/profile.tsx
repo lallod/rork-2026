@@ -123,7 +123,7 @@ export default function ProfileScreen() {
                 title="No signals yet"
                 description="As you post, connect, save, and answer, your social movement appears here."
                 actionLabel="Open Feed"
-                onAction={() => router.push("/(tabs)")}
+                onAction={() => router.push("/")}
               />
             )}
           </>
@@ -164,7 +164,7 @@ export default function ProfileScreen() {
                 title="Nothing saved yet"
                 description="Save people, services, events, and threads to keep your shortlist close."
                 actionLabel="Explore Feed"
-                onAction={() => router.push("/(tabs)")}
+                onAction={() => router.push("/")}
               />
             )}
           </>
@@ -210,6 +210,8 @@ export default function ProfileScreen() {
                 <Text style={[styles.signOutBody, { color: colors.muted }]}>Sign out and return to the launcher whenever you want a fresh start.</Text>
               </View>
               <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Sign out"
                 onPress={async () => {
                   await signOut();
                   router.replace("/(auth)");
@@ -230,7 +232,7 @@ function ActionTile({ label, body, onPress }: { label: string; body: string; onP
   const { colors } = useThemeV2();
 
   return (
-    <Pressable onPress={onPress} style={[styles.actionTile, { backgroundColor: "rgba(255,255,255,0.05)", borderColor: colors.border }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.actionTile, { backgroundColor: "rgba(255,255,255,0.05)", borderColor: colors.border }]}>
       <Text style={[styles.actionTileTitle, { color: colors.text }]}>{label}</Text>
       <Text style={[styles.actionTileBody, { color: colors.muted }]}>{body}</Text>
     </Pressable>
@@ -257,7 +259,7 @@ function PreferenceRow({
       </View>
       <View style={styles.preferenceActions}>
         {actions.map((action) => (
-          <Pressable key={action.label} style={[styles.preferenceChip, { backgroundColor: "rgba(255,255,255,0.06)", borderColor: colors.border }]} onPress={() => router.push(action.route)}>
+          <Pressable key={action.label} accessibilityRole="button" accessibilityLabel={action.label} style={[styles.preferenceChip, { backgroundColor: "rgba(255,255,255,0.06)", borderColor: colors.border }]} onPress={() => router.push(action.route)}>
             <Text style={[styles.preferenceChipLabel, { color: colors.text }]}>{action.label}</Text>
           </Pressable>
         ))}

@@ -14,6 +14,7 @@ type SettingsActionCardProps = {
   disabled?: boolean;
   active?: boolean;
   activeColor?: string;
+  metaLabel?: string;
 };
 
 export function SettingsActionCard({
@@ -26,13 +27,16 @@ export function SettingsActionCard({
   bodyColor,
   disabled = false,
   active = false,
-  activeColor = "#FF8A00"
+  activeColor = "#FF8A00",
+  metaLabel = "Open"
 }: SettingsActionCardProps) {
   const { colors, gradients, radius, typography } = useThemeV2();
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled, selected: active }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
@@ -66,9 +70,9 @@ export function SettingsActionCard({
               <View style={[styles.activeBadge, { backgroundColor: activeColor }]}>
                 <Text style={styles.activeBadgeText}>Active</Text>
               </View>
-            ) : (
-              <Text style={[styles.meta, { color: colors.accentAlt }]}>Open</Text>
-            )}
+            ) : metaLabel ? (
+              <Text style={[styles.meta, { color: colors.accentAlt }]}>{metaLabel}</Text>
+            ) : null}
           </View>
           <Text style={[styles.body, { color: bodyColor }]}>{body}</Text>
         </BlurView>

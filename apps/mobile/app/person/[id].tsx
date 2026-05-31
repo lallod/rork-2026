@@ -51,7 +51,7 @@ export default function PersonDetailScreen() {
             }
             actionLabel={isBlocked ? "Open blocked users" : "Go to Home"}
             onAction={() => {
-              router.push(isBlocked ? "/settings/blocked" : "/(tabs)");
+              router.push(isBlocked ? "/settings/blocked" : "/");
             }}
           />
         </View>

@@ -34,6 +34,9 @@ function InspectorSection({ title, subtitle, items }: InspectorSectionProps) {
         items.map((item) => (
           <Pressable
             key={item.id}
+            accessibilityRole="button"
+            accessibilityLabel={item.title}
+            accessibilityState={{ disabled: !item.onPress }}
             onPress={item.onPress}
             disabled={!item.onPress}
             style={({ pressed }) => [
@@ -123,12 +126,13 @@ export default function DemoInspectorScreen() {
   return (
     <Screen
       title="Inspector"
-      subtitle="Inspect the active backend or fallback dataset behind the current KurdLove session."
+      subtitle="Inspect the active backend or device dataset behind the current KurdLove session."
       right={
         <View style={styles.headerActions}>
           {!presenterMode ? (
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel="Open snapshot"
               onPress={openSnapshot}
               style={({ pressed }) => [
                 styles.refreshButton,
@@ -144,6 +148,7 @@ export default function DemoInspectorScreen() {
           ) : null}
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel="Refresh inspector"
             onPress={refreshInspector}
             style={({ pressed }) => [
               styles.refreshButton,
@@ -220,7 +225,8 @@ export default function DemoInspectorScreen() {
                     id: `local-comment-${item.id}`,
                     title: item.body,
                     body: "Local comment not yet reflected in the backend inspector snapshot.",
-                    meta: `comment | post ${item.postId}`
+                    meta: `comment | post ${item.postId}`,
+                    onPress: () => openStaticRoute("/post/[id]", item.postId)
                   })),
                   ...draftedQuestions.slice(0, 3).map((item) => ({
                     id: `local-question-${item.id}`,
@@ -330,7 +336,7 @@ export default function DemoInspectorScreen() {
             />
             <InspectorSection
               title="Saved items"
-              subtitle="Saved references currently available from the backend or fallback data."
+              subtitle="Saved references currently available from the backend or device data."
               items={data.savedItems.map((item) => ({
                 id: item.id,
                 title: item.entityTitle ?? `${item.entityType} | ${item.entityId}`,

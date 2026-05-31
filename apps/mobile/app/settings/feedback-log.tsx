@@ -98,10 +98,11 @@ export default function FeedbackLogScreen() {
   return (
     <Screen
       title="Feedback Log"
-      subtitle="Review what testers and teammates have captured during this KurdLove beta round."
+      subtitle="Review what testers and teammates have captured during this KurdLove review round."
       right={
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Share feedback log"
           onPress={() => {
             void handleShareFeedback();
           }}

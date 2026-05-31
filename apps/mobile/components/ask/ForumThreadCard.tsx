@@ -26,9 +26,15 @@ export function ForumThreadCard({
   onReply
 }: ForumThreadCardProps) {
   const { colors, palette, typography } = useThemeV2();
+  const hasInlineActions = Boolean(onPress || onSave || onReply);
 
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [pressed ? styles.pressed : null]}>
+    <Pressable
+      accessibilityRole={hasInlineActions ? undefined : "button"}
+      accessibilityLabel={hasInlineActions ? undefined : `Open thread ${thread.title}`}
+      onPress={hasInlineActions ? undefined : onPress}
+      style={({ pressed }) => [pressed && !hasInlineActions ? styles.pressed : null]}
+    >
       <GlassPanel glow="forum">
         <View style={styles.header}>
           <View style={styles.authorBlock}>
@@ -42,9 +48,9 @@ export function ForumThreadCard({
 
         <View style={styles.badgeRow}>
           <BadgeLabel label={thread.category.label} textColor={palette.white} backgroundColor="rgba(255,107,122,0.18)" borderColor="rgba(255,255,255,0.08)" />
-          {statusBadges.slice(0, 2).map((badge) => (
+          {statusBadges.slice(0, 2).map((badge, index) => (
             <BadgeLabel
-              key={`${thread.id}-${badge.label}`}
+              key={`${thread.id}-${badge.label}-${index}`}
               label={badge.label}
               textColor={palette.white}
               backgroundColor="rgba(255,255,255,0.06)"
@@ -59,8 +65,8 @@ export function ForumThreadCard({
         </Text>
 
         <View style={styles.hashtagRow}>
-          {hashtags.map((tag) => (
-            <Text key={`${thread.id}-${tag}`} style={[styles.hashtag, { color: palette.ice }]}>
+          {hashtags.map((tag, index) => (
+            <Text key={`${thread.id}-${tag}-${index}`} style={[styles.hashtag, { color: palette.ice }]}>
               #{tag}
             </Text>
           ))}
@@ -79,13 +85,43 @@ export function ForumThreadCard({
           </View>
 
           <View style={styles.actions}>
+            {onPress ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Open thread ${thread.title}`}
+                onPress={(event) => {
+                  event.stopPropagation();
+                  onPress();
+                }}
+                style={styles.actionButton}
+              >
+                <Text style={[styles.actionText, { color: colors.text }]}>Open</Text>
+              </Pressable>
+            ) : null}
             {onSave ? (
-              <Pressable onPress={onSave} style={styles.actionButton}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={isSaved ? `Unsave ${thread.title}` : `Save ${thread.title}`}
+                accessibilityState={{ selected: isSaved }}
+                onPress={(event) => {
+                  event.stopPropagation();
+                  onSave();
+                }}
+                style={styles.actionButton}
+              >
                 <Text style={[styles.actionText, { color: isSaved ? palette.mint : colors.text }]}>{isSaved ? "Saved" : "Save"}</Text>
               </Pressable>
             ) : null}
             {onReply ? (
-              <Pressable onPress={onReply} style={[styles.actionButton, styles.replyButton]}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Reply to ${thread.title}`}
+                onPress={(event) => {
+                  event.stopPropagation();
+                  onReply();
+                }}
+                style={[styles.actionButton, styles.replyButton]}
+              >
                 <Text style={[styles.actionText, { color: palette.white }]}>Reply</Text>
               </Pressable>
             ) : null}
@@ -162,6 +198,7 @@ const styles = StyleSheet.create({
   },
   actions: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 10
   },
   actionButton: {

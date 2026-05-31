@@ -34,7 +34,7 @@ export default function EventDetailScreen() {
             description="This event may no longer be available."
             actionLabel="Go to Events"
             onAction={() => {
-              router.replace("/(tabs)/events");
+              router.replace("/events");
             }}
           />
         </View>

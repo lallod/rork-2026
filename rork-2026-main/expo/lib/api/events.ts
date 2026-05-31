@@ -1,4 +1,4 @@
-import { apiClient } from "@/lib/api/client";
+import { apiClient, withApiQuery } from "@/lib/api/client";
 import { Event } from "@/mocks/events";
 
 interface LiveEventsResponse {
@@ -22,9 +22,19 @@ export interface CreateEventPayload {
   startsAt?: string;
 }
 
-export async function fetchLiveEvents(userId?: string): Promise<Event[]> {
-  const query = userId ? `?userId=${encodeURIComponent(userId)}` : "";
-  const payload = await apiClient.get<LiveEventsResponse>(`/api/events${query}`);
+export interface EventQueryParams {
+  userId?: string;
+  city?: string;
+  category?: string;
+  query?: string;
+  q?: string;
+  limit?: number;
+  includeHidden?: boolean;
+}
+
+export async function fetchLiveEvents(userIdOrParams?: string | EventQueryParams): Promise<Event[]> {
+  const params = typeof userIdOrParams === "string" ? { userId: userIdOrParams } : userIdOrParams ?? {};
+  const payload = await apiClient.get<LiveEventsResponse>(withApiQuery("/api/events", params));
   if (!Array.isArray(payload.events)) {
     throw new Error("Invalid live events payload");
   }
@@ -33,7 +43,7 @@ export async function fetchLiveEvents(userId?: string): Promise<Event[]> {
 }
 
 export async function fetchLiveAdminEvents(): Promise<Event[]> {
-  const payload = await apiClient.get<LiveEventsResponse>("/api/events?includeHidden=true");
+  const payload = await apiClient.get<LiveEventsResponse>(withApiQuery("/api/events", { includeHidden: true }));
   if (!Array.isArray(payload.events)) {
     throw new Error("Invalid live admin events payload");
   }
@@ -42,8 +52,7 @@ export async function fetchLiveAdminEvents(): Promise<Event[]> {
 }
 
 export async function fetchLiveEvent(eventId: string, userId?: string): Promise<Event> {
-  const query = userId ? `?userId=${encodeURIComponent(userId)}` : "";
-  const payload = await apiClient.get<LiveEventResponse>(`/api/events/${encodeURIComponent(eventId)}${query}`);
+  const payload = await apiClient.get<LiveEventResponse>(withApiQuery(`/api/events/${encodeURIComponent(eventId)}`, { userId }));
   const event = payload.event ?? payload.data;
   if (!event?.id) {
     throw new Error("Invalid live event payload");

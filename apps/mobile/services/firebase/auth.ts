@@ -1,10 +1,11 @@
 import type { AuthUser, ProfileGender } from "@/types";
 import { clearAuthToken, setAuthToken } from "@/services/auth-token";
 import { getApiBaseUrl } from "@/services/api";
+import { ALLOW_DEMO_TOOLS, DEMO_LOGIN_EMAIL } from "@/lib/demo-access";
 
 const demoUser: AuthUser = {
   uid: "demo-user",
-  email: "demo@kurdlove.app",
+  email: DEMO_LOGIN_EMAIL,
   displayName: "Roshna Amin",
   onboardingComplete: true
 };
@@ -65,6 +66,10 @@ export async function signInWithEmail(email: string, password: string) {
     return toAuthUser(response);
   }
 
+  if (!ALLOW_DEMO_TOOLS) {
+    throw new Error("Authentication service is not configured. Set EXPO_PUBLIC_API_URL before release.");
+  }
+
   await clearAuthToken();
   return {
     ...demoUser,
@@ -77,6 +82,10 @@ export async function signUpWithEmail(email: string, displayName: string, passwo
   if (response) {
     await setAuthToken(response.token);
     return toAuthUser(response);
+  }
+
+  if (!ALLOW_DEMO_TOOLS) {
+    throw new Error("Authentication service is not configured. Set EXPO_PUBLIC_API_URL before release.");
   }
 
   await clearAuthToken();

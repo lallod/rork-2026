@@ -1,5 +1,5 @@
-import { Redirect } from "expo-router";
+import { LegacyRedirect } from "@/lib/routing/legacyRedirect";
 
 export default function ServicesScreen() {
-  return <Redirect href="/discover" />;
+  return <LegacyRedirect pathname="/discover" />;
 }

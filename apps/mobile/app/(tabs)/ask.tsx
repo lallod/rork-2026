@@ -122,7 +122,7 @@ export default function ForumScreen() {
         </RevealBlock>
 
         <RevealBlock delay={80}>
-          <Pressable onPress={() => router.push("/create/question")}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Start a thread" onPress={() => router.push("/create/question")}>
             <GlassPanel glow="forum">
               <Text style={[styles.composerTitle, { color: v2Colors.text }]}>Start a thread</Text>
               <Text style={[styles.composerBody, { color: v2Colors.muted }]}>

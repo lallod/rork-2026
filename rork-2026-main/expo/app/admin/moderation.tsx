@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform } from "react-native";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/lib/ui/haptics";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ShieldAlert, ShieldCheck, X, Clock, Filter, User, FileText, Calendar, MessageCircle, HelpCircle } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -11,7 +11,7 @@ import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveModerationItems, updateLiveModerationItem } from "@/lib/api/admin";
 import { queryKeys } from "@/lib/api/queryKeys";
-import { fetchLocalModerationItems, saveLocalModerationItems } from "@/lib/moderation/localModeration";
+import { fetchLocalModerationItems, fetchLocalModerationItemsForWrite, saveLocalModerationItems } from "@/lib/moderation/localModeration";
 
 type StatusFilter = ModerationStatus | "all";
 
@@ -65,7 +65,12 @@ export default function AdminModerationScreen() {
     if (!isLiveMode) {
       queryClient.setQueryData(queryKeys.admin.moderationLocal, nextLocalItems);
       try {
-        await saveLocalModerationItems(nextLocalItems);
+        const persistedItems = await fetchLocalModerationItemsForWrite().catch(() => previousItems);
+        const hasPersistedItem = persistedItems.some((m) => m.id === id);
+        const nextPersistedItems = hasPersistedItem
+          ? persistedItems.map((m) => m.id === id ? { ...m, status: action === "resolve" ? "resolved" as const : "dismissed" as const } : m)
+          : nextLocalItems;
+        await saveLocalModerationItems(nextPersistedItems);
       } catch {
         queryClient.setQueryData(queryKeys.admin.moderationLocal, previousItems);
         setActionNotice(`Could not save moderation update for ${id}`);
@@ -79,7 +84,7 @@ export default function AdminModerationScreen() {
         void queryClient.invalidateQueries({ queryKey: queryKeys.admin.moderation });
       }).catch(() => {
         queryClient.setQueryData(queryKeys.admin.moderation, previousItems);
-        setActionNotice(`Live moderation update failed for ${id}`);
+        setActionNotice(`Moderation update failed for ${id}`);
       });
     }
   };
@@ -123,6 +128,10 @@ export default function AdminModerationScreen() {
             <TouchableOpacity
               key={f.id}
               testID={`admin-mod-filter-${f.id}`}
+              accessibilityRole="radio"
+              accessibilityLabel={`Filter moderation reports by ${f.label}`}
+              accessibilityState={{ checked: active }}
+              aria-checked={active}
               onPress={() => { triggerHaptic(); setFilter(f.id); }}
               style={[styles.filterChip, { backgroundColor: active ? colors.primary : colors.card, borderColor: active ? colors.primary : colors.cardBorder }]}
               activeOpacity={0.7}
@@ -141,7 +150,7 @@ export default function AdminModerationScreen() {
 
       {isLiveMode && liveModerationQuery.isLoading && (
         <View style={[styles.noticeCard, { backgroundColor: colors.info + "12", borderColor: colors.info + "33" }]}>
-          <Text style={[styles.noticeText, { color: colors.info }]}>Loading live reports...</Text>
+          <Text style={[styles.noticeText, { color: colors.info }]}>Loading reports...</Text>
         </View>
       )}
 
@@ -185,11 +194,11 @@ export default function AdminModerationScreen() {
 
               {item.status !== "resolved" && item.status !== "dismissed" && (
                 <View style={styles.actionRow}>
-                  <TouchableOpacity testID={`admin-mod-resolve-${item.id}`} style={[styles.actionBtn, { backgroundColor: colors.success }]} activeOpacity={0.7} onPress={() => { void handleResolve(item.id, "resolve"); }}>
+                  <TouchableOpacity testID={`admin-mod-resolve-${item.id}`} accessibilityRole="button" accessibilityLabel={`Resolve report ${item.title}`} style={[styles.actionBtn, { backgroundColor: colors.success }]} activeOpacity={0.7} onPress={() => { void handleResolve(item.id, "resolve"); }}>
                     <ShieldCheck size={13} color={colors.primaryButtonText} />
                     <Text style={[styles.actionText, { color: colors.primaryButtonText }]}>Resolve</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity testID={`admin-mod-dismiss-${item.id}`} style={[styles.actionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => { void handleResolve(item.id, "dismiss"); }}>
+                  <TouchableOpacity testID={`admin-mod-dismiss-${item.id}`} accessibilityRole="button" accessibilityLabel={`Dismiss report ${item.title}`} style={[styles.actionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => { void handleResolve(item.id, "dismiss"); }}>
                     <X size={13} color={colors.foreground} />
                     <Text style={[styles.actionText, { color: colors.foreground }]}>Dismiss</Text>
                   </TouchableOpacity>
@@ -203,7 +212,7 @@ export default function AdminModerationScreen() {
           <View style={[styles.empty, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <ShieldCheck size={28} color={colors.success} />
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{liveModerationQuery.isLoading ? "Loading reports..." : liveModerationQuery.isError ? "Could not load reports" : "Inbox is clear"}</Text>
-            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{liveModerationQuery.isError ? "Check that the API is running, then try again." : "No items in this state."}</Text>
+            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{liveModerationQuery.isError ? "Connection unavailable. Try again in a moment." : "No items in this state."}</Text>
           </View>
         )}
       </View>
@@ -221,7 +230,7 @@ const styles = StyleSheet.create({
   statValue: { fontSize: 20, fontWeight: "800" as const, marginBottom: 4 },
   statLabel: { fontSize: 11, fontWeight: "700" as const },
   filterRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
-  filterChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1 },
+  filterChip: { minHeight: 36, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, justifyContent: "center" },
   filterChipText: { fontSize: 12, fontWeight: "700" as const },
   noticeCard: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10 },
   noticeText: { fontSize: 12, fontWeight: "800" as const },
@@ -240,7 +249,7 @@ const styles = StyleSheet.create({
   metaItem: { flexDirection: "row", alignItems: "center", gap: 4 },
   metaText: { fontSize: 11, fontWeight: "600" as const },
   actionRow: { flexDirection: "row", gap: 8 },
-  actionBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, paddingVertical: 9, borderRadius: 12 },
+  actionBtn: { flex: 1, minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, paddingVertical: 9, borderRadius: 12 },
   actionText: { fontSize: 12, fontWeight: "700" as const },
   empty: { borderRadius: 18, borderWidth: 1, padding: 24, alignItems: "center", gap: 8 },
   emptyTitle: { fontSize: 15, fontWeight: "800" as const },

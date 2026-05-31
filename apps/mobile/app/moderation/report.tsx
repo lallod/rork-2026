@@ -10,7 +10,7 @@ import { useTheme } from "@/hooks/use-theme";
 
 export default function ReportScreen() {
   const { colors } = useTheme();
-  const { didSucceed, isSubmitting, moderationTarget, reason, setReason, submitReport } = useReportFlow();
+  const { didSucceed, isSubmitting, moderationTarget, reason, setReason, submitError, submitReport } = useReportFlow();
 
   return (
     <Screen title="Report" subtitle="Help keep KurdLove safe and respectful.">
@@ -45,6 +45,7 @@ export default function ReportScreen() {
             description="Thanks for helping keep KurdLove safe. Your report has been logged for follow-up."
           />
         ) : null}
+        {submitError ? <Text style={[styles.errorText, { color: "#A84A4A" }]}>{submitError}</Text> : null}
 
         <CreateSubmitBar
           label={isSubmitting ? "Submitting..." : "Submit Report"}
@@ -84,5 +85,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 10
+  },
+  errorText: {
+    fontSize: 13,
+    fontWeight: "700",
+    lineHeight: 18
   }
 });

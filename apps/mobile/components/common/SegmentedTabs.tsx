@@ -25,6 +25,9 @@ export function SegmentedTabs({
         return (
           <Pressable
             key={item.id}
+            accessibilityRole="tab"
+            accessibilityLabel={item.label}
+            accessibilityState={{ selected }}
             style={[
               styles.tab,
               {

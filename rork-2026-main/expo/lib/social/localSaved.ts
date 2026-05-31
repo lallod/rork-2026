@@ -1,9 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { LiveSavedItem } from "@/lib/api/social";
+import { isLocalQaArtifactText } from "@/lib/dev/localQaArtifacts";
 
 const LOCAL_SAVED_ITEMS_STORAGE_KEY = "kurdlove_local_saved_items";
 
-type SavedEntityType = "post" | "question" | "service" | "event";
+type SavedEntityType = "post" | "question" | "service" | "event" | "profile" | "person";
 
 interface ToggleLocalSavedItemPayload {
   entityType: SavedEntityType;
@@ -54,7 +55,13 @@ async function saveStoredSavedItems(items: Array<LiveSavedItem & { userId?: stri
 
 export async function fetchLocalSavedItems(userId: string): Promise<LiveSavedItem[]> {
   const items = await readStoredSavedItems();
-  return items.filter((item) => item.userId === userId);
+  return items.filter((item) => item.userId === userId && !isLocalQaArtifactText(
+    item.id,
+    item.entityId,
+    item.entityTitle,
+    item.entityMeta,
+    item.route,
+  ));
 }
 
 export async function toggleLocalSavedItem(payload: ToggleLocalSavedItemPayload): Promise<{ saved: boolean; items: LiveSavedItem[] }> {

@@ -25,6 +25,10 @@ export async function withDatabase<T>(operation: (client: PrismaClient) => Promi
   try {
     return await operation(client);
   } catch (error) {
+    if (process.env.NODE_ENV === "production") {
+      throw error;
+    }
+
     console.warn("[database] Falling back to demo store", error instanceof Error ? error.message : error);
     return null;
   }

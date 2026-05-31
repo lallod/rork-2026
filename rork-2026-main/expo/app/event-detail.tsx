@@ -8,8 +8,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockEvents, type Event } from "@/mocks/events";
 import AppBottomNav from "@/components/AppBottomNav";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { fetchLiveEvent, rsvpLiveEvent } from "@/lib/api/events";
+import { getApiBaseUrl } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
@@ -18,9 +20,11 @@ import { fetchLiveSavedItems, toggleLiveSavedItem } from "@/lib/api/social";
 import { openChat } from "@/lib/routing/chat";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
-import { fetchLocalEvents } from "@/lib/events/localEvents";
+import { fetchLocalEvent, fetchLocalEvents } from "@/lib/events/localEvents";
 import { fetchLocalSavedItems, toggleLocalSavedItem } from "@/lib/social/localSaved";
 import { fetchLocalEventRsvp, saveLocalEventRsvp } from "@/lib/events/localRsvps";
+import { fetchLocalEventAdminState } from "@/lib/events/localEventAdminState";
+import { applyLocalEventAdminState, isPublicEventStatus } from "@/lib/events/publicEventVisibility";
 
 function formatSpotCount(count: number) {
   return `${count} ${count === 1 ? "spot" : "spots"} left`;
@@ -30,30 +34,42 @@ function isNotFoundError(error: unknown) {
   return error instanceof Error && /not found|removed/i.test(error.message);
 }
 
+function isLocalEventId(value?: string) {
+  return Boolean(value?.startsWith("local-event-"));
+}
+
 export default function EventDetailScreen() {
-  const params = useLocalSearchParams<{ eventId?: string | string[] }>();
-  const eventId = firstParam(params.eventId);
+  const params = useLocalSearchParams<{ eventId?: string | string[]; id?: string | string[] }>();
+  const eventId = firstParam(params.eventId) ?? firstParam(params.id);
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser, profiles } = useAppData();
+  const { currentUser, profiles, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const queryClient = useQueryClient();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const usingLiveEvents = dataSourceMode === "live";
+  const liveCurrentUserId = usingLiveEvents && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
+  const hasApiBaseUrl = Boolean(getApiBaseUrl());
   const shareTarget = useMemo(
     () => getFirstShareTarget(currentUser, profiles),
     [currentUser, profiles]
   );
-  const usingLiveEvents = dataSourceMode === "live";
-  const liveEventQuery = useQuery({
-    queryKey: queryKeys.events.detail(eventId ?? "unknown"),
-    queryFn: () => fetchLiveEvent(eventId ?? "", liveCurrentUserId),
-    enabled: usingLiveEvents && Boolean(eventId),
-    staleTime: 30_000,
-    retry: false,
-  });
   const localDraftEventsQuery = useQuery<Event[]>({
     queryKey: queryKeys.events.localDrafts,
     queryFn: fetchLocalEvents,
     initialData: [],
+    refetchOnMount: "always",
+    staleTime: Infinity,
+  });
+  const localEventAdminStateQuery = useQuery({
+    queryKey: queryKeys.events.localAdminState,
+    queryFn: fetchLocalEventAdminState,
+    enabled: Boolean(eventId),
+    refetchOnMount: "always",
+    staleTime: 0,
+  });
+  const localEventDetailQuery = useQuery<Event | null>({
+    queryKey: queryKeys.events.localDetail(eventId ?? "unknown"),
+    queryFn: async () => (await fetchLocalEvent(eventId ?? "")) ?? null,
+    enabled: Boolean(eventId),
     refetchOnMount: "always",
     staleTime: Infinity,
   });
@@ -62,17 +78,34 @@ export default function EventDetailScreen() {
     return (localDraftEventsQuery.data ?? []).find((item) => item.id === eventId)
       ?? mockEvents.find((item) => item.id === eventId);
   }, [eventId, localDraftEventsQuery.data]);
-  const liveEvent = usingLiveEvents ? liveEventQuery.data : undefined;
-  const event = liveEvent ?? (usingLiveEvents && liveEventQuery.isLoading ? undefined : fallbackEvent);
+  const localEvent = useMemo(() => {
+    const eventWithFallback = localEventDetailQuery.data ?? fallbackEvent;
+    if (!eventWithFallback) return undefined;
+    return applyLocalEventAdminState([eventWithFallback], localEventAdminStateQuery.data)[0];
+  }, [fallbackEvent, localEventAdminStateQuery.data, localEventDetailQuery.data]);
+  const publicLocalEvent = localEvent && isPublicEventStatus(localEvent.status) ? localEvent : undefined;
+  const shouldFetchLiveEventDetail = Boolean(eventId && hasApiBaseUrl && !isLocalEventId(eventId) && !localEvent);
+  const liveEventQuery = useQuery({
+    queryKey: queryKeys.events.detail(eventId ?? "unknown"),
+    queryFn: () => fetchLiveEvent(eventId ?? "", liveCurrentUserId),
+    enabled: (usingLiveEvents || shouldFetchLiveEventDetail) && !isCurrentUserLoading && Boolean(eventId),
+    staleTime: 30_000,
+    retry: false,
+  });
+  const liveEvent = liveEventQuery.data;
+  const event = liveEvent ?? publicLocalEvent;
   const eventUsesLiveApi = Boolean(liveEvent?.id === event?.id);
+  const shouldUseLiveSavedItems = usingLiveEvents && eventUsesLiveApi;
   const [localRsvp, setLocalRsvp] = useState<boolean | null>(null);
   const [rsvpNotice, setRsvpNotice] = useState<string | null>(null);
   const [localSaved, setLocalSaved] = useState<boolean | null>(null);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const activeEventId = event?.id ?? eventId ?? "";
   useEffect(() => {
     setLocalRsvp(null);
     setRsvpNotice(null);
     setLocalSaved(null);
+    setSavedNotice(null);
   }, [activeEventId]);
   const localRsvpQuery = useQuery({
     queryKey: queryKeys.events.localRsvp(liveCurrentUserId, event?.id ?? "unknown"),
@@ -83,9 +116,9 @@ export default function EventDetailScreen() {
   const isGoing = localRsvp ?? localRsvpQuery.data ?? event?.isRsvp ?? false;
   const attendeeCount = event ? Math.max(0, event.attendees + (isGoing && !event.isRsvp ? 1 : 0) - (!isGoing && event.isRsvp ? 1 : 0)) : 0;
   const savedItemsQuery = useQuery({
-    queryKey: eventUsesLiveApi ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId),
-    queryFn: () => eventUsesLiveApi ? fetchLiveSavedItems(liveCurrentUserId) : fetchLocalSavedItems(liveCurrentUserId),
-    enabled: Boolean(event?.id),
+    queryKey: shouldUseLiveSavedItems ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId),
+    queryFn: () => shouldUseLiveSavedItems ? fetchLiveSavedItems(liveCurrentUserId) : fetchLocalSavedItems(liveCurrentUserId),
+    enabled: eventUsesLiveApi ? !isCurrentUserLoading && Boolean(event?.id) : Boolean(event?.id),
     staleTime: 10_000,
     refetchOnMount: "always",
     retry: 1,
@@ -94,15 +127,18 @@ export default function EventDetailScreen() {
   const organizerUserId = event?.organizerId ?? "";
   const isOwnOrganizer = Boolean(event?.organizerId && isSameLiveUserId(event.organizerId, liveCurrentUserId));
   const canMessageOrganizer = Boolean(organizerUserId) && !isOwnOrganizer;
+  const canRsvp = !isOwnOrganizer;
   const eventNotFound = isNotFoundError(liveEventQuery.error);
+  const isLocalEventVisibilityLoading = !usingLiveEvents && Boolean(eventId) && localEventAdminStateQuery.isLoading;
 
   const handleRsvp = async () => {
-    if (!event) return;
+    if (!event || !canRsvp) return;
     const nextIsGoing = !isGoing;
     setLocalRsvp(nextIsGoing);
     setRsvpNotice(nextIsGoing ? "RSVP saved" : "RSVP removed");
+    setSavedNotice(null);
 
-    if (eventUsesLiveApi) {
+    if (shouldUseLiveSavedItems) {
       try {
         const syncedEvent = await rsvpLiveEvent(event.id, nextIsGoing, liveCurrentUserId);
         setLocalRsvp(syncedEvent.isRsvp);
@@ -110,7 +146,7 @@ export default function EventDetailScreen() {
         void queryClient.invalidateQueries({ queryKey: queryKeys.events.live });
       } catch {
         setLocalRsvp(isGoing);
-        setRsvpNotice("Could not sync RSVP to live backend");
+        setRsvpNotice("Could not save RSVP. Try again.");
       }
       return;
     }
@@ -121,21 +157,26 @@ export default function EventDetailScreen() {
       queryClient.setQueryData(queryKeys.events.localRsvp(liveCurrentUserId, event.id), syncedGoing);
     } catch {
       setLocalRsvp(isGoing);
-      setRsvpNotice("Could not save RSVP locally");
+      setRsvpNotice("Could not save RSVP. Try again.");
     }
   };
 
   const toggleSaved = async () => {
     if (!event) return;
     const previousSaved = isSaved;
-    setLocalSaved(!previousSaved);
+    const nextSaved = !previousSaved;
+    setLocalSaved(nextSaved);
+    setSavedNotice(nextSaved ? "Event saved" : "Event removed from saved");
+    setRsvpNotice(null);
     if (eventUsesLiveApi) {
       try {
         const syncedSaved = await toggleLiveSavedItem("event", event.id, liveCurrentUserId);
         setLocalSaved(syncedSaved);
+        setSavedNotice(syncedSaved ? "Event saved" : "Event removed from saved");
         void queryClient.invalidateQueries({ queryKey: queryKeys.saved.live(liveCurrentUserId) });
       } catch {
         setLocalSaved(previousSaved);
+        setSavedNotice("Could not update saved event");
       }
       return;
     }
@@ -150,11 +191,17 @@ export default function EventDetailScreen() {
         route: "/event-detail",
       });
       setLocalSaved(result.saved);
+      setSavedNotice(result.saved ? "Event saved" : "Event removed from saved");
       queryClient.setQueryData(queryKeys.saved.local(liveCurrentUserId), result.items);
     } catch {
       setLocalSaved(previousSaved);
+      setSavedNotice("Could not update saved event");
     }
   };
+
+  if (usingLiveEvents && (isCurrentUserLoading || isCurrentUserError)) {
+    return <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
 
   if (!event) {
     return (
@@ -163,12 +210,12 @@ export default function EventDetailScreen() {
         <View style={styles.missingState}>
           <Calendar size={38} color={colors.mutedForeground} />
           <Text style={[styles.missingTitle, { color: colors.foreground }]}>
-            {liveEventQuery.isLoading ? "Loading event..." : eventNotFound ? "Event not found" : "Could not load event"}
+            {liveEventQuery.isLoading || isLocalEventVisibilityLoading ? "Loading event..." : eventNotFound ? "Event not found" : "Could not load event"}
           </Text>
           <Text style={[styles.missingText, { color: colors.mutedForeground }]}>
-            {eventNotFound ? "This event may have been removed or is not available in live mode." : liveEventQuery.isError ? "Check that the API is running, then go back and try again." : "This event may have been removed or is not available in live mode."}
+            {eventNotFound ? "This event may have been removed or is not available." : liveEventQuery.isError ? "Connection unavailable. Go back and try again." : "This event may have been removed or is not available."}
           </Text>
-          <TouchableOpacity accessibilityLabel="Back to events" style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/events")}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to events" style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/events")}>
             <Text style={[styles.missingButtonText, { color: colors.primaryButtonText }]}>Go Back</Text>
           </TouchableOpacity>
         </View>
@@ -184,7 +231,7 @@ export default function EventDetailScreen() {
         <View style={styles.hero}>
           <Image source={{ uri: event.cover }} style={[styles.cover, { backgroundColor: colors.secondary }]} contentFit="cover" />
           <LinearGradient colors={["rgba(0,0,0,0.08)", "rgba(0,0,0,0.72)"]} style={styles.heroOverlay} />
-          <TouchableOpacity accessibilityLabel="Back to events" style={styles.backButton} activeOpacity={0.75} onPress={() => goBackOrReplace("/events")}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to events" style={styles.backButton} activeOpacity={0.75} onPress={() => goBackOrReplace("/events")}>
             <ArrowLeft size={21} color="#FFFFFF" />
           </TouchableOpacity>
           <View style={styles.heroContent}>
@@ -230,27 +277,23 @@ export default function EventDetailScreen() {
               </View>
               <Text style={[styles.organizerRole, { color: colors.mutedForeground }]}>Organizer</Text>
             </View>
-            <TouchableOpacity testID="event-message-organizer" accessibilityLabel={isOwnOrganizer ? "This is your event listing" : "Message event organizer"} style={[styles.messageButton, { backgroundColor: colors.secondary }, !canMessageOrganizer && styles.disabledAction]} activeOpacity={0.75} disabled={!canMessageOrganizer} onPress={() => {
+            <TouchableOpacity testID="event-message-organizer" accessibilityRole="button" accessibilityLabel={isOwnOrganizer ? "This is your event listing" : "Message event organizer"} accessibilityState={{ disabled: !canMessageOrganizer }} aria-disabled={!canMessageOrganizer} style={[styles.messageButton, { backgroundColor: colors.secondary }, !canMessageOrganizer && styles.disabledAction]} activeOpacity={0.75} disabled={!canMessageOrganizer} onPress={() => {
               if (!canMessageOrganizer) return;
-              openChat({ userId: organizerUserId, userName: event.organizer });
+              openChat({
+                userId: organizerUserId,
+                userName: event.organizer,
+                sharedEventId: event.id,
+                sharedEventName: event.title,
+                sharedEventImage: event.cover,
+                draftMessage: `Hi ${event.organizer}, I want to ask about ${event.title}.`,
+              });
             }}>
               <MessageCircle size={17} color={colors.primary} />
             </TouchableOpacity>
           </View>
 
-          <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>About this event</Text>
-            <Text style={[styles.description, { color: colors.textSecondary }]}>{event.description}</Text>
-          </View>
-
-          {rsvpNotice ? (
-            <View style={[styles.noticeCard, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }]}>
-              <Text style={[styles.noticeText, { color: colors.textSecondary }]}>{rsvpNotice}</Text>
-            </View>
-          ) : null}
-
           <View style={styles.actionRow}>
-            <TouchableOpacity testID="event-share" accessibilityLabel="Share event with match" style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }, !shareTarget && styles.disabledAction]} activeOpacity={0.75} disabled={!shareTarget} onPress={() => {
+            <TouchableOpacity testID="event-share" accessibilityRole="button" accessibilityLabel="Share event with match" accessibilityState={{ disabled: !shareTarget }} aria-disabled={!shareTarget} style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }, !shareTarget && styles.disabledAction]} activeOpacity={0.75} disabled={!shareTarget} onPress={() => {
               if (!shareTarget) return;
               openChat({
                 userId: shareTarget.id,
@@ -264,16 +307,31 @@ export default function EventDetailScreen() {
               <Share2 size={17} color={colors.primary} />
               <Text style={[styles.secondaryActionText, { color: colors.primary }]}>Share</Text>
             </TouchableOpacity>
-            <TouchableOpacity testID="event-save" accessibilityLabel={isSaved ? "Remove saved event" : "Save event"} style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={toggleSaved}>
-              <Bookmark size={18} color={isSaved ? colors.gold : colors.primary} fill={isSaved ? colors.gold : "transparent"} />
+            {!isOwnOrganizer ? (
+              <>
+                <TouchableOpacity testID="event-save" accessibilityRole="button" accessibilityLabel={isSaved ? "Remove saved event" : "Save event"} style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={toggleSaved}>
+                  <Bookmark size={18} color={isSaved ? colors.gold : colors.primary} fill={isSaved ? colors.gold : "transparent"} />
+                </TouchableOpacity>
+                <TouchableOpacity testID="event-report" accessibilityRole="button" accessibilityLabel="Report event" style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/report", params: { targetType: "event", targetId: event.id } })}>
+                  <Flag size={18} color={colors.destructive} />
+                </TouchableOpacity>
+              </>
+            ) : null}
+            <TouchableOpacity testID="event-rsvp" accessibilityRole="button" accessibilityLabel={canRsvp ? (isGoing ? "Remove event RSVP" : "RSVP to event") : "You are the event organizer"} accessibilityState={{ disabled: !canRsvp }} aria-disabled={!canRsvp} style={[styles.primaryAction, { backgroundColor: canRsvp ? (isGoing ? colors.success : colors.primary) : colors.border }, !canRsvp && styles.disabledAction]} activeOpacity={0.78} disabled={!canRsvp} onPress={handleRsvp}>
+              {isGoing && canRsvp ? <Check size={17} color="#FFFFFF" /> : null}
+              <Text style={styles.primaryActionText}>{canRsvp ? (isGoing ? "Going" : "RSVP") : "Organizer"}</Text>
             </TouchableOpacity>
-            <TouchableOpacity testID="event-report" accessibilityLabel="Report event" style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/report", params: { targetType: "event", targetId: event.id } })}>
-              <Flag size={18} color={colors.destructive} />
-            </TouchableOpacity>
-            <TouchableOpacity testID="event-rsvp" accessibilityLabel={isGoing ? "Remove event RSVP" : "RSVP to event"} style={[styles.primaryAction, { backgroundColor: isGoing ? colors.success : colors.primary }]} activeOpacity={0.78} onPress={handleRsvp}>
-              {isGoing && <Check size={17} color="#FFFFFF" />}
-              <Text style={styles.primaryActionText}>{isGoing ? "Going" : "RSVP"}</Text>
-            </TouchableOpacity>
+          </View>
+
+          {rsvpNotice || savedNotice ? (
+            <View style={[styles.noticeCard, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }]}>
+              <Text style={[styles.noticeText, { color: colors.textSecondary }]}>{rsvpNotice ?? savedNotice}</Text>
+            </View>
+          ) : null}
+
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>About this event</Text>
+            <Text style={[styles.description, { color: colors.textSecondary }]}>{event.description}</Text>
           </View>
         </View>
       </ScrollView>
@@ -284,7 +342,7 @@ export default function EventDetailScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { paddingBottom: 96 },
+  content: { paddingBottom: 132 },
   missingState: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32, gap: 12 },
   missingTitle: { fontSize: 20, fontWeight: "900" as const, textAlign: "center" as const },
   missingText: { fontSize: 14, lineHeight: 20, textAlign: "center" as const },
@@ -301,7 +359,7 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   metaText: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" as const },
   metaDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.75)" },
-  body: { padding: 16, gap: 16 },
+  body: { padding: 16, paddingBottom: 92, gap: 16 },
   infoCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 14, gap: 13 },
   infoRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   infoTextWrap: { flex: 1 },
@@ -319,7 +377,7 @@ const styles = StyleSheet.create({
   description: { fontSize: 14, lineHeight: 22 },
   noticeCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10 },
   noticeText: { fontSize: 12, fontWeight: "800" as const },
-  actionRow: { flexDirection: "row", gap: 10 },
+  actionRow: { flexDirection: "row", gap: 10, marginBottom: 8 },
   secondaryAction: { flex: 1, borderWidth: StyleSheet.hairlineWidth, borderRadius: 19, paddingVertical: 13, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 7 },
   disabledAction: { opacity: 0.5 },
   secondaryActionText: { fontSize: 14, fontWeight: "900" as const },

@@ -16,6 +16,7 @@ import { useLauncherPreview } from "@/components/auth/useLauncherPreview";
 import { RevealBlock } from "@/components/common/RevealBlock";
 import { APP_NAME } from "@/constants/mock-data";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
+import { ALLOW_DEMO_TOOLS, DEMO_LOGIN_EMAIL } from "@/lib/demo-access";
 import { useAppStore } from "@/store/app-store";
 import { useAuthStore } from "@/store/auth-store";
 import type { ProfileGender } from "@/types";
@@ -24,10 +25,10 @@ export default function AuthScreen() {
   const router = useRouter();
   const { colors, palette, typography } = useThemeV2();
   const [mode, setMode] = useState<"login" | "signup">("login");
-  const [displayName, setDisplayName] = useState("Roshna Amin");
+  const [displayName, setDisplayName] = useState("");
   const [gender, setGender] = useState<ProfileGender>("female");
-  const [email, setEmail] = useState("demo@kurdlove.app");
-  const [password, setPassword] = useState("password123");
+  const [email, setEmail] = useState(ALLOW_DEMO_TOOLS ? DEMO_LOGIN_EMAIL : "");
+  const [password, setPassword] = useState("");
   const { apiStatus, dataModeLabel, lastUpdatedLabel, refreshLauncherApiStatus } = useLauncherPreview();
   const { applyQuickPreset, handleResetTools, launchDemoMode, openLastDemoDestination, openPresetDestination, restartLastDemo } =
     useDemoLauncherControls(refreshLauncherApiStatus);
@@ -92,7 +93,7 @@ export default function AuthScreen() {
           };
 
   const presentationChecklist = [
-    { id: "api", label: "API preview ready", complete: Boolean(apiStatus?.reachable) },
+    { id: "api", label: "API connected", complete: Boolean(apiStatus?.reachable) },
     { id: "scenario", label: "Scenario selected", complete: Boolean(activeDemoScenario) },
     { id: "presenter", label: "Presenter mode available", complete: true },
     { id: "qa", label: `QA signoff ${qaReadyCount}/${qaTotalCount}`, complete: qaReady },
@@ -190,13 +191,13 @@ export default function AuthScreen() {
       "KurdLove Launcher Status",
       `Status: ${qaReady && openFeedbackCount === 0 ? "Ready to share" : "Needs review"}`,
       `Scenario selected: ${activeDemoScenario ? "Yes" : "No"}`,
-      `API preview ready: ${apiStatus?.reachable ? "Yes" : "No"}`,
+      `API connected: ${apiStatus?.reachable ? "Yes" : "No"}`,
       `QA signoff: ${qaReadyCount}/${qaTotalCount}`,
       `Open feedback: ${openFeedbackCount}`,
       "",
       qaReady && openFeedbackCount === 0
-        ? "The launcher looks ready for a beta presentation."
-        : "Use QA Signoff, Support, or Feedback before sharing the beta."
+        ? "The launcher looks ready for a product walkthrough."
+        : "Use QA Signoff, Support, or Feedback before sharing the build."
     ].join("\n");
 
     await Share.share({
@@ -205,20 +206,40 @@ export default function AuthScreen() {
     });
   }
 
+  function handleModeChange(nextMode: "login" | "signup") {
+    clearAuthError();
+    setMode(nextMode);
+
+    if (nextMode === "signup") {
+      setDisplayName("");
+      if (email === DEMO_LOGIN_EMAIL) {
+        setEmail("");
+      }
+      setPassword("");
+      return;
+    }
+
+    if (ALLOW_DEMO_TOOLS) {
+      if (!email.trim()) {
+        setEmail(DEMO_LOGIN_EMAIL);
+      }
+    }
+  }
+
   return (
     <LinearGradient colors={["#08080E", "#12131D", "#1A1730"]} style={styles.gradient}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.container}>
         <RevealBlock delay={20}>
           <View style={styles.hero}>
             <Text style={[styles.eyebrow, { color: palette.ice }]}>{APP_NAME}</Text>
-            <Text style={[styles.title, { color: colors.text, fontSize: typography.display.xl }]}>A softer AI-social home for Kurdish life.</Text>
-            <Text style={[styles.subtitle, { color: colors.muted }]}>
+            <Text style={[styles.title, { color: palette.white, fontSize: typography.display.xl }]}>A softer personalized social home for Kurdish life.</Text>
+            <Text style={[styles.subtitle, { color: palette.mist }]}>
               Match with people, join threads, discover events, and move through your city with a premium social feel.
             </Text>
           </View>
         </RevealBlock>
         <RevealBlock delay={90} style={{ ...styles.card, backgroundColor: colors.panelStrong, borderColor: colors.border }}>
-          {lastDemoSummary ? (
+          {ALLOW_DEMO_TOOLS && lastDemoSummary ? (
             <RevealBlock delay={130}>
               <LastDemoSummaryCard
                 summary={lastDemoSummary}
@@ -236,27 +257,29 @@ export default function AuthScreen() {
               />
             </RevealBlock>
           ) : null}
-          <RevealBlock delay={170}>
-            <FeaturedScenarioCard
-              eyebrow={featuredScenarioEyebrow}
-              title={featuredScenario.title}
-              body={featuredScenarioCopy}
-              accentTitle={featuredScenario.accentTitle}
-              badgeColor={featuredScenario.badge}
-              backgroundColor={featuredScenario.background}
-              borderColor={featuredScenario.border}
-              previewCity={featuredScenario.previewCity}
-              previewMeta={featuredScenario.previewMeta}
-              previewStats={getLivePreviewStats(featuredScenario.key, featuredScenario.previewStats)}
-              footnote={lastUpdatedLabel ? `Last updated ${lastUpdatedLabel}` : "Using local preview signals"}
-              buttonLabel={featuredScenarioButtonLabel}
-              presenter={featuredStartsInPresenterMode}
-              onPress={() => {
-                void launchDemoMode(featuredScenario.key, featuredStartsInPresenterMode);
-              }}
-            />
-          </RevealBlock>
-          {activePreset ? (
+          {ALLOW_DEMO_TOOLS ? (
+            <RevealBlock delay={170}>
+              <FeaturedScenarioCard
+                eyebrow={featuredScenarioEyebrow}
+                title={featuredScenario.title}
+                body={featuredScenarioCopy}
+                accentTitle={featuredScenario.accentTitle}
+                badgeColor={featuredScenario.badge}
+                backgroundColor={featuredScenario.background}
+                borderColor={featuredScenario.border}
+                previewCity={featuredScenario.previewCity}
+                previewMeta={featuredScenario.previewMeta}
+                previewStats={getLivePreviewStats(featuredScenario.key, featuredScenario.previewStats)}
+                footnote={lastUpdatedLabel ? `Last updated ${lastUpdatedLabel}` : "Using device status signals"}
+                buttonLabel={featuredScenarioButtonLabel}
+                presenter={featuredStartsInPresenterMode}
+                onPress={() => {
+                  void launchDemoMode(featuredScenario.key, featuredStartsInPresenterMode);
+                }}
+              />
+            </RevealBlock>
+          ) : null}
+          {ALLOW_DEMO_TOOLS && activePreset ? (
             <RevealBlock delay={210}>
               <ActiveSessionStrip
                 title={activePreset.label}
@@ -268,40 +291,42 @@ export default function AuthScreen() {
               />
             </RevealBlock>
           ) : null}
-          <RevealBlock delay={250}>
-            <PresentationChecklist
-              items={presentationChecklist}
-              onOpenQa={() => {
-                router.push("/settings/qa");
-              }}
-              onOpenSupport={() => {
-                router.push("/settings/support");
-              }}
-              onOpenFeedback={
-                openFeedbackCount > 0
-                  ? () => {
-                      router.push("/settings/feedback-log");
-                    }
-                  : undefined
-              }
-              onShareStatus={() => {
-                void handleShareLauncherStatus();
-              }}
-              footnote={
-                qaReady
-                  ? openFeedbackCount === 0
-                    ? "QA signoff is complete and the launcher is ready for presentation."
-                    : `${openFeedbackCount} open feedback note${openFeedbackCount === 1 ? "" : "s"} still need review in Support.`
-                  : apiStatus?.reachable
-                    ? openFeedbackCount > 0
-                      ? `Launcher preview is using live backend signals. Finish QA and review ${openFeedbackCount} open feedback note${openFeedbackCount === 1 ? "" : "s"}.`
-                      : "Launcher preview is using live backend signals. Finish QA signoff before presenting."
-                    : openFeedbackCount > 0
-                      ? `Launcher preview is running safely on fallback signals. ${openFeedbackCount} open feedback note${openFeedbackCount === 1 ? "" : "s"} still need review.`
-                      : "Launcher preview is running safely on fallback signals until API is reachable."
-              }
-            />
-          </RevealBlock>
+          {ALLOW_DEMO_TOOLS ? (
+            <RevealBlock delay={250}>
+              <PresentationChecklist
+                items={presentationChecklist}
+                onOpenQa={() => {
+                  router.push("/settings/qa");
+                }}
+                onOpenSupport={() => {
+                  router.push("/settings/support");
+                }}
+                onOpenFeedback={
+                  openFeedbackCount > 0
+                    ? () => {
+                        router.push("/settings/feedback-log");
+                      }
+                    : undefined
+                }
+                onShareStatus={() => {
+                  void handleShareLauncherStatus();
+                }}
+                footnote={
+                  qaReady
+                    ? openFeedbackCount === 0
+                      ? "QA signoff is complete and the launcher is ready for presentation."
+                      : `${openFeedbackCount} open feedback note${openFeedbackCount === 1 ? "" : "s"} still need review in Support.`
+                    : apiStatus?.reachable
+                      ? openFeedbackCount > 0
+                        ? `Launcher status is using live backend signals. Finish QA and review ${openFeedbackCount} open feedback note${openFeedbackCount === 1 ? "" : "s"}.`
+                        : "Launcher status is using live backend signals. Finish QA signoff before presenting."
+                      : openFeedbackCount > 0
+                        ? `Launcher status is using device-saved signals. ${openFeedbackCount} open feedback note${openFeedbackCount === 1 ? "" : "s"} still need review.`
+                        : "Launcher status is using device-saved signals until API is reachable."
+                }
+              />
+            </RevealBlock>
+          ) : null}
           <RevealBlock delay={290}>
             <AuthFormCard
               mode={mode}
@@ -312,8 +337,7 @@ export default function AuthScreen() {
               loading={loading}
               error={authError}
               onModeChange={(nextMode) => {
-                clearAuthError();
-                setMode(nextMode);
+                handleModeChange(nextMode);
               }}
               onDisplayNameChange={(value) => {
                 clearAuthError();
@@ -334,70 +358,74 @@ export default function AuthScreen() {
               onSubmit={handleSubmit}
             />
           </RevealBlock>
-          <RevealBlock delay={330}>
-            <DemoLauncherSection
-              label="Launch Guided Start"
-              cards={launcherCards.map((card) => ({
-                ...card,
-                previewStats: getLivePreviewStats(card.key, card.previewStats)
-              }))}
-              dataModeLabel={dataModeLabel}
-              dataModeLive={Boolean(apiStatus?.reachable)}
-              footnote={lastUpdatedLabel ? `Last updated ${lastUpdatedLabel}` : "Using local preview signals"}
-              onPressCard={(cardKey) => {
-                void launchDemoMode(cardKey);
-              }}
-            />
-          </RevealBlock>
-          <RevealBlock delay={370}>
-            <QuickPresetStrip
-              presets={quickPresets}
-              activePreset={activePreset}
-              onApplyPreset={(preset) => {
-                void applyQuickPreset(preset);
-              }}
-              onOpenPreset={(preset) => {
-                openPresetDestination(preset);
-              }}
-            />
-          </RevealBlock>
-          <RevealBlock delay={410}>
-            <DemoLauncherSection
-              label="Presenter Quick Start"
-              cards={launcherCards.map((card) => ({
-                ...card,
-                previewStats: getLivePreviewStats(card.key, card.previewStats)
-              }))}
-              presenter
-              dataModeLabel={dataModeLabel}
-              dataModeLive={Boolean(apiStatus?.reachable)}
-              footnote={lastUpdatedLabel ? `Last updated ${lastUpdatedLabel}` : "Using local preview signals"}
-              getBody={(card) =>
-                card.key === "community"
-                  ? "Starts the community walkthrough with presenter mode already enabled."
-                  : card.key === "events"
-                    ? "Starts the events walkthrough in a cleaner stakeholder-friendly mode."
-                    : "Starts the services walkthrough with technical tooling hidden by default."
-              }
-              onPressCard={(cardKey) => {
-                void launchDemoMode(cardKey, true);
-              }}
-            />
-          </RevealBlock>
-          <RevealBlock delay={450}>
-            <DemoControlStrip
-              onRefresh={() => {
-                void refreshLauncherApiStatus();
-              }}
-              onOpenInspector={() => {
-                router.push("/settings/inspector");
-              }}
-              onResetDemo={handleResetTools}
-              footnote={
-                lastUpdatedLabel ? `Preview sync checked at ${lastUpdatedLabel}.` : "Preview is ready in local mode."
-              }
-            />
-          </RevealBlock>
+          {ALLOW_DEMO_TOOLS ? (
+            <>
+              <RevealBlock delay={330}>
+                <DemoLauncherSection
+                  label="Launch Guided Start"
+                  cards={launcherCards.map((card) => ({
+                    ...card,
+                    previewStats: getLivePreviewStats(card.key, card.previewStats)
+                  }))}
+                  dataModeLabel={dataModeLabel}
+                  dataModeLive={Boolean(apiStatus?.reachable)}
+                  footnote={lastUpdatedLabel ? `Last updated ${lastUpdatedLabel}` : "Using device status signals"}
+                  onPressCard={(cardKey) => {
+                    void launchDemoMode(cardKey);
+                  }}
+                />
+              </RevealBlock>
+              <RevealBlock delay={370}>
+                <QuickPresetStrip
+                  presets={quickPresets}
+                  activePreset={activePreset}
+                  onApplyPreset={(preset) => {
+                    void applyQuickPreset(preset);
+                  }}
+                  onOpenPreset={(preset) => {
+                    openPresetDestination(preset);
+                  }}
+                />
+              </RevealBlock>
+              <RevealBlock delay={410}>
+                <DemoLauncherSection
+                  label="Presenter Quick Start"
+                  cards={launcherCards.map((card) => ({
+                    ...card,
+                    previewStats: getLivePreviewStats(card.key, card.previewStats)
+                  }))}
+                  presenter
+                  dataModeLabel={dataModeLabel}
+                  dataModeLive={Boolean(apiStatus?.reachable)}
+                  footnote={lastUpdatedLabel ? `Last updated ${lastUpdatedLabel}` : "Using device status signals"}
+                  getBody={(card) =>
+                    card.key === "community"
+                      ? "Starts the community walkthrough with presenter mode already enabled."
+                      : card.key === "events"
+                        ? "Starts the events walkthrough in a cleaner stakeholder-friendly mode."
+                        : "Starts the services walkthrough with technical tooling hidden by default."
+                  }
+                  onPressCard={(cardKey) => {
+                    void launchDemoMode(cardKey, true);
+                  }}
+                />
+              </RevealBlock>
+              <RevealBlock delay={450}>
+                <DemoControlStrip
+                  onRefresh={() => {
+                    void refreshLauncherApiStatus();
+                  }}
+                  onOpenInspector={() => {
+                    router.push("/settings/inspector");
+                  }}
+                  onResetDemo={handleResetTools}
+                  footnote={
+                    lastUpdatedLabel ? `Status sync checked at ${lastUpdatedLabel}.` : "Status is ready in device mode."
+                  }
+                />
+              </RevealBlock>
+            </>
+          ) : null}
         </RevealBlock>
       </KeyboardAvoidingView>
     </LinearGradient>

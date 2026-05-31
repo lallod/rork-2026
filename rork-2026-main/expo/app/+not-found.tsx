@@ -26,7 +26,7 @@ export default function NotFoundScreen() {
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
             The page you{"'"}re looking for doesn{"'"}t exist or has been moved.
           </Text>
-          <TouchableOpacity style={[styles.homeBtn, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.replace("/")}>
+          <TouchableOpacity testID="not-found-home" accessibilityRole="button" accessibilityLabel="Go home" style={[styles.homeBtn, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.replace("/")}>
             <Home size={18} color={colors.primaryButtonText} />
             <Text style={[styles.homeBtnText, { color: colors.primaryButtonText }]}>Go Home</Text>
           </TouchableOpacity>

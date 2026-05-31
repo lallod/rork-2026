@@ -8,7 +8,7 @@ const DEFAULT_LOCAL_PREFERENCES: Omit<LiveUserPreference, "userId" | "updatedAt"
   city: "Oslo, Norway",
   profileVisibility: "everyone",
   ageRange: "24-34",
-  distance: "50 km",
+  distance: "Worldwide",
   genderPreference: "Everyone",
   intent: "Any",
   region: "All",

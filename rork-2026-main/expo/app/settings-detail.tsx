@@ -2,28 +2,41 @@ import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, CheckCircle2, CreditCard, Eye, FileText, Heart, HelpCircle, Languages, Lock, MapPin, Shield, UserX } from "lucide-react-native";
+import { Bell, CheckCircle2, CreditCard, Database, Eye, FileText, Heart, HelpCircle, Languages, Lock, MapPin, Shield, Trash2, UserX } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { fetchLiveMembership, type LiveMembership } from "@/lib/api/membership";
 import { createLiveReport } from "@/lib/api/reports";
+import { getApiBaseUrl } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { fetchLiveFeedPost, type LiveFeedPost } from "@/lib/api/social";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
+import { fetchLocalFeedPost } from "@/lib/feed/localFeed";
+import { fetchAllLocalHiddenPostIds, fetchLocalHiddenPostIds, unhideLocalFeedPostEverywhere } from "@/lib/feed/localHiddenPosts";
 import { fetchLocalMembership } from "@/lib/membership/localMembership";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
 import { firstParam } from "@/lib/routing/params";
+import { mockPosts, type Post } from "@/mocks/posts";
 import type { UserProfile } from "@/mocks/users";
 import { mockModerationQueue, type ModerationItem } from "@/mocks/moderation";
-import { fetchLocalModerationItems, saveLocalModerationItems } from "@/lib/moderation/localModeration";
+import { dedupeLocalModerationItems, fetchLocalModerationItemsForWrite, saveLocalModerationItems } from "@/lib/moderation/localModeration";
 
 type DetailConfig = {
   title: string;
   subtitle: string;
   icon: typeof CreditCard;
   sections: { title: string; body: string; actionLabel?: string }[];
+};
+
+type HiddenPostSummary = {
+  id: string;
+  author: string;
+  snippet: string;
+  timeAgo?: string;
 };
 
 const detailContent: Record<string, DetailConfig> = {
@@ -52,6 +65,24 @@ const detailContent: Record<string, DetailConfig> = {
     sections: [
       { title: "Profile visibility", body: "Use the visibility controls on Settings to decide who can see your full dating and culture profile." },
       { title: "Blocking and reports", body: "Reports and account safety actions are sent to moderation so admins can review open cases." },
+    ],
+  },
+  blocked: {
+    title: "Blocked Users",
+    subtitle: "Review and unblock profiles you have removed from your community view.",
+    icon: UserX,
+    sections: [
+      { title: "Blocked profiles", body: "Blocked members cannot start new conversations with you while they remain on this list." },
+      { title: "Safety control", body: "Use block and report actions from profiles, chats, posts, services, and events when something feels unsafe." },
+    ],
+  },
+  "safety-center": {
+    title: "Safety Center",
+    subtitle: "Privacy controls, blocked users, guidelines, and reporting in one place.",
+    icon: Shield,
+    sections: [
+      { title: "Privacy controls", body: "Profile visibility, hidden profiles, blocked users, and notification controls are managed from Settings." },
+      { title: "Reporting", body: "Reports are routed to moderation so admins can review unsafe accounts, services, events, questions, posts, and messages." },
     ],
   },
   language: {
@@ -101,11 +132,20 @@ const detailContent: Record<string, DetailConfig> = {
   },
   admin: {
     title: "Admin Access",
-    subtitle: "Review moderation, events, users, and backend readiness.",
+    subtitle: "Review moderation, events, users, and launch readiness.",
     icon: Shield,
     sections: [
       { title: "Dashboard", body: "Admin tools are separated from normal profile settings and require super-admin access in production.", actionLabel: "Open Admin Dashboard" },
       { title: "Review areas", body: "Admins can review service/event readiness, moderation reports, user roles, verification requests, and account deletion requests." },
+    ],
+  },
+  data: {
+    title: "Data & Access",
+    subtitle: "Review account data controls, admin access, and connected mode.",
+    icon: Database,
+    sections: [
+      { title: "Account data", body: "Profile, dating preferences, saved items, messages, reports, service reviews, and event activity are grouped under your account." },
+      { title: "Access controls", body: "Admin tools are separated from normal member settings. Data review mode and admin dashboards require assigned admin access.", actionLabel: "Open Admin Dashboard" },
     ],
   },
   help: {
@@ -135,6 +175,15 @@ const detailContent: Record<string, DetailConfig> = {
       { title: "User control", body: "Users can change visibility, block profiles, report content, and request account deletion from Settings." },
     ],
   },
+  legal: {
+    title: "Legal & Privacy",
+    subtitle: "Privacy policy, terms, safety expectations, and platform limits.",
+    icon: FileText,
+    sections: [
+      { title: "Privacy overview", body: "Account, profile, service, event, chat, and moderation data should only be used to run the app experience and protect users." },
+      { title: "Terms overview", body: "Members, providers, and organizers must use accurate information, respect others, and avoid spam, impersonation, or unsafe behavior." },
+    ],
+  },
   "privacy-policy": {
     title: "Privacy Policy",
     subtitle: "How data should be collected and protected.",
@@ -153,10 +202,33 @@ const detailContent: Record<string, DetailConfig> = {
       { title: "Platform areas", body: "Membership, service-provider listings, events, moderation, and account deletion are governed from this account area." },
     ],
   },
+  "delete-account": {
+    title: "Delete Account",
+    subtitle: "Send an account deletion request for moderation review.",
+    icon: Trash2,
+    sections: [
+      {
+        title: "Deletion request",
+        body: "This creates an account deletion request that admins can review from moderation. Until backend deletion is connected, the account remains available.",
+        actionLabel: "Request Account Deletion",
+      },
+      { title: "What happens next", body: "Moderation receives the request with your profile as the target so the final deletion can be completed safely." },
+    ],
+  },
 };
 
 const sectionAliases: Record<string, string> = {
   visibility: "safety",
+  blocked: "blocked",
+  "blocked-users": "blocked",
+  community: "guidelines",
+  "community-guidelines": "guidelines",
+  legal: "legal",
+  "legal-privacy": "legal",
+  "legal-and-privacy": "legal",
+  support: "help",
+  "help-and-support": "help",
+  "safety-center": "safety-center",
   "profile-visibility": "safety",
   "full-profile-visibility": "safety",
   "privacy-safety": "safety",
@@ -165,8 +237,13 @@ const sectionAliases: Record<string, string> = {
   "notification-settings": "notifications",
   "display-settings": "display",
   "help-center": "help",
-  "community-guidelines": "guidelines",
   "terms-of-service": "terms",
+  "delete-account": "delete-account",
+  "account-deletion": "delete-account",
+  "delete-my-account": "delete-account",
+  access: "data",
+  "data-access": "data",
+  "data-and-access": "data",
 };
 
 function normalizeSectionKey(value?: string) {
@@ -178,22 +255,83 @@ function normalizeSectionKey(value?: string) {
   return sectionAliases[rawValue] ?? "help";
 }
 
+function stablePostId(postId: string) {
+  return postId.replace(/-page-\d+$/, "");
+}
+
+function toSafeTestId(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+}
+
+function toPostSummary(postId: string, post?: Post | null): HiddenPostSummary {
+  if (!post) {
+    return {
+      id: postId,
+      author: `Post ${postId}`,
+      snippet: "This hidden post is no longer available in local feed data.",
+    };
+  }
+
+  const normalizedContent = post.content.trim().replace(/\s+/g, " ");
+  return {
+    id: postId,
+    author: post.userName,
+    snippet: normalizedContent.length > 92 ? `${normalizedContent.slice(0, 89)}...` : normalizedContent,
+    timeAgo: post.timeAgo,
+  };
+}
+
+function toLivePostSummary(postId: string, post: LiveFeedPost): HiddenPostSummary {
+  const normalizedContent = post.caption.trim().replace(/\s+/g, " ");
+  return {
+    id: postId,
+    author: post.author?.name ?? "Community member",
+    snippet: normalizedContent.length > 92 ? `${normalizedContent.slice(0, 89)}...` : normalizedContent,
+    timeAgo: "Hidden live post",
+  };
+}
+
+async function resolveHiddenPostSummary(postId: string, userId: string): Promise<HiddenPostSummary> {
+  const basePostId = stablePostId(postId);
+  const mockPost = mockPosts.find((post) => post.id === postId || post.id === basePostId);
+  if (mockPost) {
+    return toPostSummary(postId, mockPost);
+  }
+
+  const localPost = await fetchLocalFeedPost(postId).then((post) => post ?? fetchLocalFeedPost(basePostId));
+  if (localPost) {
+    return toPostSummary(postId, localPost);
+  }
+
+  if (getApiBaseUrl()) {
+    try {
+      const livePost = await fetchLiveFeedPost(basePostId, userId);
+      return toLivePostSummary(postId, livePost);
+    } catch {
+      // Fall through to an unavailable summary; hidden IDs should still be manageable.
+    }
+  }
+
+  return toPostSummary(postId, localPost);
+}
+
 export default function SettingsDetailScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { allProfiles, currentUser, updateCurrentUserVisibility } = useAppData();
+  const { allProfiles, currentUser, updateCurrentUserVisibility, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const queryClient = useQueryClient();
   const params = useLocalSearchParams<{ section?: string | string[] }>();
   const sectionKey = normalizeSectionKey(firstParam(params.section));
   const isLiveMode = dataSourceMode === "live";
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const preferencesQueryKey = useMemo(() => queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
   const membershipQueryKey = useMemo(() => queryKeys.membership.current(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
+  const hiddenPostIdsQueryKey = useMemo(() => queryKeys.feed.localHidden("all"), []);
   const [language, setLanguage] = useState("English");
   const [city, setCity] = useState(currentUser.location ?? "Oslo, Norway");
   const [visibility, setVisibility] = useState(visibilityFromApi(currentUser.profileVisibility));
   const [ageRange, setAgeRange] = useState("24-34");
-  const [distance, setDistance] = useState("50 km");
+  const [distance, setDistance] = useState("Worldwide");
   const [genderPreference, setGenderPreference] = useState("Everyone");
   const [intent, setIntent] = useState("Any");
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
@@ -214,14 +352,35 @@ export default function SettingsDetailScreen() {
   const preferencesQuery = useQuery({
     queryKey: preferencesQueryKey,
     queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
+    enabled: !isLiveMode || !isCurrentUserLoading,
     refetchOnMount: "always",
   });
   const membershipQuery = useQuery({
     queryKey: membershipQueryKey,
     queryFn: () => isLiveMode ? fetchLiveMembership(liveCurrentUserId) : fetchLocalMembership(liveCurrentUserId),
-    enabled: sectionKey === "subscription",
+    enabled: sectionKey === "subscription" && (!isLiveMode || !isCurrentUserLoading),
     staleTime: 10_000,
     refetchOnMount: "always",
+  });
+  const hiddenPostIdsQuery = useQuery<string[]>({
+    queryKey: hiddenPostIdsQueryKey,
+    queryFn: async () => {
+      const [userHiddenPostIds, allHiddenPostIds] = await Promise.all([
+        fetchLocalHiddenPostIds(liveCurrentUserId),
+        fetchAllLocalHiddenPostIds(),
+      ]);
+      return Array.from(new Set([...userHiddenPostIds, ...allHiddenPostIds]));
+    },
+    initialData: [],
+    refetchOnMount: "always",
+    staleTime: 0,
+  });
+  const hiddenPostIds = hiddenPostIdsQuery.data ?? [];
+  const hiddenPostSummariesQuery = useQuery<HiddenPostSummary[]>({
+    queryKey: ["feed-hidden-summaries", liveCurrentUserId, hiddenPostIds.join("|")],
+    queryFn: () => Promise.all(hiddenPostIds.map((postId) => resolveHiddenPostSummary(postId, liveCurrentUserId))),
+    initialData: [],
+    staleTime: 10_000,
   });
   const config = useMemo(() => {
     const baseConfig = detailContent[sectionKey] ?? detailContent.help;
@@ -271,10 +430,10 @@ export default function SettingsDetailScreen() {
         ? { ...previous, profileVisibility: preferences.profileVisibility }
         : previous);
       updateCurrentUserVisibility(preferences.profileVisibility);
-      setSaveNotice("Saved to live settings");
+      setSaveNotice("Settings saved");
     },
     onError: () => {
-      setSaveNotice("Could not save setting to API");
+      setSaveNotice("Could not save setting");
     },
   });
 
@@ -290,7 +449,23 @@ export default function SettingsDetailScreen() {
       setSaveNotice("Verification request sent to moderation");
     },
     onError: () => {
-      setSaveNotice("Could not send verification request to API");
+      setSaveNotice("Could not send verification request");
+    },
+  });
+
+  const accountDeletionMutation = useMutation({
+    mutationFn: () => createLiveReport({
+      entityType: "profile",
+      entityId: liveCurrentUserId,
+      reason: "Account deletion request",
+      reporterId: liveCurrentUserId,
+    }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.admin.moderation });
+      setSaveNotice("Account deletion request sent to moderation");
+    },
+    onError: () => {
+      setSaveNotice("Could not send account deletion request");
     },
   });
 
@@ -306,15 +481,39 @@ export default function SettingsDetailScreen() {
       status: "open",
       target: currentUser.id,
     };
-    const previousReports = queryClient.getQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal) ?? await fetchLocalModerationItems().catch(() => mockModerationQueue);
-    const nextReports = [localReport, ...previousReports];
+    const previousReports = await fetchLocalModerationItemsForWrite().catch(() => queryClient.getQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal) ?? mockModerationQueue);
+    const nextReports = dedupeLocalModerationItems([localReport, ...previousReports]);
     queryClient.setQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal, nextReports);
     try {
       await saveLocalModerationItems(nextReports);
-      setSaveNotice("Verification request saved locally for admin preview");
+      setSaveNotice("Verification request saved for review");
     } catch {
       queryClient.setQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal, previousReports);
-      setSaveNotice("Could not save verification request locally");
+      setSaveNotice("Could not save verification request");
+    }
+  }
+
+  async function saveLocalAccountDeletionRequest() {
+    const localReport: ModerationItem = {
+      id: `local-account-delete-${Date.now()}`,
+      category: "profile",
+      title: "Account deletion request",
+      reason: "Account deletion request",
+      reportedBy: currentUser.name,
+      reportedAt: "Just now",
+      severity: "medium",
+      status: "open",
+      target: currentUser.id,
+    };
+    const previousReports = await fetchLocalModerationItemsForWrite().catch(() => queryClient.getQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal) ?? mockModerationQueue);
+    const nextReports = dedupeLocalModerationItems([localReport, ...previousReports]);
+    queryClient.setQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal, nextReports);
+    try {
+      await saveLocalModerationItems(nextReports);
+      setSaveNotice("Account deletion request saved for review");
+    } catch {
+      queryClient.setQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal, previousReports);
+      setSaveNotice("Could not save account deletion request");
     }
   }
 
@@ -335,6 +534,15 @@ export default function SettingsDetailScreen() {
     setBlockedProfileIds(preferencesQuery.data.blockedProfileIds ?? []);
   }, [preferencesQuery.data]);
 
+  if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
+    return (
+      <>
+        <Stack.Screen options={{ title: config.title, headerShown: true, headerShadowVisible: false, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground }} />
+        <LiveCurrentUserState activeTab="profile" isError={isCurrentUserError} errorMessage={errorMessage} />
+      </>
+    );
+  }
+
   function savePreference(updates: Partial<LiveUserPreference>, onRollback?: () => void) {
     if (isLiveMode) {
       preferencesMutation.mutate(updates, {
@@ -350,10 +558,10 @@ export default function SettingsDetailScreen() {
       if (updates.profileVisibility) {
         updateCurrentUserVisibility(preferences.profileVisibility);
       }
-      setSaveNotice("Saved locally");
+      setSaveNotice("Settings saved");
     }).catch(() => {
       onRollback?.();
-      setSaveNotice("Could not save setting locally");
+      setSaveNotice("Could not save setting");
     });
   }
 
@@ -376,6 +584,14 @@ export default function SettingsDetailScreen() {
       } else {
         void saveLocalVerificationRequest();
       }
+      return;
+    }
+    if (label === "Request Account Deletion") {
+      if (isLiveMode) {
+        accountDeletionMutation.mutate();
+      } else {
+        void saveLocalAccountDeletionRequest();
+      }
     }
   }
 
@@ -390,7 +606,10 @@ export default function SettingsDetailScreen() {
               <TouchableOpacity
                 key={option}
                 testID={`settings-detail-option-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${option.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                accessibilityRole="radio"
                 accessibilityLabel={`${label}: ${option}`}
+                accessibilityState={{ checked: selected }}
+                aria-checked={selected}
                 style={[styles.optionPill, { backgroundColor: selected ? colors.primary : colors.secondary }]}
                 activeOpacity={0.75}
                 onPress={() => {
@@ -411,7 +630,7 @@ export default function SettingsDetailScreen() {
   function renderNotificationToggle(label: string, preferenceKey: string) {
     const value = notificationPrefs[preferenceKey] ?? false;
     return (
-      <TouchableOpacity key={label} testID={`settings-detail-toggle-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} accessibilityLabel={`Toggle ${label}`} style={styles.toggleRow} activeOpacity={0.75} onPress={() => {
+      <TouchableOpacity key={label} testID={`settings-detail-toggle-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} accessibilityRole="switch" accessibilityLabel={`Toggle ${label}`} accessibilityState={{ checked: value }} aria-checked={value} style={styles.toggleRow} activeOpacity={0.75} onPress={() => {
         const nextValue = !value;
         const previousPrefs = notificationPrefs;
         setNotificationPrefs((prefs) => ({ ...prefs, [preferenceKey]: nextValue }));
@@ -443,6 +662,25 @@ export default function SettingsDetailScreen() {
     savePreference({ hiddenProfileIds: nextHiddenIds }, () => setHiddenProfileIds(previousHiddenIds));
   }
 
+  function handleUnhidePost(postId: string) {
+    const previousHiddenPostIds = hiddenPostIdsQuery.data ?? [];
+    const targetPostId = stablePostId(postId);
+    const nextHiddenPostIds = previousHiddenPostIds.filter((id) => stablePostId(id) !== targetPostId);
+    queryClient.setQueryData<string[]>(hiddenPostIdsQueryKey, nextHiddenPostIds);
+    void unhideLocalFeedPostEverywhere(postId)
+      .then((nextIds) => {
+        queryClient.setQueryData<string[]>(hiddenPostIdsQueryKey, nextIds);
+        queryClient.setQueriesData<string[]>({ queryKey: ["feed-hidden", "local"] }, (previous = []) => (
+          previous.filter((id) => stablePostId(id) !== targetPostId)
+        ));
+        setSaveNotice("Post restored to feed");
+      })
+      .catch(() => {
+        queryClient.setQueryData<string[]>(hiddenPostIdsQueryKey, previousHiddenPostIds);
+        setSaveNotice("Could not restore post");
+      });
+  }
+
   function renderHiddenProfilesControl() {
     const uniqueHiddenIds = hiddenProfileIds.filter((profileId, index, all) => (
       all.findIndex((candidate) => isSameLiveUserId(candidate, profileId)) === index
@@ -472,6 +710,7 @@ export default function SettingsDetailScreen() {
                   </View>
                   <TouchableOpacity
                     testID={`settings-detail-unhide-${profileId.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                    accessibilityRole="button"
                     accessibilityLabel={`Unhide ${label}`}
                     style={[styles.unblockButton, { backgroundColor: colors.card }]}
                     activeOpacity={0.75}
@@ -517,6 +756,7 @@ export default function SettingsDetailScreen() {
                   </View>
                   <TouchableOpacity
                     testID={`settings-detail-unblock-${profileId.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                    accessibilityRole="button"
                     accessibilityLabel={`Unblock ${label}`}
                     style={[styles.unblockButton, { backgroundColor: colors.card }]}
                     activeOpacity={0.75}
@@ -527,6 +767,50 @@ export default function SettingsDetailScreen() {
                 </View>
               );
             })}
+          </View>
+        )}
+      </View>
+    );
+  }
+
+  function renderHiddenPostsControl() {
+    const uniqueHiddenPosts = hiddenPostSummariesQuery.data.filter((post, index, all) => (
+      all.findIndex((candidate) => stablePostId(candidate.id) === stablePostId(post.id)) === index
+    ));
+
+    return (
+      <View style={styles.controlSet}>
+        <Text style={[styles.controlLabel, { color: colors.foreground }]}>Hidden posts</Text>
+        {uniqueHiddenPosts.length === 0 ? (
+          <View style={[styles.emptyBlockedCard, { backgroundColor: colors.secondary }]}>
+            <FileText size={17} color={colors.mutedForeground} />
+            <Text style={[styles.emptyBlockedText, { color: colors.mutedForeground }]}>No hidden posts</Text>
+          </View>
+        ) : (
+          <View style={styles.blockedList}>
+            {uniqueHiddenPosts.map((post) => (
+              <View key={post.id} style={[styles.blockedRow, { backgroundColor: colors.secondary }]}>
+                <View style={[styles.blockedAvatar, { backgroundColor: colors.primary + "16" }]}>
+                  <FileText size={16} color={colors.primary} />
+                </View>
+                <View style={styles.blockedTextBlock}>
+                  <Text style={[styles.blockedName, { color: colors.foreground }]} numberOfLines={1}>{post.author}</Text>
+                  <Text style={[styles.blockedMeta, { color: colors.mutedForeground }]} numberOfLines={2}>
+                    {post.timeAgo ? `${post.timeAgo} - ${post.snippet}` : post.snippet}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  testID={`settings-detail-unhide-post-${toSafeTestId(post.id)}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Unhide post by ${post.author}`}
+                  style={[styles.unblockButton, { backgroundColor: colors.card }]}
+                  activeOpacity={0.75}
+                  onPress={() => handleUnhidePost(post.id)}
+                >
+                  <Text style={[styles.unblockText, { color: colors.primary }]}>Unhide</Text>
+                </TouchableOpacity>
+              </View>
+            ))}
           </View>
         )}
       </View>
@@ -545,6 +829,14 @@ export default function SettingsDetailScreen() {
         <View style={[styles.controlsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           {renderOptionSet("Full profile visibility", ["Everyone", "Premium Only", "Nobody"], visibility, setVisibility, (next) => ({ profileVisibility: visibilityToApi(next) }))}
           {renderHiddenProfilesControl()}
+          {renderHiddenPostsControl()}
+          {renderBlockedProfilesControl()}
+        </View>
+      );
+    }
+    if (sectionKey === "blocked") {
+      return (
+        <View style={[styles.controlsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           {renderBlockedProfilesControl()}
         </View>
       );
@@ -606,7 +898,7 @@ export default function SettingsDetailScreen() {
             </View>
             <Text style={[styles.cardBody, { color: colors.mutedForeground }]}>{section.body}</Text>
             {section.actionLabel ? (
-              <TouchableOpacity testID={`settings-detail-action-${section.actionLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} style={[styles.actionButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => handleAction(section.actionLabel)}>
+              <TouchableOpacity testID={`settings-detail-action-${section.actionLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} accessibilityRole="button" accessibilityLabel={section.actionLabel} style={[styles.actionButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => handleAction(section.actionLabel)}>
                 <Text style={[styles.actionText, { color: colors.primaryButtonText }]}>{section.actionLabel}</Text>
               </TouchableOpacity>
             ) : null}
@@ -636,9 +928,9 @@ const styles = StyleSheet.create({
   controlSet: { gap: 9 },
   controlLabel: { fontSize: 14, fontWeight: "900" as const },
   optionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  optionPill: { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 },
+  optionPill: { minHeight: 44, borderRadius: 22, paddingHorizontal: 14, paddingVertical: 10, justifyContent: "center" },
   optionText: { fontSize: 12, fontWeight: "900" as const },
-  toggleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 6 },
+  toggleRow: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 8 },
   toggleTrack: { width: 44, height: 26, borderRadius: 13, padding: 3 },
   toggleThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: "#FFFFFF" },
   toggleThumbOn: { transform: [{ translateX: 18 }] },
@@ -652,7 +944,7 @@ const styles = StyleSheet.create({
   blockedTextBlock: { flex: 1 },
   blockedName: { fontSize: 13, fontWeight: "900" as const },
   blockedMeta: { fontSize: 11, marginTop: 2 },
-  unblockButton: { borderRadius: 14, paddingHorizontal: 10, paddingVertical: 7 },
+  unblockButton: { minHeight: 40, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8, justifyContent: "center" },
   unblockText: { fontSize: 11, fontWeight: "900" as const },
 });
 
@@ -679,8 +971,8 @@ function getMembershipStatusCopy({
 }) {
   if (isLoading) {
     return isLiveMode
-      ? "Checking the current membership status from the live backend."
-      : "Checking the current preview membership status.";
+      ? "Checking the current membership status."
+      : "Checking the current membership status.";
   }
 
   const activePaidPlan = membership?.plan !== "free" && (membership?.status === "active" || membership?.status === "restored");

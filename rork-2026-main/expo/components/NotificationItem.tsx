@@ -49,6 +49,9 @@ export default React.memo(function NotificationItem({ notification, onPress, ind
       onPress={onPress}
       activeOpacity={0.6}
       testID={`notification-${notification.id}`}
+      accessibilityRole="button"
+      accessibilityLabel={`Open notification from ${notification.userName}: ${messageText}`}
+      accessibilityState={{ selected: !notification.read }}
     >
       <View style={styles.avatarSection}>
         <Image source={{ uri: notification.userAvatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />

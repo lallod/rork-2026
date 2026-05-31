@@ -22,20 +22,20 @@ export default function SupportSettingsScreen() {
     `content ${feedbackEntries.filter((item) => item.category === "content").length}`
   ].join(" | ");
 
-  async function handleShareBetaSummary() {
+  async function handleShareStatusSummary() {
     const summary = [
-      "KurdLove Beta Summary",
+      "KurdLove Status Summary",
       `Status: ${isDemoReady ? "Ready to share" : "Needs final review"}`,
       `QA signoff: ${qaCompletedCount}/${qaTotalCount}`,
       `Feedback: ${feedbackCount} total, ${openCount} open, ${reviewedCount} reviewed`,
       "",
       isDemoReady
-        ? "The current beta build looks ready to share."
+        ? "The current build looks ready to share."
         : "A final pass through QA signoff and open feedback is still recommended."
     ].join("\n");
 
     await Share.share({
-      title: "KurdLove Beta Summary",
+      title: "KurdLove Status Summary",
       message: summary
     });
   }
@@ -52,7 +52,7 @@ export default function SupportSettingsScreen() {
         </DetailSectionCard>
 
         <DetailSectionCard backgroundColor={colors.card} borderColor={isDemoReady ? colors.accentAlt : colors.border}>
-          <Text style={[styles.kicker, { color: isDemoReady ? colors.accentAlt : colors.accent }]}>Beta readiness</Text>
+          <Text style={[styles.kicker, { color: isDemoReady ? colors.accentAlt : colors.accent }]}>Release readiness</Text>
           <Text style={[styles.summary, { color: colors.text }]}>
             {isDemoReady ? "KurdLove looks ready to share" : "A final review is still recommended"}
           </Text>
@@ -79,12 +79,12 @@ export default function SupportSettingsScreen() {
               }}
             />
             <ActionPillButton
-              label="Share beta summary"
+              label="Share status summary"
               backgroundColor={colors.background}
               textColor={colors.text}
               borderColor={colors.border}
               onPress={() => {
-                void handleShareBetaSummary();
+                void handleShareStatusSummary();
               }}
             />
           </View>
@@ -208,7 +208,7 @@ export default function SupportSettingsScreen() {
         </DetailSectionCard>
 
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
-          <Text style={[styles.title, { color: colors.text }]}>Beta feedback</Text>
+          <Text style={[styles.title, { color: colors.text }]}>Product feedback</Text>
           <Text style={[styles.body, { color: colors.muted }]}>
             Log bugs, ideas, content gaps, or trust concerns directly from the app. {feedbackCount} note{feedbackCount === 1 ? "" : "s"} saved, {openCount} open, {reviewedCount} reviewed.
           </Text>

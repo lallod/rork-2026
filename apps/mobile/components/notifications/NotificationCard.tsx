@@ -41,7 +41,6 @@ export function NotificationCard({ notification, onOpen, onMarkRead }: Notificat
     <CardSurface
       backgroundColor={colors.card}
       borderColor={notification.read ? colors.border : colors.accent}
-      onPress={onOpen}
       gap={10}
     >
       <View style={styles.topRow}>

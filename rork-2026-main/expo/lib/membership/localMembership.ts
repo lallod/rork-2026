@@ -100,3 +100,9 @@ export async function activateLocalMembership(plan: Exclude<MembershipPlan, "fre
   await saveLocalMembership(nextMembership);
   return nextMembership;
 }
+
+export async function resetLocalMembership(userId: string) {
+  const nextMembership = buildDefaultLocalMembership(userId);
+  await saveLocalMembership(nextMembership);
+  return nextMembership;
+}

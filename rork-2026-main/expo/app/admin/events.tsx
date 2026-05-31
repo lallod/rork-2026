@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Platform } from "react-native";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/lib/ui/haptics";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Calendar, MapPin, Users, DollarSign, CheckCircle2, AlertTriangle, Filter, Eye, EyeOff } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -12,7 +12,7 @@ import AppBrandBadge from "@/components/AppBrandBadge";
 import { updateLiveEventPublishState } from "@/lib/api/admin";
 import { fetchLiveAdminEvents } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
-import { fetchLocalEvents, saveLocalEvents } from "@/lib/events/localEvents";
+import { fetchLocalEvents, fetchLocalEventsForWrite, saveLocalEvents } from "@/lib/events/localEvents";
 import {
   fetchLocalEventAdminState,
   updateLocalEventAdminState,
@@ -97,19 +97,20 @@ export default function AdminEventsScreen() {
     if (Platform.OS !== "web") void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   };
 
-  const handleAction = (eventId: string, action: string) => {
+  const handleAction = async (eventId: string, action: string) => {
     triggerHaptic();
     const nextState: "published" | "hidden" = action === "hide" ? "hidden" : "published";
     const previousState = publishState[eventId];
     setPublishState((prev) => ({ ...prev, [eventId]: nextState }));
     setActionNotice(`Event ${eventId} marked ${nextState}`);
     if (!isLiveMode && (action === "publish" || action === "hide")) {
-      const localEvents = localEventsQuery.data ?? [];
+      const visibleLocalEvents = localEventsQuery.data ?? [];
+      const localEvents = await fetchLocalEventsForWrite().catch(() => visibleLocalEvents);
       const localEvent = localEvents.find((event) => event.id === eventId);
       if (!localEvent) {
         void updateLocalEventAdminState(eventId, nextState).then((nextAdminState) => {
           queryClient.setQueryData<LocalEventAdminState>(queryKeys.events.localAdminState, nextAdminState);
-          setActionNotice(`Event ${eventId} saved ${nextState} locally`);
+          setActionNotice(`Event ${eventId} saved ${nextState}`);
         }).catch(() => {
           setPublishState((prev) => {
             const next = { ...prev };
@@ -128,9 +129,12 @@ export default function AdminEventsScreen() {
       const nextLocalEvents = localEvents.map((event) => (
         event.id === eventId ? { ...event, status: nextState } : event
       ));
-      queryClient.setQueryData(queryKeys.events.localDrafts, nextLocalEvents);
+      const nextVisibleLocalEvents = visibleLocalEvents.map((event) => (
+        event.id === eventId ? { ...event, status: nextState } : event
+      ));
+      queryClient.setQueryData(queryKeys.events.localDrafts, nextVisibleLocalEvents);
       void saveLocalEvents(nextLocalEvents).catch(() => {
-        queryClient.setQueryData(queryKeys.events.localDrafts, localEvents);
+        queryClient.setQueryData(queryKeys.events.localDrafts, visibleLocalEvents);
         setPublishState((prev) => {
           const next = { ...prev };
           if (previousState) {
@@ -159,7 +163,7 @@ export default function AdminEventsScreen() {
           }
           return next;
         });
-        setActionNotice(`Live event update failed for ${eventId}`);
+        setActionNotice(`Event update failed for ${eventId}`);
       });
     }
   };
@@ -204,6 +208,10 @@ export default function AdminEventsScreen() {
             <TouchableOpacity
               key={f.id}
               testID={`admin-events-filter-${f.id}`}
+              accessibilityRole="radio"
+              accessibilityLabel={`Filter admin events by ${f.label}`}
+              accessibilityState={{ checked: active }}
+              aria-checked={active}
               onPress={() => { triggerHaptic(); setFilter(f.id); }}
               style={[styles.filterChip, { backgroundColor: active ? colors.primary : colors.card, borderColor: active ? colors.primary : colors.cardBorder }]}
               activeOpacity={0.7}
@@ -222,7 +230,7 @@ export default function AdminEventsScreen() {
 
       {isLiveMode && liveEventsQuery.isLoading && (
         <View style={[styles.noticeCard, { backgroundColor: colors.info + "12", borderColor: colors.info + "33" }]}>
-          <Text style={[styles.noticeText, { color: colors.info }]}>Loading live events...</Text>
+          <Text style={[styles.noticeText, { color: colors.info }]}>Loading events...</Text>
         </View>
       )}
 
@@ -231,6 +239,9 @@ export default function AdminEventsScreen() {
           const fillRatio = event.attendees / event.maxAttendees;
           const fillPct = Math.round(fillRatio * 100);
           const fillColor = fillRatio > 0.85 ? colors.destructive : fillRatio > 0.6 ? colors.warning : colors.success;
+          const displayStatus = effectivePublishState[event.id] ?? (event.status === "published" || event.status === "hidden" ? event.status : undefined);
+          const isPublished = displayStatus === "published";
+          const isHidden = displayStatus === "hidden";
           return (
             <View key={event.id} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} testID={`admin-event-${event.id}`}>
               <Image source={{ uri: event.cover }} style={styles.cover} />
@@ -271,12 +282,12 @@ export default function AdminEventsScreen() {
                       <Text style={[styles.pillText, { color: colors.destructive }]}>Near full</Text>
                     </View>
                   )}
-                  {effectivePublishState[event.id] && (
-                    <View style={[styles.warnPill, { backgroundColor: effectivePublishState[event.id] === "published" ? colors.success + "18" : colors.destructive + "14" }]}>
-                      <Text style={[styles.pillText, { color: effectivePublishState[event.id] === "published" ? colors.success : colors.destructive }]}>{effectivePublishState[event.id]}</Text>
+                  {displayStatus && (
+                    <View style={[styles.warnPill, { backgroundColor: displayStatus === "published" ? colors.success + "18" : colors.destructive + "14" }]}>
+                      <Text style={[styles.pillText, { color: displayStatus === "published" ? colors.success : colors.destructive }]}>{displayStatus}</Text>
                     </View>
                   )}
-                  {!effectivePublishState[event.id] && event.status && event.status !== "published" && (
+                  {!displayStatus && event.status && event.status !== "published" && (
                     <View style={[styles.warnPill, { backgroundColor: colors.destructive + "14" }]}>
                       <Text style={[styles.pillText, { color: colors.destructive }]}>{event.status}</Text>
                     </View>
@@ -284,13 +295,33 @@ export default function AdminEventsScreen() {
                 </View>
 
                 <View style={styles.actionRow}>
-                  <TouchableOpacity testID={`admin-event-publish-${event.id}`} style={[styles.actionBtn, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => handleAction(event.id, "publish")}>
-                    <Eye size={13} color={colors.primaryButtonText} />
-                    <Text style={[styles.actionText, { color: colors.primaryButtonText }]}>Publish</Text>
+                  <TouchableOpacity
+                    testID={`admin-event-publish-${event.id}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={isPublished ? `${event.title} is already published` : `Publish ${event.title}`}
+                    accessibilityState={{ disabled: isPublished }}
+                    aria-disabled={isPublished}
+                    style={[styles.actionBtn, { backgroundColor: isPublished ? colors.secondary : colors.primary }, isPublished && styles.disabledActionBtn]}
+                    activeOpacity={0.7}
+                    disabled={isPublished}
+                    onPress={() => { void handleAction(event.id, "publish"); }}
+                  >
+                    <Eye size={13} color={isPublished ? colors.mutedForeground : colors.primaryButtonText} />
+                    <Text style={[styles.actionText, { color: isPublished ? colors.mutedForeground : colors.primaryButtonText }]}>{isPublished ? "Published" : "Publish"}</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity testID={`admin-event-hide-${event.id}`} style={[styles.actionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => handleAction(event.id, "hide")}>
-                    <EyeOff size={13} color={colors.foreground} />
-                    <Text style={[styles.actionText, { color: colors.foreground }]}>Hide</Text>
+                  <TouchableOpacity
+                    testID={`admin-event-hide-${event.id}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={isHidden ? `${event.title} is already hidden` : `Hide ${event.title}`}
+                    accessibilityState={{ disabled: isHidden }}
+                    aria-disabled={isHidden}
+                    style={[styles.actionBtn, { backgroundColor: colors.secondary }, isHidden && styles.disabledActionBtn]}
+                    activeOpacity={0.7}
+                    disabled={isHidden}
+                    onPress={() => { void handleAction(event.id, "hide"); }}
+                  >
+                    <EyeOff size={13} color={isHidden ? colors.mutedForeground : colors.foreground} />
+                    <Text style={[styles.actionText, { color: isHidden ? colors.mutedForeground : colors.foreground }]}>{isHidden ? "Hidden" : "Hide"}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -300,7 +331,7 @@ export default function AdminEventsScreen() {
         {filtered.length === 0 && (
           <View style={[styles.empty, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{liveEventsQuery.isLoading ? "Loading events..." : liveEventsQuery.isError ? "Could not load events" : "No events match"}</Text>
-            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{liveEventsQuery.isError ? "Check that the API is running, then try again." : "Try a different filter to see admin lanes."}</Text>
+            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{liveEventsQuery.isError ? "Connection unavailable. Try again in a moment." : "Try a different filter to see admin lanes."}</Text>
           </View>
         )}
       </View>
@@ -318,7 +349,7 @@ const styles = StyleSheet.create({
   statValue: { fontSize: 18, fontWeight: "800" as const, marginBottom: 4 },
   statLabel: { fontSize: 11, fontWeight: "600" as const },
   filterRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
-  filterChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1 },
+  filterChip: { minHeight: 36, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, justifyContent: "center" },
   filterChipText: { fontSize: 12, fontWeight: "700" as const },
   noticeCard: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10 },
   noticeText: { fontSize: 12, fontWeight: "800" as const },
@@ -342,7 +373,8 @@ const styles = StyleSheet.create({
   pricePill: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
   warnPill: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
   actionRow: { flexDirection: "row", gap: 8, marginTop: 4 },
-  actionBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, paddingVertical: 9, borderRadius: 12 },
+  actionBtn: { flex: 1, minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, paddingVertical: 9, borderRadius: 12 },
+  disabledActionBtn: { opacity: 0.58 },
   actionText: { fontSize: 12, fontWeight: "700" as const },
   empty: { borderRadius: 18, borderWidth: 1, padding: 18, alignItems: "center" },
   emptyTitle: { fontSize: 14, fontWeight: "700" as const, marginBottom: 4 },

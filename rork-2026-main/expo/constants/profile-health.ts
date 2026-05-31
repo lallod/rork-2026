@@ -47,11 +47,7 @@ export function getProfileHealthReport(profile: UserProfile): ProfileHealthRepor
     issues.push({ key: "green_flags", label: "Missing green flags", severity: "info" });
   }
 
-  if (!profile.dating.dealbreakers?.length) {
-    issues.push({ key: "dealbreakers", label: "Missing dealbreakers", severity: "info" });
-  }
-
-  const totalChecks = 9;
+  const totalChecks = 8;
   const completionScore = Math.max(0, Math.round(((totalChecks - issues.length) / totalChecks) * 100));
 
   return {

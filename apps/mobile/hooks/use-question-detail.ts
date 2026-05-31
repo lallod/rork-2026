@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { getQuestionById } from "@/constants/mock-data";
 import { isBlockedAnswer, isBlockedQuestion } from "@/lib/blocked-content";
 import { handleToggleSavedEntry } from "@/services/actions";
-import { createQuestionAnswer, fetchQuestionAnswers } from "@/services/mock-api";
+import { createQuestionAnswer, fetchQuestionAnswers, fetchQuestionDetail } from "@/services/mock-api";
 import { appQueryClient } from "@/services/query-client";
 import { useAppStore } from "@/store/app-store";
 import { getQuestionStatusBadges } from "@/lib/status-badges";
@@ -20,7 +19,12 @@ export function useQuestionDetail() {
   const city = useAppStore((state) => state.city);
   const country = useAppStore((state) => state.country);
   const blockedUserIds = useAppStore((state) => state.blockedUserIds);
-  const resolvedQuestion = id ? draftedQuestions.find((item) => item.id === id) ?? getQuestionById(id) : undefined;
+  const questionQuery = useQuery({
+    queryKey: ["question-detail", id],
+    queryFn: () => fetchQuestionDetail(id!),
+    enabled: !!id
+  });
+  const resolvedQuestion = id ? draftedQuestions.find((item) => item.id === id) ?? questionQuery.data : undefined;
   const question = resolvedQuestion && !isBlockedQuestion(blockedUserIds, resolvedQuestion) ? resolvedQuestion : undefined;
   const [answerBody, setAnswerBody] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -121,6 +125,7 @@ export function useQuestionDetail() {
     isSubmitting,
     otherAnswers,
     question,
+    questionQuery,
     questionBadges,
     reportQuestion,
     setAnswerBody,

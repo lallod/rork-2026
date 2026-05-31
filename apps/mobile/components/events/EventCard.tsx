@@ -24,6 +24,7 @@ export const EventCard = memo(function EventCard({
   statusBadges = []
 }: EventCardProps) {
   const { colors } = useTheme();
+  const hasInlineActions = Boolean(onPress || onSave);
 
   function getBadgeColors(tone?: StatusBadgeTone) {
     if (tone === "success") {
@@ -37,7 +38,7 @@ export const EventCard = memo(function EventCard({
 
   if (variant === "featured") {
     return (
-      <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={onPress} padding={0} gap={0} overflowHidden>
+      <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={hasInlineActions ? undefined : onPress} padding={0} gap={0} overflowHidden>
         <Image source={{ uri: event.coverImage }} style={styles.featuredImage} />
         <View style={[styles.dateBadge, { backgroundColor: colors.background }]}>
           <Text style={[styles.dayLabel, { color: colors.accent }]}>{event.dayLabel}</Text>
@@ -58,21 +59,37 @@ export const EventCard = memo(function EventCard({
           <Text style={[styles.featuredMeta, { color: colors.text }]}>
             {event.city}, {event.country} - {event.attendees} attending
           </Text>
-          {onSave ? (
+          {onPress || onSave ? (
             <View style={styles.actionRow}>
-              <ActionPillButton
-                label={isSaved ? "Saved" : "Save"}
-                backgroundColor={colors.background}
-                textColor={isSaved ? colors.accent : colors.text}
-                borderColor={colors.border}
-                minHeight={38}
-                fontSize={13}
-                fullWidth={false}
-                onPress={(pressEvent) => {
-                  pressEvent.stopPropagation();
-                  onSave();
-                }}
-              />
+              {onPress ? (
+                <ActionPillButton
+                  label="Open"
+                  backgroundColor={colors.accent}
+                  textColor="#FFFFFF"
+                  minHeight={38}
+                  fontSize={13}
+                  fullWidth={false}
+                  onPress={(pressEvent) => {
+                    pressEvent.stopPropagation();
+                    onPress();
+                  }}
+                />
+              ) : null}
+              {onSave ? (
+                <ActionPillButton
+                  label={isSaved ? "Saved" : "Save"}
+                  backgroundColor={colors.background}
+                  textColor={isSaved ? colors.accent : colors.text}
+                  borderColor={colors.border}
+                  minHeight={38}
+                  fontSize={13}
+                  fullWidth={false}
+                  onPress={(pressEvent) => {
+                    pressEvent.stopPropagation();
+                    onSave();
+                  }}
+                />
+              ) : null}
             </View>
           ) : null}
         </View>
@@ -81,7 +98,7 @@ export const EventCard = memo(function EventCard({
   }
 
   return (
-    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={onPress} padding={0} gap={0} overflowHidden>
+    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={hasInlineActions ? undefined : onPress} padding={0} gap={0} overflowHidden>
       <Image source={{ uri: event.coverImage }} style={styles.compactImage} />
       <View style={styles.compactCopy}>
         {statusBadges.length ? (
@@ -98,21 +115,37 @@ export const EventCard = memo(function EventCard({
         <Text style={[styles.featuredMeta, { color: colors.text }]}>
           {event.dateLabel} - {event.city}
         </Text>
-        {onSave ? (
+        {onPress || onSave ? (
           <View style={styles.actionRow}>
-            <ActionPillButton
-              label={isSaved ? "Saved" : "Save"}
-              backgroundColor={colors.background}
-              textColor={isSaved ? colors.accent : colors.text}
-              borderColor={colors.border}
-              minHeight={38}
-              fontSize={13}
-              fullWidth={false}
-              onPress={(pressEvent) => {
-                pressEvent.stopPropagation();
-                onSave();
-              }}
-            />
+            {onPress ? (
+              <ActionPillButton
+                label="Open"
+                backgroundColor={colors.accent}
+                textColor="#FFFFFF"
+                minHeight={38}
+                fontSize={13}
+                fullWidth={false}
+                onPress={(pressEvent) => {
+                  pressEvent.stopPropagation();
+                  onPress();
+                }}
+              />
+            ) : null}
+            {onSave ? (
+              <ActionPillButton
+                label={isSaved ? "Saved" : "Save"}
+                backgroundColor={colors.background}
+                textColor={isSaved ? colors.accent : colors.text}
+                borderColor={colors.border}
+                minHeight={38}
+                fontSize={13}
+                fullWidth={false}
+                onPress={(pressEvent) => {
+                  pressEvent.stopPropagation();
+                  onSave();
+                }}
+              />
+            ) : null}
           </View>
         ) : null}
       </View>
@@ -166,6 +199,7 @@ const styles = StyleSheet.create({
   },
   actionRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 10,
     marginTop: 2
   },

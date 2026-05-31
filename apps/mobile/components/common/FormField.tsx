@@ -28,6 +28,7 @@ export function FormField({
     <View style={styles.wrap}>
       <Text style={[styles.label, { color: textColor }]}>{label}</Text>
       <TextInput
+        accessibilityLabel={label}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}

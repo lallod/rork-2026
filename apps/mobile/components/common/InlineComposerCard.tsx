@@ -40,6 +40,7 @@ export function InlineComposerCard({
       titleColor={textColor}
     >
       <TextInput
+        accessibilityLabel={title}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}

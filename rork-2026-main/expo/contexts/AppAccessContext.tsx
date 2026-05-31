@@ -21,6 +21,21 @@ interface AccessState {
   cycleAdminRole: () => void;
 }
 
+function parseStoredAccessState(rawValue: string | null): Partial<{ role: unknown; dataSourceMode: unknown }> {
+  if (!CAN_PERSIST_PREVIEW_ACCESS || !rawValue) {
+    return {};
+  }
+
+  try {
+    const parsed = JSON.parse(rawValue) as unknown;
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? parsed as Partial<{ role: unknown; dataSourceMode: unknown }>
+      : {};
+  } catch {
+    return {};
+  }
+}
+
 function isAppRole(value: unknown): value is AppRole {
   return typeof value === 'string' && APP_ROLES.includes(value as AppRole);
 }
@@ -32,13 +47,9 @@ function isDataSourceMode(value: unknown): value is DataSourceMode {
 export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(() => {
   const [role, setRoleState] = useState<AppRole>('member');
   const [dataSourceMode, setDataSourceModeState] = useState<DataSourceMode>('demo');
-  const [hasLoadedStoredAccess, setHasLoadedStoredAccess] = useState(!CAN_PERSIST_PREVIEW_ACCESS);
+  const [hasLoadedStoredAccess, setHasLoadedStoredAccess] = useState(false);
 
   useEffect(() => {
-    if (!CAN_PERSIST_PREVIEW_ACCESS) {
-      return;
-    }
-
     let isMounted = true;
 
     Promise.all([AsyncStorage.getItem(ACCESS_STATE_STORAGE_KEY), getApiAuthToken()])
@@ -47,15 +58,16 @@ export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(
           return;
         }
 
-        const parsed = rawValue
-          ? JSON.parse(rawValue) as Partial<{ role: unknown; dataSourceMode: unknown }>
-          : {};
-        if (isAppRole(parsed.role)) {
-          setRoleState(parsed.role);
-        }
+        const parsed = parseStoredAccessState(rawValue);
 
         const storedMode = isDataSourceMode(parsed.dataSourceMode) ? parsed.dataSourceMode : null;
         const requestedMode = storedMode ?? (authToken ? "live" : "demo");
+        if (requestedMode !== "live" && isAppRole(parsed.role)) {
+          setRoleState(parsed.role);
+        } else {
+          setRoleState("member");
+        }
+
         if (requestedMode !== "live" || !authToken) {
           setDataSourceModeState("demo");
           return;
@@ -105,6 +117,9 @@ export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(
   const setDataSourceMode = useCallback((nextMode: DataSourceMode) => {
     if (nextMode === 'demo') {
       void setApiAuthToken(null);
+    }
+    if (nextMode === 'live') {
+      setRoleState('member');
     }
     setDataSourceModeState(nextMode);
   }, []);

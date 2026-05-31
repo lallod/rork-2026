@@ -8,7 +8,7 @@ export const PROFILE_ENTRY_SOURCE_LABELS: Record<ProfileEntrySource, string> = {
   search: "From Search",
   followers: "From Followers",
   following: "From Following",
-  notification: "From Alerts",
+  notification: "From Notifications",
   direct: "Direct open",
 };
 

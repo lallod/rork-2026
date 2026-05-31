@@ -15,7 +15,7 @@ export function DemoControlStrip({ onRefresh, onOpenInspector, onResetDemo, foot
       <Text style={styles.label}>Quick tools</Text>
       <CardSurface backgroundColor="#FFFFFF" borderColor="#ECE7E1" padding={14} gap={10}>
         <View style={styles.row}>
-          <ActionPillButton label="Refresh preview" onPress={onRefresh} backgroundColor="#FFFFFF" textColor="#171717" borderColor="#ECE7E1" fullWidth={false} minHeight={42} fontSize={12} />
+          <ActionPillButton label="Refresh status" onPress={onRefresh} backgroundColor="#FFFFFF" textColor="#171717" borderColor="#ECE7E1" fullWidth={false} minHeight={42} fontSize={12} />
           <ActionPillButton label="Open Inspector" onPress={onOpenInspector} backgroundColor="#FFFFFF" textColor="#171717" borderColor="#ECE7E1" fullWidth={false} minHeight={42} fontSize={12} />
           <ActionPillButton label="Reset session" onPress={onResetDemo} backgroundColor="#FFF8F0" textColor="#C84A2A" borderColor="#FFD9AE" fullWidth={false} minHeight={42} fontSize={12} />
         </View>

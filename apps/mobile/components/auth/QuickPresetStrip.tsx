@@ -25,6 +25,9 @@ export function QuickPresetStrip({ presets, activePreset, onApplyPreset, onOpenP
           return (
             <View key={preset.key} style={styles.item}>
               <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Apply ${preset.label} preset`}
+                accessibilityState={{ selected: isActive }}
                 style={[styles.chip, isActive ? styles.chipActive : null]}
                 onPress={() => {
                   onApplyPreset(preset.key);
@@ -37,6 +40,8 @@ export function QuickPresetStrip({ presets, activePreset, onApplyPreset, onOpenP
               </Pressable>
               {isActive ? (
                 <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open ${preset.label} preset`}
                   style={styles.openChip}
                   onPress={() => {
                     onOpenPreset(preset.key);
@@ -49,7 +54,7 @@ export function QuickPresetStrip({ presets, activePreset, onApplyPreset, onOpenP
           );
         })}
       </View>
-      <Text style={styles.footnote}>Apply a sample dataset instantly without leaving the launcher.</Text>
+      <Text style={styles.footnote}>Apply a ready community setup instantly without leaving the launcher.</Text>
     </View>
   );
 }

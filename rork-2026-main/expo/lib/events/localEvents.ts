@@ -4,6 +4,33 @@ import { isLocalQaArtifactText } from "@/lib/dev/localQaArtifacts";
 
 const LOCAL_EVENTS_STORAGE_KEY = "kurdlove_local_events";
 
+function normalizeDedupeText(value: string) {
+  return value.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function getLocalEventDedupeKey(event: Event) {
+  return [
+    event.organizerId ?? "",
+    normalizeDedupeText(event.title),
+    normalizeDedupeText(event.city),
+    normalizeDedupeText(event.location),
+    event.date,
+    event.time,
+  ].join("|");
+}
+
+function dedupeLocalEvents(events: Event[]) {
+  const seenKeys = new Set<string>();
+  return events.filter((event) => {
+    const key = getLocalEventDedupeKey(event);
+    if (seenKeys.has(key)) {
+      return false;
+    }
+    seenKeys.add(key);
+    return true;
+  });
+}
+
 function isLocalEvent(value: unknown): value is Event {
   if (!value || typeof value !== "object") {
     return false;
@@ -29,7 +56,7 @@ function isLocalEvent(value: unknown): value is Event {
     && (typeof event.status === "undefined" || event.status === "published" || event.status === "hidden" || event.status === "reported");
 }
 
-export async function fetchLocalEvents(): Promise<Event[]> {
+async function readLocalEvents(): Promise<Event[]> {
   const rawValue = await AsyncStorage.getItem(LOCAL_EVENTS_STORAGE_KEY);
   if (!rawValue) {
     return [];
@@ -38,7 +65,7 @@ export async function fetchLocalEvents(): Promise<Event[]> {
   try {
     const parsed = JSON.parse(rawValue) as unknown;
     if (Array.isArray(parsed) && parsed.every(isLocalEvent)) {
-      return parsed.filter((event) => !isLocalQaArtifactText(event.id, event.title, event.description));
+      return parsed;
     }
   } catch {
     return [];
@@ -47,15 +74,34 @@ export async function fetchLocalEvents(): Promise<Event[]> {
   return [];
 }
 
+export async function fetchLocalEvents(): Promise<Event[]> {
+  const events = await readLocalEvents();
+  return dedupeLocalEvents(events.filter((event) => !isLocalQaArtifactText(event.id, event.title, event.description)));
+}
+
+export async function fetchLocalEventsForWrite(): Promise<Event[]> {
+  return readLocalEvents();
+}
+
+export async function fetchLocalEvent(eventId: string): Promise<Event | undefined> {
+  const events = await readLocalEvents();
+  return events.find((event) => event.id === eventId);
+}
+
 export async function saveLocalEvents(events: Event[]) {
   await AsyncStorage.setItem(LOCAL_EVENTS_STORAGE_KEY, JSON.stringify(events));
 }
 
 export async function prependLocalEvent(event: Event) {
-  const currentEvents = await fetchLocalEvents();
+  const eventDedupeKey = getLocalEventDedupeKey(event);
+  const currentEvents = (await readLocalEvents()).filter((item) => (
+    !isLocalQaArtifactText(item.id, item.title, item.description)
+    && item.id !== event.id
+    && getLocalEventDedupeKey(item) !== eventDedupeKey
+  ));
   const nextEvents = [
     event,
-    ...currentEvents.filter((item) => item.id !== event.id),
+    ...currentEvents,
   ];
   await saveLocalEvents(nextEvents);
   return nextEvents;

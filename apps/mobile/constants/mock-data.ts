@@ -17,8 +17,8 @@ import type {
 } from "@/types";
 
 export const APP_NAME = "KurdLove";
-export const APP_VERSION = "0.1 Beta";
-export const APP_CHANNEL = "Community beta";
+export const APP_VERSION = "1.0.0";
+export const APP_CHANNEL = "Community release";
 
 export const supportedLanguages: { code: AppLanguage; label: string }[] = [
   { code: "kurmanji", label: "Kurmanji" },

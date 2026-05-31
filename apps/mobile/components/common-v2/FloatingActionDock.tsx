@@ -31,7 +31,14 @@ export function FloatingActionDock({ actions }: FloatingActionDockProps) {
       ]}
     >
       {actions.map((action) => (
-        <Pressable key={action.id} onPress={action.onPress} style={({ pressed }) => [styles.action, pressed ? styles.actionPressed : null]}>
+        <Pressable
+          key={action.id}
+          testID={`floating-action-${action.id}`}
+          accessibilityRole="button"
+          accessibilityLabel={action.label}
+          onPress={action.onPress}
+          style={({ pressed }) => [styles.action, pressed ? styles.actionPressed : null]}
+        >
           <View style={[styles.iconWrap, { backgroundColor: "rgba(255,255,255,0.08)" }]}>
             <Ionicons name={action.icon} size={18} color={palette.coral} />
           </View>

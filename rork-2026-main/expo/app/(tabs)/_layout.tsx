@@ -4,7 +4,7 @@ import React, { useRef, useEffect, useMemo } from "react";
 import { Platform, View, StyleSheet, Animated } from "react-native";
 import { BlurView } from "expo-blur";
 import { useTheme } from "@/contexts/ThemeContext";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/lib/ui/haptics";
 import AppBottomNav from "@/components/AppBottomNav";
 import { platformShadow } from "@/lib/ui/shadows";
 
@@ -143,7 +143,7 @@ export default function TabLayout() {
         },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.tabInactive,
-        sceneStyle: { backgroundColor: colors.background },
+        sceneStyle: { backgroundColor: colors.background, paddingBottom: 70 },
         tabBarLabelStyle: {
           fontSize: 10,
           fontWeight: "700" as const,
@@ -151,7 +151,7 @@ export default function TabLayout() {
         },
       }}
       tabBar={({ state }) => (
-        <AppBottomNav active={activeByRouteName[state.routeNames[state.index]] ?? "feed"} />
+        <AppBottomNav active={activeByRouteName[state.routeNames[state.index]] ?? "feed"} floating={false} />
       )}
     >
       <Tabs.Screen
@@ -187,7 +187,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="notifications"
         options={{
-          title: "Alerts",
+          title: "Notifications",
           tabBarIcon: ({ color, size, focused }) => (
             <View>
               <AnimatedTabIcon IconComponent={Bell} color={color} size={size} focused={focused} accentColor={colors.accent + "12"} primaryColor={colors.primary} />

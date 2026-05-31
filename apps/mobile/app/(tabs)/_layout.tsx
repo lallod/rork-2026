@@ -1,5 +1,6 @@
-import { Tabs } from "expo-router";
+import { Tabs, usePathname } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { Platform } from "react-native";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import type { IconName } from "@/constants/icons";
 
@@ -9,9 +10,11 @@ function TabIcon({ name, color }: { name: IconName; color: string }) {
 
 export default function TabsLayout() {
   const { colors, palette } = useThemeV2();
+  const pathname = usePathname();
 
   return (
     <Tabs
+      key={Platform.OS === "web" ? pathname : "tabs"}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: palette.coral,

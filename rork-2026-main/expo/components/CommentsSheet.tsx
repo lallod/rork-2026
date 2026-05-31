@@ -1,17 +1,19 @@
 import React, { useState, useCallback, useRef } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, Modal, Animated, KeyboardAvoidingView, Platform, useWindowDimensions } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, Modal, Animated, KeyboardAvoidingView, Platform, useWindowDimensions, type DimensionValue, type ViewStyle } from "react-native";
 import { Image } from "expo-image";
 import { Heart, Send, X, CornerDownRight } from "lucide-react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
-import { createLivePostComment, fetchLivePostComments, likeLivePostComment, LivePostComment } from "@/lib/api/social";
+import { createLivePostComment, fetchLivePostComments, likeLivePostComment, type LiveFeedPost, type LivePostComment } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalPostComments, prependLocalPostComment, type LocalPostComment } from "@/lib/feed/localComments";
 import { fetchLocalCommentLikes, saveLocalCommentLike, type LocalCommentLike } from "@/lib/feed/localCommentLikes";
+import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
+import { mockPosts } from "@/mocks/posts";
 
 const WEB_APP_MAX_WIDTH = 430;
 
@@ -29,7 +31,7 @@ interface Comment {
 
 const MOCK_COMMENTS: Comment[] = [
   { id: "cm1", userId: "4", userName: "Naz Barzani", userAvatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face", text: "This is absolutely beautiful! The golden hour light on the citadel is magical \u2728", timeAgo: "1h", likes: 24, liked: true, replies: [{ id: "cm1r1", userId: "2", userName: "Lana Barwari", userAvatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face", text: "Right? I could stare at this all day", timeAgo: "45m", likes: 8, liked: false, replies: [] }] },
-  { id: "cm2", userId: "1", userName: "Dara Hawrami", userAvatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f?w=200&h=200&fit=crop&crop=face", text: "6,000 years of history in one frame. Our ancestors built something truly remarkable.", timeAgo: "2h", likes: 31, liked: false, replies: [] },
+  { id: "cm2", userId: "1", userName: "Dara Hawrami", userAvatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face", text: "6,000 years of history in one frame. Our ancestors built something truly remarkable.", timeAgo: "2h", likes: 31, liked: false, replies: [] },
   { id: "cm3", userId: "5", userName: "Karwan Soran", userAvatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face", text: "Makes me miss home so much \uD83C\uDFD4\uFE0F", timeAgo: "3h", likes: 15, liked: false, replies: [{ id: "cm3r1", userId: "3", userName: "Rezan Khalid", userAvatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face", text: "Same here brother. We need to plan a trip back!", timeAgo: "2h", likes: 5, liked: false, replies: [] }] },
 ];
 
@@ -41,7 +43,7 @@ const MOCK_COMMENTS_BY_POST_ID: Record<string, Comment[]> = {
   ],
   p3: [
     { id: "cm-p3-1", userId: "2", userName: "Lana Barwari", userAvatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face", text: "The arches and courtyard references are beautiful. This could become a whole design series.", timeAgo: "52m", likes: 21, liked: false, replies: [] },
-    { id: "cm-p3-2", userId: "1", userName: "Dara Hawrami", userAvatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f?w=200&h=200&fit=crop&crop=face", text: "Honoring tradition without copying it is exactly the hard part. Great topic.", timeAgo: "2h", likes: 14, liked: false, replies: [] },
+    { id: "cm-p3-2", userId: "1", userName: "Dara Hawrami", userAvatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face", text: "Honoring tradition without copying it is exactly the hard part. Great topic.", timeAgo: "2h", likes: 14, liked: false, replies: [] },
   ],
   p4: [
     { id: "cm-p4-1", userId: "2", userName: "Lana Barwari", userAvatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face", text: "This looks incredible. I would try this immediately.", timeAgo: "24m", likes: 27, liked: true, replies: [] },
@@ -52,6 +54,11 @@ const MOCK_COMMENTS_BY_POST_ID: Record<string, Comment[]> = {
 function getMockCommentsForPost(postId: string) {
   const basePostId = postId.replace(/-page-\d+$/, "");
   return MOCK_COMMENTS_BY_POST_ID[basePostId] ?? [];
+}
+
+function isLocalOrMockPostId(postId: string) {
+  const stablePostId = postId.replace(/-page-\d+$/, "");
+  return stablePostId.startsWith("local-post-") || mockPosts.some((item) => item.id === stablePostId);
 }
 
 interface CommentsSheetProps { visible: boolean; onClose: () => void; postId: string; onCommentAdded?: () => void; }
@@ -74,11 +81,11 @@ function mapLiveComment(comment: LivePostComment, currentUser: ReturnType<typeof
     id: comment.id,
     userId: comment.authorId,
     userName: comment.author?.name ?? (isCurrentUser ? currentUser.name : "Community member"),
-    userAvatar: comment.author?.avatar ?? (isCurrentUser ? currentUser.avatar : currentUser.avatar),
+    userAvatar: comment.author?.avatar ?? (isCurrentUser ? currentUser.avatar : ""),
     text: comment.body,
     timeAgo: formatCommentTime(comment.createdAt),
     likes: comment.likes ?? 0,
-    liked: false,
+    liked: Boolean(comment.liked),
     replies: [],
   };
 }
@@ -116,6 +123,59 @@ function applyLocalCommentLikes(comments: Comment[], likes: LocalCommentLike[]) 
   };
 
   return comments.map(applyLike);
+}
+
+function filterPublicComments(comments: Comment[], canShowComment: (comment: Comment) => boolean): Comment[] {
+  return comments
+    .filter(canShowComment)
+    .map((comment) => ({
+      ...comment,
+      replies: filterPublicComments(comment.replies, canShowComment),
+    }));
+}
+
+function getCommentA11ySummary(comment: Comment) {
+  const text = comment.text.replace(/\s+/g, " ").trim();
+  return text.length > 48 ? `${text.slice(0, 48)}...` : text;
+}
+
+function getCommentLikeLabel(comment: Comment, liked: boolean) {
+  const summary = getCommentA11ySummary(comment);
+  const target = summary ? `${comment.userName}'s comment: ${summary}` : `${comment.userName}'s comment`;
+  return liked ? `Unlike ${target}` : `Like ${target}`;
+}
+
+function incrementPostCommentCount(post: LiveFeedPost): LiveFeedPost {
+  return { ...post, comments: post.comments + 1 };
+}
+
+function getInitials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const initials = parts.slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
+  return initials || "?";
+}
+
+function CommentAvatar({ uri, name, isReply }: { uri: string; name: string; isReply: boolean }) {
+  const { colors } = useTheme();
+  const [imageFailed, setImageFailed] = useState(false);
+  const avatarStyle = isReply ? styles.replyAvatar : styles.commentAvatar;
+
+  if (!uri || imageFailed) {
+    return (
+      <View style={[avatarStyle, styles.avatarFallback, { backgroundColor: colors.secondary }]}>
+        <Text style={[styles.avatarInitials, { color: colors.primary }]}>{getInitials(name)}</Text>
+      </View>
+    );
+  }
+
+  return (
+    <Image
+      source={{ uri }}
+      style={[avatarStyle, { backgroundColor: colors.secondary }]}
+      contentFit="cover"
+      onError={() => setImageFailed(true)}
+    />
+  );
 }
 
 function CommentItem({ comment, postId, isReply = false, onReply }: { comment: Comment; postId: string; isReply?: boolean; onReply: (comment: Comment) => void }) {
@@ -166,8 +226,8 @@ function CommentItem({ comment, postId, isReply = false, onReply }: { comment: C
       const synced = await likeLivePostComment(postId, comment.id, liveCurrentUserId, nextLiked);
       setLiked(synced.liked);
       setLikeCount(synced.likes);
-      queryClient.setQueryData<LivePostComment[]>(queryKeys.feed.comments(postId), (previous = []) => previous.map((item) => (
-        item.id === comment.id ? { ...item, likes: synced.likes } : item
+      queryClient.setQueryData<LivePostComment[]>(queryKeys.feed.comments(postId, liveCurrentUserId), (previous = []) => previous.map((item) => (
+        item.id === comment.id ? { ...item, liked: synced.liked, likes: synced.likes } : item
       )));
     } catch {
       setLiked(previousLiked);
@@ -177,7 +237,7 @@ function CommentItem({ comment, postId, isReply = false, onReply }: { comment: C
 
   return (
     <View style={[styles.commentItem, isReply && styles.replyItem]}>
-      <Image source={{ uri: comment.userAvatar }} style={[isReply ? styles.replyAvatar : styles.commentAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
+      <CommentAvatar uri={comment.userAvatar} name={comment.userName} isReply={isReply} />
       <View style={styles.commentContent}>
         <View style={[styles.commentBubble, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <Text style={[styles.commentUser, { color: colors.foreground }]}>{comment.userName}</Text>
@@ -185,7 +245,7 @@ function CommentItem({ comment, postId, isReply = false, onReply }: { comment: C
         </View>
         <View style={styles.commentActions}>
           <Text style={[styles.commentTime, { color: colors.mutedForeground }]}>{comment.timeAgo}</Text>
-          <TouchableOpacity onPress={handleLike} activeOpacity={0.6} testID={`comment-like-${comment.id}`} accessibilityLabel={liked ? "Unlike comment" : "Like comment"}>
+          <TouchableOpacity style={styles.commentMetaButton} onPress={handleLike} activeOpacity={0.6} testID={`comment-like-${comment.id}`} accessibilityRole="button" accessibilityLabel={getCommentLikeLabel(comment, liked)}>
             <View style={styles.commentLikeRow}>
               <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
                 <Heart size={12} color={liked ? colors.primary : colors.mutedForeground} fill={liked ? colors.primary : "none"} />
@@ -193,14 +253,14 @@ function CommentItem({ comment, postId, isReply = false, onReply }: { comment: C
               <Text style={[styles.commentLikeCount, { color: liked ? colors.primary : colors.mutedForeground }]}>{likeCount}</Text>
             </View>
           </TouchableOpacity>
-          <TouchableOpacity activeOpacity={0.6} onPress={() => onReply(comment)}>
+          <TouchableOpacity style={styles.commentMetaButton} activeOpacity={0.6} accessibilityRole="button" accessibilityLabel={`Reply to ${comment.userName}`} onPress={() => onReply(comment)}>
             <Text style={[styles.commentReplyBtn, { color: colors.mutedForeground }]}>Reply</Text>
           </TouchableOpacity>
         </View>
         {comment.replies.length > 0 && !isReply && (
           <View>
             {!showReplies ? (
-              <TouchableOpacity onPress={() => setShowReplies(true)} style={styles.viewRepliesBtn} activeOpacity={0.7}>
+              <TouchableOpacity onPress={() => setShowReplies(true)} accessibilityRole="button" accessibilityLabel={`View ${comment.replies.length} ${comment.replies.length === 1 ? "reply" : "replies"}`} style={styles.viewRepliesBtn} activeOpacity={0.7}>
                 <CornerDownRight size={12} color={colors.accent} />
                 <Text style={[styles.viewRepliesText, { color: colors.accent }]}>View {comment.replies.length} {comment.replies.length === 1 ? "reply" : "replies"}</Text>
               </TouchableOpacity>
@@ -216,20 +276,20 @@ function CommentItem({ comment, postId, isReply = false, onReply }: { comment: C
 
 export default React.memo(function CommentsSheet({ visible, onClose, postId, onCommentAdded }: CommentsSheetProps) {
   const { colors } = useTheme();
-  const { currentUser } = useAppData();
+  const { currentUser, profiles, isCurrentUserLoading, isCurrentUserError } = useAppData();
   const { height: windowHeight, width: windowWidth } = useWindowDimensions();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
-  const usingLiveComments = dataSourceMode === "live";
+  const usingLiveComments = dataSourceMode === "live" && !isLocalOrMockPostId(postId);
+  const liveCurrentUserId = usingLiveComments && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const [inputText, setInputText] = useState("");
   const [comments, setComments] = useState<Comment[]>(() => getMockCommentsForPost(postId));
   const [replyTo, setReplyTo] = useState<Comment | null>(null);
   const [sendNotice, setSendNotice] = useState<string | null>(null);
   const commentsQuery = useQuery({
-    queryKey: queryKeys.feed.comments(postId),
-    queryFn: () => fetchLivePostComments(postId),
-    enabled: visible && usingLiveComments,
+    queryKey: queryKeys.feed.comments(postId, liveCurrentUserId),
+    queryFn: () => fetchLivePostComments(postId, liveCurrentUserId),
+    enabled: visible && usingLiveComments && !isCurrentUserLoading,
     staleTime: 10_000,
     retry: 1,
   });
@@ -248,20 +308,40 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
   const createCommentMutation = useMutation({
     mutationFn: (body: string) => createLivePostComment(postId, body, liveCurrentUserId),
     onSuccess: (createdComment) => {
-      queryClient.setQueryData<LivePostComment[]>(queryKeys.feed.comments(postId), (previous = []) => (
+      queryClient.setQueryData<LivePostComment[]>(queryKeys.feed.comments(postId, liveCurrentUserId), (previous = []) => (
         previous.some((comment) => comment.id === createdComment.id)
           ? previous
           : [createdComment, ...previous]
       ));
-      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.comments(postId) });
+      queryClient.setQueryData<LiveFeedPost>(queryKeys.feed.detail(postId), (previous) => (previous ? incrementPostCommentCount(previous) : previous));
+      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.comments(postId, liveCurrentUserId) });
       onCommentAdded?.();
     },
   });
 
-  const pendingLiveComments = comments.filter((comment) => comment.id.startsWith("local-comment-"));
+  const liveCommentData = commentsQuery.data ?? [];
+  const pendingLiveComments = comments.filter((comment) => (
+    comment.id.startsWith("local-comment-")
+    && !liveCommentData.some((liveComment) => (
+      liveComment.body === comment.text
+      && isSameLiveUserId(liveComment.authorId, comment.userId)
+    ))
+  ));
   const visibleComments = usingLiveComments
-    ? [...pendingLiveComments, ...(commentsQuery.data?.map((comment) => mapLiveComment(comment, currentUser)) ?? [])]
+    ? [...pendingLiveComments, ...liveCommentData.map((comment) => mapLiveComment(comment, currentUser))]
     : applyLocalCommentLikes([...(localCommentsQuery.data?.map(mapLocalComment) ?? []), ...comments], localCommentLikesQuery.data ?? []);
+  const canShowComment = useCallback((comment: Comment) => {
+    if (
+      isSameLiveUserId(comment.userId, currentUser.id)
+      || isSameLiveUserId(comment.userId, liveCurrentUserId)
+    ) {
+      return true;
+    }
+
+    const profile = profiles.find((item) => isSameLiveUserId(item.id, comment.userId));
+    return !profile || isPublicProfile(profile);
+  }, [currentUser.id, liveCurrentUserId, profiles]);
+  const publicVisibleComments = filterPublicComments(visibleComments, canShowComment);
   const isSending = createCommentMutation.isPending;
   const webAvailableSheetHeight = Math.max(160, windowHeight - 16);
   const sheetMaxHeight = Platform.OS === "web"
@@ -270,7 +350,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
   const sheetMinHeight = Platform.OS === "web"
     ? Math.min(Math.max(windowHeight * 0.72, 420), sheetMaxHeight)
     : Math.min(windowHeight * 0.62, 560);
-  const sheetWidth = Platform.OS === "web"
+  const sheetWidth: DimensionValue = Platform.OS === "web"
     ? Math.min(WEB_APP_MAX_WIDTH, Math.max(320, windowWidth - 16))
     : "100%";
 
@@ -279,17 +359,26 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
     const trimmedInput = inputText.trim();
     const previousReplyTo = replyTo;
     const replyMention = replyTo ? `@${replyTo.userName}` : "";
+    const replyBody = replyTo && trimmedInput.toLowerCase().startsWith(replyMention.toLowerCase())
+      ? trimmedInput.slice(replyMention.length).trim()
+      : trimmedInput;
+    if (replyTo && !replyBody) {
+      setSendNotice("Write a reply before sending.");
+      return;
+    }
     const body = replyTo
-      ? trimmedInput.toLowerCase().startsWith(replyMention.toLowerCase())
-        ? trimmedInput
-        : `${replyMention} ${trimmedInput}`
+      ? `${replyMention} ${replyBody}`.trim()
       : trimmedInput;
     setSendNotice(null);
 
     if (usingLiveComments) {
+      if (!liveCurrentUserId || isCurrentUserLoading || isCurrentUserError) {
+        setSendNotice("Wait for your profile to finish loading before commenting.");
+        return;
+      }
       const optimisticComment: Comment = {
         id: `local-comment-${postId}-${Date.now()}`,
-        userId: currentUser.id,
+        userId: liveCurrentUserId,
         userName: currentUser.name,
         userAvatar: currentUser.avatar,
         text: body,
@@ -303,7 +392,6 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
       setReplyTo(null);
       try {
         await createCommentMutation.mutateAsync(body);
-        setComments((items) => items.filter((item) => item.id !== optimisticComment.id));
       } catch {
         setComments((items) => items.filter((item) => item.id !== optimisticComment.id));
         setInputText(trimmedInput);
@@ -335,77 +423,106 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
     } catch {
       setInputText(trimmedInput);
       setReplyTo(previousReplyTo);
-      setSendNotice("Could not save comment locally. Your draft is still here.");
+      setSendNotice("Could not save comment. Your draft is still here.");
     }
-  }, [createCommentMutation, currentUser.avatar, currentUser.id, currentUser.name, inputText, onCommentAdded, postId, queryClient, replyTo, usingLiveComments]);
+  }, [createCommentMutation, currentUser.avatar, currentUser.id, currentUser.name, inputText, isCurrentUserError, isCurrentUserLoading, liveCurrentUserId, onCommentAdded, postId, queryClient, replyTo, usingLiveComments]);
 
   const handleReply = useCallback((comment: Comment) => {
     setReplyTo(comment);
     setInputText((value) => value || `@${comment.userName} `);
   }, []);
 
+  const sheetSizeStyle: ViewStyle = {
+    backgroundColor: colors.background,
+    width: sheetWidth,
+    maxHeight: sheetMaxHeight,
+    minHeight: sheetMinHeight,
+  };
+
+  const sheetContent = (
+    <>
+      <View style={[styles.handle, { backgroundColor: colors.border }]} />
+      <View style={[styles.sheetHeader, { borderBottomColor: colors.border }]}>
+        <Text style={[styles.sheetTitle, { color: colors.foreground }]}>Comments</Text>
+        <TouchableOpacity onPress={onClose} style={[styles.closeBtn, { backgroundColor: colors.card }]} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Close comments panel" testID="comments-close-button">
+          <X size={20} color={colors.foreground} />
+        </TouchableOpacity>
+      </View>
+      <FlatList
+        data={publicVisibleComments}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <CommentItem comment={item} postId={postId} onReply={handleReply} />}
+        style={styles.commentsListWrap}
+        contentContainerStyle={styles.commentsList}
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
+          <View style={styles.emptyState}>
+            <Text style={[styles.emptyText, { color: colors.foreground }]}>{commentsQuery.isLoading ? "Loading comments..." : commentsQuery.isError ? "Could not load comments" : "No comments yet"}</Text>
+            {!commentsQuery.isLoading && !commentsQuery.isError ? (
+              <Text style={[styles.emptySubtext, { color: colors.mutedForeground }]}>Be the first to comment</Text>
+            ) : null}
+          </View>
+        }
+      />
+      <View style={[styles.inputSection, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
+        {replyTo && (
+          <View style={styles.replyComposerRow}>
+            <Text style={[styles.replyComposerText, { color: colors.mutedForeground }]}>Replying to {replyTo.userName}</Text>
+            <TouchableOpacity style={styles.replyCancelButton} accessibilityRole="button" accessibilityLabel="Cancel reply" activeOpacity={0.7} onPress={() => { setReplyTo(null); setInputText(""); }}>
+              <X size={14} color={colors.mutedForeground} />
+            </TouchableOpacity>
+          </View>
+        )}
+        {sendNotice ? <Text style={[styles.sendNotice, { color: colors.destructive }]}>{sendNotice}</Text> : null}
+        <View style={styles.inputRow}>
+          <TextInput
+            testID="comment-input"
+            accessibilityLabel="Add a comment"
+            style={[styles.textInput, { backgroundColor: colors.card, color: colors.foreground, borderColor: colors.cardBorder }, WEB_TEXT_INPUT_RESET]}
+            placeholder="Add a comment..."
+            placeholderTextColor={colors.mutedForeground}
+            value={inputText}
+            onChangeText={setInputText}
+            multiline
+            maxLength={500}
+          />
+          <TouchableOpacity
+            style={[styles.sendBtn, { backgroundColor: inputText.trim() && !(usingLiveComments && (isCurrentUserLoading || isCurrentUserError)) ? colors.primary : colors.card }]}
+            onPress={handleSend}
+            activeOpacity={0.7}
+            disabled={!inputText.trim() || isSending || (usingLiveComments && (isCurrentUserLoading || isCurrentUserError))}
+            testID="comment-send-button"
+            accessibilityRole="button"
+            accessibilityLabel="Send comment"
+            accessibilityState={{ disabled: !inputText.trim() || isSending || (usingLiveComments && (isCurrentUserLoading || isCurrentUserError)) }}
+            aria-disabled={!inputText.trim() || isSending || (usingLiveComments && (isCurrentUserLoading || isCurrentUserError))}
+          >
+            <Send size={16} color={inputText.trim() && !(usingLiveComments && (isCurrentUserLoading || isCurrentUserError)) ? colors.primaryButtonText : colors.mutedForeground} />
+          </TouchableOpacity>
+        </View>
+      </View>
+    </>
+  );
+
   return (
     <Modal visible={visible} animationType={Platform.OS === "web" ? "none" : "slide"} transparent onRequestClose={onClose}>
       <View style={[styles.overlay, Platform.OS === "web" && styles.webOverlay]}>
-        <TouchableOpacity style={[styles.overlayBg, { backgroundColor: colors.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(47,29,46,0.45)' }]} onPress={onClose} activeOpacity={1} />
-        <KeyboardAvoidingView style={[styles.sheet, { backgroundColor: colors.background, width: sheetWidth, maxHeight: sheetMaxHeight, minHeight: sheetMinHeight }]} behavior={Platform.OS === "ios" ? "padding" : undefined} testID="comments-sheet">
-          <View style={[styles.handle, { backgroundColor: colors.border }]} />
-          <View style={[styles.sheetHeader, { borderBottomColor: colors.border }]}>
-            <Text style={[styles.sheetTitle, { color: colors.foreground }]}>Comments</Text>
-            <TouchableOpacity onPress={onClose} style={[styles.closeBtn, { backgroundColor: colors.card }]} activeOpacity={0.7} accessibilityLabel="Close comments" testID="comments-close-button">
-              <X size={20} color={colors.foreground} />
-            </TouchableOpacity>
+        <TouchableOpacity
+          accessibilityLabel="Dismiss comments overlay"
+          accessibilityRole="button"
+          style={[styles.overlayBg, { backgroundColor: colors.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(47,29,46,0.45)' }]}
+          onPress={onClose}
+          activeOpacity={1}
+        />
+        {Platform.OS === "web" ? (
+          <View style={[styles.sheet, sheetSizeStyle]} testID="comments-sheet-web">
+            {sheetContent}
           </View>
-          <FlatList
-            data={visibleComments}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => <CommentItem comment={item} postId={postId} onReply={handleReply} />}
-            style={styles.commentsListWrap}
-            contentContainerStyle={styles.commentsList}
-            showsVerticalScrollIndicator={false}
-            ListEmptyComponent={
-              <View style={styles.emptyState}>
-                <Text style={[styles.emptyText, { color: colors.foreground }]}>{commentsQuery.isLoading ? "Loading comments..." : commentsQuery.isError ? "Could not load comments" : "No comments yet"}</Text>
-                {!commentsQuery.isLoading && !commentsQuery.isError ? (
-                  <Text style={[styles.emptySubtext, { color: colors.mutedForeground }]}>Be the first to comment</Text>
-                ) : null}
-              </View>
-            }
-          />
-          <View style={[styles.inputSection, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
-            {replyTo && (
-              <View style={styles.replyComposerRow}>
-                <Text style={[styles.replyComposerText, { color: colors.mutedForeground }]}>Replying to {replyTo.userName}</Text>
-                <TouchableOpacity activeOpacity={0.7} onPress={() => { setReplyTo(null); setInputText(""); }}>
-                  <X size={14} color={colors.mutedForeground} />
-                </TouchableOpacity>
-              </View>
-            )}
-            {sendNotice ? <Text style={[styles.sendNotice, { color: colors.destructive }]}>{sendNotice}</Text> : null}
-            <View style={styles.inputRow}>
-              <TextInput
-                testID="comment-input"
-                accessibilityLabel="Add a comment"
-                style={[styles.textInput, { backgroundColor: colors.card, color: colors.foreground, borderColor: colors.cardBorder }, WEB_TEXT_INPUT_RESET]}
-                placeholder="Add a comment..."
-                placeholderTextColor={colors.mutedForeground}
-                value={inputText}
-                onChangeText={setInputText}
-                multiline
-                maxLength={500}
-              />
-              <TouchableOpacity
-                style={[styles.sendBtn, { backgroundColor: inputText.trim() ? colors.primary : colors.card }]}
-                onPress={handleSend}
-                activeOpacity={0.7}
-                disabled={!inputText.trim() || isSending}
-                testID="comment-send-button"
-              >
-                <Send size={16} color={inputText.trim() ? colors.primaryButtonText : colors.mutedForeground} />
-              </TouchableOpacity>
-            </View>
-          </View>
-        </KeyboardAvoidingView>
+        ) : (
+          <KeyboardAvoidingView style={[styles.sheet, sheetSizeStyle]} behavior={Platform.OS === "ios" ? "padding" : undefined} testID="comments-sheet-native">
+            {sheetContent}
+          </KeyboardAvoidingView>
+        )}
       </View>
     </Modal>
   );
@@ -425,32 +542,36 @@ const styles = StyleSheet.create({
   handle: { width: 40, height: 4, borderRadius: 2, alignSelf: "center", marginTop: 10, marginBottom: 8 },
   sheetHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   sheetTitle: { fontSize: 17, fontWeight: "700" as const },
-  closeBtn: { width: 32, height: 32, borderRadius: 16, justifyContent: "center", alignItems: "center" },
+  closeBtn: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
   commentsListWrap: { flex: 1 },
   commentsList: { paddingHorizontal: 14, paddingVertical: 12, paddingBottom: 18 },
   commentItem: { flexDirection: "row", marginBottom: 16 },
   replyItem: { marginTop: 10, marginLeft: 8 },
   commentAvatar: { width: 36, height: 36, borderRadius: 18, marginRight: 10 },
   replyAvatar: { width: 28, height: 28, borderRadius: 14, marginRight: 8 },
+  avatarFallback: { alignItems: "center", justifyContent: "center" },
+  avatarInitials: { fontSize: 11, fontWeight: "900" as const },
   commentContent: { flex: 1 },
   commentBubble: { borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, borderWidth: StyleSheet.hairlineWidth },
   commentUser: { fontSize: 13, fontWeight: "700" as const, marginBottom: 3 },
   commentText: { fontSize: 13, lineHeight: 19 },
-  commentActions: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 6, paddingLeft: 4 },
+  commentActions: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4, paddingLeft: 0, flexWrap: "wrap" },
   commentTime: { fontSize: 11 },
+  commentMetaButton: { minHeight: 40, minWidth: 44, justifyContent: "center", alignItems: "center", paddingHorizontal: 4 },
   commentLikeRow: { flexDirection: "row", alignItems: "center", gap: 3 },
   commentLikeCount: { fontSize: 11, fontWeight: "600" as const },
   commentReplyBtn: { fontSize: 11, fontWeight: "600" as const },
-  viewRepliesBtn: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 8, paddingLeft: 4 },
+  viewRepliesBtn: { minHeight: 40, flexDirection: "row", alignItems: "center", gap: 5, marginTop: 6, paddingLeft: 4 },
   viewRepliesText: { fontSize: 12, fontWeight: "600" as const },
   emptyState: { alignItems: "center", paddingTop: 40 },
   emptyText: { fontSize: 16, fontWeight: "600" as const },
   emptySubtext: { fontSize: 13, marginTop: 4 },
   inputSection: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, paddingTop: 10, paddingBottom: Platform.OS === "web" ? 12 : 30 },
   replyComposerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 4, paddingBottom: 8 },
+  replyCancelButton: { minWidth: 40, minHeight: 40, alignItems: "center", justifyContent: "center" },
   replyComposerText: { fontSize: 12, fontWeight: "700" as const },
   sendNotice: { fontSize: 12, fontWeight: "800" as const, paddingHorizontal: 4, paddingBottom: 8 },
   inputRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
   textInput: { flex: 1, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 10, fontSize: 14, maxHeight: 80, borderWidth: StyleSheet.hairlineWidth },
-  sendBtn: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
+  sendBtn: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
 });

@@ -25,6 +25,9 @@ export function SelectionChip({
 }: SelectionChipProps) {
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected }}
       style={[
         styles.chip,
         {

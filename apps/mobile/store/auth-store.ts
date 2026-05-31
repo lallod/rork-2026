@@ -1,6 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create, createJSONStorage, persist } from "@/lib/zustand-runtime";
+import { currentUser, interests } from "@/constants/mock-data";
+import { fetchCurrentUserFromApi, updateCurrentUserProfileInApi } from "@/services/api";
 import { clearAuthToken } from "@/services/auth-token";
+import { DEMO_LOGIN_EMAIL } from "@/lib/demo-access";
+import { useAppStore } from "@/store/app-store";
 import type { AuthUser, ProfileGender } from "@/types";
 import { signInWithEmail, signOutUser, signUpWithEmail } from "@/services/firebase/auth";
 
@@ -26,6 +30,69 @@ function getAuthErrorMessage(error: unknown) {
   return "We could not complete sign-in. Check your details and try again.";
 }
 
+export function syncAuthenticatedProfile(user: AuthUser) {
+  if (!user.token) {
+    resetLocalSessionProfile(user.displayName);
+    return;
+  }
+
+  useAppStore.getState().updateProfile({
+    id: user.uid,
+    name: user.displayName
+  });
+
+  void fetchCurrentUserFromApi().then((profile) => {
+    const nextProfile = {
+      ...profile,
+      id: user.uid,
+      name: profile.name || user.displayName
+    };
+    const appStore = useAppStore.getState();
+    appStore.updateProfile(nextProfile);
+    appStore.setLocation(nextProfile.city, nextProfile.country);
+  }).catch(() => undefined);
+}
+
+function resetLocalSessionProfile(displayName = currentUser.name) {
+  const appStore = useAppStore.getState();
+  const profile = {
+    ...currentUser,
+    name: displayName
+  };
+  appStore.updateProfile(profile);
+  appStore.setLocation(profile.city, profile.country);
+}
+
+function syncCompletedOnboardingToApi(user: AuthUser) {
+  if (!user.token) {
+    return;
+  }
+
+  const appStore = useAppStore.getState();
+  const selectedInterestLabels = appStore.selectedInterestIds
+    .map((interestId) => interests.find((interest) => interest.id === interestId)?.label)
+    .filter((label): label is string => Boolean(label));
+  const profileInterestLabels = appStore.profile.interests.map((interest) => interest.label);
+  const interestLabels = selectedInterestLabels.length ? selectedInterestLabels : profileInterestLabels;
+
+  void updateCurrentUserProfileInApi({
+    name: appStore.profile.name,
+    bio: appStore.profile.bio,
+    avatar: appStore.profile.avatar,
+    location: `${appStore.city}, ${appStore.country}`,
+    interests: interestLabels
+  }).then((profile) => {
+    const nextProfile = {
+      ...profile,
+      id: user.uid,
+      name: profile.name || appStore.profile.name
+    };
+    const latestStore = useAppStore.getState();
+    latestStore.updateProfile(nextProfile);
+    latestStore.setLocation(nextProfile.city, nextProfile.country);
+  }).catch(() => undefined);
+}
+
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
@@ -37,6 +104,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           const user = await signInWithEmail(email, password);
           set({ user, error: null });
+          syncAuthenticatedProfile(user);
         } catch (error) {
           set({ error: getAuthErrorMessage(error) });
           throw error;
@@ -49,6 +117,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           const user = await signUpWithEmail(email, displayName, password, gender);
           set({ user, error: null });
+          syncAuthenticatedProfile(user);
         } catch (error) {
           set({ error: getAuthErrorMessage(error) });
           throw error;
@@ -61,6 +130,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           await signOutUser();
           set({ user: null, error: null });
+          resetLocalSessionProfile();
         } finally {
           set({ loading: false });
         }
@@ -69,14 +139,26 @@ export const useAuthStore = create<AuthState>()(
         set({ error: null });
       },
       completeOnboarding() {
-        set((state) => ({
-          user: state.user
+        let completedUser: AuthUser | null = null;
+        set((state) => {
+          completedUser = state.user
             ? {
                 ...state.user,
                 onboardingComplete: true
               }
-            : null
-        }));
+            : null;
+          return {
+            user: state.user
+              ? {
+                  ...state.user,
+                  onboardingComplete: true
+                }
+              : null
+          };
+        });
+        if (completedUser) {
+          syncCompletedOnboardingToApi(completedUser);
+        }
       },
       restartOnboarding() {
         set((state) => ({
@@ -90,10 +172,11 @@ export const useAuthStore = create<AuthState>()(
       },
       startDemoSession(displayName = "Roshna Amin") {
         void clearAuthToken();
+        resetLocalSessionProfile(displayName);
         set({
           user: {
             uid: "demo-user",
-            email: "demo@kurdlove.app",
+            email: DEMO_LOGIN_EMAIL,
             displayName,
             onboardingComplete: true
           },
@@ -103,6 +186,7 @@ export const useAuthStore = create<AuthState>()(
       },
       resetDemoSession() {
         void clearAuthToken();
+        resetLocalSessionProfile();
         set({
           user: null,
           loading: false,

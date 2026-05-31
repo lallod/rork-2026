@@ -33,14 +33,44 @@ import {
   fetchServiceFromApi,
   fetchServicesFromApi,
   getCurrentFilters,
-  markNotificationsReadInApi
+  markNotificationsReadInApi,
+  normalizeUserProfile
 } from "@/services/api";
+import { getAuthToken } from "@/services/auth-token";
 import { useAppStore } from "@/store/app-store";
 import { sortEventsForDemo, sortFeedForDemo, sortPeopleForDemo, sortQuestionsForDemo, sortServicesForDemo } from "@/lib/demo-relevance";
 import { resolveNotification, resolveSavedEntry } from "@/lib/entity-resolution";
 import type { CommunityAnswer, CommunityQuestion, EventItem, FeedPost, PersonCard, PostComment, SavedEntry, ServiceItem } from "@/types";
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function canUseAuthenticatedApi() {
+  return hasConfiguredApi() && Boolean(await getAuthToken());
+}
+
+function localReportTargetExists(target: { entityType: string; entityId: string }) {
+  const state = useAppStore.getState();
+  const entityType = target.entityType === "person" ? "profile" : target.entityType;
+  const entityId = target.entityId;
+
+  if (entityType === "profile") {
+    return peopleCards.some((person) => person.id === entityId || person.profile.id === entityId || person.profile.id.replace(/^u/, "") === entityId);
+  }
+  if (entityType === "post") {
+    return feedPosts.some((post) => post.id === entityId) || state.draftedPosts.some((post) => post.id === entityId);
+  }
+  if (entityType === "question") {
+    return communityQuestions.some((question) => question.id === entityId) || state.draftedQuestions.some((question) => question.id === entityId);
+  }
+  if (entityType === "event") {
+    return events.some((event) => event.id === entityId) || state.draftedEvents.some((event) => event.id === entityId);
+  }
+  if (entityType === "service") {
+    return services.some((service) => service.id === entityId) || state.draftedServices.some((service) => service.id === entityId);
+  }
+
+  return false;
+}
 
 export async function fetchHome() {
   await delay(120);
@@ -112,6 +142,9 @@ export async function fetchNotifications() {
   await delay(120);
   const { profile } = useAppStore.getState();
   try {
+    if (!(await canUseAuthenticatedApi())) {
+      throw new Error("Missing authenticated API session");
+    }
     return (await fetchNotificationsFromApi(profile.id)).map(resolveNotification);
   } catch {
     return [
@@ -142,6 +175,9 @@ export async function fetchNotifications() {
 export async function markNotificationReadAction(notificationId?: string) {
   await delay(50);
   try {
+    if (!(await canUseAuthenticatedApi())) {
+      return;
+    }
     await markNotificationsReadInApi(useAppStore.getState().profile.id, notificationId);
   } catch {
     // Local read state remains the fallback.
@@ -152,6 +188,9 @@ export async function fetchSavedItems() {
   await delay(120);
   const { profile } = useAppStore.getState();
   try {
+    if (!(await canUseAuthenticatedApi())) {
+      throw new Error("Missing authenticated API session");
+    }
     return (await fetchSavedFromApi(profile.id)).map(resolveSavedEntry);
   } catch {
     return [
@@ -202,6 +241,9 @@ export async function createQuestion(input: {
   const state = useAppStore.getState();
 
   try {
+    if (!(await canUseAuthenticatedApi())) {
+      throw new Error("Missing authenticated API session");
+    }
     const data = await createQuestionInApi({
       userId: state.profile.id,
       title: input.title,
@@ -246,11 +288,15 @@ export async function createPost(input: {
   const state = useAppStore.getState();
 
   try {
+    if (!(await canUseAuthenticatedApi())) {
+      throw new Error("Missing authenticated API session");
+    }
+    const normalizedMediaUrl = input.mediaUrl?.trim();
     const data = await createFeedPostInApi({
       userId: state.profile.id,
       caption: input.caption,
-      mediaUrl: input.mediaUrl ?? null,
-      type: input.mediaUrl ? "image" : "status",
+      ...(normalizedMediaUrl ? { mediaUrl: normalizedMediaUrl } : {}),
+      type: normalizedMediaUrl ? "image" : "status",
       city: state.city,
       country: state.country,
       language: state.language
@@ -290,6 +336,9 @@ export async function createEvent(input: {
   const startsAt = getDefaultEventStartsAt();
 
   try {
+    if (!(await canUseAuthenticatedApi())) {
+      throw new Error("Missing authenticated API session");
+    }
     const data = await createEventInApi({
       userId: state.profile.id,
       title: input.title,
@@ -339,6 +388,9 @@ export async function createService(input: {
   const state = useAppStore.getState();
 
   try {
+    if (!(await canUseAuthenticatedApi())) {
+      throw new Error("Missing authenticated API session");
+    }
     const data = await createServiceInApi({
       userId: state.profile.id,
       name: input.name,
@@ -383,7 +435,7 @@ export async function fetchQuestionAnswers(questionId: string): Promise<Communit
     return data.map((answer) => ({
       id: answer.id,
       questionId,
-      author: answer.author ?? profile,
+      author: normalizeUserProfile(answer.author ?? getPersonById((answer as { authorId?: string }).authorId ?? "")?.profile, profile),
       body: answer.body,
       createdAtLabel: "Just now",
       likes: answer.likes ?? 0,
@@ -406,8 +458,8 @@ export async function fetchFeedPostDetail(postId: string): Promise<FeedPost | un
     const data = await fetchFeedPostFromApi(postId);
     return {
       id: data.id,
-      author: data.author ?? state.profile,
-      media: data.mediaUrl ?? undefined,
+      author: normalizeUserProfile(data.author, state.profile),
+      media: data.media ?? data.mediaUrl ?? undefined,
       caption: data.caption,
       createdAt: data.createdAt,
       likes: data.likes ?? 0,
@@ -427,7 +479,7 @@ export async function fetchFeedPostComments(postId: string): Promise<PostComment
     return data.map((comment) => ({
       id: comment.id,
       postId,
-      author: comment.author ?? profile,
+      author: normalizeUserProfile(comment.author ?? getPersonById((comment as { authorId?: string }).authorId ?? "")?.profile, profile),
       body: comment.body,
       likes: comment.likes ?? 0,
       createdAtLabel: "Just now"
@@ -449,7 +501,7 @@ export async function fetchQuestionDetail(questionId: string): Promise<Community
     const data = await fetchQuestionFromApi(questionId);
     return {
       id: data.id,
-      author: data.author ?? state.profile,
+      author: normalizeUserProfile(data.author, state.profile),
       title: data.title,
       body: data.body,
       category: toCategory(data.category),
@@ -527,24 +579,12 @@ export async function fetchPersonDetail(personId: string): Promise<PersonCard | 
   const state = useAppStore.getState();
   try {
     const profile = await fetchProfileFromApi(personId.replace(/^api-person-/, ""));
+    const normalizedProfile = normalizeUserProfile(profile, state.profile);
     return {
-      id: personId,
-      profile: {
-        id: profile.id,
-        name: profile.name,
-        age: 29,
-        city: profile.city,
-        country: profile.country,
-        origin: profile.origin,
-        bio: profile.bio,
-        avatar: profile.avatar,
-        languages: profile.languages,
-        interests: profile.interests.map((label: string) => ({ id: label.toLowerCase().replace(/\s+/g, "-"), label })),
-        kind: profile.role === "organization" ? "organization" : "member",
-        verified: profile.verified
-      },
-      distanceLabel: profile.city === state.city ? `Nearby in ${profile.city}` : "Community member",
-      sharedReason: profile.languages.includes(state.language) ? `Speaks ${state.language}` : "Shared community interests"
+      id: personId.startsWith("api-person-") ? personId : `api-person-${normalizedProfile.id}`,
+      profile: normalizedProfile,
+      distanceLabel: normalizedProfile.city === state.city ? `Nearby in ${normalizedProfile.city}` : "Community member",
+      sharedReason: normalizedProfile.languages.includes(state.language) ? `Speaks ${state.language}` : "Shared community interests"
     };
   } catch {
     return undefined;
@@ -556,6 +596,9 @@ export async function createQuestionAnswer(questionId: string, body: string): Pr
   const state = useAppStore.getState();
 
   try {
+    if (!(await canUseAuthenticatedApi())) {
+      throw new Error("Missing authenticated API session");
+    }
     const data = await createAnswerInApi(questionId, { body, userId: state.profile.id });
     return {
       id: data.id,
@@ -584,6 +627,9 @@ export async function createFeedPostComment(postId: string, body: string): Promi
   const state = useAppStore.getState();
 
   try {
+    if (!(await canUseAuthenticatedApi())) {
+      throw new Error("Missing authenticated API session");
+    }
     const data = await createPostCommentInApi(postId, { body, userId: state.profile.id });
     return {
       id: data.id,
@@ -610,6 +656,9 @@ export async function togglePostLikeAction(postId: string) {
   const state = useAppStore.getState();
   const nextLiked = !state.likedPostIds.includes(postId);
   try {
+    if (!(await canUseAuthenticatedApi())) {
+      throw new Error("Missing authenticated API session");
+    }
     await likePostInApi(postId, state.profile.id, nextLiked);
   } catch {
     // Local-first fallback stays in the app store.
@@ -623,6 +672,9 @@ export async function toggleProfileFollowAction(profileId: string) {
   const state = useAppStore.getState();
   const nextFollowing = !state.followedProfileIds.includes(profileId);
   try {
+    if (!(await canUseAuthenticatedApi())) {
+      throw new Error("Missing authenticated API session");
+    }
     await followProfileInApi(profileId, state.profile.id, nextFollowing);
   } catch {
     // Local-first fallback stays in the app store.
@@ -635,6 +687,9 @@ export async function toggleProfileConnectAction(profileId: string) {
   await delay(80);
   const state = useAppStore.getState();
   try {
+    if (!(await canUseAuthenticatedApi())) {
+      throw new Error("Missing authenticated API session");
+    }
     await connectProfileInApi(profileId, state.profile.id);
   } catch {
     // Local-first fallback stays in the app store.
@@ -652,17 +707,29 @@ export async function saveEntityAction(entry: Omit<SavedEntry, "id" | "createdAt
   const localExists = state.savedEntries.some(
     (item) => item.userId === normalizedEntry.userId && item.entityType === normalizedEntry.entityType && item.entityId === normalizedEntry.entityId
   );
-  let nextSaved = !localExists;
+  const desiredSaved = !localExists;
+  let nextSaved = desiredSaved;
 
   try {
+    if (!(await canUseAuthenticatedApi())) {
+      throw new Error("Missing authenticated API session");
+    }
     const result = await saveItemInApi(normalizedEntry);
-    nextSaved = !Boolean(result?.removed);
+    const apiSaved = !Boolean(result?.removed);
+    if (apiSaved !== desiredSaved) {
+      const retryResult = await saveItemInApi(normalizedEntry);
+      nextSaved = !Boolean(retryResult?.removed);
+    } else {
+      nextSaved = apiSaved;
+    }
   } catch {
     // Local-first fallback stays in the app store.
   }
 
   const latestState = useAppStore.getState();
-  const isLocallySaved = latestState.savedEntries.some((item) => item.entityType === normalizedEntry.entityType && item.entityId === normalizedEntry.entityId);
+  const isLocallySaved = latestState.savedEntries.some(
+    (item) => item.userId === normalizedEntry.userId && item.entityType === normalizedEntry.entityType && item.entityId === normalizedEntry.entityId
+  );
   if (isLocallySaved !== nextSaved) {
     latestState.toggleSavedEntry(normalizedEntry);
   }
@@ -673,15 +740,27 @@ export async function saveEntityAction(entry: Omit<SavedEntry, "id" | "createdAt
 export async function submitReportAction(target: { entityType: string; entityId: string }, reason: string) {
   await delay(80);
   const state = useAppStore.getState();
+  let usedAuthenticatedApi = false;
   try {
+    if (!(await canUseAuthenticatedApi())) {
+      throw new Error("Missing authenticated API session");
+    }
+    usedAuthenticatedApi = true;
     await createReportInApi({
       reporterId: state.profile.id,
       entityType: target.entityType,
       entityId: target.entityId,
       reason
     });
-  } catch {
-    // Local-first fallback stays in the app store.
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    const canUseLocalFallback =
+      !usedAuthenticatedApi ||
+      /missing authenticated api session|failed to fetch|network request failed|load failed|aborted/i.test(message) ||
+      (/report target not found/i.test(message) && localReportTargetExists(target));
+    if (!canUseLocalFallback) {
+      throw error;
+    }
   }
 
   useAppStore.getState().reportUser(target.entityId, reason);
@@ -704,7 +783,7 @@ export async function getApiStatus() {
       configured: false,
       reachable: false,
       service: "KurdLove-api",
-      modeLabel: "Local fallback only",
+      modeLabel: "Device data mode",
       counts: null
     };
   }
@@ -716,7 +795,7 @@ export async function getApiStatus() {
       configured: true,
       reachable: true,
       service: health.service,
-      modeLabel: "API + local fallback",
+      modeLabel: "API connected with device sync",
       timestamp: health.timestamp,
       demoStoreFile: health.demoStoreFile,
       counts: summary.counts
@@ -726,7 +805,7 @@ export async function getApiStatus() {
       configured: true,
       reachable: false,
       service: "KurdLove-api",
-      modeLabel: "API configured, fallback active",
+      modeLabel: "API configured, device sync active",
       counts: null
     };
   }
@@ -744,7 +823,12 @@ export async function applyDemoPreset(scenario: "fresh-user" | "busy-community" 
 export async function fetchDemoInspector() {
   await delay(80);
   try {
-    return await fetchDemoInspectorInApi();
+    const inspector = await fetchDemoInspectorInApi();
+    return {
+      ...inspector,
+      notifications: inspector.notifications.map(resolveNotification),
+      savedItems: inspector.savedItems.map(resolveSavedEntry)
+    };
   } catch {
     return {
       feedPosts: feedPosts.slice(0, 6).map((item) => ({

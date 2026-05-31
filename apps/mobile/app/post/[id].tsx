@@ -48,7 +48,7 @@ export default function PostDetailScreen() {
             description="This update may no longer be available."
             actionLabel="Go to Feed"
             onAction={() => {
-              router.replace("/(tabs)");
+              router.replace("/");
             }}
           />
         </View>

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, FlatList, Platform, type GestureResponderEvent } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
@@ -20,6 +20,9 @@ import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalServiceProviders } from "@/lib/services/localServices";
+import { fetchLocalServiceAdminState } from "@/lib/services/localServiceAdminState";
+import { applyLocalServiceAdminStateToProviders } from "@/lib/services/publicServiceAdminState";
+import { filterPublicServiceProviders } from "@/lib/services/publicServiceVisibility";
 
 const CATEGORY_IMAGES: Record<ServiceCategoryId, string> = {
   all: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=300&h=220&fit=crop",
@@ -68,6 +71,14 @@ function formatServiceRating(rating: number, reviews: number) {
   return reviews > 0 ? `${formatRatingValue(rating)} (${reviews})` : "New";
 }
 
+function formatListingPeriod(period?: ServiceProvider["listingPeriod"]) {
+  if (period === "day") return "Daily listing";
+  if (period === "week") return "Weekly listing";
+  if (period === "month") return "Monthly listing";
+  if (period === "year") return "Yearly listing";
+  return "Active listing";
+}
+
 function HeaderContent() {
   const { colors } = useTheme();
   return (
@@ -77,11 +88,11 @@ function HeaderContent() {
       </View>
       <View style={styles.headerCenter}>
         <View style={[styles.feedTabsWrap, { backgroundColor: colors.secondary }]}>
-          <TouchableOpacity style={styles.feedTab} activeOpacity={0.7} onPress={() => router.push("/")}>
+          <TouchableOpacity testID="services-feed-tab" accessibilityRole="button" accessibilityLabel="Open feed" style={styles.feedTab} activeOpacity={0.7} onPress={() => router.push("/")}>
             <Newspaper size={13} color={colors.mutedForeground} />
             <Text style={[styles.feedTabText, { color: colors.mutedForeground }]}>Feed</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.feedTabActive, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.replace("/discover")}>
+          <TouchableOpacity testID="services-services-tab" accessibilityRole="button" accessibilityLabel="Open services" style={[styles.feedTabActive, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.replace("/discover")}>
             <Sparkles size={13} color={colors.primaryButtonText} />
             <Text style={[styles.feedTabTextActive, { color: colors.primaryButtonText }]}>Services</Text>
           </TouchableOpacity>
@@ -117,42 +128,55 @@ function ProviderCard({ item, compact = false, onTagPress }: { item: ServiceProv
     });
   };
 
+  const openProviderProfile = () => {
+    router.push({ pathname: "/service-profile", params: { providerId: item.id } });
+  };
+
   return (
-    <TouchableOpacity
+    <View
       testID={`service-provider-card-${item.id}`}
       style={[compact ? styles.compactProviderCard : styles.providerCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
-      activeOpacity={0.84}
-      onPress={() => router.push({ pathname: "/service-profile", params: { providerId: item.id } })}
     >
-      <Image source={{ uri: item.coverImage }} style={[compact ? styles.compactCover : styles.providerCover, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
-      {item.featured && (
-        <View style={[styles.featuredBadge, { backgroundColor: colors.primary }]}>
-          <Sparkles size={10} color={colors.primaryButtonText} />
-          <Text style={[styles.featuredText, { color: colors.primaryButtonText }]}>Featured</Text>
-        </View>
-      )}
-      <View style={styles.providerBody}>
-        <View style={styles.providerTopRow}>
-          <Image source={{ uri: item.profileImage }} style={[styles.providerLogo, { backgroundColor: colors.secondary, borderColor: colors.card }]} contentFit="cover" />
-          <View style={styles.providerTitleWrap}>
-            <Text style={[styles.providerName, { color: colors.foreground }]} numberOfLines={1}>{item.businessName}</Text>
-            <Text style={[styles.providerCategory, { color: colors.mutedForeground }]} numberOfLines={1}>{item.subcategories.slice(0, 2).join(" / ")}</Text>
+      <TouchableOpacity
+        testID={`service-provider-open-${item.id}`}
+        accessibilityRole="button"
+        accessibilityLabel={`Open service profile for ${item.businessName}`}
+        activeOpacity={0.84}
+        onPress={openProviderProfile}
+      >
+        <Image source={{ uri: item.coverImage }} style={[compact ? styles.compactCover : styles.providerCover, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+        {item.featured && (
+          <View style={[styles.featuredBadge, { backgroundColor: colors.primary }]}>
+            <Sparkles size={10} color={colors.primaryButtonText} />
+            <Text style={[styles.featuredText, { color: colors.primaryButtonText }]}>Featured</Text>
           </View>
-          {item.verified && <Sparkles size={15} color={colors.info} />}
+        )}
+        <View style={[styles.providerBody, styles.providerOpenBody]}>
+          <View style={styles.providerTopRow}>
+            <Image source={{ uri: item.profileImage }} style={[styles.providerLogo, { backgroundColor: colors.secondary, borderColor: colors.card }]} contentFit="cover" />
+            <View style={styles.providerTitleWrap}>
+              <Text style={[styles.providerName, { color: colors.foreground }]} numberOfLines={1}>{item.businessName}</Text>
+              <Text style={[styles.providerCategory, { color: colors.mutedForeground }]} numberOfLines={1}>{item.subcategories.slice(0, 2).join(" / ")}</Text>
+            </View>
+            {item.verified && <Sparkles size={15} color={colors.info} />}
+          </View>
+          <View style={styles.metaRow}>
+            <MapPin size={12} color={colors.accent} />
+            <Text style={[styles.metaText, { color: colors.textSecondary }]}>{item.location}</Text>
+            <View style={[styles.metaDot, { backgroundColor: colors.border }]} />
+            <Star size={12} color={item.reviews > 0 ? colors.warning : colors.mutedForeground} fill={item.reviews > 0 ? colors.warning : "transparent"} />
+            <Text style={[styles.metaText, { color: colors.textSecondary }]}>{formatServiceRating(item.rating, item.reviews)}</Text>
+          </View>
         </View>
-        <View style={styles.metaRow}>
-          <MapPin size={12} color={colors.accent} />
-          <Text style={[styles.metaText, { color: colors.textSecondary }]}>{item.location}</Text>
-          <View style={[styles.metaDot, { backgroundColor: colors.border }]} />
-          <Star size={12} color={item.reviews > 0 ? colors.warning : colors.mutedForeground} fill={item.reviews > 0 ? colors.warning : "transparent"} />
-          <Text style={[styles.metaText, { color: colors.textSecondary }]}>{formatServiceRating(item.rating, item.reviews)}</Text>
-        </View>
+      </TouchableOpacity>
+      <View style={[styles.providerBody, styles.providerInteractiveBody]}>
         <View style={styles.tagRow}>
           {item.tags.slice(0, compact ? 2 : 3).map((tag) => (
             <TouchableOpacity
               key={tag}
-              testID={`service-provider-tag-${item.id}-${tag.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-              accessibilityLabel={`Filter services by ${tag}`}
+              testID={`service-provider-tag-${item.id}-${normalizeTestIdValue(tag)}`}
+              accessibilityRole="button"
+              accessibilityLabel={`Filter ${item.businessName} services by ${tag}`}
               style={[styles.tagChip, { backgroundColor: colors.accent + "12" }]}
               activeOpacity={0.75}
               onPress={(event) => {
@@ -166,12 +190,15 @@ function ProviderCard({ item, compact = false, onTagPress }: { item: ServiceProv
         </View>
         {!compact && (
           <View style={styles.providerFooter}>
-            <Text style={[styles.priceText, { color: colors.foreground }]}>{item.priceIndication}</Text>
+            <View style={styles.priceBlock}>
+              <Text style={[styles.priceText, { color: colors.foreground }]}>{item.priceIndication}</Text>
+              <Text style={[styles.listingText, { color: colors.mutedForeground }]}>{formatListingPeriod(item.listingPeriod)}</Text>
+            </View>
             <View style={styles.footerActions}>
-              <TouchableOpacity testID={`service-provider-share-${item.id}`} style={[styles.shareBtn, { backgroundColor: colors.secondary }, !shareTarget && styles.disabledAction]} activeOpacity={0.75} disabled={!shareTarget} onPress={shareProvider}>
+              <TouchableOpacity testID={`service-provider-share-${item.id}`} accessibilityRole="button" accessibilityLabel={`Share ${item.businessName} with match`} accessibilityState={{ disabled: !shareTarget }} aria-disabled={!shareTarget} style={[styles.shareBtn, { backgroundColor: colors.secondary }, !shareTarget && styles.disabledAction]} activeOpacity={0.75} disabled={!shareTarget} onPress={shareProvider}>
                 <Send size={14} color={colors.primary} />
               </TouchableOpacity>
-              <TouchableOpacity testID={`service-provider-message-${item.id}`} accessibilityLabel={isOwnProvider ? "This is your service listing" : `Message ${item.businessName}`} style={[styles.messageBtn, { backgroundColor: canContactProvider ? colors.primary : colors.border }, !canContactProvider && styles.disabledAction]} activeOpacity={0.75} disabled={!canContactProvider} onPress={openProviderMessage}>
+              <TouchableOpacity testID={`service-provider-message-${item.id}`} accessibilityRole="button" accessibilityLabel={isOwnProvider ? "This is your service listing" : `Message ${item.businessName}`} accessibilityState={{ disabled: !canContactProvider }} aria-disabled={!canContactProvider} style={[styles.messageBtn, { backgroundColor: canContactProvider ? colors.primary : colors.border }, !canContactProvider && styles.disabledAction]} activeOpacity={0.75} disabled={!canContactProvider} onPress={openProviderMessage}>
                 <MessageCircle size={14} color={colors.primaryButtonText} />
                 <Text style={[styles.messageText, { color: colors.primaryButtonText }]}>{isOwnProvider ? "Yours" : "Message"}</Text>
               </TouchableOpacity>
@@ -179,7 +206,7 @@ function ProviderCard({ item, compact = false, onTagPress }: { item: ServiceProv
           </View>
         )}
       </View>
-    </TouchableOpacity>
+    </View>
   );
 }
 
@@ -187,12 +214,28 @@ function normalizeFilterValue(value: string) {
   return value.trim().toLowerCase().replace(/[\s-]+/g, "_");
 }
 
+function normalizeTestIdValue(value: string) {
+  return value.trim().toLowerCase().replace(/^#+/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "tag";
+}
+
 const FILTER_EQUIVALENTS: Partial<Record<string, string[]>> = {
+  aesthetic: ["aesthetic_beauty"],
+  aesthetic_beauty: ["aesthetic"],
   face: ["facial", "facial_cleanse", "skin_care", "skin_glow", "cleanse", "glow_treatment"],
   facial: ["face", "facial_cleanse"],
   cleanse: ["facial_cleanse"],
+  dinner_spots: ["romantic_cafes", "activity_dates", "weekend_ideas"],
   glow_treatment: ["skin_glow"],
+  photographer: ["photographers", "photography"],
+  photographers: ["photographer", "photography"],
+  photography: ["photographer", "photographers"],
 };
+
+const AGGREGATE_CATEGORY_IDS = new Set<ServiceCategoryId>(["beauty_selfcare", "wedding", "events", "online"]);
+
+function isAggregateCategory(categoryId: ServiceCategoryId) {
+  return AGGREGATE_CATEGORY_IDS.has(categoryId);
+}
 
 function expandFilterValue(value: string) {
   const normalizedValue = normalizeFilterValue(value);
@@ -208,25 +251,54 @@ function hasCompatibleFilterValue(values: string[], target: string) {
 }
 
 function normalizeHashtagQuery(value: string) {
-  return value.trim().toLowerCase().replace(/^#/, "");
+  return normalizeSearchText(value).replace(/^#+/, "");
+}
+
+function normalizeSearchText(value: unknown) {
+  return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
+
+function searchValueIncludes(value: unknown, query: string) {
+  return normalizeSearchText(value).replace(/^#+/, "").includes(query);
 }
 
 function hasExactProviderTag(provider: ServiceProvider, query: string) {
   const normalizedQuery = normalizeHashtagQuery(query);
-  return provider.tags.some((tag) => normalizeHashtagQuery(tag) === normalizedQuery);
+  return (provider.tags ?? []).some((tag) => normalizeHashtagQuery(tag) === normalizedQuery);
 }
 
-const AGGREGATE_CATEGORY_IDS = new Set<ServiceCategoryId>(["beauty_selfcare", "wedding", "events", "online"]);
+function getCategoryParam(value?: string): ServiceCategoryId {
+  const normalizedValue = normalizeFilterValue(value ?? "all");
+  return serviceCategories.some((category) => category.id === normalizedValue)
+    ? normalizedValue as ServiceCategoryId
+    : "all";
+}
 
-function isAggregateCategory(categoryId: ServiceCategoryId) {
-  return AGGREGATE_CATEGORY_IDS.has(categoryId);
+function buildDiscoverQuery(params: { query?: string; category: ServiceCategoryId; subcategory?: string | null }) {
+  const queryParams = new URLSearchParams();
+  if (params.query) queryParams.set("query", params.query);
+  if (params.category !== "all") queryParams.set("category", params.category);
+  if (params.subcategory) queryParams.set("subcategory", params.subcategory);
+  return queryParams.toString();
+}
+
+function syncWebDiscoverUrl(params: { query?: string; category: ServiceCategoryId; subcategory?: string | null }) {
+  if (Platform.OS !== "web" || typeof window === "undefined" || typeof window.history?.replaceState !== "function") {
+    return;
+  }
+
+  const query = buildDiscoverQuery(params);
+  const href = query ? `/discover?${query}` : "/discover";
+  if (window.location.pathname === "/discover" && `${window.location.pathname}${window.location.search}` !== href) {
+    window.history.replaceState(window.history.state, "", href);
+  }
 }
 
 function CategoryButton({ category, selected, onPress }: { category: typeof serviceCategories[number]; selected: boolean; onPress: () => void }) {
   const { colors } = useTheme();
   const Icon = category.icon;
   return (
-    <TouchableOpacity testID={`service-category-${category.id}`} accessibilityLabel={`Filter services by ${category.label}`} style={[styles.visualCategoryCard, selected && { borderColor: colors.primary }]} activeOpacity={0.78} onPress={onPress}>
+    <TouchableOpacity testID={`service-category-${category.id}`} accessibilityRole="radio" accessibilityLabel={`Filter services by ${category.label}`} accessibilityState={{ checked: selected }} aria-checked={selected} style={[styles.visualCategoryCard, selected && { borderColor: colors.primary }]} activeOpacity={0.78} onPress={onPress}>
       <Image source={{ uri: CATEGORY_IMAGES[category.id] }} style={styles.visualCategoryImage} contentFit="cover" transition={180} />
       <View style={[styles.visualCategoryOverlay, selected && { backgroundColor: "rgba(93,35,101,0.34)" }]} />
       <View style={[styles.visualCategoryIcon, { backgroundColor: selected ? colors.primary : colors.card }]}>
@@ -238,17 +310,33 @@ function CategoryButton({ category, selected, onPress }: { category: typeof serv
 }
 
 export default function DiscoverScreen({ showBottomNav = false }: { showBottomNav?: boolean }) {
-  const params = useLocalSearchParams<{ query?: string | string[] }>();
+  const params = useLocalSearchParams<{ query?: string | string[]; category?: string | string[]; subcategory?: string | string[] }>();
   const initialQuery = firstParam(params.query) ?? "";
+  const initialCategory = getCategoryParam(firstParam(params.category));
+  const initialSubcategory = firstParam(params.subcategory) ?? null;
   const [searchQuery, setSearchQuery] = useState(initialQuery);
-  const [activeCategory, setActiveCategory] = useState<ServiceCategoryId>("all");
-  const [activeSubcategory, setActiveSubcategory] = useState<string | null>(null);
+  const [activeCategory, setActiveCategory] = useState<ServiceCategoryId>(initialCategory);
+  const [activeSubcategory, setActiveSubcategory] = useState<string | null>(initialSubcategory);
+  const listRef = useRef<FlatList<ServiceProvider>>(null);
+  const hasMountedListRef = useRef(false);
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const { currentUser } = useAppData();
+  const { currentUser, profiles } = useAppData();
   const { dataSourceMode } = useAppAccess();
   const usingLiveProviders = dataSourceMode === "live";
   const [providers, setProviders] = useState<ServiceProvider[]>(serviceProviders);
+  const liveProviderParams = useMemo(() => {
+    const trimmedQuery = searchQuery.trim();
+    const isHashtagQuery = trimmedQuery.startsWith("#");
+    return {
+      category: activeCategory === "all" ? undefined : activeCategory,
+      subcategory: activeSubcategory ?? undefined,
+      query: isHashtagQuery ? undefined : trimmedQuery,
+      tag: isHashtagQuery ? normalizeHashtagQuery(trimmedQuery) : undefined,
+      limit: activeCategory !== "all" || activeSubcategory || trimmedQuery ? 120 : undefined,
+    };
+  }, [activeCategory, activeSubcategory, searchQuery]);
+  const liveProviderFiltersKey = JSON.stringify(liveProviderParams);
   const localDraftProvidersQuery = useQuery<ServiceProvider[]>({
     queryKey: queryKeys.services.localDrafts,
     queryFn: fetchLocalServiceProviders,
@@ -257,26 +345,65 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
     staleTime: Infinity,
   });
   const liveProvidersQuery = useQuery({
-    queryKey: queryKeys.services.providers,
-    queryFn: fetchLiveServiceProviders,
+    queryKey: queryKeys.services.providersFiltered(liveProviderFiltersKey),
+    queryFn: () => fetchLiveServiceProviders(liveProviderParams),
     enabled: usingLiveProviders,
     staleTime: 30_000,
     retry: 1,
   });
+  const localServiceAdminStateQuery = useQuery({
+    queryKey: queryKeys.services.localAdminState,
+    queryFn: fetchLocalServiceAdminState,
+    enabled: !usingLiveProviders,
+    refetchOnMount: "always",
+    staleTime: 0,
+  });
 
   useEffect(() => {
     setSearchQuery(initialQuery);
-  }, [initialQuery]);
+    setActiveCategory(initialCategory);
+    setActiveSubcategory(initialSubcategory);
+  }, [initialCategory, initialQuery, initialSubcategory]);
+
+  useEffect(() => {
+    if (!hasMountedListRef.current) {
+      hasMountedListRef.current = true;
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      listRef.current?.scrollToOffset({ offset: 0, animated: true });
+    }, 50);
+
+    return () => clearTimeout(timer);
+  }, [activeCategory, activeSubcategory, searchQuery]);
+
+  useEffect(() => {
+    syncWebDiscoverUrl({ query: searchQuery.trim(), category: activeCategory, subcategory: activeSubcategory });
+    const timer = Platform.OS === "web" && typeof window !== "undefined"
+      ? window.setTimeout(() => syncWebDiscoverUrl({ query: searchQuery.trim(), category: activeCategory, subcategory: activeSubcategory }), 120)
+      : undefined;
+    return () => {
+      if (timer && typeof window !== "undefined") {
+        window.clearTimeout(timer);
+      }
+    };
+  }, [activeCategory, activeSubcategory, searchQuery]);
 
   const applyTagFilter = useCallback((tag: string) => {
-    setSearchQuery(tag.startsWith("#") ? tag : `#${tag}`);
+    const normalizedTag = tag.trim().replace(/^#+/, "");
+    setSearchQuery(normalizedTag ? `#${normalizedTag}` : "");
     setActiveCategory("all");
     setActiveSubcategory(null);
   }, []);
 
   useEffect(() => {
-    setProviders(usingLiveProviders ? (liveProvidersQuery.data ?? []) : [...(localDraftProvidersQuery.data ?? []), ...serviceProviders]);
-  }, [liveProvidersQuery.data, localDraftProvidersQuery.data, usingLiveProviders]);
+    const localProviders = applyLocalServiceAdminStateToProviders(
+      [...(localDraftProvidersQuery.data ?? []), ...serviceProviders],
+      localServiceAdminStateQuery.data,
+    );
+    setProviders(usingLiveProviders ? (liveProvidersQuery.data ?? []) : filterPublicServiceProviders(localProviders, profiles, currentUser.id));
+  }, [currentUser.id, liveProvidersQuery.data, localDraftProvidersQuery.data, localServiceAdminStateQuery.data, profiles, usingLiveProviders]);
 
   const selectedCategory = useMemo(() => serviceCategories.find((category) => category.id === activeCategory) ?? serviceCategories[0], [activeCategory]);
   const hasActiveFilters = activeCategory !== "all" || Boolean(activeSubcategory);
@@ -299,8 +426,8 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
     const genderAudience = currentUser.gender === "male" ? "men" : currentUser.gender === "female" ? "women" : "all";
     const interestText = currentUser.interests.join(" ").toLowerCase();
     return [...providers].sort((a, b) => {
-      const aScore = (a.audience === genderAudience ? 3 : a.audience === "all" ? 1 : 0) + (a.tags.some((tag) => interestText.includes(tag.replace("#", "").toLowerCase())) ? 2 : 0) + (a.featured ? 1 : 0);
-      const bScore = (b.audience === genderAudience ? 3 : b.audience === "all" ? 1 : 0) + (b.tags.some((tag) => interestText.includes(tag.replace("#", "").toLowerCase())) ? 2 : 0) + (b.featured ? 1 : 0);
+      const aScore = (a.audience === genderAudience ? 3 : a.audience === "all" ? 1 : 0) + ((a.tags ?? []).some((tag) => interestText.includes(normalizeSearchText(tag).replace(/^#+/, ""))) ? 2 : 0) + (a.featured ? 1 : 0);
+      const bScore = (b.audience === genderAudience ? 3 : b.audience === "all" ? 1 : 0) + ((b.tags ?? []).some((tag) => interestText.includes(normalizeSearchText(tag).replace(/^#+/, ""))) ? 2 : 0) + (b.featured ? 1 : 0);
       return bScore - aScore;
     });
   }, [currentUser.gender, currentUser.interests, providers]);
@@ -310,24 +437,29 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
     const normalizedQuery = normalizeHashtagQuery(trimmedQuery);
     const isHashtagQuery = trimmedQuery.startsWith("#");
     const normalizedSubcategory = activeSubcategory ? normalizeFilterValue(activeSubcategory) : null;
-    const categoryFilterValues = [selectedCategory.id, ...selectedCategory.subcategories];
-    const allowSubcategoryCategoryMatch = isAggregateCategory(activeCategory);
+    const categoryFilterValues = selectedCategory.subcategories;
+    const allowProviderCategoryAliasMatch = isAggregateCategory(activeCategory);
     return orderedProviders.filter((provider) => {
-      const providerFilterValues = [provider.category, ...provider.subcategories];
+      const providerCategoryValues = [provider.category].filter(Boolean);
+      const providerSubcategoryValues = provider.subcategories ?? [];
+      const providerFilterValues = [...providerCategoryValues, ...providerSubcategoryValues];
+      const matchesDirectCategory = provider.category === activeCategory || hasCompatibleFilterValue(providerCategoryValues, activeCategory);
+      const matchesAggregateCategory = allowProviderCategoryAliasMatch
+        && categoryFilterValues.some((categoryValue) => hasCompatibleFilterValue(providerFilterValues, categoryValue));
       const matchesCategory = activeCategory === "all"
-        || provider.category === activeCategory
-        || (allowSubcategoryCategoryMatch && categoryFilterValues.some((categoryValue) => hasCompatibleFilterValue(providerFilterValues, categoryValue)));
+        || matchesDirectCategory
+        || matchesAggregateCategory;
       const matchesSubcategory = !normalizedSubcategory || hasCompatibleFilterValue(providerFilterValues, activeSubcategory ?? "");
       const matchesQuery = !normalizedQuery
         || (isHashtagQuery && hasExactProviderTag(provider, normalizedQuery))
         || (!isHashtagQuery && (
-          provider.businessName.toLowerCase().includes(normalizedQuery)
-          || provider.category.toLowerCase().replace(/_/g, " ").includes(normalizedQuery)
-          || provider.location.toLowerCase().includes(normalizedQuery)
-          || provider.bio.toLowerCase().includes(normalizedQuery)
-          || provider.subcategories.some((sub) => sub.toLowerCase().includes(normalizedQuery))
-          || provider.servicesOffered.some((service) => service.name.toLowerCase().includes(normalizedQuery))
-          || provider.tags.some((tag) => tag.toLowerCase().replace(/^#/, "").includes(normalizedQuery))
+          searchValueIncludes(provider.businessName, normalizedQuery)
+          || normalizeSearchText(provider.category).replace(/_/g, " ").includes(normalizedQuery)
+          || searchValueIncludes(provider.location, normalizedQuery)
+          || searchValueIncludes(provider.bio, normalizedQuery)
+          || providerSubcategoryValues.some((sub) => searchValueIncludes(sub, normalizedQuery))
+          || (provider.servicesOffered ?? []).some((service) => searchValueIncludes(service.name, normalizedQuery))
+          || (provider.tags ?? []).some((tag) => searchValueIncludes(tag, normalizedQuery))
         ));
       return matchesCategory && matchesSubcategory && matchesQuery;
     });
@@ -351,6 +483,7 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
       )}
 
       <FlatList
+        ref={listRef}
         data={visibleProviders}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <ProviderCard item={item} onTagPress={applyTagFilter} />}
@@ -361,8 +494,8 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
             <View style={styles.searchContainer}>
               <View style={[styles.searchBar, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 <Search size={17} color={colors.mutedForeground} />
-                <TextInput style={[styles.searchInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} placeholder="Search services, location or #tag..." placeholderTextColor={colors.mutedForeground} value={searchQuery} onChangeText={setSearchQuery} />
-                {searchQuery.length > 0 && <TouchableOpacity accessibilityLabel="Clear service search" onPress={() => setSearchQuery("")} activeOpacity={0.6}><X size={17} color={colors.mutedForeground} /></TouchableOpacity>}
+                <TextInput testID="service-search-input" accessibilityLabel="Search services" style={[styles.searchInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} placeholder="Search services, location or #tag..." placeholderTextColor={colors.mutedForeground} value={searchQuery} onChangeText={setSearchQuery} />
+                {searchQuery.length > 0 && <TouchableOpacity testID="service-search-clear" accessibilityRole="button" accessibilityLabel="Clear service search" style={styles.searchClearButton} onPress={() => setSearchQuery("")} activeOpacity={0.6}><X size={17} color={colors.mutedForeground} /></TouchableOpacity>}
               </View>
             </View>
 
@@ -406,13 +539,13 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
               <View style={styles.subcategoryBlock}>
                 <Text style={[styles.subcategoryLabel, { color: colors.mutedForeground }]}>{selectedCategory.label} filters</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.subcategoryScroll}>
-                  <TouchableOpacity testID={`service-subcategory-${selectedCategory.id}-all`} accessibilityLabel={`Show all ${selectedCategory.label} services`} style={[styles.subcategoryPill, { backgroundColor: colors.secondary }, !activeSubcategory && { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => setActiveSubcategory(null)}>
+                  <TouchableOpacity testID={`service-subcategory-${selectedCategory.id}-all`} accessibilityRole="radio" accessibilityLabel={`Show all ${selectedCategory.label} services`} accessibilityState={{ checked: !activeSubcategory }} aria-checked={!activeSubcategory} style={[styles.subcategoryPill, { backgroundColor: colors.secondary }, !activeSubcategory && { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => setActiveSubcategory(null)}>
                     <Text style={[styles.subcategoryText, { color: activeSubcategory ? colors.textSecondary : colors.primaryButtonText }]}>All {selectedCategory.label}</Text>
                   </TouchableOpacity>
                   {selectedCategory.subcategories.map((sub) => {
                     const selected = activeSubcategory === sub;
                     return (
-                      <TouchableOpacity key={sub} testID={`service-subcategory-${selectedCategory.id}-${normalizeFilterValue(sub)}`} accessibilityLabel={`Filter ${selectedCategory.label} by ${sub}`} style={[styles.subcategoryPill, { backgroundColor: colors.secondary }, selected && { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => setActiveSubcategory(sub)}>
+                      <TouchableOpacity key={sub} testID={`service-subcategory-${selectedCategory.id}-${normalizeFilterValue(sub)}`} accessibilityRole="radio" accessibilityLabel={`Filter ${selectedCategory.label} by ${sub}`} accessibilityState={{ checked: selected }} aria-checked={selected} style={[styles.subcategoryPill, { backgroundColor: colors.secondary }, selected && { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => setActiveSubcategory(sub)}>
                         <Text style={[styles.subcategoryText, { color: selected ? colors.primaryButtonText : colors.textSecondary }]}>{sub}</Text>
                       </TouchableOpacity>
                     );
@@ -422,12 +555,12 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
             )}
 
             <View style={styles.createProfileButtonWrap}>
-              <TouchableOpacity testID="service-create-profile-button" style={[styles.createProfileButton, { backgroundColor: colors.primary }]} activeOpacity={0.78} onPress={() => router.push("/create-service-profile")}>
+              <TouchableOpacity testID="service-create-profile-button" accessibilityRole="button" accessibilityLabel="Create a service profile" style={[styles.createProfileButton, { backgroundColor: colors.primary }]} activeOpacity={0.78} onPress={() => router.push("/create-service-profile")}>
                 <PlusCircle size={18} color={colors.primaryButtonText} />
                 <Text style={[styles.createProfileButtonText, { color: colors.primaryButtonText }]}>Create a Service Profile</Text>
                 <ChevronRight size={17} color={colors.primaryButtonText} />
               </TouchableOpacity>
-              <TouchableOpacity testID="service-map-button" style={[styles.mapButton, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.78} onPress={() => router.push("/service-map")}>
+              <TouchableOpacity testID="service-map-button" accessibilityRole="button" accessibilityLabel="Open service map" style={[styles.mapButton, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.78} onPress={() => router.push("/service-map")}>
                 <MapPin size={17} color={colors.primary} />
                 <Text style={[styles.mapButtonText, { color: colors.primary }]}>Service map</Text>
               </TouchableOpacity>
@@ -443,7 +576,7 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
           <View style={styles.emptyState}>
             <Search size={38} color={colors.border} />
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{liveProvidersQuery.isLoading ? "Loading services..." : liveProvidersQuery.isError ? "Could not load services" : "No services found"}</Text>
-            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{liveProvidersQuery.isError ? "Check that the API is running, then try again." : "Try another category, location or hashtag."}</Text>
+            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{liveProvidersQuery.isError ? "Connection unavailable. Try again in a moment." : "Try another category, location or hashtag."}</Text>
           </View>
         }
       />
@@ -458,15 +591,16 @@ const styles = StyleSheet.create({
   headerLeft: { flexDirection: "row", alignItems: "center" },
   headerCenter: { flex: 1, alignItems: "center", marginHorizontal: 12 },
   feedTabsWrap: { flexDirection: "row", borderRadius: 24, padding: 3 },
-  feedTab: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 21 },
-  feedTabActive: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 21 },
+  feedTab: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 40, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 22 },
+  feedTabActive: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 40, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 22 },
   feedTabText: { fontSize: 12, fontWeight: "600" as const },
   feedTabTextActive: { fontSize: 12, fontWeight: "700" as const },
-  headerSpacer: { width: 36 },
+  headerSpacer: { width: 44 },
   listContent: { paddingBottom: 156 },
   searchContainer: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 7 },
   searchBar: { flexDirection: "row", alignItems: "center", borderRadius: 22, paddingHorizontal: 14, paddingVertical: 10, gap: 8, borderWidth: StyleSheet.hairlineWidth },
-  searchInput: { flex: 1, fontSize: 14 },
+  searchInput: { flex: 1, fontSize: 14, minHeight: 40 },
+  searchClearButton: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   marketHero: { marginHorizontal: 16, marginBottom: 8, borderRadius: 20, borderWidth: 1, padding: 12, gap: 8 },
   marketHeroCopy: { gap: 3 },
   marketEyebrow: { fontSize: 11, fontWeight: "900" as const, letterSpacing: 0.8, textTransform: "uppercase" as const },
@@ -484,9 +618,9 @@ const styles = StyleSheet.create({
   visualCategoryIcon: { position: "absolute", top: 6, left: 6, width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   visualCategoryText: { position: "absolute", left: 8, right: 7, bottom: 6, color: "#FFFFFF", fontSize: 11, lineHeight: 13, fontWeight: "900" as const },
   createProfileButtonWrap: { paddingHorizontal: 16, paddingBottom: 10, gap: 6 },
-  createProfileButton: { minHeight: 38, borderRadius: 19, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  createProfileButton: { minHeight: 44, borderRadius: 22, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   createProfileButtonText: { fontSize: 14, fontWeight: "900" as const },
-  mapButton: { minHeight: 34, borderRadius: 17, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  mapButton: { minHeight: 44, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
   mapButtonText: { fontSize: 13, fontWeight: "900" as const },
   sectionHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, marginBottom: 10 },
   sectionTitle: { fontSize: 17, fontWeight: "800" as const },
@@ -494,7 +628,7 @@ const styles = StyleSheet.create({
   subcategoryBlock: { paddingBottom: 10 },
   subcategoryLabel: { fontSize: 11, fontWeight: "800" as const, paddingHorizontal: 16, marginBottom: 6 },
   subcategoryScroll: { paddingHorizontal: 16, gap: 7 },
-  subcategoryPill: { borderRadius: 999, paddingHorizontal: 11, paddingVertical: 6 },
+  subcategoryPill: { minHeight: 40, borderRadius: 999, paddingHorizontal: 13, paddingVertical: 8, justifyContent: "center" },
   subcategoryText: { fontSize: 12, fontWeight: "700" as const },
   providerCard: { marginHorizontal: 16, marginBottom: 14, borderRadius: 20, borderWidth: 1, overflow: "hidden" },
   compactProviderCard: { width: 246, borderRadius: 20, borderWidth: 1, overflow: "hidden" },
@@ -503,6 +637,8 @@ const styles = StyleSheet.create({
   featuredBadge: { position: "absolute", top: 12, left: 12, flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
   featuredText: { fontSize: 11, fontWeight: "800" as const },
   providerBody: { padding: 13 },
+  providerOpenBody: { paddingBottom: 0 },
+  providerInteractiveBody: { paddingTop: 0 },
   providerTopRow: { flexDirection: "row", alignItems: "center", gap: 9 },
   providerLogo: { width: 42, height: 42, borderRadius: 14, borderWidth: 2 },
   providerTitleWrap: { flex: 1 },
@@ -512,14 +648,16 @@ const styles = StyleSheet.create({
   metaText: { fontSize: 12, fontWeight: "600" as const },
   metaDot: { width: 4, height: 4, borderRadius: 2, marginHorizontal: 2 },
   tagRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 },
-  tagChip: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 5 },
+  tagChip: { minHeight: 40, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 7, justifyContent: "center" },
   tagText: { fontSize: 11, fontWeight: "700" as const },
-  providerFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 12 },
+  providerFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 12, gap: 10 },
+  priceBlock: { flex: 1, minWidth: 0 },
   priceText: { fontSize: 15, fontWeight: "900" as const },
+  listingText: { fontSize: 11, fontWeight: "800" as const, marginTop: 2 },
   footerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
-  shareBtn: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  shareBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   disabledAction: { opacity: 0.5 },
-  messageBtn: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 18, paddingHorizontal: 13, paddingVertical: 9 },
+  messageBtn: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 22, paddingHorizontal: 14, paddingVertical: 10 },
   messageText: { fontSize: 12, fontWeight: "800" as const },
   countPill: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
   countText: { fontSize: 12, fontWeight: "800" as const },

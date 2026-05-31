@@ -7,8 +7,8 @@ import { useTheme } from "@/hooks/use-theme";
 
 const legalSections = [
   {
-    title: "Beta product notice",
-    body: "KurdLove is currently presented as a beta build. Some data is sample-based, and product behavior may evolve as testing continues."
+    title: "Product notice",
+    body: "KurdLove is built for dating, services, events, and local community discovery. Product behavior may evolve as the platform grows."
   },
   {
     title: "Privacy and visibility",
@@ -19,8 +19,8 @@ const legalSections = [
     body: "Community safety relies on report, block, moderation flows, and shared guidelines. Content that harms trust, safety, or dignity should be reported."
   },
   {
-    title: "Local and sample data",
-    body: "Parts of the KurdLove experience may run on local sample state, mock backend state, or API-backed sample data depending on environment and beta mode."
+    title: "Data availability",
+    body: "Parts of the KurdLove experience may use API-backed account data or device-saved state depending on the current environment."
   }
 ] as const;
 
@@ -43,10 +43,11 @@ export default function LegalSettingsScreen() {
   return (
     <Screen
       title="Legal & Privacy"
-      subtitle="A lightweight overview of privacy, safety, and beta expectations inside KurdLove."
+      subtitle="A lightweight overview of privacy, safety, and platform expectations inside KurdLove."
       right={
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Share legal and privacy"
           onPress={() => {
             void handleShareLegal();
           }}
