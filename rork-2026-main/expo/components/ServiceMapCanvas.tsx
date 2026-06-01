@@ -27,6 +27,14 @@ type MapBounds = {
   top: number;
 };
 
+type WebPinPosition = {
+  clusterIndex: number;
+  left: number;
+  offsetX: number;
+  offsetY: number;
+  top: number;
+};
+
 type NativeMapModule = {
   default: React.ComponentType<Record<string, unknown>>;
   Marker: React.ComponentType<Record<string, unknown>>;
@@ -98,6 +106,51 @@ function toPercent(value: number, min: number, max: number) {
   return ((value - min) / (max - min)) * 100;
 }
 
+function getPointClusterKey(point: MapPoint) {
+  return `${point.latitude.toFixed(4)}:${point.longitude.toFixed(4)}`;
+}
+
+function getClusterOffset(index: number, total: number) {
+  if (total <= 1) {
+    return { offsetX: 0, offsetY: 0 };
+  }
+
+  const columns = Math.ceil(Math.sqrt(total));
+  const rows = Math.ceil(total / columns);
+  const column = index % columns;
+  const row = Math.floor(index / columns);
+  const spacing = 48;
+
+  return {
+    offsetX: (column - (columns - 1) / 2) * spacing,
+    offsetY: (row - (rows - 1) / 2) * spacing,
+  };
+}
+
+function getWebPinPositions(points: MapPoint[], bounds: MapBounds) {
+  const groups = new Map<string, MapPoint[]>();
+  points.forEach((point) => {
+    const key = getPointClusterKey(point);
+    groups.set(key, [...(groups.get(key) ?? []), point]);
+  });
+
+  const positions = new Map<string, WebPinPosition>();
+  groups.forEach((group) => {
+    group.forEach((point, clusterIndex) => {
+      const { offsetX, offsetY } = getClusterOffset(clusterIndex, group.length);
+      positions.set(point.id, {
+        clusterIndex,
+        left: toPercent(point.longitude, bounds.left, bounds.right),
+        offsetX,
+        offsetY,
+        top: 100 - toPercent(point.latitude, bounds.bottom, bounds.top),
+      });
+    });
+  });
+
+  return positions;
+}
+
 function getNativeMapModule() {
   if (Platform.OS === "web") return null;
   try {
@@ -121,6 +174,7 @@ function WebMap({ points, selectedProviderId, onProviderPress }: { points: MapPo
   const { colors } = useTheme();
   const selectedPoint = points.find((point) => point.id === selectedProviderId);
   const bounds = getBounds(points, selectedPoint);
+  const pinPositions = getWebPinPositions(points, bounds);
   const iframeSource = selectedPoint
     ? `https://www.openstreetmap.org/export/embed.html?bbox=${bounds.left}%2C${bounds.bottom}%2C${bounds.right}%2C${bounds.top}&layer=mapnik&marker=${selectedPoint.latitude}%2C${selectedPoint.longitude}`
     : `https://www.openstreetmap.org/export/embed.html?bbox=${bounds.left}%2C${bounds.bottom}%2C${bounds.right}%2C${bounds.top}&layer=mapnik`;
@@ -136,8 +190,9 @@ function WebMap({ points, selectedProviderId, onProviderPress }: { points: MapPo
         title: "Service locations map",
       })}
       {points.map((point) => {
-        const left = toPercent(point.longitude, bounds.left, bounds.right);
-        const top = 100 - toPercent(point.latitude, bounds.bottom, bounds.top);
+        const position = pinPositions.get(point.id);
+        const left = position?.left ?? toPercent(point.longitude, bounds.left, bounds.right);
+        const top = position?.top ?? 100 - toPercent(point.latitude, bounds.bottom, bounds.top);
         const selected = point.id === selectedProviderId;
 
         return (
@@ -153,6 +208,8 @@ function WebMap({ points, selectedProviderId, onProviderPress }: { points: MapPo
                 top: `${top}%`,
                 backgroundColor: selected ? colors.primary : colors.card,
                 borderColor: selected ? colors.primaryButtonText : colors.primary,
+                transform: [{ translateX: position?.offsetX ?? 0 }, { translateY: position?.offsetY ?? 0 }],
+                zIndex: selected ? 20 : 3 + (position?.clusterIndex ?? 0),
               },
             ]}
             activeOpacity={0.78}
