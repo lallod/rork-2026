@@ -74,7 +74,7 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <Animated.View style={[styles.overlay, compactWeb && styles.overlayCompact, { opacity: fadeAnim }]}>
+      <Animated.View style={[styles.overlay, compactWeb && styles.overlayCompact, { opacity: fadeAnim, backgroundColor: overlayBg }]}>
         <LinearGradient colors={[overlayBg, overlayMid, overlayBg]} style={styles.gradient} />
 
         <TouchableOpacity testID="match-overlay-close" accessibilityRole="button" accessibilityLabel="Close match dialog" style={[styles.closeBtn, compactWeb && styles.closeBtnCompact, { backgroundColor: closeBtnBg }]} onPress={onClose} activeOpacity={0.7}>
@@ -123,12 +123,12 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
 });
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: "center", alignItems: "center" },
+  overlay: { flex: 1, justifyContent: "center", alignItems: "center", zIndex: 1000, elevation: 1000, overflow: "hidden" },
   overlayCompact: { justifyContent: "flex-start", paddingTop: 14, paddingBottom: 12 },
-  gradient: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
+  gradient: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 0 },
   closeBtn: { position: "absolute", top: 56, right: 20, width: 40, height: 40, borderRadius: 20, justifyContent: "center", alignItems: "center", zIndex: 10 },
   closeBtnCompact: { top: 12, right: 14, width: 36, height: 36, borderRadius: 18 },
-  content: { alignItems: "center", paddingHorizontal: 24 },
+  content: { alignItems: "center", paddingHorizontal: 24, zIndex: 2 },
   contentCompact: { paddingHorizontal: 18, paddingTop: 8 },
   avatarsRow: { flexDirection: "row", alignItems: "center", gap: 0, marginBottom: 32 },
   avatarsRowCompact: { marginBottom: 12 },
