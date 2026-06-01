@@ -25,6 +25,7 @@ import { pickImageUris } from "@/lib/media/imagePicker";
 import { uploadImageReferences } from "@/lib/media/uploadMedia";
 
 const SUGGESTED_TAGS = ["Kurdistan", "Newroz", "KurdishMusic", "Culture", "Erbil", "ChefLife", "Diaspora", "Art"];
+const MAX_MEDIA_ATTACHMENTS = 6;
 const VISIBILITY_OPTIONS = [
   { label: "Public", icon: Globe, desc: "Anyone can see" },
   { label: "Followers", icon: Users, desc: "Only followers" },
@@ -132,6 +133,10 @@ export default function CreatePostScreen() {
       showAppAlert("Missing media URL", "Paste a photo or video URL before adding media.");
       return;
     }
+    if (mediaAttachments.length >= MAX_MEDIA_ATTACHMENTS) {
+      showAppAlert("Media limit reached", `You can add up to ${MAX_MEDIA_ATTACHMENTS} media attachments per post.`);
+      return;
+    }
     if (!/^https?:\/\/\S+$/i.test(trimmedUrl)) {
       showAppAlert("Invalid media URL", "Use a full media URL that starts with http:// or https://.");
       return;
@@ -140,12 +145,17 @@ export default function CreatePostScreen() {
       showAppAlert("Media already added", "This media URL is already attached.");
       return;
     }
-    setMediaAttachments((prev) => [...prev, trimmedUrl]);
+    setMediaAttachments((prev) => prev.length >= MAX_MEDIA_ATTACHMENTS ? prev : [...prev, trimmedUrl]);
     setNewMediaUrl("");
   }, [mediaAttachments, newMediaUrl]);
 
   const pickMedia = useCallback(async () => {
     if (isPickingMedia) {
+      return;
+    }
+    const remainingSlots = MAX_MEDIA_ATTACHMENTS - mediaAttachments.length;
+    if (remainingSlots <= 0) {
+      showAppAlert("Media limit reached", `You can add up to ${MAX_MEDIA_ATTACHMENTS} media attachments per post.`);
       return;
     }
 
@@ -156,7 +166,7 @@ export default function CreatePostScreen() {
         errorMessage: "Could not open your photo library. Paste a media URL if you want to continue on web.",
         errorTitle: "Could not choose media",
         permissionMessage: "Allow photo access to choose an image from your device. You can still paste a media URL.",
-        selectionLimit: Math.max(1, 6 - mediaAttachments.length),
+        selectionLimit: remainingSlots,
       });
       if (pickedUris.length === 0) {
         return;
@@ -165,7 +175,7 @@ export default function CreatePostScreen() {
       setMediaAttachments((prev) => {
         const next = [...prev];
         pickedUris.forEach((uri) => {
-          if (!next.includes(uri)) {
+          if (next.length < MAX_MEDIA_ATTACHMENTS && !next.includes(uri)) {
             next.push(uri);
           }
         });
@@ -401,10 +411,10 @@ export default function CreatePostScreen() {
                 <View style={[styles.addMediaIconCircle, { backgroundColor: colors.success + "18" }]}><ImagePlus size={20} color={colors.success} /></View>
               </View>
               <Text style={[styles.addMediaText, { color: colors.foreground }]}>Add photos</Text>
-              <Text style={[styles.addMediaHint, { color: colors.mutedForeground }]}>Choose from your device or paste a public image URL.</Text>
-              <TouchableOpacity testID="create-post-pick-media" accessibilityRole="button" accessibilityLabel="Choose photo from device" accessibilityState={{ disabled: isPickingMedia }} aria-disabled={isPickingMedia} style={[styles.pickMediaButton, { backgroundColor: colors.primary }, isPickingMedia && { opacity: 0.62 }]} activeOpacity={0.75} onPress={pickMedia} disabled={isPickingMedia}>
+              <Text style={[styles.addMediaHint, { color: colors.mutedForeground }]}>Choose from your device or paste a public image URL. {mediaAttachments.length}/{MAX_MEDIA_ATTACHMENTS} added.</Text>
+              <TouchableOpacity testID="create-post-pick-media" accessibilityRole="button" accessibilityLabel="Choose photo from device" accessibilityState={{ disabled: isPickingMedia || mediaAttachments.length >= MAX_MEDIA_ATTACHMENTS }} aria-disabled={isPickingMedia || mediaAttachments.length >= MAX_MEDIA_ATTACHMENTS} style={[styles.pickMediaButton, { backgroundColor: colors.primary }, (isPickingMedia || mediaAttachments.length >= MAX_MEDIA_ATTACHMENTS) && { opacity: 0.62 }]} activeOpacity={0.75} onPress={pickMedia} disabled={isPickingMedia || mediaAttachments.length >= MAX_MEDIA_ATTACHMENTS}>
                 <ImagePlus size={17} color={colors.primaryButtonText} />
-                <Text style={[styles.pickMediaButtonText, { color: colors.primaryButtonText }]}>{isPickingMedia ? "Opening..." : "Choose photo"}</Text>
+                <Text style={[styles.pickMediaButtonText, { color: colors.primaryButtonText }]}>{isPickingMedia ? "Opening..." : mediaAttachments.length >= MAX_MEDIA_ATTACHMENTS ? "Limit reached" : "Choose photo"}</Text>
               </TouchableOpacity>
               <View style={[styles.addMediaInputRow, { backgroundColor: colors.background, borderColor: colors.border }]}>
                 <TextInput
@@ -419,8 +429,8 @@ export default function CreatePostScreen() {
                   autoCapitalize="none"
                   autoCorrect={false}
                 />
-                <TouchableOpacity testID="create-post-add-media" accessibilityRole="button" accessibilityLabel="Add media URL" style={[styles.addMediaButton, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={addMedia}>
-                  <Text style={[styles.addMediaButtonText, { color: colors.primaryButtonText }]}>Add</Text>
+                <TouchableOpacity testID="create-post-add-media" accessibilityRole="button" accessibilityLabel="Add media URL" accessibilityState={{ disabled: mediaAttachments.length >= MAX_MEDIA_ATTACHMENTS }} aria-disabled={mediaAttachments.length >= MAX_MEDIA_ATTACHMENTS} style={[styles.addMediaButton, { backgroundColor: mediaAttachments.length >= MAX_MEDIA_ATTACHMENTS ? colors.border : colors.primary }]} activeOpacity={0.7} onPress={addMedia} disabled={mediaAttachments.length >= MAX_MEDIA_ATTACHMENTS}>
+                  <Text style={[styles.addMediaButtonText, { color: mediaAttachments.length >= MAX_MEDIA_ATTACHMENTS ? colors.mutedForeground : colors.primaryButtonText }]}>Add</Text>
                 </TouchableOpacity>
               </View>
             </View>

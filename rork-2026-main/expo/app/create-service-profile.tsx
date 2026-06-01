@@ -34,6 +34,7 @@ const LISTING_PERIODS: { id: ListingPeriod; label: string; price: string }[] = [
 ];
 const SAMPLE_COVER = "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=900&h=540&fit=crop";
 const SAMPLE_LOGO = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face";
+const MAX_SERVICE_GALLERY_IMAGES = 8;
 const DEFAULT_SERVICE_CATEGORY_ID: ServiceCategoryId = "wellness";
 const DEFAULT_SERVICE_SUBCATEGORIES = serviceCategories
   .find((category) => category.id === DEFAULT_SERVICE_CATEGORY_ID)
@@ -72,6 +73,7 @@ export default function CreateServiceProfileScreen() {
   const selectedCategoryData = categoryOptions.find((category) => category.id === selectedCategory) ?? categoryOptions[0];
   const trimmedProfileImageUrl = profileImageUrl.trim();
   const trimmedCoverImageUrl = coverImageUrl.trim();
+  const galleryImageUrls = splitUrlLines(galleryUrls);
   const previewProfileImageUrl = trimmedProfileImageUrl && isImageReference(trimmedProfileImageUrl) ? trimmedProfileImageUrl : SAMPLE_LOGO;
   const previewCoverImageUrl = trimmedCoverImageUrl && isImageReference(trimmedCoverImageUrl) ? trimmedCoverImageUrl : SAMPLE_COVER;
   const hasNamedService = servicesOffered.some((service) => service.name.trim().length > 0);
@@ -112,9 +114,17 @@ export default function CreateServiceProfileScreen() {
 
   const pickProviderImage = useCallback(async (target: "profile" | "cover" | "gallery") => {
     if (isPickingImage) return;
+    if (target === "gallery") {
+      const remainingSlots = MAX_SERVICE_GALLERY_IMAGES - splitUrlLines(galleryUrls).length;
+      if (remainingSlots <= 0) {
+        showAppAlert("Gallery limit reached", `You can add up to ${MAX_SERVICE_GALLERY_IMAGES} gallery images.`);
+        return;
+      }
+    }
 
     setIsPickingImage(target);
     try {
+      const remainingGallerySlots = MAX_SERVICE_GALLERY_IMAGES - splitUrlLines(galleryUrls).length;
       const pickedUris = await pickImageUris({
         allowsEditing: target !== "gallery",
         allowsMultipleSelection: target === "gallery",
@@ -122,7 +132,7 @@ export default function CreateServiceProfileScreen() {
         errorMessage: "Could not open your photo library. You can still paste image URLs.",
         errorTitle: "Could not choose image",
         permissionMessage: "Allow photo access to choose service images from your device. You can still paste image URLs.",
-        selectionLimit: target === "gallery" ? 8 : 1,
+        selectionLimit: target === "gallery" ? remainingGallerySlots : 1,
       });
       if (pickedUris.length === 0) return;
 
@@ -137,13 +147,13 @@ export default function CreateServiceProfileScreen() {
 
       setGalleryUrls((current) => {
         const existing = splitUrlLines(current);
-        const next = Array.from(new Set([...existing, ...pickedUris]));
+        const next = Array.from(new Set([...existing, ...pickedUris])).slice(0, MAX_SERVICE_GALLERY_IMAGES);
         return next.join("\n");
       });
     } finally {
       setIsPickingImage(null);
     }
-  }, [isPickingImage]);
+  }, [galleryUrls, isPickingImage]);
 
   if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
     return (
@@ -178,7 +188,11 @@ export default function CreateServiceProfileScreen() {
 
     const normalizedProfileImageUrl = profileImageUrl.trim();
     const normalizedCoverImageUrl = coverImageUrl.trim();
-    const normalizedGalleryImageUrls = splitUrlLines(galleryUrls);
+    const normalizedGalleryImageUrls = splitUrlLines(galleryUrls).slice(0, MAX_SERVICE_GALLERY_IMAGES);
+    if (splitUrlLines(galleryUrls).length > MAX_SERVICE_GALLERY_IMAGES) {
+      showAppAlert("Too many gallery images", `Keep the gallery to ${MAX_SERVICE_GALLERY_IMAGES} images before saving.`);
+      return;
+    }
     const invalidImageUrl = [
       normalizedProfileImageUrl,
       normalizedCoverImageUrl,
@@ -449,15 +463,15 @@ export default function CreateServiceProfileScreen() {
               onPress={() => pickProviderImage("cover")}
             />
             <ImagePickButton
-              label={isPickingImage === "gallery" ? "Opening..." : "Choose gallery"}
+              label={isPickingImage === "gallery" ? "Opening..." : galleryImageUrls.length >= MAX_SERVICE_GALLERY_IMAGES ? "Gallery full" : "Choose gallery"}
               testID="create-service-pick-gallery-images"
-              disabled={Boolean(isPickingImage)}
+              disabled={Boolean(isPickingImage) || galleryImageUrls.length >= MAX_SERVICE_GALLERY_IMAGES}
               onPress={() => pickProviderImage("gallery")}
             />
           </View>
           <Field testID="create-service-profile-image" label="Logo / profile image URL" value={profileImageUrl} onChangeText={setProfileImageUrl} placeholder="https://example.com/logo.jpg" />
           <Field testID="create-service-cover-image" label="Cover image URL" value={coverImageUrl} onChangeText={setCoverImageUrl} placeholder="https://example.com/cover.jpg" />
-          <Field testID="create-service-gallery-images" label="Gallery image URLs" value={galleryUrls} onChangeText={setGalleryUrls} placeholder="Add one image URL per line" multiline />
+          <Field testID="create-service-gallery-images" label={`Gallery image URLs (${galleryImageUrls.length}/${MAX_SERVICE_GALLERY_IMAGES})`} value={galleryUrls} onChangeText={setGalleryUrls} placeholder="Add one image URL per line" multiline />
         </View>
 
         <View style={[styles.submitCard, { backgroundColor: colors.background, borderTopColor: colors.border }]}>

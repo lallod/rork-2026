@@ -20,6 +20,7 @@ import { isImageReference } from "@/lib/validation/urls";
 import { uploadImageReferences } from "@/lib/media/uploadMedia";
 
 const ALL_INTERESTS = ["Community", "Poetry", "Hiking", "Photography", "Cooking", "Music", "Travel", "Art", "Film", "Dance", "Fitness", "Reading", "Gaming", "Yoga", "Fashion", "History", "Science", "Language", "Culture", "Sports", "Technology"];
+const MAX_PROFILE_PHOTOS = 6;
 const GENDER_OPTIONS: { label: string; value: UserProfile["gender"] }[] = [
   { label: "Woman", value: "female" },
   { label: "Man", value: "male" },
@@ -120,6 +121,10 @@ export default function EditProfileScreen() {
       showAppAlert("Missing photo URL", "Paste an image URL before adding a profile photo.");
       return;
     }
+    if (photos.length >= MAX_PROFILE_PHOTOS) {
+      showAppAlert("Photo limit reached", `You can add up to ${MAX_PROFILE_PHOTOS} profile photos.`);
+      return;
+    }
     if (!/^https?:\/\/\S+$/i.test(trimmedUrl)) {
       showAppAlert("Invalid photo URL", "Use a full image URL that starts with http:// or https://.");
       return;
@@ -128,11 +133,16 @@ export default function EditProfileScreen() {
       showAppAlert("Photo already added", "This photo URL is already in your profile.");
       return;
     }
-    setPhotos((prev) => [...prev, trimmedUrl]);
+    setPhotos((prev) => prev.length >= MAX_PROFILE_PHOTOS ? prev : [...prev, trimmedUrl]);
     setNewPhotoUrl("");
   }, [newPhotoUrl, photos]);
   const pickProfilePhotos = useCallback(async () => {
     if (isPickingPhoto) {
+      return;
+    }
+    const remainingSlots = MAX_PROFILE_PHOTOS - photos.length;
+    if (remainingSlots <= 0) {
+      showAppAlert("Photo limit reached", `You can add up to ${MAX_PROFILE_PHOTOS} profile photos.`);
       return;
     }
 
@@ -143,7 +153,7 @@ export default function EditProfileScreen() {
         errorMessage: "Could not open your photo library. Paste a profile photo URL if you want to continue on web.",
         errorTitle: "Could not choose photo",
         permissionMessage: "Allow photo access to choose profile photos from your device. You can still paste an image URL.",
-        selectionLimit: Math.max(1, 6 - photos.length),
+        selectionLimit: remainingSlots,
       });
       if (pickedUris.length === 0) {
         return;
@@ -152,7 +162,7 @@ export default function EditProfileScreen() {
       setPhotos((prev) => {
         const next = [...prev];
         pickedUris.forEach((uri) => {
-          if (!next.includes(uri)) {
+          if (next.length < MAX_PROFILE_PHOTOS && !next.includes(uri)) {
             next.push(uri);
           }
         });
@@ -280,7 +290,7 @@ export default function EditProfileScreen() {
         ) : null}
         <View style={styles.photosSection}>
           <Text style={[styles.sectionLabel, { color: colors.foreground }]}>Photos</Text>
-          <Text style={[styles.photoHint, { color: colors.mutedForeground }]}>Choose photos from your device, or paste a public image URL.</Text>
+          <Text style={[styles.photoHint, { color: colors.mutedForeground }]}>Choose photos from your device, or paste a public image URL. {photos.length}/{MAX_PROFILE_PHOTOS} added.</Text>
           <View style={styles.photosGrid}>
             {photos.map((photo, idx) => (
               <View key={`${photo}-${idx}`} style={styles.photoWrapper}>
@@ -290,9 +300,9 @@ export default function EditProfileScreen() {
               </View>
             ))}
           </View>
-          <TouchableOpacity testID="edit-profile-pick-photo" accessibilityRole="button" accessibilityLabel="Choose profile photos from device" accessibilityState={{ disabled: isPickingPhoto }} aria-disabled={isPickingPhoto} style={[styles.pickPhotoButton, { backgroundColor: colors.primary }, isPickingPhoto && { opacity: 0.62 }]} activeOpacity={0.75} onPress={pickProfilePhotos} disabled={isPickingPhoto}>
+          <TouchableOpacity testID="edit-profile-pick-photo" accessibilityRole="button" accessibilityLabel="Choose profile photos from device" accessibilityState={{ disabled: isPickingPhoto || photos.length >= MAX_PROFILE_PHOTOS }} aria-disabled={isPickingPhoto || photos.length >= MAX_PROFILE_PHOTOS} style={[styles.pickPhotoButton, { backgroundColor: colors.primary }, (isPickingPhoto || photos.length >= MAX_PROFILE_PHOTOS) && { opacity: 0.62 }]} activeOpacity={0.75} onPress={pickProfilePhotos} disabled={isPickingPhoto || photos.length >= MAX_PROFILE_PHOTOS}>
             <ImagePlus size={17} color={colors.primaryButtonText} />
-            <Text style={[styles.pickPhotoButtonText, { color: colors.primaryButtonText }]}>{isPickingPhoto ? "Opening..." : "Choose photos"}</Text>
+            <Text style={[styles.pickPhotoButtonText, { color: colors.primaryButtonText }]}>{isPickingPhoto ? "Opening..." : photos.length >= MAX_PROFILE_PHOTOS ? "Limit reached" : "Choose photos"}</Text>
           </TouchableOpacity>
           <View style={[styles.photoUrlRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <TextInput
@@ -306,9 +316,9 @@ export default function EditProfileScreen() {
               autoCapitalize="none"
               autoCorrect={false}
             />
-            <TouchableOpacity testID="edit-profile-add-photo" accessibilityRole="button" style={[styles.photoUrlButton, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={addPhoto} accessibilityLabel="Add profile photo from URL">
-              <Plus size={17} color={colors.primaryButtonText} />
-              <Text style={[styles.photoUrlButtonText, { color: colors.primaryButtonText }]}>Add</Text>
+            <TouchableOpacity testID="edit-profile-add-photo" accessibilityRole="button" style={[styles.photoUrlButton, { backgroundColor: photos.length >= MAX_PROFILE_PHOTOS ? colors.border : colors.primary }]} activeOpacity={0.7} onPress={addPhoto} accessibilityLabel="Add profile photo from URL" accessibilityState={{ disabled: photos.length >= MAX_PROFILE_PHOTOS }} aria-disabled={photos.length >= MAX_PROFILE_PHOTOS} disabled={photos.length >= MAX_PROFILE_PHOTOS}>
+              <Plus size={17} color={photos.length >= MAX_PROFILE_PHOTOS ? colors.mutedForeground : colors.primaryButtonText} />
+              <Text style={[styles.photoUrlButtonText, { color: photos.length >= MAX_PROFILE_PHOTOS ? colors.mutedForeground : colors.primaryButtonText }]}>Add</Text>
             </TouchableOpacity>
           </View>
         </View>
