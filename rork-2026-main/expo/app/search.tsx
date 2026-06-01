@@ -701,7 +701,7 @@ export default function SearchScreen() {
           )}
         </View>
 
-        <View style={styles.filtersRow}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filtersScroller} contentContainerStyle={styles.filtersRow}>
           {FILTERS.map((filter) => {
             const active = effectiveActiveFilter === filter.key;
             return (
@@ -724,7 +724,7 @@ export default function SearchScreen() {
               </TouchableOpacity>
             );
           })}
-        </View>
+        </ScrollView>
 
         <View style={styles.tagsRow}>
           {suggestedTags.map((tag) => (
@@ -788,8 +788,9 @@ const styles = StyleSheet.create({
   searchBox: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: StyleSheet.hairlineWidth, borderRadius: 22, paddingHorizontal: 14, paddingVertical: 11 },
   input: { flex: 1, fontSize: 15, minHeight: 40 },
   clearButton: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-  filtersRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  filterPill: { minHeight: 40, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, justifyContent: "center" },
+  filtersScroller: { marginHorizontal: -16 },
+  filtersRow: { flexDirection: "row", gap: 8, paddingHorizontal: 16 },
+  filterPill: { minHeight: 40, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, justifyContent: "center", flexShrink: 0 },
   filterText: { fontSize: 12, fontWeight: "900" as const, flexShrink: 0 },
   tagsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   tagPill: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 40, borderRadius: 20, paddingHorizontal: 11, paddingVertical: 8 },
