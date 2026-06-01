@@ -11,6 +11,8 @@ import type { FeedPost, Question, Service } from "@kurdlove/shared";
 
 export const apiRouter = Router();
 
+type DatabaseClient = NonNullable<ReturnType<typeof getPrisma>>;
+
 const routerMethods = ["get", "post", "patch", "put", "delete"] as const;
 type RouterMethod = typeof routerMethods[number];
 type ApiRouter = ReturnType<typeof Router>;
@@ -324,6 +326,205 @@ function requireAuthenticatedUser(req: Request, res: Response) {
   }
 
   return authUser;
+}
+
+async function collectOwnedEntityIdsForAccountDelete(db: DatabaseClient, userId: string) {
+  const [posts, questions, services, events] = await Promise.all([
+    db.post.findMany({ where: { authorId: userId }, select: { id: true } }),
+    db.question.findMany({ where: { authorId: userId }, select: { id: true } }),
+    db.service.findMany({ where: { ownerId: userId }, select: { id: true } }),
+    db.event.findMany({ where: { organizerId: userId }, select: { id: true } }),
+  ]);
+
+  return {
+    postIds: posts.map((item) => item.id),
+    questionIds: questions.map((item) => item.id),
+    serviceIds: services.map((item) => item.id),
+    eventIds: events.map((item) => item.id),
+  };
+}
+
+async function deleteDatabaseAccount(db: DatabaseClient, userId: string) {
+  const owned = await collectOwnedEntityIdsForAccountDelete(db, userId);
+
+  return db.$transaction(async (tx) => {
+    const settingsWithDeletedProfileReferences = await tx.userSettings.findMany({
+      where: {
+        OR: [
+          { hiddenProfileIds: { has: userId } },
+          { blockedProfileIds: { has: userId } },
+        ],
+      },
+      select: {
+        id: true,
+        hiddenProfileIds: true,
+        blockedProfileIds: true,
+      },
+    });
+
+    await Promise.all(settingsWithDeletedProfileReferences.map((settings) => tx.userSettings.update({
+      where: { id: settings.id },
+      data: {
+        hiddenProfileIds: settings.hiddenProfileIds.filter((id) => id !== userId),
+        blockedProfileIds: settings.blockedProfileIds.filter((id) => id !== userId),
+      },
+    })));
+
+    const cleanupOperations: Promise<{ count: number }>[] = [
+      tx.report.deleteMany({ where: { entityType: "profile", entityId: userId } }),
+      tx.notification.deleteMany({ where: { entityType: "profile", entityId: userId } }),
+      tx.savedItem.deleteMany({ where: { entityType: "PROFILE", entityId: userId } }),
+    ];
+
+    if (owned.postIds.length > 0) {
+      cleanupOperations.push(
+        tx.report.deleteMany({ where: { entityType: "post", entityId: { in: owned.postIds } } }),
+        tx.notification.deleteMany({ where: { entityType: "post", entityId: { in: owned.postIds } } }),
+        tx.savedItem.deleteMany({ where: { entityType: "POST", entityId: { in: owned.postIds } } }),
+      );
+    }
+
+    if (owned.questionIds.length > 0) {
+      cleanupOperations.push(
+        tx.report.deleteMany({ where: { entityType: "question", entityId: { in: owned.questionIds } } }),
+        tx.notification.deleteMany({ where: { entityType: "question", entityId: { in: owned.questionIds } } }),
+        tx.savedItem.deleteMany({ where: { entityType: "QUESTION", entityId: { in: owned.questionIds } } }),
+      );
+    }
+
+    if (owned.serviceIds.length > 0) {
+      cleanupOperations.push(
+        tx.report.deleteMany({ where: { entityType: "service", entityId: { in: owned.serviceIds } } }),
+        tx.notification.deleteMany({ where: { entityType: "service", entityId: { in: owned.serviceIds } } }),
+        tx.savedItem.deleteMany({ where: { entityType: "SERVICE", entityId: { in: owned.serviceIds } } }),
+      );
+      await tx.message.updateMany({
+        where: { sharedServiceId: { in: owned.serviceIds } },
+        data: {
+          sharedServiceId: null,
+          sharedServiceName: null,
+          sharedServiceImage: null,
+        },
+      });
+    }
+
+    if (owned.eventIds.length > 0) {
+      cleanupOperations.push(
+        tx.report.deleteMany({ where: { entityType: "event", entityId: { in: owned.eventIds } } }),
+        tx.notification.deleteMany({ where: { entityType: "event", entityId: { in: owned.eventIds } } }),
+        tx.savedItem.deleteMany({ where: { entityType: "EVENT", entityId: { in: owned.eventIds } } }),
+      );
+      await tx.message.updateMany({
+        where: { sharedEventId: { in: owned.eventIds } },
+        data: {
+          sharedEventId: null,
+          sharedEventName: null,
+          sharedEventImage: null,
+        },
+      });
+    }
+
+    await tx.message.updateMany({
+      where: { sharedProfileId: userId },
+      data: {
+        sharedProfileId: null,
+        sharedProfileName: null,
+        sharedProfileImage: null,
+      },
+    });
+
+    const cleanupCounts = await Promise.all(cleanupOperations);
+    const deletedUser = await tx.user.deleteMany({ where: { id: userId } });
+
+    return {
+      deleted: deletedUser.count === 1,
+      referencesRemoved: cleanupCounts.reduce((total, item) => total + item.count, 0),
+      profileReferencesRemoved: settingsWithDeletedProfileReferences.length,
+      owned,
+    };
+  });
+}
+
+function deleteDemoAccount(userId: string) {
+  return mutateDemoStore((store) => {
+    const ownedPostIds = store.feedPosts.filter((item) => item.authorId === userId).map((item) => item.id);
+    const ownedQuestionIds = store.questions.filter((item) => item.authorId === userId).map((item) => item.id);
+    const ownedServiceIds = store.services.filter((item) => item.ownerId === userId).map((item) => item.id);
+    const ownedEventIds = store.events.filter((item) => item.organizerId === userId).map((item) => item.id);
+    const ownedPostIdSet = new Set(ownedPostIds);
+    const ownedQuestionIdSet = new Set(ownedQuestionIds);
+    const ownedServiceIdSet = new Set(ownedServiceIds);
+    const ownedEventIdSet = new Set(ownedEventIds);
+    const beforeProfiles = store.profiles.length;
+    const beforeAuthUsers = store.authUsers.length;
+
+    store.authUsers = store.authUsers.filter((item) => item.id !== userId);
+    store.profiles = store.profiles.filter((item) => item.id !== userId);
+    store.userPreferences = store.userPreferences.filter((item) => item.userId !== userId);
+    store.memberships = store.memberships.filter((item) => item.userId !== userId);
+    store.feedPosts = store.feedPosts.filter((item) => item.authorId !== userId);
+    store.postComments = store.postComments.filter((item) => item.authorId !== userId && !ownedPostIdSet.has(item.postId));
+    store.messages = store.messages
+      .filter((item) => item.senderId !== userId && item.recipientId !== userId)
+      .map((item) => ({
+        ...item,
+        sharedProfileId: item.sharedProfileId === userId ? undefined : item.sharedProfileId,
+        sharedProfileName: item.sharedProfileId === userId ? undefined : item.sharedProfileName,
+        sharedProfileImage: item.sharedProfileId === userId ? undefined : item.sharedProfileImage,
+        sharedServiceId: item.sharedServiceId && ownedServiceIdSet.has(item.sharedServiceId) ? undefined : item.sharedServiceId,
+        sharedServiceName: item.sharedServiceId && ownedServiceIdSet.has(item.sharedServiceId) ? undefined : item.sharedServiceName,
+        sharedServiceImage: item.sharedServiceId && ownedServiceIdSet.has(item.sharedServiceId) ? undefined : item.sharedServiceImage,
+        sharedEventId: item.sharedEventId && ownedEventIdSet.has(item.sharedEventId) ? undefined : item.sharedEventId,
+        sharedEventName: item.sharedEventId && ownedEventIdSet.has(item.sharedEventId) ? undefined : item.sharedEventName,
+        sharedEventImage: item.sharedEventId && ownedEventIdSet.has(item.sharedEventId) ? undefined : item.sharedEventImage,
+      }));
+    store.messageRequests = store.messageRequests.filter((item) => item.userId !== userId && item.recipientId !== userId);
+    store.questions = store.questions.filter((item) => item.authorId !== userId);
+    store.answers = store.answers.filter((item) => item.authorId !== userId && !ownedQuestionIdSet.has(item.questionId));
+    store.services = store.services.filter((item) => item.ownerId !== userId);
+    store.serviceReviews = store.serviceReviews.filter((item) => item.authorId !== userId && !ownedServiceIdSet.has(item.serviceId));
+    store.events = store.events.filter((item) => item.organizerId !== userId);
+    store.savedItems = store.savedItems.filter((item) => (
+      item.userId !== userId
+      && !(item.entityType === "profile" && item.entityId === userId)
+      && !(item.entityType === "person" && item.entityId === userId)
+      && !(item.entityType === "post" && ownedPostIdSet.has(item.entityId))
+      && !(item.entityType === "question" && ownedQuestionIdSet.has(item.entityId))
+      && !(item.entityType === "service" && ownedServiceIdSet.has(item.entityId))
+      && !(item.entityType === "event" && ownedEventIdSet.has(item.entityId))
+    ));
+    store.notifications = store.notifications.filter((item) => (
+      item.userId !== userId
+      && !(item.entityType === "profile" && item.entityId === userId)
+      && !(item.entityType === "post" && item.entityId && ownedPostIdSet.has(item.entityId))
+      && !(item.entityType === "question" && item.entityId && ownedQuestionIdSet.has(item.entityId))
+      && !(item.entityType === "service" && item.entityId && ownedServiceIdSet.has(item.entityId))
+      && !(item.entityType === "event" && item.entityId && ownedEventIdSet.has(item.entityId))
+    ));
+    store.reports = store.reports.filter((item) => (
+      item.reporterId !== userId
+      && !(item.entityType === "profile" && item.entityId === userId)
+      && !(item.entityType === "post" && ownedPostIdSet.has(item.entityId))
+      && !(item.entityType === "question" && ownedQuestionIdSet.has(item.entityId))
+      && !(item.entityType === "service" && ownedServiceIdSet.has(item.entityId))
+      && !(item.entityType === "event" && ownedEventIdSet.has(item.entityId))
+    ));
+    store.userPreferences = store.userPreferences.map((item) => ({
+      ...item,
+      hiddenProfileIds: item.hiddenProfileIds?.filter((id) => id !== userId),
+      blockedProfileIds: item.blockedProfileIds?.filter((id) => id !== userId),
+    }));
+
+    return {
+      deleted: store.profiles.length < beforeProfiles || store.authUsers.length < beforeAuthUsers,
+      owned: {
+        postIds: ownedPostIds,
+        questionIds: ownedQuestionIds,
+        serviceIds: ownedServiceIds,
+        eventIds: ownedEventIds,
+      },
+    };
+  });
 }
 
 function isMutationRequest(req: Request) {
@@ -2448,6 +2649,46 @@ apiRouter.get("/auth/me", requireAuth, async (_req: Request, res: Response) => {
       onboardingComplete: profileComplete,
       profile: dbUserToSharedProfile(dbUser)
     }
+  });
+});
+
+apiRouter.delete("/account", requireAuth, async (_req: Request, res: Response) => {
+  const authUser = res.locals.authUser as AuthUser;
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const deletion = await deleteDatabaseAccount(db, authUser.userId);
+      if (!deletion.deleted) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      return res.json({
+        data: {
+          deleted: true,
+          userId: authUser.userId,
+          referencesRemoved: deletion.referencesRemoved,
+          profileReferencesRemoved: deletion.profileReferencesRemoved,
+        },
+      });
+    } catch (error) {
+      console.warn("[account] Account deletion failed", error instanceof Error ? error.message : error);
+      return res.status(500).json({ message: "Could not delete account" });
+    }
+  }
+
+  const deletion = deleteDemoAccount(authUser.userId);
+  if (!deletion.deleted) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  return res.json({
+    data: {
+      deleted: true,
+      userId: authUser.userId,
+      referencesRemoved: 0,
+      profileReferencesRemoved: 0,
+    },
   });
 });
 

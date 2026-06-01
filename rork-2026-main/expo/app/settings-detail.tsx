@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, CheckCircle2, CreditCard, Database, Eye, FileText, Heart, HelpCircle, Languages, Lock, MapPin, Shield, Trash2, UserX } from "lucide-react-native";
@@ -8,6 +8,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
+import { deleteLiveAccount } from "@/lib/api/auth";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { fetchLiveMembership, type LiveMembership } from "@/lib/api/membership";
 import { removeLivePushDevice } from "@/lib/api/push";
@@ -213,15 +214,15 @@ const detailContent: Record<string, DetailConfig> = {
   },
   "delete-account": {
     title: "Delete Account",
-    subtitle: "Send an account deletion request for moderation review.",
+    subtitle: "Permanently remove your account and personal data.",
     icon: Trash2,
     sections: [
       {
-        title: "Deletion request",
-        body: "This creates an account deletion request that admins can review from moderation. Until backend deletion is connected, the account remains available.",
-        actionLabel: "Request Account Deletion",
+        title: "Permanent deletion",
+        body: "This removes your account, profile, messages, posts, events, services, saved items, reviews, notifications, and device tokens from the connected database. This cannot be undone.",
+        actionLabel: "Delete Account",
       },
-      { title: "What happens next", body: "Moderation receives the request with your profile as the target so the final deletion can be completed safely." },
+      { title: "Demo mode", body: "If you are not signed in to live data, the app saves a local deletion request for review instead of deleting seeded demo data." },
     ],
   },
 };
@@ -331,7 +332,7 @@ async function resolveHiddenPostSummary(postId: string, userId: string, isLiveMo
 
 export default function SettingsDetailScreen() {
   const { colors } = useTheme();
-  const { dataSourceMode } = useAppAccess();
+  const { dataSourceMode, setDataSourceMode } = useAppAccess();
   const { allProfiles, currentUser, updateCurrentUserVisibility, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const queryClient = useQueryClient();
   const params = useLocalSearchParams<{ section?: string | string[] }>();
@@ -482,18 +483,14 @@ export default function SettingsDetailScreen() {
   });
 
   const accountDeletionMutation = useMutation({
-    mutationFn: () => createLiveReport({
-      entityType: "profile",
-      entityId: liveCurrentUserId,
-      reason: "Account deletion request",
-      reporterId: liveCurrentUserId,
-    }),
+    mutationFn: deleteLiveAccount,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.admin.moderation });
-      setSaveNotice("Account deletion request sent to moderation");
+      queryClient.clear();
+      setDataSourceMode("demo");
+      router.replace("/auth");
     },
     onError: () => {
-      setSaveNotice("Could not send account deletion request");
+      setSaveNotice("Could not delete account");
     },
   });
 
@@ -614,13 +611,34 @@ export default function SettingsDetailScreen() {
       }
       return;
     }
-    if (label === "Request Account Deletion") {
-      if (isLiveMode) {
-        accountDeletionMutation.mutate();
-      } else {
-        void saveLocalAccountDeletionRequest();
-      }
+    if (label === "Delete Account") {
+      confirmAccountDeletion();
     }
+  }
+
+  function confirmAccountDeletion() {
+    if (!isLiveMode) {
+      void saveLocalAccountDeletionRequest();
+      return;
+    }
+
+    const title = "Delete account?";
+    const message = "This permanently removes your KurdLove account and connected data. You will be signed out immediately.";
+    const deleteAccount = () => {
+      accountDeletionMutation.mutate();
+    };
+
+    if (Platform.OS === "web" && typeof window !== "undefined" && typeof window.confirm === "function") {
+      if (window.confirm(`${title}\n\n${message}`)) {
+        deleteAccount();
+      }
+      return;
+    }
+
+    Alert.alert(title, message, [
+      { text: "Cancel", style: "cancel" },
+      { text: "Delete Account", style: "destructive", onPress: deleteAccount },
+    ]);
   }
 
   function renderOptionSet(label: string, options: string[], value: string, onChange: (next: string) => void, toPreference?: (next: string) => Partial<LiveUserPreference>) {

@@ -63,3 +63,12 @@ export async function fetchLiveAuthUser(): Promise<AuthMeResponse["user"]> {
 export async function logoutLiveUser() {
   await setApiAuthToken(null);
 }
+
+export async function deleteLiveAccount() {
+  const payload = await apiClient.delete<{ data?: { deleted?: boolean } }>("/api/account");
+  if (!payload.data?.deleted) {
+    throw new Error("Invalid account deletion response");
+  }
+
+  await setApiAuthToken(null);
+}
