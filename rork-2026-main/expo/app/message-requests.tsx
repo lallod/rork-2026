@@ -19,6 +19,8 @@ import { appendLocalChatMessage } from "@/lib/messages/localThreads";
 import type { ChatMessage } from "@/mocks/chatMessages";
 import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 
+type VisibleMessageRequest = MockMessageRequest & { requesterId: string };
+
 export default function MessageRequestsScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
@@ -40,7 +42,7 @@ export default function MessageRequestsScreen() {
     queryFn: () => fetchLiveMessageRequests(liveCurrentUserId),
     enabled: isLiveMode && !isCurrentUserLoading,
   });
-  const visibleRequests = useMemo(() => {
+  const visibleRequests = useMemo<VisibleMessageRequest[]>(() => {
     const canShowRequester = (requesterId: string) => {
       if (isSameLiveUserId(requesterId, currentUser.id) || isSameLiveUserId(requesterId, liveCurrentUserId)) {
         return true;
@@ -82,16 +84,23 @@ export default function MessageRequestsScreen() {
     },
   });
 
-  const removeRequest = async (request: MockMessageRequest, action: "accept" | "decline") => {
+  const removeRequest = async (request: VisibleMessageRequest, action: "accept" | "decline"): Promise<VisibleMessageRequest | null> => {
     setActionNotice(null);
     if (isLiveMode) {
       setPendingRequestId(request.id);
       try {
-        await requestActionMutation.mutateAsync({ requestId: request.id, action });
-        return true;
+        const updatedRequest = await requestActionMutation.mutateAsync({ requestId: request.id, action });
+        return {
+          id: updatedRequest.id,
+          requesterId: updatedRequest.userId,
+          name: updatedRequest.name,
+          avatar: updatedRequest.avatar,
+          message: updatedRequest.message,
+          time: formatRequestTime(updatedRequest.createdAt),
+        };
       } catch {
         setActionNotice("Could not update this request. Try again.");
-        return false;
+        return null;
       } finally {
         setPendingRequestId(null);
       }
@@ -112,11 +121,11 @@ export default function MessageRequestsScreen() {
         queryClient.setQueryData<ChatMessage[]>(queryKeys.messages.localThread(liveCurrentUserId, requesterId), messages);
       }
       await saveLocalMessageRequests(liveCurrentUserId, nextRequests);
-      return true;
+      return request;
     } catch {
       queryClient.setQueryData<MockMessageRequest[]>(localMessageRequestsKey, previousRequests);
       setActionNotice("Could not update this request. Try again.");
-      return false;
+      return null;
     }
   };
 
@@ -155,7 +164,7 @@ export default function MessageRequestsScreen() {
         ) : null}
 
         {visibleRequests.map((request) => (
-          <View key={request.id} style={[styles.requestCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <View key={request.id} testID={`message-request-card-${request.id}`} style={[styles.requestCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Image source={{ uri: request.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
             <View style={styles.requestBody}>
               <View style={styles.requestTop}>
@@ -182,17 +191,15 @@ export default function MessageRequestsScreen() {
                   testID={`message-request-accept-${request.id}`}
                   accessibilityRole="button"
                   accessibilityLabel={`Accept request from ${request.name}`}
-                  accessibilityState={{ disabled: pendingRequestId === request.id }}
-                  aria-disabled={pendingRequestId === request.id}
+                  accessibilityState={{ disabled: pendingRequestId === request.id || !request.requesterId }}
+                  aria-disabled={pendingRequestId === request.id || !request.requesterId}
                   style={[styles.primaryButton, { backgroundColor: colors.primary }]}
                   activeOpacity={0.75}
-                  disabled={pendingRequestId === request.id}
+                  disabled={pendingRequestId === request.id || !request.requesterId}
                   onPress={async () => {
-                    const targetUserId = request.requesterId;
-                    const targetName = request.name;
-                    const updated = await removeRequest(request, "accept");
-                    if (updated) {
-                      openChat({ userId: targetUserId, userName: targetName });
+                    const updatedRequest = await removeRequest(request, "accept");
+                    if (updatedRequest?.requesterId) {
+                      openChat({ userId: updatedRequest.requesterId, userName: updatedRequest.name });
                     }
                   }}
                 >

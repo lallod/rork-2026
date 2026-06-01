@@ -1,10 +1,10 @@
 import { router } from "expo-router";
+import { Platform } from "react-native";
+import { buildChatRoute } from "@/lib/routing/params";
 
 export function openChat(params: Record<string, string | undefined>, options?: { replace?: boolean }) {
-  const compactParams = Object.fromEntries(
-    Object.entries(params).filter((entry): entry is [string, string] => Boolean(entry[1]))
-  );
-  const route = { pathname: "/messages/chat", params: compactParams } as never;
+  const chatRoute = buildChatRoute(params);
+  const route = (Platform.OS === "web" ? chatRoute.replace(/^\/messages\/chat/, "/chat-detail") : chatRoute) as never;
 
   if (options?.replace) {
     router.replace(route);
