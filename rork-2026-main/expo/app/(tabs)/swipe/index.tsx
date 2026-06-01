@@ -558,6 +558,8 @@ export default function SwipeScreen() {
   const isLoadingProfiles = isLiveMode && (isAppDataLoading || isCurrentUserLoading || preferencesQuery.isLoading || liveConnectionsQuery.isLoading);
   const hasProfiles = !isLoadingProfiles && currentIndex < filteredProfiles.length;
   const canResetLocalSwipes = !isLiveMode && (localDatingActionsQuery.data?.length ?? 0) > 0;
+  const likeLimitReached = !isLiveMode && dailyLimits.likes.used >= dailyLimits.likes.max;
+  const superlikeLimitReached = !isLiveMode && dailyLimits.superlikes.used >= dailyLimits.superlikes.max;
   const isCompactWeb = Platform.OS === "web" && windowHeight < 520;
   const isShortWeb = Platform.OS === "web" && windowHeight < WEB_MIN_STAGE_HEIGHT;
   const effectiveWebHeight = isShortWeb ? windowHeight : Math.max(windowHeight, WEB_MIN_STAGE_HEIGHT);
@@ -593,8 +595,8 @@ export default function SwipeScreen() {
           </View>
         ) : (
           <View style={styles.limitsRow}>
-            <View style={styles.limitItem}><Heart size={13} color={colors.accent} /><Text style={[styles.limitText, { color: colors.mutedForeground }]}>{dailyLimits.likes.used} likes</Text></View>
-            <View style={styles.limitItem}><Star size={13} color={colors.gold} /><Text style={[styles.limitText, { color: colors.mutedForeground }]}>{dailyLimits.superlikes.used} super</Text></View>
+            <View style={styles.limitItem}><Heart size={13} color={likeLimitReached ? colors.warning : colors.accent} /><Text style={[styles.limitText, { color: likeLimitReached ? colors.warning : colors.mutedForeground }]}>{dailyLimits.likes.used}/{dailyLimits.likes.max} likes</Text></View>
+            <View style={styles.limitItem}><Star size={13} color={superlikeLimitReached ? colors.warning : colors.gold} /><Text style={[styles.limitText, { color: superlikeLimitReached ? colors.warning : colors.mutedForeground }]}>{dailyLimits.superlikes.used}/{dailyLimits.superlikes.max} super</Text></View>
           </View>
         )}
       </View>
@@ -678,8 +680,8 @@ export default function SwipeScreen() {
           <View style={[styles.actionBar, { paddingBottom: insets.bottom + 10 }]} testID="swipe-action-bar">
             <AnimatedActionButton testID="swipe-action-rewind" accessibilityLabel="Rewind last profile" disabled={swipeHistory.length === 0} onPress={() => handleAction("rewind")} style={[styles.actionRewindStyle, { backgroundColor: colors.card, opacity: swipeHistory.length > 0 ? 1 : 0.45 }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]}><RotateCcw size={20} color={colors.warning} /></AnimatedActionButton>
             <AnimatedActionButton testID="swipe-action-nope" accessibilityLabel="Pass profile" onPress={() => handleAction("nope")} style={[styles.actionNopeStyle, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><X size={26} color={colors.nope} /></AnimatedActionButton>
-            <AnimatedActionButton testID="swipe-action-superlike" accessibilityLabel="Super like profile" onPress={() => handleAction("superlike")} style={[styles.actionSuperlikeStyle, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Star size={24} color={colors.gold} /></AnimatedActionButton>
-            <AnimatedActionButton testID="swipe-action-like" accessibilityLabel="Like profile" onPress={() => handleAction("like")} style={[styles.actionLikeStyle, { backgroundColor: colors.primary }, platformShadow({ color: colors.primary, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Heart size={26} color="#FFFFFF" fill="#FFFFFF" /></AnimatedActionButton>
+            <AnimatedActionButton testID="swipe-action-superlike" accessibilityLabel={superlikeLimitReached ? "Daily Super Like limit reached" : "Super like profile"} disabled={superlikeLimitReached} onPress={() => handleAction("superlike")} style={[styles.actionSuperlikeStyle, { backgroundColor: colors.card, opacity: superlikeLimitReached ? 0.48 : 1 }, platformShadow({ color: colors.shadowColor, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Star size={24} color={superlikeLimitReached ? colors.mutedForeground : colors.gold} /></AnimatedActionButton>
+            <AnimatedActionButton testID="swipe-action-like" accessibilityLabel={likeLimitReached ? "Daily like limit reached" : "Like profile"} disabled={likeLimitReached} onPress={() => handleAction("like")} style={[styles.actionLikeStyle, { backgroundColor: likeLimitReached ? colors.border : colors.primary, opacity: likeLimitReached ? 0.58 : 1 }, platformShadow({ color: colors.primary, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Heart size={26} color={likeLimitReached ? colors.mutedForeground : "#FFFFFF"} fill={likeLimitReached ? "transparent" : "#FFFFFF"} /></AnimatedActionButton>
             <AnimatedActionButton testID="swipe-action-boost" accessibilityLabel="Boost profile" onPress={() => handleAction("boost")} style={[styles.actionBoostStyle, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]}><Zap size={20} color={colors.accent} /></AnimatedActionButton>
           </View>
         )}
