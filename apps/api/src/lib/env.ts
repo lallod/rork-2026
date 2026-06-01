@@ -73,6 +73,15 @@ function parsePositiveInteger(value: string | undefined, fallback: number, max: 
   return parsed;
 }
 
+function isHttpBaseUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "http:" || url.protocol === "https:") && Boolean(url.host);
+  } catch {
+    return false;
+  }
+}
+
 export const env = {
   port: parsePort(process.env.PORT),
   databaseUrl: process.env.DATABASE_URL ?? "",
@@ -137,5 +146,13 @@ export function validateRuntimeEnv() {
 
   if (getCorsOrigins().length === 0) {
     throw new Error("CORS_ORIGIN must be set in production.");
+  }
+
+  if (!env.mediaPublicBaseUrl.trim()) {
+    throw new Error("MEDIA_PUBLIC_BASE_URL must be set in production.");
+  }
+
+  if (!isHttpBaseUrl(env.mediaPublicBaseUrl.trim())) {
+    throw new Error("MEDIA_PUBLIC_BASE_URL must be a valid http:// or https:// URL.");
   }
 }
