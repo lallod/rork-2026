@@ -317,13 +317,18 @@ export default function SearchScreen() {
     if (nextIsHashtagSearch) {
       forcedHashtagFilterRef.current = true;
       setActiveFilter("hashtags");
+      replaceSearchRoute(nextQuery, "hashtags");
       return;
     }
 
     if (forcedHashtagFilterRef.current && activeFilter === "hashtags") {
       forcedHashtagFilterRef.current = false;
       setActiveFilter("top");
+      replaceSearchRoute(nextQuery, "top");
+      return;
     }
+
+    replaceSearchRoute(nextQuery, activeFilter);
   }
 
   function replaceSearchRoute(nextQuery: string, nextFilter: SearchFilter) {
