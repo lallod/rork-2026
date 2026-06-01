@@ -1,6 +1,6 @@
 # Environment And Deployment
 
-Last updated: 2026-05-09
+Last updated: 2026-06-01
 
 ## Local Development
 
@@ -46,6 +46,7 @@ DATABASE_URL
 JWT_SECRET
 PORT
 CORS_ORIGIN
+MEDIA_PUBLIC_BASE_URL
 ```
 
 Mobile:
@@ -78,6 +79,7 @@ Before production:
 - Replace local `JWT_SECRET` with a long random secret.
 - Use a managed production Postgres database.
 - Set `CORS_ORIGIN` to the real production web/native callback origins.
+- Set `MEDIA_PUBLIC_BASE_URL` to the public API or CDN origin that serves uploaded media.
 - Move all secrets to the deployment provider's secret store.
 - Keep `.env` files out of Git.
 - Run `pnpm ci:check` before release.
