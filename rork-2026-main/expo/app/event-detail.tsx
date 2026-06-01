@@ -253,6 +253,37 @@ export default function EventDetailScreen() {
         </View>
 
         <View style={styles.body}>
+          <View style={styles.actionRow}>
+            <TouchableOpacity testID="event-share" accessibilityRole="button" accessibilityLabel="Share event with match" accessibilityState={{ disabled: !shareTarget }} aria-disabled={!shareTarget} style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }, !shareTarget && styles.disabledAction]} activeOpacity={0.75} disabled={!shareTarget} onPress={() => {
+              if (!shareTarget) return;
+              openChat({
+                userId: shareTarget.id,
+                userName: shareTarget.name,
+                sharedEventId: event.id,
+                sharedEventName: event.title,
+                sharedEventImage: event.cover,
+                draftMessage: `Want to go to ${event.title} together?`,
+              });
+            }}>
+              <Share2 size={17} color={colors.primary} />
+              <Text style={[styles.secondaryActionText, { color: colors.primary }]}>Share</Text>
+            </TouchableOpacity>
+            {!isOwnOrganizer ? (
+              <>
+                <TouchableOpacity testID="event-save" accessibilityRole="button" accessibilityLabel={isSaved ? "Remove saved event" : "Save event"} style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={toggleSaved}>
+                  <Bookmark size={18} color={isSaved ? colors.gold : colors.primary} fill={isSaved ? colors.gold : "transparent"} />
+                </TouchableOpacity>
+                <TouchableOpacity testID="event-report" accessibilityRole="button" accessibilityLabel="Report event" style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/report", params: { targetType: "event", targetId: event.id } })}>
+                  <Flag size={18} color={colors.destructive} />
+                </TouchableOpacity>
+              </>
+            ) : null}
+            <TouchableOpacity testID="event-rsvp" accessibilityRole="button" accessibilityLabel={canRsvp ? (isGoing ? "Remove event RSVP" : "RSVP to event") : "You are the event organizer"} accessibilityState={{ disabled: !canRsvp }} aria-disabled={!canRsvp} style={[styles.primaryAction, { backgroundColor: canRsvp ? (isGoing ? colors.success : colors.primary) : colors.border }, !canRsvp && styles.disabledAction]} activeOpacity={0.78} disabled={!canRsvp} onPress={handleRsvp}>
+              {isGoing && canRsvp ? <Check size={17} color="#FFFFFF" /> : null}
+              <Text style={styles.primaryActionText}>{canRsvp ? (isGoing ? "Going" : "RSVP") : "Organizer"}</Text>
+            </TouchableOpacity>
+          </View>
+
           <View style={[styles.infoCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <View style={styles.infoRow}>
               <MapPin size={18} color={colors.primary} />
@@ -291,37 +322,6 @@ export default function EventDetailScreen() {
               });
             }}>
               <MessageCircle size={17} color={colors.primary} />
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.actionRow}>
-            <TouchableOpacity testID="event-share" accessibilityRole="button" accessibilityLabel="Share event with match" accessibilityState={{ disabled: !shareTarget }} aria-disabled={!shareTarget} style={[styles.secondaryAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }, !shareTarget && styles.disabledAction]} activeOpacity={0.75} disabled={!shareTarget} onPress={() => {
-              if (!shareTarget) return;
-              openChat({
-                userId: shareTarget.id,
-                userName: shareTarget.name,
-                sharedEventId: event.id,
-                sharedEventName: event.title,
-                sharedEventImage: event.cover,
-                draftMessage: `Want to go to ${event.title} together?`,
-              });
-            }}>
-              <Share2 size={17} color={colors.primary} />
-              <Text style={[styles.secondaryActionText, { color: colors.primary }]}>Share</Text>
-            </TouchableOpacity>
-            {!isOwnOrganizer ? (
-              <>
-                <TouchableOpacity testID="event-save" accessibilityRole="button" accessibilityLabel={isSaved ? "Remove saved event" : "Save event"} style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={toggleSaved}>
-                  <Bookmark size={18} color={isSaved ? colors.gold : colors.primary} fill={isSaved ? colors.gold : "transparent"} />
-                </TouchableOpacity>
-                <TouchableOpacity testID="event-report" accessibilityRole="button" accessibilityLabel="Report event" style={[styles.iconAction, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/report", params: { targetType: "event", targetId: event.id } })}>
-                  <Flag size={18} color={colors.destructive} />
-                </TouchableOpacity>
-              </>
-            ) : null}
-            <TouchableOpacity testID="event-rsvp" accessibilityRole="button" accessibilityLabel={canRsvp ? (isGoing ? "Remove event RSVP" : "RSVP to event") : "You are the event organizer"} accessibilityState={{ disabled: !canRsvp }} aria-disabled={!canRsvp} style={[styles.primaryAction, { backgroundColor: canRsvp ? (isGoing ? colors.success : colors.primary) : colors.border }, !canRsvp && styles.disabledAction]} activeOpacity={0.78} disabled={!canRsvp} onPress={handleRsvp}>
-              {isGoing && canRsvp ? <Check size={17} color="#FFFFFF" /> : null}
-              <Text style={styles.primaryActionText}>{canRsvp ? (isGoing ? "Going" : "RSVP") : "Organizer"}</Text>
             </TouchableOpacity>
           </View>
 
