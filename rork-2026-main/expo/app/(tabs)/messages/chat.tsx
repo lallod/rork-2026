@@ -5,7 +5,6 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
-import * as ImagePicker from "expo-image-picker";
 import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from "expo-audio";
 import { Send, Mic, ImagePlus, Smile, Phone, Video, MoreVertical, Shield, Languages, CheckCheck, Check, Sparkles, Gift, MapPin, PhoneOff, UserRound, Flag, Ban, ChevronRight, Calendar, Star, BadgeCheck } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -38,6 +37,7 @@ import { serviceProviders, type ServiceProvider } from "@/mocks/services";
 import { mockEvents, type Event } from "@/mocks/events";
 import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 import { uploadAudioReference, uploadImageReference } from "@/lib/media/uploadMedia";
+import { pickImageUris } from "@/lib/media/imagePicker";
 
 const QUICK_REPLIES = ["Hey! How are you? \u{1F60A}", "What are your plans this weekend?", "Tell me about yourself!", "That's awesome! \u{1F525}", "Would love to chat more!"];
 const SERVICE_QUICK_REPLIES = ["Can you send more details?", "What times are available this week?", "Can you share price options?", "Where are you located?"];
@@ -748,26 +748,25 @@ export default function ChatScreen() {
     }
 
     try {
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ["images"],
+      const pickedUris = await pickImageUris({
         quality: 0.82,
-        allowsEditing: false,
+        errorMessage: "Could not open your photo library. Try again or paste an image URL where available.",
+        errorTitle: "Could not attach image",
+        permissionMessage: "Allow photo access to attach an image to this conversation.",
+        selectionLimit: 1,
       });
-      if (result.canceled || !result.assets[0]?.uri) {
+      if (!pickedUris[0]) {
         showChatNotice("No image selected");
         return;
       }
-      const selectedUri = result.assets[0].uri;
+      const selectedUri = pickedUris[0];
       const messageMediaUri = isLiveMode ? await uploadImageReference(selectedUri) : selectedUri;
       const didAttach = await appendDraftAttachment("image", "Shared an image", messageMediaUri);
       if (didAttach) {
         showChatNotice("Image attached to conversation");
       }
-    } catch {
-      const didAttach = await appendDraftAttachment("image", "Shared an image");
-      if (didAttach) {
-        showChatNotice("Image attachment added");
-      }
+    } catch (error) {
+      showChatNotice(error instanceof Error ? error.message : "Image attachment failed");
     }
   }, [appendDraftAttachment, hasResolvedRecipient, isBlocked, isLiveMode, showChatNotice]);
 
