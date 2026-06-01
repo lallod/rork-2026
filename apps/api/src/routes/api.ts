@@ -285,6 +285,10 @@ function requireDevelopmentRequest(res: Response) {
   return true;
 }
 
+function isProductionDatabaseAuthoritative() {
+  return process.env.NODE_ENV === "production" && isDatabaseConfigured();
+}
+
 function shouldUseDemoFallbackOnDatabaseError(label: string, error: unknown) {
   const renderedError = error instanceof Error ? error.message : error;
   if (process.env.NODE_ENV === "production") {
@@ -828,14 +832,15 @@ function dbServiceToShared(service: {
   const seedMetadata = initialServices.find((item) => item.id === service.id);
   const localMetadata = seedMetadata ? { ...storedMetadata, ...seedMetadata } : storedMetadata;
   const publishedReviews = service.reviews?.filter((review) => dbStatusToShared(review.status) === "published") ?? [];
-  const localReviewCount = typeof localMetadata?.reviews === "number" ? localMetadata.reviews : 0;
+  const hasLiveReviewSource = typeof service.reviewSummary?.count === "number" || publishedReviews.length > 0;
+  const localReviewCount = hasLiveReviewSource ? 0 : typeof localMetadata?.reviews === "number" ? localMetadata.reviews : 0;
   const liveReviewCount = typeof service.reviewSummary?.count === "number" ? service.reviewSummary.count : publishedReviews.length;
   const liveReviewTotal = typeof service.reviewSummary?.count === "number"
     ? (service.reviewSummary.averageRating ?? 0) * service.reviewSummary.count
     : publishedReviews.reduce((sum, review) => sum + review.rating, 0);
-  const reviewCount = localReviewCount + liveReviewCount;
+  const reviewCount = hasLiveReviewSource ? liveReviewCount : localReviewCount;
   const rating = reviewCount > 0
-    ? Number((((localMetadata?.rating ?? 0) * localReviewCount + liveReviewTotal) / reviewCount).toFixed(1))
+    ? Number(((hasLiveReviewSource ? liveReviewTotal : (localMetadata?.rating ?? 0) * localReviewCount) / reviewCount).toFixed(1))
     : service.isVerified ? 4.9 : 5;
 
   return {
@@ -5323,6 +5328,10 @@ apiRouter.get("/profiles/:id", async (req: Request, res: Response) => {
     return res.json({ data: toRorkProfile(dbProfile, 0, selfProfileId) });
   }
 
+  if (isProductionDatabaseAuthoritative()) {
+    return res.status(404).json({ message: "Profile not found" });
+  }
+
   const lookupIds = [req.params.id, profileId, profileId.replace(/^u/, ""), req.params.id.replace(/^api-person-/, "").replace(/^u/, "")];
   const profile = getDemoStore().profiles.find((item) => lookupIds.includes(item.id) || lookupIds.includes(item.id.replace(/^u/, "")));
   if (!profile || (!participantIdsMatch(selfProfileId, profile.id) && !isPublicSharedProfile(profile))) {
@@ -5792,6 +5801,10 @@ apiRouter.get("/feed/:id", async (req: Request, res: Response) => {
 
   if (dbPost) {
     return res.json({ data: dbPost });
+  }
+
+  if (isProductionDatabaseAuthoritative()) {
+    return res.status(404).json({ message: "Post not found" });
   }
 
   const store = getDemoStore();
@@ -6365,6 +6378,10 @@ apiRouter.get("/questions/:id", async (req: Request, res: Response) => {
     return res.json({ data: dbQuestion });
   }
 
+  if (isProductionDatabaseAuthoritative()) {
+    return res.status(404).json({ message: "Question not found" });
+  }
+
   const question = getDemoStore().questions.find((item) => item.id === req.params.id);
   if (!question || !isPublicDemoQuestion(question)) {
     return res.status(404).json({ message: "Question not found" });
@@ -6713,6 +6730,10 @@ apiRouter.get("/services/providers/:id", async (req: Request, res: Response) => 
 
   if (dbProvider) {
     return res.json({ provider: dbProvider });
+  }
+
+  if (isProductionDatabaseAuthoritative()) {
+    return res.status(404).json({ message: "Service provider not found" });
   }
 
   const service = findDemoServiceByIdOrLegacyProviderId(req.params.id);
@@ -7111,6 +7132,10 @@ apiRouter.get("/services/:id", async (req: Request, res: Response) => {
     return res.json({ data: dbService });
   }
 
+  if (isProductionDatabaseAuthoritative()) {
+    return res.status(404).json({ message: "Service not found" });
+  }
+
   const service = findDemoServiceByIdOrLegacyProviderId(req.params.id);
   if (!service || !isPublicDemoService(service)) {
     return res.status(404).json({ message: "Service not found" });
@@ -7370,6 +7395,10 @@ apiRouter.get("/events/:id", async (req: Request, res: Response) => {
   if (dbEvent) {
     const event = toRorkEvent(dbEvent);
     return res.json({ data: event, event });
+  }
+
+  if (isProductionDatabaseAuthoritative()) {
+    return res.status(404).json({ message: "Event not found" });
   }
 
   const event = getDemoStore().events.find((item) => item.id === req.params.id);

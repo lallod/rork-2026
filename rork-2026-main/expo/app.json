@@ -43,7 +43,8 @@
           "microphonePermission": "Allow KurdLove to access your microphone for voice messages."
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true

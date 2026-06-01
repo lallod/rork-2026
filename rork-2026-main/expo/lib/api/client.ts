@@ -1,5 +1,7 @@
 import Constants from "expo-constants";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 
 const API_TIMEOUT_MS = 12_000;
 const AUTH_TOKEN_STORAGE_KEY = "kurdlove.authToken";
@@ -9,23 +11,63 @@ type ApiQueryValue = string | number | boolean | null | undefined;
 let inMemoryAuthToken: string | null = null;
 let inMemoryAccessRole: string | null = null;
 
+async function canUseSecureStore() {
+  if (Platform.OS === "web") {
+    return false;
+  }
+
+  try {
+    return await SecureStore.isAvailableAsync();
+  } catch {
+    return false;
+  }
+}
+
 export function setApiAccessRole(role: string | null) {
   inMemoryAccessRole = role;
 }
 
 export async function setApiAuthToken(token: string | null) {
   inMemoryAuthToken = token;
+  const useSecureStore = await canUseSecureStore();
+
   if (token) {
+    if (useSecureStore) {
+      await SecureStore.setItemAsync(AUTH_TOKEN_STORAGE_KEY, token);
+      await AsyncStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+      return;
+    }
+
     await AsyncStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
     return;
   }
 
+  if (useSecureStore) {
+    await SecureStore.deleteItemAsync(AUTH_TOKEN_STORAGE_KEY);
+  }
   await AsyncStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
 }
 
 export async function getApiAuthToken(): Promise<string | null> {
   if (inMemoryAuthToken) {
     return inMemoryAuthToken;
+  }
+
+  if (await canUseSecureStore()) {
+    inMemoryAuthToken = await SecureStore.getItemAsync(AUTH_TOKEN_STORAGE_KEY);
+    if (inMemoryAuthToken) {
+      return inMemoryAuthToken;
+    }
+
+    const legacyToken = await AsyncStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+    if (legacyToken) {
+      inMemoryAuthToken = legacyToken;
+      await SecureStore.setItemAsync(AUTH_TOKEN_STORAGE_KEY, legacyToken);
+      await AsyncStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+      return inMemoryAuthToken;
+    }
+
+    return null;
   }
 
   inMemoryAuthToken = await AsyncStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
