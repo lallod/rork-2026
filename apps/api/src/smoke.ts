@@ -130,6 +130,13 @@ async function main() {
     assert(login.user.id, "Login response is missing user id");
     authUserId = login.user.id;
 
+    const malformedTokenStatus = await requestStatus("/api/auth/me", {
+      headers: {
+        Authorization: `Bearer ${login.token}.extra`,
+      },
+    });
+    assert(malformedTokenStatus === 401, "Malformed auth token with extra segments was accepted");
+
     const mediaUpload = await requestJson<{ media: { bytes: number; mimeType: string; url: string } }>("/api/media", {
       method: "POST",
       headers: {

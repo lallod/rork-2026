@@ -61,8 +61,22 @@ export function verifyToken(token?: string): AuthUser | null {
     return null;
   }
 
-  const [header, payload, signature] = token.split(".");
+  const tokenParts = token.split(".");
+  if (tokenParts.length !== 3) {
+    return null;
+  }
+
+  const [header, payload, signature] = tokenParts;
   if (!header || !payload || !signature) {
+    return null;
+  }
+
+  try {
+    const headerData = JSON.parse(base64UrlDecode(header)) as { alg?: string; typ?: string };
+    if (headerData.alg !== "HS256" || headerData.typ !== "JWT") {
+      return null;
+    }
+  } catch {
     return null;
   }
 
