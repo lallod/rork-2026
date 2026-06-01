@@ -1,6 +1,6 @@
 export interface AppNotification {
   id: string;
-  type: 'like' | 'comment' | 'match' | 'follow' | 'mention' | 'superlike' | 'event';
+  type: 'like' | 'comment' | 'match' | 'follow' | 'mention' | 'superlike' | 'event' | 'service';
   userId: string;
   userName: string;
   userAvatar: string;

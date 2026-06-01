@@ -73,7 +73,7 @@ function mapNotificationType(type: LiveNotificationType): AppNotification["type"
   if (type === "like") return "like";
   if (type === "comment" || type === "answer" || type === "question" || type === "post") return "comment";
   if (type === "connect") return "match";
-  if (type === "service") return "mention";
+  if (type === "service") return "service";
   return "mention";
 }
 

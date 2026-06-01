@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Animated, Platform } from "react-native";
 import { Image } from "expo-image";
-import { Heart, MessageCircle, UserPlus, Star, Calendar, Sparkles } from "lucide-react-native";
+import { Heart, MessageCircle, UserPlus, Star, Calendar, Sparkles, Store } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { AppNotification } from "@/mocks/notifications";
 import { ThemeColors } from "@/constants/colors";
@@ -23,6 +23,7 @@ function getNotificationIcon(type: AppNotification["type"], colors: ThemeColors)
     mention: { icon: MessageCircle, color: colors.accent },
     superlike: { icon: Star, color: colors.superlike },
     event: { icon: Calendar, color: colors.warning },
+    service: { icon: Store, color: colors.info },
   };
   return iconMap[type] ?? { icon: Heart, color: colors.primary };
 }
