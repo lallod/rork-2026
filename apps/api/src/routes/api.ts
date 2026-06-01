@@ -5664,10 +5664,12 @@ apiRouter.get("/feed", async (req: Request, res: Response) => {
   }
 
   const dbFeed = await withDatabase(async (db) => {
+    const useDatabasePagination = !hasInMemoryFeedFilters;
     const posts = await db.post.findMany({
       where: {
         status: "PUBLISHED",
         authorId: authorIdFilter,
+        author: publicDbUserRelationWhere(),
         likes: likedOnly && viewerId ? { some: { userId: viewerId } } : undefined,
         city: cityFilter ? { equals: cityFilter, mode: "insensitive" } : undefined,
         country: countryFilter ? { equals: countryFilter, mode: "insensitive" } : undefined
@@ -5677,7 +5679,8 @@ apiRouter.get("/feed", async (req: Request, res: Response) => {
         _count: { select: { comments: true, likes: true } }
       },
       orderBy: { createdAt: "desc" },
-      take: Math.min(offset + getUnfilteredMarketplaceTake(limit, hasInMemoryFeedFilters), 5000)
+      skip: useDatabasePagination ? offset : undefined,
+      take: useDatabasePagination ? limit : Math.min(offset + getUnfilteredMarketplaceTake(limit, hasInMemoryFeedFilters), 5000)
     });
     const visiblePosts = posts.map((post) => ({
         ...dbPostToShared(post),
@@ -5686,7 +5689,7 @@ apiRouter.get("/feed", async (req: Request, res: Response) => {
       .filter((post) => isPublicSharedProfile(post.author));
     const filteredPosts = filterFeedForMarketplace(
       visiblePosts,
-      { city: cityFilter, country: countryFilter, query: searchFilter, tag: tagFilter, limit, offset }
+      { city: cityFilter, country: countryFilter, query: searchFilter, tag: tagFilter, limit, offset: useDatabasePagination ? 0 : offset }
     );
 
     const postIds = filteredPosts.map((post) => post.id);
@@ -6281,6 +6284,8 @@ apiRouter.get("/questions", async (req: Request, res: Response) => {
     const questions = await db.question.findMany({
       where: {
         status: "PUBLISHED",
+        author: publicDbUserRelationWhere(),
+        category: categoryFilter ? { equals: categoryFilter, mode: "insensitive" } : undefined,
         city: cityFilter ? { equals: cityFilter, mode: "insensitive" } : undefined,
         language: languageFilter ? { equals: languageFilter, mode: "insensitive" } : undefined
       },
@@ -7219,6 +7224,7 @@ apiRouter.get("/events", async (req: Request, res: Response) => {
       where: {
         status: includeHidden ? undefined : "PUBLISHED",
         organizer: includeHidden ? undefined : publicDbUserRelationWhere(),
+        category: categoryFilter ? { equals: categoryFilter, mode: "insensitive" } : undefined,
         city: cityFilter ? { equals: cityFilter, mode: "insensitive" } : undefined
       },
       include: { _count: { select: { attendees: true } } },

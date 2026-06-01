@@ -27,6 +27,7 @@ import { ThemeColors } from "@/constants/colors";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { fetchLiveFeedPosts, LiveFeedPost } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { LONG_LIST_PERFORMANCE_PROPS } from "@/lib/ui/listPerformance";
 import { platformShadow } from "@/lib/ui/shadows";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { fetchLocalFeedPosts, fetchLocalStories } from "@/lib/feed/localFeed";
@@ -486,6 +487,7 @@ export default function FeedScreen() {
     <View style={[s.screen, { backgroundColor: colors.background }]}>
       <GlassHeader paddingTop={insets.top} colors={colors} />
       <FlatList
+        {...LONG_LIST_PERFORMANCE_PROPS}
         style={s.feedScroller}
         data={visibleFeedPosts}
         renderItem={renderItem}

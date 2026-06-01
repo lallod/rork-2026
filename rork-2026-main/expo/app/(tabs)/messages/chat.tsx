@@ -22,6 +22,7 @@ import { isSameLiveUserId, toDisplayUserId, toLiveUserId } from "@/lib/api/userI
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { firstParam } from "@/lib/routing/params";
 import { platformShadow } from "@/lib/ui/shadows";
+import { LONG_LIST_PERFORMANCE_PROPS } from "@/lib/ui/listPerformance";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { appendLocalChatMessage, fetchLocalChatMessages } from "@/lib/messages/localThreads";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
@@ -1243,7 +1244,7 @@ export default function ChatScreen() {
       )}
 
       <KeyboardAvoidingView style={styles.chatArea} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={100}>
-        <FlatList ref={flatListRef} data={messages} renderItem={renderMessage} keyExtractor={(item) => item.id} contentContainerStyle={styles.messagesList} showsVerticalScrollIndicator={false} inverted={false}
+        <FlatList {...LONG_LIST_PERFORMANCE_PROPS} ref={flatListRef} data={messages} renderItem={renderMessage} keyExtractor={(item) => item.id} contentContainerStyle={styles.messagesList} showsVerticalScrollIndicator={false} inverted={false}
           ListHeaderComponent={profile && !isServiceConversation
             ? <MatchBanner name={displayName} avatar={avatarUri} />
             : showFullServiceIntro && serviceRecipient

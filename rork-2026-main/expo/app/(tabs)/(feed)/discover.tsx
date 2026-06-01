@@ -18,6 +18,7 @@ import { openChat } from "@/lib/routing/chat";
 import { getFirstShareTarget } from "@/lib/routing/shareTarget";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { firstParam } from "@/lib/routing/params";
+import { LONG_LIST_PERFORMANCE_PROPS } from "@/lib/ui/listPerformance";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalServiceProviders } from "@/lib/services/localServices";
 import { fetchLocalServiceAdminState } from "@/lib/services/localServiceAdminState";
@@ -486,6 +487,7 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
       )}
 
       <FlatList
+        {...LONG_LIST_PERFORMANCE_PROPS}
         ref={listRef}
         data={visibleProviders}
         keyExtractor={(item) => item.id}

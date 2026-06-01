@@ -19,6 +19,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { useQuery } from "@tanstack/react-query";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
+import { LONG_LIST_PERFORMANCE_PROPS } from "@/lib/ui/listPerformance";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalMessageRequests } from "@/lib/messages/localRequests";
 import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
@@ -200,7 +201,7 @@ export default function MessagesScreen() {
           {searchQuery.length > 0 && <TouchableOpacity testID="messages-clear-search" accessibilityRole="button" accessibilityLabel="Clear message search" onPress={() => setSearchQuery("")} activeOpacity={0.6}><X size={16} color={colors.mutedForeground} /></TouchableOpacity>}
         </View>
       </View>
-      <FlatList data={filteredConversations} renderItem={renderItem} keyExtractor={keyExtractor} ItemSeparatorComponent={renderSeparator} ListHeaderComponent={ListHeader} showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}
+      <FlatList {...LONG_LIST_PERFORMANCE_PROPS} data={filteredConversations} renderItem={renderItem} keyExtractor={keyExtractor} ItemSeparatorComponent={renderSeparator} ListHeaderComponent={ListHeader} showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.card} />}
         ListEmptyComponent={<View style={styles.emptyState}><MessageCircle size={40} color={colors.border} /><Text style={[styles.emptyTitle, { color: colors.foreground }]}>{liveConversationsQuery.isLoading ? "Loading conversations..." : liveConversationsQuery.isError ? "Could not load conversations" : "No conversations yet"}</Text>{!liveConversationsQuery.isLoading && !liveConversationsQuery.isError ? <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Match with someone to start chatting</Text> : null}</View>}
       />

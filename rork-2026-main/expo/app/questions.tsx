@@ -11,6 +11,7 @@ import AppBrandBadge from "@/components/AppBrandBadge";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { fetchLiveQuestions, type LiveAnswer, type LiveQuestion } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { LONG_LIST_PERFORMANCE_PROPS } from "@/lib/ui/listPerformance";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { mockQuestionAnswers, mockQuestions } from "@/mocks/questions";
 import { fetchLocalQuestions } from "@/lib/questions/localQuestions";
@@ -198,6 +199,7 @@ export default function QuestionsScreen() {
       </View>
 
       <FlatList
+        {...LONG_LIST_PERFORMANCE_PROPS}
         data={filteredQuestions}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <QuestionCard item={item} />}

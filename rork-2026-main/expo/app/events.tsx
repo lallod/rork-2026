@@ -17,6 +17,7 @@ import { fetchLiveEvents, rsvpLiveEvent } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
 import { toLiveUserId } from "@/lib/api/userIds";
+import { LONG_LIST_PERFORMANCE_PROPS } from "@/lib/ui/listPerformance";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalEvents } from "@/lib/events/localEvents";
 import { fetchLocalEventRsvp, saveLocalEventRsvp } from "@/lib/events/localRsvps";
@@ -290,6 +291,7 @@ export default function EventsScreen() {
       )}
 
       <FlatList
+        {...LONG_LIST_PERFORMANCE_PROPS}
         data={regularEvents}
         keyExtractor={(item) => item.id}
         renderItem={renderEvent}

@@ -9,6 +9,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { createLivePostComment, fetchLivePostComments, likeLivePostComment, type LiveFeedPost, type LivePostComment } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
+import { COMPACT_LIST_PERFORMANCE_PROPS } from "@/lib/ui/listPerformance";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalPostComments, prependLocalPostComment, type LocalPostComment } from "@/lib/feed/localComments";
 import { fetchLocalCommentLikes, saveLocalCommentLike, type LocalCommentLike } from "@/lib/feed/localCommentLikes";
@@ -456,6 +457,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
         </TouchableOpacity>
       </View>
       <FlatList
+        {...COMPACT_LIST_PERFORMANCE_PROPS}
         data={publicVisibleComments}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <CommentItem comment={item} postId={postId} onReply={handleReply} />}

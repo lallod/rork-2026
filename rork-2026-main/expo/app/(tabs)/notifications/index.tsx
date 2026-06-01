@@ -27,6 +27,7 @@ import { fetchLocalEvents } from "@/lib/events/localEvents";
 import { fetchLocalEventAdminState } from "@/lib/events/localEventAdminState";
 import { applyLocalEventAdminState } from "@/lib/events/publicEventVisibility";
 import { isNotificationVisible } from "@/lib/notifications/visibility";
+import { LONG_LIST_PERFORMANCE_PROPS } from "@/lib/ui/listPerformance";
 
 type FilterType = "all" | "unread" | "matches" | "social" | "events" | "services";
 const FILTERS: { label: string; value: FilterType }[] = [
@@ -340,7 +341,7 @@ export default function NotificationsScreen() {
         ))}
       </ScrollView>
 
-      <SectionList sections={sections}
+      <SectionList {...LONG_LIST_PERFORMANCE_PROPS} sections={sections}
         renderItem={({ item, index }) => <NotificationItem notification={item} index={index} onPress={() => handleNotificationPress(item)} />}
         renderSectionHeader={({ section }) => <View style={[styles.sectionHeader, { backgroundColor: colors.background }]}><Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>{section.title}</Text></View>}
         keyExtractor={(item) => item.id} showsVerticalScrollIndicator={false} contentContainerStyle={styles.list} stickySectionHeadersEnabled={false}
