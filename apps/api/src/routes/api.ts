@@ -11,6 +11,11 @@ import type { FeedPost, Question, Service } from "@kurdlove/shared";
 
 export const apiRouter = Router();
 
+const MAX_SERVICE_GALLERY_IMAGES = 8;
+const MAX_SERVICE_OFFERINGS = 20;
+const MAX_SERVICE_SUBCATEGORIES = 20;
+const MAX_SERVICE_TAGS = 20;
+
 type DatabaseClient = NonNullable<ReturnType<typeof getPrisma>>;
 
 const routerMethods = ["get", "post", "patch", "put", "delete"] as const;
@@ -177,6 +182,32 @@ function toLegacyDisplayUserId(input: string) {
 
 function trimmedString(input: unknown) {
   return typeof input === "string" ? input.trim() : "";
+}
+
+function normalizeLimitedStringList(input: unknown, maxItems: number, maxLength: number) {
+  if (!Array.isArray(input)) {
+    return [];
+  }
+
+  const seen = new Set<string>();
+  const items: string[] = [];
+  for (const value of input.slice(0, maxItems * 4)) {
+    if (items.length >= maxItems) {
+      break;
+    }
+    if (typeof value !== "string") {
+      continue;
+    }
+    const trimmed = value.trim().slice(0, maxLength);
+    const key = trimmed.toLowerCase();
+    if (!trimmed || seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    items.push(trimmed);
+  }
+
+  return items;
 }
 
 function parseListLimit(input: unknown, fallback = 50, max = 100) {
@@ -7004,33 +7035,28 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
   const category = trimmedString(req.body?.category);
   const bio = trimmedString(req.body?.bio);
   const location = trimmedString(req.body?.location);
-  const subcategories = Array.isArray(req.body?.subcategories)
-    ? req.body.subcategories.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
-    : [];
+  const subcategories = normalizeLimitedStringList(req.body?.subcategories, MAX_SERVICE_SUBCATEGORIES, 80);
   const rawServicesOffered: Array<{ name: string; price?: string; duration?: string }> = Array.isArray(req.body?.servicesOffered)
     ? req.body.servicesOffered
+      .slice(0, MAX_SERVICE_OFFERINGS)
       .filter((item: unknown): item is { name: string; price?: string; duration?: string } => Boolean(item) && typeof item === "object" && typeof (item as { name?: unknown }).name === "string")
     : [];
-  const firstServicePrice = rawServicesOffered.find((item) => typeof item.price === "string" && item.price.trim().length > 0)?.price?.trim();
+  const firstServicePrice = rawServicesOffered.find((item) => typeof item.price === "string" && item.price.trim().length > 0)?.price?.trim().slice(0, 80);
   const priceIndication = typeof req.body?.priceIndication === "string" && req.body.priceIndication.trim().length > 0
-    ? req.body.priceIndication.trim()
+    ? req.body.priceIndication.trim().slice(0, 80)
     : firstServicePrice ?? "$45 - $120";
   const listingPeriod = req.body?.listingPeriod === "day" || req.body?.listingPeriod === "week" || req.body?.listingPeriod === "month" || req.body?.listingPeriod === "year"
     ? req.body.listingPeriod
     : "week";
   const profileImageUrl = typeof req.body?.profileImageUrl === "string" && req.body.profileImageUrl.trim().length > 0 ? req.body.profileImageUrl.trim() : null;
   const coverImageUrl = typeof req.body?.coverImageUrl === "string" && req.body.coverImageUrl.trim().length > 0 ? req.body.coverImageUrl.trim() : null;
-  const galleryImageUrls = Array.isArray(req.body?.galleryImageUrls)
-    ? req.body.galleryImageUrls.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0).map((item: string) => item.trim())
-    : [];
-  const tags = Array.isArray(req.body?.tags)
-    ? req.body.tags.filter((item: unknown): item is string => typeof item === "string" && item.trim().length > 0)
-    : [];
+  const galleryImageUrls = normalizeLimitedStringList(req.body?.galleryImageUrls, MAX_SERVICE_GALLERY_IMAGES, 1000);
+  const tags = normalizeLimitedStringList(req.body?.tags, MAX_SERVICE_TAGS, 80);
   const servicesOffered = rawServicesOffered
     .map((item: { name: string; price?: string; duration?: string }) => ({
-      name: item.name.trim(),
-      price: typeof item.price === "string" && item.price.trim().length > 0 ? item.price.trim() : priceIndication,
-      duration: typeof item.duration === "string" && item.duration.trim().length > 0 ? item.duration.trim() : undefined
+      name: item.name.trim().slice(0, 120),
+      price: typeof item.price === "string" && item.price.trim().length > 0 ? item.price.trim().slice(0, 80) : priceIndication,
+      duration: typeof item.duration === "string" && item.duration.trim().length > 0 ? item.duration.trim().slice(0, 40) : undefined
     }))
     .filter((item: { name: string; price: string; duration?: string }) => item.name.length > 0);
   if (!businessName || !category || !bio || !location || subcategories.length === 0 || servicesOffered.length === 0) {

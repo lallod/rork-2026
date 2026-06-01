@@ -35,6 +35,7 @@ const LISTING_PERIODS: { id: ListingPeriod; label: string; price: string }[] = [
 const SAMPLE_COVER = "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=900&h=540&fit=crop";
 const SAMPLE_LOGO = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face";
 const MAX_SERVICE_GALLERY_IMAGES = 8;
+const MAX_SERVICE_OFFERINGS = 20;
 const DEFAULT_SERVICE_CATEGORY_ID: ServiceCategoryId = "wellness";
 const DEFAULT_SERVICE_SUBCATEGORIES = serviceCategories
   .find((category) => category.id === DEFAULT_SERVICE_CATEGORY_ID)
@@ -102,6 +103,10 @@ export default function CreateServiceProfileScreen() {
   };
 
   const addServiceDraft = () => {
+    if (servicesOffered.length >= MAX_SERVICE_OFFERINGS) {
+      showAppAlert("Service limit reached", `You can add up to ${MAX_SERVICE_OFFERINGS} services to one profile.`);
+      return;
+    }
     setServicesOffered((current) => [
       ...current,
       { id: `service-${Date.now()}`, name: "", price: price.trim(), duration: "" },
@@ -338,7 +343,7 @@ export default function CreateServiceProfileScreen() {
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <View style={styles.sectionHeader}>
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Services offered</Text>
-            <Text style={[styles.sectionHint, { color: colors.mutedForeground }]}>{servicesOffered.length} listed</Text>
+            <Text style={[styles.sectionHint, { color: colors.mutedForeground }]}>{servicesOffered.length}/{MAX_SERVICE_OFFERINGS} listed</Text>
           </View>
           {servicesOffered.map((service, index) => (
             <View key={service.id} style={[styles.serviceDraftCard, { backgroundColor: colors.background, borderColor: colors.border }]}>
@@ -363,9 +368,9 @@ export default function CreateServiceProfileScreen() {
               <Field testID={`create-service-offered-duration-${index}`} label="Duration" value={service.duration} onChangeText={(value) => updateServiceDraft(service.id, "duration", value)} placeholder="60 min" />
             </View>
           ))}
-          <TouchableOpacity testID="create-service-add-service" accessibilityRole="button" accessibilityLabel="Add another service" style={[styles.addServiceButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={addServiceDraft}>
-            <Plus size={16} color={colors.primary} />
-            <Text style={[styles.addServiceText, { color: colors.primary }]}>Add another service</Text>
+          <TouchableOpacity testID="create-service-add-service" accessibilityRole="button" accessibilityLabel="Add another service" accessibilityState={{ disabled: servicesOffered.length >= MAX_SERVICE_OFFERINGS }} aria-disabled={servicesOffered.length >= MAX_SERVICE_OFFERINGS} disabled={servicesOffered.length >= MAX_SERVICE_OFFERINGS} style={[styles.addServiceButton, { backgroundColor: servicesOffered.length >= MAX_SERVICE_OFFERINGS ? colors.border : colors.secondary }]} activeOpacity={0.75} onPress={addServiceDraft}>
+            <Plus size={16} color={servicesOffered.length >= MAX_SERVICE_OFFERINGS ? colors.mutedForeground : colors.primary} />
+            <Text style={[styles.addServiceText, { color: servicesOffered.length >= MAX_SERVICE_OFFERINGS ? colors.mutedForeground : colors.primary }]}>{servicesOffered.length >= MAX_SERVICE_OFFERINGS ? "Service limit reached" : "Add another service"}</Text>
           </TouchableOpacity>
         </View>
 
