@@ -693,9 +693,32 @@ function normalizeNotifications(value: unknown): Record<string, boolean> {
 
   const next = { ...defaultUserNotifications };
   Object.entries(value as Record<string, unknown>).forEach(([key, enabled]) => {
-    next[key] = Boolean(enabled);
+    const normalizedValue = normalizeBooleanPreference(enabled);
+    if (normalizedValue !== null) {
+      next[key] = normalizedValue;
+    }
   });
   return next;
+}
+
+function normalizeBooleanPreference(value: unknown): boolean | null {
+  if (typeof value === "boolean") {
+    return value;
+  }
+
+  if (typeof value === "number") {
+    if (value === 1) return true;
+    if (value === 0) return false;
+    return null;
+  }
+
+  if (typeof value === "string") {
+    const normalized = value.trim().toLowerCase();
+    if (["1", "true", "yes", "on"].includes(normalized)) return true;
+    if (["0", "false", "no", "off"].includes(normalized)) return false;
+  }
+
+  return null;
 }
 
 function normalizeNotificationUpdates(value: unknown): Partial<Record<string, boolean>> {
@@ -704,7 +727,9 @@ function normalizeNotificationUpdates(value: unknown): Partial<Record<string, bo
   }
 
   return Object.fromEntries(
-    Object.entries(value as Record<string, unknown>).map(([key, enabled]) => [key, Boolean(enabled)])
+    Object.entries(value as Record<string, unknown>)
+      .map(([key, enabled]) => [key, normalizeBooleanPreference(enabled)] as const)
+      .filter((entry): entry is readonly [string, boolean] => entry[1] !== null)
   );
 }
 
@@ -5450,7 +5475,7 @@ apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => 
     if (typeof req.body?.onlineOnly === "boolean") preference.onlineOnly = req.body.onlineOnly;
     if (typeof req.body?.withPhotosOnly === "boolean") preference.withPhotosOnly = req.body.withPhotosOnly;
     if (req.body?.notifications && typeof req.body.notifications === "object") {
-      preference.notifications = { "Online status": true, ...preference.notifications, ...req.body.notifications };
+      preference.notifications = { "Online status": true, ...preference.notifications, ...normalizeNotificationUpdates(req.body.notifications) };
     }
     if (Array.isArray(req.body?.hiddenProfileIds)) {
       const hiddenProfileIds: string[] = req.body.hiddenProfileIds.filter((id: unknown): id is string => typeof id === "string");

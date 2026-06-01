@@ -357,6 +357,14 @@ async function main() {
     });
     assert(registeredPreferencePush.data.notifications.Email === true, "Settings notification update did not merge with existing notifications");
     assert(registeredPreferencePush.data.notifications.Push === false, "Settings notification update did not persist Push");
+    const registeredPreferenceStringBoolean = await requestJson<{ data: { notifications: Record<string, boolean> } }>("/api/settings/preferences", {
+      method: "PATCH",
+      headers: registeredAuthHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", notifications: { Email: "false", Sounds: "0", Push: "on" } }),
+    });
+    assert(registeredPreferenceStringBoolean.data.notifications.Email === false, "Settings notification string false was not normalized");
+    assert(registeredPreferenceStringBoolean.data.notifications.Sounds === false, "Settings notification string 0 was not normalized");
+    assert(registeredPreferenceStringBoolean.data.notifications.Push === true, "Settings notification string on was not normalized");
 
     const report = await requestJson<{ data: { id: string; reporterId: string; entityType: string; entityId: string; reason: string } }>("/api/reports", {
       method: "POST",
