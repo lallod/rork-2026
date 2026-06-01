@@ -657,8 +657,8 @@ export default function ServiceProfileScreen() {
               <Text style={[styles.ratingCount, { color: colors.mutedForeground }]}>{hasReviews ? formatReviewCount(displayedReviewCount) : "No reviews yet"}</Text>
             </View>
             <View style={styles.ratingCopy}>
-              <Text style={[styles.cardTitle, { color: colors.foreground }]}>Rating and feedback</Text>
-              <Text style={[styles.cardSubtitle, { color: colors.mutedForeground }]}>Users can leave feedback after contacting or trying a service.</Text>
+              <Text style={[styles.cardTitle, { color: colors.foreground }]}>Reviews and feedback</Text>
+              <Text style={[styles.cardSubtitle, { color: colors.mutedForeground }]}>Users can rate providers and leave feedback after contacting or trying a service.</Text>
             </View>
           </View>
 
