@@ -11,6 +11,11 @@ type ApiQueryValue = string | number | boolean | null | undefined;
 let inMemoryAuthToken: string | null = null;
 let inMemoryAccessRole: string | null = null;
 
+export interface StoredApiAuthUser {
+  id: string;
+  role?: string | null;
+}
+
 async function canUseSecureStore() {
   if (Platform.OS === "web") {
     return false;
@@ -171,23 +176,27 @@ export async function requestJson<T>(endpoint: string, options: ApiRequestOption
   }
 }
 
-export async function validateStoredApiAuthToken(): Promise<boolean> {
+export async function fetchStoredApiAuthUser(): Promise<StoredApiAuthUser | null> {
   const authToken = await getApiAuthToken();
   if (!authToken) {
-    return false;
+    return null;
   }
 
   if (authToken.split(".").length !== 3) {
     await setApiAuthToken(null);
-    return false;
+    return null;
   }
 
   try {
-    await requestJson<{ user: { id: string } }>("/api/auth/me", { timeoutMs: 4_000 });
-    return true;
+    const payload = await requestJson<{ user: StoredApiAuthUser }>("/api/auth/me", { timeoutMs: 4_000 });
+    return typeof payload.user?.id === "string" ? payload.user : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export async function validateStoredApiAuthToken(): Promise<boolean> {
+  return Boolean(await fetchStoredApiAuthUser());
 }
 
 export const apiClient = {

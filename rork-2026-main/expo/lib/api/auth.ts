@@ -6,6 +6,7 @@ export interface LiveAuthUser {
   email: string;
   displayName: string;
   onboardingComplete: boolean;
+  role?: "member" | "organization" | "business" | "admin" | string;
 }
 
 export interface LiveAuthSession {

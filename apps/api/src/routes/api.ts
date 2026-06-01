@@ -2508,6 +2508,7 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
           id: user.id,
           email: user.email,
           displayName: user.displayName,
+          role: normalizeRole(user.role),
           onboardingComplete: false
         }
       });
@@ -2571,6 +2572,7 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
       id: demoUserId,
       email,
       displayName,
+      role: "member",
       onboardingComplete: false
     }
   });
@@ -2599,6 +2601,7 @@ apiRouter.post("/auth/login", async (req: Request, res: Response) => {
           id: user.id,
           email: user.email,
           displayName: user.displayName,
+          role: normalizeRole(user.role),
           onboardingComplete: profileComplete
         }
       });
@@ -2622,6 +2625,7 @@ apiRouter.post("/auth/login", async (req: Request, res: Response) => {
         id: demoAuthUser.id,
         email: demoAuthUser.email,
         displayName: demoProfile?.name ?? demoAuthUser.displayName,
+        role: normalizeRole(demoProfile?.role),
         onboardingComplete: Boolean(demoProfile?.bio && demoProfile?.city && demoProfile?.country)
       }
     });
@@ -2638,6 +2642,7 @@ apiRouter.post("/auth/login", async (req: Request, res: Response) => {
       id: seededProfile.id,
       email: demoEmail,
       displayName: seededProfile.name,
+      role: normalizeRole(seededProfile.role),
       onboardingComplete: true
     }
   });
@@ -2658,6 +2663,7 @@ apiRouter.get("/auth/me", requireAuth, async (_req: Request, res: Response) => {
           id: authUser.userId,
           email: authUser.email,
           displayName: profile.name,
+          role: normalizeRole(profile.role),
           onboardingComplete: Boolean(profile.bio && profile.city && profile.country),
           profile
         }
@@ -2677,6 +2683,7 @@ apiRouter.get("/auth/me", requireAuth, async (_req: Request, res: Response) => {
       id: dbUser.id,
       email: dbUser.email,
       displayName: dbUser.displayName,
+      role: normalizeRole(dbUser.role),
       onboardingComplete: profileComplete,
       profile: dbUserToSharedProfile(dbUser)
     }

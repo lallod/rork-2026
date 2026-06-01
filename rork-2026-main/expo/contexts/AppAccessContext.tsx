@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import createContextHook from '@nkzw/create-context-hook';
 import { AppRole, DataSourceMode, ROLE_DEFINITIONS } from '@/constants/access-control';
-import { getApiAuthToken, setApiAccessRole, setApiAuthToken, validateStoredApiAuthToken } from '@/lib/api/client';
+import { fetchStoredApiAuthUser, getApiAuthToken, setApiAccessRole, setApiAuthToken } from '@/lib/api/client';
 
 const ACCESS_STATE_STORAGE_KEY = 'kurdlove_access_state';
 const CAN_PERSIST_PREVIEW_ACCESS = process.env.NODE_ENV !== 'production';
@@ -44,6 +44,10 @@ function isDataSourceMode(value: unknown): value is DataSourceMode {
   return typeof value === 'string' && DATA_SOURCE_MODES.includes(value as DataSourceMode);
 }
 
+function appRoleFromApiRole(role?: string | null): AppRole {
+  return String(role ?? "").toLowerCase() === "admin" ? "admin" : "member";
+}
+
 export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(() => {
   const [role, setRoleState] = useState<AppRole>('member');
   const [dataSourceMode, setDataSourceModeState] = useState<DataSourceMode>('demo');
@@ -73,8 +77,9 @@ export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(
           return;
         }
 
-        const hasValidSession = await validateStoredApiAuthToken();
-        if (isMounted && hasValidSession) {
+        const authUser = await fetchStoredApiAuthUser();
+        if (isMounted && authUser) {
+          setRoleState(appRoleFromApiRole(authUser.role));
           setDataSourceModeState("live");
           return;
         }
