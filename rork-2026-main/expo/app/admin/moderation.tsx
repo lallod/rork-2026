@@ -53,6 +53,7 @@ export default function AdminModerationScreen() {
   const openCount = useMemo(() => items.filter((m) => m.status === "open").length, [items]);
   const reviewCount = useMemo(() => items.filter((m) => m.status === "in_review").length, [items]);
   const resolvedCount = useMemo(() => items.filter((m) => m.status === "resolved").length, [items]);
+  const dismissedCount = useMemo(() => items.filter((m) => m.status === "dismissed").length, [items]);
 
   const triggerHaptic = (style: Haptics.ImpactFeedbackStyle = Haptics.ImpactFeedbackStyle.Light) => {
     if (Platform.OS !== "web") void Haptics.impactAsync(style);
@@ -93,6 +94,7 @@ export default function AdminModerationScreen() {
     { id: "open", label: `Open - ${openCount}` },
     { id: "in_review", label: `In review - ${reviewCount}` },
     { id: "resolved", label: `Resolved - ${resolvedCount}` },
+    { id: "dismissed", label: `Dismissed - ${dismissedCount}` },
     { id: "all", label: "All" },
   ];
 
