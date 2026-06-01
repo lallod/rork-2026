@@ -224,7 +224,12 @@ export default function ServiceProfileScreen() {
     [provider, providerSource, sameProviderListings]
   );
   const relatedProviders = sameProviderListings.length > 0 ? sameProviderListings : similarProviders;
-  const relatedProvidersTitle = sameProviderListings.length > 0 ? "More services from this provider" : "Similar providers";
+  const hasSameBusinessListings = Boolean(provider && sameProviderListings.some((item) => (
+    item.businessName.trim().toLowerCase() === provider.businessName.trim().toLowerCase()
+  )));
+  const relatedProvidersTitle = sameProviderListings.length > 0
+    ? hasSameBusinessListings ? "More services from this provider" : "More listings from this owner"
+    : "Similar providers";
   const [feedbackText, setFeedbackText] = useState("");
   const [feedbackRating, setFeedbackRating] = useState(5);
   const [localFeedback, setLocalFeedback] = useState<ServiceReviewRow[]>([]);
