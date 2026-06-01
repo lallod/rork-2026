@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -17,6 +17,7 @@ import { firstParam } from "@/lib/routing/params";
 import { useAppData } from "@/contexts/AppDataContext";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { fetchLocalFeedPost as fetchLocalDraftFeedPost, fetchLocalFeedPosts } from "@/lib/feed/localFeed";
+import { fetchAllLocalHiddenPostIds, hideLocalFeedPost, unhideLocalFeedPost } from "@/lib/feed/localHiddenPosts";
 import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 
 function extractHashtags(text: string) {
@@ -76,6 +77,10 @@ function isNotFoundError(error: unknown) {
 
 function isLocalPostId(value?: string) {
   return Boolean(value?.startsWith("local-post-"));
+}
+
+function stableFeedPostId(postId: string) {
+  return postId.replace(/-page-\d+$/, "");
 }
 
 export default function PostDetailScreen() {
@@ -153,6 +158,60 @@ export default function PostDetailScreen() {
     setPostHidden(false);
   }, [postId]);
 
+  const handleHidePost = useCallback((targetPostId: string) => {
+    if (!liveCurrentUserId) {
+      setPostHidden(true);
+      return;
+    }
+
+    const hiddenKey = queryKeys.feed.localHidden(liveCurrentUserId);
+    const allHiddenKey = queryKeys.feed.localHidden("all");
+    const targetStableId = stableFeedPostId(targetPostId);
+
+    setPostHidden(true);
+    queryClient.setQueryData<string[]>(hiddenKey, (previous = []) => (
+      previous.some((id) => stableFeedPostId(id) === targetStableId) ? previous : [targetPostId, ...previous]
+    ));
+    queryClient.setQueryData<string[]>(allHiddenKey, (previous = []) => (
+      previous.some((id) => stableFeedPostId(id) === targetStableId) ? previous : [targetPostId, ...previous]
+    ));
+
+    void hideLocalFeedPost(liveCurrentUserId, targetPostId)
+      .then(async (nextHiddenPostIds) => {
+        queryClient.setQueryData(hiddenKey, nextHiddenPostIds);
+        queryClient.setQueryData(allHiddenKey, await fetchAllLocalHiddenPostIds());
+      })
+      .catch(() => {
+        void queryClient.invalidateQueries({ queryKey: hiddenKey });
+        void queryClient.invalidateQueries({ queryKey: allHiddenKey });
+      });
+  }, [liveCurrentUserId, queryClient]);
+
+  const handleUndoHidePost = useCallback((targetPostId?: string) => {
+    if (!targetPostId || !liveCurrentUserId) {
+      setPostHidden(false);
+      return;
+    }
+
+    const hiddenKey = queryKeys.feed.localHidden(liveCurrentUserId);
+    const allHiddenKey = queryKeys.feed.localHidden("all");
+    const targetStableId = stableFeedPostId(targetPostId);
+
+    setPostHidden(false);
+    queryClient.setQueryData<string[]>(hiddenKey, (previous = []) => previous.filter((id) => stableFeedPostId(id) !== targetStableId));
+    queryClient.setQueryData<string[]>(allHiddenKey, (previous = []) => previous.filter((id) => stableFeedPostId(id) !== targetStableId));
+
+    void unhideLocalFeedPost(liveCurrentUserId, targetPostId)
+      .then(async (nextHiddenPostIds) => {
+        queryClient.setQueryData(hiddenKey, nextHiddenPostIds);
+        queryClient.setQueryData(allHiddenKey, await fetchAllLocalHiddenPostIds());
+      })
+      .catch(() => {
+        void queryClient.invalidateQueries({ queryKey: hiddenKey });
+        void queryClient.invalidateQueries({ queryKey: allHiddenKey });
+      });
+  }, [liveCurrentUserId, queryClient]);
+
   if (isLiveMode && (isCurrentUserLoading || isCurrentUserError)) {
     return <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />;
   }
@@ -172,14 +231,14 @@ export default function PostDetailScreen() {
         </View>
 
         {visiblePost && !postHidden ? (
-          <PostCard post={visiblePost} onHidden={() => setPostHidden(true)} />
+          <PostCard post={visiblePost} onHidden={() => handleHidePost(visiblePost.id)} />
         ) : postHidden ? (
           <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Search size={28} color={colors.mutedForeground} />
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Post hidden</Text>
             <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>This post is hidden from this view. You can undo it or go back to the feed.</Text>
             <View style={styles.emptyActionsRow}>
-              <TouchableOpacity testID="post-detail-undo-hide" accessibilityRole="button" accessibilityLabel="Undo hidden post" style={[styles.secondaryButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => setPostHidden(false)}>
+              <TouchableOpacity testID="post-detail-undo-hide" accessibilityRole="button" accessibilityLabel="Undo hidden post" style={[styles.secondaryButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => handleUndoHidePost(visiblePost?.id)}>
                 <Text style={[styles.secondaryButtonText, { color: colors.primary }]}>Undo</Text>
               </TouchableOpacity>
               <TouchableOpacity testID="post-detail-back-feed" accessibilityRole="button" accessibilityLabel="Back to feed" style={[styles.primaryButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.replace("/")}>

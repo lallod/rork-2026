@@ -408,8 +408,8 @@ export default function SettingsDetailScreen() {
     queryKey: ["feed-hidden-summaries", dataSourceMode, liveCurrentUserId, hiddenPostIds.join("|")],
     queryFn: () => Promise.all(hiddenPostIds.map((postId) => resolveHiddenPostSummary(postId, liveCurrentUserId, isLiveMode))),
     enabled: !isLiveMode || !isCurrentUserLoading,
-    initialData: [],
-    staleTime: 10_000,
+    placeholderData: [],
+    staleTime: 0,
   });
   const config = useMemo(() => {
     const baseConfig = detailContent[sectionKey] ?? detailContent.help;
@@ -847,7 +847,8 @@ export default function SettingsDetailScreen() {
   }
 
   function renderHiddenPostsControl() {
-    const uniqueHiddenPosts = hiddenPostSummariesQuery.data.filter((post, index, all) => (
+    const hiddenPostSummaries = hiddenPostSummariesQuery.data ?? [];
+    const uniqueHiddenPosts = hiddenPostSummaries.filter((post, index, all) => (
       all.findIndex((candidate) => stablePostId(candidate.id) === stablePostId(post.id)) === index
     ));
 
