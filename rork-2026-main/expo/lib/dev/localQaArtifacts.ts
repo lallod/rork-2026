@@ -7,6 +7,7 @@ const QA_TEXT_PATTERNS = [
   "QAFlow",
   "frontend validation",
   "Runtime feedback QA",
+  "QA feedback",
   "Runtime report QA",
   "Mobile QA report",
   "API chat smoke",

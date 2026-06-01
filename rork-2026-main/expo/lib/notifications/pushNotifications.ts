@@ -1,6 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
-import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { registerLivePushDevice } from "@/lib/api/push";
 
@@ -15,14 +14,33 @@ export type PushRegistrationState = {
 
 const PUSH_REGISTRATION_STORAGE_KEY = "kurdlove_push_registration";
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
-});
+type NotificationsModule = typeof import("expo-notifications");
+
+let notificationHandlerConfigured = false;
+
+async function getNotificationsModule(): Promise<NotificationsModule | null> {
+  if (Platform.OS === "web") {
+    return null;
+  }
+
+  return import("expo-notifications");
+}
+
+async function configureNotificationHandler(Notifications: NotificationsModule) {
+  if (notificationHandlerConfigured) {
+    return;
+  }
+
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldPlaySound: true,
+      shouldSetBadge: true,
+      shouldShowBanner: true,
+      shouldShowList: true,
+    }),
+  });
+  notificationHandlerConfigured = true;
+}
 
 function getProjectId() {
   return Constants.expoConfig?.extra?.eas?.projectId
@@ -94,6 +112,14 @@ export async function registerForPushNotifications(userId: string): Promise<Push
   }
 
   try {
+    const Notifications = await getNotificationsModule();
+    if (!Notifications) {
+      const state = buildState("unavailable", "Push notifications require a native iOS or Android build. Web can keep in-app notifications only.");
+      await savePushRegistration(userId, state);
+      return state;
+    }
+    await configureNotificationHandler(Notifications);
+
     const existingPermissions = await Notifications.getPermissionsAsync();
     const permissions = existingPermissions.granted
       ? existingPermissions
@@ -140,6 +166,12 @@ export async function sendLocalPushTest(userId: string): Promise<PushRegistratio
   if (storedState?.status !== "registered") {
     return storedState ?? buildState("unavailable", "Enable push notifications before sending a test alert.");
   }
+
+  const Notifications = await getNotificationsModule();
+  if (!Notifications) {
+    return buildState("unavailable", "Local notification previews require a native iOS or Android build.");
+  }
+  await configureNotificationHandler(Notifications);
 
   await Notifications.scheduleNotificationAsync({
     content: {
