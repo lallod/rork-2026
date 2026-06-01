@@ -109,15 +109,26 @@ const QA_TEXT_PATTERNS = [
   "Local community note",
 ];
 
+const ALWAYS_QA_TEXT_PATTERNS = [
+  "imgsmoke",
+  "QA image post",
+  "Familietreff i Oslo med musikk",
+  "Kveldstur i Oslo med kaffe og kurdisk musikk",
+];
+
 function normalizeText(value: unknown) {
   return typeof value === "string" ? value.toLowerCase() : "";
 }
 
 export function isLocalQaArtifactText(...values: unknown[]) {
+  const combinedText = values.map(normalizeText).join(" ");
+  if (ALWAYS_QA_TEXT_PATTERNS.some((pattern) => combinedText.includes(pattern.toLowerCase()))) {
+    return true;
+  }
+
   if (typeof __DEV__ !== "undefined" && !__DEV__) {
     return false;
   }
 
-  const combinedText = values.map(normalizeText).join(" ");
   return QA_TEXT_PATTERNS.some((pattern) => combinedText.includes(pattern.toLowerCase()));
 }

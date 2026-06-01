@@ -3677,6 +3677,8 @@ apiRouter.post("/dev/cleanup-smoke", async (req: Request, res: Response) => {
     "Shared an image",
     "Voice message",
     "Hello from QA",
+    "imgsmoke",
+    "QA image post",
     "Looks great",
     "hellooooo",
     "A small update from Shilan:",
@@ -3698,7 +3700,9 @@ apiRouter.post("/dev/cleanup-smoke", async (req: Request, res: Response) => {
     "Email Cleanup Probe",
     "Sunday community coffee",
     "Small community meetup",
-    "Community dinner planning for this weekend with music and food"
+    "Community dinner planning for this weekend with music and food",
+    "Familietreff i Oslo med musikk",
+    "Kveldstur i Oslo med kaffe og kurdisk musikk"
   ];
   const requestCleanupMarkers = [req.body?.marker, ...(Array.isArray(req.body?.markers) ? req.body.markers : [])]
     .filter((value): value is string => typeof value === "string")
