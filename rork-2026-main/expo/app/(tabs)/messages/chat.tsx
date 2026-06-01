@@ -9,6 +9,7 @@ import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder, use
 import { Send, Mic, ImagePlus, Smile, Phone, Video, MoreVertical, Shield, Languages, CheckCheck, Check, Sparkles, Gift, MapPin, PhoneOff, UserRound, Flag, Ban, ChevronRight, Calendar, Star, BadgeCheck } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockChatMessages, ChatMessage } from "@/mocks/chatMessages";
+import { mockConversations } from "@/mocks/conversations";
 import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
@@ -132,7 +133,7 @@ function TypingIndicator() {
   const translateY = (dot: Animated.Value) => dot.interpolate({ inputRange: [0, 1], outputRange: [0, -4] });
 
   return (
-    <View style={styles.typingRow}>
+    <View testID="chat-typing-indicator" style={styles.typingRow}>
       <View style={[styles.typingBubble, { backgroundColor: colors.card }]}>
         {[dot1, dot2, dot3].map((d, i) => (
           <Animated.View key={i} style={[styles.typingDot, { backgroundColor: colors.mutedForeground, transform: [{ translateY: translateY(d) }] }]} />
@@ -313,7 +314,6 @@ export default function ChatScreen() {
   const [showChatActions, setShowChatActions] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
   const [isVoiceUploading, setIsVoiceUploading] = useState(false);
-  const [isTyping] = useState(true);
   const flatListRef = useRef<FlatList>(null);
   const sendScale = useRef(new Animated.Value(1)).current;
   const chatNoticeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -573,7 +573,16 @@ export default function ChatScreen() {
   }, [dataSourceMode, hasResolvedRecipient, liveCurrentUserId, liveMessagesQuery.data, localFallbackMessages, localMessagesQuery.data]);
   const showFullServiceIntro = Boolean(isServiceConversation && serviceRecipient && messages.length === 0);
   const showCompactServiceContext = Boolean(isServiceConversation && serviceRecipient && messages.length > 0 && !resolvedSharedServiceName);
-  const showTypingIndicator = Boolean(profile) && messages.length > 0 && isTyping;
+  const mockConversationIsTyping = useMemo(() => {
+    if (isLiveMode || isServiceConversation || !resolvedUserId) {
+      return false;
+    }
+
+    return mockConversations.some((conversation) => (
+      conversation.isTyping && isSameLiveUserId(conversation.userId, resolvedUserId)
+    ));
+  }, [isLiveMode, isServiceConversation, resolvedUserId]);
+  const showTypingIndicator = Boolean(profile) && messages.length > 0 && mockConversationIsTyping;
   const useCompactCallLayout = windowHeight < 380;
   const useCompactComposerLayout = Platform.OS === "web" && windowHeight < 700;
   const canStartChatCall = hasResolvedRecipient && !isBlocked;
