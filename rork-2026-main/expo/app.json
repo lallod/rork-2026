@@ -30,6 +30,12 @@
     "plugins": [
       "expo-router",
       "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow KurdLove to access your photos so you can choose profile, post, event and service images."
+        }
+      ],
       "expo-notifications",
       "expo-web-browser",
       [
