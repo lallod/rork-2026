@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import { ActivityIndicator, View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView } from "react-native";
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
-import { X, Plus } from "lucide-react-native";
+import { ImagePlus, X, Plus } from "lucide-react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
@@ -15,6 +15,9 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { showAppAlert } from "@/lib/ui/alerts";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { saveLocalCurrentUser } from "@/lib/profiles/localCurrentUser";
+import { pickImageUris } from "@/lib/media/imagePicker";
+import { isImageReference } from "@/lib/validation/urls";
+import { uploadImageReferences } from "@/lib/media/uploadMedia";
 
 const ALL_INTERESTS = ["Community", "Poetry", "Hiking", "Photography", "Cooking", "Music", "Travel", "Art", "Film", "Dance", "Fitness", "Reading", "Gaming", "Yoga", "Fashion", "History", "Science", "Language", "Culture", "Sports", "Technology"];
 const GENDER_OPTIONS: { label: string; value: UserProfile["gender"] }[] = [
@@ -25,14 +28,14 @@ const GENDER_OPTIONS: { label: string; value: UserProfile["gender"] }[] = [
 const normalizeAgeValue = (value: string) => value.replace(/\D/g, "").slice(0, 3);
 const getEditableAgeValue = (age: number) => (Number.isFinite(age) && age >= 18 && age <= 100 ? String(age) : "");
 const normalizeTestIdValue = (value: string) => value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const isHttpPhotoUrl = (value?: string) => Boolean(value && /^https?:\/\/\S+$/i.test(value.trim()));
+const isEditablePhotoUri = (value?: string) => Boolean(value && isImageReference(value));
 const getEditablePhotos = (user: UserProfile) => {
-  const photos = Array.from(new Set(user.photos.map((photo) => photo.trim()).filter(isHttpPhotoUrl)));
+  const photos = Array.from(new Set(user.photos.map((photo) => photo.trim()).filter(isEditablePhotoUri)));
   if (photos.length > 0) {
     return photos;
   }
 
-  return isHttpPhotoUrl(user.avatar) ? [user.avatar.trim()] : [];
+  return isEditablePhotoUri(user.avatar) ? [user.avatar.trim()] : [];
 };
 const getEditableProfileSyncKey = (user: UserProfile) => JSON.stringify({
   id: user.id,
@@ -69,6 +72,7 @@ export default function EditProfileScreen() {
   const [interests, setInterests] = useState<string[]>(currentUser.interests);
   const [photos, setPhotos] = useState<string[]>(() => getEditablePhotos(currentUser));
   const [newPhotoUrl, setNewPhotoUrl] = useState("");
+  const [isPickingPhoto, setIsPickingPhoto] = useState(false);
   const parsedAge = Number.parseInt(age, 10);
   const hasValidName = name.trim().length >= 2;
   const hasValidAge = Number.isFinite(parsedAge) && parsedAge >= 18 && parsedAge <= 100;
@@ -100,6 +104,7 @@ export default function EditProfileScreen() {
     setInterests(currentUser.interests);
     setPhotos(getEditablePhotos(currentUser));
     setNewPhotoUrl("");
+    setIsPickingPhoto(false);
   }, [currentUser]);
 
   const toggleInterest = useCallback((interest: string) => { setInterests((prev) => prev.includes(interest) ? prev.filter((i) => i !== interest) : [...prev, interest]); }, []);
@@ -126,6 +131,38 @@ export default function EditProfileScreen() {
     setPhotos((prev) => [...prev, trimmedUrl]);
     setNewPhotoUrl("");
   }, [newPhotoUrl, photos]);
+  const pickProfilePhotos = useCallback(async () => {
+    if (isPickingPhoto) {
+      return;
+    }
+
+    setIsPickingPhoto(true);
+    try {
+      const pickedUris = await pickImageUris({
+        allowsMultipleSelection: true,
+        errorMessage: "Could not open your photo library. Paste a profile photo URL if you want to continue on web.",
+        errorTitle: "Could not choose photo",
+        permissionMessage: "Allow photo access to choose profile photos from your device. You can still paste an image URL.",
+        selectionLimit: Math.max(1, 6 - photos.length),
+      });
+      if (pickedUris.length === 0) {
+        return;
+      }
+
+      setPhotos((prev) => {
+        const next = [...prev];
+        pickedUris.forEach((uri) => {
+          if (!next.includes(uri)) {
+            next.push(uri);
+          }
+        });
+        return next;
+      });
+      setNewPhotoUrl("");
+    } finally {
+      setIsPickingPhoto(false);
+    }
+  }, [isPickingPhoto, photos.length]);
   const handleSave = useCallback(async () => {
     if (!name.trim()) { showAppAlert("Error", "Name is required"); return; }
     if (!hasValidAge) { showAppAlert("Check age", "Enter an age between 18 and 100 before saving."); return; }
@@ -133,6 +170,17 @@ export default function EditProfileScreen() {
     if (photos.length === 0) { showAppAlert("Add a photo", "Add at least one profile photo before saving."); return; }
 
     const uniquePhotos = Array.from(new Set(photos.map((photo) => photo.trim()).filter(Boolean)));
+    let profilePhotos = uniquePhotos;
+    if (dataSourceMode === "live") {
+      try {
+        profilePhotos = await uploadImageReferences(uniquePhotos);
+        setPhotos(profilePhotos);
+      } catch (error) {
+        showAppAlert("Could not upload photos", error instanceof Error ? error.message : "The selected profile photos could not be uploaded. Try another image or paste public URLs.");
+        return;
+      }
+    }
+
     const updates = {
       name: name.trim(),
       age: parsedAge,
@@ -145,8 +193,8 @@ export default function EditProfileScreen() {
       hometown: hometown.trim(),
       gender,
       interests,
-      photos: uniquePhotos,
-      avatar: uniquePhotos[0] ?? currentUser.avatar,
+      photos: profilePhotos,
+      avatar: profilePhotos[0] ?? currentUser.avatar,
     };
 
     if (dataSourceMode === "live") {
@@ -232,6 +280,7 @@ export default function EditProfileScreen() {
         ) : null}
         <View style={styles.photosSection}>
           <Text style={[styles.sectionLabel, { color: colors.foreground }]}>Photos</Text>
+          <Text style={[styles.photoHint, { color: colors.mutedForeground }]}>Choose photos from your device, or paste a public image URL.</Text>
           <View style={styles.photosGrid}>
             {photos.map((photo, idx) => (
               <View key={`${photo}-${idx}`} style={styles.photoWrapper}>
@@ -241,6 +290,10 @@ export default function EditProfileScreen() {
               </View>
             ))}
           </View>
+          <TouchableOpacity testID="edit-profile-pick-photo" accessibilityRole="button" accessibilityLabel="Choose profile photos from device" accessibilityState={{ disabled: isPickingPhoto }} aria-disabled={isPickingPhoto} style={[styles.pickPhotoButton, { backgroundColor: colors.primary }, isPickingPhoto && { opacity: 0.62 }]} activeOpacity={0.75} onPress={pickProfilePhotos} disabled={isPickingPhoto}>
+            <ImagePlus size={17} color={colors.primaryButtonText} />
+            <Text style={[styles.pickPhotoButtonText, { color: colors.primaryButtonText }]}>{isPickingPhoto ? "Opening..." : "Choose photos"}</Text>
+          </TouchableOpacity>
           <View style={[styles.photoUrlRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <TextInput
               testID="edit-profile-photo-url"
@@ -334,6 +387,7 @@ const styles = StyleSheet.create({
   saveBtnText: { fontSize: 14, fontWeight: "700" as const },
   photosSection: { paddingHorizontal: 16, paddingTop: 12 },
   sectionLabel: { fontSize: 16, fontWeight: "700" as const, marginBottom: 10 },
+  photoHint: { fontSize: 12, lineHeight: 17, marginTop: -6, marginBottom: 12 },
   photosGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   photoWrapper: { width: 100, height: 130, borderRadius: 14, overflow: "hidden", position: "relative" },
   photoImg: { width: "100%", height: "100%" },
@@ -341,6 +395,8 @@ const styles = StyleSheet.create({
   photoRemoveDisabled: { opacity: 0.35 },
   primaryLabel: { position: "absolute", bottom: 6, left: 6, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   primaryLabelText: { color: "#FFFFFF", fontSize: 9, fontWeight: "700" as const },
+  pickPhotoButton: { minHeight: 44, borderRadius: 22, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, marginTop: 12 },
+  pickPhotoButtonText: { fontSize: 13, fontWeight: "800" as const },
   photoUrlRow: { minHeight: 50, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", gap: 10, marginTop: 12, paddingHorizontal: 12, paddingVertical: 8 },
   photoUrlInput: { flex: 1, minHeight: 44, fontSize: 14, fontWeight: "600" as const },
   photoUrlButton: { minHeight: 44, borderRadius: 22, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },

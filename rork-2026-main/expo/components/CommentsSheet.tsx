@@ -180,9 +180,10 @@ function CommentAvatar({ uri, name, isReply }: { uri: string; name: string; isRe
 
 function CommentItem({ comment, postId, isReply = false, onReply }: { comment: Comment; postId: string; isReply?: boolean; onReply: (comment: Comment) => void }) {
   const { colors } = useTheme();
-  const { currentUser } = useAppData();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const { currentUser, isCurrentUserLoading, isCurrentUserError } = useAppData();
   const { dataSourceMode } = useAppAccess();
+  const liveCurrentUserId = dataSourceMode === "live" && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
+  const canUseLiveIdentity = dataSourceMode !== "live" || (!isCurrentUserLoading && !isCurrentUserError && Boolean(liveCurrentUserId));
   const queryClient = useQueryClient();
   const [liked, setLiked] = useState(comment.liked);
   const [likeCount, setLikeCount] = useState(comment.likes);
@@ -218,6 +219,12 @@ function CommentItem({ comment, postId, isReply = false, onReply }: { comment: C
       return;
     }
 
+    if (!canUseLiveIdentity) {
+      setLiked(previousLiked);
+      setLikeCount(previousLikeCount);
+      return;
+    }
+
     if (comment.id.startsWith("local-comment-")) {
       return;
     }
@@ -233,7 +240,7 @@ function CommentItem({ comment, postId, isReply = false, onReply }: { comment: C
       setLiked(previousLiked);
       setLikeCount(previousLikeCount);
     }
-  }, [comment.id, dataSourceMode, likeCount, liked, liveCurrentUserId, postId, queryClient, scaleAnim]);
+  }, [canUseLiveIdentity, comment.id, dataSourceMode, likeCount, liked, liveCurrentUserId, postId, queryClient, scaleAnim]);
 
   return (
     <View style={[styles.commentItem, isReply && styles.replyItem]}>
@@ -245,7 +252,7 @@ function CommentItem({ comment, postId, isReply = false, onReply }: { comment: C
         </View>
         <View style={styles.commentActions}>
           <Text style={[styles.commentTime, { color: colors.mutedForeground }]}>{comment.timeAgo}</Text>
-          <TouchableOpacity style={styles.commentMetaButton} onPress={handleLike} activeOpacity={0.6} testID={`comment-like-${comment.id}`} accessibilityRole="button" accessibilityLabel={getCommentLikeLabel(comment, liked)}>
+          <TouchableOpacity style={styles.commentMetaButton} onPress={handleLike} activeOpacity={0.6} disabled={!canUseLiveIdentity} testID={`comment-like-${comment.id}`} accessibilityRole="button" accessibilityLabel={getCommentLikeLabel(comment, liked)} accessibilityState={{ disabled: !canUseLiveIdentity }} aria-disabled={!canUseLiveIdentity}>
             <View style={styles.commentLikeRow}>
               <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
                 <Heart size={12} color={liked ? colors.primary : colors.mutedForeground} fill={liked ? colors.primary : "none"} />
@@ -281,7 +288,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
   const usingLiveComments = dataSourceMode === "live" && !isLocalOrMockPostId(postId);
-  const liveCurrentUserId = usingLiveComments && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
+  const liveCurrentUserId = dataSourceMode === "live" && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const [inputText, setInputText] = useState("");
   const [comments, setComments] = useState<Comment[]>(() => getMockCommentsForPost(postId));
   const [replyTo, setReplyTo] = useState<Comment | null>(null);
@@ -289,14 +296,14 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
   const commentsQuery = useQuery({
     queryKey: queryKeys.feed.comments(postId, liveCurrentUserId),
     queryFn: () => fetchLivePostComments(postId, liveCurrentUserId),
-    enabled: visible && usingLiveComments && !isCurrentUserLoading,
+    enabled: visible && usingLiveComments && !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 10_000,
     retry: 1,
   });
   const localCommentsQuery = useQuery({
     queryKey: queryKeys.feed.localComments(postId),
     queryFn: () => fetchLocalPostComments(postId),
-    enabled: visible && !usingLiveComments,
+    enabled: visible && !usingLiveComments && Boolean(liveCurrentUserId),
     refetchOnMount: "always",
   });
   const localCommentLikesQuery = useQuery({

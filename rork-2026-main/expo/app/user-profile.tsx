@@ -24,6 +24,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { mockPosts } from "@/mocks/posts";
 import { PROFILE_ENTRY_SOURCE_LABELS, getProfileEntrySource, type ProfileEntrySource } from "@/constants/profile-source";
 import AppBottomNav from "@/components/AppBottomNav";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { fetchLiveMembership } from "@/lib/api/membership";
 import { getApiBaseUrl } from "@/lib/api/client";
 import { connectLiveProfile, fetchLiveProfile, fetchLiveSocialProfiles, followLiveProfile } from "@/lib/api/profiles";
@@ -181,21 +182,21 @@ export default function UserProfileScreen() {
   const { width: windowWidth } = useWindowDimensions();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser, profiles: mockProfiles, getUserById } = useAppData();
+  const { currentUser, profiles: mockProfiles, getUserById, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const queryClient = useQueryClient();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const allProfiles = [currentUser, ...mockProfiles];
   const mobileStageWidth = Math.min(windowWidth, 430);
   const photoSize = (mobileStageWidth - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS;
   const profileLookupIds = getProfileLookupIds(requestedUserId);
-  const isLiveMode = dataSourceMode === "live";
   const hasApiBaseUrl = Boolean(getApiBaseUrl());
   const liveProfileId = requestedUserId ? (requestedUserId === "me" ? liveCurrentUserId : toLiveUserId(requestedUserId)) : "";
   const preferencesQueryKey = queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode);
   const localDatingActionsQueryKey = queryKeys.profiles.localDatingActions(liveCurrentUserId);
   const localProfile = profileLookupIds.map((id) => getUserById(id)).find(Boolean)
     ?? allProfiles.find((p) => profileLookupIds.includes(p.id));
-  const shouldFetchLiveProfile = hasApiBaseUrl && Boolean(liveProfileId) && (isLiveMode || !localProfile);
+  const shouldFetchLiveProfile = hasApiBaseUrl && Boolean(liveProfileId) && (!isLiveMode || !isCurrentUserLoading) && (isLiveMode || !localProfile);
   const liveProfileQuery = useQuery({
     queryKey: queryKeys.profiles.detail(liveProfileId),
     queryFn: () => fetchLiveProfile(liveProfileId),
@@ -238,12 +239,12 @@ export default function UserProfileScreen() {
   const preferencesQuery = useQuery({
     queryKey: preferencesQueryKey,
     queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
-    enabled: Boolean(profile),
+    enabled: Boolean(profile && (!isLiveMode || liveCurrentUserId)),
   });
   const membershipQuery = useQuery({
     queryKey: queryKeys.membership.current(liveCurrentUserId, dataSourceMode),
     queryFn: () => isLiveMode ? fetchLiveMembership(liveCurrentUserId) : fetchLocalMembership(liveCurrentUserId),
-    enabled: Boolean(profile),
+    enabled: Boolean(profile && (!isLiveMode || liveCurrentUserId)),
     staleTime: 10_000,
   });
   const savedItemsQueryKey = dataSourceMode === "live" ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId);
@@ -257,7 +258,7 @@ export default function UserProfileScreen() {
   const liveProfilePostsQuery = useQuery({
     queryKey: queryKeys.feed.liveFiltered(JSON.stringify({ userId: liveCurrentUserId, authorId: socialProfileId, limit: 100 })),
     queryFn: () => fetchLiveFeedPosts({ userId: liveCurrentUserId, authorId: socialProfileId, limit: 100 }),
-    enabled: isLiveMode && Boolean(profile && socialProfileId),
+    enabled: isLiveMode && Boolean(profile && socialProfileId && liveCurrentUserId),
     staleTime: 30_000,
   });
   const localDraftPostsQuery = useQuery({
@@ -595,6 +596,10 @@ export default function UserProfileScreen() {
       },
     },
   ), [scrollY]);
+
+  if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
+    return <LiveCurrentUserState activeTab={isFromSwipe ? "dating" : "feed"} isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
 
   if (!profile) {
     const profileNotFound = !requestedUserId || isNotFoundError(liveProfileQuery.error);

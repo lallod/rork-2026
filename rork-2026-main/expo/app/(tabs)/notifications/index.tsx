@@ -73,6 +73,62 @@ function sectionNotifications(notifications: AppNotification[]) {
   return sections;
 }
 
+function getEmptyNotificationCopy(filter: FilterType, isLoading: boolean, isError: boolean) {
+  if (isLoading) {
+    return {
+      title: "Loading notifications...",
+      subtitle: "Checking your latest activity.",
+    };
+  }
+
+  if (isError) {
+    return {
+      title: "Could not load notifications",
+      subtitle: "Connection unavailable. Pull to refresh and try again.",
+    };
+  }
+
+  if (filter === "unread") {
+    return {
+      title: "No unread notifications",
+      subtitle: "You are caught up. New activity will appear here.",
+    };
+  }
+
+  if (filter === "matches") {
+    return {
+      title: "No match updates",
+      subtitle: "New matches and super likes will appear here.",
+    };
+  }
+
+  if (filter === "social") {
+    return {
+      title: "No social activity",
+      subtitle: "Likes, comments, follows and mentions will appear here.",
+    };
+  }
+
+  if (filter === "events") {
+    return {
+      title: "No event notifications",
+      subtitle: "RSVPs and event updates will appear here.",
+    };
+  }
+
+  if (filter === "services") {
+    return {
+      title: "No service notifications yet",
+      subtitle: "Messages, reviews and service updates will appear here.",
+    };
+  }
+
+  return {
+    title: "No notifications",
+    subtitle: "We will let you know when something happens.",
+  };
+}
+
 export default function NotificationsScreen() {
   const params = useLocalSearchParams<{ filter?: string | string[] }>();
   const initialFilter = normalizeNotificationFilter(firstParam(params.filter));
@@ -137,9 +193,9 @@ export default function NotificationsScreen() {
       currentUserId: currentUser.id,
       liveCurrentUserId,
       profiles,
-      posts: mockPosts,
-      questions: mockQuestions,
-      events: localEventsWithAdminState,
+      posts: isLiveMode ? [] : mockPosts,
+      questions: isLiveMode ? [] : mockQuestions,
+      events: isLiveMode ? [] : localEventsWithAdminState,
       isLiveMode,
       isLocalEventAdminStateLoading: localEventAdminStateQuery.isLoading,
     }));
@@ -163,6 +219,9 @@ export default function NotificationsScreen() {
 
   const sections = sectionNotifications(filteredNotifications);
   const unreadCount = visibleNotifications.filter((n) => !n.read).length;
+  const isNotificationsLoading = isLiveMode ? liveNotificationsQuery.isLoading : localNotificationsQuery.isLoading;
+  const isNotificationsError = isLiveMode ? liveNotificationsQuery.isError : localNotificationsQuery.isError;
+  const emptyCopy = getEmptyNotificationCopy(activeFilter, isNotificationsLoading, isNotificationsError);
   const markAllRead = useCallback(() => {
     if (isLiveMode) {
       markReadMutation.mutate(undefined);
@@ -289,8 +348,8 @@ export default function NotificationsScreen() {
         ListEmptyComponent={
           <View style={styles.emptyState}>
             <View style={[styles.emptyIconWrap, { backgroundColor: colors.card }]}><Sparkles size={32} color={colors.mutedForeground} /></View>
-            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{liveNotificationsQuery.isLoading ? "Loading notifications..." : liveNotificationsQuery.isError ? "Could not load notifications" : "No notifications"}</Text>
-            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{liveNotificationsQuery.isError ? "Connection unavailable. Pull to refresh and try again." : "We will let you know when something happens"}</Text>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{emptyCopy.title}</Text>
+            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{emptyCopy.subtitle}</Text>
           </View>
         }
       />

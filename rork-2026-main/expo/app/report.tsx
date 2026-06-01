@@ -7,6 +7,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { getApiAuthToken, getApiBaseUrl } from "@/lib/api/client";
 import { fetchLiveEvent } from "@/lib/api/events";
 import { fetchLiveProfile } from "@/lib/api/profiles";
@@ -63,8 +64,9 @@ export default function ReportScreen() {
   const { colors } = useTheme();
   const { height: windowHeight } = useWindowDimensions();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser, profiles } = useAppData();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const { currentUser, profiles, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
+  const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const queryClient = useQueryClient();
   const [reason, setReason] = useState<string | null>(null);
   const [details, setDetails] = useState("");
@@ -72,7 +74,6 @@ export default function ReportScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const hasRecognizedTarget = Boolean(targetId && hasSupportedTarget(targetType));
-  const isLiveMode = dataSourceMode === "live";
   const hasApiBaseUrl = Boolean(getApiBaseUrl());
   const localPostsQuery = useQuery({
     queryKey: queryKeys.feed.localDrafts,
@@ -151,7 +152,7 @@ export default function ReportScreen() {
     || (targetType === "service" && localServices.some((item) => item.id === targetId && item.ownerId && isSameLiveUserId(item.ownerId, currentUser.id)))
     || (targetType === "profile" && targetMatchesProfileId(currentUser.id, targetId))
   ));
-  const shouldLookupLiveTarget = hasRecognizedTarget && hasApiBaseUrl && (isLiveMode || !rawLocalTargetExists);
+  const shouldLookupLiveTarget = hasRecognizedTarget && hasApiBaseUrl && (!isLiveMode || (!isCurrentUserLoading && Boolean(liveCurrentUserId))) && (isLiveMode || !rawLocalTargetExists);
   const livePostQuery = useQuery({
     queryKey: queryKeys.feed.detail(targetId ?? "unknown"),
     queryFn: () => fetchLiveFeedPost(targetId ?? "", liveCurrentUserId),
@@ -239,6 +240,10 @@ export default function ReportScreen() {
       setSubmitError("Choose a report reason before submitting.");
       return;
     }
+    if (isLiveMode && (!liveCurrentUserId || isCurrentUserLoading || isCurrentUserError)) {
+      setSubmitError("Wait for your profile to finish loading before reporting.");
+      return;
+    }
     const reportReason = details.trim() ? `${reason}: ${details.trim()}` : reason;
     const reportTargetType = targetType as ReportTargetType;
 
@@ -316,6 +321,10 @@ export default function ReportScreen() {
 
     setSubmitted(true);
   };
+
+  if (isLiveMode && (isCurrentUserLoading || isCurrentUserError)) {
+    return <LiveCurrentUserState activeTab="profile" isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>

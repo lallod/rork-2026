@@ -1,0 +1,237 @@
+import React, { useMemo } from "react";
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { MapPin } from "lucide-react-native";
+import { useTheme } from "@/contexts/ThemeContext";
+import { type ServiceProvider } from "@/mocks/services";
+import { getServiceMapInfo } from "@/lib/services/mapInfo";
+
+declare const require: (moduleName: string) => unknown;
+
+type ServiceMapCanvasProps = {
+  providers: ServiceProvider[];
+  selectedProviderId?: string;
+  onProviderPress?: (providerId: string) => void;
+};
+
+type MapPoint = {
+  id: string;
+  label: string;
+  latitude: number;
+  longitude: number;
+};
+
+type MapBounds = {
+  bottom: number;
+  left: number;
+  right: number;
+  top: number;
+};
+
+type NativeMapModule = {
+  default: React.ComponentType<Record<string, unknown>>;
+  Marker: React.ComponentType<Record<string, unknown>>;
+};
+
+function getMapPoints(providers: ServiceProvider[]) {
+  return providers
+    .map((provider): MapPoint | null => {
+      const info = getServiceMapInfo(provider.location);
+      if (typeof info.latitude !== "number" || typeof info.longitude !== "number") {
+        return null;
+      }
+
+      return {
+        id: provider.id,
+        label: provider.businessName,
+        latitude: info.latitude,
+        longitude: info.longitude,
+      };
+    })
+    .filter((point): point is MapPoint => Boolean(point));
+}
+
+function getBounds(points: MapPoint[], selectedPoint?: MapPoint): MapBounds {
+  const visiblePoints = selectedPoint ? [selectedPoint] : points;
+  const latitudes = visiblePoints.map((point) => point.latitude);
+  const longitudes = visiblePoints.map((point) => point.longitude);
+  const minLatitude = Math.min(...latitudes);
+  const maxLatitude = Math.max(...latitudes);
+  const minLongitude = Math.min(...longitudes);
+  const maxLongitude = Math.max(...longitudes);
+  const latitudePadding = Math.max((maxLatitude - minLatitude) * 0.8, 0.05);
+  const longitudePadding = Math.max((maxLongitude - minLongitude) * 0.8, 0.08);
+
+  return {
+    bottom: minLatitude - latitudePadding,
+    left: minLongitude - longitudePadding,
+    right: maxLongitude + longitudePadding,
+    top: maxLatitude + latitudePadding,
+  };
+}
+
+function getNativeRegion(points: MapPoint[], selectedProviderId?: string) {
+  const selectedPoint = points.find((point) => point.id === selectedProviderId);
+  if (selectedPoint) {
+    return {
+      latitude: selectedPoint.latitude,
+      longitude: selectedPoint.longitude,
+      latitudeDelta: 0.08,
+      longitudeDelta: 0.08,
+    };
+  }
+
+  const latitude = points.reduce((sum, point) => sum + point.latitude, 0) / points.length;
+  const longitude = points.reduce((sum, point) => sum + point.longitude, 0) / points.length;
+  const latitudeSpread = Math.max(...points.map((point) => point.latitude)) - Math.min(...points.map((point) => point.latitude));
+  const longitudeSpread = Math.max(...points.map((point) => point.longitude)) - Math.min(...points.map((point) => point.longitude));
+
+  return {
+    latitude,
+    longitude,
+    latitudeDelta: Math.max(latitudeSpread * 1.8, 0.12),
+    longitudeDelta: Math.max(longitudeSpread * 1.8, 0.12),
+  };
+}
+
+function toPercent(value: number, min: number, max: number) {
+  if (max === min) return 50;
+  return ((value - min) / (max - min)) * 100;
+}
+
+function getNativeMapModule() {
+  if (Platform.OS === "web") return null;
+  try {
+    return require("react-native-maps") as NativeMapModule;
+  } catch {
+    return null;
+  }
+}
+
+function EmptyMap() {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.emptyMap, { backgroundColor: colors.secondary }]}>
+      <MapPin size={24} color={colors.mutedForeground} />
+      <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>No physical location available</Text>
+    </View>
+  );
+}
+
+function WebMap({ points, selectedProviderId, onProviderPress }: { points: MapPoint[]; selectedProviderId?: string; onProviderPress?: (providerId: string) => void }) {
+  const { colors } = useTheme();
+  const selectedPoint = points.find((point) => point.id === selectedProviderId);
+  const bounds = getBounds(points, selectedPoint);
+  const iframeSource = selectedPoint
+    ? `https://www.openstreetmap.org/export/embed.html?bbox=${bounds.left}%2C${bounds.bottom}%2C${bounds.right}%2C${bounds.top}&layer=mapnik&marker=${selectedPoint.latitude}%2C${selectedPoint.longitude}`
+    : `https://www.openstreetmap.org/export/embed.html?bbox=${bounds.left}%2C${bounds.bottom}%2C${bounds.right}%2C${bounds.top}&layer=mapnik`;
+
+  return (
+    <View style={styles.container}>
+      {React.createElement("iframe", {
+        "aria-label": "OpenStreetMap service locations",
+        loading: "lazy",
+        referrerPolicy: "no-referrer-when-downgrade",
+        src: iframeSource,
+        style: webIframeStyle,
+        title: "Service locations map",
+      })}
+      {points.map((point) => {
+        const left = toPercent(point.longitude, bounds.left, bounds.right);
+        const top = 100 - toPercent(point.latitude, bounds.bottom, bounds.top);
+        const selected = point.id === selectedProviderId;
+
+        return (
+          <TouchableOpacity
+            key={point.id}
+            testID={`service-real-map-pin-${point.id}`}
+            accessibilityRole="button"
+            accessibilityLabel={`Open ${point.label} on map`}
+            style={[
+              styles.pin,
+              {
+                left: `${left}%`,
+                top: `${top}%`,
+                backgroundColor: selected ? colors.primary : colors.card,
+                borderColor: selected ? colors.primaryButtonText : colors.primary,
+              },
+            ]}
+            activeOpacity={0.78}
+            onPress={() => onProviderPress?.(point.id)}
+          >
+            <MapPin size={selected ? 18 : 15} color={selected ? colors.primaryButtonText : colors.primary} />
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
+
+function NativeMap({ points, selectedProviderId, onProviderPress }: { points: MapPoint[]; selectedProviderId?: string; onProviderPress?: (providerId: string) => void }) {
+  const { colors } = useTheme();
+  const nativeMapModule = getNativeMapModule();
+
+  if (!nativeMapModule) {
+    return <WebMap points={points} selectedProviderId={selectedProviderId} onProviderPress={onProviderPress} />;
+  }
+
+  const MapView = nativeMapModule.default;
+  const Marker = nativeMapModule.Marker;
+
+  return React.createElement(
+    MapView,
+    {
+      style: StyleSheet.absoluteFillObject,
+      initialRegion: getNativeRegion(points, selectedProviderId),
+    },
+    points.map((point) =>
+      React.createElement(Marker, {
+        key: point.id,
+        coordinate: { latitude: point.latitude, longitude: point.longitude },
+        title: point.label,
+        pinColor: point.id === selectedProviderId ? colors.primary : colors.accent,
+        onPress: () => onProviderPress?.(point.id),
+      }),
+    ),
+  );
+}
+
+export default function ServiceMapCanvas({ providers, selectedProviderId, onProviderPress }: ServiceMapCanvasProps) {
+  const points = useMemo(() => getMapPoints(providers), [providers]);
+
+  if (points.length === 0) {
+    return <EmptyMap />;
+  }
+
+  if (Platform.OS === "web") {
+    return <WebMap points={points} selectedProviderId={selectedProviderId} onProviderPress={onProviderPress} />;
+  }
+
+  return <NativeMap points={points} selectedProviderId={selectedProviderId} onProviderPress={onProviderPress} />;
+}
+
+const styles = StyleSheet.create({
+  container: { ...StyleSheet.absoluteFillObject },
+  emptyMap: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", gap: 8 },
+  emptyText: { fontSize: 12, fontWeight: "800" as const },
+  pin: {
+    position: "absolute",
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+    marginLeft: -22,
+    marginTop: -22,
+    zIndex: 3,
+  },
+});
+
+const webIframeStyle: React.CSSProperties = {
+  border: "0",
+  height: "100%",
+  left: 0,
+  position: "absolute",
+  top: 0,
+  width: "100%",
+};

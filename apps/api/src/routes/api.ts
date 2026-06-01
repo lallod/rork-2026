@@ -5,6 +5,8 @@ import { isDatabaseConfigured, isPreviewMembershipCheckoutAllowed } from "../lib
 import { initialEvents, initialFeedPosts, initialMemberships, initialMessageRequests, initialMessages, initialNotifications, initialProfiles, initialQuestions, initialSavedItems, initialServiceReviews, initialServices } from "../lib/mock-data.js";
 import { getPrisma, withDatabase } from "../lib/prisma.js";
 import { sortEventsByRelevance, sortFeedByRelevance, sortProfilesByRelevance, sortQuestionsByRelevance, sortServicesByRelevance } from "../lib/relevance.js";
+import { getPublicMediaUrl, MediaUploadError, saveMediaUpload } from "../lib/media-storage.js";
+import { listPushDevices, normalizePushDeviceInput, normalizePushToken, PushDeviceError, removePushDevice, upsertPushDevice } from "../lib/push-devices.js";
 import type { FeedPost, Question, Service } from "@kurdlove/shared";
 
 export const apiRouter = Router();
@@ -1045,6 +1047,20 @@ function dbNotificationToShared(notification: {
     createdAt: notification.createdAt.toISOString(),
     read: notification.isRead
   } as ReturnType<typeof getDemoStore>["notifications"][number];
+}
+
+function pushDeviceToResponse(device: {
+  token: string;
+  platform?: string | null;
+  deviceName?: string | null;
+  updatedAt: string | Date;
+}) {
+  return {
+    platform: device.platform ?? undefined,
+    deviceName: device.deviceName ?? undefined,
+    tokenPreview: device.token.length > 24 ? `${device.token.slice(0, 16)}...${device.token.slice(-6)}` : device.token,
+    updatedAt: device.updatedAt instanceof Date ? device.updatedAt.toISOString() : device.updatedAt
+  };
 }
 
 function toDbSavedItemType(entityType: string) {
@@ -2428,6 +2444,146 @@ apiRouter.get("/auth/me", requireAuth, async (_req: Request, res: Response) => {
       profile: dbUserToSharedProfile(dbUser)
     }
   });
+});
+
+apiRouter.post("/media", async (req: Request, res: Response) => {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
+    return;
+  }
+
+  try {
+    const upload = await saveMediaUpload({
+      ownerId: authUser.userId,
+      dataUrl: req.body?.dataUrl,
+      base64: req.body?.base64,
+      mimeType: req.body?.mimeType
+    });
+
+    return res.status(201).json({
+      media: {
+        bytes: upload.bytes,
+        mimeType: upload.mimeType,
+        url: getPublicMediaUrl(req, upload.relativePath)
+      }
+    });
+  } catch (error) {
+    if (error instanceof MediaUploadError) {
+      return res.status(error.statusCode).json({ message: error.message });
+    }
+
+    return res.status(500).json({ message: "Could not upload media" });
+  }
+});
+
+apiRouter.get("/push/devices", async (req: Request, res: Response) => {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
+    return;
+  }
+
+  const db = getPrisma();
+  if (db) {
+    try {
+      const devices = await db.pushDevice.findMany({
+        where: { userId: authUser.userId },
+        orderBy: { updatedAt: "desc" }
+      });
+      return res.json({ data: devices.map(pushDeviceToResponse) });
+    } catch (error) {
+      if (!shouldUseDemoFallbackOnDatabaseError("Push device lookup failed", error)) {
+        return res.status(500).json({ message: "Could not list push devices" });
+      }
+    }
+  }
+
+  const devices = await listPushDevices(authUser.userId);
+  return res.json({ data: devices.map(pushDeviceToResponse) });
+});
+
+apiRouter.post("/push/devices", async (req: Request, res: Response) => {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
+    return;
+  }
+
+  try {
+    const normalizedDevice = normalizePushDeviceInput({
+      userId: authUser.userId,
+      token: req.body?.token,
+      platform: req.body?.platform,
+      deviceName: req.body?.deviceName
+    });
+
+    const db = getPrisma();
+    if (db) {
+      try {
+        const user = await db.user.findUnique({ where: { id: authUser.userId }, select: { id: true } });
+        if (!user) {
+          return res.status(404).json({ message: "User not found" });
+        }
+
+        const device = await db.pushDevice.upsert({
+          where: {
+            userId_token: {
+              userId: normalizedDevice.userId,
+              token: normalizedDevice.token
+            }
+          },
+          update: {
+            platform: normalizedDevice.platform,
+            deviceName: normalizedDevice.deviceName
+          },
+          create: normalizedDevice
+        });
+        return res.status(201).json({ data: pushDeviceToResponse(device) });
+      } catch (error) {
+        if (!shouldUseDemoFallbackOnDatabaseError("Push device registration failed", error)) {
+          return res.status(500).json({ message: "Could not save push device" });
+        }
+      }
+    }
+
+    const device = await upsertPushDevice(normalizedDevice);
+    return res.status(201).json({ data: pushDeviceToResponse(device) });
+  } catch (error) {
+    if (error instanceof PushDeviceError) {
+      return res.status(error.statusCode).json({ message: error.message });
+    }
+
+    return res.status(500).json({ message: "Could not save push device" });
+  }
+});
+
+apiRouter.post("/push/devices/remove", async (req: Request, res: Response) => {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
+    return;
+  }
+
+  try {
+    const token = normalizePushToken(req.body?.token);
+    const db = getPrisma();
+    if (db) {
+      try {
+        const result = await db.pushDevice.deleteMany({ where: { userId: authUser.userId, token } });
+        return res.json({ data: { removed: result.count > 0 } });
+      } catch (error) {
+        if (!shouldUseDemoFallbackOnDatabaseError("Push device removal failed", error)) {
+          return res.status(500).json({ message: "Could not remove push device" });
+        }
+      }
+    }
+
+    const removed = await removePushDevice(authUser.userId, token);
+    return res.json({ data: { removed } });
+  } catch (error) {
+    if (error instanceof PushDeviceError) {
+      return res.status(error.statusCode).json({ message: error.message });
+    }
+
+    return res.status(500).json({ message: "Could not remove push device" });
+  }
 });
 
 apiRouter.get("/current-user", async (req: Request, res: Response) => {
@@ -4404,6 +4560,7 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
   const userId = authUser.userId;
   const normalizedUserId = normalizeParticipantId(userId);
   const limit = parseListLimit(req.query.limit, 100, 500);
+  const messageWindowLimit = Math.min(Math.max(limit * 20, limit), 1000);
   const db = getPrisma();
 
   if (db) {
@@ -4416,7 +4573,7 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
       const messages = await db.message.findMany({
         where: { OR: [{ senderId: normalizedUserId }, { recipientId: normalizedUserId }] },
         orderBy: { createdAt: "desc" },
-        take: limit
+        take: messageWindowLimit
       });
       const otherUserIds = Array.from(new Set(messages.map((message) => message.senderId === normalizedUserId ? message.recipientId : message.senderId)));
       const users = await db.user.findMany({

@@ -135,6 +135,10 @@ export default function ProfileScreen() {
     return !profile || isPublicProfile(profile);
   };
   const canShowSavedItem = (item: LiveSavedItem) => {
+    if (dataSourceMode === "live") {
+      return true;
+    }
+
     if ((item.entityType === "person" || item.entityType === "profile" || item.route === "/user-profile") && !canShowProfileId(item.entityId)) {
       return false;
     }
@@ -157,7 +161,7 @@ export default function ProfileScreen() {
       }
     }
 
-    if ((item.entityType === "event" || item.route === "/event-detail") && dataSourceMode !== "live") {
+    if (item.entityType === "event" || item.route === "/event-detail") {
       if (localEventAdminStateQuery.isLoading) {
         return false;
       }

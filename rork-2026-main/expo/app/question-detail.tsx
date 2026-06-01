@@ -8,6 +8,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { createLiveQuestionAnswer, fetchLiveQuestion, fetchLiveQuestionAnswers, LiveAnswer, type LiveQuestion } from "@/lib/api/questions";
 import { getApiBaseUrl } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/queryKeys";
@@ -80,9 +81,9 @@ export default function QuestionDetailScreen() {
   const questionId = firstParam(params.questionId) ?? firstParam(params.id);
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser, getUserById, profiles } = useAppData();
+  const { currentUser, getUserById, profiles, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const queryClient = useQueryClient();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const liveCurrentUserId = dataSourceMode === "live" && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const [answerText, setAnswerText] = useState("");
   const [localAnswers, setLocalAnswers] = useState<LiveAnswer[]>([]);
   const [localSaved, setLocalSaved] = useState<boolean | null>(null);
@@ -121,6 +122,7 @@ export default function QuestionDetailScreen() {
   const localDraftQuestionsQuery = useQuery<LiveQuestion[]>({
     queryKey: queryKeys.questions.localDrafts,
     queryFn: fetchLocalQuestions,
+    enabled: !usingLiveQuestion,
     initialData: [],
     refetchOnMount: "always",
     staleTime: Infinity,
@@ -128,9 +130,9 @@ export default function QuestionDetailScreen() {
   const localQuestionDetailQuery = useQuery<LiveQuestion | null>({
     queryKey: queryKeys.questions.localDetail(questionId ?? "unknown"),
     queryFn: () => fetchLocalQuestion(questionId ?? ""),
-    enabled: Boolean(questionId),
+    enabled: !usingLiveQuestion && Boolean(questionId),
     initialData: () => {
-      if (!questionId) return null;
+      if (usingLiveQuestion || !questionId) return null;
       return queryClient.getQueryData<LiveQuestion>(queryKeys.questions.localDetail(questionId))
         ?? queryClient.getQueryData<LiveQuestion>(queryKeys.questions.detail(questionId))
         ?? null;
@@ -141,25 +143,27 @@ export default function QuestionDetailScreen() {
   const localAnswersQuery = useQuery({
     queryKey: queryKeys.questions.localAnswers(questionId ?? "unknown"),
     queryFn: () => fetchLocalQuestionAnswers(questionId ?? ""),
-    enabled: Boolean(questionId),
+    enabled: !usingLiveQuestion && Boolean(questionId),
     refetchOnMount: "always",
   });
 
   const mockQuestion = questionId
-    ? localQuestionDetailQuery.data
+    ? usingLiveQuestion
+      ? undefined
+      : localQuestionDetailQuery.data
       ?? (localDraftQuestionsQuery.data ?? []).find((item) => item.id === questionId)
       ?? mockQuestions.find((item) => item.id === questionId)
     : undefined;
-  const shouldFetchLiveQuestionDetail = Boolean(questionId && hasApiBaseUrl && !isLocalQuestionId(questionId) && !mockQuestion);
+  const shouldFetchLiveQuestionDetail = Boolean(questionId && hasApiBaseUrl && !isLocalQuestionId(questionId) && (usingLiveQuestion || !mockQuestion));
   const questionQuery = useQuery({
     queryKey: queryKeys.questions.detail(questionId ?? "unknown"),
     queryFn: () => fetchLiveQuestion(questionId ?? ""),
-    enabled: (usingLiveQuestion || shouldFetchLiveQuestionDetail) && Boolean(questionId),
+    enabled: (usingLiveQuestion || shouldFetchLiveQuestionDetail) && (!usingLiveQuestion || (!isCurrentUserLoading && Boolean(liveCurrentUserId))) && Boolean(questionId),
     staleTime: 30_000,
     retry: false,
   });
   const liveQuestion = questionQuery.data;
-  const rawQuestion = liveQuestion ?? mockQuestion;
+  const rawQuestion = usingLiveQuestion ? liveQuestion : liveQuestion ?? mockQuestion;
   const question = rawQuestion && canShowQuestion(rawQuestion) ? rawQuestion : undefined;
   const questionUsesLiveApi = Boolean(liveQuestion?.id === question?.id);
   const isOwnQuestion = Boolean(question?.authorId && isSameLiveUserId(question.authorId, liveCurrentUserId));
@@ -167,7 +171,7 @@ export default function QuestionDetailScreen() {
   const answersQuery = useQuery({
     queryKey: queryKeys.questions.answers(questionId ?? "unknown"),
     queryFn: () => fetchLiveQuestionAnswers(questionId ?? ""),
-    enabled: questionUsesLiveApi && Boolean(questionId),
+    enabled: questionUsesLiveApi && !isCurrentUserLoading && Boolean(questionId),
     staleTime: 10_000,
     retry: 1,
   });
@@ -196,7 +200,7 @@ export default function QuestionDetailScreen() {
   const savedItemsQuery = useQuery({
     queryKey: shouldUseLiveSavedItems ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId),
     queryFn: () => shouldUseLiveSavedItems ? fetchLiveSavedItems(liveCurrentUserId) : fetchLocalSavedItems(liveCurrentUserId),
-    enabled: Boolean(question?.id),
+    enabled: Boolean(question?.id) && (!shouldUseLiveSavedItems || (!isCurrentUserLoading && Boolean(liveCurrentUserId))),
     staleTime: 10_000,
     refetchOnMount: "always",
     retry: 1,
@@ -219,6 +223,10 @@ export default function QuestionDetailScreen() {
 
   const submitAnswer = async () => {
     if (!canSubmit) return;
+    if (questionUsesLiveApi && (!liveCurrentUserId || isCurrentUserLoading || isCurrentUserError)) {
+      setAnswerNotice("Wait for your profile to finish loading before answering.");
+      return;
+    }
     const body = answerText.trim();
     setAnswerNotice(null);
     setSavedNotice(null);
@@ -275,6 +283,10 @@ export default function QuestionDetailScreen() {
 
   const toggleSaved = async () => {
     if (!question) return;
+    if (questionUsesLiveApi && (!liveCurrentUserId || isCurrentUserLoading || isCurrentUserError)) {
+      setSavedNotice("Wait for your profile to finish loading before saving.");
+      return;
+    }
     const previousSaved = isSaved;
     const nextSaved = !previousSaved;
     setLocalSaved(nextSaved);
@@ -309,6 +321,10 @@ export default function QuestionDetailScreen() {
       setSavedNotice("Could not update saved question");
     }
   };
+
+  if (usingLiveQuestion && (isCurrentUserLoading || isCurrentUserError)) {
+    return <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
 
   if (!question) {
     return (

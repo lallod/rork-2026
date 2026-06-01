@@ -29,6 +29,7 @@ import { filterPublicServiceProviders, isPublicServiceProvider } from "@/lib/ser
 import { fetchLocalServiceReviews, prependLocalServiceReview } from "@/lib/services/localServiceReviews";
 import { fetchLocalSavedItems, toggleLocalSavedItem } from "@/lib/social/localSaved";
 import { getServiceMapInfo } from "@/lib/services/mapInfo";
+import ServiceMapCanvas from "../components/ServiceMapCanvas";
 
 type ServiceReviewRow = { id: string; author: string; rating: number; body: string; date: string };
 
@@ -614,15 +615,7 @@ export default function ServiceProfileScreen() {
             <Text style={[styles.cardTitle, { color: colors.foreground }]}>Location</Text>
           </View>
           <View style={[styles.mapPreview, { backgroundColor: colors.secondary }]}>
-            <View style={[styles.mapGridLineHorizontal, { backgroundColor: colors.border }]} />
-            <View style={[styles.mapGridLineHorizontalAlt, { backgroundColor: colors.border }]} />
-            <View style={[styles.mapGridLineVertical, { backgroundColor: colors.border }]} />
-            <View style={[styles.mapGridLineVerticalAlt, { backgroundColor: colors.border }]} />
-            <View style={[styles.mapRoadPrimary, { backgroundColor: colors.primary + "33" }]} />
-            <View style={[styles.mapRoadSecondary, { backgroundColor: colors.accent + "33" }]} />
-            <View style={[styles.mapPinMarker, { backgroundColor: colors.primary }]}>
-              <MapPin size={18} color={colors.primaryButtonText} />
-            </View>
+            <ServiceMapCanvas providers={[provider]} selectedProviderId={provider.id} />
             <View style={[styles.mapLabel, { backgroundColor: colors.card }]}>
               <Text style={[styles.mapLabelText, { color: colors.foreground }]} numberOfLines={1}>{provider.businessName}</Text>
             </View>
@@ -800,13 +793,6 @@ const styles = StyleSheet.create({
   relatedMeta: { fontSize: 12, marginTop: 2 },
   relatedPrice: { fontSize: 12, fontWeight: "900" as const },
   mapPreview: { height: 132, borderRadius: 18, overflow: "hidden", position: "relative", marginTop: 2 },
-  mapGridLineHorizontal: { position: "absolute", left: 0, right: 0, top: 38, height: StyleSheet.hairlineWidth, opacity: 0.55 },
-  mapGridLineHorizontalAlt: { position: "absolute", left: 0, right: 0, bottom: 34, height: StyleSheet.hairlineWidth, opacity: 0.55 },
-  mapGridLineVertical: { position: "absolute", top: 0, bottom: 0, left: "30%", width: StyleSheet.hairlineWidth, opacity: 0.55 },
-  mapGridLineVerticalAlt: { position: "absolute", top: 0, bottom: 0, right: "24%", width: StyleSheet.hairlineWidth, opacity: 0.55 },
-  mapRoadPrimary: { position: "absolute", left: -18, right: -18, top: 62, height: 16, borderRadius: 999, transform: [{ rotate: "-11deg" }] },
-  mapRoadSecondary: { position: "absolute", top: -18, bottom: -18, left: 126, width: 14, borderRadius: 999, transform: [{ rotate: "23deg" }] },
-  mapPinMarker: { position: "absolute", left: "50%", top: "48%", width: 42, height: 42, marginLeft: -21, marginTop: -21, borderRadius: 21, alignItems: "center", justifyContent: "center" },
   mapLabel: { position: "absolute", left: 16, right: 16, bottom: 12, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 },
   mapLabelText: { fontSize: 12, fontWeight: "900" as const, textAlign: "center" as const },
   locationInfo: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 12 },

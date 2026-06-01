@@ -55,6 +55,7 @@ export default function EventDetailScreen() {
   const localDraftEventsQuery = useQuery<Event[]>({
     queryKey: queryKeys.events.localDrafts,
     queryFn: fetchLocalEvents,
+    enabled: !usingLiveEvents,
     initialData: [],
     refetchOnMount: "always",
     staleTime: Infinity,
@@ -62,29 +63,30 @@ export default function EventDetailScreen() {
   const localEventAdminStateQuery = useQuery({
     queryKey: queryKeys.events.localAdminState,
     queryFn: fetchLocalEventAdminState,
-    enabled: Boolean(eventId),
+    enabled: !usingLiveEvents && Boolean(eventId),
     refetchOnMount: "always",
     staleTime: 0,
   });
   const localEventDetailQuery = useQuery<Event | null>({
     queryKey: queryKeys.events.localDetail(eventId ?? "unknown"),
     queryFn: async () => (await fetchLocalEvent(eventId ?? "")) ?? null,
-    enabled: Boolean(eventId),
+    enabled: !usingLiveEvents && Boolean(eventId),
     refetchOnMount: "always",
     staleTime: Infinity,
   });
   const fallbackEvent = useMemo(() => {
-    if (!eventId) return undefined;
+    if (usingLiveEvents || !eventId) return undefined;
     return (localDraftEventsQuery.data ?? []).find((item) => item.id === eventId)
       ?? mockEvents.find((item) => item.id === eventId);
-  }, [eventId, localDraftEventsQuery.data]);
+  }, [eventId, localDraftEventsQuery.data, usingLiveEvents]);
   const localEvent = useMemo(() => {
+    if (usingLiveEvents) return undefined;
     const eventWithFallback = localEventDetailQuery.data ?? fallbackEvent;
     if (!eventWithFallback) return undefined;
     return applyLocalEventAdminState([eventWithFallback], localEventAdminStateQuery.data)[0];
-  }, [fallbackEvent, localEventAdminStateQuery.data, localEventDetailQuery.data]);
+  }, [fallbackEvent, localEventAdminStateQuery.data, localEventDetailQuery.data, usingLiveEvents]);
   const publicLocalEvent = localEvent && isPublicEventStatus(localEvent.status) ? localEvent : undefined;
-  const shouldFetchLiveEventDetail = Boolean(eventId && hasApiBaseUrl && !isLocalEventId(eventId) && !localEvent);
+  const shouldFetchLiveEventDetail = Boolean(eventId && hasApiBaseUrl && !isLocalEventId(eventId) && (usingLiveEvents || !localEvent));
   const liveEventQuery = useQuery({
     queryKey: queryKeys.events.detail(eventId ?? "unknown"),
     queryFn: () => fetchLiveEvent(eventId ?? "", liveCurrentUserId),
@@ -93,7 +95,7 @@ export default function EventDetailScreen() {
     retry: false,
   });
   const liveEvent = liveEventQuery.data;
-  const event = liveEvent ?? publicLocalEvent;
+  const event = usingLiveEvents ? liveEvent : liveEvent ?? publicLocalEvent;
   const eventUsesLiveApi = Boolean(liveEvent?.id === event?.id);
   const shouldUseLiveSavedItems = usingLiveEvents && eventUsesLiveApi;
   const [localRsvp, setLocalRsvp] = useState<boolean | null>(null);

@@ -105,9 +105,9 @@ export default function AppBottomNav({ active = "feed", floating = true }: { act
         currentUserId: currentUser.id,
         liveCurrentUserId,
         profiles,
-        posts: mockPosts,
-        questions: mockQuestions,
-        events: localEventsWithAdminState,
+        posts: isLiveMode ? [] : mockPosts,
+        questions: isLiveMode ? [] : mockQuestions,
+        events: isLiveMode ? [] : localEventsWithAdminState,
         isLiveMode,
         isLocalEventAdminStateLoading: localEventAdminStateQuery.isLoading,
       })

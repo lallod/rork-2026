@@ -8,6 +8,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { fetchLiveQuestions, type LiveAnswer, type LiveQuestion } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
@@ -79,12 +80,12 @@ function QuestionCard({ item }: { item: LiveQuestion }) {
 export default function QuestionsScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser, profiles } = useAppData();
+  const { currentUser, profiles, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const city = currentUser.location?.split(",")[0]?.trim();
   const usingLiveQuestions = dataSourceMode === "live";
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const liveCurrentUserId = usingLiveQuestions && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const canShowProfileId = useCallback((userId?: string) => {
     if (!userId || isSameLiveUserId(userId, currentUser.id) || isSameLiveUserId(userId, liveCurrentUserId)) {
       return true;
@@ -129,7 +130,7 @@ export default function QuestionsScreen() {
   const questionsQuery = useQuery({
     queryKey: queryKeys.questions.liveFiltered(liveQuestionFiltersKey),
     queryFn: () => fetchLiveQuestions(liveQuestionParams),
-    enabled: usingLiveQuestions,
+    enabled: usingLiveQuestions && !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 30_000,
     retry: 1,
   });
@@ -177,6 +178,10 @@ export default function QuestionsScreen() {
       return matchesCategory && matchesQuery;
     });
   }, [questions, searchQuery, selectedCategory]);
+
+  if (usingLiveQuestions && (isCurrentUserLoading || isCurrentUserError)) {
+    return <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>

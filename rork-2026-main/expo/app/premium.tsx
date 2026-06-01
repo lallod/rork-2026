@@ -15,9 +15,9 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { platformShadow } from "@/lib/ui/shadows";
 import { activateLocalMembership, fetchLocalMembership, resetLocalMembership } from "@/lib/membership/localMembership";
+import { hasConfiguredPaymentProvider } from "@/lib/payments/config";
 
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
-const PAYMENTS_ENABLED = process.env.EXPO_PUBLIC_PAYMENTS_ENABLED === "true";
 
 interface PlanFeature { label: string; free: boolean; premium: boolean; gold: boolean; }
 
@@ -84,7 +84,7 @@ export default function PremiumScreen() {
   const activePlan = activeLivePlan;
   const activePlanName = activePlan === "gold" ? "Gold" : "Premium";
   const selectedPlanName = selectedPlan === "gold" ? "Gold" : "Premium";
-  const hasLivePaymentProvider = isLiveMode && PAYMENTS_ENABLED;
+  const hasLivePaymentProvider = isLiveMode && hasConfiguredPaymentProvider();
   const paymentSetupMissing = isLiveMode && !hasLivePaymentProvider && process.env.NODE_ENV === "production";
   const isBusy = checkoutMutation.isPending || restoreMutation.isPending || isResettingMembership;
   const actionDisabled = isBusy || paymentSetupMissing;

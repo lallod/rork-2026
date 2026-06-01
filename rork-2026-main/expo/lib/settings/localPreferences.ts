@@ -16,7 +16,7 @@ const DEFAULT_LOCAL_PREFERENCES: Omit<LiveUserPreference, "userId" | "updatedAt"
   onlineOnly: false,
   withPhotosOnly: true,
   notifications: {
-    Push: true,
+    Push: false,
     Email: false,
     Sounds: true,
     "Read receipts": true,

@@ -35,7 +35,14 @@
         }
       ],
       "expo-font",
-      "expo-web-browser"
+      "expo-notifications",
+      "expo-web-browser",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow KurdLove to access your microphone for voice messages."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

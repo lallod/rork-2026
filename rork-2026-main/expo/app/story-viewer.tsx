@@ -22,6 +22,7 @@ import { fetchLocalStories, fetchLocalStory } from "@/lib/feed/localFeed";
 import { fetchLocalStoryLike, saveLocalStoryLike } from "@/lib/feed/localStoryLikes";
 import { appendLocalChatMessage } from "@/lib/messages/localThreads";
 import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 const STORY_IMAGES = [
@@ -68,8 +69,9 @@ export default function StoryViewerScreen() {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const queryClient = useQueryClient();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser, profiles } = useAppData();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const { currentUser, profiles, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
+  const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const { colors } = useTheme();
   const profilePhoto = photo;
   const isProfilePhotoStory = storyId === "profile-photo" && Boolean(profilePhoto);
@@ -174,7 +176,7 @@ export default function StoryViewerScreen() {
       ? currentStory.userId
       : undefined;
   const liveStoryUserId = currentStoryUserId ? toLiveUserId(currentStoryUserId) : null;
-  const hasReplyRecipient = Boolean(currentStoryUserId && liveStoryUserId && liveStoryUserId !== liveCurrentUserId);
+  const hasReplyRecipient = Boolean(currentStoryUserId && liveStoryUserId && liveCurrentUserId && liveStoryUserId !== liveCurrentUserId);
   const replyPlaceholder = hasReplyRecipient
     ? `Reply to ${currentStory?.userName ?? "story"}...`
     : "Replies unavailable for this story";
@@ -182,7 +184,7 @@ export default function StoryViewerScreen() {
   const storyLikeQuery = useQuery<boolean>({
     queryKey: queryKeys.stories.localLike(liveCurrentUserId, storyLikeId),
     queryFn: () => fetchLocalStoryLike(liveCurrentUserId, storyLikeId),
-    enabled: Boolean(storyLikeId) && !hasMissingStory,
+    enabled: Boolean(storyLikeId) && !hasMissingStory && (!isLiveMode || !isCurrentUserLoading),
     refetchOnMount: "always",
     staleTime: Infinity,
   });
@@ -343,6 +345,10 @@ export default function StoryViewerScreen() {
       return;
     }
   }, [dataSourceMode, hasReplyRecipient, liveCurrentUserId, liveStoryUserId, queryClient, replyText]);
+
+  if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
+    return <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
 
   if (isWaitingForRequestedStory) {
     return (

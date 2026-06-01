@@ -60,12 +60,30 @@ function parseBoolean(value: string | undefined, fallback: boolean) {
   throw new Error("Boolean environment values must be true or false.");
 }
 
+function parsePositiveInteger(value: string | undefined, fallback: number, max: number) {
+  if (value === undefined || value.trim() === "") {
+    return fallback;
+  }
+
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 1 || parsed > max) {
+    throw new Error(`Integer environment values must be between 1 and ${max}.`);
+  }
+
+  return parsed;
+}
+
 export const env = {
   port: parsePort(process.env.PORT),
   databaseUrl: process.env.DATABASE_URL ?? "",
   jwtSecret: process.env.JWT_SECRET ?? "",
   corsOrigin: process.env.CORS_ORIGIN ?? "",
-  allowPreviewMembershipCheckout: parseBoolean(process.env.ALLOW_PREVIEW_MEMBERSHIP_CHECKOUT, process.env.NODE_ENV !== "production")
+  allowPreviewMembershipCheckout: parseBoolean(process.env.ALLOW_PREVIEW_MEMBERSHIP_CHECKOUT, process.env.NODE_ENV !== "production"),
+  mediaUploadDir: process.env.MEDIA_UPLOAD_DIR
+    ? path.resolve(process.env.MEDIA_UPLOAD_DIR)
+    : path.join(process.cwd(), "data", "uploads"),
+  mediaPublicBaseUrl: process.env.MEDIA_PUBLIC_BASE_URL ?? "",
+  mediaUploadMaxBytes: parsePositiveInteger(process.env.MEDIA_UPLOAD_MAX_BYTES, 5 * 1024 * 1024, 10 * 1024 * 1024)
 };
 
 const DEV_JWT_SECRET = "dev-only-change-before-production";

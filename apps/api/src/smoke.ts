@@ -130,6 +130,61 @@ async function main() {
     assert(login.user.id, "Login response is missing user id");
     authUserId = login.user.id;
 
+    const mediaUpload = await requestJson<{ media: { bytes: number; mimeType: string; url: string } }>("/api/media", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${login.token}`,
+      },
+      body: JSON.stringify({
+        dataUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=",
+      }),
+    });
+    assert(mediaUpload.media.mimeType === "image/png", "Media upload did not preserve PNG MIME type");
+    assert(mediaUpload.media.bytes > 0, "Media upload did not return a file size");
+    assert(/^https?:\/\/.+\/uploads\/.+\.png$/i.test(mediaUpload.media.url), "Media upload did not return a public uploads URL");
+    const uploadedMedia = await requestRaw(new URL(mediaUpload.media.url).pathname);
+    assert(uploadedMedia.status === 200, "Uploaded media was not served publicly");
+    assert(uploadedMedia.contentType.startsWith("image/png"), "Uploaded media content type was not image/png");
+
+    const audioUpload = await requestJson<{ media: { bytes: number; mimeType: string; url: string } }>("/api/media", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${login.token}`,
+      },
+      body: JSON.stringify({
+        dataUrl: "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=",
+      }),
+    });
+    assert(audioUpload.media.mimeType === "audio/wav", "Media upload did not preserve WAV MIME type");
+    assert(/^https?:\/\/.+\/uploads\/.+\.wav$/i.test(audioUpload.media.url), "Audio upload did not return a public uploads URL");
+    const uploadedAudio = await requestRaw(new URL(audioUpload.media.url).pathname);
+    assert(uploadedAudio.status === 200, "Uploaded audio was not served publicly");
+    assert(uploadedAudio.contentType.startsWith("audio/"), "Uploaded audio content type was not audio");
+
+    const pushToken = "ExpoPushToken[smoke-test-token]";
+    const pushDevice = await requestJson<{ data: { tokenPreview: string; updatedAt: string } }>("/api/push/devices", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${login.token}`,
+      },
+      body: JSON.stringify({ token: pushToken, platform: "ios", deviceName: "Smoke Device" }),
+    });
+    assert(pushDevice.data.updatedAt, "Push device registration did not return updatedAt");
+    const pushDevices = await requestJson<{ data: Array<{ tokenPreview: string }> }>("/api/push/devices", {
+      headers: {
+        Authorization: `Bearer ${login.token}`,
+      },
+    });
+    assert(pushDevices.data.some((device) => device.tokenPreview), "Push device list did not include the registered device");
+    const removedPushDevice = await requestJson<{ data: { removed: boolean } }>("/api/push/devices/remove", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${login.token}`,
+      },
+      body: JSON.stringify({ token: pushToken }),
+    });
+    assert(removedPushDevice.data.removed === true, "Push device removal did not report removal");
+
     const missingEmailLoginStatus = await requestStatus("/api/auth/login", {
       method: "POST",
       body: JSON.stringify({ password: "password123" }),

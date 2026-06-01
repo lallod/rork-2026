@@ -12,6 +12,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { mockEvents, Event } from "@/mocks/events";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { fetchLiveEvents, rsvpLiveEvent } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { useAppData } from "@/contexts/AppDataContext";
@@ -125,15 +126,15 @@ function normalizeSearchText(value: unknown) {
 export default function EventsScreen() {
   const { colors } = useTheme();
   const { isAdmin, dataSourceMode } = useAppAccess();
-  const { currentUser } = useAppData();
+  const { currentUser, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const queryClient = useQueryClient();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const usingLiveEvents = dataSourceMode === "live";
+  const liveCurrentUserId = usingLiveEvents && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const insets = useSafeAreaInsets();
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [events, setEvents] = useState<Event[]>(mockEvents);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
-  const usingLiveEvents = dataSourceMode === "live";
   const liveEventsParams = useMemo(() => ({
     userId: liveCurrentUserId,
     category: selectedCategory === "All" ? undefined : selectedCategory,
@@ -158,7 +159,7 @@ export default function EventsScreen() {
   const liveEventsQuery = useQuery({
     queryKey: queryKeys.events.liveFiltered(liveEventsFiltersKey),
     queryFn: () => fetchLiveEvents(liveEventsParams),
-    enabled: usingLiveEvents,
+    enabled: usingLiveEvents && !isCurrentUserLoading,
     staleTime: 30_000,
     retry: 1,
   });
@@ -187,7 +188,7 @@ export default function EventsScreen() {
         return result;
       }, {});
     },
-    enabled: !usingLiveEvents && sourceEvents.length > 0,
+    enabled: !usingLiveEvents && Boolean(liveCurrentUserId) && sourceEvents.length > 0,
     refetchOnMount: "always",
   });
 
@@ -270,6 +271,10 @@ export default function EventsScreen() {
   const renderEvent = useCallback(({ item }: { item: Event }) => (
     <EventCard item={item} onToggleRsvp={toggleRsvp} />
   ), [toggleRsvp]);
+
+  if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
+    return <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>

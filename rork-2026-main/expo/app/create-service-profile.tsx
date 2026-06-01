@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Platform } from "react-native";
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
-import { ArrowLeft, BadgeCheck, Camera, Check, ChevronRight, MapPin, Plus, Sparkles, X } from "lucide-react-native";
+import { ArrowLeft, BadgeCheck, Camera, Check, ChevronRight, ImagePlus, MapPin, Plus, Sparkles, X } from "lucide-react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { serviceCategories, ServiceCategoryId, type ServiceProvider } from "@/mocks/services";
@@ -18,7 +18,10 @@ import { goBackOrReplace } from "@/lib/routing/navigation";
 import { showAppAlert } from "@/lib/ui/alerts";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalServiceProviders, prependLocalServiceProvider } from "@/lib/services/localServices";
-import { isHttpUrl, splitUrlLines } from "@/lib/validation/urls";
+import { isImageReference, splitUrlLines } from "@/lib/validation/urls";
+import { pickImageUris } from "@/lib/media/imagePicker";
+import { uploadImageReference, uploadImageReferences } from "@/lib/media/uploadMedia";
+import { hasConfiguredPaymentProvider } from "@/lib/payments/config";
 
 type ListingPeriod = "day" | "week" | "month" | "year";
 type ServiceDraft = { id: string; name: string; price: string; duration: string };
@@ -29,8 +32,6 @@ const LISTING_PERIODS: { id: ListingPeriod; label: string; price: string }[] = [
   { id: "month", label: "Month", price: "$39.99" },
   { id: "year", label: "Year", price: "$249" },
 ];
-const PAYMENTS_ENABLED = process.env.EXPO_PUBLIC_PAYMENTS_ENABLED === "true";
-
 const SAMPLE_COVER = "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=900&h=540&fit=crop";
 const SAMPLE_LOGO = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face";
 const DEFAULT_SERVICE_CATEGORY_ID: ServiceCategoryId = "wellness";
@@ -46,7 +47,8 @@ export default function CreateServiceProfileScreen() {
   const { colors } = useTheme();
   const { currentUser, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const { dataSourceMode } = useAppAccess();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const queryClient = useQueryClient();
   const [businessName, setBusinessName] = useState("");
   const [location, setLocation] = useState("");
@@ -62,6 +64,7 @@ export default function CreateServiceProfileScreen() {
   const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>(DEFAULT_SERVICE_SUBCATEGORIES);
   const [selectedPeriod, setSelectedPeriod] = useState<ListingPeriod>("week");
   const [isSaving, setIsSaving] = useState(false);
+  const [isPickingImage, setIsPickingImage] = useState<"profile" | "cover" | "gallery" | null>(null);
   const scrollViewRef = useRef<ScrollView>(null);
   const imagesSectionY = useRef(0);
 
@@ -69,10 +72,11 @@ export default function CreateServiceProfileScreen() {
   const selectedCategoryData = categoryOptions.find((category) => category.id === selectedCategory) ?? categoryOptions[0];
   const trimmedProfileImageUrl = profileImageUrl.trim();
   const trimmedCoverImageUrl = coverImageUrl.trim();
-  const previewProfileImageUrl = trimmedProfileImageUrl && isHttpUrl(trimmedProfileImageUrl) ? trimmedProfileImageUrl : SAMPLE_LOGO;
-  const previewCoverImageUrl = trimmedCoverImageUrl && isHttpUrl(trimmedCoverImageUrl) ? trimmedCoverImageUrl : SAMPLE_COVER;
+  const previewProfileImageUrl = trimmedProfileImageUrl && isImageReference(trimmedProfileImageUrl) ? trimmedProfileImageUrl : SAMPLE_LOGO;
+  const previewCoverImageUrl = trimmedCoverImageUrl && isImageReference(trimmedCoverImageUrl) ? trimmedCoverImageUrl : SAMPLE_COVER;
   const hasNamedService = servicesOffered.some((service) => service.name.trim().length > 0);
   const canCreate = Boolean(businessName.trim() && location.trim() && bio.trim() && selectedSubcategories.length > 0 && hasNamedService);
+  const hasListingPaymentProvider = hasConfiguredPaymentProvider();
 
   useEffect(() => {
     setSelectedSubcategories((current) => {
@@ -84,15 +88,6 @@ export default function CreateServiceProfileScreen() {
       return [available[0]];
     });
   }, [selectedCategoryData]);
-
-  if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
-    return (
-      <>
-        <Stack.Screen options={{ headerShown: false }} />
-        <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />
-      </>
-    );
-  }
 
   const toggleSubcategory = (subcategory: string) => {
     setSelectedSubcategories((current) => current.includes(subcategory)
@@ -114,6 +109,50 @@ export default function CreateServiceProfileScreen() {
   const removeServiceDraft = (id: string) => {
     setServicesOffered((current) => current.length <= 1 ? current : current.filter((service) => service.id !== id));
   };
+
+  const pickProviderImage = useCallback(async (target: "profile" | "cover" | "gallery") => {
+    if (isPickingImage) return;
+
+    setIsPickingImage(target);
+    try {
+      const pickedUris = await pickImageUris({
+        allowsEditing: target !== "gallery",
+        allowsMultipleSelection: target === "gallery",
+        aspect: target === "profile" ? [1, 1] : [16, 9],
+        errorMessage: "Could not open your photo library. You can still paste image URLs.",
+        errorTitle: "Could not choose image",
+        permissionMessage: "Allow photo access to choose service images from your device. You can still paste image URLs.",
+        selectionLimit: target === "gallery" ? 8 : 1,
+      });
+      if (pickedUris.length === 0) return;
+
+      if (target === "profile") {
+        setProfileImageUrl(pickedUris[0]);
+        return;
+      }
+      if (target === "cover") {
+        setCoverImageUrl(pickedUris[0]);
+        return;
+      }
+
+      setGalleryUrls((current) => {
+        const existing = splitUrlLines(current);
+        const next = Array.from(new Set([...existing, ...pickedUris]));
+        return next.join("\n");
+      });
+    } finally {
+      setIsPickingImage(null);
+    }
+  }, [isPickingImage]);
+
+  if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
+    return (
+      <>
+        <Stack.Screen options={{ headerShown: false }} />
+        <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />
+      </>
+    );
+  }
 
   const handleSave = async () => {
     if (!businessName.trim() || !location.trim() || !bio.trim()) {
@@ -144,10 +183,28 @@ export default function CreateServiceProfileScreen() {
       normalizedProfileImageUrl,
       normalizedCoverImageUrl,
       ...normalizedGalleryImageUrls,
-    ].filter(Boolean).find((value) => !isHttpUrl(value));
+    ].filter(Boolean).find((value) => !isImageReference(value));
     if (invalidImageUrl) {
-      showAppAlert("Invalid image URL", `Use full image URLs that start with http:// or https://.\n\nCheck: ${invalidImageUrl}`);
+      showAppAlert("Invalid image", `Use a valid image URL, or choose an image from your device.\n\nCheck: ${invalidImageUrl}`);
       return;
+    }
+    let serviceProfileImageUrl = normalizedProfileImageUrl;
+    let serviceCoverImageUrl = normalizedCoverImageUrl;
+    let serviceGalleryImageUrls = normalizedGalleryImageUrls;
+    setIsSaving(true);
+    if (dataSourceMode === "live") {
+      try {
+        serviceProfileImageUrl = normalizedProfileImageUrl ? await uploadImageReference(normalizedProfileImageUrl) : "";
+        serviceCoverImageUrl = normalizedCoverImageUrl ? await uploadImageReference(normalizedCoverImageUrl) : "";
+        serviceGalleryImageUrls = normalizedGalleryImageUrls.length > 0 ? await uploadImageReferences(normalizedGalleryImageUrls) : [];
+        setProfileImageUrl(serviceProfileImageUrl);
+        setCoverImageUrl(serviceCoverImageUrl);
+        setGalleryUrls(serviceGalleryImageUrls.join("\n"));
+      } catch (error) {
+        showAppAlert("Could not upload images", error instanceof Error ? error.message : "The selected service images could not be uploaded. Try another image or paste public URLs.");
+        setIsSaving(false);
+        return;
+      }
     }
     const payload: CreateServiceProfilePayload = {
       userId: liveCurrentUserId,
@@ -161,17 +218,16 @@ export default function CreateServiceProfileScreen() {
       servicesOffered: normalizedServices,
       tags: selectedSubcategories.map((item) => `#${item.toLowerCase().replace(/[^a-z0-9]+/g, "")}`).filter((item) => item.length > 1),
     };
-    if (normalizedProfileImageUrl) {
-      payload.profileImageUrl = normalizedProfileImageUrl;
+    if (serviceProfileImageUrl) {
+      payload.profileImageUrl = serviceProfileImageUrl;
     }
-    if (normalizedCoverImageUrl) {
-      payload.coverImageUrl = normalizedCoverImageUrl;
+    if (serviceCoverImageUrl) {
+      payload.coverImageUrl = serviceCoverImageUrl;
     }
-    if (normalizedGalleryImageUrls.length > 0) {
-      payload.galleryImageUrls = normalizedGalleryImageUrls;
+    if (serviceGalleryImageUrls.length > 0) {
+      payload.galleryImageUrls = serviceGalleryImageUrls;
     }
 
-    setIsSaving(true);
     if (dataSourceMode !== "live") {
       try {
         const fallbackCoverImage = normalizedCoverImageUrl || SAMPLE_COVER;
@@ -259,10 +315,10 @@ export default function CreateServiceProfileScreen() {
 
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Provider details</Text>
-          <Field testID="create-service-business-name" label="Business or provider name" value={businessName} onChangeText={setBusinessName} placeholder="Your service name" />
-          <Field testID="create-service-location" label="Location" value={location} onChangeText={setLocation} placeholder="City or online" />
-          <Field testID="create-service-price" label="Price indication" value={price} onChangeText={setPrice} placeholder="From $65" />
-          <Field testID="create-service-bio" label="About" value={bio} onChangeText={setBio} placeholder="Short description" multiline />
+          <Field testID="create-service-business-name" label="Business or provider name" value={businessName} onChangeText={setBusinessName} placeholder="Lana Hair Studio" />
+          <Field testID="create-service-location" label="Location" value={location} onChangeText={setLocation} placeholder="Oslo, Norway or online" />
+          <Field testID="create-service-price" label="Price indication" value={price} onChangeText={setPrice} placeholder="From 650 NOK" />
+          <Field testID="create-service-bio" label="About" value={bio} onChangeText={setBio} placeholder="Describe your style, experience and who the service is for" multiline />
         </View>
 
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -289,7 +345,7 @@ export default function CreateServiceProfileScreen() {
                 </TouchableOpacity>
               </View>
               <Field testID={`create-service-offered-name-${index}`} label="Service name" value={service.name} onChangeText={(value) => updateServiceDraft(service.id, "name", value)} placeholder="Deep facial cleanse" />
-              <Field testID={`create-service-offered-price-${index}`} label="Service price" value={service.price} onChangeText={(value) => updateServiceDraft(service.id, "price", value)} placeholder="From $65" />
+              <Field testID={`create-service-offered-price-${index}`} label="Service price" value={service.price} onChangeText={(value) => updateServiceDraft(service.id, "price", value)} placeholder="From 650 NOK" />
               <Field testID={`create-service-offered-duration-${index}`} label="Duration" value={service.duration} onChangeText={(value) => updateServiceDraft(service.id, "duration", value)} placeholder="60 min" />
             </View>
           ))}
@@ -348,7 +404,7 @@ export default function CreateServiceProfileScreen() {
             })}
           </View>
           <Text style={[styles.billingNote, { color: colors.mutedForeground }]}>
-            {PAYMENTS_ENABLED
+            {hasListingPaymentProvider
               ? "Choose how long this service should be promoted. Payment collection will be confirmed before paid listings go live."
               : "Payment collection is not active yet. Listings can still be created now, and billing can be connected later."}
           </Text>
@@ -367,7 +423,7 @@ export default function CreateServiceProfileScreen() {
           </View>
           <View style={styles.mediaCopy}>
             <Text style={[styles.mediaTitle, { color: colors.foreground }]}>Gallery and portfolio</Text>
-            <Text style={[styles.mediaText, { color: colors.mutedForeground }]}>Add portfolio image URLs for your logo, cover and gallery.</Text>
+            <Text style={[styles.mediaText, { color: colors.mutedForeground }]}>Choose images from your device, or paste URLs for logo, cover and gallery.</Text>
           </View>
           <Plus size={19} color={colors.primary} />
         </TouchableOpacity>
@@ -379,9 +435,29 @@ export default function CreateServiceProfileScreen() {
           }}
         >
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Images</Text>
-          <Field testID="create-service-profile-image" label="Logo / profile image URL" value={profileImageUrl} onChangeText={setProfileImageUrl} placeholder="https://..." />
-          <Field testID="create-service-cover-image" label="Cover image URL" value={coverImageUrl} onChangeText={setCoverImageUrl} placeholder="https://..." />
-          <Field testID="create-service-gallery-images" label="Gallery image URLs" value={galleryUrls} onChangeText={setGalleryUrls} placeholder="One image URL per line" multiline />
+          <View style={styles.imagePickerRow}>
+            <ImagePickButton
+              label={isPickingImage === "profile" ? "Opening..." : "Choose logo"}
+              testID="create-service-pick-profile-image"
+              disabled={Boolean(isPickingImage)}
+              onPress={() => pickProviderImage("profile")}
+            />
+            <ImagePickButton
+              label={isPickingImage === "cover" ? "Opening..." : "Choose cover"}
+              testID="create-service-pick-cover-image"
+              disabled={Boolean(isPickingImage)}
+              onPress={() => pickProviderImage("cover")}
+            />
+            <ImagePickButton
+              label={isPickingImage === "gallery" ? "Opening..." : "Choose gallery"}
+              testID="create-service-pick-gallery-images"
+              disabled={Boolean(isPickingImage)}
+              onPress={() => pickProviderImage("gallery")}
+            />
+          </View>
+          <Field testID="create-service-profile-image" label="Logo / profile image URL" value={profileImageUrl} onChangeText={setProfileImageUrl} placeholder="https://example.com/logo.jpg" />
+          <Field testID="create-service-cover-image" label="Cover image URL" value={coverImageUrl} onChangeText={setCoverImageUrl} placeholder="https://example.com/cover.jpg" />
+          <Field testID="create-service-gallery-images" label="Gallery image URLs" value={galleryUrls} onChangeText={setGalleryUrls} placeholder="Add one image URL per line" multiline />
         </View>
 
         <View style={[styles.submitCard, { backgroundColor: colors.background, borderTopColor: colors.border }]}>
@@ -414,6 +490,26 @@ function Field({ label, value, onChangeText, placeholder, multiline = false, tes
         textAlignVertical={multiline ? "top" : "center"}
       />
     </View>
+  );
+}
+
+function ImagePickButton({ label, testID, disabled, onPress }: { label: string; testID: string; disabled: boolean; onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <TouchableOpacity
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      aria-disabled={disabled}
+      style={[styles.imagePickButton, { backgroundColor: colors.secondary }, disabled && { opacity: 0.58 }]}
+      activeOpacity={0.75}
+      disabled={disabled}
+      onPress={onPress}
+    >
+      <ImagePlus size={15} color={colors.primary} />
+      <Text style={[styles.imagePickButtonText, { color: colors.primary }]}>{label}</Text>
+    </TouchableOpacity>
   );
 }
 
@@ -472,6 +568,9 @@ const styles = StyleSheet.create({
   mediaCopy: { flex: 1 },
   mediaTitle: { fontSize: 14, fontWeight: "900" as const },
   mediaText: { fontSize: 12, lineHeight: 17, marginTop: 2 },
+  imagePickerRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+  imagePickButton: { minHeight: 42, borderRadius: 21, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
+  imagePickButtonText: { fontSize: 12, fontWeight: "900" as const },
   submitCard: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: 2, paddingTop: 12 },
   footerButton: { minHeight: 50, borderRadius: 25, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
   footerButtonText: { fontSize: 14, fontWeight: "900" as const },

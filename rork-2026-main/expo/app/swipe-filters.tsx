@@ -8,6 +8,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { fetchLiveUserPreferences, LiveUserPreference, updateLiveUserPreferences } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
@@ -32,10 +33,10 @@ const DEFAULT_FILTER_PREFERENCES: Partial<LiveUserPreference> = {
 export default function SwipeFiltersScreen() {
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser } = useAppData();
+  const { currentUser, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const queryClient = useQueryClient();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const preferencesQueryKey = useMemo(() => queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
   const [selectedAge, setSelectedAge] = useState("24-34");
   const [selectedDistance, setSelectedDistance] = useState("Worldwide");
@@ -60,6 +61,7 @@ export default function SwipeFiltersScreen() {
     queryKey: preferencesQueryKey,
     queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
     refetchOnMount: "always",
+    enabled: !isLiveMode || Boolean(liveCurrentUserId),
   });
 
   const preferencesMutation = useMutation({
@@ -102,6 +104,11 @@ export default function SwipeFiltersScreen() {
   }), [selectedAge, selectedDistance, selectedGender, selectedIntent, selectedRegion, showVerifiedOnly, showOnlineOnly, showWithPhotosOnly]);
 
   const handleApply = useCallback(() => {
+    if (isLiveMode && !liveCurrentUserId) {
+      setSaveNotice("Wait for your profile to finish loading.");
+      return;
+    }
+
     const nextPreferences = buildPreferences();
     if (isLiveMode) {
       preferencesMutation.mutate(nextPreferences);
@@ -118,6 +125,11 @@ export default function SwipeFiltersScreen() {
   }, [buildPreferences, isLiveMode, liveCurrentUserId, preferencesMutation, preferencesQueryKey, queryClient, returnToSwipe]);
 
   const handleReset = useCallback(() => {
+    if (isLiveMode && !liveCurrentUserId) {
+      setSaveNotice("Wait for your profile to finish loading.");
+      return;
+    }
+
     setSelectedAge(DEFAULT_FILTER_PREFERENCES.ageRange ?? "24-34");
     setSelectedDistance(DEFAULT_FILTER_PREFERENCES.distance ?? "Worldwide");
     setSelectedGender(DEFAULT_FILTER_PREFERENCES.genderPreference ?? "Everyone");
@@ -146,6 +158,10 @@ export default function SwipeFiltersScreen() {
       <Text style={[styles.applyBtnText, { color: colors.primaryButtonText }]}>{preferencesMutation.isPending ? "Saving..." : "Apply Filters"}</Text>
     </TouchableOpacity>
   );
+
+  if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
+    return <LiveCurrentUserState activeTab="dating" isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>

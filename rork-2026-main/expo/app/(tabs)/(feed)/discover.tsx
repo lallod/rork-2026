@@ -105,10 +105,12 @@ function HeaderContent() {
 
 function ProviderCard({ item, compact = false, onTagPress }: { item: ServiceProvider; compact?: boolean; onTagPress?: (tag: string) => void }) {
   const { colors } = useTheme();
-  const { currentUser } = useAppData();
+  const { currentUser, isCurrentUserLoading } = useAppData();
+  const { dataSourceMode } = useAppAccess();
   const shareTarget = useFirstShareMatch();
   const providerMessageUserId = item.ownerId ?? item.id;
-  const isOwnProvider = Boolean(item.ownerId && isSameLiveUserId(item.ownerId, toLiveUserId(currentUser.id)));
+  const liveCurrentUserId = dataSourceMode === "live" && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
+  const isOwnProvider = Boolean(item.ownerId && liveCurrentUserId && isSameLiveUserId(item.ownerId, liveCurrentUserId));
   const canContactProvider = Boolean(providerMessageUserId) && !isOwnProvider;
   const openProviderMessage = (event?: GestureResponderEvent) => {
     event?.stopPropagation();

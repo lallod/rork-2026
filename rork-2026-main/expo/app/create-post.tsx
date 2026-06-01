@@ -21,6 +21,8 @@ import { showAppAlert } from "@/lib/ui/alerts";
 import { firstParam } from "@/lib/routing/params";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalFeedPosts, fetchLocalStories, prependLocalFeedPost, prependLocalStory } from "@/lib/feed/localFeed";
+import { pickImageUris } from "@/lib/media/imagePicker";
+import { uploadImageReferences } from "@/lib/media/uploadMedia";
 
 const SUGGESTED_TAGS = ["Kurdistan", "Newroz", "KurdishMusic", "Culture", "Erbil", "ChefLife", "Diaspora", "Art"];
 const VISIBILITY_OPTIONS = [
@@ -83,8 +85,9 @@ export default function CreatePostScreen() {
   const isStoryMode = firstParam(params.mode) === "story";
   const { colors } = useTheme();
   const { currentUser, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
   const { dataSourceMode } = useAppAccess();
+  const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const queryClient = useQueryClient();
   const [content, setContent] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -95,6 +98,7 @@ export default function CreatePostScreen() {
   const [showMoods, setShowMoods] = useState(false);
   const [mediaAttachments, setMediaAttachments] = useState<string[]>([]);
   const [newMediaUrl, setNewMediaUrl] = useState("");
+  const [isPickingMedia, setIsPickingMedia] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
   const mediaInputRef = useRef<TextInput>(null);
 
@@ -108,6 +112,7 @@ export default function CreatePostScreen() {
     setShowMoods(false);
     setMediaAttachments([]);
     setNewMediaUrl("");
+    setIsPickingMedia(false);
     setSelectedLocation(null);
   }, [isStoryMode]);
 
@@ -139,9 +144,38 @@ export default function CreatePostScreen() {
     setNewMediaUrl("");
   }, [mediaAttachments, newMediaUrl]);
 
-  const focusMediaInput = useCallback(() => {
-    mediaInputRef.current?.focus();
-  }, []);
+  const pickMedia = useCallback(async () => {
+    if (isPickingMedia) {
+      return;
+    }
+
+    setIsPickingMedia(true);
+    try {
+      const pickedUris = await pickImageUris({
+        allowsMultipleSelection: true,
+        errorMessage: "Could not open your photo library. Paste a media URL if you want to continue on web.",
+        errorTitle: "Could not choose media",
+        permissionMessage: "Allow photo access to choose an image from your device. You can still paste a media URL.",
+        selectionLimit: Math.max(1, 6 - mediaAttachments.length),
+      });
+      if (pickedUris.length === 0) {
+        return;
+      }
+
+      setMediaAttachments((prev) => {
+        const next = [...prev];
+        pickedUris.forEach((uri) => {
+          if (!next.includes(uri)) {
+            next.push(uri);
+          }
+        });
+        return next;
+      });
+      setNewMediaUrl("");
+    } finally {
+      setIsPickingMedia(false);
+    }
+  }, [isPickingMedia, mediaAttachments.length]);
 
   const toggleLocation = useCallback(() => {
     setSelectedLocation((prev) => prev ? null : currentUser.location);
@@ -159,6 +193,16 @@ export default function CreatePostScreen() {
     if (!hasContent && !hasMedia) {
       showAppAlert(isStoryMode ? "Empty Story" : "Empty Post", isStoryMode ? "Add text or media before posting your story." : "Write something or add media before posting.");
       return;
+    }
+    let postMediaAttachments = mediaAttachments;
+    if (!isStoryMode && dataSourceMode === "live" && mediaAttachments.length > 0) {
+      try {
+        postMediaAttachments = await uploadImageReferences(mediaAttachments);
+        setMediaAttachments(postMediaAttachments);
+      } catch (error) {
+        showAppAlert("Could not upload media", error instanceof Error ? error.message : "The selected image could not be uploaded. Try another image or paste a public URL.");
+        return;
+      }
     }
 
     if (isStoryMode) {
@@ -206,7 +250,7 @@ export default function CreatePostScreen() {
       visibility,
       mood: selectedMood,
       userId: liveCurrentUserId,
-      media: mediaAttachments,
+      media: postMediaAttachments,
       location: selectedLocation,
     };
 
@@ -356,8 +400,12 @@ export default function CreatePostScreen() {
                 <View style={[styles.addMediaIconCircle, { backgroundColor: colors.info + "18" }]}><Video size={20} color={colors.info} /></View>
                 <View style={[styles.addMediaIconCircle, { backgroundColor: colors.success + "18" }]}><ImagePlus size={20} color={colors.success} /></View>
               </View>
-              <Text style={[styles.addMediaText, { color: colors.foreground }]}>Add photos or videos</Text>
-              <Text style={[styles.addMediaHint, { color: colors.mutedForeground }]}>Paste a public media URL and preview it before posting</Text>
+              <Text style={[styles.addMediaText, { color: colors.foreground }]}>Add photos</Text>
+              <Text style={[styles.addMediaHint, { color: colors.mutedForeground }]}>Choose from your device or paste a public image URL.</Text>
+              <TouchableOpacity testID="create-post-pick-media" accessibilityRole="button" accessibilityLabel="Choose photo from device" accessibilityState={{ disabled: isPickingMedia }} aria-disabled={isPickingMedia} style={[styles.pickMediaButton, { backgroundColor: colors.primary }, isPickingMedia && { opacity: 0.62 }]} activeOpacity={0.75} onPress={pickMedia} disabled={isPickingMedia}>
+                <ImagePlus size={17} color={colors.primaryButtonText} />
+                <Text style={[styles.pickMediaButtonText, { color: colors.primaryButtonText }]}>{isPickingMedia ? "Opening..." : "Choose photo"}</Text>
+              </TouchableOpacity>
               <View style={[styles.addMediaInputRow, { backgroundColor: colors.background, borderColor: colors.border }]}>
                 <TextInput
                   ref={mediaInputRef}
@@ -414,7 +462,7 @@ export default function CreatePostScreen() {
 
         <View style={[styles.toolbar, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
           {[
-            { icon: ImagePlus, color: colors.accent, label: "Photo", onPress: focusMediaInput },
+            { icon: ImagePlus, color: colors.accent, label: "Photo", onPress: pickMedia },
             { icon: MapPin, color: colors.success, label: selectedLocation ? "Remove" : "Location", onPress: toggleLocation },
             { icon: Smile, color: colors.warning, label: "Feeling", onPress: () => setShowMoods(true) },
             { icon: Users, color: colors.info, label: "Tag", onPress: () => setShowTagSuggestions(true) },
@@ -469,6 +517,8 @@ const styles = StyleSheet.create({
   addMediaIconCircle: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
   addMediaText: { fontSize: 14, fontWeight: "600" as const },
   addMediaHint: { fontSize: 12 },
+  pickMediaButton: { minHeight: 44, borderRadius: 22, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, alignSelf: "stretch" },
+  pickMediaButtonText: { fontSize: 13, fontWeight: "800" as const },
   addMediaInputRow: { minHeight: 44, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "stretch", marginTop: 4, paddingHorizontal: 10, paddingVertical: 6 },
   addMediaInput: { flex: 1, minHeight: 40, fontSize: 13, fontWeight: "600" as const },
   addMediaButton: { minHeight: 40, borderRadius: 20, paddingHorizontal: 14, justifyContent: "center", alignItems: "center" },

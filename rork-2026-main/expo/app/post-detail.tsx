@@ -91,11 +91,13 @@ export default function PostDetailScreen() {
   const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const hasApiBaseUrl = Boolean(getApiBaseUrl());
   const stableMockId = postId?.replace(/-page-\d+$/, "");
-  const mockPost = stableMockId ? mockPosts.find((item) => item.id === stableMockId) : undefined;
   const shouldPreferMockPost = source === "profile-liked" || source === "search-fallback" || Boolean(postId?.match(/-page-\d+$/));
+  const canUseLocalPostFallback = !isLiveMode || shouldPreferMockPost;
+  const mockPost = canUseLocalPostFallback && stableMockId ? mockPosts.find((item) => item.id === stableMockId) : undefined;
   const localDraftPostsQuery = useQuery<Post[]>({
     queryKey: queryKeys.feed.localDrafts,
     queryFn: fetchLocalFeedPosts,
+    enabled: canUseLocalPostFallback,
     initialData: [],
     refetchOnMount: "always",
     staleTime: Infinity,
@@ -103,15 +105,17 @@ export default function PostDetailScreen() {
   const localDraftPostQuery = useQuery<Post | null>({
     queryKey: queryKeys.feed.localDetail(postId ?? "unknown"),
     queryFn: () => fetchLocalDraftFeedPost(postId ?? ""),
-    enabled: Boolean(postId),
+    enabled: canUseLocalPostFallback && Boolean(postId),
     initialData: () => {
-      if (!postId) return null;
+      if (!canUseLocalPostFallback || !postId) return null;
       return queryClient.getQueryData<Post>(queryKeys.feed.localDetail(postId)) ?? null;
     },
     refetchOnMount: "always",
     staleTime: Infinity,
   });
-  const draftPost = localDraftPostQuery.data ?? (localDraftPostsQuery.data ?? []).find((item) => item.id === postId);
+  const draftPost = canUseLocalPostFallback
+    ? localDraftPostQuery.data ?? (localDraftPostsQuery.data ?? []).find((item) => item.id === postId)
+    : undefined;
   const shouldFetchLivePostDetail = Boolean(postId && hasApiBaseUrl && !isLocalPostId(postId) && !shouldPreferMockPost && !draftPost && !mockPost);
   const livePostQuery = useQuery({
     queryKey: queryKeys.feed.detail(postId ?? ""),
@@ -122,6 +126,9 @@ export default function PostDetailScreen() {
 
   const post = useMemo(() => {
     if (!postId) return undefined;
+    if (isLiveMode && !shouldPreferMockPost) {
+      return livePostQuery.data ? liveFeedPostToPost(livePostQuery.data) : undefined;
+    }
     if (draftPost) return draftPost;
     if ((isLiveMode || shouldFetchLivePostDetail) && livePostQuery.data) return liveFeedPostToPost(livePostQuery.data);
     if (shouldPreferMockPost && mockPost) return mockPost;

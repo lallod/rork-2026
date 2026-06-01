@@ -61,6 +61,7 @@ model User {
   savedItems       SavedItem[]
   memberships      Membership[]
   notifications    Notification[]
+  pushDevices      PushDevice[]
   reports          Report[]            @relation("ReportCreator")
   sentMessages     Message[]           @relation("SentMessages")
   receivedMessages Message[]           @relation("ReceivedMessages")
@@ -112,6 +113,7 @@ model Message {
   createdAt       DateTime @default(now())
 
   @@index([recipientId, createdAt])
+  @@index([recipientId, isRead, createdAt])
   @@index([senderId, createdAt])
   @@index([senderId, recipientId, createdAt])
 }
@@ -156,6 +158,7 @@ model ProfileConnection {
 
   @@unique([actorId, targetId])
   @@index([targetId])
+  @@index([targetId, createdAt])
   @@index([actorId, createdAt])
 }
 
@@ -420,6 +423,20 @@ model Notification {
   @@index([userId, isRead, createdAt])
   @@index([userId, createdAt])
   @@index([entityType, entityId])
+}
+
+model PushDevice {
+  id         String   @id @default(cuid())
+  userId     String
+  token      String
+  platform   String?
+  deviceName String?
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, token])
+  @@index([userId, updatedAt])
 }
 
 model Report {

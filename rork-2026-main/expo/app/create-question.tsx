@@ -24,7 +24,8 @@ export default function CreateQuestionScreen() {
   const { currentUser, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [city, setCity] = useState(currentUser.location?.split(",")[0] || "Oslo");
@@ -134,9 +135,9 @@ export default function CreateQuestionScreen() {
 
           <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Question</Text>
-            <Field label="Title" value={title} onChangeText={setTitle} placeholder="What do you want to ask?" testID="create-question-title" />
-            <Field label="Details" value={body} onChangeText={setBody} placeholder="Add enough context for useful answers" multiline testID="create-question-body" />
-            <Field label="City" value={city} onChangeText={setCity} placeholder="Oslo" testID="create-question-city" />
+            <Field label="Title" value={title} onChangeText={setTitle} placeholder="What do you need help with?" testID="create-question-title" />
+            <Field label="Details" value={body} onChangeText={setBody} placeholder="Add context so the community can give useful answers" multiline testID="create-question-body" />
+            <Field label="City" value={city} onChangeText={setCity} placeholder="Oslo, Norway" testID="create-question-city" />
           </View>
 
           <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>

@@ -15,6 +15,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import SwipeCard from "@/components/SwipeCard";
 import MatchOverlay from "@/components/MatchOverlay";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { connectLiveProfile, fetchLiveSocialProfiles } from "@/lib/api/profiles";
 import { fetchLiveUserPreferences, LiveUserPreference, updateLiveUserPreferences } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
@@ -204,10 +205,10 @@ export default function SwipeScreen() {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser, profiles: mockProfiles, isLoading: isAppDataLoading } = useAppData();
+  const { currentUser, profiles: mockProfiles, isLoading: isAppDataLoading, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const queryClient = useQueryClient();
   const isLiveMode = dataSourceMode === "live";
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const preferencesQueryKey = useMemo(() => queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
   const localDatingActionsQueryKey = useMemo(() => queryKeys.profiles.localDatingActions(liveCurrentUserId), [liveCurrentUserId]);
   const liveConnectionsQueryKey = useMemo(() => queryKeys.profiles.social(liveCurrentUserId, "connections"), [liveCurrentUserId]);
@@ -216,6 +217,7 @@ export default function SwipeScreen() {
   const preferencesQuery = useQuery({
     queryKey: preferencesQueryKey,
     queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
+    enabled: isLiveMode ? !isCurrentUserLoading && Boolean(liveCurrentUserId) : Boolean(liveCurrentUserId),
     refetchOnMount: "always",
   });
   const localDatingActionsQuery = useQuery({
@@ -227,7 +229,7 @@ export default function SwipeScreen() {
   const liveConnectionsQuery = useQuery({
     queryKey: liveConnectionsQueryKey,
     queryFn: () => fetchLiveSocialProfiles(liveCurrentUserId, "connections"),
-    enabled: isLiveMode,
+    enabled: isLiveMode && !isCurrentUserLoading && Boolean(liveCurrentUserId),
     refetchOnMount: "always",
     staleTime: 30_000,
   });
@@ -416,6 +418,11 @@ export default function SwipeScreen() {
   }, [liveConnectionsQueryKey, liveCurrentUserId, queryClient]);
 
   const swipeCard = useCallback((direction: "left" | "right" | "up") => {
+    if (isLiveMode && !liveCurrentUserId) {
+      setActionNotice("Wait for your profile to finish loading before swiping.");
+      return;
+    }
+
     if (!isLiveMode && direction === "right" && dailyLimits.likes.used >= dailyLimits.likes.max) {
       setActionNotice("Daily like limit reached. Upgrade for more likes.");
       return;
@@ -442,7 +449,7 @@ export default function SwipeScreen() {
         void syncSwipeAction(currentProfile, direction, currentIndex);
       }
     });
-  }, [currentIndex, dailyLimits.likes.max, dailyLimits.likes.used, dailyLimits.superlikes.max, dailyLimits.superlikes.used, filteredProfiles, isLiveMode, position, stageWidth, syncSwipeAction]);
+  }, [currentIndex, dailyLimits.likes.max, dailyLimits.likes.used, dailyLimits.superlikes.max, dailyLimits.superlikes.used, filteredProfiles, isLiveMode, liveCurrentUserId, position, stageWidth, syncSwipeAction]);
 
   const panResponder = useMemo(
     () => PanResponder.create({
@@ -548,7 +555,7 @@ export default function SwipeScreen() {
 
   const currentProfile = filteredProfiles[currentIndex];
   const nextProfile = filteredProfiles[currentIndex + 1];
-  const isLoadingProfiles = isLiveMode && (isAppDataLoading || preferencesQuery.isLoading || liveConnectionsQuery.isLoading);
+  const isLoadingProfiles = isLiveMode && (isAppDataLoading || isCurrentUserLoading || preferencesQuery.isLoading || liveConnectionsQuery.isLoading);
   const hasProfiles = !isLoadingProfiles && currentIndex < filteredProfiles.length;
   const canResetLocalSwipes = !isLiveMode && (localDatingActionsQuery.data?.length ?? 0) > 0;
   const isCompactWeb = Platform.OS === "web" && windowHeight < 520;
@@ -568,6 +575,10 @@ export default function SwipeScreen() {
     ? { minHeight: hasProfiles && !isShortWeb ? Math.max(windowHeight, WEB_MIN_STAGE_HEIGHT) : windowHeight }
     : null;
 
+  if (isLiveMode && isCurrentUserError) {
+    return <LiveCurrentUserState activeTab="dating" isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
+
   const headerContent = (
     <>
       <View style={styles.headerLeft}>
@@ -575,10 +586,17 @@ export default function SwipeScreen() {
       </View>
       <View style={styles.headerCenter}>
         <Text style={[styles.headerTitle, { color: colors.foreground }]}>Dating</Text>
-        <View style={styles.limitsRow}>
-          <View style={styles.limitItem}><Heart size={13} color={colors.accent} /><Text style={[styles.limitText, { color: colors.mutedForeground }]}>{dailyLimits.likes.used}/{dailyLimits.likes.max}</Text></View>
-          <View style={styles.limitItem}><Star size={13} color={colors.gold} /><Text style={[styles.limitText, { color: colors.mutedForeground }]}>{dailyLimits.superlikes.used}/{dailyLimits.superlikes.max}</Text></View>
-        </View>
+        {isLiveMode ? (
+          <View style={[styles.liveModePill, { backgroundColor: colors.success + "14" }]}>
+            <View style={[styles.liveModeDot, { backgroundColor: colors.success }]} />
+            <Text style={[styles.limitText, { color: colors.success }]}>Live matching</Text>
+          </View>
+        ) : (
+          <View style={styles.limitsRow}>
+            <View style={styles.limitItem}><Heart size={13} color={colors.accent} /><Text style={[styles.limitText, { color: colors.mutedForeground }]}>{dailyLimits.likes.used} likes</Text></View>
+            <View style={styles.limitItem}><Star size={13} color={colors.gold} /><Text style={[styles.limitText, { color: colors.mutedForeground }]}>{dailyLimits.superlikes.used} super</Text></View>
+          </View>
+        )}
       </View>
       <View style={styles.headerRight}>
         <TouchableOpacity testID="swipe-premium-button" accessibilityRole="button" accessibilityLabel="Open premium" style={[styles.premiumPill, { backgroundColor: colors.accent + "18" }]} activeOpacity={0.7} onPress={() => router.push("/premium")}>
@@ -681,6 +699,8 @@ const styles = StyleSheet.create({
   limitsRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   limitItem: { flexDirection: "row", alignItems: "center", gap: 3 },
   limitText: { fontSize: 11, fontWeight: "600" as const },
+  liveModePill: { minHeight: 22, borderRadius: 11, flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 9, paddingVertical: 3 },
+  liveModeDot: { width: 6, height: 6, borderRadius: 3 },
   premiumPill: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 22, paddingHorizontal: 12, paddingVertical: 7 },
   premiumText: { fontSize: 11, fontWeight: "700" as const },
   filterButton: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },

@@ -8,6 +8,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import AppBottomNav from "@/components/AppBottomNav";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { firstParam } from "@/lib/routing/params";
 import { openChat } from "@/lib/routing/chat";
 import { fetchLiveSocialProfiles, followLiveProfile } from "@/lib/api/profiles";
@@ -38,10 +39,11 @@ export default function SocialListScreen() {
   const mode = normalizeSocialMode(requestedMode);
   const relationshipMode: RelationshipMode = mode === "following" ? "following" : "followers";
   const { colors } = useTheme();
-  const { currentUser, profiles } = useAppData();
+  const { currentUser, profiles, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const [followingIds, setFollowingIds] = useState<Set<string>>(() => new Set());
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const publicProfiles = useMemo(() => profiles.filter(isPublicProfile), [profiles]);
@@ -51,17 +53,17 @@ export default function SocialListScreen() {
       : currentUser,
     [currentUser, profiles, requestedUserId],
   );
-  const liveOwnerProfileId = ownerProfile ? toLiveUserId(ownerProfile.id) : "";
+  const liveOwnerProfileId = isLiveMode && isCurrentUserLoading ? "" : ownerProfile ? toLiveUserId(ownerProfile.id) : "";
   const socialProfilesQuery = useQuery({
     queryKey: queryKeys.profiles.social(liveOwnerProfileId, relationshipMode),
     queryFn: () => fetchLiveSocialProfiles(liveOwnerProfileId, relationshipMode),
-    enabled: dataSourceMode === "live" && Boolean(liveOwnerProfileId) && (mode === "followers" || mode === "following"),
+    enabled: isLiveMode && !isCurrentUserLoading && Boolean(liveOwnerProfileId) && (mode === "followers" || mode === "following"),
     staleTime: 30_000,
   });
   const livePostsQuery = useQuery({
     queryKey: [...queryKeys.feed.live, "owner", liveOwnerProfileId],
     queryFn: () => fetchLiveFeedPosts({ userId: liveCurrentUserId, authorId: liveOwnerProfileId, limit: 100 }),
-    enabled: dataSourceMode === "live" && mode === "posts" && Boolean(liveOwnerProfileId),
+    enabled: isLiveMode && !isCurrentUserLoading && mode === "posts" && Boolean(liveCurrentUserId) && Boolean(liveOwnerProfileId),
     staleTime: 30_000,
   });
   const localDraftPostsQuery = useQuery<Post[]>({
@@ -74,7 +76,7 @@ export default function SocialListScreen() {
   const liveFollowingQuery = useQuery({
     queryKey: queryKeys.profiles.social(liveCurrentUserId, "following"),
     queryFn: () => fetchLiveSocialProfiles(liveCurrentUserId, "following"),
-    enabled: dataSourceMode === "live" && Boolean(liveCurrentUserId),
+    enabled: isLiveMode && !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 30_000,
   });
   const localFollowsQuery = useQuery({
@@ -179,6 +181,12 @@ export default function SocialListScreen() {
       return;
     }
 
+    if (!liveCurrentUserId || isCurrentUserLoading || isCurrentUserError) {
+      setFollowingState(profile.id, !nextFollowing);
+      setActionNotice("Wait for your profile to finish loading before following.");
+      return;
+    }
+
     try {
       const syncedFollowing = await followLiveProfile(profile.id, liveCurrentUserId, nextFollowing);
       setFollowingState(profile.id, syncedFollowing);
@@ -190,6 +198,10 @@ export default function SocialListScreen() {
       setActionNotice("Could not sync follow. Try again.");
     }
   };
+
+  if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
+    return <LiveCurrentUserState activeTab="profile" isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
 
   if (!ownerProfile) {
     return (

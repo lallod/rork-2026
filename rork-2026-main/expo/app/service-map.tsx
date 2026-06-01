@@ -24,6 +24,8 @@ import { openChat } from "@/lib/routing/chat";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { showAppAlert } from "@/lib/ui/alerts";
 import AppBottomNav from "@/components/AppBottomNav";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
+import ServiceMapCanvas from "../components/ServiceMapCanvas";
 
 function formatRatingValue(rating: number) {
   return rating.toFixed(1).replace(/\.0$/, "");
@@ -48,14 +50,7 @@ function ProviderMapPreview({ provider }: { provider: ServiceProvider }) {
   const mapInfo = getServiceMapInfo(provider.location);
   return (
     <View style={[styles.mapPanel, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }]}>
-      <View style={styles.mapGrid}>
-        <View style={[styles.mapRoad, styles.mapRoadHorizontal, { backgroundColor: colors.card }]} />
-        <View style={[styles.mapRoad, styles.mapRoadVertical, { backgroundColor: colors.card }]} />
-        <View style={[styles.mapRoad, styles.mapRoadDiagonal, { backgroundColor: colors.card }]} />
-      </View>
-      <View style={[styles.pinBubble, { backgroundColor: colors.primary }]}>
-        <MapPin size={22} color={colors.primaryButtonText} />
-      </View>
+      <ServiceMapCanvas providers={[provider]} selectedProviderId={provider.id} />
       <View style={[styles.locationCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
         <Text style={[styles.locationTitle, { color: colors.foreground }]}>{mapInfo.area}</Text>
         <Text style={[styles.locationText, { color: colors.mutedForeground }]}>{mapInfo.address}</Text>
@@ -71,27 +66,10 @@ function ProviderMapOverview({ providers }: { providers: ServiceProvider[] }) {
 
   return (
     <View style={[styles.mapPanel, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }]}>
-      <View style={styles.mapGrid}>
-        <View style={[styles.mapRoad, styles.mapRoadHorizontal, { backgroundColor: colors.card }]} />
-        <View style={[styles.mapRoad, styles.mapRoadVertical, { backgroundColor: colors.card }]} />
-        <View style={[styles.mapRoad, styles.mapRoadDiagonal, { backgroundColor: colors.card }]} />
-      </View>
-      {visibleProviders.map((provider, index) => {
-        const pointStyle = overviewPinPositions[index % overviewPinPositions.length];
-        return (
-          <TouchableOpacity
-            key={provider.id}
-            testID={`service-map-overview-pin-${provider.id}`}
-            accessibilityRole="button"
-            accessibilityLabel={`Open ${provider.businessName} location`}
-            style={[styles.overviewPin, pointStyle, { backgroundColor: colors.primary }]}
-            activeOpacity={0.8}
-            onPress={() => router.push({ pathname: "/service-map", params: { providerId: provider.id } } as never)}
-          >
-            <MapPin size={14} color={colors.primaryButtonText} />
-          </TouchableOpacity>
-        );
-      })}
+      <ServiceMapCanvas
+        providers={visibleProviders}
+        onProviderPress={(nextProviderId) => router.push({ pathname: "/service-map", params: { providerId: nextProviderId } } as never)}
+      />
       <View style={[styles.locationCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
         <Text style={[styles.locationTitle, { color: colors.foreground }]}>Service locations</Text>
         <Text style={[styles.locationText, { color: colors.mutedForeground }]}>Browse providers by area, inspect locations, then open the full service profile.</Text>
@@ -154,9 +132,9 @@ export default function ServiceMapScreen() {
   const source = firstParam(params.source);
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser, profiles } = useAppData();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const { currentUser, profiles, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const usingLiveProviders = dataSourceMode === "live";
+  const liveCurrentUserId = usingLiveProviders && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const hasApiBaseUrl = Boolean(getApiBaseUrl());
   const localDraftProvidersQuery = useQuery<ServiceProvider[]>({
     queryKey: queryKeys.services.localDrafts,
@@ -168,7 +146,7 @@ export default function ServiceMapScreen() {
   const liveProvidersQuery = useQuery({
     queryKey: queryKeys.services.providers,
     queryFn: () => fetchLiveServiceProviders(),
-    enabled: usingLiveProviders,
+    enabled: usingLiveProviders && !isCurrentUserLoading,
     staleTime: 30_000,
     retry: 1,
   });
@@ -197,7 +175,7 @@ export default function ServiceMapScreen() {
   const liveProviderQuery = useQuery({
     queryKey: queryKeys.services.provider(providerId ?? "unknown"),
     queryFn: () => fetchLiveServiceProvider(providerId ?? ""),
-    enabled: Boolean(providerId) && !isLocalServiceProviderId(providerId) && !providerFromSource && !fallbackProvider && hasApiBaseUrl,
+    enabled: Boolean(providerId) && !isLocalServiceProviderId(providerId) && !providerFromSource && !fallbackProvider && hasApiBaseUrl && (!usingLiveProviders || !isCurrentUserLoading),
     staleTime: 30_000,
     retry: 1,
   });
@@ -211,6 +189,10 @@ export default function ServiceMapScreen() {
     enabled: !providerUsesLiveApi && Boolean(provider?.id),
     refetchOnMount: "always",
   });
+
+  if (usingLiveProviders && (isCurrentUserLoading || isCurrentUserError)) {
+    return <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
 
   if (!provider && !providerId) {
     const providersWithLocations = providerSource.filter(hasPhysicalLocation);
@@ -431,12 +413,6 @@ const styles = StyleSheet.create({
   iconButton: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   headerTitle: { fontSize: 17, fontWeight: "900" as const },
   mapPanel: { height: 330, borderRadius: 28, overflow: "hidden", borderWidth: 1, position: "relative" },
-  mapGrid: { ...StyleSheet.absoluteFillObject, opacity: 0.88 },
-  mapRoad: { position: "absolute", borderRadius: 999 },
-  mapRoadHorizontal: { left: -20, right: -20, top: 132, height: 34, transform: [{ rotate: "-7deg" }] },
-  mapRoadVertical: { top: -30, bottom: -30, left: 156, width: 34, transform: [{ rotate: "13deg" }] },
-  mapRoadDiagonal: { left: -30, right: -30, top: 220, height: 26, transform: [{ rotate: "31deg" }] },
-  pinBubble: { position: "absolute", top: 126, left: "50%", marginLeft: -27, width: 54, height: 54, borderRadius: 27, alignItems: "center", justifyContent: "center" },
   locationCard: { position: "absolute", left: 18, right: 18, bottom: 18, borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 14, zIndex: 1 },
   locationTitle: { fontSize: 16, fontWeight: "900" as const },
   locationText: { fontSize: 13, marginTop: 4 },
@@ -472,16 +448,4 @@ const styles = StyleSheet.create({
   missingText: { fontSize: 14, lineHeight: 20, textAlign: "center" as const },
   primaryButton: { borderRadius: 22, paddingHorizontal: 20, paddingVertical: 12, marginTop: 4 },
   primaryButtonText: { fontSize: 14, fontWeight: "900" as const },
-  overviewPin: { position: "absolute", width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", zIndex: 2 },
 });
-
-const overviewPinPositions = [
-  { top: 70, left: 48 },
-  { top: 102, right: 58 },
-  { top: 164, left: 142 },
-  { top: 150, right: 92 },
-  { top: 128, left: 78 },
-  { top: 58, left: 192 },
-  { top: 178, right: 30 },
-  { top: 118, left: 250 },
-];

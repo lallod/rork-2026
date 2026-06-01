@@ -44,11 +44,19 @@ import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { ADMIN_PREVIEW_UNLOCK_ENABLED, DATA_SOURCE_LABELS, ROLE_LABELS } from "@/constants/access-control";
 import { getProfileHealthReport } from "@/constants/profile-health";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { removeLivePushDevice } from "@/lib/api/push";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { fetchLiveMembership } from "@/lib/api/membership";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { fetchLocalMembership } from "@/lib/membership/localMembership";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
+import {
+  clearStoredPushRegistration,
+  fetchStoredPushRegistration,
+  getPushTokenPreview,
+  registerForPushNotifications,
+  type PushRegistrationState,
+} from "@/lib/notifications/pushNotifications";
 import { logoutLiveUser } from "@/lib/api/auth";
 import { validateStoredApiAuthToken } from "@/lib/api/client";
 
@@ -72,7 +80,7 @@ const NOTIFICATION_PREF_KEYS: Record<string, keyof LiveUserPreference["notificat
 };
 
 const DEFAULT_NOTIFICATION_PREFS: LiveUserPreference["notifications"] = {
-  Push: true,
+  Push: false,
   Email: false,
   Sounds: true,
   "Read receipts": true,
@@ -112,10 +120,23 @@ export default function SettingsScreen() {
   });
   const [settingsNotice, setSettingsNotice] = useState<string | null>(null);
   const [pendingConfirmAction, setPendingConfirmAction] = useState<PendingConfirmAction | null>(null);
+  const [pushRegistration, setPushRegistration] = useState<PushRegistrationState | null>(null);
 
   useEffect(() => {
     setProfileVisibility(currentUser.profileVisibility);
   }, [currentUser.profileVisibility]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchStoredPushRegistration(liveCurrentUserId).then((registration) => {
+      if (!cancelled) {
+        setPushRegistration(registration);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [liveCurrentUserId]);
 
   const preferencesQuery = useQuery({
     queryKey: preferencesQueryKey,
@@ -182,8 +203,13 @@ export default function SettingsScreen() {
     },
   });
 
-  const handleToggle = (label: string) => {
-    const previousValue = toggles[label] ?? false;
+  function getEffectiveToggleValue(label: string, fallback = false) {
+    const value = toggles[label] ?? fallback;
+    return label === "Push Notifications" ? value && pushRegistration?.status === "registered" : value;
+  }
+
+  const handleToggle = async (label: string) => {
+    const previousValue = getEffectiveToggleValue(label);
     const nextValue = !previousValue;
     const prefKey = NOTIFICATION_PREF_KEYS[label];
     setToggles((prev) => ({ ...prev, [label]: nextValue }));
@@ -195,6 +221,30 @@ export default function SettingsScreen() {
     const rollbackToggle = () => {
       setToggles((current) => ({ ...current, [label]: previousValue }));
     };
+
+    if (label === "Push Notifications") {
+      if (nextValue) {
+        setSettingsNotice("Checking push notification permission...");
+        const registration = await registerForPushNotifications(liveCurrentUserId);
+        setPushRegistration(registration);
+        if (registration.status !== "registered") {
+          rollbackToggle();
+          setSettingsNotice(registration.message);
+          return;
+        }
+        setSettingsNotice(`Push notifications enabled. ${getPushTokenPreview(registration.token)}`);
+      } else {
+        if (isLiveMode && pushRegistration?.token) {
+          try {
+            await removeLivePushDevice(pushRegistration.token);
+          } catch {
+            // Keep local preference responsive; backend cleanup can retry when push is enabled again.
+          }
+        }
+        await clearStoredPushRegistration(liveCurrentUserId);
+        setPushRegistration(null);
+      }
+    }
 
     if (isLiveMode) {
       preferencesMutation.mutate(
@@ -244,7 +294,7 @@ export default function SettingsScreen() {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
     if (type === "toggle") {
-      handleToggle(label);
+      void handleToggle(label);
       return;
     }
 
@@ -305,7 +355,14 @@ export default function SettingsScreen() {
     {
       title: "Notifications",
       items: [
-        { label: "Push Notifications", icon: Bell, iconColor: colors.warning, type: "toggle" as const, value: true },
+        {
+          label: "Push Notifications",
+          subtitle: pushRegistration?.status === "registered" ? `Device ready: ${getPushTokenPreview(pushRegistration.token)}` : pushRegistration?.message ?? "Off until device permission is granted",
+          icon: Bell,
+          iconColor: colors.warning,
+          type: "toggle" as const,
+          value: false,
+        },
         { label: "Email Notifications", icon: Bell, iconColor: colors.info, type: "toggle" as const, value: false },
         { label: "Message Sounds", icon: Bell, iconColor: colors.accent, type: "toggle" as const, value: true },
       ],
@@ -723,8 +780,8 @@ export default function SettingsScreen() {
                     testID={`settings-row-${item.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
                     accessibilityRole={item.type === "toggle" ? "switch" : "button"}
                     accessibilityLabel={item.label}
-                    accessibilityState={item.type === "toggle" ? { checked: toggles[item.label] ?? ("value" in item ? item.value : false) ?? false } : undefined}
-                    aria-checked={item.type === "toggle" ? toggles[item.label] ?? ("value" in item ? item.value : false) ?? false : undefined}
+                    accessibilityState={item.type === "toggle" ? { checked: getEffectiveToggleValue(item.label, "value" in item ? item.value : false) } : undefined}
+                    aria-checked={item.type === "toggle" ? getEffectiveToggleValue(item.label, "value" in item ? item.value : false) : undefined}
                     style={[styles.row, iIdx < section.items.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border }]}
                     activeOpacity={item.type === "toggle" ? 1 : 0.6}
                     onPress={() => {
@@ -744,10 +801,10 @@ export default function SettingsScreen() {
                       <View
                         style={[
                           styles.toggleTrack,
-                          { backgroundColor: (toggles[item.label] ?? ("value" in item ? item.value : false) ?? false) ? colors.accent : colors.border },
+                          { backgroundColor: getEffectiveToggleValue(item.label, "value" in item ? item.value : false) ? colors.accent : colors.border },
                         ]}
                       >
-                        <View style={[styles.toggleThumb, (toggles[item.label] ?? ("value" in item ? item.value : false) ?? false) && styles.toggleThumbOn]} />
+                        <View style={[styles.toggleThumb, getEffectiveToggleValue(item.label, "value" in item ? item.value : false) && styles.toggleThumbOn]} />
                       </View>
                     ) : item.type === "navigate" ? (
                       <ChevronRight size={17} color={colors.mutedForeground} />

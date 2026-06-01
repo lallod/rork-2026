@@ -1,8 +1,8 @@
-import React, { useMemo, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import React, { useCallback, useMemo, useState } from "react";
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Stack, router } from "expo-router";
 import { Image } from "expo-image";
-import { ArrowLeft, Calendar, Camera, Check, ChevronRight, Clock, MapPin, Sparkles, Ticket } from "lucide-react-native";
+import { ArrowLeft, Calendar, Camera, Check, ChevronRight, Clock, ImagePlus, MapPin, Sparkles, Ticket } from "lucide-react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
@@ -18,69 +18,106 @@ import { showAppAlert } from "@/lib/ui/alerts";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalEvents, prependLocalEvent } from "@/lib/events/localEvents";
 import type { Event } from "@/mocks/events";
-import { isHttpUrl } from "@/lib/validation/urls";
+import { isImageReference } from "@/lib/validation/urls";
+import { pickImageUris } from "@/lib/media/imagePicker";
+import { uploadImageReference } from "@/lib/media/uploadMedia";
 
 const CATEGORIES = ["Cultural", "Film", "Food", "Music", "Art", "Community"];
 const SAMPLE_COVER = "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&h=540&fit=crop";
+const DATE_PICKER_DAYS = 365;
+const TIME_PICKER_INTERVAL_MINUTES = 30;
 
-function parseDateParts(dateValue: string) {
-  const value = dateValue.trim();
-  if (!value) return undefined;
-
-  const isoMatch = value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-  if (isoMatch) {
-    return { year: Number(isoMatch[1]), month: Number(isoMatch[2]), day: Number(isoMatch[3]) };
-  }
-
-  const regionalMatch = value.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
-  if (regionalMatch) {
-    return { year: Number(regionalMatch[3]), month: Number(regionalMatch[2]), day: Number(regionalMatch[1]) };
-  }
-
-  const monthNameValue = value.replace(/^([a-z]+)\s+(\d{1,2})\s+(\d{4})$/i, "$1 $2, $3");
-  const parsed = new Date(`${monthNameValue} 12:00`);
-  if (Number.isNaN(parsed.getTime())) return undefined;
-
-  return { year: parsed.getFullYear(), month: parsed.getMonth() + 1, day: parsed.getDate() };
+function padNumber(value: number) {
+  return String(value).padStart(2, "0");
 }
 
-function parseTimeParts(timeValue: string) {
-  const value = timeValue.trim().toLowerCase().replace(/\./g, "");
-  if (!value) return undefined;
+function toInputDate(date: Date) {
+  return `${date.getFullYear()}-${padNumber(date.getMonth() + 1)}-${padNumber(date.getDate())}`;
+}
 
-  const match = value.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/);
-  if (!match) return undefined;
+function getTodayInputDate() {
+  return toInputDate(new Date());
+}
 
-  let hour = Number(match[1]);
-  const minute = Number(match[2] ?? "0");
-  const meridiem = match[3];
-  if (hour > 23 || minute > 59) return undefined;
-  if (meridiem && (hour < 1 || hour > 12)) return undefined;
-  if (meridiem === "pm" && hour < 12) hour += 12;
-  if (meridiem === "am" && hour === 12) hour = 0;
+function getDateOptions() {
+  const today = new Date();
+  today.setHours(12, 0, 0, 0);
 
-  return { hour, minute };
+  return Array.from({ length: DATE_PICKER_DAYS }, (_, index) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() + index);
+    const value = toInputDate(date);
+    return { value, label: formatEventDate(value) };
+  });
+}
+
+function getTimeOptions() {
+  const stepsPerDay = (24 * 60) / TIME_PICKER_INTERVAL_MINUTES;
+  return Array.from({ length: stepsPerDay }, (_, index) => {
+    const minutes = index * TIME_PICKER_INTERVAL_MINUTES;
+    const hour = Math.floor(minutes / 60);
+    const minute = minutes % 60;
+    const value = `${padNumber(hour)}:${padNumber(minute)}`;
+    return { value, label: formatEventTime(value) };
+  });
+}
+
+function formatEventDate(dateValue: string) {
+  const match = dateValue.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return "";
+
+  const parsed = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0, 0);
+  if (
+    Number.isNaN(parsed.getTime())
+    || parsed.getFullYear() !== Number(match[1])
+    || parsed.getMonth() !== Number(match[2]) - 1
+    || parsed.getDate() !== Number(match[3])
+  ) {
+    return "";
+  }
+
+  return new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(parsed);
+}
+
+function formatEventTime(timeValue: string) {
+  const match = timeValue.match(/^(\d{2}):(\d{2})$/);
+  if (!match) return "";
+
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  if (hour > 23 || minute > 59) return "";
+
+  const suffix = hour >= 12 ? "PM" : "AM";
+  const displayHour = hour % 12 || 12;
+  return `${displayHour}:${padNumber(minute)} ${suffix}`;
 }
 
 function buildStartsAt(dateValue: string, timeValue: string) {
-  const dateParts = parseDateParts(dateValue);
-  const timeParts = parseTimeParts(timeValue);
-  if (!dateParts || !timeParts) {
+  const dateMatch = dateValue.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const timeMatch = timeValue.match(/^(\d{2}):(\d{2})$/);
+  if (!dateMatch || !timeMatch) {
     return undefined;
   }
 
+  const year = Number(dateMatch[1]);
+  const month = Number(dateMatch[2]);
+  const day = Number(dateMatch[3]);
+  const hour = Number(timeMatch[1]);
+  const minute = Number(timeMatch[2]);
+  if (hour > 23 || minute > 59) return undefined;
+
   const parsed = new Date(
-    dateParts.year,
-    dateParts.month - 1,
-    dateParts.day,
-    timeParts.hour,
-    timeParts.minute,
+    year,
+    month - 1,
+    day,
+    hour,
+    minute,
   );
   if (
     Number.isNaN(parsed.getTime())
-    || parsed.getFullYear() !== dateParts.year
-    || parsed.getMonth() !== dateParts.month - 1
-    || parsed.getDate() !== dateParts.day
+    || parsed.getFullYear() !== year
+    || parsed.getMonth() !== month - 1
+    || parsed.getDate() !== day
   ) {
     return undefined;
   }
@@ -93,7 +130,8 @@ export default function CreateEventScreen() {
   const { currentUser, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const isLiveMode = dataSourceMode === "live";
+  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [city, setCity] = useState(currentUser.location?.split(",")[0] || "Oslo");
@@ -102,15 +140,37 @@ export default function CreateEventScreen() {
   const [coverImageUrl, setCoverImageUrl] = useState("");
   const [category, setCategory] = useState("Cultural");
   const [isSaving, setIsSaving] = useState(false);
+  const [isPickingCover, setIsPickingCover] = useState(false);
   const startsAt = useMemo(() => buildStartsAt(date, time), [date, time]);
-  const hasDateAndTime = Boolean(date.trim() && time.trim());
-  const canPublish = Boolean(title.trim() && description.trim() && city.trim() && hasDateAndTime);
-  const previewDate = date.trim() || "Date";
-  const previewTime = time.trim() || "Time";
+  const canPublish = Boolean(title.trim() && description.trim() && city.trim() && startsAt);
+  const previewDate = formatEventDate(date) || "Date";
+  const previewTime = formatEventTime(time) || "Time";
   const previewCity = city.trim() || "City";
   const trimmedCoverImageUrl = coverImageUrl.trim();
-  const previewCoverImageUrl = trimmedCoverImageUrl && isHttpUrl(trimmedCoverImageUrl) ? trimmedCoverImageUrl : SAMPLE_COVER;
+  const previewCoverImageUrl = trimmedCoverImageUrl && isImageReference(trimmedCoverImageUrl) ? trimmedCoverImageUrl : SAMPLE_COVER;
   const footerContentColor = canPublish && !isSaving ? colors.primaryButtonText : colors.mutedForeground;
+
+  const pickCoverImage = useCallback(async () => {
+    if (isPickingCover) {
+      return;
+    }
+
+    setIsPickingCover(true);
+    try {
+      const pickedUris = await pickImageUris({
+        allowsEditing: true,
+        aspect: [16, 9],
+        errorMessage: "Could not open your photo library. Paste a public cover image URL if you want to continue.",
+        errorTitle: "Could not choose cover",
+        permissionMessage: "Allow photo access to choose an event cover from your device. You can still paste a cover image URL.",
+      });
+      if (pickedUris[0]) {
+        setCoverImageUrl(pickedUris[0]);
+      }
+    } finally {
+      setIsPickingCover(false);
+    }
+  }, [isPickingCover]);
 
   if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
     return (
@@ -127,7 +187,7 @@ export default function CreateEventScreen() {
       return;
     }
     if (!startsAt) {
-      showAppAlert("Invalid date or time", "Use a clear date and time, for example June 14, 2026 and 7:00 PM.");
+      showAppAlert("Invalid date or time", "Choose a valid date and time before publishing.");
       return;
     }
     if (new Date(startsAt).getTime() <= Date.now()) {
@@ -135,12 +195,23 @@ export default function CreateEventScreen() {
       return;
     }
     const normalizedCoverImageUrl = coverImageUrl.trim();
-    if (normalizedCoverImageUrl && !isHttpUrl(normalizedCoverImageUrl)) {
-      showAppAlert("Invalid cover image URL", "Use a full image URL that starts with http:// or https://.");
+    if (normalizedCoverImageUrl && !isImageReference(normalizedCoverImageUrl)) {
+      showAppAlert("Invalid cover image", "Use a valid image URL or choose a cover from your device.");
       return;
     }
-
     setIsSaving(true);
+    let eventCoverImageUrl = normalizedCoverImageUrl;
+    if (dataSourceMode === "live" && normalizedCoverImageUrl) {
+      try {
+        eventCoverImageUrl = await uploadImageReference(normalizedCoverImageUrl);
+        setCoverImageUrl(eventCoverImageUrl);
+      } catch (error) {
+        showAppAlert("Could not upload cover", error instanceof Error ? error.message : "The selected cover image could not be uploaded. Try another image or paste a public URL.");
+        setIsSaving(false);
+        return;
+      }
+    }
+
     if (dataSourceMode !== "live") {
       try {
         const localEvent: Event = {
@@ -148,8 +219,8 @@ export default function CreateEventScreen() {
           title: title.trim(),
           description: description.trim(),
           cover: normalizedCoverImageUrl || SAMPLE_COVER,
-          date: date.trim(),
-          time: time.trim(),
+          date: formatEventDate(date),
+          time: formatEventTime(time),
           location: city.trim(),
           city: city.trim(),
           attendees: 1,
@@ -185,7 +256,7 @@ export default function CreateEventScreen() {
         city: city.trim(),
         country: "Norway",
         language: "english",
-        coverImageUrl: normalizedCoverImageUrl || undefined,
+        coverImageUrl: eventCoverImageUrl || undefined,
         startsAt,
       });
       void queryClient.invalidateQueries({ queryKey: queryKeys.events.live });
@@ -234,9 +305,9 @@ export default function CreateEventScreen() {
 
           <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Event details</Text>
-            <Field label="Title" value={title} onChangeText={setTitle} placeholder="Event title" testID="create-event-title" />
-            <Field label="Description" value={description} onChangeText={setDescription} placeholder="Describe the event" multiline testID="create-event-description" />
-            <Field label="City" value={city} onChangeText={setCity} placeholder="Oslo" testID="create-event-city" />
+            <Field label="Title" value={title} onChangeText={setTitle} placeholder="Community dinner in Oslo" testID="create-event-title" />
+            <Field label="Description" value={description} onChangeText={setDescription} placeholder="Share what people can expect at the event" multiline testID="create-event-description" />
+            <Field label="City" value={city} onChangeText={setCity} placeholder="Oslo, Norway" testID="create-event-city" />
           </View>
 
           <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -259,9 +330,13 @@ export default function CreateEventScreen() {
 
           <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Time and media</Text>
-            <Field label="Date" value={date} onChangeText={setDate} placeholder="June 14, 2026" icon="date" testID="create-event-date" />
-            <Field label="Time" value={time} onChangeText={setTime} placeholder="7:00 PM" icon="time" testID="create-event-time" />
-            <Field label="Cover image URL" value={coverImageUrl} onChangeText={setCoverImageUrl} placeholder="https://..." icon="image" testID="create-event-cover" />
+            <PickerField label="Date" value={date} onChangeText={setDate} placeholder="Choose date" mode="date" testID="create-event-date" />
+            <PickerField label="Time" value={time} onChangeText={setTime} placeholder="Choose time" mode="time" testID="create-event-time" />
+            <TouchableOpacity testID="create-event-pick-cover" accessibilityRole="button" accessibilityLabel="Choose event cover from device" accessibilityState={{ disabled: isPickingCover }} aria-disabled={isPickingCover} style={[styles.pickCoverButton, { backgroundColor: colors.primary }, isPickingCover && { opacity: 0.62 }]} activeOpacity={0.75} onPress={pickCoverImage} disabled={isPickingCover}>
+              <ImagePlus size={17} color={colors.primaryButtonText} />
+              <Text style={[styles.pickCoverButtonText, { color: colors.primaryButtonText }]}>{isPickingCover ? "Opening..." : "Choose cover"}</Text>
+            </TouchableOpacity>
+            <Field label="Cover image URL" value={coverImageUrl} onChangeText={setCoverImageUrl} placeholder="https://example.com/event-cover.jpg" icon="image" testID="create-event-cover" />
           </View>
 
           <View style={[styles.submitCard, { backgroundColor: colors.background, borderTopColor: colors.border }]}>
@@ -275,6 +350,99 @@ export default function CreateEventScreen() {
       </KeyboardAvoidingView>
 
       <AppBottomNav active="feed" />
+    </View>
+  );
+}
+
+function PickerField({ label, value, onChangeText, placeholder, mode, testID }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; mode: "date" | "time"; testID: string }) {
+  const { colors } = useTheme();
+  const [isOpen, setIsOpen] = useState(false);
+  const Icon = mode === "date" ? Calendar : Clock;
+  const displayValue = mode === "date" ? formatEventDate(value) : formatEventTime(value);
+  const options = useMemo(() => (mode === "date" ? getDateOptions() : getTimeOptions()), [mode]);
+  const handleWebValueChange = (event: { currentTarget?: { value?: string }; target?: { value?: string } }) => {
+    onChangeText(event.currentTarget?.value ?? event.target?.value ?? "");
+  };
+
+  if (Platform.OS === "web") {
+    return (
+      <View style={styles.field}>
+        <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{label}</Text>
+        <View style={[styles.fieldInputWrap, { backgroundColor: colors.background, borderColor: colors.border }]}>
+          <Icon size={15} color={colors.primary} />
+          {React.createElement("input", {
+            "aria-label": label,
+            "data-testid": testID,
+            min: mode === "date" ? getTodayInputDate() : undefined,
+            onChange: handleWebValueChange,
+            onInput: handleWebValueChange,
+            placeholder,
+            style: {
+              background: "transparent",
+              border: 0,
+              color: colors.foreground,
+              flex: 1,
+              fontSize: 14,
+              fontWeight: 600,
+              minHeight: 40,
+              outline: "none",
+              width: "100%",
+            },
+            type: mode,
+            value,
+          })}
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.field}>
+      <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{label}</Text>
+      <TouchableOpacity
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        style={[styles.fieldInputWrap, { backgroundColor: colors.background, borderColor: colors.border }]}
+        activeOpacity={0.75}
+        onPress={() => setIsOpen(true)}
+      >
+        <Icon size={15} color={colors.primary} />
+        <Text style={[styles.pickerValue, { color: displayValue ? colors.foreground : colors.mutedForeground }]}>{displayValue || placeholder}</Text>
+      </TouchableOpacity>
+      <Modal visible={isOpen} transparent animationType="fade" onRequestClose={() => setIsOpen(false)}>
+        <View style={styles.pickerOverlay}>
+          <View style={[styles.pickerCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <View style={styles.pickerHeader}>
+              <Text style={[styles.pickerTitle, { color: colors.foreground }]}>{label}</Text>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Close ${label} picker`} onPress={() => setIsOpen(false)} activeOpacity={0.75}>
+                <Text style={[styles.pickerClose, { color: colors.primary }]}>Done</Text>
+              </TouchableOpacity>
+            </View>
+            <ScrollView style={styles.pickerList} showsVerticalScrollIndicator>
+              {options.map((option) => {
+                const selected = option.value === value;
+                return (
+                  <TouchableOpacity
+                    key={option.value}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Choose ${option.label}`}
+                    accessibilityState={{ selected }}
+                    style={[styles.pickerOption, { backgroundColor: selected ? colors.primary + "16" : colors.background, borderColor: selected ? colors.primary : colors.border }]}
+                    activeOpacity={0.75}
+                    onPress={() => {
+                      onChangeText(option.value);
+                      setIsOpen(false);
+                    }}
+                  >
+                    <Text style={[styles.pickerOptionText, { color: selected ? colors.primary : colors.foreground }]}>{option.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -332,9 +500,20 @@ const styles = StyleSheet.create({
   fieldInputMultilineWrap: { minHeight: 98, alignItems: "flex-start", paddingTop: 10 },
   fieldInput: { flex: 1, minHeight: 40, fontSize: 14, fontWeight: "600" as const },
   fieldInputMultiline: { minHeight: 82, lineHeight: 20 },
+  pickerValue: { flex: 1, fontSize: 14, fontWeight: "600" as const },
+  pickerOverlay: { flex: 1, backgroundColor: "rgba(24, 18, 27, 0.42)", justifyContent: "flex-end" },
+  pickerCard: { borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, maxHeight: "72%", padding: 16 },
+  pickerHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
+  pickerTitle: { fontSize: 16, fontWeight: "900" as const },
+  pickerClose: { fontSize: 14, fontWeight: "900" as const },
+  pickerList: { maxHeight: 420 },
+  pickerOption: { minHeight: 44, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, justifyContent: "center", marginBottom: 8, paddingHorizontal: 13 },
+  pickerOptionText: { fontSize: 14, fontWeight: "800" as const },
   categoryGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   categoryChip: { minHeight: 40, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
   categoryText: { fontSize: 12, fontWeight: "800" as const },
+  pickCoverButton: { minHeight: 44, borderRadius: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 12 },
+  pickCoverButtonText: { fontSize: 13, fontWeight: "900" as const },
   submitCard: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: 2, paddingTop: 12 },
   footerButton: { minHeight: 48, borderRadius: 24, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   footerButtonText: { fontSize: 14, fontWeight: "900" as const },

@@ -1,15 +1,19 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Stack, router } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Calendar, Image as ImageIcon, Lock, LogIn, Mail, UserPlus } from "lucide-react-native";
+import { Image } from "expo-image";
+import { ArrowRight, Calendar, Image as ImageIcon, ImagePlus, Lock, LogIn, Mail, UserPlus } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { loginLiveUser, registerLiveUser } from "@/lib/api/auth";
-import { fetchLiveCurrentUser } from "@/lib/api/profiles";
+import { fetchLiveCurrentUser, updateLiveCurrentUserProfile } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
+import { pickImageUris } from "@/lib/media/imagePicker";
+import { isHttpUrl, isImageReference } from "@/lib/validation/urls";
+import { uploadImageReference } from "@/lib/media/uploadMedia";
 
 type AuthMode = "login" | "register";
 type ProfileGender = "female" | "male" | "non-binary";
@@ -34,12 +38,13 @@ export default function AuthScreen() {
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
+  const [isPickingPhoto, setIsPickingPhoto] = useState(false);
 
   const isRegister = mode === "register";
   const parsedAge = Number.parseInt(age, 10);
   const hasValidAge = Number.isFinite(parsedAge) && parsedAge >= 18 && parsedAge <= 100;
   const trimmedPhotoUrl = photoUrl.trim();
-  const hasValidPhotoUrl = !trimmedPhotoUrl || /^https?:\/\/\S+$/i.test(trimmedPhotoUrl);
+  const hasValidPhotoUrl = !trimmedPhotoUrl || isImageReference(trimmedPhotoUrl);
   const canSubmit = useMemo(
     () => email.trim().includes("@")
       && password.length >= 8
@@ -50,14 +55,44 @@ export default function AuthScreen() {
     ? /could not|failed|invalid|required|already|must|error/i.test(status)
     : false;
 
+  const pickProfilePhoto = useCallback(async () => {
+    if (isPickingPhoto) return;
+
+    setIsPickingPhoto(true);
+    try {
+      const pickedUris = await pickImageUris({
+        allowsEditing: true,
+        aspect: [1, 1],
+        errorMessage: "Could not open your photo library. You can still paste an image URL.",
+        errorTitle: "Could not choose photo",
+        permissionMessage: "Allow photo access to choose a profile photo from your device. You can still paste an image URL.",
+        selectionLimit: 1,
+      });
+      if (pickedUris[0]) {
+        setPhotoUrl(pickedUris[0]);
+      }
+    } finally {
+      setIsPickingPhoto(false);
+    }
+  }, [isPickingPhoto]);
+
   const handleSubmit = async () => {
     if (!canSubmit || isBusy) return;
     setIsBusy(true);
     setStatus(null);
     try {
       if (isRegister) {
-        await registerLiveUser(email.trim(), password, displayName.trim(), gender, { age: parsedAge, photoUrl: trimmedPhotoUrl || undefined });
+        await registerLiveUser(email.trim(), password, displayName.trim(), gender, { age: parsedAge, photoUrl: isHttpUrl(trimmedPhotoUrl) ? trimmedPhotoUrl : undefined });
         setDataSourceMode("live");
+        if (trimmedPhotoUrl) {
+          try {
+            setStatus("Uploading profile photo...");
+            const uploadedPhotoUrl = await uploadImageReference(trimmedPhotoUrl);
+            await updateLiveCurrentUserProfile({ avatar: uploadedPhotoUrl, photos: [uploadedPhotoUrl] });
+          } catch {
+            setStatus("Account created. Profile photo upload failed, but you can add it again in Edit Profile.");
+          }
+        }
         await queryClient.fetchQuery({ queryKey: queryKeys.profiles.currentUser, queryFn: fetchLiveCurrentUser, staleTime: 0 });
         await queryClient.invalidateQueries({ queryKey: queryKeys.profiles.live });
         setStatus("Account created. Complete your profile next.");
@@ -140,13 +175,26 @@ export default function AuthScreen() {
                 </View>
               </View>
               <View style={styles.inputField}>
-                <Text style={[styles.inputLabel, { color: colors.foreground }]}>Profile photo URL</Text>
+                <Text style={[styles.inputLabel, { color: colors.foreground }]}>Profile photo</Text>
+                {trimmedPhotoUrl ? (
+                  <View style={[styles.photoPreviewRow, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
+                    <Image source={{ uri: trimmedPhotoUrl }} style={styles.photoPreview} contentFit="cover" />
+                    <View style={styles.photoPreviewCopy}>
+                      <Text style={[styles.photoPreviewTitle, { color: colors.foreground }]}>Photo selected</Text>
+                      <Text style={[styles.photoPreviewHint, { color: colors.mutedForeground }]} numberOfLines={1}>{trimmedPhotoUrl}</Text>
+                    </View>
+                  </View>
+                ) : null}
+                <TouchableOpacity testID="auth-pick-photo" accessibilityRole="button" accessibilityLabel="Choose profile photo from device" accessibilityState={{ disabled: isPickingPhoto }} aria-disabled={isPickingPhoto} style={[styles.pickPhotoButton, { backgroundColor: colors.primary }, isPickingPhoto && { opacity: 0.64 }]} activeOpacity={0.75} onPress={pickProfilePhoto} disabled={isPickingPhoto}>
+                  <ImagePlus size={17} color={colors.primaryButtonText} />
+                  <Text style={[styles.pickPhotoButtonText, { color: colors.primaryButtonText }]}>{isPickingPhoto ? "Opening..." : "Choose photo"}</Text>
+                </TouchableOpacity>
                 <View style={[styles.inputShell, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
                   <ImageIcon size={17} color={colors.mutedForeground} />
                   <TextInput testID="auth-photo-url" accessibilityLabel="Profile photo URL" style={[styles.input, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} value={photoUrl} onChangeText={setPhotoUrl} placeholder="https://..." placeholderTextColor={colors.mutedForeground} autoCapitalize="none" autoCorrect={false} />
                 </View>
                 <Text style={[styles.inputHint, { color: hasValidPhotoUrl ? colors.mutedForeground : colors.destructive }]}>
-                  {hasValidPhotoUrl ? "Optional. You can add photos later in Edit Profile." : "Use a full URL starting with http:// or https://."}
+                  {hasValidPhotoUrl ? "Optional. Choose from your device, paste a public image URL, or add photos later." : "Use a valid image URL or choose a photo from your device."}
                 </Text>
               </View>
             </>
@@ -213,6 +261,13 @@ const styles = StyleSheet.create({
   inputShell: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 17, paddingHorizontal: 12, minHeight: 48, flexDirection: "row", alignItems: "center", gap: 9 },
   input: { flex: 1, minHeight: 44, fontSize: 14, outlineStyle: "none" as never },
   inputHint: { fontSize: 11, lineHeight: 15, fontWeight: "700" as const },
+  photoPreviewRow: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 8, flexDirection: "row", alignItems: "center", gap: 10 },
+  photoPreview: { width: 52, height: 52, borderRadius: 26 },
+  photoPreviewCopy: { flex: 1, minWidth: 0 },
+  photoPreviewTitle: { fontSize: 13, fontWeight: "900" as const },
+  photoPreviewHint: { fontSize: 11, fontWeight: "700" as const, marginTop: 3 },
+  pickPhotoButton: { minHeight: 46, borderRadius: 18, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  pickPhotoButtonText: { fontSize: 13, fontWeight: "900" as const },
   genderRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   genderOption: { flexGrow: 1, minHeight: 44, borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 10, alignItems: "center", justifyContent: "center" },
   genderText: { fontSize: 12, fontWeight: "900" as const },

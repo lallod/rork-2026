@@ -1,11 +1,12 @@
 import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import {
-  View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ScrollView, useWindowDimensions,
+  View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ScrollView, useWindowDimensions, Linking,
 } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
+import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from "expo-audio";
 import { Send, Mic, ImagePlus, Smile, Phone, Video, MoreVertical, Shield, Languages, CheckCheck, Check, Sparkles, Gift, MapPin, PhoneOff, UserRound, Flag, Ban, ChevronRight, Calendar, Star, BadgeCheck } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { mockChatMessages, ChatMessage } from "@/mocks/chatMessages";
@@ -35,6 +36,7 @@ import { getPublicEvents } from "@/lib/events/publicEventVisibility";
 import { serviceProviders, type ServiceProvider } from "@/mocks/services";
 import { mockEvents, type Event } from "@/mocks/events";
 import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
+import { uploadAudioReference, uploadImageReference } from "@/lib/media/uploadMedia";
 
 const QUICK_REPLIES = ["Hey! How are you? \u{1F60A}", "What are your plans this weekend?", "Tell me about yourself!", "That's awesome! \u{1F525}", "Would love to chat more!"];
 const SERVICE_QUICK_REPLIES = ["Can you send more details?", "What times are available this week?", "Can you share price options?", "Where are you located?"];
@@ -77,6 +79,13 @@ function calculateDisplayedServiceRating(baseRating: number, baseReviewCount: nu
 
 function formatServiceIntroRating(rating: number, reviews: number) {
   return reviews > 0 ? `${rating.toFixed(1).replace(/\.0$/, "")} (${reviews})` : "New";
+}
+
+function formatVoiceDuration(milliseconds?: number) {
+  const totalSeconds = Math.max(1, Math.round((milliseconds ?? 0) / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
 function QuickReplySuggestions({
@@ -302,10 +311,13 @@ export default function ChatScreen() {
   const [activeCall, setActiveCall] = useState<"voice" | "video" | null>(null);
   const [showChatActions, setShowChatActions] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
+  const [isVoiceUploading, setIsVoiceUploading] = useState(false);
   const [isTyping] = useState(true);
   const flatListRef = useRef<FlatList>(null);
   const sendScale = useRef(new Animated.Value(1)).current;
   const chatNoticeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const audioRecorderState = useAudioRecorderState(audioRecorder);
   const scrollToLatestMessage = useCallback((animated = true) => {
     [50, 220, 520].forEach((delay) => {
       setTimeout(() => flatListRef.current?.scrollToEnd({ animated }), delay);
@@ -317,14 +329,15 @@ export default function ChatScreen() {
   const isLiveMode = dataSourceMode === "live";
   const hasApiBaseUrl = Boolean(getApiBaseUrl());
   const queryClient = useQueryClient();
+  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const canShowProfileId = useCallback((userId?: string) => {
-    if (!userId || isSameLiveUserId(userId, currentUser.id) || isSameLiveUserId(userId, toLiveUserId(currentUser.id))) {
+    if (!userId || isSameLiveUserId(userId, currentUser.id) || (liveCurrentUserId && isSameLiveUserId(userId, liveCurrentUserId))) {
       return true;
     }
 
     const candidate = profiles.find((item) => isSameLiveUserId(item.id, userId));
     return !candidate || isPublicProfile(candidate);
-  }, [currentUser.id, profiles]);
+  }, [currentUser.id, liveCurrentUserId, profiles]);
 
   const legacyNamedProfile = useMemo(() => {
     if (!rawUserName) return undefined;
@@ -343,7 +356,6 @@ export default function ChatScreen() {
   const rawLiveRecipientId = resolvedUserId ? toLiveUserId(resolvedUserId) : "";
   const rawProfile = resolvedUserId ? getUserById(resolvedUserId) : undefined;
   const profile = rawProfile && canShowProfileId(rawProfile.id) ? rawProfile : undefined;
-  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const serviceProvidersQuery = useQuery<ServiceProvider[]>({
     queryKey: dataSourceMode === "live" ? queryKeys.services.providers : queryKeys.services.localDrafts,
     queryFn: () => dataSourceMode === "live" ? fetchLiveServiceProviders() : fetchLocalServiceProviders(),
@@ -744,7 +756,9 @@ export default function ChatScreen() {
         showChatNotice("No image selected");
         return;
       }
-      const didAttach = await appendDraftAttachment("image", "Shared an image", result.assets[0].uri);
+      const selectedUri = result.assets[0].uri;
+      const messageMediaUri = isLiveMode ? await uploadImageReference(selectedUri) : selectedUri;
+      const didAttach = await appendDraftAttachment("image", "Shared an image", messageMediaUri);
       if (didAttach) {
         showChatNotice("Image attached to conversation");
       }
@@ -754,14 +768,62 @@ export default function ChatScreen() {
         showChatNotice("Image attachment added");
       }
     }
-  }, [appendDraftAttachment, hasResolvedRecipient, isBlocked, showChatNotice]);
+  }, [appendDraftAttachment, hasResolvedRecipient, isBlocked, isLiveMode, showChatNotice]);
 
   const handleVoiceAttachment = useCallback(async () => {
-    const didAttach = await appendDraftAttachment("voice", "Voice message - 0:12");
-    if (didAttach) {
-      showChatNotice("Voice message added");
+    if (!hasResolvedRecipient) {
+      showChatNotice("Choose a valid conversation before sending a message");
+      return;
     }
-  }, [appendDraftAttachment, showChatNotice]);
+    if (isBlocked) {
+      showChatNotice("Unblock this user before sending a message");
+      return;
+    }
+    if (isVoiceUploading) {
+      return;
+    }
+
+    if (audioRecorderState.isRecording) {
+      setIsVoiceUploading(true);
+      try {
+        const durationLabel = formatVoiceDuration(audioRecorderState.durationMillis);
+        await audioRecorder.stop();
+        if (!audioRecorder.uri) {
+          showChatNotice("Voice recording could not be saved");
+          return;
+        }
+
+        const mediaUri = isLiveMode ? await uploadAudioReference(audioRecorder.uri) : audioRecorder.uri;
+        const didAttach = await appendDraftAttachment("voice", `Voice message - ${durationLabel}`, mediaUri);
+        if (didAttach) {
+          showChatNotice("Voice message sent");
+        }
+      } catch (error) {
+        showChatNotice(error instanceof Error ? error.message : "Voice recording failed");
+      } finally {
+        setIsVoiceUploading(false);
+      }
+      return;
+    }
+
+    try {
+      const permission = await AudioModule.requestRecordingPermissionsAsync();
+      if (!permission.granted) {
+        showChatNotice("Microphone permission is required for voice messages");
+        return;
+      }
+
+      await setAudioModeAsync({
+        playsInSilentMode: true,
+        allowsRecording: true,
+      });
+      await audioRecorder.prepareToRecordAsync();
+      audioRecorder.record();
+      showChatNotice("Recording voice note. Tap again to send.");
+    } catch (error) {
+      showChatNotice(error instanceof Error ? error.message : "Could not start voice recording");
+    }
+  }, [appendDraftAttachment, audioRecorder, audioRecorderState.durationMillis, audioRecorderState.isRecording, hasResolvedRecipient, isBlocked, isLiveMode, isVoiceUploading, showChatNotice]);
 
   const renderMessage = useCallback(({ item, index }: { item: ChatMessage; index: number }) => {
     const isMe = item.senderId === "me";
@@ -852,7 +914,20 @@ export default function ChatScreen() {
                 <Text style={[styles.attachmentCaption, isMe ? { color: colors.primaryButtonText } : { color: colors.foreground }]}>{item.text}</Text>
               </View>
             ) : item.type === "voice" ? (
-              <View style={[styles.voiceAttachment, { backgroundColor: isMe ? "rgba(255,255,255,0.14)" : colors.secondary }]}>
+              <TouchableOpacity
+                testID={`chat-voice-message-${item.id}`}
+                accessibilityRole={item.mediaUri ? "button" : "text"}
+                accessibilityLabel={item.mediaUri ? "Open voice message" : "Voice message unavailable"}
+                accessibilityState={{ disabled: !item.mediaUri }}
+                aria-disabled={!item.mediaUri}
+                disabled={!item.mediaUri}
+                activeOpacity={0.75}
+                onPress={() => {
+                  if (!item.mediaUri) return;
+                  void Linking.openURL(item.mediaUri).catch(() => showChatNotice("Could not open voice message"));
+                }}
+                style={[styles.voiceAttachment, { backgroundColor: isMe ? "rgba(255,255,255,0.14)" : colors.secondary }]}
+              >
                 <Mic size={16} color={isMe ? colors.primaryButtonText : colors.primary} />
                 <View style={styles.voiceBars}>
                   {[0, 1, 2, 3, 4].map((bar) => (
@@ -860,7 +935,7 @@ export default function ChatScreen() {
                   ))}
                 </View>
                 <Text style={[styles.voiceLabel, isMe ? { color: colors.primaryButtonText } : { color: colors.foreground }]}>{item.text}</Text>
-              </View>
+              </TouchableOpacity>
             ) : (
               <Text style={[styles.bubbleText, isMe ? { color: colors.primaryButtonText } : { color: colors.foreground }]}>{item.text}</Text>
             )}
@@ -880,7 +955,7 @@ export default function ChatScreen() {
         </View>
       </View>
     );
-  }, [avatarUri, canShowProfileId, colors, dataSourceMode, messages, profiles, serviceProviderSource, sharedEventSource, showTranslations]);
+  }, [avatarUri, canShowProfileId, colors, dataSourceMode, messages, profiles, serviceProviderSource, sharedEventSource, showChatNotice, showTranslations]);
 
   if (isLiveMode && (isCurrentUserLoading || isCurrentUserError)) {
     return <LiveCurrentUserState activeTab="chat" isError={isCurrentUserError} errorMessage={errorMessage} />;
@@ -1208,8 +1283,19 @@ export default function ChatScreen() {
                 </TouchableOpacity>
               </Animated.View>
             ) : (
-              <TouchableOpacity testID="chat-record-voice" accessibilityRole="button" style={[styles.micButton, { backgroundColor: colors.card }, isBlocked && styles.disabledControl]} activeOpacity={0.7} accessibilityLabel="Send quick voice note" accessibilityState={{ disabled: isBlocked }} aria-disabled={isBlocked} disabled={isBlocked} onPress={handleVoiceAttachment}>
-                <Mic size={19} color={colors.primary} />
+              <TouchableOpacity
+                testID="chat-record-voice"
+                accessibilityRole="button"
+                style={[styles.micButton, { backgroundColor: audioRecorderState.isRecording ? colors.primary : colors.card }, (isBlocked || isVoiceUploading) && styles.disabledControl]}
+                activeOpacity={0.7}
+                accessibilityLabel={audioRecorderState.isRecording ? "Stop and send voice note" : "Record voice note"}
+                accessibilityState={{ disabled: isBlocked || isVoiceUploading, selected: audioRecorderState.isRecording }}
+                aria-disabled={isBlocked || isVoiceUploading}
+                aria-selected={audioRecorderState.isRecording}
+                disabled={isBlocked || isVoiceUploading}
+                onPress={handleVoiceAttachment}
+              >
+                <Mic size={19} color={audioRecorderState.isRecording ? colors.primaryButtonText : colors.primary} />
               </TouchableOpacity>
             )}
           </View>

@@ -10,6 +10,7 @@ import AppBottomNav from "@/components/AppBottomNav";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { fetchLiveMembership, type LiveMembership } from "@/lib/api/membership";
+import { removeLivePushDevice } from "@/lib/api/push";
 import { createLiveReport } from "@/lib/api/reports";
 import { getApiBaseUrl } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/queryKeys";
@@ -19,6 +20,14 @@ import { fetchLocalFeedPost } from "@/lib/feed/localFeed";
 import { fetchAllLocalHiddenPostIds, fetchLocalHiddenPostIds, unhideLocalFeedPostEverywhere } from "@/lib/feed/localHiddenPosts";
 import { fetchLocalMembership } from "@/lib/membership/localMembership";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
+import {
+  clearStoredPushRegistration,
+  fetchStoredPushRegistration,
+  getPushTokenPreview,
+  registerForPushNotifications,
+  sendLocalPushTest,
+  type PushRegistrationState,
+} from "@/lib/notifications/pushNotifications";
 import { firstParam } from "@/lib/routing/params";
 import { mockPosts, type Post } from "@/mocks/posts";
 import type { UserProfile } from "@/mocks/users";
@@ -291,11 +300,20 @@ function toLivePostSummary(postId: string, post: LiveFeedPost): HiddenPostSummar
   };
 }
 
-async function resolveHiddenPostSummary(postId: string, userId: string): Promise<HiddenPostSummary> {
+async function resolveHiddenPostSummary(postId: string, userId: string, isLiveMode: boolean): Promise<HiddenPostSummary> {
   const basePostId = stablePostId(postId);
-  const mockPost = mockPosts.find((post) => post.id === postId || post.id === basePostId);
-  if (mockPost) {
-    return toPostSummary(postId, mockPost);
+
+  if (isLiveMode) {
+    if (getApiBaseUrl()) {
+      try {
+        const livePost = await fetchLiveFeedPost(basePostId, userId);
+        return toLivePostSummary(postId, livePost);
+      } catch {
+        // Fall through to an unavailable summary; hidden IDs should still be manageable.
+      }
+    }
+
+    return toPostSummary(postId, null);
   }
 
   const localPost = await fetchLocalFeedPost(postId).then((post) => post ?? fetchLocalFeedPost(basePostId));
@@ -303,16 +321,12 @@ async function resolveHiddenPostSummary(postId: string, userId: string): Promise
     return toPostSummary(postId, localPost);
   }
 
-  if (getApiBaseUrl()) {
-    try {
-      const livePost = await fetchLiveFeedPost(basePostId, userId);
-      return toLivePostSummary(postId, livePost);
-    } catch {
-      // Fall through to an unavailable summary; hidden IDs should still be manageable.
-    }
+  const mockPost = mockPosts.find((post) => post.id === postId || post.id === basePostId);
+  if (mockPost) {
+    return toPostSummary(postId, mockPost);
   }
 
-  return toPostSummary(postId, localPost);
+  return toPostSummary(postId, null);
 }
 
 export default function SettingsDetailScreen() {
@@ -338,16 +352,29 @@ export default function SettingsDetailScreen() {
   const [hiddenProfileIds, setHiddenProfileIds] = useState<string[]>([]);
   const [blockedProfileIds, setBlockedProfileIds] = useState<string[]>([]);
   const [notificationPrefs, setNotificationPrefs] = useState<Record<string, boolean>>({
-    Push: true,
+    Push: false,
     Email: false,
     Sounds: true,
     "Read receipts": true,
     "Online status": true,
   });
+  const [pushRegistration, setPushRegistration] = useState<PushRegistrationState | null>(null);
 
   useEffect(() => {
     setSaveNotice(null);
   }, [sectionKey]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchStoredPushRegistration(liveCurrentUserId).then((registration) => {
+      if (!cancelled) {
+        setPushRegistration(registration);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [liveCurrentUserId]);
 
   const preferencesQuery = useQuery({
     queryKey: preferencesQueryKey,
@@ -377,8 +404,9 @@ export default function SettingsDetailScreen() {
   });
   const hiddenPostIds = hiddenPostIdsQuery.data ?? [];
   const hiddenPostSummariesQuery = useQuery<HiddenPostSummary[]>({
-    queryKey: ["feed-hidden-summaries", liveCurrentUserId, hiddenPostIds.join("|")],
-    queryFn: () => Promise.all(hiddenPostIds.map((postId) => resolveHiddenPostSummary(postId, liveCurrentUserId))),
+    queryKey: ["feed-hidden-summaries", dataSourceMode, liveCurrentUserId, hiddenPostIds.join("|")],
+    queryFn: () => Promise.all(hiddenPostIds.map((postId) => resolveHiddenPostSummary(postId, liveCurrentUserId, isLiveMode))),
+    enabled: !isLiveMode || !isCurrentUserLoading,
     initialData: [],
     staleTime: 10_000,
   });
@@ -627,14 +655,41 @@ export default function SettingsDetailScreen() {
     );
   }
 
+  async function handleNotificationToggle(preferenceKey: string, value: boolean) {
+    const nextValue = !value;
+    const previousPrefs = notificationPrefs;
+
+    setNotificationPrefs((prefs) => ({ ...prefs, [preferenceKey]: nextValue }));
+
+    if (preferenceKey === "Push") {
+      if (nextValue) {
+        setSaveNotice("Checking push notification permission...");
+        const registration = await registerForPushNotifications(liveCurrentUserId);
+        setPushRegistration(registration);
+        if (registration.status !== "registered") {
+          setNotificationPrefs({ ...previousPrefs, Push: false });
+          setSaveNotice(registration.message);
+          return;
+        }
+        setSaveNotice(`Push notifications enabled. ${getPushTokenPreview(registration.token)}`);
+      } else {
+        if (isLiveMode && pushRegistration?.token) {
+          await removeLivePushDevice(pushRegistration.token).catch(() => null);
+        }
+        await clearStoredPushRegistration(liveCurrentUserId);
+        setPushRegistration(null);
+      }
+    }
+
+    savePreference({ notifications: { [preferenceKey]: nextValue } }, () => setNotificationPrefs(previousPrefs));
+  }
+
   function renderNotificationToggle(label: string, preferenceKey: string) {
-    const value = notificationPrefs[preferenceKey] ?? false;
+    const rawValue = notificationPrefs[preferenceKey] ?? false;
+    const value = preferenceKey === "Push" ? rawValue && pushRegistration?.status === "registered" : rawValue;
     return (
       <TouchableOpacity key={label} testID={`settings-detail-toggle-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} accessibilityRole="switch" accessibilityLabel={`Toggle ${label}`} accessibilityState={{ checked: value }} aria-checked={value} style={styles.toggleRow} activeOpacity={0.75} onPress={() => {
-        const nextValue = !value;
-        const previousPrefs = notificationPrefs;
-        setNotificationPrefs((prefs) => ({ ...prefs, [preferenceKey]: nextValue }));
-        savePreference({ notifications: { [preferenceKey]: nextValue } }, () => setNotificationPrefs(previousPrefs));
+        void handleNotificationToggle(preferenceKey, value);
       }}>
         <Text style={[styles.controlLabel, { color: colors.foreground }]}>{label}</Text>
         <View style={[styles.toggleTrack, { backgroundColor: value ? colors.primary : colors.border }]}>
@@ -854,6 +909,31 @@ export default function SettingsDetailScreen() {
     if (sectionKey === "notifications") {
       return (
         <View style={[styles.controlsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <View style={[styles.pushStatusCard, { backgroundColor: colors.secondary }]}>
+            <View style={styles.pushStatusTextBlock}>
+              <Text style={[styles.pushStatusTitle, { color: colors.foreground }]}>Device push status</Text>
+              <Text style={[styles.pushStatusBody, { color: colors.mutedForeground }]}>
+                {pushRegistration?.status === "registered"
+                  ? `Ready: ${getPushTokenPreview(pushRegistration.token)}`
+                  : pushRegistration?.message ?? "Push is off until this device grants notification permission."}
+              </Text>
+            </View>
+            <TouchableOpacity
+              testID="settings-detail-push-test"
+              accessibilityRole="button"
+              accessibilityLabel="Send test push notification"
+              style={[styles.pushTestButton, { backgroundColor: colors.card }]}
+              activeOpacity={0.75}
+              onPress={() => {
+                void sendLocalPushTest(liveCurrentUserId).then((state) => {
+                  setPushRegistration(state);
+                  setSaveNotice(state.status === "registered" ? "Test notification sent" : state.message);
+                }).catch(() => setSaveNotice("Could not send test notification"));
+              }}
+            >
+              <Text style={[styles.pushTestText, { color: colors.primary }]}>Test</Text>
+            </TouchableOpacity>
+          </View>
           {renderNotificationToggle("Push Notifications", "Push")}
           {renderNotificationToggle("Email Notifications", "Email")}
           {renderNotificationToggle("Message Sounds", "Sounds")}
@@ -934,6 +1014,12 @@ const styles = StyleSheet.create({
   toggleTrack: { width: 44, height: 26, borderRadius: 13, padding: 3 },
   toggleThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: "#FFFFFF" },
   toggleThumbOn: { transform: [{ translateX: 18 }] },
+  pushStatusCard: { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 12, flexDirection: "row", alignItems: "center", gap: 10 },
+  pushStatusTextBlock: { flex: 1 },
+  pushStatusTitle: { fontSize: 13, fontWeight: "900" as const },
+  pushStatusBody: { fontSize: 12, lineHeight: 17, marginTop: 3 },
+  pushTestButton: { minHeight: 40, borderRadius: 20, paddingHorizontal: 14, justifyContent: "center" },
+  pushTestText: { fontSize: 12, fontWeight: "900" as const },
   noticeCard: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 11 },
   noticeText: { fontSize: 12, fontWeight: "900" as const },
   emptyBlockedCard: { minHeight: 46, borderRadius: 14, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 },

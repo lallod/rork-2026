@@ -10,8 +10,9 @@ import { serviceCategories, serviceProviders, type ServiceProvider } from "@/moc
 import { mockEvents, type Event } from "@/mocks/events";
 import { mockQuestionAnswers, mockQuestions } from "@/mocks/questions";
 import AppBottomNav from "@/components/AppBottomNav";
+import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { useAppAccess } from "@/contexts/AppAccessContext";
-import { fetchLiveCurrentUser, fetchLiveProfiles } from "@/lib/api/profiles";
+import { fetchLiveProfiles } from "@/lib/api/profiles";
 import { fetchLiveServiceProviders } from "@/lib/api/services";
 import { fetchLiveEvents } from "@/lib/api/events";
 import { fetchLiveFeedPosts, LiveFeedPost } from "@/lib/api/social";
@@ -232,9 +233,9 @@ export default function SearchScreen() {
   const { filter, query } = useLocalSearchParams<{ filter?: string | string[]; query?: string | string[] }>();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
-  const { currentUser, profiles: localProfiles } = useAppData();
+  const { currentUser, profiles: localProfiles, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const usingLiveData = dataSourceMode === "live";
-  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const liveCurrentUserId = usingLiveData && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const canShowProfileId = useCallback((userId?: string) => {
     if (!userId || isSameLiveUserId(userId, currentUser.id) || isSameLiveUserId(userId, liveCurrentUserId)) {
       return true;
@@ -340,7 +341,7 @@ export default function SearchScreen() {
   const liveFeedQuery = useQuery({
     queryKey: queryKeys.feed.liveFiltered(liveFeedFiltersKey),
     queryFn: () => fetchLiveFeedPosts(liveFeedParams),
-    enabled: usingLiveData,
+    enabled: usingLiveData && !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 30_000,
     retry: 1,
   });
@@ -348,6 +349,7 @@ export default function SearchScreen() {
     queryKey: queryKeys.feed.localDrafts,
     queryFn: fetchLocalFeedPosts,
     initialData: [],
+    enabled: !usingLiveData,
     refetchOnMount: "always",
     staleTime: Infinity,
   });
@@ -355,15 +357,7 @@ export default function SearchScreen() {
   const liveProfilesQuery = useQuery({
     queryKey: queryKeys.profiles.live,
     queryFn: fetchLiveProfiles,
-    enabled: usingLiveData,
-    staleTime: 30_000,
-    retry: 1,
-  });
-
-  const liveCurrentUserQuery = useQuery({
-    queryKey: queryKeys.profiles.currentUser,
-    queryFn: fetchLiveCurrentUser,
-    enabled: usingLiveData,
+    enabled: usingLiveData && !isCurrentUserLoading,
     staleTime: 30_000,
     retry: 1,
   });
@@ -371,7 +365,7 @@ export default function SearchScreen() {
   const liveServicesQuery = useQuery({
     queryKey: queryKeys.services.providersFiltered(liveServicesFiltersKey),
     queryFn: () => fetchLiveServiceProviders(liveServicesParams),
-    enabled: usingLiveData,
+    enabled: usingLiveData && !isCurrentUserLoading,
     staleTime: 30_000,
     retry: 1,
   });
@@ -379,6 +373,7 @@ export default function SearchScreen() {
     queryKey: queryKeys.services.localDrafts,
     queryFn: fetchLocalServiceProviders,
     initialData: [],
+    enabled: !usingLiveData,
     refetchOnMount: "always",
     staleTime: Infinity,
   });
@@ -393,7 +388,7 @@ export default function SearchScreen() {
   const liveEventsQuery = useQuery({
     queryKey: queryKeys.events.liveFiltered(liveEventsFiltersKey),
     queryFn: () => fetchLiveEvents(liveEventsParams),
-    enabled: usingLiveData,
+    enabled: usingLiveData && !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 30_000,
     retry: 1,
   });
@@ -401,6 +396,7 @@ export default function SearchScreen() {
     queryKey: queryKeys.events.localDrafts,
     queryFn: fetchLocalEvents,
     initialData: [],
+    enabled: !usingLiveData,
     refetchOnMount: "always",
     staleTime: Infinity,
   });
@@ -415,7 +411,7 @@ export default function SearchScreen() {
   const liveQuestionsQuery = useQuery({
     queryKey: queryKeys.questions.liveFiltered(liveQuestionsFiltersKey),
     queryFn: () => fetchLiveQuestions(liveQuestionsParams),
-    enabled: usingLiveData,
+    enabled: usingLiveData && !isCurrentUserLoading,
     staleTime: 30_000,
     retry: 1,
   });
@@ -423,6 +419,7 @@ export default function SearchScreen() {
     queryKey: queryKeys.questions.localDrafts,
     queryFn: fetchLocalQuestions,
     initialData: [],
+    enabled: !usingLiveData,
     refetchOnMount: "always",
     staleTime: Infinity,
   });
@@ -477,7 +474,7 @@ export default function SearchScreen() {
     const liveFeed = usingLiveData
       ? (liveFeedQuery.data ?? []).filter((post) => canShowProfileId(post.author?.id ?? post.authorId))
       : [];
-    const liveCurrentUser = usingLiveData ? liveCurrentUserQuery.data : undefined;
+    const liveCurrentUser = usingLiveData && !isCurrentUserLoading ? currentUser : undefined;
     const liveProfiles = usingLiveData ? (liveProfilesQuery.data ?? []) : [];
     const peopleSource = uniqueProfiles(usingLiveData
       ? [liveCurrentUser, ...liveProfiles].filter((profile): profile is NonNullable<typeof liveCurrentUser> => Boolean(profile))
@@ -502,8 +499,10 @@ export default function SearchScreen() {
         ...question,
         answersCount: (mockQuestionAnswers[question.id]?.filter(canShowAnswer).length ?? question.answersCount) + (localAnswerCounts[question.id] ?? 0),
       })).filter(canShowQuestion);
-    const fallbackPostSource = [...(localDraftPostsQuery.data ?? []), ...mockPosts].filter((post) => canShowProfileId(post.userId));
-    const postSource = usingLiveData ? [] : fallbackPostSource;
+    const fallbackPostSource = usingLiveData
+      ? []
+      : [...(localDraftPostsQuery.data ?? []), ...mockPosts].filter((post) => canShowProfileId(post.userId));
+    const postSource = fallbackPostSource;
 
     const mockPostResults = postSource.map((post) => postToResult(post));
     const fallbackPostResults = fallbackPostSource.map((post) => postToResult(post, { source: "search-fallback" }));
@@ -646,7 +645,7 @@ export default function SearchScreen() {
     canShowQuestion,
     currentUser,
     effectiveActiveFilter,
-    liveCurrentUserQuery.data,
+    isCurrentUserLoading,
     liveEventsQuery.data,
     liveFeedQuery.data,
     liveProfilesQuery.data,
@@ -663,6 +662,10 @@ export default function SearchScreen() {
     searchQuery,
     usingLiveData,
   ]);
+
+  if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
+    return <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -693,7 +696,7 @@ export default function SearchScreen() {
           )}
         </View>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersRow}>
+        <View style={styles.filtersRow}>
           {FILTERS.map((filter) => {
             const active = effectiveActiveFilter === filter.key;
             return (
@@ -716,7 +719,7 @@ export default function SearchScreen() {
               </TouchableOpacity>
             );
           })}
-        </ScrollView>
+        </View>
 
         <View style={styles.tagsRow}>
           {suggestedTags.map((tag) => (
@@ -780,9 +783,9 @@ const styles = StyleSheet.create({
   searchBox: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: StyleSheet.hairlineWidth, borderRadius: 22, paddingHorizontal: 14, paddingVertical: 11 },
   input: { flex: 1, fontSize: 15, minHeight: 40 },
   clearButton: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-  filtersRow: { gap: 8, paddingRight: 12 },
+  filtersRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   filterPill: { minHeight: 40, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, justifyContent: "center" },
-  filterText: { fontSize: 12, fontWeight: "900" as const },
+  filterText: { fontSize: 12, fontWeight: "900" as const, flexShrink: 0 },
   tagsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   tagPill: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 40, borderRadius: 20, paddingHorizontal: 11, paddingVertical: 8 },
   tagText: { fontSize: 12, fontWeight: "800" as const },
