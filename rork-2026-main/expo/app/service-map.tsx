@@ -202,11 +202,11 @@ export default function ServiceMapScreen() {
         <Stack.Screen options={{ headerShown: false }} />
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
           <View style={styles.header}>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to services" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/discover")}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to services" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/services")}>
               <ArrowLeft size={20} color={colors.foreground} />
             </TouchableOpacity>
             <Text style={[styles.headerTitle, { color: colors.foreground }]}>Service map</Text>
-            <TouchableOpacity testID="service-map-detail-open-services" accessibilityRole="button" accessibilityLabel="Open services" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push("/discover")}>
+            <TouchableOpacity testID="service-map-detail-open-services" accessibilityRole="button" accessibilityLabel="Open services" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push("/services")}>
               <Layers size={18} color={colors.foreground} />
             </TouchableOpacity>
           </View>
@@ -278,7 +278,7 @@ export default function ServiceMapScreen() {
           <MapPin size={38} color={colors.mutedForeground} />
           <Text style={[styles.missingTitle, { color: colors.foreground }]}>Location not found</Text>
           <Text style={[styles.missingText, { color: colors.mutedForeground }]}>This provider may have been removed or is not available.</Text>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to services" style={[styles.primaryButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/discover")}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to services" style={[styles.primaryButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/services")}>
             <Text style={[styles.primaryButtonText, { color: colors.primaryButtonText }]}>Back to services</Text>
           </TouchableOpacity>
         </View>
@@ -331,7 +331,7 @@ export default function ServiceMapScreen() {
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: colors.foreground }]}>Provider location</Text>
           <View style={styles.headerActions}>
-            <TouchableOpacity testID="service-map-open-services" accessibilityRole="button" accessibilityLabel="Open services" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push("/discover")}>
+            <TouchableOpacity testID="service-map-open-services" accessibilityRole="button" accessibilityLabel="Open services" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push("/services")}>
               <Layers size={18} color={colors.foreground} />
             </TouchableOpacity>
             <TouchableOpacity testID="service-map-external" accessibilityRole="button" accessibilityLabel="Open provider in Google Maps" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => { void openExternalMap(); }}>

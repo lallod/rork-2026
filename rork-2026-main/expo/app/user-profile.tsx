@@ -102,7 +102,7 @@ const getProfileLookupIds = (userId?: string) => {
 
 function getProfileBackFallback(entrySource: ProfileEntrySource) {
   if (entrySource === "swipe") return "/swipe";
-  if (entrySource === "discover") return "/discover";
+  if (entrySource === "discover") return "/services";
   if (entrySource === "search") return "/search";
   if (entrySource === "followers" || entrySource === "following") return "/profile";
   if (entrySource === "notification") return "/notifications";

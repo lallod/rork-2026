@@ -23,12 +23,6 @@ function normalizeIncomingPath(path: string) {
   if (normalizedPath.startsWith("/dating?")) {
     return `/swipe?${normalizedPath.slice("/dating?".length)}`;
   }
-  if (normalizedPath === "/services") {
-    return "/discover";
-  }
-  if (normalizedPath.startsWith("/services?")) {
-    return `/discover?${normalizedPath.slice("/services?".length)}`;
-  }
   if (normalizedPath === "/alerts") {
     return "/notifications";
   }

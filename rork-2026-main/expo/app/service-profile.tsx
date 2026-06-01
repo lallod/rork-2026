@@ -460,7 +460,7 @@ export default function ServiceProfileScreen() {
           <Text style={[styles.missingText, { color: colors.mutedForeground }]}>
             {hasProviderConnectionError ? "Connection unavailable. Go back and try again." : "This provider may have been removed or is not available."}
           </Text>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to services" style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/discover")}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to services" style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/services")}>
             <Text style={[styles.missingButtonText, { color: colors.primaryButtonText }]}>Go Back</Text>
           </TouchableOpacity>
         </View>
@@ -481,7 +481,7 @@ export default function ServiceProfileScreen() {
         <View style={styles.hero}>
           <Image source={{ uri: provider.coverImage }} style={[styles.cover, { backgroundColor: colors.secondary }]} contentFit="cover" />
           <LinearGradient colors={["rgba(0,0,0,0.1)", "rgba(0,0,0,0.65)"]} style={styles.heroOverlay} />
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to services" style={styles.backButton} activeOpacity={0.75} onPress={() => goBackOrReplace("/discover")}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to services" style={styles.backButton} activeOpacity={0.75} onPress={() => goBackOrReplace("/services")}>
             <ArrowLeft size={21} color="#FFFFFF" />
           </TouchableOpacity>
           <View style={styles.brandOverlay}>

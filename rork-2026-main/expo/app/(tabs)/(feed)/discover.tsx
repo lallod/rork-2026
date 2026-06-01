@@ -92,7 +92,7 @@ function HeaderContent() {
             <Newspaper size={13} color={colors.mutedForeground} />
             <Text style={[styles.feedTabText, { color: colors.mutedForeground }]}>Feed</Text>
           </TouchableOpacity>
-          <TouchableOpacity testID="services-services-tab" accessibilityRole="button" accessibilityLabel="Open services" style={[styles.feedTabActive, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.replace("/discover")}>
+          <TouchableOpacity testID="services-services-tab" accessibilityRole="button" accessibilityLabel="Open services" style={[styles.feedTabActive, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.replace("/services")}>
             <Sparkles size={13} color={colors.primaryButtonText} />
             <Text style={[styles.feedTabTextActive, { color: colors.primaryButtonText }]}>Services</Text>
           </TouchableOpacity>
@@ -290,8 +290,9 @@ function syncWebDiscoverUrl(params: { query?: string; category: ServiceCategoryI
   }
 
   const query = buildDiscoverQuery(params);
-  const href = query ? `/discover?${query}` : "/discover";
-  if (window.location.pathname === "/discover" && `${window.location.pathname}${window.location.search}` !== href) {
+  const basePath = window.location.pathname === "/discover" ? "/discover" : "/services";
+  const href = query ? `${basePath}?${query}` : basePath;
+  if ((window.location.pathname === "/discover" || window.location.pathname === "/services") && `${window.location.pathname}${window.location.search}` !== href) {
     window.history.replaceState(window.history.state, "", href);
   }
 }
