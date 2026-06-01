@@ -116,6 +116,9 @@ model Message {
   @@index([recipientId, isRead, createdAt])
   @@index([senderId, createdAt])
   @@index([senderId, recipientId, createdAt])
+  @@index([sharedServiceId])
+  @@index([sharedEventId])
+  @@index([sharedProfileId])
 }
 
 model MessageRequest {
