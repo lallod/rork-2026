@@ -18,7 +18,7 @@ import AppBrandBadge from "@/components/AppBrandBadge";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { connectLiveProfile, fetchLiveSocialProfiles } from "@/lib/api/profiles";
 import { fetchLiveUserPreferences, LiveUserPreference, updateLiveUserPreferences } from "@/lib/api/settings";
-import { fetchLiveMembership, type MembershipPlan } from "@/lib/api/membership";
+import { fetchLiveMembership } from "@/lib/api/membership";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
@@ -26,18 +26,11 @@ import { platformShadow } from "@/lib/ui/shadows";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
 import { fetchLocalMembership } from "@/lib/membership/localMembership";
 import { clearLocalDatingActions, fetchLocalDatingActions, removeLocalDatingAction, saveLocalDatingAction, type LocalDatingAction, type LocalDatingActionType } from "@/lib/social/localDatingActions";
+import { formatDailyDatingLimitLabel, getDailyDatingLimits, hasReachedDailyDatingLimit } from "@/lib/social/datingLimits";
 import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 const WEB_MIN_STAGE_HEIGHT = 680;
-
-type DailyLimitMax = number | null;
-
-const DAILY_LIMITS_BY_PLAN: Record<MembershipPlan, { likes: DailyLimitMax; superlikes: DailyLimitMax }> = {
-  free: { likes: 10, superlikes: 3 },
-  premium: { likes: null, superlikes: 3 },
-  gold: { likes: null, superlikes: 5 },
-};
 const DEFAULT_FILTERS: Pick<LiveUserPreference, "ageRange" | "distance" | "genderPreference" | "intent" | "region" | "verifiedOnly" | "onlineOnly" | "withPhotosOnly" | "hiddenProfileIds" | "blockedProfileIds"> = {
   ageRange: "24-34",
   distance: "Worldwide",
@@ -148,18 +141,6 @@ function profileIdInList(profileIds: string[] | undefined, profileId: string) {
 function isSameLocalDay(value: string, now = new Date()) {
   const date = new Date(value);
   return Number.isFinite(date.getTime()) && date.toDateString() === now.toDateString();
-}
-
-function hasActivePaidMembership(membership?: { plan?: MembershipPlan; status?: string }) {
-  return Boolean(membership?.plan && membership.plan !== "free" && (membership.status === "active" || membership.status === "restored"));
-}
-
-function hasReachedDailyLimit(used: number, max: DailyLimitMax) {
-  return max !== null && used >= max;
-}
-
-function formatDailyLimitLabel(used: number, max: DailyLimitMax, label: string) {
-  return max === null ? `Unlimited ${label}` : `${used}/${max} ${label}`;
 }
 
 function filterProfiles(profiles: UserProfile[], preferences: Partial<LiveUserPreference>) {
@@ -280,13 +261,10 @@ export default function SwipeScreen() {
     [liveConnectionsQuery.data],
   );
   const actedProfileIds = isLiveMode ? liveConnectedProfileIds : localActedProfileIds;
-  const activeMembershipPlan = useMemo<MembershipPlan>(() => {
-    if (membershipQuery.data) {
-      return hasActivePaidMembership(membershipQuery.data) ? membershipQuery.data.plan : "free";
-    }
-    return currentUser.premium ? "premium" : "free";
-  }, [currentUser.premium, membershipQuery.data]);
-  const activeDailyLimitMax = DAILY_LIMITS_BY_PLAN[activeMembershipPlan] ?? DAILY_LIMITS_BY_PLAN.free;
+  const activeDailyLimitMax = useMemo(
+    () => getDailyDatingLimits(membershipQuery.data, currentUser.premium),
+    [currentUser.premium, membershipQuery.data],
+  );
   const dailyLimits = useMemo(() => {
     const todayActions = (localDatingActionsQuery.data ?? []).filter((action) => isSameLocalDay(action.createdAt));
     return {
@@ -457,11 +435,11 @@ export default function SwipeScreen() {
       return;
     }
 
-    if (!isLiveMode && direction === "right" && hasReachedDailyLimit(dailyLimits.likes.used, dailyLimits.likes.max)) {
+    if (!isLiveMode && direction === "right" && hasReachedDailyDatingLimit(dailyLimits.likes.used, dailyLimits.likes.max)) {
       setActionNotice("Daily like limit reached. Upgrade for more likes.");
       return;
     }
-    if (!isLiveMode && direction === "up" && hasReachedDailyLimit(dailyLimits.superlikes.used, dailyLimits.superlikes.max)) {
+    if (!isLiveMode && direction === "up" && hasReachedDailyDatingLimit(dailyLimits.superlikes.used, dailyLimits.superlikes.max)) {
       setActionNotice("Daily Super Like limit reached. Upgrade for more Super Likes.");
       return;
     }
@@ -592,8 +570,8 @@ export default function SwipeScreen() {
   const isLoadingProfiles = isLiveMode && (isAppDataLoading || isCurrentUserLoading || preferencesQuery.isLoading || liveConnectionsQuery.isLoading);
   const hasProfiles = !isLoadingProfiles && currentIndex < filteredProfiles.length;
   const canResetLocalSwipes = !isLiveMode && (localDatingActionsQuery.data?.length ?? 0) > 0;
-  const likeLimitReached = !isLiveMode && hasReachedDailyLimit(dailyLimits.likes.used, dailyLimits.likes.max);
-  const superlikeLimitReached = !isLiveMode && hasReachedDailyLimit(dailyLimits.superlikes.used, dailyLimits.superlikes.max);
+  const likeLimitReached = !isLiveMode && hasReachedDailyDatingLimit(dailyLimits.likes.used, dailyLimits.likes.max);
+  const superlikeLimitReached = !isLiveMode && hasReachedDailyDatingLimit(dailyLimits.superlikes.used, dailyLimits.superlikes.max);
   const isCompactWeb = Platform.OS === "web" && windowHeight < 520;
   const isShortWeb = Platform.OS === "web" && windowHeight < WEB_MIN_STAGE_HEIGHT;
   const effectiveWebHeight = isShortWeb ? windowHeight : Math.max(windowHeight, WEB_MIN_STAGE_HEIGHT);
@@ -629,8 +607,8 @@ export default function SwipeScreen() {
           </View>
         ) : (
           <View style={styles.limitsRow}>
-            <View style={styles.limitItem}><Heart size={13} color={likeLimitReached ? colors.warning : colors.accent} /><Text style={[styles.limitText, { color: likeLimitReached ? colors.warning : colors.mutedForeground }]}>{formatDailyLimitLabel(dailyLimits.likes.used, dailyLimits.likes.max, "likes")}</Text></View>
-            <View style={styles.limitItem}><Star size={13} color={superlikeLimitReached ? colors.warning : colors.gold} /><Text style={[styles.limitText, { color: superlikeLimitReached ? colors.warning : colors.mutedForeground }]}>{formatDailyLimitLabel(dailyLimits.superlikes.used, dailyLimits.superlikes.max, "super")}</Text></View>
+            <View style={styles.limitItem}><Heart size={13} color={likeLimitReached ? colors.warning : colors.accent} /><Text style={[styles.limitText, { color: likeLimitReached ? colors.warning : colors.mutedForeground }]}>{formatDailyDatingLimitLabel(dailyLimits.likes.used, dailyLimits.likes.max, "likes")}</Text></View>
+            <View style={styles.limitItem}><Star size={13} color={superlikeLimitReached ? colors.warning : colors.gold} /><Text style={[styles.limitText, { color: superlikeLimitReached ? colors.warning : colors.mutedForeground }]}>{formatDailyDatingLimitLabel(dailyLimits.superlikes.used, dailyLimits.superlikes.max, "super")}</Text></View>
           </View>
         )}
       </View>

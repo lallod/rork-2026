@@ -41,6 +41,7 @@ import { fetchLocalMembership } from "@/lib/membership/localMembership";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
 import { fetchLocalFollowIds, saveLocalFollowState } from "@/lib/social/localFollows";
 import { fetchLocalDatingActions, saveLocalDatingAction, type LocalDatingAction } from "@/lib/social/localDatingActions";
+import { getDailyDatingLimits, hasReachedDailyDatingLimit } from "@/lib/social/datingLimits";
 import { fetchLocalSavedItems, toggleLocalSavedItem } from "@/lib/social/localSaved";
 import { fetchLocalFeedPosts } from "@/lib/feed/localFeed";
 import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
@@ -48,7 +49,6 @@ import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 const GRID_GAP = 2;
 const GRID_COLS = 3;
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
-const DAILY_DATING_LIMIT_MAX = { likes: 10, superlikes: 3 };
 
 type TabKey = "about" | "culture" | "dating" | "photos";
 
@@ -271,6 +271,10 @@ export default function UserProfileScreen() {
   const hasPremiumAccess = Boolean(
     currentUser.premium
     || (membershipQuery.data?.plan !== "free" && (membershipQuery.data?.status === "active" || membershipQuery.data?.status === "restored"))
+  );
+  const activeDailyLimitMax = useMemo(
+    () => getDailyDatingLimits(membershipQuery.data, currentUser.premium),
+    [currentUser.premium, membershipQuery.data],
   );
   const dailyDatingCounts = useMemo(() => {
     const todayActions = (localDatingActionsQuery.data ?? []).filter((action) => isSameLocalDay(action.createdAt));
@@ -516,11 +520,11 @@ export default function UserProfileScreen() {
       setActionNotice(action === "like" ? "Unblock this user before liking" : "Unblock this user before sending a Super Like");
       return;
     }
-    if (!isLiveMode && action === "like" && dailyDatingCounts.likes >= DAILY_DATING_LIMIT_MAX.likes) {
+    if (!isLiveMode && action === "like" && hasReachedDailyDatingLimit(dailyDatingCounts.likes, activeDailyLimitMax.likes)) {
       setActionNotice("Daily like limit reached. Upgrade for more likes.");
       return;
     }
-    if (!isLiveMode && action === "superlike" && dailyDatingCounts.superlikes >= DAILY_DATING_LIMIT_MAX.superlikes) {
+    if (!isLiveMode && action === "superlike" && hasReachedDailyDatingLimit(dailyDatingCounts.superlikes, activeDailyLimitMax.superlikes)) {
       setActionNotice("Daily Super Like limit reached. Upgrade for more Super Likes.");
       return;
     }
@@ -556,7 +560,7 @@ export default function UserProfileScreen() {
     setTimeout(() => {
       goBackOrReplace(profileBackFallback);
     }, 300);
-  }, [canUseSwipeActions, dailyDatingCounts.likes, dailyDatingCounts.superlikes, dataSourceMode, isBlocked, isLiveMode, liveCurrentUserId, localDatingActionsQueryKey, profile, profileBackFallback, queryClient, syncProfileListPreference]);
+  }, [activeDailyLimitMax.likes, activeDailyLimitMax.superlikes, canUseSwipeActions, dailyDatingCounts.likes, dailyDatingCounts.superlikes, dataSourceMode, isBlocked, isLiveMode, liveCurrentUserId, localDatingActionsQueryKey, profile, profileBackFallback, queryClient, syncProfileListPreference]);
 
   const handleHideProfile = useCallback(() => {
     const nextHidden = !isHiddenFromProfile;

@@ -222,6 +222,10 @@ async function main() {
         method: "POST",
         body: JSON.stringify({ userId: login.user.id, caption: "Smoke test unauthenticated feed post" }),
       }),
+      requestStatus("/api/posts", {
+        method: "POST",
+        body: JSON.stringify({ userId: login.user.id, content: "Smoke test unauthenticated legacy post" }),
+      }),
       requestStatus("/api/messages", {
         method: "POST",
         body: JSON.stringify({ senderId: login.user.id, recipientId: "u2", text: "Smoke test unauthenticated message" }),
