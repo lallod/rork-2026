@@ -154,6 +154,7 @@ export default function StoryViewerScreen() {
   const animRef = useRef<Animated.CompositeAnimation | null>(null);
   const heartScale = useRef(new Animated.Value(1)).current;
   const replyInputRef = useRef<TextInput>(null);
+  const sentReplyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const syncedStoryIdRef = useRef<string | undefined>(undefined);
 
   const displayedStoryIdx = !isProfilePhotoStory && !hasNavigatedWithinStory && initialIndex >= 0
@@ -188,6 +189,26 @@ export default function StoryViewerScreen() {
     refetchOnMount: "always",
     staleTime: Infinity,
   });
+
+  const clearSentReplyTimeout = useCallback(() => {
+    if (sentReplyTimeoutRef.current) {
+      clearTimeout(sentReplyTimeoutRef.current);
+      sentReplyTimeoutRef.current = null;
+    }
+  }, []);
+
+  const showSentReply = useCallback((message: string) => {
+    clearSentReplyTimeout();
+    setSentReply(message);
+    sentReplyTimeoutRef.current = setTimeout(() => {
+      setSentReply(null);
+      sentReplyTimeoutRef.current = null;
+    }, 1800);
+  }, [clearSentReplyTimeout]);
+
+  useEffect(() => () => {
+    clearSentReplyTimeout();
+  }, [clearSentReplyTimeout]);
 
   const goNext = useCallback(() => {
     if (isProfilePhotoStory) {
@@ -245,11 +266,12 @@ export default function StoryViewerScreen() {
 
   useEffect(() => {
     setReplyText("");
+    clearSentReplyTimeout();
     setSentReply(null);
     setIsReplyInputFocused(false);
     replyInputRef.current?.blur();
     setLiked(false);
-  }, [storyLikeId]);
+  }, [clearSentReplyTimeout, storyLikeId]);
 
   useEffect(() => {
     if (typeof storyLikeQuery.data === "boolean") {
@@ -272,8 +294,7 @@ export default function StoryViewerScreen() {
       void saveLocalStoryLike(liveCurrentUserId, storyLikeId, nextLiked).catch(() => {
         queryClient.setQueryData<boolean>(queryKey, previousLiked);
         setLiked(previousLiked);
-        setSentReply("Could not save story like");
-        setTimeout(() => setSentReply(null), 1800);
+        showSentReply("Could not save story like");
       });
 
       return nextLiked;
@@ -283,17 +304,16 @@ export default function StoryViewerScreen() {
       Animated.timing(heartScale, { toValue: 1.4, duration: 100, useNativeDriver: USE_NATIVE_DRIVER }),
       Animated.spring(heartScale, { toValue: 1, speed: 15, bounciness: 10, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start();
-  }, [heartScale, liveCurrentUserId, queryClient, storyLikeId]);
+  }, [heartScale, liveCurrentUserId, queryClient, showSentReply, storyLikeId]);
   const handleReply = useCallback(async () => {
     if (!replyText.trim()) return;
 
     const text = replyText.trim();
     if (!hasReplyRecipient || !liveStoryUserId) {
-      setSentReply("Replies unavailable for this story");
+      showSentReply("Replies unavailable for this story");
       setReplyText("");
       setIsReplyInputFocused(false);
       replyInputRef.current?.blur();
-      setTimeout(() => setSentReply(null), 1800);
       return;
     }
 
@@ -310,13 +330,12 @@ export default function StoryViewerScreen() {
           (previous = []) => [...previous, sentMessage],
         );
 
-        setSentReply("Reply sent");
+        showSentReply("Reply sent");
         setReplyText("");
       } catch (error) {
-        setSentReply(error instanceof Error ? error.message : "Could not send reply");
+        showSentReply(error instanceof Error ? error.message : "Could not send reply");
       }
 
-      setTimeout(() => setSentReply(null), 1800);
       setIsReplyInputFocused(false);
       replyInputRef.current?.blur();
       return;
@@ -334,17 +353,16 @@ export default function StoryViewerScreen() {
       try {
         const nextMessages = await appendLocalChatMessage(liveCurrentUserId, liveStoryUserId, localMessage);
         queryClient.setQueryData<ChatMessage[]>(queryKeys.messages.localThread(liveCurrentUserId, liveStoryUserId), nextMessages);
-        setSentReply("Reply sent to chat");
+        showSentReply("Reply sent to chat");
         setReplyText("");
       } catch {
-        setSentReply("Could not save reply");
+        showSentReply("Could not save reply");
       }
-      setTimeout(() => setSentReply(null), 1800);
       setIsReplyInputFocused(false);
       replyInputRef.current?.blur();
       return;
     }
-  }, [dataSourceMode, hasReplyRecipient, liveCurrentUserId, liveStoryUserId, queryClient, replyText]);
+  }, [dataSourceMode, hasReplyRecipient, liveCurrentUserId, liveStoryUserId, queryClient, replyText, showSentReply]);
 
   if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
     return <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />;
