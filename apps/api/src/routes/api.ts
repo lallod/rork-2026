@@ -2650,7 +2650,7 @@ apiRouter.get("/auth/me", requireAuth, async (_req: Request, res: Response) => {
     include: { profile: true, settings: true }
   }));
 
-  if (!user && !isDatabaseConfigured()) {
+  if (!user && process.env.NODE_ENV !== "production") {
     const profile = getDemoStore().profiles.find((item) => item.id === authUser.userId);
     if (profile) {
       return res.json({
