@@ -54,8 +54,7 @@
   "components": {},
   "images": {
     "favicon": "File saved at: attached_assets/favicon.webp",
-    "ogImage": "File saved at: attached_assets/ogImage.jpg",
-    "logoHref": "File saved at: attached_assets/logoHref.html"
+    "ogImage": "File saved at: attached_assets/ogImage.jpg"
   },
   "__llm_logo_reasoning": {
     "selectedIndex": 0,

@@ -6,6 +6,8 @@ dist
 build
 coverage
 artifacts/
+/expo/
+attached_assets/*.html
 apps/api/data/
 apps/web/package-lock.json
 kurdmatch2025/
