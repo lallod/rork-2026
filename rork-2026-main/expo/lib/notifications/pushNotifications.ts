@@ -141,7 +141,13 @@ export async function registerForPushNotifications(userId: string): Promise<Push
     }
 
     const projectId = getProjectId();
-    const tokenResult = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined);
+    if (!projectId) {
+      const state = buildState("unavailable", "Push notifications need an EAS project ID in app.json before native release builds can register this device.");
+      await savePushRegistration(userId, state);
+      return state;
+    }
+
+    const tokenResult = await Notifications.getExpoPushTokenAsync({ projectId });
     const state = buildState("registered", "Push notifications are enabled on this device.", tokenResult.data);
     await registerLivePushDevice({
       token: tokenResult.data,
