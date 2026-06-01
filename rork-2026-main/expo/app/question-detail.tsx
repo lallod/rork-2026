@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -89,6 +89,9 @@ export default function QuestionDetailScreen() {
   const [localSaved, setLocalSaved] = useState<boolean | null>(null);
   const [answerNotice, setAnswerNotice] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const savePressGuardRef = useRef(0);
+  const questionRef = useRef<LiveQuestion | undefined>(undefined);
+  const isSavedRef = useRef(false);
   const usingLiveQuestion = dataSourceMode === "live";
   const hasApiBaseUrl = Boolean(getApiBaseUrl());
   const canShowProfileId = useCallback((userId?: string) => {
@@ -220,6 +223,11 @@ export default function QuestionDetailScreen() {
   const isSaved = localSaved ?? Boolean(question?.id && savedItemsQuery.data?.some((item) => item.entityType === "question" && item.entityId === question.id));
   const questionNotFound = isNotFoundError(questionQuery.error);
   const questionNotVisible = Boolean(rawQuestion && !question);
+  const questionSaveLabel = isSaved ? "Remove saved question" : "Save question";
+  useEffect(() => {
+    questionRef.current = question;
+    isSavedRef.current = isSaved;
+  }, [isSaved, question]);
 
   const submitAnswer = async () => {
     if (!canSubmit) return;
@@ -282,44 +290,61 @@ export default function QuestionDetailScreen() {
   };
 
   const toggleSaved = async () => {
-    if (!question) return;
-    if (questionUsesLiveApi && (!liveCurrentUserId || isCurrentUserLoading || isCurrentUserError)) {
+    const targetQuestion = questionRef.current ?? question;
+    if (!targetQuestion) return;
+    const targetUsesLiveSavedItems = dataSourceMode === "live" && !isLocalQuestionId(targetQuestion.id) && questionUsesLiveApi;
+    if (targetUsesLiveSavedItems && (!liveCurrentUserId || isCurrentUserLoading || isCurrentUserError)) {
       setSavedNotice("Wait for your profile to finish loading before saving.");
       return;
     }
-    const previousSaved = isSaved;
+    const previousSaved = isSavedRef.current;
     const nextSaved = !previousSaved;
     setLocalSaved(nextSaved);
+    isSavedRef.current = nextSaved;
     setSavedNotice(nextSaved ? "Question saved" : "Question removed from saved");
     setAnswerNotice(null);
-    if (!questionUsesLiveApi) {
+    if (!targetUsesLiveSavedItems) {
       try {
         const result = await toggleLocalSavedItem({
           entityType: "question",
-          entityId: question.id,
+          entityId: targetQuestion.id,
           userId: liveCurrentUserId,
-          entityTitle: question.title,
-          entityMeta: `${question.category} - ${question.city}`,
+          entityTitle: targetQuestion.title,
+          entityMeta: `${targetQuestion.category} - ${targetQuestion.city}`,
           route: "/question-detail",
         });
         setLocalSaved(result.saved);
+        isSavedRef.current = result.saved;
         setSavedNotice(result.saved ? "Question saved" : "Question removed from saved");
         queryClient.setQueryData(queryKeys.saved.local(liveCurrentUserId), result.items);
       } catch {
         setLocalSaved(previousSaved);
+        isSavedRef.current = previousSaved;
         setSavedNotice("Could not update saved question");
       }
       return;
     }
     try {
-      const syncedSaved = await toggleLiveSavedItem("question", question.id, liveCurrentUserId);
+      const syncedSaved = await toggleLiveSavedItem("question", targetQuestion.id, liveCurrentUserId);
       setLocalSaved(syncedSaved);
+      isSavedRef.current = syncedSaved;
       setSavedNotice(syncedSaved ? "Question saved" : "Question removed from saved");
       void queryClient.invalidateQueries({ queryKey: queryKeys.saved.live(liveCurrentUserId) });
     } catch {
       setLocalSaved(previousSaved);
+      isSavedRef.current = previousSaved;
       setSavedNotice("Could not update saved question");
     }
+  };
+
+  const handleSaveButtonPress = () => {
+    const now = Date.now();
+    if (Platform.OS === "web" && now - savePressGuardRef.current < 250) {
+      return;
+    }
+
+    savePressGuardRef.current = now;
+    void toggleSaved();
   };
 
   if (usingLiveQuestion && (isCurrentUserLoading || isCurrentUserError)) {
@@ -376,7 +401,7 @@ export default function QuestionDetailScreen() {
               <Text style={[styles.authorText, { color: colors.mutedForeground }]}>Asked by {authorName}</Text>
               <View style={styles.questionFooterActions}>
                 <Text style={[styles.replyCount, { color: colors.accent }]}>{formatReplyCount(answers.length)}</Text>
-                <TouchableOpacity testID="question-save" accessibilityRole="button" accessibilityLabel={isSaved ? "Remove saved question" : "Save question"} style={[styles.saveButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={toggleSaved}>
+                <TouchableOpacity testID="question-save" accessibilityRole="button" accessibilityLabel={questionSaveLabel} style={[styles.saveButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={handleSaveButtonPress}>
                   <Bookmark size={16} color={isSaved ? colors.gold : colors.primary} fill={isSaved ? colors.gold : "transparent"} />
                 </TouchableOpacity>
                 {!isOwnQuestion ? (
