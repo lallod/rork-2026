@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { minHeight: 40, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 8, borderWidth: 1, justifyContent: "center" },
   chipText: { fontSize: 13, fontWeight: "600" as const },
-  toggleSection: { marginHorizontal: 16, marginTop: 72, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
+  toggleSection: { marginHorizontal: 16, marginTop: 18, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
   toggleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 12 },
   toggleInfo: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
   toggleLabel: { fontSize: 14, fontWeight: "600" as const },
