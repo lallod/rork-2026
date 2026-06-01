@@ -228,7 +228,7 @@ function NativeMap({ points, selectedProviderId, onProviderPress }: { points: Ma
   const nativeMapModule = getNativeMapModule();
 
   if (!nativeMapModule) {
-    return <WebMap points={points} selectedProviderId={selectedProviderId} onProviderPress={onProviderPress} />;
+    return <EmptyMap />;
   }
 
   const MapView = nativeMapModule.default;
