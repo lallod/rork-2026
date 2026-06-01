@@ -37,7 +37,10 @@ function isChatMessage(value: unknown): value is ChatMessage {
     && (typeof message.sharedEventImage === "undefined" || typeof message.sharedEventImage === "string")
     && (typeof message.sharedProfileId === "undefined" || typeof message.sharedProfileId === "string")
     && (typeof message.sharedProfileName === "undefined" || typeof message.sharedProfileName === "string")
-    && (typeof message.sharedProfileImage === "undefined" || typeof message.sharedProfileImage === "string");
+    && (typeof message.sharedProfileImage === "undefined" || typeof message.sharedProfileImage === "string")
+    && (typeof message.sharedPostId === "undefined" || typeof message.sharedPostId === "string")
+    && (typeof message.sharedPostName === "undefined" || typeof message.sharedPostName === "string")
+    && (typeof message.sharedPostImage === "undefined" || typeof message.sharedPostImage === "string");
 }
 
 function isStoredChatThread(value: unknown): value is StoredChatThread {

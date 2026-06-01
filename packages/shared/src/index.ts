@@ -187,6 +187,9 @@ export interface Message {
   sharedProfileId?: string;
   sharedProfileName?: string;
   sharedProfileImage?: string;
+  sharedPostId?: string;
+  sharedPostName?: string;
+  sharedPostImage?: string;
   createdAt: string;
   read: boolean;
   type: "text" | "voice" | "image" | "gif";

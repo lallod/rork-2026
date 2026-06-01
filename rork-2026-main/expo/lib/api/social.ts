@@ -36,6 +36,9 @@ export interface SendMessagePayload {
   sharedProfileId?: string;
   sharedProfileName?: string;
   sharedProfileImage?: string;
+  sharedPostId?: string;
+  sharedPostName?: string;
+  sharedPostImage?: string;
   senderId: string;
   type?: LiveMessage["type"];
   mediaUri?: string;
@@ -55,6 +58,9 @@ export interface LiveMessage {
   sharedProfileId?: string;
   sharedProfileName?: string;
   sharedProfileImage?: string;
+  sharedPostId?: string;
+  sharedPostName?: string;
+  sharedPostImage?: string;
   createdAt: string;
   read: boolean;
   type: "text" | "voice" | "image" | "gif";
@@ -237,6 +243,9 @@ export async function sendLiveMessage(payload: SendMessagePayload): Promise<Live
     sharedProfileId: payload.sharedProfileId,
     sharedProfileName: payload.sharedProfileName,
     sharedProfileImage: payload.sharedProfileImage,
+    sharedPostId: payload.sharedPostId,
+    sharedPostName: payload.sharedPostName,
+    sharedPostImage: payload.sharedPostImage,
     createdAt: new Date().toISOString(),
     read: false,
     type: payload.type ?? "text",

@@ -413,6 +413,14 @@ async function deleteDatabaseAccount(db: DatabaseClient, userId: string) {
         tx.notification.deleteMany({ where: { entityType: "post", entityId: { in: owned.postIds } } }),
         tx.savedItem.deleteMany({ where: { entityType: "POST", entityId: { in: owned.postIds } } }),
       );
+      await tx.message.updateMany({
+        where: { sharedPostId: { in: owned.postIds } },
+        data: {
+          sharedPostId: null,
+          sharedPostName: null,
+          sharedPostImage: null,
+        },
+      });
     }
 
     if (owned.questionIds.length > 0) {
@@ -508,6 +516,9 @@ function deleteDemoAccount(userId: string) {
         sharedEventId: item.sharedEventId && ownedEventIdSet.has(item.sharedEventId) ? undefined : item.sharedEventId,
         sharedEventName: item.sharedEventId && ownedEventIdSet.has(item.sharedEventId) ? undefined : item.sharedEventName,
         sharedEventImage: item.sharedEventId && ownedEventIdSet.has(item.sharedEventId) ? undefined : item.sharedEventImage,
+        sharedPostId: item.sharedPostId && ownedPostIdSet.has(item.sharedPostId) ? undefined : item.sharedPostId,
+        sharedPostName: item.sharedPostId && ownedPostIdSet.has(item.sharedPostId) ? undefined : item.sharedPostName,
+        sharedPostImage: item.sharedPostId && ownedPostIdSet.has(item.sharedPostId) ? undefined : item.sharedPostImage,
       }));
     store.messageRequests = store.messageRequests.filter((item) => item.userId !== userId && item.recipientId !== userId);
     store.questions = store.questions.filter((item) => item.authorId !== userId);
@@ -854,6 +865,9 @@ function dbMessageToShared(message: {
   sharedProfileId?: string | null;
   sharedProfileName?: string | null;
   sharedProfileImage?: string | null;
+  sharedPostId?: string | null;
+  sharedPostName?: string | null;
+  sharedPostImage?: string | null;
   type?: string | null;
   mediaUri?: string | null;
   isRead: boolean;
@@ -873,6 +887,9 @@ function dbMessageToShared(message: {
     sharedProfileId: message.sharedProfileId ?? undefined,
     sharedProfileName: message.sharedProfileName ?? undefined,
     sharedProfileImage: message.sharedProfileImage ?? undefined,
+    sharedPostId: message.sharedPostId ?? undefined,
+    sharedPostName: message.sharedPostName ?? undefined,
+    sharedPostImage: message.sharedPostImage ?? undefined,
     createdAt: message.createdAt.toISOString(),
     read: message.isRead,
     type: normalizeMessageType(message.type),
@@ -3474,6 +3491,9 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
   const sharedProfileId = typeof req.body?.sharedProfileId === "string" ? req.body.sharedProfileId : undefined;
   const sharedProfileName = trimmedString(req.body?.sharedProfileName) || undefined;
   const sharedProfileImage = trimmedString(req.body?.sharedProfileImage) || undefined;
+  const sharedPostId = typeof req.body?.sharedPostId === "string" ? req.body.sharedPostId : undefined;
+  const sharedPostName = trimmedString(req.body?.sharedPostName) || undefined;
+  const sharedPostImage = trimmedString(req.body?.sharedPostImage) || undefined;
   const mediaUri = trimmedString(req.body?.mediaUri) || undefined;
 
   const recipientId = normalizeLiveUserId(recipientValue);
@@ -3482,20 +3502,21 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
   }
 
   const messageType = normalizeMessageType(trimmedString(req.body?.type));
-  if (!messageText && !sharedServiceId && !sharedEventId && !sharedProfileId && !mediaUri) {
-    return res.status(400).json({ message: "Message text, media, shared service, shared event or shared profile is required" });
+  if (!messageText && !sharedServiceId && !sharedEventId && !sharedProfileId && !sharedPostId && !mediaUri) {
+    return res.status(400).json({ message: "Message text, media, shared service, shared event, shared profile or shared post is required" });
   }
-  const messageBody = messageText || (mediaUri && messageType === "image" ? "Shared an image" : mediaUri && messageType === "voice" ? "Voice message" : sharedProfileId ? "Shared a profile" : sharedEventId ? "Shared an event" : "Shared a service");
+  const messageBody = messageText || (mediaUri && messageType === "image" ? "Shared an image" : mediaUri && messageType === "voice" ? "Voice message" : sharedPostId ? "Shared a post" : sharedProfileId ? "Shared a profile" : sharedEventId ? "Shared an event" : "Shared a service");
   const db = getPrisma();
 
   if (db) {
     try {
-      const [sender, recipient, sharedService, sharedEvent, sharedProfile, senderSettings, recipientSettings] = await Promise.all([
+      const [sender, recipient, sharedService, sharedEvent, sharedProfile, sharedPost, senderSettings, recipientSettings] = await Promise.all([
         db.user.findFirst({ where: { id: senderId, ...publicDbUserWhere() }, select: { id: true } }),
         db.user.findFirst({ where: { id: recipientId, ...publicDbUserWhere() }, select: { id: true } }),
         sharedServiceId ? db.service.findFirst({ where: { id: sharedServiceId, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() }, select: { id: true } }) : Promise.resolve({ id: null }),
         sharedEventId ? db.event.findFirst({ where: { id: sharedEventId, status: "PUBLISHED", organizer: publicDbUserRelationWhere() }, select: { id: true } }) : Promise.resolve({ id: null }),
         sharedProfileId ? db.user.findFirst({ where: { id: normalizeLiveUserId(sharedProfileId), ...publicDbUserWhere() }, select: { id: true } }) : Promise.resolve({ id: null }),
+        sharedPostId ? db.post.findFirst({ where: { id: sharedPostId, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true } }) : Promise.resolve({ id: null }),
         db.userSettings.findUnique({ where: { userId: senderId }, select: { blockedProfileIds: true } }),
         db.userSettings.findUnique({ where: { userId: recipientId }, select: { blockedProfileIds: true } })
       ]);
@@ -3520,6 +3541,10 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
         return res.status(404).json({ message: "Shared profile not found" });
       }
 
+      if (sharedPostId && !sharedPost) {
+        return res.status(404).json({ message: "Shared post not found" });
+      }
+
       if (participantListIncludes(senderSettings?.blockedProfileIds, recipientId)) {
         return res.status(403).json({ message: "You blocked this user. Unblock them before sending a message." });
       }
@@ -3542,21 +3567,24 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
           sharedProfileId: sharedProfileId ? normalizeLiveUserId(sharedProfileId) : undefined,
           sharedProfileName,
           sharedProfileImage,
+          sharedPostId,
+          sharedPostName,
+          sharedPostImage,
           type: messageType,
           mediaUri,
           isRead: false
         }
       });
-      const sharedNotificationType = sharedServiceId ? "SERVICE" : sharedEventId ? "EVENT" : "CONNECT";
-      const sharedEntityType = sharedServiceId ? "service" : sharedEventId ? "event" : "profile";
-      const sharedEntityId = sharedServiceId ?? sharedEventId ?? (sharedProfileId ? normalizeLiveUserId(sharedProfileId) : senderId);
+      const sharedNotificationType = sharedServiceId ? "SERVICE" : sharedEventId ? "EVENT" : sharedPostId ? "POST" : "CONNECT";
+      const sharedEntityType = sharedServiceId ? "service" : sharedEventId ? "event" : sharedPostId ? "post" : "profile";
+      const sharedEntityId = sharedServiceId ?? sharedEventId ?? sharedPostId ?? (sharedProfileId ? normalizeLiveUserId(sharedProfileId) : senderId);
       await db.notification.create({
         data: {
           userId: recipientId,
           type: sharedNotificationType,
           entityType: sharedEntityType,
           entityId: sharedEntityId,
-          title: sharedServiceId ? "Service shared" : sharedEventId ? "Event shared" : sharedProfileId ? "Profile shared" : "New message",
+          title: sharedServiceId ? "Service shared" : sharedEventId ? "Event shared" : sharedPostId ? "Post shared" : sharedProfileId ? "Profile shared" : "New message",
           body: messageBody
         }
       }).catch(() => null);
@@ -3584,6 +3612,9 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
   if (sharedProfileId && !isVisibleDemoEntityRef("profile", normalizeLiveUserId(sharedProfileId))) {
     return res.status(404).json({ message: "Shared profile not found" });
   }
+  if (sharedPostId && !isVisibleDemoEntityRef("post", sharedPostId)) {
+    return res.status(404).json({ message: "Shared post not found" });
+  }
 
   const senderPreference = demoStore.userPreferences.find((item) => participantIdsMatch(item.userId, senderId));
   const recipientPreference = demoStore.userPreferences.find((item) => participantIdsMatch(item.userId, recipientId));
@@ -3610,6 +3641,9 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
       sharedProfileId: sharedProfileId ? normalizeLiveUserId(sharedProfileId) : undefined,
       sharedProfileName,
       sharedProfileImage,
+      sharedPostId,
+      sharedPostName,
+      sharedPostImage,
       createdAt: nowIso(),
       read: false,
       type: messageType,
@@ -3619,10 +3653,10 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
     return item;
   });
   createNotification({
-    type: sharedServiceId ? "service" : sharedEventId ? "event" : "connect",
-    entityType: sharedServiceId ? "service" : sharedEventId ? "event" : "profile",
-    entityId: sharedServiceId ?? sharedEventId ?? (sharedProfileId ? normalizeLiveUserId(sharedProfileId) : senderId),
-    title: sharedServiceId ? "Service shared" : sharedEventId ? "Event shared" : sharedProfileId ? "Profile shared" : "New message",
+    type: sharedServiceId ? "service" : sharedEventId ? "event" : sharedPostId ? "post" : "connect",
+    entityType: sharedServiceId ? "service" : sharedEventId ? "event" : sharedPostId ? "post" : "profile",
+    entityId: sharedServiceId ?? sharedEventId ?? sharedPostId ?? (sharedProfileId ? normalizeLiveUserId(sharedProfileId) : senderId),
+    title: sharedServiceId ? "Service shared" : sharedEventId ? "Event shared" : sharedPostId ? "Post shared" : sharedProfileId ? "Profile shared" : "New message",
     body: messageBody,
     userId: recipientId
   });
@@ -4018,6 +4052,9 @@ apiRouter.post("/dev/cleanup-smoke", async (req: Request, res: Response) => {
         sharedProfileId: true,
         sharedProfileName: true,
         sharedProfileImage: true,
+        sharedPostId: true,
+        sharedPostName: true,
+        sharedPostImage: true,
         type: true,
         isRead: true
       }
@@ -4036,6 +4073,9 @@ apiRouter.post("/dev/cleanup-smoke", async (req: Request, res: Response) => {
       sharedProfileId: message.sharedProfileId ?? null,
       sharedProfileName: message.sharedProfileName ?? null,
       sharedProfileImage: message.sharedProfileImage ?? null,
+      sharedPostId: message.sharedPostId ?? null,
+      sharedPostName: message.sharedPostName ?? null,
+      sharedPostImage: message.sharedPostImage ?? null,
       type: message.type,
       isRead: Boolean(message.read)
     }));
@@ -4337,6 +4377,9 @@ apiRouter.post("/dev/cleanup-smoke", async (req: Request, res: Response) => {
           sharedProfileId: message.sharedProfileId,
           sharedProfileName: message.sharedProfileName,
           sharedProfileImage: message.sharedProfileImage,
+          sharedPostId: message.sharedPostId,
+          sharedPostName: message.sharedPostName,
+          sharedPostImage: message.sharedPostImage,
           type: message.type,
           isRead: Boolean(message.read),
           createdAt: new Date(message.createdAt)
@@ -4697,6 +4740,9 @@ apiRouter.post("/dev/cleanup-smoke", async (req: Request, res: Response) => {
       sharedProfileId: message.sharedProfileId,
       sharedProfileName: message.sharedProfileName,
       sharedProfileImage: message.sharedProfileImage,
+      sharedPostId: message.sharedPostId,
+      sharedPostName: message.sharedPostName,
+      sharedPostImage: message.sharedPostImage,
       type: message.type,
       read: Boolean(message.read)
     });

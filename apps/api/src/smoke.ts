@@ -92,6 +92,7 @@ async function main() {
   let messageId: string | undefined;
   let sharedEventMessageId: string | undefined;
   let sharedProfileMessageId: string | undefined;
+  let sharedPostMessageId: string | undefined;
   let messageRequestId: string | undefined;
   let serviceId: string | undefined;
   let authOwnedServiceId: string | undefined;
@@ -1269,6 +1270,22 @@ async function main() {
     assert(sharedProfileMessage.data?.sharedProfileName === "Rezan Khalid", "Shared profile message did not preserve sharedProfileName");
     sharedProfileMessageId = sharedProfileMessage.messageId;
 
+    const sharedPostMessage = await requestJson<{ messageId: string; data?: { sharedPostId?: string; sharedPostName?: string } }>("/api/messages", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        senderId: "u-body-spoof",
+        recipientId: registeredRecipientId,
+        text: "Smoke test shared post",
+        sharedPostId: feedPost.data.id,
+        sharedPostName: "Smoke test post"
+      }),
+    });
+    assert(sharedPostMessage.messageId, "Shared post message response is missing messageId");
+    assert(sharedPostMessage.data?.sharedPostId === feedPost.data.id, "Shared post message did not preserve sharedPostId");
+    assert(sharedPostMessage.data?.sharedPostName === "Smoke test post", "Shared post message did not preserve sharedPostName");
+    sharedPostMessageId = sharedPostMessage.messageId;
+
     const recipientNotifications = await requestJson<{
       data: { userId: string; type: string; entityType?: string; entityId?: string; body: string; entityTitle?: string; route?: string }[];
     }>(`/api/notifications?userId=${encodeURIComponent("u-body-spoof")}`, {
@@ -1289,6 +1306,13 @@ async function main() {
     assert(sharedEventNotification.entityId === createdEvent.data.id, "Shared event notification did not point to the shared event");
     assert(sharedEventNotification.entityTitle === createdEvent.data.title, "Shared event notification did not include event preview title");
     assert(sharedEventNotification.route === "/event-detail", "Shared event notification did not include event route");
+    const sharedPostNotification = recipientNotifications.data.find((notification) => notification.body === "Smoke test shared post");
+    assert(sharedPostNotification, "Recipient did not receive a shared post notification");
+    assert(sharedPostNotification.type === "post", "Shared post notification did not use post type");
+    assert(sharedPostNotification.entityType === "post", "Shared post notification did not point to a post");
+    assert(sharedPostNotification.entityId === feedPost.data.id, "Shared post notification did not point to the shared post");
+    assert(sharedPostNotification.entityTitle, "Shared post notification did not include post preview title");
+    assert(sharedPostNotification.route === "/post-detail", "Shared post notification did not include post route");
 
     const missingNotificationStatus = await requestStatus("/api/notifications/read", {
       method: "POST",
@@ -1458,9 +1482,10 @@ async function main() {
       messageId: message.messageId,
       sharedEventMessageId,
       sharedProfileMessageId,
+      sharedPostMessageId,
     }, null, 2));
   } finally {
-    await cleanupSmokeArtifacts({ postId, feedPostId, messageId, sharedEventMessageId, sharedProfileMessageId, messageRequestId, serviceId, authOwnedServiceId, questionId, createdEventId, rsvpEventId, authUserId, registeredUserId, previousFollow, previousConnection, previousEventRsvp, previousMembership, previousSettingsCity, previousCurrentUserProfile });
+    await cleanupSmokeArtifacts({ postId, feedPostId, messageId, sharedEventMessageId, sharedProfileMessageId, sharedPostMessageId, messageRequestId, serviceId, authOwnedServiceId, questionId, createdEventId, rsvpEventId, authUserId, registeredUserId, previousFollow, previousConnection, previousEventRsvp, previousMembership, previousSettingsCity, previousCurrentUserProfile });
   }
 }
 
@@ -1470,6 +1495,7 @@ async function cleanupSmokeArtifacts({
   messageId,
   sharedEventMessageId,
   sharedProfileMessageId,
+  sharedPostMessageId,
   messageRequestId,
   serviceId,
   authOwnedServiceId,
@@ -1490,6 +1516,7 @@ async function cleanupSmokeArtifacts({
   messageId?: string;
   sharedEventMessageId?: string;
   sharedProfileMessageId?: string;
+  sharedPostMessageId?: string;
   messageRequestId?: string;
   serviceId?: string;
   authOwnedServiceId?: string;
@@ -1551,9 +1578,11 @@ async function cleanupSmokeArtifacts({
           messageId ? { id: messageId } : undefined,
           sharedEventMessageId ? { id: sharedEventMessageId } : undefined,
           sharedProfileMessageId ? { id: sharedProfileMessageId } : undefined,
+          sharedPostMessageId ? { id: sharedPostMessageId } : undefined,
           { text: { contains: "Smoke test message" } },
           { text: { contains: "Smoke test shared event" } },
           { text: { contains: "Smoke test shared profile" } },
+          { text: { contains: "Smoke test shared post" } },
           { text: { contains: "Smoke test message request" } }
         ].filter((item): item is NonNullable<typeof item> => Boolean(item))
       }
@@ -1746,8 +1775,8 @@ async function cleanupSmokeArtifacts({
     store.answers = store.answers.filter((answer) => answer.questionId !== questionId && !isTestText(answer.body));
     store.questions = store.questions.filter((question) => question.id !== questionId && !isTestText(question.title) && !isTestText(question.body));
     store.events = store.events.filter((event) => event.id !== createdEventId && !isTestText(event.title) && !isTestText(event.description));
-    const smokeMessageTexts = new Set(["Smoke test message", "Smoke test shared event", "Smoke test shared profile", "Smoke test message request", "QA message smoke", "API chat smoke", "API message scan"]);
-    store.messages = store.messages.filter((message) => message.id !== messageId && message.id !== sharedEventMessageId && message.id !== sharedProfileMessageId && !smokeMessageTexts.has(message.text));
+    const smokeMessageTexts = new Set(["Smoke test message", "Smoke test shared event", "Smoke test shared profile", "Smoke test shared post", "Smoke test message request", "QA message smoke", "API chat smoke", "API message scan"]);
+    store.messages = store.messages.filter((message) => message.id !== messageId && message.id !== sharedEventMessageId && message.id !== sharedProfileMessageId && message.id !== sharedPostMessageId && !smokeMessageTexts.has(message.text));
     store.notifications = store.notifications.filter((notification) => !isTestText(notification.title) && !isTestText(notification.body));
     store.postComments = store.postComments.filter((comment) => !isTestText(comment.body));
     store.feedPosts.forEach((post) => {

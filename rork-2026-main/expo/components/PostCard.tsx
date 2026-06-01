@@ -381,11 +381,14 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
     openChat({
       userId: shareTarget.id,
       userName: shareTarget.name,
+      sharedPostId: post.id,
+      sharedPostName: `${post.userName}'s post`,
+      sharedPostImage: post.media ?? post.userAvatar,
       draftMessage: contentText
         ? `I wanted to share this post from ${post.userName}: ${contentText.slice(0, 80)}`
         : `I wanted to share this post from ${post.userName}.`,
     });
-  }, [contentText, post.userName, shareTarget]);
+  }, [contentText, post.id, post.media, post.userAvatar, post.userName, shareTarget]);
 
   const openPostDetail = useCallback(() => {
     router.push({ pathname: "/post-detail", params: { postId: post.id } });

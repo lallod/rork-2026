@@ -362,6 +362,9 @@ async function main() {
         sharedProfileId: message.sharedProfileId,
         sharedProfileName: message.sharedProfileName,
         sharedProfileImage: message.sharedProfileImage,
+        sharedPostId: message.sharedPostId,
+        sharedPostName: message.sharedPostName,
+        sharedPostImage: message.sharedPostImage,
         type: message.type,
         isRead: Boolean(message.read)
       },
@@ -379,6 +382,9 @@ async function main() {
         sharedProfileId: message.sharedProfileId,
         sharedProfileName: message.sharedProfileName,
         sharedProfileImage: message.sharedProfileImage,
+        sharedPostId: message.sharedPostId,
+        sharedPostName: message.sharedPostName,
+        sharedPostImage: message.sharedPostImage,
         type: message.type,
         isRead: Boolean(message.read),
         createdAt: new Date(message.createdAt)

@@ -55,8 +55,11 @@ const ONE_TIME_CHAT_PARAM_KEYS = [
   "sharedProfileId",
   "sharedProfileName",
   "sharedProfileImage",
+  "sharedPostId",
+  "sharedPostName",
+  "sharedPostImage",
 ];
-type SharedChatContext = Pick<ChatMessage, "sharedServiceId" | "sharedServiceName" | "sharedServiceImage" | "sharedEventId" | "sharedEventName" | "sharedEventImage" | "sharedProfileId" | "sharedProfileName" | "sharedProfileImage">;
+type SharedChatContext = Pick<ChatMessage, "sharedServiceId" | "sharedServiceName" | "sharedServiceImage" | "sharedEventId" | "sharedEventName" | "sharedEventImage" | "sharedProfileId" | "sharedProfileName" | "sharedProfileImage" | "sharedPostId" | "sharedPostName" | "sharedPostImage">;
 
 function normalizeTestIdValue(value: string) {
   return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -291,7 +294,7 @@ function ServiceConversationIntro({
 }
 
 export default function ChatScreen() {
-  const params = useLocalSearchParams<{ userId?: string | string[]; recipientId?: string | string[]; userName?: string | string[]; name?: string | string[]; displayName?: string | string[]; recipientName?: string | string[]; providerId?: string | string[]; sharedServiceId?: string | string[]; sharedServiceName?: string | string[]; sharedServiceImage?: string | string[]; sharedEventId?: string | string[]; sharedEventName?: string | string[]; sharedEventImage?: string | string[]; sharedProfileId?: string | string[]; sharedProfileName?: string | string[]; sharedProfileImage?: string | string[]; draftMessage?: string | string[] }>();
+  const params = useLocalSearchParams<{ userId?: string | string[]; recipientId?: string | string[]; userName?: string | string[]; name?: string | string[]; displayName?: string | string[]; recipientName?: string | string[]; providerId?: string | string[]; sharedServiceId?: string | string[]; sharedServiceName?: string | string[]; sharedServiceImage?: string | string[]; sharedEventId?: string | string[]; sharedEventName?: string | string[]; sharedEventImage?: string | string[]; sharedProfileId?: string | string[]; sharedProfileName?: string | string[]; sharedProfileImage?: string | string[]; sharedPostId?: string | string[]; sharedPostName?: string | string[]; sharedPostImage?: string | string[]; draftMessage?: string | string[] }>();
   const { height: windowHeight } = useWindowDimensions();
   const initialDraft = firstParam(params.draftMessage);
   const providerContextId = firstParam(params.providerId);
@@ -304,6 +307,9 @@ export default function ChatScreen() {
   const sharedProfileId = firstParam(params.sharedProfileId);
   const sharedProfileName = firstParam(params.sharedProfileName);
   const sharedProfileImage = firstParam(params.sharedProfileImage);
+  const sharedPostId = firstParam(params.sharedPostId);
+  const sharedPostName = firstParam(params.sharedPostName);
+  const sharedPostImage = firstParam(params.sharedPostImage);
   const rawUserId = firstParam(params.userId) ?? firstParam(params.recipientId);
   const rawUserName = firstParam(params.userName) ?? firstParam(params.name) ?? firstParam(params.displayName) ?? firstParam(params.recipientName);
   const [inputText, setInputText] = useState(initialDraft ?? "");
@@ -470,6 +476,8 @@ export default function ChatScreen() {
   const canShowSharedProfile = !sharedProfileId || canShowProfileId(sharedProfileId);
   const resolvedSharedProfileName = canShowSharedProfile ? sharedProfileName ?? sharedProfile?.name : undefined;
   const resolvedSharedProfileImage = canShowSharedProfile ? sharedProfileImage ?? sharedProfile?.avatar : undefined;
+  const resolvedSharedPostName = sharedPostName ?? (sharedPostId ? "Shared post" : undefined);
+  const resolvedSharedPostImage = sharedPostImage;
   const outboundSharedContext = useMemo<SharedChatContext>(() => ({
     sharedServiceId: hasConsumedComposerContext ? undefined : sharedId,
     sharedServiceName: hasConsumedComposerContext ? undefined : resolvedSharedServiceName,
@@ -480,7 +488,10 @@ export default function ChatScreen() {
     sharedProfileId: hasConsumedComposerContext || !canShowSharedProfile ? undefined : sharedProfileId,
     sharedProfileName: hasConsumedComposerContext ? undefined : resolvedSharedProfileName,
     sharedProfileImage: hasConsumedComposerContext ? undefined : resolvedSharedProfileImage,
-  }), [canShowSharedEvent, canShowSharedProfile, hasConsumedComposerContext, resolvedSharedEventImage, resolvedSharedEventName, resolvedSharedProfileImage, resolvedSharedProfileName, resolvedSharedServiceImage, resolvedSharedServiceName, sharedEventId, sharedId, sharedProfileId]);
+    sharedPostId: hasConsumedComposerContext ? undefined : sharedPostId,
+    sharedPostName: hasConsumedComposerContext ? undefined : resolvedSharedPostName,
+    sharedPostImage: hasConsumedComposerContext ? undefined : resolvedSharedPostImage,
+  }), [canShowSharedEvent, canShowSharedProfile, hasConsumedComposerContext, resolvedSharedEventImage, resolvedSharedEventName, resolvedSharedPostImage, resolvedSharedPostName, resolvedSharedProfileImage, resolvedSharedProfileName, resolvedSharedServiceImage, resolvedSharedServiceName, sharedEventId, sharedId, sharedPostId, sharedProfileId]);
   const shouldShowOneTimeSharedContext = !hasConsumedComposerContext;
   const hasOneTimeComposerContext = Boolean(
     initialDraft
@@ -492,7 +503,10 @@ export default function ChatScreen() {
     || sharedEventImage
     || sharedProfileId
     || sharedProfileName
-    || sharedProfileImage,
+    || sharedProfileImage
+    || sharedPostId
+    || sharedPostName
+    || sharedPostImage,
   );
   const clearSentComposerContext = useCallback(() => {
     if (!hasOneTimeComposerContext) {
@@ -640,7 +654,7 @@ export default function ChatScreen() {
     if (!resolvedUserId) {
       setIsBlocked(false);
     }
-  }, [initialDraft, providerContextId, resolvedUserId, sharedId, sharedEventId, sharedProfileId]);
+  }, [initialDraft, providerContextId, resolvedUserId, sharedId, sharedEventId, sharedProfileId, sharedPostId]);
 
   useEffect(() => () => {
     if (chatNoticeTimeoutRef.current) {
@@ -844,7 +858,16 @@ export default function ChatScreen() {
     const canShowMessageSharedEvent = !item.sharedEventId || dataSourceMode === "live" || Boolean(messageSharedEvent);
     const canShowMessageSharedProfile = item.sharedProfileId ? canShowProfileId(item.sharedProfileId) : false;
     const messageSharedProfile = canShowMessageSharedProfile && item.sharedProfileId ? profiles.find((candidate) => isSameLiveUserId(candidate.id, item.sharedProfileId)) : undefined;
-    const sharedPreview = item.sharedProfileId && canShowMessageSharedProfile
+    const sharedPreview = item.sharedPostId
+      ? {
+        kind: "post" as const,
+        label: "Shared post",
+        name: item.sharedPostName ?? "Shared post",
+        image: item.sharedPostImage,
+        icon: ImagePlus,
+        onPress: () => router.push({ pathname: "/post-detail", params: { postId: item.sharedPostId } }),
+      }
+      : item.sharedProfileId && canShowMessageSharedProfile
       ? {
         kind: "profile" as const,
         label: "Shared profile",
@@ -1228,6 +1251,17 @@ export default function ChatScreen() {
           onOpen={sharedProfileId ? () => router.push({ pathname: "/user-profile", params: { userId: sharedProfileId, source: "chat-share" } }) : undefined}
         />
       ) : null}
+      {shouldShowOneTimeSharedContext && resolvedSharedPostName ? (
+        <SharedContextBanner
+          name={resolvedSharedPostName}
+          image={resolvedSharedPostImage}
+          label="Shared post"
+          meta="Tap to view post"
+          icon={ImagePlus}
+          testID="chat-shared-post-open"
+          onOpen={sharedPostId ? () => router.push({ pathname: "/post-detail", params: { postId: sharedPostId } }) : undefined}
+        />
+      ) : null}
       {chatNotice && (
         <View testID="chat-notice" style={[styles.chatNotice, { backgroundColor: colors.primary }]}>
           <Text style={[styles.chatNoticeText, { color: colors.primaryButtonText }]}>{chatNotice}</Text>
@@ -1487,6 +1521,9 @@ function mapLiveMessageToChat(message: LiveMessage, currentUserId: string): Chat
     sharedProfileId: message.sharedProfileId,
     sharedProfileName: message.sharedProfileName,
     sharedProfileImage: message.sharedProfileImage,
+    sharedPostId: message.sharedPostId,
+    sharedPostName: message.sharedPostName,
+    sharedPostImage: message.sharedPostImage,
   };
 }
 
@@ -1528,5 +1565,8 @@ function createLocalMessage(
     sharedProfileId: shared?.sharedProfileId,
     sharedProfileName: shared?.sharedProfileName,
     sharedProfileImage: shared?.sharedProfileImage,
+    sharedPostId: shared?.sharedPostId,
+    sharedPostName: shared?.sharedPostName,
+    sharedPostImage: shared?.sharedPostImage,
   };
 }

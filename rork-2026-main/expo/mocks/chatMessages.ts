@@ -16,6 +16,9 @@ export interface ChatMessage {
   sharedProfileId?: string;
   sharedProfileName?: string;
   sharedProfileImage?: string;
+  sharedPostId?: string;
+  sharedPostName?: string;
+  sharedPostImage?: string;
 }
 
 export const mockChatMessages: ChatMessage[] = [
