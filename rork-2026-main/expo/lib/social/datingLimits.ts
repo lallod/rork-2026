@@ -34,5 +34,10 @@ export function hasReachedDailyDatingLimit(used: number, max: DailyDatingLimitMa
 }
 
 export function formatDailyDatingLimitLabel(used: number, max: DailyDatingLimitMax, label: string) {
-  return max === null ? `Unlimited ${label}` : `${used}/${max} ${label}`;
+  if (max === null) {
+    return `Unlimited ${label}`;
+  }
+
+  const remaining = Math.max(max - used, 0);
+  return `${remaining} ${label} left`;
 }

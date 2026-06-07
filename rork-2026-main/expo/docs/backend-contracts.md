@@ -47,7 +47,9 @@ Still intentionally demo/local-only:
 - booking/scheduling
 - production password reset/email verification
 - real-time chat transport
-- full media upload/storage
+- production media storage/CDN hardening
+
+Media upload itself is implemented through `POST /api/media` and is used by signup, edit profile, post creation, event creation, service profile creation, image chat attachments and voice chat attachments. The current API stores uploads on local/server disk and exposes them through `/uploads`; production still needs durable object storage, CDN/base URL configuration, cleanup policy and moderation workflow.
 
 In another terminal:
 
@@ -191,7 +193,7 @@ Response:
   "subcategories": ["Facial cleanse"],
   "location": "Oslo",
   "bio": "Short provider description",
-  "priceIndication": "$65 - $120",
+  "priceIndication": "650 - 1200 NOK",
   "listingPeriod": "week"
 }
 ```
@@ -200,7 +202,12 @@ Response:
 
 ```json
 {
-  "provider": {}
+  "provider": {
+    "id": "service-id",
+    "businessName": "Narin Glow Studio",
+    "listingPeriod": "week",
+    "listingStatus": "pending_payment"
+  }
 }
 ```
 

@@ -184,7 +184,7 @@ function AnimatedActionButton({ onPress, style, children, large = false, testID,
         aria-disabled={disabled}
         style={[large ? styles.actionLarge : styles.actionSmall, style]}
         onPress={handlePress}
-        activeOpacity={0.7}
+        activeOpacity={disabled ? 1 : 0.7}
         disabled={disabled}
       >
         {children}
@@ -201,6 +201,9 @@ export default function SwipeScreen() {
   const [swipeHistory, setSwipeHistory] = useState<SwipeHistoryEntry[]>([]);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [localDismissedProfileIds, setLocalDismissedProfileIds] = useState<Set<string>>(() => new Set());
+  const [isSwiping, setIsSwiping] = useState(false);
+  const [isResettingSwipes, setIsResettingSwipes] = useState(false);
+  const [isResettingFilters, setIsResettingFilters] = useState(false);
   const position = useRef(new Animated.ValueXY()).current;
   const insets = useSafeAreaInsets();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
@@ -231,7 +234,7 @@ export default function SwipeScreen() {
   const localDatingActionsQuery = useQuery({
     queryKey: localDatingActionsQueryKey,
     queryFn: () => fetchLocalDatingActions(liveCurrentUserId),
-    enabled: !isLiveMode,
+    enabled: Boolean(liveCurrentUserId),
     refetchOnMount: "always",
   });
   const liveConnectionsQuery = useQuery({
@@ -280,6 +283,9 @@ export default function SwipeScreen() {
   }, [activeDailyLimitMax.likes, activeDailyLimitMax.superlikes, localDatingActionsQuery.data]);
 
   const hidePassedProfile = useCallback(async (profile: UserProfile) => {
+    if (!liveCurrentUserId) {
+      throw new Error("Missing current user");
+    }
     const passedProfileId = toLiveUserId(profile.id);
     const currentPreferences = queryClient.getQueryData<LiveUserPreference>(preferencesQueryKey);
     const currentHiddenIds = currentPreferences?.hiddenProfileIds ?? activeFilters.hiddenProfileIds ?? [];
@@ -292,6 +298,9 @@ export default function SwipeScreen() {
   }, [activeFilters.hiddenProfileIds, isLiveMode, liveCurrentUserId, preferencesQueryKey, queryClient]);
 
   const unhidePassedProfile = useCallback(async (profile: UserProfile) => {
+    if (!liveCurrentUserId) {
+      throw new Error("Missing current user");
+    }
     const passedProfileId = toLiveUserId(profile.id);
     const currentPreferences = queryClient.getQueryData<LiveUserPreference>(preferencesQueryKey);
     const currentHiddenIds = currentPreferences?.hiddenProfileIds ?? activeFilters.hiddenProfileIds ?? [];
@@ -309,6 +318,9 @@ export default function SwipeScreen() {
   }, [activeFilters.hiddenProfileIds, isLiveMode, liveCurrentUserId, preferencesQueryKey, queryClient]);
 
   const removeLocalProfileAction = useCallback(async (profile: UserProfile) => {
+    if (!liveCurrentUserId) {
+      throw new Error("Missing current user");
+    }
     const nextActions = await removeLocalDatingAction(liveCurrentUserId, profile.id);
     queryClient.setQueryData<LocalDatingAction[]>(localDatingActionsQueryKey, nextActions);
   }, [liveCurrentUserId, localDatingActionsQueryKey, queryClient]);
@@ -394,6 +406,9 @@ export default function SwipeScreen() {
 
     try {
       await connectLiveProfile(profile.id, liveCurrentUserId);
+      const actionType: LocalDatingActionType = direction === "up" ? "superlike" : "like";
+      const nextActions = await saveLocalDatingAction(liveCurrentUserId, profile.id, actionType);
+      queryClient.setQueryData<LocalDatingAction[]>(localDatingActionsQueryKey, nextActions);
       queryClient.setQueryData<UserProfile[]>(liveConnectionsQueryKey, (previous = []) => (
         previous.some((item) => isSameLiveUserId(item.id, profile.id)) ? previous : [profile, ...previous]
       ));
@@ -406,6 +421,7 @@ export default function SwipeScreen() {
       setActionNotice(`${actionLabel} synced`);
     } catch {
       restoreFailedSwipe(profile, swipedIndex);
+      void removeLocalProfileAction(profile).catch(() => {});
       setActionNotice(`Could not sync ${actionLabel.toLowerCase()}. Try again.`);
     }
   }, [hidePassedProfile, isLiveMode, liveConnectionsQueryKey, liveCurrentUserId, localDatingActionsQueryKey, queryClient, removeLocalProfileAction, restoreFailedSwipe, unhidePassedProfile]);
@@ -417,6 +433,7 @@ export default function SwipeScreen() {
 
     try {
       await connectLiveProfile(profile.id, liveCurrentUserId, false);
+      await removeLocalProfileAction(profile);
       void queryClient.invalidateQueries({ queryKey: liveConnectionsQueryKey });
       void queryClient.invalidateQueries({ queryKey: queryKeys.notifications.live(liveCurrentUserId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.messages.conversations(liveCurrentUserId) });
@@ -427,19 +444,23 @@ export default function SwipeScreen() {
       ));
       setActionNotice("Could not undo saved connection");
     }
-  }, [liveConnectionsQueryKey, liveCurrentUserId, queryClient]);
+  }, [liveConnectionsQueryKey, liveCurrentUserId, queryClient, removeLocalProfileAction]);
 
   const swipeCard = useCallback((direction: "left" | "right" | "up") => {
+    if (isSwiping) {
+      return;
+    }
+
     if (isLiveMode && !liveCurrentUserId) {
       setActionNotice("Wait for your profile to finish loading before swiping.");
       return;
     }
 
-    if (!isLiveMode && direction === "right" && hasReachedDailyDatingLimit(dailyLimits.likes.used, dailyLimits.likes.max)) {
+    if (direction === "right" && hasReachedDailyDatingLimit(dailyLimits.likes.used, dailyLimits.likes.max)) {
       setActionNotice("Daily like limit reached. Upgrade for more likes.");
       return;
     }
-    if (!isLiveMode && direction === "up" && hasReachedDailyDatingLimit(dailyLimits.superlikes.used, dailyLimits.superlikes.max)) {
+    if (direction === "up" && hasReachedDailyDatingLimit(dailyLimits.superlikes.used, dailyLimits.superlikes.max)) {
       setActionNotice("Daily Super Like limit reached. Upgrade for more Super Likes.");
       return;
     }
@@ -447,6 +468,7 @@ export default function SwipeScreen() {
     const exitDistance = stageWidth * 1.5;
     const toValue = direction === "left" ? { x: -exitDistance, y: 0 } : direction === "right" ? { x: exitDistance, y: 0 } : { x: 0, y: -exitDistance };
     const currentProfile = filteredProfiles[currentIndex];
+    setIsSwiping(true);
     Animated.spring(position, { toValue, useNativeDriver: USE_NATIVE_DRIVER, speed: 20, bounciness: 0 }).start(() => {
       if (currentProfile) {
         setSwipeHistory((previous) => [...previous, { direction, index: currentIndex, profile: currentProfile }]);
@@ -458,27 +480,36 @@ export default function SwipeScreen() {
       }
       position.setValue({ x: 0, y: 0 });
       if (currentProfile) {
-        void syncSwipeAction(currentProfile, direction, currentIndex);
+        void syncSwipeAction(currentProfile, direction, currentIndex).finally(() => setIsSwiping(false));
+      } else {
+        setIsSwiping(false);
       }
     });
-  }, [currentIndex, dailyLimits.likes.max, dailyLimits.likes.used, dailyLimits.superlikes.max, dailyLimits.superlikes.used, filteredProfiles, isLiveMode, liveCurrentUserId, position, stageWidth, syncSwipeAction]);
+  }, [currentIndex, dailyLimits.likes.max, dailyLimits.likes.used, dailyLimits.superlikes.max, dailyLimits.superlikes.used, filteredProfiles, isLiveMode, isSwiping, liveCurrentUserId, position, stageWidth, syncSwipeAction]);
 
   const panResponder = useMemo(
     () => PanResponder.create({
       onStartShouldSetPanResponder: () => false,
-      onMoveShouldSetPanResponder: (_, gs) => Math.abs(gs.dx) > 6 || Math.abs(gs.dy) > 6,
+      onMoveShouldSetPanResponder: (_, gs) => !isSwiping && (Math.abs(gs.dx) > 6 || Math.abs(gs.dy) > 6),
       onPanResponderMove: (_, gs) => { position.setValue({ x: gs.dx, y: gs.dy }); },
       onPanResponderRelease: (_, gs) => {
+        if (isSwiping) {
+          return;
+        }
         if (gs.dx > swipeThreshold) swipeCard("right");
         else if (gs.dx < -swipeThreshold) swipeCard("left");
         else if (gs.dy < -swipeThreshold) swipeCard("up");
         else Animated.spring(position, { toValue: { x: 0, y: 0 }, useNativeDriver: USE_NATIVE_DRIVER, speed: 20, bounciness: 8 }).start();
       },
     }),
-    [position, swipeCard, swipeThreshold],
+    [isSwiping, position, swipeCard, swipeThreshold],
   );
 
   const handleAction = useCallback((action: "nope" | "like" | "superlike" | "rewind" | "boost") => {
+    if (isSwiping && action !== "boost") {
+      return;
+    }
+
     if (action === "rewind") {
       setSwipeHistory((previous) => {
         const nextHistory = [...previous];
@@ -519,13 +550,14 @@ export default function SwipeScreen() {
     if (action === "nope") swipeCard("left");
     else if (action === "like") swipeCard("right");
     else if (action === "superlike") swipeCard("up");
-  }, [isLiveMode, position, removeLocalProfileAction, swipeCard, undoLiveConnection, unhidePassedProfile]);
+  }, [isLiveMode, isSwiping, position, removeLocalProfileAction, swipeCard, undoLiveConnection, unhidePassedProfile]);
 
   const resetLocalSwipes = useCallback(async () => {
-    if (isLiveMode) {
+    if (isLiveMode || isResettingSwipes) {
       return;
     }
 
+    setIsResettingSwipes(true);
     try {
       const passedProfileIds = (localDatingActionsQuery.data ?? [])
         .filter((action) => action.action === "pass")
@@ -546,10 +578,17 @@ export default function SwipeScreen() {
       setActionNotice("Profiles reset");
     } catch {
       setActionNotice("Could not reset profiles");
+    } finally {
+      setIsResettingSwipes(false);
     }
-  }, [activeFilters.hiddenProfileIds, isLiveMode, liveCurrentUserId, localDatingActionsQuery.data, localDatingActionsQueryKey, position, preferencesQueryKey, queryClient]);
+  }, [activeFilters.hiddenProfileIds, isLiveMode, isResettingSwipes, liveCurrentUserId, localDatingActionsQuery.data, localDatingActionsQueryKey, position, preferencesQueryKey, queryClient]);
 
   const resetDatingFilters = useCallback(async () => {
+    if (isResettingFilters || (isLiveMode && !liveCurrentUserId)) {
+      return;
+    }
+
+    setIsResettingFilters(true);
     try {
       const preferences = isLiveMode
         ? await updateLiveUserPreferences(RESETTABLE_DATING_FILTERS, liveCurrentUserId)
@@ -562,16 +601,18 @@ export default function SwipeScreen() {
       setActionNotice("Filters reset");
     } catch {
       setActionNotice("Could not reset filters");
+    } finally {
+      setIsResettingFilters(false);
     }
-  }, [isLiveMode, liveCurrentUserId, position, preferencesQueryKey, queryClient]);
+  }, [isLiveMode, isResettingFilters, liveCurrentUserId, position, preferencesQueryKey, queryClient]);
 
   const currentProfile = filteredProfiles[currentIndex];
   const nextProfile = filteredProfiles[currentIndex + 1];
   const isLoadingProfiles = isLiveMode && (isAppDataLoading || isCurrentUserLoading || preferencesQuery.isLoading || liveConnectionsQuery.isLoading);
   const hasProfiles = !isLoadingProfiles && currentIndex < filteredProfiles.length;
   const canResetLocalSwipes = !isLiveMode && (localDatingActionsQuery.data?.length ?? 0) > 0;
-  const likeLimitReached = !isLiveMode && hasReachedDailyDatingLimit(dailyLimits.likes.used, dailyLimits.likes.max);
-  const superlikeLimitReached = !isLiveMode && hasReachedDailyDatingLimit(dailyLimits.superlikes.used, dailyLimits.superlikes.max);
+  const likeLimitReached = hasReachedDailyDatingLimit(dailyLimits.likes.used, dailyLimits.likes.max);
+  const superlikeLimitReached = hasReachedDailyDatingLimit(dailyLimits.superlikes.used, dailyLimits.superlikes.max);
   const isCompactWeb = Platform.OS === "web" && windowHeight < 520;
   const isShortWeb = Platform.OS === "web" && windowHeight < WEB_MIN_STAGE_HEIGHT;
   const effectiveWebHeight = isShortWeb ? windowHeight : Math.max(windowHeight, WEB_MIN_STAGE_HEIGHT);
@@ -608,7 +649,7 @@ export default function SwipeScreen() {
         ) : (
           <View style={styles.limitsRow}>
             <View style={styles.limitItem}><Heart size={13} color={likeLimitReached ? colors.warning : colors.accent} /><Text style={[styles.limitText, { color: likeLimitReached ? colors.warning : colors.mutedForeground }]}>{formatDailyDatingLimitLabel(dailyLimits.likes.used, dailyLimits.likes.max, "likes")}</Text></View>
-            <View style={styles.limitItem}><Star size={13} color={superlikeLimitReached ? colors.warning : colors.gold} /><Text style={[styles.limitText, { color: superlikeLimitReached ? colors.warning : colors.mutedForeground }]}>{formatDailyDatingLimitLabel(dailyLimits.superlikes.used, dailyLimits.superlikes.max, "super")}</Text></View>
+            <View style={styles.limitItem}><Star size={13} color={superlikeLimitReached ? colors.warning : colors.gold} /><Text style={[styles.limitText, { color: superlikeLimitReached ? colors.warning : colors.mutedForeground }]}>{formatDailyDatingLimitLabel(dailyLimits.superlikes.used, dailyLimits.superlikes.max, "Super Likes")}</Text></View>
           </View>
         )}
       </View>
@@ -658,14 +699,14 @@ export default function SwipeScreen() {
                   </TouchableOpacity>
                 ) : null}
                 {canResetLocalSwipes ? (
-                  <TouchableOpacity testID="swipe-empty-reset-local" accessibilityRole="button" accessibilityLabel="Show local dating profiles again" style={[styles.emptyResetButton, isCompactWeb && styles.emptyButtonCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={resetLocalSwipes}>
+                  <TouchableOpacity testID="swipe-empty-reset-local" accessibilityRole="button" accessibilityLabel="Show local dating profiles again" accessibilityState={{ disabled: isResettingSwipes, busy: isResettingSwipes }} aria-disabled={isResettingSwipes} disabled={isResettingSwipes} style={[styles.emptyResetButton, isCompactWeb && styles.emptyButtonCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder }, isResettingSwipes && { opacity: 0.55 }]} activeOpacity={isResettingSwipes ? 1 : 0.75} onPress={resetLocalSwipes}>
                     <RotateCcw size={16} color={colors.primary} />
-                    <Text style={[styles.emptyRewindText, isCompactWeb && styles.emptyActionTextCompact, { color: colors.foreground }]}>Reset swipes</Text>
+                    <Text style={[styles.emptyRewindText, isCompactWeb && styles.emptyActionTextCompact, { color: colors.foreground }]}>{isResettingSwipes ? "Resetting..." : "Reset swipes"}</Text>
                   </TouchableOpacity>
                 ) : null}
-                <TouchableOpacity testID="swipe-empty-reset-filters" accessibilityRole="button" accessibilityLabel="Reset dating filters" style={[styles.emptyResetButton, isCompactWeb && styles.emptyButtonCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} activeOpacity={0.75} onPress={resetDatingFilters}>
+                <TouchableOpacity testID="swipe-empty-reset-filters" accessibilityRole="button" accessibilityLabel="Reset dating filters" accessibilityState={{ disabled: isResettingFilters, busy: isResettingFilters }} aria-disabled={isResettingFilters} disabled={isResettingFilters} style={[styles.emptyResetButton, isCompactWeb && styles.emptyButtonCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder }, isResettingFilters && { opacity: 0.55 }]} activeOpacity={isResettingFilters ? 1 : 0.75} onPress={resetDatingFilters}>
                   <SlidersHorizontal size={16} color={colors.primary} />
-                  <Text style={[styles.emptyRewindText, isCompactWeb && styles.emptyActionTextCompact, { color: colors.foreground }]}>Reset filters</Text>
+                  <Text style={[styles.emptyRewindText, isCompactWeb && styles.emptyActionTextCompact, { color: colors.foreground }]}>{isResettingFilters ? "Resetting..." : "Reset filters"}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity testID="swipe-empty-adjust-filters" accessibilityRole="button" accessibilityLabel="Adjust swipe filters" style={[styles.adjustButton, isCompactWeb && styles.adjustButtonCompact, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.push("/swipe-filters")}>
                   <SlidersHorizontal size={16} color={colors.primaryButtonText} /><Text style={[styles.adjustButtonText, isCompactWeb && styles.emptyActionTextCompact, { color: colors.primaryButtonText }]}>Adjust Filters</Text>
@@ -690,10 +731,10 @@ export default function SwipeScreen() {
 
         {hasProfiles && (
           <View style={[styles.actionBar, { paddingBottom: insets.bottom + 10 }]} testID="swipe-action-bar">
-            <AnimatedActionButton testID="swipe-action-rewind" accessibilityLabel="Rewind last profile" disabled={swipeHistory.length === 0} onPress={() => handleAction("rewind")} style={[styles.actionRewindStyle, { backgroundColor: colors.card, opacity: swipeHistory.length > 0 ? 1 : 0.45 }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]}><RotateCcw size={20} color={colors.warning} /></AnimatedActionButton>
-            <AnimatedActionButton testID="swipe-action-nope" accessibilityLabel="Pass profile" onPress={() => handleAction("nope")} style={[styles.actionNopeStyle, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><X size={26} color={colors.nope} /></AnimatedActionButton>
-            <AnimatedActionButton testID="swipe-action-superlike" accessibilityLabel={superlikeLimitReached ? "Daily Super Like limit reached" : "Super like profile"} disabled={superlikeLimitReached} onPress={() => handleAction("superlike")} style={[styles.actionSuperlikeStyle, { backgroundColor: colors.card, opacity: superlikeLimitReached ? 0.48 : 1 }, platformShadow({ color: colors.shadowColor, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Star size={24} color={superlikeLimitReached ? colors.mutedForeground : colors.gold} /></AnimatedActionButton>
-            <AnimatedActionButton testID="swipe-action-like" accessibilityLabel={likeLimitReached ? "Daily like limit reached" : "Like profile"} disabled={likeLimitReached} onPress={() => handleAction("like")} style={[styles.actionLikeStyle, { backgroundColor: likeLimitReached ? colors.border : colors.primary, opacity: likeLimitReached ? 0.58 : 1 }, platformShadow({ color: colors.primary, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Heart size={26} color={likeLimitReached ? colors.mutedForeground : "#FFFFFF"} fill={likeLimitReached ? "transparent" : "#FFFFFF"} /></AnimatedActionButton>
+            <AnimatedActionButton testID="swipe-action-rewind" accessibilityLabel="Rewind last profile" disabled={swipeHistory.length === 0 || isSwiping} onPress={() => handleAction("rewind")} style={[styles.actionRewindStyle, { backgroundColor: colors.card, opacity: swipeHistory.length > 0 && !isSwiping ? 1 : 0.45 }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]}><RotateCcw size={20} color={colors.warning} /></AnimatedActionButton>
+            <AnimatedActionButton testID="swipe-action-nope" accessibilityLabel="Pass profile" disabled={isSwiping} onPress={() => handleAction("nope")} style={[styles.actionNopeStyle, { backgroundColor: colors.card, opacity: isSwiping ? 0.55 : 1 }, platformShadow({ color: colors.shadowColor, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><X size={26} color={colors.nope} /></AnimatedActionButton>
+            <AnimatedActionButton testID="swipe-action-superlike" accessibilityLabel={superlikeLimitReached ? "Daily Super Like limit reached" : "Super like profile"} disabled={superlikeLimitReached || isSwiping} onPress={() => handleAction("superlike")} style={[styles.actionSuperlikeStyle, { backgroundColor: colors.card, opacity: superlikeLimitReached || isSwiping ? 0.48 : 1 }, platformShadow({ color: colors.shadowColor, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Star size={24} color={superlikeLimitReached ? colors.mutedForeground : colors.gold} /></AnimatedActionButton>
+            <AnimatedActionButton testID="swipe-action-like" accessibilityLabel={likeLimitReached ? "Daily like limit reached" : "Like profile"} disabled={likeLimitReached || isSwiping} onPress={() => handleAction("like")} style={[styles.actionLikeStyle, { backgroundColor: likeLimitReached || isSwiping ? colors.border : colors.primary, opacity: likeLimitReached || isSwiping ? 0.58 : 1 }, platformShadow({ color: colors.primary, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Heart size={26} color={likeLimitReached || isSwiping ? colors.mutedForeground : "#FFFFFF"} fill={likeLimitReached || isSwiping ? "transparent" : "#FFFFFF"} /></AnimatedActionButton>
             <AnimatedActionButton testID="swipe-action-boost" accessibilityLabel="Boost profile" onPress={() => handleAction("boost")} style={[styles.actionBoostStyle, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]}><Zap size={20} color={colors.accent} /></AnimatedActionButton>
           </View>
         )}

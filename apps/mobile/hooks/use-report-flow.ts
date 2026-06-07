@@ -61,7 +61,7 @@ export function useReportFlow() {
       setDidSucceed(true);
       await delay(700);
       setModerationTarget(null);
-      router.replace("/(tabs)/profile");
+      router.replace("/profile");
     } catch (error) {
       setSubmitError(error instanceof Error && error.message.trim() ? error.message : "Could not submit this report.");
     } finally {

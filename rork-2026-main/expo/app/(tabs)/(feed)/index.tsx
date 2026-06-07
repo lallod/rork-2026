@@ -71,6 +71,7 @@ function liveFeedPostToPost(post: LiveFeedPost): FeedPost {
   const hashtags = extractHashtags(post.caption);
   return {
     id: post.id,
+    source: "live",
     userId: author?.id ?? post.authorId,
     userName: author?.name ?? "Community member",
     userAvatar: author?.avatar ?? "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face",
@@ -90,9 +91,10 @@ function liveFeedPostToPost(post: LiveFeedPost): FeedPost {
 }
 
 function buildFeedPage(page: number): FeedPost[] {
-  if (page === 0) return mockPosts;
+  if (page === 0) return mockPosts.map((post) => ({ ...post, source: "mock" }));
   return mockPosts.map((post, index) => ({
     ...post,
+    source: "mock",
     id: `${post.id}-page-${page}`,
     timeAgo: `${page + index + 1}d ago`,
     liked: false,
@@ -124,7 +126,7 @@ function stableFeedPostId(postId: string) {
   return postId.replace(/-page-\d+$/, "");
 }
 
-function StoriesRow({ localStories }: { localStories: Story[] }) {
+function StoriesRow({ localStories, showDemoStories }: { localStories: Story[]; showDemoStories: boolean }) {
   const { currentUser, profiles } = useAppData();
   const canShowStory = useCallback((story: Story) => {
     if (story.isOwn || isSameLiveUserId(story.userId, currentUser.id)) {
@@ -134,7 +136,11 @@ function StoriesRow({ localStories }: { localStories: Story[] }) {
     const profile = profiles.find((item) => isSameLiveUserId(item.id, story.userId));
     return !profile || isPublicProfile(profile);
   }, [currentUser.id, profiles]);
-  const stories = (localStories.length > 0 ? [localStories[0], ...mockStories.filter((story) => !story.isOwn)] : mockStories)
+  const ownStory = mockStories.find((story) => story.isOwn);
+  const storySource = showDemoStories
+    ? (localStories.length > 0 ? [localStories[0], ...mockStories.filter((story) => !story.isOwn)] : mockStories)
+    : ownStory ? [ownStory] : [];
+  const stories = storySource
     .filter(canShowStory);
   return (
     <View style={s.storiesContainer}>
@@ -236,7 +242,7 @@ function FeedQuickActions({ colors }: { colors: ThemeColors }) {
         <View style={[s.quickActionIcon, { backgroundColor: colors.accent + "14" }]}>
           <HelpCircle size={16} color={colors.accent} />
         </View>
-        <Text style={[s.quickActionText, { color: colors.foreground }]}>Questions</Text>
+        <Text style={[s.quickActionText, { color: colors.foreground }]}>Q&A</Text>
       </TouchableOpacity>
     </View>
   );
@@ -301,6 +307,7 @@ export default function FeedScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [feedPosts, setFeedPosts] = useState<FeedPost[]>(() => buildFeedPage(0));
   const [liveFeedItems, setLiveFeedItems] = useState<FeedPost[]>([]);
+  const [isRestoringHiddenPosts, setIsRestoringHiddenPosts] = useState(false);
   const pageRef = useRef(0);
   const liveFeedOffsetRef = useRef(0);
   const liveFeedHasMoreRef = useRef(true);
@@ -315,14 +322,15 @@ export default function FeedScreen() {
   const liveCurrentUserId = usingLiveFeed && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const liveFeedQuery = useQuery({
     queryKey: queryKeys.feed.live,
-    queryFn: () => fetchLiveFeedPosts({ userId: liveCurrentUserId, limit: FEED_PAGE_SIZE, offset: 0 }),
-    enabled: usingLiveFeed && !isCurrentUserLoading,
+    queryFn: () => fetchLiveFeedPosts({ limit: FEED_PAGE_SIZE, offset: 0 }),
+    enabled: usingLiveFeed && !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 30_000,
     retry: 1,
   });
   const localDraftPostsQuery = useQuery<FeedPost[]>({
     queryKey: queryKeys.feed.localDrafts,
     queryFn: fetchLocalFeedPosts,
+    enabled: !usingLiveFeed,
     initialData: [],
     refetchOnMount: "always",
     staleTime: Infinity,
@@ -330,6 +338,7 @@ export default function FeedScreen() {
   const localDraftStoriesQuery = useQuery<Story[]>({
     queryKey: queryKeys.stories.localDrafts,
     queryFn: fetchLocalStories,
+    enabled: !usingLiveFeed,
     initialData: [],
     refetchOnMount: "always",
     staleTime: Infinity,
@@ -388,7 +397,6 @@ export default function FeedScreen() {
 
       loadingMoreRef.current = true;
       void fetchLiveFeedPosts({
-        userId: liveCurrentUserId,
         limit: FEED_PAGE_SIZE,
         offset: liveFeedOffsetRef.current,
       }).then((posts) => {
@@ -448,10 +456,11 @@ export default function FeedScreen() {
   }, [liveCurrentUserId, queryClient]);
 
   const handleShowHiddenPosts = useCallback(() => {
-    if (!liveCurrentUserId) {
+    if (!liveCurrentUserId || isRestoringHiddenPosts) {
       return;
     }
 
+    setIsRestoringHiddenPosts(true);
     const hiddenKey = queryKeys.feed.localHidden(liveCurrentUserId);
     const allHiddenKey = queryKeys.feed.localHidden("all");
     queryClient.setQueryData<string[]>(hiddenKey, []);
@@ -462,8 +471,11 @@ export default function FeedScreen() {
       .catch(() => {
         void queryClient.invalidateQueries({ queryKey: hiddenKey });
         void queryClient.invalidateQueries({ queryKey: allHiddenKey });
+      })
+      .finally(() => {
+        setIsRestoringHiddenPosts(false);
       });
-  }, [liveCurrentUserId, queryClient]);
+  }, [isRestoringHiddenPosts, liveCurrentUserId, queryClient]);
 
   const renderItem = useCallback(({ item, index }: { item: FeedPost; index: number }) => {
     return <PostCard post={item} index={index} onHidden={() => handleHidePost(item.id)} />;
@@ -473,11 +485,11 @@ export default function FeedScreen() {
 
   const ListHeader = useCallback(() => (
     <View>
-      <StoriesRow localStories={localDraftStoriesQuery.data ?? []} />
+      <StoriesRow localStories={localDraftStoriesQuery.data ?? []} showDemoStories={!usingLiveFeed} />
       <ComposerShortcut colors={colors} />
       <FeedQuickActions colors={colors} />
     </View>
-  ), [colors, localDraftStoriesQuery.data]);
+  ), [colors, localDraftStoriesQuery.data, usingLiveFeed]);
 
   if (usingLiveFeed && (isCurrentUserLoading || isCurrentUserError)) {
     return <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />;
@@ -494,31 +506,53 @@ export default function FeedScreen() {
         keyExtractor={keyExtractor}
         ListHeaderComponent={ListHeader}
         ListEmptyComponent={
-          <View style={s.emptyState}>
-            <WifiOff size={30} color={colors.mutedForeground} />
-            <Text style={[s.emptyTitle, { color: colors.foreground }]}>
-              {liveFeedQuery.isLoading ? "Loading feed..." : liveFeedQuery.isError ? "Could not load feed" : isEmptyBecausePostsAreHidden ? "All posts are hidden" : "No posts yet"}
-            </Text>
-            <Text style={[s.emptyText, { color: colors.mutedForeground }]}>
-              {liveFeedQuery.isError
-                ? "Connection unavailable. Pull to refresh and try again."
-                : isEmptyBecausePostsAreHidden
-                  ? "Show hidden posts again to restore your feed."
-                  : "Create the first post or pull to refresh."}
-            </Text>
-            {isEmptyBecausePostsAreHidden && (
-              <TouchableOpacity
-                testID="feed-show-hidden-posts"
-                accessibilityRole="button"
-                accessibilityLabel="Show hidden posts"
-                style={[s.emptyAction, { backgroundColor: colors.primary }]}
-                activeOpacity={0.78}
-                onPress={handleShowHiddenPosts}
-              >
-                <Text style={[s.emptyActionText, { color: colors.primaryButtonText }]}>Show hidden posts</Text>
-              </TouchableOpacity>
-            )}
-          </View>
+          liveFeedQuery.isLoading ? (
+            <View style={s.loadingPosts} accessibilityLabel="Loading feed posts">
+              {[0, 1].map((item) => (
+                <View key={item} style={[s.loadingPostCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+                  <View style={s.loadingPostHeader}>
+                    <View style={[s.loadingAvatar, { backgroundColor: colors.secondary }]} />
+                    <View style={s.loadingTextBlock}>
+                      <View style={[s.loadingLineStrong, { backgroundColor: colors.secondary }]} />
+                      <View style={[s.loadingLineSoft, { backgroundColor: colors.secondary }]} />
+                    </View>
+                  </View>
+                  <View style={[s.loadingLineFull, { backgroundColor: colors.secondary }]} />
+                  <View style={[s.loadingLineMid, { backgroundColor: colors.secondary }]} />
+                  <View style={[s.loadingMedia, { backgroundColor: colors.secondary }]} />
+                </View>
+              ))}
+            </View>
+          ) : (
+            <View style={s.emptyState}>
+              <WifiOff size={30} color={colors.mutedForeground} />
+              <Text style={[s.emptyTitle, { color: colors.foreground }]}>
+                {liveFeedQuery.isError ? "Could not load feed" : isEmptyBecausePostsAreHidden ? "All posts are hidden" : "No posts yet"}
+              </Text>
+              <Text style={[s.emptyText, { color: colors.mutedForeground }]}>
+                {liveFeedQuery.isError
+                  ? "Connection unavailable. Pull to refresh and try again."
+                  : isEmptyBecausePostsAreHidden
+                    ? "Show hidden posts again to restore your feed."
+                    : "Create the first post or pull to refresh."}
+              </Text>
+              {isEmptyBecausePostsAreHidden && (
+                <TouchableOpacity
+                  testID="feed-show-hidden-posts"
+                  accessibilityRole="button"
+                  accessibilityLabel="Show hidden posts"
+                  accessibilityState={{ disabled: isRestoringHiddenPosts, busy: isRestoringHiddenPosts }}
+                  aria-disabled={isRestoringHiddenPosts}
+                  disabled={isRestoringHiddenPosts}
+                  style={[s.emptyAction, { backgroundColor: colors.primary }, isRestoringHiddenPosts && s.disabledAction]}
+                  activeOpacity={isRestoringHiddenPosts ? 1 : 0.78}
+                  onPress={handleShowHiddenPosts}
+                >
+                  <Text style={[s.emptyActionText, { color: colors.primaryButtonText }]}>{isRestoringHiddenPosts ? "Restoring..." : "Show hidden posts"}</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          )
         }
         showsVerticalScrollIndicator={false}
         contentContainerStyle={s.feedList}
@@ -638,6 +672,16 @@ const s = StyleSheet.create({
   quickActionText: { fontSize: 12, fontWeight: "900" as const },
   feedScroller: { flex: 1 },
   feedList: { paddingBottom: 18 },
+  loadingPosts: { paddingHorizontal: 16, paddingTop: 2, gap: 12 },
+  loadingPostCard: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 10 },
+  loadingPostHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
+  loadingAvatar: { width: 42, height: 42, borderRadius: 21, opacity: 0.78 },
+  loadingTextBlock: { flex: 1, gap: 7 },
+  loadingLineStrong: { width: "46%", height: 12, borderRadius: 6, opacity: 0.84 },
+  loadingLineSoft: { width: "30%", height: 10, borderRadius: 5, opacity: 0.62 },
+  loadingLineFull: { width: "92%", height: 10, borderRadius: 5, opacity: 0.7 },
+  loadingLineMid: { width: "64%", height: 10, borderRadius: 5, opacity: 0.58 },
+  loadingMedia: { height: 142, borderRadius: 14, opacity: 0.72 },
   emptyState: { alignItems: "center", paddingHorizontal: 32, paddingTop: 42, gap: 8 },
   emptyTitle: { fontSize: 16, fontWeight: "900" as const },
   emptyText: { fontSize: 13, lineHeight: 18, textAlign: "center" as const },
@@ -650,4 +694,5 @@ const s = StyleSheet.create({
     marginTop: 4,
   },
   emptyActionText: { fontSize: 13, fontWeight: "900" as const },
+  disabledAction: { opacity: 0.55 },
 });

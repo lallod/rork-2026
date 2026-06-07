@@ -13,7 +13,7 @@ import { useTheme } from "@/hooks/use-theme";
 
 export default function EventDetailScreen() {
   const { colors } = useTheme();
-  const { event, eventBadges, eventQuery, isSaved, reportEvent, toggleSaveEvent } = useEventDetail();
+  const { event, eventBadges, eventQuery, isSaved, reportEvent, toggleRsvpEvent, toggleSaveEvent } = useEventDetail();
 
   if (!event && eventQuery.isLoading) {
     return (
@@ -56,7 +56,7 @@ export default function EventDetailScreen() {
             titleColor={colors.text}
             body={event.description}
             bodyColor={colors.muted}
-            meta={`${event.dateLabel} - ${event.attendees} attending`}
+            meta={`${event.dateLabel}${event.timeLabel ? ` at ${event.timeLabel}` : ""} - ${event.attendees} attending${event.isRsvp ? " - You're going" : ""}`}
             metaColor={colors.text}
             imageOverlay={
               <View style={[styles.dateBadge, { backgroundColor: colors.background }]}>
@@ -93,6 +93,12 @@ export default function EventDetailScreen() {
         <RevealBlock delay={170}>
           <DetailActionBar
             items={[
+              {
+                id: "rsvp-event",
+                label: event.isRsvp ? "You're Going" : "Going",
+                tone: event.isRsvp ? "secondary" : "primary",
+                onPress: toggleRsvpEvent
+              },
               {
                 id: "save-event",
                 label: isSaved ? "Unsave" : "Save Event",

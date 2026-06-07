@@ -1,13 +1,99 @@
+import type { Server } from "node:http";
+import { createApp } from "./app.js";
+import { createToken } from "./lib/auth.js";
 import { mutateDemoStore } from "./lib/demo-store.js";
+import { env } from "./lib/env.js";
 import { getPrisma } from "./lib/prisma.js";
 
-const baseUrl = process.env.API_BASE_URL ?? "http://localhost:4000";
+const apiBaseUrlConfigured = Boolean(process.env.API_BASE_URL);
+let baseUrl = process.env.API_BASE_URL ?? "http://localhost:4000";
+const localSmokeHosts = new Set(["localhost", "127.0.0.1", "::1"]);
+const smokeClientId = `api-smoke-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+let smokeDatabaseUnavailable = false;
+
+function createOversizedBase64Payload(maxBytes: number) {
+  return "A".repeat(Math.ceil((maxBytes + 1) / 3) * 4);
+}
+
+function getSmokePrisma() {
+  return smokeDatabaseUnavailable ? null : getPrisma();
+}
+
+function markSmokeDatabaseUnavailable(error: unknown, context: string) {
+  smokeDatabaseUnavailable = true;
+  console.warn(`[smoke] Skipping database ${context} because the database is unavailable`, error instanceof Error ? error.message : error);
+}
+
+async function isApiReachable() {
+  try {
+    const response = await fetch(`${baseUrl}/api/health`);
+    return response.ok || response.status === 503;
+  } catch {
+    return false;
+  }
+}
+
+async function startSmokeServerIfNeeded(): Promise<Server | null> {
+  if (await isApiReachable()) {
+    return null;
+  }
+
+  const url = new URL(baseUrl);
+  const hostname = url.hostname.replace(/^\[|\]$/g, "");
+  if (!localSmokeHosts.has(hostname)) {
+    throw new Error(`API_BASE_URL is not reachable and cannot be auto-started for non-local host: ${baseUrl}`);
+  }
+
+  if (url.pathname !== "/" || url.search || url.hash) {
+    throw new Error(`API_BASE_URL must be a base origin for smoke tests: ${baseUrl}`);
+  }
+
+  const port = Number(url.port || (url.protocol === "https:" ? 443 : 80));
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error(`API_BASE_URL contains an invalid port: ${baseUrl}`);
+  }
+
+  const app = createApp();
+  return new Promise((resolve, reject) => {
+    const listenPort = apiBaseUrlConfigured ? port : 0;
+    const server = app.listen(listenPort, () => {
+      const address = server.address();
+      if (!apiBaseUrlConfigured && address && typeof address === "object") {
+        baseUrl = `${url.protocol}//${url.hostname}:${address.port}`;
+      }
+      resolve(server);
+    });
+    server.once("error", reject);
+  });
+}
+
+function closeServer(server: Server) {
+  return new Promise<void>((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      server.closeAllConnections?.();
+      resolve();
+    }, 5000);
+
+    server.close((error) => {
+      clearTimeout(timeout);
+      if (error) {
+        reject(error);
+        return;
+      }
+
+      resolve();
+    });
+    server.closeIdleConnections?.();
+  });
+}
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${baseUrl}${path}`, {
     ...init,
+    signal: init?.signal ?? AbortSignal.timeout(15000),
     headers: {
       "Content-Type": "application/json",
+      "X-KurdLove-Smoke-Client": smokeClientId,
       ...init?.headers,
     },
   });
@@ -19,11 +105,31 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+async function requestJsonWithStatuses<T>(path: string, allowedStatuses: number[], init?: RequestInit): Promise<{ body: T; status: number }> {
+  const response = await fetch(`${baseUrl}${path}`, {
+    ...init,
+    signal: init?.signal ?? AbortSignal.timeout(15000),
+    headers: {
+      "Content-Type": "application/json",
+      "X-KurdLove-Smoke-Client": smokeClientId,
+      ...init?.headers,
+    },
+  });
+
+  if (!allowedStatuses.includes(response.status)) {
+    throw new Error(`${init?.method ?? "GET"} ${path} failed with ${response.status}`);
+  }
+
+  return { body: await response.json() as T, status: response.status };
+}
+
 async function requestStatus(path: string, init?: RequestInit): Promise<number> {
   const response = await fetch(`${baseUrl}${path}`, {
     ...init,
+    signal: init?.signal ?? AbortSignal.timeout(15000),
     headers: {
       "Content-Type": "application/json",
+      "X-KurdLove-Smoke-Client": smokeClientId,
       ...init?.headers,
     },
   });
@@ -34,8 +140,10 @@ async function requestStatus(path: string, init?: RequestInit): Promise<number> 
 async function requestRaw(path: string, init?: RequestInit): Promise<{ status: number; contentType: string; accessControlAllowOrigin: string; text: string }> {
   const response = await fetch(`${baseUrl}${path}`, {
     ...init,
+    signal: init?.signal ?? AbortSignal.timeout(15000),
     headers: {
       "Content-Type": "application/json",
+      "X-KurdLove-Smoke-Client": smokeClientId,
       ...init?.headers,
     },
   });
@@ -49,7 +157,10 @@ async function requestRaw(path: string, init?: RequestInit): Promise<{ status: n
 }
 
 async function requestStatusWithoutDefaultHeaders(path: string, init?: RequestInit): Promise<number> {
-  const response = await fetch(`${baseUrl}${path}`, init);
+  const response = await fetch(`${baseUrl}${path}`, {
+    ...init,
+    signal: init?.signal ?? AbortSignal.timeout(15000),
+  });
   return response.status;
 }
 
@@ -87,10 +198,13 @@ type PreviousCurrentUserProfile = {
 };
 
 async function main() {
+  const smokeServer = await startSmokeServerIfNeeded();
   let postId: string | undefined;
   let feedPostId: string | undefined;
   let messageId: string | undefined;
   let sharedEventMessageId: string | undefined;
+  let sharedLegacyEventMessageId: string | undefined;
+  let sharedServiceMessageId: string | undefined;
   let sharedProfileMessageId: string | undefined;
   let sharedPostMessageId: string | undefined;
   let messageRequestId: string | undefined;
@@ -107,14 +221,17 @@ async function main() {
   let previousEventRsvp: boolean | undefined;
   let previousMembership: { plan: string; status: string; renewsAt: Date | null } | null | undefined;
   let previousSettingsCity: string | null | undefined;
+  let previousHiddenProfileIds: string[] | undefined;
+  let previousBlockedProfileIds: string[] | undefined;
   let previousCurrentUserProfile: PreviousCurrentUserProfile | undefined;
   const smokeEventStartsAt = eventIsoFromNow(30);
   const smokeEventYear = new Date(smokeEventStartsAt).getFullYear();
   const smokePastEventStartsAt = eventIsoFromNow(-1);
 
   try {
-    const health = await requestJson<{ status: string }>("/api/health");
-    assert(health.status === "ok", "Health endpoint did not return ok");
+    const health = await requestJsonWithStatuses<{ status: string; service?: string }>("/api/health", [200, 503]);
+    assert(health.body.status === "ok" || health.body.status === "degraded", "Health endpoint did not return ok or degraded");
+    assert(health.status === 200 || health.body.status === "degraded", "Health endpoint returned non-200 without degraded status");
 
     const ipv6LocalhostCors = await requestRaw("/health", {
       headers: {
@@ -137,6 +254,61 @@ async function main() {
       },
     });
     assert(malformedTokenStatus === 401, "Malformed auth token with extra segments was accepted");
+
+    const unauthenticatedMediaUploadStatus = await requestStatus("/api/media", {
+      method: "POST",
+      body: JSON.stringify({
+        dataUrl: "data:image/png;base64,iVBORw0KGgo=",
+      }),
+    });
+    assert(unauthenticatedMediaUploadStatus === 401, "Unauthenticated media upload should be rejected");
+
+    const invalidMediaUploadStatuses = await Promise.all([
+      requestStatus("/api/media", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${login.token}`,
+        },
+        body: JSON.stringify({
+          mimeType: "image/png",
+          base64: "not-valid-base64!",
+        }),
+      }),
+      requestStatus("/api/media", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${login.token}`,
+        },
+        body: JSON.stringify({
+          dataUrl: "data:text/plain;base64,SGVsbG8=",
+        }),
+      }),
+      requestStatus("/api/media", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${login.token}`,
+        },
+        body: JSON.stringify({
+          dataUrl: "data:image/png;base64,SGVsbG8=",
+        }),
+      }),
+    ]);
+    assert(
+      invalidMediaUploadStatuses.every((status) => status === 400),
+      `Invalid media uploads should return 400, got ${invalidMediaUploadStatuses.join(", ")}`
+    );
+
+    const oversizedMediaUploadStatus = await requestStatus("/api/media", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${login.token}`,
+      },
+      body: JSON.stringify({
+        mimeType: "image/png",
+        base64: createOversizedBase64Payload(env.mediaUploadMaxBytes),
+      }),
+    });
+    assert(oversizedMediaUploadStatus === 413, `Oversized media upload should return 413, got ${oversizedMediaUploadStatus}`);
 
     const mediaUpload = await requestJson<{ media: { bytes: number; mimeType: string; url: string } }>("/api/media", {
       method: "POST",
@@ -184,6 +356,14 @@ async function main() {
       },
     });
     assert(pushDevices.data.some((device) => device.tokenPreview), "Push device list did not include the registered device");
+    const invalidPushDeviceStatus = await requestStatus("/api/push/devices", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${login.token}`,
+      },
+      body: JSON.stringify({ token: "not-an-expo-token", platform: "ios" }),
+    });
+    assert(invalidPushDeviceStatus === 400, "Invalid push token should be rejected");
     const removedPushDevice = await requestJson<{ data: { removed: boolean } }>("/api/push/devices/remove", {
       method: "POST",
       headers: {
@@ -198,6 +378,16 @@ async function main() {
       body: JSON.stringify({ password: "password123" }),
     });
     assert(missingEmailLoginStatus === 400, "Login without email should be rejected");
+    const invalidEmailLoginStatus = await requestStatus("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email: "missing-tld@example", password: "password123" }),
+    });
+    assert(invalidEmailLoginStatus === 400, "Login with invalid email format should be rejected");
+    const longPasswordLoginStatus = await requestStatus("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email: "demo@kurdlove.app", password: "p".repeat(257) }),
+    });
+    assert(longPasswordLoginStatus === 400, "Login with overlong password should be rejected");
 
     const authMe = await requestJson<{ user: { id: string; email: string } }>("/api/auth/me", {
       headers: {
@@ -205,6 +395,15 @@ async function main() {
       },
     });
     assert(authMe.user.id === login.user.id, "Authenticated user does not match login user");
+
+    const home = await requestJson<{ data: { recommendedServices: unknown[]; upcomingEvents: unknown[]; communityFeed: unknown[]; nearYouQuestion?: unknown } }>("/api/home?city=Oslo&country=Norway", {
+      headers: {
+        Authorization: `Bearer ${login.token}`,
+      },
+    });
+    assert(Array.isArray(home.data.recommendedServices), "Home response is missing recommended services");
+    assert(Array.isArray(home.data.upcomingEvents), "Home response is missing upcoming events");
+    assert(Array.isArray(home.data.communityFeed), "Home response is missing community feed");
 
     const unauthenticatedPrivateReadStatuses = await Promise.all([
       requestStatus("/api/current-user"),
@@ -223,6 +422,18 @@ async function main() {
         method: "POST",
         body: JSON.stringify({ userId: login.user.id, caption: "Smoke test unauthenticated feed post" }),
       }),
+      requestStatus("/api/feed/p1/comments", {
+        method: "POST",
+        body: JSON.stringify({ userId: login.user.id, body: "Smoke test unauthenticated comment" }),
+      }),
+      requestStatus("/api/feed/p1/comments/pc1/like", {
+        method: "POST",
+        body: JSON.stringify({ userId: login.user.id, liked: true }),
+      }),
+      requestStatus("/api/feed/p1/like", {
+        method: "POST",
+        body: JSON.stringify({ userId: login.user.id, liked: true }),
+      }),
       requestStatus("/api/posts", {
         method: "POST",
         body: JSON.stringify({ userId: login.user.id, content: "Smoke test unauthenticated legacy post" }),
@@ -231,13 +442,89 @@ async function main() {
         method: "POST",
         body: JSON.stringify({ senderId: login.user.id, recipientId: "u2", text: "Smoke test unauthenticated message" }),
       }),
+      requestStatus("/api/message-requests/smoke-missing-request/accept", {
+        method: "POST",
+        body: JSON.stringify({ userId: login.user.id }),
+      }),
       requestStatus("/api/settings/preferences", {
         method: "PATCH",
         body: JSON.stringify({ userId: login.user.id, city: "Smoke Unauth City" }),
       }),
+      requestStatus("/api/services/providers", {
+        method: "POST",
+        body: JSON.stringify({
+          userId: login.user.id,
+          businessName: "Smoke test unauthenticated provider",
+          category: "wellness",
+          subcategories: ["Wellness"],
+          location: "Oslo, Norway",
+          bio: "Smoke test unauthenticated provider body",
+          servicesOffered: [{ name: "Smoke test service", price: "100 NOK" }],
+        }),
+      }),
+      requestStatus("/api/services/s1/reviews", {
+        method: "POST",
+        body: JSON.stringify({ userId: login.user.id, rating: 5, body: "Smoke test unauthenticated review" }),
+      }),
+      requestStatus("/api/services", {
+        method: "POST",
+        body: JSON.stringify({
+          userId: login.user.id,
+          name: "Smoke test unauthenticated service",
+          category: "wellness",
+          description: "Smoke test unauthenticated service body",
+          city: "Oslo",
+        }),
+      }),
+      requestStatus("/api/current-user", {
+        method: "PATCH",
+        body: JSON.stringify({ name: "Unauthenticated Current User" }),
+      }),
+      requestStatus("/api/membership/checkout", {
+        method: "POST",
+        body: JSON.stringify({ userId: login.user.id, plan: "gold" }),
+      }),
+      requestStatus("/api/membership/restore", {
+        method: "POST",
+        body: JSON.stringify({ userId: login.user.id }),
+      }),
+      requestStatus("/api/profiles/u2/follow", {
+        method: "POST",
+        body: JSON.stringify({ userId: login.user.id, following: true }),
+      }),
+      requestStatus("/api/profiles/u2/connect", {
+        method: "POST",
+        body: JSON.stringify({ userId: login.user.id }),
+      }),
+      requestStatus("/api/questions", {
+        method: "POST",
+        body: JSON.stringify({
+          userId: login.user.id,
+          title: "Smoke test unauthenticated question",
+          body: "Smoke test unauthenticated question body",
+          city: "Oslo",
+        }),
+      }),
+      requestStatus("/api/questions/q1/answers", {
+        method: "POST",
+        body: JSON.stringify({ userId: login.user.id, body: "Smoke test unauthenticated answer" }),
+      }),
       requestStatus("/api/saved", {
         method: "POST",
         body: JSON.stringify({ userId: login.user.id, entityType: "post", entityId: "p1" }),
+      }),
+      requestStatus("/api/notifications/read", {
+        method: "POST",
+        body: JSON.stringify({ userId: login.user.id }),
+      }),
+      requestStatus("/api/reports", {
+        method: "POST",
+        body: JSON.stringify({
+          reporterId: login.user.id,
+          entityType: "profile",
+          entityId: "u2",
+          reason: "Smoke test unauthenticated report",
+        }),
       }),
       requestStatus("/api/events", {
         method: "POST",
@@ -249,6 +536,10 @@ async function main() {
           city: "Oslo",
           startsAt: smokeEventStartsAt
         }),
+      }),
+      requestStatus("/api/events/e1/rsvp", {
+        method: "PATCH",
+        body: JSON.stringify({ userId: login.user.id, isRsvp: true }),
       }),
     ]);
     assert(
@@ -283,6 +574,251 @@ async function main() {
     });
     assert(cleanupEmailLoginStatus === 401, "Cleanup by email did not remove registered test user");
 
+    const unauthenticatedAccountDeletionStatus = await requestStatus("/api/account", {
+      method: "DELETE",
+    });
+    assert(unauthenticatedAccountDeletionStatus === 401, "Unauthenticated account deletion should be rejected");
+
+    const deletionProbeEmail = `smoke-delete-${Date.now()}@kurdlove.test`;
+    const deletionProbe = await requestJson<{ token: string; user: { id: string } }>("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify({
+        email: deletionProbeEmail,
+        password: "password123",
+        displayName: "Smoke Delete Probe",
+        gender: "female"
+      }),
+    });
+    const deletionProbeHeaders = {
+      Authorization: `Bearer ${deletionProbe.token}`,
+    };
+    await requestJson<{ data: { tokenPreview: string } }>("/api/push/devices", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({ token: "ExpoPushToken[smoke-delete-token]", platform: "ios" }),
+    });
+    const deletedAccount = await requestJson<{ data: { deleted: boolean; userId: string; referencesRemoved: number } }>("/api/account", {
+      method: "DELETE",
+      headers: deletionProbeHeaders,
+    });
+    assert(deletedAccount.data.deleted === true, "Authenticated account deletion did not report success");
+    assert(deletedAccount.data.userId === deletionProbe.user.id, "Authenticated account deletion returned the wrong userId");
+    const deletedAccountAuthMeStatus = await requestStatus("/api/auth/me", {
+      headers: deletionProbeHeaders,
+    });
+    assert(deletedAccountAuthMeStatus === 404, "Deleted account token should not load auth user");
+    const deletedAccountCurrentUserStatus = await requestStatus("/api/current-user", {
+      headers: deletionProbeHeaders,
+    });
+    assert(deletedAccountCurrentUserStatus === 404, "Deleted account token should not load current user");
+    const deletedAccountCurrentUserUpdateStatus = await requestStatus("/api/current-user", {
+      method: "PATCH",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({ name: "Deleted Account Mutated User" }),
+    });
+    assert(deletedAccountCurrentUserUpdateStatus === 404, "Deleted account token should not update current user");
+    const deletedAccountAdminHeaders = {
+      Authorization: `Bearer ${createToken({ userId: deletionProbe.user.id, email: deletionProbeEmail, role: "ADMIN" })}`,
+    };
+    const deletedAccountAdminReportsStatus = await requestStatus("/api/reports", {
+      headers: deletedAccountAdminHeaders,
+    });
+    assert(deletedAccountAdminReportsStatus === 404, "Deleted account admin token should not read admin reports");
+    const deletedAccountAdminServiceStatus = await requestStatus("/api/admin/services/s1", {
+      method: "PATCH",
+      headers: deletedAccountAdminHeaders,
+      body: JSON.stringify({ action: "feature" }),
+    });
+    assert(deletedAccountAdminServiceStatus === 404, "Deleted account admin token should not update admin services");
+    const deletedAccountPushListStatus = await requestStatus("/api/push/devices", {
+      headers: deletionProbeHeaders,
+    });
+    assert(deletedAccountPushListStatus === 404, "Account deletion did not invalidate push-device listing for the deleted user");
+    const deletedAccountPushRegisterStatus = await requestStatus("/api/push/devices", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({ token: "ExpoPushToken[smoke-delete-token-again]", platform: "ios" }),
+    });
+    assert(deletedAccountPushRegisterStatus === 404, "Deleted account token should not register push devices");
+    const deletedAccountPushRemoveStatus = await requestStatus("/api/push/devices/remove", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({ token: "ExpoPushToken[smoke-delete-token]", platform: "ios" }),
+    });
+    assert(deletedAccountPushRemoveStatus === 404, "Deleted account token should not remove push devices");
+    const deletedAccountMediaUploadStatus = await requestStatus("/api/media", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({
+        dataUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=",
+      }),
+    });
+    assert(deletedAccountMediaUploadStatus === 404, "Deleted account token should not upload media");
+    const deletedAccountPreferenceStatus = await requestStatus("/api/settings/preferences", {
+      headers: deletionProbeHeaders,
+    });
+    assert(deletedAccountPreferenceStatus === 404, "Deleted account token should not load settings preferences");
+    const deletedAccountPreferenceUpdateStatus = await requestStatus("/api/settings/preferences", {
+      method: "PATCH",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({ city: "Deleted City" }),
+    });
+    assert(deletedAccountPreferenceUpdateStatus === 404, "Deleted account token should not update settings preferences");
+    const deletedAccountMembershipStatus = await requestStatus("/api/membership", {
+      headers: deletionProbeHeaders,
+    });
+    assert(deletedAccountMembershipStatus === 404, "Deleted account token should not load membership");
+    const deletedAccountMembershipCheckoutStatus = await requestStatus("/api/membership/checkout", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({ plan: "premium" }),
+    });
+    assert(deletedAccountMembershipCheckoutStatus === 404, "Deleted account token should not start membership checkout");
+    const deletedAccountMembershipRestoreStatus = await requestStatus("/api/membership/restore", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({}),
+    });
+    assert(deletedAccountMembershipRestoreStatus === 404, "Deleted account token should not restore membership");
+    const deletedAccountSavedListStatus = await requestStatus("/api/saved", {
+      headers: deletionProbeHeaders,
+    });
+    assert(deletedAccountSavedListStatus === 404, "Deleted account token should not load saved items");
+    const deletedAccountSavedStatus = await requestStatus("/api/saved", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({ entityType: "post", entityId: "p1" }),
+    });
+    assert(deletedAccountSavedStatus === 404, "Deleted account token should not save items");
+    const deletedAccountNotificationsStatus = await requestStatus("/api/notifications", {
+      headers: deletionProbeHeaders,
+    });
+    assert(deletedAccountNotificationsStatus === 404, "Deleted account token should not load notifications");
+    const deletedAccountNotificationsReadStatus = await requestStatus("/api/notifications/read", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({}),
+    });
+    assert(deletedAccountNotificationsReadStatus === 404, "Deleted account token should not mark notifications read");
+    const deletedAccountConversationsStatus = await requestStatus("/api/messages/conversations", {
+      headers: deletionProbeHeaders,
+    });
+    assert(deletedAccountConversationsStatus === 404, "Deleted account token should not load conversations");
+    const deletedAccountThreadStatus = await requestStatus("/api/messages/u1", {
+      headers: deletionProbeHeaders,
+    });
+    assert(deletedAccountThreadStatus === 404, "Deleted account token should not load message threads");
+    const deletedAccountSendMessageStatus = await requestStatus("/api/messages", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({ recipientId: "u1", text: "Deleted user should not send" }),
+    });
+    assert(deletedAccountSendMessageStatus === 404, "Deleted account token should not send messages");
+    const deletedAccountMessageRequestsStatus = await requestStatus("/api/message-requests", {
+      headers: deletionProbeHeaders,
+    });
+    assert(deletedAccountMessageRequestsStatus === 404, "Deleted account token should not load message requests");
+    const deletedAccountMessageRequestActionStatus = await requestStatus("/api/message-requests/smoke-missing-request/accept", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({}),
+    });
+    assert(deletedAccountMessageRequestActionStatus === 404, "Deleted account token should not update message requests");
+    const deletedAccountFollowStatus = await requestStatus("/api/profiles/u1/follow", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({ following: true }),
+    });
+    assert(deletedAccountFollowStatus === 404, "Deleted account token should not follow profiles");
+    const deletedAccountConnectStatus = await requestStatus("/api/profiles/u1/connect", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({}),
+    });
+    assert(deletedAccountConnectStatus === 404, "Deleted account token should not connect with profiles");
+    const deletedAccountReportStatus = await requestStatus("/api/reports", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({ entityType: "profile", entityId: "u1", reason: "Deleted account should not report" }),
+    });
+    assert(deletedAccountReportStatus === 404, "Deleted account token should not create reports");
+    const deletedAccountFeedStatus = await requestStatus("/api/feed", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({ caption: "Deleted account should not post" }),
+    });
+    assert(deletedAccountFeedStatus === 404, "Deleted account token should not create feed posts");
+    const deletedAccountFeedCommentStatus = await requestStatus("/api/feed/p1/comments", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({ body: "Deleted account should not comment" }),
+    });
+    assert(deletedAccountFeedCommentStatus === 404, "Deleted account token should not comment on feed posts");
+    const deletedAccountFeedLikeStatus = await requestStatus("/api/feed/p1/like", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({ liked: true }),
+    });
+    assert(deletedAccountFeedLikeStatus === 404, "Deleted account token should not like feed posts");
+    const deletedAccountQuestionStatus = await requestStatus("/api/questions", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({
+        title: "Deleted account question",
+        body: "Deleted account should not create a question",
+        city: "Oslo",
+      }),
+    });
+    assert(deletedAccountQuestionStatus === 404, "Deleted account token should not create questions");
+    const deletedAccountAnswerStatus = await requestStatus("/api/questions/q1/answers", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({ body: "Deleted account should not answer" }),
+    });
+    assert(deletedAccountAnswerStatus === 404, "Deleted account token should not answer questions");
+    const deletedAccountServiceStatus = await requestStatus("/api/services", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({
+        name: "Deleted account service",
+        category: "Wellness",
+        description: "Deleted account should not create a service",
+        city: "Oslo",
+      }),
+    });
+    assert(deletedAccountServiceStatus === 404, "Deleted account token should not create services");
+    const deletedAccountServiceProviderStatus = await requestStatus("/api/services/providers", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({
+        businessName: "Deleted account provider",
+        category: "Beauty / Self-care",
+        bio: "Deleted account should not create a service provider profile",
+        location: "Oslo, Norway",
+        subcategories: ["Hair"],
+        servicesOffered: [{ name: "Deleted provider service", price: "500 NOK" }],
+      }),
+    });
+    assert(deletedAccountServiceProviderStatus === 404, "Deleted account token should not create service provider profiles");
+    const deletedAccountEventStatus = await requestStatus("/api/events", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({
+        title: "Deleted account event",
+        description: "Deleted account should not create an event",
+        category: "Community",
+        city: "Oslo",
+        startsAt: smokeEventStartsAt,
+      }),
+    });
+    assert(deletedAccountEventStatus === 404, "Deleted account token should not create events");
+    const deletedAccountEventRsvpStatus = await requestStatus("/api/events/e1/rsvp", {
+      method: "PATCH",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({ isRsvp: true }),
+    });
+    assert(deletedAccountEventRsvpStatus === 404, "Deleted account token should not RSVP to events");
+
     const invalidDemoResetBodyStatus = await requestStatus("/api/demo/reset", {
       method: "POST",
       body: JSON.stringify([]),
@@ -316,16 +852,95 @@ async function main() {
     assert(flaggedModeration.data.flagged === true, "Moderation check did not flag unsafe text");
     assert(flaggedModeration.data.category === "unsafe-language", "Moderation check returned wrong category");
 
+    const invalidRegisterStatuses = await Promise.all([
+      requestStatus("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          email: "not-an-email",
+          password: "password123",
+          displayName: "Smoke Invalid Email",
+          gender: "female"
+        }),
+      }),
+      requestStatus("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          email: "missing-tld@example",
+          password: "password123",
+          displayName: "Smoke Missing Email TLD",
+          gender: "female"
+        }),
+      }),
+      requestStatus("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          email: `smoke-weak-password-${Date.now()}@kurdlove.test`,
+          password: "short",
+          displayName: "Smoke Weak Password",
+          gender: "female"
+        }),
+      }),
+      requestStatus("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          email: `smoke-long-password-${Date.now()}@kurdlove.test`,
+          password: "p".repeat(257),
+          displayName: "Smoke Long Password",
+          gender: "female"
+        }),
+      }),
+      requestStatus("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          email: `smoke-missing-gender-${Date.now()}@kurdlove.test`,
+          password: "password123",
+          displayName: "Smoke Missing Gender"
+        }),
+      }),
+      requestStatus("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          email: `smoke-underage-${Date.now()}@kurdlove.test`,
+          password: "password123",
+          displayName: "Smoke Underage",
+          gender: "female",
+          age: 17
+        }),
+      }),
+      requestStatus("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          email: `smoke-invalid-photo-${Date.now()}@kurdlove.test`,
+          password: "password123",
+          displayName: "Smoke Invalid Photo",
+          gender: "female",
+          photoUrl: "ftp://invalid.example/photo.jpg"
+        }),
+      }),
+    ]);
+    assert(invalidRegisterStatuses.every((status) => status === 400), `Invalid registration payloads should return 400, got ${invalidRegisterStatuses.join(", ")}`);
+
+    const registrationEmail = `smoke-register-${Date.now()}@kurdlove.test`;
     const registration = await requestJson<{ token: string; user: { id: string } }>("/api/auth/register", {
       method: "POST",
       body: JSON.stringify({
-        email: `smoke-register-${Date.now()}@kurdlove.test`,
+        email: registrationEmail,
         password: "password123",
         displayName: "Smoke Register",
         gender: "female"
       }),
     });
     registeredUserId = registration.user.id;
+    const duplicateRegistrationStatus = await requestStatus("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify({
+        email: registrationEmail,
+        password: "password123",
+        displayName: "Smoke Register Duplicate",
+        gender: "female"
+      }),
+    });
+    assert(duplicateRegistrationStatus === 409, "Duplicate registration email did not return 409");
     const registeredCurrentUser = await requestJson<{ user: { id: string; interests: string[]; photos: string[] } }>("/api/current-user", {
       headers: {
         Authorization: `Bearer ${registration.token}`,
@@ -338,6 +953,25 @@ async function main() {
     const registeredAuthHeaders = {
       Authorization: `Bearer ${registration.token}`,
     };
+    const transferPushToken = "ExpoPushToken[smoke-transfer-token]";
+    await requestJson<{ data: { tokenPreview: string } }>("/api/push/devices", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${login.token}`,
+      },
+      body: JSON.stringify({ token: transferPushToken, platform: "ios" }),
+    });
+    await requestJson<{ data: { tokenPreview: string } }>("/api/push/devices", {
+      method: "POST",
+      headers: registeredAuthHeaders,
+      body: JSON.stringify({ token: transferPushToken, platform: "ios" }),
+    });
+    const originalUserPushDevices = await requestJson<{ data: Array<{ tokenPreview: string }> }>("/api/push/devices", {
+      headers: {
+        Authorization: `Bearer ${login.token}`,
+      },
+    });
+    assert(!originalUserPushDevices.data.some((device) => device.tokenPreview === "ExpoPushToken[sm...token]"), "Push token should move away from the previous user when re-registered");
     const registeredProfiles = await requestJson<{ profiles: { id: string }[] }>("/api/profiles", {
       headers: registeredAuthHeaders,
     });
@@ -370,6 +1004,25 @@ async function main() {
     assert(registeredPreferenceStringBoolean.data.notifications.Email === false, "Settings notification string false was not normalized");
     assert(registeredPreferenceStringBoolean.data.notifications.Sounds === false, "Settings notification string 0 was not normalized");
     assert(registeredPreferenceStringBoolean.data.notifications.Push === true, "Settings notification string on was not normalized");
+    const registeredPreferenceOnlineHidden = await requestJson<{ data: { notifications: Record<string, boolean> } }>("/api/settings/preferences", {
+      method: "PATCH",
+      headers: registeredAuthHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", notifications: { "Online status": false } }),
+    });
+    assert(registeredPreferenceOnlineHidden.data.notifications["Online status"] === false, "Settings online status preference did not persist");
+    const hiddenOnlineProfile = await requestJson<{ data: { id: string; online: boolean; lastActive: string } }>(`/api/profiles/${encodeURIComponent(registeredUserId)}`, {
+      headers: {
+        Authorization: `Bearer ${login.token}`,
+      },
+    });
+    assert(hiddenOnlineProfile.data.online === false, "Profile online status stayed visible after Online status was disabled");
+    assert(hiddenOnlineProfile.data.lastActive !== "Now", "Profile lastActive still exposed live online status after Online status was disabled");
+    const registeredPreferenceOnlineRestored = await requestJson<{ data: { notifications: Record<string, boolean> } }>("/api/settings/preferences", {
+      method: "PATCH",
+      headers: registeredAuthHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", notifications: { "Online status": true } }),
+    });
+    assert(registeredPreferenceOnlineRestored.data.notifications["Online status"] === true, "Settings online status preference did not restore");
 
     const report = await requestJson<{ data: { id: string; reporterId: string; entityType: string; entityId: string; reason: string } }>("/api/reports", {
       method: "POST",
@@ -384,6 +1037,16 @@ async function main() {
     assert(report.data.reporterId === registeredUserId, "Report creation trusted body reporterId over auth user");
     assert(report.data.entityType === "profile", "Report creation returned wrong entity type");
     assert(report.data.entityId === login.user.id, "Report creation returned wrong entity id");
+    const longReportReasonStatus = await requestStatus("/api/reports", {
+      method: "POST",
+      headers: registeredAuthHeaders,
+      body: JSON.stringify({
+        entityType: "profile",
+        entityId: login.user.id,
+        reason: "x".repeat(1001)
+      }),
+    });
+    assert(longReportReasonStatus === 400, "Overlong report reason did not return 400");
     const missingReportTargetStatus = await requestStatus("/api/reports", {
       method: "POST",
       headers: registeredAuthHeaders,
@@ -435,7 +1098,9 @@ async function main() {
       Authorization: `Bearer ${login.token}`,
     };
 
-    const registeredService = await requestJson<{ provider: { id: string; ownerId?: string; tags?: string[] } }>("/api/services/providers", {
+    const registeredServiceProfileImageUrl = "https://images.example.com/smoke-service-profile.jpg";
+    const registeredServiceCoverImageUrl = "https://images.example.com/smoke-service-cover.jpg";
+    const registeredService = await requestJson<{ provider: { id: string; ownerId?: string; location?: string; tags?: string[]; profileImage?: string; coverImage?: string; servicesOffered?: Array<{ name?: string; price?: string; duration?: string }> } }>("/api/services/providers", {
       method: "POST",
       headers: registeredAuthHeaders,
       body: JSON.stringify({
@@ -443,17 +1108,43 @@ async function main() {
         businessName: "Smoke test registered hidden owner service",
         category: "wellness",
         subcategories: ["Wellness"],
-        location: "Oslo",
+        location: "Berlin, Germany",
         bio: "Smoke test provider profile that should disappear when owner is suspended",
+        profileImageUrl: registeredServiceProfileImageUrl,
+        coverImageUrl: registeredServiceCoverImageUrl,
         tags: ["#smoke-hidden-provider"],
         servicesOffered: [
-          { name: "Smoke test registered owner consultation", price: "$12", duration: "30 min" }
+          { name: "Smoke test registered owner consultation", price: "120 NOK", duration: "30 min" }
         ]
       }),
     });
     assert(registeredService.provider.id, "Registered service provider response is missing id");
     assert(registeredService.provider.ownerId === registeredUserId, "Registered service provider trusted body userId over auth user");
+    assert(registeredService.provider.location === "Berlin", "Registered service provider did not parse city from location");
+    assert(registeredService.provider.profileImage === registeredServiceProfileImageUrl, "Registered service provider did not return profile image URL");
+    assert(registeredService.provider.coverImage === registeredServiceCoverImageUrl, "Registered service provider did not return cover image URL");
+    assert(
+      registeredService.provider.servicesOffered?.some((service) => service.name === "Smoke test registered owner consultation"),
+      "Registered service provider did not return separate service offerings"
+    );
     registeredServiceId = registeredService.provider.id;
+    const registeredServiceDetail = await requestJson<{ provider: { profileImage?: string; coverImage?: string; servicesOffered?: Array<{ name?: string }> } }>(`/api/services/providers/${registeredService.provider.id}`, {
+      headers: authHeaders,
+    });
+    assert(registeredServiceDetail.provider.profileImage === registeredServiceProfileImageUrl, "Registered service detail did not persist profile image URL");
+    assert(registeredServiceDetail.provider.coverImage === registeredServiceCoverImageUrl, "Registered service detail did not persist cover image URL");
+    assert(
+      registeredServiceDetail.provider.servicesOffered?.some((service) => service.name === "Smoke test registered owner consultation"),
+      "Registered service detail did not persist separate service offerings"
+    );
+    const berlinServiceProviders = await requestJson<{ providers: { id: string }[] }>("/api/services/providers?city=Berlin", {
+      headers: authHeaders,
+    });
+    assert(berlinServiceProviders.providers.some((provider) => provider.id === registeredService.provider.id), "Service city filter did not include matching Berlin provider");
+    const osloServiceProviders = await requestJson<{ providers: { id: string }[] }>("/api/services/providers?city=Oslo", {
+      headers: authHeaders,
+    });
+    assert(!osloServiceProviders.providers.some((provider) => provider.id === registeredService.provider.id), "Service city filter included non-matching Berlin provider");
 
     const selfProfileReportStatus = await requestStatus("/api/reports", {
       method: "POST",
@@ -495,43 +1186,50 @@ async function main() {
     });
     assert(invalidConnectBodyStatus === 400, "Invalid profile connect body did not return 400");
 
-    const db = getPrisma();
+    let db = getSmokePrisma();
     if (db) {
-      const [membershipSnapshot, settingsSnapshot, followSnapshot, connectionSnapshot, currentUserProfileSnapshot] = await Promise.all([
-        db.membership.findUnique({ where: { userId: login.user.id }, select: { plan: true, status: true, renewsAt: true } }),
-        db.userSettings.findUnique({ where: { userId: login.user.id }, select: { city: true } }),
-        db.profileFollow.findUnique({ where: { followerId_followingId: { followerId: login.user.id, followingId: "u2" } }, select: { id: true } }),
-        db.profileConnection.findUnique({ where: { actorId_targetId: { actorId: login.user.id, targetId: "u2" } }, select: { id: true } }),
-        db.user.findUnique({
-          where: { id: login.user.id },
-          select: {
-            displayName: true,
-            profile: {
-              select: {
-                bio: true,
-                age: true,
-                aboutMe: true,
-                avatarUrl: true,
-                city: true,
-                country: true,
-                origin: true,
-                hometown: true,
-                gender: true,
-                occupation: true,
-                education: true,
-                interests: true,
-                photos: true,
-                isVerified: true
+      try {
+        const [membershipSnapshot, settingsSnapshot, followSnapshot, connectionSnapshot, currentUserProfileSnapshot] = await Promise.all([
+          db.membership.findUnique({ where: { userId: login.user.id }, select: { plan: true, status: true, renewsAt: true } }),
+          db.userSettings.findUnique({ where: { userId: login.user.id }, select: { city: true, hiddenProfileIds: true, blockedProfileIds: true } }),
+          db.profileFollow.findUnique({ where: { followerId_followingId: { followerId: login.user.id, followingId: "u2" } }, select: { id: true } }),
+          db.profileConnection.findUnique({ where: { actorId_targetId: { actorId: login.user.id, targetId: "u2" } }, select: { id: true } }),
+          db.user.findUnique({
+            where: { id: login.user.id },
+            select: {
+              displayName: true,
+              profile: {
+                select: {
+                  bio: true,
+                  age: true,
+                  aboutMe: true,
+                  avatarUrl: true,
+                  city: true,
+                  country: true,
+                  origin: true,
+                  hometown: true,
+                  gender: true,
+                  occupation: true,
+                  education: true,
+                  interests: true,
+                  photos: true,
+                  isVerified: true
+                }
               }
             }
-          }
-        })
-      ]);
-      previousMembership = membershipSnapshot;
-      previousSettingsCity = settingsSnapshot?.city ?? null;
-      previousFollow = Boolean(followSnapshot);
-      previousConnection = Boolean(connectionSnapshot);
-      previousCurrentUserProfile = currentUserProfileSnapshot ?? undefined;
+          })
+        ]);
+        previousMembership = membershipSnapshot;
+        previousSettingsCity = settingsSnapshot?.city ?? null;
+        previousHiddenProfileIds = settingsSnapshot?.hiddenProfileIds ?? [];
+        previousBlockedProfileIds = settingsSnapshot?.blockedProfileIds ?? [];
+        previousFollow = Boolean(followSnapshot);
+        previousConnection = Boolean(connectionSnapshot);
+        previousCurrentUserProfile = currentUserProfileSnapshot ?? undefined;
+      } catch (error) {
+        markSmokeDatabaseUnavailable(error, "snapshot");
+        db = null;
+      }
     }
 
     const registeredRecipientId = registeredUserId;
@@ -591,6 +1289,11 @@ async function main() {
       registeredMessageThread.data.some((message) => message.text === smokeMessageRequestBody && message.senderId === login.user.id && message.recipientId === registeredRecipientId),
       "Accepted message request did not create a chat message"
     );
+    const registeredConversations = await requestJson<{ data: { userId: string; online: boolean }[] }>("/api/messages/conversations", {
+      headers: registeredAuthHeaders,
+    });
+    const registeredConversationWithDemoUser = registeredConversations.data.find((conversation) => conversation.userId === login.user.id);
+    assert(registeredConversationWithDemoUser?.online === true, "Conversation list did not expose online status for an online visible profile");
 
     const currentUser = await requestJson<{ user: { id: string; name: string } }>("/api/current-user", {
       headers: authHeaders,
@@ -709,7 +1412,7 @@ async function main() {
     const lowercaseCityProfiles = await requestJson<{ data: { id: string; name: string }[] }>("/api/profiles/discover?city=oslo&language=english");
     assert(lowercaseCityProfiles.data.length > 0, "Profile discovery city/language filters should be case-insensitive");
 
-    const profileUpdate = await requestJson<{ user: { name: string; age: number; aboutMe?: string; gender?: string; hometown?: string; region?: string } }>("/api/current-user", {
+    const profileUpdate = await requestJson<{ user: { name: string; age: number; aboutMe?: string; gender?: string; hometown?: string; region?: string; location?: string } }>("/api/current-user", {
       method: "PATCH",
       headers: authHeaders,
       body: JSON.stringify({
@@ -718,7 +1421,8 @@ async function main() {
         aboutMe: "Smoke profile about text",
         gender: "non-binary",
         region: "Smoke Region",
-        hometown: "Smoke Hometown"
+        hometown: "Smoke Hometown",
+        location: "Berlin, Germany"
       }),
     });
     assert(profileUpdate.user.name === currentUser.user.name, "Profile update response is invalid");
@@ -727,6 +1431,17 @@ async function main() {
     assert(profileUpdate.user.gender === "non-binary", "Profile update did not persist gender");
     assert(profileUpdate.user.hometown === "Smoke Hometown", "Profile update did not persist hometown");
     assert(profileUpdate.user.region === "Smoke Region", "Profile update did not persist region");
+    assert(profileUpdate.user.location === "Berlin, Germany", "Profile update did not persist city/country location");
+
+    const cityOnlyProfileUpdate = await requestJson<{ user: { location?: string } }>("/api/current-user", {
+      method: "PATCH",
+      headers: authHeaders,
+      body: JSON.stringify({
+        name: currentUser.user.name,
+        location: "Munich"
+      }),
+    });
+    assert(cityOnlyProfileUpdate.user.location === "Munich, Germany", "City-only profile update should preserve the previous country");
 
     const membership = await requestJson<{ membership: { userId: string; plan: string } }>("/api/membership/checkout", {
       method: "POST",
@@ -734,6 +1449,20 @@ async function main() {
       body: JSON.stringify({ userId: "u-body-spoof", plan: "gold" }),
     });
     assert(membership.membership.userId === login.user.id, "Membership checkout trusted body userId over auth user");
+
+    const restoredMembership = await requestJson<{ membership: { userId: string; plan: string; status: string } }>("/api/membership/restore", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof" }),
+    });
+    assert(restoredMembership.membership.userId === login.user.id, "Membership restore trusted body userId over auth user");
+    assert(restoredMembership.membership.status === "restored", "Membership restore did not return restored status");
+
+    const currentMembership = await requestJson<{ membership: { userId: string; plan: string; status: string } }>(
+      `/api/membership?userId=${encodeURIComponent("u-body-spoof")}`,
+      { headers: authHeaders }
+    );
+    assert(currentMembership.membership.userId === login.user.id, "Membership lookup trusted query userId over auth user");
 
     const preferences = await requestJson<{ data: { userId: string; city: string } }>("/api/settings/preferences", {
       method: "PATCH",
@@ -754,6 +1483,29 @@ async function main() {
       body: JSON.stringify({ userId: "u-body-spoof", following: true }),
     });
     assert(selfFollowStatus === 400, "Profile follow allowed a user to follow themselves");
+
+    await requestJson<{ data: { blockedProfileIds: string[] } }>("/api/settings/preferences", {
+      method: "PATCH",
+      headers: authHeaders,
+      body: JSON.stringify({ blockedProfileIds: ["u2"] }),
+    });
+    const blockedFollowStatus = await requestStatus("/api/profiles/u2/follow", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ following: true }),
+    });
+    assert(blockedFollowStatus === 403, "Profile follow allowed interaction with an actor-blocked profile");
+    const blockedConnectStatus = await requestStatus("/api/profiles/u2/connect", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ connected: true }),
+    });
+    assert(blockedConnectStatus === 403, "Profile connect allowed interaction with an actor-blocked profile");
+    await requestJson<{ data: { blockedProfileIds: string[] } }>("/api/settings/preferences", {
+      method: "PATCH",
+      headers: authHeaders,
+      body: JSON.stringify({ blockedProfileIds: previousBlockedProfileIds ?? [] }),
+    });
 
     const connection = await requestJson<{ data: { actorId: string; profileId: string; connected: boolean } }>("/api/profiles/u2/connect", {
       method: "POST",
@@ -779,6 +1531,23 @@ async function main() {
       typeof connectedProfile?.location === "string" && connectedProfile.location.includes(","),
       "Profile connections social list did not return app-ready profile fields"
     );
+    await requestJson<{ data: { hiddenProfileIds: string[] } }>("/api/settings/preferences", {
+      method: "PATCH",
+      headers: authHeaders,
+      body: JSON.stringify({ hiddenProfileIds: ["u2"] }),
+    });
+    const hiddenConnectedProfiles = await requestJson<{ data: { id: string }[] }>(`/api/profiles/${encodeURIComponent(login.user.id)}/social?mode=connections`, {
+      headers: authHeaders,
+    });
+    assert(
+      !hiddenConnectedProfiles.data.some((profile) => profile.id === "1" || profile.id === "u2"),
+      "Profile connections social list included a hidden profile"
+    );
+    await requestJson<{ data: { hiddenProfileIds: string[] } }>("/api/settings/preferences", {
+      method: "PATCH",
+      headers: authHeaders,
+      body: JSON.stringify({ hiddenProfileIds: previousHiddenProfileIds ?? [] }),
+    });
     const disconnected = await requestJson<{ data: { actorId: string; profileId: string; connected: boolean } }>("/api/profiles/u2/connect", {
       method: "POST",
       headers: authHeaders,
@@ -802,14 +1571,247 @@ async function main() {
     assert(post.postId, "Create post response is missing postId");
     postId = post.postId;
 
+    const privatePost = await requestJson<{ postId: string }>("/api/posts", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", content: "Smoke test private post", visibility: "Private" }),
+    });
+    assert(privatePost.postId, "Private post creation response is missing id");
+    const privatePostPublicStatus = await requestStatus(`/api/feed/${privatePost.postId}`);
+    assert(privatePostPublicStatus === 404, "Private post was visible to a public feed viewer");
+    const privatePostOwnerRead = await requestJson<{ data: { id: string; visibility?: string } }>(`/api/feed/${privatePost.postId}`, {
+      headers: authHeaders,
+    });
+    assert(privatePostOwnerRead.data.id === privatePost.postId, "Private post was not visible to its owner");
+    assert(privatePostOwnerRead.data.visibility === "Private", "Private post response did not preserve visibility");
+    const reportVisibilityDb = getSmokePrisma();
+    if (reportVisibilityDb) {
+      const otherPrivatePost = await reportVisibilityDb.post.create({
+        data: {
+          authorId: registeredRecipientId,
+          caption: "Smoke test report-invisible private post",
+          visibility: "Private",
+          language: "English",
+          status: "PUBLISHED"
+        },
+        select: { id: true }
+      });
+      const otherPrivatePostReportStatus = await requestStatus("/api/reports", {
+        method: "POST",
+        headers: authHeaders,
+        body: JSON.stringify({ entityType: "post", entityId: otherPrivatePost.id, reason: "Smoke test invisible private post report" }),
+      });
+      assert(otherPrivatePostReportStatus === 404, "Report creation allowed reporting another user's private post");
+    }
+
     const feedPost = await requestJson<{ data: { id: string; authorId: string } }>("/api/feed", {
       method: "POST",
       headers: authHeaders,
-      body: JSON.stringify({ userId: "u-body-spoof", caption: "Smoke test auth-owned feed post" }),
+      body: JSON.stringify({ userId: "u-body-spoof", caption: "Smoke test auth-owned feed post", city: "Berlin", country: "Germany" }),
     });
     assert(feedPost.data.id, "Create feed post response is missing id");
     assert(feedPost.data.authorId === login.user.id, "Feed post creation trusted body userId over auth user");
     feedPostId = feedPost.data.id;
+    const mediaOnlyFeedPost = await requestJson<{ data: { id: string; media?: string; mediaUrl?: string; type?: string } }>("/api/feed", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ caption: "", mediaUrl: "https://example.com/smoke-media-only.jpg", city: "Berlin", country: "Germany", type: "image" }),
+    });
+    assert(mediaOnlyFeedPost.data.id, "Media-only feed post response is missing id");
+    assert((mediaOnlyFeedPost.data.media ?? mediaOnlyFeedPost.data.mediaUrl) === "https://example.com/smoke-media-only.jpg", "Media-only feed post did not keep media URL");
+    const berlinFeed = await requestJson<{ data: { id: string }[] }>("/api/feed?city=Berlin", {
+      headers: authHeaders,
+    });
+    assert(berlinFeed.data.some((item) => item.id === feedPost.data.id), "Feed city filter did not include matching Berlin post");
+    const osloFeed = await requestJson<{ data: { id: string }[] }>("/api/feed?city=Oslo", {
+      headers: authHeaders,
+    });
+    assert(!osloFeed.data.some((item) => item.id === feedPost.data.id), "Feed city filter included non-matching Berlin post");
+
+    const legacyFeedPost = await requestJson<{ data: { id: string; authorId?: string } }>("/api/feed/1", {
+      headers: authHeaders,
+    });
+    assert(legacyFeedPost.data.id === "p1", "Legacy numeric feed detail did not resolve to p1");
+    const legacyFeedComments = await requestJson<{ data: { id: string; postId: string; liked?: boolean; likes: number }[] }>("/api/feed/1/comments", {
+      headers: authHeaders,
+    });
+    assert(legacyFeedComments.data.every((item) => item.postId === "p1"), "Legacy numeric feed comments did not resolve to p1");
+    const legacyFeedUnlike = await requestJson<{ data: { postId: string; actorId: string; liked: boolean } }>("/api/feed/1/like", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", liked: false }),
+    });
+    assert(legacyFeedUnlike.data.postId === "p1", "Legacy numeric feed like did not return canonical p1");
+    assert(legacyFeedUnlike.data.actorId === login.user.id, "Legacy numeric feed like trusted body userId over auth user");
+    if (legacyFeedComments.data[0]) {
+      const legacyCommentUnlike = await requestJson<{ data: { commentId: string; actorId: string; liked: boolean } }>(`/api/feed/1/comments/${legacyFeedComments.data[0].id}/like`, {
+        method: "POST",
+        headers: authHeaders,
+        body: JSON.stringify({ userId: "u-body-spoof", liked: false }),
+      });
+      assert(legacyCommentUnlike.data.commentId === legacyFeedComments.data[0].id, "Legacy numeric feed comment like did not resolve comment");
+      assert(legacyCommentUnlike.data.actorId === login.user.id, "Legacy numeric feed comment like trusted body userId over auth user");
+    }
+    const legacyQuestion = await requestJson<{ data: { id: string; title: string; authorId?: string } }>("/api/questions/1", {
+      headers: authHeaders,
+    });
+    assert(legacyQuestion.data.id === "q1", "Legacy numeric question detail did not resolve to q1");
+    const legacyQuestionAnswers = await requestJson<{ data: { id: string; questionId: string }[] }>("/api/questions/1/answers", {
+      headers: authHeaders,
+    });
+    assert(legacyQuestionAnswers.data.every((item) => item.questionId === "q1"), "Legacy numeric question answers did not resolve to q1");
+    const legacyEvent = await requestJson<{ data: { id: string; title: string; organizerId?: string } }>("/api/events/1", {
+      headers: authHeaders,
+    });
+    assert(legacyEvent.data.id === "e1", "Legacy numeric event detail did not resolve to e1");
+    const legacyServiceProvider = await requestJson<{ provider: { id: string; businessName: string; ownerId?: string } }>("/api/services/providers/1", {
+      headers: authHeaders,
+    });
+    assert(legacyServiceProvider.provider.id === "s1", "Legacy numeric service provider detail did not resolve to s1");
+    const legacyService = await requestJson<{ data: { id: string; name: string; ownerId?: string } }>("/api/services/1", {
+      headers: authHeaders,
+    });
+    assert(legacyService.data.id === "s1", "Legacy numeric service detail did not resolve to s1");
+    const legacyServiceReviews = await requestJson<{ reviews: { id: string }[] }>("/api/services/providers/1/reviews", {
+      headers: authHeaders,
+    });
+    assert(Array.isArray(legacyServiceReviews.reviews), "Legacy numeric service reviews did not return a list");
+
+    const hiddenDetailOwners = Array.from(new Set([
+      legacyFeedPost.data.authorId,
+      legacyQuestion.data.authorId,
+      legacyEvent.data.organizerId,
+      legacyServiceProvider.provider.ownerId,
+      legacyService.data.ownerId
+    ].filter((id): id is string => Boolean(id && id !== login.user.id))));
+    if (hiddenDetailOwners.length > 0) {
+      await requestJson<{ data: { hiddenProfileIds: string[] } }>("/api/settings/preferences", {
+        method: "PATCH",
+        headers: authHeaders,
+        body: JSON.stringify({ hiddenProfileIds: hiddenDetailOwners }),
+      });
+      if (legacyFeedPost.data.authorId && legacyFeedPost.data.authorId !== login.user.id) {
+        const dbForHiddenNotification = getSmokePrisma();
+        if (dbForHiddenNotification) {
+          await dbForHiddenNotification.notification.create({
+            data: {
+              userId: login.user.id,
+              type: "LIKE",
+              entityType: "post",
+              entityId: legacyFeedPost.data.id,
+              title: "Smoke test hidden notification",
+              body: "Smoke test hidden notification body"
+            }
+          });
+          const hiddenOwnerNotifications = await requestJson<{ data: { title: string }[] }>(`/api/notifications?userId=${encodeURIComponent(login.user.id)}`, { headers: authHeaders });
+          assert(
+            !hiddenOwnerNotifications.data.some((notification) => notification.title === "Smoke test hidden notification"),
+            "Notifications list returned a notification for a hidden owner entity"
+          );
+        }
+        const hiddenOwnerFeed = await requestJson<{ data: { id: string }[] }>(`/api/feed?userId=${encodeURIComponent(login.user.id)}&limit=100`, { headers: authHeaders });
+        assert(!hiddenOwnerFeed.data.some((item) => item.id === legacyFeedPost.data.id), "Feed list returned a post from a hidden author");
+        const hiddenPostDetailStatus = await requestStatus(`/api/feed/${legacyFeedPost.data.id}?userId=${encodeURIComponent(login.user.id)}`, { headers: authHeaders });
+        assert(hiddenPostDetailStatus === 404, "Feed detail returned a post from a hidden author");
+        const hiddenPostComments = await requestJson<{ data: { id: string }[] }>(`/api/feed/${legacyFeedPost.data.id}/comments?userId=${encodeURIComponent(login.user.id)}`, { headers: authHeaders });
+        assert(hiddenPostComments.data.length === 0, "Feed comments returned comments for a hidden post author");
+        const hiddenPostLikeStatus = await requestStatus(`/api/feed/${legacyFeedPost.data.id}/like`, {
+          method: "POST",
+          headers: authHeaders,
+          body: JSON.stringify({ liked: true }),
+        });
+        assert(hiddenPostLikeStatus === 404, "Feed like allowed a post from a hidden author");
+        const hiddenPostCommentStatus = await requestStatus(`/api/feed/${legacyFeedPost.data.id}/comments`, {
+          method: "POST",
+          headers: authHeaders,
+          body: JSON.stringify({ body: "Smoke hidden owner comment" }),
+        });
+        assert(hiddenPostCommentStatus === 404, "Feed comment allowed a post from a hidden author");
+        if (legacyFeedComments.data[0]) {
+          const hiddenCommentLikeStatus = await requestStatus(`/api/feed/${legacyFeedPost.data.id}/comments/${legacyFeedComments.data[0].id}/like`, {
+            method: "POST",
+            headers: authHeaders,
+            body: JSON.stringify({ liked: true }),
+          });
+          assert(hiddenCommentLikeStatus === 404, "Comment like allowed a post from a hidden author");
+        }
+      }
+      if (legacyQuestion.data.authorId && legacyQuestion.data.authorId !== login.user.id) {
+        const hiddenOwnerQuestions = await requestJson<{ data: { id: string }[] }>(`/api/questions?userId=${encodeURIComponent(login.user.id)}&limit=100`, { headers: authHeaders });
+        assert(!hiddenOwnerQuestions.data.some((item) => item.id === legacyQuestion.data.id), "Questions list returned a question from a hidden author");
+        const hiddenQuestionDetailStatus = await requestStatus(`/api/questions/${legacyQuestion.data.id}?userId=${encodeURIComponent(login.user.id)}`, { headers: authHeaders });
+        assert(hiddenQuestionDetailStatus === 404, "Question detail returned a question from a hidden author");
+        const hiddenQuestionAnswers = await requestJson<{ data: { id: string }[] }>(`/api/questions/${legacyQuestion.data.id}/answers?userId=${encodeURIComponent(login.user.id)}`, { headers: authHeaders });
+        assert(hiddenQuestionAnswers.data.length === 0, "Question answers returned answers for a hidden question author");
+        const hiddenQuestionAnswerStatus = await requestStatus(`/api/questions/${legacyQuestion.data.id}/answers`, {
+          method: "POST",
+          headers: authHeaders,
+          body: JSON.stringify({ body: "Smoke hidden owner answer" }),
+        });
+        assert(hiddenQuestionAnswerStatus === 404, "Question answer allowed a question from a hidden author");
+      }
+      if (legacyEvent.data.organizerId && legacyEvent.data.organizerId !== login.user.id) {
+        const hiddenOwnerEvents = await requestJson<{ data: { id: string }[] }>(`/api/events?userId=${encodeURIComponent(login.user.id)}&limit=100`, { headers: authHeaders });
+        assert(!hiddenOwnerEvents.data.some((item) => item.id === legacyEvent.data.id), "Events list returned an event from a hidden organizer");
+        const hiddenEventDetailStatus = await requestStatus(`/api/events/${legacyEvent.data.id}?userId=${encodeURIComponent(login.user.id)}`, { headers: authHeaders });
+        assert(hiddenEventDetailStatus === 404, "Event detail returned an event from a hidden organizer");
+        const hiddenEventRsvpStatus = await requestStatus(`/api/events/${legacyEvent.data.id}/rsvp`, {
+          method: "PATCH",
+          headers: authHeaders,
+          body: JSON.stringify({ isRsvp: true }),
+        });
+        assert(hiddenEventRsvpStatus === 404, "Event RSVP allowed an event from a hidden organizer");
+      }
+      if (legacyServiceProvider.provider.ownerId && legacyServiceProvider.provider.ownerId !== login.user.id) {
+        const hiddenOwnerProviders = await requestJson<{ providers: { id: string }[] }>(`/api/services/providers?userId=${encodeURIComponent(login.user.id)}&limit=100`, { headers: authHeaders });
+        assert(!hiddenOwnerProviders.providers.some((item) => item.id === legacyServiceProvider.provider.id), "Service providers list returned a service from a hidden owner");
+        const hiddenProviderDetailStatus = await requestStatus(`/api/services/providers/${legacyServiceProvider.provider.id}?userId=${encodeURIComponent(login.user.id)}`, { headers: authHeaders });
+        assert(hiddenProviderDetailStatus === 404, "Service provider detail returned a service from a hidden owner");
+        const hiddenServiceReviews = await requestJson<{ reviews: { id: string }[] }>(`/api/services/providers/${legacyServiceProvider.provider.id}/reviews?userId=${encodeURIComponent(login.user.id)}`, { headers: authHeaders });
+        assert(hiddenServiceReviews.reviews.length === 0, "Service reviews returned reviews for a hidden service owner");
+        const hiddenServiceReviewStatus = await requestStatus(`/api/services/providers/${legacyServiceProvider.provider.id}/reviews`, {
+          method: "POST",
+          headers: authHeaders,
+          body: JSON.stringify({ rating: 5, body: "Smoke hidden owner review" }),
+        });
+        assert(hiddenServiceReviewStatus === 404, "Service review allowed a service from a hidden owner");
+      }
+      if (legacyService.data.ownerId && legacyService.data.ownerId !== login.user.id) {
+        const hiddenOwnerServices = await requestJson<{ data: { id: string }[] }>(`/api/services?userId=${encodeURIComponent(login.user.id)}&limit=100`, { headers: authHeaders });
+        assert(!hiddenOwnerServices.data.some((item) => item.id === legacyService.data.id), "Services list returned a service from a hidden owner");
+        const hiddenServiceDetailStatus = await requestStatus(`/api/services/${legacyService.data.id}?userId=${encodeURIComponent(login.user.id)}`, { headers: authHeaders });
+        assert(hiddenServiceDetailStatus === 404, "Service detail returned a service from a hidden owner");
+      }
+      await requestJson<{ data: { hiddenProfileIds: string[] } }>("/api/settings/preferences", {
+        method: "PATCH",
+        headers: authHeaders,
+        body: JSON.stringify({ hiddenProfileIds: previousHiddenProfileIds ?? [] }),
+      });
+    }
+    const legacyEventReport = await requestJson<{ data: { reporterId: string; entityType: string; entityId: string; reason: string } }>("/api/reports", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        reporterId: "u-body-spoof",
+        entityType: "event",
+        entityId: "1",
+        reason: "Smoke test legacy event report target"
+      }),
+    });
+    assert(legacyEventReport.data.reporterId === login.user.id, "Legacy event report trusted body reporterId over auth user");
+    assert(legacyEventReport.data.entityId === "e1", "Legacy numeric event report did not canonicalize to e1");
+    const legacyServiceReport = await requestJson<{ data: { reporterId: string; entityType: string; entityId: string; reason: string } }>("/api/reports", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        reporterId: "u-body-spoof",
+        entityType: "service",
+        entityId: "1",
+        reason: "Smoke test legacy service report target"
+      }),
+    });
+    assert(legacyServiceReport.data.reporterId === login.user.id, "Legacy service report trusted body reporterId over auth user");
+    assert(legacyServiceReport.data.entityId === "s1", "Legacy numeric service report did not canonicalize to s1");
 
     const selfPostReportStatus = await requestStatus("/api/reports", {
       method: "POST",
@@ -829,6 +1831,12 @@ async function main() {
       body: JSON.stringify({ userId: "u-body-spoof", body: "Smoke test auth-owned comment" }),
     });
     assert(comment.data.authorId === login.user.id, "Feed comment trusted body userId over auth user");
+    const longCommentStatus = await requestStatus(`/api/feed/${feedPost.data.id}/comments`, {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ body: "x".repeat(1001) }),
+    });
+    assert(longCommentStatus === 400, "Overlong feed comment did not return 400");
 
     const commentLike = await requestJson<{ data: { actorId: string; commentId: string; liked: boolean; likes: number } }>(`/api/feed/${feedPost.data.id}/comments/${comment.data.id}/like`, {
       method: "POST",
@@ -921,6 +1929,19 @@ async function main() {
     assert(savedProfile.data.entityId === "u2", "Saved profile response target was not canonicalized");
     assert(savedProfile.data.removed !== true, "First saved profile toggle incorrectly returned removed");
 
+    await requestJson<{ data: { hiddenProfileIds: string[] } }>("/api/settings/preferences", {
+      method: "PATCH",
+      headers: authHeaders,
+      body: JSON.stringify({ hiddenProfileIds: ["u2"] }),
+    });
+    const savedItemsWithHiddenProfile = await requestJson<{ data: { entityType: string; entityId: string }[] }>(`/api/saved?userId=${encodeURIComponent(login.user.id)}`, {
+      headers: authHeaders,
+    });
+    assert(
+      !savedItemsWithHiddenProfile.data.some((item) => (item.entityType === "profile" || item.entityType === "person") && item.entityId === "u2"),
+      "Saved items included a hidden saved profile"
+    );
+
     const unsavedProfile = await requestJson<{ data: { entityType: string; entityId: string; removed?: boolean } }>("/api/saved", {
       method: "POST",
       headers: authHeaders,
@@ -928,6 +1949,18 @@ async function main() {
     });
     assert(unsavedProfile.data.entityId === "u2", "Unsave profile response target does not match");
     assert(unsavedProfile.data.removed === true, "Saved profile aliases did not resolve to the same toggle target");
+
+    const hiddenProfileSaveStatus = await requestStatus("/api/saved", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ entityType: "profile", entityId: "u2" }),
+    });
+    assert(hiddenProfileSaveStatus === 404, "Saved profile creation allowed a hidden profile target");
+    await requestJson<{ data: { hiddenProfileIds: string[] } }>("/api/settings/preferences", {
+      method: "PATCH",
+      headers: authHeaders,
+      body: JSON.stringify({ hiddenProfileIds: previousHiddenProfileIds ?? [] }),
+    });
 
     const savedItemsAfterProfileToggle = await requestJson<{ data: { entityType: string; entityId: string }[] }>(`/api/saved?userId=${encodeURIComponent(login.user.id)}`, {
       headers: authHeaders,
@@ -937,7 +1970,84 @@ async function main() {
       "Saved items still contained profile after alias unsave toggle"
     );
 
-    const dbForSavedRace = getPrisma();
+    let savedLegacyEvent = await requestJson<{ data: { entityType: string; entityId: string; removed?: boolean } }>("/api/saved", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", entityType: "event", entityId: "1" }),
+    });
+    if (savedLegacyEvent.data.removed === true) {
+      savedLegacyEvent = await requestJson<{ data: { entityType: string; entityId: string; removed?: boolean } }>("/api/saved", {
+        method: "POST",
+        headers: authHeaders,
+        body: JSON.stringify({ userId: "u-body-spoof", entityType: "event", entityId: "1" }),
+      });
+    }
+    assert(savedLegacyEvent.data.entityType === "event", "Legacy numeric event saved response type changed");
+    assert(savedLegacyEvent.data.entityId === legacyEvent.data.id, "Legacy numeric event saved response was not canonicalized");
+    assert(savedLegacyEvent.data.removed !== true, "First legacy numeric event save incorrectly returned removed");
+
+    const unsavedLegacyEvent = await requestJson<{ data: { entityId: string; removed?: boolean } }>("/api/saved", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", entityType: "event", entityId: legacyEvent.data.id }),
+    });
+    assert(unsavedLegacyEvent.data.entityId === legacyEvent.data.id, "Legacy numeric event unsave response target does not match");
+    assert(unsavedLegacyEvent.data.removed === true, "Legacy numeric event saved alias did not toggle canonical target");
+
+    let savedLegacyService = await requestJson<{ data: { entityType: string; entityId: string; removed?: boolean } }>("/api/saved", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", entityType: "service", entityId: "1" }),
+    });
+    if (savedLegacyService.data.removed === true) {
+      savedLegacyService = await requestJson<{ data: { entityType: string; entityId: string; removed?: boolean } }>("/api/saved", {
+        method: "POST",
+        headers: authHeaders,
+        body: JSON.stringify({ userId: "u-body-spoof", entityType: "service", entityId: "1" }),
+      });
+    }
+    assert(savedLegacyService.data.entityType === "service", "Legacy numeric service saved response type changed");
+    assert(savedLegacyService.data.entityId === legacyServiceProvider.provider.id, "Legacy numeric service saved response was not canonicalized");
+    assert(savedLegacyService.data.removed !== true, "First legacy numeric service save incorrectly returned removed");
+
+    if (legacyServiceProvider.provider.ownerId && legacyServiceProvider.provider.ownerId !== login.user.id) {
+      await requestJson<{ data: { hiddenProfileIds: string[] } }>("/api/settings/preferences", {
+        method: "PATCH",
+        headers: authHeaders,
+        body: JSON.stringify({ hiddenProfileIds: [legacyServiceProvider.provider.ownerId] }),
+      });
+      const savedItemsWithHiddenServiceOwner = await requestJson<{ data: { entityType: string; entityId: string }[] }>(`/api/saved?userId=${encodeURIComponent(login.user.id)}`, {
+        headers: authHeaders,
+      });
+      assert(
+        !savedItemsWithHiddenServiceOwner.data.some((item) => item.entityType === "service" && item.entityId === legacyServiceProvider.provider.id),
+        "Saved items included a service from a hidden owner"
+      );
+    }
+
+    const unsavedLegacyService = await requestJson<{ data: { entityId: string; removed?: boolean } }>("/api/saved", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", entityType: "service", entityId: legacyServiceProvider.provider.id }),
+    });
+    assert(unsavedLegacyService.data.entityId === legacyServiceProvider.provider.id, "Legacy numeric service unsave response target does not match");
+    assert(unsavedLegacyService.data.removed === true, "Legacy numeric service saved alias did not toggle canonical target");
+
+    if (legacyServiceProvider.provider.ownerId && legacyServiceProvider.provider.ownerId !== login.user.id) {
+      const hiddenServiceSaveStatus = await requestStatus("/api/saved", {
+        method: "POST",
+        headers: authHeaders,
+        body: JSON.stringify({ entityType: "service", entityId: legacyServiceProvider.provider.id }),
+      });
+      assert(hiddenServiceSaveStatus === 404, "Saved service creation allowed a hidden owner target");
+      await requestJson<{ data: { hiddenProfileIds: string[] } }>("/api/settings/preferences", {
+        method: "PATCH",
+        headers: authHeaders,
+        body: JSON.stringify({ hiddenProfileIds: previousHiddenProfileIds ?? [] }),
+      });
+    }
+
+    const dbForSavedRace = getSmokePrisma();
     if (dbForSavedRace) {
       const concurrentSavedPosts = await Promise.all([
         requestJson<{ data: { entityId: string; removed?: boolean } }>("/api/saved", {
@@ -972,7 +2082,7 @@ async function main() {
       assert(cleanupConcurrentSavedPost.data.removed === true, "Concurrent saved post cleanup did not remove saved item");
     }
 
-    const service = await requestJson<{ provider: { id: string; ownerId?: string; priceIndication?: string; listingPeriod?: string } }>("/api/services/providers", {
+    const service = await requestJson<{ provider: { id: string; ownerId?: string; priceIndication?: string; listingPeriod?: string; listingStatus?: string } }>("/api/services/providers", {
       method: "POST",
       headers: authHeaders,
       body: JSON.stringify({
@@ -984,15 +2094,21 @@ async function main() {
         bio: "Smoke test provider profile",
         listingPeriod: "week",
         servicesOffered: [
-          { name: "Smoke test consultation", price: "$10", duration: "30 min" }
+          { name: "Smoke test consultation", price: "100 NOK", duration: "30 min" }
         ]
       }),
     });
     assert(service.provider.id, "Create service provider response is missing id");
     assert(service.provider.ownerId === login.user.id, "Service provider creation trusted body userId over auth user");
-    assert(service.provider.priceIndication === "$10", "Service provider did not derive price indication from first listed service");
+    assert(service.provider.priceIndication === "100 NOK", "Service provider did not derive price indication from first listed service");
     assert(service.provider.listingPeriod === "week", "Service provider did not return listing period");
+    assert(service.provider.listingStatus === "pending_payment", "Service provider did not return pending payment listing status");
     serviceId = service.provider.id;
+    const serviceDetail = await requestJson<{ provider: { listingStatus?: string; listingPeriod?: string } }>(`/api/services/providers/${service.provider.id}`, {
+      headers: authHeaders,
+    });
+    assert(serviceDetail.provider.listingPeriod === "week", "Service provider detail did not persist listing period");
+    assert(serviceDetail.provider.listingStatus === "pending_payment", "Service provider detail did not persist pending payment listing status");
 
     const invalidServiceImageStatus = await requestStatus("/api/services/providers", {
       method: "POST",
@@ -1006,11 +2122,26 @@ async function main() {
         bio: "Smoke test invalid image provider profile",
         profileImageUrl: "ftp://invalid-image.example/profile.jpg",
         servicesOffered: [
-          { name: "Smoke test consultation", price: "$10", duration: "30 min" }
+          { name: "Smoke test consultation", price: "100 NOK", duration: "30 min" }
         ]
       }),
     });
     assert(invalidServiceImageStatus === 400, "Invalid service image URL did not return 400");
+    const longServiceProviderStatus = await requestStatus("/api/services/providers", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        businessName: "x".repeat(161),
+        category: "wellness",
+        subcategories: ["Wellness"],
+        location: "Oslo",
+        bio: "Smoke test provider profile",
+        servicesOffered: [
+          { name: "Smoke test consultation", price: "100 NOK", duration: "30 min" }
+        ]
+      }),
+    });
+    assert(longServiceProviderStatus === 400, "Overlong service provider name did not return 400");
 
     const selfServiceReviewStatus = await requestStatus(`/api/services/providers/${service.provider.id}/reviews`, {
       method: "POST",
@@ -1035,6 +2166,15 @@ async function main() {
       }),
     });
     assert(serviceReview.review.authorId === login.user.id, "Service review trusted body userId over auth user");
+    const longServiceReviewStatus = await requestStatus(`/api/services/providers/${externalReviewTarget.id}/reviews`, {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        rating: 5,
+        body: "x".repeat(1001)
+      }),
+    });
+    assert(longServiceReviewStatus === 400, "Overlong service review did not return 400");
 
     const serviceCommentAliasReview = await requestJson<{ review: { authorId: string; body: string } }>(`/api/services/providers/${externalReviewTarget.id}/reviews`, {
       method: "POST",
@@ -1084,6 +2224,17 @@ async function main() {
     assert(authOwnedService.data.id, "Create auth-owned service response is missing id");
     assert(authOwnedService.data.ownerId === login.user.id, "Auth-owned service creation trusted body userId over auth user");
     authOwnedServiceId = authOwnedService.data.id;
+    const longServiceStatus = await requestStatus("/api/services", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        name: "x".repeat(161),
+        category: "wellness",
+        description: "Smoke test service",
+        city: "Oslo"
+      }),
+    });
+    assert(longServiceStatus === 400, "Overlong service name did not return 400");
 
     const selfServiceReportStatus = await requestStatus("/api/reports", {
       method: "POST",
@@ -1111,6 +2262,24 @@ async function main() {
     assert(question.data.id, "Create question response is missing id");
     assert(question.data.authorId === login.user.id, "Question creation trusted body userId over auth user");
     questionId = question.data.id;
+    const longQuestionStatus = await requestStatus("/api/questions", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        title: "x".repeat(161),
+        body: "Smoke test question body",
+        city: "Oslo"
+      }),
+    });
+    assert(longQuestionStatus === 400, "Overlong question title did not return 400");
+    const osloQuestions = await requestJson<{ data: { id: string }[] }>("/api/questions?city=Oslo", {
+      headers: authHeaders,
+    });
+    assert(osloQuestions.data.some((item) => item.id === question.data.id), "Question city filter did not include matching Oslo question");
+    const berlinQuestions = await requestJson<{ data: { id: string }[] }>("/api/questions?city=Berlin", {
+      headers: authHeaders,
+    });
+    assert(!berlinQuestions.data.some((item) => item.id === question.data.id), "Question city filter included non-matching Oslo question");
 
     const selfQuestionReportStatus = await requestStatus("/api/reports", {
       method: "POST",
@@ -1133,9 +2302,15 @@ async function main() {
       }),
     });
     assert(answer.data.authorId === login.user.id, "Question answer trusted body userId over auth user");
+    const longAnswerStatus = await requestStatus(`/api/questions/${question.data.id}/answers`, {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ body: "x".repeat(4001) }),
+    });
+    assert(longAnswerStatus === 400, "Overlong question answer did not return 400");
 
     const smokeEventCoverImageUrl = "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&h=540&fit=crop";
-    const createdEvent = await requestJson<{ data: { id: string; title: string; organizerId: string; dateLabel: string; startsAt?: string; timeLabel?: string; coverImage?: string }; event: { date?: string; time?: string; cover?: string } }>("/api/events", {
+    const createdEvent = await requestJson<{ data: { id: string; title: string; organizerId: string; city?: string; country?: string; dateLabel: string; startsAt?: string; timeLabel?: string; coverImage?: string }; event: { date?: string; time?: string; cover?: string } }>("/api/events", {
       method: "POST",
       headers: authHeaders,
       body: JSON.stringify({
@@ -1143,13 +2318,15 @@ async function main() {
         title: "Smoke test auth-owned event",
         description: "Smoke test event description",
         category: "Community",
-        city: "Oslo",
+        city: "Berlin",
+        country: "Germany",
         coverImageUrl: smokeEventCoverImageUrl,
         startsAt: smokeEventStartsAt
       }),
     });
     assert(createdEvent.data.id, "Create event response is missing id");
     assert(createdEvent.data.organizerId === login.user.id, "Event creation trusted body userId over auth user");
+    assert(createdEvent.data.city === "Berlin" && createdEvent.data.country === "Germany", "Event creation did not preserve submitted city/country");
     assert(createdEvent.data.dateLabel !== "Coming soon", "Event creation returned placeholder date label");
     assert(createdEvent.data.startsAt === smokeEventStartsAt, "Event creation did not preserve the submitted startsAt timestamp");
     assert(createdEvent.event.date?.includes(String(smokeEventYear)), "Rork event response did not preserve the startsAt year");
@@ -1158,6 +2335,14 @@ async function main() {
     assert(createdEvent.data.coverImage === smokeEventCoverImageUrl, "Event creation did not preserve the submitted cover image");
     assert(createdEvent.event.cover === smokeEventCoverImageUrl, "Rork event response did not preserve the submitted cover image");
     createdEventId = createdEvent.data.id;
+    const berlinEvents = await requestJson<{ events: { id: string }[] }>("/api/events?city=Berlin", {
+      headers: authHeaders,
+    });
+    assert(berlinEvents.events.some((event) => event.id === createdEvent.data.id), "Event city filter did not include matching Berlin event");
+    const osloEvents = await requestJson<{ events: { id: string }[] }>("/api/events?city=Oslo", {
+      headers: authHeaders,
+    });
+    assert(!osloEvents.events.some((event) => event.id === createdEvent.data.id), "Event city filter included non-matching Berlin event");
 
     const selfEventReportStatus = await requestStatus("/api/reports", {
       method: "POST",
@@ -1191,6 +2376,18 @@ async function main() {
       }),
     });
     assert(invalidEventStatus === 400, "Invalid event date did not return 400");
+    const longEventStatus = await requestStatus("/api/events", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        title: "x".repeat(161),
+        description: "Smoke test overlong title",
+        category: "Community",
+        city: "Oslo",
+        startsAt: smokeEventStartsAt
+      }),
+    });
+    assert(longEventStatus === 400, "Overlong event title did not return 400");
 
     const pastEventStatus = await requestStatus("/api/events", {
       method: "POST",
@@ -1221,7 +2418,20 @@ async function main() {
     });
     assert(invalidEventCoverStatus === 400, "Invalid event cover image URL did not return 400");
 
-    const smokeMediaUri = "file:///smoke/voice-message.m4a";
+    const invalidMessageMediaStatus = await requestStatus("/api/messages", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ recipientId: registeredRecipientId, text: "Smoke test invalid media", type: "voice", mediaUri: "file:///smoke/voice-message.m4a" }),
+    });
+    assert(invalidMessageMediaStatus === 400, "Invalid message media URI did not return 400");
+    const longMessageStatus = await requestStatus("/api/messages", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ recipientId: registeredRecipientId, text: "x".repeat(4001) }),
+    });
+    assert(longMessageStatus === 400, "Overlong message text did not return 400");
+
+    const smokeMediaUri = audioUpload.media.url;
     const message = await requestJson<{ messageId: string; data?: { type?: string; mediaUri?: string } }>("/api/messages", {
       method: "POST",
       headers: authHeaders,
@@ -1232,13 +2442,73 @@ async function main() {
     assert(message.data?.mediaUri === smokeMediaUri, "Send message response did not preserve mediaUri");
     messageId = message.messageId;
 
-    const messageThread = await requestJson<{ data: { id: string; mediaUri?: string; type?: string }[] }>(
+    const messageThread = await requestJson<{ data: { id: string; mediaUri?: string; read: boolean; type?: string }[] }>(
       `/api/messages/${encodeURIComponent(registeredRecipientId)}?userId=${encodeURIComponent(login.user.id)}`,
       { headers: authHeaders }
     );
     const fetchedMessage = messageThread.data.find((item) => item.id === message.messageId);
     assert(fetchedMessage?.type === "voice", "Fetched message thread did not preserve message type");
     assert(fetchedMessage?.mediaUri === smokeMediaUri, "Fetched message thread did not preserve mediaUri");
+    assert(fetchedMessage.read === false, "Newly sent message should not start as read for the sender");
+
+    const recipientReadThread = await requestJson<{ data: { id: string; read: boolean }[] }>(
+      `/api/messages/${encodeURIComponent(login.user.id)}?userId=${encodeURIComponent("u-body-spoof")}`,
+      { headers: registeredAuthHeaders }
+    );
+    assert(recipientReadThread.data.some((item) => item.id === message.messageId), "Recipient message thread did not include sent message");
+    const recipientConversationsAfterRead = await requestJson<{ data: { userId: string; unreadCount: number }[] }>("/api/messages/conversations", {
+      headers: registeredAuthHeaders,
+    });
+    assert(
+      recipientConversationsAfterRead.data.find((conversation) => conversation.userId === login.user.id)?.unreadCount === 0,
+      "Conversation unread count did not clear after recipient opened the thread"
+    );
+
+    const readReceiptVisibleThread = await requestJson<{ data: { id: string; read: boolean }[] }>(
+      `/api/messages/${encodeURIComponent(registeredRecipientId)}?userId=${encodeURIComponent(login.user.id)}`,
+      { headers: authHeaders }
+    );
+    assert(readReceiptVisibleThread.data.find((item) => item.id === message.messageId)?.read === true, "Sender did not see read receipt after recipient opened the thread");
+
+    const hiddenReadReceiptPreference = await requestJson<{ data: { notifications: Record<string, boolean> } }>("/api/settings/preferences", {
+      method: "PATCH",
+      headers: registeredAuthHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", notifications: { "Read receipts": false } }),
+    });
+    assert(hiddenReadReceiptPreference.data.notifications["Read receipts"] === false, "Read receipt preference did not persist as disabled");
+    const hiddenReadReceiptThread = await requestJson<{ data: { id: string; read: boolean }[] }>(
+      `/api/messages/${encodeURIComponent(registeredRecipientId)}?userId=${encodeURIComponent(login.user.id)}`,
+      { headers: authHeaders }
+    );
+    assert(hiddenReadReceiptThread.data.find((item) => item.id === message.messageId)?.read === false, "Sender still saw read receipt after recipient disabled read receipts");
+    const restoredReadReceiptPreference = await requestJson<{ data: { notifications: Record<string, boolean> } }>("/api/settings/preferences", {
+      method: "PATCH",
+      headers: registeredAuthHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", notifications: { "Read receipts": true } }),
+    });
+    assert(restoredReadReceiptPreference.data.notifications["Read receipts"] === true, "Read receipt preference did not restore");
+
+    const invalidSharedPreviewImageStatus = await requestStatus("/api/messages", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        recipientId: registeredRecipientId,
+        text: "Smoke test invalid shared preview image",
+        sharedServiceId: "p18",
+        sharedServiceImage: "ftp://invalid-image.example/service.jpg"
+      }),
+    });
+    assert(invalidSharedPreviewImageStatus === 400, "Invalid shared preview image URL did not return 400");
+    const longSharedPreviewNameStatus = await requestStatus("/api/messages", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        recipientId: registeredRecipientId,
+        sharedProfileId: "u3",
+        sharedProfileName: "x".repeat(161)
+      }),
+    });
+    assert(longSharedPreviewNameStatus === 400, "Overlong shared preview name did not return 400");
 
     const sharedEventMessage = await requestJson<{ messageId: string; data?: { sharedEventId?: string } }>("/api/messages", {
       method: "POST",
@@ -1253,6 +2523,38 @@ async function main() {
     assert(sharedEventMessage.messageId, "Shared event message response is missing messageId");
     assert(sharedEventMessage.data?.sharedEventId === createdEvent.data.id, "Shared event message did not preserve sharedEventId");
     sharedEventMessageId = sharedEventMessage.messageId;
+
+    const legacySharedEventMessage = await requestJson<{ messageId: string; data?: { sharedEventId?: string; sharedEventName?: string } }>("/api/messages", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        senderId: "u-body-spoof",
+        recipientId: registeredRecipientId,
+        text: "Smoke test legacy shared event",
+        sharedEventId: "1",
+        sharedEventName: "Newroz Festival"
+      }),
+    });
+    assert(legacySharedEventMessage.messageId, "Legacy shared event message response is missing messageId");
+    assert(legacySharedEventMessage.data?.sharedEventId === "e1", "Legacy shared event message did not canonicalize sharedEventId");
+    assert(legacySharedEventMessage.data?.sharedEventName === "Newroz Festival", "Legacy shared event message did not preserve sharedEventName");
+    sharedLegacyEventMessageId = legacySharedEventMessage.messageId;
+
+    const legacySharedServiceMessage = await requestJson<{ messageId: string; data?: { sharedServiceId?: string; sharedServiceName?: string } }>("/api/messages", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        senderId: "u-body-spoof",
+        recipientId: registeredRecipientId,
+        text: "Smoke test shared service",
+        sharedServiceId: " p18 ",
+        sharedServiceName: "Kurdish-Norwegian Translation"
+      }),
+    });
+    assert(legacySharedServiceMessage.messageId, "Legacy shared service message response is missing messageId");
+    assert(legacySharedServiceMessage.data?.sharedServiceId === "s1", "Legacy shared service message did not canonicalize sharedServiceId");
+    assert(legacySharedServiceMessage.data?.sharedServiceName === "Kurdish-Norwegian Translation", "Legacy shared service message did not preserve sharedServiceName");
+    sharedServiceMessageId = legacySharedServiceMessage.messageId;
 
     const sharedProfileMessage = await requestJson<{ messageId: string; data?: { sharedProfileId?: string; sharedProfileName?: string } }>("/api/messages", {
       method: "POST",
@@ -1306,6 +2608,13 @@ async function main() {
     assert(sharedEventNotification.entityId === createdEvent.data.id, "Shared event notification did not point to the shared event");
     assert(sharedEventNotification.entityTitle === createdEvent.data.title, "Shared event notification did not include event preview title");
     assert(sharedEventNotification.route === "/event-detail", "Shared event notification did not include event route");
+    const sharedServiceNotification = recipientNotifications.data.find((notification) => notification.body === "Smoke test shared service");
+    assert(sharedServiceNotification, "Recipient did not receive a shared service notification");
+    assert(sharedServiceNotification.type === "service", "Shared service notification did not use service type");
+    assert(sharedServiceNotification.entityType === "service", "Shared service notification did not point to a service");
+    assert(sharedServiceNotification.entityId === "s1", "Shared service notification did not point to the shared service");
+    assert(sharedServiceNotification.entityTitle === "Kurdish-Norwegian Translation", "Shared service notification did not include service preview title");
+    assert(sharedServiceNotification.route === "/service-profile", "Shared service notification did not include service route");
     const sharedPostNotification = recipientNotifications.data.find((notification) => notification.body === "Smoke test shared post");
     assert(sharedPostNotification, "Recipient did not receive a shared post notification");
     assert(sharedPostNotification.type === "post", "Shared post notification did not use post type");
@@ -1412,6 +2721,12 @@ async function main() {
       headers: authHeaders,
     });
     assert(suspendedProfileStatus === 404, "Suspended profile detail was still publicly readable");
+    const suspendedProfileReportStatus = await requestStatus("/api/reports", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ entityType: "profile", entityId: registeredRecipientId, reason: "Smoke test suspended profile report" }),
+    });
+    assert(suspendedProfileReportStatus === 404, "Report creation allowed reporting a suspended profile");
 
     const suspendedSocialStatus = await requestStatus(`/api/profiles/${registeredRecipientId}/social?mode=followers`, {
       headers: authHeaders,
@@ -1464,6 +2779,57 @@ async function main() {
     assert(unsuspendedUser.user.accountStatus === "active", "Admin unsuspend did not reactivate user");
     assert(unsuspendedUser.user.profileVisibility === "everyone", "Admin unsuspend did not restore profile visibility");
 
+    const invalidModerationActionStatus = await requestStatus(`/api/admin/moderation/${encodeURIComponent(accountDeletionRequest.data.id)}`, {
+      method: "PATCH",
+      headers: { ...authHeaders, "X-KurdLove-Preview-Role": "admin" },
+      body: JSON.stringify({ action: "unsupported" }),
+    });
+    assert(invalidModerationActionStatus === 400, "Admin moderation invalid action did not return 400");
+    const missingModerationItemStatus = await requestStatus("/api/admin/moderation/missing-smoke-report", {
+      method: "PATCH",
+      headers: { ...authHeaders, "X-KurdLove-Preview-Role": "admin" },
+      body: JSON.stringify({ action: "resolve" }),
+    });
+    assert(missingModerationItemStatus === 404, "Admin moderation missing item did not return 404");
+    const resolvedModerationItem = await requestJson<{ item: { id: string; status: string } }>(`/api/admin/moderation/${encodeURIComponent(accountDeletionRequest.data.id)}`, {
+      method: "PATCH",
+      headers: { ...authHeaders, "X-KurdLove-Preview-Role": "admin" },
+      body: JSON.stringify({ action: "resolve" }),
+    });
+    assert(resolvedModerationItem.item.id === accountDeletionRequest.data.id, "Admin moderation updated the wrong item");
+    assert(resolvedModerationItem.item.status === "resolved", "Admin moderation did not resolve the item");
+
+    const accountDeletion = await requestJson<{ data: { deleted: boolean; userId: string } }>("/api/account", {
+      method: "DELETE",
+      headers: registeredAuthHeaders,
+    });
+    assert(accountDeletion.data.deleted === true, "Account deletion did not report success");
+    assert(accountDeletion.data.userId === registeredUserId, "Account deletion returned the wrong user id");
+    const deletedAccountLoginStatus = await requestStatus("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email: registrationEmail, password: "password123" }),
+    });
+    assert(deletedAccountLoginStatus === 401, "Deleted account could still log in");
+
+    const demoSummary = await requestJson<{ data: { counts: { profiles: number; feedPosts: number } } }>("/api/demo/summary");
+    assert(typeof demoSummary.data.counts.profiles === "number", "Demo summary did not return profile count");
+    assert(typeof demoSummary.data.counts.feedPosts === "number", "Demo summary did not return feed post count");
+    const demoInspector = await requestJson<{ data: { feedPosts: unknown[]; services: unknown[]; events: unknown[] } }>("/api/demo/inspector");
+    assert(Array.isArray(demoInspector.data.feedPosts), "Demo inspector did not return feed posts");
+    assert(Array.isArray(demoInspector.data.services), "Demo inspector did not return services");
+    assert(Array.isArray(demoInspector.data.events), "Demo inspector did not return events");
+    const invalidDemoPresetStatus = await requestStatus("/api/demo/preset", {
+      method: "POST",
+      body: JSON.stringify({ scenario: "unsupported" }),
+    });
+    assert(invalidDemoPresetStatus === 400, "Invalid demo preset did not return 400");
+    const demoPreset = await requestJson<{ data: { scenario: string; counts: { profiles: number } } }>("/api/demo/preset", {
+      method: "POST",
+      body: JSON.stringify({ scenario: "fresh-user" }),
+    });
+    assert(demoPreset.data.scenario === "fresh-user", "Demo preset did not echo the applied scenario");
+    assert(typeof demoPreset.data.counts.profiles === "number", "Demo preset did not return counts");
+
     console.log(JSON.stringify({
       status: "ok",
       baseUrl,
@@ -1481,11 +2847,19 @@ async function main() {
       createdEventId: createdEvent.data.id,
       messageId: message.messageId,
       sharedEventMessageId,
+      sharedLegacyEventMessageId,
+      sharedServiceMessageId,
       sharedProfileMessageId,
       sharedPostMessageId,
     }, null, 2));
   } finally {
-    await cleanupSmokeArtifacts({ postId, feedPostId, messageId, sharedEventMessageId, sharedProfileMessageId, sharedPostMessageId, messageRequestId, serviceId, authOwnedServiceId, questionId, createdEventId, rsvpEventId, authUserId, registeredUserId, previousFollow, previousConnection, previousEventRsvp, previousMembership, previousSettingsCity, previousCurrentUserProfile });
+    try {
+      await cleanupSmokeArtifacts({ postId, feedPostId, messageId, sharedEventMessageId, sharedLegacyEventMessageId, sharedServiceMessageId, sharedProfileMessageId, sharedPostMessageId, messageRequestId, serviceId, authOwnedServiceId, questionId, createdEventId, rsvpEventId, authUserId, registeredUserId, previousFollow, previousConnection, previousEventRsvp, previousMembership, previousSettingsCity, previousHiddenProfileIds, previousBlockedProfileIds, previousCurrentUserProfile });
+    } finally {
+      if (smokeServer) {
+        await closeServer(smokeServer);
+      }
+    }
   }
 }
 
@@ -1494,6 +2868,8 @@ async function cleanupSmokeArtifacts({
   feedPostId,
   messageId,
   sharedEventMessageId,
+  sharedLegacyEventMessageId,
+  sharedServiceMessageId,
   sharedProfileMessageId,
   sharedPostMessageId,
   messageRequestId,
@@ -1509,12 +2885,16 @@ async function cleanupSmokeArtifacts({
   previousEventRsvp,
   previousMembership,
   previousSettingsCity,
+  previousHiddenProfileIds,
+  previousBlockedProfileIds,
   previousCurrentUserProfile
 }: {
   postId?: string;
   feedPostId?: string;
   messageId?: string;
   sharedEventMessageId?: string;
+  sharedLegacyEventMessageId?: string;
+  sharedServiceMessageId?: string;
   sharedProfileMessageId?: string;
   sharedPostMessageId?: string;
   messageRequestId?: string;
@@ -1530,13 +2910,16 @@ async function cleanupSmokeArtifacts({
   previousEventRsvp?: boolean;
   previousMembership?: { plan: string; status: string; renewsAt: Date | null } | null;
   previousSettingsCity?: string | null;
+  previousHiddenProfileIds?: string[];
+  previousBlockedProfileIds?: string[];
   previousCurrentUserProfile?: PreviousCurrentUserProfile;
 }) {
   await requestJson("/api/dev/cleanup-smoke", { method: "POST", body: JSON.stringify({}) }).catch(() => null);
 
-  const db = getPrisma();
+  const db = getSmokePrisma();
 
   if (db) {
+    try {
     await db.postCommentLike.deleteMany({
       where: {
         OR: [
@@ -1577,10 +2960,13 @@ async function cleanupSmokeArtifacts({
         OR: [
           messageId ? { id: messageId } : undefined,
           sharedEventMessageId ? { id: sharedEventMessageId } : undefined,
+          sharedLegacyEventMessageId ? { id: sharedLegacyEventMessageId } : undefined,
+          sharedServiceMessageId ? { id: sharedServiceMessageId } : undefined,
           sharedProfileMessageId ? { id: sharedProfileMessageId } : undefined,
           sharedPostMessageId ? { id: sharedPostMessageId } : undefined,
           { text: { contains: "Smoke test message" } },
           { text: { contains: "Smoke test shared event" } },
+          { text: { contains: "Smoke test shared service" } },
           { text: { contains: "Smoke test shared profile" } },
           { text: { contains: "Smoke test shared post" } },
           { text: { contains: "Smoke test message request" } }
@@ -1713,7 +3099,14 @@ async function cleanupSmokeArtifacts({
       }
     }
     if (authUserId && previousSettingsCity !== undefined) {
-      await db.userSettings.updateMany({ where: { userId: authUserId }, data: { city: previousSettingsCity } });
+      await db.userSettings.updateMany({
+        where: { userId: authUserId },
+        data: {
+          city: previousSettingsCity,
+          hiddenProfileIds: previousHiddenProfileIds ?? [],
+          blockedProfileIds: previousBlockedProfileIds ?? []
+        }
+      });
     }
     if (authUserId && previousCurrentUserProfile !== undefined) {
       await db.user.update({
@@ -1732,6 +3125,9 @@ async function cleanupSmokeArtifacts({
       } else {
         await db.profile.deleteMany({ where: { userId: authUserId } });
       }
+    }
+    } catch (error) {
+      markSmokeDatabaseUnavailable(error, "cleanup");
     }
   }
 
@@ -1769,14 +3165,27 @@ async function cleanupSmokeArtifacts({
     };
 
     store.feedPosts = store.feedPosts.filter((post) => post.id !== postId && !isTestText(post.caption));
+    store.authUsers = store.authUsers.filter((user) => user.id !== registeredUserId);
     store.profiles = store.profiles.filter((profile) => profile.id !== registeredUserId);
     store.userPreferences = store.userPreferences.filter((preferences) => preferences.userId !== registeredUserId);
+    store.profileFollows = store.profileFollows.filter((follow) => (
+      follow.id !== `follow-${authUserId}-u2`
+      && follow.followerId !== registeredUserId
+      && follow.followingId !== registeredUserId
+      && !isTestText(follow.id)
+    ));
+    store.profileConnections = store.profileConnections.filter((connection) => (
+      connection.id !== `connection-${authUserId}-u2`
+      && connection.actorId !== registeredUserId
+      && connection.targetId !== registeredUserId
+      && !isTestText(connection.id)
+    ));
     store.services = store.services.filter((service) => service.id !== serviceId && service.id !== authOwnedServiceId && !isTestText(service.name) && !isTestText(service.description));
     store.answers = store.answers.filter((answer) => answer.questionId !== questionId && !isTestText(answer.body));
     store.questions = store.questions.filter((question) => question.id !== questionId && !isTestText(question.title) && !isTestText(question.body));
     store.events = store.events.filter((event) => event.id !== createdEventId && !isTestText(event.title) && !isTestText(event.description));
-    const smokeMessageTexts = new Set(["Smoke test message", "Smoke test shared event", "Smoke test shared profile", "Smoke test shared post", "Smoke test message request", "QA message smoke", "API chat smoke", "API message scan"]);
-    store.messages = store.messages.filter((message) => message.id !== messageId && message.id !== sharedEventMessageId && message.id !== sharedProfileMessageId && message.id !== sharedPostMessageId && !smokeMessageTexts.has(message.text));
+    const smokeMessageTexts = new Set(["Smoke test message", "Smoke test shared event", "Smoke test shared service", "Smoke test shared profile", "Smoke test shared post", "Smoke test message request", "QA message smoke", "API chat smoke", "API message scan"]);
+    store.messages = store.messages.filter((message) => message.id !== messageId && message.id !== sharedEventMessageId && message.id !== sharedServiceMessageId && message.id !== sharedProfileMessageId && message.id !== sharedPostMessageId && !smokeMessageTexts.has(message.text));
     store.notifications = store.notifications.filter((notification) => !isTestText(notification.title) && !isTestText(notification.body));
     store.postComments = store.postComments.filter((comment) => !isTestText(comment.body));
     store.feedPosts.forEach((post) => {

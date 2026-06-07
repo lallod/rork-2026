@@ -43,6 +43,7 @@ export function DemoLauncherCard({
       gap={8}
       style={styles.card}
       onPress={onPress}
+      accessibilityLabel={`Launch ${presenter ? "presenter " : ""}${title}`}
     >
       <View style={styles.header}>
         <BadgeLabel label={accentTitle} textColor="#FFFFFF" backgroundColor={badgeColor} />

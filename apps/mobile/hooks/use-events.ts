@@ -5,6 +5,7 @@ import { useAppStore } from "@/store/app-store";
 export function useEvents() {
   const city = useAppStore((state) => state.city);
   const draftedEvents = useAppStore((state) => state.draftedEvents);
+  const rsvpedEventIds = useAppStore((state) => state.rsvpedEventIds);
 
   const query = useQuery({
     queryKey: ["events", city],
@@ -13,6 +14,8 @@ export function useEvents() {
 
   return {
     ...query,
-    data: [...draftedEvents, ...(query.data ?? [])].filter((event, index, events) => events.findIndex((item) => item.id === event.id) === index)
+    data: [...draftedEvents, ...(query.data ?? [])]
+      .filter((event, index, events) => events.findIndex((item) => item.id === event.id) === index)
+      .map((event) => ({ ...event, isRsvp: event.isRsvp || rsvpedEventIds.includes(event.id) }))
   };
 }

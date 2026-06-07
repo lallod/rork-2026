@@ -217,6 +217,7 @@ export default function OnboardingScreen() {
         {step > 0 ? (
           <ActionPillButton
             label="Back"
+            testID="onboarding-back"
             backgroundColor={colors.panelStrong}
             textColor={colors.text}
             borderColor={colors.border}
@@ -227,9 +228,11 @@ export default function OnboardingScreen() {
         )}
         <ActionPillButton
           label={step === steps.length - 1 ? "Enter KurdLove" : "Continue"}
+          testID="onboarding-continue"
           backgroundColor={palette.coral}
           textColor="#FFFFFF"
           disabled={!canContinue}
+          busy={false}
           onPress={next}
         />
       </View>

@@ -20,6 +20,8 @@ import { applyLocalEventAdminState } from "@/lib/events/publicEventVisibility";
 import { fetchLocalMessageRequests } from "@/lib/messages/localRequests";
 import { fetchLocalNotifications } from "@/lib/notifications/localNotifications";
 import { isNotificationVisible } from "@/lib/notifications/visibility";
+import { fetchLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
+import { fetchLocalUserPreferences } from "@/lib/settings/localPreferences";
 import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 
 type NavKey = "feed" | "dating" | "chat" | "alerts" | "profile";
@@ -41,7 +43,7 @@ export default function AppBottomNav({ active = "feed", floating = true }: { act
   const liveMessageRequestsQuery = useQuery({
     queryKey: queryKeys.messages.requests(liveCurrentUserId),
     queryFn: () => fetchLiveMessageRequests(liveCurrentUserId),
-    enabled: isLiveMode && !isCurrentUserLoading,
+    enabled: isLiveMode && !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 15_000,
   });
   const localMessageRequestsQuery = useQuery({
@@ -53,7 +55,7 @@ export default function AppBottomNav({ active = "feed", floating = true }: { act
   const liveNotificationsQuery = useQuery({
     queryKey: queryKeys.notifications.live(liveCurrentUserId),
     queryFn: () => fetchLiveNotifications(liveCurrentUserId),
-    enabled: isLiveMode && !isCurrentUserLoading,
+    enabled: isLiveMode && !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 15_000,
   });
   const localNotificationsQuery = useQuery({
@@ -61,6 +63,12 @@ export default function AppBottomNav({ active = "feed", floating = true }: { act
     queryFn: () => fetchLocalNotifications(liveCurrentUserId),
     enabled: !isLiveMode,
     refetchOnMount: "always",
+  });
+  const preferencesQuery = useQuery<LiveUserPreference>({
+    queryKey: queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode),
+    queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
+    enabled: !isLiveMode || (!isCurrentUserLoading && Boolean(liveCurrentUserId)),
+    staleTime: 10_000,
   });
   const localEventAdminStateQuery = useQuery({
     queryKey: queryKeys.events.localAdminState,
@@ -98,6 +106,8 @@ export default function AppBottomNav({ active = "feed", floating = true }: { act
   }, [currentUser.id, isLiveMode, liveCurrentUserId, liveMessageRequestsQuery.data, localMessageRequestsQuery.data, profiles]);
   const alertsUnreadCount = useMemo(() => {
     const notifications = isLiveMode ? (liveNotificationsQuery.data ?? []) : (localNotificationsQuery.data ?? []);
+    const hiddenProfileIds = preferencesQuery.data?.hiddenProfileIds ?? [];
+    const blockedProfileIds = preferencesQuery.data?.blockedProfileIds ?? [];
     return notifications.filter((notification) => (
       !notification.read
       && isNotificationVisible({
@@ -108,11 +118,13 @@ export default function AppBottomNav({ active = "feed", floating = true }: { act
         posts: isLiveMode ? [] : mockPosts,
         questions: isLiveMode ? [] : mockQuestions,
         events: isLiveMode ? [] : localEventsWithAdminState,
+        hiddenProfileIds,
+        blockedProfileIds,
         isLiveMode,
         isLocalEventAdminStateLoading: localEventAdminStateQuery.isLoading,
       })
     )).length;
-  }, [currentUser.id, isLiveMode, liveCurrentUserId, liveNotificationsQuery.data, localEventAdminStateQuery.isLoading, localEventsWithAdminState, localNotificationsQuery.data, profiles]);
+  }, [currentUser.id, isLiveMode, liveCurrentUserId, liveNotificationsQuery.data, localEventAdminStateQuery.isLoading, localEventsWithAdminState, localNotificationsQuery.data, preferencesQuery.data?.blockedProfileIds, preferencesQuery.data?.hiddenProfileIds, profiles]);
   const content = (
     <View style={styles.navRow}>
       {NAV_ITEMS.map((item) => {

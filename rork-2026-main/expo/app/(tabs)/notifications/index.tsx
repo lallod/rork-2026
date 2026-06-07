@@ -28,6 +28,8 @@ import { fetchLocalEventAdminState } from "@/lib/events/localEventAdminState";
 import { applyLocalEventAdminState } from "@/lib/events/publicEventVisibility";
 import { isNotificationVisible } from "@/lib/notifications/visibility";
 import { LONG_LIST_PERFORMANCE_PROPS } from "@/lib/ui/listPerformance";
+import { fetchLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
+import { fetchLocalUserPreferences } from "@/lib/settings/localPreferences";
 
 type FilterType = "all" | "unread" | "matches" | "social" | "events" | "services";
 const FILTERS: { label: string; value: FilterType }[] = [
@@ -134,6 +136,9 @@ export default function NotificationsScreen() {
   const params = useLocalSearchParams<{ filter?: string | string[] }>();
   const initialFilter = normalizeNotificationFilter(firstParam(params.filter));
   const [activeFilter, setActiveFilter] = useState<FilterType>(initialFilter);
+  const [syncNotice, setSyncNotice] = useState<string | null>(null);
+  const [isMarkingAllRead, setIsMarkingAllRead] = useState(false);
+  const [pendingReadNotificationIds, setPendingReadNotificationIds] = useState<Set<string>>(() => new Set());
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
@@ -158,7 +163,7 @@ export default function NotificationsScreen() {
   const liveNotificationsQuery = useQuery({
     queryKey: queryKeys.notifications.live(liveCurrentUserId),
     queryFn: () => fetchLiveNotifications(liveCurrentUserId),
-    enabled: isLiveMode && !isCurrentUserLoading,
+    enabled: isLiveMode && !isCurrentUserLoading && Boolean(liveCurrentUserId),
   });
   const localNotificationsQuery = useQuery({
     queryKey: queryKeys.notifications.local(liveCurrentUserId),
@@ -166,6 +171,14 @@ export default function NotificationsScreen() {
     enabled: !isLiveMode,
     refetchOnMount: "always",
   });
+  const preferencesQuery = useQuery<LiveUserPreference>({
+    queryKey: queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode),
+    queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
+    enabled: !isLiveMode || (!isCurrentUserLoading && Boolean(liveCurrentUserId)),
+    staleTime: 10_000,
+  });
+  const hiddenProfileIds = useMemo(() => preferencesQuery.data?.hiddenProfileIds ?? [], [preferencesQuery.data?.hiddenProfileIds]);
+  const blockedProfileIds = useMemo(() => preferencesQuery.data?.blockedProfileIds ?? [], [preferencesQuery.data?.blockedProfileIds]);
   const localEventAdminStateQuery = useQuery({
     queryKey: queryKeys.events.localAdminState,
     queryFn: fetchLocalEventAdminState,
@@ -197,15 +210,26 @@ export default function NotificationsScreen() {
       posts: isLiveMode ? [] : mockPosts,
       questions: isLiveMode ? [] : mockQuestions,
       events: isLiveMode ? [] : localEventsWithAdminState,
+      hiddenProfileIds,
+      blockedProfileIds,
       isLiveMode,
       isLocalEventAdminStateLoading: localEventAdminStateQuery.isLoading,
     }));
-  }, [currentUser.id, isLiveMode, liveCurrentUserId, localEventAdminStateQuery.isLoading, localEventsWithAdminState, notifications, profiles]);
+  }, [blockedProfileIds, currentUser.id, hiddenProfileIds, isLiveMode, liveCurrentUserId, localEventAdminStateQuery.isLoading, localEventsWithAdminState, notifications, profiles]);
 
   const markReadMutation = useMutation({
-    mutationFn: (notificationId?: string) => markLiveNotificationsRead(notificationId, liveCurrentUserId),
+    mutationFn: (notificationId?: string) => {
+      if (!liveCurrentUserId) {
+        throw new Error("Missing current user");
+      }
+      return markLiveNotificationsRead(notificationId, liveCurrentUserId);
+    },
     onSuccess: (nextNotifications) => {
       queryClient.setQueryData(queryKeys.notifications.live(liveCurrentUserId), nextNotifications);
+      setSyncNotice(null);
+    },
+    onError: () => {
+      setSyncNotice("Could not mark notifications as read. Try again.");
     },
   });
 
@@ -214,7 +238,7 @@ export default function NotificationsScreen() {
     if (activeFilter === "matches") return n.type === "match" || n.type === "superlike";
     if (activeFilter === "social") return n.type === "like" || n.type === "comment" || n.type === "follow" || n.type === "mention";
     if (activeFilter === "events") return n.type === "event" || n.entityType === "event";
-    if (activeFilter === "services") return n.entityType === "service";
+    if (activeFilter === "services") return n.type === "service" || n.entityType === "service";
     return true;
   });
 
@@ -223,16 +247,26 @@ export default function NotificationsScreen() {
   const isNotificationsLoading = isLiveMode ? liveNotificationsQuery.isLoading : localNotificationsQuery.isLoading;
   const isNotificationsError = isLiveMode ? liveNotificationsQuery.isError : localNotificationsQuery.isError;
   const emptyCopy = getEmptyNotificationCopy(activeFilter, isNotificationsLoading, isNotificationsError);
+  const isReadMutationBusy = isMarkingAllRead || markReadMutation.isPending;
   const markAllRead = useCallback(() => {
+    if (isReadMutationBusy || (isLiveMode && !liveCurrentUserId)) {
+      return;
+    }
+
+    setIsMarkingAllRead(true);
     if (isLiveMode) {
-      markReadMutation.mutate(undefined);
+      markReadMutation.mutate(undefined, {
+        onSettled: () => setIsMarkingAllRead(false),
+      });
       return;
     }
 
     void markLocalNotificationsRead(liveCurrentUserId, notifications).then((nextNotifications) => {
       queryClient.setQueryData(queryKeys.notifications.local(liveCurrentUserId), nextNotifications);
-    });
-  }, [isLiveMode, liveCurrentUserId, markReadMutation, notifications, queryClient]);
+      setSyncNotice(null);
+    }).catch(() => setSyncNotice("Could not mark notifications as read. Try again."))
+      .finally(() => setIsMarkingAllRead(false));
+  }, [isLiveMode, isReadMutationBusy, liveCurrentUserId, markReadMutation, notifications, queryClient]);
   const handleRefresh = useCallback(() => {
     if (isLiveMode) {
       void liveNotificationsQuery.refetch();
@@ -242,15 +276,40 @@ export default function NotificationsScreen() {
     void localNotificationsQuery.refetch();
   }, [isLiveMode, liveNotificationsQuery, localNotificationsQuery]);
   const handleNotificationPress = useCallback((notification: AppNotification) => {
+    if (isMarkingAllRead || pendingReadNotificationIds.has(notification.id) || (isLiveMode && !liveCurrentUserId)) {
+      return;
+    }
+
+    setPendingReadNotificationIds((previous) => new Set(previous).add(notification.id));
     if (isLiveMode) {
-      markReadMutation.mutate(notification.id);
+      markReadMutation.mutate(notification.id, {
+        onSettled: () => {
+          setPendingReadNotificationIds((previous) => {
+            const next = new Set(previous);
+            next.delete(notification.id);
+            return next;
+          });
+        },
+      });
     } else {
       void markLocalNotificationsRead(liveCurrentUserId, notifications, notification.id).then((nextNotifications) => {
         queryClient.setQueryData(queryKeys.notifications.local(liveCurrentUserId), nextNotifications);
-      });
+        setSyncNotice(null);
+      }).catch(() => setSyncNotice("Could not mark notification as read."))
+        .finally(() => {
+          setPendingReadNotificationIds((previous) => {
+            const next = new Set(previous);
+            next.delete(notification.id);
+            return next;
+          });
+        });
     }
+    const profileTargetUserId = notification.entityType === "profile" && notification.entityId
+      ? notification.entityId
+      : notification.userId;
+
     if (notification.type === "match" || notification.type === "superlike") {
-      openChat({ userId: notification.userId, userName: notification.userName });
+      openChat({ userId: profileTargetUserId, userName: notification.userName });
       return;
     }
     if (notification.type === "event") {
@@ -261,8 +320,12 @@ export default function NotificationsScreen() {
       router.push("/events");
       return;
     }
-    if (notification.entityType === "service" && notification.entityId) {
-      router.push({ pathname: "/service-profile", params: { providerId: notification.entityId } });
+    if (notification.type === "service" || notification.entityType === "service") {
+      if (notification.entityId) {
+        router.push({ pathname: "/service-profile", params: { providerId: notification.entityId } });
+        return;
+      }
+      router.push("/services");
       return;
     }
     if (notification.entityType === "post" && notification.entityId) {
@@ -274,11 +337,11 @@ export default function NotificationsScreen() {
       return;
     }
     if (notification.type === "comment" || notification.type === "like" || notification.type === "mention") {
-      router.push({ pathname: "/user-profile", params: { userId: notification.userId, source: "notification" } });
+      router.push({ pathname: "/user-profile", params: { userId: profileTargetUserId, source: "notification" } });
       return;
     }
-    router.push({ pathname: "/user-profile", params: { userId: notification.userId, source: "notification" } });
-  }, [isLiveMode, liveCurrentUserId, markReadMutation, notifications, queryClient]);
+    router.push({ pathname: "/user-profile", params: { userId: profileTargetUserId, source: "notification" } });
+  }, [isLiveMode, isMarkingAllRead, liveCurrentUserId, markReadMutation, notifications, pendingReadNotificationIds, queryClient]);
 
   if (isLiveMode && (isCurrentUserLoading || isCurrentUserError)) {
     return <LiveCurrentUserState activeTab="alerts" isError={isCurrentUserError} errorMessage={errorMessage} />;
@@ -297,7 +360,7 @@ export default function NotificationsScreen() {
         <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>Activity and updates</Text>
       </View>
       <View style={styles.headerRight}>
-        {unreadCount > 0 && <TouchableOpacity testID="notifications-mark-all-read" accessibilityRole="button" style={[styles.markReadButton, { backgroundColor: colors.accent + "14" }]} accessibilityLabel="Mark all notifications read" onPress={markAllRead} activeOpacity={0.7}><CheckCheck size={16} color={colors.accent} /></TouchableOpacity>}
+        {unreadCount > 0 && <TouchableOpacity testID="notifications-mark-all-read" accessibilityRole="button" style={[styles.markReadButton, { backgroundColor: colors.accent + "14" }, isReadMutationBusy && styles.disabledAction]} accessibilityLabel="Mark all notifications read" accessibilityState={{ disabled: isReadMutationBusy, busy: isReadMutationBusy }} aria-disabled={isReadMutationBusy} disabled={isReadMutationBusy} onPress={markAllRead} activeOpacity={0.7}><CheckCheck size={16} color={colors.accent} /></TouchableOpacity>}
         <TouchableOpacity
           testID="notifications-settings-button"
           accessibilityRole="button"
@@ -341,8 +404,25 @@ export default function NotificationsScreen() {
         ))}
       </ScrollView>
 
+      {syncNotice ? (
+        <View testID="notifications-sync-notice" style={[styles.syncNotice, { backgroundColor: colors.destructive + "12", borderColor: colors.destructive + "33" }]}>
+          <Text style={[styles.syncNoticeText, { color: colors.destructive }]}>{syncNotice}</Text>
+        </View>
+      ) : null}
+
       <SectionList {...LONG_LIST_PERFORMANCE_PROPS} sections={sections}
-        renderItem={({ item, index }) => <NotificationItem notification={item} index={index} onPress={() => handleNotificationPress(item)} />}
+        renderItem={({ item, index }) => {
+          const isItemPending = pendingReadNotificationIds.has(item.id);
+          return (
+            <NotificationItem
+              notification={item}
+              index={index}
+              onPress={() => handleNotificationPress(item)}
+              disabled={isMarkingAllRead || isItemPending}
+              busy={isMarkingAllRead || isItemPending}
+            />
+          );
+        }}
         renderSectionHeader={({ section }) => <View style={[styles.sectionHeader, { backgroundColor: colors.background }]}><Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>{section.title}</Text></View>}
         keyExtractor={(item) => item.id} showsVerticalScrollIndicator={false} contentContainerStyle={styles.list} stickySectionHeadersEnabled={false}
         refreshControl={<RefreshControl refreshing={false} onRefresh={handleRefresh} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.card} />}
@@ -370,10 +450,13 @@ const styles = StyleSheet.create({
   countText: { fontSize: 11, fontWeight: "700" as const },
   headerRight: { flexDirection: "row", gap: 8 },
   markReadButton: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
+  disabledAction: { opacity: 0.55 },
   settingsButton: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
   filterRow: { flexDirection: "row", paddingHorizontal: 16, paddingVertical: 8, gap: 6 },
   filterChip: { minHeight: 40, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, justifyContent: "center" },
   filterText: { fontSize: 13, fontWeight: "600" as const },
+  syncNotice: { marginHorizontal: 16, marginTop: 4, marginBottom: 2, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 9 },
+  syncNoticeText: { fontSize: 12, fontWeight: "800" as const, textAlign: "center" as const },
   sectionHeader: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
   sectionTitle: { fontSize: 12, fontWeight: "700" as const, textTransform: "uppercase" as const, letterSpacing: 0.8 },
   list: { paddingBottom: 100 },

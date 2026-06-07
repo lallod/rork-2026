@@ -36,6 +36,7 @@ const QA_TEXT_PATTERNS = [
   "qa answer codex",
   "Smoke test",
   "State check",
+  "Submit check",
   "Comment Probe",
   "Media contract",
   "QA report test",

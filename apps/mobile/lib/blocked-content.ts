@@ -22,6 +22,17 @@ export function isBlockedPersonCard(blockedUserIds: string[], person: PersonCard
   return isBlockedPersonReference(blockedUserIds, person.id) || isBlockedProfile(blockedUserIds, person.profile.id);
 }
 
+export function getBlockedMemberCount(blockedUserIds: string[]) {
+  const blockedPersonIds = new Set<string>();
+
+  for (const id of blockedUserIds) {
+    const person = getPersonById(id);
+    blockedPersonIds.add(person?.id ?? id);
+  }
+
+  return blockedPersonIds.size;
+}
+
 export function isBlockedQuestion(blockedUserIds: string[], question: CommunityQuestion) {
   return isBlockedProfile(blockedUserIds, question.author.id);
 }

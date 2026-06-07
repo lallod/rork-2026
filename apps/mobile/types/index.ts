@@ -10,6 +10,7 @@ export interface NotificationPreferences {
   answers: boolean;
   follows: boolean;
   connections: boolean;
+  social: boolean;
   events: boolean;
   services: boolean;
 }
@@ -91,6 +92,7 @@ export interface AuthUser {
   email: string;
   displayName: string;
   onboardingComplete: boolean;
+  gender?: ProfileGender;
   token?: string;
 }
 
@@ -147,6 +149,7 @@ export interface ServiceCategory {
 
 export interface ServiceItem {
   id: string;
+  ownerId?: string;
   name: string;
   description: string;
   category: string;
@@ -155,6 +158,29 @@ export interface ServiceItem {
   rating: number;
   reviews: number;
   verified?: boolean;
+  profileImage?: string;
+  coverImage?: string;
+  priceIndication?: string;
+  listingPeriod?: "day" | "week" | "month" | "year";
+  listingStatus?: "active_preview" | "pending_payment";
+  subcategories?: string[];
+  tags?: string[];
+  servicesOffered?: Array<{
+    name: string;
+    price?: string;
+    duration?: string;
+  }>;
+}
+
+export interface ServiceReview {
+  id: string;
+  serviceId: string;
+  authorId: string;
+  author?: UserProfile;
+  rating: number;
+  body: string;
+  createdAt: string;
+  status?: string;
 }
 
 export interface EventItem {
@@ -166,9 +192,12 @@ export interface EventItem {
   dateLabel: string;
   dayLabel: string;
   monthLabel: string;
+  startsAt?: string;
+  timeLabel?: string;
   attendees: number;
   coverImage: string;
   category: string;
+  isRsvp?: boolean;
 }
 
 export interface PersonCard {
@@ -181,7 +210,7 @@ export interface PersonCard {
 export interface HomePayload {
   quickActions: HomeQuickAction[];
   filters: HomeFilter[];
-  nearYouQuestion: CommunityQuestion;
+  nearYouQuestion?: CommunityQuestion;
   recommendedServices: ServiceItem[];
   upcomingEvents: EventItem[];
   communityFeed: FeedPost[];

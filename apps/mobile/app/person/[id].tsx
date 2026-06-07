@@ -60,7 +60,7 @@ export default function PersonDetailScreen() {
   }
 
   return (
-    <Screen title={person.profile.name} subtitle={`${person.profile.city}, ${person.profile.country}`}>
+    <Screen title="Profile" subtitle={`${person.profile.name} - ${person.profile.city}, ${person.profile.country}`}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <RevealBlock delay={40}>
           <DetailHeroCard

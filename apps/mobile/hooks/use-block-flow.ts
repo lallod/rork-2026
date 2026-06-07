@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
+import { showAppAlert } from "@/lib/ui-alerts";
 import { appQueryClient } from "@/services/query-client";
 import { useAppStore } from "@/store/app-store";
 
@@ -63,7 +64,9 @@ export function useBlockFlow() {
       setDidSucceed(true);
       await delay(700);
       setModerationTarget(null);
-      router.replace("/(tabs)/profile");
+      router.replace("/profile");
+    } catch (error) {
+      showAppAlert("Could not block profile", error instanceof Error && error.message.trim() ? error.message : "Try again from the profile screen.");
     } finally {
       setIsSubmitting(false);
     }

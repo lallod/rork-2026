@@ -27,15 +27,17 @@ type ListingPeriod = "day" | "week" | "month" | "year";
 type ServiceDraft = { id: string; name: string; price: string; duration: string };
 
 const LISTING_PERIODS: { id: ListingPeriod; label: string; price: string }[] = [
-  { id: "day", label: "Day", price: "$4.99" },
-  { id: "week", label: "Week", price: "$14.99" },
-  { id: "month", label: "Month", price: "$39.99" },
-  { id: "year", label: "Year", price: "$249" },
+  { id: "day", label: "Day", price: "49 NOK" },
+  { id: "week", label: "Week", price: "149 NOK" },
+  { id: "month", label: "Month", price: "399 NOK" },
+  { id: "year", label: "Year", price: "2490 NOK" },
 ];
 const SAMPLE_COVER = "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=900&h=540&fit=crop";
 const SAMPLE_LOGO = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face";
 const MAX_SERVICE_GALLERY_IMAGES = 8;
 const MAX_SERVICE_OFFERINGS = 20;
+const MAX_SHORT_TEXT_LENGTH = 160;
+const MAX_LONG_TEXT_LENGTH = 4000;
 const DEFAULT_SERVICE_CATEGORY_ID: ServiceCategoryId = "wellness";
 const DEFAULT_SERVICE_SUBCATEGORIES = serviceCategories
   .find((category) => category.id === DEFAULT_SERVICE_CATEGORY_ID)
@@ -118,7 +120,7 @@ export default function CreateServiceProfileScreen() {
   };
 
   const pickProviderImage = useCallback(async (target: "profile" | "cover" | "gallery") => {
-    if (isPickingImage) return;
+    if (isPickingImage || isSaving) return;
     if (target === "gallery") {
       const remainingSlots = MAX_SERVICE_GALLERY_IMAGES - splitUrlLines(galleryUrls).length;
       if (remainingSlots <= 0) {
@@ -158,7 +160,7 @@ export default function CreateServiceProfileScreen() {
     } finally {
       setIsPickingImage(null);
     }
-  }, [galleryUrls, isPickingImage]);
+  }, [galleryUrls, isPickingImage, isSaving]);
 
   if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
     return (
@@ -170,6 +172,10 @@ export default function CreateServiceProfileScreen() {
   }
 
   const handleSave = async () => {
+    if (isSaving) {
+      return;
+    }
+
     if (!businessName.trim() || !location.trim() || !bio.trim()) {
       showAppAlert("Missing details", "Add provider name, location and about text before saving.");
       return;
@@ -226,7 +232,6 @@ export default function CreateServiceProfileScreen() {
       }
     }
     const payload: CreateServiceProfilePayload = {
-      userId: liveCurrentUserId,
       businessName: businessName.trim(),
       category: selectedCategory,
       subcategories: selectedSubcategories,
@@ -265,6 +270,7 @@ export default function CreateServiceProfileScreen() {
           reviewHighlights: [],
           priceIndication: payload.priceIndication || normalizedServices[0]?.price || "Contact provider",
           listingPeriod: selectedPeriod,
+          listingStatus: "pending_payment",
           rating: 0,
           reviews: 0,
           verified: currentUser.verified,
@@ -288,6 +294,7 @@ export default function CreateServiceProfileScreen() {
 
     try {
       const provider = await createLiveServiceProfile(payload);
+      await queryClient.cancelQueries({ queryKey: queryKeys.services.providers });
       queryClient.setQueryData(queryKeys.services.provider(provider.id), provider);
       void queryClient.invalidateQueries({ queryKey: queryKeys.services.providers });
       router.replace({ pathname: "/service-profile", params: { providerId: provider.id } });
@@ -334,10 +341,10 @@ export default function CreateServiceProfileScreen() {
 
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Provider details</Text>
-          <Field testID="create-service-business-name" label="Business or provider name" value={businessName} onChangeText={setBusinessName} placeholder="Lana Hair Studio" />
-          <Field testID="create-service-location" label="Location" value={location} onChangeText={setLocation} placeholder="Oslo, Norway or online" />
-          <Field testID="create-service-price" label="Price indication" value={price} onChangeText={setPrice} placeholder="From 650 NOK" />
-          <Field testID="create-service-bio" label="About" value={bio} onChangeText={setBio} placeholder="Describe your style, experience and who the service is for" multiline />
+          <Field testID="create-service-business-name" label="Business or provider name" value={businessName} onChangeText={isSaving ? () => {} : setBusinessName} placeholder="Lana Hair Studio" maxLength={MAX_SHORT_TEXT_LENGTH} disabled={isSaving} />
+          <Field testID="create-service-location" label="Location" value={location} onChangeText={isSaving ? () => {} : setLocation} placeholder="Oslo, Norway or online" maxLength={MAX_SHORT_TEXT_LENGTH} disabled={isSaving} />
+          <Field testID="create-service-price" label="Price indication" value={price} onChangeText={isSaving ? () => {} : setPrice} placeholder="From 650 NOK" maxLength={80} disabled={isSaving} />
+          <Field testID="create-service-bio" label="About" value={bio} onChangeText={isSaving ? () => {} : setBio} placeholder="Describe your style, experience and who the service is for" maxLength={MAX_LONG_TEXT_LENGTH} multiline disabled={isSaving} />
         </View>
 
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -353,22 +360,22 @@ export default function CreateServiceProfileScreen() {
                   testID={`create-service-remove-service-${index}`}
                   accessibilityRole="button"
                   accessibilityLabel={`Remove service ${index + 1}`}
-                  style={[styles.removeServiceButton, { backgroundColor: colors.secondary }, servicesOffered.length <= 1 && { opacity: 0.45 }]}
-                  activeOpacity={0.75}
-                  accessibilityState={{ disabled: servicesOffered.length <= 1 }}
-                  aria-disabled={servicesOffered.length <= 1}
-                  disabled={servicesOffered.length <= 1}
+                  style={[styles.removeServiceButton, { backgroundColor: colors.secondary }, (servicesOffered.length <= 1 || isSaving) && { opacity: 0.45 }]}
+                  activeOpacity={isSaving ? 1 : 0.75}
+                  accessibilityState={{ disabled: servicesOffered.length <= 1 || isSaving, busy: isSaving }}
+                  aria-disabled={servicesOffered.length <= 1 || isSaving}
+                  disabled={servicesOffered.length <= 1 || isSaving}
                   onPress={() => removeServiceDraft(service.id)}
                 >
                   <X size={14} color={colors.primary} />
                 </TouchableOpacity>
               </View>
-              <Field testID={`create-service-offered-name-${index}`} label="Service name" value={service.name} onChangeText={(value) => updateServiceDraft(service.id, "name", value)} placeholder="Deep facial cleanse" />
-              <Field testID={`create-service-offered-price-${index}`} label="Service price" value={service.price} onChangeText={(value) => updateServiceDraft(service.id, "price", value)} placeholder="From 650 NOK" />
-              <Field testID={`create-service-offered-duration-${index}`} label="Duration" value={service.duration} onChangeText={(value) => updateServiceDraft(service.id, "duration", value)} placeholder="60 min" />
+              <Field testID={`create-service-offered-name-${index}`} label="Service name" value={service.name} onChangeText={isSaving ? () => {} : (value) => updateServiceDraft(service.id, "name", value)} placeholder="Deep facial cleanse" maxLength={120} disabled={isSaving} />
+              <Field testID={`create-service-offered-price-${index}`} label="Service price" value={service.price} onChangeText={isSaving ? () => {} : (value) => updateServiceDraft(service.id, "price", value)} placeholder="From 650 NOK" maxLength={80} disabled={isSaving} />
+              <Field testID={`create-service-offered-duration-${index}`} label="Duration" value={service.duration} onChangeText={isSaving ? () => {} : (value) => updateServiceDraft(service.id, "duration", value)} placeholder="60 min" maxLength={40} disabled={isSaving} />
             </View>
           ))}
-          <TouchableOpacity testID="create-service-add-service" accessibilityRole="button" accessibilityLabel="Add another service" accessibilityState={{ disabled: servicesOffered.length >= MAX_SERVICE_OFFERINGS }} aria-disabled={servicesOffered.length >= MAX_SERVICE_OFFERINGS} disabled={servicesOffered.length >= MAX_SERVICE_OFFERINGS} style={[styles.addServiceButton, { backgroundColor: servicesOffered.length >= MAX_SERVICE_OFFERINGS ? colors.border : colors.secondary }]} activeOpacity={0.75} onPress={addServiceDraft}>
+          <TouchableOpacity testID="create-service-add-service" accessibilityRole="button" accessibilityLabel="Add another service" accessibilityState={{ disabled: servicesOffered.length >= MAX_SERVICE_OFFERINGS || isSaving, busy: isSaving }} aria-disabled={servicesOffered.length >= MAX_SERVICE_OFFERINGS || isSaving} disabled={servicesOffered.length >= MAX_SERVICE_OFFERINGS || isSaving} style={[styles.addServiceButton, { backgroundColor: servicesOffered.length >= MAX_SERVICE_OFFERINGS || isSaving ? colors.border : colors.secondary }, isSaving && styles.disabledControl]} activeOpacity={isSaving ? 1 : 0.75} onPress={addServiceDraft}>
             <Plus size={16} color={servicesOffered.length >= MAX_SERVICE_OFFERINGS ? colors.mutedForeground : colors.primary} />
             <Text style={[styles.addServiceText, { color: servicesOffered.length >= MAX_SERVICE_OFFERINGS ? colors.mutedForeground : colors.primary }]}>{servicesOffered.length >= MAX_SERVICE_OFFERINGS ? "Service limit reached" : "Add another service"}</Text>
           </TouchableOpacity>
@@ -384,7 +391,7 @@ export default function CreateServiceProfileScreen() {
               const selected = selectedCategory === category.id;
               const Icon = category.icon;
               return (
-                <TouchableOpacity key={category.id} testID={`create-service-category-${category.id}`} accessibilityRole="radio" accessibilityLabel={`Choose ${category.label} category`} accessibilityState={{ checked: selected }} aria-checked={selected} style={[styles.categoryChip, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }, selected && { backgroundColor: colors.primary, borderColor: colors.primary }]} activeOpacity={0.75} onPress={() => setSelectedCategory(category.id)}>
+                <TouchableOpacity key={category.id} testID={`create-service-category-${category.id}`} accessibilityRole="radio" accessibilityLabel={`Choose ${category.label} category`} accessibilityState={{ checked: selected, disabled: isSaving, busy: isSaving }} aria-checked={selected} aria-disabled={isSaving} disabled={isSaving} style={[styles.categoryChip, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }, selected && { backgroundColor: colors.primary, borderColor: colors.primary }, isSaving && styles.disabledControl]} activeOpacity={isSaving ? 1 : 0.75} onPress={() => setSelectedCategory(category.id)}>
                   <Icon size={14} color={selected ? colors.primaryButtonText : colors.primary} />
                   <Text style={[styles.categoryText, { color: selected ? colors.primaryButtonText : colors.foreground }]}>{category.label}</Text>
                 </TouchableOpacity>
@@ -395,7 +402,7 @@ export default function CreateServiceProfileScreen() {
             {selectedCategoryData?.subcategories.map((subcategory) => {
               const selected = selectedSubcategories.includes(subcategory);
               return (
-                <TouchableOpacity key={subcategory} testID={`create-service-subcategory-${normalizeTestIdValue(subcategory)}`} accessibilityRole="checkbox" accessibilityLabel={`Toggle ${subcategory} service subcategory`} accessibilityState={{ checked: selected }} aria-checked={selected} style={[styles.subcategoryPill, { backgroundColor: colors.secondary }, selected && { backgroundColor: colors.accent + "18" }]} activeOpacity={0.75} onPress={() => toggleSubcategory(subcategory)}>
+                <TouchableOpacity key={subcategory} testID={`create-service-subcategory-${normalizeTestIdValue(subcategory)}`} accessibilityRole="checkbox" accessibilityLabel={`Toggle ${subcategory} service subcategory`} accessibilityState={{ checked: selected, disabled: isSaving, busy: isSaving }} aria-checked={selected} aria-disabled={isSaving} disabled={isSaving} style={[styles.subcategoryPill, { backgroundColor: colors.secondary }, selected && { backgroundColor: colors.accent + "18" }, isSaving && styles.disabledControl]} activeOpacity={isSaving ? 1 : 0.75} onPress={() => toggleSubcategory(subcategory)}>
                   <Text style={[styles.subcategoryText, { color: selected ? colors.accent : colors.mutedForeground }]}>{subcategory}</Text>
                 </TouchableOpacity>
               );
@@ -411,20 +418,21 @@ export default function CreateServiceProfileScreen() {
           <View style={styles.periodGrid}>
             {LISTING_PERIODS.map((period) => {
               const selected = selectedPeriod === period.id;
+              const periodPriceLabel = hasListingPaymentProvider ? period.price : "Billing later";
               return (
-                <TouchableOpacity key={period.id} testID={`create-service-period-${period.id}`} accessibilityRole="radio" accessibilityLabel={`Promote service for ${period.label}`} accessibilityState={{ checked: selected }} aria-checked={selected} style={[styles.periodCard, { borderColor: colors.cardBorder, backgroundColor: colors.background }, selected && { borderColor: colors.primary, backgroundColor: colors.primary + "0F" }]} activeOpacity={0.75} onPress={() => setSelectedPeriod(period.id)}>
+                <TouchableOpacity key={period.id} testID={`create-service-period-${period.id}`} accessibilityRole="radio" accessibilityLabel={`Choose ${period.label} service promotion period`} accessibilityState={{ checked: selected, disabled: isSaving, busy: isSaving }} aria-checked={selected} aria-disabled={isSaving} disabled={isSaving} style={[styles.periodCard, { borderColor: colors.cardBorder, backgroundColor: colors.background }, selected && { borderColor: colors.primary, backgroundColor: colors.primary + "0F" }, isSaving && styles.disabledControl]} activeOpacity={isSaving ? 1 : 0.75} onPress={() => setSelectedPeriod(period.id)}>
                   <View style={styles.periodTop}>
                     <Text style={[styles.periodLabel, { color: selected ? colors.primary : colors.foreground }]}>{period.label}</Text>
                     {selected ? <Check size={14} color={colors.primary} /> : null}
                   </View>
-                  <Text style={[styles.periodPrice, { color: colors.foreground }]}>{period.price}</Text>
+                  <Text style={[styles.periodPrice, { color: hasListingPaymentProvider ? colors.foreground : colors.mutedForeground }]}>{periodPriceLabel}</Text>
                 </TouchableOpacity>
               );
             })}
           </View>
           <Text style={[styles.billingNote, { color: colors.mutedForeground }]}>
             {hasListingPaymentProvider
-              ? "Choose how long this service should be promoted. Payment collection will be confirmed before paid listings go live."
+              ? "Choose how long this service should be promoted. Listing confirmation is required before it goes live."
               : "Payment collection is not active yet. Listings can still be created now, and billing can be connected later."}
           </Text>
         </View>
@@ -433,8 +441,11 @@ export default function CreateServiceProfileScreen() {
           testID="create-service-open-images"
           accessibilityRole="button"
           accessibilityLabel="Open image and gallery fields"
-          style={[styles.mediaPanel, { backgroundColor: colors.secondary }]}
-          activeOpacity={0.75}
+          accessibilityState={{ disabled: isSaving, busy: isSaving }}
+          aria-disabled={isSaving}
+          disabled={isSaving}
+          style={[styles.mediaPanel, { backgroundColor: colors.secondary }, isSaving && styles.disabledControl]}
+          activeOpacity={isSaving ? 1 : 0.75}
           onPress={() => scrollViewRef.current?.scrollTo({ y: Math.max(imagesSectionY.current - 12, 0), animated: true })}
         >
           <View style={[styles.mediaIcon, { backgroundColor: colors.card }]}>
@@ -458,29 +469,29 @@ export default function CreateServiceProfileScreen() {
             <ImagePickButton
               label={isPickingImage === "profile" ? "Opening..." : "Choose logo"}
               testID="create-service-pick-profile-image"
-              disabled={Boolean(isPickingImage)}
+              disabled={Boolean(isPickingImage) || isSaving}
               onPress={() => pickProviderImage("profile")}
             />
             <ImagePickButton
               label={isPickingImage === "cover" ? "Opening..." : "Choose cover"}
               testID="create-service-pick-cover-image"
-              disabled={Boolean(isPickingImage)}
+              disabled={Boolean(isPickingImage) || isSaving}
               onPress={() => pickProviderImage("cover")}
             />
             <ImagePickButton
               label={isPickingImage === "gallery" ? "Opening..." : galleryImageUrls.length >= MAX_SERVICE_GALLERY_IMAGES ? "Gallery full" : "Choose gallery"}
               testID="create-service-pick-gallery-images"
-              disabled={Boolean(isPickingImage) || galleryImageUrls.length >= MAX_SERVICE_GALLERY_IMAGES}
+              disabled={Boolean(isPickingImage) || isSaving || galleryImageUrls.length >= MAX_SERVICE_GALLERY_IMAGES}
               onPress={() => pickProviderImage("gallery")}
             />
           </View>
-          <Field testID="create-service-profile-image" label="Logo / profile image URL" value={profileImageUrl} onChangeText={setProfileImageUrl} placeholder="https://example.com/logo.jpg" />
-          <Field testID="create-service-cover-image" label="Cover image URL" value={coverImageUrl} onChangeText={setCoverImageUrl} placeholder="https://example.com/cover.jpg" />
-          <Field testID="create-service-gallery-images" label={`Gallery image URLs (${galleryImageUrls.length}/${MAX_SERVICE_GALLERY_IMAGES})`} value={galleryUrls} onChangeText={setGalleryUrls} placeholder="Add one image URL per line" multiline />
+          <Field testID="create-service-profile-image" label="Logo / profile image" value={profileImageUrl} onChangeText={isPickingImage || isSaving ? () => {} : setProfileImageUrl} placeholder="https://example.com/logo.jpg" maxLength={MAX_LONG_TEXT_LENGTH} disabled={Boolean(isPickingImage) || isSaving} />
+          <Field testID="create-service-cover-image" label="Cover image" value={coverImageUrl} onChangeText={isPickingImage || isSaving ? () => {} : setCoverImageUrl} placeholder="https://example.com/cover.jpg" maxLength={MAX_LONG_TEXT_LENGTH} disabled={Boolean(isPickingImage) || isSaving} />
+          <Field testID="create-service-gallery-images" label={`Gallery images (${galleryImageUrls.length}/${MAX_SERVICE_GALLERY_IMAGES})`} value={galleryUrls} onChangeText={isPickingImage || isSaving ? () => {} : setGalleryUrls} placeholder="Add one image URL per line" maxLength={MAX_LONG_TEXT_LENGTH} multiline disabled={Boolean(isPickingImage) || isSaving} />
         </View>
 
         <View style={[styles.submitCard, { backgroundColor: colors.background, borderTopColor: colors.border }]}>
-          <TouchableOpacity testID="create-service-submit" accessibilityRole="button" accessibilityLabel="Create service profile" style={[styles.footerButton, { backgroundColor: isSaving || !canCreate ? colors.border : colors.primary }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving || !canCreate} accessibilityState={{ disabled: isSaving || !canCreate }} aria-disabled={isSaving || !canCreate}>
+          <TouchableOpacity testID="create-service-submit" accessibilityRole="button" accessibilityLabel="Create service profile" style={[styles.footerButton, { backgroundColor: isSaving || !canCreate ? colors.border : colors.primary }, (isSaving || !canCreate) && { opacity: 0.72 }]} activeOpacity={isSaving || !canCreate ? 1 : 0.75} onPress={handleSave} disabled={isSaving || !canCreate} accessibilityState={{ disabled: isSaving || !canCreate, busy: isSaving }} aria-disabled={isSaving || !canCreate}>
             <Sparkles size={17} color={isSaving || !canCreate ? colors.mutedForeground : colors.primaryButtonText} />
             <Text style={[styles.footerButtonText, { color: isSaving || !canCreate ? colors.mutedForeground : colors.primaryButtonText }]}>{isSaving ? "Saving..." : "Create service profile"}</Text>
             <ChevronRight size={17} color={isSaving || !canCreate ? colors.mutedForeground : colors.primaryButtonText} />
@@ -492,17 +503,24 @@ export default function CreateServiceProfileScreen() {
   );
 }
 
-function Field({ label, value, onChangeText, placeholder, multiline = false, testID }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; multiline?: boolean; testID?: string }) {
+function Field({ label, value, onChangeText, placeholder, multiline = false, testID, disabled = false, maxLength }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; multiline?: boolean; testID?: string; disabled?: boolean; maxLength?: number }) {
   const { colors } = useTheme();
   return (
     <View style={styles.field}>
-      <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{label}</Text>
+      <View style={styles.fieldLabelRow}>
+        <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{label}</Text>
+        {maxLength ? <Text style={[styles.fieldCounter, { color: colors.mutedForeground }]}>{value.length}/{maxLength}</Text> : null}
+      </View>
       <TextInput
         testID={testID}
         accessibilityLabel={label}
-        style={[styles.fieldInput, { color: colors.foreground, backgroundColor: colors.background, borderColor: colors.border }, multiline && styles.fieldInputMultiline, WEB_TEXT_INPUT_RESET]}
+        accessibilityState={{ disabled, busy: disabled }}
+        aria-disabled={disabled}
+        editable={!disabled}
+        style={[styles.fieldInput, { color: colors.foreground, backgroundColor: colors.background, borderColor: colors.border }, multiline && styles.fieldInputMultiline, disabled && styles.disabledControl, WEB_TEXT_INPUT_RESET]}
         value={value}
         onChangeText={onChangeText}
+        maxLength={maxLength}
         placeholder={placeholder}
         placeholderTextColor={colors.mutedForeground}
         multiline={multiline}
@@ -519,10 +537,10 @@ function ImagePickButton({ label, testID, disabled, onPress }: { label: string; 
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, busy: disabled }}
       aria-disabled={disabled}
       style={[styles.imagePickButton, { backgroundColor: colors.secondary }, disabled && { opacity: 0.58 }]}
-      activeOpacity={0.75}
+      activeOpacity={disabled ? 1 : 0.75}
       disabled={disabled}
       onPress={onPress}
     >
@@ -561,7 +579,9 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 16, fontWeight: "900" as const },
   sectionHint: { fontSize: 11, fontWeight: "700" as const },
   field: { marginTop: 11 },
-  fieldLabel: { fontSize: 11, fontWeight: "800" as const, marginBottom: 6 },
+  fieldLabelRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 },
+  fieldLabel: { fontSize: 11, fontWeight: "800" as const },
+  fieldCounter: { fontSize: 10, fontWeight: "800" as const },
   fieldInput: { minHeight: 44, borderRadius: 15, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, fontSize: 14, fontWeight: "600" as const },
   fieldInputMultiline: { minHeight: 92, paddingTop: 11, lineHeight: 20 },
   serviceDraftCard: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 12, marginTop: 10 },
@@ -573,6 +593,7 @@ const styles = StyleSheet.create({
   categoryGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   categoryChip: { minHeight: 40, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
   categoryText: { fontSize: 12, fontWeight: "800" as const },
+  disabledControl: { opacity: 0.58 },
   subcategoryWrap: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 12 },
   subcategoryPill: { minHeight: 40, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, justifyContent: "center" },
   subcategoryText: { fontSize: 11, fontWeight: "800" as const },

@@ -1,4 +1,4 @@
-import { apiClient } from "@/lib/api/client";
+import { apiClient, withApiQuery } from "@/lib/api/client";
 import { ModerationItem } from "@/mocks/moderation";
 import { UserProfile } from "@/mocks/users";
 import { Event } from "@/mocks/events";
@@ -58,8 +58,10 @@ function formatReportedAt(value: string) {
   return `${Math.round(hours / 24)}d ago`;
 }
 
+const LIVE_MODERATION_ITEMS_LIMIT = 50;
+
 export async function fetchLiveModerationItems(): Promise<ModerationItem[]> {
-  const payload = await apiClient.get<ReportsResponse>("/api/reports");
+  const payload = await apiClient.get<ReportsResponse>(withApiQuery("/api/reports", { limit: LIVE_MODERATION_ITEMS_LIMIT }));
   if (!Array.isArray(payload.data)) {
     throw new Error("Invalid reports payload");
   }

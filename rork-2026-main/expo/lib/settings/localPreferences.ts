@@ -34,6 +34,10 @@ function isNotificationMap(value: unknown): value is Record<string, boolean> {
   return Boolean(value && typeof value === "object" && Object.values(value as Record<string, unknown>).every((item) => typeof item === "boolean"));
 }
 
+function booleanOrDefault(value: unknown, fallback: boolean) {
+  return typeof value === "boolean" ? value : fallback;
+}
+
 function normalizePreference(value: unknown, userId: string): LiveUserPreference | null {
   if (!value || typeof value !== "object") {
     return null;
@@ -54,9 +58,9 @@ function normalizePreference(value: unknown, userId: string): LiveUserPreference
     genderPreference: typeof preference.genderPreference === "string" ? preference.genderPreference : DEFAULT_LOCAL_PREFERENCES.genderPreference,
     intent: typeof preference.intent === "string" ? preference.intent : DEFAULT_LOCAL_PREFERENCES.intent,
     region: typeof preference.region === "string" ? preference.region : DEFAULT_LOCAL_PREFERENCES.region,
-    verifiedOnly: Boolean(preference.verifiedOnly),
-    onlineOnly: Boolean(preference.onlineOnly),
-    withPhotosOnly: preference.withPhotosOnly ?? DEFAULT_LOCAL_PREFERENCES.withPhotosOnly,
+    verifiedOnly: booleanOrDefault(preference.verifiedOnly, DEFAULT_LOCAL_PREFERENCES.verifiedOnly ?? false),
+    onlineOnly: booleanOrDefault(preference.onlineOnly, DEFAULT_LOCAL_PREFERENCES.onlineOnly ?? false),
+    withPhotosOnly: booleanOrDefault(preference.withPhotosOnly, DEFAULT_LOCAL_PREFERENCES.withPhotosOnly ?? true),
     notifications: {
       ...DEFAULT_LOCAL_PREFERENCES.notifications,
       ...(isNotificationMap(preference.notifications) ? preference.notifications : {}),

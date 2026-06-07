@@ -1,7 +1,8 @@
 import { currentUser, homePayload } from "@/constants/mock-data";
 import { clearAuthToken, getAuthToken } from "@/services/auth-token";
+import { notifyAuthSessionExpired } from "@/services/auth-session-events";
 import { useAppStore } from "@/store/app-store";
-import type { AppLanguage, CommunityAnswer, CommunityQuestion, EventItem, FeedPost, HomePayload, InterestTag, PersonCard, PostComment, QuestionCategory, ResolvedAppNotification, ResolvedSavedEntry, ServiceItem, UserKind, UserProfile } from "@/types";
+import type { AppLanguage, CommunityAnswer, CommunityQuestion, EventItem, FeedPost, HomePayload, InterestTag, PersonCard, PostComment, QuestionCategory, ResolvedAppNotification, ResolvedSavedEntry, ServiceItem, ServiceReview, UserKind, UserProfile } from "@/types";
 
 type ApiEnvelope<T> = {
   data: T;
@@ -9,6 +10,7 @@ type ApiEnvelope<T> = {
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 const API_BASE_URL = API_URL?.replace(/\/$/, "").replace(/\/api$/, "");
+const API_TIMEOUT_MS = 12_000;
 
 export type ApiHealth = {
   status: string;
@@ -22,6 +24,13 @@ export type DemoSummary = {
 };
 
 export type DemoScenario = "fresh-user" | "busy-community" | "events-heavy" | "services-heavy";
+
+export type PushDeviceSummary = {
+  tokenPreview: string;
+  platform?: string;
+  deviceName?: string;
+  updatedAt: string;
+};
 
 export function getApiBaseUrl() {
   return API_BASE_URL;
@@ -69,6 +78,19 @@ function normalizeKind(value: unknown): UserKind {
   return "member";
 }
 
+function fallbackString(...values: unknown[]) {
+  for (const value of values) {
+    if (typeof value === "string" && value.trim().length > 0) {
+      return value.trim();
+    }
+    if (typeof value === "number" && Number.isFinite(value)) {
+      return String(value);
+    }
+  }
+
+  return "";
+}
+
 function getLocationParts(value: unknown) {
   if (typeof value !== "string") {
     return { city: undefined, country: undefined };
@@ -84,19 +106,19 @@ function getLocationParts(value: unknown) {
 export function normalizeUserProfile(profile: unknown, fallback: UserProfile = currentUser): UserProfile {
   const source = (profile && typeof profile === "object" ? profile : {}) as Record<string, unknown>;
   const location = getLocationParts(source.location);
-  const city = String(source.city ?? location.city ?? fallback.city);
-  const country = String(source.country ?? location.country ?? fallback.country);
-  const name = String(source.name ?? source.displayName ?? fallback.name);
+  const city = fallbackString(source.city, location.city, fallback.city);
+  const country = fallbackString(source.country, location.country, fallback.country);
+  const name = fallbackString(source.name, source.displayName, fallback.name);
 
   return {
-    id: String(source.id ?? fallback.id),
+    id: fallbackString(source.id, fallback.id),
     name,
     age: typeof source.age === "number" ? source.age : fallback.age,
     city,
     country,
-    origin: String(source.origin ?? source.region ?? fallback.origin),
-    bio: String(source.bio ?? fallback.bio),
-    avatar: String(source.avatar ?? source.avatarUrl ?? fallback.avatar),
+    origin: fallbackString(source.origin, source.region, fallback.origin),
+    bio: fallbackString(source.bio, fallback.bio),
+    avatar: fallbackString(source.avatar, source.avatarUrl, fallback.avatar),
     languages: normalizeLanguages(source.languages),
     interests: Array.isArray(source.interests) ? source.interests.map(normalizeInterest) : fallback.interests,
     kind: normalizeKind(source.kind ?? source.role),
@@ -165,22 +187,58 @@ function normalizeQuestion(question: unknown): CommunityQuestion {
 
 function normalizeService(service: unknown): ServiceItem {
   const source = (service && typeof service === "object" ? service : {}) as Record<string, unknown>;
+  const location = typeof source.location === "string" ? source.location : "";
+  const [locationCity, locationCountry] = location.split(",").map((part) => part.trim());
+  const servicesOffered = Array.isArray(source.servicesOffered)
+    ? source.servicesOffered
+      .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item))
+      .map((item) => ({
+        name: String(item.name ?? "Service"),
+        price: typeof item.price === "string" ? item.price : undefined,
+        duration: typeof item.duration === "string" ? item.duration : undefined
+      }))
+    : undefined;
+
   return {
     id: String(source.id ?? `service-${Date.now()}`),
-    name: String(source.name ?? "Service"),
-    description: String(source.description ?? ""),
-    category: String(source.category ?? "Community"),
-    city: String(source.city ?? currentUser.city),
-    country: String(source.country ?? currentUser.country),
+    ownerId: typeof source.ownerId === "string" ? source.ownerId : undefined,
+    name: fallbackString(source.name, source.businessName, "Service"),
+    description: fallbackString(source.description, source.bio),
+    category: fallbackString(source.category, "Community"),
+    city: fallbackString(source.city, locationCity, currentUser.city),
+    country: fallbackString(source.country, locationCountry, currentUser.country),
     rating: Number(source.rating ?? 0),
     reviews: Number(source.reviews ?? 0),
-    verified: Boolean(source.verified)
+    verified: Boolean(source.verified),
+    profileImage: typeof source.profileImage === "string" ? source.profileImage : typeof source.profileImageUrl === "string" ? source.profileImageUrl : undefined,
+    coverImage: typeof source.coverImage === "string" ? source.coverImage : typeof source.coverImageUrl === "string" ? source.coverImageUrl : undefined,
+    priceIndication: typeof source.priceIndication === "string" ? source.priceIndication : undefined,
+    listingPeriod: source.listingPeriod === "day" || source.listingPeriod === "week" || source.listingPeriod === "month" || source.listingPeriod === "year" ? source.listingPeriod : undefined,
+    listingStatus: source.listingStatus === "pending_payment" ? "pending_payment" : source.listingStatus === "active_preview" ? "active_preview" : undefined,
+    subcategories: Array.isArray(source.subcategories) ? source.subcategories.filter((item): item is string => typeof item === "string") : undefined,
+    tags: Array.isArray(source.tags) ? source.tags.filter((item): item is string => typeof item === "string") : undefined,
+    servicesOffered
+  };
+}
+
+function normalizeServiceReview(review: unknown): ServiceReview {
+  const source = (review && typeof review === "object" ? review : {}) as Record<string, unknown>;
+  return {
+    id: fallbackString(source.id, `service-review-${Date.now()}`),
+    serviceId: fallbackString(source.serviceId),
+    authorId: fallbackString(source.authorId, currentUser.id),
+    author: source.author ? normalizeUserProfile(source.author, currentUser) : undefined,
+    rating: Number(source.rating ?? 0),
+    body: fallbackString(source.body),
+    createdAt: fallbackString(source.createdAt, new Date().toISOString()),
+    status: fallbackString(source.status, "published")
   };
 }
 
 function normalizeEvent(event: unknown): EventItem {
   const source = (event && typeof event === "object" ? event : {}) as Record<string, unknown>;
   const dateLabel = String(source.dateLabel ?? source.date ?? formatEventDateLabel(source.startsAt));
+  const timeLabel = fallbackString(source.timeLabel, source.time);
   return {
     id: String(source.id ?? `event-${Date.now()}`),
     title: String(source.title ?? "Event"),
@@ -188,9 +246,12 @@ function normalizeEvent(event: unknown): EventItem {
     city: String(source.city ?? currentUser.city),
     country: String(source.country ?? currentUser.country),
     dateLabel,
+    startsAt: typeof source.startsAt === "string" ? source.startsAt : undefined,
+    timeLabel: timeLabel || undefined,
     attendees: Number(source.attendees ?? 0),
     coverImage: String(source.coverImage ?? source.coverImageUrl ?? source.cover ?? ""),
     category: String(source.category ?? "Community"),
+    isRsvp: Boolean(source.isRsvp),
     ...getEventDateParts(dateLabel)
   };
 }
@@ -272,44 +333,60 @@ export type DemoInspector = {
   }>;
 };
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(path: string, init?: RequestInit, options?: { unwrapData?: boolean }): Promise<T> {
   if (!API_BASE_URL) {
     throw new Error("Missing API base URL");
   }
 
   const token = await getAuthToken();
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(init?.headers ?? {})
-    }
-  });
-  if (!response.ok) {
-    if (response.status === 401 && token) {
-      await clearAuthToken();
-    }
+  const controller = new AbortController();
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, API_TIMEOUT_MS);
 
-    let message = `API request failed for ${path}`;
-    try {
-      const payload = (await response.json()) as { message?: unknown };
-      if (typeof payload.message === "string" && payload.message.trim().length > 0) {
-        message = payload.message.trim();
+  try {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(init?.headers ?? {})
+      },
+      signal: controller.signal
+    });
+    if (!response.ok) {
+      if (response.status === 401 && token) {
+        await clearAuthToken();
+        notifyAuthSessionExpired();
       }
-    } catch {
-      // Keep the generic path-specific error when the API returns an empty body.
+
+      let message = `API request failed for ${path}`;
+      try {
+        const payload = (await response.json()) as { message?: unknown };
+        if (typeof payload.message === "string" && payload.message.trim().length > 0) {
+          message = payload.message.trim();
+        }
+      } catch {
+        // Keep the generic path-specific error when the API returns an empty body.
+      }
+
+      throw new Error(message);
     }
 
-    throw new Error(message);
-  }
+    const json = (await response.json()) as ApiEnvelope<T> | T;
+    if (options?.unwrapData !== false && json && typeof json === "object" && "data" in json) {
+      return (json as ApiEnvelope<T>).data;
+    }
 
-  const json = (await response.json()) as ApiEnvelope<T> | T;
-  if (json && typeof json === "object" && "data" in json) {
-    return (json as ApiEnvelope<T>).data;
+    return json as T;
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") {
+      throw new Error(`API request timed out for ${path}`);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeout);
   }
-
-  return json as T;
 }
 
 export async function fetchHomeFromApi(city: string, country: string): Promise<HomePayload> {
@@ -336,22 +413,60 @@ export async function fetchQuestionFromApi(questionId: string) {
 }
 
 export async function fetchServicesFromApi(city: string): Promise<ServiceItem[]> {
-  const services = await request<unknown[]>(`/api/services?city=${encodeURIComponent(city)}`);
+  const response = await request<unknown[] | { providers?: unknown[] }>(`/api/services/providers?city=${encodeURIComponent(city)}`);
+  const services = Array.isArray(response) ? response : Array.isArray(response.providers) ? response.providers : [];
   return services.map(normalizeService);
 }
 
 export async function fetchServiceFromApi(serviceId: string) {
-  return request<any>(`/api/services/${encodeURIComponent(serviceId)}`);
+  const response = await request<{ provider: unknown }>(`/api/services/providers/${encodeURIComponent(serviceId)}`);
+  return normalizeService(response.provider);
+}
+
+export async function fetchServiceReviewsFromApi(serviceId: string): Promise<ServiceReview[]> {
+  const response = await request<{ reviews: unknown[] }>(`/api/services/providers/${encodeURIComponent(serviceId)}/reviews`);
+  return (Array.isArray(response.reviews) ? response.reviews : []).map(normalizeServiceReview);
+}
+
+export async function createServiceReviewInApi(serviceId: string, payload: { rating: number; body: string; userId: string }) {
+  const { userId: _userId, ...safePayload } = payload;
+  const response = await request<{ review: unknown }>(`/api/services/providers/${encodeURIComponent(serviceId)}/reviews`, {
+    method: "POST",
+    body: JSON.stringify(safePayload)
+  });
+  return normalizeServiceReview(response.review);
+}
+
+export async function createServiceMessageInApi(payload: {
+  recipientId: string;
+  text: string;
+  sharedServiceId: string;
+  sharedServiceName?: string;
+  sharedServiceImage?: string;
+}) {
+  return request<{ messageId: string; data?: unknown }>("/api/messages", {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
 }
 
 export async function fetchEventsFromApi(city: string): Promise<EventItem[]> {
-  const events = await request<unknown[]>(`/api/events?city=${encodeURIComponent(city)}`);
+  const response = await request<unknown[] | { events?: unknown[] }>(`/api/events?city=${encodeURIComponent(city)}`, undefined, { unwrapData: false });
+  const events = Array.isArray(response) ? response : Array.isArray(response.events) ? response.events : [];
   return events.map(normalizeEvent);
 }
 
 export async function fetchEventFromApi(eventId: string) {
   const response = await request<any>(`/api/events/${encodeURIComponent(eventId)}`);
   return normalizeEvent(response?.event ?? response);
+}
+
+export async function toggleEventRsvpInApi(eventId: string, isRsvp: boolean): Promise<EventItem> {
+  const response = await request<{ event: unknown }>(`/api/events/${encodeURIComponent(eventId)}/rsvp`, {
+    method: "PATCH",
+    body: JSON.stringify({ isRsvp })
+  });
+  return normalizeEvent(response.event);
 }
 
 export async function fetchPeopleFromApi(city: string, language: string): Promise<PersonCard[]> {
@@ -396,18 +511,50 @@ export async function updateCurrentUserProfileInApi(updates: {
 }
 
 export async function fetchNotificationsFromApi(userId: string) {
-  return request<ResolvedAppNotification[]>(`/api/notifications?userId=${encodeURIComponent(userId)}`);
+  void userId;
+  return request<ResolvedAppNotification[]>("/api/notifications");
 }
 
 export async function markNotificationsReadInApi(userId: string, notificationId?: string) {
+  void userId;
   return request<ResolvedAppNotification[]>("/api/notifications/read", {
     method: "POST",
-    body: JSON.stringify({ userId, notificationId })
+    body: JSON.stringify({ notificationId })
+  });
+}
+
+export async function updateNotificationPreferenceInApi(key: string, value: boolean) {
+  return request<{ userId: string; notifications: Record<string, boolean> }>("/api/settings/preferences", {
+    method: "PATCH",
+    body: JSON.stringify({
+      notifications: {
+        [key]: value
+      }
+    })
+  });
+}
+
+export async function listPushDevicesInApi(): Promise<PushDeviceSummary[]> {
+  return request<PushDeviceSummary[]>("/api/push/devices");
+}
+
+export async function registerPushDeviceInApi(payload: { token: string; platform?: string; deviceName?: string }): Promise<PushDeviceSummary> {
+  return request<PushDeviceSummary>("/api/push/devices", {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function removePushDeviceInApi(token: string): Promise<{ removed: boolean }> {
+  return request<{ removed: boolean }>("/api/push/devices/remove", {
+    method: "POST",
+    body: JSON.stringify({ token })
   });
 }
 
 export async function fetchSavedFromApi(userId: string) {
-  return request<ResolvedSavedEntry[]>(`/api/saved?userId=${encodeURIComponent(userId)}`);
+  void userId;
+  return request<ResolvedSavedEntry[]>("/api/saved");
 }
 
 export async function fetchQuestionAnswersFromApi(questionId: string): Promise<CommunityAnswer[]> {
@@ -431,9 +578,10 @@ export async function createQuestionInApi(payload: {
   country: string;
   language: string;
 }) {
+  const { userId: _userId, ...safePayload } = payload;
   return request<any>("/api/questions", {
     method: "POST",
-    body: JSON.stringify(payload)
+    body: JSON.stringify(safePayload)
   });
 }
 
@@ -446,10 +594,23 @@ export async function createFeedPostInApi(payload: {
   country: string;
   language: string;
 }) {
+  const { userId: _userId, ...safePayload } = payload;
   return request<any>("/api/feed", {
+    method: "POST",
+    body: JSON.stringify(safePayload)
+  });
+}
+
+export async function uploadMediaInApi(payload: {
+  base64: string;
+  mimeType?: string;
+}): Promise<{ url: string; mimeType: string; bytes: number }> {
+  const response = await request<{ media: { url: string; mimeType: string; bytes: number } }>("/api/media", {
     method: "POST",
     body: JSON.stringify(payload)
   });
+
+  return response.media;
 }
 
 export async function createEventInApi(payload: {
@@ -461,60 +622,94 @@ export async function createEventInApi(payload: {
   country: string;
   language: string;
   startsAt: string;
+  coverImageUrl?: string;
 }) {
+  const { userId: _userId, ...safePayload } = payload;
   return request<any>("/api/events", {
     method: "POST",
-    body: JSON.stringify(payload)
+    body: JSON.stringify(safePayload)
   });
 }
 
 export async function createServiceInApi(payload: {
   userId: string;
   name: string;
+  serviceName?: string;
   description: string;
   category: string;
   city: string;
   country: string;
   language: string;
+  profileImageUrl?: string;
+  coverImageUrl?: string;
+  priceIndication?: string;
+  duration?: string;
+  listingPeriod?: "day" | "week" | "month" | "year";
 }) {
-  return request<any>("/api/services", {
+  const priceIndication = fallbackString(payload.priceIndication, "Contact provider");
+  const response = await request<{ provider: unknown }>("/api/services/providers", {
     method: "POST",
-    body: JSON.stringify(payload)
+    body: JSON.stringify({
+      businessName: payload.name,
+      category: payload.category,
+      subcategories: [payload.category],
+      location: `${payload.city}, ${payload.country}`,
+      bio: payload.description,
+      profileImageUrl: payload.profileImageUrl,
+      coverImageUrl: payload.coverImageUrl,
+      priceIndication,
+      listingPeriod: payload.listingPeriod ?? "week",
+      servicesOffered: [
+        {
+          name: fallbackString(payload.serviceName, payload.name),
+          price: priceIndication,
+          duration: fallbackString(payload.duration) || undefined
+        }
+      ],
+      tags: [payload.category]
+    })
   });
+
+  return normalizeService(response.provider);
 }
 
 export async function createAnswerInApi(questionId: string, payload: { body: string; userId: string }) {
+  const { userId: _userId, ...safePayload } = payload;
   return request<any>(`/api/questions/${encodeURIComponent(questionId)}/answers`, {
     method: "POST",
-    body: JSON.stringify(payload)
+    body: JSON.stringify(safePayload)
   });
 }
 
 export async function createPostCommentInApi(postId: string, payload: { body: string; userId: string }) {
+  const { userId: _userId, ...safePayload } = payload;
   return request<any>(`/api/feed/${encodeURIComponent(postId)}/comments`, {
     method: "POST",
-    body: JSON.stringify(payload)
+    body: JSON.stringify(safePayload)
   });
 }
 
 export async function likePostInApi(postId: string, userId: string, liked: boolean) {
+  void userId;
   return request<any>(`/api/feed/${encodeURIComponent(postId)}/like`, {
     method: "POST",
-    body: JSON.stringify({ userId, liked })
+    body: JSON.stringify({ liked })
   });
 }
 
 export async function followProfileInApi(profileId: string, userId: string, following: boolean) {
+  void userId;
   return request<any>(`/api/profiles/${encodeURIComponent(normalizeProfileApiId(profileId))}/follow`, {
     method: "POST",
-    body: JSON.stringify({ userId, following })
+    body: JSON.stringify({ following })
   });
 }
 
-export async function connectProfileInApi(profileId: string, userId: string) {
+export async function connectProfileInApi(profileId: string, userId: string, connected = true) {
+  void userId;
   return request<any>(`/api/profiles/${encodeURIComponent(normalizeProfileApiId(profileId))}/connect`, {
     method: "POST",
-    body: JSON.stringify({ userId })
+    body: JSON.stringify({ connected })
   });
 }
 
@@ -526,6 +721,7 @@ export async function saveItemInApi(payload: { userId: string; entityType: strin
   createdAt?: string;
   removed?: boolean;
 }> {
+  const { userId: _userId, ...safePayload } = payload;
   return request<{
     id: string;
     userId?: string;
@@ -535,14 +731,15 @@ export async function saveItemInApi(payload: { userId: string; entityType: strin
     removed?: boolean;
   }>("/api/saved", {
     method: "POST",
-    body: JSON.stringify(payload)
+    body: JSON.stringify(safePayload)
   });
 }
 
 export async function createReportInApi(payload: { reporterId: string; entityType: string; entityId: string; reason: string }) {
+  const { reporterId: _reporterId, ...safePayload } = payload;
   return request<any>("/api/reports", {
     method: "POST",
-    body: JSON.stringify(payload)
+    body: JSON.stringify(safePayload)
   });
 }
 

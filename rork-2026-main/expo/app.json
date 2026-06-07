@@ -1,11 +1,11 @@
 {
   "expo": {
     "name": "KurdLove",
-    "slug": "kurdlove",
+    "slug": "kurdlove-rork-preview",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "kurdlove",
+    "scheme": "kurdlove-rork-preview",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
@@ -15,14 +15,14 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.kurdlove.app"
+      "bundleIdentifier": "com.kurdlove.rorkpreview"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.kurdlove.app"
+      "package": "com.kurdlove.rorkpreview"
     },
     "web": {
       "favicon": "./assets/images/favicon.png"

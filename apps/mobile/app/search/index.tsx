@@ -1,8 +1,6 @@
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { isBlockedPersonCard, isBlockedQuestion } from "@/lib/blocked-content";
-import { communityQuestions, events, peopleCards, services } from "@/constants/mock-data";
 import { QuestionCard } from "@/components/ask/QuestionCard";
 import { EmptyState } from "@/components/common/EmptyState";
 import { RevealBlock } from "@/components/common/RevealBlock";
@@ -14,12 +12,15 @@ import { PersonCard } from "@/components/people/PersonCard";
 import { AIInsightChip } from "@/components/common-v2/AIInsightChip";
 import { GlassPanel } from "@/components/common-v2/GlassPanel";
 import { ServiceCard } from "@/components/services/ServiceCard";
+import { peopleCards } from "@/constants/mock-data";
 import { useEvents } from "@/hooks/use-events";
 import { usePeople } from "@/hooks/use-people";
 import { useQuestions } from "@/hooks/use-questions";
+import { useSavedItems } from "@/hooks/use-saved-items";
 import { useServices } from "@/hooks/use-services";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
+import { isBlockedPersonCard } from "@/lib/blocked-content";
 import { getEventStatusBadges, getPersonStatusBadges, getQuestionStatusBadges, getServiceStatusBadges } from "@/lib/status-badges";
 import { handleToggleProfileConnect, handleToggleProfileFollow, handleToggleSavedEntry } from "@/services/actions";
 import { useAppStore } from "@/store/app-store";
@@ -38,16 +39,17 @@ export default function SearchScreen() {
   const { data: eventData } = useEvents();
   const { data: peopleData } = usePeople();
   const { data: questionData } = useQuestions();
+  const { data: visibleSavedItems } = useSavedItems();
   const { data: serviceData } = useServices();
   const city = useAppStore((state) => state.city);
   const country = useAppStore((state) => state.country);
   const language = useAppStore((state) => state.language);
   const recentSearches = useAppStore((state) => state.recentSearches);
   const addRecentSearch = useAppStore((state) => state.addRecentSearch);
+  const clearRecentSearches = useAppStore((state) => state.clearRecentSearches);
   const draftedQuestions = useAppStore((state) => state.draftedQuestions);
   const draftedEvents = useAppStore((state) => state.draftedEvents);
   const draftedServices = useAppStore((state) => state.draftedServices);
-  const savedEntries = useAppStore((state) => state.savedEntries);
   const followedProfileIds = useAppStore((state) => state.followedProfileIds);
   const connectedProfileIds = useAppStore((state) => state.connectedProfileIds);
   const blockedUserIds = useAppStore((state) => state.blockedUserIds);
@@ -56,19 +58,21 @@ export default function SearchScreen() {
   const draftedQuestionIds = draftedQuestions.map((item) => item.id);
   const draftedEventIds = draftedEvents.map((item) => item.id);
   const draftedServiceIds = draftedServices.map((item) => item.id);
-  const savedQuestionIds = savedEntries.filter((item) => item.entityType === "question").map((item) => item.entityId);
-  const savedServiceIds = savedEntries.filter((item) => item.entityType === "service").map((item) => item.entityId);
-  const savedEventIds = savedEntries.filter((item) => item.entityType === "event").map((item) => item.entityId);
-  const savedProfileIds = savedEntries.filter((item) => item.entityType === "person").map((item) => item.entityId);
+  const savedQuestionIds = visibleSavedItems?.filter((item) => item.entityType === "question").map((item) => item.entityId) ?? [];
+  const savedServiceIds = visibleSavedItems?.filter((item) => item.entityType === "service").map((item) => item.entityId) ?? [];
+  const savedEventIds = visibleSavedItems?.filter((item) => item.entityType === "event").map((item) => item.entityId) ?? [];
+  const savedProfileIds =
+    visibleSavedItems?.filter((item) => item.entityType === "person" || item.entityType === "profile").map((item) => item.entityId) ?? [];
 
   const normalized = normalizeSearchTerm(query);
 
   const results = useMemo(() => {
-    const allQuestions = uniqueById([...draftedQuestions, ...(questionData ?? []), ...communityQuestions], (item) => item.id);
-    const allServices = uniqueById([...draftedServices, ...(serviceData ?? []), ...services], (item) => item.id);
-    const allEvents = uniqueById([...draftedEvents, ...(eventData ?? []), ...events], (item) => item.id);
-    const visibleQuestions = allQuestions.filter((item) => !isBlockedQuestion(blockedUserIds, item));
-    const visiblePeople = uniqueById([...(peopleData ?? []), ...peopleCards], (item) => item.profile.id).filter((item) => !isBlockedPersonCard(blockedUserIds, item));
+    const visibleQuestions = uniqueById(questionData ?? [], (item) => item.id);
+    const allServices = uniqueById(serviceData ?? [], (item) => item.id);
+    const allEvents = uniqueById(eventData ?? [], (item) => item.id);
+    const visiblePeople = uniqueById([...(peopleData ?? []), ...peopleCards], (item) => item.profile.id).filter(
+      (person) => !isBlockedPersonCard(blockedUserIds, person)
+    );
 
     if (!normalized) {
       return {
@@ -83,8 +87,21 @@ export default function SearchScreen() {
       questions: visibleQuestions.filter((item) =>
         toSearchIndex(item.title, item.body, item.city, item.country, item.category.label).includes(normalized)
       ),
-      services: allServices.filter((item) => toSearchIndex(item.name, item.description, item.category, item.city, item.country).includes(normalized)),
-      events: allEvents.filter((item) => toSearchIndex(item.title, item.description, item.category, item.city, item.country).includes(normalized)),
+      services: allServices.filter((item) =>
+        toSearchIndex(
+          item.name,
+          item.description,
+          item.category,
+          item.city,
+          item.country,
+          ...(item.subcategories ?? []),
+          ...(item.tags ?? []),
+          ...(item.servicesOffered?.map((service) => `${service.name} ${service.price ?? ""} ${service.duration ?? ""}`) ?? [])
+        ).includes(normalized)
+      ),
+      events: allEvents.filter((item) =>
+        toSearchIndex(item.title, item.description, item.category, item.city, item.country, item.dateLabel, item.timeLabel).includes(normalized)
+      ),
       people: visiblePeople.filter((item) =>
         toSearchIndex(
           item.profile.name,
@@ -97,7 +114,7 @@ export default function SearchScreen() {
         ).includes(normalized)
       )
     };
-  }, [blockedUserIds, draftedEvents, draftedQuestions, draftedServices, eventData, normalized, peopleData, questionData, serviceData]);
+  }, [blockedUserIds, eventData, normalized, peopleData, questionData, serviceData]);
 
   const visibleSections = {
     questions: activeTab === "all" || activeTab === "questions",
@@ -142,6 +159,7 @@ export default function SearchScreen() {
               placeholder="Search people, services, events, threads..."
               placeholderTextColor={colors.muted}
               onSubmitEditing={() => addRecentSearch(query)}
+              maxLength={120}
               style={[styles.searchInput, { color: colors.text, borderColor: colors.border, backgroundColor: colors.card }]}
             />
 
@@ -184,6 +202,17 @@ export default function SearchScreen() {
                       selectedTextColor="#FFFFFF"
                     />
                   ))}
+                  <SelectionChip
+                    label="Clear"
+                    selected={false}
+                    onPress={clearRecentSearches}
+                    backgroundColor={colors.card}
+                    borderColor={colors.border}
+                    selectedBackgroundColor={colors.accent}
+                    selectedBorderColor={colors.accent}
+                    textColor={colors.muted}
+                    selectedTextColor="#FFFFFF"
+                  />
                 </View>
               </View>
             </GlassPanel>

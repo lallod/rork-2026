@@ -1,4 +1,4 @@
-import { apiClient } from "@/lib/api/client";
+import { apiClient, withApiQuery } from "@/lib/api/client";
 import { UserProfile } from "@/mocks/users";
 
 interface LiveProfilesResponse {
@@ -43,8 +43,10 @@ function isUserProfile(value: unknown): value is UserProfile {
   return typeof candidate.id === "string" && typeof candidate.name === "string";
 }
 
+const LIVE_PROFILES_LIMIT = 80;
+
 export async function fetchLiveProfiles(): Promise<UserProfile[]> {
-  const payload = await apiClient.get<LiveProfilesResponse>("/api/profiles");
+  const payload = await apiClient.get<LiveProfilesResponse>(withApiQuery("/api/profiles", { limit: LIVE_PROFILES_LIMIT }));
   if (!Array.isArray(payload.profiles) || payload.profiles.some((profile) => !isUserProfile(profile))) {
     throw new Error("Invalid live profiles payload");
   }
@@ -92,7 +94,8 @@ export async function updateLiveCurrentUserProfile(updates: Partial<UserProfile>
 }
 
 export async function followLiveProfile(profileId: string, userId: string, following = true): Promise<boolean> {
-  const payload = await apiClient.post<FollowProfileResponse>(`/api/profiles/${encodeURIComponent(profileId)}/follow`, { userId, following });
+  void userId;
+  const payload = await apiClient.post<FollowProfileResponse>(`/api/profiles/${encodeURIComponent(profileId)}/follow`, { following });
   if (!payload.data?.profileId) {
     throw new Error("Invalid follow profile payload");
   }
@@ -101,7 +104,8 @@ export async function followLiveProfile(profileId: string, userId: string, follo
 }
 
 export async function connectLiveProfile(profileId: string, userId: string, connected = true): Promise<boolean> {
-  const payload = await apiClient.post<ConnectProfileResponse>(`/api/profiles/${encodeURIComponent(profileId)}/connect`, { userId, connected });
+  void userId;
+  const payload = await apiClient.post<ConnectProfileResponse>(`/api/profiles/${encodeURIComponent(profileId)}/connect`, { connected });
   if (!payload.data?.profileId) {
     throw new Error("Invalid connect profile payload");
   }

@@ -1,9 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
+import { ALLOW_DEMO_TOOLS } from "@/lib/demo-access";
 import { resumeDemoScenarioSession } from "@/lib/demo-session";
 import { normalizeEntityRoute } from "@/lib/entity-resolution";
 import { fetchDemoInspector } from "@/services/mock-api";
 import { useAppStore } from "@/store/app-store";
+import { useNotifications } from "@/hooks/use-notifications";
+import { useSavedItems } from "@/hooks/use-saved-items";
 
 const scenarioLabels = {
   "fresh-user": "Fresh user",
@@ -24,10 +27,13 @@ export function useDemoInspectorControls() {
   const draftedServicesCount = useAppStore((state) => state.draftedServices.length);
   const localNotificationsCount = useAppStore((state) => state.localNotifications.length);
   const savedEntriesCount = useAppStore((state) => state.savedEntries.length);
+  const { data: visibleNotifications } = useNotifications();
+  const { data: visibleSavedItems } = useSavedItems();
 
   const inspectorQuery = useQuery({
     queryKey: ["demo-inspector"],
-    queryFn: fetchDemoInspector
+    queryFn: fetchDemoInspector,
+    enabled: ALLOW_DEMO_TOOLS
   });
 
   const scenarioLabel = activeDemoScenario ? scenarioLabels[activeDemoScenario] : "Custom session";
@@ -46,6 +52,10 @@ export function useDemoInspectorControls() {
   }
 
   function refreshInspector() {
+    if (!ALLOW_DEMO_TOOLS) {
+      return;
+    }
+
     void inspectorQuery.refetch();
   }
 
@@ -54,6 +64,10 @@ export function useDemoInspectorControls() {
   }
 
   function resumeScenario(presenter = false) {
+    if (!ALLOW_DEMO_TOOLS) {
+      return;
+    }
+
     if (!activeDemoScenario) {
       return;
     }
@@ -72,8 +86,8 @@ export function useDemoInspectorControls() {
         { key: "answers", backend: 0, local: draftedAnswersCount },
         { key: "events", backend: inspectorQuery.data.events.length, local: draftedEventsCount },
         { key: "services", backend: inspectorQuery.data.services.length, local: draftedServicesCount },
-        { key: "notifications", backend: inspectorQuery.data.notifications.length, local: localNotificationsCount },
-        { key: "saves", backend: inspectorQuery.data.savedItems.length, local: savedEntriesCount }
+        { key: "visible notifications", backend: visibleNotifications?.length ?? inspectorQuery.data.notifications.length, local: localNotificationsCount },
+        { key: "visible saves", backend: visibleSavedItems?.length ?? inspectorQuery.data.savedItems.length, local: savedEntriesCount }
       ]
     : [];
 
@@ -87,6 +101,8 @@ export function useDemoInspectorControls() {
     presenterMode,
     refreshInspector,
     resumeScenario,
-    scenarioLabel
+    scenarioLabel,
+    visibleNotifications,
+    visibleSavedItems
   };
 }

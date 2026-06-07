@@ -37,6 +37,7 @@ import { fetchLocalSavedItems, toggleLocalSavedItem } from "@/lib/social/localSa
 import { fetchLocalPostComments } from "@/lib/feed/localComments";
 import { fetchLocalPostLike, saveLocalPostLike } from "@/lib/feed/localLikes";
 import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
+import { showAppAlert } from "@/lib/ui/alerts";
 
 interface PostCardProps {
   post: Post;
@@ -132,8 +133,15 @@ function formatCommentCount(count: number) {
   return `${count} ${count === 1 ? "comment" : "comments"}`;
 }
 
-function isLocalOrMockPostId(postId: string) {
-  const stablePostId = postId.replace(/-page-\d+$/, "");
+function isLocalOrMockPost(post: Post) {
+  if (post.source === "live") {
+    return false;
+  }
+  if (post.source === "local" || post.source === "mock") {
+    return true;
+  }
+
+  const stablePostId = post.id.replace(/-page-\d+$/, "");
   return stablePostId.startsWith("local-post-") || mockPosts.some((item) => item.id === stablePostId);
 }
 
@@ -142,7 +150,7 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
   const { dataSourceMode } = useAppAccess();
   const { currentUser, profiles, isCurrentUserLoading, isCurrentUserError } = useAppData();
   const queryClient = useQueryClient();
-  const useLivePostInteractions = dataSourceMode === "live" && !isLocalOrMockPostId(post.id);
+  const useLivePostInteractions = dataSourceMode === "live" && !isLocalOrMockPost(post);
   const liveCurrentUserId = useLivePostInteractions && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const canUseLiveIdentity = !useLivePostInteractions || (!isCurrentUserLoading && !isCurrentUserError && Boolean(liveCurrentUserId));
   const shareTarget = getFirstShareTarget(currentUser, profiles, [post.userId]);
@@ -158,11 +166,13 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
   const [showReactions, setShowReactions] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   const [selectedReaction, setSelectedReaction] = useState<string | null>(null);
+  const [isLikePending, setIsLikePending] = useState(false);
+  const [isSavePending, setIsSavePending] = useState(false);
   const [mediaFailed, setMediaFailed] = useState(false);
   const scaleAnim = React.useRef(new Animated.Value(1)).current;
   const reactionAnims = useRef(CLEAN_REACTION_EMOJIS.map(() => new Animated.Value(0))).current;
-  const entranceAnim = useRef(new Animated.Value(0)).current;
-  const entranceSlide = useRef(new Animated.Value(20)).current;
+  const entranceAnim = useRef(new Animated.Value(Platform.OS === "web" ? 1 : 0)).current;
+  const entranceSlide = useRef(new Animated.Value(Platform.OS === "web" ? 0 : 20)).current;
   const webMenuActionGuardRef = useRef(0);
   const localSavedItemsQuery = useQuery({
     queryKey: queryKeys.saved.local(liveCurrentUserId),
@@ -195,6 +205,9 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
   const isAuthorHiddenByAdmin = Boolean(authorProfile && !isSameLiveUserId(authorProfile.id, currentUser.id) && !isPublicProfile(authorProfile));
 
   useEffect(() => {
+    if (Platform.OS === "web") {
+      return;
+    }
     const delay = Math.min(index * 80, 400);
     Animated.parallel([
       Animated.timing(entranceAnim, { toValue: 1, duration: 350, delay, useNativeDriver: USE_NATIVE_DRIVER }),
@@ -229,6 +242,8 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
   }, []);
 
   const handleLike = useCallback(async () => {
+    if (isLikePending) return;
+    setIsLikePending(true);
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     Animated.sequence([
       Animated.timing(scaleAnim, { toValue: 1.3, duration: 100, useNativeDriver: USE_NATIVE_DRIVER }),
@@ -245,7 +260,13 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
     applyLikeDelta(nextLiked, previousLiked);
 
     if (useLivePostInteractions) {
-      if (!canUseLiveIdentity) return;
+      if (!canUseLiveIdentity) {
+        setLiked(previousLiked);
+        applyLikeDelta(previousLiked, nextLiked);
+        showAppAlert("Could not update like", "Wait for your profile to finish loading and try again.");
+        setIsLikePending(false);
+        return;
+      }
       try {
         const syncedLiked = await likeLivePost(post.id, liveCurrentUserId, nextLiked);
         if (syncedLiked !== nextLiked) {
@@ -260,6 +281,9 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
       } catch {
         setLiked(previousLiked);
         applyLikeDelta(previousLiked, nextLiked);
+        showAppAlert("Could not update like", "Your like was not saved. Try again.");
+      } finally {
+        setIsLikePending(false);
       }
       return;
     }
@@ -271,8 +295,11 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
     } catch {
       setLiked(previousLiked);
       applyLikeDelta(previousLiked, nextLiked);
+      showAppAlert("Could not update like", "Your like was not saved on this device. Try again.");
+    } finally {
+      setIsLikePending(false);
     }
-  }, [canUseLiveIdentity, liked, liveCurrentUserId, post.id, queryClient, scaleAnim, selectedReaction, useLivePostInteractions]);
+  }, [canUseLiveIdentity, isLikePending, liked, liveCurrentUserId, post.id, queryClient, scaleAnim, selectedReaction, useLivePostInteractions]);
 
   const openReactions = useCallback(() => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -284,6 +311,8 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
   }, [reactionAnims]);
 
   const selectReaction = useCallback(async (type: string) => {
+    if (isLikePending) return;
+    setIsLikePending(true);
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setSelectedReaction(type);
     setShowReactions(false);
@@ -295,7 +324,12 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
           void queryClient.invalidateQueries({ queryKey: queryKeys.feed.localLikes(liveCurrentUserId) });
         } catch {
           setSelectedReaction(selectedReaction);
+          showAppAlert("Could not update reaction", "Your reaction was not saved. Try again.");
+        } finally {
+          setIsLikePending(false);
         }
+      } else {
+        setIsLikePending(false);
       }
       return;
     }
@@ -304,7 +338,14 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
     setLikeCount((prev) => prev + 1);
 
     if (useLivePostInteractions) {
-      if (!canUseLiveIdentity) return;
+      if (!canUseLiveIdentity) {
+        setLiked(false);
+        setLikeCount((prev) => Math.max(0, prev - 1));
+        setSelectedReaction(null);
+        showAppAlert("Could not update reaction", "Wait for your profile to finish loading and try again.");
+        setIsLikePending(false);
+        return;
+      }
       try {
         const syncedLiked = await likeLivePost(post.id, liveCurrentUserId, true);
         queryClient.setQueryData<LiveFeedPost[]>(queryKeys.feed.live, (previous = []) => previous.map((item) => {
@@ -322,6 +363,9 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
         setLiked(false);
         setLikeCount((prev) => Math.max(0, prev - 1));
         setSelectedReaction(null);
+        showAppAlert("Could not update reaction", "Your reaction was not saved. Try again.");
+      } finally {
+        setIsLikePending(false);
       }
       return;
     }
@@ -334,17 +378,23 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
       setLiked(false);
       setLikeCount((prev) => Math.max(0, prev - 1));
       setSelectedReaction(null);
+      showAppAlert("Could not update reaction", "Your reaction was not saved on this device. Try again.");
+    } finally {
+      setIsLikePending(false);
     }
-  }, [canUseLiveIdentity, liked, liveCurrentUserId, post.id, queryClient, selectedReaction, useLivePostInteractions]);
+  }, [canUseLiveIdentity, isLikePending, liked, liveCurrentUserId, post.id, queryClient, selectedReaction, useLivePostInteractions]);
 
   const handleSave = useCallback(async () => {
+    if (isSavePending) return;
     const nextSaved = !saved;
+    setIsSavePending(true);
     setSaved(nextSaved);
     setShowOptions(false);
 
     if (useLivePostInteractions) {
       if (!canUseLiveIdentity) {
         setSaved(!nextSaved);
+        showAppAlert("Could not update saved post", "Wait for your profile to finish loading and try again.");
         return;
       }
       try {
@@ -356,6 +406,9 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
         void queryClient.invalidateQueries({ queryKey: queryKeys.saved.live(liveCurrentUserId) });
       } catch {
         setSaved(!nextSaved);
+        showAppAlert("Could not update saved post", "The post was not saved. Try again.");
+      } finally {
+        setIsSavePending(false);
       }
       return;
     }
@@ -373,8 +426,11 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
       queryClient.setQueryData(queryKeys.saved.local(liveCurrentUserId), result.items);
     } catch {
       setSaved(!nextSaved);
+      showAppAlert("Could not update saved post", "The post was not saved on this device. Try again.");
+    } finally {
+      setIsSavePending(false);
     }
-  }, [canUseLiveIdentity, contentText, liveCurrentUserId, post.id, post.userName, queryClient, saved, useLivePostInteractions]);
+  }, [canUseLiveIdentity, contentText, isSavePending, liveCurrentUserId, post.id, post.userName, queryClient, saved, useLivePostInteractions]);
 
   const handleShare = useCallback(() => {
     if (!shareTarget) return;
@@ -413,7 +469,7 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
     <Animated.View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, opacity: entranceAnim, transform: [{ translateY: entranceSlide }] }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]} testID={`post-${post.id}`}>
       <View style={styles.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Open ${post.userName} profile`} style={styles.userRow} activeOpacity={0.7} onPress={() => router.push({ pathname: "/user-profile", params: { userId: post.userId, source: "feed" } })}>
-          <Image source={{ uri: post.userAvatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+          <Image source={{ uri: post.userAvatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={Platform.OS === "web" ? 0 : 200} />
           <View style={styles.userInfo}>
             <View style={styles.nameRow}>
               <Text style={[styles.userName, { color: colors.foreground }]}>{post.userName}</Text>
@@ -444,12 +500,14 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
                 type="button"
                 data-testid={`post-option-save-${post.id}`}
                 aria-label={saved ? `Remove saved ${postLabel}` : `Save ${postLabel}`}
-                style={{ ...WEB_OPTION_BUTTON_STYLE, color: colors.foreground, borderBottomColor: colors.cardBorder }}
+                aria-disabled={isSavePending}
+                disabled={isSavePending}
+                style={{ ...WEB_OPTION_BUTTON_STYLE, color: isSavePending ? colors.mutedForeground : colors.foreground, borderBottomColor: colors.cardBorder, opacity: isSavePending ? 0.55 : 1, cursor: isSavePending ? "default" : "pointer" }}
                 onPointerDown={(event) => runWebMenuAction(event, () => void handleSave())}
                 onTouchEnd={(event) => runWebMenuAction(event, () => void handleSave())}
                 onClick={(event) => runWebMenuAction(event, () => void handleSave())}
               >
-                {saved ? "Remove saved post" : "Save post"}
+                {isSavePending ? "Saving..." : saved ? "Remove saved post" : "Save post"}
               </button>
               <button
                 type="button"
@@ -507,8 +565,8 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
           <TouchableOpacity testID={`post-option-view-profile-${post.id}`} accessibilityRole="button" accessibilityLabel={`View ${post.userName} profile`} style={styles.optionItem} activeOpacity={0.7} onPress={() => router.push({ pathname: "/user-profile", params: { userId: post.userId, source: "feed-options" } })}>
             <Text style={[styles.optionText, { color: colors.foreground }]}>View profile</Text>
           </TouchableOpacity>
-          <TouchableOpacity testID={`post-option-save-${post.id}`} accessibilityRole="button" accessibilityLabel={saved ? `Remove saved ${postLabel}` : `Save ${postLabel}`} style={styles.optionItem} activeOpacity={0.7} onPress={handleSave}>
-            <Text style={[styles.optionText, { color: colors.foreground }]}>{saved ? "Remove saved post" : "Save post"}</Text>
+          <TouchableOpacity testID={`post-option-save-${post.id}`} accessibilityRole="button" accessibilityLabel={saved ? `Remove saved ${postLabel}` : `Save ${postLabel}`} accessibilityState={{ disabled: isSavePending, busy: isSavePending }} aria-disabled={isSavePending} disabled={isSavePending} style={[styles.optionItem, isSavePending && styles.disabledAction]} activeOpacity={isSavePending ? 1 : 0.7} onPress={handleSave}>
+            <Text style={[styles.optionText, { color: isSavePending ? colors.mutedForeground : colors.foreground }]}>{isSavePending ? "Saving..." : saved ? "Remove saved post" : "Save post"}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             testID={`post-option-hide-${post.id}`}
@@ -564,7 +622,7 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
               source={{ uri: post.media }}
               style={styles.media}
               contentFit="cover"
-              transition={300}
+              transition={Platform.OS === "web" ? 0 : 300}
               onError={() => setMediaFailed(true)}
             />
           )}
@@ -594,7 +652,7 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
       <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
       <View style={styles.actions}>
-        <TouchableOpacity style={styles.actionButton} onPress={handleLike} onLongPress={openReactions} activeOpacity={0.6} accessibilityRole="button" accessibilityLabel={liked ? `Unlike ${postLabel}` : `Like ${postLabel}`} testID={`like-${post.id}`}>
+        <TouchableOpacity style={[styles.actionButton, isLikePending && styles.disabledAction]} onPress={handleLike} onLongPress={isLikePending ? undefined : openReactions} activeOpacity={isLikePending ? 1 : 0.6} accessibilityRole="button" accessibilityLabel={liked ? `Unlike ${postLabel}` : `Like ${postLabel}`} accessibilityState={{ disabled: isLikePending, busy: isLikePending }} aria-disabled={isLikePending} disabled={isLikePending} testID={`like-${post.id}`}>
           <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
             {selectedReaction ? (
               <Text style={styles.selectedReactionEmoji}>{CLEAN_REACTION_EMOJIS.find((r) => r.type === selectedReaction)?.emoji ?? "\u2764\uFE0F"}</Text>
@@ -609,7 +667,7 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
           <View style={[styles.reactionPopup, { backgroundColor: colors.card, borderColor: colors.cardBorder }, platformShadow({ color: "#000000", offsetY: 6, radius: 12, opacity: 0.25, elevation: 10 })]}>
             {CLEAN_REACTION_EMOJIS.map((r, idx) => (
               <Animated.View key={r.type} style={{ transform: [{ scale: reactionAnims[idx] }, { translateY: reactionAnims[idx].interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
-                <TouchableOpacity style={styles.reactionEmojiBtn} accessibilityRole="button" accessibilityLabel={`React with ${r.type}`} onPress={() => selectReaction(r.type)} activeOpacity={0.7} testID={`post-reaction-${post.id}-${r.type}`}>
+                <TouchableOpacity style={[styles.reactionEmojiBtn, isLikePending && styles.disabledAction]} accessibilityRole="button" accessibilityLabel={`React with ${r.type}`} accessibilityState={{ disabled: isLikePending, busy: isLikePending }} aria-disabled={isLikePending} disabled={isLikePending} onPress={() => selectReaction(r.type)} activeOpacity={isLikePending ? 1 : 0.7} testID={`post-reaction-${post.id}-${r.type}`}>
                   <Text style={styles.reactionEmojiLarge}>{r.emoji}</Text>
                 </TouchableOpacity>
               </Animated.View>
@@ -627,12 +685,12 @@ export default React.memo(function PostCard({ post, index = 0, onHidden }: PostC
           <Text style={[styles.actionText, { color: colors.mutedForeground }]}>{post.shares}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.actionButton} onPress={handleSave} activeOpacity={0.6} accessibilityRole="button" accessibilityLabel={saved ? `Remove saved ${postLabel}` : `Save ${postLabel}`} testID={`save-${post.id}`}>
-          <Bookmark size={20} color={saved ? colors.gold : colors.mutedForeground} fill={saved ? colors.gold : "none"} />
+        <TouchableOpacity style={[styles.actionButton, isSavePending && styles.disabledAction]} onPress={handleSave} activeOpacity={isSavePending ? 1 : 0.6} accessibilityRole="button" accessibilityLabel={saved ? `Remove saved ${postLabel}` : `Save ${postLabel}`} accessibilityState={{ disabled: isSavePending, busy: isSavePending }} aria-disabled={isSavePending} disabled={isSavePending} testID={`save-${post.id}`}>
+          <Bookmark size={20} color={isSavePending ? colors.mutedForeground : saved ? colors.gold : colors.mutedForeground} fill={saved && !isSavePending ? colors.gold : "none"} />
         </TouchableOpacity>
       </View>
 
-      <CommentsSheet visible={showComments} onClose={() => setShowComments(false)} postId={post.id} onCommentAdded={() => setCommentCount((value) => value + 1)} />
+      <CommentsSheet visible={showComments} onClose={() => setShowComments(false)} postId={post.id} postSource={post.source} onCommentAdded={() => setCommentCount((value) => value + 1)} />
     </Animated.View>
   );
 });

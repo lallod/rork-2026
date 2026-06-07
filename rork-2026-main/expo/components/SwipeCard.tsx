@@ -58,7 +58,7 @@ export default React.memo(function SwipeCard({ profile, isTop = false }: SwipeCa
       accessibilityElementsHidden={!isTop}
       importantForAccessibility={isTop ? "auto" : "no-hide-descendants"}
     >
-      <Image source={{ uri: photos[activePhotoIdx] }} style={[styles.photo, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+      <Image source={{ uri: photos[activePhotoIdx] }} style={[styles.photo, { backgroundColor: colors.secondary }]} contentFit="cover" transition={Platform.OS === "web" ? 0 : 200} />
       {isTop && photos.length > 1 && (
         <View style={styles.photoNavZones}>
           <TouchableOpacity testID={`swipe-card-${profile.id}-previous-photo`} accessibilityRole="button" accessibilityLabel={`Previous photo for ${profile.name}`} accessibilityState={{ disabled: !canGoPreviousPhoto }} aria-disabled={!canGoPreviousPhoto} style={styles.photoNavLeft} activeOpacity={1} disabled={!canGoPreviousPhoto} onPress={() => handlePhotoTap("left")} />

@@ -130,7 +130,9 @@ export default function QuestionDetailScreen() {
               onSubmit={() => {
                 void submitAnswer();
               }}
-              disabled={!canSubmitAnswer}
+              disabled={!canSubmitAnswer || isSubmitting}
+              busy={isSubmitting}
+              maxLength={4000}
               backgroundColor={colors.panelStrong}
               borderColor={colors.border}
               textColor={colors.text}
@@ -146,7 +148,7 @@ export default function QuestionDetailScreen() {
                       <View style={styles.meta}>
                         <Text style={[styles.author, { color: colors.text }]}>{answer.author.name}</Text>
                         <Text style={[styles.small, { color: colors.muted }]}>
-                          {answer.createdAtLabel} · {answer.likes} helpful votes
+                          {answer.createdAtLabel} - {answer.likes} helpful votes
                         </Text>
                       </View>
                     </View>

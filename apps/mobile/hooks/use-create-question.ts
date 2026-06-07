@@ -4,6 +4,7 @@ import { questionCategories } from "@/constants/mock-data";
 import { createQuestion } from "@/services/mock-api";
 import { appQueryClient } from "@/services/query-client";
 import { useAppStore } from "@/store/app-store";
+import { showAppAlert } from "@/lib/ui-alerts";
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -34,14 +35,12 @@ export function useCreateQuestion() {
         categoryLabel: category.label
       });
 
-      if (createdQuestion.id.startsWith("draft-")) {
-        addDraftQuestion({
-          ...createdQuestion,
-          author: profile,
-          city,
-          country
-        });
-      }
+      addDraftQuestion({
+        ...createdQuestion,
+        author: createdQuestion.author ?? profile,
+        city: createdQuestion.city || city,
+        country: createdQuestion.country || country
+      });
       await Promise.all([
         appQueryClient.invalidateQueries({ queryKey: ["questions"] }),
         appQueryClient.invalidateQueries({ queryKey: ["home"] }),
@@ -49,7 +48,9 @@ export function useCreateQuestion() {
       ]);
       setDidSucceed(true);
       await delay(700);
-      router.replace("/(tabs)/ask");
+      router.replace("/ask");
+    } catch (error) {
+      showAppAlert("Could not publish question", error instanceof Error && error.message.trim() ? error.message : "Check your connection and try again.");
     } finally {
       setIsSubmitting(false);
     }

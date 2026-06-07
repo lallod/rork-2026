@@ -19,13 +19,13 @@ export default function PostDetailScreen() {
     comments,
     isLiked,
     isSubmitting,
-    localCommentCount,
     post,
     postQuery,
     reportPost,
     setCommentBody,
     submitComment,
     toggleLikePost,
+    visibleCommentCount,
     visibleLikes
   } = usePostDetail();
 
@@ -74,7 +74,7 @@ export default function PostDetailScreen() {
 
             <View style={styles.storyMetaRow}>
               <AIInsightChip label={`${visibleLikes} likes`} tone={isLiked ? "accent" : "ice"} />
-              <AIInsightChip label={`${post.comments + localCommentCount} comments`} tone="mint" />
+              <AIInsightChip label={`${visibleCommentCount} comments`} tone="mint" />
             </View>
 
             <DetailActionBar
@@ -99,12 +99,14 @@ export default function PostDetailScreen() {
             onSubmit={() => {
               void submitComment();
             }}
-            disabled={!canSubmitComment}
+            disabled={!canSubmitComment || isSubmitting}
+            busy={isSubmitting}
             backgroundColor={colors.panelStrong}
             borderColor={colors.border}
             textColor={colors.text}
             mutedColor={colors.muted}
             accentColor={colors.accent}
+            maxLength={1000}
           />
         </RevealBlock>
 
@@ -120,7 +122,7 @@ export default function PostDetailScreen() {
                       <View style={styles.metaCopy}>
                         <Text style={[styles.authorSmall, { color: colors.text }]}>{comment.author.name}</Text>
                         <Text style={[styles.meta, { color: colors.muted }]}>
-                          {comment.createdAtLabel} · {comment.likes} likes
+                          {comment.createdAtLabel} - {comment.likes} likes
                         </Text>
                       </View>
                     </View>

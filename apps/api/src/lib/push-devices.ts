@@ -90,7 +90,7 @@ export async function upsertPushDevice(input: { userId: string; token: string; p
     updatedAt: new Date().toISOString(),
   };
   const store = await readStore();
-  const devices = store.devices.filter((device) => !(device.userId === normalizedInput.userId && device.token === normalizedInput.token));
+  const devices = store.devices.filter((device) => device.token !== normalizedInput.token);
   devices.unshift(nextDevice);
   await writeStore({ devices });
   return nextDevice;
@@ -102,6 +102,13 @@ export async function removePushDevice(userId: string, token: string) {
   const nextDevices = store.devices.filter((device) => !(device.userId === userId && device.token === normalizedToken));
   await writeStore({ devices: nextDevices });
   return store.devices.length !== nextDevices.length;
+}
+
+export async function removePushDevicesForUser(userId: string) {
+  const store = await readStore();
+  const nextDevices = store.devices.filter((device) => device.userId !== userId);
+  await writeStore({ devices: nextDevices });
+  return store.devices.length - nextDevices.length;
 }
 
 export async function listPushDevices(userId: string) {

@@ -28,6 +28,7 @@ export default function MessageRequestsScreen() {
   const queryClient = useQueryClient();
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [pendingRequestId, setPendingRequestId] = useState<string | null>(null);
+  const isRequestActionPending = pendingRequestId !== null;
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const localMessageRequestsKey = queryKeys.messages.localRequests(liveCurrentUserId);
@@ -40,7 +41,7 @@ export default function MessageRequestsScreen() {
   const liveRequestsQuery = useQuery({
     queryKey: queryKeys.messages.requests(liveCurrentUserId),
     queryFn: () => fetchLiveMessageRequests(liveCurrentUserId),
-    enabled: isLiveMode && !isCurrentUserLoading,
+    enabled: isLiveMode && !isCurrentUserLoading && Boolean(liveCurrentUserId),
   });
   const visibleRequests = useMemo<VisibleMessageRequest[]>(() => {
     const canShowRequester = (requesterId: string) => {
@@ -73,7 +74,13 @@ export default function MessageRequestsScreen() {
   }, [currentUser.id, isLiveMode, liveCurrentUserId, liveRequestsQuery.data, localRequestsQuery.data, profiles]);
 
   const requestActionMutation = useMutation({
-    mutationFn: ({ requestId, action }: { requestId: string; action: "accept" | "decline" }) => updateLiveMessageRequest(requestId, action, liveCurrentUserId),
+    mutationFn: ({ requestId, action }: { requestId: string; action: "accept" | "decline" }) => {
+      if (!liveCurrentUserId) {
+        throw new Error("Missing current user");
+      }
+
+      return updateLiveMessageRequest(requestId, action, liveCurrentUserId);
+    },
     onSuccess: (updatedRequest, variables) => {
       queryClient.setQueryData<LiveMessageRequest[]>(queryKeys.messages.requests(liveCurrentUserId), (previous = []) => previous.filter((item) => item.id !== variables.requestId));
       if (variables.action === "accept") {
@@ -85,9 +92,13 @@ export default function MessageRequestsScreen() {
   });
 
   const removeRequest = async (request: VisibleMessageRequest, action: "accept" | "decline"): Promise<VisibleMessageRequest | null> => {
+    if (pendingRequestId === request.id) {
+      return null;
+    }
+
     setActionNotice(null);
+    setPendingRequestId(request.id);
     if (isLiveMode) {
-      setPendingRequestId(request.id);
       try {
         const updatedRequest = await requestActionMutation.mutateAsync({ requestId: request.id, action });
         return {
@@ -126,6 +137,8 @@ export default function MessageRequestsScreen() {
       queryClient.setQueryData<MockMessageRequest[]>(localMessageRequestsKey, previousRequests);
       setActionNotice("Could not update this request. Try again.");
       return null;
+    } finally {
+      setPendingRequestId(null);
     }
   };
 
@@ -163,7 +176,9 @@ export default function MessageRequestsScreen() {
           </View>
         ) : null}
 
-        {visibleRequests.map((request) => (
+        {visibleRequests.map((request) => {
+          const isCurrentRequestPending = pendingRequestId === request.id;
+          return (
           <View key={request.id} testID={`message-request-card-${request.id}`} style={[styles.requestCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Image source={{ uri: request.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
             <View style={styles.requestBody}>
@@ -177,25 +192,25 @@ export default function MessageRequestsScreen() {
                   testID={`message-request-decline-${request.id}`}
                   accessibilityRole="button"
                   accessibilityLabel={`Decline request from ${request.name}`}
-                  accessibilityState={{ disabled: pendingRequestId === request.id }}
-                  aria-disabled={pendingRequestId === request.id}
-                  style={[styles.secondaryButton, { backgroundColor: colors.secondary }]}
+                  accessibilityState={{ disabled: isRequestActionPending, busy: isCurrentRequestPending }}
+                  aria-disabled={isRequestActionPending}
+                  style={[styles.secondaryButton, { backgroundColor: colors.secondary }, isRequestActionPending && styles.disabledButton]}
                   activeOpacity={0.75}
-                  disabled={pendingRequestId === request.id}
+                  disabled={isRequestActionPending}
                   onPress={() => { void removeRequest(request, "decline"); }}
                 >
                   <X size={15} color={colors.mutedForeground} />
-                  <Text style={[styles.secondaryText, { color: colors.mutedForeground }]}>Decline</Text>
+                  <Text style={[styles.secondaryText, { color: colors.mutedForeground }]}>{isCurrentRequestPending ? "Updating..." : "Decline"}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   testID={`message-request-accept-${request.id}`}
                   accessibilityRole="button"
                   accessibilityLabel={`Accept request from ${request.name}`}
-                  accessibilityState={{ disabled: pendingRequestId === request.id || !request.requesterId }}
-                  aria-disabled={pendingRequestId === request.id || !request.requesterId}
-                  style={[styles.primaryButton, { backgroundColor: colors.primary }]}
+                  accessibilityState={{ disabled: isRequestActionPending || !request.requesterId, busy: isCurrentRequestPending }}
+                  aria-disabled={isRequestActionPending || !request.requesterId}
+                  style={[styles.primaryButton, { backgroundColor: colors.primary }, isRequestActionPending && styles.disabledButton]}
                   activeOpacity={0.75}
-                  disabled={pendingRequestId === request.id || !request.requesterId}
+                  disabled={isRequestActionPending || !request.requesterId}
                   onPress={async () => {
                     const updatedRequest = await removeRequest(request, "accept");
                     if (updatedRequest?.requesterId) {
@@ -204,15 +219,16 @@ export default function MessageRequestsScreen() {
                   }}
                 >
                   <Check size={15} color={colors.primaryButtonText} />
-                  <Text style={[styles.primaryText, { color: colors.primaryButtonText }]}>Accept</Text>
+                  <Text style={[styles.primaryText, { color: colors.primaryButtonText }]}>{isCurrentRequestPending ? "Opening..." : "Accept"}</Text>
                 </TouchableOpacity>
               </View>
             </View>
           </View>
-        ))}
+          );
+        })}
 
         {visibleRequests.length === 0 && !(isLiveMode && (liveRequestsQuery.isLoading || liveRequestsQuery.isError)) && (
-          <View style={styles.emptyState}>
+          <View testID="message-requests-empty" style={styles.emptyState}>
             <MessageCircle size={34} color={colors.border} />
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No pending requests</Text>
             <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>New requests will appear here.</Text>
@@ -258,6 +274,7 @@ const styles = StyleSheet.create({
   actionsRow: { flexDirection: "row", gap: 8, marginTop: 12 },
   secondaryButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, borderRadius: 15, paddingVertical: 9 },
   primaryButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, borderRadius: 15, paddingVertical: 9 },
+  disabledButton: { opacity: 0.55 },
   secondaryText: { fontSize: 12, fontWeight: "900" as const },
   primaryText: { fontSize: 12, fontWeight: "900" as const },
   emptyState: { alignItems: "center", paddingTop: 70, gap: 7 },

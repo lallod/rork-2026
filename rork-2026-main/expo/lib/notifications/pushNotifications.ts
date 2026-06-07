@@ -12,6 +12,10 @@ export type PushRegistrationState = {
   updatedAt: string;
 };
 
+type RegisterPushOptions = {
+  registerDevice?: boolean;
+};
+
 const PUSH_REGISTRATION_STORAGE_KEY = "kurdlove_push_registration";
 
 type NotificationsModule = typeof import("expo-notifications");
@@ -44,7 +48,8 @@ async function configureNotificationHandler(Notifications: NotificationsModule) 
 
 function getProjectId() {
   return Constants.expoConfig?.extra?.eas?.projectId
-    ?? Constants.easConfig?.projectId;
+    ?? Constants.easConfig?.projectId
+    ?? process.env.EXPO_PUBLIC_EAS_PROJECT_ID;
 }
 
 function buildState(status: PushRegistrationStatus, message: string, token?: string): PushRegistrationState {
@@ -104,7 +109,7 @@ export async function clearStoredPushRegistration(userId: string) {
   await AsyncStorage.removeItem(getStorageKey(userId));
 }
 
-export async function registerForPushNotifications(userId: string): Promise<PushRegistrationState> {
+export async function registerForPushNotifications(userId: string, options: RegisterPushOptions = {}): Promise<PushRegistrationState> {
   if (Platform.OS === "web") {
     const state = buildState("unavailable", "Push notifications require a native iOS or Android build. Web can keep in-app notifications only.");
     await savePushRegistration(userId, state);
@@ -148,12 +153,20 @@ export async function registerForPushNotifications(userId: string): Promise<Push
     }
 
     const tokenResult = await Notifications.getExpoPushTokenAsync({ projectId });
-    const state = buildState("registered", "Push notifications are enabled on this device.", tokenResult.data);
-    await registerLivePushDevice({
-      token: tokenResult.data,
-      platform: Platform.OS,
-      deviceName: Constants.deviceName ?? undefined,
-    });
+    const state = buildState(
+      "registered",
+      options.registerDevice === false
+        ? "Push notifications are enabled locally on this device."
+        : "Push notifications are enabled on this device.",
+      tokenResult.data
+    );
+    if (options.registerDevice !== false) {
+      await registerLivePushDevice({
+        token: tokenResult.data,
+        platform: Platform.OS,
+        deviceName: Constants.deviceName ?? undefined,
+      });
+    }
     await savePushRegistration(userId, state);
     return state;
   } catch {

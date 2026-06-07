@@ -2,6 +2,7 @@ import Constants from "expo-constants";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
+import { notifyAuthSessionExpired } from "@/lib/api/authSessionEvents";
 
 const API_TIMEOUT_MS = 12_000;
 const AUTH_TOKEN_STORAGE_KEY = "kurdlove.authToken";
@@ -82,10 +83,19 @@ export async function getApiAuthToken(): Promise<string | null> {
 export function getApiBaseUrl(): string | null {
   const envBaseUrl = process.env.EXPO_PUBLIC_RORK_API_BASE_URL ?? null;
   const extraBaseUrl = (Constants.expoConfig?.extra as { apiBaseUrl?: string } | undefined)?.apiBaseUrl ?? null;
-  const baseUrl = envBaseUrl ?? extraBaseUrl;
+  const baseUrl = (envBaseUrl ?? extraBaseUrl)?.trim();
 
   if (!baseUrl) {
     return null;
+  }
+
+  try {
+    const url = new URL(baseUrl);
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      throw new Error("unsupported protocol");
+    }
+  } catch {
+    throw new Error("API base URL must be a valid http:// or https:// URL");
   }
 
   return baseUrl.replace(/\/$/, "").replace(/\/api$/, "");
@@ -155,6 +165,7 @@ export async function requestJson<T>(endpoint: string, options: ApiRequestOption
     if (!response.ok) {
       if (response.status === 401 && authToken) {
         await setApiAuthToken(null);
+        notifyAuthSessionExpired();
       }
 
       let message = `Request failed (${response.status})`;

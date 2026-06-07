@@ -1,12 +1,15 @@
-import { Share } from "react-native";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
+import { ALLOW_DEMO_TOOLS } from "@/lib/demo-access";
 import { resumeDemoScenarioSession } from "@/lib/demo-session";
 import { normalizeEntityRoute, resolveNotification, resolveSavedEntry } from "@/lib/entity-resolution";
+import { shareAppMessage } from "@/lib/share";
 import { fetchDemoInspector, getApiStatus } from "@/services/mock-api";
 import { useAuthStore } from "@/store/auth-store";
 import { useAppStore } from "@/store/app-store";
+import { useNotifications } from "@/hooks/use-notifications";
+import { useSavedItems } from "@/hooks/use-saved-items";
 
 const scenarioLabels = {
   "fresh-user": "Fresh user",
@@ -38,6 +41,8 @@ export function useDemoSnapshotControls() {
   const connectedProfileIds = useAppStore((state) => state.connectedProfileIds);
   const reports = useAppStore((state) => state.reports);
   const recentSearches = useAppStore((state) => state.recentSearches);
+  const { data: visibleNotifications } = useNotifications();
+  const { data: visibleSavedItems } = useSavedItems();
   const appState = useMemo(() => ({
     activeDemoScenario,
     presenterMode,
@@ -84,12 +89,14 @@ export function useDemoSnapshotControls() {
 
   const inspectorQuery = useQuery({
     queryKey: ["demo-inspector"],
-    queryFn: fetchDemoInspector
+    queryFn: fetchDemoInspector,
+    enabled: ALLOW_DEMO_TOOLS
   });
 
   const apiStatusQuery = useQuery({
     queryKey: ["demo-api-status"],
-    queryFn: getApiStatus
+    queryFn: getApiStatus,
+    enabled: ALLOW_DEMO_TOOLS
   });
 
   const snapshotPayload = {
@@ -124,6 +131,25 @@ export function useDemoSnapshotControls() {
         }
       : null,
     inspector: inspectorQuery.data ?? null,
+    visibleState: {
+      notifications: (visibleNotifications ?? []).map((item) => ({
+        id: item.id,
+        type: item.type,
+        entityId: item.entityId ?? null,
+        title: item.entityTitle ?? item.title,
+        entityMeta: item.entityMeta ?? null,
+        route: item.route ?? null,
+        read: item.read
+      })),
+      savedItems: (visibleSavedItems ?? []).map((item) => ({
+        id: item.id,
+        entityType: item.entityType,
+        entityId: item.entityId,
+        entityTitle: item.entityTitle ?? null,
+        entityMeta: item.entityMeta ?? null,
+        route: item.route ?? null
+      }))
+    },
     localOverrides: {
       posts: appState.draftedPosts.map((item) => ({ id: item.id, caption: item.caption })),
       comments: appState.draftedPostComments.map((item) => ({ id: item.id, postId: item.postId, body: item.body })),
@@ -165,15 +191,15 @@ export function useDemoSnapshotControls() {
   const isLoading = inspectorQuery.isLoading || apiStatusQuery.isLoading;
   const primaryRoute =
     appState.activeDemoScenario === "events-heavy"
-      ? { route: "/(tabs)/events", label: "Open events" }
+      ? { route: "/events", label: "Open events" }
       : appState.activeDemoScenario === "services-heavy"
-        ? { route: "/(tabs)/services", label: "Open services" }
-        : { route: "/(tabs)", label: "Open home" };
-  const latestResolvedSave = snapshotPayload.localOverrides.savedEntries[0] ?? null;
-  const latestResolvedNotification = snapshotPayload.localOverrides.notifications[0] ?? null;
+        ? { route: "/services", label: "Open services" }
+        : { route: "/", label: "Open home" };
+  const latestResolvedSave = snapshotPayload.visibleState.savedItems[0] ?? snapshotPayload.localOverrides.savedEntries[0] ?? null;
+  const latestResolvedNotification = snapshotPayload.visibleState.notifications[0] ?? snapshotPayload.localOverrides.notifications[0] ?? null;
 
   async function handleShareSnapshot() {
-    await Share.share({
+    await shareAppMessage({
       title: "KurdLove Demo Snapshot",
       message: snapshotString
     });
@@ -198,6 +224,10 @@ export function useDemoSnapshotControls() {
   }
 
   function refreshSnapshot() {
+    if (!ALLOW_DEMO_TOOLS) {
+      return;
+    }
+
     void inspectorQuery.refetch();
     void apiStatusQuery.refetch();
   }
@@ -207,6 +237,10 @@ export function useDemoSnapshotControls() {
   }
 
   function resumeScenario(presenter = false) {
+    if (!ALLOW_DEMO_TOOLS) {
+      return;
+    }
+
     const scenario = appState.activeDemoScenario;
     if (!scenario) {
       return;

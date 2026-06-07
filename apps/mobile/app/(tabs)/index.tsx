@@ -19,15 +19,16 @@ import { StoryRingAvatar } from "@/components/common-v2/StoryRingAvatar";
 import { ServiceCard } from "@/components/services/ServiceCard";
 import { radius } from "@/constants/theme";
 import { useHome } from "@/hooks/use-home";
+import { useSavedItems } from "@/hooks/use-saved-items";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
-import { isBlockedQuestion } from "@/lib/blocked-content";
 import { getEventStatusBadges, getFeedPostStatusBadges, getQuestionStatusBadges, getServiceStatusBadges } from "@/lib/status-badges";
 import { handleTogglePostLike, handleToggleSavedEntry } from "@/services/actions";
 import { useAppStore } from "@/store/app-store";
 
 export default function HomeScreen() {
   const { data, isLoading, isFetching } = useHome();
+  const { data: visibleSavedItems } = useSavedItems();
   const { colors } = useTheme();
   const { colors: v2Colors, palette, radius: v2Radius, typography } = useThemeV2();
   const city = useAppStore((state) => state.city);
@@ -36,8 +37,9 @@ export default function HomeScreen() {
   const purpose = useAppStore((state) => state.onboardingPurpose);
   const draftedPosts = useAppStore((state) => state.draftedPosts);
   const draftedPostComments = useAppStore((state) => state.draftedPostComments);
+  const draftedEvents = useAppStore((state) => state.draftedEvents);
+  const draftedServices = useAppStore((state) => state.draftedServices);
   const likedPostIds = useAppStore((state) => state.likedPostIds);
-  const savedEntries = useAppStore((state) => state.savedEntries);
   const blockedUserIds = useAppStore((state) => state.blockedUserIds);
   const activeDemoGuide = useAppStore((state) => state.activeDemoGuide);
   const dismissDemoGuide = useAppStore((state) => state.dismissDemoGuide);
@@ -49,7 +51,7 @@ export default function HomeScreen() {
   const visibleEvents = localEvents.length ? localEvents : data?.upcomingEvents ?? [];
 
   const visibleFeed = useMemo(() => {
-    const feed = [...draftedPosts, ...(data?.communityFeed ?? [])];
+    const feed = uniqueById([...draftedPosts, ...(data?.communityFeed ?? [])], (post) => post.id);
     if (activeFilterId === "nearby") {
       return feed.filter((post) => post.author.city === city || post.author.country === country);
     }
@@ -65,16 +67,18 @@ export default function HomeScreen() {
     return counts;
   }, [draftedPostComments]);
 
-  const hasVisibleQuestion = Boolean(data?.nearYouQuestion) && !isBlockedQuestion(blockedUserIds, data!.nearYouQuestion);
-  const showQuestion = ["for-you", "nearby", "questions"].includes(activeFilterId) && hasVisibleQuestion;
+  const spotlightQuestion = data?.nearYouQuestion;
+  const showQuestion = ["for-you", "nearby", "questions"].includes(activeFilterId) && Boolean(spotlightQuestion);
   const showServices = ["for-you", "nearby", "services"].includes(activeFilterId);
   const showEvents = ["for-you", "nearby", "events"].includes(activeFilterId);
   const showFeed = ["for-you", "nearby"].includes(activeFilterId);
   const visibleQuestionCount = showQuestion && data ? 1 : 0;
-  const savedCount = savedEntries.length;
-  const savedQuestionIds = savedEntries.filter((entry) => entry.entityType === "question").map((entry) => entry.entityId);
-  const savedEventIds = savedEntries.filter((entry) => entry.entityType === "event").map((entry) => entry.entityId);
-  const savedServiceIds = savedEntries.filter((entry) => entry.entityType === "service").map((entry) => entry.entityId);
+  const savedCount = visibleSavedItems?.length ?? 0;
+  const savedQuestionIds = visibleSavedItems?.filter((entry) => entry.entityType === "question").map((entry) => entry.entityId) ?? [];
+  const savedEventIds = visibleSavedItems?.filter((entry) => entry.entityType === "event").map((entry) => entry.entityId) ?? [];
+  const savedServiceIds = visibleSavedItems?.filter((entry) => entry.entityType === "service").map((entry) => entry.entityId) ?? [];
+  const draftedEventIds = draftedEvents.map((event) => event.id);
+  const draftedServiceIds = draftedServices.map((service) => service.id);
   const feedHeroImage =
     visibleFeed.find((post) => post.media)?.media ??
     visibleEvents[0]?.coverImage ??
@@ -167,6 +171,7 @@ export default function HomeScreen() {
                 editable={false}
                 placeholder="Search people, events, services, threads..."
                 placeholderTextColor={colors.muted}
+                maxLength={120}
                 style={[styles.searchInput, { color: colors.text }]}
               />
               <View style={[styles.filterButton, { backgroundColor: palette.coral }]}>
@@ -237,32 +242,32 @@ export default function HomeScreen() {
           </View>
         ) : null}
 
-        {showQuestion && data ? (
+        {showQuestion && spotlightQuestion ? (
           <RevealBlock delay={200}>
             <View style={styles.sectionBlock}>
               <SectionHeader
                 eyebrow="Forum spotlight"
-                title={`A local thread from ${data.nearYouQuestion.city}`}
+                title={`A local thread from ${spotlightQuestion.city}`}
                 detail="This is the conversation currently bubbling up around you."
                 size="compact"
               />
               <QuestionCard
-                question={data.nearYouQuestion}
-                statusBadges={getQuestionStatusBadges(data.nearYouQuestion, {
+                question={spotlightQuestion}
+                statusBadges={getQuestionStatusBadges(spotlightQuestion, {
                   city,
                   country,
                   savedQuestionIds
                 })}
-                isSaved={savedEntries.some((entry) => entry.entityType === "question" && entry.entityId === data.nearYouQuestion.id)}
+                isSaved={savedQuestionIds.includes(spotlightQuestion.id)}
                 onSave={() =>
                   handleToggleSavedEntry({
                     userId: "self",
                     entityType: "question",
-                    entityId: data.nearYouQuestion.id
+                    entityId: spotlightQuestion.id
                   })
                 }
-                onOpen={() => router.push({ pathname: "/question/[id]", params: { id: data.nearYouQuestion.id } })}
-                onPress={() => router.push({ pathname: "/question/[id]", params: { id: data.nearYouQuestion.id } })}
+                onOpen={() => router.push({ pathname: "/question/[id]", params: { id: spotlightQuestion.id } })}
+                onPress={() => router.push({ pathname: "/question/[id]", params: { id: spotlightQuestion.id } })}
               />
             </View>
           </RevealBlock>
@@ -317,7 +322,8 @@ export default function HomeScreen() {
                 statusBadges={getEventStatusBadges(spotlightEvent, {
                   city,
                   country,
-                  savedEventIds
+                  savedEventIds,
+                  draftedEventIds
                 })}
                 onSave={() => {
                   void handleToggleSavedEntry({ userId: "self", entityType: "event", entityId: spotlightEvent.id });
@@ -346,7 +352,8 @@ export default function HomeScreen() {
                       statusBadges={getServiceStatusBadges(service, {
                         city,
                         country,
-                        savedServiceIds
+                        savedServiceIds,
+                        draftedServiceIds
                       })}
                       onSave={() => {
                         void handleToggleSavedEntry({ userId: "self", entityType: "service", entityId: service.id });
@@ -362,6 +369,18 @@ export default function HomeScreen() {
       </ScrollView>
     </Screen>
   );
+}
+
+function uniqueById<T>(items: T[], getId: (item: T) => string) {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const id = getId(item);
+    if (seen.has(id)) {
+      return false;
+    }
+    seen.add(id);
+    return true;
+  });
 }
 
 const styles = StyleSheet.create({

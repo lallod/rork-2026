@@ -120,6 +120,10 @@ export default function SettingsScreen() {
   });
   const [settingsNotice, setSettingsNotice] = useState<string | null>(null);
   const [pendingConfirmAction, setPendingConfirmAction] = useState<PendingConfirmAction | null>(null);
+  const [isConfirmingAction, setIsConfirmingAction] = useState(false);
+  const [pendingToggleLabels, setPendingToggleLabels] = useState<Set<string>>(() => new Set());
+  const [isSavingVisibility, setIsSavingVisibility] = useState(false);
+  const [isConnectingReviewMode, setIsConnectingReviewMode] = useState(false);
   const [pushRegistration, setPushRegistration] = useState<PushRegistrationState | null>(null);
 
   useEffect(() => {
@@ -127,6 +131,11 @@ export default function SettingsScreen() {
   }, [currentUser.profileVisibility]);
 
   useEffect(() => {
+    if (!liveCurrentUserId) {
+      setPushRegistration(null);
+      return;
+    }
+
     let cancelled = false;
     void fetchStoredPushRegistration(liveCurrentUserId).then((registration) => {
       if (!cancelled) {
@@ -141,7 +150,7 @@ export default function SettingsScreen() {
   const preferencesQuery = useQuery({
     queryKey: preferencesQueryKey,
     queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
-    enabled: isLiveMode ? !isCurrentUserLoading : true,
+    enabled: isLiveMode ? !isCurrentUserLoading && Boolean(liveCurrentUserId) : true,
     staleTime: 10_000,
     refetchOnMount: "always",
   });
@@ -149,7 +158,7 @@ export default function SettingsScreen() {
   const membershipQuery = useQuery({
     queryKey: membershipQueryKey,
     queryFn: () => isLiveMode ? fetchLiveMembership(liveCurrentUserId) : fetchLocalMembership(liveCurrentUserId),
-    enabled: isLiveMode ? !isCurrentUserLoading : true,
+    enabled: isLiveMode ? !isCurrentUserLoading && Boolean(liveCurrentUserId) : true,
     staleTime: 10_000,
     refetchOnMount: "always",
   });
@@ -179,7 +188,12 @@ export default function SettingsScreen() {
   }, [preferencesQuery.data]);
 
   const visibilityMutation = useMutation({
-    mutationFn: (visibility: ProfileVisibility) => updateLiveUserPreferences({ profileVisibility: visibility }, liveCurrentUserId),
+    mutationFn: (visibility: ProfileVisibility) => {
+      if (!liveCurrentUserId) {
+        throw new Error("Missing current user");
+      }
+      return updateLiveUserPreferences({ profileVisibility: visibility }, liveCurrentUserId);
+    },
     onSuccess: (preferences) => {
       queryClient.setQueryData(preferencesQueryKey, preferences);
       queryClient.setQueryData<UserProfile | undefined>(queryKeys.profiles.currentUser, (previous) => previous
@@ -193,7 +207,12 @@ export default function SettingsScreen() {
   });
 
   const preferencesMutation = useMutation({
-    mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
+    mutationFn: (updates: Partial<LiveUserPreference>) => {
+      if (!liveCurrentUserId) {
+        throw new Error("Missing current user");
+      }
+      return updateLiveUserPreferences(updates, liveCurrentUserId);
+    },
     onSuccess: (preferences) => {
       queryClient.setQueryData(preferencesQueryKey, preferences);
       setSettingsNotice("Settings saved");
@@ -209,12 +228,26 @@ export default function SettingsScreen() {
   }
 
   const handleToggle = async (label: string) => {
+    if (pendingToggleLabels.has(label)) {
+      return;
+    }
+    if (!liveCurrentUserId) {
+      setSettingsNotice("Could not save setting");
+      return;
+    }
+
     const previousValue = getEffectiveToggleValue(label);
     const nextValue = !previousValue;
     const prefKey = NOTIFICATION_PREF_KEYS[label];
+    setPendingToggleLabels((previous) => new Set(previous).add(label));
     setToggles((prev) => ({ ...prev, [label]: nextValue }));
 
     if (!prefKey) {
+      setPendingToggleLabels((previous) => {
+        const next = new Set(previous);
+        next.delete(label);
+        return next;
+      });
       return;
     }
 
@@ -225,11 +258,16 @@ export default function SettingsScreen() {
     if (label === "Push Notifications") {
       if (nextValue) {
         setSettingsNotice("Checking push notification permission...");
-        const registration = await registerForPushNotifications(liveCurrentUserId);
+        const registration = await registerForPushNotifications(liveCurrentUserId, { registerDevice: isLiveMode });
         setPushRegistration(registration);
         if (registration.status !== "registered") {
           rollbackToggle();
           setSettingsNotice(registration.message);
+          setPendingToggleLabels((previous) => {
+            const next = new Set(previous);
+            next.delete(label);
+            return next;
+          });
           return;
         }
         setSettingsNotice(`Push notifications enabled. ${getPushTokenPreview(registration.token)}`);
@@ -249,7 +287,16 @@ export default function SettingsScreen() {
     if (isLiveMode) {
       preferencesMutation.mutate(
         { notifications: { [prefKey]: nextValue } },
-        { onError: rollbackToggle },
+        {
+          onError: rollbackToggle,
+          onSettled: () => {
+            setPendingToggleLabels((previous) => {
+              const next = new Set(previous);
+              next.delete(label);
+              return next;
+            });
+          },
+        },
       );
       return;
     }
@@ -260,20 +307,35 @@ export default function SettingsScreen() {
     }).catch(() => {
       rollbackToggle();
       setSettingsNotice("Could not save setting");
+    }).finally(() => {
+      setPendingToggleLabels((previous) => {
+        const next = new Set(previous);
+        next.delete(label);
+        return next;
+      });
     });
   };
 
   const enableConnectedReviewMode = async () => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    const hasValidSession = await validateStoredApiAuthToken();
-    if (!hasValidSession) {
-      setDataSourceMode("demo");
-      setSettingsNotice("Sign in before using connected review mode");
+    if (isConnectingReviewMode) {
       return;
     }
 
-    setDataSourceMode("live");
-    setSettingsNotice("Connected review mode enabled");
+    setIsConnectingReviewMode(true);
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    try {
+      const hasValidSession = await validateStoredApiAuthToken();
+      if (!hasValidSession) {
+        setDataSourceMode("demo");
+        setSettingsNotice("Sign in before using connected review mode");
+        return;
+      }
+
+      setDataSourceMode("live");
+      setSettingsNotice("Connected review mode enabled");
+    } finally {
+      setIsConnectingReviewMode(false);
+    }
   };
 
   const settingsRoutes: Record<string, string> = {
@@ -291,6 +353,10 @@ export default function SettingsScreen() {
   };
 
   function handleSettingsItemPress(label: string, type: "navigate" | "toggle" | "action") {
+    if (isConfirmingAction) {
+      return;
+    }
+
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
     if (type === "toggle") {
@@ -305,10 +371,18 @@ export default function SettingsScreen() {
         confirmLabel: "Log Out",
         destructive: false,
         onConfirm: () => {
-          void logoutLiveUser().finally(() => {
+          setIsConfirmingAction(true);
+          void (async () => {
+            if (isLiveMode && pushRegistration?.token) {
+              await removeLivePushDevice(pushRegistration.token).catch(() => null);
+            }
+            await clearStoredPushRegistration(liveCurrentUserId).catch(() => null);
+            await logoutLiveUser();
+          })().finally(() => {
             setDataSourceMode("demo");
             queryClient.clear();
             router.replace("/auth");
+            setIsConfirmingAction(false);
           });
         },
       });
@@ -454,55 +528,69 @@ export default function SettingsScreen() {
                     </View>
                   </View>
                   <View style={styles.visibilityRow}>
-                    {VISIBILITY_OPTIONS.map((opt) => (
-                      <TouchableOpacity
-                        key={opt.value}
-                        accessibilityRole="radio"
-                        accessibilityLabel={`Full profile visibility: ${opt.label}`}
-                        accessibilityState={{ checked: profileVisibility === opt.value }}
-                        aria-checked={profileVisibility === opt.value}
-                        style={[
-                          styles.visibilityOption,
-                          {
-                            backgroundColor: profileVisibility === opt.value ? colors.primary + "0D" : colors.secondary,
-                            borderColor: profileVisibility === opt.value ? colors.primary : "transparent",
-                          },
-                        ]}
-                        activeOpacity={0.7}
-                        onPress={() => {
-                          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                          const previousVisibility = profileVisibility;
-                          setProfileVisibility(opt.value);
-                          updateCurrentUserVisibility(opt.value);
-                          const rollbackVisibility = () => {
-                            setProfileVisibility(previousVisibility);
-                            updateCurrentUserVisibility(previousVisibility);
-                          };
-                          if (dataSourceMode === "live") {
-                            visibilityMutation.mutate(opt.value, {
-                              onError: rollbackVisibility,
-                            });
-                          } else {
-                            void updateLocalUserPreferences({ profileVisibility: opt.value }, liveCurrentUserId).then((preferences) => {
-                              queryClient.setQueryData(preferencesQueryKey, preferences);
-                              setSettingsNotice("Profile visibility saved");
-                            }).catch(() => {
-                              rollbackVisibility();
-                              setSettingsNotice("Could not save profile visibility");
-                            });
-                          }
-                        }}
-                      >
-                        <View style={[styles.visibilityIconWrap, { backgroundColor: profileVisibility === opt.value ? colors.primary + "18" : colors.glassLight }]}>
-                          <opt.icon size={18} color={profileVisibility === opt.value ? colors.primary : colors.mutedForeground} />
-                        </View>
-                        <Text style={[styles.visibilityLabel, { color: profileVisibility === opt.value ? colors.primary : colors.foreground }]}>{opt.label}</Text>
-                        <Text style={[styles.visibilityDesc, { color: colors.mutedForeground }]} numberOfLines={2}>{opt.description}</Text>
-                        {profileVisibility === opt.value && (
-                          <View style={[styles.themeActiveIndicator, { backgroundColor: colors.primary }]} />
-                        )}
-                      </TouchableOpacity>
-                    ))}
+                    {VISIBILITY_OPTIONS.map((opt) => {
+                      const selected = profileVisibility === opt.value;
+                      const disabled = selected || isSavingVisibility;
+                      return (
+                        <TouchableOpacity
+                          key={opt.value}
+                          accessibilityRole="radio"
+                          accessibilityLabel={`Full profile visibility: ${opt.label}`}
+                          accessibilityState={{ checked: selected, disabled, busy: isSavingVisibility }}
+                          aria-checked={selected}
+                          aria-disabled={disabled}
+                          disabled={disabled}
+                          style={[
+                            styles.visibilityOption,
+                            {
+                              backgroundColor: selected ? colors.primary + "0D" : colors.secondary,
+                              borderColor: selected ? colors.primary : "transparent",
+                            },
+                            disabled && !selected && { opacity: 0.55 },
+                          ]}
+                          activeOpacity={0.7}
+                          onPress={() => {
+                            if (disabled) {
+                              return;
+                            }
+                            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                            const previousVisibility = profileVisibility;
+                            setIsSavingVisibility(true);
+                            setProfileVisibility(opt.value);
+                            updateCurrentUserVisibility(opt.value);
+                            const rollbackVisibility = () => {
+                              setProfileVisibility(previousVisibility);
+                              updateCurrentUserVisibility(previousVisibility);
+                            };
+                            if (dataSourceMode === "live") {
+                              visibilityMutation.mutate(opt.value, {
+                                onError: rollbackVisibility,
+                                onSettled: () => setIsSavingVisibility(false),
+                              });
+                            } else {
+                              void updateLocalUserPreferences({ profileVisibility: opt.value }, liveCurrentUserId).then((preferences) => {
+                                queryClient.setQueryData(preferencesQueryKey, preferences);
+                                setSettingsNotice("Profile visibility saved");
+                              }).catch(() => {
+                                rollbackVisibility();
+                                setSettingsNotice("Could not save profile visibility");
+                              }).finally(() => {
+                                setIsSavingVisibility(false);
+                              });
+                            }
+                          }}
+                        >
+                          <View style={[styles.visibilityIconWrap, { backgroundColor: selected ? colors.primary + "18" : colors.glassLight }]}>
+                            <opt.icon size={18} color={selected ? colors.primary : colors.mutedForeground} />
+                          </View>
+                          <Text style={[styles.visibilityLabel, { color: selected ? colors.primary : colors.foreground }]}>{opt.label}</Text>
+                          <Text style={[styles.visibilityDesc, { color: colors.mutedForeground }]} numberOfLines={2}>{opt.description}</Text>
+                          {selected && (
+                            <View style={[styles.themeActiveIndicator, { backgroundColor: colors.primary }]} />
+                          )}
+                        </TouchableOpacity>
+                      );
+                    })}
                   </View>
                 </View>
               ) : section.title === "Data & Access" ? (
@@ -524,15 +612,23 @@ export default function SettingsScreen() {
                           testID="admin-mode-demo"
                           accessibilityRole="button"
                           accessibilityLabel="Use review data mode"
+                          accessibilityState={{ selected: dataSourceMode === "demo", disabled: dataSourceMode === "demo" || isConnectingReviewMode, busy: isConnectingReviewMode }}
+                          aria-selected={dataSourceMode === "demo"}
+                          aria-disabled={dataSourceMode === "demo" || isConnectingReviewMode}
+                          disabled={dataSourceMode === "demo" || isConnectingReviewMode}
                           style={[
                             styles.adminModeButton,
                             {
                               backgroundColor: dataSourceMode === "demo" ? colors.warning + "18" : colors.secondary,
                               borderColor: dataSourceMode === "demo" ? colors.warning : "transparent",
                             },
+                            isConnectingReviewMode && { opacity: 0.55 },
                           ]}
-                          activeOpacity={0.7}
+                          activeOpacity={dataSourceMode === "demo" || isConnectingReviewMode ? 1 : 0.7}
                           onPress={() => {
+                            if (dataSourceMode === "demo" || isConnectingReviewMode) {
+                              return;
+                            }
                             void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                             setDataSourceMode("demo");
                             setSettingsNotice("Review data mode enabled");
@@ -546,20 +642,28 @@ export default function SettingsScreen() {
                           testID="admin-mode-live"
                           accessibilityRole="button"
                           accessibilityLabel="Use connected review mode"
+                          accessibilityState={{ selected: dataSourceMode === "live", disabled: dataSourceMode === "live" || isConnectingReviewMode, busy: isConnectingReviewMode }}
+                          aria-selected={dataSourceMode === "live"}
+                          aria-disabled={dataSourceMode === "live" || isConnectingReviewMode}
+                          disabled={dataSourceMode === "live" || isConnectingReviewMode}
                           style={[
                             styles.adminModeButton,
                             {
                               backgroundColor: dataSourceMode === "live" ? colors.success + "18" : colors.secondary,
                               borderColor: dataSourceMode === "live" ? colors.success : "transparent",
                             },
+                            isConnectingReviewMode && { opacity: 0.55 },
                           ]}
-                          activeOpacity={0.7}
+                          activeOpacity={dataSourceMode === "live" || isConnectingReviewMode ? 1 : 0.7}
                           onPress={() => {
+                            if (dataSourceMode === "live" || isConnectingReviewMode) {
+                              return;
+                            }
                             void enableConnectedReviewMode();
                           }}
                         >
                           <ShieldCheck size={15} color={dataSourceMode === "live" ? colors.success : colors.mutedForeground} />
-                          <Text style={[styles.adminModeLabel, { color: dataSourceMode === "live" ? colors.success : colors.foreground }]}>Connected</Text>
+                          <Text style={[styles.adminModeLabel, { color: dataSourceMode === "live" ? colors.success : colors.foreground }]}>{isConnectingReviewMode ? "Checking..." : "Connected"}</Text>
                         </TouchableOpacity>
                       </View>
 
@@ -743,33 +847,38 @@ export default function SettingsScreen() {
               ) :
               <View style={[styles.sectionCard, { backgroundColor: colors.card }]}>
                 <View style={styles.themeRow}>
-                  {THEME_OPTIONS.map((theme) => (
-                    <TouchableOpacity
-                      key={theme.value}
-                      accessibilityRole="radio"
-                      accessibilityLabel={`Theme: ${theme.label}`}
-                      accessibilityState={{ checked: themeName === theme.value }}
-                      aria-checked={themeName === theme.value}
-                      style={[
-                        styles.themeOption,
-                        {
-                          backgroundColor: themeName === theme.value ? colors.primary + "0D" : colors.secondary,
-                          borderColor: themeName === theme.value ? colors.primary : "transparent",
-                        },
-                      ]}
-                      activeOpacity={0.7}
-                      onPress={() => { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setTheme(theme.value); }}
-                    >
-                      <View style={[styles.themeIconWrap, { backgroundColor: themeName === theme.value ? colors.primary + "18" : colors.glassLight }]}>
-                        <theme.icon size={20} color={themeName === theme.value ? colors.primary : colors.mutedForeground} />
-                      </View>
-                      <Text style={[styles.themeLabel, { color: themeName === theme.value ? colors.primary : colors.foreground }]}>{theme.label}</Text>
-                      <Text style={[styles.themeDesc, { color: colors.mutedForeground }]}>{theme.description}</Text>
-                      {themeName === theme.value && (
-                        <View style={[styles.themeActiveIndicator, { backgroundColor: colors.primary }]} />
-                      )}
-                    </TouchableOpacity>
-                  ))}
+                  {THEME_OPTIONS.map((theme) => {
+                    const selected = themeName === theme.value;
+                    return (
+                      <TouchableOpacity
+                        key={theme.value}
+                        accessibilityRole="radio"
+                        accessibilityLabel={`Theme: ${theme.label}`}
+                        accessibilityState={{ checked: selected, disabled: selected }}
+                        aria-checked={selected}
+                        aria-disabled={selected}
+                        disabled={selected}
+                        style={[
+                          styles.themeOption,
+                          {
+                            backgroundColor: selected ? colors.primary + "0D" : colors.secondary,
+                            borderColor: selected ? colors.primary : "transparent",
+                          },
+                        ]}
+                        activeOpacity={0.7}
+                        onPress={() => { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setTheme(theme.value); }}
+                      >
+                        <View style={[styles.themeIconWrap, { backgroundColor: selected ? colors.primary + "18" : colors.glassLight }]}>
+                          <theme.icon size={20} color={selected ? colors.primary : colors.mutedForeground} />
+                        </View>
+                        <Text style={[styles.themeLabel, { color: selected ? colors.primary : colors.foreground }]}>{theme.label}</Text>
+                        <Text style={[styles.themeDesc, { color: colors.mutedForeground }]}>{theme.description}</Text>
+                        {selected && (
+                          <View style={[styles.themeActiveIndicator, { backgroundColor: colors.primary }]} />
+                        )}
+                      </TouchableOpacity>
+                    );
+                  })}
                 </View>
               </View>
             ) : (
@@ -780,9 +889,11 @@ export default function SettingsScreen() {
                     testID={`settings-row-${item.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
                     accessibilityRole={item.type === "toggle" ? "switch" : "button"}
                     accessibilityLabel={item.label}
-                    accessibilityState={item.type === "toggle" ? { checked: getEffectiveToggleValue(item.label, "value" in item ? item.value : false) } : undefined}
+                    accessibilityState={item.type === "toggle" ? { checked: getEffectiveToggleValue(item.label, "value" in item ? item.value : false), disabled: pendingToggleLabels.has(item.label) } : undefined}
                     aria-checked={item.type === "toggle" ? getEffectiveToggleValue(item.label, "value" in item ? item.value : false) : undefined}
-                    style={[styles.row, iIdx < section.items.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border }]}
+                    aria-disabled={item.type === "toggle" ? pendingToggleLabels.has(item.label) : undefined}
+                    disabled={item.type === "toggle" ? pendingToggleLabels.has(item.label) : false}
+                    style={[styles.row, iIdx < section.items.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border }, item.type === "toggle" && pendingToggleLabels.has(item.label) && { opacity: 0.55 }]}
                     activeOpacity={item.type === "toggle" ? 1 : 0.6}
                     onPress={() => {
                       handleSettingsItemPress(item.label, item.type);
@@ -825,7 +936,11 @@ export default function SettingsScreen() {
         visible={Boolean(pendingConfirmAction)}
         transparent
         animationType="fade"
-        onRequestClose={() => setPendingConfirmAction(null)}
+        onRequestClose={() => {
+          if (!isConfirmingAction) {
+            setPendingConfirmAction(null);
+          }
+        }}
       >
         <View style={styles.confirmBackdrop}>
           <View testID="settings-confirm-dialog" style={[styles.confirmCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -843,8 +958,11 @@ export default function SettingsScreen() {
                 testID="settings-confirm-cancel"
                 accessibilityRole="button"
                 accessibilityLabel="Cancel account action"
-                style={[styles.confirmCancelButton, { backgroundColor: colors.secondary }]}
+                style={[styles.confirmCancelButton, { backgroundColor: colors.secondary }, isConfirmingAction && { opacity: 0.55 }]}
                 activeOpacity={0.75}
+                accessibilityState={{ disabled: isConfirmingAction, busy: isConfirmingAction }}
+                aria-disabled={isConfirmingAction}
+                disabled={isConfirmingAction}
                 onPress={() => setPendingConfirmAction(null)}
               >
                 <Text style={[styles.confirmCancelText, { color: colors.foreground }]}>Cancel</Text>
@@ -853,15 +971,23 @@ export default function SettingsScreen() {
                 testID="settings-confirm-action"
                 accessibilityRole="button"
                 accessibilityLabel={pendingConfirmAction?.confirmLabel ?? "Confirm account action"}
-                style={[styles.confirmPrimaryButton, { backgroundColor: pendingConfirmAction?.destructive ? colors.destructive : colors.primary }]}
+                style={[styles.confirmPrimaryButton, { backgroundColor: pendingConfirmAction?.destructive ? colors.destructive : colors.primary }, isConfirmingAction && { opacity: 0.72 }]}
                 activeOpacity={0.75}
+                accessibilityState={{ disabled: isConfirmingAction, busy: isConfirmingAction }}
+                aria-disabled={isConfirmingAction}
+                disabled={isConfirmingAction}
                 onPress={() => {
+                  if (isConfirmingAction) {
+                    return;
+                  }
                   const action = pendingConfirmAction;
-                  setPendingConfirmAction(null);
                   action?.onConfirm();
+                  if (action?.confirmLabel !== "Log Out") {
+                    setPendingConfirmAction(null);
+                  }
                 }}
               >
-                <Text style={[styles.confirmPrimaryText, { color: colors.primaryButtonText }]}>{pendingConfirmAction?.confirmLabel}</Text>
+                <Text style={[styles.confirmPrimaryText, { color: colors.primaryButtonText }]}>{isConfirmingAction ? "Working..." : pendingConfirmAction?.confirmLabel}</Text>
               </TouchableOpacity>
             </View>
           </View>

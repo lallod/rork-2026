@@ -7,6 +7,7 @@ import { apiRouter } from "./routes/api.js";
 
 const AUTH_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const AUTH_RATE_LIMIT_MAX_ATTEMPTS = 20;
+const AUTH_RATE_LIMIT_MAX_BUCKETS = 5000;
 
 type RateLimitBucket = {
   count: number;
@@ -49,6 +50,11 @@ function isAuthRateLimitedRequest(req: Request) {
 }
 
 function getRateLimitClientKey(req: Request) {
+  const smokeClientId = req.headers["x-kurdlove-smoke-client"];
+  if (process.env.NODE_ENV !== "production" && typeof smokeClientId === "string" && smokeClientId.trim()) {
+    return `smoke:${smokeClientId.trim()}`;
+  }
+
   return req.ip || req.socket.remoteAddress || "unknown";
 }
 
@@ -61,6 +67,14 @@ function pruneExpiredRateLimitBuckets(now: number) {
     if (bucket.resetAt <= now) {
       authRateLimitBuckets.delete(key);
     }
+  }
+
+  while (authRateLimitBuckets.size > AUTH_RATE_LIMIT_MAX_BUCKETS) {
+    const oldestKey = authRateLimitBuckets.keys().next().value;
+    if (!oldestKey) {
+      break;
+    }
+    authRateLimitBuckets.delete(oldestKey);
   }
 }
 
@@ -151,9 +165,10 @@ export const createApp = () => {
 
     next(error);
   });
-  app.get("/health", (_req: Request, res: Response) => {
+  const healthHandler = (_req: Request, res: Response) => {
     res.json({ status: "ok" });
-  });
+  };
+  app.get("/health", healthHandler);
   app.use("/api", apiRouter);
   app.use("/api", (_req: Request, res: Response) => {
     res.status(404).json({ message: "Not found" });

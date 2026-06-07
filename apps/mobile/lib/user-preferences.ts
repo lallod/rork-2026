@@ -13,6 +13,10 @@ export function isNotificationEnabled(notification: AppNotification, preferences
     return preferences.connections;
   }
 
+  if (notification.type === "like" || notification.type === "comment" || notification.type === "post") {
+    return preferences.social !== false;
+  }
+
   if (notification.type === "event") {
     return preferences.events;
   }

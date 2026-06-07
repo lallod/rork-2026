@@ -39,7 +39,7 @@ export function FeaturedScenarioCard({
   const { colors } = useThemeV2();
 
   return (
-    <CardSurface backgroundColor={backgroundColor} borderColor={borderColor} padding={16} gap={10} style={styles.card} onPress={onPress}>
+    <CardSurface backgroundColor={backgroundColor} borderColor={borderColor} padding={16} gap={10} style={styles.card} onPress={onPress} accessibilityLabel={buttonLabel}>
       <View style={styles.header}>
         <View style={styles.headerBadges}>
           <Text style={[styles.eyebrow, { color: colors.text }]}>{eyebrow}</Text>
@@ -64,7 +64,7 @@ export function FeaturedScenarioCard({
       </View>
       <View style={styles.footer}>
         <View style={styles.footerCopy}>
-          <Text style={[styles.footerLabel, { color: colors.text }]}>Live status</Text>
+          <Text style={[styles.footerLabel, { color: colors.text }]}>Preview source</Text>
           <Text style={[styles.footnote, { color: colors.muted }]}>{footnote}</Text>
         </View>
         <View style={styles.inlineAction}>

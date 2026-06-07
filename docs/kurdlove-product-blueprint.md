@@ -121,12 +121,13 @@ Status: complete for local MVP readiness.
 
 Status: local API is aligned enough for MVP smoke and backend hardening. Production data modeling still needs review before deployment.
 
-### Phase 4: Phase 2 product features
+### Phase 4: Production hardening and growth features
 
-1. chat
-2. push notifications
-3. stronger recommendations
-4. verification flows
+1. real-time chat transport and delivery states
+2. production push-notification operations and receipt handling
+3. stronger recommendations for dating, services, events, and feed content
+4. verification flows for people and providers
+5. paid membership and paid service-listing entitlements
 
 ## Proposed Information Architecture
 
@@ -155,7 +156,7 @@ Status: local API is aligned enough for MVP smoke and backend hardening. Product
 - current Home feed can become the KurdLove Home shell
 - People discovery replaces the old dating-first surface in the active MVP navigation
 - old directory/community-club concepts are retired from the active MVP scope
-- Chat should be developed as a focused phase 2 feature
+- Chat exists as an MVP messaging/contact surface; production still needs real-time transport, delivery states, and deeper moderation tooling
 - current Profile remains but needs a stronger KurdLove identity
 
 ### Existing domain mapping
@@ -164,13 +165,13 @@ Status: local API is aligned enough for MVP smoke and backend hardening. Product
 - `UserLanguage` stays and becomes more important
 - `Interest` stays
 - `Post` stays but becomes community/feed content
-- `DatingPreference`, `Swipe`, and `Match` should be removed from MVP scope
+- dating, swipe, match, and dating preferences stay in product scope because KurdLove now combines dating, services, events, and community discovery
 - legacy membership-directory models should be removed from MVP scope
-- new models should be introduced for:
+- MVP models now exist or should remain represented for:
   - Question
   - Answer
   - Service
-  - ServiceCategory
+  - ServiceCategory or category/subcategory fields
   - Event
   - EventAttendee
   - SavedItem
@@ -211,14 +212,14 @@ Rewrite mock data and copy so Home reflects:
 
 ### Deliverable 3
 
-Replace the Prisma schema with a KurdLove-aligned MVP schema.
+Completed: Prisma schema is KurdLove-aligned for local API MVP coverage. Continue production review for indexes, retention, moderation, paid entitlements, and object-storage needs.
 
 ## Decision Guardrails
 
 To protect the product, use these rules:
 
-- do not let dating become the main identity
-- do not add phase 2 features into MVP tabs
+- keep dating important without letting it hide services, events, safety, or local community utility
+- keep production-only features behind safe placeholders until backend/payment/native operations are ready
 - do not cut design quality to add more features
 - do not postpone language and location logic
 

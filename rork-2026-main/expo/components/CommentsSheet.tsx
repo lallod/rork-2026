@@ -15,6 +15,7 @@ import { fetchLocalPostComments, prependLocalPostComment, type LocalPostComment 
 import { fetchLocalCommentLikes, saveLocalCommentLike, type LocalCommentLike } from "@/lib/feed/localCommentLikes";
 import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 import { mockPosts } from "@/mocks/posts";
+import { showAppAlert } from "@/lib/ui/alerts";
 
 const WEB_APP_MAX_WIDTH = 430;
 
@@ -57,12 +58,25 @@ function getMockCommentsForPost(postId: string) {
   return MOCK_COMMENTS_BY_POST_ID[basePostId] ?? [];
 }
 
-function isLocalOrMockPostId(postId: string) {
+function isLocalOrMockPostId(postId: string, postSource?: "live" | "local" | "mock") {
+  if (postSource === "live") {
+    return false;
+  }
+  if (postSource === "local" || postSource === "mock") {
+    return true;
+  }
+
   const stablePostId = postId.replace(/-page-\d+$/, "");
   return stablePostId.startsWith("local-post-") || mockPosts.some((item) => item.id === stablePostId);
 }
 
-interface CommentsSheetProps { visible: boolean; onClose: () => void; postId: string; onCommentAdded?: () => void; }
+interface CommentsSheetProps {
+  visible: boolean;
+  onClose: () => void;
+  postId: string;
+  postSource?: "live" | "local" | "mock";
+  onCommentAdded?: () => void;
+}
 
 function formatCommentTime(createdAt?: string) {
   if (!createdAt) return "Now";
@@ -179,7 +193,7 @@ function CommentAvatar({ uri, name, isReply }: { uri: string; name: string; isRe
   );
 }
 
-function CommentItem({ comment, postId, isReply = false, onReply }: { comment: Comment; postId: string; isReply?: boolean; onReply: (comment: Comment) => void }) {
+function CommentItem({ comment, postId, isReply = false, isReplyDisabled = false, onReply }: { comment: Comment; postId: string; isReply?: boolean; isReplyDisabled?: boolean; onReply: (comment: Comment) => void }) {
   const { colors } = useTheme();
   const { currentUser, isCurrentUserLoading, isCurrentUserError } = useAppData();
   const { dataSourceMode } = useAppAccess();
@@ -216,6 +230,7 @@ function CommentItem({ comment, postId, isReply = false, onReply }: { comment: C
       } catch {
         setLiked(previousLiked);
         setLikeCount(previousLikeCount);
+        showAppAlert("Could not update comment like", "Your like was not saved on this device. Try again.");
       }
       return;
     }
@@ -223,10 +238,14 @@ function CommentItem({ comment, postId, isReply = false, onReply }: { comment: C
     if (!canUseLiveIdentity) {
       setLiked(previousLiked);
       setLikeCount(previousLikeCount);
+      showAppAlert("Could not update comment like", "Wait for your profile to finish loading and try again.");
       return;
     }
 
     if (comment.id.startsWith("local-comment-")) {
+      setLiked(previousLiked);
+      setLikeCount(previousLikeCount);
+      showAppAlert("Could not update comment like", "Wait until the comment is posted, then try again.");
       return;
     }
 
@@ -240,6 +259,7 @@ function CommentItem({ comment, postId, isReply = false, onReply }: { comment: C
     } catch {
       setLiked(previousLiked);
       setLikeCount(previousLikeCount);
+      showAppAlert("Could not update comment like", "Your like was not saved. Try again.");
     }
   }, [canUseLiveIdentity, comment.id, dataSourceMode, likeCount, liked, liveCurrentUserId, postId, queryClient, scaleAnim]);
 
@@ -261,7 +281,16 @@ function CommentItem({ comment, postId, isReply = false, onReply }: { comment: C
               <Text style={[styles.commentLikeCount, { color: liked ? colors.primary : colors.mutedForeground }]}>{likeCount}</Text>
             </View>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.commentMetaButton} activeOpacity={0.6} accessibilityRole="button" accessibilityLabel={`Reply to ${comment.userName}`} onPress={() => onReply(comment)}>
+          <TouchableOpacity
+            style={[styles.commentMetaButton, isReplyDisabled && styles.disabledAction]}
+            activeOpacity={isReplyDisabled ? 1 : 0.6}
+            accessibilityRole="button"
+            accessibilityLabel={`Reply to ${comment.userName}`}
+            accessibilityState={{ disabled: isReplyDisabled, busy: isReplyDisabled }}
+            aria-disabled={isReplyDisabled}
+            disabled={isReplyDisabled}
+            onPress={() => onReply(comment)}
+          >
             <Text style={[styles.commentReplyBtn, { color: colors.mutedForeground }]}>Reply</Text>
           </TouchableOpacity>
         </View>
@@ -273,7 +302,7 @@ function CommentItem({ comment, postId, isReply = false, onReply }: { comment: C
                 <Text style={[styles.viewRepliesText, { color: colors.accent }]}>View {comment.replies.length} {comment.replies.length === 1 ? "reply" : "replies"}</Text>
               </TouchableOpacity>
             ) : (
-              comment.replies.map((reply) => <CommentItem key={reply.id} comment={reply} postId={postId} isReply onReply={onReply} />)
+              comment.replies.map((reply) => <CommentItem key={reply.id} comment={reply} postId={postId} isReply isReplyDisabled={isReplyDisabled} onReply={onReply} />)
             )}
           </View>
         )}
@@ -282,13 +311,13 @@ function CommentItem({ comment, postId, isReply = false, onReply }: { comment: C
   );
 }
 
-export default React.memo(function CommentsSheet({ visible, onClose, postId, onCommentAdded }: CommentsSheetProps) {
+export default React.memo(function CommentsSheet({ visible, onClose, postId, postSource, onCommentAdded }: CommentsSheetProps) {
   const { colors } = useTheme();
   const { currentUser, profiles, isCurrentUserLoading, isCurrentUserError } = useAppData();
   const { height: windowHeight, width: windowWidth } = useWindowDimensions();
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
-  const usingLiveComments = dataSourceMode === "live" && !isLocalOrMockPostId(postId);
+  const usingLiveComments = dataSourceMode === "live" && !isLocalOrMockPostId(postId, postSource);
   const liveCurrentUserId = dataSourceMode === "live" && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const [inputText, setInputText] = useState("");
   const [comments, setComments] = useState<Comment[]>(() => getMockCommentsForPost(postId));
@@ -363,6 +392,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
     : "100%";
 
   const handleSend = useCallback(async () => {
+    if (isSending) return;
     if (!inputText.trim()) return;
     const trimmedInput = inputText.trim();
     const previousReplyTo = replyTo;
@@ -433,12 +463,13 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
       setReplyTo(previousReplyTo);
       setSendNotice("Could not save comment. Your draft is still here.");
     }
-  }, [createCommentMutation, currentUser.avatar, currentUser.id, currentUser.name, inputText, isCurrentUserError, isCurrentUserLoading, liveCurrentUserId, onCommentAdded, postId, queryClient, replyTo, usingLiveComments]);
+  }, [createCommentMutation, currentUser.avatar, currentUser.id, currentUser.name, inputText, isCurrentUserError, isCurrentUserLoading, isSending, liveCurrentUserId, onCommentAdded, postId, queryClient, replyTo, usingLiveComments]);
 
   const handleReply = useCallback((comment: Comment) => {
+    if (isSending) return;
     setReplyTo(comment);
     setInputText((value) => value || `@${comment.userName} `);
-  }, []);
+  }, [isSending]);
 
   const sheetSizeStyle: ViewStyle = {
     backgroundColor: colors.background,
@@ -460,7 +491,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
         {...COMPACT_LIST_PERFORMANCE_PROPS}
         data={publicVisibleComments}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <CommentItem comment={item} postId={postId} onReply={handleReply} />}
+        renderItem={({ item }) => <CommentItem comment={item} postId={postId} isReplyDisabled={isSending} onReply={handleReply} />}
         style={styles.commentsListWrap}
         contentContainerStyle={styles.commentsList}
         showsVerticalScrollIndicator={false}
@@ -477,7 +508,7 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
         {replyTo && (
           <View style={styles.replyComposerRow}>
             <Text style={[styles.replyComposerText, { color: colors.mutedForeground }]}>Replying to {replyTo.userName}</Text>
-            <TouchableOpacity style={styles.replyCancelButton} accessibilityRole="button" accessibilityLabel="Cancel reply" activeOpacity={0.7} onPress={() => { setReplyTo(null); setInputText(""); }}>
+            <TouchableOpacity style={[styles.replyCancelButton, isSending && styles.disabledAction]} accessibilityRole="button" accessibilityLabel="Cancel reply" accessibilityState={{ disabled: isSending, busy: isSending }} aria-disabled={isSending} disabled={isSending} activeOpacity={isSending ? 1 : 0.7} onPress={() => { setReplyTo(null); setInputText(""); }}>
               <X size={14} color={colors.mutedForeground} />
             </TouchableOpacity>
           </View>
@@ -487,26 +518,29 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
           <TextInput
             testID="comment-input"
             accessibilityLabel="Add a comment"
-            style={[styles.textInput, { backgroundColor: colors.card, color: colors.foreground, borderColor: colors.cardBorder }, WEB_TEXT_INPUT_RESET]}
+            accessibilityState={{ disabled: isSending, busy: isSending }}
+            aria-disabled={isSending}
+            editable={!isSending}
+            style={[styles.textInput, { backgroundColor: colors.card, color: colors.foreground, borderColor: colors.cardBorder }, isSending && styles.disabledAction, WEB_TEXT_INPUT_RESET]}
             placeholder="Add a comment..."
             placeholderTextColor={colors.mutedForeground}
             value={inputText}
-            onChangeText={setInputText}
+            onChangeText={isSending ? () => {} : setInputText}
             multiline
-            maxLength={500}
+            maxLength={1000}
           />
           <TouchableOpacity
-            style={[styles.sendBtn, { backgroundColor: inputText.trim() && !(usingLiveComments && (isCurrentUserLoading || isCurrentUserError)) ? colors.primary : colors.card }]}
+            style={[styles.sendBtn, { backgroundColor: inputText.trim() && !isSending && !(usingLiveComments && (isCurrentUserLoading || isCurrentUserError)) ? colors.primary : colors.card }]}
             onPress={handleSend}
             activeOpacity={0.7}
             disabled={!inputText.trim() || isSending || (usingLiveComments && (isCurrentUserLoading || isCurrentUserError))}
             testID="comment-send-button"
             accessibilityRole="button"
             accessibilityLabel="Send comment"
-            accessibilityState={{ disabled: !inputText.trim() || isSending || (usingLiveComments && (isCurrentUserLoading || isCurrentUserError)) }}
+            accessibilityState={{ disabled: !inputText.trim() || isSending || (usingLiveComments && (isCurrentUserLoading || isCurrentUserError)), busy: isSending }}
             aria-disabled={!inputText.trim() || isSending || (usingLiveComments && (isCurrentUserLoading || isCurrentUserError))}
           >
-            <Send size={16} color={inputText.trim() && !(usingLiveComments && (isCurrentUserLoading || isCurrentUserError)) ? colors.primaryButtonText : colors.mutedForeground} />
+            <Send size={16} color={inputText.trim() && !isSending && !(usingLiveComments && (isCurrentUserLoading || isCurrentUserError)) ? colors.primaryButtonText : colors.mutedForeground} />
           </TouchableOpacity>
         </View>
       </View>
@@ -524,11 +558,11 @@ export default React.memo(function CommentsSheet({ visible, onClose, postId, onC
           activeOpacity={1}
         />
         {Platform.OS === "web" ? (
-          <View style={[styles.sheet, sheetSizeStyle]} testID="comments-sheet-web">
+          <View style={[styles.sheet, sheetSizeStyle]} testID="comments-sheet">
             {sheetContent}
           </View>
         ) : (
-          <KeyboardAvoidingView style={[styles.sheet, sheetSizeStyle]} behavior={Platform.OS === "ios" ? "padding" : undefined} testID="comments-sheet-native">
+          <KeyboardAvoidingView style={[styles.sheet, sheetSizeStyle]} behavior={Platform.OS === "ios" ? "padding" : undefined} testID="comments-sheet">
             {sheetContent}
           </KeyboardAvoidingView>
         )}
@@ -583,4 +617,5 @@ const styles = StyleSheet.create({
   inputRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
   textInput: { flex: 1, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 10, fontSize: 14, maxHeight: 80, borderWidth: StyleSheet.hairlineWidth },
   sendBtn: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
+  disabledAction: { opacity: 0.55 },
 });

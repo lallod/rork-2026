@@ -11,6 +11,7 @@ import { EventCard } from "@/components/events/EventCard";
 import { AIInsightChip } from "@/components/common-v2/AIInsightChip";
 import { GlassPanel } from "@/components/common-v2/GlassPanel";
 import { useEvents } from "@/hooks/use-events";
+import { useSavedItems } from "@/hooks/use-saved-items";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import { getEventStatusBadges } from "@/lib/status-badges";
 import { handleToggleSavedEntry } from "@/services/actions";
@@ -18,17 +19,17 @@ import { useAppStore } from "@/store/app-store";
 
 export default function EventsScreen() {
   const { data, isLoading, isFetching } = useEvents();
+  const { data: visibleSavedItems } = useSavedItems();
   const { colors, palette, radius, typography } = useThemeV2();
   const activeDemoGuide = useAppStore((state) => state.activeDemoGuide);
   const dismissDemoGuide = useAppStore((state) => state.dismissDemoGuide);
   const city = useAppStore((state) => state.city);
   const country = useAppStore((state) => state.country);
-  const savedEntries = useAppStore((state) => state.savedEntries);
   const draftedEvents = useAppStore((state) => state.draftedEvents);
 
   const featured = data?.[0];
   const localCount = data?.filter((item) => item.city === city).length ?? 0;
-  const savedEventIds = savedEntries.filter((item) => item.entityType === "event").map((item) => item.entityId);
+  const savedEventIds = visibleSavedItems?.filter((item) => item.entityType === "event").map((item) => item.entityId) ?? [];
   const draftedEventIds = draftedEvents.map((item) => item.id);
   const nextEvents = data?.slice(1, 4) ?? [];
 
@@ -58,6 +59,7 @@ export default function EventsScreen() {
                 <View style={styles.heroTopRow}>
                   <Text style={[styles.heroKicker, { color: palette.warning }]}>KurdLove Events</Text>
                   <AIInsightChip label={isFetching ? "Refreshing event pulse" : `${data?.length ?? 0} events live`} tone={isFetching ? "accent" : "mint"} />
+                  {featured?.isRsvp ? <AIInsightChip label="Going" tone="mint" /> : null}
                 </View>
 
                 <View style={styles.heroCopy}>
@@ -126,7 +128,7 @@ export default function EventsScreen() {
                   <View key={event.id} style={[styles.miniListItem, { borderColor: colors.border }]}>
                     <View style={styles.miniListCopy}>
                       <Text style={[styles.miniListItemTitle, { color: colors.text }]}>{event.title}</Text>
-                      <Text style={[styles.miniListItemBody, { color: colors.muted }]}>{event.city} · {event.dateLabel}</Text>
+                      <Text style={[styles.miniListItemBody, { color: colors.muted }]}>{event.city} - {event.dateLabel}</Text>
                     </View>
                     <AIInsightChip label={`${event.attendees} going`} tone="ice" />
                   </View>

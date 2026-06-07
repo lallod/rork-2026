@@ -6,6 +6,9 @@ import { Screen } from "@/components/common/Screen";
 import { SettingsActionCard } from "@/components/settings/SettingsActionCard";
 import { palette, radius } from "@/constants/theme";
 import { useSettingsDemoControls } from "@/hooks/useSettingsDemoControls";
+import { useNotifications } from "@/hooks/use-notifications";
+import { useSavedItems } from "@/hooks/use-saved-items";
+import { getBlockedMemberCount } from "@/lib/blocked-content";
 import { ALLOW_DEMO_TOOLS } from "@/lib/demo-access";
 import { useAppStore } from "@/store/app-store";
 import { useTheme } from "@/hooks/use-theme";
@@ -60,7 +63,7 @@ export default function SettingsScreen() {
   const qaCompletedIds = useAppStore((state) => state.qaCompletedIds);
   const notificationPreferences = useAppStore((state) => state.notificationPreferences);
   const privacySettings = useAppStore((state) => state.privacySettings);
-  const blockedUsersCount = useAppStore((state) => state.blockedUserIds.length);
+  const blockedUserIds = useAppStore((state) => state.blockedUserIds);
   const themeMode = useAppStore((state) => state.themeMode);
   const recentSearches = useAppStore((state) => state.recentSearches.length);
   const localNotificationsCount = useAppStore((state) => state.localNotifications.length);
@@ -77,6 +80,10 @@ export default function SettingsScreen() {
   const reportsCount = useAppStore((state) => state.reports.length);
   const setPresenterMode = useAppStore((state) => state.setPresenterMode);
   const authUser = useAuthStore((state) => state.user);
+  const { data: visibleNotifications } = useNotifications();
+  const { data: visibleSavedItems } = useSavedItems();
+  const visibleNotificationsCount = visibleNotifications?.length ?? 0;
+  const visibleSavedItemsCount = visibleSavedItems?.length ?? 0;
 
   const localCounts = {
     posts: draftedPostsCount,
@@ -93,8 +100,13 @@ export default function SettingsScreen() {
     reports: reportsCount,
     searches: recentSearches
   };
+  const visibleCounts = {
+    alerts: visibleNotificationsCount,
+    saves: visibleSavedItemsCount
+  };
 
   const localOverrideCount = Object.values(localCounts).reduce((sum, value) => sum + value, 0);
+  const blockedUsersCount = getBlockedMemberCount(blockedUserIds);
   const localOverrideLabel =
     localOverrideCount === 0 ? "Backend-first view" : localOverrideCount < 6 ? "Light local override" : "Heavy local override";
   const sessionStatusLabel = authUser ? (authUser.onboardingComplete ? "Onboarding completed" : "Onboarding in progress") : "Signed out";
@@ -102,7 +114,14 @@ export default function SettingsScreen() {
   const qaTotalCount = 5;
   const qaReadyCount = qaCompletedIds.length;
   const qaReady = qaReadyCount === qaTotalCount;
-  const enabledNotificationCount = Object.values(notificationPreferences).filter(Boolean).length;
+  const enabledNotificationCount = [
+    notificationPreferences.answers,
+    notificationPreferences.follows,
+    notificationPreferences.connections,
+    notificationPreferences.social !== false,
+    notificationPreferences.events,
+    notificationPreferences.services
+  ].filter(Boolean).length;
   const visiblePrivacyCount = Object.values(privacySettings).filter(Boolean).filter(Boolean).length;
 
   return (
@@ -183,7 +202,7 @@ export default function SettingsScreen() {
           <View style={styles.actionGrid}>
             <SettingsActionCard
               title="Notification settings"
-              body={`${enabledNotificationCount}/5 channels enabled for your inbox and community signals.`}
+              body={`${enabledNotificationCount}/6 channels enabled for your inbox and community signals.`}
               backgroundColor={colors.background}
               borderColor={colors.border}
               titleColor={colors.text}
@@ -430,6 +449,7 @@ export default function SettingsScreen() {
               textColor={colors.text}
               borderColor={colors.border}
               disabled={isCheckingApi}
+              busy={isCheckingApi}
               onPress={() => {
                 void refreshApiStatus();
               }}
@@ -464,7 +484,27 @@ export default function SettingsScreen() {
             </View>
           ) : null}
           <View style={styles.metricsSection}>
-            <Text style={[styles.metricsTitle, { color: colors.text }]}>Local device state</Text>
+            <Text style={[styles.metricsTitle, { color: colors.text }]}>Visible app state</Text>
+            <View style={styles.metricsGrid}>
+              {Object.entries(visibleCounts).map(([key, value]) => (
+                <View
+                  key={key}
+                  style={[
+                    styles.metricCard,
+                    {
+                      backgroundColor: colors.background,
+                      borderColor: colors.border
+                    }
+                  ]}
+                >
+                  <Text style={[styles.metricValue, { color: colors.text }]}>{value}</Text>
+                  <Text style={[styles.metricLabel, { color: colors.muted }]}>{key}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+          <View style={styles.metricsSection}>
+            <Text style={[styles.metricsTitle, { color: colors.text }]}>Local device overrides</Text>
             <View style={styles.metricsGrid}>
               {Object.entries(localCounts).map(([key, value]) => (
                 <View
@@ -489,6 +529,7 @@ export default function SettingsScreen() {
             textColor={colors.text}
             borderColor={colors.border}
             disabled={isSyncingLocal}
+            busy={isSyncingLocal}
             onPress={() => {
               void handleSyncFromBackend();
             }}
@@ -499,6 +540,7 @@ export default function SettingsScreen() {
             textColor={colors.text}
             borderColor={colors.border}
             disabled={!apiStatus?.configured || isReseedingBackend}
+            busy={isReseedingBackend}
             onPress={() => {
               void handleReseedBackend();
             }}
@@ -546,6 +588,7 @@ export default function SettingsScreen() {
               bodyColor={colors.muted}
               metaLabel="Create"
               disabled={isRunningDevAction}
+              busy={isRunningDevAction}
               onPress={() => {
                 void runDeveloperAction("post");
               }}
@@ -559,6 +602,7 @@ export default function SettingsScreen() {
               bodyColor={colors.muted}
               metaLabel="Create"
               disabled={isRunningDevAction}
+              busy={isRunningDevAction}
               onPress={() => {
                 void runDeveloperAction("question");
               }}
@@ -572,6 +616,7 @@ export default function SettingsScreen() {
               bodyColor={colors.muted}
               metaLabel="Send"
               disabled={isRunningDevAction}
+              busy={isRunningDevAction}
               onPress={() => {
                 void runDeveloperAction("notification");
               }}
@@ -585,6 +630,7 @@ export default function SettingsScreen() {
               bodyColor={colors.muted}
               metaLabel="Mark"
               disabled={isRunningDevAction}
+              busy={isRunningDevAction}
               onPress={() => {
                 void runDeveloperAction("mark-read");
               }}
@@ -611,6 +657,7 @@ export default function SettingsScreen() {
                     bodyColor={colors.muted}
                     metaLabel="Apply"
                     disabled={isApplyingPreset}
+                    busy={isApplyingPreset}
                     active={isActive}
                     activeColor={colors.accent}
                     onPress={() => {
@@ -637,6 +684,7 @@ export default function SettingsScreen() {
               bodyColor={colors.muted}
               metaLabel="Run"
               disabled={isRunningWalkthrough}
+              busy={isRunningWalkthrough}
               onPress={() => {
                 void runDemoWalkthrough("community");
               }}
@@ -650,6 +698,7 @@ export default function SettingsScreen() {
               bodyColor={colors.muted}
               metaLabel="Run"
               disabled={isRunningWalkthrough}
+              busy={isRunningWalkthrough}
               onPress={() => {
                 void runDemoWalkthrough("events");
               }}
@@ -663,6 +712,7 @@ export default function SettingsScreen() {
               bodyColor={colors.muted}
               metaLabel="Run"
               disabled={isRunningWalkthrough}
+              busy={isRunningWalkthrough}
               onPress={() => {
                 void runDemoWalkthrough("services");
               }}
@@ -679,6 +729,7 @@ export default function SettingsScreen() {
             backgroundColor="#C84A2A"
             textColor="#FFFFFF"
             disabled={isResetting}
+            busy={isResetting}
             onPress={handleResetDemo}
           />
         </DetailSectionCard> : null}

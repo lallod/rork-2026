@@ -74,16 +74,19 @@ export default function EditProfileScreen() {
   const [photos, setPhotos] = useState<string[]>(() => getEditablePhotos(currentUser));
   const [newPhotoUrl, setNewPhotoUrl] = useState("");
   const [isPickingPhoto, setIsPickingPhoto] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const parsedAge = Number.parseInt(age, 10);
   const hasValidName = name.trim().length >= 2;
   const hasValidAge = Number.isFinite(parsedAge) && parsedAge >= 18 && parsedAge <= 100;
-  const canSave = hasValidName && hasValidAge && interests.length >= 3 && photos.length > 0;
+  const canSave = hasValidName && hasValidAge && interests.length >= 3 && photos.length > 0 && !isPickingPhoto && !isSaving;
   const saveIssues = [
     !hasValidName ? "Name must be at least 2 characters" : null,
     !hasValidAge ? "Enter an age from 18 to 100" : null,
     interests.length < 3 ? "Select at least 3 interests" : null,
     photos.length === 0 ? "Add at least one profile photo" : null,
   ].filter((item): item is string => Boolean(item));
+  const isPhotoEditingDisabled = isPickingPhoto || isSaving;
+  const isAddPhotoDisabled = isPhotoEditingDisabled || photos.length >= MAX_PROFILE_PHOTOS || newPhotoUrl.trim().length === 0;
 
   useEffect(() => {
     const currentUserKey = getEditableProfileSyncKey(currentUser);
@@ -106,16 +109,27 @@ export default function EditProfileScreen() {
     setPhotos(getEditablePhotos(currentUser));
     setNewPhotoUrl("");
     setIsPickingPhoto(false);
+    setIsSaving(false);
   }, [currentUser]);
 
-  const toggleInterest = useCallback((interest: string) => { setInterests((prev) => prev.includes(interest) ? prev.filter((i) => i !== interest) : [...prev, interest]); }, []);
+  const toggleInterest = useCallback((interest: string) => {
+    if (isSaving) return;
+    setInterests((prev) => prev.includes(interest) ? prev.filter((i) => i !== interest) : [...prev, interest]);
+  }, [isSaving]);
   const handleAgeChange = useCallback((value: string) => {
+    if (isSaving) return;
     setAge(normalizeAgeValue(value));
-  }, []);
+  }, [isSaving]);
   const removePhoto = useCallback((photo: string) => {
+    if (isPhotoEditingDisabled) {
+      return;
+    }
     setPhotos((prev) => prev.length <= 1 ? prev : prev.filter((item) => item !== photo));
-  }, []);
+  }, [isPhotoEditingDisabled]);
   const addPhoto = useCallback(() => {
+    if (isPhotoEditingDisabled) {
+      return;
+    }
     const trimmedUrl = newPhotoUrl.trim();
     if (!trimmedUrl) {
       showAppAlert("Missing photo URL", "Paste an image URL before adding a profile photo.");
@@ -135,9 +149,9 @@ export default function EditProfileScreen() {
     }
     setPhotos((prev) => prev.length >= MAX_PROFILE_PHOTOS ? prev : [...prev, trimmedUrl]);
     setNewPhotoUrl("");
-  }, [newPhotoUrl, photos]);
+  }, [isPhotoEditingDisabled, newPhotoUrl, photos]);
   const pickProfilePhotos = useCallback(async () => {
-    if (isPickingPhoto) {
+    if (isPickingPhoto || isSaving) {
       return;
     }
     const remainingSlots = MAX_PROFILE_PHOTOS - photos.length;
@@ -172,13 +186,15 @@ export default function EditProfileScreen() {
     } finally {
       setIsPickingPhoto(false);
     }
-  }, [isPickingPhoto, photos.length]);
+  }, [isPickingPhoto, isSaving, photos.length]);
   const handleSave = useCallback(async () => {
+    if (isSaving) return;
     if (!name.trim()) { showAppAlert("Error", "Name is required"); return; }
     if (!hasValidAge) { showAppAlert("Check age", "Enter an age between 18 and 100 before saving."); return; }
     if (interests.length < 3) { showAppAlert("Add interests", "Select at least 3 interests before saving your profile."); return; }
     if (photos.length === 0) { showAppAlert("Add a photo", "Add at least one profile photo before saving."); return; }
 
+    setIsSaving(true);
     const uniquePhotos = Array.from(new Set(photos.map((photo) => photo.trim()).filter(Boolean)));
     let profilePhotos = uniquePhotos;
     if (dataSourceMode === "live") {
@@ -187,6 +203,7 @@ export default function EditProfileScreen() {
         setPhotos(profilePhotos);
       } catch (error) {
         showAppAlert("Could not upload photos", error instanceof Error ? error.message : "The selected profile photos could not be uploaded. Try another image or paste public URLs.");
+        setIsSaving(false);
         return;
       }
     }
@@ -215,6 +232,7 @@ export default function EditProfileScreen() {
         updateCurrentUser(savedUser);
       } catch {
         showAppAlert("Could not save", "The profile update was not saved. Your edits were not applied.");
+        setIsSaving(false);
         return;
       }
     } else {
@@ -225,12 +243,13 @@ export default function EditProfileScreen() {
         updateCurrentUser(savedUser);
       } catch {
         showAppAlert("Could not save", "The profile update was not saved. Your edits are still here.");
+        setIsSaving(false);
         return;
       }
     }
 
     router.replace("/profile");
-  }, [name, hasValidAge, parsedAge, bio, aboutMe, occupation, education, location, region, hometown, gender, interests, photos, currentUser, dataSourceMode, queryClient, updateCurrentUser]);
+  }, [name, hasValidAge, parsedAge, bio, aboutMe, occupation, education, location, region, hometown, gender, interests, photos, currentUser, dataSourceMode, isSaving, queryClient, updateCurrentUser]);
 
   if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
     return (
@@ -267,14 +286,14 @@ export default function EditProfileScreen() {
             accessibilityRole="button"
             style={[styles.saveBtn, { backgroundColor: canSave ? colors.primary : colors.border }]}
             onPress={handleSave}
-            activeOpacity={0.7}
+            activeOpacity={!canSave ? 1 : 0.7}
             testID="edit-profile-save"
             accessibilityLabel="Save profile"
-            accessibilityState={{ disabled: !canSave }}
+            accessibilityState={{ disabled: !canSave, busy: isSaving }}
             aria-disabled={!canSave}
             disabled={!canSave}
           >
-            <Text style={[styles.saveBtnText, { color: canSave ? colors.primaryButtonText : colors.mutedForeground }]}>Save</Text>
+            <Text style={[styles.saveBtnText, { color: canSave ? colors.primaryButtonText : colors.mutedForeground }]}>{isSaving ? "Saving..." : "Save"}</Text>
           </TouchableOpacity>
         ),
       }} />
@@ -295,30 +314,34 @@ export default function EditProfileScreen() {
             {photos.map((photo, idx) => (
               <View key={`${photo}-${idx}`} style={styles.photoWrapper}>
                 <Image source={{ uri: photo }} style={[styles.photoImg, { backgroundColor: colors.secondary }]} contentFit="cover" />
-                <TouchableOpacity testID={`edit-profile-remove-photo-${idx}`} accessibilityRole="button" style={[styles.photoRemove, photos.length <= 1 && styles.photoRemoveDisabled]} activeOpacity={0.7} accessibilityLabel={`Remove profile photo ${idx + 1}`} accessibilityState={{ disabled: photos.length <= 1 }} aria-disabled={photos.length <= 1} onPress={() => removePhoto(photo)} disabled={photos.length <= 1}><X size={14} color="#FFFFFF" /></TouchableOpacity>
+                <TouchableOpacity testID={`edit-profile-remove-photo-${idx}`} accessibilityRole="button" style={[styles.photoRemove, (photos.length <= 1 || isPhotoEditingDisabled) && styles.photoRemoveDisabled]} activeOpacity={photos.length <= 1 || isPhotoEditingDisabled ? 1 : 0.7} accessibilityLabel={`Remove profile photo ${idx + 1}`} accessibilityState={{ disabled: photos.length <= 1 || isPhotoEditingDisabled, busy: isPhotoEditingDisabled }} aria-disabled={photos.length <= 1 || isPhotoEditingDisabled} onPress={() => removePhoto(photo)} disabled={photos.length <= 1 || isPhotoEditingDisabled}><X size={14} color="#FFFFFF" /></TouchableOpacity>
                 {idx === 0 && <View style={[styles.primaryLabel, { backgroundColor: colors.primary + "D9" }]}><Text style={styles.primaryLabelText}>Primary</Text></View>}
               </View>
             ))}
           </View>
-          <TouchableOpacity testID="edit-profile-pick-photo" accessibilityRole="button" accessibilityLabel="Choose profile photos from device" accessibilityState={{ disabled: isPickingPhoto || photos.length >= MAX_PROFILE_PHOTOS }} aria-disabled={isPickingPhoto || photos.length >= MAX_PROFILE_PHOTOS} style={[styles.pickPhotoButton, { backgroundColor: colors.primary }, (isPickingPhoto || photos.length >= MAX_PROFILE_PHOTOS) && { opacity: 0.62 }]} activeOpacity={0.75} onPress={pickProfilePhotos} disabled={isPickingPhoto || photos.length >= MAX_PROFILE_PHOTOS}>
+          <TouchableOpacity testID="edit-profile-pick-photo" accessibilityRole="button" accessibilityLabel="Choose profile photos from device" accessibilityState={{ disabled: isPickingPhoto || isSaving || photos.length >= MAX_PROFILE_PHOTOS, busy: isPickingPhoto }} aria-disabled={isPickingPhoto || isSaving || photos.length >= MAX_PROFILE_PHOTOS} style={[styles.pickPhotoButton, { backgroundColor: colors.primary }, (isPickingPhoto || isSaving || photos.length >= MAX_PROFILE_PHOTOS) && { opacity: 0.62 }]} activeOpacity={isPickingPhoto || isSaving || photos.length >= MAX_PROFILE_PHOTOS ? 1 : 0.75} onPress={pickProfilePhotos} disabled={isPickingPhoto || isSaving || photos.length >= MAX_PROFILE_PHOTOS}>
             <ImagePlus size={17} color={colors.primaryButtonText} />
             <Text style={[styles.pickPhotoButtonText, { color: colors.primaryButtonText }]}>{isPickingPhoto ? "Opening..." : photos.length >= MAX_PROFILE_PHOTOS ? "Limit reached" : "Choose photos"}</Text>
           </TouchableOpacity>
           <View style={[styles.photoUrlRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <TextInput
               testID="edit-profile-photo-url"
-              accessibilityLabel="Profile photo URL"
+              accessibilityLabel="Optional public image URL"
               style={[styles.photoUrlInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
               value={newPhotoUrl}
-              onChangeText={setNewPhotoUrl}
-              placeholder="Paste image URL"
+              onChangeText={isPhotoEditingDisabled ? () => {} : setNewPhotoUrl}
+              placeholder="Optional image URL"
               placeholderTextColor={colors.mutedForeground}
               autoCapitalize="none"
               autoCorrect={false}
+              maxLength={4000}
+              accessibilityState={{ disabled: isPhotoEditingDisabled }}
+              aria-disabled={isPhotoEditingDisabled}
+              editable={!isPhotoEditingDisabled}
             />
-            <TouchableOpacity testID="edit-profile-add-photo" accessibilityRole="button" style={[styles.photoUrlButton, { backgroundColor: photos.length >= MAX_PROFILE_PHOTOS ? colors.border : colors.primary }]} activeOpacity={0.7} onPress={addPhoto} accessibilityLabel="Add profile photo from URL" accessibilityState={{ disabled: photos.length >= MAX_PROFILE_PHOTOS }} aria-disabled={photos.length >= MAX_PROFILE_PHOTOS} disabled={photos.length >= MAX_PROFILE_PHOTOS}>
-              <Plus size={17} color={photos.length >= MAX_PROFILE_PHOTOS ? colors.mutedForeground : colors.primaryButtonText} />
-              <Text style={[styles.photoUrlButtonText, { color: photos.length >= MAX_PROFILE_PHOTOS ? colors.mutedForeground : colors.primaryButtonText }]}>Add</Text>
+            <TouchableOpacity testID="edit-profile-add-photo" accessibilityRole="button" style={[styles.photoUrlButton, { backgroundColor: isAddPhotoDisabled ? colors.border : colors.primary }]} activeOpacity={isAddPhotoDisabled ? 1 : 0.7} onPress={addPhoto} accessibilityLabel="Add profile photo from URL" accessibilityState={{ disabled: isAddPhotoDisabled, busy: isPhotoEditingDisabled }} aria-disabled={isAddPhotoDisabled} disabled={isAddPhotoDisabled}>
+              <Plus size={17} color={isAddPhotoDisabled ? colors.mutedForeground : colors.primaryButtonText} />
+              <Text style={[styles.photoUrlButtonText, { color: isAddPhotoDisabled ? colors.mutedForeground : colors.primaryButtonText }]}>Add</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -340,7 +363,7 @@ export default function EditProfileScreen() {
               <View key={field.label}>
                 <View style={styles.field}>
                   <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{field.label}</Text>
-                  <TextInput testID={field.testID} accessibilityLabel={field.label} style={[styles.fieldInput, { color: colors.foreground }, field.multiline && styles.fieldInputMultiline, WEB_TEXT_INPUT_RESET]} value={field.value} onChangeText={field.setter} multiline={field.multiline} maxLength={field.maxLength} keyboardType={field.label === "Age" ? "number-pad" : undefined} placeholderTextColor={colors.mutedForeground} />
+                  <TextInput testID={field.testID} accessibilityLabel={field.label} accessibilityState={{ disabled: isSaving, busy: isSaving }} aria-disabled={isSaving} editable={!isSaving} style={[styles.fieldInput, { color: colors.foreground }, field.multiline && styles.fieldInputMultiline, isSaving && styles.disabledControl, WEB_TEXT_INPUT_RESET]} value={field.value} onChangeText={isSaving ? () => {} : field.setter} multiline={field.multiline} maxLength={field.maxLength} keyboardType={field.label === "Age" ? "number-pad" : undefined} placeholderTextColor={colors.mutedForeground} />
                   {field.maxLength && field.label !== "Age" && <Text style={[styles.charHint, { color: colors.mutedForeground }]}>{field.value.length}/{field.maxLength}</Text>}
                 </View>
                 {idx < arr.length - 1 && <View style={[styles.fieldDivider, { backgroundColor: colors.border }]} />}
@@ -353,7 +376,7 @@ export default function EditProfileScreen() {
               {GENDER_OPTIONS.map((option) => {
                 const selected = option.value === gender;
                 return (
-                  <TouchableOpacity key={option.value} testID={`edit-profile-gender-${option.value}`} accessibilityRole="radio" accessibilityLabel={`Gender ${option.label}`} accessibilityState={{ checked: selected }} aria-checked={selected} style={[styles.genderOption, { backgroundColor: selected ? colors.primary + "1F" : colors.secondary, borderColor: selected ? colors.primary + "59" : colors.border }]} activeOpacity={0.75} onPress={() => setGender(option.value)}>
+                  <TouchableOpacity key={option.value} testID={`edit-profile-gender-${option.value}`} accessibilityRole="radio" accessibilityLabel={`Gender ${option.label}`} accessibilityState={{ checked: selected, disabled: isSaving, busy: isSaving }} aria-checked={selected} aria-disabled={isSaving} disabled={isSaving} style={[styles.genderOption, { backgroundColor: selected ? colors.primary + "1F" : colors.secondary, borderColor: selected ? colors.primary + "59" : colors.border }, isSaving && styles.disabledControl]} activeOpacity={isSaving ? 1 : 0.75} onPress={() => setGender(option.value)}>
                     <Text style={[styles.genderText, { color: selected ? colors.primary : colors.mutedForeground }]}>{option.label}</Text>
                   </TouchableOpacity>
                 );
@@ -369,7 +392,7 @@ export default function EditProfileScreen() {
             {ALL_INTERESTS.map((interest) => {
               const selected = interests.includes(interest);
               return (
-                <TouchableOpacity key={interest} testID={`edit-profile-interest-${normalizeTestIdValue(interest)}`} accessibilityRole="checkbox" accessibilityLabel={`Toggle interest ${interest}`} accessibilityState={{ checked: selected }} aria-checked={selected} style={[styles.interestChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selected && { backgroundColor: colors.primary + "1F", borderColor: colors.primary + "59" }]} onPress={() => toggleInterest(interest)} activeOpacity={0.7}>
+                <TouchableOpacity key={interest} testID={`edit-profile-interest-${normalizeTestIdValue(interest)}`} accessibilityRole="checkbox" accessibilityLabel={`Toggle interest ${interest}`} accessibilityState={{ checked: selected, disabled: isSaving, busy: isSaving }} aria-checked={selected} aria-disabled={isSaving} disabled={isSaving} style={[styles.interestChip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selected && { backgroundColor: colors.primary + "1F", borderColor: colors.primary + "59" }, isSaving && styles.disabledControl]} onPress={() => toggleInterest(interest)} activeOpacity={isSaving ? 1 : 0.7}>
                   <Text style={[styles.interestChipText, { color: colors.mutedForeground }, selected && { color: colors.primary, fontWeight: "600" as const }]}>{interest}</Text>
                 </TouchableOpacity>
               );
@@ -411,6 +434,7 @@ const styles = StyleSheet.create({
   photoUrlInput: { flex: 1, minHeight: 44, fontSize: 14, fontWeight: "600" as const },
   photoUrlButton: { minHeight: 44, borderRadius: 22, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
   photoUrlButtonText: { fontSize: 13, fontWeight: "800" as const },
+  disabledControl: { opacity: 0.58 },
   fieldSection: { paddingHorizontal: 16, paddingTop: 22 },
   fieldCard: { borderRadius: 16, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth },
   genderCard: { marginTop: 12, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, padding: 16 },

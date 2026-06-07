@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { router } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { ActionPillButton } from "@/components/common/ActionPillButton";
@@ -14,6 +14,7 @@ export default function BlockedUsersSettingsScreen() {
   const { colors } = useTheme();
   const blockedUserIds = useAppStore((state) => state.blockedUserIds);
   const unblockUser = useAppStore((state) => state.unblockUser);
+  const [pendingRestoreIds, setPendingRestoreIds] = useState<Set<string>>(() => new Set());
 
   const blockedPeople = useMemo(() => {
     const seen = new Set<string>();
@@ -30,13 +31,26 @@ export default function BlockedUsersSettingsScreen() {
   }, [blockedUserIds]);
 
   async function restorePerson(profileId: string) {
-    unblockUser(profileId);
-    await Promise.all([
-      appQueryClient.invalidateQueries({ queryKey: ["people"] }),
-      appQueryClient.invalidateQueries({ queryKey: ["saved-items"] }),
-      appQueryClient.invalidateQueries({ queryKey: ["notifications"] }),
-      appQueryClient.invalidateQueries({ queryKey: ["home"] })
-    ]);
+    if (pendingRestoreIds.has(profileId)) {
+      return;
+    }
+
+    setPendingRestoreIds((current) => new Set(current).add(profileId));
+    try {
+      unblockUser(profileId);
+      await Promise.all([
+        appQueryClient.invalidateQueries({ queryKey: ["people"] }),
+        appQueryClient.invalidateQueries({ queryKey: ["saved-items"] }),
+        appQueryClient.invalidateQueries({ queryKey: ["notifications"] }),
+        appQueryClient.invalidateQueries({ queryKey: ["home"] })
+      ]);
+    } finally {
+      setPendingRestoreIds((current) => {
+        const next = new Set(current);
+        next.delete(profileId);
+        return next;
+      });
+    }
   }
 
   return (
@@ -71,10 +85,12 @@ export default function BlockedUsersSettingsScreen() {
               <Text style={[styles.body, { color: colors.muted }]}>{person.profile.bio}</Text>
               <View style={styles.actions}>
                 <ActionPillButton
-                  label="Restore"
+                  label={pendingRestoreIds.has(person.profile.id) ? "Restoring..." : "Restore"}
                   backgroundColor={colors.background}
                   textColor={colors.text}
                   borderColor={colors.border}
+                  disabled={pendingRestoreIds.has(person.profile.id)}
+                  busy={pendingRestoreIds.has(person.profile.id)}
                   onPress={() => {
                     void restorePerson(person.profile.id);
                   }}

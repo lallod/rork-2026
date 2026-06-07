@@ -7,7 +7,7 @@ export interface CreatePostPayload {
   tags: string[];
   visibility: string;
   mood: string | null;
-  userId: string;
+  userId?: string;
   media?: string[];
   location?: string | null;
 }
@@ -39,7 +39,7 @@ export interface SendMessagePayload {
   sharedPostId?: string;
   sharedPostName?: string;
   sharedPostImage?: string;
-  senderId: string;
+  senderId?: string;
   type?: LiveMessage["type"];
   mediaUri?: string;
 }
@@ -112,6 +112,7 @@ export interface LiveFeedPost {
   comments: number;
   liked?: boolean;
   saved?: boolean;
+  visibility?: string;
   createdAt: string;
   type: "image" | "video" | "status";
   city?: string;
@@ -192,7 +193,8 @@ interface SavedItemsResponse {
 }
 
 export async function createLivePost(payload: CreatePostPayload): Promise<string> {
-  const response = await apiClient.post<CreatePostResponse>("/api/posts", payload);
+  const { userId: _userId, ...requestPayload } = payload;
+  const response = await apiClient.post<CreatePostResponse>("/api/posts", requestPayload);
   if (!response.postId) {
     throw new Error("Invalid create post payload");
   }
@@ -200,12 +202,9 @@ export async function createLivePost(payload: CreatePostPayload): Promise<string
   return response.postId;
 }
 
-function withUserQuery(endpoint: string, userId?: string) {
-  return withApiQuery(endpoint, { userId });
-}
-
 export async function fetchLiveFeedPosts(userIdOrParams?: string | FeedQueryParams): Promise<LiveFeedPost[]> {
-  const params = typeof userIdOrParams === "string" ? { userId: userIdOrParams } : userIdOrParams ?? {};
+  const params = typeof userIdOrParams === "string" ? {} : { ...(userIdOrParams ?? {}) };
+  delete params.userId;
   const response = await apiClient.get<FeedResponse>(withApiQuery("/api/feed", params));
   if (!Array.isArray(response.data)) {
     throw new Error("Invalid live feed payload");
@@ -215,7 +214,8 @@ export async function fetchLiveFeedPosts(userIdOrParams?: string | FeedQueryPara
 }
 
 export async function fetchLiveFeedPost(postId: string, userId?: string): Promise<LiveFeedPost> {
-  const response = await apiClient.get<FeedPostResponse>(withUserQuery(`/api/feed/${encodeURIComponent(postId)}`, userId));
+  void userId;
+  const response = await apiClient.get<FeedPostResponse>(`/api/feed/${encodeURIComponent(postId)}`);
   if (!response.data?.id) {
     throw new Error("Invalid live feed post payload");
   }
@@ -224,14 +224,15 @@ export async function fetchLiveFeedPost(postId: string, userId?: string): Promis
 }
 
 export async function sendLiveMessage(payload: SendMessagePayload): Promise<LiveMessage> {
-  const response = await apiClient.post<SendMessageResponse>("/api/messages", payload);
+  const { senderId: _senderId, ...requestPayload } = payload;
+  const response = await apiClient.post<SendMessageResponse>("/api/messages", requestPayload);
   if (!response.messageId) {
     throw new Error("Invalid send message payload");
   }
 
   return response.data ?? {
     id: response.messageId,
-    senderId: payload.senderId,
+    senderId: payload.senderId ?? "me",
     recipientId: payload.recipientId,
     text: payload.text,
     sharedServiceId: payload.sharedServiceId,
@@ -254,7 +255,8 @@ export async function sendLiveMessage(payload: SendMessagePayload): Promise<Live
 }
 
 export async function fetchLiveMessages(recipientId: string, userId: string): Promise<LiveMessage[]> {
-  const response = await apiClient.get<MessagesResponse>(`/api/messages/${encodeURIComponent(recipientId)}?userId=${encodeURIComponent(userId)}`);
+  void userId;
+  const response = await apiClient.get<MessagesResponse>(`/api/messages/${encodeURIComponent(recipientId)}`);
   if (!Array.isArray(response.data)) {
     throw new Error("Invalid messages payload");
   }
@@ -263,7 +265,8 @@ export async function fetchLiveMessages(recipientId: string, userId: string): Pr
 }
 
 export async function fetchLiveConversations(userId: string): Promise<Conversation[]> {
-  const response = await apiClient.get<ConversationsResponse>(`/api/messages/conversations?userId=${encodeURIComponent(userId)}`);
+  void userId;
+  const response = await apiClient.get<ConversationsResponse>("/api/messages/conversations");
   if (!Array.isArray(response.data)) {
     throw new Error("Invalid conversations payload");
   }
@@ -272,7 +275,8 @@ export async function fetchLiveConversations(userId: string): Promise<Conversati
 }
 
 export async function fetchLiveMessageRequests(userId: string): Promise<LiveMessageRequest[]> {
-  const response = await apiClient.get<MessageRequestsResponse>(`/api/message-requests?userId=${encodeURIComponent(userId)}`);
+  void userId;
+  const response = await apiClient.get<MessageRequestsResponse>("/api/message-requests");
   if (!Array.isArray(response.data)) {
     throw new Error("Invalid message requests payload");
   }
@@ -281,7 +285,8 @@ export async function fetchLiveMessageRequests(userId: string): Promise<LiveMess
 }
 
 export async function updateLiveMessageRequest(requestId: string, action: "accept" | "decline", userId: string): Promise<LiveMessageRequest> {
-  const response = await apiClient.post<MessageRequestActionResponse>(`/api/message-requests/${encodeURIComponent(requestId)}/${action}`, { userId });
+  void userId;
+  const response = await apiClient.post<MessageRequestActionResponse>(`/api/message-requests/${encodeURIComponent(requestId)}/${action}`, {});
   if (!response.data?.id) {
     throw new Error("Invalid message request action payload");
   }
@@ -290,7 +295,8 @@ export async function updateLiveMessageRequest(requestId: string, action: "accep
 }
 
 export async function fetchLivePostComments(postId: string, userId?: string): Promise<LivePostComment[]> {
-  const response = await apiClient.get<PostCommentsResponse>(withUserQuery(`/api/feed/${encodeURIComponent(postId)}/comments`, userId));
+  void userId;
+  const response = await apiClient.get<PostCommentsResponse>(`/api/feed/${encodeURIComponent(postId)}/comments`);
   if (!Array.isArray(response.data)) {
     throw new Error("Invalid post comments payload");
   }
@@ -299,7 +305,8 @@ export async function fetchLivePostComments(postId: string, userId?: string): Pr
 }
 
 export async function createLivePostComment(postId: string, body: string, userId: string): Promise<LivePostComment> {
-  const response = await apiClient.post<CreatePostCommentResponse>(`/api/feed/${encodeURIComponent(postId)}/comments`, { body, userId });
+  void userId;
+  const response = await apiClient.post<CreatePostCommentResponse>(`/api/feed/${encodeURIComponent(postId)}/comments`, { body });
   if (!response.data?.id) {
     throw new Error("Invalid create post comment payload");
   }
@@ -308,7 +315,8 @@ export async function createLivePostComment(postId: string, body: string, userId
 }
 
 export async function likeLivePost(postId: string, userId: string, liked = true): Promise<boolean> {
-  const response = await apiClient.post<LikePostResponse>(`/api/feed/${encodeURIComponent(postId)}/like`, { userId, liked });
+  void userId;
+  const response = await apiClient.post<LikePostResponse>(`/api/feed/${encodeURIComponent(postId)}/like`, { liked });
   if (!response.data?.postId) {
     throw new Error("Invalid like post payload");
   }
@@ -317,7 +325,8 @@ export async function likeLivePost(postId: string, userId: string, liked = true)
 }
 
 export async function likeLivePostComment(postId: string, commentId: string, userId: string, liked = true): Promise<{ liked: boolean; likes: number }> {
-  const response = await apiClient.post<LikePostCommentResponse>(`/api/feed/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}/like`, { userId, liked });
+  void userId;
+  const response = await apiClient.post<LikePostCommentResponse>(`/api/feed/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}/like`, { liked });
   if (!response.data?.commentId) {
     throw new Error("Invalid like post comment payload");
   }
@@ -329,7 +338,8 @@ export async function likeLivePostComment(postId: string, commentId: string, use
 }
 
 export async function toggleLiveSavedItem(entityType: string, entityId: string, userId: string): Promise<boolean> {
-  const response = await apiClient.post<SaveEntityResponse>("/api/saved", { entityType, entityId, userId });
+  void userId;
+  const response = await apiClient.post<SaveEntityResponse>("/api/saved", { entityType, entityId });
   if (!response.data?.entityId) {
     throw new Error("Invalid saved item payload");
   }
@@ -338,7 +348,8 @@ export async function toggleLiveSavedItem(entityType: string, entityId: string, 
 }
 
 export async function fetchLiveSavedItems(userId: string): Promise<LiveSavedItem[]> {
-  const response = await apiClient.get<SavedItemsResponse>(`/api/saved?userId=${encodeURIComponent(userId)}`);
+  void userId;
+  const response = await apiClient.get<SavedItemsResponse>("/api/saved");
   if (!Array.isArray(response.data)) {
     throw new Error("Invalid saved items payload");
   }

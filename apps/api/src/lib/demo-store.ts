@@ -61,7 +61,9 @@ function normalizeLoadedStore(store: Partial<DemoStore> | null | undefined): Dem
     events: mergeFallbackById(store?.events, fallback.events),
     savedItems: mergeFallbackById(store?.savedItems, fallback.savedItems),
     notifications: mergeFallbackById(store?.notifications, fallback.notifications),
-    reports: mergeFallbackById(store?.reports, fallback.reports)
+    reports: mergeFallbackById(store?.reports, fallback.reports),
+    profileFollows: mergeFallbackById(store?.profileFollows, fallback.profileFollows),
+    profileConnections: mergeFallbackById(store?.profileConnections, fallback.profileConnections)
   };
 }
 

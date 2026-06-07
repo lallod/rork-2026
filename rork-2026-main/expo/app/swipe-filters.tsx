@@ -47,6 +47,7 @@ export default function SwipeFiltersScreen() {
   const [showOnlineOnly, setShowOnlineOnly] = useState(false);
   const [showWithPhotosOnly, setShowWithPhotosOnly] = useState(true);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [isSavingFilters, setIsSavingFilters] = useState(false);
 
   const returnToSwipe = useCallback((notice?: "filters-saved") => {
     if (notice) {
@@ -61,11 +62,17 @@ export default function SwipeFiltersScreen() {
     queryKey: preferencesQueryKey,
     queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
     refetchOnMount: "always",
-    enabled: !isLiveMode || Boolean(liveCurrentUserId),
+    enabled: !isLiveMode || (!isCurrentUserLoading && Boolean(liveCurrentUserId)),
   });
 
   const preferencesMutation = useMutation({
-    mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
+    mutationFn: (updates: Partial<LiveUserPreference>) => {
+      if (!liveCurrentUserId) {
+        throw new Error("Missing current user");
+      }
+
+      return updateLiveUserPreferences(updates, liveCurrentUserId);
+    },
     onSuccess: (preferences) => {
       queryClient.setQueryData(preferencesQueryKey, preferences);
       setSaveNotice("Filters saved");
@@ -73,6 +80,9 @@ export default function SwipeFiltersScreen() {
     },
     onError: () => {
       setSaveNotice("Could not save filters");
+    },
+    onSettled: () => {
+      setIsSavingFilters(false);
     },
   });
 
@@ -104,12 +114,14 @@ export default function SwipeFiltersScreen() {
   }), [selectedAge, selectedDistance, selectedGender, selectedIntent, selectedRegion, showVerifiedOnly, showOnlineOnly, showWithPhotosOnly]);
 
   const handleApply = useCallback(() => {
+    if (isSavingFilters) return;
     if (isLiveMode && !liveCurrentUserId) {
       setSaveNotice("Wait for your profile to finish loading.");
       return;
     }
 
     const nextPreferences = buildPreferences();
+    setIsSavingFilters(true);
     if (isLiveMode) {
       preferencesMutation.mutate(nextPreferences);
       return;
@@ -121,10 +133,13 @@ export default function SwipeFiltersScreen() {
       returnToSwipe("filters-saved");
     }).catch(() => {
       setSaveNotice("Could not save filters");
+    }).finally(() => {
+      setIsSavingFilters(false);
     });
-  }, [buildPreferences, isLiveMode, liveCurrentUserId, preferencesMutation, preferencesQueryKey, queryClient, returnToSwipe]);
+  }, [buildPreferences, isLiveMode, isSavingFilters, liveCurrentUserId, preferencesMutation, preferencesQueryKey, queryClient, returnToSwipe]);
 
   const handleReset = useCallback(() => {
+    if (isSavingFilters) return;
     if (isLiveMode && !liveCurrentUserId) {
       setSaveNotice("Wait for your profile to finish loading.");
       return;
@@ -138,6 +153,7 @@ export default function SwipeFiltersScreen() {
     setShowVerifiedOnly(Boolean(DEFAULT_FILTER_PREFERENCES.verifiedOnly));
     setShowOnlineOnly(Boolean(DEFAULT_FILTER_PREFERENCES.onlineOnly));
     setShowWithPhotosOnly(DEFAULT_FILTER_PREFERENCES.withPhotosOnly ?? true);
+    setIsSavingFilters(true);
 
     if (isLiveMode) {
       preferencesMutation.mutate(DEFAULT_FILTER_PREFERENCES);
@@ -150,12 +166,14 @@ export default function SwipeFiltersScreen() {
       returnToSwipe("filters-saved");
     }).catch(() => {
       setSaveNotice("Could not save filters");
+    }).finally(() => {
+      setIsSavingFilters(false);
     });
-  }, [isLiveMode, liveCurrentUserId, preferencesMutation, preferencesQueryKey, queryClient, returnToSwipe]);
+  }, [isLiveMode, isSavingFilters, liveCurrentUserId, preferencesMutation, preferencesQueryKey, queryClient, returnToSwipe]);
 
   const applyButton = (
-    <TouchableOpacity testID="swipe-filters-apply" accessibilityRole="button" accessibilityLabel="Apply swipe filters" accessibilityState={{ disabled: preferencesMutation.isPending }} aria-disabled={preferencesMutation.isPending} style={[styles.applyBtn, { backgroundColor: colors.primary }, preferencesMutation.isPending && { opacity: 0.65 }]} onPress={handleApply} activeOpacity={0.7} disabled={preferencesMutation.isPending}>
-      <Text style={[styles.applyBtnText, { color: colors.primaryButtonText }]}>{preferencesMutation.isPending ? "Saving..." : "Apply Filters"}</Text>
+    <TouchableOpacity testID="swipe-filters-apply" accessibilityRole="button" accessibilityLabel="Apply swipe filters" accessibilityState={{ disabled: isSavingFilters, busy: isSavingFilters }} aria-disabled={isSavingFilters} style={[styles.applyBtn, { backgroundColor: colors.primary }, isSavingFilters && styles.disabledControl]} onPress={handleApply} activeOpacity={isSavingFilters ? 1 : 0.7} disabled={isSavingFilters}>
+      <Text style={[styles.applyBtnText, { color: colors.primaryButtonText }]}>{isSavingFilters ? "Saving..." : "Apply Filters"}</Text>
     </TouchableOpacity>
   );
 
@@ -168,7 +186,7 @@ export default function SwipeFiltersScreen() {
       <Stack.Screen options={{
         title: "Filters", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
         headerRight: () => (
-          <TouchableOpacity testID="swipe-filters-reset" accessibilityRole="button" accessibilityLabel="Reset swipe filters" style={styles.resetButton} onPress={handleReset} activeOpacity={0.7}>
+          <TouchableOpacity testID="swipe-filters-reset" accessibilityRole="button" accessibilityLabel="Reset swipe filters" accessibilityState={{ disabled: isSavingFilters, busy: isSavingFilters }} aria-disabled={isSavingFilters} disabled={isSavingFilters} style={[styles.resetButton, isSavingFilters && styles.disabledControl]} onPress={handleReset} activeOpacity={isSavingFilters ? 1 : 0.7}>
             <Text style={[styles.resetText, { color: colors.primary }]}>Reset</Text>
           </TouchableOpacity>
         ),
@@ -194,11 +212,13 @@ export default function SwipeFiltersScreen() {
                     testID={`swipe-filter-${section.title.toLowerCase().replace(/\s+/g, "-")}-${opt.toLowerCase().replace(/\s+/g, "-")}`}
                     accessibilityRole="radio"
                     accessibilityLabel={`${section.title}: ${opt}`}
-                    accessibilityState={{ checked: section.selected === opt }}
+                    accessibilityState={{ checked: section.selected === opt, disabled: isSavingFilters, busy: isSavingFilters }}
                     aria-checked={section.selected === opt}
-                    style={[styles.chip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, section.selected === opt && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }]}
+                    aria-disabled={isSavingFilters}
+                    disabled={isSavingFilters}
+                    style={[styles.chip, { backgroundColor: colors.card, borderColor: colors.cardBorder }, section.selected === opt && { backgroundColor: colors.primary + "1F", borderColor: colors.primary }, isSavingFilters && styles.disabledControl]}
                     onPress={() => section.setter(opt)}
-                    activeOpacity={0.7}
+                    activeOpacity={isSavingFilters ? 1 : 0.7}
                   >
                     <Text style={[styles.chipText, { color: colors.mutedForeground }, section.selected === opt && { color: colors.primary }]}>{opt}</Text>
                   </TouchableOpacity>
@@ -218,17 +238,19 @@ export default function SwipeFiltersScreen() {
                   testID={`${toggle.testID}-row`}
                   accessibilityRole="switch"
                   accessibilityLabel={`Toggle ${toggle.label}`}
-                  accessibilityState={{ checked: toggle.value }}
+                  accessibilityState={{ checked: toggle.value, disabled: isSavingFilters, busy: isSavingFilters }}
                   aria-checked={toggle.value}
-                  style={styles.toggleRow}
-                  activeOpacity={0.75}
+                  aria-disabled={isSavingFilters}
+                  disabled={isSavingFilters}
+                  style={[styles.toggleRow, isSavingFilters && styles.disabledControl]}
+                  activeOpacity={isSavingFilters ? 1 : 0.75}
                   onPress={() => toggle.setter(!toggle.value)}
                 >
                   <View style={styles.toggleInfo}>
                     {toggle.icon}
                     <View><Text style={[styles.toggleLabel, { color: colors.foreground }]}>{toggle.label}</Text><Text style={[styles.toggleDesc, { color: colors.mutedForeground }]}>{toggle.desc}</Text></View>
                   </View>
-                  <Switch testID={toggle.testID} accessibilityLabel={toggle.label} style={styles.switchControl} value={toggle.value} onValueChange={toggle.setter} trackColor={{ false: colors.border, true: colors.primary }} thumbColor={colors.isDark ? colors.foreground : "#FFFFFF"} />
+                  <Switch testID={toggle.testID} accessibilityLabel={toggle.label} style={styles.switchControl} value={toggle.value} disabled={isSavingFilters} onValueChange={toggle.setter} trackColor={{ false: colors.border, true: colors.primary }} thumbColor={colors.isDark ? colors.foreground : "#FFFFFF"} />
                 </TouchableOpacity>
                 {idx < arr.length - 1 && <View style={[styles.toggleDivider, { backgroundColor: colors.border }]} />}
               </View>
@@ -282,4 +304,5 @@ const styles = StyleSheet.create({
   applyCard: { marginHorizontal: 16, marginTop: 18, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, padding: 10 },
   applyBtn: { borderRadius: 28, paddingVertical: 16, alignItems: "center" },
   applyBtnText: { fontSize: 16, fontWeight: "700" as const },
+  disabledControl: { opacity: 0.55 },
 });

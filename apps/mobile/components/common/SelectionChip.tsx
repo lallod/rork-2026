@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text } from "react-native";
 type SelectionChipProps = {
   label: string;
   selected?: boolean;
+  disabled?: boolean;
   onPress: () => void;
   backgroundColor?: string;
   borderColor?: string;
@@ -15,6 +16,7 @@ type SelectionChipProps = {
 export function SelectionChip({
   label,
   selected = false,
+  disabled = false,
   onPress,
   backgroundColor = "#FFFFFF",
   borderColor = "#ECE7E1",
@@ -27,13 +29,15 @@ export function SelectionChip({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ selected }}
+      accessibilityState={{ selected, disabled }}
+      disabled={disabled}
       style={[
         styles.chip,
         {
           backgroundColor: selected ? selectedBackgroundColor : backgroundColor,
           borderColor: selected ? selectedBorderColor : borderColor
-        }
+        },
+        disabled ? styles.disabled : null
       ]}
       onPress={onPress}
     >
@@ -52,5 +56,8 @@ const styles = StyleSheet.create({
   },
   label: {
     fontWeight: "700"
+  },
+  disabled: {
+    opacity: 0.62
   }
 });

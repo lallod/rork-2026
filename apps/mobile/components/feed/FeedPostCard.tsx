@@ -43,7 +43,7 @@ export const FeedPostCard = memo(function FeedPostCard({
   }
 
   return (
-    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={hasInlineActions ? undefined : onPress}>
+    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={hasInlineActions ? undefined : onPress} accessibilityLabel={`Open post by ${post.author.name}`}>
       <View style={styles.header}>
         <Image source={{ uri: post.author.avatar }} style={styles.avatar} />
         <View style={styles.copy}>

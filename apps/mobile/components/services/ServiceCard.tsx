@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { ActionPillButton } from "@/components/common/ActionPillButton";
 import { BadgeLabel } from "@/components/common/BadgeLabel";
 import { CardSurface } from "@/components/common/CardSurface";
@@ -11,18 +11,27 @@ type ServiceCardProps = {
   onPress?: () => void;
   isSaved?: boolean;
   onSave?: () => void;
+  onOpenProvider?: () => void;
   statusBadges?: StatusBadge[];
 };
+
+function formatListingStatus(status?: ServiceItem["listingStatus"]) {
+  if (status === "pending_payment") return "Payment pending";
+  if (status === "active_preview") return "Preview listing";
+  return undefined;
+}
 
 export const ServiceCard = memo(function ServiceCard({
   service,
   onPress,
   isSaved = false,
   onSave,
+  onOpenProvider,
   statusBadges = []
 }: ServiceCardProps) {
   const { colors } = useTheme();
-  const hasInlineActions = Boolean(onPress || onSave);
+  const hasInlineActions = Boolean(onPress || onSave || onOpenProvider);
+  const listingStatusLabel = formatListingStatus(service.listingStatus);
 
   function getBadgeColors(tone?: StatusBadgeTone) {
     if (tone === "success") {
@@ -35,9 +44,13 @@ export const ServiceCard = memo(function ServiceCard({
   }
 
   return (
-    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={hasInlineActions ? undefined : onPress} gap={10}>
+    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={hasInlineActions ? undefined : onPress} accessibilityLabel={`Open service ${service.name}`} gap={10} overflowHidden>
+      {service.coverImage ? <Image source={{ uri: service.coverImage }} style={styles.coverImage} /> : null}
       <View style={styles.header}>
-        <Text style={[styles.name, { color: colors.text }]}>{service.name}</Text>
+        <View style={styles.titleRow}>
+          {service.profileImage ? <Image source={{ uri: service.profileImage }} style={styles.logoImage} /> : null}
+          <Text style={[styles.name, { color: colors.text }]}>{service.name}</Text>
+        </View>
         {service.verified ? <BadgeLabel label="Verified" textColor={colors.accent} /> : null}
       </View>
       {statusBadges.length ? (
@@ -53,6 +66,20 @@ export const ServiceCard = memo(function ServiceCard({
       <Text style={[styles.meta, { color: colors.text }]}>
         {service.category} - {service.city}, {service.country}
       </Text>
+      {service.priceIndication ? (
+        <Text style={[styles.price, { color: colors.accent }]}>{service.priceIndication}</Text>
+      ) : null}
+      {service.listingPeriod ? (
+        <Text style={[styles.meta, { color: colors.muted }]}>Listing period: {service.listingPeriod === "day" ? "daily" : service.listingPeriod === "week" ? "weekly" : service.listingPeriod === "month" ? "monthly" : "yearly"}</Text>
+      ) : null}
+      {listingStatusLabel ? (
+        <Text style={[styles.meta, { color: service.listingStatus === "pending_payment" ? colors.accent : colors.muted }]}>{listingStatusLabel}</Text>
+      ) : null}
+      {service.subcategories?.length ? (
+        <Text style={[styles.meta, { color: colors.muted }]} numberOfLines={1}>
+          {service.subcategories.slice(0, 3).join(" - ")}
+        </Text>
+      ) : null}
       <Text style={[styles.meta, { color: colors.muted }]}>
         {service.rating.toFixed(1)} rating from {service.reviews} reviews
       </Text>
@@ -87,6 +114,21 @@ export const ServiceCard = memo(function ServiceCard({
               }}
             />
           ) : null}
+          {onOpenProvider ? (
+            <ActionPillButton
+              label="Provider"
+              backgroundColor={colors.background}
+              textColor={colors.text}
+              borderColor={colors.border}
+              minHeight={38}
+              fontSize={13}
+              fullWidth={false}
+              onPress={(pressEvent) => {
+                pressEvent.stopPropagation();
+                onOpenProvider();
+              }}
+            />
+          ) : null}
         </View>
       ) : null}
     </CardSurface>
@@ -97,7 +139,25 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
-    gap: 12
+    gap: 12,
+    paddingHorizontal: 0
+  },
+  coverImage: {
+    width: "100%",
+    height: 150,
+    borderRadius: 16,
+    marginBottom: 4
+  },
+  titleRow: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10
+  },
+  logoImage: {
+    width: 42,
+    height: 42,
+    borderRadius: 14
   },
   badgeRow: {
     flexDirection: "row",
@@ -117,6 +177,10 @@ const styles = StyleSheet.create({
   meta: {
     fontSize: 13,
     fontWeight: "600"
+  },
+  price: {
+    fontSize: 14,
+    fontWeight: "800"
   },
   actionRow: {
     flexDirection: "row",

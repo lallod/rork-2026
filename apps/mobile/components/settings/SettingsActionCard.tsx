@@ -12,6 +12,7 @@ type SettingsActionCardProps = {
   titleColor: string;
   bodyColor: string;
   disabled?: boolean;
+  busy?: boolean;
   active?: boolean;
   activeColor?: string;
   metaLabel?: string;
@@ -26,6 +27,7 @@ export function SettingsActionCard({
   titleColor,
   bodyColor,
   disabled = false,
+  busy = false,
   active = false,
   activeColor = "#FF8A00",
   metaLabel = "Open"
@@ -36,7 +38,7 @@ export function SettingsActionCard({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={title}
-      accessibilityState={{ disabled, selected: active }}
+      accessibilityState={{ disabled, busy, selected: active }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [

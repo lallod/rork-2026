@@ -43,10 +43,11 @@ export function AuthFormCard({
   onSubmit
 }: AuthFormCardProps) {
   const { colors, palette } = useThemeV2();
+  const hasValidEmail = email.trim().includes("@");
   const canSubmit =
     mode === "login"
-      ? email.trim().length > 0 && password.length > 0
-      : displayName.trim().length >= 2 && email.trim().length > 0 && password.length >= 8;
+      ? hasValidEmail && password.length > 0
+      : displayName.trim().length >= 2 && hasValidEmail && password.length >= 8;
 
   return (
     <CardSurface backgroundColor={colors.panelStrong} borderColor={colors.border} padding={16} gap={12}>
@@ -62,8 +63,9 @@ export function AuthFormCard({
           testID="auth-mode-login"
           accessibilityRole="tab"
           accessibilityLabel="Login mode"
-          accessibilityState={{ selected: mode === "login" }}
-          style={[styles.toggle, mode === "login" && styles.toggleActive, mode === "login" ? { backgroundColor: palette.coral } : null]}
+          accessibilityState={{ selected: mode === "login", disabled: loading }}
+          disabled={loading}
+          style={[styles.toggle, mode === "login" && styles.toggleActive, mode === "login" ? { backgroundColor: palette.coral } : null, loading && styles.disabledControl]}
           onPress={() => onModeChange("login")}
         >
           <Text style={[styles.toggleText, { color: colors.muted }, mode === "login" && styles.toggleTextActive]}>Login</Text>
@@ -72,8 +74,9 @@ export function AuthFormCard({
           testID="auth-mode-signup"
           accessibilityRole="tab"
           accessibilityLabel="Sign up mode"
-          accessibilityState={{ selected: mode === "signup" }}
-          style={[styles.toggle, mode === "signup" && styles.toggleActive, mode === "signup" ? { backgroundColor: palette.coral } : null]}
+          accessibilityState={{ selected: mode === "signup", disabled: loading }}
+          disabled={loading}
+          style={[styles.toggle, mode === "signup" && styles.toggleActive, mode === "signup" ? { backgroundColor: palette.coral } : null, loading && styles.disabledControl]}
           onPress={() => onModeChange("signup")}
         >
           <Text style={[styles.toggleText, { color: colors.muted }, mode === "signup" && styles.toggleTextActive]}>Sign up</Text>
@@ -85,10 +88,13 @@ export function AuthFormCard({
             testID="auth-display-name"
             accessibilityLabel="Display name"
             value={displayName}
-            onChangeText={onDisplayNameChange}
+            onChangeText={loading ? () => {} : onDisplayNameChange}
             placeholder="Display name"
-            style={[styles.input, { backgroundColor: colors.backgroundElevated, color: colors.text, borderColor: colors.border }]}
+            editable={!loading}
+            accessibilityState={{ disabled: loading }}
+            style={[styles.input, { backgroundColor: colors.backgroundElevated, color: colors.text, borderColor: colors.border }, loading && styles.disabledControl]}
             placeholderTextColor={colors.muted}
+            maxLength={80}
           />
           <View style={styles.genderGroup}>
             <Text style={[styles.genderLabel, { color: colors.muted }]}>Gender</Text>
@@ -101,13 +107,15 @@ export function AuthFormCard({
                     testID={`auth-gender-${option.value}`}
                     accessibilityRole="button"
                     accessibilityLabel={`Select ${option.label}`}
-                    accessibilityState={{ selected }}
+                    accessibilityState={{ selected, disabled: loading }}
+                    disabled={loading}
                     style={[
                       styles.genderOption,
                       {
                         backgroundColor: selected ? palette.coral : colors.backgroundElevated,
                         borderColor: selected ? palette.coral : colors.border
-                      }
+                      },
+                      loading && styles.disabledControl
                     ]}
                     onPress={() => onGenderChange(option.value)}
                   >
@@ -119,8 +127,8 @@ export function AuthFormCard({
           </View>
         </>
       ) : null}
-      <TextInput testID="auth-email" accessibilityLabel="Email" value={email} onChangeText={onEmailChange} placeholder="Email" style={[styles.input, { backgroundColor: colors.backgroundElevated, color: colors.text, borderColor: colors.border }]} placeholderTextColor={colors.muted} autoCapitalize="none" />
-      <TextInput testID="auth-password" accessibilityLabel="Password" value={password} onChangeText={onPasswordChange} placeholder="Password" style={[styles.input, { backgroundColor: colors.backgroundElevated, color: colors.text, borderColor: colors.border }]} placeholderTextColor={colors.muted} secureTextEntry />
+      <TextInput testID="auth-email" accessibilityLabel="Email" value={email} onChangeText={loading ? () => {} : onEmailChange} placeholder="Email" style={[styles.input, { backgroundColor: colors.backgroundElevated, color: colors.text, borderColor: colors.border }, loading && styles.disabledControl]} placeholderTextColor={colors.muted} autoCapitalize="none" maxLength={254} editable={!loading} accessibilityState={{ disabled: loading }} />
+      <TextInput testID="auth-password" accessibilityLabel="Password" value={password} onChangeText={loading ? () => {} : onPasswordChange} placeholder="Password" style={[styles.input, { backgroundColor: colors.backgroundElevated, color: colors.text, borderColor: colors.border }, loading && styles.disabledControl]} placeholderTextColor={colors.muted} secureTextEntry maxLength={128} editable={!loading} accessibilityState={{ disabled: loading }} />
       {error ? (
         <View style={[styles.errorBox, { backgroundColor: "rgba(255, 92, 92, 0.12)", borderColor: "rgba(255, 92, 92, 0.28)" }]}>
           <Text style={[styles.errorText, { color: "#FFD3D3" }]}>{error}</Text>
@@ -137,6 +145,7 @@ export function AuthFormCard({
         backgroundColor={palette.coral}
         textColor="#FFF8F0"
         disabled={loading || !canSubmit}
+        busy={loading}
         minHeight={52}
         fontSize={14}
         testID="auth-submit"
@@ -218,6 +227,9 @@ const styles = StyleSheet.create({
   genderText: {
     fontSize: 12,
     fontWeight: "800"
+  },
+  disabledControl: {
+    opacity: 0.62
   },
   errorBox: {
     borderWidth: 1,

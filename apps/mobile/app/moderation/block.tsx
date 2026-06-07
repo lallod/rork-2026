@@ -1,9 +1,9 @@
 import { ScrollView, StyleSheet, Text } from "react-native";
+import { router } from "expo-router";
 import { CreateSubmitBar } from "@/components/common/CreateSubmitBar";
 import { DetailSectionCard } from "@/components/common/DetailSectionCard";
 import { Screen } from "@/components/common/Screen";
 import { SuccessStateCard } from "@/components/common/SuccessStateCard";
-import { radius } from "@/constants/theme";
 import { useBlockFlow } from "@/hooks/use-block-flow";
 import { useTheme } from "@/hooks/use-theme";
 
@@ -15,9 +15,11 @@ export default function BlockScreen() {
     <Screen title="Block User" subtitle="You can always reverse this later in settings.">
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
-          <Text style={[styles.title, { color: colors.text }]}>{moderationTarget?.label ?? "Unknown user"}</Text>
+          <Text style={[styles.title, { color: colors.text }]}>{moderationTarget?.label ?? "No profile selected"}</Text>
           <Text style={[styles.copy, { color: colors.muted }]}>
-            Blocking hides this person from your experience and prevents further interaction across KurdLove.
+            {moderationTarget
+              ? "Blocking hides this person from your experience and prevents further interaction across KurdLove."
+              : "Open a member profile first, then use Block from that profile to remove them from your experience."}
           </Text>
         </DetailSectionCard>
 
@@ -33,11 +35,16 @@ export default function BlockScreen() {
         ) : null}
 
         <CreateSubmitBar
-          label={isSubmitting ? "Blocking..." : "Confirm Block"}
-          disabled={!moderationTarget || isSubmitting}
+          label={!moderationTarget ? "Open Blocked Users" : isSubmitting ? "Blocking..." : "Confirm Block"}
+          disabled={isSubmitting}
+          busy={isSubmitting}
           accentColor="#D9534F"
           borderColor={colors.border}
           onPress={() => {
+            if (!moderationTarget) {
+              router.replace("/settings/blocked");
+              return;
+            }
             void submitBlock();
           }}
         />
@@ -51,12 +58,6 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingBottom: 120,
     gap: 16
-  },
-  card: {
-    borderWidth: 1,
-    borderRadius: radius.xl,
-    padding: 18,
-    gap: 12
   },
   title: {
     fontSize: 18,

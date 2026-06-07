@@ -1,10 +1,11 @@
-import { ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { ActionPillButton } from "@/components/common/ActionPillButton";
 import { DetailSectionCard } from "@/components/common/DetailSectionCard";
 import { Screen } from "@/components/common/Screen";
 import { APP_CHANNEL, APP_NAME, APP_VERSION } from "@/constants/mock-data";
 import { useTheme } from "@/hooks/use-theme";
+import { shareAppMessage } from "@/lib/share";
 import { useAppStore } from "@/store/app-store";
 
 export default function AboutSettingsScreen() {
@@ -28,7 +29,7 @@ export default function AboutSettingsScreen() {
       `Scenario: ${activeDemoScenario ?? "Personalized session"}`
     ].join("\n");
 
-    await Share.share({
+    await shareAppMessage({
       title: `About ${APP_NAME}`,
       message
     });

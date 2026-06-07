@@ -30,6 +30,7 @@ export default function AdminModerationScreen() {
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<StatusFilter>("open");
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [pendingActionIds, setPendingActionIds] = useState<Set<string>>(() => new Set());
   const isLiveMode = dataSourceMode === "live";
   const liveModerationQuery = useQuery({
     queryKey: queryKeys.admin.moderation,
@@ -60,6 +61,8 @@ export default function AdminModerationScreen() {
   };
 
   const handleResolve = async (id: string, action: "resolve" | "dismiss") => {
+    if (pendingActionIds.has(id)) return;
+    setPendingActionIds((previous) => new Set(previous).add(id));
     triggerHaptic(Haptics.ImpactFeedbackStyle.Medium);
     const previousItems = items;
     const nextLocalItems = items.map((m) => m.id === id ? { ...m, status: action === "resolve" ? "resolved" as const : "dismissed" as const } : m);
@@ -75,6 +78,11 @@ export default function AdminModerationScreen() {
       } catch {
         queryClient.setQueryData(queryKeys.admin.moderationLocal, previousItems);
         setActionNotice(`Could not save moderation update for ${id}`);
+        setPendingActionIds((previous) => {
+          const next = new Set(previous);
+          next.delete(id);
+          return next;
+        });
         return;
       }
     }
@@ -86,8 +94,21 @@ export default function AdminModerationScreen() {
       }).catch(() => {
         queryClient.setQueryData(queryKeys.admin.moderation, previousItems);
         setActionNotice(`Moderation update failed for ${id}`);
+      }).finally(() => {
+        setPendingActionIds((previous) => {
+          const next = new Set(previous);
+          next.delete(id);
+          return next;
+        });
       });
+      return;
     }
+
+    setPendingActionIds((previous) => {
+      const next = new Set(previous);
+      next.delete(id);
+      return next;
+    });
   };
 
   const filters: { id: StatusFilter; label: string }[] = [
@@ -161,6 +182,7 @@ export default function AdminModerationScreen() {
           const Icon = categoryIcon[item.category];
           const severityColor = item.severity === "high" ? colors.destructive : item.severity === "medium" ? colors.warning : colors.info;
           const statusColor = item.status === "open" ? colors.destructive : item.status === "in_review" ? colors.warning : item.status === "resolved" ? colors.success : colors.mutedForeground;
+          const isActionPending = pendingActionIds.has(item.id);
           return (
             <View key={item.id} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} testID={`admin-mod-${item.id}`}>
               <View style={styles.cardHeader}>
@@ -196,13 +218,13 @@ export default function AdminModerationScreen() {
 
               {item.status !== "resolved" && item.status !== "dismissed" && (
                 <View style={styles.actionRow}>
-                  <TouchableOpacity testID={`admin-mod-resolve-${item.id}`} accessibilityRole="button" accessibilityLabel={`Resolve report ${item.title}`} style={[styles.actionBtn, { backgroundColor: colors.success }]} activeOpacity={0.7} onPress={() => { void handleResolve(item.id, "resolve"); }}>
+                  <TouchableOpacity testID={`admin-mod-resolve-${item.id}`} accessibilityRole="button" accessibilityLabel={`Resolve report ${item.title}`} accessibilityState={{ disabled: isActionPending, busy: isActionPending }} aria-disabled={isActionPending} disabled={isActionPending} style={[styles.actionBtn, { backgroundColor: colors.success }, isActionPending && styles.disabledAction]} activeOpacity={isActionPending ? 1 : 0.7} onPress={() => { void handleResolve(item.id, "resolve"); }}>
                     <ShieldCheck size={13} color={colors.primaryButtonText} />
-                    <Text style={[styles.actionText, { color: colors.primaryButtonText }]}>Resolve</Text>
+                    <Text style={[styles.actionText, { color: colors.primaryButtonText }]}>{isActionPending ? "Saving..." : "Resolve"}</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity testID={`admin-mod-dismiss-${item.id}`} accessibilityRole="button" accessibilityLabel={`Dismiss report ${item.title}`} style={[styles.actionBtn, { backgroundColor: colors.secondary }]} activeOpacity={0.7} onPress={() => { void handleResolve(item.id, "dismiss"); }}>
+                  <TouchableOpacity testID={`admin-mod-dismiss-${item.id}`} accessibilityRole="button" accessibilityLabel={`Dismiss report ${item.title}`} accessibilityState={{ disabled: isActionPending, busy: isActionPending }} aria-disabled={isActionPending} disabled={isActionPending} style={[styles.actionBtn, { backgroundColor: colors.secondary }, isActionPending && styles.disabledAction]} activeOpacity={isActionPending ? 1 : 0.7} onPress={() => { void handleResolve(item.id, "dismiss"); }}>
                     <X size={13} color={colors.foreground} />
-                    <Text style={[styles.actionText, { color: colors.foreground }]}>Dismiss</Text>
+                    <Text style={[styles.actionText, { color: colors.foreground }]}>{isActionPending ? "Saving..." : "Dismiss"}</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -252,6 +274,7 @@ const styles = StyleSheet.create({
   metaText: { fontSize: 11, fontWeight: "600" as const },
   actionRow: { flexDirection: "row", gap: 8 },
   actionBtn: { flex: 1, minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, paddingVertical: 9, borderRadius: 12 },
+  disabledAction: { opacity: 0.55 },
   actionText: { fontSize: 12, fontWeight: "700" as const },
   empty: { borderRadius: 18, borderWidth: 1, padding: 24, alignItems: "center", gap: 8 },
   emptyTitle: { fontSize: 15, fontWeight: "800" as const },

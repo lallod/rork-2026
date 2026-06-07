@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, Share, StyleSheet, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { ActiveSessionStrip } from "@/components/auth/ActiveSessionStrip";
@@ -17,6 +17,7 @@ import { RevealBlock } from "@/components/common/RevealBlock";
 import { APP_NAME } from "@/constants/mock-data";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import { ALLOW_DEMO_TOOLS, DEMO_LOGIN_EMAIL } from "@/lib/demo-access";
+import { shareAppMessage } from "@/lib/share";
 import { useAppStore } from "@/store/app-store";
 import { useAuthStore } from "@/store/auth-store";
 import type { ProfileGender } from "@/types";
@@ -29,7 +30,7 @@ export default function AuthScreen() {
   const [gender, setGender] = useState<ProfileGender>("female");
   const [email, setEmail] = useState(ALLOW_DEMO_TOOLS ? DEMO_LOGIN_EMAIL : "");
   const [password, setPassword] = useState("");
-  const { apiStatus, dataModeLabel, lastUpdatedLabel, refreshLauncherApiStatus } = useLauncherPreview();
+  const { apiStatus, dataModeLabel, lastUpdatedLabel, previewFootnote, refreshLauncherApiStatus } = useLauncherPreview();
   const { applyQuickPreset, handleResetTools, launchDemoMode, openLastDemoDestination, openPresetDestination, restartLastDemo } =
     useDemoLauncherControls(refreshLauncherApiStatus);
   const signIn = useAuthStore((state) => state.signIn);
@@ -176,11 +177,12 @@ export default function AuthScreen() {
     try {
       if (mode === "login") {
         await signIn(email, password);
+        const signedInUser = useAuthStore.getState().user;
+        router.replace(signedInUser?.onboardingComplete === false ? "/(onboarding)" : "/(tabs)");
       } else {
         await signUp(email, displayName, password, gender);
+        router.replace("/(onboarding)");
       }
-
-      router.replace("/(tabs)");
     } catch {
       // The store exposes the error message in the form and resets loading.
     }
@@ -200,7 +202,7 @@ export default function AuthScreen() {
         : "Use QA Signoff, Support, or Feedback before sharing the build."
     ].join("\n");
 
-    await Share.share({
+    await shareAppMessage({
       title: "KurdLove Launcher Status",
       message
     });
@@ -270,7 +272,7 @@ export default function AuthScreen() {
                 previewCity={featuredScenario.previewCity}
                 previewMeta={featuredScenario.previewMeta}
                 previewStats={getLivePreviewStats(featuredScenario.key, featuredScenario.previewStats)}
-                footnote={lastUpdatedLabel ? `Last updated ${lastUpdatedLabel}` : "Using device status signals"}
+                footnote={previewFootnote}
                 buttonLabel={featuredScenarioButtonLabel}
                 presenter={featuredStartsInPresenterMode}
                 onPress={() => {
@@ -369,7 +371,7 @@ export default function AuthScreen() {
                   }))}
                   dataModeLabel={dataModeLabel}
                   dataModeLive={Boolean(apiStatus?.reachable)}
-                  footnote={lastUpdatedLabel ? `Last updated ${lastUpdatedLabel}` : "Using device status signals"}
+                  footnote={previewFootnote}
                   onPressCard={(cardKey) => {
                     void launchDemoMode(cardKey);
                   }}
@@ -397,7 +399,7 @@ export default function AuthScreen() {
                   presenter
                   dataModeLabel={dataModeLabel}
                   dataModeLive={Boolean(apiStatus?.reachable)}
-                  footnote={lastUpdatedLabel ? `Last updated ${lastUpdatedLabel}` : "Using device status signals"}
+                  footnote={previewFootnote}
                   getBody={(card) =>
                     card.key === "community"
                       ? "Starts the community walkthrough with presenter mode already enabled."

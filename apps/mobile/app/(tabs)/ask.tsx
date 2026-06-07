@@ -13,6 +13,7 @@ import { SectionHeader } from "@/components/common/SectionHeader";
 import { SelectionChip } from "@/components/common/SelectionChip";
 import { questionCategories } from "@/constants/mock-data";
 import { useQuestions } from "@/hooks/use-questions";
+import { useSavedItems } from "@/hooks/use-saved-items";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import { getQuestionStatusBadges } from "@/lib/status-badges";
@@ -28,11 +29,12 @@ const forumModes = [
 
 export default function ForumScreen() {
   const { data, isLoading, isFetching } = useQuestions();
+  const { data: visibleSavedItems } = useSavedItems();
   const { colors } = useTheme();
   const { colors: v2Colors, palette, typography } = useThemeV2();
   const city = useAppStore((state) => state.city);
   const draftedQuestions = useAppStore((state) => state.draftedQuestions);
-  const savedEntries = useAppStore((state) => state.savedEntries);
+  const savedQuestionIds = visibleSavedItems?.filter((entry) => entry.entityType === "question").map((entry) => entry.entityId) ?? [];
   const [selectedCategoryId, setSelectedCategoryId] = useState("all");
   const [selectedMode, setSelectedMode] = useState<(typeof forumModes)[number]["id"]>("hot");
 
@@ -212,7 +214,7 @@ export default function ForumScreen() {
           <SectionHeader
             eyebrow="Community threads"
             title="Fast-moving conversation from Kurdish communities"
-            detail={`${localQuestionCount} local · ${draftedQuestionCount} drafted · ${selectedMode.toUpperCase()} mode`}
+            detail={`${localQuestionCount} local - ${draftedQuestionCount} drafted - ${selectedMode.toUpperCase()} mode`}
           />
         </RevealBlock>
 
@@ -233,9 +235,10 @@ export default function ForumScreen() {
                 hashtags={getThreadTags(question.id)}
                 statusBadges={getQuestionStatusBadges(question, {
                   city,
-                  draftedQuestionIds: draftedQuestions.map((item) => item.id)
+                  draftedQuestionIds: draftedQuestions.map((item) => item.id),
+                  savedQuestionIds
                 })}
-                isSaved={savedEntries.some((entry) => entry.entityType === "question" && entry.entityId === question.id)}
+                isSaved={savedQuestionIds.includes(question.id)}
                 onSave={() => handleToggleSavedEntry({ userId: "self", entityType: "question", entityId: question.id })}
                 onReply={() => router.push({ pathname: "/question/[id]", params: { id: question.id } })}
                 onPress={() => router.push({ pathname: "/question/[id]", params: { id: question.id } })}

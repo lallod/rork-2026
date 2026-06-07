@@ -11,11 +11,13 @@ type InlineComposerCardProps = {
   submitLabel: string;
   onSubmit: () => void;
   disabled?: boolean;
+  busy?: boolean;
   backgroundColor: string;
   borderColor: string;
   textColor: string;
   mutedColor: string;
   accentColor: string;
+  maxLength?: number;
 };
 
 export function InlineComposerCard({
@@ -26,11 +28,13 @@ export function InlineComposerCard({
   submitLabel,
   onSubmit,
   disabled = false,
+  busy = false,
   backgroundColor,
   borderColor,
   textColor,
   mutedColor,
-  accentColor
+  accentColor,
+  maxLength
 }: InlineComposerCardProps) {
   return (
     <DetailSectionCard
@@ -46,6 +50,7 @@ export function InlineComposerCard({
         placeholder={placeholder}
         placeholderTextColor={mutedColor}
         multiline
+        maxLength={maxLength}
         style={[styles.input, { color: textColor, borderColor }]}
       />
       <ActionPillButton
@@ -53,6 +58,7 @@ export function InlineComposerCard({
         backgroundColor={disabled ? borderColor : accentColor}
         textColor="#FFFFFF"
         disabled={disabled}
+        busy={busy}
         onPress={onSubmit}
       />
     </DetailSectionCard>

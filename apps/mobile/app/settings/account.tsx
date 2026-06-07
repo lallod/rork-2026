@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { router } from "expo-router";
+import { useState } from "react";
 import { ActionPillButton } from "@/components/common/ActionPillButton";
 import { DetailSectionCard } from "@/components/common/DetailSectionCard";
 import { Screen } from "@/components/common/Screen";
@@ -19,6 +20,7 @@ export default function AccountSettingsScreen() {
   const setPresenterMode = useAppStore((state) => state.setPresenterMode);
   const setLastDemoSummary = useAppStore((state) => state.setLastDemoSummary);
   const profile = useAppStore((state) => state.profile);
+  const [isSigningOut, setIsSigningOut] = useState(false);
 
   function resetSessionUi() {
     clearLocalDemoActivity();
@@ -29,6 +31,10 @@ export default function AccountSettingsScreen() {
   }
 
   function confirmRestartOnboarding() {
+    if (isSigningOut) {
+      return;
+    }
+
     confirmAppAction(
       "Restart onboarding?",
       "This sends you back through the setup flow without deleting your account.",
@@ -42,13 +48,19 @@ export default function AccountSettingsScreen() {
   }
 
   function confirmSignOut() {
+    if (isSigningOut) {
+      return;
+    }
+
     confirmAppAction(
       "Sign out?",
       "You will return to the KurdLove launcher and can sign in again anytime.",
       "Sign out",
       () => {
+        setIsSigningOut(true);
         resetSessionUi();
         void signOut().finally(() => {
+          setIsSigningOut(false);
           router.replace("/(auth)");
         });
       }
@@ -76,9 +88,10 @@ export default function AccountSettingsScreen() {
             backgroundColor={colors.background}
             textColor={colors.text}
             borderColor={colors.border}
+            disabled={isSigningOut}
             onPress={confirmRestartOnboarding}
           />
-          <ActionPillButton label="Sign out" backgroundColor="#C84A2A" textColor="#FFFFFF" onPress={confirmSignOut} />
+          <ActionPillButton label={isSigningOut ? "Signing out..." : "Sign out"} backgroundColor="#C84A2A" textColor="#FFFFFF" disabled={isSigningOut} busy={isSigningOut} onPress={confirmSignOut} />
         </DetailSectionCard>
       </ScrollView>
     </Screen>

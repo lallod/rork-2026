@@ -38,7 +38,7 @@ export const QuestionCard = memo(function QuestionCard({
   }
 
   return (
-    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={hasInlineActions ? undefined : onPress} gap={10}>
+    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={hasInlineActions ? undefined : onPress} accessibilityLabel={`Open question ${question.title}`} gap={10}>
       <View style={styles.badgeRow}>
         <BadgeLabel label={question.category.label} textColor={colors.accent} />
         {statusBadges.map((badge) => (

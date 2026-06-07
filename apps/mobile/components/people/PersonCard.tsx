@@ -43,7 +43,7 @@ export const PersonCard = memo(function PersonCard({
   }
 
   return (
-    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={hasInlineActions ? undefined : onPress} direction="row" gap={14}>
+    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={hasInlineActions ? undefined : onPress} accessibilityLabel={`Open ${person.profile.name} profile`} direction="row" gap={14}>
       <Image source={{ uri: person.profile.avatar }} style={styles.avatar} />
       <View style={styles.copy}>
         <Text style={[styles.name, { color: colors.text }]}>{person.profile.name}</Text>
@@ -80,31 +80,35 @@ export const PersonCard = memo(function PersonCard({
               }}
             />
           ) : null}
-          <ActionPillButton
-            label={isConnected ? "Connected" : "Connect"}
-            backgroundColor={colors.accent}
-            textColor="#FFFFFF"
-            minHeight={38}
-            fontSize={13}
-            fullWidth={false}
-            onPress={(event) => {
-              event.stopPropagation();
-              onConnect?.();
-            }}
-          />
-          <ActionPillButton
-            label={isFollowed ? "Following" : "Follow"}
-            backgroundColor={colors.background}
-            textColor={isFollowed ? colors.accent : colors.text}
-            borderColor={colors.border}
-            minHeight={38}
-            fontSize={13}
-            fullWidth={false}
-            onPress={(event) => {
-              event.stopPropagation();
-              onFollow?.();
-            }}
-          />
+          {onConnect ? (
+            <ActionPillButton
+              label={isConnected ? "Connected" : "Connect"}
+              backgroundColor={colors.accent}
+              textColor="#FFFFFF"
+              minHeight={38}
+              fontSize={13}
+              fullWidth={false}
+              onPress={(event) => {
+                event.stopPropagation();
+                onConnect();
+              }}
+            />
+          ) : null}
+          {onFollow ? (
+            <ActionPillButton
+              label={isFollowed ? "Following" : "Follow"}
+              backgroundColor={colors.background}
+              textColor={isFollowed ? colors.accent : colors.text}
+              borderColor={colors.border}
+              minHeight={38}
+              fontSize={13}
+              fullWidth={false}
+              onPress={(event) => {
+                event.stopPropagation();
+                onFollow();
+              }}
+            />
+          ) : null}
           {onSave ? (
             <ActionPillButton
               label={isSaved ? "Saved" : "Save"}
@@ -116,7 +120,7 @@ export const PersonCard = memo(function PersonCard({
               fullWidth={false}
               onPress={(event) => {
                 event.stopPropagation();
-                onSave?.();
+                onSave();
               }}
             />
           ) : null}

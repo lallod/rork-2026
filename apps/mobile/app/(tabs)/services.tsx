@@ -12,6 +12,7 @@ import { AIInsightChip } from "@/components/common-v2/AIInsightChip";
 import { GlassPanel } from "@/components/common-v2/GlassPanel";
 import { ServiceCard } from "@/components/services/ServiceCard";
 import { serviceCategories } from "@/constants/mock-data";
+import { useSavedItems } from "@/hooks/use-saved-items";
 import { useServices } from "@/hooks/use-services";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import { getServiceStatusBadges } from "@/lib/status-badges";
@@ -20,17 +21,17 @@ import { useAppStore } from "@/store/app-store";
 
 export default function ServicesScreen() {
   const { data, isLoading, isFetching } = useServices();
+  const { data: visibleSavedItems } = useSavedItems();
   const { colors, palette, typography } = useThemeV2();
   const [selectedCategoryId, setSelectedCategoryId] = useState("all");
   const activeDemoGuide = useAppStore((state) => state.activeDemoGuide);
   const dismissDemoGuide = useAppStore((state) => state.dismissDemoGuide);
   const city = useAppStore((state) => state.city);
   const country = useAppStore((state) => state.country);
-  const savedEntries = useAppStore((state) => state.savedEntries);
   const draftedServices = useAppStore((state) => state.draftedServices);
   const localCount = data?.filter((item) => item.city === city).length ?? 0;
-  const savedServices = savedEntries.filter((item) => item.entityType === "service").length;
-  const savedServiceIds = savedEntries.filter((item) => item.entityType === "service").map((item) => item.entityId);
+  const savedServiceIds = visibleSavedItems?.filter((item) => item.entityType === "service").map((item) => item.entityId) ?? [];
+  const savedServices = savedServiceIds.length;
   const draftedServiceIds = draftedServices.map((item) => item.id);
   const categoryFilters = useMemo(
     () => [
@@ -154,6 +155,7 @@ export default function ServicesScreen() {
                 onSave={() => {
                   void handleToggleSavedEntry({ userId: "self", entityType: "service", entityId: featured.id });
                 }}
+                onOpenProvider={() => router.push({ pathname: "/provider/[id]" as never, params: { id: featured.ownerId ?? featured.id } })}
                 onPress={() => router.push({ pathname: "/service/[id]", params: { id: featured.id } })}
               />
             </View>
@@ -197,6 +199,7 @@ export default function ServicesScreen() {
                   onSave={() => {
                     void handleToggleSavedEntry({ userId: "self", entityType: "service", entityId: service.id });
                   }}
+                  onOpenProvider={() => router.push({ pathname: "/provider/[id]" as never, params: { id: service.ownerId ?? service.id } })}
                   onPress={() => router.push({ pathname: "/service/[id]", params: { id: service.id } })}
                 />
               ))}

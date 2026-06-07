@@ -47,6 +47,8 @@ Default local URLs:
 - App: http://localhost:8091
 - API: http://localhost:4000
 
+For native push notification registration, set `EXPO_PUBLIC_EAS_PROJECT_ID` to the EAS project ID used for the iOS/Android build.
+
 You can also start this Expo app directly from this folder:
 
 ```bash
@@ -90,7 +92,7 @@ These areas still require production implementation before public release:
 - Real payment processing for memberships and paid service listings
 - App Store and Google Play in-app purchase setup
 - Production booking and scheduling for services, if added later
-- Production push notifications
+- Production push notification operations: Expo credentials/access token, delivery monitoring, receipt cleanup, and native-device QA
 - Production secrets, environment variables, and deployment configuration
 - Native iOS and Android build signing, store metadata, and release testing
 - Final moderation, privacy, and compliance review
@@ -111,4 +113,4 @@ types/        Shared TypeScript types
 
 ## Native Builds
 
-Use Expo/EAS for production iOS and Android builds once native configuration, store credentials, payment setup, push notifications, and production environment variables are ready.
+Use Expo/EAS for production iOS and Android builds once native configuration, store credentials, payment setup, push notification operations, and production environment variables are ready.

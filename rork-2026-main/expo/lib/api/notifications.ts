@@ -1,4 +1,4 @@
-import { apiClient } from "@/lib/api/client";
+import { apiClient, withApiQuery } from "@/lib/api/client";
 import { AppNotification } from "@/mocks/notifications";
 
 type LiveNotificationType = "answer" | "follow" | "connect" | "event" | "service" | "like" | "comment" | "question" | "post";
@@ -98,8 +98,9 @@ function formatTimeAgo(value: string) {
   return `${Math.round(diffHours / 24)}d ago`;
 }
 
-export async function fetchLiveNotifications(userId: string): Promise<AppNotification[]> {
-  const payload = await apiClient.get<NotificationsResponse>(`/api/notifications?userId=${encodeURIComponent(userId)}`);
+export async function fetchLiveNotifications(userId: string, limit = 50): Promise<AppNotification[]> {
+  void userId;
+  const payload = await apiClient.get<NotificationsResponse>(withApiQuery("/api/notifications", { limit }));
   if (!Array.isArray(payload.data)) {
     throw new Error("Invalid notifications payload");
   }
@@ -108,7 +109,8 @@ export async function fetchLiveNotifications(userId: string): Promise<AppNotific
 }
 
 export async function markLiveNotificationsRead(notificationId: string | undefined, userId: string): Promise<AppNotification[]> {
-  const payload = await apiClient.post<NotificationsResponse>("/api/notifications/read", { userId, notificationId });
+  void userId;
+  const payload = await apiClient.post<NotificationsResponse>("/api/notifications/read", { notificationId });
   if (!Array.isArray(payload.data)) {
     throw new Error("Invalid notification read payload");
   }

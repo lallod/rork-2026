@@ -2,7 +2,8 @@ import { ActionPillButton } from "@/components/common/ActionPillButton";
 
 type CreateSubmitBarProps = {
   label: string;
-  disabled: boolean;
+  disabled?: boolean;
+  busy?: boolean;
   onPress: () => void;
   accentColor: string;
   borderColor: string;
@@ -10,7 +11,8 @@ type CreateSubmitBarProps = {
 
 export function CreateSubmitBar({
   label,
-  disabled,
+  disabled = false,
+  busy = false,
   onPress,
   accentColor,
   borderColor
@@ -21,6 +23,7 @@ export function CreateSubmitBar({
       backgroundColor={disabled ? borderColor : accentColor}
       textColor="#FFFFFF"
       disabled={disabled}
+      busy={busy}
       onPress={onPress}
     />
   );

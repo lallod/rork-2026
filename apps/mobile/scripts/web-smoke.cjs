@@ -23,7 +23,9 @@ function withExpoMemoryOptions(value) {
 for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
   const env = {
     ...process.env,
-    NODE_OPTIONS: withExpoMemoryOptions(process.env.NODE_OPTIONS)
+    NODE_OPTIONS: withExpoMemoryOptions(process.env.NODE_OPTIONS),
+    EXPO_PUBLIC_ENABLE_DEMO_TOOLS: "true",
+    EXPO_PUBLIC_ENABLE_E2E_AUTH: "true"
   };
   const args = ["exec", "expo", "export", "--platform", "web", "--max-workers", "1"];
   if (attempt === 1) {

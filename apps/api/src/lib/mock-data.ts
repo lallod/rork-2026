@@ -8,6 +8,20 @@ export type DemoAuthUser = {
   createdAt: string;
 };
 
+export type DemoProfileFollow = {
+  id: string;
+  followerId: string;
+  followingId: string;
+  createdAt: string;
+};
+
+export type DemoProfileConnection = {
+  id: string;
+  actorId: string;
+  targetId: string;
+  createdAt: string;
+};
+
 export type DemoStore = {
   authUsers: DemoAuthUser[];
   profiles: Profile[];
@@ -25,6 +39,8 @@ export type DemoStore = {
   savedItems: SavedItem[];
   notifications: NotificationItem[];
   reports: Report[];
+  profileFollows: DemoProfileFollow[];
+  profileConnections: DemoProfileConnection[];
 };
 
 export const initialProfiles: Profile[] = [
@@ -297,7 +313,7 @@ export const initialServices: Service[] = [
     rating: 4.9,
     reviews: 47,
     subcategories: ["Coaching", "Design", "Consulting", "Lessons"],
-    priceIndication: "$45 - $120",
+    priceIndication: "450 - 1200 NOK",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face",
     coverImageUrl: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=900&h=540&fit=crop",
@@ -307,9 +323,9 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Document translation", price: "From $45", duration: "48h" },
-      { name: "Profile design review", price: "From $50", duration: "45 min" },
-      { name: "Certified form review", price: "From $80", duration: "24h" }
+      { name: "Document translation", price: "From 450 NOK", duration: "48h" },
+      { name: "Profile design review", price: "From 500 NOK", duration: "45 min" },
+      { name: "Certified form review", price: "From 800 NOK", duration: "24h" }
     ],
     tags: ["#translation", "#online", "#oslo"],
     verified: true,
@@ -327,7 +343,7 @@ export const initialServices: Service[] = [
     rating: 4.8,
     reviews: 123,
     subcategories: ["Haircut", "Beard trim", "Fade", "Grooming"],
-    priceIndication: "$45 - $120",
+    priceIndication: "450 - 1200 NOK",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=240&h=240&fit=crop&crop=face",
     coverImageUrl: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=900&h=540&fit=crop",
@@ -337,8 +353,8 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Haircut and fade", price: "From $45", duration: "45 min" },
-      { name: "Haircut and beard", price: "From $65", duration: "60 min" }
+      { name: "Haircut and fade", price: "From 450 NOK", duration: "45 min" },
+      { name: "Haircut and beard", price: "From 650 NOK", duration: "60 min" }
     ],
     tags: ["#barber", "#fade", "#stockholm"],
     verified: true,
@@ -356,7 +372,7 @@ export const initialServices: Service[] = [
     rating: 4.9,
     reviews: 86,
     subcategories: ["Facial cleanse", "Skin glow", "Self-care", "Self-care packages", "Relaxation", "Skin care"],
-    priceIndication: "$65 - $120",
+    priceIndication: "650 - 1200 NOK",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face",
     coverImageUrl: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=900&h=540&fit=crop",
@@ -366,9 +382,9 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Deep facial cleanse", price: "From $65", duration: "60 min" },
-      { name: "Relaxation skin care", price: "From $85", duration: "75 min" },
-      { name: "Glow care package", price: "From $95", duration: "90 min" }
+      { name: "Deep facial cleanse", price: "From 650 NOK", duration: "60 min" },
+      { name: "Relaxation skin care", price: "From 850 NOK", duration: "75 min" },
+      { name: "Glow care package", price: "From 950 NOK", duration: "90 min" }
     ],
     tags: ["#facial", "#cleanse", "#wellness", "#oslo"],
     verified: true,
@@ -386,7 +402,7 @@ export const initialServices: Service[] = [
     rating: 4.8,
     reviews: 42,
     subcategories: ["Haircut", "Coloring", "Styling", "Extensions", "Keratin", "Lash extensions", "Lash refill"],
-    priceIndication: "$90 - $180",
+    priceIndication: "900 - 1800 NOK",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=240&h=240&fit=crop&crop=face",
     coverImageUrl: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=900&h=540&fit=crop",
@@ -396,11 +412,11 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Women's haircut", price: "From $70", duration: "60 min" },
-      { name: "Color refresh", price: "From $120", duration: "120 min" },
-      { name: "Event hair styling", price: "From $90", duration: "75 min" },
-      { name: "Keratin smoothing", price: "From $160", duration: "150 min" },
-      { name: "Lash extensions", price: "From $110", duration: "120 min" }
+      { name: "Women's haircut", price: "From 700 NOK", duration: "60 min" },
+      { name: "Color refresh", price: "From 1200 NOK", duration: "120 min" },
+      { name: "Event hair styling", price: "From 900 NOK", duration: "75 min" },
+      { name: "Keratin smoothing", price: "From 1600 NOK", duration: "150 min" },
+      { name: "Lash extensions", price: "From 1100 NOK", duration: "120 min" }
     ],
     tags: ["#hair", "#lashes", "#beauty"],
     verified: true,
@@ -418,7 +434,7 @@ export const initialServices: Service[] = [
     rating: 4.9,
     reviews: 51,
     subcategories: ["Portraits", "Couples", "Engagement", "Events"],
-    priceIndication: "$180 - $600",
+    priceIndication: "1800 - 6000 NOK",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=240&h=240&fit=crop&crop=face",
     coverImageUrl: "https://images.unsplash.com/photo-1519741497674-611481863552?w=900&h=540&fit=crop",
@@ -428,8 +444,8 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Couple shoot", price: "From $180", duration: "90 min" },
-      { name: "Engagement photos", price: "From $350" }
+      { name: "Couple shoot", price: "From 1800 NOK", duration: "90 min" },
+      { name: "Engagement photos", price: "From 3500 NOK" }
     ],
     tags: ["#photographer", "#couples", "#wedding"],
     verified: true,
@@ -447,7 +463,7 @@ export const initialServices: Service[] = [
     rating: 4.7,
     reviews: 33,
     subcategories: ["Romantic cafes", "Dinner spots", "Activity dates", "Weekend ideas"],
-    priceIndication: "$25 - $60",
+    priceIndication: "250 - 600 NOK",
     listingPeriod: "week",
     profileImageUrl: "https://images.unsplash.com/photo-1520975954732-35dd22299614?w=240&h=240&fit=crop",
     coverImageUrl: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&h=540&fit=crop",
@@ -457,9 +473,9 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Custom date plan", price: "From $25" },
-      { name: "Dinner spot shortlist", price: "From $30" },
-      { name: "Weekend date guide", price: "From $45" }
+      { name: "Custom date plan", price: "From 250 NOK" },
+      { name: "Dinner spot shortlist", price: "From 300 NOK" },
+      { name: "Weekend date guide", price: "From 450 NOK" }
     ],
     tags: ["#dateideas", "#oslo", "#romantic"],
     status: "published"
@@ -476,7 +492,7 @@ export const initialServices: Service[] = [
     rating: 4.8,
     reviews: 39,
     subcategories: ["Gel nails", "Acrylic nails", "Manicure", "Pedicure"],
-    priceIndication: "$45 - $110",
+    priceIndication: "450 - 1100 NOK",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1491349174775-aaafddd81942?w=240&h=240&fit=crop&crop=face",
     coverImageUrl: "https://images.unsplash.com/photo-1604654894610-df63bc536371?w=900&h=540&fit=crop",
@@ -486,8 +502,8 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1607779097040-26e80aa78e66?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Gel nails", price: "From $70", duration: "75 min" },
-      { name: "Classic manicure", price: "From $45", duration: "45 min" }
+      { name: "Gel nails", price: "From 700 NOK", duration: "75 min" },
+      { name: "Classic manicure", price: "From 450 NOK", duration: "45 min" }
     ],
     tags: ["#nails", "#gelnails", "#manicure"],
     verified: true,
@@ -505,7 +521,7 @@ export const initialServices: Service[] = [
     rating: 4.7,
     reviews: 58,
     subcategories: ["Brow lift", "Microblading", "Henna brows", "Threading"],
-    priceIndication: "$25 - $120",
+    priceIndication: "250 - 1200 NOK",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=240&h=240&fit=crop&crop=face",
     coverImageUrl: "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=900&h=540&fit=crop",
@@ -515,8 +531,8 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Brow lift", price: "From $60", duration: "50 min" },
-      { name: "Threading", price: "From $25", duration: "20 min" }
+      { name: "Brow lift", price: "From 600 NOK", duration: "50 min" },
+      { name: "Threading", price: "From 250 NOK", duration: "20 min" }
     ],
     tags: ["#brows", "#threading", "#browlift"],
     verified: true,
@@ -534,7 +550,7 @@ export const initialServices: Service[] = [
     rating: 4.9,
     reviews: 44,
     subcategories: ["Lash extensions", "Lash refill", "Lash lift"],
-    priceIndication: "$65 - $150",
+    priceIndication: "650 - 1500 NOK",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1548142813-c348350df52b?w=240&h=240&fit=crop&crop=face",
     coverImageUrl: "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=900&h=540&fit=crop",
@@ -544,8 +560,8 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Lash extensions", price: "From $110", duration: "120 min" },
-      { name: "Lash refill", price: "From $65", duration: "60 min" }
+      { name: "Lash extensions", price: "From 1100 NOK", duration: "120 min" },
+      { name: "Lash refill", price: "From 650 NOK", duration: "60 min" }
     ],
     tags: ["#lashes", "#lashlift", "#beauty"],
     verified: true,
@@ -563,7 +579,7 @@ export const initialServices: Service[] = [
     rating: 4.8,
     reviews: 71,
     subcategories: ["Sports massage", "Deep tissue", "Hot stone", "Couples massage"],
-    priceIndication: "$85 - $190",
+    priceIndication: "850 - 1900 NOK",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=240&h=240&fit=crop&crop=face",
     coverImageUrl: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=900&h=540&fit=crop",
@@ -573,8 +589,8 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1600334129128-685c5582fd35?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Deep tissue", price: "From $85", duration: "60 min" },
-      { name: "Couples massage", price: "From $170", duration: "75 min" }
+      { name: "Deep tissue", price: "From 850 NOK", duration: "60 min" },
+      { name: "Couples massage", price: "From 1700 NOK", duration: "75 min" }
     ],
     tags: ["#massage", "#wellness", "#couples"],
     verified: true,
@@ -592,7 +608,7 @@ export const initialServices: Service[] = [
     rating: 4.9,
     reviews: 36,
     subcategories: ["Hair", "Makeup", "Photography", "Decoration"],
-    priceIndication: "$180 - $1200",
+    priceIndication: "1800 - 12000 NOK",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=240&h=240&fit=crop&crop=face",
     coverImageUrl: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=900&h=540&fit=crop",
@@ -602,8 +618,8 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Wedding makeup", price: "From $180" },
-      { name: "Photo and decoration package", price: "From $850" }
+      { name: "Wedding makeup", price: "From 1800 NOK" },
+      { name: "Photo and decoration package", price: "From 8500 NOK" }
     ],
     tags: ["#wedding", "#makeup", "#photography"],
     verified: true,
@@ -621,7 +637,7 @@ export const initialServices: Service[] = [
     rating: 4.6,
     reviews: 29,
     subcategories: ["Decor", "DJ", "Catering", "Planning"],
-    priceIndication: "$250 - $1500",
+    priceIndication: "2500 - 15000 NOK",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=240&h=240&fit=crop&crop=face",
     coverImageUrl: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&h=540&fit=crop",
@@ -631,8 +647,8 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1505236858219-8359eb29e329?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Event decor", price: "From $250" },
-      { name: "Planning support", price: "From $400" }
+      { name: "Event decor", price: "From 2500 NOK" },
+      { name: "Planning support", price: "From 4000 NOK" }
     ],
     tags: ["#events", "#decor", "#planning"],
     status: "published"
@@ -649,7 +665,7 @@ export const initialServices: Service[] = [
     rating: 4.8,
     reviews: 62,
     subcategories: ["Daily glam", "Wedding makeup", "Event makeup"],
-    priceIndication: "$75 - $180",
+    priceIndication: "750 - 1800 NOK",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=240&h=240&fit=crop&crop=face",
     coverImageUrl: "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=900&h=540&fit=crop",
@@ -659,8 +675,8 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Daily glam", price: "From $75", duration: "60 min" },
-      { name: "Event makeup", price: "From $120", duration: "90 min" }
+      { name: "Daily glam", price: "From 750 NOK", duration: "60 min" },
+      { name: "Event makeup", price: "From 1200 NOK", duration: "90 min" }
     ],
     tags: ["#makeup", "#glam", "#eventmakeup"],
     verified: true,
@@ -678,7 +694,7 @@ export const initialServices: Service[] = [
     rating: 4.7,
     reviews: 48,
     subcategories: ["Fillers", "Botox", "Teeth whitening", "Permanent makeup"],
-    priceIndication: "$55 - $320",
+    priceIndication: "550 - 3200 NOK",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1551836022-deb4988cc6c0?w=240&h=240&fit=crop",
     coverImageUrl: "https://images.unsplash.com/photo-1598300188904-6287d52746ad?w=900&h=540&fit=crop",
@@ -688,8 +704,8 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Teeth whitening", price: "From $140", duration: "60 min" },
-      { name: "Consultation", price: "From $55", duration: "30 min" }
+      { name: "Teeth whitening", price: "From 1400 NOK", duration: "60 min" },
+      { name: "Consultation", price: "From 550 NOK", duration: "30 min" }
     ],
     tags: ["#aesthetic", "#beauty", "#clinic"],
     verified: true,
@@ -707,7 +723,7 @@ export const initialServices: Service[] = [
     rating: 4.7,
     reviews: 34,
     subcategories: ["Waxing", "Threading", "Laser"],
-    priceIndication: "$35 - $180",
+    priceIndication: "350 - 1800 NOK",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=240&h=240&fit=crop&crop=face",
     coverImageUrl: "https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=900&h=540&fit=crop",
@@ -717,8 +733,8 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Waxing", price: "From $35", duration: "30 min" },
-      { name: "Laser consultation", price: "From $65", duration: "30 min" }
+      { name: "Waxing", price: "From 350 NOK", duration: "30 min" },
+      { name: "Laser consultation", price: "From 650 NOK", duration: "30 min" }
     ],
     tags: ["#waxing", "#threading", "#hairremoval"],
     verified: true,
@@ -736,7 +752,7 @@ export const initialServices: Service[] = [
     rating: 4.6,
     reviews: 28,
     subcategories: ["Pedicure", "Foot care", "Spa treatment"],
-    priceIndication: "$45 - $120",
+    priceIndication: "450 - 1200 NOK",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1491349174775-aaafddd81942?w=240&h=240&fit=crop&crop=face",
     coverImageUrl: "https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=900&h=540&fit=crop",
@@ -746,8 +762,8 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Pedicure", price: "From $55", duration: "50 min" },
-      { name: "Foot care", price: "From $45", duration: "40 min" }
+      { name: "Pedicure", price: "From 550 NOK", duration: "50 min" },
+      { name: "Foot care", price: "From 450 NOK", duration: "40 min" }
     ],
     tags: ["#feet", "#pedicure", "#footcare"],
     status: "published"
@@ -764,7 +780,7 @@ export const initialServices: Service[] = [
     rating: 4.8,
     reviews: 31,
     subcategories: ["Facial", "Skin care", "Cleanse", "Glow treatment"],
-    priceIndication: "$55 - $140",
+    priceIndication: "550 - 1400 NOK",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face",
     coverImageUrl: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=900&h=540&fit=crop",
@@ -774,8 +790,8 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Face cleanse", price: "From $55", duration: "45 min" },
-      { name: "Glow treatment", price: "From $95", duration: "75 min" }
+      { name: "Face cleanse", price: "From 550 NOK", duration: "45 min" },
+      { name: "Glow treatment", price: "From 950 NOK", duration: "75 min" }
     ],
     tags: ["#face", "#skincare", "#glow"],
     verified: true,
@@ -793,7 +809,7 @@ export const initialServices: Service[] = [
     rating: 4.6,
     reviews: 27,
     subcategories: ["Dating coaching", "Fitness coaching", "Confidence"],
-    priceIndication: "$50 - $120",
+    priceIndication: "500 - 1200 NOK",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=240&h=240&fit=crop&crop=face",
     coverImageUrl: "https://images.unsplash.com/photo-1543269865-cbf427effbad?w=900&h=540&fit=crop",
@@ -803,8 +819,8 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Profile coaching", price: "From $50", duration: "45 min" },
-      { name: "Confidence session", price: "From $80", duration: "60 min" }
+      { name: "Profile coaching", price: "From 500 NOK", duration: "45 min" },
+      { name: "Confidence session", price: "From 800 NOK", duration: "60 min" }
     ],
     tags: ["#coaching", "#online", "#dating"],
     verified: true,
@@ -822,7 +838,7 @@ export const initialServices: Service[] = [
     rating: 4.8,
     reviews: 52,
     subcategories: ["Facial cleanse", "Skin glow", "Self-care packages"],
-    priceIndication: "$60 - $160",
+    priceIndication: "600 - 1600 NOK",
     listingPeriod: "month",
     profileImageUrl: "https://images.unsplash.com/photo-1548142813-c348350df52b?w=240&h=240&fit=crop&crop=face",
     coverImageUrl: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=900&h=540&fit=crop",
@@ -832,8 +848,8 @@ export const initialServices: Service[] = [
       "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=500&h=500&fit=crop"
     ],
     servicesOffered: [
-      { name: "Skin glow", price: "From $75", duration: "60 min" },
-      { name: "Self-care package", price: "From $130", duration: "90 min" }
+      { name: "Skin glow", price: "From 750 NOK", duration: "60 min" },
+      { name: "Self-care package", price: "From 1300 NOK", duration: "90 min" }
     ],
     tags: ["#beauty", "#selfcare", "#skinglow"],
     verified: true,
@@ -963,5 +979,7 @@ export const initialDemoStore: DemoStore = {
   events: initialEvents,
   savedItems: initialSavedItems,
   notifications: initialNotifications,
-  reports: initialReports
+  reports: initialReports,
+  profileFollows: [],
+  profileConnections: []
 };

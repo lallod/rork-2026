@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { DetailActionBar } from "@/components/common/DetailActionBar";
 import { DetailHeroCard } from "@/components/common/DetailHeroCard";
@@ -10,7 +10,7 @@ import { InlineComposerCard } from "@/components/common/InlineComposerCard";
 import { LoadingCard } from "@/components/common/LoadingCard";
 import { Screen } from "@/components/common/Screen";
 import { SuccessStateCard } from "@/components/common/SuccessStateCard";
-import { fetchServiceDetail } from "@/services/mock-api";
+import { fetchServiceDetail, sendServiceContactMessage } from "@/services/mock-api";
 import { useTheme } from "@/hooks/use-theme";
 
 export default function ServiceContactScreen() {
@@ -25,6 +25,12 @@ export default function ServiceContactScreen() {
   });
   const service = serviceQuery.data;
   const canSend = message.trim().length >= 3;
+  const sendMutation = useMutation({
+    mutationFn: () => sendServiceContactMessage(service!, message),
+    onSuccess: () => {
+      setDidSend(true);
+    }
+  });
 
   if (!service && serviceQuery.isLoading) {
     return (
@@ -90,22 +96,29 @@ export default function ServiceContactScreen() {
             description={`Your message to ${service.name} is saved in this conversation flow.`}
           />
         ) : null}
+        {sendMutation.isError ? (
+          <Text style={[styles.errorText, { color: "#C84A2A" }]}>Message could not be sent. Check the conversation and try again.</Text>
+        ) : null}
 
         <InlineComposerCard
           title="Send a message"
           value={message}
           onChangeText={setMessage}
           placeholder="Ask about availability, price, or service details..."
-          submitLabel={didSend ? "Message sent" : "Send Message"}
+          submitLabel={sendMutation.isPending ? "Sending..." : didSend ? "Message sent" : "Send Message"}
           onSubmit={() => {
-            setDidSend(true);
+            if (canSend && !didSend && !sendMutation.isPending) {
+              sendMutation.mutate();
+            }
           }}
-          disabled={!canSend || didSend}
+          disabled={!canSend || didSend || sendMutation.isPending}
+          busy={sendMutation.isPending}
           backgroundColor={colors.card}
           borderColor={colors.border}
           textColor={colors.text}
           mutedColor={colors.muted}
           accentColor={colors.accent}
+          maxLength={4000}
         />
 
         <DetailActionBar
@@ -139,5 +152,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     fontSize: 14,
     lineHeight: 20
+  },
+  errorText: {
+    fontSize: 13,
+    fontWeight: "700"
   }
 });

@@ -7,6 +7,7 @@ import type { SavedEntry } from "@/types";
 
 export function useSavedItems() {
   const savedEntries = useAppStore((state) => state.savedEntries);
+  const hiddenSavedEntryKeys = useAppStore((state) => state.hiddenSavedEntryKeys);
   const blockedUserIds = useAppStore((state) => state.blockedUserIds);
 
   const query = useQuery({
@@ -21,6 +22,9 @@ export function useSavedItems() {
     ...query,
     data: mergedItems.filter((item) => {
       const key = `${item.entityType}:${item.entityId}`;
+        if (hiddenSavedEntryKeys.includes(key)) {
+          return false;
+        }
         if (seen.has(key)) {
           return false;
         }

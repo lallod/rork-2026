@@ -45,18 +45,25 @@ export default function PremiumScreen() {
   const membershipQueryKey = useMemo(() => queryKeys.membership.current(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
   const [selectedPlan, setSelectedPlan] = useState<Exclude<MembershipPlan, "free">>("premium");
   const [purchaseStatus, setPurchaseStatus] = useState<"idle" | "checkout" | "restoring" | "active" | "restored" | "error">("idle");
+  const [isSavingLocalMembership, setIsSavingLocalMembership] = useState(false);
   const [isResettingMembership, setIsResettingMembership] = useState(false);
   const glowAnim = useRef(new Animated.Value(0)).current;
 
   const membershipQuery = useQuery({
     queryKey: membershipQueryKey,
     queryFn: () => isLiveMode ? fetchLiveMembership(liveCurrentUserId) : fetchLocalMembership(liveCurrentUserId),
-    enabled: !isLiveMode || !isCurrentUserLoading,
+    enabled: !isLiveMode || (!isCurrentUserLoading && Boolean(liveCurrentUserId)),
     refetchOnMount: "always",
   });
 
   const checkoutMutation = useMutation({
-    mutationFn: (plan: Exclude<MembershipPlan, "free">) => checkoutLiveMembership(plan, liveCurrentUserId),
+    mutationFn: (plan: Exclude<MembershipPlan, "free">) => {
+      if (!liveCurrentUserId) {
+        throw new Error("Missing current user");
+      }
+
+      return checkoutLiveMembership(plan, liveCurrentUserId);
+    },
     onSuccess: (membership) => {
       queryClient.setQueryData(membershipQueryKey, membership);
       setSelectedPlan(membership.plan === "gold" ? "gold" : "premium");
@@ -66,7 +73,13 @@ export default function PremiumScreen() {
   });
 
   const restoreMutation = useMutation({
-    mutationFn: () => restoreLiveMembership(liveCurrentUserId),
+    mutationFn: () => {
+      if (!liveCurrentUserId) {
+        throw new Error("Missing current user");
+      }
+
+      return restoreLiveMembership(liveCurrentUserId);
+    },
     onSuccess: (membership) => {
       queryClient.setQueryData(membershipQueryKey, membership);
       setSelectedPlan(membership.plan === "gold" ? "gold" : "premium");
@@ -85,53 +98,80 @@ export default function PremiumScreen() {
   const activePlanName = activePlan === "gold" ? "Gold" : "Premium";
   const selectedPlanName = selectedPlan === "gold" ? "Gold" : "Premium";
   const hasLivePaymentProvider = isLiveMode && hasConfiguredPaymentProvider();
+  const checkoutMode: "payment" | "livePreview" | "localPreview" = hasLivePaymentProvider
+    ? "payment"
+    : isLiveMode
+      ? "livePreview"
+      : "localPreview";
   const paymentSetupMissing = isLiveMode && !hasLivePaymentProvider && process.env.NODE_ENV === "production";
-  const isBusy = checkoutMutation.isPending || restoreMutation.isPending || isResettingMembership;
+  const isBusy = checkoutMutation.isPending || restoreMutation.isPending || isSavingLocalMembership || isResettingMembership;
   const actionDisabled = isBusy || paymentSetupMissing;
   const subscribeLabel = isBusy
-    ? hasLivePaymentProvider ? "Processing..." : "Saving..."
+    ? checkoutMode === "payment" ? "Processing..." : "Saving..."
     : paymentSetupMissing
       ? "Payments unavailable"
     : activePlan
-      ? hasLivePaymentProvider ? "Change Plan" : "Change Preview"
-      : hasLivePaymentProvider ? "Continue to Checkout" : "Activate Preview";
-  const restoreLabel = paymentSetupMissing ? "Restore unavailable" : hasLivePaymentProvider ? "Restore Purchase" : "Restore Preview";
+      ? checkoutMode === "payment" ? "Change Plan" : checkoutMode === "livePreview" ? "Update Live Preview" : "Change Preview"
+      : checkoutMode === "payment" ? "Continue to Checkout" : checkoutMode === "livePreview" ? "Activate Live Preview" : "Activate Preview";
+  const restoreLabel = paymentSetupMissing
+    ? "Restore unavailable"
+    : checkoutMode === "payment"
+      ? "Restore Purchase"
+      : checkoutMode === "livePreview"
+        ? "Restore Live Preview"
+        : "Restore Preview";
   const subscribeAccessibilityLabel = activePlan
-    ? hasLivePaymentProvider ? "Change membership plan" : "Change preview membership plan"
+    ? checkoutMode === "payment" ? "Change membership plan" : checkoutMode === "livePreview" ? "Update live preview membership plan" : "Change preview membership plan"
     : paymentSetupMissing
       ? "Membership payments unavailable"
-      : hasLivePaymentProvider ? "Continue to membership checkout" : "Activate preview membership plan";
-  const restoreAccessibilityLabel = paymentSetupMissing ? "Membership restore unavailable" : hasLivePaymentProvider ? "Restore membership purchase" : "Restore preview membership";
-  const legalCopy = hasLivePaymentProvider
+      : checkoutMode === "payment" ? "Continue to membership checkout" : checkoutMode === "livePreview" ? "Activate live preview membership plan" : "Activate preview membership plan";
+  const restoreAccessibilityLabel = paymentSetupMissing
+    ? "Membership restore unavailable"
+    : checkoutMode === "payment"
+      ? "Restore membership purchase"
+      : checkoutMode === "livePreview"
+        ? "Restore live preview membership"
+        : "Restore preview membership";
+  const legalCopy = checkoutMode === "payment"
     ? "Membership changes update your account benefits. Payment confirmation will be shown before any paid renewal is activated."
     : paymentSetupMissing
       ? "Paid memberships require a connected payment provider before Premium or Gold can be activated in live mode."
-    : "Membership benefits can be activated for this account. Payment collection is added when Stripe or app-store billing is enabled.";
+      : checkoutMode === "livePreview"
+        ? "Live preview saves membership benefits to the API while payment collection is disabled. Production blocks paid activation until Stripe or app-store billing is enabled."
+        : "Membership benefits can be activated for this account. Payment collection is added when Stripe or app-store billing is enabled.";
   const purchaseStateText = purchaseStatus === "error"
     ? paymentSetupMissing
       ? "Payments are not configured for live memberships yet."
-      : hasLivePaymentProvider
+      : checkoutMode === "payment"
       ? "Membership action failed. Check your connection and try again."
       : "Membership could not be saved. Try again."
     : purchaseStatus === "checkout"
-      ? hasLivePaymentProvider
+      ? checkoutMode === "payment"
         ? "Opening membership checkout..."
-        : "Saving preview membership..."
+        : checkoutMode === "livePreview"
+          ? "Saving live preview membership..."
+          : "Saving preview membership..."
       : purchaseStatus === "restoring"
-        ? hasLivePaymentProvider
+        ? checkoutMode === "payment"
           ? "Restoring membership purchase..."
-          : "Restoring preview membership..."
+          : checkoutMode === "livePreview"
+            ? "Restoring live preview membership..."
+            : "Restoring preview membership..."
     : purchaseStatus === "restored"
-      ? hasLivePaymentProvider
+      ? checkoutMode === "payment"
         ? `${activePlan ? activePlanName : selectedPlanName} purchase restored`
-        : `${activePlan ? activePlanName : selectedPlanName} membership restored`
+        : checkoutMode === "livePreview"
+          ? `${activePlan ? activePlanName : selectedPlanName} live preview restored`
+          : `${activePlan ? activePlanName : selectedPlanName} membership restored`
       : activePlan
-        ? hasLivePaymentProvider
+        ? checkoutMode === "payment"
           ? `${activePlanName} membership synced`
-          : `${activePlanName} membership active`
+          : checkoutMode === "livePreview"
+            ? `${activePlanName} live preview active`
+            : `${activePlanName} membership active`
         : purchaseStatus === "active"
           ? `${selectedPlanName} membership active`
-          : hasLivePaymentProvider ? "Checkout ready" : "Preview ready";
+          : checkoutMode === "payment" ? "Checkout ready" : checkoutMode === "livePreview" ? "Live preview ready" : "Preview ready";
 
   const PLANS: { id: Exclude<MembershipPlan, "free">; name: string; price: string; period: string; color: string; popular: boolean }[] = [
     { id: "premium", name: "Premium", price: "$14.99", period: "/month", color: colors.primary, popular: true },
@@ -177,6 +217,10 @@ export default function PremiumScreen() {
   }
 
   const handleSubscribe = () => {
+    if (actionDisabled) {
+      return;
+    }
+
     if (paymentSetupMissing) {
       setPurchaseStatus("error");
       return;
@@ -188,13 +232,19 @@ export default function PremiumScreen() {
       return;
     }
 
+    setIsSavingLocalMembership(true);
     void activateLocalMembership(selectedPlan, liveCurrentUserId, "active").then((membership) => {
       queryClient.setQueryData(membershipQueryKey, membership);
       setPurchaseStatus("active");
-    }).catch(() => setPurchaseStatus("error"));
+    }).catch(() => setPurchaseStatus("error"))
+      .finally(() => setIsSavingLocalMembership(false));
   };
 
   const handleRestore = () => {
+    if (actionDisabled) {
+      return;
+    }
+
     if (paymentSetupMissing) {
       setPurchaseStatus("error");
       return;
@@ -206,15 +256,17 @@ export default function PremiumScreen() {
       return;
     }
 
-    void activateLocalMembership(activePlan ?? "premium", liveCurrentUserId, "restored").then((membership) => {
+    setIsSavingLocalMembership(true);
+    void activateLocalMembership(activePlan ?? selectedPlan, liveCurrentUserId, "restored").then((membership) => {
       queryClient.setQueryData(membershipQueryKey, membership);
       setSelectedPlan(membership.plan === "gold" ? "gold" : "premium");
       setPurchaseStatus("restored");
-    }).catch(() => setPurchaseStatus("error"));
+    }).catch(() => setPurchaseStatus("error"))
+      .finally(() => setIsSavingLocalMembership(false));
   };
 
   const handleResetMembership = () => {
-    if (isLiveMode) {
+    if (isLiveMode || isBusy) {
       return;
     }
 
@@ -239,13 +291,15 @@ export default function PremiumScreen() {
             <Animated.View style={[styles.glowCircle, { backgroundColor: colors.gold, opacity: glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0.3, 0.6] }) }]} />
             <Crown size={48} color={colors.gold} />
             <Text style={[styles.heroTitle, { color: colors.foreground }]}>
-              {activePlan ? `${activePlan === "gold" ? "Gold" : "Premium"} ${hasLivePaymentProvider ? "Active" : "Preview Active"}` : "Upgrade to Premium"}
+              {activePlan ? `${activePlan === "gold" ? "Gold" : "Premium"} ${checkoutMode === "payment" ? "Active" : checkoutMode === "livePreview" ? "Live Preview Active" : "Preview Active"}` : "Upgrade to Premium"}
             </Text>
             <Text style={[styles.heroSubtitle, { color: colors.mutedForeground }]}>
               {activePlan
-                ? hasLivePaymentProvider
+                ? checkoutMode === "payment"
                   ? "Your membership is active across the app."
-                  : "Preview benefits are active on this account while payments are disabled."
+                  : checkoutMode === "livePreview"
+                    ? "Live preview benefits are active on this API account while payments are disabled."
+                    : "Preview benefits are active on this account while payments are disabled."
                 : "Unlock all features and find your match faster"}
             </Text>
           </View>
@@ -269,9 +323,11 @@ export default function PremiumScreen() {
                 testID={`premium-plan-${plan.id}`}
                 accessibilityRole="radio"
                 accessibilityLabel={`Select ${plan.name} plan`}
-                accessibilityState={{ checked: selectedPlan === plan.id }}
+                accessibilityState={{ checked: selectedPlan === plan.id, disabled: isBusy, busy: isBusy }}
                 aria-checked={selectedPlan === plan.id}
-                style={[styles.planCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedPlan === plan.id && { backgroundColor: plan.color + "0A", borderColor: plan.color }]}
+                aria-disabled={isBusy}
+                disabled={isBusy}
+                style={[styles.planCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }, selectedPlan === plan.id && { backgroundColor: plan.color + "0A", borderColor: plan.color }, isBusy && { opacity: 0.62 }]}
                 onPress={() => setSelectedPlan(plan.id)}
                 activeOpacity={0.7}
               >

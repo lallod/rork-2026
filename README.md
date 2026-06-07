@@ -64,10 +64,10 @@ To:
 
 See the implementation blueprint here:
 
-- [docs/kurdlove-product-blueprint.md](/C:/Users/Lallo/Desktop/codex/1/docs/kurdlove-product-blueprint.md)
-- [docs/kurdlove-v2-design-blueprint.md](/C:/Users/Lallo/Desktop/codex/1/docs/kurdlove-v2-design-blueprint.md)
-- [docs/kurdlove-demo-release-notes.md](/C:/Users/Lallo/Desktop/codex/1/docs/kurdlove-demo-release-notes.md)
-- [docs/kurdlove-demo-qa-checklist.md](/C:/Users/Lallo/Desktop/codex/1/docs/kurdlove-demo-qa-checklist.md)
+- [docs/kurdlove-product-blueprint.md](docs/kurdlove-product-blueprint.md)
+- [docs/kurdlove-v2-design-blueprint.md](docs/kurdlove-v2-design-blueprint.md)
+- [docs/kurdlove-demo-release-notes.md](docs/kurdlove-demo-release-notes.md)
+- [docs/kurdlove-demo-qa-checklist.md](docs/kurdlove-demo-qa-checklist.md)
 
 ## How to run
 
@@ -170,7 +170,7 @@ pnpm --dir mobile typecheck
 
 ## Recommended next implementation steps
 
-1. Use [docs/kurdlove-v2-design-blueprint.md](/C:/Users/Lallo/Desktop/codex/1/docs/kurdlove-v2-design-blueprint.md) to guide the next full visual/product redesign.
+1. Use [docs/kurdlove-v2-design-blueprint.md](docs/kurdlove-v2-design-blueprint.md) to guide the next full visual/product redesign.
 2. Run manual beta QA across launcher, onboarding, Home, Ask, Services, Events, People, Profile, Settings, Saved, Search, and Notifications.
 3. Use `pnpm web:smoke` plus mobile typecheck/API build before external demos.
 4. Fix only concrete bugs and regressions found in signoff.

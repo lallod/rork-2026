@@ -12,7 +12,6 @@ import AppBrandBadge from "@/components/AppBrandBadge";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { createLiveEvent } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
-import { toLiveUserId } from "@/lib/api/userIds";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { showAppAlert } from "@/lib/ui/alerts";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
@@ -26,6 +25,8 @@ const CATEGORIES = ["Cultural", "Film", "Food", "Music", "Art", "Community"];
 const SAMPLE_COVER = "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&h=540&fit=crop";
 const DATE_PICKER_DAYS = 365;
 const TIME_PICKER_INTERVAL_MINUTES = 30;
+const MAX_SHORT_TEXT_LENGTH = 160;
+const MAX_LONG_TEXT_LENGTH = 4000;
 
 function padNumber(value: number) {
   return String(value).padStart(2, "0");
@@ -130,8 +131,6 @@ export default function CreateEventScreen() {
   const { currentUser, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
-  const isLiveMode = dataSourceMode === "live";
-  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [city, setCity] = useState(currentUser.location?.split(",")[0] || "Oslo");
@@ -151,7 +150,7 @@ export default function CreateEventScreen() {
   const footerContentColor = canPublish && !isSaving ? colors.primaryButtonText : colors.mutedForeground;
 
   const pickCoverImage = useCallback(async () => {
-    if (isPickingCover) {
+    if (isPickingCover || isSaving) {
       return;
     }
 
@@ -170,7 +169,7 @@ export default function CreateEventScreen() {
     } finally {
       setIsPickingCover(false);
     }
-  }, [isPickingCover]);
+  }, [isPickingCover, isSaving]);
 
   if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
     return (
@@ -182,6 +181,10 @@ export default function CreateEventScreen() {
   }
 
   const handleSave = async () => {
+    if (isSaving) {
+      return;
+    }
+
     if (!title.trim() || !description.trim() || !city.trim()) {
       showAppAlert("Missing details", "Add title, description and city before publishing.");
       return;
@@ -248,17 +251,18 @@ export default function CreateEventScreen() {
     }
 
     try {
+      const [eventCityRaw, eventCountryRaw] = city.trim().split(",").map((part) => part.trim());
       const event = await createLiveEvent({
-        userId: liveCurrentUserId,
         title: title.trim(),
         description: description.trim(),
         category,
-        city: city.trim(),
-        country: "Norway",
+        city: eventCityRaw || city.trim(),
+        country: eventCountryRaw || "Norway",
         language: "english",
         coverImageUrl: eventCoverImageUrl || undefined,
         startsAt,
       });
+      await queryClient.cancelQueries({ queryKey: queryKeys.events.live });
       void queryClient.invalidateQueries({ queryKey: queryKeys.events.live });
       queryClient.setQueryData(queryKeys.events.detail(event.id), event);
       router.replace({ pathname: "/event-detail", params: { eventId: event.id } });
@@ -305,9 +309,9 @@ export default function CreateEventScreen() {
 
           <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Event details</Text>
-            <Field label="Title" value={title} onChangeText={setTitle} placeholder="Community dinner in Oslo" testID="create-event-title" />
-            <Field label="Description" value={description} onChangeText={setDescription} placeholder="Share what people can expect at the event" multiline testID="create-event-description" />
-            <Field label="City" value={city} onChangeText={setCity} placeholder="Oslo, Norway" testID="create-event-city" />
+            <Field label="Title" value={title} onChangeText={isSaving ? () => {} : setTitle} placeholder="Community dinner in Oslo" testID="create-event-title" disabled={isSaving} maxLength={MAX_SHORT_TEXT_LENGTH} />
+            <Field label="Description" value={description} onChangeText={isSaving ? () => {} : setDescription} placeholder="Share what people can expect at the event" multiline testID="create-event-description" disabled={isSaving} maxLength={MAX_LONG_TEXT_LENGTH} />
+            <Field label="City" value={city} onChangeText={isSaving ? () => {} : setCity} placeholder="Oslo, Norway" testID="create-event-city" disabled={isSaving} maxLength={MAX_SHORT_TEXT_LENGTH} />
           </View>
 
           <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -319,7 +323,7 @@ export default function CreateEventScreen() {
               {CATEGORIES.map((item) => {
                 const selected = item === category;
                 return (
-                  <TouchableOpacity key={item} testID={`create-event-category-${item.toLowerCase()}`} accessibilityRole="radio" accessibilityLabel={`Choose ${item} event category`} accessibilityState={{ checked: selected }} aria-checked={selected} style={[styles.categoryChip, { backgroundColor: selected ? colors.primary : colors.secondary, borderColor: selected ? colors.primary : colors.cardBorder }]} activeOpacity={0.75} onPress={() => setCategory(item)}>
+                  <TouchableOpacity key={item} testID={`create-event-category-${item.toLowerCase()}`} accessibilityRole="radio" accessibilityLabel={`Choose ${item} event category`} accessibilityState={{ checked: selected, disabled: isSaving, busy: isSaving }} aria-checked={selected} aria-disabled={isSaving} disabled={isSaving} style={[styles.categoryChip, { backgroundColor: selected ? colors.primary : colors.secondary, borderColor: selected ? colors.primary : colors.cardBorder }, isSaving && styles.disabledControl]} activeOpacity={isSaving ? 1 : 0.75} onPress={() => setCategory(item)}>
                     {selected ? <Check size={13} color={colors.primaryButtonText} /> : <Sparkles size={13} color={colors.primary} />}
                     <Text style={[styles.categoryText, { color: selected ? colors.primaryButtonText : colors.foreground }]}>{item}</Text>
                   </TouchableOpacity>
@@ -330,17 +334,17 @@ export default function CreateEventScreen() {
 
           <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Time and media</Text>
-            <PickerField label="Date" value={date} onChangeText={setDate} placeholder="Choose date" mode="date" testID="create-event-date" />
-            <PickerField label="Time" value={time} onChangeText={setTime} placeholder="Choose time" mode="time" testID="create-event-time" />
-            <TouchableOpacity testID="create-event-pick-cover" accessibilityRole="button" accessibilityLabel="Choose event cover from device" accessibilityState={{ disabled: isPickingCover }} aria-disabled={isPickingCover} style={[styles.pickCoverButton, { backgroundColor: colors.primary }, isPickingCover && { opacity: 0.62 }]} activeOpacity={0.75} onPress={pickCoverImage} disabled={isPickingCover}>
+            <PickerField label="Date" value={date} onChangeText={setDate} placeholder="Choose date" mode="date" testID="create-event-date" disabled={isSaving} />
+            <PickerField label="Time" value={time} onChangeText={setTime} placeholder="Choose time" mode="time" testID="create-event-time" disabled={isSaving} />
+            <TouchableOpacity testID="create-event-pick-cover" accessibilityRole="button" accessibilityLabel="Choose event cover from device" accessibilityState={{ disabled: isPickingCover || isSaving, busy: isPickingCover }} aria-disabled={isPickingCover || isSaving} style={[styles.pickCoverButton, { backgroundColor: colors.primary }, (isPickingCover || isSaving) && { opacity: 0.62 }]} activeOpacity={isPickingCover || isSaving ? 1 : 0.75} onPress={pickCoverImage} disabled={isPickingCover || isSaving}>
               <ImagePlus size={17} color={colors.primaryButtonText} />
               <Text style={[styles.pickCoverButtonText, { color: colors.primaryButtonText }]}>{isPickingCover ? "Opening..." : "Choose cover"}</Text>
             </TouchableOpacity>
-            <Field label="Cover image URL" value={coverImageUrl} onChangeText={setCoverImageUrl} placeholder="https://example.com/event-cover.jpg" icon="image" testID="create-event-cover" />
+            <Field label="Cover image" value={coverImageUrl} onChangeText={isPickingCover || isSaving ? () => {} : setCoverImageUrl} placeholder="https://example.com/event-cover.jpg" icon="image" testID="create-event-cover" disabled={isPickingCover || isSaving} maxLength={MAX_LONG_TEXT_LENGTH} />
           </View>
 
           <View style={[styles.submitCard, { backgroundColor: colors.background, borderTopColor: colors.border }]}>
-            <TouchableOpacity testID="create-event-submit" accessibilityRole="button" accessibilityLabel="Publish event" accessibilityState={{ disabled: isSaving || !canPublish }} aria-disabled={isSaving || !canPublish} style={[styles.footerButton, { backgroundColor: canPublish && !isSaving ? colors.primary : colors.border }]} activeOpacity={0.75} onPress={handleSave} disabled={isSaving || !canPublish}>
+            <TouchableOpacity testID="create-event-submit" accessibilityRole="button" accessibilityLabel="Publish event" accessibilityState={{ disabled: isSaving || !canPublish, busy: isSaving }} aria-disabled={isSaving || !canPublish} style={[styles.footerButton, { backgroundColor: canPublish && !isSaving ? colors.primary : colors.border }, (isSaving || !canPublish) && { opacity: 0.72 }]} activeOpacity={isSaving || !canPublish ? 1 : 0.75} onPress={handleSave} disabled={isSaving || !canPublish}>
               <Calendar size={17} color={footerContentColor} />
               <Text style={[styles.footerButtonText, { color: footerContentColor }]}>{isSaving ? "Publishing..." : "Publish Event"}</Text>
               <ChevronRight size={17} color={footerContentColor} />
@@ -354,13 +358,14 @@ export default function CreateEventScreen() {
   );
 }
 
-function PickerField({ label, value, onChangeText, placeholder, mode, testID }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; mode: "date" | "time"; testID: string }) {
+function PickerField({ label, value, onChangeText, placeholder, mode, testID, disabled = false }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; mode: "date" | "time"; testID: string; disabled?: boolean }) {
   const { colors } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const Icon = mode === "date" ? Calendar : Clock;
   const displayValue = mode === "date" ? formatEventDate(value) : formatEventTime(value);
   const options = useMemo(() => (mode === "date" ? getDateOptions() : getTimeOptions()), [mode]);
   const handleWebValueChange = (event: { currentTarget?: { value?: string }; target?: { value?: string } }) => {
+    if (disabled) return;
     onChangeText(event.currentTarget?.value ?? event.target?.value ?? "");
   };
 
@@ -368,11 +373,13 @@ function PickerField({ label, value, onChangeText, placeholder, mode, testID }: 
     return (
       <View style={styles.field}>
         <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{label}</Text>
-        <View style={[styles.fieldInputWrap, { backgroundColor: colors.background, borderColor: colors.border }]}>
+        <View style={[styles.fieldInputWrap, { backgroundColor: colors.background, borderColor: colors.border }, disabled && styles.disabledControl]}>
           <Icon size={15} color={colors.primary} />
           {React.createElement("input", {
             "aria-label": label,
+            "aria-disabled": disabled,
             "data-testid": testID,
+            disabled,
             min: mode === "date" ? getTodayInputDate() : undefined,
             onChange: handleWebValueChange,
             onInput: handleWebValueChange,
@@ -403,8 +410,11 @@ function PickerField({ label, value, onChangeText, placeholder, mode, testID }: 
         testID={testID}
         accessibilityRole="button"
         accessibilityLabel={label}
-        style={[styles.fieldInputWrap, { backgroundColor: colors.background, borderColor: colors.border }]}
-        activeOpacity={0.75}
+        accessibilityState={{ disabled, busy: disabled }}
+        aria-disabled={disabled}
+        disabled={disabled}
+        style={[styles.fieldInputWrap, { backgroundColor: colors.background, borderColor: colors.border }, disabled && styles.disabledControl]}
+        activeOpacity={disabled ? 1 : 0.75}
         onPress={() => setIsOpen(true)}
       >
         <Icon size={15} color={colors.primary} />
@@ -427,9 +437,11 @@ function PickerField({ label, value, onChangeText, placeholder, mode, testID }: 
                     key={option.value}
                     accessibilityRole="button"
                     accessibilityLabel={`Choose ${option.label}`}
-                    accessibilityState={{ selected }}
-                    style={[styles.pickerOption, { backgroundColor: selected ? colors.primary + "16" : colors.background, borderColor: selected ? colors.primary : colors.border }]}
-                    activeOpacity={0.75}
+                    accessibilityState={{ selected, disabled, busy: disabled }}
+                    aria-disabled={disabled}
+                    disabled={disabled}
+                    style={[styles.pickerOption, { backgroundColor: selected ? colors.primary + "16" : colors.background, borderColor: selected ? colors.primary : colors.border }, disabled && styles.disabledControl]}
+                    activeOpacity={disabled ? 1 : 0.75}
                     onPress={() => {
                       onChangeText(option.value);
                       setIsOpen(false);
@@ -447,23 +459,30 @@ function PickerField({ label, value, onChangeText, placeholder, mode, testID }: 
   );
 }
 
-function Field({ label, value, onChangeText, placeholder, multiline = false, icon, testID }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; multiline?: boolean; icon?: "date" | "time" | "image"; testID?: string }) {
+function Field({ label, value, onChangeText, placeholder, multiline = false, icon, testID, disabled = false, maxLength }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; multiline?: boolean; icon?: "date" | "time" | "image"; testID?: string; disabled?: boolean; maxLength?: number }) {
   const { colors } = useTheme();
   const Icon = icon === "date" ? Calendar : icon === "time" ? Clock : icon === "image" ? Camera : MapPin;
   return (
     <View style={styles.field}>
-      <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{label}</Text>
-      <View style={[styles.fieldInputWrap, { backgroundColor: colors.background, borderColor: colors.border }, multiline && styles.fieldInputMultilineWrap]}>
+      <View style={styles.fieldLabelRow}>
+        <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{label}</Text>
+        {maxLength ? <Text style={[styles.fieldCounter, { color: colors.mutedForeground }]}>{value.length}/{maxLength}</Text> : null}
+      </View>
+      <View style={[styles.fieldInputWrap, { backgroundColor: colors.background, borderColor: colors.border }, multiline && styles.fieldInputMultilineWrap, disabled && styles.disabledControl]}>
         {!multiline ? <Icon size={15} color={colors.primary} /> : null}
         <TextInput
           testID={testID}
           accessibilityLabel={label}
+          accessibilityState={{ disabled, busy: disabled }}
+          aria-disabled={disabled}
+          editable={!disabled}
           style={[styles.fieldInput, { color: colors.foreground }, multiline && styles.fieldInputMultiline, WEB_TEXT_INPUT_RESET]}
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
           placeholderTextColor={colors.mutedForeground}
           multiline={multiline}
+          maxLength={maxLength}
           textAlignVertical={multiline ? "top" : "center"}
         />
       </View>
@@ -495,7 +514,9 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 16, fontWeight: "900" as const },
   sectionHint: { fontSize: 11, fontWeight: "700" as const },
   field: { marginTop: 11 },
-  fieldLabel: { fontSize: 11, fontWeight: "800" as const, marginBottom: 6 },
+  fieldLabelRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 },
+  fieldLabel: { fontSize: 11, fontWeight: "800" as const },
+  fieldCounter: { fontSize: 10, fontWeight: "800" as const },
   fieldInputWrap: { minHeight: 44, borderRadius: 15, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 },
   fieldInputMultilineWrap: { minHeight: 98, alignItems: "flex-start", paddingTop: 10 },
   fieldInput: { flex: 1, minHeight: 40, fontSize: 14, fontWeight: "600" as const },
@@ -512,6 +533,7 @@ const styles = StyleSheet.create({
   categoryGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   categoryChip: { minHeight: 40, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
   categoryText: { fontSize: 12, fontWeight: "800" as const },
+  disabledControl: { opacity: 0.58 },
   pickCoverButton: { minHeight: 44, borderRadius: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 12 },
   pickCoverButtonText: { fontSize: 13, fontWeight: "900" as const },
   submitCard: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: 2, paddingTop: 12 },

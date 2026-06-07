@@ -119,6 +119,7 @@ model Message {
   @@index([recipientId, isRead, createdAt])
   @@index([senderId, createdAt])
   @@index([senderId, recipientId, createdAt])
+  @@index([recipientId, senderId, createdAt])
   @@index([sharedServiceId])
   @@index([sharedEventId])
   @@index([sharedProfileId])
@@ -215,6 +216,9 @@ model UserSettings {
   hiddenProfileIds   String[]
   blockedProfileIds  String[]
   user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([hiddenProfileIds], type: Gin)
+  @@index([blockedProfileIds], type: Gin)
 }
 
 model Post {
@@ -223,6 +227,7 @@ model Post {
   caption   String
   mediaUrl  String?
   mediaType String        @default("status")
+  visibility String       @default("Public")
   city      String?
   country   String?
   language  String
@@ -233,6 +238,7 @@ model Post {
   createdAt DateTime      @default(now())
 
   @@index([status, createdAt])
+  @@index([status, visibility, createdAt])
   @@index([status, city, country, createdAt])
   @@index([status, language, createdAt])
   @@index([authorId, createdAt])
@@ -335,6 +341,7 @@ model Service {
   subcategories    String[]
   priceIndication  String?
   listingPeriod    String?
+  listingStatus    String          @default("active_preview")
   isVerified       Boolean         @default(false)
   status           ContentStatus   @default(PUBLISHED)
   owner            User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
@@ -342,11 +349,14 @@ model Service {
   createdAt        DateTime        @default(now())
 
   @@index([status, category, city])
+  @@index([status, name])
   @@index([status, city, createdAt])
   @@index([status, category, city, createdAt])
   @@index([status, createdAt])
   @@index([ownerId, createdAt])
   @@index([createdAt])
+  @@index([tags], type: Gin)
+  @@index([subcategories], type: Gin)
 }
 
 model ServiceReview {
@@ -400,6 +410,7 @@ model EventAttendee {
 
   @@unique([eventId, userId])
   @@index([userId, createdAt])
+  @@index([userId, eventId])
 }
 
 model SavedItem {
@@ -435,7 +446,7 @@ model Notification {
 model PushDevice {
   id         String   @id @default(cuid())
   userId     String
-  token      String
+  token      String   @unique
   platform   String?
   deviceName String?
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)

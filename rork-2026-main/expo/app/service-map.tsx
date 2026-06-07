@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Linking, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
@@ -26,6 +26,8 @@ import { showAppAlert } from "@/lib/ui/alerts";
 import AppBottomNav from "@/components/AppBottomNav";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import ServiceMapCanvas from "../components/ServiceMapCanvas";
+import { fetchLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
+import { fetchLocalUserPreferences } from "@/lib/settings/localPreferences";
 
 function formatRatingValue(rating: number) {
   return rating.toFixed(1).replace(/\.0$/, "");
@@ -88,6 +90,13 @@ function isLocalServiceProviderId(value?: string) {
   return Boolean(value?.startsWith("local-service-"));
 }
 
+function getServiceProviderLookupIds(providerId?: string) {
+  if (!providerId) return [];
+  const serviceId = providerId.match(/^\d+$/) ? `s${providerId}` : null;
+  const legacyProviderId = providerId.match(/^\d+$/) ? `p${providerId}` : null;
+  return Array.from(new Set([providerId, serviceId, legacyProviderId].filter(Boolean))) as string[];
+}
+
 type WebAnchorLike = {
   href: string;
   target: string;
@@ -128,6 +137,7 @@ function openWebUrl(url: string) {
 
 export default function ServiceMapScreen() {
   const params = useLocalSearchParams<{ providerId?: string | string[]; source?: string | string[] }>();
+  const [isOpeningExternalMap, setIsOpeningExternalMap] = useState(false);
   const providerId = firstParam(params.providerId);
   const source = firstParam(params.source);
   const { colors } = useTheme();
@@ -136,6 +146,17 @@ export default function ServiceMapScreen() {
   const usingLiveProviders = dataSourceMode === "live";
   const liveCurrentUserId = usingLiveProviders && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const hasApiBaseUrl = Boolean(getApiBaseUrl());
+  const providerLookupIds = useMemo(() => getServiceProviderLookupIds(providerId), [providerId]);
+  const preferencesQuery = useQuery<LiveUserPreference>({
+    queryKey: queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode),
+    queryFn: () => usingLiveProviders ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
+    enabled: !usingLiveProviders || (!isCurrentUserLoading && Boolean(liveCurrentUserId)),
+    staleTime: 10_000,
+  });
+  const excludedShareProfileIds = useMemo(
+    () => [...(preferencesQuery.data?.hiddenProfileIds ?? []), ...(preferencesQuery.data?.blockedProfileIds ?? [])],
+    [preferencesQuery.data?.blockedProfileIds, preferencesQuery.data?.hiddenProfileIds]
+  );
   const localDraftProvidersQuery = useQuery<ServiceProvider[]>({
     queryKey: queryKeys.services.localDrafts,
     queryFn: fetchLocalServiceProviders,
@@ -145,8 +166,8 @@ export default function ServiceMapScreen() {
   });
   const liveProvidersQuery = useQuery({
     queryKey: queryKeys.services.providers,
-    queryFn: () => fetchLiveServiceProviders(),
-    enabled: usingLiveProviders && !isCurrentUserLoading,
+    queryFn: () => fetchLiveServiceProviders({ limit: 100 }),
+    enabled: usingLiveProviders && !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 30_000,
     retry: 1,
   });
@@ -170,18 +191,20 @@ export default function ServiceMapScreen() {
       ),
     [currentUser.id, liveProvidersQuery.data, localDraftProvidersQuery.data, localServiceAdminStateQuery.data, profiles, usingLiveProviders]
   );
-  const providerFromSource = providerSource.find((item) => item.id === providerId);
-  const fallbackProvider = serviceProviders.find((item) => item.id === providerId && isPublicServiceProvider(item, profiles, currentUser.id));
+  const providerFromSource = providerSource.find((item) => providerLookupIds.includes(item.id));
+  const fallbackProvider = usingLiveProviders
+    ? undefined
+    : serviceProviders.find((item) => providerLookupIds.includes(item.id) && isPublicServiceProvider(item, profiles, currentUser.id));
   const liveProviderQuery = useQuery({
     queryKey: queryKeys.services.provider(providerId ?? "unknown"),
     queryFn: () => fetchLiveServiceProvider(providerId ?? ""),
-    enabled: Boolean(providerId) && !isLocalServiceProviderId(providerId) && !providerFromSource && !fallbackProvider && hasApiBaseUrl && (!usingLiveProviders || !isCurrentUserLoading),
+    enabled: Boolean(providerId) && !isLocalServiceProviderId(providerId) && !providerFromSource && !fallbackProvider && hasApiBaseUrl && (!usingLiveProviders || (!isCurrentUserLoading && Boolean(liveCurrentUserId))),
     staleTime: 30_000,
     retry: 1,
   });
   const liveProvider = liveProviderQuery.data;
   const provider = liveProvider ?? providerFromSource ?? fallbackProvider;
-  const shareTarget = useMemo(() => getFirstShareTarget(currentUser, profiles), [currentUser, profiles]);
+  const shareTarget = useMemo(() => getFirstShareTarget(currentUser, profiles, excludedShareProfileIds), [currentUser, excludedShareProfileIds, profiles]);
   const providerUsesLiveApi = Boolean(provider?.id && hasApiBaseUrl && (liveProvider?.id === provider.id || (usingLiveProviders && providerFromSource?.id === provider.id)));
   const localReviewsQuery = useQuery({
     queryKey: ["service-provider-reviews", "local", provider?.id ?? "unknown"] as const,
@@ -288,11 +311,21 @@ export default function ServiceMapScreen() {
   }
 
   const mapInfo = getServiceMapInfo(provider.location);
+  const providerHasPhysicalLocation = hasPhysicalLocation(provider);
   const providerUserId = provider.ownerId ?? provider.id;
   const isOwnProvider = Boolean(provider.ownerId && isSameLiveUserId(provider.ownerId, liveCurrentUserId));
   const canContactProvider = Boolean(providerUserId) && !isOwnProvider;
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${provider.businessName}, ${mapInfo.query}`)}`;
   const openExternalMap = async () => {
+    if (isOpeningExternalMap) {
+      return;
+    }
+    if (!providerHasPhysicalLocation) {
+      showAppAlert("Online service", "This provider is available through in-app chat and does not have a public map location.");
+      return;
+    }
+
+    setIsOpeningExternalMap(true);
     try {
       if (Platform.OS === "web") {
         openWebUrl(mapsUrl);
@@ -308,6 +341,8 @@ export default function ServiceMapScreen() {
       await Linking.openURL(mapsUrl);
     } catch {
       showAppAlert("Map unavailable", "Could not open Google Maps right now.");
+    } finally {
+      setIsOpeningExternalMap(false);
     }
   };
   const reviewFeedback = providerUsesLiveApi ? [] : (localReviewsQuery.data ?? []);
@@ -322,7 +357,7 @@ export default function ServiceMapScreen() {
         <View style={styles.header}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to service profile" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => {
             if (source === "profile") {
-              router.replace({ pathname: "/service-profile", params: { providerId: provider.id } } as never);
+              goBackOrReplace(`/service-profile?providerId=${encodeURIComponent(provider.id)}`);
               return;
             }
             goBackOrReplace("/service-map");
@@ -334,13 +369,20 @@ export default function ServiceMapScreen() {
             <TouchableOpacity testID="service-map-open-services" accessibilityRole="button" accessibilityLabel="Open services" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push("/services")}>
               <Layers size={18} color={colors.foreground} />
             </TouchableOpacity>
-            <TouchableOpacity testID="service-map-external" accessibilityRole="button" accessibilityLabel="Open provider in Google Maps" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => { void openExternalMap(); }}>
+            <TouchableOpacity testID="service-map-external" accessibilityRole="button" accessibilityLabel={providerHasPhysicalLocation ? "Open provider in Google Maps" : "Online provider has no map location"} accessibilityState={{ disabled: isOpeningExternalMap || !providerHasPhysicalLocation, busy: isOpeningExternalMap }} aria-disabled={isOpeningExternalMap || !providerHasPhysicalLocation} disabled={isOpeningExternalMap || !providerHasPhysicalLocation} style={[styles.iconButton, { backgroundColor: colors.secondary }, (isOpeningExternalMap || !providerHasPhysicalLocation) && styles.disabledAction]} activeOpacity={0.75} onPress={() => { void openExternalMap(); }}>
               <ExternalLink size={18} color={colors.foreground} />
             </TouchableOpacity>
           </View>
         </View>
 
-        <ProviderMapPreview provider={provider} />
+        {providerHasPhysicalLocation ? (
+          <ProviderMapPreview provider={provider} />
+        ) : (
+          <View style={[styles.onlineNotice, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.onlineNoticeTitle, { color: colors.foreground }]}>Online service</Text>
+            <Text style={[styles.onlineNoticeText, { color: colors.mutedForeground }]}>This provider works remotely through in-app chat and does not publish a physical map location.</Text>
+          </View>
+        )}
 
         <View style={[styles.providerCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <Image source={{ uri: provider.profileImage }} style={[styles.providerImage, { backgroundColor: colors.secondary }]} contentFit="cover" />
@@ -382,7 +424,7 @@ export default function ServiceMapScreen() {
           accessibilityLabel={`Open ${provider.businessName} service profile`}
           style={[styles.profileButton, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
           activeOpacity={0.75}
-          onPress={() => router.replace({ pathname: "/service-profile", params: { providerId: provider.id } } as never)}
+          onPress={() => router.push({ pathname: "/service-profile", params: { providerId: provider.id } } as never)}
         >
           <Store size={17} color={colors.primary} />
           <Text style={[styles.profileButtonText, { color: colors.foreground }]}>View Profile</Text>
@@ -392,12 +434,12 @@ export default function ServiceMapScreen() {
           <View style={styles.infoRow}>
             <Navigation size={18} color={colors.primary} />
             <View style={styles.infoTextWrap}>
-              <Text style={[styles.infoTitle, { color: colors.foreground }]}>{mapInfo.area}</Text>
+              <Text style={[styles.infoTitle, { color: colors.foreground }]}>{providerHasPhysicalLocation ? mapInfo.area : "Remote service"}</Text>
               <Text style={[styles.infoText, { color: colors.mutedForeground }]}>{mapInfo.address}</Text>
             </View>
           </View>
           <View style={styles.infoDivider} />
-          <Text style={[styles.noteText, { color: colors.mutedForeground }]}>Location is approximate until the provider adds an exact business address. Contact the provider in chat for visit details.</Text>
+          <Text style={[styles.noteText, { color: colors.mutedForeground }]}>{providerHasPhysicalLocation ? "Location is approximate until the provider adds an exact business address. Contact the provider in chat for visit details." : "Contact the provider in chat for availability, delivery area, or online service details."}</Text>
         </View>
       </ScrollView>
       <AppBottomNav active="feed" />

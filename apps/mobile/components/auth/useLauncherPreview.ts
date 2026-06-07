@@ -43,18 +43,24 @@ export function useLauncherPreview() {
     return unsubscribe;
   }, [refreshLauncherApiStatus]);
 
-  const dataModeLabel = apiStatus?.reachable ? "API live" : "Device data";
+  const dataModeLabel = apiStatus?.reachable ? "API counts" : "Demo preview";
   const lastUpdatedLabel = apiStatus?.timestamp
     ? new Date(apiStatus.timestamp).toLocaleTimeString("en-GB", {
         hour: "2-digit",
         minute: "2-digit"
       })
     : null;
+  const previewFootnote = apiStatus?.reachable
+    ? lastUpdatedLabel
+      ? `Live backend counts updated ${lastUpdatedLabel}`
+      : "Live backend counts are active"
+    : "Showing curated demo preview until API counts are reachable";
 
   return {
     apiStatus,
     dataModeLabel,
     lastUpdatedLabel,
+    previewFootnote,
     refreshLauncherApiStatus
   };
 }

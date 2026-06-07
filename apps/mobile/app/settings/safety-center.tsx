@@ -4,11 +4,13 @@ import { ActionPillButton } from "@/components/common/ActionPillButton";
 import { DetailSectionCard } from "@/components/common/DetailSectionCard";
 import { Screen } from "@/components/common/Screen";
 import { useTheme } from "@/hooks/use-theme";
+import { getBlockedMemberCount } from "@/lib/blocked-content";
 import { useAppStore } from "@/store/app-store";
 
 export default function SafetyCenterScreen() {
   const { colors } = useTheme();
-  const blockedUsersCount = useAppStore((state) => state.blockedUserIds.length);
+  const blockedUserIds = useAppStore((state) => state.blockedUserIds);
+  const blockedUsersCount = getBlockedMemberCount(blockedUserIds);
   const reportsCount = useAppStore((state) => state.reports.length);
 
   return (

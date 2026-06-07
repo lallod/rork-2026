@@ -5,11 +5,12 @@ import { handleToggleProfileConnect, handleToggleProfileFollow, handleToggleSave
 import { fetchPersonDetail } from "@/services/mock-api";
 import { useAppStore } from "@/store/app-store";
 import { getPersonStatusBadges } from "@/lib/status-badges";
+import { useSavedItems } from "@/hooks/use-saved-items";
 
 export function usePersonDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const setModerationTarget = useAppStore((state) => state.setModerationTarget);
-  const savedEntries = useAppStore((state) => state.savedEntries);
+  const { data: visibleSavedItems } = useSavedItems();
   const followedProfileIds = useAppStore((state) => state.followedProfileIds);
   const connectedProfileIds = useAppStore((state) => state.connectedProfileIds);
   const city = useAppStore((state) => state.city);
@@ -25,7 +26,9 @@ export function usePersonDetail() {
 
   const isBlocked = Boolean(id && isBlockedPersonReference(blockedUserIds, id));
   const person = personQuery.data && !isBlockedPersonCard(blockedUserIds, personQuery.data) ? personQuery.data : undefined;
-  const isSaved = person ? savedEntries.some((item) => item.entityType === "person" && item.entityId === person.profile.id) : false;
+  const savedProfileIds =
+    visibleSavedItems?.filter((item) => item.entityType === "person" || item.entityType === "profile").map((item) => item.entityId) ?? [];
+  const isSaved = person ? savedProfileIds.includes(person.profile.id) : false;
   const isFollowed = person ? followedProfileIds.includes(person.profile.id) : false;
   const isConnected = person ? connectedProfileIds.includes(person.profile.id) : false;
   const personBadges = person
@@ -35,7 +38,7 @@ export function usePersonDetail() {
         language,
         followedProfileIds,
         connectedProfileIds,
-        savedProfileIds: savedEntries.filter((item) => item.entityType === "person").map((item) => item.entityId)
+        savedProfileIds
       })
     : [];
 

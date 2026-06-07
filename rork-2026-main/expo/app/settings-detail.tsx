@@ -18,7 +18,7 @@ import { queryKeys } from "@/lib/api/queryKeys";
 import { fetchLiveFeedPost, type LiveFeedPost } from "@/lib/api/social";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { fetchLocalFeedPost } from "@/lib/feed/localFeed";
-import { fetchAllLocalHiddenPostIds, fetchLocalHiddenPostIds, unhideLocalFeedPostEverywhere } from "@/lib/feed/localHiddenPosts";
+import { fetchLocalHiddenPostIds, unhideLocalFeedPost } from "@/lib/feed/localHiddenPosts";
 import { fetchLocalMembership } from "@/lib/membership/localMembership";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
 import {
@@ -74,7 +74,8 @@ const detailContent: Record<string, DetailConfig> = {
     icon: Lock,
     sections: [
       { title: "Profile visibility", body: "Use the visibility controls on Settings to decide who can see your full dating and culture profile." },
-      { title: "Blocking and reports", body: "Reports and account safety actions are sent to moderation so admins can review open cases." },
+      { title: "Blocking and reports", body: "Reports and account safety actions are sent to moderation so admins can review open cases.", actionLabel: "Open Blocked Users" },
+      { title: "Safety hub", body: "Review safety guidance, privacy controls, reporting expectations, and legal/privacy information from one place.", actionLabel: "Open Safety Center" },
     ],
   },
   blocked: {
@@ -83,7 +84,7 @@ const detailContent: Record<string, DetailConfig> = {
     icon: UserX,
     sections: [
       { title: "Blocked profiles", body: "Blocked members cannot start new conversations with you while they remain on this list." },
-      { title: "Safety control", body: "Use block and report actions from profiles, chats, posts, services, and events when something feels unsafe." },
+      { title: "Safety control", body: "Use block and report actions from profiles, chats, posts, services, and events when something feels unsafe.", actionLabel: "Open Safety Center" },
     ],
   },
   "safety-center": {
@@ -93,6 +94,7 @@ const detailContent: Record<string, DetailConfig> = {
     sections: [
       { title: "Privacy controls", body: "Profile visibility, hidden profiles, blocked users, and notification controls are managed from Settings." },
       { title: "Reporting", body: "Reports are routed to moderation so admins can review unsafe accounts, services, events, questions, posts, and messages." },
+      { title: "Legal and privacy", body: "Open the policy overview for privacy, terms, safety expectations, and platform limits.", actionLabel: "Open Legal & Privacy" },
     ],
   },
   language: {
@@ -190,8 +192,8 @@ const detailContent: Record<string, DetailConfig> = {
     subtitle: "Privacy policy, terms, safety expectations, and platform limits.",
     icon: FileText,
     sections: [
-      { title: "Privacy overview", body: "Account, profile, service, event, chat, and moderation data should only be used to run the app experience and protect users." },
-      { title: "Terms overview", body: "Members, providers, and organizers must use accurate information, respect others, and avoid spam, impersonation, or unsafe behavior." },
+      { title: "Privacy overview", body: "Account, profile, service, event, chat, and moderation data should only be used to run the app experience and protect users.", actionLabel: "Open Privacy Policy" },
+      { title: "Terms overview", body: "Members, providers, and organizers must use accurate information, respect others, and avoid spam, impersonation, or unsafe behavior.", actionLabel: "Open Terms of Service" },
     ],
   },
   "privacy-policy": {
@@ -265,8 +267,25 @@ function normalizeSectionKey(value?: string) {
   return sectionAliases[rawValue] ?? "help";
 }
 
+function getSectionFromLocation() {
+  const location = (globalThis as { location?: { href?: string } }).location;
+  if (!location?.href) return undefined;
+
+  try {
+    return new URL(location.href).searchParams.get("section") ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function stablePostId(postId: string) {
   return postId.replace(/-page-\d+$/, "");
+}
+
+function getPostLookupIds(postId: string) {
+  const basePostId = stablePostId(postId);
+  const prefixedPostId = basePostId.match(/^\d+$/) ? `p${basePostId}` : null;
+  return Array.from(new Set([postId, basePostId, prefixedPostId].filter(Boolean))) as string[];
 }
 
 function toSafeTestId(value: string) {
@@ -303,6 +322,7 @@ function toLivePostSummary(postId: string, post: LiveFeedPost): HiddenPostSummar
 
 async function resolveHiddenPostSummary(postId: string, userId: string, isLiveMode: boolean): Promise<HiddenPostSummary> {
   const basePostId = stablePostId(postId);
+  const lookupIds = getPostLookupIds(postId);
 
   if (isLiveMode) {
     if (getApiBaseUrl()) {
@@ -317,12 +337,15 @@ async function resolveHiddenPostSummary(postId: string, userId: string, isLiveMo
     return toPostSummary(postId, null);
   }
 
-  const localPost = await fetchLocalFeedPost(postId).then((post) => post ?? fetchLocalFeedPost(basePostId));
+  const localPost = await lookupIds.reduce<Promise<Post | null>>(async (previousPost, lookupId) => {
+    const existingPost = await previousPost;
+    return existingPost ?? fetchLocalFeedPost(lookupId);
+  }, Promise.resolve(null));
   if (localPost) {
     return toPostSummary(postId, localPost);
   }
 
-  const mockPost = mockPosts.find((post) => post.id === postId || post.id === basePostId);
+  const mockPost = mockPosts.find((post) => lookupIds.includes(post.id));
   if (mockPost) {
     return toPostSummary(postId, mockPost);
   }
@@ -336,12 +359,12 @@ export default function SettingsDetailScreen() {
   const { allProfiles, currentUser, updateCurrentUserVisibility, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const queryClient = useQueryClient();
   const params = useLocalSearchParams<{ section?: string | string[] }>();
-  const sectionKey = normalizeSectionKey(firstParam(params.section));
+  const sectionKey = normalizeSectionKey(firstParam(params.section) ?? getSectionFromLocation());
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const preferencesQueryKey = useMemo(() => queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
   const membershipQueryKey = useMemo(() => queryKeys.membership.current(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
-  const hiddenPostIdsQueryKey = useMemo(() => queryKeys.feed.localHidden("all"), []);
+  const hiddenPostIdsQueryKey = useMemo(() => queryKeys.feed.localHidden(liveCurrentUserId), [liveCurrentUserId]);
   const [language, setLanguage] = useState("English");
   const [city, setCity] = useState(currentUser.location ?? "Oslo, Norway");
   const [visibility, setVisibility] = useState(visibilityFromApi(currentUser.profileVisibility));
@@ -352,6 +375,8 @@ export default function SettingsDetailScreen() {
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [hiddenProfileIds, setHiddenProfileIds] = useState<string[]>([]);
   const [blockedProfileIds, setBlockedProfileIds] = useState<string[]>([]);
+  const [pendingPreferenceKeys, setPendingPreferenceKeys] = useState<Set<string>>(() => new Set());
+  const [pendingActionLabels, setPendingActionLabels] = useState<Set<string>>(() => new Set());
   const [notificationPrefs, setNotificationPrefs] = useState<Record<string, boolean>>({
     Push: false,
     Email: false,
@@ -360,12 +385,18 @@ export default function SettingsDetailScreen() {
     "Online status": true,
   });
   const [pushRegistration, setPushRegistration] = useState<PushRegistrationState | null>(null);
+  const [isSendingPushTest, setIsSendingPushTest] = useState(false);
 
   useEffect(() => {
     setSaveNotice(null);
   }, [sectionKey]);
 
   useEffect(() => {
+    if (!liveCurrentUserId) {
+      setPushRegistration(null);
+      return;
+    }
+
     let cancelled = false;
     void fetchStoredPushRegistration(liveCurrentUserId).then((registration) => {
       if (!cancelled) {
@@ -380,25 +411,20 @@ export default function SettingsDetailScreen() {
   const preferencesQuery = useQuery({
     queryKey: preferencesQueryKey,
     queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
-    enabled: !isLiveMode || !isCurrentUserLoading,
+    enabled: !isLiveMode || (!isCurrentUserLoading && Boolean(liveCurrentUserId)),
     refetchOnMount: "always",
   });
   const membershipQuery = useQuery({
     queryKey: membershipQueryKey,
     queryFn: () => isLiveMode ? fetchLiveMembership(liveCurrentUserId) : fetchLocalMembership(liveCurrentUserId),
-    enabled: sectionKey === "subscription" && (!isLiveMode || !isCurrentUserLoading),
+    enabled: sectionKey === "subscription" && (!isLiveMode || (!isCurrentUserLoading && Boolean(liveCurrentUserId))),
     staleTime: 10_000,
     refetchOnMount: "always",
   });
   const hiddenPostIdsQuery = useQuery<string[]>({
     queryKey: hiddenPostIdsQueryKey,
-    queryFn: async () => {
-      const [userHiddenPostIds, allHiddenPostIds] = await Promise.all([
-        fetchLocalHiddenPostIds(liveCurrentUserId),
-        fetchAllLocalHiddenPostIds(),
-      ]);
-      return Array.from(new Set([...userHiddenPostIds, ...allHiddenPostIds]));
-    },
+    queryFn: () => fetchLocalHiddenPostIds(liveCurrentUserId),
+    enabled: Boolean(liveCurrentUserId),
     initialData: [],
     refetchOnMount: "always",
     staleTime: 0,
@@ -407,7 +433,7 @@ export default function SettingsDetailScreen() {
   const hiddenPostSummariesQuery = useQuery<HiddenPostSummary[]>({
     queryKey: ["feed-hidden-summaries", dataSourceMode, liveCurrentUserId, hiddenPostIds.join("|")],
     queryFn: () => Promise.all(hiddenPostIds.map((postId) => resolveHiddenPostSummary(postId, liveCurrentUserId, isLiveMode))),
-    enabled: !isLiveMode || !isCurrentUserLoading,
+    enabled: Boolean(liveCurrentUserId),
     placeholderData: [],
     staleTime: 0,
   });
@@ -452,7 +478,13 @@ export default function SettingsDetailScreen() {
   const Icon = config.icon;
 
   const preferencesMutation = useMutation({
-    mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
+    mutationFn: (updates: Partial<LiveUserPreference>) => {
+      if (!liveCurrentUserId) {
+        throw new Error("Missing current user");
+      }
+
+      return updateLiveUserPreferences(updates, liveCurrentUserId);
+    },
     onSuccess: (preferences) => {
       queryClient.setQueryData(preferencesQueryKey, preferences);
       queryClient.setQueryData<UserProfile | undefined>(queryKeys.profiles.currentUser, (previous) => previous
@@ -467,18 +499,26 @@ export default function SettingsDetailScreen() {
   });
 
   const verificationMutation = useMutation({
-    mutationFn: () => createLiveReport({
-      entityType: "profile",
-      entityId: liveCurrentUserId,
-      reason: "Verification request",
-      reporterId: liveCurrentUserId,
-    }),
+    mutationFn: () => {
+      if (!liveCurrentUserId) {
+        throw new Error("Missing current user");
+      }
+
+      return createLiveReport({
+        entityType: "profile",
+        entityId: liveCurrentUserId,
+        reason: "Verification request",
+      });
+    },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.admin.moderation });
       setSaveNotice("Verification request sent to moderation");
     },
     onError: () => {
       setSaveNotice("Could not send verification request");
+    },
+    onSettled: () => {
+      setActionPending("Request Verification", false);
     },
   });
 
@@ -491,6 +531,9 @@ export default function SettingsDetailScreen() {
     },
     onError: () => {
       setSaveNotice("Could not delete account");
+    },
+    onSettled: () => {
+      setActionPending("Delete Account", false);
     },
   });
 
@@ -568,11 +611,51 @@ export default function SettingsDetailScreen() {
     );
   }
 
-  function savePreference(updates: Partial<LiveUserPreference>, onRollback?: () => void) {
+  function setPreferencePending(key: string, pending: boolean) {
+    setPendingPreferenceKeys((previous) => {
+      const next = new Set(previous);
+      if (pending) {
+        next.add(key);
+      } else {
+        next.delete(key);
+      }
+      return next;
+    });
+  }
+
+  function setActionPending(label: string, pending: boolean) {
+    setPendingActionLabels((previous) => {
+      const next = new Set(previous);
+      if (pending) {
+        next.add(label);
+      } else {
+        next.delete(label);
+      }
+      return next;
+    });
+  }
+
+  function savePreference(updates: Partial<LiveUserPreference>, onRollback?: () => void, preferenceKey = "settings", shouldStartPending = true) {
+    if (shouldStartPending && pendingPreferenceKeys.has(preferenceKey)) {
+      return;
+    }
+
+    if (isLiveMode && !liveCurrentUserId) {
+      onRollback?.();
+      setSaveNotice("Wait for your profile to finish loading before saving.");
+      return;
+    }
+
+    if (shouldStartPending) {
+      setPreferencePending(preferenceKey, true);
+    }
     if (isLiveMode) {
       preferencesMutation.mutate(updates, {
         onError: () => {
           onRollback?.();
+        },
+        onSettled: () => {
+          setPreferencePending(preferenceKey, false);
         },
       });
       return;
@@ -587,10 +670,16 @@ export default function SettingsDetailScreen() {
     }).catch(() => {
       onRollback?.();
       setSaveNotice("Could not save setting");
+    }).finally(() => {
+      setPreferencePending(preferenceKey, false);
     });
   }
 
   function handleAction(label?: string) {
+    if (label && pendingActionLabels.has(label)) {
+      return;
+    }
+
     if (label === "Open Premium") {
       router.push("/premium");
       return;
@@ -603,11 +692,32 @@ export default function SettingsDetailScreen() {
       router.push("/swipe-filters");
       return;
     }
+    if (label === "Open Blocked Users") {
+      router.push({ pathname: "/settings-detail", params: { section: "blocked" } } as never);
+      return;
+    }
+    if (label === "Open Safety Center") {
+      router.push({ pathname: "/settings-detail", params: { section: "safety-center" } } as never);
+      return;
+    }
+    if (label === "Open Legal & Privacy") {
+      router.push({ pathname: "/settings-detail", params: { section: "legal" } } as never);
+      return;
+    }
+    if (label === "Open Privacy Policy") {
+      router.push({ pathname: "/settings-detail", params: { section: "privacy" } } as never);
+      return;
+    }
+    if (label === "Open Terms of Service") {
+      router.push({ pathname: "/settings-detail", params: { section: "terms" } } as never);
+      return;
+    }
     if (label === "Request Verification") {
+      setActionPending(label, true);
       if (isLiveMode) {
         verificationMutation.mutate();
       } else {
-        void saveLocalVerificationRequest();
+        void saveLocalVerificationRequest().finally(() => setActionPending(label, false));
       }
       return;
     }
@@ -617,51 +727,69 @@ export default function SettingsDetailScreen() {
   }
 
   function confirmAccountDeletion() {
-    if (!isLiveMode) {
-      void saveLocalAccountDeletionRequest();
-      return;
-    }
-
-    const title = "Delete account?";
-    const message = "This permanently removes your KurdLove account and connected data. You will be signed out immediately.";
+    const title = isLiveMode ? "Delete account?" : "Request account deletion?";
+    const message = isLiveMode
+      ? "This permanently removes your KurdLove account and connected data. You will be signed out immediately."
+      : "This saves a local deletion request for admin review in demo mode. Continue?";
     const deleteAccount = () => {
-      accountDeletionMutation.mutate();
+      if (pendingActionLabels.has("Delete Account")) {
+        return;
+      }
+
+      setActionPending("Delete Account", true);
+      if (isLiveMode) {
+        accountDeletionMutation.mutate();
+        return;
+      }
+
+      void saveLocalAccountDeletionRequest().finally(() => setActionPending("Delete Account", false));
     };
 
     if (Platform.OS === "web" && typeof window !== "undefined" && typeof window.confirm === "function") {
-      if (window.confirm(`${title}\n\n${message}`)) {
+      const confirmed = window.confirm(`${title}\n\n${message}`);
+      if (confirmed) {
         deleteAccount();
+      } else {
+        setActionPending("Delete Account", false);
       }
       return;
     }
 
     Alert.alert(title, message, [
-      { text: "Cancel", style: "cancel" },
-      { text: "Delete Account", style: "destructive", onPress: deleteAccount },
+      { text: "Cancel", style: "cancel", onPress: () => setActionPending("Delete Account", false) },
+      { text: isLiveMode ? "Delete Account" : "Request Deletion", style: "destructive", onPress: deleteAccount },
     ]);
   }
 
   function renderOptionSet(label: string, options: string[], value: string, onChange: (next: string) => void, toPreference?: (next: string) => Partial<LiveUserPreference>) {
+    const preferenceKey = toSafeTestId(label);
+    const isPending = pendingPreferenceKeys.has(preferenceKey);
     return (
       <View style={styles.controlSet}>
         <Text style={[styles.controlLabel, { color: colors.foreground }]}>{label}</Text>
         <View style={styles.optionRow}>
           {options.map((option) => {
             const selected = option === value;
+            const disabled = selected || isPending;
             return (
               <TouchableOpacity
                 key={option}
                 testID={`settings-detail-option-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${option.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
                 accessibilityRole="radio"
                 accessibilityLabel={`${label}: ${option}`}
-                accessibilityState={{ checked: selected }}
+                accessibilityState={{ checked: selected, disabled, busy: isPending }}
                 aria-checked={selected}
-                style={[styles.optionPill, { backgroundColor: selected ? colors.primary : colors.secondary }]}
-                activeOpacity={0.75}
+                aria-disabled={disabled}
+                disabled={disabled}
+                style={[styles.optionPill, { backgroundColor: selected ? colors.primary : colors.secondary }, disabled && !selected && { opacity: 0.55 }]}
+                activeOpacity={disabled ? 1 : 0.75}
                 onPress={() => {
+                  if (disabled) {
+                    return;
+                  }
                   const previousValue = value;
                   onChange(option);
-                  savePreference(toPreference ? toPreference(option) : {}, () => onChange(previousValue));
+                  savePreference(toPreference ? toPreference(option) : {}, () => onChange(previousValue), preferenceKey);
                 }}
               >
                 <Text style={[styles.optionText, { color: selected ? colors.primaryButtonText : colors.primary }]}>{option}</Text>
@@ -674,39 +802,61 @@ export default function SettingsDetailScreen() {
   }
 
   async function handleNotificationToggle(preferenceKey: string, value: boolean) {
+    const pendingKey = `notification-${toSafeTestId(preferenceKey)}`;
+    if (pendingPreferenceKeys.has(pendingKey)) {
+      return;
+    }
+
     const nextValue = !value;
     const previousPrefs = notificationPrefs;
+    setPreferencePending(pendingKey, true);
+
+    if (!liveCurrentUserId) {
+      setSaveNotice("Wait for your profile to finish loading before saving.");
+      setPreferencePending(pendingKey, false);
+      return;
+    }
 
     setNotificationPrefs((prefs) => ({ ...prefs, [preferenceKey]: nextValue }));
 
-    if (preferenceKey === "Push") {
-      if (nextValue) {
-        setSaveNotice("Checking push notification permission...");
-        const registration = await registerForPushNotifications(liveCurrentUserId);
-        setPushRegistration(registration);
-        if (registration.status !== "registered") {
-          setNotificationPrefs({ ...previousPrefs, Push: false });
-          setSaveNotice(registration.message);
-          return;
+    try {
+      if (preferenceKey === "Push") {
+        if (nextValue) {
+          setSaveNotice("Checking push notification permission...");
+          const registration = await registerForPushNotifications(liveCurrentUserId, { registerDevice: isLiveMode });
+          setPushRegistration(registration);
+          if (registration.status !== "registered") {
+            setNotificationPrefs({ ...previousPrefs, Push: false });
+            setSaveNotice(registration.message);
+            setPreferencePending(pendingKey, false);
+            return;
+          }
+          setSaveNotice(`Push notifications enabled. ${getPushTokenPreview(registration.token)}`);
+        } else {
+          if (isLiveMode && pushRegistration?.token) {
+            await removeLivePushDevice(pushRegistration.token).catch(() => null);
+          }
+          await clearStoredPushRegistration(liveCurrentUserId);
+          setPushRegistration(null);
         }
-        setSaveNotice(`Push notifications enabled. ${getPushTokenPreview(registration.token)}`);
-      } else {
-        if (isLiveMode && pushRegistration?.token) {
-          await removeLivePushDevice(pushRegistration.token).catch(() => null);
-        }
-        await clearStoredPushRegistration(liveCurrentUserId);
-        setPushRegistration(null);
       }
+    } catch {
+      setNotificationPrefs(previousPrefs);
+      setSaveNotice("Could not update notification setting");
+      setPreferencePending(pendingKey, false);
+      return;
     }
 
-    savePreference({ notifications: { [preferenceKey]: nextValue } }, () => setNotificationPrefs(previousPrefs));
+    savePreference({ notifications: { [preferenceKey]: nextValue } }, () => setNotificationPrefs(previousPrefs), pendingKey, false);
   }
 
   function renderNotificationToggle(label: string, preferenceKey: string) {
     const rawValue = notificationPrefs[preferenceKey] ?? false;
     const value = preferenceKey === "Push" ? rawValue && pushRegistration?.status === "registered" : rawValue;
+    const pendingKey = `notification-${toSafeTestId(preferenceKey)}`;
+    const disabled = pendingPreferenceKeys.has(pendingKey);
     return (
-      <TouchableOpacity key={label} testID={`settings-detail-toggle-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} accessibilityRole="switch" accessibilityLabel={`Toggle ${label}`} accessibilityState={{ checked: value }} aria-checked={value} style={styles.toggleRow} activeOpacity={0.75} onPress={() => {
+      <TouchableOpacity key={label} testID={`settings-detail-toggle-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} accessibilityRole="switch" accessibilityLabel={`Toggle ${label}`} accessibilityState={{ checked: value, disabled, busy: disabled }} aria-checked={value} aria-disabled={disabled} disabled={disabled} style={[styles.toggleRow, disabled && { opacity: 0.55 }]} activeOpacity={disabled ? 1 : 0.75} onPress={() => {
         void handleNotificationToggle(preferenceKey, value);
       }}>
         <Text style={[styles.controlLabel, { color: colors.foreground }]}>{label}</Text>
@@ -722,25 +872,41 @@ export default function SettingsDetailScreen() {
   }
 
   function handleUnblockProfile(profileId: string) {
+    const preferenceKey = `unblock-${toSafeTestId(profileId)}`;
+    if (pendingPreferenceKeys.has(preferenceKey)) {
+      return;
+    }
+
     const previousBlockedIds = blockedProfileIds;
     const nextBlockedIds = previousBlockedIds.filter((id) => !isSameLiveUserId(id, profileId));
     setBlockedProfileIds(nextBlockedIds);
-    savePreference({ blockedProfileIds: nextBlockedIds }, () => setBlockedProfileIds(previousBlockedIds));
+    savePreference({ blockedProfileIds: nextBlockedIds }, () => setBlockedProfileIds(previousBlockedIds), preferenceKey);
   }
 
   function handleUnhideProfile(profileId: string) {
+    const preferenceKey = `unhide-profile-${toSafeTestId(profileId)}`;
+    if (pendingPreferenceKeys.has(preferenceKey)) {
+      return;
+    }
+
     const previousHiddenIds = hiddenProfileIds;
     const nextHiddenIds = previousHiddenIds.filter((id) => !isSameLiveUserId(id, profileId));
     setHiddenProfileIds(nextHiddenIds);
-    savePreference({ hiddenProfileIds: nextHiddenIds }, () => setHiddenProfileIds(previousHiddenIds));
+    savePreference({ hiddenProfileIds: nextHiddenIds }, () => setHiddenProfileIds(previousHiddenIds), preferenceKey);
   }
 
   function handleUnhidePost(postId: string) {
+    const preferenceKey = `unhide-post-${toSafeTestId(postId)}`;
+    if (pendingPreferenceKeys.has(preferenceKey)) {
+      return;
+    }
+
     const previousHiddenPostIds = hiddenPostIdsQuery.data ?? [];
     const targetPostId = stablePostId(postId);
     const nextHiddenPostIds = previousHiddenPostIds.filter((id) => stablePostId(id) !== targetPostId);
+    setPreferencePending(preferenceKey, true);
     queryClient.setQueryData<string[]>(hiddenPostIdsQueryKey, nextHiddenPostIds);
-    void unhideLocalFeedPostEverywhere(postId)
+    void unhideLocalFeedPost(liveCurrentUserId, postId)
       .then((nextIds) => {
         queryClient.setQueryData<string[]>(hiddenPostIdsQueryKey, nextIds);
         queryClient.setQueriesData<string[]>({ queryKey: ["feed-hidden", "local"] }, (previous = []) => (
@@ -751,6 +917,9 @@ export default function SettingsDetailScreen() {
       .catch(() => {
         queryClient.setQueryData<string[]>(hiddenPostIdsQueryKey, previousHiddenPostIds);
         setSaveNotice("Could not restore post");
+      })
+      .finally(() => {
+        setPreferencePending(preferenceKey, false);
       });
   }
 
@@ -763,15 +932,16 @@ export default function SettingsDetailScreen() {
       <View style={styles.controlSet}>
         <Text style={[styles.controlLabel, { color: colors.foreground }]}>Hidden profiles</Text>
         {uniqueHiddenIds.length === 0 ? (
-          <View style={[styles.emptyBlockedCard, { backgroundColor: colors.secondary }]}>
+          <View testID="settings-detail-hidden-list-empty" style={[styles.emptyBlockedCard, { backgroundColor: colors.secondary }]}>
             <Eye size={17} color={colors.mutedForeground} />
             <Text style={[styles.emptyBlockedText, { color: colors.mutedForeground }]}>No hidden profiles</Text>
           </View>
         ) : (
-          <View style={styles.blockedList}>
+          <View testID="settings-detail-hidden-list" style={styles.blockedList}>
             {uniqueHiddenIds.map((profileId) => {
               const profile = resolveBlockedProfile(profileId);
               const label = profile?.name ?? `Profile ${profileId}`;
+              const isPending = pendingPreferenceKeys.has(`unhide-profile-${toSafeTestId(profileId)}`);
               return (
                 <View key={profileId} style={[styles.blockedRow, { backgroundColor: colors.secondary }]}>
                   <View style={[styles.blockedAvatar, { backgroundColor: colors.primary + "16" }]}>
@@ -785,11 +955,14 @@ export default function SettingsDetailScreen() {
                     testID={`settings-detail-unhide-${profileId.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
                     accessibilityRole="button"
                     accessibilityLabel={`Unhide ${label}`}
-                    style={[styles.unblockButton, { backgroundColor: colors.card }]}
-                    activeOpacity={0.75}
+                    accessibilityState={{ disabled: isPending, busy: isPending }}
+                    aria-disabled={isPending}
+                    disabled={isPending}
+                    style={[styles.unblockButton, { backgroundColor: colors.card }, isPending && styles.disabledAction]}
+                    activeOpacity={isPending ? 1 : 0.75}
                     onPress={() => handleUnhideProfile(profileId)}
                   >
-                    <Text style={[styles.unblockText, { color: colors.primary }]}>Unhide</Text>
+                    <Text style={[styles.unblockText, { color: isPending ? colors.mutedForeground : colors.primary }]}>{isPending ? "Saving..." : "Unhide"}</Text>
                   </TouchableOpacity>
                 </View>
               );
@@ -809,15 +982,16 @@ export default function SettingsDetailScreen() {
       <View style={styles.controlSet}>
         <Text style={[styles.controlLabel, { color: colors.foreground }]}>Blocked profiles</Text>
         {uniqueBlockedIds.length === 0 ? (
-          <View style={[styles.emptyBlockedCard, { backgroundColor: colors.secondary }]}>
+          <View testID="settings-detail-blocked-list-empty" style={[styles.emptyBlockedCard, { backgroundColor: colors.secondary }]}>
             <UserX size={17} color={colors.mutedForeground} />
             <Text style={[styles.emptyBlockedText, { color: colors.mutedForeground }]}>No blocked profiles</Text>
           </View>
         ) : (
-          <View style={styles.blockedList}>
+          <View testID="settings-detail-blocked-list" style={styles.blockedList}>
             {uniqueBlockedIds.map((profileId) => {
               const profile = resolveBlockedProfile(profileId);
               const label = profile?.name ?? `Profile ${profileId}`;
+              const isPending = pendingPreferenceKeys.has(`unblock-${toSafeTestId(profileId)}`);
               return (
                 <View key={profileId} style={[styles.blockedRow, { backgroundColor: colors.secondary }]}>
                   <View style={[styles.blockedAvatar, { backgroundColor: colors.primary + "16" }]}>
@@ -831,11 +1005,14 @@ export default function SettingsDetailScreen() {
                     testID={`settings-detail-unblock-${profileId.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
                     accessibilityRole="button"
                     accessibilityLabel={`Unblock ${label}`}
-                    style={[styles.unblockButton, { backgroundColor: colors.card }]}
-                    activeOpacity={0.75}
+                    accessibilityState={{ disabled: isPending, busy: isPending }}
+                    aria-disabled={isPending}
+                    disabled={isPending}
+                    style={[styles.unblockButton, { backgroundColor: colors.card }, isPending && styles.disabledAction]}
+                    activeOpacity={isPending ? 1 : 0.75}
                     onPress={() => handleUnblockProfile(profileId)}
                   >
-                    <Text style={[styles.unblockText, { color: colors.primary }]}>Unblock</Text>
+                    <Text style={[styles.unblockText, { color: isPending ? colors.mutedForeground : colors.primary }]}>{isPending ? "Saving..." : "Unblock"}</Text>
                   </TouchableOpacity>
                 </View>
               );
@@ -851,40 +1028,47 @@ export default function SettingsDetailScreen() {
     const uniqueHiddenPosts = hiddenPostSummaries.filter((post, index, all) => (
       all.findIndex((candidate) => stablePostId(candidate.id) === stablePostId(post.id)) === index
     ));
+    const isLoadingHiddenPosts = hiddenPostIdsQuery.isLoading || hiddenPostSummariesQuery.isLoading;
 
     return (
       <View style={styles.controlSet}>
         <Text style={[styles.controlLabel, { color: colors.foreground }]}>Hidden posts</Text>
         {uniqueHiddenPosts.length === 0 ? (
-          <View style={[styles.emptyBlockedCard, { backgroundColor: colors.secondary }]}>
+          <View testID="settings-detail-hidden-posts-list-empty" style={[styles.emptyBlockedCard, { backgroundColor: colors.secondary }]}>
             <FileText size={17} color={colors.mutedForeground} />
-            <Text style={[styles.emptyBlockedText, { color: colors.mutedForeground }]}>No hidden posts</Text>
+            <Text style={[styles.emptyBlockedText, { color: colors.mutedForeground }]}>{isLoadingHiddenPosts ? "Loading hidden posts..." : "No hidden posts"}</Text>
           </View>
         ) : (
-          <View style={styles.blockedList}>
-            {uniqueHiddenPosts.map((post) => (
-              <View key={post.id} style={[styles.blockedRow, { backgroundColor: colors.secondary }]}>
-                <View style={[styles.blockedAvatar, { backgroundColor: colors.primary + "16" }]}>
-                  <FileText size={16} color={colors.primary} />
+          <View testID="settings-detail-hidden-posts-list" style={styles.blockedList}>
+            {uniqueHiddenPosts.map((post) => {
+              const isPending = pendingPreferenceKeys.has(`unhide-post-${toSafeTestId(post.id)}`);
+              return (
+                <View key={post.id} style={[styles.blockedRow, { backgroundColor: colors.secondary }]}>
+                  <View style={[styles.blockedAvatar, { backgroundColor: colors.primary + "16" }]}>
+                    <FileText size={16} color={colors.primary} />
+                  </View>
+                  <View style={styles.blockedTextBlock}>
+                    <Text style={[styles.blockedName, { color: colors.foreground }]} numberOfLines={1}>{post.author}</Text>
+                    <Text style={[styles.blockedMeta, { color: colors.mutedForeground }]} numberOfLines={2}>
+                      {post.timeAgo ? `${post.timeAgo} - ${post.snippet}` : post.snippet}
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    testID={`settings-detail-unhide-post-${toSafeTestId(post.id)}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Unhide post by ${post.author}`}
+                    accessibilityState={{ disabled: isPending, busy: isPending }}
+                    aria-disabled={isPending}
+                    disabled={isPending}
+                    style={[styles.unblockButton, { backgroundColor: colors.card }, isPending && styles.disabledAction]}
+                    activeOpacity={isPending ? 1 : 0.75}
+                    onPress={() => handleUnhidePost(post.id)}
+                  >
+                    <Text style={[styles.unblockText, { color: isPending ? colors.mutedForeground : colors.primary }]}>{isPending ? "Saving..." : "Unhide"}</Text>
+                  </TouchableOpacity>
                 </View>
-                <View style={styles.blockedTextBlock}>
-                  <Text style={[styles.blockedName, { color: colors.foreground }]} numberOfLines={1}>{post.author}</Text>
-                  <Text style={[styles.blockedMeta, { color: colors.mutedForeground }]} numberOfLines={2}>
-                    {post.timeAgo ? `${post.timeAgo} - ${post.snippet}` : post.snippet}
-                  </Text>
-                </View>
-                <TouchableOpacity
-                  testID={`settings-detail-unhide-post-${toSafeTestId(post.id)}`}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Unhide post by ${post.author}`}
-                  style={[styles.unblockButton, { backgroundColor: colors.card }]}
-                  activeOpacity={0.75}
-                  onPress={() => handleUnhidePost(post.id)}
-                >
-                  <Text style={[styles.unblockText, { color: colors.primary }]}>Unhide</Text>
-                </TouchableOpacity>
-              </View>
-            ))}
+              );
+            })}
           </View>
         )}
       </View>
@@ -941,16 +1125,24 @@ export default function SettingsDetailScreen() {
               testID="settings-detail-push-test"
               accessibilityRole="button"
               accessibilityLabel="Send test push notification"
-              style={[styles.pushTestButton, { backgroundColor: colors.card }]}
-              activeOpacity={0.75}
+              accessibilityState={{ disabled: isSendingPushTest, busy: isSendingPushTest }}
+              aria-disabled={isSendingPushTest}
+              disabled={isSendingPushTest}
+              style={[styles.pushTestButton, { backgroundColor: colors.card }, isSendingPushTest && styles.disabledAction]}
+              activeOpacity={isSendingPushTest ? 1 : 0.75}
               onPress={() => {
+                if (isSendingPushTest) {
+                  return;
+                }
+                setIsSendingPushTest(true);
                 void sendLocalPushTest(liveCurrentUserId).then((state) => {
                   setPushRegistration(state);
                   setSaveNotice(state.status === "registered" ? "Test notification sent" : state.message);
-                }).catch(() => setSaveNotice("Could not send test notification"));
+                }).catch(() => setSaveNotice("Could not send test notification"))
+                  .finally(() => setIsSendingPushTest(false));
               }}
             >
-              <Text style={[styles.pushTestText, { color: colors.primary }]}>Test</Text>
+              <Text style={[styles.pushTestText, { color: isSendingPushTest ? colors.mutedForeground : colors.primary }]}>{isSendingPushTest ? "Sending..." : "Test"}</Text>
             </TouchableOpacity>
           </View>
           {renderNotificationToggle("Push Notifications", "Push")}
@@ -997,8 +1189,18 @@ export default function SettingsDetailScreen() {
             </View>
             <Text style={[styles.cardBody, { color: colors.mutedForeground }]}>{section.body}</Text>
             {section.actionLabel ? (
-              <TouchableOpacity testID={`settings-detail-action-${section.actionLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} accessibilityRole="button" accessibilityLabel={section.actionLabel} style={[styles.actionButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => handleAction(section.actionLabel)}>
-                <Text style={[styles.actionText, { color: colors.primaryButtonText }]}>{section.actionLabel}</Text>
+              <TouchableOpacity
+                testID={`settings-detail-action-${section.actionLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                accessibilityRole="button"
+                accessibilityLabel={section.actionLabel}
+                accessibilityState={{ disabled: pendingActionLabels.has(section.actionLabel), busy: pendingActionLabels.has(section.actionLabel) }}
+                aria-disabled={pendingActionLabels.has(section.actionLabel)}
+                disabled={pendingActionLabels.has(section.actionLabel)}
+                style={[styles.actionButton, { backgroundColor: colors.primary }, pendingActionLabels.has(section.actionLabel) && styles.disabledAction]}
+                activeOpacity={pendingActionLabels.has(section.actionLabel) ? 1 : 0.75}
+                onPress={() => handleAction(section.actionLabel)}
+              >
+                <Text style={[styles.actionText, { color: pendingActionLabels.has(section.actionLabel) ? colors.mutedForeground : colors.primaryButtonText }]}>{pendingActionLabels.has(section.actionLabel) ? "Working..." : section.actionLabel}</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -1039,6 +1241,7 @@ const styles = StyleSheet.create({
   pushStatusBody: { fontSize: 12, lineHeight: 17, marginTop: 3 },
   pushTestButton: { minHeight: 40, borderRadius: 20, paddingHorizontal: 14, justifyContent: "center" },
   pushTestText: { fontSize: 12, fontWeight: "900" as const },
+  disabledAction: { opacity: 0.55 },
   noticeCard: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 11 },
   noticeText: { fontSize: 12, fontWeight: "900" as const },
   emptyBlockedCard: { minHeight: 46, borderRadius: 14, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 },

@@ -110,7 +110,9 @@ export default function DemoInspectorScreen() {
     presenterMode,
     refreshInspector,
     resumeScenario,
-    scenarioLabel
+    scenarioLabel,
+    visibleNotifications,
+    visibleSavedItems
   } = useDemoInspectorControls();
   const draftedPosts = useAppStore((state) => state.draftedPosts);
   const draftedPostComments = useAppStore((state) => state.draftedPostComments);
@@ -122,6 +124,70 @@ export default function DemoInspectorScreen() {
   const savedEntries = useAppStore((state) => state.savedEntries);
 
   const data = inspectorQuery.data;
+  const localOverrideItems = [
+    ...draftedPosts.slice(0, 3).map((item) => ({
+      id: `local-post-${item.id}`,
+      title: item.caption,
+      body: "Local draft post layered above backend feed content.",
+      meta: `post | ${item.likes} likes | ${item.comments} comments`,
+      onPress: () => openStaticRoute("/post/[id]", item.id)
+    })),
+    ...draftedPostComments.slice(0, 3).map((item) => ({
+      id: `local-comment-${item.id}`,
+      title: item.body,
+      body: "Local comment not yet reflected in the backend inspector snapshot.",
+      meta: `comment | post ${item.postId}`,
+      onPress: () => openStaticRoute("/post/[id]", item.postId)
+    })),
+    ...draftedQuestions.slice(0, 3).map((item) => ({
+      id: `local-question-${item.id}`,
+      title: item.title,
+      body: `${item.category.label} | ${item.city}, ${item.country}`,
+      meta: `question | ${item.answersCount} answers`,
+      onPress: () => openStaticRoute("/question/[id]", item.id)
+    })),
+    ...draftedAnswers.slice(0, 3).map((item) => ({
+      id: `local-answer-${item.id}`,
+      title: item.body,
+      body: getQuestionById(item.questionId)?.title ?? `Question ${item.questionId}`,
+      meta: `answer | ${item.likes} likes`,
+      onPress: () => openStaticRoute("/question/[id]", item.questionId)
+    })),
+    ...draftedEvents.slice(0, 3).map((item) => ({
+      id: `local-event-${item.id}`,
+      title: item.title,
+      body: `${item.category} | ${item.city}, ${item.country}`,
+      meta: `event | ${item.attendees} attending`,
+      onPress: () => openStaticRoute("/event/[id]", item.id)
+    })),
+    ...draftedServices.slice(0, 3).map((item) => ({
+      id: `local-service-${item.id}`,
+      title: item.name,
+      body: `${item.category} | ${item.city}, ${item.country}`,
+      meta: `service | ${item.rating.toFixed(1)} rating`,
+      onPress: () => openStaticRoute("/service/[id]", item.id)
+    })),
+    ...localNotifications.slice(0, 3).map((item) => {
+      const resolved = resolveNotification(item);
+      return {
+        id: `local-notification-${item.id}`,
+        title: resolved.entityTitle ?? resolved.title,
+        body: resolved.body,
+        meta: `notification | ${resolved.entityMeta ?? item.type}`,
+        onPress: () => openResolvedRoute(resolved.route, item.entityId)
+      };
+    }),
+    ...savedEntries.slice(0, 3).map((item) => {
+      const resolved = resolveSavedEntry(item);
+      return {
+        id: `local-save-${item.id}`,
+        title: resolved.entityTitle ?? item.entityId,
+        body: `Saved ${resolved.entityMeta?.toLowerCase() ?? item.entityType} on this device`,
+        meta: `save | ${resolved.entityMeta ?? item.entityType}`,
+        onPress: () => openResolvedRoute(resolved.route, item.entityId)
+      };
+    })
+  ];
 
   return (
     <Screen
@@ -204,81 +270,19 @@ export default function DemoInspectorScreen() {
           </>
         ) : null}
 
+        {!presenterMode ? (
+          <InspectorSection
+            title="Local overrides"
+            subtitle="Concrete content and state added on this device during the current session."
+            items={localOverrideItems}
+          />
+        ) : null}
+
         {data ? (
           <>
             <SessionDiffSection
               metrics={diffMetrics}
             />
-            {!presenterMode ? (
-              <InspectorSection
-                title="Local overrides"
-                subtitle="Concrete content and state added on this device during the current session."
-                items={[
-                  ...draftedPosts.slice(0, 3).map((item) => ({
-                    id: `local-post-${item.id}`,
-                    title: item.caption,
-                    body: "Local draft post layered above backend feed content.",
-                    meta: `post | ${item.likes} likes | ${item.comments} comments`,
-                    onPress: () => openStaticRoute("/post/[id]", item.id)
-                  })),
-                  ...draftedPostComments.slice(0, 3).map((item) => ({
-                    id: `local-comment-${item.id}`,
-                    title: item.body,
-                    body: "Local comment not yet reflected in the backend inspector snapshot.",
-                    meta: `comment | post ${item.postId}`,
-                    onPress: () => openStaticRoute("/post/[id]", item.postId)
-                  })),
-                  ...draftedQuestions.slice(0, 3).map((item) => ({
-                    id: `local-question-${item.id}`,
-                    title: item.title,
-                    body: `${item.category.label} | ${item.city}, ${item.country}`,
-                    meta: `question | ${item.answersCount} answers`,
-                    onPress: () => openStaticRoute("/question/[id]", item.id)
-                  })),
-                  ...draftedAnswers.slice(0, 3).map((item) => ({
-                    id: `local-answer-${item.id}`,
-                    title: item.body,
-                    body: getQuestionById(item.questionId)?.title ?? `Question ${item.questionId}`,
-                    meta: `answer | ${item.likes} likes`,
-                    onPress: () => openStaticRoute("/question/[id]", item.questionId)
-                  })),
-                  ...draftedEvents.slice(0, 3).map((item) => ({
-                    id: `local-event-${item.id}`,
-                    title: item.title,
-                    body: `${item.category} | ${item.city}, ${item.country}`,
-                    meta: `event | ${item.attendees} attending`,
-                    onPress: () => openStaticRoute("/event/[id]", item.id)
-                  })),
-                  ...draftedServices.slice(0, 3).map((item) => ({
-                    id: `local-service-${item.id}`,
-                    title: item.name,
-                    body: `${item.category} | ${item.city}, ${item.country}`,
-                    meta: `service | ${item.rating.toFixed(1)} rating`,
-                    onPress: () => openStaticRoute("/service/[id]", item.id)
-                  })),
-                  ...localNotifications.slice(0, 3).map((item) => {
-                    const resolved = resolveNotification(item);
-                    return {
-                      id: `local-notification-${item.id}`,
-                      title: resolved.entityTitle ?? resolved.title,
-                      body: resolved.body,
-                      meta: `notification | ${resolved.entityMeta ?? item.type}`,
-                      onPress: () => openResolvedRoute(resolved.route, item.entityId)
-                    };
-                  }),
-                  ...savedEntries.slice(0, 3).map((item) => {
-                    const resolved = resolveSavedEntry(item);
-                    return {
-                      id: `local-save-${item.id}`,
-                      title: resolved.entityTitle ?? item.entityId,
-                      body: `Saved ${resolved.entityMeta?.toLowerCase() ?? item.entityType} on this device`,
-                      meta: `save | ${resolved.entityMeta ?? item.entityType}`,
-                      onPress: () => openResolvedRoute(resolved.route, item.entityId)
-                    };
-                  })
-                ]}
-              />
-            ) : null}
             <InspectorSection
               title="Feed posts"
               subtitle="Latest community content in the active dataset."
@@ -325,8 +329,8 @@ export default function DemoInspectorScreen() {
             />
             <InspectorSection
               title="Notifications"
-              subtitle="Current inbox entries in the active session dataset."
-              items={data.notifications.map((item) => ({
+              subtitle="Inbox entries visible after preferences, read-state, and blocked-profile filtering."
+              items={(visibleNotifications ?? data.notifications).map((item) => ({
                 id: item.id,
                 title: item.entityTitle ?? item.title,
                 body: item.body,
@@ -336,8 +340,8 @@ export default function DemoInspectorScreen() {
             />
             <InspectorSection
               title="Saved items"
-              subtitle="Saved references currently available from the backend or device data."
-              items={data.savedItems.map((item) => ({
+              subtitle="Saved references visible after local unsaves, hidden entries, and blocked profiles."
+              items={(visibleSavedItems ?? data.savedItems).map((item) => ({
                 id: item.id,
                 title: item.entityTitle ?? `${item.entityType} | ${item.entityId}`,
                 body: `Persisted ${item.entityMeta?.toLowerCase() ?? item.entityType} reference`,

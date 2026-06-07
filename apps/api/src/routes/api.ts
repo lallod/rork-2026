@@ -6,8 +6,9 @@ import { initialEvents, initialFeedPosts, initialMemberships, initialMessageRequ
 import { getPrisma, withDatabase } from "../lib/prisma.js";
 import { sortEventsByRelevance, sortFeedByRelevance, sortProfilesByRelevance, sortQuestionsByRelevance, sortServicesByRelevance } from "../lib/relevance.js";
 import { getPublicMediaUrl, MediaUploadError, saveMediaUpload } from "../lib/media-storage.js";
-import { listPushDevices, normalizePushDeviceInput, normalizePushToken, PushDeviceError, removePushDevice, upsertPushDevice } from "../lib/push-devices.js";
-import type { FeedPost, Question, Service } from "@kurdlove/shared";
+import { listPushDevices, normalizePushDeviceInput, normalizePushToken, PushDeviceError, removePushDevice, removePushDevicesForUser, upsertPushDevice } from "../lib/push-devices.js";
+import { sendExpoPushNotifications } from "../lib/expo-push.js";
+import type { FeedPost, Locale, Question, Service } from "@kurdlove/shared";
 
 export const apiRouter = Router();
 
@@ -15,6 +16,9 @@ const MAX_SERVICE_GALLERY_IMAGES = 8;
 const MAX_SERVICE_OFFERINGS = 20;
 const MAX_SERVICE_SUBCATEGORIES = 20;
 const MAX_SERVICE_TAGS = 20;
+const MAX_SHORT_TEXT_LENGTH = 160;
+const MAX_MEDIUM_TEXT_LENGTH = 1000;
+const MAX_LONG_TEXT_LENGTH = 4000;
 
 type DatabaseClient = NonNullable<ReturnType<typeof getPrisma>>;
 
@@ -150,12 +154,61 @@ function normalizeParticipantId(input: string) {
   return normalizeLegacyNumericUserId(normalizedInput);
 }
 
+function getFeedPostLookupIds(input: string) {
+  const baseId = input.replace(/-page-\d+$/, "");
+  const prefixedId = /^\d+$/.test(baseId) ? `p${baseId}` : null;
+  return Array.from(new Set([input, baseId, prefixedId].filter(Boolean))) as string[];
+}
+
+function getPrefixedEntityLookupIds(input: string, prefix: string) {
+  const baseId = input.replace(/-page-\d+$/, "");
+  const prefixedId = /^\d+$/.test(baseId) ? `${prefix}${baseId}` : null;
+  return Array.from(new Set([input, baseId, prefixedId].filter(Boolean))) as string[];
+}
+
 function participantIdsMatch(left: string, right: string) {
   return normalizeParticipantId(left) === normalizeParticipantId(right);
 }
 
 function participantListIncludes(ids: string[] | null | undefined, targetId: string) {
   return (ids ?? []).some((id) => participantIdsMatch(id, targetId));
+}
+
+function getProfileBlockConflict(
+  actorBlockedProfileIds: string[] | null | undefined,
+  targetBlockedProfileIds: string[] | null | undefined,
+  actorId: string,
+  targetId: string
+) {
+  if (participantListIncludes(actorBlockedProfileIds, targetId)) {
+    return "You blocked this profile. Unblock them before interacting.";
+  }
+  if (participantListIncludes(targetBlockedProfileIds, actorId)) {
+    return "This profile is not available for this interaction.";
+  }
+  return null;
+}
+
+function canRequesterSeeProfile(
+  requesterId: string,
+  profileId: string,
+  requesterHiddenProfileIds?: string[] | null,
+  requesterBlockedProfileIds?: string[] | null,
+  profileBlockedRequesterIds?: string[] | null
+) {
+  if (participantIdsMatch(requesterId, profileId)) {
+    return true;
+  }
+  if (participantListIncludes(requesterHiddenProfileIds, profileId)) {
+    return false;
+  }
+  if (participantListIncludes(requesterBlockedProfileIds, profileId)) {
+    return false;
+  }
+  if (participantListIncludes(profileBlockedRequesterIds, requesterId)) {
+    return false;
+  }
+  return true;
 }
 
 function normalizeLiveUserId(input: string) {
@@ -182,6 +235,16 @@ function toLegacyDisplayUserId(input: string) {
 
 function trimmedString(input: unknown) {
   return typeof input === "string" ? input.trim() : "";
+}
+
+function isTooLong(value: string, maxLength: number) {
+  return value.length > maxLength;
+}
+
+const AUTH_PASSWORD_MAX_LENGTH = 256;
+
+function isValidEmail(value: string) {
+  return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
 function normalizeLimitedStringList(input: unknown, maxItems: number, maxLength: number) {
@@ -289,7 +352,7 @@ function getPreviewAdminUser(req: Request, authUser?: AuthUser | null): AuthUser
   };
 }
 
-function requireAdminRequest(req: Request, res: Response) {
+async function requireAdminRequest(req: Request, res: Response) {
   const authUser = getRequestUser(req);
   const previewAdminUser = getPreviewAdminUser(req, authUser);
   if (previewAdminUser) {
@@ -303,6 +366,63 @@ function requireAdminRequest(req: Request, res: Response) {
 
   if (String(authUser.role).toUpperCase() !== "ADMIN") {
     res.status(403).json({ message: "Admin access required" });
+    return null;
+  }
+
+  const db = getPrisma();
+  if (db) {
+    try {
+      const user = await db.user.findUnique({
+        where: { id: authUser.userId },
+        select: {
+          id: true,
+          email: true,
+          role: true,
+          settings: { select: { profileVisibility: true } }
+        }
+      });
+
+      if (!user) {
+        res.status(404).json({ message: "User not found" });
+        return null;
+      }
+
+      if (user.role !== "ADMIN") {
+        res.status(403).json({ message: "Admin access required" });
+        return null;
+      }
+
+      if (normalizeProfileVisibility(user.settings?.profileVisibility) === "none") {
+        res.status(403).json({ message: "Admin access disabled" });
+        return null;
+      }
+
+      return {
+        userId: user.id,
+        email: user.email,
+        role: user.role
+      };
+    } catch (error) {
+      if (!shouldUseDemoFallbackOnDatabaseError("Admin user validation failed", error)) {
+        res.status(500).json({ message: "Could not validate admin access" });
+        return null;
+      }
+    }
+  }
+
+  const demoAdminProfile = getDemoStore().profiles.find((profile) => participantIdsMatch(profile.id, authUser.userId));
+  if (!demoAdminProfile) {
+    res.status(404).json({ message: "User not found" });
+    return null;
+  }
+
+  if (normalizeRole(demoAdminProfile.role) !== "admin") {
+    res.status(403).json({ message: "Admin access required" });
+    return null;
+  }
+
+  if (demoAdminProfile.profileVisibility === "none" || (demoAdminProfile as { accountStatus?: string }).accountStatus === "suspended") {
+    res.status(403).json({ message: "Admin access disabled" });
     return null;
   }
 
@@ -697,6 +817,12 @@ function normalizeLanguage(value: unknown) {
   return canonicalLanguages[language.toLowerCase()] ?? language;
 }
 
+function normalizeLocale(value: unknown): Locale {
+  const normalized = trimmedString(value).toLowerCase();
+  const supportedLocales: Locale[] = ["kurmanji", "sorani", "english", "norwegian", "swedish"];
+  return supportedLocales.includes(normalized as Locale) ? normalized as Locale : "english";
+}
+
 function normalizeNotifications(value: unknown): Record<string, boolean> {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return { ...defaultUserNotifications };
@@ -897,6 +1023,106 @@ function dbMessageToShared(message: {
   } as ReturnType<typeof getDemoStore>["messages"][number];
 }
 
+function areReadReceiptsEnabled(settings?: { notifications?: unknown } | null) {
+  return normalizeNotifications(settings?.notifications)["Read receipts"];
+}
+
+function dbMessageToSharedForViewer(
+  message: Parameters<typeof dbMessageToShared>[0],
+  viewerId: string,
+  readReceiptVisibilityByRecipientId: Map<string, boolean>
+) {
+  const sharedMessage = dbMessageToShared(message);
+  if (participantIdsMatch(message.senderId, viewerId)) {
+    const recipientReadReceiptsEnabled = readReceiptVisibilityByRecipientId.get(normalizeParticipantId(message.recipientId)) ?? true;
+    sharedMessage.read = message.isRead && recipientReadReceiptsEnabled;
+  }
+  return sharedMessage;
+}
+
+function getMessageSharedEntityRefs(message: {
+  sharedServiceId?: string | null;
+  sharedEventId?: string | null;
+  sharedProfileId?: string | null;
+  sharedPostId?: string | null;
+}) {
+  return [
+    message.sharedServiceId ? { entityType: "service", entityId: message.sharedServiceId } : null,
+    message.sharedEventId ? { entityType: "event", entityId: message.sharedEventId } : null,
+    message.sharedProfileId ? { entityType: "profile", entityId: message.sharedProfileId } : null,
+    message.sharedPostId ? { entityType: "post", entityId: message.sharedPostId } : null
+  ].filter((item): item is { entityType: EntityPreviewType; entityId: string } => Boolean(item));
+}
+
+function stripHiddenMessageSharedPreviews<T extends {
+  sharedServiceId?: string | null;
+  sharedServiceName?: string | null;
+  sharedServiceImage?: string | null;
+  sharedEventId?: string | null;
+  sharedEventName?: string | null;
+  sharedEventImage?: string | null;
+  sharedProfileId?: string | null;
+  sharedProfileName?: string | null;
+  sharedProfileImage?: string | null;
+  sharedPostId?: string | null;
+  sharedPostName?: string | null;
+  sharedPostImage?: string | null;
+}>(message: T, visibleEntityKeys: Set<string>) {
+  const serviceVisible = !message.sharedServiceId || visibleEntityKeys.has(entityPreviewKey("service", message.sharedServiceId));
+  const eventVisible = !message.sharedEventId || visibleEntityKeys.has(entityPreviewKey("event", message.sharedEventId));
+  const profileVisible = !message.sharedProfileId || visibleEntityKeys.has(entityPreviewKey("profile", message.sharedProfileId));
+  const postVisible = !message.sharedPostId || visibleEntityKeys.has(entityPreviewKey("post", message.sharedPostId));
+
+  return {
+    ...message,
+    sharedServiceId: serviceVisible ? message.sharedServiceId ?? undefined : undefined,
+    sharedServiceName: serviceVisible ? message.sharedServiceName ?? undefined : undefined,
+    sharedServiceImage: serviceVisible ? message.sharedServiceImage ?? undefined : undefined,
+    sharedEventId: eventVisible ? message.sharedEventId ?? undefined : undefined,
+    sharedEventName: eventVisible ? message.sharedEventName ?? undefined : undefined,
+    sharedEventImage: eventVisible ? message.sharedEventImage ?? undefined : undefined,
+    sharedProfileId: profileVisible ? message.sharedProfileId ?? undefined : undefined,
+    sharedProfileName: profileVisible ? message.sharedProfileName ?? undefined : undefined,
+    sharedProfileImage: profileVisible ? message.sharedProfileImage ?? undefined : undefined,
+    sharedPostId: postVisible ? message.sharedPostId ?? undefined : undefined,
+    sharedPostName: postVisible ? message.sharedPostName ?? undefined : undefined,
+    sharedPostImage: postVisible ? message.sharedPostImage ?? undefined : undefined
+  };
+}
+
+function getVisibleDemoMessageSharedEntityKeys(viewerId: string, messages: {
+  sharedServiceId?: string | null;
+  sharedEventId?: string | null;
+  sharedProfileId?: string | null;
+  sharedPostId?: string | null;
+}[]) {
+  const visibleKeys = new Set<string>();
+  messages.flatMap(getMessageSharedEntityRefs).forEach((entity) => {
+    const ownerId = getDemoEntityOwnerProfileId(entity.entityType, entity.entityId);
+    if (!isVisibleDemoEntityRef(entity.entityType, entity.entityId) || (ownerId && !canDemoRequesterInteractWithProfileOwner(viewerId, ownerId))) {
+      return;
+    }
+    visibleKeys.add(entityPreviewKey(entity.entityType, entity.entityId));
+  });
+  return visibleKeys;
+}
+
+function areDemoReadReceiptsEnabled(userId: string) {
+  const preference = getDemoStore().userPreferences.find((item) => participantIdsMatch(item.userId, userId));
+  return normalizeNotifications(preference?.notifications)["Read receipts"];
+}
+
+function demoMessageToSharedForViewer<T extends { senderId: string; recipientId: string; read: boolean }>(message: T, viewerId: string) {
+  if (!participantIdsMatch(message.senderId, viewerId)) {
+    return message;
+  }
+
+  return {
+    ...message,
+    read: message.read && areDemoReadReceiptsEnabled(message.recipientId)
+  };
+}
+
 function dbMessageRequestToShared(request: {
   id: string;
   userId: string;
@@ -982,10 +1208,12 @@ function dbUserToSharedProfile(user: {
     preferredLanguage?: string | null;
     secondaryLanguages?: string[] | null;
     profileVisibility?: string | null;
+    notifications?: unknown;
   } | null;
 }) {
   const preferredLanguage = normalizeLanguage(user.settings?.preferredLanguage);
   const secondaryLanguages = (user.settings?.secondaryLanguages ?? []).map(normalizeLanguage);
+  const notificationSettings = normalizeNotifications(user.settings?.notifications);
 
   return {
     id: user.id,
@@ -1006,6 +1234,7 @@ function dbUserToSharedProfile(user: {
     occupation: user.profile?.occupation ?? null,
     education: user.profile?.education ?? null,
     profileVisibility: normalizeProfileVisibility(user.settings?.profileVisibility),
+    onlineStatusVisible: notificationSettings["Online status"],
     verified: Boolean(user.profile?.isVerified)
   } as ReturnType<typeof getDemoStore>["profiles"][number];
 }
@@ -1024,12 +1253,35 @@ function sharedStatusToDb(status?: string | null): "PUBLISHED" | "HIDDEN" | "REP
   return "PUBLISHED";
 }
 
+function normalizePostVisibility(input?: string | null) {
+  const lower = String(input ?? "Public").trim().toLowerCase();
+  if (lower === "followers") return "Followers";
+  if (lower === "private") return "Private";
+  return "Public";
+}
+
+function dbPostVisibilityWhere(viewerId?: string | null) {
+  const publicVisibility = { visibility: "Public" };
+  if (!viewerId) {
+    return publicVisibility;
+  }
+
+  return {
+    OR: [
+      publicVisibility,
+      { authorId: viewerId },
+      { visibility: "Followers", author: { followers: { some: { followerId: viewerId } } } }
+    ]
+  };
+}
+
 function dbPostToShared(post: {
   id: string;
   authorId: string;
   caption: string;
   mediaUrl?: string | null;
   mediaType?: string | null;
+  visibility?: string | null;
   city?: string | null;
   country?: string | null;
   language: string;
@@ -1052,6 +1304,7 @@ function dbPostToShared(post: {
     comments: post._count?.comments ?? Math.max(localMetrics?.comments ?? 0, commentCount),
     createdAt: post.createdAt.toISOString(),
     type: post.mediaType === "video" ? "video" : post.mediaType === "image" ? "image" : "status",
+    visibility: normalizePostVisibility(post.visibility),
     city: post.city ?? "Oslo",
     country: post.country ?? "Norway",
     language: post.language
@@ -1097,6 +1350,7 @@ function dbServiceToShared(service: {
   subcategories?: string[] | null;
   priceIndication?: string | null;
   listingPeriod?: string | null;
+  listingStatus?: string | null;
   isVerified: boolean;
   status: string;
   reviews?: { rating: number; status: string }[];
@@ -1131,6 +1385,7 @@ function dbServiceToShared(service: {
     subcategories: service.subcategories?.length ? service.subcategories : localMetadata?.subcategories,
     priceIndication: service.priceIndication ?? localMetadata?.priceIndication,
     listingPeriod: service.listingPeriod === "day" || service.listingPeriod === "week" || service.listingPeriod === "month" || service.listingPeriod === "year" ? service.listingPeriod : localMetadata?.listingPeriod,
+    listingStatus: service.listingStatus === "pending_payment" || localMetadata?.listingStatus === "pending_payment" ? "pending_payment" : "active_preview",
     profileImageUrl: service.profileImageUrl ?? localMetadata?.profileImageUrl,
     coverImageUrl: service.coverImageUrl ?? localMetadata?.coverImageUrl,
     galleryImageUrls: service.galleryImageUrls?.length ? service.galleryImageUrls : localMetadata?.galleryImageUrls,
@@ -1143,6 +1398,33 @@ function dbServiceToShared(service: {
 
 type DbServiceForShared = Parameters<typeof dbServiceToShared>[0];
 type ApiPrismaClient = NonNullable<ReturnType<typeof getPrisma>>;
+
+async function canDbRequesterInteractWithProfileOwner(db: ApiPrismaClient, requesterId: string, ownerId: string, ownerBlockedProfileIds?: string[] | null) {
+  const requesterSettings = await db.userSettings.findUnique({
+    where: { userId: requesterId },
+    select: { hiddenProfileIds: true, blockedProfileIds: true }
+  });
+  return canRequesterSeeProfile(
+    requesterId,
+    ownerId,
+    requesterSettings?.hiddenProfileIds,
+    requesterSettings?.blockedProfileIds,
+    ownerBlockedProfileIds
+  );
+}
+
+function canDemoRequesterInteractWithProfileOwner(requesterId: string, ownerId: string) {
+  const store = getDemoStore();
+  const requesterPreference = store.userPreferences.find((preference) => participantIdsMatch(preference.userId, requesterId));
+  const ownerPreference = store.userPreferences.find((preference) => participantIdsMatch(preference.userId, ownerId));
+  return canRequesterSeeProfile(
+    requesterId,
+    ownerId,
+    requesterPreference?.hiddenProfileIds,
+    requesterPreference?.blockedProfileIds,
+    ownerPreference?.blockedProfileIds
+  );
+}
 
 async function withServiceReviewSummaries(db: ApiPrismaClient, services: DbServiceForShared[]) {
   const serviceIds = services.map((service) => service.id);
@@ -1367,8 +1649,27 @@ function getCanonicalSavedEntityId(entityType: string, entityId: string) {
     return normalizeParticipantId(entityId);
   }
 
+  const store = getDemoStore();
+  if (sharedType === "post") {
+    const lookupIds = getPrefixedEntityLookupIds(entityId, "p");
+    const lookupIdSet = new Set(lookupIds);
+    return store.feedPosts.find((item) => lookupIdSet.has(item.id))?.id ?? entityId;
+  }
+
+  if (sharedType === "question") {
+    const lookupIds = getPrefixedEntityLookupIds(entityId, "q");
+    const lookupIdSet = new Set(lookupIds);
+    return store.questions.find((item) => lookupIdSet.has(item.id))?.id ?? entityId;
+  }
+
   if (sharedType === "service") {
     return findDemoServiceByIdOrLegacyProviderId(entityId)?.id ?? entityId;
+  }
+
+  if (sharedType === "event") {
+    const lookupIds = getPrefixedEntityLookupIds(entityId, "e");
+    const lookupIdSet = new Set(lookupIds);
+    return store.events.find((item) => lookupIdSet.has(item.id))?.id ?? entityId;
   }
 
   return entityId;
@@ -1383,7 +1684,40 @@ function isSameSavedTarget(item: { userId: string; entityType: string; entityId:
   return item.userId === userId && getSavedEntityKey(item.entityType, item.entityId) === getSavedEntityKey(entityType, entityId);
 }
 
+type SavedUpdateResult = {
+  statusCode: number;
+  data: unknown;
+};
+
+const savedUpdateInFlight = new Map<string, Promise<SavedUpdateResult>>();
+
+function getSavedUpdateKey(userId: string, entityType: string, entityId: string) {
+  return `${userId}\u0000${entityType}\u0000${entityId}`;
+}
+
+function runCoalescedSavedUpdate(key: string, update: () => Promise<SavedUpdateResult>) {
+  const inFlightUpdate = savedUpdateInFlight.get(key);
+  if (inFlightUpdate) {
+    return inFlightUpdate;
+  }
+
+  const updatePromise = update().finally(() => {
+    savedUpdateInFlight.delete(key);
+  });
+  savedUpdateInFlight.set(key, updatePromise);
+  return updatePromise;
+}
+
 type DbNotificationType = "ANSWER" | "FOLLOW" | "CONNECT" | "EVENT" | "SERVICE" | "LIKE" | "COMMENT" | "QUESTION" | "POST";
+
+type DatabaseNotificationInput = {
+  userId: string;
+  type: DbNotificationType;
+  entityType?: string | null;
+  entityId?: string | null;
+  title: string;
+  body: string;
+};
 
 function toDbNotificationType(type: string): DbNotificationType {
   const upper = type.toUpperCase();
@@ -1392,6 +1726,37 @@ function toDbNotificationType(type: string): DbNotificationType {
   }
 
   return "POST";
+}
+
+async function deliverDatabaseNotificationPush(db: DatabaseClient, notification: DatabaseNotificationInput) {
+  const settings = await db.userSettings.findUnique({
+    where: { userId: notification.userId },
+    select: { notificationsOn: true, notifications: true },
+  });
+  const notificationSettings = normalizeNotifications(settings?.notifications);
+  if (settings?.notificationsOn === false || notificationSettings.Push === false) {
+    return;
+  }
+
+  const devices = await db.pushDevice.findMany({
+    where: { userId: notification.userId },
+    select: { token: true },
+    take: 20,
+  });
+  await sendExpoPushNotifications(devices, notification);
+}
+
+async function createDatabaseNotification(db: DatabaseClient, data: DatabaseNotificationInput) {
+  const notification = await db.notification.create({ data });
+  void deliverDatabaseNotificationPush(db, {
+    userId: notification.userId,
+    type: notification.type,
+    entityType: notification.entityType,
+    entityId: notification.entityId,
+    title: notification.title,
+    body: notification.body,
+  }).catch(() => undefined);
+  return notification;
 }
 
 const legacyRorkServiceProviderNamesById = new Map([
@@ -1417,7 +1782,9 @@ const legacyRorkServiceProviderNamesById = new Map([
 
 function findDemoServiceByIdOrLegacyProviderId(serviceId: string) {
   const store = getDemoStore();
-  const directService = store.services.find((item) => item.id === serviceId);
+  const lookupIds = getPrefixedEntityLookupIds(serviceId, "s");
+  const lookupIdSet = new Set(lookupIds);
+  const directService = store.services.find((item) => lookupIdSet.has(item.id));
   if (directService) return directService;
 
   const legacyProviderName = legacyRorkServiceProviderNamesById.get(serviceId);
@@ -1428,10 +1795,22 @@ function findDemoServiceByIdOrLegacyProviderId(serviceId: string) {
 
 function demoEntityExists(entityType: string, entityId: string) {
   const store = getDemoStore();
-  if (entityType === "post") return store.feedPosts.some((item) => item.id === entityId);
-  if (entityType === "question") return store.questions.some((item) => item.id === entityId);
+  if (entityType === "post") {
+    const lookupIds = getPrefixedEntityLookupIds(entityId, "p");
+    const lookupIdSet = new Set(lookupIds);
+    return store.feedPosts.some((item) => lookupIdSet.has(item.id));
+  }
+  if (entityType === "question") {
+    const lookupIds = getPrefixedEntityLookupIds(entityId, "q");
+    const lookupIdSet = new Set(lookupIds);
+    return store.questions.some((item) => lookupIdSet.has(item.id));
+  }
   if (entityType === "service") return Boolean(findDemoServiceByIdOrLegacyProviderId(entityId));
-  if (entityType === "event") return store.events.some((item) => item.id === entityId);
+  if (entityType === "event") {
+    const lookupIds = getPrefixedEntityLookupIds(entityId, "e");
+    const lookupIdSet = new Set(lookupIds);
+    return store.events.some((item) => lookupIdSet.has(item.id));
+  }
   if (entityType === "person" || entityType === "profile") return Boolean(findDemoProfileById(entityId));
   return false;
 }
@@ -1448,23 +1827,59 @@ function normalizeReportEntityType(input: unknown) {
 function demoReportTargetExists(entityType: string, entityId: string) {
   if (entityType === "profile") {
     const lookupIds = [entityId, normalizeParticipantId(entityId), entityId.replace(/^u/, "")];
-    return getDemoStore().profiles.some((item) => lookupIds.includes(item.id) || lookupIds.includes(item.id.replace(/^u/, "")));
+    const lookupIdSet = new Set(lookupIds);
+    return getDemoStore().profiles.some((item) => lookupIdSet.has(item.id) || lookupIdSet.has(item.id.replace(/^u/, "")));
   }
   return demoEntityExists(entityType, entityId);
 }
 
+function getCanonicalDemoEntityId(entityType: string, entityId: string) {
+  const store = getDemoStore();
+  if (entityType === "profile") return findDemoProfileById(entityId)?.id ?? normalizeParticipantId(entityId);
+  if (entityType === "post") {
+    const lookupIds = getPrefixedEntityLookupIds(entityId, "p");
+    const lookupIdSet = new Set(lookupIds);
+    return store.feedPosts.find((item) => lookupIdSet.has(item.id))?.id ?? entityId;
+  }
+  if (entityType === "question") {
+    const lookupIds = getPrefixedEntityLookupIds(entityId, "q");
+    const lookupIdSet = new Set(lookupIds);
+    return store.questions.find((item) => lookupIdSet.has(item.id))?.id ?? entityId;
+  }
+  if (entityType === "service") return findDemoServiceByIdOrLegacyProviderId(entityId)?.id ?? entityId;
+  if (entityType === "event") {
+    const lookupIds = getPrefixedEntityLookupIds(entityId, "e");
+    const lookupIdSet = new Set(lookupIds);
+    return store.events.find((item) => lookupIdSet.has(item.id))?.id ?? entityId;
+  }
+  return entityId;
+}
+
 function findDemoProfileById(profileId: string) {
   const lookupIds = [profileId, normalizeParticipantId(profileId), profileId.replace(/^u/, "")];
-  return getDemoStore().profiles.find((item) => lookupIds.includes(item.id) || lookupIds.includes(item.id.replace(/^u/, "")));
+  const lookupIdSet = new Set(lookupIds);
+  return getDemoStore().profiles.find((item) => lookupIdSet.has(item.id) || lookupIdSet.has(item.id.replace(/^u/, "")));
 }
 
 function getDemoReportTargetOwnerId(entityType: string, entityId: string) {
   const store = getDemoStore();
   if (entityType === "profile") return findDemoProfileById(entityId)?.id ?? null;
-  if (entityType === "post") return store.feedPosts.find((item) => item.id === entityId)?.authorId ?? null;
-  if (entityType === "question") return store.questions.find((item) => item.id === entityId)?.authorId ?? null;
+  if (entityType === "post") {
+    const lookupIds = getPrefixedEntityLookupIds(entityId, "p");
+    const lookupIdSet = new Set(lookupIds);
+    return store.feedPosts.find((item) => lookupIdSet.has(item.id))?.authorId ?? null;
+  }
+  if (entityType === "question") {
+    const lookupIds = getPrefixedEntityLookupIds(entityId, "q");
+    const lookupIdSet = new Set(lookupIds);
+    return store.questions.find((item) => lookupIdSet.has(item.id))?.authorId ?? null;
+  }
   if (entityType === "service") return findDemoServiceByIdOrLegacyProviderId(entityId)?.ownerId ?? null;
-  if (entityType === "event") return store.events.find((item) => item.id === entityId)?.organizerId ?? null;
+  if (entityType === "event") {
+    const lookupIds = getPrefixedEntityLookupIds(entityId, "e");
+    const lookupIdSet = new Set(lookupIds);
+    return store.events.find((item) => lookupIdSet.has(item.id))?.organizerId ?? null;
+  }
   return null;
 }
 
@@ -1480,6 +1895,7 @@ function isAllowedSelfProfileModerationRequest(entityType: string, reason: strin
 function createNotification(
   input: Omit<ReturnType<typeof getDemoStore>["notifications"][number], "id" | "createdAt" | "read" | "userId"> & { userId?: string }
 ) {
+  const store = getDemoStore();
   const item = {
     id: `n-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     userId: normalizeUserId(input.userId),
@@ -1487,7 +1903,7 @@ function createNotification(
     read: false,
     ...input
   };
-  getDemoStore().notifications.unshift(item);
+  store.notifications.unshift(item);
   saveDemoStore();
   return item;
 }
@@ -1496,7 +1912,8 @@ function createNotificationOnce(
   input: Omit<ReturnType<typeof getDemoStore>["notifications"][number], "id" | "createdAt" | "read" | "userId"> & { userId?: string }
 ) {
   const userId = normalizeUserId(input.userId);
-  const existing = getDemoStore().notifications.some((item) => (
+  const store = getDemoStore();
+  const existing = store.notifications.some((item) => (
     item.userId === userId
     && item.type === input.type
     && item.entityType === input.entityType
@@ -1745,14 +2162,6 @@ function enrichQuestion(question: ReturnType<typeof getDemoStore>["questions"][n
   };
 }
 
-function enrichAnswer(answer: ReturnType<typeof getDemoStore>["answers"][number]) {
-  const store = getDemoStore();
-  return {
-    ...answer,
-    author: store.profiles.find((profile) => profile.id === answer.authorId)
-  };
-}
-
 function isPublicSharedProfile(profile?: ReturnType<typeof getDemoStore>["profiles"][number] | null) {
   const profileState = profile as (ReturnType<typeof getDemoStore>["profiles"][number] & { accountStatus?: string }) | undefined | null;
   return Boolean(profileState && profileState.role !== "admin" && profileState.accountStatus !== "suspended" && profileState.profileVisibility !== "none");
@@ -1794,6 +2203,34 @@ function isPublicDemoFeedPost(post: ReturnType<typeof getDemoStore>["feedPosts"]
   return isPublicDemoProfileId(post.authorId);
 }
 
+function canDemoRequesterSeeFeedPost(viewerId: string | undefined, post: ReturnType<typeof getDemoStore>["feedPosts"][number]) {
+  if (!isPublicDemoFeedPost(post)) {
+    return false;
+  }
+
+  const visibility = normalizePostVisibility((post as { visibility?: string | null }).visibility);
+  if (visibility === "Public") {
+    return true;
+  }
+
+  if (typeof viewerId !== "string") {
+    return false;
+  }
+
+  if (participantIdsMatch(viewerId, post.authorId)) {
+    return true;
+  }
+
+  if (visibility !== "Followers") {
+    return false;
+  }
+
+  return getDemoStore().profileFollows.some((follow) => (
+    participantIdsMatch(follow.followerId, viewerId)
+    && participantIdsMatch(follow.followingId, post.authorId)
+  ));
+}
+
 function isPublicDemoPostComment(comment: ReturnType<typeof getDemoStore>["postComments"][number]) {
   return comment.status === "published" && isPublicDemoProfileId(comment.authorId);
 }
@@ -1827,27 +2264,57 @@ function isVisibleDemoEntityRef(entityType?: string | null, entityId?: string | 
   }
 
   const store = getDemoStore();
+  const lookupIds = getEntityPreviewLookupIds(ref);
+  const lookupIdSet = new Set(lookupIds);
   if (ref.type === "question") {
-    const question = store.questions.find((item) => item.id === ref.id);
+    const question = store.questions.find((item) => lookupIdSet.has(item.id));
     return Boolean(question && isPublicDemoQuestion(question));
   }
   if (ref.type === "event") {
-    const event = store.events.find((item) => item.id === ref.id);
+    const event = store.events.find((item) => lookupIdSet.has(item.id));
     return Boolean(event && isPublicDemoEvent(event));
   }
   if (ref.type === "service") {
-    const service = findDemoServiceByIdOrLegacyProviderId(ref.id);
+    const service = lookupIds.map((id) => findDemoServiceByIdOrLegacyProviderId(id)).find(Boolean);
     return Boolean(service && isPublicDemoService(service));
   }
   if (ref.type === "profile") {
     return isPublicDemoProfileId(ref.id);
   }
   if (ref.type === "post") {
-    const post = store.feedPosts.find((item) => item.id === ref.id);
+    const post = store.feedPosts.find((item) => lookupIdSet.has(item.id));
     return Boolean(post && isPublicDemoFeedPost(post));
   }
 
   return false;
+}
+
+function getDemoEntityOwnerProfileId(entityType?: string | null, entityId?: string | null) {
+  const ref = normalizeEntityPreviewRef(entityType, entityId);
+  if (!ref) {
+    return null;
+  }
+
+  const store = getDemoStore();
+  const lookupIds = getEntityPreviewLookupIds(ref);
+  const lookupIdSet = new Set(lookupIds);
+  if (ref.type === "question") {
+    return store.questions.find((item) => lookupIdSet.has(item.id))?.authorId ?? null;
+  }
+  if (ref.type === "event") {
+    return store.events.find((item) => lookupIdSet.has(item.id))?.organizerId ?? null;
+  }
+  if (ref.type === "service") {
+    return lookupIds.map((id) => findDemoServiceByIdOrLegacyProviderId(id)).find(Boolean)?.ownerId ?? null;
+  }
+  if (ref.type === "profile") {
+    return normalizeParticipantId(ref.id);
+  }
+  if (ref.type === "post") {
+    return store.feedPosts.find((item) => lookupIdSet.has(item.id))?.authorId ?? null;
+  }
+
+  return null;
 }
 
 function resolveEntityPreview(entityType?: string, entityId?: string) {
@@ -1861,17 +2328,25 @@ function resolveEntityPreview(entityType?: string, entityId?: string) {
   }
 
   if (entityType === "question") {
-    const question = store.questions.find((item) => item.id === entityId);
+    const questionRef = normalizeEntityPreviewRef(entityType, entityId);
+    const questionLookupIds = questionRef ? getEntityPreviewLookupIds(questionRef) : [entityId];
+    const questionLookupIdSet = new Set(questionLookupIds);
+    const question = store.questions.find((item) => questionLookupIdSet.has(item.id));
     return { entityTitle: question?.title ?? "Question", entityMeta: "Question", route: "/question-detail" };
   }
 
   if (entityType === "event") {
-    const event = store.events.find((item) => item.id === entityId);
+    const eventRef = normalizeEntityPreviewRef(entityType, entityId);
+    const eventLookupIds = eventRef ? getEntityPreviewLookupIds(eventRef) : [entityId];
+    const eventLookupIdSet = new Set(eventLookupIds);
+    const event = store.events.find((item) => eventLookupIdSet.has(item.id));
     return { entityTitle: event?.title ?? "Event", entityMeta: "Event", route: "/event-detail" };
   }
 
   if (entityType === "service") {
-    const service = store.services.find((item) => item.id === entityId);
+    const serviceRef = normalizeEntityPreviewRef(entityType, entityId);
+    const serviceLookupIds = serviceRef ? getEntityPreviewLookupIds(serviceRef) : [entityId];
+    const service = serviceLookupIds.map((id) => findDemoServiceByIdOrLegacyProviderId(id)).find(Boolean);
     return { entityTitle: service?.name ?? "Service", entityMeta: "Service", route: "/service-profile" };
   }
 
@@ -1881,7 +2356,10 @@ function resolveEntityPreview(entityType?: string, entityId?: string) {
   }
 
   if (entityType === "post") {
-    const post = store.feedPosts.find((item) => item.id === entityId);
+    const postRef = normalizeEntityPreviewRef(entityType, entityId);
+    const postLookupIds = postRef ? getEntityPreviewLookupIds(postRef) : [entityId];
+    const postLookupIdSet = new Set(postLookupIds);
+    const post = store.feedPosts.find((item) => postLookupIdSet.has(item.id));
     return { entityTitle: post?.caption ?? "Post", entityMeta: "Post", route: "/post-detail" };
   }
 
@@ -1914,6 +2392,22 @@ function normalizeEntityPreviewRef(entityType?: string | null, entityId?: string
   return null;
 }
 
+function getEntityPreviewLookupIds(ref: { type: EntityPreviewType; id: string }) {
+  if (ref.type === "post") {
+    return getFeedPostLookupIds(ref.id);
+  }
+  if (ref.type === "question") {
+    return getPrefixedEntityLookupIds(ref.id, "q");
+  }
+  if (ref.type === "event") {
+    return getPrefixedEntityLookupIds(ref.id, "e");
+  }
+  if (ref.type === "service") {
+    return getPrefixedEntityLookupIds(ref.id, "s");
+  }
+  return [ref.id];
+}
+
 function entityPreviewKey(entityType?: string | null, entityId?: string | null) {
   const ref = normalizeEntityPreviewRef(entityType, entityId);
   return ref ? `${ref.type}:${ref.id}` : "";
@@ -1931,14 +2425,29 @@ async function resolveDbEntityPreviews(
     post: new Set<string>()
   };
   const previews = new Map<string, EntityPreview>();
+  const previewAliasesByResolvedKey = new Map<string, Set<string>>();
 
   entities.forEach((entity) => {
     const ref = normalizeEntityPreviewRef(entity.entityType, entity.entityId);
     if (!ref) {
       return;
     }
-    idsByType[ref.type].add(ref.id);
+    const requestKey = `${ref.type}:${ref.id}`;
+    getEntityPreviewLookupIds(ref).forEach((id) => {
+      idsByType[ref.type].add(id);
+      const resolvedKey = `${ref.type}:${id}`;
+      const aliases = previewAliasesByResolvedKey.get(resolvedKey) ?? new Set<string>();
+      aliases.add(requestKey);
+      previewAliasesByResolvedKey.set(resolvedKey, aliases);
+    });
   });
+
+  const setEntityPreview = (key: string, preview: EntityPreview) => {
+    previews.set(key, preview);
+    previewAliasesByResolvedKey.get(key)?.forEach((aliasKey) => {
+      previews.set(aliasKey, preview);
+    });
+  };
 
   const [questions, events, services, profileUsers, posts] = await Promise.all([
     db.question.findMany({ where: { id: { in: Array.from(idsByType.question) }, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true, title: true } }),
@@ -1949,23 +2458,170 @@ async function resolveDbEntityPreviews(
   ]);
 
   questions.forEach((question) => {
-    previews.set(`question:${question.id}`, { entityTitle: question.title, entityMeta: "Question", route: "/question-detail" });
+    setEntityPreview(`question:${question.id}`, { entityTitle: question.title, entityMeta: "Question", route: "/question-detail" });
   });
   events.forEach((event) => {
-    previews.set(`event:${event.id}`, { entityTitle: event.title, entityMeta: "Event", route: "/event-detail" });
+    setEntityPreview(`event:${event.id}`, { entityTitle: event.title, entityMeta: "Event", route: "/event-detail" });
   });
   services.forEach((service) => {
-    previews.set(`service:${service.id}`, { entityTitle: service.name, entityMeta: "Service", route: "/service-profile" });
+    setEntityPreview(`service:${service.id}`, { entityTitle: service.name, entityMeta: "Service", route: "/service-profile" });
   });
   profileUsers.forEach((user) => {
     const profile = dbUserToSharedProfile(user);
-    previews.set(`profile:${user.id}`, { entityTitle: profile.name, entityMeta: "Person", entityAvatar: profile.avatar, route: "/user-profile" });
+    setEntityPreview(`profile:${user.id}`, { entityTitle: profile.name, entityMeta: "Person", entityAvatar: profile.avatar, route: "/user-profile" });
   });
   posts.forEach((post) => {
-    previews.set(`post:${post.id}`, { entityTitle: post.caption, entityMeta: "Post", route: "/post-detail" });
+    setEntityPreview(`post:${post.id}`, { entityTitle: post.caption, entityMeta: "Post", route: "/post-detail" });
   });
 
   return previews;
+}
+
+async function canDbRequesterSeeEntityRef(
+  db: NonNullable<ReturnType<typeof getPrisma>>,
+  requesterId: string,
+  entityType?: string | null,
+  entityId?: string | null
+) {
+  const ref = normalizeEntityPreviewRef(entityType, entityId);
+  if (!ref) {
+    return true;
+  }
+
+  const lookupIds = getEntityPreviewLookupIds(ref);
+  let owner: { id: string; settings?: { blockedProfileIds: string[] } | null } | null = null;
+  if (ref.type === "question") {
+    const question = await db.question.findFirst({
+      where: { id: { in: lookupIds }, status: "PUBLISHED", author: publicDbUserRelationWhere() },
+      select: { authorId: true, author: { select: { settings: { select: { blockedProfileIds: true } } } } }
+    });
+    owner = question ? { id: question.authorId, settings: question.author?.settings } : null;
+  } else if (ref.type === "event") {
+    const event = await db.event.findFirst({
+      where: { id: { in: lookupIds }, status: "PUBLISHED", organizer: publicDbUserRelationWhere() },
+      select: { organizerId: true, organizer: { select: { settings: { select: { blockedProfileIds: true } } } } }
+    });
+    owner = event ? { id: event.organizerId, settings: event.organizer?.settings } : null;
+  } else if (ref.type === "service") {
+    const service = await db.service.findFirst({
+      where: { id: { in: lookupIds }, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() },
+      select: { ownerId: true, owner: { select: { settings: { select: { blockedProfileIds: true } } } } }
+    });
+    owner = service ? { id: service.ownerId, settings: service.owner?.settings } : null;
+  } else if (ref.type === "profile") {
+    const user = await db.user.findFirst({
+      where: { id: normalizeParticipantId(ref.id), ...publicDbUserWhere() },
+      select: { id: true, settings: { select: { blockedProfileIds: true } } }
+    });
+    owner = user;
+  } else if (ref.type === "post") {
+    const post = await db.post.findFirst({
+      where: { id: { in: lookupIds }, status: "PUBLISHED", ...dbPostVisibilityWhere(requesterId), author: publicDbUserRelationWhere() },
+      select: { authorId: true, author: { select: { settings: { select: { blockedProfileIds: true } } } } }
+    });
+    owner = post ? { id: post.authorId, settings: post.author?.settings } : null;
+  }
+
+  if (!owner) {
+    return false;
+  }
+
+  return canDbRequesterInteractWithProfileOwner(db, requesterId, owner.id, owner.settings?.blockedProfileIds);
+}
+
+async function getVisibleDbEntityPreviewKeys(
+  db: NonNullable<ReturnType<typeof getPrisma>>,
+  requesterId: string,
+  entities: { entityType?: string | null; entityId?: string | null }[]
+) {
+  const idsByType = {
+    question: new Set<string>(),
+    event: new Set<string>(),
+    service: new Set<string>(),
+    profile: new Set<string>(),
+    post: new Set<string>()
+  };
+  const aliasesByResolvedKey = new Map<string, Set<string>>();
+
+  entities.forEach((entity) => {
+    const ref = normalizeEntityPreviewRef(entity.entityType, entity.entityId);
+    if (!ref) {
+      return;
+    }
+
+    const requestKey = `${ref.type}:${ref.id}`;
+    getEntityPreviewLookupIds(ref).forEach((id) => {
+      idsByType[ref.type].add(id);
+      const resolvedKey = `${ref.type}:${id}`;
+      const aliases = aliasesByResolvedKey.get(resolvedKey) ?? new Set<string>();
+      aliases.add(requestKey);
+      aliasesByResolvedKey.set(resolvedKey, aliases);
+    });
+  });
+
+  const requesterSettings = await db.userSettings.findUnique({
+    where: { userId: requesterId },
+    select: { hiddenProfileIds: true, blockedProfileIds: true }
+  });
+  const visibleKeys = new Set<string>();
+
+  const setVisible = (resolvedKey: string, ownerId: string, ownerBlockedProfileIds?: string[] | null) => {
+    if (!canRequesterSeeProfile(
+      requesterId,
+      ownerId,
+      requesterSettings?.hiddenProfileIds,
+      requesterSettings?.blockedProfileIds,
+      ownerBlockedProfileIds
+    )) {
+      return;
+    }
+
+    visibleKeys.add(resolvedKey);
+    aliasesByResolvedKey.get(resolvedKey)?.forEach((aliasKey) => {
+      visibleKeys.add(aliasKey);
+    });
+  };
+
+  const [questions, events, services, profiles, posts] = await Promise.all([
+    db.question.findMany({
+      where: { id: { in: Array.from(idsByType.question) }, status: "PUBLISHED", author: publicDbUserRelationWhere() },
+      select: { id: true, authorId: true, author: { select: { settings: { select: { blockedProfileIds: true } } } } }
+    }),
+    db.event.findMany({
+      where: { id: { in: Array.from(idsByType.event) }, status: "PUBLISHED", organizer: publicDbUserRelationWhere() },
+      select: { id: true, organizerId: true, organizer: { select: { settings: { select: { blockedProfileIds: true } } } } }
+    }),
+    db.service.findMany({
+      where: { id: { in: Array.from(idsByType.service) }, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() },
+      select: { id: true, ownerId: true, owner: { select: { settings: { select: { blockedProfileIds: true } } } } }
+    }),
+    db.user.findMany({
+      where: { id: { in: Array.from(idsByType.profile) }, ...publicDbUserWhere() },
+      select: { id: true, settings: { select: { blockedProfileIds: true } } }
+    }),
+    db.post.findMany({
+      where: { id: { in: Array.from(idsByType.post) }, status: "PUBLISHED", ...dbPostVisibilityWhere(requesterId), author: publicDbUserRelationWhere() },
+      select: { id: true, authorId: true, author: { select: { settings: { select: { blockedProfileIds: true } } } } }
+    })
+  ]);
+
+  questions.forEach((question) => {
+    setVisible(`question:${question.id}`, question.authorId, question.author?.settings?.blockedProfileIds);
+  });
+  events.forEach((event) => {
+    setVisible(`event:${event.id}`, event.organizerId, event.organizer?.settings?.blockedProfileIds);
+  });
+  services.forEach((service) => {
+    setVisible(`service:${service.id}`, service.ownerId, service.owner?.settings?.blockedProfileIds);
+  });
+  profiles.forEach((profile) => {
+    setVisible(`profile:${profile.id}`, profile.id, profile.settings?.blockedProfileIds);
+  });
+  posts.forEach((post) => {
+    setVisible(`post:${post.id}`, post.authorId, post.author?.settings?.blockedProfileIds);
+  });
+
+  return visibleKeys;
 }
 
 function getResolvedEntityPreview(previews: Map<string, EntityPreview>, entityType?: string | null, entityId?: string | null) {
@@ -2009,12 +2665,26 @@ const rorkProfileDatingIntents: Record<string, "serious" | "casual" | "friendshi
   u5: "casual"
 };
 
+function isProfileOnlineStatusVisible(profile: ReturnType<typeof getDemoStore>["profiles"][number]) {
+  const explicitPreference = (profile as { onlineStatusVisible?: unknown }).onlineStatusVisible;
+  if (typeof explicitPreference === "boolean") {
+    return explicitPreference;
+  }
+
+  const demoPreference = getDemoStore().userPreferences.find((preference) => participantIdsMatch(preference.userId, profile.id));
+  if (demoPreference?.notifications && typeof demoPreference.notifications === "object") {
+    return normalizeNotifications(demoPreference.notifications)["Online status"];
+  }
+
+  return true;
+}
+
 function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][number], index = 0, selfId = "u1") {
   const isSelf = profile.id === selfId;
   const demographics = rorkProfileDemographics[profile.id];
   const profileExtra = profile as typeof profile & { age?: number; hometown?: string; aboutMe?: string };
   const gender = normalizeProfileGender((profile as { gender?: unknown }).gender) ?? demographics?.gender ?? (index % 2 === 0 ? "female" : "male");
-  const isOnline = demographics?.online ?? index % 2 === 0;
+  const isOnline = isProfileOnlineStatusVisible(profile) ? demographics?.online ?? index % 2 === 0 : false;
   const profileAge = typeof profileExtra.age === "number" && Number.isFinite(profileExtra.age) ? profileExtra.age : undefined;
   return {
     id: isSelf ? "me" : toLegacyDisplayUserId(profile.id),
@@ -2157,10 +2827,11 @@ function toRorkServiceProvider(service: ReturnType<typeof getDemoStore>["service
       "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=500&h=500&fit=crop"
     ],
     servicesOffered: service.servicesOffered?.length ? service.servicesOffered : [
-      { name: subcategories[0] ?? rawCategory, price: service.priceIndication ?? "From $45", duration: "60 min" }
+      { name: subcategories[0] ?? rawCategory, price: service.priceIndication ?? "From 450 NOK", duration: "60 min" }
     ],
-    priceIndication: service.priceIndication ?? "$45 - $120",
+    priceIndication: service.priceIndication ?? "450 - 1200 NOK",
     listingPeriod: service.listingPeriod === "day" || service.listingPeriod === "week" || service.listingPeriod === "month" || service.listingPeriod === "year" ? service.listingPeriod : undefined,
+    listingStatus: service.listingStatus === "pending_payment" ? "pending_payment" : "active_preview",
     rating: service.rating,
     reviews: service.reviews,
     verified: Boolean(service.verified),
@@ -2234,8 +2905,38 @@ function normalizeSearchText(value: unknown) {
   return typeof value === "string" ? value.trim().toLowerCase().replace(/^#+/, "") : "";
 }
 
+function normalizeServiceTagFilter(value: unknown) {
+  const normalizedValue = normalizeSearchText(value);
+  return normalizedValue ? `#${normalizedValue}` : undefined;
+}
+
+function resolveDatabaseServiceTagFilter(tagFilter?: string, searchFilter?: string) {
+  if (tagFilter) {
+    return normalizeServiceTagFilter(tagFilter);
+  }
+
+  return searchFilter?.trim().startsWith("#") ? normalizeServiceTagFilter(searchFilter) : undefined;
+}
+
+function getCaseInsensitiveContainsFilter(value?: string) {
+  const normalizedValue = normalizeSearchText(value);
+  return normalizedValue ? { contains: normalizedValue, mode: "insensitive" as const } : undefined;
+}
+
+function getCaseInsensitiveRawContainsFilter(value?: string) {
+  const normalizedValue = typeof value === "string" ? value.trim().toLowerCase() : "";
+  return normalizedValue ? { contains: normalizedValue, mode: "insensitive" as const } : undefined;
+}
+
 function searchValueIncludes(value: unknown, query: string) {
   return normalizeSearchText(value).includes(query);
+}
+
+function matchesMarketplaceFieldFilter(values: unknown[], filter?: string) {
+  const normalizedFilter = normalizeSearchText(filter);
+  if (!normalizedFilter) return true;
+
+  return values.some((value) => searchValueIncludes(value, normalizedFilter));
 }
 
 function normalizeServiceFilterValue(value: string) {
@@ -2269,7 +2970,7 @@ function resolveServiceCategoryFilter(value?: string) {
   return undefined;
 }
 
-function serviceMatchesMarketplaceFilters(service: Service, filters: { category?: string; subcategory?: string; query?: string; tag?: string }) {
+function serviceMatchesMarketplaceFilters(service: Service, filters: { city?: string; country?: string; category?: string; subcategory?: string; query?: string; tag?: string }) {
   const normalizedCategory = normalizeRorkServiceCategory(service.category);
   const serviceCategoryValues = [
     normalizedCategory,
@@ -2280,6 +2981,14 @@ function serviceMatchesMarketplaceFilters(service: Service, filters: { category?
     ...(service.subcategories ?? []),
   ];
   const categoryFilter = resolveServiceCategoryFilter(filters.category);
+
+  if (!matchesMarketplaceFieldFilter([service.city, `${service.city}, ${service.country}`], filters.city)) {
+    return false;
+  }
+
+  if (!matchesMarketplaceFieldFilter([service.country], filters.country)) {
+    return false;
+  }
 
   if (categoryFilter) {
     const categoryDefinition = getRorkServiceCategories().find((category) => category.id === categoryFilter);
@@ -2320,20 +3029,76 @@ function serviceMatchesMarketplaceFilters(service: Service, filters: { category?
   ].some((value) => searchValueIncludes(value, normalizedQuery));
 }
 
-function filterServicesForMarketplace(services: Service[], filters: { city?: string; category?: string; subcategory?: string; query?: string; tag?: string; limit: number }) {
+function filterServicesForMarketplace(services: Service[], filters: { city?: string; country?: string; category?: string; subcategory?: string; query?: string; tag?: string; limit: number; offset?: number }) {
+  const offset = filters.offset ?? 0;
   return sortServicesByRelevance(services, filters.city)
     .filter((service) => serviceMatchesMarketplaceFilters(service, filters))
-    .slice(0, filters.limit);
+    .slice(offset, offset + filters.limit);
+}
+
+type ServiceMarketplaceFilters = {
+  city?: string;
+  category?: string;
+  subcategory?: string;
+  query?: string;
+  tag?: string;
+};
+
+async function getFilteredDbServicesForMarketplace(
+  db: ApiPrismaClient,
+  viewerId: string | null,
+  filters: ServiceMarketplaceFilters,
+  limit: number,
+  offset = 0
+) {
+  const resolvedCategoryFilter = resolveServiceCategoryFilter(filters.category);
+  const databaseCategoryFilter = resolvedCategoryFilter && !AGGREGATE_SERVICE_CATEGORY_IDS.has(resolvedCategoryFilter) ? resolvedCategoryFilter : undefined;
+  const databaseTagFilter = resolveDatabaseServiceTagFilter(filters.tag, filters.query);
+  const hasInMemoryFilters = Boolean((filters.category && !databaseCategoryFilter) || filters.subcategory || filters.query || filters.tag);
+  const viewerSettings = viewerId
+    ? await db.userSettings.findUnique({ where: { userId: viewerId }, select: { hiddenProfileIds: true, blockedProfileIds: true } })
+    : null;
+  const services = await db.service.findMany({
+    where: {
+      status: "PUBLISHED",
+      owner: publicServiceOwnerRelationWhere(),
+      category: databaseCategoryFilter ? { equals: databaseCategoryFilter, mode: "insensitive" } : undefined,
+      city: filters.city ? { equals: filters.city, mode: "insensitive" } : undefined,
+      tags: databaseTagFilter ? { has: databaseTagFilter } : undefined
+    },
+    include: { owner: { include: { profile: true, settings: true } } },
+    orderBy: { createdAt: "desc" },
+    take: Math.min(offset + getUnfilteredMarketplaceTake(limit, hasInMemoryFilters), 5000)
+  });
+  const visibleServices = services.filter((service) => !viewerId || canRequesterSeeProfile(
+    viewerId,
+    service.ownerId,
+    viewerSettings?.hiddenProfileIds,
+    viewerSettings?.blockedProfileIds,
+    service.owner?.settings?.blockedProfileIds
+  ));
+  const servicesWithReviewSummaries = await withServiceReviewSummaries(db, visibleServices);
+  return filterServicesForMarketplace(servicesWithReviewSummaries.map(dbServiceToShared), {
+    city: filters.city,
+    category: filters.category,
+    subcategory: filters.subcategory,
+    query: filters.query,
+    tag: filters.tag,
+    limit,
+    offset
+  });
 }
 
 function filterEventsForMarketplace(
   events: ReturnType<typeof getDemoStore>["events"],
-  filters: { city?: string; category?: string; query?: string; limit: number }
+  filters: { city?: string; category?: string; query?: string; limit: number; offset?: number }
 ) {
   const categoryFilter = normalizeSearchText(filters.category);
   const queryFilter = normalizeSearchText(filters.query);
+  const offset = filters.offset ?? 0;
   return sortEventsByRelevance(events, filters.city)
     .filter((event) => {
+      const matchesCity = matchesMarketplaceFieldFilter([event.city, `${event.city}, ${event.country}`], filters.city);
       const matchesCategory = !categoryFilter || normalizeSearchText(event.category) === categoryFilter;
       const matchesQuery = !queryFilter || [
         event.title,
@@ -2342,9 +3107,9 @@ function filterEventsForMarketplace(
         event.city,
         event.country,
       ].some((value) => searchValueIncludes(value, queryFilter));
-      return matchesCategory && matchesQuery;
+      return matchesCity && matchesCategory && matchesQuery;
     })
-    .slice(0, filters.limit);
+    .slice(offset, offset + filters.limit);
 }
 
 function getUnfilteredMarketplaceTake(limit: number, hasFilters: boolean) {
@@ -2356,12 +3121,15 @@ function getUnfilteredMarketplaceTake(limit: number, hasFilters: boolean) {
 
 function filterQuestionsForMarketplace(
   questions: Question[],
-  filters: { city?: string; language?: string; category?: string; query?: string; limit: number }
+  filters: { city?: string; language?: string; category?: string; query?: string; limit: number; offset?: number }
 ) {
   const categoryFilter = normalizeSearchText(filters.category);
   const queryFilter = normalizeSearchText(filters.query);
+  const offset = filters.offset ?? 0;
   return sortQuestionsByRelevance(questions, filters.city, filters.language)
     .filter((question) => {
+      const matchesCity = matchesMarketplaceFieldFilter([question.city, `${question.city}, ${question.country}`], filters.city);
+      const matchesLanguage = matchesMarketplaceFieldFilter([question.language], filters.language);
       const matchesCategory = !categoryFilter || normalizeSearchText(question.category) === categoryFilter;
       const matchesQuery = !queryFilter || [
         question.title,
@@ -2370,9 +3138,9 @@ function filterQuestionsForMarketplace(
         question.city,
         question.language,
       ].some((value) => searchValueIncludes(value, queryFilter));
-      return matchesCategory && matchesQuery;
+      return matchesCity && matchesLanguage && matchesCategory && matchesQuery;
     })
-    .slice(0, filters.limit);
+    .slice(offset, offset + filters.limit);
 }
 
 function postHasExactHashtag(post: FeedPost, tag: string) {
@@ -2393,6 +3161,8 @@ function filterFeedForMarketplace(
   const offset = filters.offset ?? 0;
   return sortFeedByRelevance(posts, filters.city, filters.country)
     .filter((post) => {
+      if (!matchesMarketplaceFieldFilter([post.city, `${post.city}, ${post.country}`], filters.city)) return false;
+      if (!matchesMarketplaceFieldFilter([post.country], filters.country)) return false;
       if (!normalizedQuery) return true;
       if (isHashtagQuery) return postHasExactHashtag(post, normalizedQuery);
 
@@ -2475,8 +3245,8 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
   const rawPhotoUrl = String(req.body?.photoUrl ?? req.body?.avatarUrl ?? "").trim();
   const photoUrl = rawPhotoUrl.length > 0 && /^https?:\/\/\S+$/i.test(rawPhotoUrl) ? rawPhotoUrl : "";
 
-  if (!email || !email.includes("@") || password.length < 8) {
-    return res.status(400).json({ message: "Valid email and password with at least 8 characters are required" });
+  if (!isValidEmail(email) || password.length < 8 || password.length > AUTH_PASSWORD_MAX_LENGTH) {
+    return res.status(400).json({ message: "Valid email and password between 8 and 256 characters are required" });
   }
 
   if (displayName.length < 2) {
@@ -2566,8 +3336,12 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
   }
 
   const demoUserId = `u-demo-${Date.now()}`;
+  const demoStore = getDemoStore();
+  if (demoStore.authUsers.some((user) => user.email === email)) {
+    return res.status(409).json({ message: "Email is already registered" });
+  }
+
   mutateDemoStore((store) => {
-    store.authUsers = store.authUsers.filter((user) => user.email !== email);
     store.authUsers.unshift({
       id: demoUserId,
       email,
@@ -2625,7 +3399,7 @@ apiRouter.post("/auth/login", async (req: Request, res: Response) => {
   const password = String(req.body?.password ?? "");
   const db = getPrisma();
 
-  if (!email || !email.includes("@") || !password) {
+  if (!isValidEmail(email) || !password || password.length > AUTH_PASSWORD_MAX_LENGTH) {
     return res.status(400).json({ message: "Valid email and password are required" });
   }
 
@@ -2698,7 +3472,8 @@ apiRouter.get("/auth/me", requireAuth, async (_req: Request, res: Response) => {
   }));
 
   if (!user && process.env.NODE_ENV !== "production") {
-    const profile = getDemoStore().profiles.find((item) => item.id === authUser.userId);
+    const store = getDemoStore();
+    const profile = store.profiles.find((item) => item.id === authUser.userId);
     if (profile) {
       return res.json({
         user: {
@@ -2757,6 +3532,7 @@ apiRouter.delete("/account", requireAuth, async (_req: Request, res: Response) =
     }
   }
 
+  const removedPushDevices = await removePushDevicesForUser(authUser.userId);
   const deletion = deleteDemoAccount(authUser.userId);
   if (!deletion.deleted) {
     return res.status(404).json({ message: "User not found" });
@@ -2766,7 +3542,7 @@ apiRouter.delete("/account", requireAuth, async (_req: Request, res: Response) =
     data: {
       deleted: true,
       userId: authUser.userId,
-      referencesRemoved: 0,
+      referencesRemoved: removedPushDevices,
       profileReferencesRemoved: 0,
     },
   });
@@ -2776,6 +3552,26 @@ apiRouter.post("/media", async (req: Request, res: Response) => {
   const authUser = requireAuthenticatedUser(req, res);
   if (!authUser) {
     return;
+  }
+
+  const db = getPrisma();
+  let shouldCheckDemoUser = !db;
+  if (db) {
+    try {
+      const user = await db.user.findUnique({ where: { id: authUser.userId }, select: { id: true } });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+    } catch (error) {
+      if (!shouldUseDemoFallbackOnDatabaseError("Media upload user lookup failed", error)) {
+        return res.status(500).json({ message: "Could not upload media" });
+      }
+      shouldCheckDemoUser = true;
+    }
+  }
+
+  if (shouldCheckDemoUser && !isPublicDemoProfileId(authUser.userId)) {
+    return res.status(404).json({ message: "User not found" });
   }
 
   try {
@@ -2809,18 +3605,30 @@ apiRouter.get("/push/devices", async (req: Request, res: Response) => {
   }
 
   const db = getPrisma();
+  let shouldCheckDemoUser = !db;
   if (db) {
     try {
+      const user = await db.user.findUnique({ where: { id: authUser.userId }, select: { id: true } });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
       const devices = await db.pushDevice.findMany({
         where: { userId: authUser.userId },
-        orderBy: { updatedAt: "desc" }
+        orderBy: { updatedAt: "desc" },
+        take: 20
       });
       return res.json({ data: devices.map(pushDeviceToResponse) });
     } catch (error) {
       if (!shouldUseDemoFallbackOnDatabaseError("Push device lookup failed", error)) {
         return res.status(500).json({ message: "Could not list push devices" });
       }
+      shouldCheckDemoUser = true;
     }
+  }
+
+  if (shouldCheckDemoUser && !isPublicDemoProfileId(authUser.userId)) {
+    return res.status(404).json({ message: "User not found" });
   }
 
   const devices = await listPushDevices(authUser.userId);
@@ -2849,25 +3657,39 @@ apiRouter.post("/push/devices", async (req: Request, res: Response) => {
           return res.status(404).json({ message: "User not found" });
         }
 
-        const device = await db.pushDevice.upsert({
+        await db.pushDevice.deleteMany({
           where: {
-            userId_token: {
-              userId: normalizedDevice.userId,
-              token: normalizedDevice.token
-            }
-          },
-          update: {
-            platform: normalizedDevice.platform,
-            deviceName: normalizedDevice.deviceName
-          },
-          create: normalizedDevice
+            token: normalizedDevice.token,
+            NOT: { userId: normalizedDevice.userId }
+          }
         });
+
+        const existingDevice = await db.pushDevice.findFirst({
+          where: {
+            userId: normalizedDevice.userId,
+            token: normalizedDevice.token
+          },
+          select: { id: true }
+        });
+        const device = existingDevice
+          ? await db.pushDevice.update({
+            where: { id: existingDevice.id },
+            data: {
+              platform: normalizedDevice.platform,
+              deviceName: normalizedDevice.deviceName
+            }
+          })
+          : await db.pushDevice.create({ data: normalizedDevice });
         return res.status(201).json({ data: pushDeviceToResponse(device) });
       } catch (error) {
         if (!shouldUseDemoFallbackOnDatabaseError("Push device registration failed", error)) {
           return res.status(500).json({ message: "Could not save push device" });
         }
       }
+    }
+
+    if (!isPublicDemoProfileId(authUser.userId)) {
+      return res.status(404).json({ message: "User not found" });
     }
 
     const device = await upsertPushDevice(normalizedDevice);
@@ -2890,15 +3712,26 @@ apiRouter.post("/push/devices/remove", async (req: Request, res: Response) => {
   try {
     const token = normalizePushToken(req.body?.token);
     const db = getPrisma();
+    let shouldCheckDemoUser = !db;
     if (db) {
       try {
+        const user = await db.user.findUnique({ where: { id: authUser.userId }, select: { id: true } });
+        if (!user) {
+          return res.status(404).json({ message: "User not found" });
+        }
+
         const result = await db.pushDevice.deleteMany({ where: { userId: authUser.userId, token } });
         return res.json({ data: { removed: result.count > 0 } });
       } catch (error) {
         if (!shouldUseDemoFallbackOnDatabaseError("Push device removal failed", error)) {
           return res.status(500).json({ message: "Could not remove push device" });
         }
+        shouldCheckDemoUser = true;
       }
+    }
+
+    if (shouldCheckDemoUser && !isPublicDemoProfileId(authUser.userId)) {
+      return res.status(404).json({ message: "User not found" });
     }
 
     const removed = await removePushDevice(authUser.userId, token);
@@ -2933,9 +3766,10 @@ apiRouter.get("/current-user", async (req: Request, res: Response) => {
     });
   }
 
-  const demoProfile = getDemoStore().profiles.find((item) => item.id === authUser.userId);
+  const store = getDemoStore();
+  const demoProfile = store.profiles.find((item) => item.id === authUser.userId);
   if (demoProfile) {
-    const demoMembership = getDemoStore().memberships.find((item) => item.userId === authUser.userId);
+    const demoMembership = store.memberships.find((item) => item.userId === authUser.userId);
     return res.json({ user: toCurrentRorkProfile(demoProfile, authUser.userId, { premium: hasActivePaidMembership(demoMembership) }) });
   }
 
@@ -2943,8 +3777,8 @@ apiRouter.get("/current-user", async (req: Request, res: Response) => {
 });
 
 apiRouter.patch("/current-user", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
@@ -3008,80 +3842,87 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
     return res.status(400).json({ message: "Profile image URLs must start with http:// or https://" });
   }
 
-  if (authUser) {
-    const db = getPrisma();
-    if (db) {
-      try {
-        const location = typeof req.body?.location === "string"
-          ? req.body.location.split(",").map((part: string) => part.trim())
-          : [];
-        const avatarUrl = requestedAvatar || undefined;
-        const gender = normalizeProfileGender(req.body?.gender);
-        const interests: string[] | undefined = Array.isArray(req.body?.interests)
-          ? Array.from(new Set((req.body.interests as string[]).map((item) => item.trim()).filter(Boolean)))
-          : undefined;
-        const photos: string[] | undefined = Array.isArray(req.body?.photos)
-          ? Array.from(new Set(requestedPhotos))
-          : undefined;
-        const user = await db.user.update({
-          where: { id: authUser.userId },
-          data: {
-            displayName: nextDisplayName,
-            profile: {
-              upsert: {
-                create: {
-                  bio: req.body?.bio ?? "",
-                  age: requestedAge !== undefined ? Math.round(requestedAge) : undefined,
-                  aboutMe: typeof req.body?.aboutMe === "string" ? req.body.aboutMe : "",
-                  avatarUrl,
-                  city: location[0] ?? "Oslo",
-                  country: location[1] ?? "Norway",
-                  origin: typeof req.body?.region === "string" ? req.body.region : "Diaspora",
-                  hometown: typeof req.body?.hometown === "string" ? req.body.hometown : undefined,
-                  gender: gender ?? "female",
-                  occupation: typeof req.body?.occupation === "string" ? req.body.occupation : "",
-                  education: typeof req.body?.education === "string" ? req.body.education : "",
-                  interests: ensureProfileInterests(interests),
-                  photos: photos ?? (avatarUrl ? [avatarUrl] : [])
-                },
-                update: {
-                  bio: req.body?.bio,
-                  age: requestedAge !== undefined ? Math.round(requestedAge) : undefined,
-                  aboutMe: typeof req.body?.aboutMe === "string" ? req.body.aboutMe : undefined,
-                  avatarUrl,
-                  city: location[0],
-                  country: location[1],
-                  origin: typeof req.body?.region === "string" ? req.body.region : undefined,
-                  hometown: typeof req.body?.hometown === "string" ? req.body.hometown : undefined,
-                  gender: gender ?? undefined,
-                  occupation: typeof req.body?.occupation === "string" ? req.body.occupation : undefined,
-                  education: typeof req.body?.education === "string" ? req.body.education : undefined,
-                  interests: interests ? ensureProfileInterests(interests) : undefined,
-                  photos
-                }
+  const db = getPrisma();
+  if (db) {
+    try {
+      const location = typeof req.body?.location === "string"
+        ? req.body.location.split(",").map((part: string) => part.trim())
+        : [];
+      const nextCity = location[0] || undefined;
+      const nextCountry = location[1] || undefined;
+      const avatarUrl = requestedAvatar || undefined;
+      const gender = normalizeProfileGender(req.body?.gender);
+      const interests: string[] | undefined = Array.isArray(req.body?.interests)
+        ? Array.from(new Set((req.body.interests as string[]).map((item) => item.trim()).filter(Boolean)))
+        : undefined;
+      const photos: string[] | undefined = Array.isArray(req.body?.photos)
+        ? Array.from(new Set(requestedPhotos))
+        : undefined;
+      const user = await db.user.update({
+        where: { id: authUser.userId },
+        data: {
+          displayName: nextDisplayName,
+          profile: {
+            upsert: {
+              create: {
+                bio: req.body?.bio ?? "",
+                age: requestedAge !== undefined ? Math.round(requestedAge) : undefined,
+                aboutMe: typeof req.body?.aboutMe === "string" ? req.body.aboutMe : "",
+                avatarUrl,
+                city: nextCity ?? "Oslo",
+                country: nextCountry ?? "Norway",
+                origin: typeof req.body?.region === "string" ? req.body.region : "Diaspora",
+                hometown: typeof req.body?.hometown === "string" ? req.body.hometown : undefined,
+                gender: gender ?? "female",
+                occupation: typeof req.body?.occupation === "string" ? req.body.occupation : "",
+                education: typeof req.body?.education === "string" ? req.body.education : "",
+                interests: ensureProfileInterests(interests),
+                photos: photos ?? (avatarUrl ? [avatarUrl] : [])
+              },
+              update: {
+                bio: req.body?.bio,
+                age: requestedAge !== undefined ? Math.round(requestedAge) : undefined,
+                aboutMe: typeof req.body?.aboutMe === "string" ? req.body.aboutMe : undefined,
+                avatarUrl,
+                city: nextCity,
+                country: nextCountry,
+                origin: typeof req.body?.region === "string" ? req.body.region : undefined,
+                hometown: typeof req.body?.hometown === "string" ? req.body.hometown : undefined,
+                gender: gender ?? undefined,
+                occupation: typeof req.body?.occupation === "string" ? req.body.occupation : undefined,
+                education: typeof req.body?.education === "string" ? req.body.education : undefined,
+                interests: interests ? ensureProfileInterests(interests) : undefined,
+                photos
               }
             }
-          },
-          include: { profile: true, settings: true, memberships: true }
-        });
+          }
+        },
+        include: { profile: true, settings: true, memberships: true }
+      });
 
-        const updated = dbUserToSharedProfile(user);
-        return res.json({ user: toCurrentRorkProfile(updated, authUser.userId, { premium: hasActivePaidMembership(user.memberships[0]) }) });
-      } catch (error) {
-        const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
-        if (code === "P2025") {
-          return res.status(404).json({ message: "User not found" });
-        }
-        if (!shouldUseDemoFallbackOnDatabaseError("Current user update failed", error)) {
-          return res.status(500).json({ message: "Could not update current user" });
-        }
+      const updated = dbUserToSharedProfile(user);
+      return res.json({ user: toCurrentRorkProfile(updated, authUser.userId, { premium: hasActivePaidMembership(user.memberships[0]) }) });
+    } catch (error) {
+      const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
+      if (code === "P2025") {
+        return res.status(404).json({ message: "User not found" });
+      }
+      if (!shouldUseDemoFallbackOnDatabaseError("Current user update failed", error)) {
+        return res.status(500).json({ message: "Could not update current user" });
       }
     }
   }
 
-  const targetUserId = authUser?.userId ?? "u1";
+  const targetUserId = authUser.userId;
+  if (!isPublicDemoProfileId(targetUserId)) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
   const updated = mutateDemoStore((store) => {
-    const profile = store.profiles.find((item) => item.id === targetUserId) ?? store.profiles.find((item) => item.id === "u1") ?? store.profiles[0];
+    const profile = store.profiles.find((item) => item.id === targetUserId);
+    if (!profile) {
+      return null;
+    }
     const profileExtra = profile as typeof profile & { age?: number; aboutMe?: string; gender?: "male" | "female" | "non-binary"; hometown?: string };
     profile.name = nextDisplayName ?? profile.name;
     if (requestedAge !== undefined) {
@@ -3126,8 +3967,12 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
     }
     return profile;
   });
+  if (!updated) {
+    return res.status(404).json({ message: "User not found" });
+  }
 
-  const targetMembership = getDemoStore().memberships.find((item) => item.userId === targetUserId);
+  const store = getDemoStore();
+  const targetMembership = store.memberships.find((item) => item.userId === targetUserId);
   res.json({ user: toCurrentRorkProfile(updated, targetUserId, { premium: hasActivePaidMembership(targetMembership) }) });
 });
 
@@ -3157,7 +4002,12 @@ apiRouter.get("/membership", async (req: Request, res: Response) => {
     }
   }
 
-  const existing = getDemoStore().memberships.find((item) => item.userId === userId);
+  if (!isPublicDemoProfileId(userId)) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  const store = getDemoStore();
+  const existing = store.memberships.find((item) => item.userId === userId);
   const now = nowIso();
 
   return res.json({
@@ -3173,35 +4023,45 @@ apiRouter.get("/membership", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/membership/checkout", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Membership user is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const userId = authUser.userId;
   const requestedPlan = req.body?.plan === "premium" || req.body?.plan === "gold" ? req.body.plan : null;
   if (!requestedPlan) {
     return res.status(400).json({ message: "Membership plan is required" });
   }
-  if (!isPreviewMembershipCheckoutAllowed()) {
-    return res.status(503).json({ message: "Membership checkout is not configured. Connect a payment provider before activating paid plans." });
-  }
-
-  const now = nowIso();
-  const renewsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
   const db = getPrisma();
-
+  let shouldCheckDemoUser = !db;
   if (db) {
     try {
       const user = await db.user.findUnique({ where: { id: userId }, select: { id: true } });
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
+    } catch (error) {
+      if (!shouldUseDemoFallbackOnDatabaseError("Membership checkout user lookup failed", error)) {
+        return res.status(500).json({ message: "Could not update membership" });
+      }
+      shouldCheckDemoUser = true;
+    }
+  }
 
+  if (shouldCheckDemoUser && !isPublicDemoProfileId(userId)) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  if (!isPreviewMembershipCheckoutAllowed()) {
+    return res.status(503).json({ message: "Membership checkout is not configured. Connect a payment provider before activating paid plans." });
+  }
+
+  const now = nowIso();
+  const renewsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
+  if (db) {
+    try {
       const membership = await db.membership.upsert({
         where: { userId },
         create: {
@@ -3222,6 +4082,10 @@ apiRouter.post("/membership/checkout", async (req: Request, res: Response) => {
         return res.status(500).json({ message: "Could not update membership" });
       }
     }
+  }
+
+  if (!isPublicDemoProfileId(userId)) {
+    return res.status(404).json({ message: "User not found" });
   }
 
   const membership = mutateDemoStore((store) => {
@@ -3251,34 +4115,44 @@ apiRouter.post("/membership/checkout", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/membership/restore", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
+    return;
+  }
   if (rejectNonObjectBody(req, res)) {
     return;
   }
 
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Membership user is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
-    return;
-  }
-  if (!isPreviewMembershipCheckoutAllowed()) {
-    return res.status(503).json({ message: "Membership restore is not configured. Connect a payment provider before restoring paid plans." });
-  }
-
-  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
-  const now = nowIso();
-  const renewsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  const userId = authUser.userId;
   const db = getPrisma();
-
+  let shouldCheckDemoUser = !db;
   if (db) {
     try {
       const user = await db.user.findUnique({ where: { id: userId }, select: { id: true } });
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
+    } catch (error) {
+      if (!shouldUseDemoFallbackOnDatabaseError("Membership restore user lookup failed", error)) {
+        return res.status(500).json({ message: "Could not restore membership" });
+      }
+      shouldCheckDemoUser = true;
+    }
+  }
 
+  if (shouldCheckDemoUser && !isPublicDemoProfileId(userId)) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  if (!isPreviewMembershipCheckoutAllowed()) {
+    return res.status(503).json({ message: "Membership restore is not configured. Connect a payment provider before restoring paid plans." });
+  }
+
+  const now = nowIso();
+  const renewsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
+  if (db) {
+    try {
       const existing = await db.membership.findUnique({ where: { userId } });
       const membership = await db.membership.upsert({
         where: { userId },
@@ -3300,6 +4174,10 @@ apiRouter.post("/membership/restore", async (req: Request, res: Response) => {
         return res.status(500).json({ message: "Could not restore membership" });
       }
     }
+  }
+
+  if (!isPublicDemoProfileId(userId)) {
+    return res.status(404).json({ message: "User not found" });
   }
 
   const membership = mutateDemoStore((store) => {
@@ -3356,7 +4234,11 @@ apiRouter.get("/profiles", async (req: Request, res: Response) => {
     return res.json({ profiles: dbProfiles });
   }
 
-  const profiles = getDemoStore().profiles.map((profile, index) => toRorkProfile(profile, index, selfProfileId)).filter((profile) => profile.id !== "me").slice(0, limit);
+  const store = getDemoStore();
+  const profiles = store.profiles
+    .filter((profile) => !participantIdsMatch(profile.id, selfProfileId))
+    .slice(0, limit)
+    .map((profile, index) => toRorkProfile(profile, index, selfProfileId));
   return res.json({ profiles });
 });
 
@@ -3383,6 +4265,7 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
   if (!content && media.length === 0) {
     return res.status(400).json({ message: "Post content or media is required" });
   }
+  const visibility = normalizePostVisibility(trimmedString(req.body?.visibility) || "Public");
 
   const contentTagKeys = new Set(Array.from(content.matchAll(/#([\p{L}\p{N}_]+)/gu)).map((match) => match[1].toLowerCase()));
   const seenRequestedTags = new Set<string>();
@@ -3399,20 +4282,16 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
   });
   const tagSuffix = tags.length > 0 ? `\n\n${tags.map((tag) => `#${tag.replace(/^#+/, "")}`).join(" ")}` : "";
   const caption = content ? `${content}${tagSuffix}` : tagSuffix.trim();
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Post author is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const requestUserId = normalizeUserId(requestedUserId);
+  const requestUserId = authUser.userId;
   const db = getPrisma();
 
   if (db) {
-    const authorId = authUser?.userId ?? requestUserId;
+    const authorId = authUser.userId;
 
     try {
       const user = await db.user.findFirst({ where: { id: authorId, ...publicDbUserWhere() }, select: { id: true } });
@@ -3426,6 +4305,7 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
           caption,
           mediaUrl: media[0],
           mediaType: media[0] ? "image" : "status",
+          visibility,
           city: location[0] || "Oslo",
           country: location[1] || "Norway",
           language: "english",
@@ -3440,7 +4320,7 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
     }
   }
 
-  const demoAuthorId = authUser?.userId ?? requestUserId;
+  const demoAuthorId = requestUserId;
   if (!isPublicDemoProfileId(demoAuthorId)) {
     return res.status(404).json({ message: "User not found" });
   }
@@ -3452,6 +4332,7 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
       caption,
       mediaUrl: media[0],
       type: media[0] ? "image" as const : "status" as const,
+      visibility,
       likes: 0,
       comments: 0,
       city: location[0] || "Oslo",
@@ -3467,34 +4348,50 @@ apiRouter.post("/posts", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/messages", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedSenderId = trimmedString(req.body?.senderId);
-  if (!authUser && !requestedSenderId) {
-    return res.status(400).json({ message: "Message sender is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const senderId = normalizeLiveUserId(authUser?.userId ?? normalizeUserId(requestedSenderId));
+  const senderId = normalizeLiveUserId(authUser.userId);
   const recipientValue = trimmedString(req.body?.recipientId);
   const messageText = trimmedString(req.body?.text);
   if (!recipientValue) {
     return res.status(400).json({ message: "Message recipient is required" });
   }
-  const sharedServiceId = typeof req.body?.sharedServiceId === "string" ? req.body.sharedServiceId : undefined;
+  const requestedSharedServiceId = trimmedString(req.body?.sharedServiceId) || undefined;
   const sharedServiceName = trimmedString(req.body?.sharedServiceName) || undefined;
   const sharedServiceImage = trimmedString(req.body?.sharedServiceImage) || undefined;
-  const sharedEventId = typeof req.body?.sharedEventId === "string" ? req.body.sharedEventId : undefined;
+  const requestedSharedEventId = trimmedString(req.body?.sharedEventId) || undefined;
   const sharedEventName = trimmedString(req.body?.sharedEventName) || undefined;
   const sharedEventImage = trimmedString(req.body?.sharedEventImage) || undefined;
-  const sharedProfileId = typeof req.body?.sharedProfileId === "string" ? req.body.sharedProfileId : undefined;
+  const sharedProfileId = trimmedString(req.body?.sharedProfileId) || undefined;
   const sharedProfileName = trimmedString(req.body?.sharedProfileName) || undefined;
   const sharedProfileImage = trimmedString(req.body?.sharedProfileImage) || undefined;
-  const sharedPostId = typeof req.body?.sharedPostId === "string" ? req.body.sharedPostId : undefined;
+  const requestedSharedPostId = trimmedString(req.body?.sharedPostId) || undefined;
   const sharedPostName = trimmedString(req.body?.sharedPostName) || undefined;
   const sharedPostImage = trimmedString(req.body?.sharedPostImage) || undefined;
   const mediaUri = trimmedString(req.body?.mediaUri) || undefined;
+  const sharedPreviewNames = [sharedServiceName, sharedEventName, sharedProfileName, sharedPostName].filter((item): item is string => Boolean(item));
+  const sharedPreviewUrls = [sharedServiceImage, sharedEventImage, sharedProfileImage, sharedPostImage, mediaUri].filter((item): item is string => Boolean(item));
+  if (isTooLong(messageText, MAX_LONG_TEXT_LENGTH)) {
+    return res.status(400).json({ message: `Message text must be ${MAX_LONG_TEXT_LENGTH} characters or less` });
+  }
+  if (sharedPreviewNames.some((item) => isTooLong(item, MAX_SHORT_TEXT_LENGTH))) {
+    return res.status(400).json({ message: `Shared preview names must be ${MAX_SHORT_TEXT_LENGTH} characters or less` });
+  }
+  if (sharedPreviewUrls.some((item) => isTooLong(item, MAX_LONG_TEXT_LENGTH))) {
+    return res.status(400).json({ message: `Shared preview and media URLs must be ${MAX_LONG_TEXT_LENGTH} characters or less` });
+  }
+  const invalidSharedImageUrl = [sharedServiceImage, sharedEventImage, sharedProfileImage, sharedPostImage]
+    .filter((item): item is string => Boolean(item))
+    .find((item) => !isHttpUrl(item));
+  if (invalidSharedImageUrl) {
+    return res.status(400).json({ message: "Shared preview image URLs must start with http:// or https://" });
+  }
+  if (mediaUri && !isHttpUrl(mediaUri)) {
+    return res.status(400).json({ message: "Message media URL must start with http:// or https://" });
+  }
 
   const recipientId = normalizeLiveUserId(recipientValue);
   if (normalizeParticipantId(senderId) === normalizeParticipantId(recipientId)) {
@@ -3502,24 +4399,48 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
   }
 
   const messageType = normalizeMessageType(trimmedString(req.body?.type));
-  if (!messageText && !sharedServiceId && !sharedEventId && !sharedProfileId && !sharedPostId && !mediaUri) {
+  if (!messageText && !requestedSharedServiceId && !requestedSharedEventId && !sharedProfileId && !requestedSharedPostId && !mediaUri) {
     return res.status(400).json({ message: "Message text, media, shared service, shared event, shared profile or shared post is required" });
   }
-  const messageBody = messageText || (mediaUri && messageType === "image" ? "Shared an image" : mediaUri && messageType === "voice" ? "Voice message" : sharedPostId ? "Shared a post" : sharedProfileId ? "Shared a profile" : sharedEventId ? "Shared an event" : "Shared a service");
+  const messageBody = messageText || (mediaUri && messageType === "image" ? "Shared an image" : mediaUri && messageType === "voice" ? "Voice message" : requestedSharedPostId ? "Shared a post" : sharedProfileId ? "Shared a profile" : requestedSharedEventId ? "Shared an event" : "Shared a service");
   const db = getPrisma();
 
   if (db) {
     try {
+      const sharedServiceLookupIds = requestedSharedServiceId ? getPrefixedEntityLookupIds(requestedSharedServiceId, "s") : [];
+      const sharedServiceLegacyName = requestedSharedServiceId ? legacyRorkServiceProviderNamesById.get(requestedSharedServiceId) : undefined;
+      const sharedEventLookupIds = requestedSharedEventId ? getPrefixedEntityLookupIds(requestedSharedEventId, "e") : [];
+      const sharedPostLookupIds = requestedSharedPostId ? getFeedPostLookupIds(requestedSharedPostId) : [];
       const [sender, recipient, sharedService, sharedEvent, sharedProfile, sharedPost, senderSettings, recipientSettings] = await Promise.all([
         db.user.findFirst({ where: { id: senderId, ...publicDbUserWhere() }, select: { id: true } }),
         db.user.findFirst({ where: { id: recipientId, ...publicDbUserWhere() }, select: { id: true } }),
-        sharedServiceId ? db.service.findFirst({ where: { id: sharedServiceId, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() }, select: { id: true } }) : Promise.resolve({ id: null }),
-        sharedEventId ? db.event.findFirst({ where: { id: sharedEventId, status: "PUBLISHED", organizer: publicDbUserRelationWhere() }, select: { id: true } }) : Promise.resolve({ id: null }),
+        requestedSharedServiceId ? db.service.findFirst({
+          where: {
+            status: "PUBLISHED",
+            owner: publicServiceOwnerRelationWhere(),
+            ...(sharedServiceLegacyName
+              ? { OR: [{ id: { in: sharedServiceLookupIds } }, { name: sharedServiceLegacyName }] }
+              : { id: { in: sharedServiceLookupIds } })
+          },
+          select: { id: true }
+        }) : Promise.resolve(null),
+        requestedSharedEventId ? db.event.findFirst({ where: { id: { in: sharedEventLookupIds }, status: "PUBLISHED", organizer: publicDbUserRelationWhere() }, select: { id: true } }) : Promise.resolve(null),
         sharedProfileId ? db.user.findFirst({ where: { id: normalizeLiveUserId(sharedProfileId), ...publicDbUserWhere() }, select: { id: true } }) : Promise.resolve({ id: null }),
-        sharedPostId ? db.post.findFirst({ where: { id: sharedPostId, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true } }) : Promise.resolve({ id: null }),
+        requestedSharedPostId ? db.post.findFirst({
+          where: {
+            id: { in: sharedPostLookupIds },
+            status: "PUBLISHED",
+            author: publicDbUserRelationWhere(),
+            AND: [dbPostVisibilityWhere(senderId), dbPostVisibilityWhere(recipientId)]
+          },
+          select: { id: true }
+        }) : Promise.resolve(null),
         db.userSettings.findUnique({ where: { userId: senderId }, select: { blockedProfileIds: true } }),
         db.userSettings.findUnique({ where: { userId: recipientId }, select: { blockedProfileIds: true } })
       ]);
+      const sharedServiceId = sharedService?.id;
+      const sharedEventId = sharedEvent?.id;
+      const sharedPostId = sharedPost?.id;
 
       if (!sender) {
         return res.status(404).json({ message: "Message sender not found" });
@@ -3529,11 +4450,11 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
         return res.status(404).json({ message: "Message recipient not found" });
       }
 
-      if (sharedServiceId && !sharedService) {
+      if (requestedSharedServiceId && !sharedService) {
         return res.status(404).json({ message: "Shared service not found" });
       }
 
-      if (sharedEventId && !sharedEvent) {
+      if (requestedSharedEventId && !sharedEvent) {
         return res.status(404).json({ message: "Shared event not found" });
       }
 
@@ -3541,7 +4462,7 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
         return res.status(404).json({ message: "Shared profile not found" });
       }
 
-      if (sharedPostId && !sharedPost) {
+      if (requestedSharedPostId && !sharedPost) {
         return res.status(404).json({ message: "Shared post not found" });
       }
 
@@ -3578,15 +4499,13 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
       const sharedNotificationType = sharedServiceId ? "SERVICE" : sharedEventId ? "EVENT" : sharedPostId ? "POST" : "CONNECT";
       const sharedEntityType = sharedServiceId ? "service" : sharedEventId ? "event" : sharedPostId ? "post" : "profile";
       const sharedEntityId = sharedServiceId ?? sharedEventId ?? sharedPostId ?? (sharedProfileId ? normalizeLiveUserId(sharedProfileId) : senderId);
-      await db.notification.create({
-        data: {
-          userId: recipientId,
-          type: sharedNotificationType,
-          entityType: sharedEntityType,
-          entityId: sharedEntityId,
-          title: sharedServiceId ? "Service shared" : sharedEventId ? "Event shared" : sharedPostId ? "Post shared" : sharedProfileId ? "Profile shared" : "New message",
-          body: messageBody
-        }
+      await createDatabaseNotification(db, {
+        userId: recipientId,
+        type: sharedNotificationType,
+        entityType: sharedEntityType,
+        entityId: sharedEntityId,
+        title: sharedServiceId ? "Service shared" : sharedEventId ? "Event shared" : sharedPostId ? "Post shared" : sharedProfileId ? "Profile shared" : "New message",
+        body: messageBody
       }).catch(() => null);
       return res.status(201).json({ messageId: message.id, data: dbMessageToShared(message) });
     } catch (error) {
@@ -3597,6 +4516,9 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
   }
 
   const demoStore = getDemoStore();
+  const sharedServiceId = requestedSharedServiceId ? getCanonicalDemoEntityId("service", requestedSharedServiceId) : undefined;
+  const sharedEventId = requestedSharedEventId ? getCanonicalDemoEntityId("event", requestedSharedEventId) : undefined;
+  const sharedPostId = requestedSharedPostId ? getCanonicalDemoEntityId("post", requestedSharedPostId) : undefined;
   if (!isPublicDemoProfileId(senderId)) {
     return res.status(404).json({ message: "Message sender not found" });
   }
@@ -3612,8 +4534,13 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
   if (sharedProfileId && !isVisibleDemoEntityRef("profile", normalizeLiveUserId(sharedProfileId))) {
     return res.status(404).json({ message: "Shared profile not found" });
   }
-  if (sharedPostId && !isVisibleDemoEntityRef("post", sharedPostId)) {
-    return res.status(404).json({ message: "Shared post not found" });
+  if (sharedPostId) {
+    const sharedDemoPostLookupIds = getFeedPostLookupIds(sharedPostId);
+    const sharedDemoPostLookupIdSet = new Set(sharedDemoPostLookupIds);
+    const sharedDemoPost = demoStore.feedPosts.find((item) => sharedDemoPostLookupIdSet.has(item.id));
+    if (!sharedDemoPost || !canDemoRequesterSeeFeedPost(senderId, sharedDemoPost) || !canDemoRequesterSeeFeedPost(recipientId, sharedDemoPost)) {
+      return res.status(404).json({ message: "Shared post not found" });
+    }
   }
 
   const senderPreference = demoStore.userPreferences.find((item) => participantIdsMatch(item.userId, senderId));
@@ -3783,6 +4710,11 @@ apiRouter.post("/dev/cleanup-smoke", async (req: Request, res: Response) => {
     const normalized = value?.toLowerCase() ?? "";
     return cleanupTextPatterns.some((pattern) => normalized.includes(pattern.toLowerCase()));
   };
+  const contentContainsWhere = (fields: string[]) => ({
+    OR: cleanupTextPatterns.flatMap((pattern) => fields.map((field) => ({
+      [field]: { contains: pattern, mode: "insensitive" as const }
+    })))
+  });
   const dbRemoved = await withDatabase(async (db) => {
     const testUsers = await db.user.findMany({
       where: {
@@ -3875,34 +4807,48 @@ apiRouter.post("/dev/cleanup-smoke", async (req: Request, res: Response) => {
     }
 
     const servicesByContent = await db.service.findMany({
+      where: contentContainsWhere(["name", "description"]),
       select: { id: true, name: true, description: true }
     }).then((items) => items.filter((item) => isTestText(item.name) || isTestText(item.description)));
     const serviceIdsByContent = servicesByContent.map((service) => service.id);
     const postsByContent = await db.post.findMany({
+      where: contentContainsWhere(["caption"]),
       select: { id: true, caption: true }
     }).then((items) => items.filter((item) => isTestText(item.caption)));
     const postIdsByContent = postsByContent.map((post) => post.id);
     const questionsByContent = await db.question.findMany({
+      where: contentContainsWhere(["title", "body"]),
       select: { id: true, title: true, body: true }
     }).then((items) => items.filter((item) => isTestText(item.title) || isTestText(item.body)));
     const questionIdsByContent = questionsByContent.map((question) => question.id);
     const eventsByContent = await db.event.findMany({
+      where: contentContainsWhere(["title", "description"]),
       select: { id: true, title: true, description: true }
     }).then((items) => items.filter((item) => isTestText(item.title) || isTestText(item.description)));
     const eventIdsByContent = eventsByContent.map((event) => event.id);
     const postCommentsByContent = await db.postComment.findMany({
+      where: contentContainsWhere(["body"]),
       select: { id: true, body: true }
     }).then((items) => items.filter((item) => isTestText(item.body)));
     const postCommentIdsByContent = postCommentsByContent.map((comment) => comment.id);
     const answersByContent = await db.answer.findMany({
+      where: contentContainsWhere(["body"]),
       select: { id: true, body: true }
     }).then((items) => items.filter((item) => isTestText(item.body)));
     const answerIdsByContent = answersByContent.map((answer) => answer.id);
     const serviceReviewsByContent = await db.serviceReview.findMany({
+      where: contentContainsWhere(["body"]),
       select: { id: true, body: true }
     }).then((items) => items.filter((item) => isTestText(item.body)));
     const serviceReviewIdsByContent = serviceReviewsByContent.map((review) => review.id);
     const notificationsByContent = await db.notification.findMany({
+      where: {
+        OR: [
+          ...contentContainsWhere(["title", "body"]).OR,
+          { title: "Follow saved" },
+          { title: "Connection started", entityType: null }
+        ]
+      },
       select: { id: true, title: true, body: true, entityType: true }
     }).then((items) => items.filter((item) => (
       isTestText(item.title)
@@ -3912,14 +4858,17 @@ apiRouter.post("/dev/cleanup-smoke", async (req: Request, res: Response) => {
     )));
     const notificationIdsByContent = notificationsByContent.map((notification) => notification.id);
     const reportsByContent = await db.report.findMany({
+      where: contentContainsWhere(["reason"]),
       select: { id: true, reason: true }
     }).then((items) => items.filter((item) => isTestText(item.reason)));
     const reportIdsByContent = reportsByContent.map((report) => report.id);
     const messagesByContent = await db.message.findMany({
+      where: contentContainsWhere(["text"]),
       select: { id: true, text: true }
     }).then((items) => items.filter((item) => isTestText(item.text)));
     const messageIdsByContent = messagesByContent.map((message) => message.id);
     const messageRequestsByContent = await db.messageRequest.findMany({
+      where: contentContainsWhere(["name", "message"]),
       select: { id: true, name: true, message: true }
     }).then((items) => items.filter((item) => isTestText(item.name) || isTestText(item.message)));
     const messageRequestIdsByContent = messageRequestsByContent.map((request) => request.id);
@@ -4919,7 +5868,7 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
   const userId = authUser.userId;
   const normalizedUserId = normalizeParticipantId(userId);
   const limit = parseListLimit(req.query.limit, 100, 500);
-  const messageWindowLimit = Math.min(Math.max(limit * 20, limit), 1000);
+  const messageWindowLimit = Math.min(Math.max(limit * 40, limit), 2000);
   const db = getPrisma();
 
   if (db) {
@@ -4935,11 +5884,21 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
         take: messageWindowLimit
       });
       const otherUserIds = Array.from(new Set(messages.map((message) => message.senderId === normalizedUserId ? message.recipientId : message.senderId)));
-      const users = await db.user.findMany({
+      const [requesterSettings, users] = await Promise.all([
+        db.userSettings.findUnique({ where: { userId: normalizedUserId }, select: { hiddenProfileIds: true, blockedProfileIds: true } }),
+        db.user.findMany({
         where: { id: { in: otherUserIds }, ...publicDbUserWhere() },
         include: { profile: true, settings: true }
-      });
-      const usersById = new Map(users.map((user) => [user.id, dbUserToSharedProfile(user as Parameters<typeof dbUserToSharedProfile>[0])]));
+        })
+      ]);
+      const visibleUsers = users.filter((user) => canRequesterSeeProfile(
+        normalizedUserId,
+        user.id,
+        requesterSettings?.hiddenProfileIds,
+        requesterSettings?.blockedProfileIds,
+        user.settings?.blockedProfileIds
+      ));
+      const usersById = new Map(visibleUsers.map((user) => [user.id, dbUserToSharedProfile(user as Parameters<typeof dbUserToSharedProfile>[0])]));
       const conversationsByUser = new Map<string, {
         id: string;
         userId: string;
@@ -4972,6 +5931,7 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
         if (!profile) {
           return;
         }
+        const rorkProfile = toRorkProfile(profile, conversationsByUser.size, normalizedUserId);
         conversationsByUser.set(otherUserId, {
           id: `conversation-${otherUserId}`,
           userId: otherUserId,
@@ -4980,7 +5940,7 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
           lastMessage: message.text,
           lastMessageTime: formatRelativeShort(message.createdAt.toISOString()),
           unreadCount: unreadCountsBySender.get(otherUserId) ?? 0,
-          online: false,
+          online: rorkProfile.online,
           isTyping: false,
           muted: false,
           verified: Boolean(profile?.verified),
@@ -4988,7 +5948,7 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
         });
       });
 
-      return res.json({ data: Array.from(conversationsByUser.values()) });
+      return res.json({ data: Array.from(conversationsByUser.values()).slice(0, limit) });
     } catch (error) {
       if (!shouldUseDemoFallbackOnDatabaseError("Conversation lookup failed", error)) {
         return res.status(500).json({ message: "Could not load conversations" });
@@ -5020,6 +5980,7 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
     normalizedSenderId: normalizeParticipantId(message.senderId),
     normalizedRecipientId: normalizeParticipantId(message.recipientId)
   }));
+  const profilesById = new Map(store.profiles.map((profile) => [normalizeParticipantId(profile.id), profile]));
   const unreadCountsBySender = new Map<string, number>();
 
   normalizedMessages.forEach((message) => {
@@ -5041,11 +6002,12 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
         return;
       }
 
-      if (!isPublicDemoProfileId(otherUserId)) {
-        return;
-      }
+       if (!isPublicDemoProfileId(otherUserId) || !canDemoRequesterInteractWithProfileOwner(normalizedUserId, otherUserId)) {
+         return;
+       }
 
-      const profile = store.profiles.find((item) => item.id === otherUserId);
+      const profile = profilesById.get(otherUserId);
+      const rorkProfile = profile ? toRorkProfile(profile, conversationsByUser.size, normalizedUserId) : null;
       conversationsByUser.set(otherUserId, {
         id: `conversation-${otherUserId}`,
         userId: otherUserId,
@@ -5054,7 +6016,7 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
         lastMessage: message.text,
         lastMessageTime: formatRelativeShort(message.createdAt),
         unreadCount: unreadCountsBySender.get(otherUserId) ?? 0,
-        online: false,
+        online: rorkProfile?.online ?? false,
         isTyping: false,
         muted: false,
         verified: Boolean(profile?.verified),
@@ -5062,7 +6024,7 @@ apiRouter.get("/messages/conversations", async (req: Request, res: Response) => 
       });
     });
 
-  return res.json({ data: Array.from(conversationsByUser.values()) });
+  return res.json({ data: Array.from(conversationsByUser.values()).slice(0, limit) });
 });
 
 apiRouter.get("/messages/:recipientId", async (req: Request, res: Response) => {
@@ -5081,8 +6043,8 @@ apiRouter.get("/messages/:recipientId", async (req: Request, res: Response) => {
     try {
       const normalizedUserId = normalizeParticipantId(userId);
       const [sender, recipient] = await Promise.all([
-        db.user.findFirst({ where: { id: normalizedUserId, ...publicDbUserWhere() }, select: { id: true } }),
-        db.user.findFirst({ where: { id: normalizedRecipientId, ...publicDbUserWhere() }, select: { id: true } })
+        db.user.findFirst({ where: { id: normalizedUserId, ...publicDbUserWhere() }, select: { id: true, settings: { select: { notifications: true } } } }),
+        db.user.findFirst({ where: { id: normalizedRecipientId, ...publicDbUserWhere() }, select: { id: true, settings: { select: { notifications: true } } } })
       ]);
       if (!sender) {
         return res.status(404).json({ message: "Message user not found" });
@@ -5090,6 +6052,15 @@ apiRouter.get("/messages/:recipientId", async (req: Request, res: Response) => {
       if (!recipient) {
         return res.status(404).json({ message: "Message recipient not found" });
       }
+
+      await db.message.updateMany({
+        where: {
+          senderId: normalizedRecipientId,
+          recipientId: normalizedUserId,
+          isRead: false
+        },
+        data: { isRead: true }
+      });
 
       const messages = await db.message.findMany({
         where: {
@@ -5103,7 +6074,17 @@ apiRouter.get("/messages/:recipientId", async (req: Request, res: Response) => {
         orderBy: { createdAt: "desc" },
         take: limit
       });
-      return res.json({ data: messages.reverse().map(dbMessageToShared) });
+      const readReceiptVisibilityByRecipientId = new Map([
+        [normalizeParticipantId(sender.id), areReadReceiptsEnabled(sender.settings)],
+        [normalizeParticipantId(recipient.id), areReadReceiptsEnabled(recipient.settings)]
+      ]);
+      const visibleSharedEntityKeys = await getVisibleDbEntityPreviewKeys(db, normalizedUserId, messages.flatMap(getMessageSharedEntityRefs));
+      return res.json({
+        data: messages.reverse().map((message) => stripHiddenMessageSharedPreviews(
+          dbMessageToSharedForViewer(message, normalizedUserId, readReceiptVisibilityByRecipientId),
+          visibleSharedEntityKeys
+        ))
+      });
     } catch (error) {
       if (!shouldUseDemoFallbackOnDatabaseError("Message thread lookup failed", error)) {
         return res.status(500).json({ message: "Could not load messages" });
@@ -5119,7 +6100,20 @@ apiRouter.get("/messages/:recipientId", async (req: Request, res: Response) => {
     return res.status(404).json({ message: "Message recipient not found" });
   }
 
-  const messages = getDemoStore().messages
+  const storeMessages = mutateDemoStore((store) => {
+    store.messages.forEach((item) => {
+      if (
+        participantIdsMatch(item.senderId, normalizedRecipientId)
+        && participantIdsMatch(item.recipientId, normalizedUserId)
+        && !item.read
+      ) {
+        item.read = true;
+      }
+    });
+    return store.messages;
+  });
+
+  const messages = storeMessages
     .filter((item) => {
       const sender = item.senderId === recipientId || item.senderId === normalizedRecipientId || item.senderId === userId;
       const recipient = item.recipientId === recipientId || item.recipientId === normalizedRecipientId || item.recipientId === userId;
@@ -5127,8 +6121,14 @@ apiRouter.get("/messages/:recipientId", async (req: Request, res: Response) => {
     })
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
     .slice(-limit);
+  const visibleSharedEntityKeys = getVisibleDemoMessageSharedEntityKeys(normalizedUserId, messages);
 
-  return res.json({ data: messages });
+  return res.json({
+    data: messages.map((message) => stripHiddenMessageSharedPreviews(
+      demoMessageToSharedForViewer(message, normalizedUserId),
+      visibleSharedEntityKeys
+    ))
+  });
 });
 
 apiRouter.get("/message-requests", async (req: Request, res: Response) => {
@@ -5140,24 +6140,48 @@ apiRouter.get("/message-requests", async (req: Request, res: Response) => {
   const userId = authUser.userId;
   const limit = parseListLimit(req.query.limit);
   const db = getPrisma();
+  let shouldCheckDemoUser = !db;
 
   if (db) {
     try {
-      const requests = await db.messageRequest.findMany({
-        where: { recipientId: userId, status: "pending" },
+      const currentUser = await db.user.findFirst({ where: { id: userId, ...publicDbUserWhere() }, select: { id: true } });
+      if (!currentUser) {
+        return res.status(404).json({ message: "Message user not found" });
+      }
+
+      const [requesterSettings, requests] = await Promise.all([
+        db.userSettings.findUnique({ where: { userId }, select: { hiddenProfileIds: true, blockedProfileIds: true } }),
+        db.messageRequest.findMany({
+        where: { recipientId: userId, status: "pending", user: publicDbUserRelationWhere() },
+        include: { user: { select: { settings: { select: { blockedProfileIds: true } } } } },
         orderBy: { createdAt: "desc" },
-        take: limit
-      });
-      return res.json({ data: requests.map(dbMessageRequestToShared) });
+        take: getUnfilteredMarketplaceTake(limit, true)
+        })
+      ]);
+      const visibleRequests = requests.filter((request) => canRequesterSeeProfile(
+        userId,
+        request.userId,
+        requesterSettings?.hiddenProfileIds,
+        requesterSettings?.blockedProfileIds,
+        request.user?.settings?.blockedProfileIds
+      ));
+      return res.json({ data: visibleRequests.slice(0, limit).map(dbMessageRequestToShared) });
     } catch (error) {
       if (!shouldUseDemoFallbackOnDatabaseError("Message request lookup failed", error)) {
         return res.status(500).json({ message: "Could not load message requests" });
       }
+      shouldCheckDemoUser = true;
     }
   }
 
-  const requests = getDemoStore().messageRequests
-    .filter((item) => item.recipientId === userId && item.status === "pending")
+  if (shouldCheckDemoUser && !isPublicDemoProfileId(userId)) {
+    return res.status(404).json({ message: "Message user not found" });
+  }
+
+  const store = getDemoStore();
+  const requests = store.messageRequests
+    .filter((item) => participantIdsMatch(item.recipientId, userId) && item.status === "pending")
+    .filter((item) => canDemoRequesterInteractWithProfileOwner(userId, item.userId))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, limit);
 
@@ -5169,26 +6193,28 @@ apiRouter.post("/message-requests/:requestId/:action", async (req: Request, res:
   if (!action) {
     return res.status(400).json({ message: "Invalid message request action" });
   }
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Message request actor is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const requestActorId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const requestActorId = authUser.userId;
   const db = getPrisma();
 
   if (db) {
     try {
-      const request = await db.messageRequest.findUnique({ where: { id: req.params.requestId } });
+      const request = await db.messageRequest.findFirst({
+        where: { id: req.params.requestId, user: publicDbUserRelationWhere() },
+        include: { user: { select: { settings: { select: { blockedProfileIds: true } } } } }
+      });
       if (!request) {
         return res.status(404).json({ message: "Message request not found" });
       }
       if (request.recipientId !== requestActorId) {
         return res.status(403).json({ message: "Message request does not belong to this user" });
+      }
+      if (!await canDbRequesterInteractWithProfileOwner(db, requestActorId, request.userId, request.user?.settings?.blockedProfileIds)) {
+        return res.status(404).json({ message: "Message request not found" });
       }
       const updated = await db.messageRequest.update({
         where: { id: req.params.requestId },
@@ -5224,13 +6250,20 @@ apiRouter.post("/message-requests/:requestId/:action", async (req: Request, res:
     }
   }
 
+  if (!isPublicDemoProfileId(requestActorId)) {
+    return res.status(404).json({ message: "Message request user not found" });
+  }
+
   const updated = mutateDemoStore((store) => {
     const request = store.messageRequests.find((item) => item.id === req.params.requestId);
     if (!request) {
       return null;
     }
-    if (request.recipientId !== requestActorId) {
+    if (!participantIdsMatch(request.recipientId, requestActorId)) {
       return "forbidden";
+    }
+    if (!canDemoRequesterInteractWithProfileOwner(requestActorId, request.userId)) {
+      return "hidden";
     }
 
     request.status = action;
@@ -5254,6 +6287,10 @@ apiRouter.post("/message-requests/:requestId/:action", async (req: Request, res:
 
   if (updated === "forbidden") {
     return res.status(403).json({ message: "Message request does not belong to this user" });
+  }
+
+  if (updated === "hidden") {
+    return res.status(404).json({ message: "Message request not found" });
   }
 
   if (!updated) {
@@ -5353,20 +6390,20 @@ apiRouter.get("/settings/preferences", async (req: Request, res: Response) => {
     }
   }
 
+  if (!isPublicDemoProfileId(userId)) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
   res.json({ data: getOrCreateUserPreference(userId) });
 });
 
 apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Settings user is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const userId = authUser.userId;
   const hasNotificationUpdate = req.body?.notifications
     && typeof req.body.notifications === "object"
     && Object.keys(req.body.notifications).length > 0;
@@ -5473,6 +6510,10 @@ apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => 
     }
   }
 
+  if (!isPublicDemoProfileId(userId)) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
   const updated = mutateDemoStore((store) => {
     let preference = store.userPreferences.find((item) => item.userId === userId);
     if (!preference) {
@@ -5539,16 +6580,13 @@ apiRouter.patch("/settings/preferences", async (req: Request, res: Response) => 
 });
 
 apiRouter.get("/home", async (req: Request, res: Response) => {
-  const store = getDemoStore();
+  const authUser = getRequestUser(req);
+  const viewerId = getOptionalViewerId(req, authUser);
   const city = typeof req.query.city === "string" ? req.query.city : "Oslo";
   const country = typeof req.query.country === "string" ? req.query.country : "Norway";
-  const publicStoreServices = store.services.filter(isPublicDemoService);
-  const publicStoreEvents = store.events.filter(isPublicDemoEvent);
-  const publicStoreFeedPosts = store.feedPosts.filter(isPublicDemoFeedPost);
-  const publicStoreQuestions = store.questions.filter(isPublicDemoQuestion);
 
   const dbHome = await withDatabase(async (db) => {
-    const [services, events, posts, questions] = await Promise.all([
+    const [services, events, posts, questions, viewerProfile] = await Promise.all([
       db.service.findMany({
         where: { status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() },
         orderBy: { createdAt: "desc" },
@@ -5561,7 +6599,7 @@ apiRouter.get("/home", async (req: Request, res: Response) => {
         take: 30
       }),
       db.post.findMany({
-        where: { status: "PUBLISHED", author: publicDbUserRelationWhere() },
+        where: { status: "PUBLISHED", ...dbPostVisibilityWhere(viewerId), author: publicDbUserRelationWhere() },
         include: {
           author: { include: { profile: true, settings: true } },
           _count: { select: { comments: true, likes: true } }
@@ -5574,7 +6612,10 @@ apiRouter.get("/home", async (req: Request, res: Response) => {
         include: { _count: { select: { answers: true } } },
         orderBy: { createdAt: "desc" },
         take: 30
-      })
+      }),
+      viewerId
+        ? db.profile.findUnique({ where: { userId: viewerId }, select: { gender: true, interests: true } })
+        : Promise.resolve(null)
     ]);
 
     const dbServices = (await withServiceReviewSummaries(db, services)).map(dbServiceToShared);
@@ -5584,14 +6625,14 @@ apiRouter.get("/home", async (req: Request, res: Response) => {
       author: post.author ? dbUserToSharedProfile(post.author) : undefined
     }));
     const dbQuestions = questions.map(dbQuestionToShared);
-    const sortedQuestions = sortQuestionsByRelevance(dbQuestions.length ? dbQuestions : publicStoreQuestions, city);
-    const nearYouQuestion = enrichQuestion(sortedQuestions.find((item) => item.city === city) ?? sortedQuestions[0]);
+    const sortedQuestions = sortQuestionsByRelevance(dbQuestions, city);
+    const nearYouQuestion = sortedQuestions.find((item) => item.city === city) ?? sortedQuestions[0] ?? null;
 
     return {
       nearYouQuestion,
-      recommendedServices: sortServicesByRelevance(dbServices.length ? dbServices : publicStoreServices, city).slice(0, 6),
-      upcomingEvents: sortEventsByRelevance(dbEvents.length ? dbEvents : publicStoreEvents, city).slice(0, 6),
-      communityFeed: sortFeedByRelevance(dbFeed.length ? dbFeed : publicStoreFeedPosts.map(enrichFeedPost), city, country).slice(0, 8)
+      recommendedServices: sortServicesByRelevance(dbServices, city, viewerProfile ?? undefined).slice(0, 6),
+      upcomingEvents: sortEventsByRelevance(dbEvents, city).slice(0, 6),
+      communityFeed: sortFeedByRelevance(dbFeed, city, country).slice(0, 8)
     };
   });
 
@@ -5599,7 +6640,13 @@ apiRouter.get("/home", async (req: Request, res: Response) => {
     return res.json({ data: dbHome });
   }
 
-  const recommendedServices = sortServicesByRelevance(publicStoreServices, city).slice(0, 6);
+  const store = getDemoStore();
+  const publicStoreServices = store.services.filter(isPublicDemoService);
+  const publicStoreEvents = store.events.filter(isPublicDemoEvent);
+  const publicStoreFeedPosts = store.feedPosts.filter(isPublicDemoFeedPost);
+  const publicStoreQuestions = store.questions.filter(isPublicDemoQuestion);
+  const viewerProfile = viewerId ? store.profiles.find((profile) => profile.id === viewerId) : undefined;
+  const recommendedServices = sortServicesByRelevance(publicStoreServices, city, viewerProfile).slice(0, 6);
   const upcomingEvents = sortEventsByRelevance(publicStoreEvents, city).slice(0, 6);
   const communityFeed = sortFeedByRelevance(publicStoreFeedPosts, city, country).map(enrichFeedPost).slice(0, 8);
   const sortedQuestions = sortQuestionsByRelevance(publicStoreQuestions, city);
@@ -5687,12 +6734,14 @@ apiRouter.get("/profiles/:id", async (req: Request, res: Response) => {
   }
 
   const lookupIds = [req.params.id, profileId, profileId.replace(/^u/, ""), req.params.id.replace(/^api-person-/, "").replace(/^u/, "")];
-  const profile = getDemoStore().profiles.find((item) => lookupIds.includes(item.id) || lookupIds.includes(item.id.replace(/^u/, "")));
+  const lookupIdSet = new Set(lookupIds);
+  const store = getDemoStore();
+  const profile = store.profiles.find((item) => lookupIdSet.has(item.id) || lookupIdSet.has(item.id.replace(/^u/, "")));
   if (!profile || (!participantIdsMatch(selfProfileId, profile.id) && !isPublicSharedProfile(profile))) {
     return res.status(404).json({ message: "Profile not found" });
   }
 
-  return res.json({ data: toRorkProfile(profile, getDemoStore().profiles.findIndex((item) => item.id === profile.id), selfProfileId) });
+  return res.json({ data: toRorkProfile(profile, store.profiles.findIndex((item) => item.id === profile.id), selfProfileId) });
 });
 
 apiRouter.get("/profiles/:id/social", async (req: Request, res: Response) => {
@@ -5710,10 +6759,16 @@ apiRouter.get("/profiles/:id/social", async (req: Request, res: Response) => {
 
   if (db) {
     try {
-      const profileExists = await db.user.findUnique({
-        where: { id: profileId },
-        include: { profile: true, settings: true }
-      });
+      const [profileExists, requesterSettings] = await Promise.all([
+        db.user.findUnique({
+          where: { id: profileId },
+          include: { profile: true, settings: true }
+        }),
+        db.userSettings.findUnique({
+          where: { userId: requesterId },
+          select: { hiddenProfileIds: true, blockedProfileIds: true }
+        })
+      ]);
       if (!profileExists) {
         return res.status(404).json({ message: "Profile not found" });
       }
@@ -5741,9 +6796,25 @@ apiRouter.get("/profiles/:id/social", async (req: Request, res: Response) => {
           include: { profile: true, settings: true }
         })
         : [];
-      const usersById = new Map(users.map((user) => [user.id, dbUserToSharedProfile(user)]));
+      const usersById = new Map(users.map((user) => [user.id, user]));
+      const profilesById = new Map(users.map((user) => [user.id, dbUserToSharedProfile(user)]));
       const profiles = socialIds
-        .map((id) => usersById.get(id))
+        .map((id) => {
+          const user = usersById.get(id);
+          const profile = profilesById.get(id);
+          if (!user || !profile) {
+            return null;
+          }
+          return canRequesterSeeProfile(
+            requesterId,
+            profile.id,
+            requesterSettings?.hiddenProfileIds,
+            requesterSettings?.blockedProfileIds,
+            user.settings?.blockedProfileIds
+          )
+            ? profile
+            : null;
+        })
         .filter((profile): profile is NonNullable<typeof profile> => Boolean(profile))
         .map((profile, index) => toRorkProfile(profile, index, "__social-list__"));
 
@@ -5760,25 +6831,52 @@ apiRouter.get("/profiles/:id/social", async (req: Request, res: Response) => {
     return res.status(404).json({ message: "Profile not found" });
   }
 
-  const demoProfiles = getDemoStore().profiles
-    .filter((item) => isPublicSharedProfile(item) && item.id !== profile.id)
-    .slice(0, Math.min(limit, mode === "followers" ? 18 : mode === "following" ? 12 : 0));
+  const store = getDemoStore();
+  const preferenceByUserId = new Map(store.userPreferences.map((preference) => [normalizeParticipantId(preference.userId), preference]));
+  const requesterPreference = preferenceByUserId.get(normalizeParticipantId(requesterId));
+  const socialIds = mode === "connections"
+    ? store.profileConnections
+      .filter((connection) => participantIdsMatch(connection.actorId, profile.id))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((connection) => connection.targetId)
+    : store.profileFollows
+      .filter((follow) => mode === "followers"
+        ? participantIdsMatch(follow.followingId, profile.id)
+        : participantIdsMatch(follow.followerId, profile.id))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((follow) => mode === "followers" ? follow.followerId : follow.followingId);
+
+  const demoProfiles = socialIds
+    .map((socialId) => store.profiles.find((item) => participantIdsMatch(item.id, socialId)))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item))
+    .filter((item) => {
+      const profilePreference = preferenceByUserId.get(normalizeParticipantId(item.id));
+      return (
+        isPublicSharedProfile(item)
+        && !participantIdsMatch(item.id, profile.id)
+        && canRequesterSeeProfile(
+          requesterId,
+          item.id,
+          requesterPreference?.hiddenProfileIds,
+          requesterPreference?.blockedProfileIds,
+          profilePreference?.blockedProfileIds
+        )
+      );
+    })
+    .slice(0, limit)
+    .map((item, index) => toRorkProfile(item, index, "__social-list__"));
   return res.json({ data: demoProfiles });
 });
 
 apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
   const store = getDemoStore();
   const targetId = normalizeParticipantId(req.params.id);
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Follow actor is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const actorId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const actorId = authUser.userId;
   const following = req.body?.following;
   if (typeof following !== "boolean") {
     return res.status(400).json({ message: "Follow state is required" });
@@ -5791,9 +6889,11 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
 
   if (db) {
     try {
-      const [target, actor] = await Promise.all([
+      const [target, actor, actorSettings, targetSettings] = await Promise.all([
         db.user.findFirst({ where: { id: targetId, ...publicDbUserWhere() }, select: { id: true, displayName: true } }),
-        db.user.findFirst({ where: { id: actorId, ...publicDbUserWhere() }, select: { id: true, displayName: true } })
+        db.user.findFirst({ where: { id: actorId, ...publicDbUserWhere() }, select: { id: true, displayName: true } }),
+        db.userSettings.findUnique({ where: { userId: actorId }, select: { blockedProfileIds: true } }),
+        db.userSettings.findUnique({ where: { userId: targetId }, select: { blockedProfileIds: true } })
       ]);
 
       if (!target) {
@@ -5802,6 +6902,11 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
 
       if (!actor) {
         return res.status(404).json({ message: "Actor not found" });
+      }
+
+      const blockConflict = getProfileBlockConflict(actorSettings?.blockedProfileIds, targetSettings?.blockedProfileIds, actor.id, target.id);
+      if (following && blockConflict) {
+        return res.status(403).json({ message: blockConflict });
       }
 
       if (following) {
@@ -5815,15 +6920,13 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
           create: { followerId: actor.id, followingId: target.id }
         });
         if (!existingFollow) {
-          await db.notification.create({
-            data: {
-              userId: target.id,
-              type: "FOLLOW",
-              entityType: "profile",
-              entityId: actor.id,
-              title: "New follower",
-              body: `${actor.displayName} followed you.`
-            }
+          await createDatabaseNotification(db, {
+            userId: target.id,
+            type: "FOLLOW",
+            entityType: "profile",
+            entityId: actor.id,
+            title: "New follower",
+            body: `${actor.displayName} followed you.`
           });
         }
       } else {
@@ -5854,6 +6957,27 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
     return res.status(404).json({ message: "Actor not found" });
   }
 
+  const actorPreference = store.userPreferences.find((item) => participantIdsMatch(item.userId, actorId));
+  const targetPreference = store.userPreferences.find((item) => participantIdsMatch(item.userId, target.id));
+  const blockConflict = getProfileBlockConflict(actorPreference?.blockedProfileIds, targetPreference?.blockedProfileIds, actorId, target.id);
+  if (following && blockConflict) {
+    return res.status(403).json({ message: blockConflict });
+  }
+
+  mutateDemoStore((store) => {
+    store.profileFollows = store.profileFollows.filter((item) => (
+      !participantIdsMatch(item.followerId, actorId) || !participantIdsMatch(item.followingId, target.id)
+    ));
+    if (following) {
+      store.profileFollows.unshift({
+        id: `follow-${normalizeParticipantId(actorId)}-${normalizeParticipantId(target.id)}`,
+        followerId: actorId,
+        followingId: target.id,
+        createdAt: new Date().toISOString()
+      });
+    }
+  });
+
   if (following) {
     createNotificationOnce({
       type: "follow",
@@ -5876,20 +7000,15 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
 
 apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
   const targetId = normalizeParticipantId(req.params.id);
-  const authUser = getRequestUser(req);
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
+    return;
+  }
   if (rejectNonObjectBody(req, res)) {
     return;
   }
 
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Connection actor is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
-    return;
-  }
-
-  const actorId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const actorId = authUser.userId;
   const connected = req.body?.connected !== false;
   if (participantIdsMatch(actorId, targetId)) {
     return res.status(400).json({ message: "Users cannot connect with themselves" });
@@ -5898,9 +7017,11 @@ apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
 
   if (db) {
     try {
-      const [target, actor] = await Promise.all([
+      const [target, actor, actorSettings, targetSettings] = await Promise.all([
         db.user.findFirst({ where: { id: targetId, ...publicDbUserWhere() }, select: { id: true, displayName: true } }),
-        db.user.findFirst({ where: { id: actorId, ...publicDbUserWhere() }, select: { id: true, displayName: true } })
+        db.user.findFirst({ where: { id: actorId, ...publicDbUserWhere() }, select: { id: true, displayName: true } }),
+        db.userSettings.findUnique({ where: { userId: actorId }, select: { blockedProfileIds: true } }),
+        db.userSettings.findUnique({ where: { userId: targetId }, select: { blockedProfileIds: true } })
       ]);
 
       if (!target) {
@@ -5909,6 +7030,11 @@ apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
 
       if (!actor) {
         return res.status(404).json({ message: "Actor not found" });
+      }
+
+      const blockConflict = getProfileBlockConflict(actorSettings?.blockedProfileIds, targetSettings?.blockedProfileIds, actor.id, target.id);
+      if (connected && blockConflict) {
+        return res.status(403).json({ message: blockConflict });
       }
 
       if (!connected) {
@@ -5942,15 +7068,13 @@ apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
         create: { actorId: actor.id, targetId: target.id }
       });
       if (!existingConnection) {
-        await db.notification.create({
-          data: {
-            userId: target.id,
-            type: "CONNECT",
-            entityType: "profile",
-            entityId: actor.id,
-            title: "Connection started",
-            body: `${actor.displayName} connected with you.`
-          }
+        await createDatabaseNotification(db, {
+          userId: target.id,
+          type: "CONNECT",
+          entityType: "profile",
+          entityId: actor.id,
+          title: "Connection started",
+          body: `${actor.displayName} connected with you.`
         });
       }
 
@@ -5977,6 +7101,28 @@ apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
   if (!actor || !isPublicSharedProfile(actor)) {
     return res.status(404).json({ message: "Actor not found" });
   }
+
+  const store = getDemoStore();
+  const actorPreference = store.userPreferences.find((item) => participantIdsMatch(item.userId, actorId));
+  const targetPreference = store.userPreferences.find((item) => participantIdsMatch(item.userId, target.id));
+  const blockConflict = getProfileBlockConflict(actorPreference?.blockedProfileIds, targetPreference?.blockedProfileIds, actorId, target.id);
+  if (connected && blockConflict) {
+    return res.status(403).json({ message: blockConflict });
+  }
+
+  mutateDemoStore((store) => {
+    store.profileConnections = store.profileConnections.filter((item) => (
+      !participantIdsMatch(item.actorId, actorId) || !participantIdsMatch(item.targetId, target.id)
+    ));
+    if (connected) {
+      store.profileConnections.unshift({
+        id: `connection-${normalizeParticipantId(actorId)}-${normalizeParticipantId(target.id)}`,
+        actorId,
+        targetId: target.id,
+        createdAt: new Date().toISOString()
+      });
+    }
+  });
 
   if (!connected) {
     res.status(201).json({
@@ -6021,21 +7167,43 @@ apiRouter.get("/feed", async (req: Request, res: Response) => {
   const authorIdFilter = typeof req.query.authorId === "string" && req.query.authorId.trim().length > 0 ? normalizeUserId(req.query.authorId.trim()) : undefined;
   const likedOnly = req.query.likedOnly === "true" || req.query.liked === "true";
   const hasInMemoryFeedFilters = Boolean(searchFilter || tagFilter);
+  const databaseTextSearchFilter = tagFilter || searchFilter?.trim().startsWith("#")
+    ? undefined
+    : getCaseInsensitiveContainsFilter(searchFilter);
+  const databaseHashtagSearchFilter = tagFilter
+    ? getCaseInsensitiveRawContainsFilter(`#${normalizeSearchText(tagFilter)}`)
+    : searchFilter?.trim().startsWith("#")
+      ? getCaseInsensitiveRawContainsFilter(`#${normalizeSearchText(searchFilter)}`)
+      : undefined;
 
   if (likedOnly && !viewerId) {
     return res.json({ data: [] });
   }
 
   const dbFeed = await withDatabase(async (db) => {
-    const useDatabasePagination = !hasInMemoryFeedFilters;
+    const useDatabasePagination = !hasInMemoryFeedFilters && !viewerId;
+    const viewerSettings = viewerId
+      ? await db.userSettings.findUnique({ where: { userId: viewerId }, select: { hiddenProfileIds: true, blockedProfileIds: true } })
+      : null;
     const posts = await db.post.findMany({
       where: {
         status: "PUBLISHED",
+        ...dbPostVisibilityWhere(viewerId),
         authorId: authorIdFilter,
         author: publicDbUserRelationWhere(),
         likes: likedOnly && viewerId ? { some: { userId: viewerId } } : undefined,
         city: cityFilter ? { equals: cityFilter, mode: "insensitive" } : undefined,
-        country: countryFilter ? { equals: countryFilter, mode: "insensitive" } : undefined
+        country: countryFilter ? { equals: countryFilter, mode: "insensitive" } : undefined,
+        AND: databaseTextSearchFilter ? [{
+          OR: [
+            { caption: databaseTextSearchFilter },
+            { city: databaseTextSearchFilter },
+            { country: databaseTextSearchFilter },
+            { language: databaseTextSearchFilter }
+          ]
+        }] : databaseHashtagSearchFilter ? [{
+          caption: databaseHashtagSearchFilter
+        }] : undefined
       },
       include: {
         author: { include: { profile: true, settings: true } },
@@ -6043,13 +7211,23 @@ apiRouter.get("/feed", async (req: Request, res: Response) => {
       },
       orderBy: { createdAt: "desc" },
       skip: useDatabasePagination ? offset : undefined,
-      take: useDatabasePagination ? limit : Math.min(offset + getUnfilteredMarketplaceTake(limit, hasInMemoryFeedFilters), 5000)
+      take: useDatabasePagination ? limit : Math.min(offset + getUnfilteredMarketplaceTake(limit, hasInMemoryFeedFilters || Boolean(viewerId)), 5000)
     });
+    const postAuthorBlockedIdsByPostId = new Map(posts.map((post) => [post.id, post.author?.settings?.blockedProfileIds]));
     const visiblePosts = posts.map((post) => ({
         ...dbPostToShared(post),
         author: post.author ? dbUserToSharedProfile(post.author) : undefined
       }))
-      .filter((post) => isPublicSharedProfile(post.author));
+      .filter((post) => (
+        isPublicSharedProfile(post.author)
+        && (!viewerId || canRequesterSeeProfile(
+          viewerId,
+          post.authorId,
+          viewerSettings?.hiddenProfileIds,
+          viewerSettings?.blockedProfileIds,
+          postAuthorBlockedIdsByPostId.get(post.id)
+        ))
+      ));
     const filteredPosts = filterFeedForMarketplace(
       visiblePosts,
       { city: cityFilter, country: countryFilter, query: searchFilter, tag: tagFilter, limit, offset: useDatabasePagination ? 0 : offset }
@@ -6091,9 +7269,10 @@ apiRouter.get("/feed", async (req: Request, res: Response) => {
 
   const store = getDemoStore();
   const feed = filterFeedForMarketplace(store.feedPosts
-    .filter(isPublicDemoFeedPost)
+    .filter((post) => canDemoRequesterSeeFeedPost(viewerId ?? undefined, post))
     .filter((post) => !authorIdFilter || participantIdsMatch(post.authorId, authorIdFilter))
     .filter((post) => !likedOnly || isDemoPostLikedBy(post, viewerId))
+    .filter((post) => !viewerId || canDemoRequesterInteractWithProfileOwner(viewerId, post.authorId))
     .map(enrichFeedPost), {
     city: cityFilter,
     country: countryFilter,
@@ -6113,10 +7292,12 @@ apiRouter.get("/feed", async (req: Request, res: Response) => {
 apiRouter.get("/feed/:id", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const viewerId = getOptionalViewerId(req, authUser);
+  const postLookupIds = getFeedPostLookupIds(req.params.id);
+  let dbPostMatched = false;
 
   const dbPost = await withDatabase(async (db) => {
-    const post = await db.post.findUnique({
-      where: { id: req.params.id },
+    const post = await db.post.findFirst({
+      where: { id: { in: postLookupIds }, ...dbPostVisibilityWhere(viewerId) },
       include: {
         author: { include: { profile: true, settings: true } },
         _count: { select: { comments: true, likes: true } }
@@ -6126,9 +7307,22 @@ apiRouter.get("/feed/:id", async (req: Request, res: Response) => {
     if (!post || post.status !== "PUBLISHED") {
       return null;
     }
+    dbPostMatched = true;
 
     const author = post.author ? dbUserToSharedProfile(post.author) : undefined;
     if (!isPublicSharedProfile(author)) {
+      return null;
+    }
+    const viewerSettings = viewerId
+      ? await db.userSettings.findUnique({ where: { userId: viewerId }, select: { hiddenProfileIds: true, blockedProfileIds: true } })
+      : null;
+    if (viewerId && !canRequesterSeeProfile(
+      viewerId,
+      post.authorId,
+      viewerSettings?.hiddenProfileIds,
+      viewerSettings?.blockedProfileIds,
+      post.author?.settings?.blockedProfileIds
+    )) {
       return null;
     }
 
@@ -6156,22 +7350,33 @@ apiRouter.get("/feed/:id", async (req: Request, res: Response) => {
   if (dbPost) {
     return res.json({ data: dbPost });
   }
+  if (dbPostMatched) {
+    return res.status(404).json({ message: "Post not found" });
+  }
 
   if (isProductionDatabaseAuthoritative()) {
     return res.status(404).json({ message: "Post not found" });
   }
 
   const store = getDemoStore();
-  const post = store.feedPosts.find((item) => item.id === req.params.id);
-  if (!post || !isPublicDemoFeedPost(post)) {
+  const postLookupIdSet = new Set(postLookupIds);
+  const post = store.feedPosts.find((item) => postLookupIdSet.has(item.id));
+  if (!post || !canDemoRequesterSeeFeedPost(viewerId ?? undefined, post)) {
     return res.status(404).json({ message: "Post not found" });
+  }
+  if (viewerId) {
+    const viewerPreference = store.userPreferences.find((preference) => participantIdsMatch(preference.userId, viewerId));
+    const authorPreference = store.userPreferences.find((preference) => participantIdsMatch(preference.userId, post.authorId));
+    if (!canRequesterSeeProfile(viewerId, post.authorId, viewerPreference?.hiddenProfileIds, viewerPreference?.blockedProfileIds, authorPreference?.blockedProfileIds)) {
+      return res.status(404).json({ message: "Post not found" });
+    }
   }
 
   return res.json({
     data: {
       ...enrichFeedPost(post),
       liked: isDemoPostLikedBy(post, viewerId),
-      saved: viewerId ? getDemoStore().savedItems.some((item) => item.userId === viewerId && item.entityType === "post" && item.entityId === post.id) : false
+      saved: viewerId ? store.savedItems.some((item) => item.userId === viewerId && item.entityType === "post" && item.entityId === post.id) : false
     }
   });
 });
@@ -6180,23 +7385,45 @@ apiRouter.get("/feed/:id/comments", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const viewerId = getOptionalViewerId(req, authUser);
   const limit = parseListLimit(req.query.limit);
+  const postLookupIds = getFeedPostLookupIds(req.params.id);
 
   const dbComments = await withDatabase(async (db) => {
-    const post = await db.post.findUnique({
-      where: { id: req.params.id },
+    const post = await db.post.findFirst({
+      where: { id: { in: postLookupIds }, ...dbPostVisibilityWhere(viewerId) },
       include: { author: { include: { profile: true, settings: true } } }
     });
     const postAuthor = post?.author ? dbUserToSharedProfile(post.author) : undefined;
     if (!post || post.status !== "PUBLISHED" || !isPublicSharedProfile(postAuthor)) {
       return [];
     }
+    const viewerSettings = viewerId
+      ? await db.userSettings.findUnique({ where: { userId: viewerId }, select: { hiddenProfileIds: true, blockedProfileIds: true } })
+      : null;
+    if (viewerId && !canRequesterSeeProfile(
+      viewerId,
+      post.authorId,
+      viewerSettings?.hiddenProfileIds,
+      viewerSettings?.blockedProfileIds,
+      post.author?.settings?.blockedProfileIds
+    )) {
+      return [];
+    }
 
     const comments = (await db.postComment.findMany({
-      where: { postId: req.params.id, status: "PUBLISHED" },
+      where: { postId: post.id, status: "PUBLISHED" },
       include: { author: { include: { profile: true, settings: true } } },
       orderBy: { createdAt: "desc" },
       take: limit
-    })).filter((comment) => isPublicSharedProfile(comment.author ? dbUserToSharedProfile(comment.author) : undefined));
+    })).filter((comment) => (
+      isPublicSharedProfile(comment.author ? dbUserToSharedProfile(comment.author) : undefined)
+      && (!viewerId || canRequesterSeeProfile(
+        viewerId,
+        comment.authorId,
+        viewerSettings?.hiddenProfileIds,
+        viewerSettings?.blockedProfileIds,
+        comment.author?.settings?.blockedProfileIds
+      ))
+    ));
 
     const commentIds = comments.map((comment) => comment.id);
     const likedCommentIds = viewerId && commentIds.length > 0
@@ -6216,15 +7443,21 @@ apiRouter.get("/feed/:id/comments", async (req: Request, res: Response) => {
     return res.json({ data: dbComments });
   }
 
-  const demoPost = getDemoStore().feedPosts.find((item) => item.id === req.params.id);
+  const postLookupIdSet = new Set(postLookupIds);
+  const store = getDemoStore();
+  const demoPost = store.feedPosts.find((item) => postLookupIdSet.has(item.id));
   if (!demoPost || !isPublicDemoFeedPost(demoPost)) {
+    return res.json({ data: [] });
+  }
+  if (viewerId && !canDemoRequesterInteractWithProfileOwner(viewerId, demoPost.authorId)) {
     return res.json({ data: [] });
   }
 
   res.json({
-    data: getDemoStore().postComments
-      .filter((item) => item.postId === req.params.id)
+    data: store.postComments
+      .filter((item) => item.postId === demoPost.id)
       .filter(isPublicDemoPostComment)
+      .filter((item) => !viewerId || canDemoRequesterInteractWithProfileOwner(viewerId, item.authorId))
       .slice(0, limit)
       .map((comment) => ({
         ...enrichPostComment(comment),
@@ -6234,21 +7467,13 @@ apiRouter.get("/feed/:id/comments", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/feed", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Post author is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const requestUserId = normalizeUserId(requestedUserId);
-  const authorId = authUser?.userId ?? requestUserId;
+  const authorId = authUser.userId;
   const caption = trimmedString(req.body?.caption);
-  if (!caption) {
-    return res.status(400).json({ message: "Post caption is required" });
-  }
   const mediaUrl = trimmedString(req.body?.mediaUrl) || null;
   if (Object.prototype.hasOwnProperty.call(req.body ?? {}, "mediaUrl") && typeof req.body?.mediaUrl !== "string") {
     return res.status(400).json({ message: "Post media URL must be a string" });
@@ -6256,7 +7481,11 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
   if (mediaUrl && !isHttpUrl(mediaUrl)) {
     return res.status(400).json({ message: "Post media URL must start with http:// or https://" });
   }
+  if (!caption && !mediaUrl) {
+    return res.status(400).json({ message: "Post caption or media is required" });
+  }
   const postType = typeof req.body?.type === "string" && req.body.type.trim().length > 0 ? req.body.type.trim() : "status";
+  const visibility = normalizePostVisibility(trimmedString(req.body?.visibility) || "Public");
   const city = typeof req.body?.city === "string" && req.body.city.trim().length > 0 ? req.body.city.trim() : "Oslo";
   const country = typeof req.body?.country === "string" && req.body.country.trim().length > 0 ? req.body.country.trim() : "Norway";
   const language = typeof req.body?.language === "string" && req.body.language.trim().length > 0 ? req.body.language.trim() : "english";
@@ -6276,6 +7505,7 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
           caption,
           mediaUrl,
           mediaType: postType,
+          visibility,
           city,
           country,
           language,
@@ -6301,6 +7531,7 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
       caption,
       mediaUrl: mediaUrl ?? undefined,
       type: postType,
+      visibility,
       likes: 0,
       comments: 0,
       city,
@@ -6325,26 +7556,29 @@ apiRouter.post("/feed", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Comment author is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const authorId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const authorId = authUser.userId;
   const body = trimmedString(req.body?.body);
   if (!body) {
     return res.status(400).json({ message: "Comment body is required" });
   }
+  if (isTooLong(body, MAX_MEDIUM_TEXT_LENGTH)) {
+    return res.status(400).json({ message: `Comment body must be ${MAX_MEDIUM_TEXT_LENGTH} characters or less` });
+  }
+  const postLookupIds = getFeedPostLookupIds(req.params.id);
 
   const db = getPrisma();
   if (db) {
     try {
       const [post, author] = await Promise.all([
-        db.post.findFirst({ where: { id: req.params.id, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true, authorId: true, caption: true } }),
+        db.post.findFirst({
+          where: { id: { in: postLookupIds }, status: "PUBLISHED", ...dbPostVisibilityWhere(authorId), author: publicDbUserRelationWhere() },
+          select: { id: true, authorId: true, caption: true, author: { select: { settings: { select: { blockedProfileIds: true } } } } }
+        }),
         db.user.findFirst({ where: { id: authorId, ...publicDbUserWhere() }, select: { id: true } })
       ]);
 
@@ -6354,6 +7588,9 @@ apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
 
       if (!author) {
         return res.status(404).json({ message: "Comment author not found" });
+      }
+      if (!await canDbRequesterInteractWithProfileOwner(db, author.id, post.authorId, post.author?.settings?.blockedProfileIds)) {
+        return res.status(404).json({ message: "Post not found" });
       }
 
       const created = await db.postComment.create({
@@ -6367,15 +7604,13 @@ apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
       });
 
       if (post.authorId !== authorId) {
-        await db.notification.create({
-          data: {
-            userId: post.authorId,
-            type: "COMMENT",
-            entityType: "post",
-            entityId: post.id,
-            title: "New comment",
-            body: `${body.slice(0, 72)}${body.length > 72 ? "..." : ""}`
-          }
+        await createDatabaseNotification(db, {
+          userId: post.authorId,
+          type: "COMMENT",
+          entityType: "post",
+          entityId: post.id,
+          title: "New comment",
+          body: `${body.slice(0, 72)}${body.length > 72 ? "..." : ""}`
         });
       }
 
@@ -6387,7 +7622,9 @@ apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
     }
   }
 
-  const demoPost = getDemoStore().feedPosts.find((item) => item.id === req.params.id);
+  const postLookupIdSet = new Set(postLookupIds);
+  const store = getDemoStore();
+  const demoPost = store.feedPosts.find((item) => postLookupIdSet.has(item.id));
 
   if (!demoPost || !isPublicDemoFeedPost(demoPost)) {
     return res.status(404).json({ message: "Post not found" });
@@ -6395,11 +7632,14 @@ apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
   if (!isPublicDemoProfileId(authorId)) {
     return res.status(404).json({ message: "Comment author not found" });
   }
+  if (!canDemoRequesterInteractWithProfileOwner(authorId, demoPost.authorId)) {
+    return res.status(404).json({ message: "Post not found" });
+  }
 
-  const createdComment = mutateDemoStore((store) => {
+  const createdCommentResult = mutateDemoStore((store) => {
     const item = {
       id: `pc-new-${Date.now()}`,
-      postId: req.params.id,
+      postId: demoPost.id,
       authorId,
       body,
       likes: 0,
@@ -6407,13 +7647,14 @@ apiRouter.post("/feed/:id/comments", async (req: Request, res: Response) => {
       status: "published" as const
     };
     store.postComments.unshift(item);
-    let post = store.feedPosts.find((existing) => existing.id === req.params.id);
+    let post = store.feedPosts.find((existing) => existing.id === demoPost.id);
     if (post) {
       post.comments += 1;
     }
-    return item;
+    return { item, post };
   });
-  const post = getDemoStore().feedPosts.find((item) => item.id === req.params.id);
+  const createdComment = createdCommentResult.item;
+  const post = createdCommentResult.post;
   if (post && post.authorId !== authorId) {
     createNotification({
       type: "comment",
@@ -6436,16 +7677,13 @@ apiRouter.post("/feed/:postId/comments/:commentId/like", async (req: Request, re
     return res.status(400).json({ message: "Comment like state is required" });
   }
 
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Comment like actor is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const actorId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const actorId = authUser.userId;
+  const postLookupIds = getFeedPostLookupIds(req.params.postId);
   const db = getPrisma();
 
   if (db) {
@@ -6454,22 +7692,31 @@ apiRouter.post("/feed/:postId/comments/:commentId/like", async (req: Request, re
         db.postComment.findFirst({
           where: {
             id: req.params.commentId,
-            postId: req.params.postId,
+            postId: { in: postLookupIds },
             status: "PUBLISHED",
             author: publicDbUserRelationWhere(),
-            post: { is: { status: "PUBLISHED", author: publicDbUserRelationWhere() } }
+            post: { is: { status: "PUBLISHED", ...dbPostVisibilityWhere(actorId), author: publicDbUserRelationWhere() } }
           },
-          select: { id: true, postId: true, likes: true }
+          select: {
+            id: true,
+            postId: true,
+            likes: true,
+            post: { select: { authorId: true, author: { select: { settings: { select: { blockedProfileIds: true } } } } } }
+          }
         }),
         db.user.findFirst({ where: { id: actorId, ...publicDbUserWhere() }, select: { id: true } })
       ]);
 
-      if (!comment || comment.postId !== req.params.postId) {
+      const postLookupIdSet = new Set(postLookupIds);
+      if (!comment || !postLookupIdSet.has(comment.postId)) {
         return res.status(404).json({ message: "Comment not found" });
       }
 
       if (!actor) {
         return res.status(404).json({ message: "Comment like actor not found" });
+      }
+      if (!await canDbRequesterInteractWithProfileOwner(db, actor.id, comment.post.authorId, comment.post.author?.settings?.blockedProfileIds)) {
+        return res.status(404).json({ message: "Comment not found" });
       }
 
       if (liked) {
@@ -6504,10 +7751,14 @@ apiRouter.post("/feed/:postId/comments/:commentId/like", async (req: Request, re
     }
   }
 
+  const postLookupIdSet = new Set(postLookupIds);
   const updatedComment = mutateDemoStore((store) => {
-    const comment = store.postComments.find((item) => item.id === req.params.commentId && item.postId === req.params.postId);
-    const post = store.feedPosts.find((item) => item.id === req.params.postId);
+    const comment = store.postComments.find((item) => item.id === req.params.commentId && postLookupIdSet.has(item.postId));
+    const post = comment ? store.feedPosts.find((item) => item.id === comment.postId) : undefined;
     if (!comment || !post || !isPublicDemoPostComment(comment) || !isPublicDemoFeedPost(post) || !isPublicDemoProfileId(actorId)) {
+      return null;
+    }
+    if (!canDemoRequesterInteractWithProfileOwner(actorId, post.authorId)) {
       return null;
     }
 
@@ -6535,22 +7786,22 @@ apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
     return res.status(400).json({ message: "Like state is required" });
   }
 
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Like actor is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const userId = authUser.userId;
+  const postLookupIds = getFeedPostLookupIds(req.params.id);
   const db = getPrisma();
 
   if (db) {
     try {
       const [post, user] = await Promise.all([
-        db.post.findFirst({ where: { id: req.params.id, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true, authorId: true, caption: true } }),
+        db.post.findFirst({
+          where: { id: { in: postLookupIds }, status: "PUBLISHED", ...dbPostVisibilityWhere(userId), author: publicDbUserRelationWhere() },
+          select: { id: true, authorId: true, caption: true, author: { select: { settings: { select: { blockedProfileIds: true } } } } }
+        }),
         db.user.findFirst({ where: { id: userId, ...publicDbUserWhere() }, select: { id: true } })
       ]);
 
@@ -6560,6 +7811,9 @@ apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
 
       if (!user) {
         return res.status(404).json({ message: "User not found" });
+      }
+      if (!await canDbRequesterInteractWithProfileOwner(db, user.id, post.authorId, post.author?.settings?.blockedProfileIds)) {
+        return res.status(404).json({ message: "Post not found" });
       }
 
       const existingLike = await db.postLike.findUnique({
@@ -6574,15 +7828,13 @@ apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
         });
 
         if (!existingLike && post.authorId !== userId) {
-          await db.notification.create({
-            data: {
-              userId: post.authorId,
-              type: "LIKE",
-              entityType: "post",
-              entityId: post.id,
-              title: "Post liked",
-              body: `${post.caption.slice(0, 72)}${post.caption.length > 72 ? "..." : ""}`
-            }
+          await createDatabaseNotification(db, {
+            userId: post.authorId,
+            type: "LIKE",
+            entityType: "post",
+            entityId: post.id,
+            title: "Post liked",
+            body: `${post.caption.slice(0, 72)}${post.caption.length > 72 ? "..." : ""}`
           });
         }
       } else {
@@ -6591,7 +7843,7 @@ apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
 
       return res.status(201).json({
         data: {
-          postId: req.params.id,
+          postId: post.id,
           liked,
           actorId: userId
         }
@@ -6603,13 +7855,18 @@ apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
     }
   }
 
-  const demoPost = getDemoStore().feedPosts.find((existing) => existing.id === req.params.id);
+  const postLookupIdSet = new Set(postLookupIds);
+  const store = getDemoStore();
+  const demoPost = store.feedPosts.find((existing) => postLookupIdSet.has(existing.id));
   if (!demoPost || !isPublicDemoFeedPost(demoPost) || !isPublicDemoProfileId(userId)) {
+    return res.status(404).json({ message: "Post not found" });
+  }
+  if (!canDemoRequesterInteractWithProfileOwner(userId, demoPost.authorId)) {
     return res.status(404).json({ message: "Post not found" });
   }
 
   const post = mutateDemoStore((store) => {
-    let item = store.feedPosts.find((existing) => existing.id === req.params.id);
+    let item = store.feedPosts.find((existing) => existing.id === demoPost.id);
     if (item) {
       setDemoPostLikeState(item, userId, liked);
     }
@@ -6629,7 +7886,7 @@ apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
 
   res.status(201).json({
     data: {
-      postId: req.params.id,
+      postId: demoPost.id,
       liked,
       actorId: userId
     }
@@ -6638,6 +7895,8 @@ apiRouter.post("/feed/:id/like", async (req: Request, res: Response) => {
 
 apiRouter.get("/questions", async (req: Request, res: Response) => {
   const store = getDemoStore();
+  const authUser = getRequestUser(req);
+  const viewerId = getOptionalViewerId(req, authUser);
   const city = req.query.city;
   const language = req.query.language;
   const cityFilter = typeof city === "string" && city.trim().length > 0 ? city.trim() : undefined;
@@ -6645,46 +7904,95 @@ apiRouter.get("/questions", async (req: Request, res: Response) => {
   const categoryFilter = typeof req.query.category === "string" ? req.query.category : undefined;
   const searchFilter = typeof req.query.query === "string" ? req.query.query : typeof req.query.q === "string" ? req.query.q : undefined;
   const limit = parseListLimit(req.query.limit);
+  const offset = parseListOffset(req.query.offset);
   const hasInMemoryQuestionFilters = Boolean(categoryFilter || searchFilter);
+  const databaseSearchFilter = getCaseInsensitiveContainsFilter(searchFilter);
 
   const dbQuestions = await withDatabase(async (db) => {
+    const viewerSettings = viewerId
+      ? await db.userSettings.findUnique({ where: { userId: viewerId }, select: { hiddenProfileIds: true, blockedProfileIds: true } })
+      : null;
     const questions = await db.question.findMany({
       where: {
         status: "PUBLISHED",
         author: publicDbUserRelationWhere(),
         category: categoryFilter ? { equals: categoryFilter, mode: "insensitive" } : undefined,
         city: cityFilter ? { equals: cityFilter, mode: "insensitive" } : undefined,
-        language: languageFilter ? { equals: languageFilter, mode: "insensitive" } : undefined
+        language: languageFilter ? { equals: languageFilter, mode: "insensitive" } : undefined,
+        OR: databaseSearchFilter ? [
+          { title: databaseSearchFilter },
+          { body: databaseSearchFilter },
+          { category: databaseSearchFilter },
+          { city: databaseSearchFilter },
+          { language: databaseSearchFilter }
+        ] : undefined
       },
       include: {
         author: { include: { profile: true, settings: true } },
         _count: { select: { answers: true } }
       },
       orderBy: { createdAt: "desc" },
-      take: getUnfilteredMarketplaceTake(limit, hasInMemoryQuestionFilters)
+      take: Math.min(offset + getUnfilteredMarketplaceTake(limit, hasInMemoryQuestionFilters || Boolean(viewerId)), 5000)
     });
 
+    const questionAuthorBlockedIdsByQuestionId = new Map(questions.map((question) => [question.id, question.author?.settings?.blockedProfileIds]));
     const visibleQuestions = questions.map((question) => ({
         ...dbQuestionToShared(question),
         author: question.author ? dbUserToSharedProfile(question.author) : undefined
       }))
-      .filter((question) => question.status === "published" && isPublicSharedProfile(question.author));
+      .filter((question) => (
+        question.status === "published"
+        && isPublicSharedProfile(question.author)
+        && (!viewerId || canRequesterSeeProfile(
+          viewerId,
+          question.authorId,
+          viewerSettings?.hiddenProfileIds,
+          viewerSettings?.blockedProfileIds,
+          questionAuthorBlockedIdsByQuestionId.get(question.id)
+        ))
+      ));
     const visibleQuestionIds = visibleQuestions.map((question) => question.id);
-    const visibleAnswerGroups = visibleQuestionIds.length > 0
-      ? await db.answer.groupBy({
+    const visibleAnswerCounts = new Map<string, number>();
+    if (visibleQuestionIds.length > 0 && !viewerId) {
+      const visibleAnswerGroups = await db.answer.groupBy({
         by: ["questionId"],
         where: { questionId: { in: visibleQuestionIds }, status: "PUBLISHED", author: publicDbUserRelationWhere() },
         _count: { _all: true }
-      })
-      : [];
-    const visibleAnswerCounts = new Map(visibleAnswerGroups.map((group) => [group.questionId, group._count._all]));
+      });
+      visibleAnswerGroups.forEach((group) => {
+        visibleAnswerCounts.set(group.questionId, group._count._all);
+      });
+    } else if (visibleQuestionIds.length > 0 && viewerId) {
+      const excludedAnswerAuthorIds = Array.from(new Set([
+        ...(viewerSettings?.hiddenProfileIds ?? []),
+        ...(viewerSettings?.blockedProfileIds ?? []),
+      ]));
+      const visibleAnswerGroups = await db.answer.groupBy({
+        by: ["questionId"],
+        where: {
+          questionId: { in: visibleQuestionIds },
+          status: "PUBLISHED",
+          author: {
+            is: {
+              ...publicDbUserWhere(),
+              id: excludedAnswerAuthorIds.length > 0 ? { notIn: excludedAnswerAuthorIds } : undefined,
+              NOT: { settings: { is: { blockedProfileIds: { has: viewerId } } } },
+            },
+          },
+        },
+        _count: { _all: true },
+      });
+      visibleAnswerGroups.forEach((group) => {
+        visibleAnswerCounts.set(group.questionId, group._count._all);
+      });
+    }
 
     return filterQuestionsForMarketplace(
       visibleQuestions.map((question) => ({
         ...question,
         answersCount: visibleAnswerCounts.get(question.id) ?? 0
       })),
-      { city: cityFilter, language: languageFilter, category: categoryFilter, query: searchFilter, limit }
+      { city: cityFilter, language: languageFilter, category: categoryFilter, query: searchFilter, limit, offset }
     );
   });
 
@@ -6693,17 +8001,24 @@ apiRouter.get("/questions", async (req: Request, res: Response) => {
   }
 
   const filtered = filterQuestionsForMarketplace(
-    store.questions.filter(isPublicDemoQuestion).map(enrichQuestion),
-    { city: cityFilter, language: languageFilter, category: categoryFilter, query: searchFilter, limit }
+    store.questions
+      .filter(isPublicDemoQuestion)
+      .filter((question) => !viewerId || canDemoRequesterInteractWithProfileOwner(viewerId, question.authorId))
+      .map(enrichQuestion),
+    { city: cityFilter, language: languageFilter, category: categoryFilter, query: searchFilter, limit, offset }
   );
 
   return res.json({ data: filtered });
 });
 
 apiRouter.get("/questions/:id", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const viewerId = getOptionalViewerId(req, authUser);
+  const questionLookupIds = getPrefixedEntityLookupIds(req.params.id, "q");
+  let dbQuestionMatched = false;
   const dbQuestion = await withDatabase(async (db) => {
-    const question = await db.question.findUnique({
-      where: { id: req.params.id },
+    const question = await db.question.findFirst({
+      where: { id: { in: questionLookupIds } },
       include: {
         author: { include: { profile: true, settings: true } },
         _count: { select: { answers: true } }
@@ -6712,6 +8027,7 @@ apiRouter.get("/questions/:id", async (req: Request, res: Response) => {
     if (!question) {
       return null;
     }
+    dbQuestionMatched = true;
 
     const sharedQuestion = {
       ...dbQuestionToShared(question),
@@ -6720,9 +8036,30 @@ apiRouter.get("/questions/:id", async (req: Request, res: Response) => {
     if (sharedQuestion.status !== "published" || !isPublicSharedProfile(sharedQuestion.author)) {
       return null;
     }
+    const viewerSettings = viewerId
+      ? await db.userSettings.findUnique({ where: { userId: viewerId }, select: { hiddenProfileIds: true, blockedProfileIds: true } })
+      : null;
+    if (viewerId && !canRequesterSeeProfile(
+      viewerId,
+      question.authorId,
+      viewerSettings?.hiddenProfileIds,
+      viewerSettings?.blockedProfileIds,
+      question.author?.settings?.blockedProfileIds
+    )) {
+      return null;
+    }
 
+    const excludedAnswerAuthorIds = viewerId
+      ? Array.from(new Set([...(viewerSettings?.hiddenProfileIds ?? []), ...(viewerSettings?.blockedProfileIds ?? [])].map(normalizeLiveUserId)))
+      : [];
     const visibleAnswerCount = await db.answer.count({
-      where: { questionId: question.id, status: "PUBLISHED", author: publicDbUserRelationWhere() }
+      where: {
+        questionId: question.id,
+        status: "PUBLISHED",
+        authorId: excludedAnswerAuthorIds.length > 0 ? { notIn: excludedAnswerAuthorIds } : undefined,
+        author: publicDbUserRelationWhere(),
+        NOT: viewerId ? { author: { settings: { is: { blockedProfileIds: { has: normalizeLiveUserId(viewerId) } } } } } : undefined
+      }
     });
 
     return { ...sharedQuestion, answersCount: visibleAnswerCount };
@@ -6731,40 +8068,76 @@ apiRouter.get("/questions/:id", async (req: Request, res: Response) => {
   if (dbQuestion) {
     return res.json({ data: dbQuestion });
   }
+  if (dbQuestionMatched) {
+    return res.status(404).json({ message: "Question not found" });
+  }
 
   if (isProductionDatabaseAuthoritative()) {
     return res.status(404).json({ message: "Question not found" });
   }
 
-  const question = getDemoStore().questions.find((item) => item.id === req.params.id);
+  const questionLookupIdSet = new Set(questionLookupIds);
+  const store = getDemoStore();
+  const question = store.questions.find((item) => questionLookupIdSet.has(item.id));
   if (!question || !isPublicDemoQuestion(question)) {
     return res.status(404).json({ message: "Question not found" });
+  }
+  if (viewerId) {
+    const viewerPreference = store.userPreferences.find((preference) => participantIdsMatch(preference.userId, viewerId));
+    const authorPreference = store.userPreferences.find((preference) => participantIdsMatch(preference.userId, question.authorId));
+    if (!canRequesterSeeProfile(viewerId, question.authorId, viewerPreference?.hiddenProfileIds, viewerPreference?.blockedProfileIds, authorPreference?.blockedProfileIds)) {
+      return res.status(404).json({ message: "Question not found" });
+    }
   }
 
   return res.json({ data: enrichQuestion(question) });
 });
 
 apiRouter.get("/questions/:id/answers", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const viewerId = getOptionalViewerId(req, authUser);
   const limit = parseListLimit(req.query.limit);
+  const questionLookupIds = getPrefixedEntityLookupIds(req.params.id, "q");
 
   const dbAnswers = await withDatabase(async (db) => {
-    const question = await db.question.findUnique({
-      where: { id: req.params.id },
+    const question = await db.question.findFirst({
+      where: { id: { in: questionLookupIds } },
       include: { author: { include: { profile: true, settings: true } } }
     });
     const sharedQuestionAuthor = question?.author ? dbUserToSharedProfile(question.author) : undefined;
     if (!question || dbStatusToShared(question.status) !== "published" || !isPublicSharedProfile(sharedQuestionAuthor)) {
       return [];
     }
+    const viewerSettings = viewerId
+      ? await db.userSettings.findUnique({ where: { userId: viewerId }, select: { hiddenProfileIds: true, blockedProfileIds: true } })
+      : null;
+    if (viewerId && !canRequesterSeeProfile(
+      viewerId,
+      question.authorId,
+      viewerSettings?.hiddenProfileIds,
+      viewerSettings?.blockedProfileIds,
+      question.author?.settings?.blockedProfileIds
+    )) {
+      return [];
+    }
 
     const answers = await db.answer.findMany({
-      where: { questionId: req.params.id, status: "PUBLISHED" },
+      where: { questionId: question.id, status: "PUBLISHED" },
       include: { author: { include: { profile: true, settings: true } } },
       orderBy: [{ isBest: "desc" }, { createdAt: "asc" }],
       take: limit
     });
     return answers
-      .filter((answer) => isPublicSharedProfile(answer.author ? dbUserToSharedProfile(answer.author) : undefined))
+      .filter((answer) => (
+        isPublicSharedProfile(answer.author ? dbUserToSharedProfile(answer.author) : undefined)
+        && (!viewerId || canRequesterSeeProfile(
+          viewerId,
+          answer.authorId,
+          viewerSettings?.hiddenProfileIds,
+          viewerSettings?.blockedProfileIds,
+          answer.author?.settings?.blockedProfileIds
+        ))
+      ))
       .map(dbAnswerToShared);
   });
 
@@ -6772,37 +8145,55 @@ apiRouter.get("/questions/:id/answers", async (req: Request, res: Response) => {
     return res.json({ data: dbAnswers });
   }
 
-  const demoQuestion = getDemoStore().questions.find((item) => item.id === req.params.id);
+  const questionLookupIdSet = new Set(questionLookupIds);
+  const store = getDemoStore();
+  const demoQuestion = store.questions.find((item) => questionLookupIdSet.has(item.id));
   if (!demoQuestion || !isPublicDemoQuestion(demoQuestion)) {
     return res.json({ data: [] });
   }
+  if (viewerId && !canDemoRequesterInteractWithProfileOwner(viewerId, demoQuestion.authorId)) {
+    return res.json({ data: [] });
+  }
 
+  const profilesById = new Map(store.profiles.map((profile) => [normalizeParticipantId(profile.id), profile]));
   return res.json({
-    data: getDemoStore().answers
-      .filter((item) => item.questionId === req.params.id)
+    data: store.answers
+      .filter((item) => item.questionId === demoQuestion.id)
       .filter(isPublicDemoAnswer)
+      .filter((item) => !viewerId || canDemoRequesterInteractWithProfileOwner(viewerId, item.authorId))
       .slice(0, limit)
-      .map(enrichAnswer)
+      .map((answer) => ({
+        ...answer,
+        author: profilesById.get(normalizeParticipantId(answer.authorId))
+      }))
   });
 });
 
 apiRouter.post("/questions", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Question author is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const requestUserId = normalizeUserId(requestedUserId);
-  const authorId = authUser?.userId ?? requestUserId;
+  const authorId = authUser.userId;
   const title = trimmedString(req.body?.title);
   const body = trimmedString(req.body?.body);
   const city = trimmedString(req.body?.city);
+  const category = trimmedString(req.body?.category) || "Community";
+  const country = trimmedString(req.body?.country) || "Norway";
+  const language = normalizeLocale(req.body?.language);
   if (!title || body.length < 10 || !city) {
     return res.status(400).json({ message: "Question title, body and city are required" });
+  }
+  if (
+    isTooLong(title, MAX_SHORT_TEXT_LENGTH)
+    || isTooLong(category, MAX_SHORT_TEXT_LENGTH)
+    || isTooLong(city, MAX_SHORT_TEXT_LENGTH)
+    || isTooLong(country, MAX_SHORT_TEXT_LENGTH)
+    || isTooLong(language, MAX_SHORT_TEXT_LENGTH)
+    || isTooLong(body, MAX_LONG_TEXT_LENGTH)
+  ) {
+    return res.status(400).json({ message: `Question title, category, city, country and language must be ${MAX_SHORT_TEXT_LENGTH} characters or less and body must be ${MAX_LONG_TEXT_LENGTH} characters or less` });
   }
 
   const db = getPrisma();
@@ -6819,10 +8210,10 @@ apiRouter.post("/questions", async (req: Request, res: Response) => {
           authorId,
           title,
           body,
-          category: req.body?.category ?? "Community",
+          category,
           city,
-          country: req.body?.country ?? "Norway",
-          language: req.body?.language ?? "english",
+          country,
+          language,
           isAnonymous: Boolean(req.body?.isAnonymous),
           status: "PUBLISHED"
         },
@@ -6846,10 +8237,10 @@ apiRouter.post("/questions", async (req: Request, res: Response) => {
       authorId,
       title,
       body,
-      category: req.body?.category ?? "Community",
+      category,
       city,
-      country: req.body?.country ?? "Norway",
-      language: req.body?.language ?? "english",
+      country,
+      language,
       answersCount: 0,
       createdAt: nowIso(),
       status: "published" as const
@@ -6872,27 +8263,30 @@ apiRouter.post("/questions", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/questions/:id/answers", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Answer author is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const authorId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const authorId = authUser.userId;
   const body = trimmedString(req.body?.body);
+  const questionLookupIds = getPrefixedEntityLookupIds(req.params.id, "q");
   const db = getPrisma();
 
   if (body.length <= 8) {
     return res.status(400).json({ message: "Answer must be at least 9 characters" });
   }
+  if (isTooLong(body, MAX_LONG_TEXT_LENGTH)) {
+    return res.status(400).json({ message: `Answer must be ${MAX_LONG_TEXT_LENGTH} characters or less` });
+  }
 
   if (db) {
     try {
       const [question, author] = await Promise.all([
-        db.question.findFirst({ where: { id: req.params.id, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true, title: true, authorId: true } }),
+        db.question.findFirst({
+          where: { id: { in: questionLookupIds }, status: "PUBLISHED", author: publicDbUserRelationWhere() },
+          select: { id: true, title: true, authorId: true, author: { select: { settings: { select: { blockedProfileIds: true } } } } }
+        }),
         db.user.findFirst({ where: { id: authorId, ...publicDbUserWhere() }, select: { id: true } })
       ]);
 
@@ -6903,10 +8297,13 @@ apiRouter.post("/questions/:id/answers", async (req: Request, res: Response) => 
       if (!author) {
         return res.status(404).json({ message: "Answer author not found" });
       }
+      if (!await canDbRequesterInteractWithProfileOwner(db, author.id, question.authorId, question.author?.settings?.blockedProfileIds)) {
+        return res.status(404).json({ message: "Question not found" });
+      }
 
       const answer = await db.answer.create({
         data: {
-          questionId: req.params.id,
+          questionId: question.id,
           authorId,
           body,
           status: "PUBLISHED"
@@ -6914,15 +8311,13 @@ apiRouter.post("/questions/:id/answers", async (req: Request, res: Response) => 
       });
 
       if (question.authorId !== authorId) {
-        await db.notification.create({
-          data: {
-            userId: question.authorId,
-            type: "ANSWER",
-            entityType: "question",
-            entityId: question.id,
-            title: "New answer",
-            body: question.title
-          }
+        await createDatabaseNotification(db, {
+          userId: question.authorId,
+          type: "ANSWER",
+          entityType: "question",
+          entityId: question.id,
+          title: "New answer",
+          body: question.title
         });
       }
 
@@ -6934,15 +8329,19 @@ apiRouter.post("/questions/:id/answers", async (req: Request, res: Response) => 
     }
   }
 
-  const createdAnswer = mutateDemoStore((store) => {
-    const question = store.questions.find((existing) => existing.id === req.params.id);
+  const questionLookupIdSet = new Set(questionLookupIds);
+  const createdAnswerResult = mutateDemoStore((store) => {
+    const question = store.questions.find((existing) => questionLookupIdSet.has(existing.id));
     if (!question || !isPublicDemoQuestion(question) || !isPublicDemoProfileId(authorId)) {
+      return null;
+    }
+    if (!canDemoRequesterInteractWithProfileOwner(authorId, question.authorId)) {
       return null;
     }
 
     const item = {
       id: `a-new-${Date.now()}`,
-      questionId: req.params.id,
+      questionId: question.id,
       authorId,
       body,
       likes: 0,
@@ -6951,14 +8350,14 @@ apiRouter.post("/questions/:id/answers", async (req: Request, res: Response) => 
     };
     store.answers.unshift(item);
     question.answersCount += 1;
-    return item;
+    return { answer: item, question };
   });
 
-  if (!createdAnswer) {
+  if (!createdAnswerResult) {
     return res.status(404).json({ message: "Question not found" });
   }
 
-  const question = getDemoStore().questions.find((item) => item.id === req.params.id);
+  const { answer: createdAnswer, question } = createdAnswerResult;
   if (question && question.authorId !== authorId) {
     createNotification({
       type: "answer",
@@ -6976,33 +8375,24 @@ apiRouter.post("/questions/:id/answers", async (req: Request, res: Response) => 
 });
 
 apiRouter.get("/services", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const viewerId = getOptionalViewerId(req, authUser);
   const city = req.query.city;
   const cityFilter = typeof city === "string" && city.trim().length > 0 ? city.trim() : undefined;
   const limit = parseListLimit(req.query.limit);
+  const offset = parseListOffset(req.query.offset);
   const categoryFilter = typeof req.query.category === "string" ? req.query.category : undefined;
   const subcategoryFilter = typeof req.query.subcategory === "string" ? req.query.subcategory : undefined;
   const searchFilter = typeof req.query.query === "string" ? req.query.query : typeof req.query.q === "string" ? req.query.q : undefined;
   const tagFilter = typeof req.query.tag === "string" ? req.query.tag : undefined;
-  const take = getUnfilteredMarketplaceTake(limit, Boolean(categoryFilter || subcategoryFilter || searchFilter || tagFilter));
   const dbServices = await withDatabase(async (db) => {
-    const services = await db.service.findMany({
-      where: {
-        status: "PUBLISHED",
-        owner: publicServiceOwnerRelationWhere(),
-        city: cityFilter ? { equals: cityFilter, mode: "insensitive" } : undefined
-      },
-      orderBy: { createdAt: "desc" },
-      take
-    });
-    const servicesWithReviewSummaries = await withServiceReviewSummaries(db, services);
-    return filterServicesForMarketplace(servicesWithReviewSummaries.map(dbServiceToShared), {
+    return getFilteredDbServicesForMarketplace(db, viewerId, {
       city: cityFilter,
       category: categoryFilter,
       subcategory: subcategoryFilter,
       query: searchFilter,
-      tag: tagFilter,
-      limit
-    });
+      tag: tagFilter
+    }, limit, offset);
   });
 
   if (dbServices) {
@@ -7010,80 +8400,101 @@ apiRouter.get("/services", async (req: Request, res: Response) => {
   }
 
   const store = getDemoStore();
-  const filtered = filterServicesForMarketplace(store.services.filter(isPublicDemoService), {
+  const filtered = filterServicesForMarketplace(store.services
+    .filter(isPublicDemoService)
+    .filter((service) => !viewerId || (typeof service.ownerId === "string" && canDemoRequesterInteractWithProfileOwner(viewerId, service.ownerId))), {
     city: cityFilter,
     category: categoryFilter,
     subcategory: subcategoryFilter,
     query: searchFilter,
     tag: tagFilter,
-    limit
+    limit,
+    offset
   });
   return res.json({ data: filtered, providers: filtered.map(toRorkServiceProvider) });
 });
 
 apiRouter.get("/services/providers", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const viewerId = getOptionalViewerId(req, authUser);
   const limit = parseListLimit(req.query.limit);
+  const offset = parseListOffset(req.query.offset);
   const city = req.query.city;
   const cityFilter = typeof city === "string" && city.trim().length > 0 ? city.trim() : undefined;
   const categoryFilter = typeof req.query.category === "string" ? req.query.category : undefined;
   const subcategoryFilter = typeof req.query.subcategory === "string" ? req.query.subcategory : undefined;
   const searchFilter = typeof req.query.query === "string" ? req.query.query : typeof req.query.q === "string" ? req.query.q : undefined;
   const tagFilter = typeof req.query.tag === "string" ? req.query.tag : undefined;
-  const take = getUnfilteredMarketplaceTake(limit, Boolean(categoryFilter || subcategoryFilter || searchFilter || tagFilter));
   const dbProviders = await withDatabase(async (db) => {
-    const services = await db.service.findMany({
-      where: {
-        status: "PUBLISHED",
-        owner: publicServiceOwnerRelationWhere(),
-        city: cityFilter ? { equals: cityFilter, mode: "insensitive" } : undefined
-      },
-      orderBy: { createdAt: "desc" },
-      take
-    });
-    const servicesWithReviewSummaries = await withServiceReviewSummaries(db, services);
-    return filterServicesForMarketplace(servicesWithReviewSummaries.map(dbServiceToShared), {
+    return (await getFilteredDbServicesForMarketplace(db, viewerId, {
       city: cityFilter,
       category: categoryFilter,
       subcategory: subcategoryFilter,
       query: searchFilter,
-      tag: tagFilter,
-      limit
-    }).map(toRorkServiceProvider);
+      tag: tagFilter
+    }, limit, offset)).map(toRorkServiceProvider);
   });
 
   if (dbProviders) {
     return res.json({ providers: dbProviders });
   }
 
-  const providers = filterServicesForMarketplace(getDemoStore().services.filter(isPublicDemoService), {
+  const store = getDemoStore();
+  const providers = filterServicesForMarketplace(store.services
+    .filter(isPublicDemoService)
+    .filter((service) => !viewerId || (typeof service.ownerId === "string" && canDemoRequesterInteractWithProfileOwner(viewerId, service.ownerId))), {
     city: cityFilter,
     category: categoryFilter,
     subcategory: subcategoryFilter,
     query: searchFilter,
     tag: tagFilter,
-    limit
+    limit,
+    offset
   }).map(toRorkServiceProvider);
   return res.json({ providers });
 });
 
 apiRouter.get("/services/providers/:id", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const viewerId = getOptionalViewerId(req, authUser);
+  let dbProviderMatched = false;
   const dbProvider = await withDatabase(async (db) => {
     const legacyProviderName = legacyRorkServiceProviderNamesById.get(req.params.id);
+    const serviceLookupIds = getPrefixedEntityLookupIds(req.params.id, "s");
     const service = await db.service.findFirst({
       where: {
         status: "PUBLISHED",
         owner: publicServiceOwnerRelationWhere(),
         ...(legacyProviderName
-          ? { OR: [{ id: req.params.id }, { name: legacyProviderName }] }
-          : { id: req.params.id })
-      }
+          ? { OR: [{ id: { in: serviceLookupIds } }, { name: legacyProviderName }] }
+          : { id: { in: serviceLookupIds } })
+      },
+      include: { owner: { include: { profile: true, settings: true } } }
     });
+    if (service) {
+      dbProviderMatched = true;
+    }
+    const viewerSettings = viewerId
+      ? await db.userSettings.findUnique({ where: { userId: viewerId }, select: { hiddenProfileIds: true, blockedProfileIds: true } })
+      : null;
+    if (service && viewerId && !canRequesterSeeProfile(
+      viewerId,
+      service.ownerId,
+      viewerSettings?.hiddenProfileIds,
+      viewerSettings?.blockedProfileIds,
+      service.owner?.settings?.blockedProfileIds
+    )) {
+      return null;
+    }
     const [serviceWithReviewSummary] = service ? await withServiceReviewSummaries(db, [service]) : [];
     return serviceWithReviewSummary ? toRorkServiceProvider(dbServiceToShared(serviceWithReviewSummary)) : null;
   });
 
   if (dbProvider) {
     return res.json({ provider: dbProvider });
+  }
+  if (dbProviderMatched) {
+    return res.status(404).json({ message: "Service provider not found" });
   }
 
   if (isProductionDatabaseAuthoritative()) {
@@ -7094,6 +8505,15 @@ apiRouter.get("/services/providers/:id", async (req: Request, res: Response) => 
   if (!service || !isPublicDemoService(service)) {
     return res.status(404).json({ message: "Service provider not found" });
   }
+  if (viewerId) {
+    const store = getDemoStore();
+    const ownerId = typeof service.ownerId === "string" ? service.ownerId : null;
+    const viewerPreference = store.userPreferences.find((preference) => participantIdsMatch(preference.userId, viewerId));
+    const ownerPreference = ownerId ? store.userPreferences.find((preference) => participantIdsMatch(preference.userId, ownerId)) : undefined;
+    if (ownerId && !canRequesterSeeProfile(viewerId, ownerId, viewerPreference?.hiddenProfileIds, viewerPreference?.blockedProfileIds, ownerPreference?.blockedProfileIds)) {
+      return res.status(404).json({ message: "Service provider not found" });
+    }
+  }
 
   return res.json({ provider: toRorkServiceProvider(service) });
 });
@@ -7103,20 +8523,18 @@ apiRouter.get("/services/categories", (_req: Request, res: Response) => {
 });
 
 apiRouter.post("/services/providers", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Service provider owner is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const requestUserId = normalizeUserId(requestedUserId);
   const businessName = trimmedString(req.body?.businessName);
   const category = trimmedString(req.body?.category);
   const bio = trimmedString(req.body?.bio);
   const location = trimmedString(req.body?.location);
+  const [locationCityRaw, locationCountryRaw] = location.split(",").map((part: string) => part.trim());
+  const serviceCity = locationCityRaw || location;
+  const serviceCountry = locationCountryRaw || "Norway";
   const subcategories = normalizeLimitedStringList(req.body?.subcategories, MAX_SERVICE_SUBCATEGORIES, 80);
   const rawServicesOffered: Array<{ name: string; price?: string; duration?: string }> = Array.isArray(req.body?.servicesOffered)
     ? req.body.servicesOffered
@@ -7126,7 +8544,7 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
   const firstServicePrice = rawServicesOffered.find((item) => typeof item.price === "string" && item.price.trim().length > 0)?.price?.trim().slice(0, 80);
   const priceIndication = typeof req.body?.priceIndication === "string" && req.body.priceIndication.trim().length > 0
     ? req.body.priceIndication.trim().slice(0, 80)
-    : firstServicePrice ?? "$45 - $120";
+    : firstServicePrice ?? "450 - 1200 NOK";
   const listingPeriod = req.body?.listingPeriod === "day" || req.body?.listingPeriod === "week" || req.body?.listingPeriod === "month" || req.body?.listingPeriod === "year"
     ? req.body.listingPeriod
     : "week";
@@ -7144,6 +8562,14 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
   if (!businessName || !category || !bio || !location || subcategories.length === 0 || servicesOffered.length === 0) {
     return res.status(400).json({ message: "Provider name, category, subcategories, location, bio and services are required" });
   }
+  if (
+    isTooLong(businessName, MAX_SHORT_TEXT_LENGTH)
+    || isTooLong(category, MAX_SHORT_TEXT_LENGTH)
+    || isTooLong(location, MAX_SHORT_TEXT_LENGTH)
+    || isTooLong(bio, MAX_LONG_TEXT_LENGTH)
+  ) {
+    return res.status(400).json({ message: `Provider name, category and location must be ${MAX_SHORT_TEXT_LENGTH} characters or less and bio must be ${MAX_LONG_TEXT_LENGTH} characters or less` });
+  }
   const invalidServiceImageUrl = [profileImageUrl, coverImageUrl, ...galleryImageUrls]
     .filter((item): item is string => Boolean(item))
     .find((item) => !isHttpUrl(item));
@@ -7152,7 +8578,7 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
   }
 
   const db = getPrisma();
-  const ownerId = authUser?.userId ?? requestUserId;
+  const ownerId = authUser.userId;
 
   if (db) {
     try {
@@ -7167,8 +8593,8 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
           name: businessName,
           category,
           description: bio,
-          city: location,
-          country: "Norway",
+          city: serviceCity,
+          country: serviceCountry,
           language: "english",
           profileImageUrl,
           coverImageUrl,
@@ -7178,6 +8604,7 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
           subcategories,
           priceIndication,
           listingPeriod,
+          listingStatus: "pending_payment" as const,
           isVerified: false,
           status: "PUBLISHED"
         }
@@ -7214,14 +8641,15 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
       name: businessName,
       category,
       description: bio,
-      city: location,
-      country: "Norway",
+      city: serviceCity,
+      country: serviceCountry,
       language: "english" as const,
       rating: 5,
       reviews: 0,
       subcategories,
       priceIndication,
       listingPeriod,
+      listingStatus: "pending_payment" as const,
       profileImageUrl: profileImageUrl ?? undefined,
       coverImageUrl: coverImageUrl ?? undefined,
       galleryImageUrls,
@@ -7238,28 +8666,55 @@ apiRouter.post("/services/providers", async (req: Request, res: Response) => {
 });
 
 apiRouter.get("/services/providers/:id/reviews", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const viewerId = getOptionalViewerId(req, authUser);
   const limit = parseListLimit(req.query.limit);
+  const serviceLookupIds = getPrefixedEntityLookupIds(req.params.id, "s");
 
   const dbReviews = await withDatabase(async (db) => {
     const legacyProviderName = legacyRorkServiceProviderNamesById.get(req.params.id);
     const service = legacyProviderName
-      ? await db.service.findFirst({ where: { name: legacyProviderName, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() }, select: { id: true } })
+      ? await db.service.findFirst({
+        where: { name: legacyProviderName, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() },
+        select: { id: true, ownerId: true, owner: { select: { settings: { select: { blockedProfileIds: true } } } } }
+      })
       : null;
-    const serviceId = service?.id ?? req.params.id;
+    const serviceIds = service ? [service.id] : serviceLookupIds;
     const publicService = service ?? await db.service.findFirst({
-      where: { id: serviceId, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() },
-      select: { id: true }
+      where: { id: { in: serviceIds }, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() },
+      select: { id: true, ownerId: true, owner: { select: { settings: { select: { blockedProfileIds: true } } } } }
     });
     if (!publicService) {
+      return [];
+    }
+    const viewerSettings = viewerId
+      ? await db.userSettings.findUnique({ where: { userId: viewerId }, select: { hiddenProfileIds: true, blockedProfileIds: true } })
+      : null;
+    if (viewerId && !canRequesterSeeProfile(
+      viewerId,
+      publicService.ownerId,
+      viewerSettings?.hiddenProfileIds,
+      viewerSettings?.blockedProfileIds,
+      publicService.owner?.settings?.blockedProfileIds
+    )) {
       return [];
     }
     const reviews = await db.serviceReview.findMany({
       where: { serviceId: publicService.id, status: "PUBLISHED", author: publicDbUserRelationWhere() },
       include: { author: { include: { profile: true, settings: true } } },
       orderBy: { createdAt: "desc" },
-      take: limit
+      take: viewerId ? getUnfilteredMarketplaceTake(limit, true) : limit
     });
-    return reviews.map(dbServiceReviewToShared);
+    return reviews
+      .filter((review) => !viewerId || canRequesterSeeProfile(
+        viewerId,
+        review.authorId,
+        viewerSettings?.hiddenProfileIds,
+        viewerSettings?.blockedProfileIds,
+        review.author?.settings?.blockedProfileIds
+      ))
+      .slice(0, limit)
+      .map(dbServiceReviewToShared);
   });
 
   if (dbReviews) {
@@ -7270,8 +8725,12 @@ apiRouter.get("/services/providers/:id/reviews", async (req: Request, res: Respo
   if (!demoService || !isPublicDemoService(demoService)) {
     return res.json({ reviews: [] });
   }
+  if (viewerId && typeof demoService.ownerId === "string" && !canDemoRequesterInteractWithProfileOwner(viewerId, demoService.ownerId)) {
+    return res.json({ reviews: [] });
+  }
   const reviews = getDemoStore().serviceReviews
     .filter((item) => item.serviceId === demoService.id && item.status === "published" && isPublicDemoProfileId(item.authorId))
+    .filter((item) => !viewerId || canDemoRequesterInteractWithProfileOwner(viewerId, item.authorId))
     .slice(0, limit)
     .map(enrichServiceReview);
 
@@ -7281,19 +8740,19 @@ apiRouter.get("/services/providers/:id/reviews", async (req: Request, res: Respo
 apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Response) => {
   const rating = Number(req.body?.rating);
   const body = trimmedString(req.body?.body) || trimmedString(req.body?.comment);
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Review author is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const authorId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const authorId = authUser.userId;
+  const serviceLookupIds = getPrefixedEntityLookupIds(req.params.id, "s");
 
   if (!body || body.length < 4) {
     return res.status(400).json({ message: "Review body must be at least 4 characters" });
+  }
+  if (isTooLong(body, MAX_MEDIUM_TEXT_LENGTH)) {
+    return res.status(400).json({ message: `Review body must be ${MAX_MEDIUM_TEXT_LENGTH} characters or less` });
   }
 
   if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
@@ -7307,9 +8766,9 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
       const [service, author] = await Promise.all([
         db.service.findFirst({
           where: legacyProviderName
-            ? { status: "PUBLISHED", owner: publicServiceOwnerRelationWhere(), OR: [{ id: req.params.id }, { name: legacyProviderName }] }
-            : { id: req.params.id, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() },
-          select: { id: true, ownerId: true }
+            ? { status: "PUBLISHED", owner: publicServiceOwnerRelationWhere(), OR: [{ id: { in: serviceLookupIds } }, { name: legacyProviderName }] }
+            : { id: { in: serviceLookupIds }, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() },
+          select: { id: true, ownerId: true, owner: { select: { settings: { select: { blockedProfileIds: true } } } } }
         }),
         db.user.findFirst({ where: { id: authorId, ...publicDbUserWhere() }, select: { id: true } })
       ]);
@@ -7320,6 +8779,9 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
 
       if (!author) {
         return res.status(404).json({ message: "Review author not found" });
+      }
+      if (!await canDbRequesterInteractWithProfileOwner(db, author.id, service.ownerId, service.owner?.settings?.blockedProfileIds)) {
+        return res.status(404).json({ message: "Service provider not found" });
       }
 
       if (participantIdsMatch(service.ownerId, authorId)) {
@@ -7376,15 +8838,13 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
         return res.json({ review: dbServiceReviewToShared(updatedReview) });
       }
 
-      await db.notification.create({
-        data: {
-          userId: service.ownerId,
-          type: "SERVICE",
-          entityType: "service",
-          entityId: service.id,
-          title: "New service review",
-          body: `${body.slice(0, 72)}${body.length > 72 ? "..." : ""}`
-        }
+      await createDatabaseNotification(db, {
+        userId: service.ownerId,
+        type: "SERVICE",
+        entityType: "service",
+        entityId: service.id,
+        title: "New service review",
+        body: `${body.slice(0, 72)}${body.length > 72 ? "..." : ""}`
       });
 
       const dbReview = dbServiceReviewToShared(review);
@@ -7397,10 +8857,15 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
   }
 
   const createdReview = mutateDemoStore((store) => {
+    const serviceLookupIds = getPrefixedEntityLookupIds(req.params.id, "s");
+    const serviceLookupIdSet = new Set(serviceLookupIds);
     const legacyProviderName = legacyRorkServiceProviderNamesById.get(req.params.id);
-    const service = store.services.find((existing) => existing.id === req.params.id)
+    const service = store.services.find((existing) => serviceLookupIdSet.has(existing.id))
       ?? (legacyProviderName ? store.services.find((existing) => existing.name === legacyProviderName) : undefined);
     if (!service || !isPublicDemoService(service) || !isPublicDemoProfileId(authorId)) {
+      return null;
+    }
+    if (typeof service.ownerId === "string" && !canDemoRequesterInteractWithProfileOwner(authorId, service.ownerId)) {
       return null;
     }
     if (service.ownerId && participantIdsMatch(service.ownerId, authorId)) {
@@ -7446,7 +8911,8 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
     return res.status(404).json({ message: "Service provider not found" });
   }
 
-  const reviewedService = getDemoStore().services.find((service) => service.id === createdReview.serviceId);
+  const store = getDemoStore();
+  const reviewedService = store.services.find((service) => service.id === createdReview.serviceId);
   if (reviewedService?.ownerId) {
     createNotification({
       type: "service",
@@ -7462,23 +8928,46 @@ apiRouter.post("/services/providers/:id/reviews", async (req: Request, res: Resp
 });
 
 apiRouter.get("/services/:id", async (req: Request, res: Response) => {
+  const authUser = getRequestUser(req);
+  const viewerId = getOptionalViewerId(req, authUser);
+  let dbServiceMatched = false;
   const dbService = await withDatabase(async (db) => {
     const legacyProviderName = legacyRorkServiceProviderNamesById.get(req.params.id);
+    const serviceLookupIds = getPrefixedEntityLookupIds(req.params.id, "s");
     const service = await db.service.findFirst({
       where: {
         status: "PUBLISHED",
         owner: publicServiceOwnerRelationWhere(),
         ...(legacyProviderName
-          ? { OR: [{ id: req.params.id }, { name: legacyProviderName }] }
-          : { id: req.params.id })
-      }
+          ? { OR: [{ id: { in: serviceLookupIds } }, { name: legacyProviderName }] }
+          : { id: { in: serviceLookupIds } })
+      },
+      include: { owner: { include: { profile: true, settings: true } } }
     });
+    if (service) {
+      dbServiceMatched = true;
+    }
+    const viewerSettings = viewerId
+      ? await db.userSettings.findUnique({ where: { userId: viewerId }, select: { hiddenProfileIds: true, blockedProfileIds: true } })
+      : null;
+    if (service && viewerId && !canRequesterSeeProfile(
+      viewerId,
+      service.ownerId,
+      viewerSettings?.hiddenProfileIds,
+      viewerSettings?.blockedProfileIds,
+      service.owner?.settings?.blockedProfileIds
+    )) {
+      return null;
+    }
     const [serviceWithReviewSummary] = service ? await withServiceReviewSummaries(db, [service]) : [];
     return serviceWithReviewSummary ? dbServiceToShared(serviceWithReviewSummary) : null;
   });
 
   if (dbService) {
     return res.json({ data: dbService });
+  }
+  if (dbServiceMatched) {
+    return res.status(404).json({ message: "Service not found" });
   }
 
   if (isProductionDatabaseAuthoritative()) {
@@ -7489,28 +8978,42 @@ apiRouter.get("/services/:id", async (req: Request, res: Response) => {
   if (!service || !isPublicDemoService(service)) {
     return res.status(404).json({ message: "Service not found" });
   }
+  if (viewerId) {
+    const store = getDemoStore();
+    const ownerId = typeof service.ownerId === "string" ? service.ownerId : null;
+    const viewerPreference = store.userPreferences.find((preference) => participantIdsMatch(preference.userId, viewerId));
+    const ownerPreference = ownerId ? store.userPreferences.find((preference) => participantIdsMatch(preference.userId, ownerId)) : undefined;
+    if (ownerId && !canRequesterSeeProfile(viewerId, ownerId, viewerPreference?.hiddenProfileIds, viewerPreference?.blockedProfileIds, ownerPreference?.blockedProfileIds)) {
+      return res.status(404).json({ message: "Service not found" });
+    }
+  }
 
   return res.json({ data: service });
 });
 
 apiRouter.post("/services", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Service owner is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const requestUserId = normalizeUserId(requestedUserId);
-  const ownerId = authUser?.userId ?? requestUserId;
+  const ownerId = authUser.userId;
   const name = trimmedString(req.body?.name);
   const category = trimmedString(req.body?.category);
   const description = trimmedString(req.body?.description);
   const city = trimmedString(req.body?.city);
+  const country = trimmedString(req.body?.country) || "Norway";
+  const language = normalizeLocale(req.body?.language);
   if (!name || !category || !description || !city) {
     return res.status(400).json({ message: "Service name, category, description and city are required" });
+  }
+  if (
+    isTooLong(name, MAX_SHORT_TEXT_LENGTH)
+    || isTooLong(category, MAX_SHORT_TEXT_LENGTH)
+    || isTooLong(city, MAX_SHORT_TEXT_LENGTH)
+    || isTooLong(description, MAX_LONG_TEXT_LENGTH)
+  ) {
+    return res.status(400).json({ message: `Service name, category and city must be ${MAX_SHORT_TEXT_LENGTH} characters or less and description must be ${MAX_LONG_TEXT_LENGTH} characters or less` });
   }
 
   const db = getPrisma();
@@ -7529,8 +9032,8 @@ apiRouter.post("/services", async (req: Request, res: Response) => {
           category,
           description,
           city,
-          country: req.body?.country ?? "Norway",
-          language: req.body?.language ?? "english",
+          country,
+          language,
           isVerified: false,
           status: "PUBLISHED"
         }
@@ -7555,8 +9058,8 @@ apiRouter.post("/services", async (req: Request, res: Response) => {
       category,
       description,
       city,
-      country: req.body?.country ?? "Norway",
-      language: req.body?.language ?? "english",
+      country,
+      language,
       rating: 5,
       reviews: 0,
       verified: false,
@@ -7585,23 +9088,35 @@ apiRouter.get("/events", async (req: Request, res: Response) => {
   const categoryFilter = typeof req.query.category === "string" ? req.query.category : undefined;
   const searchFilter = typeof req.query.query === "string" ? req.query.query : typeof req.query.q === "string" ? req.query.q : undefined;
   const includeHidden = req.query.includeHidden === "true" || req.query.admin === "true";
-  if (includeHidden && !requireAdminRequest(req, res)) {
+  if (includeHidden && !(await requireAdminRequest(req, res))) {
     return;
   }
 
   const authUser = getRequestUser(req);
   const userId = getOptionalViewerId(req, authUser);
   const limit = parseListLimit(req.query.limit);
-  const take = getUnfilteredMarketplaceTake(limit, Boolean(categoryFilter || searchFilter || includeHidden));
+  const offset = parseListOffset(req.query.offset);
+  const take = Math.min(offset + getUnfilteredMarketplaceTake(limit, Boolean(categoryFilter || searchFilter || includeHidden || userId)), 5000);
+  const databaseSearchFilter = getCaseInsensitiveContainsFilter(searchFilter);
   const dbEvents = await withDatabase(async (db) => {
+    const viewerSettings = userId
+      ? await db.userSettings.findUnique({ where: { userId }, select: { hiddenProfileIds: true, blockedProfileIds: true } })
+      : null;
     const events = await db.event.findMany({
       where: {
         status: includeHidden ? undefined : "PUBLISHED",
         organizer: includeHidden ? undefined : publicDbUserRelationWhere(),
         category: categoryFilter ? { equals: categoryFilter, mode: "insensitive" } : undefined,
-        city: cityFilter ? { equals: cityFilter, mode: "insensitive" } : undefined
+        city: cityFilter ? { equals: cityFilter, mode: "insensitive" } : undefined,
+        OR: databaseSearchFilter ? [
+          { title: databaseSearchFilter },
+          { description: databaseSearchFilter },
+          { category: databaseSearchFilter },
+          { city: databaseSearchFilter },
+          { country: databaseSearchFilter }
+        ] : undefined
       },
-      include: { _count: { select: { attendees: true } } },
+      include: { organizer: { include: { profile: true, settings: true } }, _count: { select: { attendees: true } } },
       orderBy: { startsAt: "asc" },
       take
     });
@@ -7612,8 +9127,16 @@ apiRouter.get("/events", async (req: Request, res: Response) => {
       })).map((attendee) => attendee.eventId))
       : new Set<string>();
     return filterEventsForMarketplace(
-      events.map((event) => ({ ...dbEventToShared(event), isRsvp: rsvpedEventIds.has(event.id) })),
-      { city: cityFilter, category: categoryFilter, query: searchFilter, limit }
+      events
+        .filter((event) => includeHidden || !userId || canRequesterSeeProfile(
+          userId,
+          event.organizerId,
+          viewerSettings?.hiddenProfileIds,
+          viewerSettings?.blockedProfileIds,
+          event.organizer?.settings?.blockedProfileIds
+        ))
+        .map((event) => ({ ...dbEventToShared(event), isRsvp: rsvpedEventIds.has(event.id) })),
+      { city: cityFilter, category: categoryFilter, query: searchFilter, limit, offset }
     );
   });
 
@@ -7623,37 +9146,37 @@ apiRouter.get("/events", async (req: Request, res: Response) => {
 
   const store = getDemoStore();
   const filtered = filterEventsForMarketplace(
-    store.events.filter((event) => includeHidden || isPublicDemoEvent(event)),
-    { city: cityFilter, category: categoryFilter, query: searchFilter, limit }
+    store.events
+      .filter((event) => includeHidden || isPublicDemoEvent(event))
+      .filter((event) => includeHidden || !userId || (typeof event.organizerId === "string" && canDemoRequesterInteractWithProfileOwner(userId, event.organizerId))),
+    { city: cityFilter, category: categoryFilter, query: searchFilter, limit, offset }
   );
   return res.json({ data: filtered, events: filtered.map(toRorkEvent) });
 });
 
 apiRouter.patch("/events/:id/rsvp", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "RSVP user is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const requestUserId = normalizeUserId(requestedUserId);
+  const rsvpUserId = authUser.userId;
   const isRsvp = req.body?.isRsvp;
   if (typeof isRsvp !== "boolean") {
     return res.status(400).json({ message: "RSVP state is required" });
   }
+  const eventLookupIds = getPrefixedEntityLookupIds(req.params.id, "e");
 
   const db = getPrisma();
 
   if (db) {
-    const userId = authUser?.userId ?? requestUserId;
-
     try {
       const [eventExists, userExists] = await Promise.all([
-        db.event.findFirst({ where: { id: req.params.id, status: "PUBLISHED", organizer: publicDbUserRelationWhere() }, select: { id: true, organizerId: true } }),
-        db.user.findFirst({ where: { id: userId, ...publicDbUserWhere() }, select: { id: true } })
+        db.event.findFirst({
+          where: { id: { in: eventLookupIds }, status: "PUBLISHED", organizer: publicDbUserRelationWhere() },
+          select: { id: true, organizerId: true, organizer: { select: { settings: { select: { blockedProfileIds: true } } } } }
+        }),
+        db.user.findFirst({ where: { id: rsvpUserId, ...publicDbUserWhere() }, select: { id: true } })
       ]);
 
       if (!eventExists) {
@@ -7663,23 +9186,26 @@ apiRouter.patch("/events/:id/rsvp", async (req: Request, res: Response) => {
       if (!userExists) {
         return res.status(404).json({ message: "User not found" });
       }
+      if (!await canDbRequesterInteractWithProfileOwner(db, userExists.id, eventExists.organizerId, eventExists.organizer?.settings?.blockedProfileIds)) {
+        return res.status(404).json({ message: "Event not found" });
+      }
 
-      if (participantIdsMatch(eventExists.organizerId, userId)) {
+      if (participantIdsMatch(eventExists.organizerId, rsvpUserId)) {
         return res.status(400).json({ message: "Event organizer cannot RSVP to their own event" });
       }
 
       if (isRsvp) {
         await db.eventAttendee.upsert({
-          where: { eventId_userId: { eventId: req.params.id, userId } },
+          where: { eventId_userId: { eventId: eventExists.id, userId: rsvpUserId } },
           update: { status: "going" },
-          create: { eventId: req.params.id, userId, status: "going" }
+          create: { eventId: eventExists.id, userId: rsvpUserId, status: "going" }
         });
       } else {
-        await db.eventAttendee.deleteMany({ where: { eventId: req.params.id, userId } });
+        await db.eventAttendee.deleteMany({ where: { eventId: eventExists.id, userId: rsvpUserId } });
       }
 
       const event = await db.event.findUnique({
-        where: { id: req.params.id },
+        where: { id: eventExists.id },
         include: { _count: { select: { attendees: true } } }
       });
       if (!event) {
@@ -7696,9 +9222,11 @@ apiRouter.patch("/events/:id/rsvp", async (req: Request, res: Response) => {
   }
 
   const updated = mutateDemoStore((store) => {
-    const event = store.events.find((item) => item.id === req.params.id);
-    if (!event || !isPublicDemoEvent(event) || !isPublicDemoProfileId(requestUserId)) return null;
-    if (participantIdsMatch(event.organizerId ?? "", requestUserId)) {
+    const eventLookupIdSet = new Set(eventLookupIds);
+    const event = store.events.find((item) => eventLookupIdSet.has(item.id));
+    if (!event || !isPublicDemoEvent(event) || !isPublicDemoProfileId(rsvpUserId)) return null;
+    if (typeof event.organizerId === "string" && !canDemoRequesterInteractWithProfileOwner(rsvpUserId, event.organizerId)) return null;
+    if (participantIdsMatch(event.organizerId ?? "", rsvpUserId)) {
       return "self-rsvp";
     }
     const wasRsvp = Boolean(event.isRsvp);
@@ -7723,16 +9251,34 @@ apiRouter.patch("/events/:id/rsvp", async (req: Request, res: Response) => {
 apiRouter.get("/events/:id", async (req: Request, res: Response) => {
   const authUser = getRequestUser(req);
   const userId = getOptionalViewerId(req, authUser);
+  const eventLookupIds = getPrefixedEntityLookupIds(req.params.id, "e");
+  let dbEventMatched = false;
   const dbEvent = await withDatabase(async (db) => {
-    const event = await db.event.findUnique({
-      where: { id: req.params.id },
+    const event = await db.event.findFirst({
+      where: { id: { in: eventLookupIds } },
       include: { _count: { select: { attendees: true } } }
     });
     if (!event || event.status !== "PUBLISHED") {
       return null;
     }
+    dbEventMatched = true;
     const organizer = await db.user.findFirst({ where: { id: event.organizerId, ...publicDbUserWhere() }, select: { id: true } });
     if (!organizer) {
+      return null;
+    }
+    const [viewerSettings, organizerSettings] = userId
+      ? await Promise.all([
+        db.userSettings.findUnique({ where: { userId }, select: { hiddenProfileIds: true, blockedProfileIds: true } }),
+        db.userSettings.findUnique({ where: { userId: event.organizerId }, select: { blockedProfileIds: true } })
+      ])
+      : [null, null];
+    if (userId && !canRequesterSeeProfile(
+      userId,
+      event.organizerId,
+      viewerSettings?.hiddenProfileIds,
+      viewerSettings?.blockedProfileIds,
+      organizerSettings?.blockedProfileIds
+    )) {
       return null;
     }
     const isRsvp = userId
@@ -7745,14 +9291,27 @@ apiRouter.get("/events/:id", async (req: Request, res: Response) => {
     const event = toRorkEvent(dbEvent);
     return res.json({ data: event, event });
   }
+  if (dbEventMatched) {
+    return res.status(404).json({ message: "Event not found" });
+  }
 
   if (isProductionDatabaseAuthoritative()) {
     return res.status(404).json({ message: "Event not found" });
   }
 
-  const event = getDemoStore().events.find((item) => item.id === req.params.id);
+  const eventLookupIdSet = new Set(eventLookupIds);
+  const store = getDemoStore();
+  const event = store.events.find((item) => eventLookupIdSet.has(item.id));
   if (!event || !isPublicDemoEvent(event)) {
     return res.status(404).json({ message: "Event not found" });
+  }
+  if (userId) {
+    const organizerId = typeof event.organizerId === "string" ? event.organizerId : null;
+    const viewerPreference = store.userPreferences.find((preference) => participantIdsMatch(preference.userId, userId));
+    const organizerPreference = organizerId ? store.userPreferences.find((preference) => participantIdsMatch(preference.userId, organizerId)) : undefined;
+    if (organizerId && !canRequesterSeeProfile(userId, organizerId, viewerPreference?.hiddenProfileIds, viewerPreference?.blockedProfileIds, organizerPreference?.blockedProfileIds)) {
+      return res.status(404).json({ message: "Event not found" });
+    }
   }
 
   const payload = toRorkEvent(event);
@@ -7760,24 +9319,32 @@ apiRouter.get("/events/:id", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/events", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Event organizer is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const requestUserId = normalizeUserId(requestedUserId);
-  const organizerId = authUser?.userId ?? requestUserId;
+  const organizerId = authUser.userId;
   const title = trimmedString(req.body?.title);
   const description = trimmedString(req.body?.description);
   const city = trimmedString(req.body?.city);
+  const category = trimmedString(req.body?.category) || "Community";
+  const country = trimmedString(req.body?.country) || "Norway";
+  const language = normalizeLocale(req.body?.language);
   const coverImageUrl = trimmedString(req.body?.coverImageUrl);
   const startsAt = parseEventStartsAt(req.body?.startsAt);
   if (!title || !description || !city) {
     return res.status(400).json({ message: "Event title, description and city are required" });
+  }
+  if (
+    isTooLong(title, MAX_SHORT_TEXT_LENGTH)
+    || isTooLong(category, MAX_SHORT_TEXT_LENGTH)
+    || isTooLong(city, MAX_SHORT_TEXT_LENGTH)
+    || isTooLong(country, MAX_SHORT_TEXT_LENGTH)
+    || isTooLong(language, MAX_SHORT_TEXT_LENGTH)
+    || isTooLong(description, MAX_LONG_TEXT_LENGTH)
+  ) {
+    return res.status(400).json({ message: `Event title, category, city, country and language must be ${MAX_SHORT_TEXT_LENGTH} characters or less and description must be ${MAX_LONG_TEXT_LENGTH} characters or less` });
   }
   if (!startsAt) {
     return res.status(400).json({ message: "Valid event date and time are required" });
@@ -7803,10 +9370,10 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
           organizerId,
           title,
           description,
-          category: req.body?.category ?? "Community",
+          category,
           city,
-          country: req.body?.country ?? "Norway",
-          language: req.body?.language ?? "english",
+          country,
+          language,
           coverImageUrl: coverImageUrl || null,
           startsAt,
           status: "PUBLISHED"
@@ -7832,10 +9399,10 @@ apiRouter.post("/events", async (req: Request, res: Response) => {
       organizerId,
       title,
       description,
-      category: req.body?.category ?? "Community",
+      category,
       city,
-      country: req.body?.country ?? "Norway",
-      language: req.body?.language ?? "english",
+      country,
+      language,
       dateLabel: formatEventDateLabel(startsAt),
       startsAt: startsAt.toISOString(),
       timeLabel: formatEventTimeLabel(startsAt),
@@ -7871,10 +9438,15 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
   const limit = parseListLimit(req.query.limit);
 
   const dbSaved = await withDatabase(async (db) => {
+    const currentUser = await db.user.findFirst({ where: { id: userId, ...publicDbUserWhere() }, select: { id: true } });
+    if (!currentUser) {
+      return "__USER_NOT_FOUND__" as const;
+    }
+
     const items = await db.savedItem.findMany({
       where: { userId },
       orderBy: { createdAt: "desc" },
-      take: limit
+      take: getUnfilteredMarketplaceTake(limit, true)
     });
 
     const idsByType = items.reduce((acc, item) => {
@@ -7888,12 +9460,13 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
       PROFILE: [] as string[]
     });
 
-    const [posts, questions, services, events, profileUsers] = await Promise.all([
-      db.post.findMany({ where: { id: { in: idsByType.POST }, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true, caption: true } }),
-      db.question.findMany({ where: { id: { in: idsByType.QUESTION }, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true, title: true } }),
-      db.service.findMany({ where: { id: { in: idsByType.SERVICE }, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() }, select: { id: true, name: true } }),
-      db.event.findMany({ where: { id: { in: idsByType.EVENT }, status: "PUBLISHED", organizer: publicDbUserRelationWhere() }, select: { id: true, title: true } }),
-      db.user.findMany({ where: { id: { in: idsByType.PROFILE }, ...publicDbUserWhere() }, include: { profile: true, settings: true } })
+    const [posts, questions, services, events, profileUsers, requesterSettings] = await Promise.all([
+      db.post.findMany({ where: { id: { in: idsByType.POST }, status: "PUBLISHED", ...dbPostVisibilityWhere(userId), author: publicDbUserRelationWhere() }, select: { id: true, caption: true, authorId: true, author: { select: { settings: { select: { blockedProfileIds: true } } } } } }),
+      db.question.findMany({ where: { id: { in: idsByType.QUESTION }, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true, title: true, authorId: true, author: { select: { settings: { select: { blockedProfileIds: true } } } } } }),
+      db.service.findMany({ where: { id: { in: idsByType.SERVICE }, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() }, select: { id: true, name: true, ownerId: true, owner: { select: { settings: { select: { blockedProfileIds: true } } } } } }),
+      db.event.findMany({ where: { id: { in: idsByType.EVENT }, status: "PUBLISHED", organizer: publicDbUserRelationWhere() }, select: { id: true, title: true, organizerId: true, organizer: { select: { settings: { select: { blockedProfileIds: true } } } } } }),
+      db.user.findMany({ where: { id: { in: idsByType.PROFILE }, ...publicDbUserWhere() }, include: { profile: true, settings: true } }),
+      db.userSettings.findUnique({ where: { userId }, select: { hiddenProfileIds: true, blockedProfileIds: true } })
     ]);
 
     const postById = new Map(posts.map((item) => [item.id, item]));
@@ -7906,23 +9479,44 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
       const sharedItem = dbSavedItemToShared(item);
       if (item.entityType === "POST") {
         const post = postById.get(item.entityId);
+        if (post && !canRequesterSeeProfile(userId, post.authorId, requesterSettings?.hiddenProfileIds, requesterSettings?.blockedProfileIds, post.author?.settings?.blockedProfileIds)) {
+          return null;
+        }
         return post ? { ...sharedItem, entityTitle: post.caption ?? "Post", entityMeta: "Post", route: "/post-detail" } : null;
       }
       if (item.entityType === "QUESTION") {
         const question = questionById.get(item.entityId);
+        if (question && !canRequesterSeeProfile(userId, question.authorId, requesterSettings?.hiddenProfileIds, requesterSettings?.blockedProfileIds, question.author?.settings?.blockedProfileIds)) {
+          return null;
+        }
         return question ? { ...sharedItem, entityTitle: question.title ?? "Question", entityMeta: "Question", route: "/question-detail" } : null;
       }
       if (item.entityType === "SERVICE") {
         const service = serviceById.get(item.entityId);
+        if (service && !canRequesterSeeProfile(userId, service.ownerId, requesterSettings?.hiddenProfileIds, requesterSettings?.blockedProfileIds, service.owner?.settings?.blockedProfileIds)) {
+          return null;
+        }
         return service ? { ...sharedItem, entityTitle: service.name ?? "Service", entityMeta: "Service", route: "/service-profile" } : null;
       }
       if (item.entityType === "EVENT") {
         const event = eventById.get(item.entityId);
+        if (event && !canRequesterSeeProfile(userId, event.organizerId, requesterSettings?.hiddenProfileIds, requesterSettings?.blockedProfileIds, event.organizer?.settings?.blockedProfileIds)) {
+          return null;
+        }
         return event ? { ...sharedItem, entityTitle: event.title ?? "Event", entityMeta: "Event", route: "/event-detail" } : null;
       }
       if (item.entityType === "PROFILE") {
         const profileUser = profileUserById.get(normalizeParticipantId(item.entityId));
         if (!profileUser) return null;
+        if (!canRequesterSeeProfile(
+          userId,
+          profileUser.id,
+          requesterSettings?.hiddenProfileIds,
+          requesterSettings?.blockedProfileIds,
+          profileUser.settings?.blockedProfileIds
+        )) {
+          return null;
+        }
         const profile = dbUserToSharedProfile(profileUser);
         return { ...sharedItem, entityTitle: profile.name, entityMeta: "Person", entityAvatar: profile.avatar, route: "/user-profile" };
       }
@@ -7930,17 +9524,43 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
       return sharedItem;
     });
 
-    return dedupeSavedItems(itemsWithPreviews.filter((item): item is NonNullable<typeof item> => Boolean(item)));
+    return dedupeSavedItems(itemsWithPreviews.filter((item): item is NonNullable<typeof item> => Boolean(item))).slice(0, limit);
   });
+
+  if (dbSaved === "__USER_NOT_FOUND__") {
+    return res.status(404).json({ message: "User not found" });
+  }
 
   if (dbSaved) {
     return res.json({ data: dbSaved });
   }
 
+  if (!isPublicDemoProfileId(userId)) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  const store = getDemoStore();
+  const preferenceByUserId = new Map(store.userPreferences.map((preference) => [normalizeParticipantId(preference.userId), preference]));
+  const requesterPreference = preferenceByUserId.get(normalizeParticipantId(userId));
+
   return res.json({
-    data: dedupeSavedItems(getDemoStore().savedItems
+    data: dedupeSavedItems(store.savedItems
       .filter((item) => item.userId === userId)
       .filter((item) => isVisibleDemoEntityRef(item.entityType, item.entityId))
+      .filter((item) => {
+        const ownerProfileId = getDemoEntityOwnerProfileId(item.entityType, item.entityId);
+        if (!ownerProfileId) {
+          return true;
+        }
+        const targetPreference = preferenceByUserId.get(normalizeParticipantId(ownerProfileId));
+        return canRequesterSeeProfile(
+          userId,
+          ownerProfileId,
+          requesterPreference?.hiddenProfileIds,
+          requesterPreference?.blockedProfileIds,
+          targetPreference?.blockedProfileIds
+        );
+      })
       .slice(0, limit)
       .map((item) => ({
         ...item,
@@ -7950,16 +9570,12 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/saved", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Saved item user is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const userId = authUser.userId;
   const entityType = trimmedString(req.body?.entityType).toLowerCase();
   const entityId = trimmedString(req.body?.entityId);
   if (!entityType || !entityId) {
@@ -7978,83 +9594,164 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
     try {
       let savedEntityId = dbType === "PROFILE" ? normalizeParticipantId(entityId) : entityId;
       const savedEntityLookupIds = new Set<string>([entityId, savedEntityId]);
-      let serviceTargetExists = 0;
+      let entityExists = 0;
+      let savedEntityOwnerId: string | null = null;
+      let savedEntityOwnerSettings: { blockedProfileIds: string[] } | null | undefined;
       if (dbType === "SERVICE") {
+        const serviceLookupIds = getPrefixedEntityLookupIds(entityId, "s");
+        serviceLookupIds.forEach((id) => savedEntityLookupIds.add(id));
         const legacyProviderName = legacyRorkServiceProviderNamesById.get(entityId);
         const serviceTarget = await db.service.findFirst({
           where: legacyProviderName
-            ? { status: "PUBLISHED", owner: publicServiceOwnerRelationWhere(), OR: [{ id: entityId }, { name: legacyProviderName }] }
-            : { id: entityId, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() },
-          select: { id: true }
+            ? { status: "PUBLISHED", owner: publicServiceOwnerRelationWhere(), OR: [{ id: { in: serviceLookupIds } }, { name: legacyProviderName }] }
+            : { id: { in: serviceLookupIds }, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() },
+          select: { id: true, ownerId: true, owner: { select: { settings: { select: { blockedProfileIds: true } } } } }
         });
         if (serviceTarget) {
           savedEntityId = serviceTarget.id;
           savedEntityLookupIds.add(serviceTarget.id);
-          serviceTargetExists = 1;
+          savedEntityOwnerId = serviceTarget.ownerId;
+          savedEntityOwnerSettings = serviceTarget.owner?.settings;
+          entityExists = 1;
+        }
+      } else if (dbType === "POST") {
+        const postLookupIds = getPrefixedEntityLookupIds(entityId, "p");
+        postLookupIds.forEach((id) => savedEntityLookupIds.add(id));
+        const postTarget = await db.post.findFirst({
+          where: { id: { in: postLookupIds }, status: "PUBLISHED", ...dbPostVisibilityWhere(userId), author: publicDbUserRelationWhere() },
+          select: { id: true, authorId: true, author: { select: { settings: { select: { blockedProfileIds: true } } } } }
+        });
+        if (postTarget) {
+          savedEntityId = postTarget.id;
+          savedEntityLookupIds.add(postTarget.id);
+          savedEntityOwnerId = postTarget.authorId;
+          savedEntityOwnerSettings = postTarget.author?.settings;
+          entityExists = 1;
+        }
+      } else if (dbType === "QUESTION") {
+        const questionLookupIds = getPrefixedEntityLookupIds(entityId, "q");
+        questionLookupIds.forEach((id) => savedEntityLookupIds.add(id));
+        const questionTarget = await db.question.findFirst({
+          where: { id: { in: questionLookupIds }, status: "PUBLISHED", author: publicDbUserRelationWhere() },
+          select: { id: true, authorId: true, author: { select: { settings: { select: { blockedProfileIds: true } } } } }
+        });
+        if (questionTarget) {
+          savedEntityId = questionTarget.id;
+          savedEntityLookupIds.add(questionTarget.id);
+          savedEntityOwnerId = questionTarget.authorId;
+          savedEntityOwnerSettings = questionTarget.author?.settings;
+          entityExists = 1;
+        }
+      } else if (dbType === "EVENT") {
+        const eventLookupIds = getPrefixedEntityLookupIds(entityId, "e");
+        eventLookupIds.forEach((id) => savedEntityLookupIds.add(id));
+        const eventTarget = await db.event.findFirst({
+          where: { id: { in: eventLookupIds }, status: "PUBLISHED", organizer: publicDbUserRelationWhere() },
+          select: { id: true, organizerId: true, organizer: { select: { settings: { select: { blockedProfileIds: true } } } } }
+        });
+        if (eventTarget) {
+          savedEntityId = eventTarget.id;
+          savedEntityLookupIds.add(eventTarget.id);
+          savedEntityOwnerId = eventTarget.organizerId;
+          savedEntityOwnerSettings = eventTarget.organizer?.settings;
+          entityExists = 1;
+        }
+      } else {
+        const profileTarget = await db.user.findFirst({
+          where: { id: savedEntityId, ...publicDbUserWhere() },
+          select: { id: true, settings: { select: { blockedProfileIds: true } } }
+        });
+        if (profileTarget) {
+          savedEntityId = profileTarget.id;
+          savedEntityLookupIds.add(profileTarget.id);
+          entityExists = 1;
+          savedEntityOwnerId = profileTarget.id;
+          savedEntityOwnerSettings = profileTarget.settings;
         }
       }
 
-      const [user, existingItems] = await Promise.all([
-        db.user.findUnique({ where: { id: userId }, select: { id: true } }),
-        db.savedItem.findMany({ where: { userId, entityType: dbType, entityId: { in: Array.from(savedEntityLookupIds) } }, orderBy: { createdAt: "desc" } })
-      ]);
+      const user = await db.user.findUnique({ where: { id: userId }, select: { id: true } });
 
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
 
-      const existing = existingItems[0];
-      if (existing) {
-        await db.savedItem.deleteMany({ where: { id: { in: existingItems.map((item) => item.id) } } });
-        return res.status(200).json({
-          data: {
-            ...dbSavedItemToShared(existing),
-            removed: true
-          }
-        });
-      }
-
-      const entityExists = dbType === "POST"
-        ? await db.post.count({ where: { id: entityId, status: "PUBLISHED", author: publicDbUserRelationWhere() } })
-        : dbType === "QUESTION"
-          ? await db.question.count({ where: { id: entityId, status: "PUBLISHED", author: publicDbUserRelationWhere() } })
-          : dbType === "SERVICE"
-            ? serviceTargetExists
-            : dbType === "EVENT"
-              ? await db.event.count({ where: { id: entityId, status: "PUBLISHED", organizer: publicDbUserRelationWhere() } })
-              : await db.user.count({ where: { id: savedEntityId, ...publicDbUserWhere() } });
-
       if (!entityExists) {
         return res.status(404).json({ message: "Saved item target not found" });
       }
 
-      let created;
-      try {
-        created = await db.savedItem.create({
-          data: { userId, entityType: dbType, entityId: savedEntityId }
-        });
-      } catch (error) {
-        const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
-        if (code !== "P2002") {
-          throw error;
-        }
-
-        const concurrentSavedItem = await db.savedItem.findFirst({
-          where: { userId, entityType: dbType, entityId: savedEntityId },
+      const savedUpdate = await runCoalescedSavedUpdate(getSavedUpdateKey(userId, dbType, savedEntityId), async () => {
+        const existingItems = await db.savedItem.findMany({
+          where: { userId, entityType: dbType, entityId: { in: Array.from(savedEntityLookupIds) } },
           orderBy: { createdAt: "desc" }
         });
-        if (!concurrentSavedItem) {
-          throw error;
+        const existing = existingItems[0];
+        if (existing) {
+          await db.savedItem.deleteMany({ where: { id: { in: existingItems.map((item) => item.id) } } });
+          return {
+            statusCode: 200,
+            data: {
+              ...dbSavedItemToShared(existing),
+              removed: true
+            }
+          };
         }
-        return res.status(200).json({ data: dbSavedItemToShared(concurrentSavedItem) });
+
+        if (savedEntityOwnerId) {
+          const requesterSettings = await db.userSettings.findUnique({
+            where: { userId },
+            select: { hiddenProfileIds: true, blockedProfileIds: true }
+          });
+          if (!canRequesterSeeProfile(
+            userId,
+            savedEntityOwnerId,
+            requesterSettings?.hiddenProfileIds,
+            requesterSettings?.blockedProfileIds,
+            savedEntityOwnerSettings?.blockedProfileIds
+          )) {
+            return {
+              statusCode: 404,
+              data: null
+            };
+          }
+        }
+
+        try {
+          const created = await db.savedItem.create({
+            data: { userId, entityType: dbType, entityId: savedEntityId }
+          });
+          return { statusCode: 201, data: dbSavedItemToShared(created) };
+        } catch (error) {
+          const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
+          if (code !== "P2002") {
+            throw error;
+          }
+
+          const concurrentSavedItem = await db.savedItem.findFirst({
+            where: { userId, entityType: dbType, entityId: savedEntityId },
+            orderBy: { createdAt: "desc" }
+          });
+          if (!concurrentSavedItem) {
+            throw error;
+          }
+          return { statusCode: 200, data: dbSavedItemToShared(concurrentSavedItem) };
+        }
+      });
+
+      if (!savedUpdate.data) {
+        return res.status(savedUpdate.statusCode).json({ message: "Saved item target not found" });
       }
 
-      return res.status(201).json({ data: dbSavedItemToShared(created) });
+      return res.status(savedUpdate.statusCode).json({ data: savedUpdate.data });
     } catch (error) {
       if (!shouldUseDemoFallbackOnDatabaseError("Saved item update failed", error)) {
         return res.status(500).json({ message: "Could not update saved item" });
       }
     }
+  }
+
+  if (!isPublicDemoProfileId(userId)) {
+    return res.status(404).json({ message: "User not found" });
   }
 
   const result = mutateDemoStore((store) => {
@@ -8078,6 +9775,24 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
         statusCode: 404,
         data: null
       };
+    }
+
+    const savedEntityOwnerId = getDemoEntityOwnerProfileId(savedEntityType, canonicalEntityId);
+    if (savedEntityOwnerId) {
+      const requesterPreference = store.userPreferences.find((preference) => participantIdsMatch(preference.userId, userId));
+      const targetPreference = store.userPreferences.find((preference) => participantIdsMatch(preference.userId, savedEntityOwnerId));
+      if (!canRequesterSeeProfile(
+        userId,
+        savedEntityOwnerId,
+        requesterPreference?.hiddenProfileIds,
+        requesterPreference?.blockedProfileIds,
+        targetPreference?.blockedProfileIds
+      )) {
+        return {
+          statusCode: 404,
+          data: null
+        };
+      }
     }
 
     const createdSavedItem = {
@@ -8110,30 +9825,56 @@ apiRouter.get("/notifications", async (req: Request, res: Response) => {
 
   const userId = authUser.userId;
   const limit = parseListLimit(req.query.limit);
+  const db = getPrisma();
+  let shouldCheckDemoUser = !db;
 
-  const dbNotifications = await withDatabase(async (db) => {
-    const notifications = await db.notification.findMany({
-      where: { userId },
-      orderBy: { createdAt: "desc" },
-      take: limit
-    });
-    const previews = await resolveDbEntityPreviews(db, notifications);
-    return notifications
-      .filter((notification) => hasResolvedEntityPreview(previews, notification.entityType, notification.entityId))
-      .map((notification) => ({
-        ...dbNotificationToShared(notification),
-        ...getResolvedEntityPreview(previews, notification.entityType, notification.entityId)
-      }));
-  });
+  if (db) {
+    try {
+      const user = await db.user.findUnique({ where: { id: userId }, select: { id: true } });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
 
-  if (dbNotifications) {
-    return res.json({ data: dbNotifications });
+      const notifications = await db.notification.findMany({
+        where: { userId },
+        orderBy: { createdAt: "desc" },
+        take: getUnfilteredMarketplaceTake(limit, true)
+      });
+      const previews = await resolveDbEntityPreviews(db, notifications);
+      const visibleEntityKeys = await getVisibleDbEntityPreviewKeys(db, userId, notifications);
+      const visibleNotifications = notifications.filter((notification) => (
+        hasResolvedEntityPreview(previews, notification.entityType, notification.entityId)
+        && (!entityPreviewKey(notification.entityType, notification.entityId) || visibleEntityKeys.has(entityPreviewKey(notification.entityType, notification.entityId)))
+      ));
+      return res.json({
+        data: visibleNotifications
+          .map((notification) => ({
+            ...dbNotificationToShared(notification),
+            ...getResolvedEntityPreview(previews, notification.entityType, notification.entityId)
+          }))
+          .slice(0, limit)
+      });
+    } catch (error) {
+      if (!shouldUseDemoFallbackOnDatabaseError("Notification lookup failed", error)) {
+        return res.status(500).json({ message: "Could not load notifications" });
+      }
+      shouldCheckDemoUser = true;
+    }
   }
 
+  if (shouldCheckDemoUser && !isPublicDemoProfileId(userId)) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  const store = getDemoStore();
   return res.json({
-    data: getDemoStore().notifications
+    data: store.notifications
       .filter((item) => item.userId === userId)
       .filter((item) => isVisibleDemoEntityRef(item.entityType, item.entityId))
+      .filter((item) => {
+        const ownerId = getDemoEntityOwnerProfileId(item.entityType, item.entityId);
+        return !ownerId || canDemoRequesterInteractWithProfileOwner(userId, ownerId);
+      })
       .slice(0, limit)
       .map((item) => ({
         ...item,
@@ -8143,20 +9884,16 @@ apiRouter.get("/notifications", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/notifications/read", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
   if (rejectNonObjectBody(req, res)) {
     return;
   }
 
-  const requestedUserId = trimmedString(req.body?.userId);
-  if (!authUser && !requestedUserId) {
-    return res.status(400).json({ message: "Notification user is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const userId = authUser?.userId ?? normalizeUserId(requestedUserId);
+  const userId = authUser.userId;
   const hasNotificationId = Object.prototype.hasOwnProperty.call(req.body ?? {}, "notificationId");
   if (hasNotificationId && typeof req.body?.notificationId !== "string") {
     return res.status(400).json({ message: "Notification id must be a string" });
@@ -8188,22 +9925,31 @@ apiRouter.post("/notifications/read", async (req: Request, res: Response) => {
       const notifications = await db.notification.findMany({
         where: { userId },
         orderBy: { createdAt: "desc" },
-        take: limit
+        take: getUnfilteredMarketplaceTake(limit, true)
       });
       const previews = await resolveDbEntityPreviews(db, notifications);
+      const visibleEntityKeys = await getVisibleDbEntityPreviewKeys(db, userId, notifications);
+      const visibleNotifications = notifications.filter((notification) => (
+        hasResolvedEntityPreview(previews, notification.entityType, notification.entityId)
+        && (!entityPreviewKey(notification.entityType, notification.entityId) || visibleEntityKeys.has(entityPreviewKey(notification.entityType, notification.entityId)))
+      ));
       return res.json({
-        data: notifications
-          .filter((notification) => hasResolvedEntityPreview(previews, notification.entityType, notification.entityId))
+        data: visibleNotifications
           .map((notification) => ({
-            ...dbNotificationToShared(notification),
-            ...getResolvedEntityPreview(previews, notification.entityType, notification.entityId)
-          }))
+          ...dbNotificationToShared(notification),
+          ...getResolvedEntityPreview(previews, notification.entityType, notification.entityId)
+        }))
+        .slice(0, limit)
       });
     } catch (error) {
       if (!shouldUseDemoFallbackOnDatabaseError("Notification read update failed", error)) {
         return res.status(500).json({ message: "Could not update notifications" });
       }
     }
+  }
+
+  if (!isPublicDemoProfileId(userId)) {
+    return res.status(404).json({ message: "User not found" });
   }
 
   const notifications = mutateDemoStore((store) => {
@@ -8223,6 +9969,10 @@ apiRouter.post("/notifications/read", async (req: Request, res: Response) => {
         data: store.notifications
           .filter((item) => item.userId === userId)
           .filter((item) => isVisibleDemoEntityRef(item.entityType, item.entityId))
+          .filter((item) => {
+            const ownerId = getDemoEntityOwnerProfileId(item.entityType, item.entityId);
+            return !ownerId || canDemoRequesterInteractWithProfileOwner(userId, ownerId);
+          })
           .slice(0, limit)
           .map((item) => ({
           ...item,
@@ -8239,17 +9989,12 @@ apiRouter.post("/notifications/read", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/reports", async (req: Request, res: Response) => {
-  const authUser = getRequestUser(req);
-  const requestedReporterId = trimmedString(req.body?.reporterId);
-  if (!authUser && !requestedReporterId) {
-    return res.status(400).json({ message: "Report reporter is required" });
-  }
-  if (rejectUnauthenticatedProduction(authUser, res)) {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
     return;
   }
 
-  const reporterId = normalizeUserId(requestedReporterId);
-  const requestReporterId = authUser?.userId ?? reporterId;
+  const requestReporterId = authUser.userId;
   const entityType = normalizeReportEntityType(req.body?.entityType);
   const entityId = String(req.body?.entityId ?? "").trim();
   const reason = String(req.body?.reason ?? "").trim();
@@ -8264,6 +10009,9 @@ apiRouter.post("/reports", async (req: Request, res: Response) => {
 
   if (reason.length < 3) {
     return res.status(400).json({ message: "Report reason is required" });
+  }
+  if (isTooLong(reason, MAX_MEDIUM_TEXT_LENGTH)) {
+    return res.status(400).json({ message: `Report reason must be ${MAX_MEDIUM_TEXT_LENGTH} characters or less` });
   }
 
   const db = getPrisma();
@@ -8281,10 +10029,11 @@ apiRouter.post("/reports", async (req: Request, res: Response) => {
 
       if (entityType === "service") {
         const legacyProviderName = legacyRorkServiceProviderNamesById.get(entityId);
+        const serviceLookupIds = getPrefixedEntityLookupIds(normalizedEntityId, "s");
         const serviceTarget = await db.service.findFirst({
           where: legacyProviderName
-            ? { status: "PUBLISHED", owner: publicServiceOwnerRelationWhere(), OR: [{ id: normalizedEntityId }, { name: legacyProviderName }] }
-            : { id: normalizedEntityId, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() },
+            ? { status: "PUBLISHED", owner: publicServiceOwnerRelationWhere(), OR: [{ id: { in: serviceLookupIds } }, { name: legacyProviderName }] }
+            : { id: { in: serviceLookupIds }, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() },
           select: { id: true, ownerId: true }
         });
         if (serviceTarget) {
@@ -8294,19 +10043,39 @@ apiRouter.post("/reports", async (req: Request, res: Response) => {
         }
       } else {
         if (entityType === "post") {
-          const target = await db.post.findUnique({ where: { id: normalizedEntityId }, select: { id: true, authorId: true } });
+          const postLookupIds = getPrefixedEntityLookupIds(normalizedEntityId, "p");
+          const target = await db.post.findFirst({
+            where: {
+              id: { in: postLookupIds },
+              status: "PUBLISHED",
+              ...dbPostVisibilityWhere(requestReporterId),
+              author: publicDbUserRelationWhere()
+            },
+            select: { id: true, authorId: true }
+          });
           targetExists = Boolean(target);
+          reportEntityId = target?.id ?? reportEntityId;
           targetOwnerId = target?.authorId ?? null;
         } else if (entityType === "question") {
-          const target = await db.question.findUnique({ where: { id: normalizedEntityId }, select: { id: true, authorId: true } });
+          const questionLookupIds = getPrefixedEntityLookupIds(normalizedEntityId, "q");
+          const target = await db.question.findFirst({
+            where: { id: { in: questionLookupIds }, status: "PUBLISHED", author: publicDbUserRelationWhere() },
+            select: { id: true, authorId: true }
+          });
           targetExists = Boolean(target);
+          reportEntityId = target?.id ?? reportEntityId;
           targetOwnerId = target?.authorId ?? null;
         } else if (entityType === "event") {
-          const target = await db.event.findUnique({ where: { id: normalizedEntityId }, select: { id: true, organizerId: true } });
+          const eventLookupIds = getPrefixedEntityLookupIds(normalizedEntityId, "e");
+          const target = await db.event.findFirst({
+            where: { id: { in: eventLookupIds }, status: "PUBLISHED", organizer: publicDbUserRelationWhere() },
+            select: { id: true, organizerId: true }
+          });
           targetExists = Boolean(target);
+          reportEntityId = target?.id ?? reportEntityId;
           targetOwnerId = target?.organizerId ?? null;
         } else {
-          const target = await db.user.findUnique({ where: { id: normalizedEntityId }, select: { id: true } });
+          const target = await db.user.findFirst({ where: { id: normalizedEntityId, ...publicDbUserWhere() }, select: { id: true } });
           targetExists = Boolean(target);
           targetOwnerId = target?.id ?? null;
         }
@@ -8320,6 +10089,10 @@ apiRouter.post("/reports", async (req: Request, res: Response) => {
       }
 
       const resolvedTargetOwnerId = targetOwnerId ?? fallbackTargetOwnerId;
+      if (resolvedTargetOwnerId && !await canDbRequesterInteractWithProfileOwner(db, requestReporterId, resolvedTargetOwnerId)) {
+        return res.status(404).json({ message: "Report target not found" });
+      }
+
       if (resolvedTargetOwnerId && participantIdsMatch(resolvedTargetOwnerId, requestReporterId) && !isAllowedSelfProfileModerationRequest(entityType, reason)) {
         return res.status(400).json({ message: "You cannot report your own content" });
       }
@@ -8356,17 +10129,25 @@ apiRouter.post("/reports", async (req: Request, res: Response) => {
     }
   }
 
-  if (!demoReportTargetExists(entityType, entityId)) {
+  if (!demoReportTargetExists(entityType, entityId) || !isVisibleDemoEntityRef(entityType, entityId)) {
     return res.status(404).json({ message: "Report target not found" });
   }
 
+  if (!isPublicDemoProfileId(requestReporterId)) {
+    return res.status(404).json({ message: "Reporter not found" });
+  }
+
   const demoTargetOwnerId = getDemoReportTargetOwnerId(entityType, entityId);
+  if (demoTargetOwnerId && !canDemoRequesterInteractWithProfileOwner(requestReporterId, demoTargetOwnerId)) {
+    return res.status(404).json({ message: "Report target not found" });
+  }
+
   if (demoTargetOwnerId && participantIdsMatch(demoTargetOwnerId, requestReporterId) && !isAllowedSelfProfileModerationRequest(entityType, reason)) {
     return res.status(400).json({ message: "You cannot report your own content" });
   }
 
   const reportEntityType = entityType as "post" | "question" | "service" | "event" | "profile";
-  const normalizedReportEntityId = entityType === "profile" ? normalizeParticipantId(entityId) : entityId;
+  const normalizedReportEntityId = getCanonicalDemoEntityId(entityType, entityId);
   const createdReport = mutateDemoStore((store) => {
     const existingOpenReport = store.reports.find((item) => (
       item.reporterId === requestReporterId
@@ -8395,7 +10176,7 @@ apiRouter.post("/reports", async (req: Request, res: Response) => {
 });
 
 apiRouter.get("/reports", async (req: Request, res: Response) => {
-  if (!requireAdminRequest(req, res)) {
+  if (!(await requireAdminRequest(req, res))) {
     return;
   }
 
@@ -8410,7 +10191,7 @@ apiRouter.get("/reports", async (req: Request, res: Response) => {
 });
 
 apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
-  const adminUser = requireAdminRequest(req, res);
+  const adminUser = await requireAdminRequest(req, res);
   if (!adminUser) {
     return;
   }
@@ -8520,7 +10301,7 @@ apiRouter.patch("/admin/users/:id", async (req: Request, res: Response) => {
 });
 
 apiRouter.patch("/admin/moderation/:id", async (req: Request, res: Response) => {
-  if (!requireAdminRequest(req, res)) {
+  if (!(await requireAdminRequest(req, res))) {
     return;
   }
 
@@ -8592,12 +10373,13 @@ apiRouter.patch("/admin/moderation/:id", async (req: Request, res: Response) => 
 });
 
 apiRouter.patch("/admin/events/:id", async (req: Request, res: Response) => {
-  if (!requireAdminRequest(req, res)) {
+  if (!(await requireAdminRequest(req, res))) {
     return;
   }
 
   const db = getPrisma();
   const action = typeof req.body?.action === "string" ? req.body.action : "";
+  const eventLookupIds = getPrefixedEntityLookupIds(req.params.id, "e");
 
   if (action !== "publish" && action !== "hide") {
     return res.status(400).json({ message: "Unsupported admin event action" });
@@ -8605,13 +10387,13 @@ apiRouter.patch("/admin/events/:id", async (req: Request, res: Response) => {
 
   if (db) {
     try {
-      const event = await db.event.findUnique({ where: { id: req.params.id } });
+      const event = await db.event.findFirst({ where: { id: { in: eventLookupIds } } });
       if (!event) {
         return res.status(404).json({ message: "Event not found" });
       }
 
       const updated = await db.event.update({
-        where: { id: req.params.id },
+        where: { id: event.id },
         data: { status: action === "hide" ? "HIDDEN" : "PUBLISHED" },
         include: { _count: { select: { attendees: true } } }
       });
@@ -8624,7 +10406,8 @@ apiRouter.patch("/admin/events/:id", async (req: Request, res: Response) => {
   }
 
   const updated = mutateDemoStore((store) => {
-    const event = store.events.find((item) => item.id === req.params.id);
+    const eventLookupIdSet = new Set(eventLookupIds);
+    const event = store.events.find((item) => eventLookupIdSet.has(item.id));
     if (!event) return null;
     event.status = action === "hide" ? "hidden" : "published";
     return event;
@@ -8638,12 +10421,13 @@ apiRouter.patch("/admin/events/:id", async (req: Request, res: Response) => {
 });
 
 apiRouter.patch("/admin/services/:id", async (req: Request, res: Response) => {
-  if (!requireAdminRequest(req, res)) {
+  if (!(await requireAdminRequest(req, res))) {
     return;
   }
 
   const db = getPrisma();
   const action = typeof req.body?.action === "string" ? req.body.action : "";
+  const serviceLookupIds = getPrefixedEntityLookupIds(req.params.id, "s");
 
   if (action !== "feature" && action !== "review") {
     return res.status(400).json({ message: "Unsupported admin service action" });
@@ -8654,7 +10438,7 @@ apiRouter.patch("/admin/services/:id", async (req: Request, res: Response) => {
   if (db) {
     try {
       const legacyProviderName = legacyRorkServiceProviderNamesById.get(req.params.id);
-      const serviceLookup: Array<{ id?: string; name?: string }> = [{ id: req.params.id }];
+      const serviceLookup: Array<{ id?: { in: string[] }; name?: string }> = [{ id: { in: serviceLookupIds } }];
       if (legacyProviderName) {
         serviceLookup.push({ name: legacyProviderName });
       }
@@ -8683,7 +10467,8 @@ apiRouter.patch("/admin/services/:id", async (req: Request, res: Response) => {
 
   const updated = mutateDemoStore((store) => {
     const legacyProviderName = legacyRorkServiceProviderNamesById.get(req.params.id);
-    const service = store.services.find((item) => item.id === req.params.id)
+    const serviceLookupIdSet = new Set(serviceLookupIds);
+    const service = store.services.find((item) => serviceLookupIdSet.has(item.id))
       ?? (legacyProviderName ? store.services.find((item) => item.name === legacyProviderName) : undefined);
     if (!service) return null;
     service.status = "published";

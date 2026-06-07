@@ -96,6 +96,7 @@ export default function StoryViewerScreen() {
   const localStoriesQuery = useQuery<Story[]>({
     queryKey: queryKeys.stories.localDrafts,
     queryFn: fetchLocalStories,
+    enabled: !isLiveMode,
     initialData: () => queryClient.getQueryData<Story[]>(queryKeys.stories.localDrafts) ?? [],
     refetchOnMount: "always",
     staleTime: 0,
@@ -103,7 +104,7 @@ export default function StoryViewerScreen() {
   const localStoryDetailQuery = useQuery<Story | null>({
     queryKey: queryKeys.stories.localDetail(storyId ?? "unknown"),
     queryFn: () => fetchLocalStory(storyId ?? ""),
-    enabled: !isProfilePhotoStory && Boolean(storyId),
+    enabled: !isLiveMode && !isProfilePhotoStory && Boolean(storyId),
     initialData: () => {
       if (!storyId || isProfilePhotoStory) return null;
       return routeStory
@@ -131,9 +132,9 @@ export default function StoryViewerScreen() {
 
     return [
       ...mergedLocalStories.filter(canShowStory),
-      ...mockStories.filter((s) => !s.isOwn).filter(canShowStory),
+      ...(isLiveMode ? [] : mockStories.filter((s) => !s.isOwn).filter(canShowStory)),
     ];
-  }, [canShowStory, localStoriesQuery.data, localStoryDetailQuery.data, routeStory]);
+  }, [canShowStory, isLiveMode, localStoriesQuery.data, localStoryDetailQuery.data, routeStory]);
   const requestedStoryId = storyId ?? stories.find((s) => fallbackStoryUserId && isSameLiveUserId(s.userId, fallbackStoryUserId))?.id;
   const initialIndex = stories.findIndex((s) => s.id === requestedStoryId);
   const isProfilePhotoUnavailable = isProfilePhotoStory
@@ -148,6 +149,7 @@ export default function StoryViewerScreen() {
   const [hasNavigatedWithinStory, setHasNavigatedWithinStory] = useState(false);
   const [replyText, setReplyText] = useState("");
   const [isReplyInputFocused, setIsReplyInputFocused] = useState(false);
+  const [isSendingReply, setIsSendingReply] = useState(false);
   const [sentReply, setSentReply] = useState<string | null>(null);
   const [liked, setLiked] = useState(false);
   const progressAnim = useRef(new Animated.Value(0)).current;
@@ -185,7 +187,7 @@ export default function StoryViewerScreen() {
   const storyLikeQuery = useQuery<boolean>({
     queryKey: queryKeys.stories.localLike(liveCurrentUserId, storyLikeId),
     queryFn: () => fetchLocalStoryLike(liveCurrentUserId, storyLikeId),
-    enabled: Boolean(storyLikeId) && !hasMissingStory && (!isLiveMode || !isCurrentUserLoading),
+    enabled: Boolean(storyLikeId) && !hasMissingStory && (!isLiveMode || (!isCurrentUserLoading && Boolean(liveCurrentUserId))),
     refetchOnMount: "always",
     staleTime: Infinity,
   });
@@ -266,6 +268,7 @@ export default function StoryViewerScreen() {
 
   useEffect(() => {
     setReplyText("");
+    setIsSendingReply(false);
     clearSentReplyTimeout();
     setSentReply(null);
     setIsReplyInputFocused(false);
@@ -306,12 +309,15 @@ export default function StoryViewerScreen() {
     ]).start();
   }, [heartScale, liveCurrentUserId, queryClient, showSentReply, storyLikeId]);
   const handleReply = useCallback(async () => {
+    if (isSendingReply) return;
     if (!replyText.trim()) return;
 
     const text = replyText.trim();
+    setIsSendingReply(true);
     if (!hasReplyRecipient || !liveStoryUserId) {
       showSentReply("Replies unavailable for this story");
       setReplyText("");
+      setIsSendingReply(false);
       setIsReplyInputFocused(false);
       replyInputRef.current?.blur();
       return;
@@ -321,7 +327,6 @@ export default function StoryViewerScreen() {
       try {
         const sentMessage = await sendLiveMessage({
           recipientId: liveStoryUserId,
-          senderId: liveCurrentUserId,
           text,
         });
 
@@ -334,6 +339,8 @@ export default function StoryViewerScreen() {
         setReplyText("");
       } catch (error) {
         showSentReply(error instanceof Error ? error.message : "Could not send reply");
+      } finally {
+        setIsSendingReply(false);
       }
 
       setIsReplyInputFocused(false);
@@ -357,12 +364,14 @@ export default function StoryViewerScreen() {
         setReplyText("");
       } catch {
         showSentReply("Could not save reply");
+      } finally {
+        setIsSendingReply(false);
       }
       setIsReplyInputFocused(false);
       replyInputRef.current?.blur();
       return;
     }
-  }, [dataSourceMode, hasReplyRecipient, liveCurrentUserId, liveStoryUserId, queryClient, replyText, showSentReply]);
+  }, [dataSourceMode, hasReplyRecipient, isSendingReply, liveCurrentUserId, liveStoryUserId, queryClient, replyText, showSentReply]);
 
   if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
     return <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />;
@@ -400,7 +409,7 @@ export default function StoryViewerScreen() {
 
   return (
     <View style={styles.screen}><Stack.Screen options={{ headerShown: false }} />
-      <Image source={{ uri: storyImage }} style={[styles.storyImage, { width: windowWidth, height: windowHeight }]} contentFit="cover" transition={200} />
+      <Image source={{ uri: storyImage }} style={[styles.storyImage, { width: windowWidth, height: windowHeight }]} contentFit="cover" transition={Platform.OS === "web" ? 0 : 200} />
       <LinearGradient colors={[colors.isDark ? "rgba(15,15,20,0.75)" : "rgba(47,29,46,0.7)", "transparent", "transparent", colors.isDark ? "rgba(15,15,20,0.65)" : "rgba(47,29,46,0.6)"]} locations={[0, 0.2, 0.8, 1]} style={styles.overlay} />
       <View style={styles.tapZones}>
         <TouchableOpacity testID="story-previous" accessibilityRole="button" accessibilityLabel="Previous story" style={styles.tapLeft} activeOpacity={1} onPress={() => handleTap("left")} />
@@ -441,14 +450,15 @@ export default function StoryViewerScreen() {
               ref={replyInputRef}
               testID="story-reply-input"
               accessibilityLabel="Story reply"
-              style={[styles.replyInput, WEB_TEXT_INPUT_RESET]}
+              style={[styles.replyInput, isSendingReply && styles.replyActionDisabled, WEB_TEXT_INPUT_RESET]}
               placeholder={replyPlaceholder}
               placeholderTextColor="rgba(255,255,255,0.4)"
               value={replyText}
-              onChangeText={setReplyText}
-              accessibilityState={{ disabled: !hasReplyRecipient }}
-              aria-disabled={!hasReplyRecipient}
-              editable={hasReplyRecipient}
+              onChangeText={isSendingReply ? () => {} : setReplyText}
+              accessibilityState={{ disabled: !hasReplyRecipient || isSendingReply, busy: isSendingReply }}
+              aria-disabled={!hasReplyRecipient || isSendingReply}
+              editable={hasReplyRecipient && !isSendingReply}
+              maxLength={4000}
               onFocus={() => setIsReplyInputFocused(true)}
               onBlur={() => setIsReplyInputFocused(false)}
               returnKeyType="send"
@@ -463,15 +473,15 @@ export default function StoryViewerScreen() {
           <TouchableOpacity
             testID="story-send-reply"
             accessibilityRole="button"
-            style={[styles.replyAction, (!hasReplyRecipient || !replyText.trim()) && styles.replyActionDisabled]}
-            activeOpacity={0.7}
+            style={[styles.replyAction, (!hasReplyRecipient || !replyText.trim() || isSendingReply) && styles.replyActionDisabled]}
+            activeOpacity={isSendingReply ? 1 : 0.7}
             accessibilityLabel="Send story reply"
-            accessibilityState={{ disabled: !hasReplyRecipient || !replyText.trim() }}
-            aria-disabled={!hasReplyRecipient || !replyText.trim()}
-            disabled={!hasReplyRecipient || !replyText.trim()}
+            accessibilityState={{ disabled: !hasReplyRecipient || !replyText.trim() || isSendingReply, busy: isSendingReply }}
+            aria-disabled={!hasReplyRecipient || !replyText.trim() || isSendingReply}
+            disabled={!hasReplyRecipient || !replyText.trim() || isSendingReply}
             onPress={handleReply}
           >
-            <Send size={22} color={hasReplyRecipient && replyText.trim() ? colors.primary : "#F0EDE8"} />
+            <Send size={22} color={hasReplyRecipient && replyText.trim() && !isSendingReply ? colors.primary : "#F0EDE8"} />
           </TouchableOpacity>
         </View>
       </View>

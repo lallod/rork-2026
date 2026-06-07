@@ -16,10 +16,13 @@ interface ConversationItemProps {
 
 export default React.memo(function ConversationItem({ conversation, onPress, index = 0 }: ConversationItemProps) {
   const { colors } = useTheme();
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(16)).current;
+  const fadeAnim = useRef(new Animated.Value(Platform.OS === "web" ? 1 : 0)).current;
+  const slideAnim = useRef(new Animated.Value(Platform.OS === "web" ? 0 : 16)).current;
 
   useEffect(() => {
+    if (Platform.OS === "web") {
+      return;
+    }
     const delay = Math.min(index * 60, 300);
     Animated.parallel([
       Animated.timing(fadeAnim, { toValue: 1, duration: 300, delay, useNativeDriver: USE_NATIVE_DRIVER }),
@@ -43,7 +46,7 @@ export default React.memo(function ConversationItem({ conversation, onPress, ind
       accessibilityLabel={`Open chat with ${conversation.userName}`}
     >
       <View style={styles.avatarContainer}>
-        <Image source={{ uri: conversation.userAvatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+        <Image source={{ uri: conversation.userAvatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={Platform.OS === "web" ? 0 : 200} />
         {conversation.online && <View style={[styles.onlineDot, { backgroundColor: colors.onlineGreen, borderColor: colors.background }]} />}
       </View>
       <View style={styles.content}>

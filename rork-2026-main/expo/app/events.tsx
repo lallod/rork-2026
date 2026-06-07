@@ -25,6 +25,7 @@ import { fetchLocalEventAdminState } from "@/lib/events/localEventAdminState";
 import { getPublicEvents } from "@/lib/events/publicEventVisibility";
 
 const BASE_CATEGORY_FILTERS = ["All", "Cultural", "Film", "Food", "Music", "Art", "Community"];
+const EVENTS_PAGE_SIZE = 20;
 
 function HeaderContent() {
   const { colors } = useTheme();
@@ -47,7 +48,7 @@ function HeaderContent() {
   );
 }
 
-function EventCard({ item, onToggleRsvp }: { item: Event; onToggleRsvp: (id: string) => void }) {
+function EventCard({ item, isRsvpPending, onToggleRsvp }: { item: Event; isRsvpPending: boolean; onToggleRsvp: (id: string) => void }) {
   const { colors } = useTheme();
   const fillPercent = Math.min((item.attendees / item.maxAttendees) * 100, 100);
   const openEventDetail = () => router.push({ pathname: "/event-detail", params: { eventId: item.id } });
@@ -55,7 +56,7 @@ function EventCard({ item, onToggleRsvp }: { item: Event; onToggleRsvp: (id: str
   return (
     <View testID={`event-card-${item.id}`} style={[styles.eventCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
       <TouchableOpacity testID={`event-open-${item.id}`} accessibilityRole="button" accessibilityLabel={`Open event image for ${item.title}`} activeOpacity={0.84} onPress={openEventDetail}>
-        <Image source={{ uri: item.cover }} style={[styles.eventCoverSmall, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+        <Image source={{ uri: item.cover }} style={[styles.eventCoverSmall, { backgroundColor: colors.secondary }]} contentFit="cover" transition={Platform.OS === "web" ? 0 : 200} />
       </TouchableOpacity>
       <View style={styles.eventBody}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Open event details for ${item.title}`} activeOpacity={0.84} onPress={openEventDetail}>
@@ -87,9 +88,19 @@ function EventCard({ item, onToggleRsvp }: { item: Event; onToggleRsvp: (id: str
               <Text style={[styles.attendeeText, { color: colors.mutedForeground }]}>{item.attendees}/{item.maxAttendees}</Text>
             </View>
           </View>
-          <TouchableOpacity testID={`event-rsvp-${item.id}`} accessibilityRole="button" accessibilityLabel={item.isRsvp ? `Remove RSVP for ${item.title}` : `RSVP to ${item.title}`} style={[styles.rsvpBtn, { backgroundColor: colors.primary }, item.isRsvp && { backgroundColor: colors.success + "18", borderColor: colors.success + "33", borderWidth: 1 }]} onPress={() => onToggleRsvp(item.id)} activeOpacity={0.75}>
-            {item.isRsvp ? <Check size={14} color={colors.success} /> : <ChevronRight size={14} color={colors.primaryButtonText} />}
-            <Text style={[styles.rsvpText, { color: item.isRsvp ? colors.success : colors.primaryButtonText }]}>{item.isRsvp ? "Going" : "RSVP"}</Text>
+          <TouchableOpacity
+            testID={`event-rsvp-${item.id}`}
+            accessibilityRole="button"
+            accessibilityLabel={item.isRsvp ? `Remove RSVP for ${item.title}` : `RSVP to ${item.title}`}
+            accessibilityState={{ disabled: isRsvpPending, busy: isRsvpPending }}
+            aria-disabled={isRsvpPending}
+            disabled={isRsvpPending}
+            style={[styles.rsvpBtn, { backgroundColor: colors.primary }, item.isRsvp && { backgroundColor: colors.success + "18", borderColor: colors.success + "33", borderWidth: 1 }, isRsvpPending && styles.disabledAction]}
+            onPress={() => onToggleRsvp(item.id)}
+            activeOpacity={isRsvpPending ? 1 : 0.75}
+          >
+            {item.isRsvp ? <Check size={14} color={colors.success} /> : <ChevronRight size={14} color={isRsvpPending ? colors.mutedForeground : colors.primaryButtonText} />}
+            <Text style={[styles.rsvpText, { color: item.isRsvp ? colors.success : isRsvpPending ? colors.mutedForeground : colors.primaryButtonText }]}>{isRsvpPending ? "Saving..." : item.isRsvp ? "Going" : "RSVP"}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -134,14 +145,17 @@ export default function EventsScreen() {
   const insets = useSafeAreaInsets();
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [events, setEvents] = useState<Event[]>(mockEvents);
+  const [events, setEvents] = useState<Event[]>([]);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [pendingRsvpEventIds, setPendingRsvpEventIds] = useState<Set<string>>(() => new Set());
+  const [isLoadingMoreEvents, setIsLoadingMoreEvents] = useState(false);
+  const [hasMoreLiveEvents, setHasMoreLiveEvents] = useState(true);
   const liveEventsParams = useMemo(() => ({
-    userId: liveCurrentUserId,
     category: selectedCategory === "All" ? undefined : selectedCategory,
     query: searchQuery.trim(),
-    limit: selectedCategory !== "All" || searchQuery.trim() ? 120 : undefined,
-  }), [liveCurrentUserId, searchQuery, selectedCategory]);
+    limit: EVENTS_PAGE_SIZE,
+    offset: 0,
+  }), [searchQuery, selectedCategory]);
   const liveEventsFiltersKey = JSON.stringify(liveEventsParams);
   const localDraftEventsQuery = useQuery<Event[]>({
     queryKey: queryKeys.events.localDrafts,
@@ -160,7 +174,7 @@ export default function EventsScreen() {
   const liveEventsQuery = useQuery({
     queryKey: queryKeys.events.liveFiltered(liveEventsFiltersKey),
     queryFn: () => fetchLiveEvents(liveEventsParams),
-    enabled: usingLiveEvents && !isCurrentUserLoading,
+    enabled: usingLiveEvents && !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 30_000,
     retry: 1,
   });
@@ -194,8 +208,37 @@ export default function EventsScreen() {
   });
 
   useEffect(() => {
-    setEvents(usingLiveEvents ? sourceEvents : applyLocalRsvpOverrides(sourceEvents, localRsvpsQuery.data));
+    if (usingLiveEvents) {
+      setEvents(sourceEvents);
+      setHasMoreLiveEvents(sourceEvents.length >= EVENTS_PAGE_SIZE);
+      return;
+    }
+
+    setEvents(applyLocalRsvpOverrides(sourceEvents, localRsvpsQuery.data));
   }, [localRsvpsQuery.data, sourceEvents, usingLiveEvents]);
+
+  const loadMoreLiveEvents = useCallback(() => {
+    if (!usingLiveEvents || isLoadingMoreEvents || !hasMoreLiveEvents || liveEventsQuery.isLoading || liveEventsQuery.isError || !liveCurrentUserId) {
+      return;
+    }
+
+    setIsLoadingMoreEvents(true);
+    void fetchLiveEvents({ ...liveEventsParams, offset: events.length })
+      .then((nextEvents) => {
+        setHasMoreLiveEvents(nextEvents.length >= EVENTS_PAGE_SIZE);
+        setEvents((previous) => {
+          const existingIds = new Set(previous.map((event) => event.id));
+          const uniqueNextEvents = nextEvents.filter((event) => !existingIds.has(event.id));
+          return [...previous, ...uniqueNextEvents];
+        });
+      })
+      .catch(() => {
+        setStatusNotice("Could not load more events.");
+      })
+      .finally(() => {
+        setIsLoadingMoreEvents(false);
+      });
+  }, [events.length, hasMoreLiveEvents, isLoadingMoreEvents, liveCurrentUserId, liveEventsParams, liveEventsQuery.isError, liveEventsQuery.isLoading, usingLiveEvents]);
 
   const categoryFilters = useMemo(() => {
     const filterSourceEvents = [...sourceEvents, ...events];
@@ -237,22 +280,53 @@ export default function EventsScreen() {
 
   const featuredEvent = filteredEvents[0];
   const regularEvents = filteredEvents.slice(1);
+  const isEventsLoading = usingLiveEvents ? liveEventsQuery.isLoading : localDraftEventsQuery.isLoading || isLocalEventAdminStateLoading || localRsvpsQuery.isLoading;
+  const hasActiveEventFilter = selectedCategory !== "All" || searchQuery.trim().length > 0;
+  const emptyEventsTitle = isEventsLoading
+    ? "Loading events..."
+    : liveEventsQuery.isError
+      ? "Could not load events"
+      : hasActiveEventFilter
+        ? "No events match this search"
+        : "No events yet";
+  const emptyEventsText = liveEventsQuery.isError
+    ? "Connection unavailable. Try again in a moment."
+    : isEventsLoading
+      ? "Checking the latest events and RSVP status."
+      : hasActiveEventFilter
+        ? "Try another category, city or search."
+        : "New public events will appear here.";
   const eventsSectionTitle = featuredEvent
     ? selectedCategory === "All" ? "More Events" : `More ${selectedCategory} Events`
     : selectedCategory === "All" ? "Upcoming Events" : `${selectedCategory} Events`;
 
   const toggleRsvp = useCallback((eventId: string) => {
+    if (pendingRsvpEventIds.has(eventId) || (usingLiveEvents && !liveCurrentUserId)) return;
     const currentEvent = events.find((event) => event.id === eventId);
     if (!currentEvent) return;
 
     const nextIsRsvp = !currentEvent.isRsvp;
+    setPendingRsvpEventIds((previous) => new Set(previous).add(eventId));
     setEvents((prev) => prev.map((event) => event.id === eventId ? { ...event, isRsvp: nextIsRsvp, attendees: nextIsRsvp ? event.attendees + 1 : Math.max(0, event.attendees - 1) } : event));
 
     if (usingLiveEvents) {
-      void rsvpLiveEvent(eventId, nextIsRsvp, liveCurrentUserId).catch(() => {
-        setStatusNotice("RSVP failed. Previous state restored.");
-        setEvents((prev) => prev.map((event) => event.id === eventId ? currentEvent : event));
-      });
+      void rsvpLiveEvent(eventId, nextIsRsvp, liveCurrentUserId)
+        .then((syncedEvent) => {
+          setEvents((prev) => prev.map((event) => event.id === syncedEvent.id ? syncedEvent : event));
+          queryClient.setQueryData(queryKeys.events.detail(syncedEvent.id), syncedEvent);
+          void queryClient.invalidateQueries({ queryKey: ["events", "live"] });
+        })
+        .catch(() => {
+          setStatusNotice("RSVP failed. Previous state restored.");
+          setEvents((prev) => prev.map((event) => event.id === eventId ? currentEvent : event));
+        })
+        .finally(() => {
+          setPendingRsvpEventIds((previous) => {
+            const next = new Set(previous);
+            next.delete(eventId);
+            return next;
+          });
+        });
       return;
     }
 
@@ -266,12 +340,19 @@ export default function EventsScreen() {
       .catch(() => {
         setStatusNotice("Could not save RSVP.");
         setEvents((prev) => prev.map((event) => event.id === eventId ? currentEvent : event));
+      })
+      .finally(() => {
+        setPendingRsvpEventIds((previous) => {
+          const next = new Set(previous);
+          next.delete(eventId);
+          return next;
+        });
       });
-  }, [events, liveCurrentUserId, queryClient, sourceEventIdsKey, usingLiveEvents]);
+  }, [events, liveCurrentUserId, pendingRsvpEventIds, queryClient, sourceEventIdsKey, usingLiveEvents]);
 
   const renderEvent = useCallback(({ item }: { item: Event }) => (
-    <EventCard item={item} onToggleRsvp={toggleRsvp} />
-  ), [toggleRsvp]);
+    <EventCard item={item} isRsvpPending={pendingRsvpEventIds.has(item.id)} onToggleRsvp={toggleRsvp} />
+  ), [pendingRsvpEventIds, toggleRsvp]);
 
   if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
     return <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />;
@@ -297,12 +378,14 @@ export default function EventsScreen() {
         renderItem={renderEvent}
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
+        onEndReached={loadMoreLiveEvents}
+        onEndReachedThreshold={0.45}
         ListHeaderComponent={
           <View>
             <View style={styles.searchContainer}>
               <View style={[styles.searchBar, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 <Search size={17} color={colors.mutedForeground} />
-                <TextInput testID="events-search-input" accessibilityLabel="Search events" style={[styles.searchInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} placeholder="Search events, city or category..." placeholderTextColor={colors.mutedForeground} value={searchQuery} onChangeText={setSearchQuery} />
+              <TextInput testID="events-search-input" accessibilityLabel="Search events" style={[styles.searchInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} placeholder="Search events, city or category..." placeholderTextColor={colors.mutedForeground} value={searchQuery} onChangeText={setSearchQuery} maxLength={120} />
                 {searchQuery.length > 0 && <TouchableOpacity testID="events-clear-search" accessibilityRole="button" accessibilityLabel="Clear event search" style={styles.searchClearButton} onPress={() => setSearchQuery("")} activeOpacity={0.6}><X size={17} color={colors.mutedForeground} /></TouchableOpacity>}
               </View>
             </View>
@@ -338,7 +421,7 @@ export default function EventsScreen() {
               <View style={styles.featuredSection}>
                 <View testID={`event-featured-card-${featuredEvent.id}`} style={styles.featuredCard}>
                   <TouchableOpacity testID={`event-featured-open-${featuredEvent.id}`} accessibilityRole="button" accessibilityLabel={`Open event ${featuredEvent.title}`} style={styles.featuredOpenArea} activeOpacity={0.86} onPress={() => router.push({ pathname: "/event-detail", params: { eventId: featuredEvent.id } })}>
-                  <Image source={{ uri: featuredEvent.cover }} style={[styles.featuredImage, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+                  <Image source={{ uri: featuredEvent.cover }} style={[styles.featuredImage, { backgroundColor: colors.secondary }]} contentFit="cover" transition={Platform.OS === "web" ? 0 : 200} />
                   <LinearGradient colors={["transparent", "rgba(23,15,33,0.34)", "rgba(23,15,33,0.96)"]} locations={[0, 0.42, 1]} style={styles.featuredGradient} />
                   <View style={styles.featuredTopBadges}>
                     <View style={[styles.featuredBadge, { backgroundColor: colors.warning + "33", borderColor: colors.warning + "4D" }]}>
@@ -369,9 +452,9 @@ export default function EventsScreen() {
                     </View>
                   </View>
                   </TouchableOpacity>
-                  <TouchableOpacity testID={`event-featured-rsvp-${featuredEvent.id}`} accessibilityRole="button" accessibilityLabel={featuredEvent.isRsvp ? `Remove RSVP for ${featuredEvent.title}` : `RSVP to ${featuredEvent.title}`} style={[styles.featuredRsvpBtn, styles.featuredRsvpFloating, { backgroundColor: colors.primary }, featuredEvent.isRsvp && { backgroundColor: colors.success + "26", borderWidth: 1, borderColor: colors.success + "4D" }]} onPress={() => toggleRsvp(featuredEvent.id)} activeOpacity={0.75}>
+                  <TouchableOpacity testID={`event-featured-rsvp-${featuredEvent.id}`} accessibilityRole="button" accessibilityLabel={featuredEvent.isRsvp ? `Remove RSVP for ${featuredEvent.title}` : `RSVP to ${featuredEvent.title}`} accessibilityState={{ disabled: pendingRsvpEventIds.has(featuredEvent.id), busy: pendingRsvpEventIds.has(featuredEvent.id) }} aria-disabled={pendingRsvpEventIds.has(featuredEvent.id)} disabled={pendingRsvpEventIds.has(featuredEvent.id)} style={[styles.featuredRsvpBtn, styles.featuredRsvpFloating, { backgroundColor: colors.primary }, featuredEvent.isRsvp && { backgroundColor: colors.success + "26", borderWidth: 1, borderColor: colors.success + "4D" }, pendingRsvpEventIds.has(featuredEvent.id) && styles.disabledAction]} onPress={() => toggleRsvp(featuredEvent.id)} activeOpacity={pendingRsvpEventIds.has(featuredEvent.id) ? 1 : 0.75}>
                     {featuredEvent.isRsvp && <Check size={14} color={colors.success} />}
-                    <Text style={[styles.featuredRsvpText, featuredEvent.isRsvp && { color: colors.success }]}>{featuredEvent.isRsvp ? "Going" : "RSVP"}</Text>
+                    <Text style={[styles.featuredRsvpText, featuredEvent.isRsvp && { color: colors.success }, pendingRsvpEventIds.has(featuredEvent.id) && { color: colors.mutedForeground }]}>{pendingRsvpEventIds.has(featuredEvent.id) ? "Saving..." : featuredEvent.isRsvp ? "Going" : "RSVP"}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -388,8 +471,15 @@ export default function EventsScreen() {
         ListEmptyComponent={filteredEvents.length === 0 ? (
           <View style={styles.emptyState}>
             <Calendar size={40} color={colors.border} />
-            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{liveEventsQuery.isLoading ? "Loading events..." : liveEventsQuery.isError ? "Could not load events" : "No events found"}</Text>
-            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{liveEventsQuery.isError ? "Connection unavailable. Try again in a moment." : "Try another category or city."}</Text>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{emptyEventsTitle}</Text>
+            <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{emptyEventsText}</Text>
+          </View>
+        ) : null}
+        ListFooterComponent={usingLiveEvents && filteredEvents.length > 0 ? (
+          <View style={styles.listFooter}>
+            <Text style={[styles.listFooterText, { color: colors.mutedForeground }]}>
+              {isLoadingMoreEvents ? "Loading more events..." : hasMoreLiveEvents ? "Scroll for more events" : "All matching events loaded"}
+            </Text>
           </View>
         ) : null}
       />
@@ -471,7 +561,10 @@ const styles = StyleSheet.create({
   attendeeText: { fontSize: 11, fontWeight: "700" as const },
   rsvpBtn: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 3, borderRadius: 22, paddingHorizontal: 13, paddingVertical: 10 },
   rsvpText: { fontSize: 12, fontWeight: "900" as const },
+  disabledAction: { opacity: 0.55 },
   emptyState: { alignItems: "center", paddingTop: 60, paddingHorizontal: 32 },
   emptyTitle: { fontSize: 18, fontWeight: "800" as const, marginTop: 16 },
   emptySubtitle: { fontSize: 14, textAlign: "center" as const, marginTop: 6 },
+  listFooter: { alignItems: "center", paddingHorizontal: 16, paddingTop: 8, paddingBottom: 18 },
+  listFooterText: { fontSize: 12, fontWeight: "700" as const },
 });

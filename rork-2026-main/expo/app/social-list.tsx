@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { ArrowLeft, BadgeCheck, Check, FileText, Heart, MessageCircle, Search, UserPlus } from "lucide-react-native";
@@ -23,6 +23,7 @@ import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 
 type SocialMode = "followers" | "following" | "posts" | "matches";
 type RelationshipMode = "followers" | "following";
+const SOCIAL_POSTS_PAGE_SIZE = 20;
 
 function normalizeSocialMode(value?: string): SocialMode {
   if (value === "following" || value === "posts" || value === "matches") {
@@ -46,6 +47,10 @@ export default function SocialListScreen() {
   const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const [followingIds, setFollowingIds] = useState<Set<string>>(() => new Set());
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [pendingFollowProfileIds, setPendingFollowProfileIds] = useState<Set<string>>(() => new Set());
+  const [livePosts, setLivePosts] = useState<LiveFeedPost[]>([]);
+  const [isLoadingMorePosts, setIsLoadingMorePosts] = useState(false);
+  const [hasMoreLivePosts, setHasMoreLivePosts] = useState(true);
   const publicProfiles = useMemo(() => profiles.filter(isPublicProfile), [profiles]);
   const ownerProfile = useMemo(
     () => requestedUserId
@@ -61,8 +66,8 @@ export default function SocialListScreen() {
     staleTime: 30_000,
   });
   const livePostsQuery = useQuery({
-    queryKey: [...queryKeys.feed.live, "owner", liveOwnerProfileId],
-    queryFn: () => fetchLiveFeedPosts({ userId: liveCurrentUserId, authorId: liveOwnerProfileId, limit: 100 }),
+    queryKey: [...queryKeys.feed.live, "owner", liveOwnerProfileId, SOCIAL_POSTS_PAGE_SIZE],
+    queryFn: () => fetchLiveFeedPosts({ authorId: liveOwnerProfileId, limit: SOCIAL_POSTS_PAGE_SIZE, offset: 0 }),
     enabled: isLiveMode && !isCurrentUserLoading && mode === "posts" && Boolean(liveCurrentUserId) && Boolean(liveOwnerProfileId),
     staleTime: 30_000,
   });
@@ -114,8 +119,8 @@ export default function SocialListScreen() {
     [ownerProfile, publicProfiles],
   );
   const liveOwnerPosts = useMemo(
-    () => (livePostsQuery.data ?? []).filter((post) => isSameLiveUserId(post.authorId, liveOwnerProfileId)),
-    [liveOwnerProfileId, livePostsQuery.data],
+    () => livePosts.filter((post) => isSameLiveUserId(post.authorId, liveOwnerProfileId)),
+    [liveOwnerProfileId, livePosts],
   );
   const localOwnerPosts = useMemo(
     () => ownerProfile
@@ -133,6 +138,49 @@ export default function SocialListScreen() {
   const visiblePosts = dataSourceMode === "live" ? liveOwnerPosts : localOwnerPosts;
   const title = mode === "posts" ? "Posts" : mode === "matches" ? "Matches" : mode === "followers" ? "Followers" : "Following";
   const ownerName = ownerProfile?.name ?? "Profile";
+
+  useEffect(() => {
+    if (dataSourceMode !== "live" || mode !== "posts") {
+      setLivePosts([]);
+      setHasMoreLivePosts(true);
+      return;
+    }
+
+    const firstPage = livePostsQuery.data ?? [];
+    setLivePosts(firstPage);
+    setHasMoreLivePosts(firstPage.length >= SOCIAL_POSTS_PAGE_SIZE);
+  }, [dataSourceMode, livePostsQuery.data, mode]);
+
+  const loadMoreLivePosts = useCallback(() => {
+    if (dataSourceMode !== "live" || mode !== "posts" || isLoadingMorePosts || !hasMoreLivePosts || livePostsQuery.isLoading || livePostsQuery.isError || !liveCurrentUserId || !liveOwnerProfileId) {
+      return;
+    }
+
+    setIsLoadingMorePosts(true);
+    void fetchLiveFeedPosts({ authorId: liveOwnerProfileId, limit: SOCIAL_POSTS_PAGE_SIZE, offset: livePosts.length })
+      .then((nextPosts) => {
+        setLivePosts((previous) => {
+          const existingIds = new Set(previous.map((post) => post.id));
+          const uniquePosts = nextPosts.filter((post) => !existingIds.has(post.id));
+          return [...previous, ...uniquePosts];
+        });
+        setHasMoreLivePosts(nextPosts.length >= SOCIAL_POSTS_PAGE_SIZE);
+      })
+      .catch(() => undefined)
+      .finally(() => setIsLoadingMorePosts(false));
+  }, [dataSourceMode, hasMoreLivePosts, isLoadingMorePosts, liveCurrentUserId, liveOwnerProfileId, livePosts.length, livePostsQuery.isError, livePostsQuery.isLoading, mode]);
+
+  const handleContentScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (mode !== "posts") {
+      return;
+    }
+
+    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+    const distanceFromBottom = contentSize.height - (contentOffset.y + layoutMeasurement.height);
+    if (distanceFromBottom < 280) {
+      loadMoreLivePosts();
+    }
+  }, [loadMoreLivePosts, mode]);
 
   useEffect(() => {
     if (dataSourceMode === "live" || !localFollowsQuery.data) {
@@ -165,29 +213,42 @@ export default function SocialListScreen() {
 
   const isProfileFollowing = (profileId: string) => followingIds.has(toLiveUserId(profileId));
 
+  const setFollowPending = (profileId: string, isPending: boolean) => {
+    const normalizedProfileId = toLiveUserId(profileId);
+    setPendingFollowProfileIds((previous) => {
+      const next = new Set(previous);
+      if (isPending) {
+        next.add(normalizedProfileId);
+      } else {
+        next.delete(normalizedProfileId);
+      }
+      return next;
+    });
+  };
+
   const handleFollowPress = async (profile: (typeof profiles)[number], nextFollowingOverride?: boolean) => {
+    if (pendingFollowProfileIds.has(toLiveUserId(profile.id))) {
+      return;
+    }
+
     const nextFollowing = nextFollowingOverride ?? !isProfileFollowing(profile.id);
+    setFollowPending(profile.id, true);
     setFollowingState(profile.id, nextFollowing);
     setActionNotice(nextFollowing ? `Following ${profile.name}` : `Unfollowed ${profile.name}`);
 
-    if (dataSourceMode !== "live") {
-      try {
+    try {
+      if (dataSourceMode !== "live") {
         const nextFollowIds = await saveLocalFollowState(liveCurrentUserId, profile.id, nextFollowing);
         queryClient.setQueryData(queryKeys.profiles.localFollows(liveCurrentUserId), nextFollowIds);
-      } catch {
-        setFollowingState(profile.id, !nextFollowing);
-        setActionNotice("Could not save follow.");
+        return;
       }
-      return;
-    }
 
-    if (!liveCurrentUserId || isCurrentUserLoading || isCurrentUserError) {
-      setFollowingState(profile.id, !nextFollowing);
-      setActionNotice("Wait for your profile to finish loading before following.");
-      return;
-    }
+      if (!liveCurrentUserId || isCurrentUserLoading || isCurrentUserError) {
+        setFollowingState(profile.id, !nextFollowing);
+        setActionNotice("Wait for your profile to finish loading before following.");
+        return;
+      }
 
-    try {
       const syncedFollowing = await followLiveProfile(profile.id, liveCurrentUserId, nextFollowing);
       setFollowingState(profile.id, syncedFollowing);
       setActionNotice(syncedFollowing ? `Following ${profile.name}` : `Unfollowed ${profile.name}`);
@@ -195,7 +256,9 @@ export default function SocialListScreen() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.profiles.social(toLiveUserId(profile.id), "followers") });
     } catch {
       setFollowingState(profile.id, !nextFollowing);
-      setActionNotice("Could not sync follow. Try again.");
+      setActionNotice(dataSourceMode === "live" ? "Could not sync follow. Try again." : "Could not save follow.");
+    } finally {
+      setFollowPending(profile.id, false);
     }
   };
 
@@ -245,7 +308,7 @@ export default function SocialListScreen() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} onScroll={handleContentScroll} scrollEventThrottle={200}>
         {actionNotice ? (
           <View style={[styles.noticeCard, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
             <Text style={[styles.noticeText, { color: colors.primary }]}>{actionNotice}</Text>
@@ -296,7 +359,9 @@ export default function SocialListScreen() {
 
         {mode === "posts" ? visiblePosts.map((post) => (
           <PostRow key={post.id} post={post} colors={colors} />
-        )) : visibleProfiles.map((profile) => (
+        )) : visibleProfiles.map((profile) => {
+          const isFollowPending = pendingFollowProfileIds.has(toLiveUserId(profile.id));
+          return (
           <View key={profile.id} testID={`social-row-${profile.id}`} style={[styles.row, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <TouchableOpacity
               testID={`social-open-${profile.id}`}
@@ -321,8 +386,11 @@ export default function SocialListScreen() {
                   testID={`social-follow-${profile.id}`}
                   accessibilityRole="button"
                   accessibilityLabel={`${isProfileFollowing(profile.id) ? "Unfollow" : "Follow"} ${profile.name}`}
-                  style={[styles.followButton, { backgroundColor: isProfileFollowing(profile.id) ? colors.success : colors.primary }]}
-                  activeOpacity={0.75}
+                  accessibilityState={{ disabled: isFollowPending, busy: isFollowPending }}
+                  aria-disabled={isFollowPending}
+                  style={[styles.followButton, { backgroundColor: isProfileFollowing(profile.id) ? colors.success : colors.primary }, isFollowPending && styles.disabledAction]}
+                  activeOpacity={isFollowPending ? 1 : 0.75}
+                  disabled={isFollowPending}
                   onPress={(event) => {
                     event.stopPropagation();
                     void handleFollowPress(profile);
@@ -350,14 +418,17 @@ export default function SocialListScreen() {
                   testID={`social-unfollow-${profile.id}`}
                   accessibilityRole="button"
                   accessibilityLabel={`Unfollow ${profile.name}`}
-                  style={[styles.unfollowButton, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
-                  activeOpacity={0.75}
+                  accessibilityState={{ disabled: isFollowPending, busy: isFollowPending }}
+                  aria-disabled={isFollowPending}
+                  style={[styles.unfollowButton, { backgroundColor: colors.card, borderColor: colors.cardBorder }, isFollowPending && styles.disabledAction]}
+                  activeOpacity={isFollowPending ? 1 : 0.75}
+                  disabled={isFollowPending}
                   onPress={(event) => {
                     event.stopPropagation();
                     void handleFollowPress(profile, false);
                   }}
                 >
-                  <Text style={[styles.unfollowText, { color: colors.foreground }]}>Following</Text>
+                  <Text style={[styles.unfollowText, { color: colors.foreground }]}>{isFollowPending ? "Saving..." : "Following"}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity testID={`social-following-message-${profile.id}`} accessibilityRole="button" accessibilityLabel={`Message ${profile.name}`} style={[styles.followButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={(event) => { event.stopPropagation(); openChat({ userId: profile.id, userName: profile.name }); }}>
                   <MessageCircle size={15} color={colors.primary} />
@@ -375,7 +446,15 @@ export default function SocialListScreen() {
               </View>
             )}
           </View>
-        ))}
+          );
+        })}
+        {mode === "posts" && dataSourceMode === "live" && visiblePosts.length > 0 ? (
+          <View style={[styles.postsFooter, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.postsFooterText, { color: colors.mutedForeground }]}>
+              {isLoadingMorePosts ? "Loading more posts..." : hasMoreLivePosts ? "Scroll for more posts" : "All posts loaded"}
+            </Text>
+          </View>
+        ) : null}
       </ScrollView>
 
       <AppBottomNav active="profile" />
@@ -452,6 +531,8 @@ const styles = StyleSheet.create({
   postMetaRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   postMetric: { flexDirection: "row", alignItems: "center", gap: 3 },
   postMeta: { fontSize: 11, fontWeight: "700" as const },
+  postsFooter: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, alignItems: "center" },
+  postsFooterText: { fontSize: 12, fontWeight: "800" as const },
   avatar: { width: 50, height: 50, borderRadius: 25 },
   profileText: { flex: 1, minWidth: 0 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 5 },
@@ -462,5 +543,6 @@ const styles = StyleSheet.create({
   matchPillText: { fontSize: 12, fontWeight: "900" as const },
   followButton: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   unfollowButton: { minHeight: 44, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
+  disabledAction: { opacity: 0.55 },
   unfollowText: { fontSize: 12, fontWeight: "900" as const },
 });

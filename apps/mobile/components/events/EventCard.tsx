@@ -38,7 +38,7 @@ export const EventCard = memo(function EventCard({
 
   if (variant === "featured") {
     return (
-      <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={hasInlineActions ? undefined : onPress} padding={0} gap={0} overflowHidden>
+      <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={hasInlineActions ? undefined : onPress} accessibilityLabel={`Open event ${event.title}`} padding={0} gap={0} overflowHidden>
         <Image source={{ uri: event.coverImage }} style={styles.featuredImage} />
         <View style={[styles.dateBadge, { backgroundColor: colors.background }]}>
           <Text style={[styles.dayLabel, { color: colors.accent }]}>{event.dayLabel}</Text>
@@ -57,7 +57,7 @@ export const EventCard = memo(function EventCard({
             {event.description}
           </Text>
           <Text style={[styles.featuredMeta, { color: colors.text }]}>
-            {event.city}, {event.country} - {event.attendees} attending
+            {event.dateLabel}{event.timeLabel ? ` at ${event.timeLabel}` : ""} - {event.city}, {event.country} - {event.attendees} attending
           </Text>
           {onPress || onSave ? (
             <View style={styles.actionRow}>
@@ -98,7 +98,7 @@ export const EventCard = memo(function EventCard({
   }
 
   return (
-    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={hasInlineActions ? undefined : onPress} padding={0} gap={0} overflowHidden>
+    <CardSurface backgroundColor={colors.card} borderColor={colors.border} onPress={hasInlineActions ? undefined : onPress} accessibilityLabel={`Open event ${event.title}`} padding={0} gap={0} overflowHidden>
       <Image source={{ uri: event.coverImage }} style={styles.compactImage} />
       <View style={styles.compactCopy}>
         {statusBadges.length ? (
@@ -113,7 +113,7 @@ export const EventCard = memo(function EventCard({
           {event.description}
         </Text>
         <Text style={[styles.featuredMeta, { color: colors.text }]}>
-          {event.dateLabel} - {event.city}
+          {event.dateLabel}{event.timeLabel ? ` at ${event.timeLabel}` : ""} - {event.city}
         </Text>
         {onPress || onSave ? (
           <View style={styles.actionRow}>

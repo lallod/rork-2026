@@ -250,6 +250,7 @@ async function main() {
         subcategories: service.subcategories ?? [],
         priceIndication: service.priceIndication,
         listingPeriod: service.listingPeriod,
+        listingStatus: service.listingStatus ?? "active_preview",
         isVerified: Boolean(service.verified),
         status: toStatus(service.status)
       },
@@ -270,6 +271,7 @@ async function main() {
         subcategories: service.subcategories ?? [],
         priceIndication: service.priceIndication,
         listingPeriod: service.listingPeriod,
+        listingStatus: service.listingStatus ?? "active_preview",
         isVerified: Boolean(service.verified),
         status: toStatus(service.status)
       }

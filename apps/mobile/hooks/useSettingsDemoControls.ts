@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { router } from "expo-router";
 import { useNotifications } from "@/hooks/use-notifications";
+import { ALLOW_DEMO_TOOLS } from "@/lib/demo-access";
 import { resumeDemoScenarioSession } from "@/lib/demo-session";
 import { fetchDemoApiStatus, refreshDemoQueries, reseedBackendDemo, resetDemoEnvironment, syncLocalDemoFromBackend } from "@/lib/demo-tools";
 import { confirmAppAction } from "@/lib/ui-alerts";
@@ -39,10 +40,18 @@ export function useSettingsDemoControls() {
   const notificationsQuery = useNotifications();
 
   useEffect(() => {
+    if (!ALLOW_DEMO_TOOLS) {
+      return;
+    }
+
     void refreshApiStatus();
   }, []);
 
   async function refreshApiStatus() {
+    if (!ALLOW_DEMO_TOOLS) {
+      return;
+    }
+
     if (isCheckingApi) {
       return;
     }
@@ -58,6 +67,10 @@ export function useSettingsDemoControls() {
   }
 
   async function performReset() {
+    if (!ALLOW_DEMO_TOOLS) {
+      return;
+    }
+
     if (isResetting) {
       return;
     }
@@ -73,6 +86,10 @@ export function useSettingsDemoControls() {
   }
 
   async function handleReseedBackend() {
+    if (!ALLOW_DEMO_TOOLS) {
+      return;
+    }
+
     if (isReseedingBackend) {
       return;
     }
@@ -88,6 +105,10 @@ export function useSettingsDemoControls() {
   }
 
   async function handleSyncFromBackend() {
+    if (!ALLOW_DEMO_TOOLS) {
+      return;
+    }
+
     if (isSyncingLocal) {
       return;
     }
@@ -103,6 +124,10 @@ export function useSettingsDemoControls() {
   }
 
   function handleResetDemo() {
+    if (!ALLOW_DEMO_TOOLS) {
+      return;
+    }
+
     confirmAppAction(
       "Reset demo data?",
       "This clears local onboarding choices, saved items, activity, profile edits, and session data on this device.",
@@ -114,6 +139,10 @@ export function useSettingsDemoControls() {
   }
 
   async function runDeveloperAction(action: "post" | "question" | "notification" | "mark-read") {
+    if (!ALLOW_DEMO_TOOLS) {
+      return;
+    }
+
     if (isRunningDevAction) {
       return;
     }
@@ -159,6 +188,10 @@ export function useSettingsDemoControls() {
   }
 
   async function handleApplyScenario(scenario: DemoScenarioPreset) {
+    if (!ALLOW_DEMO_TOOLS) {
+      return;
+    }
+
     if (isApplyingPreset) {
       return;
     }
@@ -176,6 +209,10 @@ export function useSettingsDemoControls() {
   }
 
   async function runDemoWalkthrough(flow: DemoWalkthroughFlow) {
+    if (!ALLOW_DEMO_TOOLS) {
+      return;
+    }
+
     if (isRunningWalkthrough) {
       return;
     }

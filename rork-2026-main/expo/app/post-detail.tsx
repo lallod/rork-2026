@@ -53,6 +53,7 @@ function liveFeedPostToPost(post: LiveFeedPost): Post {
   const author = post.author;
   return {
     id: post.id,
+    source: "live",
     userId: author?.id ?? post.authorId,
     userName: author?.name ?? "Community member",
     userAvatar: author?.avatar ?? "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face",
@@ -83,6 +84,13 @@ function stableFeedPostId(postId: string) {
   return postId.replace(/-page-\d+$/, "");
 }
 
+function getPostLookupIds(postId?: string) {
+  if (!postId) return [];
+  const stableId = stableFeedPostId(postId);
+  const prefixedId = stableId.match(/^\d+$/) ? `p${stableId}` : null;
+  return Array.from(new Set([postId, stableId, prefixedId].filter(Boolean))) as string[];
+}
+
 export default function PostDetailScreen() {
   const params = useLocalSearchParams<{ postId?: string | string[]; id?: string | string[]; source?: string | string[] }>();
   const postId = firstParam(params.postId) ?? firstParam(params.id);
@@ -95,10 +103,10 @@ export default function PostDetailScreen() {
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const hasApiBaseUrl = Boolean(getApiBaseUrl());
-  const stableMockId = postId?.replace(/-page-\d+$/, "");
+  const postLookupIds = useMemo(() => getPostLookupIds(postId), [postId]);
   const shouldPreferMockPost = source === "profile-liked" || source === "search-fallback" || Boolean(postId?.match(/-page-\d+$/));
   const canUseLocalPostFallback = !isLiveMode || shouldPreferMockPost;
-  const mockPost = canUseLocalPostFallback && stableMockId ? mockPosts.find((item) => item.id === stableMockId) : undefined;
+  const mockPost = canUseLocalPostFallback ? mockPosts.find((item) => postLookupIds.includes(item.id)) : undefined;
   const localDraftPostsQuery = useQuery<Post[]>({
     queryKey: queryKeys.feed.localDrafts,
     queryFn: fetchLocalFeedPosts,
@@ -119,13 +127,13 @@ export default function PostDetailScreen() {
     staleTime: Infinity,
   });
   const draftPost = canUseLocalPostFallback
-    ? localDraftPostQuery.data ?? (localDraftPostsQuery.data ?? []).find((item) => item.id === postId)
+    ? localDraftPostQuery.data ?? (localDraftPostsQuery.data ?? []).find((item) => postLookupIds.includes(item.id))
     : undefined;
   const shouldFetchLivePostDetail = Boolean(postId && hasApiBaseUrl && !isLocalPostId(postId) && !shouldPreferMockPost && !draftPost && !mockPost);
   const livePostQuery = useQuery({
     queryKey: queryKeys.feed.detail(postId ?? ""),
     queryFn: () => fetchLiveFeedPost(postId ?? "", liveCurrentUserId),
-    enabled: (isLiveMode || shouldFetchLivePostDetail) && !isCurrentUserLoading && Boolean(postId) && !shouldPreferMockPost,
+    enabled: (isLiveMode || shouldFetchLivePostDetail) && !isCurrentUserLoading && Boolean(liveCurrentUserId) && Boolean(postId) && !shouldPreferMockPost,
     retry: false,
   });
 
@@ -251,7 +259,7 @@ export default function PostDetailScreen() {
             <Search size={28} color={colors.mutedForeground} />
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{isLoading ? "Loading post..." : postNotFound ? "Post not found" : hasError ? "Could not load post" : "Post not found"}</Text>
             <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-              {postNotFound ? "The post may have been deleted or is not available." : hasError ? "Connection unavailable. Try again." : "The post may have been deleted or is not available."}
+              {isLoading ? "Checking the latest post details." : postNotFound ? "The post may have been deleted or is not available." : hasError ? "Connection unavailable. Try again." : "The post may have been deleted or is not available."}
             </Text>
             <TouchableOpacity testID="post-detail-search-posts" accessibilityRole="button" accessibilityLabel="Search posts" style={[styles.primaryButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.push("/search")}>
               <Text style={[styles.primaryButtonText, { color: colors.primaryButtonText }]}>Search posts</Text>

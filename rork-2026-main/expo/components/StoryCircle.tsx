@@ -43,7 +43,7 @@ export default React.memo(function StoryCircle({ story, onPress }: StoryCirclePr
           source={{ uri: story.userAvatar }}
           style={[styles.avatar, { backgroundColor: colors.card }]}
           contentFit="cover"
-          transition={200}
+          transition={Platform.OS === "web" ? 0 : 200}
         />
       </View>
     </LinearGradient>
@@ -53,7 +53,7 @@ export default React.memo(function StoryCircle({ story, onPress }: StoryCirclePr
         source={{ uri: story.userAvatar }}
         style={[styles.avatar, { backgroundColor: colors.card }]}
         contentFit="cover"
-        transition={200}
+        transition={Platform.OS === "web" ? 0 : 200}
       />
     </View>
   );

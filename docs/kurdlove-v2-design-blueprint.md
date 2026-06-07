@@ -31,18 +31,18 @@ The current mobile app already supports:
 
 The core routes live in:
 
-- [apps/mobile/app/(tabs)/index.tsx](/C:/Users/Lallo/Desktop/codex/1/apps/mobile/app/(tabs)/index.tsx)
-- [apps/mobile/app/(tabs)/ask.tsx](/C:/Users/Lallo/Desktop/codex/1/apps/mobile/app/(tabs)/ask.tsx)
-- [apps/mobile/app/(tabs)/services.tsx](/C:/Users/Lallo/Desktop/codex/1/apps/mobile/app/(tabs)/services.tsx)
-- [apps/mobile/app/(tabs)/events.tsx](/C:/Users/Lallo/Desktop/codex/1/apps/mobile/app/(tabs)/events.tsx)
-- [apps/mobile/app/(tabs)/people.tsx](/C:/Users/Lallo/Desktop/codex/1/apps/mobile/app/(tabs)/people.tsx)
-- [apps/mobile/app/(tabs)/profile.tsx](/C:/Users/Lallo/Desktop/codex/1/apps/mobile/app/(tabs)/profile.tsx)
+- [apps/mobile/app/(tabs)/index.tsx](../apps/mobile/app/%28tabs%29/index.tsx)
+- [apps/mobile/app/(tabs)/ask.tsx](../apps/mobile/app/%28tabs%29/ask.tsx)
+- [apps/mobile/app/(tabs)/services.tsx](../apps/mobile/app/%28tabs%29/services.tsx)
+- [apps/mobile/app/(tabs)/events.tsx](../apps/mobile/app/%28tabs%29/events.tsx)
+- [apps/mobile/app/(tabs)/people.tsx](../apps/mobile/app/%28tabs%29/people.tsx)
+- [apps/mobile/app/(tabs)/profile.tsx](../apps/mobile/app/%28tabs%29/profile.tsx)
 
 The current design language is driven by:
 
-- [apps/mobile/constants/theme.ts](/C:/Users/Lallo/Desktop/codex/1/apps/mobile/constants/theme.ts)
-- [apps/mobile/components/common/CardSurface.tsx](/C:/Users/Lallo/Desktop/codex/1/apps/mobile/components/common/CardSurface.tsx)
-- [apps/mobile/components/common/Screen.tsx](/C:/Users/Lallo/Desktop/codex/1/apps/mobile/components/common/Screen.tsx)
+- [apps/mobile/constants/theme.ts](../apps/mobile/constants/theme.ts)
+- [apps/mobile/components/common/CardSurface.tsx](../apps/mobile/components/common/CardSurface.tsx)
+- [apps/mobile/components/common/Screen.tsx](../apps/mobile/components/common/Screen.tsx)
 
 ### Current strengths
 
@@ -170,7 +170,7 @@ The current palette is warm and grounded. V2 should move toward a darker, more p
 
 Current source:
 
-- [apps/mobile/app/(tabs)/index.tsx](/C:/Users/Lallo/Desktop/codex/1/apps/mobile/app/(tabs)/index.tsx)
+- [apps/mobile/app/(tabs)/index.tsx](../apps/mobile/app/%28tabs%29/index.tsx)
 
 V2 role:
 
@@ -203,7 +203,7 @@ Needed components:
 
 Current source:
 
-- [apps/mobile/app/(tabs)/ask.tsx](/C:/Users/Lallo/Desktop/codex/1/apps/mobile/app/(tabs)/ask.tsx)
+- [apps/mobile/app/(tabs)/ask.tsx](../apps/mobile/app/%28tabs%29/ask.tsx)
 
 V2 role:
 
@@ -249,7 +249,7 @@ Needed components:
 
 Current source:
 
-- [apps/mobile/app/(tabs)/people.tsx](/C:/Users/Lallo/Desktop/codex/1/apps/mobile/app/(tabs)/people.tsx)
+- [apps/mobile/app/(tabs)/people.tsx](../apps/mobile/app/%28tabs%29/people.tsx)
 
 V2 role:
 
@@ -299,7 +299,7 @@ Needed components:
 
 Current source:
 
-- [apps/mobile/app/(tabs)/events.tsx](/C:/Users/Lallo/Desktop/codex/1/apps/mobile/app/(tabs)/events.tsx)
+- [apps/mobile/app/(tabs)/events.tsx](../apps/mobile/app/%28tabs%29/events.tsx)
 
 V2 role:
 
@@ -322,7 +322,7 @@ Visual behavior:
 
 Current source:
 
-- [apps/mobile/app/(tabs)/profile.tsx](/C:/Users/Lallo/Desktop/codex/1/apps/mobile/app/(tabs)/profile.tsx)
+- [apps/mobile/app/(tabs)/profile.tsx](../apps/mobile/app/%28tabs%29/profile.tsx)
 
 V2 role:
 
@@ -349,7 +349,7 @@ Settings should still exist, but Profile should feel like:
 
 Current source:
 
-- [apps/mobile/app/(tabs)/services.tsx](/C:/Users/Lallo/Desktop/codex/1/apps/mobile/app/(tabs)/services.tsx)
+- [apps/mobile/app/(tabs)/services.tsx](../apps/mobile/app/%28tabs%29/services.tsx)
 
 V2 role:
 

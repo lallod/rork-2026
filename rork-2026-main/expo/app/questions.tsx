@@ -20,6 +20,7 @@ import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 
 const BASE_CATEGORY_FILTERS = ["All", "Community", "Dating", "Culture", "Services", "Events", "Life"];
+const QUESTIONS_PAGE_SIZE = 20;
 
 function normalizeTestIdValue(value: string) {
   return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -84,6 +85,9 @@ export default function QuestionsScreen() {
   const { currentUser, profiles, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [liveQuestions, setLiveQuestions] = useState<LiveQuestion[]>([]);
+  const [isLoadingMoreQuestions, setIsLoadingMoreQuestions] = useState(false);
+  const [hasMoreLiveQuestions, setHasMoreLiveQuestions] = useState(true);
   const city = currentUser.location?.split(",")[0]?.trim();
   const usingLiveQuestions = dataSourceMode === "live";
   const liveCurrentUserId = usingLiveQuestions && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
@@ -118,7 +122,8 @@ export default function QuestionsScreen() {
   const liveQuestionParams = useMemo(() => ({
     category: selectedCategory === "All" ? undefined : selectedCategory,
     query: searchQuery.trim(),
-    limit: selectedCategory !== "All" || searchQuery.trim() ? 120 : undefined,
+    limit: QUESTIONS_PAGE_SIZE,
+    offset: 0,
   }), [searchQuery, selectedCategory]);
   const liveQuestionFiltersKey = JSON.stringify(liveQuestionParams);
   const localDraftQuestionsQuery = useQuery<LiveQuestion[]>({
@@ -144,9 +149,42 @@ export default function QuestionsScreen() {
     staleTime: 0,
   });
 
+  useEffect(() => {
+    if (!usingLiveQuestions) {
+      setLiveQuestions([]);
+      setHasMoreLiveQuestions(true);
+      return;
+    }
+
+    const firstPage = questionsQuery.data ?? [];
+    setLiveQuestions(firstPage);
+    setHasMoreLiveQuestions(firstPage.length >= QUESTIONS_PAGE_SIZE);
+  }, [questionsQuery.data, usingLiveQuestions]);
+
+  const loadMoreLiveQuestions = useCallback(() => {
+    if (!usingLiveQuestions || isLoadingMoreQuestions || !hasMoreLiveQuestions || questionsQuery.isLoading || questionsQuery.isError) {
+      return;
+    }
+
+    setIsLoadingMoreQuestions(true);
+    void fetchLiveQuestions({ ...liveQuestionParams, offset: liveQuestions.length })
+      .then((nextQuestions) => {
+        setHasMoreLiveQuestions(nextQuestions.length >= QUESTIONS_PAGE_SIZE);
+        setLiveQuestions((previous) => {
+          const existingIds = new Set(previous.map((question) => question.id));
+          const uniqueNextQuestions = nextQuestions.filter((question) => !existingIds.has(question.id));
+          return [...previous, ...uniqueNextQuestions];
+        });
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        setIsLoadingMoreQuestions(false);
+      });
+  }, [hasMoreLiveQuestions, isLoadingMoreQuestions, liveQuestionParams, liveQuestions.length, questionsQuery.isError, questionsQuery.isLoading, usingLiveQuestions]);
+
   const questions = useMemo(() => {
     if (usingLiveQuestions) {
-      return (questionsQuery.data ?? []).filter(canShowQuestion);
+      return liveQuestions.filter(canShowQuestion);
     }
 
     const localAnswerCounts = localAnswerCountsQuery.data ?? {};
@@ -154,7 +192,7 @@ export default function QuestionsScreen() {
       ...question,
       answersCount: (mockQuestionAnswers[question.id]?.filter(canShowAnswer).length ?? question.answersCount) + (localAnswerCounts[question.id] ?? 0),
     })).filter(canShowQuestion);
-  }, [canShowAnswer, canShowQuestion, localAnswerCountsQuery.data, localDraftQuestionsQuery.data, questionsQuery.data, usingLiveQuestions]);
+  }, [canShowAnswer, canShowQuestion, liveQuestions, localAnswerCountsQuery.data, localDraftQuestionsQuery.data, usingLiveQuestions]);
   const categoryFilters = useMemo(() => {
     const questionCategories = questions
       .map((question) => question.category)
@@ -179,6 +217,21 @@ export default function QuestionsScreen() {
       return matchesCategory && matchesQuery;
     });
   }, [questions, searchQuery, selectedCategory]);
+  const hasActiveQuestionFilter = selectedCategory !== "All" || searchQuery.trim().length > 0;
+  const emptyQuestionsTitle = usingLiveQuestions && questionsQuery.isLoading
+    ? "Loading questions..."
+    : usingLiveQuestions && questionsQuery.isError
+      ? "Could not load questions"
+      : hasActiveQuestionFilter
+        ? "No matching questions"
+        : "No questions found";
+  const emptyQuestionsText = usingLiveQuestions && questionsQuery.isLoading
+    ? "Checking the latest community questions."
+    : usingLiveQuestions && questionsQuery.isError
+      ? "Connection unavailable. Try again in a moment."
+      : hasActiveQuestionFilter
+        ? "Clear search or choose another category."
+        : "Ask the first question.";
 
   if (usingLiveQuestions && (isCurrentUserLoading || isCurrentUserError)) {
     return <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />;
@@ -205,6 +258,8 @@ export default function QuestionsScreen() {
         renderItem={({ item }) => <QuestionCard item={item} />}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.listContent}
+        onEndReached={loadMoreLiveQuestions}
+        onEndReachedThreshold={0.45}
         ListHeaderComponent={
           <View>
             <View style={[styles.heroCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -231,6 +286,7 @@ export default function QuestionsScreen() {
                 placeholderTextColor={colors.mutedForeground}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
+                maxLength={120}
               />
               {searchQuery.length > 0 ? (
                 <TouchableOpacity testID="questions-clear-search" accessibilityRole="button" accessibilityLabel="Clear questions search" style={styles.searchClearButton} activeOpacity={0.7} onPress={() => setSearchQuery("")}>
@@ -269,10 +325,17 @@ export default function QuestionsScreen() {
         ListEmptyComponent={
           <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <HelpCircle size={32} color={colors.mutedForeground} />
-            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{usingLiveQuestions && questionsQuery.isLoading ? "Loading questions..." : usingLiveQuestions && questionsQuery.isError ? "Could not load questions" : "No questions found"}</Text>
-            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>{usingLiveQuestions && questionsQuery.isError ? "Connection unavailable. Try again in a moment." : "Try another filter or ask the first question."}</Text>
+            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{emptyQuestionsTitle}</Text>
+            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>{emptyQuestionsText}</Text>
           </View>
         }
+        ListFooterComponent={usingLiveQuestions && filteredQuestions.length > 0 ? (
+          <View style={styles.listFooter}>
+            <Text style={[styles.listFooterText, { color: colors.mutedForeground }]}>
+              {isLoadingMoreQuestions ? "Loading more questions..." : hasMoreLiveQuestions ? "Scroll for more questions" : "All matching questions loaded"}
+            </Text>
+          </View>
+        ) : null}
       />
       <AppBottomNav active="feed" />
     </View>
@@ -318,4 +381,6 @@ const styles = StyleSheet.create({
   emptyState: { margin: 16, borderRadius: 20, borderWidth: 1, padding: 24, alignItems: "center", gap: 8 },
   emptyTitle: { fontSize: 17, fontWeight: "900" as const },
   emptyText: { fontSize: 13, lineHeight: 18, textAlign: "center" as const },
+  listFooter: { alignItems: "center", paddingHorizontal: 16, paddingTop: 8, paddingBottom: 18 },
+  listFooterText: { fontSize: 12, fontWeight: "700" as const },
 });

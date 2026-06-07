@@ -2,7 +2,7 @@ import { PropsWithChildren } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { palette, radius } from "@/constants/theme";
 
-export function PillButton({ children, onPress, secondary = false }: PropsWithChildren<{ onPress?: () => void; secondary?: boolean }>) {
+export function PillButton({ children, onPress, secondary = false }: PropsWithChildren<{ onPress: () => void; secondary?: boolean }>) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={typeof children === "string" ? children : undefined} onPress={onPress} style={[styles.button, secondary ? styles.secondary : styles.primary]}>
       <Text style={[styles.label, secondary ? styles.secondaryLabel : styles.primaryLabel]}>{children}</Text>

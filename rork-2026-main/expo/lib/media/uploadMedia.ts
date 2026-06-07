@@ -1,6 +1,8 @@
 import { requestJson } from "@/lib/api/client";
 import { isHttpUrl, isImageReference } from "@/lib/validation/urls";
 
+const MAX_CLIENT_MEDIA_BYTES = 5 * 1024 * 1024;
+
 type UploadMediaResponse = {
   media?: {
     url?: string;
@@ -33,8 +35,26 @@ function inferAudioMimeType(uri: string) {
   return "";
 }
 
+function getDataUrlByteLength(dataUrl: string) {
+  const base64 = dataUrl.match(/^data:[^;,]+;base64,([a-z0-9+/=\s]+)$/i)?.[1]?.replace(/\s/g, "");
+  if (!base64) {
+    return 0;
+  }
+
+  const padding = base64.endsWith("==") ? 2 : base64.endsWith("=") ? 1 : 0;
+  return Math.floor((base64.length * 3) / 4) - padding;
+}
+
+function assertClientMediaSize(bytes: number, expectedType: "image" | "audio") {
+  if (bytes > MAX_CLIENT_MEDIA_BYTES) {
+    const label = expectedType === "image" ? "Image" : "Audio";
+    throw new Error(`${label} file is too large. Max size is 5 MB.`);
+  }
+}
+
 async function mediaReferenceToDataUrl(uri: string, expectedType: "image" | "audio") {
   if (uri.startsWith(`data:${expectedType}/`)) {
+    assertClientMediaSize(getDataUrlByteLength(uri), expectedType);
     return uri;
   }
 
@@ -49,6 +69,7 @@ async function mediaReferenceToDataUrl(uri: string, expectedType: "image" | "aud
   if (!mediaType.startsWith(`${expectedType}/`)) {
     throw new Error(`Selected file is not ${expectedType === "image" ? "an image" : "audio"}`);
   }
+  assertClientMediaSize(rawBlob.size, expectedType);
 
   const blob = rawBlob.type ? rawBlob : new Blob([rawBlob], { type: mediaType });
   return blobToDataUrl(blob);

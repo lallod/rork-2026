@@ -5,14 +5,24 @@
     "version": "1.0.0",
     "scheme": "kurdlove",
     "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "automatic",
     "splash": {
+      "image": "./assets/images/splash-icon.png",
+      "resizeMode": "contain",
       "backgroundColor": "#F8F6F3"
     },
     "plugins": [
       "expo-router",
-      "expo-image-picker",
-      "expo-font"
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow KurdLove to access your photos so you can choose profile, post, event and service images."
+        }
+      ],
+      "expo-notifications",
+      "expo-font",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true
@@ -22,7 +32,14 @@
       "bundleIdentifier": "com.kurdlove.app"
     },
     "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#F8F6F3"
+      },
       "package": "com.kurdlove.app"
+    },
+    "web": {
+      "favicon": "./assets/images/favicon.png"
     }
   }
 }

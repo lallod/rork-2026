@@ -82,17 +82,51 @@ function isHttpBaseUrl(value: string) {
   }
 }
 
+function isHttpOrigin(value: string) {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "http:" || url.protocol === "https:")
+      && Boolean(url.host)
+      && url.pathname === "/"
+      && url.search === ""
+      && url.hash === "";
+  } catch {
+    return false;
+  }
+}
+
+function parseMediaUploadDir(value: string | undefined) {
+  const resolvedPath = value?.trim()
+    ? path.resolve(value)
+    : path.join(process.cwd(), "data", "uploads");
+  const normalizedPath = path.normalize(resolvedPath);
+  const repositoryRoot = path.resolve(process.cwd());
+  const homeRoot = path.parse(repositoryRoot).root;
+  const forbiddenPaths = new Set([
+    path.normalize(repositoryRoot),
+    path.normalize(path.dirname(repositoryRoot)),
+    path.normalize(homeRoot),
+    path.normalize(path.resolve(process.cwd(), "..")),
+  ]);
+
+  if (forbiddenPaths.has(normalizedPath)) {
+    throw new Error("MEDIA_UPLOAD_DIR must point to a dedicated uploads directory, not a repository, parent, or filesystem root.");
+  }
+
+  return resolvedPath;
+}
+
 export const env = {
   port: parsePort(process.env.PORT),
   databaseUrl: process.env.DATABASE_URL ?? "",
   jwtSecret: process.env.JWT_SECRET ?? "",
   corsOrigin: process.env.CORS_ORIGIN ?? "",
   allowPreviewMembershipCheckout: parseBoolean(process.env.ALLOW_PREVIEW_MEMBERSHIP_CHECKOUT, process.env.NODE_ENV !== "production"),
-  mediaUploadDir: process.env.MEDIA_UPLOAD_DIR
-    ? path.resolve(process.env.MEDIA_UPLOAD_DIR)
-    : path.join(process.cwd(), "data", "uploads"),
+  mediaUploadDir: parseMediaUploadDir(process.env.MEDIA_UPLOAD_DIR),
   mediaPublicBaseUrl: process.env.MEDIA_PUBLIC_BASE_URL ?? "",
-  mediaUploadMaxBytes: parsePositiveInteger(process.env.MEDIA_UPLOAD_MAX_BYTES, 5 * 1024 * 1024, 10 * 1024 * 1024)
+  mediaUploadMaxBytes: parsePositiveInteger(process.env.MEDIA_UPLOAD_MAX_BYTES, 5 * 1024 * 1024, 10 * 1024 * 1024),
+  expoPushDeliveryEnabled: parseBoolean(process.env.EXPO_PUSH_DELIVERY_ENABLED, process.env.NODE_ENV === "production"),
+  expoPushAccessToken: process.env.EXPO_PUSH_ACCESS_TOKEN ?? process.env.EXPO_ACCESS_TOKEN ?? ""
 };
 
 const DEV_JWT_SECRET = "dev-only-change-before-production";
@@ -146,6 +180,11 @@ export function validateRuntimeEnv() {
 
   if (getCorsOrigins().length === 0) {
     throw new Error("CORS_ORIGIN must be set in production.");
+  }
+
+  const invalidCorsOrigin = getCorsOrigins().find((origin) => !isHttpOrigin(origin));
+  if (invalidCorsOrigin) {
+    throw new Error(`CORS_ORIGIN contains an invalid origin: ${invalidCorsOrigin}`);
   }
 
   if (!env.mediaPublicBaseUrl.trim()) {

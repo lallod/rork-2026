@@ -101,7 +101,10 @@ export default function DemoSnapshotScreen() {
                 Local services: {snapshotPayload.localOverrides.services.length} | Local events: {snapshotPayload.localOverrides.events.length}
               </Text>
               <Text style={[styles.supporting, { color: colors.text }]}>
-                Notifications: {snapshotPayload.localOverrides.notifications.length} | Saves: {snapshotPayload.localOverrides.savedEntries.length}
+                Visible alerts: {snapshotPayload.visibleState.notifications.length} | Local alert overrides: {snapshotPayload.localOverrides.notifications.length}
+              </Text>
+              <Text style={[styles.supporting, { color: colors.text }]}>
+                Visible saves: {snapshotPayload.visibleState.savedItems.length} | Local save overrides: {snapshotPayload.localOverrides.savedEntries.length}
               </Text>
             </View>
 

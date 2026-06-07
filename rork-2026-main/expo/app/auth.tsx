@@ -14,6 +14,7 @@ import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { pickImageUris } from "@/lib/media/imagePicker";
 import { isHttpUrl, isImageReference } from "@/lib/validation/urls";
 import { uploadImageReference } from "@/lib/media/uploadMedia";
+import { showAppAlert } from "@/lib/ui/alerts";
 
 type AuthMode = "login" | "register";
 type ProfileGender = "female" | "male" | "non-binary";
@@ -23,7 +24,8 @@ const GENDER_OPTIONS: { label: string; value: ProfileGender }[] = [
   { label: "Man", value: "male" },
   { label: "Non-binary", value: "non-binary" },
 ];
-const ALLOW_DEMO_SKIP = process.env.NODE_ENV !== "production" && process.env.EXPO_PUBLIC_REQUIRE_AUTH !== "true";
+const ALLOW_DEMO_ACCESS = process.env.EXPO_PUBLIC_ALLOW_DEMO_ACCESS === "true";
+const ALLOW_DEMO_SKIP = (process.env.NODE_ENV !== "production" || ALLOW_DEMO_ACCESS) && process.env.EXPO_PUBLIC_REQUIRE_AUTH !== "true";
 
 export default function AuthScreen() {
   const { colors } = useTheme();
@@ -56,7 +58,7 @@ export default function AuthScreen() {
     : false;
 
   const pickProfilePhoto = useCallback(async () => {
-    if (isPickingPhoto) return;
+    if (isPickingPhoto || isBusy) return;
 
     setIsPickingPhoto(true);
     try {
@@ -74,7 +76,7 @@ export default function AuthScreen() {
     } finally {
       setIsPickingPhoto(false);
     }
-  }, [isPickingPhoto]);
+  }, [isBusy, isPickingPhoto]);
 
   const handleSubmit = async () => {
     if (!canSubmit || isBusy) return;
@@ -91,6 +93,7 @@ export default function AuthScreen() {
             await updateLiveCurrentUserProfile({ avatar: uploadedPhotoUrl, photos: [uploadedPhotoUrl] });
           } catch {
             setStatus("Account created. Profile photo upload failed, but you can add it again in Edit Profile.");
+            showAppAlert("Profile photo not synced", "Your account was created, but the profile photo upload failed. Add it again in Edit Profile.");
           }
         }
         await queryClient.fetchQuery({ queryKey: queryKeys.profiles.currentUser, queryFn: fetchLiveCurrentUser, staleTime: 0 });
@@ -138,7 +141,7 @@ export default function AuthScreen() {
             {(["register", "login"] as const).map((item) => {
               const selected = mode === item;
               return (
-                <TouchableOpacity key={item} testID={`auth-mode-${item}`} accessibilityRole="radio" accessibilityLabel={item === "register" ? "Register mode" : "Login mode"} accessibilityState={{ checked: selected }} aria-checked={selected} style={[styles.modeButton, selected && { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => setMode(item)}>
+                <TouchableOpacity key={item} testID={`auth-mode-${item}`} accessibilityRole="radio" accessibilityLabel={item === "register" ? "Register mode" : "Login mode"} accessibilityState={{ checked: selected, disabled: isBusy, busy: isBusy }} aria-checked={selected} aria-disabled={isBusy} disabled={isBusy} style={[styles.modeButton, selected && { backgroundColor: colors.primary }, isBusy && styles.disabledControl]} activeOpacity={isBusy ? 1 : 0.75} onPress={() => setMode(item)}>
                   <Text style={[styles.modeText, { color: selected ? colors.primaryButtonText : colors.mutedForeground }]}>{item === "register" ? "Register" : "Login"}</Text>
                 </TouchableOpacity>
               );
@@ -151,7 +154,7 @@ export default function AuthScreen() {
                 <Text style={[styles.inputLabel, { color: colors.foreground }]}>Display name</Text>
                 <View style={[styles.inputShell, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
                   <UserPlus size={17} color={colors.mutedForeground} />
-                  <TextInput testID="auth-display-name" accessibilityLabel="Display name" style={[styles.input, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} value={displayName} onChangeText={setDisplayName} placeholder="Your name" placeholderTextColor={colors.mutedForeground} autoCapitalize="words" />
+            <TextInput testID="auth-display-name" accessibilityLabel="Display name" accessibilityState={{ disabled: isBusy, busy: isBusy }} aria-disabled={isBusy} editable={!isBusy} style={[styles.input, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} value={displayName} onChangeText={isBusy ? () => {} : setDisplayName} placeholder="Your name" placeholderTextColor={colors.mutedForeground} autoCapitalize="words" maxLength={80} />
                 </View>
               </View>
               <View style={styles.inputField}>
@@ -160,7 +163,7 @@ export default function AuthScreen() {
                   {GENDER_OPTIONS.map((option) => {
                     const selected = option.value === gender;
                     return (
-                      <TouchableOpacity key={option.value} testID={`auth-gender-${option.value}`} accessibilityRole="radio" accessibilityLabel={`Gender ${option.label}`} accessibilityState={{ checked: selected }} aria-checked={selected} style={[styles.genderOption, { backgroundColor: selected ? colors.primary : colors.secondary, borderColor: selected ? colors.primary : colors.border }]} activeOpacity={0.75} onPress={() => setGender(option.value)}>
+                      <TouchableOpacity key={option.value} testID={`auth-gender-${option.value}`} accessibilityRole="radio" accessibilityLabel={`Gender ${option.label}`} accessibilityState={{ checked: selected, disabled: isBusy, busy: isBusy }} aria-checked={selected} aria-disabled={isBusy} disabled={isBusy} style={[styles.genderOption, { backgroundColor: selected ? colors.primary : colors.secondary, borderColor: selected ? colors.primary : colors.border }, isBusy && styles.disabledControl]} activeOpacity={isBusy ? 1 : 0.75} onPress={() => setGender(option.value)}>
                         <Text style={[styles.genderText, { color: selected ? colors.primaryButtonText : colors.primary }]}>{option.label}</Text>
                       </TouchableOpacity>
                     );
@@ -171,7 +174,7 @@ export default function AuthScreen() {
                 <Text style={[styles.inputLabel, { color: colors.foreground }]}>Age</Text>
                 <View style={[styles.inputShell, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
                   <Calendar size={17} color={colors.mutedForeground} />
-                  <TextInput testID="auth-age" accessibilityLabel="Age" style={[styles.input, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} value={age} onChangeText={(value) => setAge(value.replace(/\D/g, "").slice(0, 3))} placeholder="18-100" placeholderTextColor={colors.mutedForeground} keyboardType="number-pad" />
+            <TextInput testID="auth-age" accessibilityLabel="Age" accessibilityState={{ disabled: isBusy, busy: isBusy }} aria-disabled={isBusy} editable={!isBusy} style={[styles.input, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} value={age} onChangeText={isBusy ? () => {} : (value) => setAge(value.replace(/\D/g, "").slice(0, 3))} placeholder="18-100" placeholderTextColor={colors.mutedForeground} keyboardType="number-pad" maxLength={3} />
                 </View>
               </View>
               <View style={styles.inputField}>
@@ -185,13 +188,13 @@ export default function AuthScreen() {
                     </View>
                   </View>
                 ) : null}
-                <TouchableOpacity testID="auth-pick-photo" accessibilityRole="button" accessibilityLabel="Choose profile photo from device" accessibilityState={{ disabled: isPickingPhoto }} aria-disabled={isPickingPhoto} style={[styles.pickPhotoButton, { backgroundColor: colors.primary }, isPickingPhoto && { opacity: 0.64 }]} activeOpacity={0.75} onPress={pickProfilePhoto} disabled={isPickingPhoto}>
+                <TouchableOpacity testID="auth-pick-photo" accessibilityRole="button" accessibilityLabel="Choose profile photo from device" accessibilityState={{ disabled: isPickingPhoto || isBusy, busy: isPickingPhoto }} aria-disabled={isPickingPhoto || isBusy} style={[styles.pickPhotoButton, { backgroundColor: colors.primary }, (isPickingPhoto || isBusy) && { opacity: 0.64 }]} activeOpacity={isPickingPhoto || isBusy ? 1 : 0.75} onPress={pickProfilePhoto} disabled={isPickingPhoto || isBusy}>
                   <ImagePlus size={17} color={colors.primaryButtonText} />
                   <Text style={[styles.pickPhotoButtonText, { color: colors.primaryButtonText }]}>{isPickingPhoto ? "Opening..." : "Choose photo"}</Text>
                 </TouchableOpacity>
                 <View style={[styles.inputShell, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
                   <ImageIcon size={17} color={colors.mutedForeground} />
-                  <TextInput testID="auth-photo-url" accessibilityLabel="Profile photo URL" style={[styles.input, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} value={photoUrl} onChangeText={setPhotoUrl} placeholder="https://..." placeholderTextColor={colors.mutedForeground} autoCapitalize="none" autoCorrect={false} />
+            <TextInput testID="auth-photo-url" accessibilityLabel="Optional public image URL" accessibilityState={{ disabled: isBusy || isPickingPhoto, busy: isBusy || isPickingPhoto }} aria-disabled={isBusy || isPickingPhoto} editable={!isBusy && !isPickingPhoto} style={[styles.input, { color: colors.foreground }, (isBusy || isPickingPhoto) && styles.disabledControl, WEB_TEXT_INPUT_RESET]} value={photoUrl} onChangeText={isBusy || isPickingPhoto ? () => {} : setPhotoUrl} placeholder="Optional image URL" placeholderTextColor={colors.mutedForeground} autoCapitalize="none" autoCorrect={false} maxLength={4000} />
                 </View>
                 <Text style={[styles.inputHint, { color: hasValidPhotoUrl ? colors.mutedForeground : colors.destructive }]}>
                   {hasValidPhotoUrl ? "Optional. Choose from your device, paste a public image URL, or add photos later." : "Use a valid image URL or choose a photo from your device."}
@@ -204,7 +207,7 @@ export default function AuthScreen() {
             <Text style={[styles.inputLabel, { color: colors.foreground }]}>Email</Text>
             <View style={[styles.inputShell, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
               <Mail size={17} color={colors.mutedForeground} />
-              <TextInput testID="auth-email" accessibilityLabel="Email address" style={[styles.input, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} value={email} onChangeText={setEmail} placeholder="you@example.com" placeholderTextColor={colors.mutedForeground} autoCapitalize="none" keyboardType="email-address" />
+            <TextInput testID="auth-email" accessibilityLabel="Email address" accessibilityState={{ disabled: isBusy, busy: isBusy }} aria-disabled={isBusy} editable={!isBusy} style={[styles.input, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} value={email} onChangeText={isBusy ? () => {} : setEmail} placeholder="you@example.com" placeholderTextColor={colors.mutedForeground} autoCapitalize="none" keyboardType="email-address" maxLength={254} />
             </View>
           </View>
 
@@ -212,13 +215,13 @@ export default function AuthScreen() {
             <Text style={[styles.inputLabel, { color: colors.foreground }]}>Password</Text>
             <View style={[styles.inputShell, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
               <Lock size={17} color={colors.mutedForeground} />
-              <TextInput testID="auth-password" accessibilityLabel="Password" style={[styles.input, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} value={password} onChangeText={setPassword} placeholder="Minimum 8 characters" placeholderTextColor={colors.mutedForeground} secureTextEntry />
+            <TextInput testID="auth-password" accessibilityLabel="Password" accessibilityState={{ disabled: isBusy, busy: isBusy }} aria-disabled={isBusy} editable={!isBusy} style={[styles.input, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} value={password} onChangeText={isBusy ? () => {} : setPassword} placeholder="Minimum 8 characters" placeholderTextColor={colors.mutedForeground} secureTextEntry maxLength={128} />
             </View>
           </View>
 
           {status ? <Text style={[styles.statusText, { color: isErrorStatus ? colors.destructive : colors.success }]}>{status}</Text> : null}
 
-          <TouchableOpacity testID="auth-submit" accessibilityRole="button" accessibilityLabel={isRegister ? "Create account" : "Sign in"} accessibilityState={{ disabled: !canSubmit || isBusy }} aria-disabled={!canSubmit || isBusy} style={[styles.submitButton, { backgroundColor: canSubmit ? colors.primary : colors.border }]} activeOpacity={0.78} disabled={!canSubmit || isBusy} onPress={handleSubmit}>
+          <TouchableOpacity testID="auth-submit" accessibilityRole="button" accessibilityLabel={isRegister ? "Create account" : "Sign in"} accessibilityState={{ disabled: !canSubmit || isBusy, busy: isBusy }} aria-disabled={!canSubmit || isBusy} style={[styles.submitButton, { backgroundColor: canSubmit && !isBusy ? colors.primary : colors.border }]} activeOpacity={!canSubmit || isBusy ? 1 : 0.78} disabled={!canSubmit || isBusy} onPress={handleSubmit}>
             <Text style={[styles.submitText, { color: colors.primaryButtonText }]}>{isBusy ? "Please wait..." : isRegister ? "Create account" : "Sign in"}</Text>
             <ArrowRight size={17} color={colors.primaryButtonText} />
           </TouchableOpacity>
@@ -229,8 +232,11 @@ export default function AuthScreen() {
             testID="auth-skip"
             accessibilityRole="button"
             accessibilityLabel="Continue to KurdLove"
-            style={styles.skipButton}
-            activeOpacity={0.75}
+            accessibilityState={{ disabled: isBusy, busy: isBusy }}
+            aria-disabled={isBusy}
+            disabled={isBusy}
+            style={[styles.skipButton, isBusy && styles.disabledControl]}
+            activeOpacity={isBusy ? 1 : 0.75}
             onPress={() => {
               setDataSourceMode("demo");
               router.replace("/");
@@ -256,6 +262,7 @@ const styles = StyleSheet.create({
   modeSwitch: { flexDirection: "row", borderRadius: 18, padding: 4, gap: 4 },
   modeButton: { flex: 1, minHeight: 44, borderRadius: 18, paddingVertical: 11, alignItems: "center", justifyContent: "center" },
   modeText: { fontSize: 13, fontWeight: "900" as const },
+  disabledControl: { opacity: 0.58 },
   inputField: { gap: 7 },
   inputLabel: { fontSize: 12, fontWeight: "900" as const },
   inputShell: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 17, paddingHorizontal: 12, minHeight: 48, flexDirection: "row", alignItems: "center", gap: 9 },

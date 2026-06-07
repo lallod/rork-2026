@@ -51,6 +51,8 @@ export default function AdminUsersScreen() {
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [localStatus, setLocalStatus] = useState<Record<string, string>>({});
   const [profileOverrides, setProfileOverrides] = useState<LocalProfileOverrides>({});
+  const [pendingActionKeys, setPendingActionKeys] = useState<Set<string>>(() => new Set());
+  const [isResettingDemoOverrides, setIsResettingDemoOverrides] = useState(false);
   const isLiveMode = dataSourceMode === "live";
 
   const localAdminProfileStateQuery = useQuery({
@@ -91,8 +93,16 @@ export default function AdminUsersScreen() {
   };
 
   const handleAction = (userId: string, action: "verify" | "role" | "suspend") => {
+    const actionKey = `${userId}:${action}`;
+    if (pendingActionKeys.has(actionKey)) return;
+    setPendingActionKeys((previous) => new Set(previous).add(actionKey));
     triggerHaptic();
     if (action !== "verify" && isSameLiveUserId(userId, currentUser.id)) {
+      setPendingActionKeys((previous) => {
+        const next = new Set(previous);
+        next.delete(actionKey);
+        return next;
+      });
       setActionNotice("You cannot change your own role or suspension status");
       return;
     }
@@ -148,6 +158,12 @@ export default function AdminUsersScreen() {
           return next;
         });
         setActionNotice(`Update failed for user ${userId}`);
+      }).finally(() => {
+        setPendingActionKeys((previous) => {
+          const next = new Set(previous);
+          next.delete(actionKey);
+          return next;
+        });
       });
       return;
     }
@@ -175,14 +191,21 @@ export default function AdminUsersScreen() {
         return next;
       });
       setActionNotice(`Local update failed for user ${userId}`);
+    }).finally(() => {
+      setPendingActionKeys((previous) => {
+        const next = new Set(previous);
+        next.delete(actionKey);
+        return next;
+      });
     });
   };
 
   const resetLocalDemoUserOverrides = () => {
-    if (isLiveMode) {
+    if (isLiveMode || isResettingDemoOverrides) {
       return;
     }
 
+    setIsResettingDemoOverrides(true);
     triggerHaptic();
     const previousProfileOverrides = profileOverrides;
     const previousLocalStatus = localStatus;
@@ -196,7 +219,7 @@ export default function AdminUsersScreen() {
       setLocalStatus(previousLocalStatus);
       queryClient.setQueryData<LocalAdminProfileState>(queryKeys.profiles.localAdminState, previousAdminState);
       setActionNotice("Could not reset demo user overrides");
-    });
+    }).finally(() => setIsResettingDemoOverrides(false));
   };
 
   const filters: { id: UserFilter; label: string }[] = [
@@ -256,12 +279,15 @@ export default function AdminUsersScreen() {
             testID="admin-users-reset-demo-overrides"
             accessibilityRole="button"
             accessibilityLabel="Reset demo user overrides"
+            accessibilityState={{ disabled: isResettingDemoOverrides, busy: isResettingDemoOverrides }}
+            aria-disabled={isResettingDemoOverrides}
+            disabled={isResettingDemoOverrides}
             onPress={resetLocalDemoUserOverrides}
-            style={[styles.resetButton, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }]}
-            activeOpacity={0.7}
+            style={[styles.resetButton, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }, isResettingDemoOverrides && styles.disabledActionBtn]}
+            activeOpacity={isResettingDemoOverrides ? 1 : 0.7}
           >
             <RotateCcw size={13} color={colors.primary} />
-            <Text style={[styles.resetButtonText, { color: colors.primary }]}>Reset demo</Text>
+            <Text style={[styles.resetButtonText, { color: isResettingDemoOverrides ? colors.mutedForeground : colors.primary }]}>{isResettingDemoOverrides ? "Resetting..." : "Reset demo"}</Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -284,6 +310,9 @@ export default function AdminUsersScreen() {
           const isCurrentUser = isSameLiveUserId(profile.id, currentUser.id);
           const canChangeAccess = !isCurrentUser;
           const displayedRole = profile.role && profile.role !== "member" ? profile.role : null;
+          const isVerifyPending = pendingActionKeys.has(`${profile.id}:verify`);
+          const isRolePending = pendingActionKeys.has(`${profile.id}:role`);
+          const isSuspendPending = pendingActionKeys.has(`${profile.id}:suspend`);
           return (
             <View key={profile.id} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} testID={`admin-user-${profile.id}`}>
               <View style={styles.cardHeader}>
@@ -338,43 +367,43 @@ export default function AdminUsersScreen() {
                   testID={`admin-user-verify-${profile.id}`}
                   accessibilityRole="button"
                   accessibilityLabel={profile.verified ? `${profile.name} is verified` : `Verify ${profile.name}`}
-                  style={[styles.actionBtn, { backgroundColor: profile.verified ? colors.success + "14" : colors.secondary }, profile.verified && styles.disabledActionBtn]}
-                  activeOpacity={0.7}
-                  disabled={profile.verified}
-                  accessibilityState={{ disabled: profile.verified }}
-                  aria-disabled={profile.verified}
+                  style={[styles.actionBtn, { backgroundColor: profile.verified ? colors.success + "14" : colors.secondary }, (profile.verified || isVerifyPending) && styles.disabledActionBtn]}
+                  activeOpacity={profile.verified || isVerifyPending ? 1 : 0.7}
+                  disabled={profile.verified || isVerifyPending}
+                  accessibilityState={{ disabled: profile.verified || isVerifyPending, busy: isVerifyPending }}
+                  aria-disabled={profile.verified || isVerifyPending}
                   onPress={() => handleAction(profile.id, "verify")}
                 >
-                  <ShieldCheck size={13} color={profile.verified ? colors.success : colors.foreground} />
-                  <Text style={[styles.actionText, { color: profile.verified ? colors.success : colors.foreground }]}>{profile.verified ? "Verified" : "Verify"}</Text>
+                  <ShieldCheck size={13} color={profile.verified ? colors.success : isVerifyPending ? colors.mutedForeground : colors.foreground} />
+                  <Text style={[styles.actionText, { color: profile.verified ? colors.success : isVerifyPending ? colors.mutedForeground : colors.foreground }]}>{isVerifyPending ? "Saving..." : profile.verified ? "Verified" : "Verify"}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   testID={`admin-user-role-${profile.id}`}
                   accessibilityRole="button"
                   accessibilityLabel={`Change ${profile.name} role`}
-                  style={[styles.actionBtn, { backgroundColor: colors.secondary }, !canChangeAccess && styles.disabledActionBtn]}
-                  activeOpacity={0.7}
-                  disabled={!canChangeAccess}
-                  accessibilityState={{ disabled: !canChangeAccess }}
-                  aria-disabled={!canChangeAccess}
+                  style={[styles.actionBtn, { backgroundColor: colors.secondary }, (!canChangeAccess || isRolePending) && styles.disabledActionBtn]}
+                  activeOpacity={!canChangeAccess || isRolePending ? 1 : 0.7}
+                  disabled={!canChangeAccess || isRolePending}
+                  accessibilityState={{ disabled: !canChangeAccess || isRolePending, busy: isRolePending }}
+                  aria-disabled={!canChangeAccess || isRolePending}
                   onPress={() => handleAction(profile.id, "role")}
                 >
-                  <UserCog size={13} color={canChangeAccess ? colors.foreground : colors.mutedForeground} />
-                  <Text style={[styles.actionText, { color: canChangeAccess ? colors.foreground : colors.mutedForeground }]}>Role</Text>
+                  <UserCog size={13} color={canChangeAccess && !isRolePending ? colors.foreground : colors.mutedForeground} />
+                  <Text style={[styles.actionText, { color: canChangeAccess && !isRolePending ? colors.foreground : colors.mutedForeground }]}>{isRolePending ? "Saving..." : "Role"}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   testID={`admin-user-suspend-${profile.id}`}
                   accessibilityRole="button"
                   accessibilityLabel={`${profile.accountStatus === "suspended" || profile.profileVisibility === "none" ? "Unsuspend" : "Suspend"} ${profile.name}`}
-                  style={[styles.actionBtn, { backgroundColor: colors.destructive + "14" }, !canChangeAccess && styles.disabledActionBtn]}
-                  activeOpacity={0.7}
-                  disabled={!canChangeAccess}
-                  accessibilityState={{ disabled: !canChangeAccess }}
-                  aria-disabled={!canChangeAccess}
+                  style={[styles.actionBtn, { backgroundColor: colors.destructive + "14" }, (!canChangeAccess || isSuspendPending) && styles.disabledActionBtn]}
+                  activeOpacity={!canChangeAccess || isSuspendPending ? 1 : 0.7}
+                  disabled={!canChangeAccess || isSuspendPending}
+                  accessibilityState={{ disabled: !canChangeAccess || isSuspendPending, busy: isSuspendPending }}
+                  aria-disabled={!canChangeAccess || isSuspendPending}
                   onPress={() => handleAction(profile.id, "suspend")}
                 >
-                  {profile.accountStatus === "suspended" || profile.profileVisibility === "none" ? <Eye size={13} color={canChangeAccess ? colors.destructive : colors.mutedForeground} /> : <EyeOff size={13} color={canChangeAccess ? colors.destructive : colors.mutedForeground} />}
-                  <Text style={[styles.actionText, { color: canChangeAccess ? colors.destructive : colors.mutedForeground }]}>{profile.accountStatus === "suspended" || profile.profileVisibility === "none" ? "Unsuspend" : "Suspend"}</Text>
+                  {profile.accountStatus === "suspended" || profile.profileVisibility === "none" ? <Eye size={13} color={canChangeAccess && !isSuspendPending ? colors.destructive : colors.mutedForeground} /> : <EyeOff size={13} color={canChangeAccess && !isSuspendPending ? colors.destructive : colors.mutedForeground} />}
+                  <Text style={[styles.actionText, { color: canChangeAccess && !isSuspendPending ? colors.destructive : colors.mutedForeground }]}>{isSuspendPending ? "Saving..." : profile.accountStatus === "suspended" || profile.profileVisibility === "none" ? "Unsuspend" : "Suspend"}</Text>
                 </TouchableOpacity>
               </View>
             </View>

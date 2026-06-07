@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { CreateSubmitBar } from "@/components/common/CreateSubmitBar";
 import { FormField } from "@/components/common/FormField";
 import { Screen } from "@/components/common/Screen";
@@ -12,7 +12,7 @@ import { useThemeV2 } from "@/hooks/use-theme-v2";
 export default function CreatePostScreen() {
   const { colors } = useTheme();
   const { colors: v2Colors, palette, typography } = useThemeV2();
-  const { canSubmit, caption, city, country, didSucceed, imageUrl, isSubmitting, setCaption, setImageUrl, submitPost } =
+  const { canSubmit, caption, chooseImage, city, country, didSucceed, imageUrl, isPickingImage, isSubmitting, setCaption, setImageUrl, submitPost } =
     useCreatePost();
 
   return (
@@ -40,16 +40,44 @@ export default function CreatePostScreen() {
             borderColor={colors.border}
             multiline
             minHeight={140}
+            maxLength={500}
+            disabled={isSubmitting}
           />
           <FormField
-            label="Image URL (optional)"
+            label="Image or URL (optional)"
             value={imageUrl}
             onChangeText={setImageUrl}
-            placeholder="https://..."
+            placeholder="Choose from device or paste https://..."
             textColor={colors.text}
             mutedColor={colors.muted}
             borderColor={colors.border}
+            maxLength={4000}
+            disabled={isPickingImage || isSubmitting}
           />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Choose image from device"
+            accessibilityState={{ disabled: isPickingImage || isSubmitting, busy: isPickingImage || isSubmitting }}
+            aria-disabled={isPickingImage || isSubmitting}
+            disabled={isPickingImage || isSubmitting}
+            onPress={() => {
+              void chooseImage();
+            }}
+            style={({ pressed }) => [
+              styles.imageButton,
+              { backgroundColor: colors.accent, opacity: isPickingImage || isSubmitting ? 0.62 : pressed ? 0.82 : 1 }
+            ]}
+          >
+            <Text style={styles.imageButtonText}>{isPickingImage ? "Opening photos..." : "Choose image"}</Text>
+          </Pressable>
+          {imageUrl ? (
+            <View style={[styles.previewCard, { borderColor: colors.border }]}>
+              <Image source={{ uri: imageUrl }} style={styles.previewImage} />
+              <Text style={[styles.previewText, { color: v2Colors.muted }]} numberOfLines={1}>
+                {imageUrl.startsWith("http") ? "Public image URL attached" : "Device image selected"}
+              </Text>
+            </View>
+          ) : null}
           <Text style={[styles.meta, { color: v2Colors.muted }]}>This story will appear in the feed for {city}, {country}.</Text>
         </GlassPanel>
 
@@ -62,7 +90,8 @@ export default function CreatePostScreen() {
 
         <CreateSubmitBar
           label={isSubmitting ? "Publishing..." : "Publish Story"}
-          disabled={!canSubmit}
+          disabled={!canSubmit || isSubmitting}
+          busy={isSubmitting}
           accentColor={colors.accent}
           borderColor={colors.border}
           onPress={() => {
@@ -99,5 +128,32 @@ const styles = StyleSheet.create({
   meta: {
     fontSize: 13,
     lineHeight: 18
+  },
+  imageButton: {
+    minHeight: 48,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 12
+  },
+  imageButtonText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "800"
+  },
+  previewCard: {
+    marginTop: 12,
+    borderWidth: 1,
+    borderRadius: 18,
+    overflow: "hidden"
+  },
+  previewImage: {
+    width: "100%",
+    height: 180
+  },
+  previewText: {
+    padding: 12,
+    fontSize: 12,
+    fontWeight: "700"
   }
 });

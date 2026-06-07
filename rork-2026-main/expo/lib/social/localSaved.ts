@@ -1,6 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { LiveSavedItem } from "@/lib/api/social";
 import { isLocalQaArtifactText } from "@/lib/dev/localQaArtifacts";
+import { mockEvents } from "@/mocks/events";
+import { mockPosts } from "@/mocks/posts";
+import { mockQuestions } from "@/mocks/questions";
+import { serviceProviders } from "@/mocks/services";
 
 const LOCAL_SAVED_ITEMS_STORAGE_KEY = "kurdlove_local_saved_items";
 
@@ -13,6 +17,44 @@ interface ToggleLocalSavedItemPayload {
   entityTitle?: string;
   entityMeta?: string;
   route?: string;
+}
+
+function getPrefixedEntityLookupIds(input: string, prefix: string) {
+  const baseId = input.replace(/-page-\d+$/, "");
+  const prefixedId = /^\d+$/.test(baseId) ? `${prefix}${baseId}` : null;
+  return Array.from(new Set([input, baseId, prefixedId].filter(Boolean))) as string[];
+}
+
+function canonicalLocalSavedEntityId(entityType: SavedEntityType, entityId: string) {
+  if (entityType === "post") {
+    const lookupIds = getPrefixedEntityLookupIds(entityId, "p");
+    return mockPosts.find((item) => lookupIds.includes(item.id))?.id ?? entityId;
+  }
+  if (entityType === "question") {
+    const lookupIds = getPrefixedEntityLookupIds(entityId, "q");
+    return mockQuestions.find((item) => lookupIds.includes(item.id))?.id ?? entityId;
+  }
+  if (entityType === "service") {
+    const lookupIds = Array.from(new Set([
+      ...getPrefixedEntityLookupIds(entityId, "s"),
+      ...getPrefixedEntityLookupIds(entityId, "p"),
+    ]));
+    return serviceProviders.find((item) => lookupIds.includes(item.id))?.id ?? entityId;
+  }
+  if (entityType === "event") {
+    const lookupIds = getPrefixedEntityLookupIds(entityId, "e");
+    return mockEvents.find((item) => lookupIds.includes(item.id))?.id ?? entityId;
+  }
+  if (entityType === "person" || entityType === "profile") {
+    return entityId.replace(/^api-person-/, "").replace(/^(\d+)$/, "u$1");
+  }
+  return entityId;
+}
+
+function isSameSavedTarget(item: LiveSavedItem & { userId?: string }, payload: ToggleLocalSavedItemPayload) {
+  return item.userId === payload.userId
+    && item.entityType === payload.entityType
+    && canonicalLocalSavedEntityId(item.entityType as SavedEntityType, item.entityId) === canonicalLocalSavedEntityId(payload.entityType, payload.entityId);
 }
 
 function isSavedItem(value: unknown): value is LiveSavedItem & { userId?: string } {
@@ -66,15 +108,16 @@ export async function fetchLocalSavedItems(userId: string): Promise<LiveSavedIte
 
 export async function toggleLocalSavedItem(payload: ToggleLocalSavedItemPayload): Promise<{ saved: boolean; items: LiveSavedItem[] }> {
   const items = await readStoredSavedItems();
-  const existingItem = items.find((item) => item.userId === payload.userId && item.entityType === payload.entityType && item.entityId === payload.entityId);
+  const canonicalEntityId = canonicalLocalSavedEntityId(payload.entityType, payload.entityId);
+  const existingItem = items.find((item) => isSameSavedTarget(item, payload));
   const nextItems = existingItem
     ? items.filter((item) => item.id !== existingItem.id)
     : [
       {
-        id: `local-saved-${payload.entityType}-${payload.entityId}-${Date.now()}`,
+        id: `local-saved-${payload.entityType}-${canonicalEntityId}-${Date.now()}`,
         userId: payload.userId,
         entityType: payload.entityType,
-        entityId: payload.entityId,
+        entityId: canonicalEntityId,
         entityTitle: payload.entityTitle,
         entityMeta: payload.entityMeta,
         route: payload.route,

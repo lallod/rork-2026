@@ -1,12 +1,13 @@
 import * as React from "react";
 import { router } from "expo-router";
-import { Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { ActionPillButton } from "@/components/common/ActionPillButton";
 import { DetailSectionCard } from "@/components/common/DetailSectionCard";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Screen } from "@/components/common/Screen";
 import { SelectionChip } from "@/components/common/SelectionChip";
 import { useTheme } from "@/hooks/use-theme";
+import { shareAppMessage } from "@/lib/share";
 import { useAppStore } from "@/store/app-store";
 import { radius } from "@/constants/theme";
 import type { FeedbackEntry } from "@/types";
@@ -73,6 +74,7 @@ export default function FeedbackLogScreen() {
 
     return true;
   });
+  const canShareVisibleEntries = visibleEntries.length > 0;
 
   const handleShareFeedback = React.useCallback(async () => {
     const lines = visibleEntries.map((item, index) => {
@@ -89,11 +91,11 @@ export default function FeedbackLogScreen() {
       ...(lines.length > 0 ? lines : ["No notes in this filter right now."])
     ].join("\n");
 
-    await Share.share({
+    await shareAppMessage({
       title: "KurdLove Feedback Log",
       message
     });
-  }, [activeFilter, visibleEntries]);
+  }, [activeCategoryFilter, activeFilter, visibleEntries]);
 
   return (
     <Screen
@@ -103,6 +105,8 @@ export default function FeedbackLogScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Share feedback log"
+          accessibilityState={{ disabled: !canShareVisibleEntries }}
+          disabled={!canShareVisibleEntries}
           onPress={() => {
             void handleShareFeedback();
           }}
@@ -111,7 +115,7 @@ export default function FeedbackLogScreen() {
             {
               backgroundColor: colors.card,
               borderColor: colors.border,
-              opacity: pressed ? 0.72 : 1
+              opacity: !canShareVisibleEntries ? 0.55 : pressed ? 0.72 : 1
             }
           ]}
         >

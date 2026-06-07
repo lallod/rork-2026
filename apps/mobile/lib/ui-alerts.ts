@@ -23,3 +23,13 @@ export function confirmAppAction(
     { text: confirmLabel, style: "destructive", onPress: onConfirm },
   ]);
 }
+
+export function showAppAlert(title: string, message?: string) {
+  if (Platform.OS === "web") {
+    const alertFn = (globalThis as typeof globalThis & { alert?: (message: string) => void }).alert;
+    alertFn?.(message ? `${title}\n\n${message}` : title);
+    return;
+  }
+
+  Alert.alert(title, message);
+}

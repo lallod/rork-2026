@@ -40,6 +40,7 @@ export function DetailActionBar({ items }: DetailActionBarProps) {
 const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 12
   }
 });

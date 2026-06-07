@@ -34,7 +34,7 @@ export default function AdminDashboardScreen() {
   const isLiveMode = dataSourceMode === "live";
   const liveEventsQuery = useQuery({
     queryKey: queryKeys.events.live,
-    queryFn: () => fetchLiveEvents(),
+    queryFn: () => fetchLiveEvents({ limit: 100 }),
     enabled: isLiveMode && isAdmin,
     staleTime: 30_000,
     retry: 1,
@@ -189,7 +189,7 @@ export default function AdminDashboardScreen() {
             <Text style={[styles.heroBadgeText, { color: dataSourceMode === "live" ? colors.success : colors.warning }]}>{DATA_SOURCE_LABELS[dataSourceMode]}</Text>
           </View>
           <Text style={[styles.heroTitle, { color: colors.foreground }]}>Mobile-first admin control center</Text>
-          <Text style={[styles.heroSubtitle, { color: colors.mutedForeground }]}>Continue the plan with services, paid listings, events, role control and launch readiness.</Text>
+          <Text style={[styles.heroSubtitle, { color: colors.mutedForeground }]}>Continue the plan with services, listing periods, events, role control and launch readiness.</Text>
           <View style={styles.heroStatsRow}>
             <View style={[styles.heroStat, { backgroundColor: colors.secondary }]}> 
               <Text style={[styles.heroStatValue, { color: colors.foreground }]}>{ROLE_LABELS[role]}</Text>

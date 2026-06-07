@@ -40,7 +40,7 @@ import { platformShadow } from "@/lib/ui/shadows";
 import { fetchLocalMembership } from "@/lib/membership/localMembership";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
 import { fetchLocalFollowIds, saveLocalFollowState } from "@/lib/social/localFollows";
-import { fetchLocalDatingActions, saveLocalDatingAction, type LocalDatingAction } from "@/lib/social/localDatingActions";
+import { fetchLocalDatingActions, removeLocalDatingAction, saveLocalDatingAction, type LocalDatingAction } from "@/lib/social/localDatingActions";
 import { getDailyDatingLimits, hasReachedDailyDatingLimit } from "@/lib/social/datingLimits";
 import { fetchLocalSavedItems, toggleLocalSavedItem } from "@/lib/social/localSaved";
 import { fetchLocalFeedPosts } from "@/lib/feed/localFeed";
@@ -48,6 +48,7 @@ import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 
 const GRID_GAP = 2;
 const GRID_COLS = 3;
+const PROFILE_POSTS_PAGE_SIZE = 20;
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
 type TabKey = "about" | "culture" | "dating" | "photos";
@@ -129,6 +130,7 @@ function DatingActionButton({
   large = false,
   testID,
   accessibilityLabel,
+  disabled = false,
 }: {
   onPress: () => void;
   style: object;
@@ -136,20 +138,22 @@ function DatingActionButton({
   large?: boolean;
   testID?: string;
   accessibilityLabel?: string;
+  disabled?: boolean;
 }) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const handlePress = useCallback(() => {
+    if (disabled) return;
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     Animated.sequence([
       Animated.timing(scaleAnim, { toValue: 0.88, duration: 80, useNativeDriver: USE_NATIVE_DRIVER }),
       Animated.spring(scaleAnim, { toValue: 1, speed: 18, bounciness: 10, useNativeDriver: USE_NATIVE_DRIVER }),
     ]).start();
     onPress();
-  }, [onPress, scaleAnim]);
+  }, [disabled, onPress, scaleAnim]);
 
   return (
     <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-      <TouchableOpacity testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel} style={[large ? datingStyles.actionLarge : datingStyles.actionSmall, style]} onPress={handlePress} activeOpacity={0.7}>
+      <TouchableOpacity testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ disabled }} aria-disabled={disabled} disabled={disabled} style={[large ? datingStyles.actionLarge : datingStyles.actionSmall, style]} onPress={handlePress} activeOpacity={disabled ? 1 : 0.7}>
         {children}
       </TouchableOpacity>
     </Animated.View>
@@ -172,11 +176,17 @@ export default function UserProfileScreen() {
   const [showProfileOptions, setShowProfileOptions] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
   const [isHiddenFromProfile, setIsHiddenFromProfile] = useState(false);
+  const [pendingProfileActions, setPendingProfileActions] = useState<Set<string>>(() => new Set());
+  const [isFollowSaving, setIsFollowSaving] = useState(false);
+  const [isDatingActionSaving, setIsDatingActionSaving] = useState(false);
+  const [liveProfilePosts, setLiveProfilePosts] = useState<Awaited<ReturnType<typeof fetchLiveFeedPosts>>>([]);
+  const [isLoadingMoreProfilePosts, setIsLoadingMoreProfilePosts] = useState(false);
+  const [hasMoreLiveProfilePosts, setHasMoreLiveProfilePosts] = useState(true);
   const [showStickyHeader, setShowStickyHeader] = useState(false);
   const followScale = useRef(new Animated.Value(1)).current;
   const scrollY = useRef(new Animated.Value(0)).current;
-  const fadeIn = useRef(new Animated.Value(0)).current;
-  const slideUp = useRef(new Animated.Value(30)).current;
+  const fadeIn = useRef(new Animated.Value(Platform.OS === "web" ? 1 : 0)).current;
+  const slideUp = useRef(new Animated.Value(Platform.OS === "web" ? 0 : 30)).current;
   const actionBarSlide = useRef(new Animated.Value(100)).current;
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
@@ -196,7 +206,7 @@ export default function UserProfileScreen() {
   const localDatingActionsQueryKey = queryKeys.profiles.localDatingActions(liveCurrentUserId);
   const localProfile = profileLookupIds.map((id) => getUserById(id)).find(Boolean)
     ?? allProfiles.find((p) => profileLookupIds.includes(p.id));
-  const shouldFetchLiveProfile = hasApiBaseUrl && Boolean(liveProfileId) && (!isLiveMode || !isCurrentUserLoading) && (isLiveMode || !localProfile);
+  const shouldFetchLiveProfile = hasApiBaseUrl && Boolean(liveProfileId) && (!isLiveMode || (!isCurrentUserLoading && Boolean(liveCurrentUserId))) && (isLiveMode || !localProfile);
   const liveProfileQuery = useQuery({
     queryKey: queryKeys.profiles.detail(liveProfileId),
     queryFn: () => fetchLiveProfile(liveProfileId),
@@ -204,8 +214,11 @@ export default function UserProfileScreen() {
     staleTime: 30_000,
     retry: false,
   });
-  const profile = liveProfileQuery.data
-    ?? (isLiveMode ? (!liveProfileQuery.isError ? localProfile : undefined) : localProfile);
+  const liveProfile = liveProfileQuery.data;
+  const isRequestedOwnLiveProfile = Boolean(liveProfileId && isSameLiveUserId(liveProfileId, liveCurrentUserId));
+  const profile = isLiveMode
+    ? liveProfile ?? (isRequestedOwnLiveProfile ? currentUser : undefined)
+    : liveProfile ?? localProfile;
   const socialProfileId = profile ? toLiveUserId(profile.id) : liveProfileId;
   const followerProfilesQuery = useQuery({
     queryKey: queryKeys.profiles.social(socialProfileId, "followers"),
@@ -228,7 +241,7 @@ export default function UserProfileScreen() {
   const localDatingActionsQuery = useQuery({
     queryKey: localDatingActionsQueryKey,
     queryFn: () => fetchLocalDatingActions(liveCurrentUserId),
-    enabled: !isLiveMode && canUseSwipeActions,
+    enabled: Boolean(liveCurrentUserId) && canUseSwipeActions,
     refetchOnMount: "always",
   });
   const profileShareTarget = useMemo(
@@ -256,8 +269,8 @@ export default function UserProfileScreen() {
     refetchOnMount: "always",
   });
   const liveProfilePostsQuery = useQuery({
-    queryKey: queryKeys.feed.liveFiltered(JSON.stringify({ userId: liveCurrentUserId, authorId: socialProfileId, limit: 100 })),
-    queryFn: () => fetchLiveFeedPosts({ userId: liveCurrentUserId, authorId: socialProfileId, limit: 100 }),
+    queryKey: queryKeys.feed.liveFiltered(JSON.stringify({ authorId: socialProfileId, limit: PROFILE_POSTS_PAGE_SIZE, offset: 0 })),
+    queryFn: () => fetchLiveFeedPosts({ authorId: socialProfileId, limit: PROFILE_POSTS_PAGE_SIZE, offset: 0 }),
     enabled: isLiveMode && Boolean(profile && socialProfileId && liveCurrentUserId),
     staleTime: 30_000,
   });
@@ -304,6 +317,9 @@ export default function UserProfileScreen() {
   }, [isFromSwipe, actionBarSlide]);
 
   useEffect(() => {
+    if (Platform.OS === "web") {
+      return;
+    }
     Animated.parallel([
       Animated.timing(fadeIn, { toValue: 1, duration: 500, useNativeDriver: USE_NATIVE_DRIVER }),
       Animated.timing(slideUp, { toValue: 0, duration: 500, useNativeDriver: USE_NATIVE_DRIVER }),
@@ -339,10 +355,12 @@ export default function UserProfileScreen() {
 
   const handleFollow = useCallback(async () => {
     if (!profile) return;
+    if (isFollowSaving) return;
     if (isBlocked) {
       setActionNotice("Unblock this user before following");
       return;
     }
+    setIsFollowSaving(true);
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     Animated.sequence([
       Animated.timing(followScale, { toValue: 0.93, duration: 80, useNativeDriver: USE_NATIVE_DRIVER }),
@@ -353,6 +371,12 @@ export default function UserProfileScreen() {
     setActionNotice(nextFollowing ? "Follow saved" : "Follow removed");
 
     if (dataSourceMode === "live") {
+      if (!liveCurrentUserId) {
+        setIsFollowing(!nextFollowing);
+        setActionNotice("Could not save follow. Try again.");
+        setIsFollowSaving(false);
+        return;
+      }
       try {
         await followLiveProfile(profile.id, liveCurrentUserId, nextFollowing);
         void queryClient.invalidateQueries({ queryKey: queryKeys.profiles.social(liveCurrentUserId, "following") });
@@ -360,6 +384,8 @@ export default function UserProfileScreen() {
       } catch {
         setIsFollowing(!nextFollowing);
         setActionNotice("Could not save follow. Try again.");
+      } finally {
+        setIsFollowSaving(false);
       }
       return;
     }
@@ -370,8 +396,10 @@ export default function UserProfileScreen() {
     } catch {
       setIsFollowing(!nextFollowing);
       setActionNotice("Could not save follow");
+    } finally {
+      setIsFollowSaving(false);
     }
-  }, [dataSourceMode, followScale, isBlocked, isFollowing, liveCurrentUserId, profile, queryClient]);
+  }, [dataSourceMode, followScale, isBlocked, isFollowSaving, isFollowing, liveCurrentUserId, profile, queryClient]);
 
   const handleMessageProfile = useCallback(() => {
     if (!profile) return;
@@ -408,10 +436,14 @@ export default function UserProfileScreen() {
   }, [isBlocked, profile, profileShareTarget]);
 
   const handleSaveProfile = useCallback(async () => {
+    if (pendingProfileActions.has("save")) {
+      return;
+    }
     if (!profile || isSameLiveUserId(profile.id, currentUser.id) || isSameLiveUserId(profile.id, liveCurrentUserId)) {
       return;
     }
 
+    setPendingProfileActions((previous) => new Set(previous).add("save"));
     setShowProfileOptions(false);
     const nextSaved = !isProfileSaved;
     const previousItems = queryClient.getQueryData<LiveSavedItem[]>(savedItemsQueryKey) ?? [];
@@ -438,6 +470,16 @@ export default function UserProfileScreen() {
     setActionNotice(nextSaved ? "Profile saved" : "Profile removed from saved");
 
     if (dataSourceMode === "live") {
+      if (!liveCurrentUserId) {
+        queryClient.setQueryData<LiveSavedItem[]>(savedItemsQueryKey, previousItems);
+        setActionNotice("Could not update saved profile");
+        setPendingProfileActions((previous) => {
+          const next = new Set(previous);
+          next.delete("save");
+          return next;
+        });
+        return;
+      }
       try {
         const syncedSaved = await toggleLiveSavedItem("profile", profile.id, liveCurrentUserId);
         if (syncedSaved !== nextSaved) {
@@ -446,6 +488,12 @@ export default function UserProfileScreen() {
       } catch {
         queryClient.setQueryData<LiveSavedItem[]>(savedItemsQueryKey, previousItems);
         setActionNotice("Could not update saved profile");
+      } finally {
+        setPendingProfileActions((previous) => {
+          const next = new Set(previous);
+          next.delete("save");
+          return next;
+        });
       }
       return;
     }
@@ -464,11 +512,29 @@ export default function UserProfileScreen() {
     } catch {
       queryClient.setQueryData<LiveSavedItem[]>(savedItemsQueryKey, previousItems);
       setActionNotice("Could not update saved profile");
+    } finally {
+      setPendingProfileActions((previous) => {
+        const next = new Set(previous);
+        next.delete("save");
+        return next;
+      });
     }
-  }, [currentUser.id, dataSourceMode, isProfileSaved, liveCurrentUserId, profile, queryClient, savedItemsQueryKey]);
+  }, [currentUser.id, dataSourceMode, isProfileSaved, liveCurrentUserId, pendingProfileActions, profile, queryClient, savedItemsQueryKey]);
 
-  const syncProfileListPreference = useCallback((key: "hiddenProfileIds" | "blockedProfileIds", nextEnabled: boolean) => {
-    if (!profile) return;
+  const syncProfileListPreference = useCallback((key: "hiddenProfileIds" | "blockedProfileIds", nextEnabled: boolean, actionKey?: string) => {
+    const clearPendingAction = () => {
+      if (!actionKey) return;
+      setPendingProfileActions((previous) => {
+        const next = new Set(previous);
+        next.delete(actionKey);
+        return next;
+      });
+    };
+
+    if (!profile) {
+      clearPendingAction();
+      return;
+    }
 
     const previousPreferences = queryClient.getQueryData<LiveUserPreference>(preferencesQueryKey) ?? preferencesQuery.data;
     const current = previousPreferences?.[key] ?? [];
@@ -500,7 +566,8 @@ export default function UserProfileScreen() {
           queryClient.setQueryData(preferencesQueryKey, preferences);
           setActionNotice(nextEnabled ? "Profile action saved" : "Profile action removed");
         })
-        .catch(() => restorePreviousPreference("Could not save profile action"));
+        .catch(() => restorePreviousPreference("Could not save profile action"))
+        .finally(clearPendingAction);
       return;
     }
 
@@ -509,10 +576,14 @@ export default function UserProfileScreen() {
         queryClient.setQueryData(preferencesQueryKey, preferences);
         setActionNotice(nextEnabled ? "Profile action synced" : "Profile action removed");
       })
-      .catch(() => restorePreviousPreference("Could not save profile action"));
+      .catch(() => restorePreviousPreference("Could not save profile action"))
+      .finally(clearPendingAction);
   }, [isLiveMode, liveCurrentUserId, preferencesQuery.data, preferencesQueryKey, profile, queryClient]);
 
   const handleDatingAction = useCallback(async (action: "pass" | "superlike" | "like") => {
+    if (isDatingActionSaving) {
+      return;
+    }
     if (!canUseSwipeActions) {
       return;
     }
@@ -520,11 +591,11 @@ export default function UserProfileScreen() {
       setActionNotice(action === "like" ? "Unblock this user before liking" : "Unblock this user before sending a Super Like");
       return;
     }
-    if (!isLiveMode && action === "like" && hasReachedDailyDatingLimit(dailyDatingCounts.likes, activeDailyLimitMax.likes)) {
+    if (action === "like" && hasReachedDailyDatingLimit(dailyDatingCounts.likes, activeDailyLimitMax.likes)) {
       setActionNotice("Daily like limit reached. Upgrade for more likes.");
       return;
     }
-    if (!isLiveMode && action === "superlike" && hasReachedDailyDatingLimit(dailyDatingCounts.superlikes, activeDailyLimitMax.superlikes)) {
+    if (action === "superlike" && hasReachedDailyDatingLimit(dailyDatingCounts.superlikes, activeDailyLimitMax.superlikes)) {
       setActionNotice("Daily Super Like limit reached. Upgrade for more Super Likes.");
       return;
     }
@@ -533,6 +604,7 @@ export default function UserProfileScreen() {
       action === "superlike" ? Haptics.ImpactFeedbackStyle.Heavy :
       Haptics.ImpactFeedbackStyle.Light
     );
+    setIsDatingActionSaving(true);
 
     if (profile && action === "pass") {
       syncProfileListPreference("hiddenProfileIds", true);
@@ -541,8 +613,14 @@ export default function UserProfileScreen() {
     if (profile && dataSourceMode === "live" && (action === "like" || action === "superlike")) {
       try {
         await connectLiveProfile(profile.id, liveCurrentUserId);
+        const nextActions = await saveLocalDatingAction(liveCurrentUserId, profile.id, action);
+        queryClient.setQueryData<LocalDatingAction[]>(localDatingActionsQueryKey, nextActions);
       } catch {
+        void removeLocalDatingAction(liveCurrentUserId, profile.id).then((nextActions) => {
+          queryClient.setQueryData<LocalDatingAction[]>(localDatingActionsQueryKey, nextActions);
+        }).catch(() => {});
         setActionNotice("Could not save match action");
+        setIsDatingActionSaving(false);
         return;
       }
     }
@@ -553,36 +631,77 @@ export default function UserProfileScreen() {
         queryClient.setQueryData<LocalDatingAction[]>(localDatingActionsQueryKey, nextActions);
       } catch {
         setActionNotice("Could not save dating action");
+        setIsDatingActionSaving(false);
         return;
       }
     }
 
     setTimeout(() => {
+      setIsDatingActionSaving(false);
       goBackOrReplace(profileBackFallback);
     }, 300);
-  }, [activeDailyLimitMax.likes, activeDailyLimitMax.superlikes, canUseSwipeActions, dailyDatingCounts.likes, dailyDatingCounts.superlikes, dataSourceMode, isBlocked, isLiveMode, liveCurrentUserId, localDatingActionsQueryKey, profile, profileBackFallback, queryClient, syncProfileListPreference]);
+  }, [activeDailyLimitMax.likes, activeDailyLimitMax.superlikes, canUseSwipeActions, dailyDatingCounts.likes, dailyDatingCounts.superlikes, dataSourceMode, isBlocked, isDatingActionSaving, isLiveMode, liveCurrentUserId, localDatingActionsQueryKey, profile, profileBackFallback, queryClient, syncProfileListPreference]);
 
   const handleHideProfile = useCallback(() => {
+    if (pendingProfileActions.has("hide")) {
+      return;
+    }
     const nextHidden = !isHiddenFromProfile;
+    setPendingProfileActions((previous) => new Set(previous).add("hide"));
     setIsHiddenFromProfile(nextHidden);
     setShowProfileOptions(false);
     setActionNotice(nextHidden ? "Profile hidden" : "Profile visible again");
-    syncProfileListPreference("hiddenProfileIds", nextHidden);
-  }, [isHiddenFromProfile, syncProfileListPreference]);
+    syncProfileListPreference("hiddenProfileIds", nextHidden, "hide");
+  }, [isHiddenFromProfile, pendingProfileActions, syncProfileListPreference]);
 
   const handleBlockProfile = useCallback(() => {
+    if (pendingProfileActions.has("block")) {
+      return;
+    }
     const nextBlocked = !isBlocked;
+    setPendingProfileActions((previous) => new Set(previous).add("block"));
     setIsBlocked(nextBlocked);
     setShowProfileOptions(false);
     setActionNotice(nextBlocked ? "User blocked" : "User unblocked");
-    syncProfileListPreference("blockedProfileIds", nextBlocked);
-  }, [isBlocked, syncProfileListPreference]);
+    syncProfileListPreference("blockedProfileIds", nextBlocked, "block");
+  }, [isBlocked, pendingProfileActions, syncProfileListPreference]);
 
   const isOwnProfile = Boolean(
     profile
     && (userId === "me" || isSameLiveUserId(profile.id, currentUser.id) || isSameLiveUserId(profile.id, liveCurrentUserId))
   );
   const showDatingTab = isOwnProfile || isFromSwipe;
+
+  useEffect(() => {
+    if (!isLiveMode || !profile) {
+      setLiveProfilePosts([]);
+      setHasMoreLiveProfilePosts(true);
+      return;
+    }
+
+    const firstPage = liveProfilePostsQuery.data ?? [];
+    setLiveProfilePosts(firstPage);
+    setHasMoreLiveProfilePosts(firstPage.length >= PROFILE_POSTS_PAGE_SIZE);
+  }, [isLiveMode, liveProfilePostsQuery.data, profile]);
+
+  const loadMoreProfilePosts = useCallback(() => {
+    if (!isLiveMode || activeTab !== "photos" || isLoadingMoreProfilePosts || !hasMoreLiveProfilePosts || liveProfilePostsQuery.isLoading || liveProfilePostsQuery.isError || !liveCurrentUserId || !socialProfileId) {
+      return;
+    }
+
+    setIsLoadingMoreProfilePosts(true);
+    void fetchLiveFeedPosts({ authorId: socialProfileId, limit: PROFILE_POSTS_PAGE_SIZE, offset: liveProfilePosts.length })
+      .then((nextPosts) => {
+        setLiveProfilePosts((previous) => {
+          const existingIds = new Set(previous.map((post) => post.id));
+          const uniquePosts = nextPosts.filter((post) => !existingIds.has(post.id));
+          return [...previous, ...uniquePosts];
+        });
+        setHasMoreLiveProfilePosts(nextPosts.length >= PROFILE_POSTS_PAGE_SIZE);
+      })
+      .catch(() => undefined)
+      .finally(() => setIsLoadingMoreProfilePosts(false));
+  }, [activeTab, hasMoreLiveProfilePosts, isLiveMode, isLoadingMoreProfilePosts, liveCurrentUserId, liveProfilePosts.length, liveProfilePostsQuery.isError, liveProfilePostsQuery.isLoading, socialProfileId]);
 
   useEffect(() => {
     if (!showDatingTab && activeTab === "dating") {
@@ -594,12 +713,17 @@ export default function UserProfileScreen() {
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
     {
       useNativeDriver: USE_NATIVE_DRIVER,
-      listener: (event: { nativeEvent: { contentOffset: { y: number } } }) => {
-        const nextVisible = event.nativeEvent.contentOffset.y > 120;
+      listener: (event: { nativeEvent: { contentOffset: { y: number }; contentSize?: { height: number }; layoutMeasurement?: { height: number } } }) => {
+        const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+        const nextVisible = contentOffset.y > 120;
         setShowStickyHeader((current) => current === nextVisible ? current : nextVisible);
+        const distanceFromBottom = contentSize && layoutMeasurement ? contentSize.height - (contentOffset.y + layoutMeasurement.height) : Infinity;
+        if (distanceFromBottom < 420) {
+          loadMoreProfilePosts();
+        }
       },
     },
-  ), [scrollY]);
+  ), [loadMoreProfilePosts, scrollY]);
 
   if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
     return <LiveCurrentUserState activeTab={isFromSwipe ? "dating" : "feed"} isError={isCurrentUserError} errorMessage={errorMessage} />;
@@ -649,11 +773,11 @@ export default function UserProfileScreen() {
   const profileModeLabel = isFromSwipe ? "Dating profile" : "Community profile";
   const entryLabel = PROFILE_ENTRY_SOURCE_LABELS[entrySource];
 
-  const liveProfilePosts = (liveProfilePostsQuery.data ?? []).filter((post) => isSameLiveUserId(post.authorId, socialProfileId));
+  const visibleLiveProfilePosts = liveProfilePosts.filter((post) => isSameLiveUserId(post.authorId, socialProfileId));
   const localProfilePosts = [...(localDraftPostsQuery.data ?? []), ...mockPosts].filter((post) => isSameLiveUserId(post.userId, profile.id));
-  const profileFeedPosts = isLiveMode ? liveProfilePosts : localProfilePosts;
+  const profileFeedPosts = isLiveMode ? visibleLiveProfilePosts : localProfilePosts;
   const profilePostMedia = isLiveMode
-    ? liveProfilePosts.map((post) => post.mediaUrl).filter(hasText)
+    ? visibleLiveProfilePosts.map((post) => post.mediaUrl).filter(hasText)
     : localProfilePosts.map((post) => post.media).filter(hasText);
   const userPhotos = [...profile.photos, ...profilePostMedia];
   const profilePostCount = profileFeedPosts.length;
@@ -711,15 +835,15 @@ export default function UserProfileScreen() {
             </TouchableOpacity>
           ) : (
             <>
-              <TouchableOpacity testID="user-profile-save" accessibilityRole="button" accessibilityLabel={isProfileSaved ? "Remove profile from saved" : "Save profile"} style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleSaveProfile}>
-                <Bookmark size={15} color={colors.foreground} fill={isProfileSaved ? colors.foreground : "transparent"} />
-                <Text style={[styles.profileOptionText, { color: colors.foreground }]}>{isProfileSaved ? "Remove saved" : "Save profile"}</Text>
+              <TouchableOpacity testID="user-profile-save" accessibilityRole="button" accessibilityLabel={isProfileSaved ? "Remove profile from saved" : "Save profile"} accessibilityState={{ disabled: pendingProfileActions.has("save"), busy: pendingProfileActions.has("save") }} aria-disabled={pendingProfileActions.has("save")} disabled={pendingProfileActions.has("save")} style={[styles.profileOptionItem, pendingProfileActions.has("save") && styles.disabledProfileAction]} activeOpacity={pendingProfileActions.has("save") ? 1 : 0.75} onPress={handleSaveProfile}>
+                <Bookmark size={15} color={pendingProfileActions.has("save") ? colors.mutedForeground : colors.foreground} fill={isProfileSaved ? colors.foreground : "transparent"} />
+                <Text style={[styles.profileOptionText, { color: pendingProfileActions.has("save") ? colors.mutedForeground : colors.foreground }]}>{pendingProfileActions.has("save") ? "Saving..." : isProfileSaved ? "Remove saved" : "Save profile"}</Text>
               </TouchableOpacity>
-              <TouchableOpacity testID="user-profile-hide" accessibilityRole="button" accessibilityLabel={isHiddenFromProfile ? "Show profile again" : "Hide this profile"} style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleHideProfile}>
-                <Text style={[styles.profileOptionText, { color: colors.foreground }]}>{isHiddenFromProfile ? "Show profile again" : "Hide this profile"}</Text>
+              <TouchableOpacity testID="user-profile-hide" accessibilityRole="button" accessibilityLabel={isHiddenFromProfile ? "Show profile again" : "Hide this profile"} accessibilityState={{ disabled: pendingProfileActions.has("hide"), busy: pendingProfileActions.has("hide") }} aria-disabled={pendingProfileActions.has("hide")} disabled={pendingProfileActions.has("hide")} style={[styles.profileOptionItem, pendingProfileActions.has("hide") && styles.disabledProfileAction]} activeOpacity={pendingProfileActions.has("hide") ? 1 : 0.75} onPress={handleHideProfile}>
+                <Text style={[styles.profileOptionText, { color: pendingProfileActions.has("hide") ? colors.mutedForeground : colors.foreground }]}>{pendingProfileActions.has("hide") ? "Saving..." : isHiddenFromProfile ? "Show profile again" : "Hide this profile"}</Text>
               </TouchableOpacity>
-              <TouchableOpacity testID="user-profile-block" accessibilityRole="button" accessibilityLabel={isBlocked ? "Unblock user" : "Block user"} style={styles.profileOptionItem} activeOpacity={0.75} onPress={handleBlockProfile}>
-                <Text style={[styles.profileOptionText, { color: colors.destructive }]}>{isBlocked ? "Unblock user" : "Block user"}</Text>
+              <TouchableOpacity testID="user-profile-block" accessibilityRole="button" accessibilityLabel={isBlocked ? "Unblock user" : "Block user"} accessibilityState={{ disabled: pendingProfileActions.has("block"), busy: pendingProfileActions.has("block") }} aria-disabled={pendingProfileActions.has("block")} disabled={pendingProfileActions.has("block")} style={[styles.profileOptionItem, pendingProfileActions.has("block") && styles.disabledProfileAction]} activeOpacity={pendingProfileActions.has("block") ? 1 : 0.75} onPress={handleBlockProfile}>
+                <Text style={[styles.profileOptionText, { color: pendingProfileActions.has("block") ? colors.mutedForeground : colors.destructive }]}>{pendingProfileActions.has("block") ? "Saving..." : isBlocked ? "Unblock user" : "Block user"}</Text>
               </TouchableOpacity>
               <TouchableOpacity testID="user-profile-report" accessibilityRole="button" accessibilityLabel="Report profile" style={styles.profileOptionItem} activeOpacity={0.75} onPress={() => router.push({ pathname: "/report", params: { targetType: "profile", targetId: profile.id } })}>
                 <Text style={[styles.profileOptionText, { color: colors.destructive }]}>Report profile</Text>
@@ -749,7 +873,7 @@ export default function UserProfileScreen() {
             source={{ uri: profile.photos[activePhotoIdx] || profile.avatar }}
             style={styles.heroImage}
             contentFit="cover"
-            transition={300}
+            transition={Platform.OS === "web" ? 0 : 300}
           />
           {profile.photos.length > 1 && (
             <View style={styles.heroDotsRow}>
@@ -760,6 +884,7 @@ export default function UserProfileScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`Show profile photo ${idx + 1}`}
                   accessibilityState={{ selected: idx === activePhotoIdx }}
+                  aria-selected={idx === activePhotoIdx}
                   style={styles.heroDotButton}
                   onPress={() => setActivePhotoIdx(idx)}
                   activeOpacity={0.7}
@@ -880,15 +1005,15 @@ export default function UserProfileScreen() {
                       testID="user-profile-follow"
                       accessibilityRole="button"
                       accessibilityLabel={isBlocked ? "User blocked" : isFollowing ? "Unfollow profile" : "Follow profile"}
-                      style={[styles.followBtn, { backgroundColor: colors.primary }, isFollowing && { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder }, isBlocked && styles.disabledProfileAction]}
+                      style={[styles.followBtn, { backgroundColor: colors.primary }, isFollowing && { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder }, (isBlocked || isFollowSaving) && styles.disabledProfileAction]}
                       onPress={handleFollow}
-                      accessibilityState={{ disabled: isBlocked }}
-                      aria-disabled={isBlocked}
-                      disabled={isBlocked}
-                      activeOpacity={0.7}
+                      accessibilityState={{ disabled: isBlocked || isFollowSaving, busy: isFollowSaving }}
+                      aria-disabled={isBlocked || isFollowSaving}
+                      disabled={isBlocked || isFollowSaving}
+                      activeOpacity={isFollowSaving ? 1 : 0.7}
                     >
-                      <Text style={[styles.followBtnText, { color: colors.primaryButtonText }, isFollowing && { color: colors.foreground }]}>
-                        {isBlocked ? "Blocked" : isFollowing ? "Following" : "Follow"}
+                      <Text style={[styles.followBtnText, { color: colors.primaryButtonText }, isFollowing && { color: colors.foreground }, isFollowSaving && { color: colors.mutedForeground }]}>
+                        {isBlocked ? "Blocked" : isFollowSaving ? "Saving..." : isFollowing ? "Following" : "Follow"}
                       </Text>
                     </TouchableOpacity>
                   </Animated.View>
@@ -1004,6 +1129,13 @@ export default function UserProfileScreen() {
               {activeTab === "culture" && renderCultureTab(profile, colors)}
               {activeTab === "dating" && renderDatingTab(profile, colors)}
               {activeTab === "photos" && renderPhotosTab(profile, userPhotos, colors, photoSize)}
+              {activeTab === "photos" && isLiveMode && userPhotos.length > 0 ? (
+                <View style={[styles.photosFooter, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+                  <Text style={[styles.photosFooterText, { color: colors.mutedForeground }]}>
+                    {isLoadingMoreProfilePosts ? "Loading more photos..." : hasMoreLiveProfilePosts ? "Scroll for more photos" : "All profile photos loaded"}
+                  </Text>
+                </View>
+              ) : null}
             </>
           )}
 
@@ -1017,34 +1149,38 @@ export default function UserProfileScreen() {
             <View style={[datingStyles.actionBarInner, { backgroundColor: colors.glass }]}>
               <DatingActionButton
                 onPress={() => handleDatingAction("pass")}
-                style={[datingStyles.passBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 })]}
+                style={[datingStyles.passBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 }), isDatingActionSaving && styles.disabledProfileAction]}
                 testID="user-profile-swipe-pass-web"
                 accessibilityLabel="Pass profile"
+                disabled={isDatingActionSaving}
               >
                 <X size={24} color={colors.nope} />
               </DatingActionButton>
               <DatingActionButton
                 onPress={() => handleDatingAction("superlike")}
-                style={[datingStyles.superlikeBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 }), isBlocked && styles.disabledProfileAction]}
+                style={[datingStyles.superlikeBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 }), (isBlocked || isDatingActionSaving) && styles.disabledProfileAction]}
                 testID="user-profile-swipe-superlike-web"
                 accessibilityLabel="Super Like profile"
+                disabled={isBlocked || isDatingActionSaving}
               >
                 <Star size={22} color={colors.gold} />
               </DatingActionButton>
               <DatingActionButton
                 onPress={() => handleDatingAction("like")}
-                style={[datingStyles.likeBtn, { backgroundColor: colors.primary }, platformShadow({ color: colors.primary, offsetY: 3, radius: 12, opacity: 0.15, elevation: 4 }), isBlocked && styles.disabledProfileAction]}
+                style={[datingStyles.likeBtn, { backgroundColor: colors.primary }, platformShadow({ color: colors.primary, offsetY: 3, radius: 12, opacity: 0.15, elevation: 4 }), (isBlocked || isDatingActionSaving) && styles.disabledProfileAction]}
                 testID="user-profile-swipe-like-web"
                 accessibilityLabel="Like profile"
+                disabled={isBlocked || isDatingActionSaving}
                 large
               >
                 <Heart size={28} color="#FFFFFF" fill="#FFFFFF" />
               </DatingActionButton>
               <DatingActionButton
                 onPress={handleMessageProfile}
-                style={[datingStyles.msgBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 }), isBlocked && styles.disabledProfileAction]}
+                style={[datingStyles.msgBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 }), (isBlocked || isDatingActionSaving) && styles.disabledProfileAction]}
                 testID="user-profile-swipe-message-web"
                 accessibilityLabel="Message profile"
+                disabled={isBlocked || isDatingActionSaving}
               >
                 <Send size={20} color={colors.accent} />
               </DatingActionButton>
@@ -1053,34 +1189,38 @@ export default function UserProfileScreen() {
             <BlurView tint={colors.blurTint} intensity={70} style={datingStyles.actionBarInner}>
               <DatingActionButton
                 onPress={() => handleDatingAction("pass")}
-                style={[datingStyles.passBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 })]}
+                style={[datingStyles.passBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 }), isDatingActionSaving && styles.disabledProfileAction]}
                 testID="user-profile-swipe-pass-native"
                 accessibilityLabel="Pass profile"
+                disabled={isDatingActionSaving}
               >
                 <X size={24} color={colors.nope} />
               </DatingActionButton>
               <DatingActionButton
                 onPress={() => handleDatingAction("superlike")}
-                style={[datingStyles.superlikeBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 }), isBlocked && styles.disabledProfileAction]}
+                style={[datingStyles.superlikeBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 }), (isBlocked || isDatingActionSaving) && styles.disabledProfileAction]}
                 testID="user-profile-swipe-superlike-native"
                 accessibilityLabel="Super Like profile"
+                disabled={isBlocked || isDatingActionSaving}
               >
                 <Star size={22} color={colors.gold} />
               </DatingActionButton>
               <DatingActionButton
                 onPress={() => handleDatingAction("like")}
-                style={[datingStyles.likeBtn, { backgroundColor: colors.primary }, platformShadow({ color: colors.primary, offsetY: 3, radius: 12, opacity: 0.15, elevation: 4 }), isBlocked && styles.disabledProfileAction]}
+                style={[datingStyles.likeBtn, { backgroundColor: colors.primary }, platformShadow({ color: colors.primary, offsetY: 3, radius: 12, opacity: 0.15, elevation: 4 }), (isBlocked || isDatingActionSaving) && styles.disabledProfileAction]}
                 testID="user-profile-swipe-like-native"
                 accessibilityLabel="Like profile"
+                disabled={isBlocked || isDatingActionSaving}
                 large
               >
                 <Heart size={28} color="#FFFFFF" fill="#FFFFFF" />
               </DatingActionButton>
               <DatingActionButton
                 onPress={handleMessageProfile}
-                style={[datingStyles.msgBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 }), isBlocked && styles.disabledProfileAction]}
+                style={[datingStyles.msgBtn, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.1, elevation: 3 }), (isBlocked || isDatingActionSaving) && styles.disabledProfileAction]}
                 testID="user-profile-swipe-message-native"
                 accessibilityLabel="Message profile"
+                disabled={isBlocked || isDatingActionSaving}
               >
                 <Send size={20} color={colors.accent} />
               </DatingActionButton>
@@ -1307,7 +1447,7 @@ function renderPhotosTab(profile: UserProfile, userPhotos: string[], colors: The
                 },
               })}
             >
-              <Image source={{ uri: photo }} style={[sectionStyles.gridPhoto, { width: photoSize, height: photoSize, backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+              <Image source={{ uri: photo }} style={[sectionStyles.gridPhoto, { width: photoSize, height: photoSize, backgroundColor: colors.secondary }]} contentFit="cover" transition={Platform.OS === "web" ? 0 : 200} />
             </TouchableOpacity>
           ))}
         </View>
@@ -1362,7 +1502,7 @@ const styles = StyleSheet.create({
   heroDotButton: { flex: 1, minHeight: 40, justifyContent: "center" },
   heroDot: { flex: 1, height: 3, borderRadius: 1.5, backgroundColor: "rgba(255,255,255,0.35)" },
   heroDotActive: { backgroundColor: "rgba(255,255,255,0.95)" },
-  heroTapZones: { position: "absolute", top: 0, left: 0, right: 0, height: "60%", flexDirection: "row", zIndex: 5 },
+  heroTapZones: { position: "absolute", top: 44, left: 0, right: 0, height: "46%", flexDirection: "row", zIndex: 5 },
   heroTapLeft: { flex: 1 },
   heroTapRight: { flex: 1 },
   floatingBack: {
@@ -1464,6 +1604,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2, borderBottomColor: "transparent", flexDirection: "row", justifyContent: "center",
   },
   tabLabel: { fontSize: 12, fontWeight: "600" as const },
+  photosFooter: { marginHorizontal: 16, marginTop: 12, borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, alignItems: "center" },
+  photosFooterText: { fontSize: 12, fontWeight: "800" as const },
   lockedState: { alignItems: "center", paddingVertical: 60, paddingHorizontal: 32, gap: 12 },
   lockedIcon: { width: 72, height: 72, borderRadius: 36, justifyContent: "center", alignItems: "center" },
   lockedTitle: { fontSize: 20, fontWeight: "700" as const },

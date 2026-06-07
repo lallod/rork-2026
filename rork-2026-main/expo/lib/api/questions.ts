@@ -45,7 +45,7 @@ interface AnswerResponse {
 }
 
 export interface CreateQuestionPayload {
-  userId: string;
+  userId?: string;
   title: string;
   body: string;
   category: string;
@@ -62,6 +62,7 @@ export interface QuestionQueryParams {
   query?: string;
   q?: string;
   limit?: number;
+  offset?: number;
 }
 
 export async function fetchLiveQuestions(cityOrParams?: string | QuestionQueryParams): Promise<LiveQuestion[]> {
@@ -84,7 +85,8 @@ export async function fetchLiveQuestion(questionId: string): Promise<LiveQuestio
 }
 
 export async function createLiveQuestion(payload: CreateQuestionPayload): Promise<LiveQuestion> {
-  const response = await apiClient.post<QuestionResponse>("/api/questions", payload);
+  const { userId: _userId, ...requestPayload } = payload;
+  const response = await apiClient.post<QuestionResponse>("/api/questions", requestPayload);
   if (!response.data?.id) {
     throw new Error("Invalid created question payload");
   }
@@ -102,7 +104,8 @@ export async function fetchLiveQuestionAnswers(questionId: string): Promise<Live
 }
 
 export async function createLiveQuestionAnswer(questionId: string, body: string, userId: string): Promise<LiveAnswer> {
-  const response = await apiClient.post<AnswerResponse>(`/api/questions/${encodeURIComponent(questionId)}/answers`, { body, userId });
+  void userId;
+  const response = await apiClient.post<AnswerResponse>(`/api/questions/${encodeURIComponent(questionId)}/answers`, { body });
   if (!response.data?.id) {
     throw new Error("Invalid created answer payload");
   }

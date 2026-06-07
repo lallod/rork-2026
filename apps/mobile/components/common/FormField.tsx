@@ -11,6 +11,8 @@ type FormFieldProps = {
   borderColor: string;
   multiline?: boolean;
   minHeight?: number;
+  disabled?: boolean;
+  maxLength?: number;
 };
 
 export function FormField({
@@ -22,22 +24,33 @@ export function FormField({
   mutedColor,
   borderColor,
   multiline = false,
-  minHeight
+  minHeight,
+  disabled = false,
+  maxLength
 }: FormFieldProps) {
   return (
     <View style={styles.wrap}>
-      <Text style={[styles.label, { color: textColor }]}>{label}</Text>
+      <View style={styles.labelRow}>
+        <Text style={[styles.label, { color: textColor }]}>{label}</Text>
+        {maxLength ? (
+          <Text style={[styles.counter, { color: mutedColor }]}>{value.length}/{maxLength}</Text>
+        ) : null}
+      </View>
       <TextInput
         accessibilityLabel={label}
         value={value}
-        onChangeText={onChangeText}
+        onChangeText={disabled ? () => {} : onChangeText}
         placeholder={placeholder}
         placeholderTextColor={mutedColor}
         multiline={multiline}
+        maxLength={maxLength}
+        editable={!disabled}
+        accessibilityState={{ disabled }}
         style={[
           multiline ? styles.textarea : styles.input,
           { color: textColor, borderColor },
-          minHeight ? { minHeight } : null
+          minHeight ? { minHeight } : null,
+          disabled ? styles.disabled : null
         ]}
       />
     </View>
@@ -48,8 +61,18 @@ const styles = StyleSheet.create({
   wrap: {
     gap: 8
   },
+  labelRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 10,
+    justifyContent: "space-between"
+  },
   label: {
     fontSize: 14,
+    fontWeight: "700"
+  },
+  counter: {
+    fontSize: 12,
     fontWeight: "700"
   },
   input: {
@@ -65,5 +88,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingTop: 14,
     textAlignVertical: "top"
+  },
+  disabled: {
+    opacity: 0.62
   }
 });

@@ -106,8 +106,13 @@ export function verifyToken(token?: string): AuthUser | null {
 
 export function getBearerToken(req: Request) {
   const header = req.header("authorization") ?? "";
-  const [scheme, token] = header.split(" ");
-  return scheme?.toLowerCase() === "bearer" ? token : undefined;
+  const parts = header.trim().split(/\s+/);
+  if (parts.length !== 2) {
+    return undefined;
+  }
+
+  const [scheme, token] = parts;
+  return scheme.toLowerCase() === "bearer" ? token : undefined;
 }
 
 export function getRequestUser(req: Request) {

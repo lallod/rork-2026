@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { isBlockedComment, isBlockedFeedPost } from "@/lib/blocked-content";
+import { showAppAlert } from "@/lib/ui-alerts";
 import { handleTogglePostLike } from "@/services/actions";
 import { createFeedPostComment, fetchFeedPostComments, fetchFeedPostDetail } from "@/services/mock-api";
 import { appQueryClient } from "@/services/query-client";
@@ -10,6 +11,7 @@ import { useAppStore } from "@/store/app-store";
 export function usePostDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const profile = useAppStore((state) => state.profile);
+  const draftedPosts = useAppStore((state) => state.draftedPosts);
   const draftedPostComments = useAppStore((state) => state.draftedPostComments);
   const addDraftPostComment = useAppStore((state) => state.addDraftPostComment);
   const likedPostIds = useAppStore((state) => state.likedPostIds);
@@ -35,7 +37,8 @@ export function usePostDetail() {
     enabled: !!id
   });
 
-  const post = postQuery.data && !isBlockedFeedPost(blockedUserIds, postQuery.data) ? postQuery.data : undefined;
+  const resolvedPost = id ? draftedPosts.find((item) => item.id === id) ?? postQuery.data : undefined;
+  const post = resolvedPost && !isBlockedFeedPost(blockedUserIds, resolvedPost) ? resolvedPost : undefined;
   const comments = useMemo(() => {
     const local = draftedPostComments.filter((item) => item.postId === id);
     const remote = commentsQuery.data ?? [];
@@ -53,7 +56,7 @@ export function usePostDetail() {
   const canSubmitComment = commentBody.trim().length > 3 && !isSubmitting && !!post;
   const isLiked = post ? likedPostIds.includes(post.id) : false;
   const visibleLikes = post ? post.likes + (isLiked ? 1 : 0) : 0;
-  const localCommentCount = post ? draftedPostComments.filter((item) => item.postId === post.id).length : 0;
+  const visibleCommentCount = comments.length;
 
   function toggleLikePost() {
     if (!post) {
@@ -83,6 +86,8 @@ export function usePostDetail() {
         appQueryClient.invalidateQueries({ queryKey: ["notifications"] })
       ]);
       setCommentBody("");
+    } catch (error) {
+      showAppAlert("Could not publish comment", error instanceof Error && error.message.trim() ? error.message : "Check your connection and try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -104,13 +109,13 @@ export function usePostDetail() {
     commentsQuery,
     isLiked,
     isSubmitting,
-    localCommentCount,
     post,
     postQuery,
     reportPost,
     setCommentBody,
     submitComment,
     toggleLikePost,
+    visibleCommentCount,
     visibleLikes
   };
 }

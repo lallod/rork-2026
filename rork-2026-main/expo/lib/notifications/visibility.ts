@@ -20,13 +20,23 @@ type NotificationVisibilityInput = {
   posts?: Post[];
   questions?: NotificationQuestion[];
   events?: Event[];
+  hiddenProfileIds?: string[];
+  blockedProfileIds?: string[];
   isLiveMode: boolean;
   isLocalEventAdminStateLoading?: boolean;
 };
 
-function canShowNotificationProfileId(userId: string | undefined, currentUserId: string, liveCurrentUserId: string, profiles: UserProfile[]) {
+function isUserHiddenOrBlocked(userId: string, hiddenProfileIds: string[], blockedProfileIds: string[]) {
+  return hiddenProfileIds.some((id) => isSameLiveUserId(id, userId))
+    || blockedProfileIds.some((id) => isSameLiveUserId(id, userId));
+}
+
+function canShowNotificationProfileId(userId: string | undefined, currentUserId: string, liveCurrentUserId: string, profiles: UserProfile[], hiddenProfileIds: string[], blockedProfileIds: string[]) {
   if (!userId || isSameLiveUserId(userId, currentUserId) || isSameLiveUserId(userId, liveCurrentUserId)) {
     return true;
+  }
+  if (isUserHiddenOrBlocked(userId, hiddenProfileIds, blockedProfileIds)) {
+    return false;
   }
 
   const profile = profiles.find((item) => isSameLiveUserId(item.id, userId));
@@ -41,20 +51,22 @@ export function isNotificationVisible({
   posts = [],
   questions = [],
   events = [],
+  hiddenProfileIds = [],
+  blockedProfileIds = [],
   isLiveMode,
   isLocalEventAdminStateLoading = false,
 }: NotificationVisibilityInput) {
-  if (!canShowNotificationProfileId(notification.userId, currentUserId, liveCurrentUserId, profiles)) {
+  if (!canShowNotificationProfileId(notification.userId, currentUserId, liveCurrentUserId, profiles, hiddenProfileIds, blockedProfileIds)) {
     return false;
   }
 
-  if (notification.entityType === "profile" && notification.entityId && !canShowNotificationProfileId(notification.entityId, currentUserId, liveCurrentUserId, profiles)) {
+  if (notification.entityType === "profile" && notification.entityId && !canShowNotificationProfileId(notification.entityId, currentUserId, liveCurrentUserId, profiles, hiddenProfileIds, blockedProfileIds)) {
     return false;
   }
 
   if (notification.entityType === "post" && notification.entityId) {
     const post = posts.find((item) => item.id === notification.entityId);
-    if (post && !canShowNotificationProfileId(post.userId, currentUserId, liveCurrentUserId, profiles)) {
+    if (post && !canShowNotificationProfileId(post.userId, currentUserId, liveCurrentUserId, profiles, hiddenProfileIds, blockedProfileIds)) {
       return false;
     }
   }
@@ -65,7 +77,7 @@ export function isNotificationVisible({
     if (question && question.status !== "published" && !isOwnQuestion) {
       return false;
     }
-    if (question && !canShowNotificationProfileId(question.authorId, currentUserId, liveCurrentUserId, profiles)) {
+    if (question && !canShowNotificationProfileId(question.authorId, currentUserId, liveCurrentUserId, profiles, hiddenProfileIds, blockedProfileIds)) {
       return false;
     }
   }

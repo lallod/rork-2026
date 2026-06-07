@@ -14,7 +14,8 @@ import { platformShadow } from "@/lib/ui/shadows";
 void SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient();
-const REQUIRE_AUTH = process.env.NODE_ENV === "production" || process.env.EXPO_PUBLIC_REQUIRE_AUTH === "true";
+const ALLOW_DEMO_ACCESS = process.env.EXPO_PUBLIC_ALLOW_DEMO_ACCESS === "true";
+const REQUIRE_AUTH = (process.env.NODE_ENV === "production" && !ALLOW_DEMO_ACCESS) || process.env.EXPO_PUBLIC_REQUIRE_AUTH === "true";
 
 function ThemedStack() {
   const { colors } = useTheme();

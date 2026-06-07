@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Platform, StyleSheet, Text, TouchableOpacity, View, type ViewStyle } from "react-native";
 import { MapPin } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { type ServiceProvider } from "@/mocks/services";
@@ -194,6 +194,28 @@ function WebMap({ points, selectedProviderId, onProviderPress }: { points: MapPo
         const left = position?.left ?? toPercent(point.longitude, bounds.left, bounds.right);
         const top = position?.top ?? 100 - toPercent(point.latitude, bounds.bottom, bounds.top);
         const selected = point.id === selectedProviderId;
+        const pinDynamicStyle: ViewStyle = {
+            left: `${left}%` as ViewStyle["left"],
+            top: `${top}%` as ViewStyle["top"],
+            backgroundColor: selected ? colors.primary : colors.card,
+            borderColor: selected ? colors.primaryButtonText : colors.primary,
+            transform: [{ translateX: position?.offsetX ?? 0 }, { translateY: position?.offsetY ?? 0 }],
+            zIndex: selected ? 20 : 3 + (position?.clusterIndex ?? 0),
+          };
+        const pinStyle = [styles.pin, pinDynamicStyle];
+
+        if (!onProviderPress) {
+          return (
+            <View
+              key={point.id}
+              testID={`service-real-map-pin-${point.id}`}
+              accessibilityLabel={`${point.label} map location`}
+              style={pinStyle}
+            >
+              <MapPin size={selected ? 18 : 15} color={selected ? colors.primaryButtonText : colors.primary} />
+            </View>
+          );
+        }
 
         return (
           <TouchableOpacity
@@ -201,19 +223,9 @@ function WebMap({ points, selectedProviderId, onProviderPress }: { points: MapPo
             testID={`service-real-map-pin-${point.id}`}
             accessibilityRole="button"
             accessibilityLabel={`Open ${point.label} on map`}
-            style={[
-              styles.pin,
-              {
-                left: `${left}%`,
-                top: `${top}%`,
-                backgroundColor: selected ? colors.primary : colors.card,
-                borderColor: selected ? colors.primaryButtonText : colors.primary,
-                transform: [{ translateX: position?.offsetX ?? 0 }, { translateY: position?.offsetY ?? 0 }],
-                zIndex: selected ? 20 : 3 + (position?.clusterIndex ?? 0),
-              },
-            ]}
+            style={pinStyle}
             activeOpacity={0.78}
-            onPress={() => onProviderPress?.(point.id)}
+            onPress={() => onProviderPress(point.id)}
           >
             <MapPin size={selected ? 18 : 15} color={selected ? colors.primaryButtonText : colors.primary} />
           </TouchableOpacity>
@@ -246,7 +258,7 @@ function NativeMap({ points, selectedProviderId, onProviderPress }: { points: Ma
         coordinate: { latitude: point.latitude, longitude: point.longitude },
         title: point.label,
         pinColor: point.id === selectedProviderId ? colors.primary : colors.accent,
-        onPress: () => onProviderPress?.(point.id),
+        onPress: onProviderPress ? () => onProviderPress(point.id) : undefined,
       }),
     ),
   );

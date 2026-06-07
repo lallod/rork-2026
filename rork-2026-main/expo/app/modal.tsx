@@ -15,8 +15,8 @@ export default function ModalScreen() {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const modalWidth = Math.min(Math.max(windowWidth - 40, 240), 380);
   const modalMaxHeight = Math.max(windowHeight - 32, 220);
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(60)).current;
+  const fadeAnim = useRef(new Animated.Value(IS_WEB ? 1 : 0)).current;
+  const slideAnim = useRef(new Animated.Value(IS_WEB ? 0 : 60)).current;
   const crownScale = useRef(new Animated.Value(IS_WEB ? 1 : 0)).current;
 
   const PERKS = [
@@ -31,6 +31,13 @@ export default function ModalScreen() {
   const perkAnims = useRef(PERKS.map(() => new Animated.Value(IS_WEB ? 1 : 0))).current;
 
   useEffect(() => {
+    if (IS_WEB) {
+      fadeAnim.setValue(1);
+      slideAnim.setValue(0);
+      crownScale.setValue(1);
+      perkAnims.forEach((anim) => anim.setValue(1));
+      return;
+    }
     Animated.parallel([
       Animated.timing(fadeAnim, { toValue: 1, duration: 300, useNativeDriver: USE_NATIVE_DRIVER }),
       Animated.spring(slideAnim, { toValue: 0, speed: 12, bounciness: 6, useNativeDriver: USE_NATIVE_DRIVER }),

@@ -22,7 +22,7 @@ import {
 } from "@/lib/services/localServiceAdminState";
 import { serviceCategories, serviceProviders, type ServiceProvider } from "@/mocks/services";
 
-type ServiceFilter = "all" | "featured" | "trending" | "verified" | "paid";
+type ServiceFilter = "all" | "featured" | "trending" | "verified" | "listing";
 
 function uniqueProviders(providers: ServiceProvider[]) {
   const seen = new Set<string>();
@@ -37,7 +37,7 @@ function categoryLabel(categoryId: ServiceProvider["category"]) {
   return serviceCategories.find((category) => category.id === categoryId)?.label ?? categoryId;
 }
 
-function isPaidListing(provider: ServiceProvider) {
+function hasListingPeriod(provider: ServiceProvider) {
   return Boolean(provider.listingPeriod);
 }
 
@@ -46,7 +46,13 @@ function formatListingPeriod(period: ServiceProvider["listingPeriod"]) {
   if (period === "week") return "Weekly listing";
   if (period === "month") return "Monthly listing";
   if (period === "year") return "Yearly listing";
-  return "No paid listing";
+  return "No listing period";
+}
+
+function formatListingStatus(status?: ServiceProvider["listingStatus"]) {
+  if (status === "pending_payment") return "Payment pending";
+  if (status === "active_preview") return "Preview active";
+  return "Preview active";
 }
 
 function normalizeAdminTag(tag: string) {
@@ -88,11 +94,12 @@ export default function AdminServicesScreen() {
   const [filter, setFilter] = useState<ServiceFilter>("all");
   const [localState, setLocalState] = useState<LocalServiceAdminState>({});
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [pendingActionKeys, setPendingActionKeys] = useState<Set<string>>(() => new Set());
   const isLiveMode = dataSourceMode === "live";
 
   const liveServicesQuery = useQuery({
     queryKey: queryKeys.services.providers,
-    queryFn: () => fetchLiveServiceProviders(),
+    queryFn: () => fetchLiveServiceProviders({ limit: 100 }),
     enabled: isLiveMode && isAdmin,
     staleTime: 30_000,
     retry: 1,
@@ -125,14 +132,14 @@ export default function AdminServicesScreen() {
     if (filter === "featured") return providerIsFeatured(provider, effectiveLocalState);
     if (filter === "trending") return provider.trending;
     if (filter === "verified") return provider.verified;
-    if (filter === "paid") return isPaidListing(provider);
+    if (filter === "listing") return hasListingPeriod(provider);
     return true;
   }), [effectiveLocalState, filter, providers]);
 
   const stats = useMemo(() => ({
     providers: providers.length,
     featured: providers.filter((provider) => providerIsFeatured(provider, effectiveLocalState)).length,
-    paid: providers.filter(isPaidListing).length,
+    listingPeriods: providers.filter(hasListingPeriod).length,
   }), [effectiveLocalState, providers]);
 
   const triggerHaptic = () => {
@@ -140,6 +147,9 @@ export default function AdminServicesScreen() {
   };
 
   const markProvider = async (provider: ServiceProvider, action: LocalServiceAdminAction) => {
+    const actionKey = `${provider.id}:${action}`;
+    if (pendingActionKeys.has(actionKey)) return;
+    setPendingActionKeys((previous) => new Set(previous).add(actionKey));
     triggerHaptic();
     const previousState = localState[provider.id];
     setLocalState((current) => mergeLocalServiceAdminState(current, { [provider.id]: { [action]: true } }));
@@ -160,6 +170,12 @@ export default function AdminServicesScreen() {
           return next;
         });
         setActionNotice(`Could not save ${provider.businessName}`);
+      }).finally(() => {
+        setPendingActionKeys((previous) => {
+          const next = new Set(previous);
+          next.delete(actionKey);
+          return next;
+        });
       });
       return;
     }
@@ -181,6 +197,12 @@ export default function AdminServicesScreen() {
           return next;
         });
         setActionNotice(`Could not save ${provider.businessName}`);
+      }).finally(() => {
+        setPendingActionKeys((previous) => {
+          const next = new Set(previous);
+          next.delete(actionKey);
+          return next;
+        });
       });
       return;
     }
@@ -196,6 +218,12 @@ export default function AdminServicesScreen() {
         return next;
       });
       setActionNotice(`Could not save ${provider.businessName}`);
+    }).finally(() => {
+      setPendingActionKeys((previous) => {
+        const next = new Set(previous);
+        next.delete(actionKey);
+        return next;
+      });
     });
   };
 
@@ -204,7 +232,7 @@ export default function AdminServicesScreen() {
     { id: "featured", label: "Featured" },
     { id: "trending", label: "Trending" },
     { id: "verified", label: "Verified" },
-    { id: "paid", label: "Paid" },
+    { id: "listing", label: "Listings" },
   ];
 
   if (!hasLoadedStoredAccess) return <AdminLockedView loading title="Checking admin access" subtitle="Loading saved access before opening service admin." />;
@@ -227,8 +255,8 @@ export default function AdminServicesScreen() {
             <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>Featured</Text>
           </View>
           <View style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            <Text style={[styles.statValue, { color: colors.foreground }]}>{stats.paid}</Text>
-            <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>Paid listings</Text>
+            <Text style={[styles.statValue, { color: colors.foreground }]}>{stats.listingPeriods}</Text>
+            <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>Listing periods</Text>
           </View>
         </View>
 
@@ -276,10 +304,21 @@ export default function AdminServicesScreen() {
         ) : null}
 
         <View style={styles.list}>
+          {filtered.length === 0 && !(isLiveMode && liveServicesQuery.isLoading) ? (
+            <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+              <Sparkles size={24} color={colors.mutedForeground} />
+              <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{isLiveMode && liveServicesQuery.isError ? "Services unavailable" : "No services found"}</Text>
+              <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>{isLiveMode && liveServicesQuery.isError ? "Connection unavailable. Try again in a moment." : "Try another admin filter or create a service profile first."}</Text>
+            </View>
+          ) : null}
           {filtered.map((provider) => {
             const listingLabel = formatListingPeriod(provider.listingPeriod);
+            const listingStatusLabel = formatListingStatus(provider.listingStatus);
+            const isPaymentPending = provider.listingStatus === "pending_payment";
             const isFeatured = providerIsFeatured(provider, effectiveLocalState);
             const isReviewed = providerIsReviewed(provider, effectiveLocalState);
+            const isFeaturePending = pendingActionKeys.has(`${provider.id}:featured`);
+            const isReviewPending = pendingActionKeys.has(`${provider.id}:reviewed`);
             return (
               <View key={provider.id} testID={`admin-service-${provider.id}`} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 <Image source={{ uri: provider.coverImage }} style={[styles.cover, { backgroundColor: colors.secondary }]} />
@@ -301,8 +340,11 @@ export default function AdminServicesScreen() {
                       <Star size={11} color={colors.accent} />
                       <Text style={[styles.pillText, { color: colors.accent }]}>{provider.rating.toFixed(1)} ({provider.reviews})</Text>
                     </View>
-                    <View style={[styles.pill, { backgroundColor: isPaidListing(provider) ? colors.success + "16" : colors.warning + "16" }]}>
-                      <Text style={[styles.pillText, { color: isPaidListing(provider) ? colors.success : colors.warning }]}>{listingLabel}</Text>
+                    <View style={[styles.pill, { backgroundColor: hasListingPeriod(provider) ? colors.success + "16" : colors.warning + "16" }]}>
+                      <Text style={[styles.pillText, { color: hasListingPeriod(provider) ? colors.success : colors.warning }]}>{listingLabel}</Text>
+                    </View>
+                    <View style={[styles.pill, { backgroundColor: isPaymentPending ? colors.warning + "16" : colors.info + "14" }]}>
+                      <Text style={[styles.pillText, { color: isPaymentPending ? colors.warning : colors.info }]}>{listingStatusLabel}</Text>
                     </View>
                     {isFeatured ? (
                       <View style={[styles.pill, { backgroundColor: colors.primary + "14" }]}>
@@ -331,29 +373,29 @@ export default function AdminServicesScreen() {
                       testID={`admin-service-feature-${provider.id}`}
                       accessibilityRole="button"
                       accessibilityLabel={isFeatured ? `${provider.businessName} is featured` : `Feature ${provider.businessName}`}
-                      style={[styles.secondaryButton, { backgroundColor: colors.secondary }, isFeatured && styles.disabledActionButton]}
-                      activeOpacity={0.75}
-                      disabled={isFeatured}
-                      accessibilityState={{ disabled: isFeatured }}
-                      aria-disabled={isFeatured}
+                      style={[styles.secondaryButton, { backgroundColor: colors.secondary }, (isFeatured || isFeaturePending) && styles.disabledActionButton]}
+                      activeOpacity={isFeatured || isFeaturePending ? 1 : 0.75}
+                      disabled={isFeatured || isFeaturePending}
+                      accessibilityState={{ disabled: isFeatured || isFeaturePending, busy: isFeaturePending }}
+                      aria-disabled={isFeatured || isFeaturePending}
                       onPress={() => { void markProvider(provider, "featured"); }}
                     >
-                      <Sparkles size={14} color={isFeatured ? colors.mutedForeground : colors.accent} />
-                      <Text style={[styles.secondaryText, { color: isFeatured ? colors.mutedForeground : colors.accent }]}>{isFeatured ? "Featured" : "Feature"}</Text>
+                      <Sparkles size={14} color={isFeatured || isFeaturePending ? colors.mutedForeground : colors.accent} />
+                      <Text style={[styles.secondaryText, { color: isFeatured || isFeaturePending ? colors.mutedForeground : colors.accent }]}>{isFeaturePending ? "Saving..." : isFeatured ? "Featured" : "Feature"}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       testID={`admin-service-review-${provider.id}`}
                       accessibilityRole="button"
                       accessibilityLabel={isReviewed ? `${provider.businessName} is reviewed` : `Mark ${provider.businessName} reviewed`}
-                      style={[styles.primaryButton, { backgroundColor: isReviewed ? colors.secondary : colors.primary }, isReviewed && styles.disabledActionButton]}
-                      activeOpacity={0.75}
-                      disabled={isReviewed}
-                      accessibilityState={{ disabled: isReviewed }}
-                      aria-disabled={isReviewed}
+                      style={[styles.primaryButton, { backgroundColor: isReviewed || isReviewPending ? colors.secondary : colors.primary }, (isReviewed || isReviewPending) && styles.disabledActionButton]}
+                      activeOpacity={isReviewed || isReviewPending ? 1 : 0.75}
+                      disabled={isReviewed || isReviewPending}
+                      accessibilityState={{ disabled: isReviewed || isReviewPending, busy: isReviewPending }}
+                      aria-disabled={isReviewed || isReviewPending}
                       onPress={() => { void markProvider(provider, "reviewed"); }}
                     >
-                      <MessageCircle size={14} color={isReviewed ? colors.mutedForeground : colors.primaryButtonText} />
-                      <Text style={[styles.primaryText, { color: isReviewed ? colors.mutedForeground : colors.primaryButtonText }]}>{isReviewed ? "Reviewed" : "Review"}</Text>
+                      <MessageCircle size={14} color={isReviewed || isReviewPending ? colors.mutedForeground : colors.primaryButtonText} />
+                      <Text style={[styles.primaryText, { color: isReviewed || isReviewPending ? colors.mutedForeground : colors.primaryButtonText }]}>{isReviewPending ? "Saving..." : isReviewed ? "Reviewed" : "Review"}</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -381,6 +423,9 @@ const styles = StyleSheet.create({
   noticeCard: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10 },
   noticeText: { fontSize: 12, fontWeight: "900" as const },
   list: { gap: 12 },
+  emptyState: { borderRadius: 20, borderWidth: 1, padding: 18, alignItems: "center", gap: 7 },
+  emptyTitle: { fontSize: 16, fontWeight: "900" as const },
+  emptyText: { fontSize: 12, lineHeight: 17, textAlign: "center" as const },
   card: { borderRadius: 22, borderWidth: 1, overflow: "hidden" },
   cover: { width: "100%", height: 138 },
   cardBody: { padding: 13, gap: 9 },

@@ -1,5 +1,6 @@
 export interface Post {
   id: string;
+  source?: "live" | "local" | "mock";
   userId: string;
   userName: string;
   userAvatar: string;

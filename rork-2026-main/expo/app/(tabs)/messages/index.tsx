@@ -23,6 +23,8 @@ import { LONG_LIST_PERFORMANCE_PROPS } from "@/lib/ui/listPerformance";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalMessageRequests } from "@/lib/messages/localRequests";
 import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
+import { fetchLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
+import { fetchLocalUserPreferences } from "@/lib/settings/localPreferences";
 
 export default function MessagesScreen() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -36,7 +38,7 @@ export default function MessagesScreen() {
   const messageRequestsQuery = useQuery({
     queryKey: queryKeys.messages.requests(liveCurrentUserId),
     queryFn: () => fetchLiveMessageRequests(liveCurrentUserId),
-    enabled: isLiveMode && !isCurrentUserLoading,
+    enabled: isLiveMode && !isCurrentUserLoading && Boolean(liveCurrentUserId),
   });
   const localMessageRequestsQuery = useQuery({
     queryKey: queryKeys.messages.localRequests(liveCurrentUserId),
@@ -44,10 +46,22 @@ export default function MessagesScreen() {
     enabled: dataSourceMode !== "live",
     refetchOnMount: "always",
   });
+  const preferencesQuery = useQuery<LiveUserPreference>({
+    queryKey: queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode),
+    queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
+    enabled: !isLiveMode || (!isCurrentUserLoading && Boolean(liveCurrentUserId)),
+    staleTime: 10_000,
+  });
+  const hiddenProfileIds = useMemo(() => preferencesQuery.data?.hiddenProfileIds ?? [], [preferencesQuery.data?.hiddenProfileIds]);
+  const blockedProfileIds = useMemo(() => preferencesQuery.data?.blockedProfileIds ?? [], [preferencesQuery.data?.blockedProfileIds]);
+  const isVisibleChatProfile = useCallback((profileId: string) => (
+    !hiddenProfileIds.some((id) => isSameLiveUserId(id, profileId))
+    && !blockedProfileIds.some((id) => isSameLiveUserId(id, profileId))
+  ), [blockedProfileIds, hiddenProfileIds]);
   const liveConversationsQuery = useQuery({
     queryKey: queryKeys.messages.conversations(liveCurrentUserId),
     queryFn: () => fetchLiveConversations(liveCurrentUserId),
-    enabled: isLiveMode && !isCurrentUserLoading,
+    enabled: isLiveMode && !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 10_000,
   });
   const requestCount = useMemo(() => {
@@ -57,7 +71,7 @@ export default function MessagesScreen() {
       }
 
       const profile = profiles.find((item) => isSameLiveUserId(item.id, requesterId));
-      return !profile || isPublicProfile(profile);
+      return isVisibleChatProfile(requesterId) && (!profile || isPublicProfile(profile));
     };
 
     if (dataSourceMode === "live") {
@@ -65,10 +79,10 @@ export default function MessagesScreen() {
     }
 
     return (localMessageRequestsQuery.data ?? []).filter((request) => canShowRequester(request.requesterId)).length;
-  }, [currentUser.id, dataSourceMode, liveCurrentUserId, localMessageRequestsQuery.data, messageRequestsQuery.data, profiles]);
+  }, [currentUser.id, dataSourceMode, isVisibleChatProfile, liveCurrentUserId, localMessageRequestsQuery.data, messageRequestsQuery.data, profiles]);
   const chatProfiles = useMemo(
-    () => profiles.filter((profile) => !isSameLiveUserId(profile.id, currentUser.id) && isPublicProfile(profile)),
-    [currentUser.id, profiles]
+    () => profiles.filter((profile) => !isSameLiveUserId(profile.id, currentUser.id) && isVisibleChatProfile(profile.id) && isPublicProfile(profile)),
+    [currentUser.id, isVisibleChatProfile, profiles]
   );
 
   const newMatches = useMemo(
@@ -90,13 +104,26 @@ export default function MessagesScreen() {
   const visibleConversations = useMemo(
     () => conversations.filter((conversation) => {
       const profile = profiles.find((item) => isSameLiveUserId(item.id, conversation.userId));
-      return !profile || isPublicProfile(profile);
+      return isVisibleChatProfile(conversation.userId) && (!profile || isPublicProfile(profile));
     }),
-    [conversations, profiles],
+    [conversations, isVisibleChatProfile, profiles],
   );
   const filteredConversations = searchQuery
     ? visibleConversations.filter((c) => c.userName.toLowerCase().includes(searchQuery.toLowerCase()))
     : visibleConversations;
+  const normalizedSearchQuery = searchQuery.trim();
+  const emptyTitle = liveConversationsQuery.isLoading
+    ? "Loading conversations..."
+    : liveConversationsQuery.isError
+      ? "Could not load conversations"
+      : normalizedSearchQuery
+        ? "No matching conversations"
+        : "No conversations yet";
+  const emptySubtitle = liveConversationsQuery.isLoading || liveConversationsQuery.isError
+    ? null
+    : normalizedSearchQuery
+      ? `No chats match "${normalizedSearchQuery}".`
+      : "Match with someone to start chatting";
 
   const renderItem = useCallback(({ item, index }: { item: Conversation; index: number }) => (
     <ConversationItem conversation={item} index={index} onPress={() => openChat({ userId: item.userId, userName: item.userName })} />
@@ -137,7 +164,7 @@ export default function MessagesScreen() {
             >
               <View style={[styles.matchCardInner, { backgroundColor: colors.card }]}>
                 <View style={[styles.matchRing, { borderColor: colors.accent }]}>
-                  <Image source={{ uri: match.avatar }} style={[styles.matchAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+                  <Image source={{ uri: match.avatar }} style={[styles.matchAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={Platform.OS === "web" ? 0 : 200} />
                   {match.online && <View style={[styles.matchOnlineDot, { backgroundColor: colors.onlineGreen, borderColor: colors.card }]} />}
                 </View>
                 <Text style={[styles.matchName, { color: colors.foreground }]} numberOfLines={1}>{match.name}</Text>
@@ -197,13 +224,13 @@ export default function MessagesScreen() {
       <View style={styles.searchContainer}>
         <View style={[styles.searchBar, { backgroundColor: colors.card }]}>
           <Search size={17} color={colors.mutedForeground} />
-          <TextInput testID="messages-search-input" accessibilityLabel="Search conversations" style={[styles.searchInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} placeholder="Search conversations..." placeholderTextColor={colors.mutedForeground} value={searchQuery} onChangeText={setSearchQuery} />
+            <TextInput testID="messages-search-input" accessibilityLabel="Search conversations" style={[styles.searchInput, { color: colors.foreground }, WEB_TEXT_INPUT_RESET]} placeholder="Search conversations..." placeholderTextColor={colors.mutedForeground} value={searchQuery} onChangeText={setSearchQuery} maxLength={120} />
           {searchQuery.length > 0 && <TouchableOpacity testID="messages-clear-search" accessibilityRole="button" accessibilityLabel="Clear message search" onPress={() => setSearchQuery("")} activeOpacity={0.6}><X size={16} color={colors.mutedForeground} /></TouchableOpacity>}
         </View>
       </View>
       <FlatList {...LONG_LIST_PERFORMANCE_PROPS} data={filteredConversations} renderItem={renderItem} keyExtractor={keyExtractor} ItemSeparatorComponent={renderSeparator} ListHeaderComponent={ListHeader} showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.card} />}
-        ListEmptyComponent={<View style={styles.emptyState}><MessageCircle size={40} color={colors.border} /><Text style={[styles.emptyTitle, { color: colors.foreground }]}>{liveConversationsQuery.isLoading ? "Loading conversations..." : liveConversationsQuery.isError ? "Could not load conversations" : "No conversations yet"}</Text>{!liveConversationsQuery.isLoading && !liveConversationsQuery.isError ? <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>Match with someone to start chatting</Text> : null}</View>}
+        ListEmptyComponent={<View style={styles.emptyState}><MessageCircle size={40} color={colors.border} /><Text style={[styles.emptyTitle, { color: colors.foreground }]}>{emptyTitle}</Text>{emptySubtitle ? <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{emptySubtitle}</Text> : null}</View>}
       />
     </View>
   );

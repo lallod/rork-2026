@@ -11,7 +11,7 @@ interface LiveEventResponse {
 }
 
 export interface CreateEventPayload {
-  userId: string;
+  userId?: string;
   title: string;
   description: string;
   category: string;
@@ -23,17 +23,17 @@ export interface CreateEventPayload {
 }
 
 export interface EventQueryParams {
-  userId?: string;
   city?: string;
   category?: string;
   query?: string;
   q?: string;
   limit?: number;
+  offset?: number;
   includeHidden?: boolean;
 }
 
 export async function fetchLiveEvents(userIdOrParams?: string | EventQueryParams): Promise<Event[]> {
-  const params = typeof userIdOrParams === "string" ? { userId: userIdOrParams } : userIdOrParams ?? {};
+  const params = typeof userIdOrParams === "string" ? {} : { ...(userIdOrParams ?? {}) };
   const payload = await apiClient.get<LiveEventsResponse>(withApiQuery("/api/events", params));
   if (!Array.isArray(payload.events)) {
     throw new Error("Invalid live events payload");
@@ -43,7 +43,7 @@ export async function fetchLiveEvents(userIdOrParams?: string | EventQueryParams
 }
 
 export async function fetchLiveAdminEvents(): Promise<Event[]> {
-  const payload = await apiClient.get<LiveEventsResponse>(withApiQuery("/api/events", { includeHidden: true }));
+  const payload = await apiClient.get<LiveEventsResponse>(withApiQuery("/api/events", { includeHidden: true, limit: 100 }));
   if (!Array.isArray(payload.events)) {
     throw new Error("Invalid live admin events payload");
   }
@@ -52,7 +52,8 @@ export async function fetchLiveAdminEvents(): Promise<Event[]> {
 }
 
 export async function fetchLiveEvent(eventId: string, userId?: string): Promise<Event> {
-  const payload = await apiClient.get<LiveEventResponse>(withApiQuery(`/api/events/${encodeURIComponent(eventId)}`, { userId }));
+  void userId;
+  const payload = await apiClient.get<LiveEventResponse>(`/api/events/${encodeURIComponent(eventId)}`);
   const event = payload.event ?? payload.data;
   if (!event?.id) {
     throw new Error("Invalid live event payload");
@@ -62,7 +63,8 @@ export async function fetchLiveEvent(eventId: string, userId?: string): Promise<
 }
 
 export async function rsvpLiveEvent(eventId: string, isRsvp: boolean, userId: string): Promise<Event> {
-  const payload = await apiClient.patch<LiveEventResponse>(`/api/events/${encodeURIComponent(eventId)}/rsvp`, { isRsvp, userId });
+  void userId;
+  const payload = await apiClient.patch<LiveEventResponse>(`/api/events/${encodeURIComponent(eventId)}/rsvp`, { isRsvp });
   const event = payload.event ?? payload.data;
   if (!event?.id) {
     throw new Error("Invalid live event RSVP payload");
@@ -72,7 +74,8 @@ export async function rsvpLiveEvent(eventId: string, isRsvp: boolean, userId: st
 }
 
 export async function createLiveEvent(payload: CreateEventPayload): Promise<Event> {
-  const response = await apiClient.post<LiveEventResponse>("/api/events", payload);
+  const { userId: _userId, ...requestPayload } = payload;
+  const response = await apiClient.post<LiveEventResponse>("/api/events", requestPayload);
   const event = response.event ?? response.data;
   if (!event?.id) {
     throw new Error("Invalid created event payload");

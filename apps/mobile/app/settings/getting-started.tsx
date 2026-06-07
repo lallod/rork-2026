@@ -1,10 +1,11 @@
-import { Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { ActionPillButton } from "@/components/common/ActionPillButton";
 import { DetailSectionCard } from "@/components/common/DetailSectionCard";
 import { Screen } from "@/components/common/Screen";
 import { APP_NAME } from "@/constants/mock-data";
 import { radius } from "@/constants/theme";
+import { shareAppMessage } from "@/lib/share";
 import { useTheme } from "@/hooks/use-theme";
 
 const quickSteps = [
@@ -44,7 +45,7 @@ export default function GettingStartedScreen() {
       ...quickSteps.flatMap((step, index) => [`${index + 1}. ${step.title}`, step.body, ""])
     ].join("\n");
 
-    await Share.share({
+    await shareAppMessage({
       title: `${APP_NAME} - Getting Started`,
       message
     });

@@ -11,21 +11,20 @@ import AppBrandBadge from "@/components/AppBrandBadge";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { createLiveQuestion, type LiveQuestion } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
-import { toLiveUserId } from "@/lib/api/userIds";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { showAppAlert } from "@/lib/ui/alerts";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalQuestions, prependLocalQuestion } from "@/lib/questions/localQuestions";
 
 const CATEGORIES = ["Community", "Dating", "Culture", "Services", "Events", "Life"];
+const MAX_SHORT_TEXT_LENGTH = 160;
+const MAX_LONG_TEXT_LENGTH = 4000;
 
 export default function CreateQuestionScreen() {
   const { colors } = useTheme();
   const { currentUser, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const { dataSourceMode } = useAppAccess();
   const queryClient = useQueryClient();
-  const isLiveMode = dataSourceMode === "live";
-  const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [city, setCity] = useState(currentUser.location?.split(",")[0] || "Oslo");
@@ -45,6 +44,10 @@ export default function CreateQuestionScreen() {
   }
 
   const handleSave = async () => {
+    if (isSaving) {
+      return;
+    }
+
     if (title.trim().length < 4 || body.trim().length < 10 || !city.trim()) {
       showAppAlert("Missing details", "Add a clear title, enough detail and a city.");
       return;
@@ -84,7 +87,6 @@ export default function CreateQuestionScreen() {
 
     try {
       const question = await createLiveQuestion({
-        userId: liveCurrentUserId,
         title: title.trim(),
         body: body.trim(),
         category,
@@ -93,6 +95,7 @@ export default function CreateQuestionScreen() {
         language: "english",
         isAnonymous,
       });
+      await queryClient.cancelQueries({ queryKey: queryKeys.questions.live });
       void queryClient.invalidateQueries({ queryKey: queryKeys.questions.live });
       queryClient.setQueryData(queryKeys.questions.detail(question.id), question);
       router.replace({ pathname: "/question-detail", params: { questionId: question.id } });
@@ -135,9 +138,9 @@ export default function CreateQuestionScreen() {
 
           <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Question</Text>
-            <Field label="Title" value={title} onChangeText={setTitle} placeholder="What do you need help with?" testID="create-question-title" />
-            <Field label="Details" value={body} onChangeText={setBody} placeholder="Add context so the community can give useful answers" multiline testID="create-question-body" />
-            <Field label="City" value={city} onChangeText={setCity} placeholder="Oslo, Norway" testID="create-question-city" />
+            <Field label="Title" value={title} onChangeText={isSaving ? () => {} : setTitle} placeholder="What do you need help with?" testID="create-question-title" disabled={isSaving} maxLength={MAX_SHORT_TEXT_LENGTH} />
+            <Field label="Details" value={body} onChangeText={isSaving ? () => {} : setBody} placeholder="Add context so the community can give useful answers" multiline testID="create-question-body" disabled={isSaving} maxLength={MAX_LONG_TEXT_LENGTH} />
+            <Field label="City" value={city} onChangeText={isSaving ? () => {} : setCity} placeholder="Oslo, Norway" testID="create-question-city" disabled={isSaving} maxLength={MAX_SHORT_TEXT_LENGTH} />
           </View>
 
           <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -154,10 +157,12 @@ export default function CreateQuestionScreen() {
                     testID={`create-question-category-${item.toLowerCase()}`}
                     accessibilityRole="radio"
                     accessibilityLabel={`Question category ${item}`}
-                    accessibilityState={{ checked: selected }}
+                    accessibilityState={{ checked: selected, disabled: isSaving, busy: isSaving }}
                     aria-checked={selected}
-                    style={[styles.categoryChip, { backgroundColor: selected ? colors.primary : colors.secondary, borderColor: selected ? colors.primary : colors.cardBorder }]}
-                    activeOpacity={0.75}
+                    aria-disabled={isSaving}
+                    disabled={isSaving}
+                    style={[styles.categoryChip, { backgroundColor: selected ? colors.primary : colors.secondary, borderColor: selected ? colors.primary : colors.cardBorder }, isSaving && styles.disabledControl]}
+                    activeOpacity={isSaving ? 1 : 0.75}
                     onPress={() => setCategory(item)}
                   >
                     {selected ? <Check size={13} color={colors.primaryButtonText} /> : <Sparkles size={13} color={colors.primary} />}
@@ -172,10 +177,12 @@ export default function CreateQuestionScreen() {
             testID="create-question-anonymous-toggle"
             accessibilityRole="checkbox"
             accessibilityLabel="Post anonymously"
-            accessibilityState={{ checked: isAnonymous }}
+            accessibilityState={{ checked: isAnonymous, disabled: isSaving, busy: isSaving }}
             aria-checked={isAnonymous}
-            style={[styles.anonymousRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
-            activeOpacity={0.75}
+            aria-disabled={isSaving}
+            disabled={isSaving}
+            style={[styles.anonymousRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }, isSaving && styles.disabledControl]}
+            activeOpacity={isSaving ? 1 : 0.75}
             onPress={() => setIsAnonymous((value) => !value)}
           >
             <View style={[styles.checkbox, { backgroundColor: isAnonymous ? colors.primary : colors.secondary, borderColor: isAnonymous ? colors.primary : colors.border }]}>
@@ -192,10 +199,10 @@ export default function CreateQuestionScreen() {
               testID="create-question-submit"
               accessibilityRole="button"
               accessibilityLabel="Publish question"
-              accessibilityState={{ disabled: isSaving || !canPublish }}
+              accessibilityState={{ disabled: isSaving || !canPublish, busy: isSaving }}
               aria-disabled={isSaving || !canPublish}
-              style={[styles.footerButton, { backgroundColor: canPublish && !isSaving ? colors.primary : colors.border }]}
-              activeOpacity={0.75}
+              style={[styles.footerButton, { backgroundColor: canPublish && !isSaving ? colors.primary : colors.border }, (isSaving || !canPublish) && { opacity: 0.72 }]}
+              activeOpacity={isSaving || !canPublish ? 1 : 0.75}
               onPress={handleSave}
               disabled={isSaving || !canPublish}
             >
@@ -212,20 +219,27 @@ export default function CreateQuestionScreen() {
   );
 }
 
-function Field({ label, value, onChangeText, placeholder, multiline = false, testID }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; multiline?: boolean; testID?: string }) {
+function Field({ label, value, onChangeText, placeholder, multiline = false, testID, disabled = false, maxLength }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; multiline?: boolean; testID?: string; disabled?: boolean; maxLength?: number }) {
   const { colors } = useTheme();
   return (
     <View style={styles.field}>
-      <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{label}</Text>
+      <View style={styles.fieldLabelRow}>
+        <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{label}</Text>
+        {maxLength ? <Text style={[styles.fieldCounter, { color: colors.mutedForeground }]}>{value.length}/{maxLength}</Text> : null}
+      </View>
       <TextInput
         testID={testID}
         accessibilityLabel={label}
-        style={[styles.fieldInput, { color: colors.foreground, backgroundColor: colors.background, borderColor: colors.border }, multiline && styles.fieldInputMultiline, WEB_TEXT_INPUT_RESET]}
+        accessibilityState={{ disabled, busy: disabled }}
+        aria-disabled={disabled}
+        editable={!disabled}
+        style={[styles.fieldInput, { color: colors.foreground, backgroundColor: colors.background, borderColor: colors.border }, multiline && styles.fieldInputMultiline, disabled && styles.disabledControl, WEB_TEXT_INPUT_RESET]}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor={colors.mutedForeground}
         multiline={multiline}
+        maxLength={maxLength}
         textAlignVertical={multiline ? "top" : "center"}
       />
     </View>
@@ -253,10 +267,13 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 16, fontWeight: "900" as const },
   sectionHint: { fontSize: 11, fontWeight: "700" as const },
   field: { marginTop: 8 },
-  fieldLabel: { fontSize: 11, fontWeight: "800" as const, marginBottom: 6 },
+  fieldLabelRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 },
+  fieldLabel: { fontSize: 11, fontWeight: "800" as const },
+  fieldCounter: { fontSize: 10, fontWeight: "800" as const },
   fieldInput: { minHeight: 40, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, fontSize: 14, fontWeight: "600" as const },
   fieldInputMultiline: { minHeight: 80, paddingTop: 10, lineHeight: 20 },
   categoryGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  disabledControl: { opacity: 0.58 },
   categoryChip: { minHeight: 40, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
   categoryText: { fontSize: 12, fontWeight: "800" as const },
   anonymousRow: { borderRadius: 18, borderWidth: 1, padding: 12, flexDirection: "row", gap: 12, alignItems: "center" },

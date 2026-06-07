@@ -213,12 +213,14 @@ function ServiceConversationIntro({
   displayReviews,
   onViewProfile,
   onPrompt,
+  promptsDisabled = false,
 }: {
   provider: ServiceProvider;
   displayRating: number;
   displayReviews: number;
   onViewProfile: () => void;
   onPrompt: (text: string) => void;
+  promptsDisabled?: boolean;
 }) {
   const { colors } = useTheme();
   const ratingLabel = formatServiceIntroRating(displayRating, displayReviews);
@@ -261,7 +263,17 @@ function ServiceConversationIntro({
           <TouchableOpacity testID="chat-service-intro-view-profile" accessibilityRole="button" accessibilityLabel="View service profile" style={[styles.serviceIntroSecondaryButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={onViewProfile}>
             <Text style={[styles.serviceIntroSecondaryText, { color: colors.foreground }]}>View profile</Text>
           </TouchableOpacity>
-          <TouchableOpacity testID="chat-service-intro-ask" accessibilityRole="button" accessibilityLabel="Write a service question" style={[styles.serviceIntroPrimaryButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => onPrompt(promptText)}>
+          <TouchableOpacity
+            testID="chat-service-intro-ask"
+            accessibilityRole="button"
+            accessibilityLabel="Write a service question"
+            accessibilityState={{ disabled: promptsDisabled }}
+            aria-disabled={promptsDisabled}
+            disabled={promptsDisabled}
+            style={[styles.serviceIntroPrimaryButton, { backgroundColor: colors.primary }, promptsDisabled && styles.disabledControl]}
+            activeOpacity={0.75}
+            onPress={() => onPrompt(promptText)}
+          >
             <Send size={14} color={colors.primaryButtonText} />
             <Text style={[styles.serviceIntroPrimaryText, { color: colors.primaryButtonText }]}>Ask now</Text>
           </TouchableOpacity>
@@ -275,7 +287,10 @@ function ServiceConversationIntro({
                 testID={`chat-service-intro-service-${normalizeTestIdValue(service.name)}`}
                 accessibilityRole="button"
                 accessibilityLabel={`Ask about ${service.name}`}
-                style={[styles.serviceIntroServiceRow, { backgroundColor: colors.secondary }]}
+                accessibilityState={{ disabled: promptsDisabled }}
+                aria-disabled={promptsDisabled}
+                disabled={promptsDisabled}
+                style={[styles.serviceIntroServiceRow, { backgroundColor: colors.secondary }, promptsDisabled && styles.disabledControl]}
                 activeOpacity={0.75}
                 onPress={() => onPrompt(`Hi ${provider.businessName}, I want to ask about ${service.name}${service.price ? ` (${service.price})` : ""}.`)}
               >
@@ -319,6 +334,10 @@ export default function ChatScreen() {
   const [activeCall, setActiveCall] = useState<"voice" | "video" | null>(null);
   const [showChatActions, setShowChatActions] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
+  const [isBlockActionPending, setIsBlockActionPending] = useState(false);
+  const [isSendingMessage, setIsSendingMessage] = useState(false);
+  const [isImageUploading, setIsImageUploading] = useState(false);
+  const [isPreparingVoice, setIsPreparingVoice] = useState(false);
   const [isVoiceUploading, setIsVoiceUploading] = useState(false);
   const flatListRef = useRef<FlatList>(null);
   const sendScale = useRef(new Animated.Value(1)).current;
@@ -365,7 +384,7 @@ export default function ChatScreen() {
   const profile = rawProfile && canShowProfileId(rawProfile.id) ? rawProfile : undefined;
   const serviceProvidersQuery = useQuery<ServiceProvider[]>({
     queryKey: dataSourceMode === "live" ? queryKeys.services.providers : queryKeys.services.localDrafts,
-    queryFn: () => dataSourceMode === "live" ? fetchLiveServiceProviders() : fetchLocalServiceProviders(),
+    queryFn: () => dataSourceMode === "live" ? fetchLiveServiceProviders({ limit: 100 }) : fetchLocalServiceProviders(),
     enabled: Boolean(providerContextId || sharedId || (resolvedUserId && !profile)),
     staleTime: 30_000,
     refetchOnMount: "always",
@@ -426,7 +445,7 @@ export default function ChatScreen() {
   }, [serviceProviderSource, sharedId]);
   const sharedEventsQuery = useQuery<Event[]>({
     queryKey: dataSourceMode === "live" ? queryKeys.events.live : queryKeys.events.localDrafts,
-    queryFn: () => dataSourceMode === "live" ? fetchLiveEvents() : fetchLocalEvents(),
+    queryFn: () => dataSourceMode === "live" ? fetchLiveEvents({ limit: 100 }) : fetchLocalEvents(),
     enabled: dataSourceMode !== "live" || Boolean(sharedEventId && !sharedEventName),
     staleTime: 30_000,
     refetchOnMount: "always",
@@ -553,8 +572,15 @@ export default function ChatScreen() {
   const liveMessagesQuery = useQuery({
     queryKey: queryKeys.messages.thread(liveCurrentUserId, liveRecipientId),
     queryFn: () => fetchLiveMessages(liveRecipientId, liveCurrentUserId),
-    enabled: isLiveMode && !isCurrentUserLoading && hasResolvedRecipient,
+    enabled: isLiveMode && !isCurrentUserLoading && Boolean(liveCurrentUserId) && hasResolvedRecipient,
   });
+  useEffect(() => {
+    if (!isLiveMode || !liveMessagesQuery.data) {
+      return;
+    }
+
+    void queryClient.invalidateQueries({ queryKey: queryKeys.messages.conversations(liveCurrentUserId) });
+  }, [isLiveMode, liveCurrentUserId, liveMessagesQuery.data, queryClient]);
   const localMessagesQuery = useQuery<ChatMessage[]>({
     queryKey: queryKeys.messages.localThread(liveCurrentUserId, localThreadRecipientId),
     queryFn: () => fetchLocalChatMessages(liveCurrentUserId, localThreadRecipientId, localFallbackMessages),
@@ -564,11 +590,16 @@ export default function ChatScreen() {
   const preferencesQuery = useQuery({
     queryKey: preferencesQueryKey,
     queryFn: () => dataSourceMode === "live" ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
-    enabled: isLiveMode ? !isCurrentUserLoading && hasResolvedRecipient : hasResolvedRecipient,
+    enabled: isLiveMode ? !isCurrentUserLoading && Boolean(liveCurrentUserId) && hasResolvedRecipient : hasResolvedRecipient,
     staleTime: 10_000,
   });
   const preferencesMutation = useMutation({
-    mutationFn: (updates: Partial<LiveUserPreference>) => updateLiveUserPreferences(updates, liveCurrentUserId),
+    mutationFn: (updates: Partial<LiveUserPreference>) => {
+      if (!liveCurrentUserId) {
+        throw new Error("Missing current user");
+      }
+      return updateLiveUserPreferences(updates, liveCurrentUserId);
+    },
     onSuccess: (preferences) => {
       queryClient.setQueryData(preferencesQueryKey, preferences);
     },
@@ -600,6 +631,7 @@ export default function ChatScreen() {
   const useCompactCallLayout = windowHeight < 380;
   const useCompactComposerLayout = Platform.OS === "web" && windowHeight < 700;
   const canStartChatCall = hasResolvedRecipient && !isBlocked;
+  const canAddCallRequest = Boolean(activeCall) && hasResolvedRecipient && !isBlocked && !isSendingMessage;
 
   const startCall = useCallback((type: "voice" | "video") => {
     if (!hasResolvedRecipient) {
@@ -620,6 +652,17 @@ export default function ChatScreen() {
 
   const addCallRequestToComposer = useCallback(() => {
     if (!activeCall) return;
+    if (!hasResolvedRecipient) {
+      showChatNotice("Choose a valid conversation before adding a call request");
+      return;
+    }
+    if (isBlocked) {
+      showChatNotice("Unblock this user before adding a call request");
+      return;
+    }
+    if (isSendingMessage) {
+      return;
+    }
     const callLabel = activeCall === "video" ? "video call" : "voice call";
     const requestText = `Can we start a ${callLabel}?`;
     setInputText((currentText) => {
@@ -634,7 +677,7 @@ export default function ChatScreen() {
     });
     setActiveCall(null);
     showChatNotice(`${activeCall === "video" ? "Video" : "Voice"} call request added to composer`);
-  }, [activeCall, showChatNotice]);
+  }, [activeCall, hasResolvedRecipient, isBlocked, isSendingMessage, showChatNotice]);
 
   useEffect(() => {
     if (!resolvedUserId || !preferencesQuery.data) {
@@ -663,6 +706,7 @@ export default function ChatScreen() {
   }, []);
 
   const handleSend = useCallback(async () => {
+    if (isSendingMessage) return;
     if (!inputText.trim()) return;
     if (!hasResolvedRecipient) {
       showChatNotice("Choose a valid conversation before sending a message");
@@ -678,6 +722,7 @@ export default function ChatScreen() {
     }
 
     const draftText = inputText.trim();
+    setIsSendingMessage(true);
     Animated.sequence([
       Animated.timing(sendScale, { toValue: 0.8, duration: 60, useNativeDriver: USE_NATIVE_DRIVER }),
       Animated.timing(sendScale, { toValue: 1, duration: 60, useNativeDriver: USE_NATIVE_DRIVER }),
@@ -688,11 +733,11 @@ export default function ChatScreen() {
           recipientId: liveRecipientId,
           text: draftText,
           ...outboundSharedContext,
-          senderId: liveCurrentUserId,
         });
         queryClient.setQueryData<LiveMessage[]>(queryKeys.messages.thread(liveCurrentUserId, liveRecipientId), (previous = []) => [...previous, sentMessage]);
       } catch (error) {
         showChatNotice(error instanceof Error ? error.message : "Message failed. Draft is still here.");
+        setIsSendingMessage(false);
         return;
       }
     } else {
@@ -705,6 +750,7 @@ export default function ChatScreen() {
       } catch {
         queryClient.setQueryData<ChatMessage[]>(localThreadKey, previousMessages);
         showChatNotice("Could not save message. Draft is still here.");
+        setIsSendingMessage(false);
         return;
       }
     }
@@ -712,7 +758,8 @@ export default function ChatScreen() {
     setInputText("");
     clearSentComposerContext();
     scrollToLatestMessage();
-  }, [clearSentComposerContext, hasResolvedRecipient, inputText, isBlocked, isLiveMode, liveCurrentUserId, liveRecipientId, localFallbackMessages, localThreadRecipientId, outboundSharedContext, queryClient, scrollToLatestMessage, sendScale, showChatNotice]);
+    setIsSendingMessage(false);
+  }, [clearSentComposerContext, hasResolvedRecipient, inputText, isBlocked, isLiveMode, isSendingMessage, liveCurrentUserId, liveRecipientId, localFallbackMessages, localThreadRecipientId, outboundSharedContext, queryClient, scrollToLatestMessage, sendScale, showChatNotice]);
 
   const appendDraftAttachment = useCallback(async (type: "image" | "voice", text: string, mediaUri?: string) => {
     if (!hasResolvedRecipient) {
@@ -734,7 +781,6 @@ export default function ChatScreen() {
           recipientId: liveRecipientId,
           text,
           ...outboundSharedContext,
-          senderId: liveCurrentUserId,
           type,
           mediaUri,
         });
@@ -761,6 +807,9 @@ export default function ChatScreen() {
   }, [hasResolvedRecipient, isBlocked, isLiveMode, liveCurrentUserId, liveRecipientId, localFallbackMessages, localThreadRecipientId, outboundSharedContext, queryClient, scrollToLatestMessage, showChatNotice]);
 
   const handleImageAttachment = useCallback(async () => {
+    if (isImageUploading) {
+      return;
+    }
     if (!hasResolvedRecipient) {
       showChatNotice("Choose a valid conversation before sending a message");
       return;
@@ -770,6 +819,7 @@ export default function ChatScreen() {
       return;
     }
 
+    setIsImageUploading(true);
     try {
       const pickedUris = await pickImageUris({
         quality: 0.82,
@@ -790,8 +840,10 @@ export default function ChatScreen() {
       }
     } catch (error) {
       showChatNotice(error instanceof Error ? error.message : "Image attachment failed");
+    } finally {
+      setIsImageUploading(false);
     }
-  }, [appendDraftAttachment, hasResolvedRecipient, isBlocked, isLiveMode, showChatNotice]);
+  }, [appendDraftAttachment, hasResolvedRecipient, isBlocked, isImageUploading, isLiveMode, showChatNotice]);
 
   const handleVoiceAttachment = useCallback(async () => {
     if (!hasResolvedRecipient) {
@@ -802,7 +854,7 @@ export default function ChatScreen() {
       showChatNotice("Unblock this user before sending a message");
       return;
     }
-    if (isVoiceUploading) {
+    if (isVoiceUploading || isPreparingVoice) {
       return;
     }
 
@@ -829,6 +881,7 @@ export default function ChatScreen() {
       return;
     }
 
+    setIsPreparingVoice(true);
     try {
       const permission = await AudioModule.requestRecordingPermissionsAsync();
       if (!permission.granted) {
@@ -845,8 +898,10 @@ export default function ChatScreen() {
       showChatNotice("Recording voice note. Tap again to send.");
     } catch (error) {
       showChatNotice(error instanceof Error ? error.message : "Could not start voice recording");
+    } finally {
+      setIsPreparingVoice(false);
     }
-  }, [appendDraftAttachment, audioRecorder, audioRecorderState.durationMillis, audioRecorderState.isRecording, hasResolvedRecipient, isBlocked, isLiveMode, isVoiceUploading, showChatNotice]);
+  }, [appendDraftAttachment, audioRecorder, audioRecorderState.durationMillis, audioRecorderState.isRecording, hasResolvedRecipient, isBlocked, isLiveMode, isPreparingVoice, isVoiceUploading, showChatNotice]);
 
   const renderMessage = useCallback(({ item, index }: { item: ChatMessage; index: number }) => {
     const isMe = item.senderId === "me";
@@ -1116,9 +1171,13 @@ export default function ChatScreen() {
             <Flag size={16} color={colors.warning} />
             <Text style={[styles.chatActionText, { color: colors.foreground }]}>{isServiceConversation ? "Report provider" : "Report conversation"}</Text>
           </TouchableOpacity>
-          <TouchableOpacity testID="chat-action-block" accessibilityRole="button" accessibilityLabel={isBlocked ? (isServiceConversation ? "Unblock provider" : "Unblock user") : (isServiceConversation ? "Block provider" : "Block user")} style={styles.chatActionRow} activeOpacity={0.75} onPress={() => {
+          <TouchableOpacity testID="chat-action-block" accessibilityRole="button" accessibilityLabel={isBlocked ? (isServiceConversation ? "Unblock provider" : "Unblock user") : (isServiceConversation ? "Block provider" : "Block user")} accessibilityState={{ disabled: isBlockActionPending, busy: isBlockActionPending }} aria-disabled={isBlockActionPending} disabled={isBlockActionPending} style={[styles.chatActionRow, isBlockActionPending && styles.disabledControl]} activeOpacity={isBlockActionPending ? 1 : 0.75} onPress={() => {
+            if (isBlockActionPending) {
+              return;
+            }
             const nextBlocked = !isBlocked;
             const previousBlocked = isBlocked;
+            setIsBlockActionPending(true);
             setIsBlocked(nextBlocked);
             setShowChatActions(false);
             showChatNotice(nextBlocked ? "User blocked" : "User unblocked");
@@ -1133,7 +1192,15 @@ export default function ChatScreen() {
                 : currentBlockedIds.filter((id) => !isSameLiveUserId(id, targetBlockedId));
               preferencesMutation.mutate(
                 { blockedProfileIds: nextBlockedIds },
-                { onError: () => setIsBlocked(previousBlocked) },
+                {
+                  onError: () => {
+                    setIsBlocked(previousBlocked);
+                    showChatNotice("Could not save block setting");
+                  },
+                  onSettled: () => {
+                    setIsBlockActionPending(false);
+                  },
+                },
               );
             } else if (resolvedUserId) {
               const currentBlockedIds = preferencesQuery.data?.blockedProfileIds ?? [];
@@ -1148,11 +1215,16 @@ export default function ChatScreen() {
                 .catch(() => {
                   setIsBlocked(previousBlocked);
                   showChatNotice("Could not save block setting");
+                })
+                .finally(() => {
+                  setIsBlockActionPending(false);
                 });
+            } else {
+              setIsBlockActionPending(false);
             }
           }}>
             <Ban size={16} color={colors.destructive} />
-            <Text style={[styles.chatActionText, { color: colors.destructive }]}>{isBlocked ? (isServiceConversation ? "Unblock provider" : "Unblock user") : (isServiceConversation ? "Block provider" : "Block user")}</Text>
+            <Text style={[styles.chatActionText, { color: colors.destructive }]}>{isBlockActionPending ? "Saving..." : isBlocked ? (isServiceConversation ? "Unblock provider" : "Unblock user") : (isServiceConversation ? "Block provider" : "Block user")}</Text>
           </TouchableOpacity>
         </View>
       ) : null}
@@ -1172,9 +1244,12 @@ export default function ChatScreen() {
             <TouchableOpacity
               testID="chat-call-add-request"
               accessibilityRole="button"
-              style={[styles.callRequestButton, useCompactCallLayout && styles.callRequestButtonCompact, { backgroundColor: colors.primary }]}
-              activeOpacity={0.75}
+              style={[styles.callRequestButton, useCompactCallLayout && styles.callRequestButtonCompact, { backgroundColor: colors.primary }, !canAddCallRequest && styles.disabledControl]}
+              activeOpacity={canAddCallRequest ? 0.75 : 1}
               accessibilityLabel={`Add ${activeCall === "video" ? "video" : "voice"} call request to message composer`}
+              accessibilityState={{ disabled: !canAddCallRequest, busy: isSendingMessage }}
+              aria-disabled={!canAddCallRequest}
+              disabled={!canAddCallRequest}
               onPress={addCallRequestToComposer}
             >
               <Send size={18} color={colors.primaryButtonText} />
@@ -1297,6 +1372,7 @@ export default function ChatScreen() {
                   displayReviews={serviceIntroMetrics.reviews}
                   onViewProfile={() => router.push({ pathname: "/service-profile", params: { providerId: serviceRecipient.id } })}
                   onPrompt={(text) => setInputText(text)}
+                  promptsDisabled={isBlocked}
                 />
               )
               : null}
@@ -1313,15 +1389,15 @@ export default function ChatScreen() {
 
         <View style={[styles.composerContainer, useCompactComposerLayout && styles.composerContainerCompact, { borderTopColor: colors.border, backgroundColor: colors.secondary }]}>
           <View style={styles.composerRow}>
-            <TouchableOpacity testID="chat-attach-image" accessibilityRole="button" style={[styles.composerIcon, isBlocked && styles.disabledControl]} activeOpacity={0.6} accessibilityLabel="Attach image" accessibilityState={{ disabled: isBlocked }} aria-disabled={isBlocked} disabled={isBlocked} onPress={handleImageAttachment}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
+            <TouchableOpacity testID="chat-attach-image" accessibilityRole="button" style={[styles.composerIcon, (isBlocked || isImageUploading) && styles.disabledControl]} activeOpacity={0.6} accessibilityLabel="Attach image" accessibilityState={{ disabled: isBlocked || isImageUploading, busy: isImageUploading }} aria-disabled={isBlocked || isImageUploading} disabled={isBlocked || isImageUploading} onPress={handleImageAttachment}><ImagePlus size={21} color={colors.mutedForeground} /></TouchableOpacity>
             <TouchableOpacity testID="chat-insert-gift" accessibilityRole="button" style={[styles.composerIcon, isBlocked && styles.disabledControl]} activeOpacity={0.6} accessibilityLabel="Insert gift message" accessibilityState={{ disabled: isBlocked }} aria-disabled={isBlocked} disabled={isBlocked} onPress={() => setInputText((text: string) => `${text.trim()}${text.trim() ? " " : ""}I found something you might like.`)}><Gift size={19} color={colors.warning} /></TouchableOpacity>
             <View style={[styles.inputWrapper, { backgroundColor: colors.card }]}>
-              <TextInput testID="chat-message-input" accessibilityLabel="Message text" accessibilityState={{ disabled: isBlocked }} aria-disabled={isBlocked} style={[styles.textInput, { color: colors.foreground }, isBlocked && styles.disabledControl, WEB_TEXT_INPUT_RESET]} placeholder={isBlocked ? "Unblock this user to send messages" : "Type a message..."} placeholderTextColor={colors.mutedForeground} value={inputText} onChangeText={setInputText} editable={!isBlocked} multiline maxLength={2000} />
+              <TextInput testID="chat-message-input" accessibilityLabel="Message text" accessibilityState={{ disabled: isBlocked }} aria-disabled={isBlocked} style={[styles.textInput, { color: colors.foreground }, isBlocked && styles.disabledControl, WEB_TEXT_INPUT_RESET]} placeholder={isBlocked ? "Unblock this user to send messages" : "Type a message..."} placeholderTextColor={colors.mutedForeground} value={inputText} onChangeText={setInputText} editable={!isBlocked} multiline maxLength={4000} />
               <TouchableOpacity testID="chat-insert-smile" accessibilityRole="button" activeOpacity={0.6} accessibilityLabel="Insert smile" accessibilityState={{ disabled: isBlocked }} aria-disabled={isBlocked} disabled={isBlocked} style={[styles.inlineComposerIcon, isBlocked && styles.disabledControl]} onPress={() => setInputText((text: string) => `${text}${text ? " " : ""}:)`)}><Smile size={19} color={colors.mutedForeground} /></TouchableOpacity>
             </View>
             {inputText.trim() ? (
               <Animated.View style={{ transform: [{ scale: sendScale }] }}>
-                <TouchableOpacity testID="chat-send-message" accessibilityRole="button" style={[styles.sendButton, { backgroundColor: colors.primary }, isBlocked && styles.disabledControl]} onPress={handleSend} activeOpacity={0.7} accessibilityLabel="Send message" accessibilityState={{ disabled: isBlocked }} aria-disabled={isBlocked} disabled={isBlocked}>
+                <TouchableOpacity testID="chat-send-message" accessibilityRole="button" style={[styles.sendButton, { backgroundColor: colors.primary }, (isBlocked || isSendingMessage) && styles.disabledControl]} onPress={handleSend} activeOpacity={0.7} accessibilityLabel="Send message" accessibilityState={{ disabled: isBlocked || isSendingMessage, busy: isSendingMessage }} aria-disabled={isBlocked || isSendingMessage} disabled={isBlocked || isSendingMessage}>
                   <Send size={17} color={colors.primaryButtonText} />
                 </TouchableOpacity>
               </Animated.View>
@@ -1329,13 +1405,13 @@ export default function ChatScreen() {
               <TouchableOpacity
                 testID="chat-record-voice"
                 accessibilityRole="button"
-                style={[styles.micButton, { backgroundColor: audioRecorderState.isRecording ? colors.primary : colors.card }, (isBlocked || isVoiceUploading) && styles.disabledControl]}
+                style={[styles.micButton, { backgroundColor: audioRecorderState.isRecording ? colors.primary : colors.card }, (isBlocked || isVoiceUploading || isPreparingVoice) && styles.disabledControl]}
                 activeOpacity={0.7}
-                accessibilityLabel={audioRecorderState.isRecording ? "Stop and send voice note" : "Record voice note"}
-                accessibilityState={{ disabled: isBlocked || isVoiceUploading, selected: audioRecorderState.isRecording }}
-                aria-disabled={isBlocked || isVoiceUploading}
+                accessibilityLabel={audioRecorderState.isRecording ? "Stop and send voice note" : isPreparingVoice ? "Preparing voice note" : "Record voice note"}
+                accessibilityState={{ disabled: isBlocked || isVoiceUploading || isPreparingVoice, selected: audioRecorderState.isRecording, busy: isVoiceUploading || isPreparingVoice }}
+                aria-disabled={isBlocked || isVoiceUploading || isPreparingVoice}
                 aria-selected={audioRecorderState.isRecording}
-                disabled={isBlocked || isVoiceUploading}
+                disabled={isBlocked || isVoiceUploading || isPreparingVoice}
                 onPress={handleVoiceAttachment}
               >
                 <Mic size={19} color={audioRecorderState.isRecording ? colors.primaryButtonText : colors.primary} />

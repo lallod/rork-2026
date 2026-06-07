@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -50,6 +50,32 @@ function getReportSubmitError(error: unknown, fallback: string) {
   return error instanceof Error && error.message.trim() ? error.message : fallback;
 }
 
+function getReportTargetLookupIds(targetType?: string, targetId?: string) {
+  if (!targetId) return [];
+  const prefix = targetType === "post"
+    ? "p"
+    : targetType === "question"
+      ? "q"
+      : targetType === "event"
+        ? "e"
+        : targetType === "service"
+          ? "s"
+          : null;
+  const prefixedId = prefix && targetId.match(/^\d+$/) ? `${prefix}${targetId}` : null;
+  return Array.from(new Set([targetId, prefixedId].filter(Boolean))) as string[];
+}
+
+function getReportParamFromLocation(key: string) {
+  const location = (globalThis as { location?: { href?: string } }).location;
+  if (!location?.href) return undefined;
+
+  try {
+    return new URL(location.href).searchParams.get(key) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export default function ReportScreen() {
   const params = useLocalSearchParams<{
     targetType?: string | string[];
@@ -59,8 +85,18 @@ export default function ReportScreen() {
     type?: string | string[];
     id?: string | string[];
   }>();
-  const targetType = firstParam(params.targetType) ?? firstParam(params.entityType) ?? firstParam(params.type);
-  const targetId = firstParam(params.targetId) ?? firstParam(params.entityId) ?? firstParam(params.id);
+  const targetType = firstParam(params.targetType)
+    ?? firstParam(params.entityType)
+    ?? firstParam(params.type)
+    ?? getReportParamFromLocation("targetType")
+    ?? getReportParamFromLocation("entityType")
+    ?? getReportParamFromLocation("type");
+  const targetId = firstParam(params.targetId)
+    ?? firstParam(params.entityId)
+    ?? firstParam(params.id)
+    ?? getReportParamFromLocation("targetId")
+    ?? getReportParamFromLocation("entityId")
+    ?? getReportParamFromLocation("id");
   const { colors } = useTheme();
   const { height: windowHeight } = useWindowDimensions();
   const { dataSourceMode } = useAppAccess();
@@ -74,6 +110,7 @@ export default function ReportScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const hasRecognizedTarget = Boolean(targetId && hasSupportedTarget(targetType));
+  const targetLookupIds = useMemo(() => getReportTargetLookupIds(targetType, targetId), [targetId, targetType]);
   const hasApiBaseUrl = Boolean(getApiBaseUrl());
   const localPostsQuery = useQuery({
     queryKey: queryKeys.feed.localDrafts,
@@ -120,10 +157,10 @@ export default function ReportScreen() {
     || (targetType === "event" && (localEventsQuery.isLoading || localEventAdminStateQuery.isLoading))
     || (targetType === "service" && localServicesQuery.isLoading)
   );
-  const rawLocalPosts = [...localPostsQuery.data, ...mockPosts];
-  const rawLocalQuestions = [...localQuestionsQuery.data, ...mockQuestions];
-  const rawLocalEvents = [...localEventsQuery.data, ...mockEvents];
-  const rawLocalServices = [...localServicesQuery.data, ...serviceProviders];
+  const rawLocalPosts = useMemo(() => isLiveMode ? [] : [...localPostsQuery.data, ...mockPosts], [isLiveMode, localPostsQuery.data]);
+  const rawLocalQuestions = useMemo(() => isLiveMode ? [] : [...localQuestionsQuery.data, ...mockQuestions], [isLiveMode, localQuestionsQuery.data]);
+  const rawLocalEvents = useMemo(() => isLiveMode ? [] : [...localEventsQuery.data, ...mockEvents], [isLiveMode, localEventsQuery.data]);
+  const rawLocalServices = useMemo(() => isLiveMode ? [] : [...localServicesQuery.data, ...serviceProviders], [isLiveMode, localServicesQuery.data]);
   const localPosts = rawLocalPosts.filter((item) => canShowProfileId(item.userId));
   const localQuestions = rawLocalQuestions.filter((item) => {
     const isOwnQuestion = isSameLiveUserId(item.authorId, currentUser.id);
@@ -131,28 +168,30 @@ export default function ReportScreen() {
   });
   const localEvents = getPublicEvents(rawLocalEvents, localEventAdminStateQuery.data);
   const localServices = rawLocalServices.filter((item) => !item.ownerId || canShowProfileId(item.ownerId));
-  const rawLocalTargetExists = Boolean(targetId && hasSupportedTarget(targetType) && (
-    (targetType === "post" && rawLocalPosts.some((item) => item.id === targetId))
-    || (targetType === "question" && rawLocalQuestions.some((item) => item.id === targetId))
-    || (targetType === "event" && rawLocalEvents.some((item) => item.id === targetId))
-    || (targetType === "service" && rawLocalServices.some((item) => item.id === targetId))
-    || (targetType === "profile" && [currentUser, ...profiles].some((item) => targetMatchesProfileId(item.id, targetId)))
-  ));
+  const localTargetId = useMemo(() => {
+    if (!targetId || !hasSupportedTarget(targetType)) return undefined;
+    if (targetType === "post") return rawLocalPosts.find((item) => targetLookupIds.includes(item.id))?.id;
+    if (targetType === "question") return rawLocalQuestions.find((item) => targetLookupIds.includes(item.id))?.id;
+    if (targetType === "event") return rawLocalEvents.find((item) => targetLookupIds.includes(item.id))?.id;
+    if (targetType === "service") return rawLocalServices.find((item) => targetLookupIds.includes(item.id))?.id;
+    if (targetType === "profile") return [currentUser, ...profiles].find((item) => targetMatchesProfileId(item.id, targetId))?.id;
+    return undefined;
+  }, [currentUser, profiles, rawLocalEvents, rawLocalPosts, rawLocalQuestions, rawLocalServices, targetId, targetLookupIds, targetType]);
   const localTargetExists = Boolean(targetId && hasSupportedTarget(targetType) && (
-    (targetType === "post" && localPosts.some((item) => item.id === targetId))
-    || (targetType === "question" && localQuestions.some((item) => item.id === targetId))
-    || (targetType === "event" && localEvents.some((item) => item.id === targetId))
-    || (targetType === "service" && localServices.some((item) => item.id === targetId))
+    (targetType === "post" && localPosts.some((item) => targetLookupIds.includes(item.id)))
+    || (targetType === "question" && localQuestions.some((item) => targetLookupIds.includes(item.id)))
+    || (targetType === "event" && localEvents.some((item) => targetLookupIds.includes(item.id)))
+    || (targetType === "service" && localServices.some((item) => targetLookupIds.includes(item.id)))
     || (targetType === "profile" && [currentUser, ...profiles].some((item) => targetMatchesProfileId(item.id, targetId)))
   ));
   const isOwnTarget = Boolean(targetId && hasSupportedTarget(targetType) && (
-    (targetType === "post" && localPosts.some((item) => item.id === targetId && isSameLiveUserId(item.userId, currentUser.id)))
-    || (targetType === "question" && localQuestions.some((item) => item.id === targetId && isSameLiveUserId(item.authorId, currentUser.id)))
-    || (targetType === "event" && localEvents.some((item) => item.id === targetId && isSameLiveUserId(item.organizerId, currentUser.id)))
-    || (targetType === "service" && localServices.some((item) => item.id === targetId && item.ownerId && isSameLiveUserId(item.ownerId, currentUser.id)))
+    (targetType === "post" && localPosts.some((item) => targetLookupIds.includes(item.id) && isSameLiveUserId(item.userId, currentUser.id)))
+    || (targetType === "question" && localQuestions.some((item) => targetLookupIds.includes(item.id) && isSameLiveUserId(item.authorId, currentUser.id)))
+    || (targetType === "event" && localEvents.some((item) => targetLookupIds.includes(item.id) && isSameLiveUserId(item.organizerId, currentUser.id)))
+    || (targetType === "service" && localServices.some((item) => targetLookupIds.includes(item.id) && item.ownerId && isSameLiveUserId(item.ownerId, currentUser.id)))
     || (targetType === "profile" && targetMatchesProfileId(currentUser.id, targetId))
   ));
-  const shouldLookupLiveTarget = hasRecognizedTarget && hasApiBaseUrl && (!isLiveMode || (!isCurrentUserLoading && Boolean(liveCurrentUserId))) && (isLiveMode || !rawLocalTargetExists);
+  const shouldLookupLiveTarget = hasRecognizedTarget && hasApiBaseUrl && (!isLiveMode || (!isCurrentUserLoading && Boolean(liveCurrentUserId))) && (isLiveMode || !localTargetExists);
   const livePostQuery = useQuery({
     queryKey: queryKeys.feed.detail(targetId ?? "unknown"),
     queryFn: () => fetchLiveFeedPost(targetId ?? "", liveCurrentUserId),
@@ -228,6 +267,10 @@ export default function ReportScreen() {
   }, [activeTargetKey]);
 
   const handleSubmit = async () => {
+    if (isSubmitting) {
+      return;
+    }
+
     if (isOwnTarget || isOwnLiveTarget) {
       setSubmitError("You cannot report your own content.");
       return;
@@ -259,7 +302,7 @@ export default function ReportScreen() {
         reportedAt: "Just now",
         severity: "medium",
         status: "open",
-        target: targetId,
+        target: localTargetId ?? targetId,
       };
       const previousReports = await fetchLocalModerationItemsForWrite().catch(() => queryClient.getQueryData<ModerationItem[]>(queryKeys.admin.moderationLocal) ?? mockModerationQueue);
       const nextReports = dedupeLocalModerationItems([localReport, ...previousReports]);
@@ -298,9 +341,8 @@ export default function ReportScreen() {
       try {
         await createLiveReport({
           entityType: reportTargetType,
-          entityId: targetId,
+          entityId: localTargetId ?? targetId,
           reason: reportReason,
-          reporterId: liveCurrentUserId,
         });
         void queryClient.invalidateQueries({ queryKey: queryKeys.admin.moderation });
       } catch (error) {
@@ -358,10 +400,12 @@ export default function ReportScreen() {
                     testID={`report-reason-${item.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
                     accessibilityRole="radio"
                     accessibilityLabel={`Report reason ${item}`}
-                    accessibilityState={{ checked: active }}
+                    accessibilityState={{ checked: active, disabled: isSubmitting, busy: isSubmitting }}
                     aria-checked={active}
-                    style={[styles.reasonPill, { backgroundColor: active ? colors.primary : colors.secondary }]}
-                    activeOpacity={0.75}
+                    aria-disabled={isSubmitting}
+                    disabled={isSubmitting}
+                    style={[styles.reasonPill, { backgroundColor: active ? colors.primary : colors.secondary }, isSubmitting && styles.disabledControl]}
+                    activeOpacity={isSubmitting ? 1 : 0.75}
                     onPress={() => setReason(item)}
                   >
                     <Text style={[styles.reasonText, { color: active ? colors.primaryButtonText : colors.primary }]}>{item}</Text>
@@ -372,12 +416,16 @@ export default function ReportScreen() {
             <TextInput
               testID="report-details"
               accessibilityLabel="Report details"
-              style={[styles.detailsInput, isShortWeb && styles.detailsInputCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder, color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
+              accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
+              aria-disabled={isSubmitting}
+              editable={!isSubmitting}
+              style={[styles.detailsInput, isShortWeb && styles.detailsInputCompact, { backgroundColor: colors.card, borderColor: colors.cardBorder, color: colors.foreground }, isSubmitting && styles.disabledControl, WEB_TEXT_INPUT_RESET]}
               placeholder="Add details for moderators..."
               placeholderTextColor={colors.mutedForeground}
               value={details}
-              onChangeText={setDetails}
+              onChangeText={isSubmitting ? () => {} : setDetails}
               multiline
+              maxLength={900}
               textAlignVertical="top"
             />
             {submitError ? <Text style={[styles.errorText, { color: colors.destructive }]}>{submitError}</Text> : null}
@@ -385,10 +433,10 @@ export default function ReportScreen() {
               testID="report-submit"
               accessibilityRole="button"
               accessibilityLabel={!hasValidTarget ? "Open content before submitting a report" : !hasSelectedReason ? "Choose a report reason" : "Submit report"}
-              accessibilityState={{ disabled: submitDisabled }}
+              accessibilityState={{ disabled: submitDisabled, busy: isSubmitting || isCheckingTarget }}
               aria-disabled={submitDisabled}
               style={[styles.primaryButton, { backgroundColor: submitDisabled ? colors.border : colors.destructive }]}
-              activeOpacity={0.75}
+              activeOpacity={submitDisabled ? 1 : 0.75}
               onPress={handleSubmit}
               disabled={submitDisabled}
             >
@@ -414,6 +462,7 @@ const styles = StyleSheet.create({
   reasonGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   reasonPill: { minHeight: 40, borderRadius: 20, paddingHorizontal: 13, paddingVertical: 9, justifyContent: "center" },
   reasonText: { fontSize: 12, fontWeight: "900" as const },
+  disabledControl: { opacity: 0.58 },
   detailsInput: { minHeight: 120, borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 14, fontSize: 14 },
   detailsInputCompact: { minHeight: 72, paddingVertical: 11 },
   errorText: { fontSize: 12, fontWeight: "700" as const, lineHeight: 17 },

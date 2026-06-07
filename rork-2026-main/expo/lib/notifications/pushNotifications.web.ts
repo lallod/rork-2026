@@ -9,6 +9,10 @@ export type PushRegistrationState = {
   updatedAt: string;
 };
 
+type RegisterPushOptions = {
+  registerDevice?: boolean;
+};
+
 const PUSH_REGISTRATION_STORAGE_KEY = "kurdlove_push_registration";
 const WEB_PUSH_UNAVAILABLE_MESSAGE = "Push notifications require a native iOS or Android build. Web can keep in-app notifications only.";
 
@@ -69,7 +73,7 @@ export async function clearStoredPushRegistration(userId: string) {
   await AsyncStorage.removeItem(getStorageKey(userId));
 }
 
-export async function registerForPushNotifications(userId: string): Promise<PushRegistrationState> {
+export async function registerForPushNotifications(userId: string, _options: RegisterPushOptions = {}): Promise<PushRegistrationState> {
   const state = buildState("unavailable", WEB_PUSH_UNAVAILABLE_MESSAGE);
   await savePushRegistration(userId, state);
   return state;

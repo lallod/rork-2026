@@ -9,6 +9,7 @@ export interface ServiceProviderQueryParams {
   q?: string;
   tag?: string;
   limit?: number;
+  offset?: number;
 }
 
 export interface LiveServiceCategory {
@@ -49,7 +50,7 @@ interface LiveServiceReviewsResponse {
 }
 
 export interface CreateServiceProfilePayload {
-  userId: string;
+  userId?: string;
   businessName: string;
   category: string;
   subcategories: string[];
@@ -96,7 +97,8 @@ export async function fetchLiveServiceProvider(providerId: string): Promise<Serv
 }
 
 export async function createLiveServiceProfile(payload: CreateServiceProfilePayload): Promise<ServiceProvider> {
-  const response = await apiClient.post<CreateServiceProfileResponse>("/api/services/providers", payload);
+  const { userId: _userId, ...requestPayload } = payload;
+  const response = await apiClient.post<CreateServiceProfileResponse>("/api/services/providers", requestPayload);
   if (!response.provider?.id) {
     throw new Error("Invalid created service provider payload");
   }
@@ -114,10 +116,10 @@ export async function fetchLiveServiceReviews(providerId: string): Promise<LiveS
 }
 
 export async function createLiveServiceReview(providerId: string, body: string, rating: number, userId: string): Promise<LiveServiceReview> {
+  void userId;
   const payload = await apiClient.post<{ review: LiveServiceReview }>(`/api/services/providers/${encodeURIComponent(providerId)}/reviews`, {
     body,
     rating,
-    userId,
   });
 
   if (!payload.review?.id) {

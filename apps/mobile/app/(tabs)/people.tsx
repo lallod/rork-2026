@@ -13,10 +13,11 @@ import { GlassPanel } from "@/components/common-v2/GlassPanel";
 import { StoryRingAvatar } from "@/components/common-v2/StoryRingAvatar";
 import { MatchProfileCard } from "@/components/people/MatchProfileCard";
 import { usePeople } from "@/hooks/use-people";
+import { useSavedItems } from "@/hooks/use-saved-items";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import { getPersonStatusBadges } from "@/lib/status-badges";
-import { handleToggleProfileConnect, handleToggleProfileFollow, handleToggleSavedEntry } from "@/services/actions";
+import { handleToggleProfileConnect, handleToggleSavedEntry } from "@/services/actions";
 import { useAppStore } from "@/store/app-store";
 
 const peopleFilters = [
@@ -28,6 +29,7 @@ const peopleFilters = [
 
 export default function PeopleScreen() {
   const { data, isLoading, isFetching } = usePeople();
+  const { data: visibleSavedItems } = useSavedItems();
   const { colors } = useTheme();
   const { colors: v2Colors, gradients, palette, radius, typography } = useThemeV2();
   const city = useAppStore((state) => state.city);
@@ -36,9 +38,9 @@ export default function PeopleScreen() {
   const selectedInterestIds = useAppStore((state) => state.selectedInterestIds);
   const followedProfileIds = useAppStore((state) => state.followedProfileIds);
   const connectedProfileIds = useAppStore((state) => state.connectedProfileIds);
-  const savedEntries = useAppStore((state) => state.savedEntries);
   const [activeFilterId, setActiveFilterId] = useState<(typeof peopleFilters)[number]["id"]>("for-you");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [likedDeckPersonIds, setLikedDeckPersonIds] = useState<string[]>([]);
 
   const visiblePeople = useMemo(() => {
     const people = data ?? [];
@@ -58,6 +60,9 @@ export default function PeopleScreen() {
   const sameCityCount = visiblePeople.filter((person) => person.profile.city === city).length;
   const currentPerson = visiblePeople[activeIndex] ?? null;
   const nextPeople = visiblePeople.slice(activeIndex + 1, activeIndex + 4);
+  const savedProfileIds =
+    visibleSavedItems?.filter((item) => item.entityType === "person" || item.entityType === "profile").map((item) => item.entityId) ?? [];
+  const deckDetail = `${sameCityCount} in ${city} - ${likedDeckPersonIds.length} liked - ${connectedProfileIds.length} connected`;
 
   useEffect(() => {
     setActiveIndex(0);
@@ -165,7 +170,7 @@ export default function PeopleScreen() {
         </RevealBlock>
 
         <RevealBlock delay={150}>
-          <SectionHeader eyebrow="Deck" title="Swipe people who match your vibe" detail={`${sameCityCount} in ${city} · ${followedProfileIds.length} liked · ${connectedProfileIds.length} connected`} />
+          <SectionHeader eyebrow="Deck" title="Swipe people who match your vibe" detail={deckDetail} />
         </RevealBlock>
         {isLoading && !visiblePeople.length ? (
           <View style={styles.peopleList}>
@@ -185,11 +190,12 @@ export default function PeopleScreen() {
                   country,
                   language,
                   followedProfileIds,
-                  connectedProfileIds
+                  connectedProfileIds,
+                  savedProfileIds
                 })}
                 isConnected={connectedProfileIds.includes(currentPerson.profile.id)}
                 isFollowed={followedProfileIds.includes(currentPerson.profile.id)}
-                isSaved={savedEntries.some((item) => item.entityType === "person" && item.entityId === currentPerson.profile.id)}
+                isSaved={savedProfileIds.includes(currentPerson.profile.id)}
                 onPress={() => router.push({ pathname: "/person/[id]", params: { id: currentPerson.id } })}
               />
 
@@ -205,7 +211,7 @@ export default function PeopleScreen() {
                   },
                   {
                     id: "save",
-                    label: savedEntries.some((item) => item.entityType === "person" && item.entityId === currentPerson.profile.id) ? "Saved" : "Save",
+                    label: savedProfileIds.includes(currentPerson.profile.id) ? "Saved" : "Save",
                     icon: "bookmark",
                     onPress: () => {
                       void handleToggleSavedEntry({ userId: "self", entityType: "person", entityId: currentPerson.profile.id });
@@ -213,10 +219,10 @@ export default function PeopleScreen() {
                   },
                   {
                     id: "like",
-                    label: followedProfileIds.includes(currentPerson.profile.id) ? "Liked" : "Like",
+                    label: likedDeckPersonIds.includes(currentPerson.id) ? "Liked" : "Like",
                     icon: "heart",
                     onPress: () => {
-                      void handleToggleProfileFollow(currentPerson.profile.id);
+                      setLikedDeckPersonIds((previous) => (previous.includes(currentPerson.id) ? previous : [...previous, currentPerson.id]));
                       advanceDeck();
                     }
                   },
@@ -241,7 +247,7 @@ export default function PeopleScreen() {
                         <View style={styles.nextCopy}>
                           <Text style={[styles.nextName, { color: v2Colors.text }]}>{person.profile.name}</Text>
                           <Text style={[styles.nextMeta, { color: v2Colors.muted }]}>
-                            {person.profile.city} · {getInsight(person.id)}
+                            {person.profile.city} - {getInsight(person.id)}
                           </Text>
                         </View>
                         <AIInsightChip label={`${getCompatibility(person.id)}%`} tone="mint" />

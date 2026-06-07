@@ -47,6 +47,12 @@ function isLocalQuestionId(value?: string) {
   return Boolean(value?.startsWith("local-question-"));
 }
 
+function getQuestionLookupIds(questionId?: string) {
+  if (!questionId) return [];
+  const prefixedId = questionId.match(/^\d+$/) ? `q${questionId}` : null;
+  return Array.from(new Set([questionId, prefixedId].filter(Boolean))) as string[];
+}
+
 function uniqueAnswers(answers: LiveAnswer[]) {
   const seen = new Set<string>();
   return answers.filter((answer) => {
@@ -89,11 +95,13 @@ export default function QuestionDetailScreen() {
   const [localSaved, setLocalSaved] = useState<boolean | null>(null);
   const [answerNotice, setAnswerNotice] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [isSavedSaving, setIsSavedSaving] = useState(false);
   const savePressGuardRef = useRef(0);
   const questionRef = useRef<LiveQuestion | undefined>(undefined);
   const isSavedRef = useRef(false);
   const usingLiveQuestion = dataSourceMode === "live";
   const hasApiBaseUrl = Boolean(getApiBaseUrl());
+  const questionLookupIds = useMemo(() => getQuestionLookupIds(questionId), [questionId]);
   const canShowProfileId = useCallback((userId?: string) => {
     if (!userId || isSameLiveUserId(userId, currentUser.id) || isSameLiveUserId(userId, liveCurrentUserId)) {
       return true;
@@ -154,8 +162,8 @@ export default function QuestionDetailScreen() {
     ? usingLiveQuestion
       ? undefined
       : localQuestionDetailQuery.data
-      ?? (localDraftQuestionsQuery.data ?? []).find((item) => item.id === questionId)
-      ?? mockQuestions.find((item) => item.id === questionId)
+      ?? (localDraftQuestionsQuery.data ?? []).find((item) => questionLookupIds.includes(item.id))
+      ?? mockQuestions.find((item) => questionLookupIds.includes(item.id))
     : undefined;
   const shouldFetchLiveQuestionDetail = Boolean(questionId && hasApiBaseUrl && !isLocalQuestionId(questionId) && (usingLiveQuestion || !mockQuestion));
   const questionQuery = useQuery({
@@ -174,7 +182,7 @@ export default function QuestionDetailScreen() {
   const answersQuery = useQuery({
     queryKey: queryKeys.questions.answers(questionId ?? "unknown"),
     queryFn: () => fetchLiveQuestionAnswers(questionId ?? ""),
-    enabled: questionUsesLiveApi && !isCurrentUserLoading && Boolean(questionId),
+    enabled: questionUsesLiveApi && !isCurrentUserLoading && Boolean(liveCurrentUserId) && Boolean(questionId),
     staleTime: 10_000,
     retry: 1,
   });
@@ -216,10 +224,12 @@ export default function QuestionDetailScreen() {
     setLocalAnswers((items) => items.filter((item) => !liveAnswerIds.has(item.id)));
   }, [questionUsesLiveApi, localAnswers.length, liveAnswerIds]);
   const answers = useMemo(() => {
-    const sourceAnswers = questionUsesLiveApi ? liveAnswers : (questionId ? mockQuestionAnswers[questionId] ?? [] : []);
+    const canonicalQuestionId = question?.id ?? questionId ?? "";
+    const sourceAnswers = questionUsesLiveApi ? liveAnswers : (canonicalQuestionId ? mockQuestionAnswers[canonicalQuestionId] ?? [] : []);
     return uniqueAnswers([...localAnswers, ...(questionUsesLiveApi ? [] : localAnswersQuery.data ?? []), ...sourceAnswers]).filter(canShowAnswer);
-  }, [canShowAnswer, liveAnswers, localAnswers, localAnswersQuery.data, questionId, questionUsesLiveApi]);
+  }, [canShowAnswer, liveAnswers, localAnswers, localAnswersQuery.data, question?.id, questionId, questionUsesLiveApi]);
   const canSubmit = answerText.trim().length > 8 && Boolean(questionId);
+  const isPostingAnswer = createAnswerMutation.isPending;
   const isSaved = localSaved ?? Boolean(question?.id && savedItemsQuery.data?.some((item) => item.entityType === "question" && item.entityId === question.id));
   const questionNotFound = isNotFoundError(questionQuery.error);
   const questionNotVisible = Boolean(rawQuestion && !question);
@@ -230,6 +240,7 @@ export default function QuestionDetailScreen() {
   }, [isSaved, question]);
 
   const submitAnswer = async () => {
+    if (isPostingAnswer) return;
     if (!canSubmit) return;
     if (questionUsesLiveApi && (!liveCurrentUserId || isCurrentUserLoading || isCurrentUserError)) {
       setAnswerNotice("Wait for your profile to finish loading before answering.");
@@ -290,11 +301,14 @@ export default function QuestionDetailScreen() {
   };
 
   const toggleSaved = async () => {
+    if (isSavedSaving) return;
     const targetQuestion = questionRef.current ?? question;
     if (!targetQuestion) return;
+    setIsSavedSaving(true);
     const targetUsesLiveSavedItems = dataSourceMode === "live" && !isLocalQuestionId(targetQuestion.id) && questionUsesLiveApi;
     if (targetUsesLiveSavedItems && (!liveCurrentUserId || isCurrentUserLoading || isCurrentUserError)) {
       setSavedNotice("Wait for your profile to finish loading before saving.");
+      setIsSavedSaving(false);
       return;
     }
     const previousSaved = isSavedRef.current;
@@ -321,6 +335,8 @@ export default function QuestionDetailScreen() {
         setLocalSaved(previousSaved);
         isSavedRef.current = previousSaved;
         setSavedNotice("Could not update saved question");
+      } finally {
+        setIsSavedSaving(false);
       }
       return;
     }
@@ -334,6 +350,8 @@ export default function QuestionDetailScreen() {
       setLocalSaved(previousSaved);
       isSavedRef.current = previousSaved;
       setSavedNotice("Could not update saved question");
+    } finally {
+      setIsSavedSaving(false);
     }
   };
 
@@ -359,7 +377,7 @@ export default function QuestionDetailScreen() {
           <AppBrandBadge />
           <HelpCircle size={38} color={colors.mutedForeground} />
           <Text style={[styles.missingTitle, { color: colors.foreground }]}>{usingLiveQuestion && questionQuery.isLoading ? "Loading question..." : questionNotFound || questionNotVisible ? "Question not found" : "Could not load question"}</Text>
-          <Text style={[styles.missingText, { color: colors.mutedForeground }]}>{questionNotFound || questionNotVisible ? "This question may have been removed." : usingLiveQuestion && questionQuery.isError ? "Connection unavailable. Go back and try again." : "This question may have been removed."}</Text>
+          <Text style={[styles.missingText, { color: colors.mutedForeground }]}>{usingLiveQuestion && questionQuery.isLoading ? "Checking the latest question details." : questionNotFound || questionNotVisible ? "This question may have been removed." : usingLiveQuestion && questionQuery.isError ? "Connection unavailable. Go back and try again." : "This question may have been removed."}</Text>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to questions" style={[styles.missingButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/questions")}>
             <Text style={[styles.missingButtonText, { color: colors.primaryButtonText }]}>Go Back</Text>
           </TouchableOpacity>
@@ -401,11 +419,21 @@ export default function QuestionDetailScreen() {
               <Text style={[styles.authorText, { color: colors.mutedForeground }]}>Asked by {authorName}</Text>
               <View style={styles.questionFooterActions}>
                 <Text style={[styles.replyCount, { color: colors.accent }]}>{formatReplyCount(answers.length)}</Text>
-                <TouchableOpacity testID="question-save" accessibilityRole="button" accessibilityLabel={questionSaveLabel} style={[styles.saveButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={handleSaveButtonPress}>
+                <TouchableOpacity testID="question-save" accessibilityRole="button" accessibilityLabel={questionSaveLabel} accessibilityState={{ disabled: isSavedSaving, busy: isSavedSaving }} aria-disabled={isSavedSaving} style={[styles.saveButton, { backgroundColor: colors.secondary }, isSavedSaving && styles.disabledAction]} activeOpacity={0.75} onPress={handleSaveButtonPress} disabled={isSavedSaving}>
                   <Bookmark size={16} color={isSaved ? colors.gold : colors.primary} fill={isSaved ? colors.gold : "transparent"} />
                 </TouchableOpacity>
                 {!isOwnQuestion ? (
-                  <TouchableOpacity testID="question-report" accessibilityRole="button" accessibilityLabel="Report question" style={[styles.saveButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => router.push({ pathname: "/report", params: { targetType: "question", targetId: question.id } })}>
+                  <TouchableOpacity
+                    testID="question-report"
+                    accessibilityRole="button"
+                    accessibilityLabel="Report question"
+                    accessibilityState={{ disabled: isSavedSaving || isPostingAnswer, busy: isSavedSaving || isPostingAnswer }}
+                    aria-disabled={isSavedSaving || isPostingAnswer}
+                    disabled={isSavedSaving || isPostingAnswer}
+                    style={[styles.saveButton, { backgroundColor: colors.secondary }, (isSavedSaving || isPostingAnswer) && styles.disabledAction]}
+                    activeOpacity={isSavedSaving || isPostingAnswer ? 1 : 0.75}
+                    onPress={() => router.push({ pathname: "/report", params: { targetType: "question", targetId: question.id } })}
+                  >
                     <Flag size={16} color={colors.destructive} />
                   </TouchableOpacity>
                 ) : null}
@@ -419,27 +447,30 @@ export default function QuestionDetailScreen() {
             <TextInput
               testID="question-answer-input"
               accessibilityLabel="Question answer"
-              style={[styles.answerInput, { backgroundColor: colors.secondary, color: colors.foreground }, WEB_TEXT_INPUT_RESET]}
+              accessibilityState={{ disabled: isPostingAnswer, busy: isPostingAnswer }}
+              aria-disabled={isPostingAnswer}
+              editable={!isPostingAnswer}
+              style={[styles.answerInput, { backgroundColor: colors.secondary, color: colors.foreground }, isPostingAnswer && styles.disabledAction, WEB_TEXT_INPUT_RESET]}
               placeholder="Share practical advice, a recommendation or your take..."
               placeholderTextColor={colors.mutedForeground}
               value={answerText}
-              onChangeText={setAnswerText}
+              onChangeText={isPostingAnswer ? () => {} : setAnswerText}
               multiline
-              maxLength={800}
+              maxLength={4000}
             />
             <TouchableOpacity
               testID="question-answer-submit"
               accessibilityRole="button"
               accessibilityLabel="Post answer"
-              accessibilityState={{ disabled: !canSubmit || createAnswerMutation.isPending }}
-              aria-disabled={!canSubmit || createAnswerMutation.isPending}
-              style={[styles.submitButton, { backgroundColor: canSubmit ? colors.primary : colors.border }]}
+              accessibilityState={{ disabled: !canSubmit || isPostingAnswer, busy: isPostingAnswer }}
+              aria-disabled={!canSubmit || isPostingAnswer}
+              style={[styles.submitButton, { backgroundColor: canSubmit && !isPostingAnswer ? colors.primary : colors.border }]}
               activeOpacity={0.75}
-              disabled={!canSubmit || createAnswerMutation.isPending}
+              disabled={!canSubmit || isPostingAnswer}
               onPress={submitAnswer}
             >
-              <Send size={15} color={colors.primaryButtonText} />
-              <Text style={[styles.submitText, { color: colors.primaryButtonText }]}>{createAnswerMutation.isPending ? "Posting..." : "Post answer"}</Text>
+              <Send size={15} color={canSubmit && !isPostingAnswer ? colors.primaryButtonText : colors.mutedForeground} />
+              <Text style={[styles.submitText, { color: canSubmit && !isPostingAnswer ? colors.primaryButtonText : colors.mutedForeground }]}>{isPostingAnswer ? "Posting..." : "Post answer"}</Text>
             </TouchableOpacity>
             {answerNotice ? <Text style={[styles.answerNotice, { color: colors.mutedForeground }]}>{answerNotice}</Text> : null}
           </View>
@@ -455,7 +486,7 @@ export default function QuestionDetailScreen() {
             <View style={[styles.emptyAnswers, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <MessageCircle size={26} color={colors.mutedForeground} />
               <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{questionUsesLiveApi && answersQuery.isLoading ? "Loading answers..." : "No answers yet"}</Text>
-              <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>Be the first to help this thread.</Text>
+              <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>{questionUsesLiveApi && answersQuery.isLoading ? "Checking the latest answers." : "Be the first to help this thread."}</Text>
             </View>
           ) : null}
         </ScrollView>
@@ -486,6 +517,7 @@ const styles = StyleSheet.create({
   questionFooterActions: { flexDirection: "row", alignItems: "center", gap: 9 },
   replyCount: { fontSize: 12, fontWeight: "900" as const },
   saveButton: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  disabledAction: { opacity: 0.5 },
   questionNotice: { fontSize: 12, fontWeight: "800" as const, lineHeight: 17, marginTop: 11 },
   composerCard: { borderRadius: 20, borderWidth: 1, padding: 14, marginBottom: 16, gap: 10 },
   composerTitle: { fontSize: 15, fontWeight: "900" as const },

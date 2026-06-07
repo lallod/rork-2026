@@ -17,6 +17,52 @@ function sameText(left?: string, right?: string) {
   return normalized(left) === normalized(right);
 }
 
+type ServiceRecommendationContext = {
+  gender?: string | null;
+  interests?: string[] | null;
+};
+
+const SERVICE_AUDIENCE_KEYWORDS: Record<string, string[]> = {
+  male: ["barber", "photographer", "photography", "coaching", "date", "date places", "date ideas"],
+  female: ["hair", "lashes", "nails", "brows", "beauty", "self-care", "wellness", "makeup", "photographer", "photography"]
+};
+
+function normalizedWords(values: Array<string | undefined>) {
+  return values
+    .flatMap((value) => normalized(value)?.split(/[^a-z0-9#]+/i) ?? [])
+    .map((value) => value.replace(/^#+/, ""))
+    .filter(Boolean);
+}
+
+function getServiceSearchWords(service: Service) {
+  return normalizedWords([
+    service.name,
+    service.description,
+    service.category,
+    ...(service.subcategories ?? []),
+    ...(service.tags ?? []),
+    ...(service.servicesOffered ?? []).flatMap((item) => [item.name, item.price, item.duration])
+  ]);
+}
+
+function getPersonalizedServiceScore(service: Service, context?: ServiceRecommendationContext) {
+  if (!context) {
+    return 0;
+  }
+
+  const words = getServiceSearchWords(service);
+  const gender = normalized(context.gender ?? undefined);
+  const genderKeywords = gender ? SERVICE_AUDIENCE_KEYWORDS[gender] ?? [] : [];
+  const genderScore = genderKeywords.some((keyword) => words.includes(keyword) || words.includes(keyword.replace(/\s+/g, ""))) ? 3 : 0;
+  const interestScore = (context.interests ?? [])
+    .map((interest) => normalizedWords([interest]))
+    .filter((tokens) => tokens.some((token) => words.includes(token)))
+    .slice(0, 3)
+    .length * 2;
+
+  return genderScore + interestScore;
+}
+
 export function sortQuestionsByRelevance(items: Question[], city?: string, language?: string) {
   return [...items].sort((a, b) => {
     const scoreA =
@@ -36,10 +82,10 @@ export function sortQuestionsByRelevance(items: Question[], city?: string, langu
   });
 }
 
-export function sortServicesByRelevance(items: Service[], city?: string) {
+export function sortServicesByRelevance(items: Service[], city?: string, context?: ServiceRecommendationContext) {
   return [...items].sort((a, b) => {
-    const scoreA = (city && sameText(a.city, city) ? 6 : 0) + (a.verified ? 4 : 0) + a.rating + a.reviews / 100;
-    const scoreB = (city && sameText(b.city, city) ? 6 : 0) + (b.verified ? 4 : 0) + b.rating + b.reviews / 100;
+    const scoreA = (city && sameText(a.city, city) ? 6 : 0) + getPersonalizedServiceScore(a, context) + (a.verified ? 4 : 0) + a.rating + a.reviews / 100;
+    const scoreB = (city && sameText(b.city, city) ? 6 : 0) + getPersonalizedServiceScore(b, context) + (b.verified ? 4 : 0) + b.rating + b.reviews / 100;
     return scoreB - scoreA;
   });
 }

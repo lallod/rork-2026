@@ -106,6 +106,10 @@ export function getEventStatusBadges(event: EventItem, context: EventStatusConte
     badges.push({ label: "Saved", tone: "success" });
   }
 
+  if (event.isRsvp) {
+    badges.push({ label: "Going", tone: "success" });
+  }
+
   return badges;
 }
 

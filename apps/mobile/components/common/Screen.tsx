@@ -2,8 +2,10 @@ import { useState, type PropsWithChildren, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { BlurView } from "expo-blur";
 import { router } from "expo-router";
+import { ALLOW_DEMO_TOOLS } from "@/lib/demo-access";
 import { resetDemoEnvironment } from "@/lib/demo-tools";
 import { confirmAppAction } from "@/lib/ui-alerts";
+import { useNotifications } from "@/hooks/use-notifications";
 import { useTheme } from "@/hooks/use-theme";
 import { useAppStore } from "@/store/app-store";
 import { useAuthStore } from "@/store/auth-store";
@@ -17,8 +19,9 @@ export function Screen({ title, subtitle, right, children }: PropsWithChildren<{
   const setPresenterMode = useAppStore((state) => state.setPresenterMode);
   const setLastDemoSummary = useAppStore((state) => state.setLastDemoSummary);
   const isDemoSession = useAuthStore((state) => state.user?.uid === "demo-user");
+  const { data: visibleNotifications } = useNotifications();
 
-  const shouldShowLauncherChip = presenterMode || activeDemoGuide !== null || activeDemoScenario !== null || isDemoSession;
+  const shouldShowLauncherChip = ALLOW_DEMO_TOOLS && (presenterMode || activeDemoGuide !== null || activeDemoScenario !== null || isDemoSession);
   const launcherLabel = presenterMode ? "End session" : "Launcher";
 
   async function returnToLauncher() {
@@ -66,7 +69,7 @@ export function Screen({ title, subtitle, right, children }: PropsWithChildren<{
               : "/",
         localOverrideCount,
         createdItemsCount,
-        notificationsCount: state.localNotifications.length,
+        notificationsCount: visibleNotifications?.length ?? state.localNotifications.length,
         endedAt: new Date().toISOString()
       });
       await resetDemoEnvironment(false);

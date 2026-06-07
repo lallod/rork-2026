@@ -21,15 +21,24 @@ export default React.memo(function MatchOverlay({ visible, matchedUser, onClose,
   const { colors } = useTheme();
   const { currentUser } = useAppData();
   const { height } = useWindowDimensions();
-  const heartScale = useRef(new Animated.Value(0)).current;
-  const avatar1Anim = useRef(new Animated.Value(-100)).current;
-  const avatar2Anim = useRef(new Animated.Value(100)).current;
-  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const heartScale = useRef(new Animated.Value(Platform.OS === "web" ? 1 : 0)).current;
+  const avatar1Anim = useRef(new Animated.Value(Platform.OS === "web" ? 0 : -100)).current;
+  const avatar2Anim = useRef(new Animated.Value(Platform.OS === "web" ? 0 : 100)).current;
+  const fadeAnim = useRef(new Animated.Value(Platform.OS === "web" ? 1 : 0)).current;
   const glowAnim = useRef(new Animated.Value(0)).current;
   const glowPulse = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (visible) {
+      if (Platform.OS === "web") {
+        heartScale.setValue(1);
+        avatar1Anim.setValue(0);
+        avatar2Anim.setValue(0);
+        fadeAnim.setValue(1);
+        glowAnim.setValue(1);
+        glowPulse.setValue(0);
+        return;
+      }
       heartScale.setValue(0);
       avatar1Anim.setValue(-100);
       avatar2Anim.setValue(100);

@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import createContextHook from '@nkzw/create-context-hook';
 import { AppRole, DataSourceMode, ROLE_DEFINITIONS } from '@/constants/access-control';
+import { subscribeToAuthSessionExpired } from '@/lib/api/authSessionEvents';
 import { fetchStoredApiAuthUser, getApiAuthToken, setApiAccessRole, setApiAuthToken } from '@/lib/api/client';
 
 const ACCESS_STATE_STORAGE_KEY = 'kurdlove_access_state';
-const CAN_PERSIST_PREVIEW_ACCESS = process.env.NODE_ENV !== 'production';
+const ALLOW_DEMO_ACCESS = process.env.EXPO_PUBLIC_ALLOW_DEMO_ACCESS === "true";
+const CAN_PERSIST_PREVIEW_ACCESS = process.env.NODE_ENV !== 'production' || ALLOW_DEMO_ACCESS;
 const APP_ROLES: AppRole[] = ['member', 'editor', 'admin', 'super_admin'];
 const DATA_SOURCE_MODES: DataSourceMode[] = ['demo', 'live'];
 
@@ -103,6 +105,13 @@ export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(
   useEffect(() => {
     setApiAccessRole(role);
   }, [role]);
+
+  useEffect(() => {
+    return subscribeToAuthSessionExpired(() => {
+      setRoleState("member");
+      setDataSourceModeState("demo");
+    });
+  }, []);
 
   useEffect(() => {
     if (!CAN_PERSIST_PREVIEW_ACCESS || !hasLoadedStoredAccess) {

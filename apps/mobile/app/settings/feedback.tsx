@@ -94,6 +94,7 @@ export default function FeedbackSettingsScreen() {
             borderColor={colors.border}
             multiline
             minHeight={160}
+            maxLength={1000}
           />
         </DetailSectionCard>
 
@@ -107,7 +108,6 @@ export default function FeedbackSettingsScreen() {
 
         <CreateSubmitBar
           label="Open feedback log"
-          disabled={false}
           onPress={() => {
             router.push("/settings/feedback-log");
           }}

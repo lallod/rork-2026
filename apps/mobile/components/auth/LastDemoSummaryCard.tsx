@@ -60,7 +60,7 @@ export function LastDemoSummaryCard({
       <View style={styles.metricsRow}>
         <CardSurface backgroundColor="#FFFFFF" borderColor="#FFD9AE" padding={12} gap={4} style={styles.metric}>
           <Text style={styles.metricValue}>{summary.localOverrideCount}</Text>
-          <Text style={styles.metricLabel}>signals</Text>
+          <Text style={styles.metricLabel}>local changes</Text>
         </CardSurface>
         <CardSurface backgroundColor="#FFFFFF" borderColor="#FFD9AE" padding={12} gap={4} style={styles.metric}>
           <Text style={styles.metricValue}>{summary.createdItemsCount}</Text>
@@ -68,7 +68,7 @@ export function LastDemoSummaryCard({
         </CardSurface>
         <CardSurface backgroundColor="#FFFFFF" borderColor="#FFD9AE" padding={12} gap={4} style={styles.metric}>
           <Text style={styles.metricValue}>{summary.notificationsCount}</Text>
-          <Text style={styles.metricLabel}>notifications</Text>
+          <Text style={styles.metricLabel}>visible alerts</Text>
         </CardSurface>
       </View>
       <View style={styles.actions}>

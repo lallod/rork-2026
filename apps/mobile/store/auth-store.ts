@@ -1,8 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create, createJSONStorage, persist } from "@/lib/zustand-runtime";
 import { currentUser, interests } from "@/constants/mock-data";
-import { fetchCurrentUserFromApi, updateCurrentUserProfileInApi } from "@/services/api";
-import { clearAuthToken } from "@/services/auth-token";
+import { fetchCurrentUserFromApi, removePushDeviceInApi, updateCurrentUserProfileInApi } from "@/services/api";
+import { clearAuthToken, getAuthToken } from "@/services/auth-token";
+import { subscribeToAuthSessionExpired } from "@/services/auth-session-events";
+import { clearStoredPushRegistration, fetchStoredPushRegistration } from "@/services/push-notifications";
 import { DEMO_LOGIN_EMAIL } from "@/lib/demo-access";
 import { useAppStore } from "@/store/app-store";
 import type { AuthUser, ProfileGender } from "@/types";
@@ -30,16 +32,24 @@ function getAuthErrorMessage(error: unknown) {
   return "We could not complete sign-in. Check your details and try again.";
 }
 
+function getSessionProfile(user: Pick<AuthUser, "uid" | "displayName">) {
+  return {
+    ...currentUser,
+    id: user.uid,
+    name: user.displayName || currentUser.name
+  };
+}
+
 export function syncAuthenticatedProfile(user: AuthUser) {
   if (!user.token) {
-    resetLocalSessionProfile(user.displayName);
+    resetLocalSessionProfile(user);
     return;
   }
 
-  useAppStore.getState().updateProfile({
-    id: user.uid,
-    name: user.displayName
-  });
+  const sessionProfile = getSessionProfile(user);
+  const appStore = useAppStore.getState();
+  appStore.updateProfile(sessionProfile);
+  appStore.setLocation(sessionProfile.city, sessionProfile.country);
 
   void fetchCurrentUserFromApi().then((profile) => {
     const nextProfile = {
@@ -47,20 +57,70 @@ export function syncAuthenticatedProfile(user: AuthUser) {
       id: user.uid,
       name: profile.name || user.displayName
     };
-    const appStore = useAppStore.getState();
-    appStore.updateProfile(nextProfile);
-    appStore.setLocation(nextProfile.city, nextProfile.country);
-  }).catch(() => undefined);
+    const latestStore = useAppStore.getState();
+    latestStore.updateProfile(nextProfile);
+    latestStore.setLocation(nextProfile.city, nextProfile.country);
+  }).catch(() => {
+    void expireSessionIfStoredTokenWasCleared(user);
+  });
 }
 
-function resetLocalSessionProfile(displayName = currentUser.name) {
+function resetLocalSessionProfile(user?: Pick<AuthUser, "uid" | "displayName">) {
   const appStore = useAppStore.getState();
-  const profile = {
-    ...currentUser,
-    name: displayName
-  };
+  const profile = user ? getSessionProfile(user) : currentUser;
   appStore.updateProfile(profile);
   appStore.setLocation(profile.city, profile.country);
+}
+
+async function expireSessionIfStoredTokenWasCleared(user: AuthUser) {
+  if (!user.token) {
+    return;
+  }
+
+  const storedToken = await getAuthToken();
+  if (storedToken === user.token) {
+    return;
+  }
+
+  resetLocalSessionProfile();
+  useAuthStore.setState({
+    user: null,
+    loading: false,
+    error: "Your session expired. Sign in again to continue."
+  });
+}
+
+export async function reconcileAuthenticatedSession(user: AuthUser | null) {
+  if (!user) {
+    return;
+  }
+
+  if (!user.token) {
+    syncAuthenticatedProfile(user);
+    return;
+  }
+
+  const storedToken = await getAuthToken();
+  if (storedToken !== user.token) {
+    resetLocalSessionProfile();
+    useAuthStore.setState({
+      user: null,
+      loading: false,
+      error: "Your session expired. Sign in again to continue."
+    });
+    return;
+  }
+
+  syncAuthenticatedProfile(user);
+}
+
+export function handleExpiredAuthenticatedSession() {
+  resetLocalSessionProfile();
+  useAuthStore.setState({
+    user: null,
+    loading: false,
+    error: "Your session expired. Sign in again to continue."
+  });
 }
 
 function syncCompletedOnboardingToApi(user: AuthUser) {
@@ -90,7 +150,9 @@ function syncCompletedOnboardingToApi(user: AuthUser) {
     const latestStore = useAppStore.getState();
     latestStore.updateProfile(nextProfile);
     latestStore.setLocation(nextProfile.city, nextProfile.country);
-  }).catch(() => undefined);
+  }).catch(() => {
+    void expireSessionIfStoredTokenWasCleared(user);
+  });
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -128,6 +190,14 @@ export const useAuthStore = create<AuthState>()(
       async signOut() {
         set({ loading: true, error: null });
         try {
+          const currentUserId = useAuthStore.getState().user?.uid;
+          if (currentUserId) {
+            const registration = await fetchStoredPushRegistration(currentUserId);
+            if (registration?.token) {
+              await removePushDeviceInApi(registration.token).catch(() => null);
+            }
+            await clearStoredPushRegistration(currentUserId);
+          }
           await signOutUser();
           set({ user: null, error: null });
           resetLocalSessionProfile();
@@ -172,7 +242,7 @@ export const useAuthStore = create<AuthState>()(
       },
       startDemoSession(displayName = "Roshna Amin") {
         void clearAuthToken();
-        resetLocalSessionProfile(displayName);
+        resetLocalSessionProfile({ uid: "demo-user", displayName });
         set({
           user: {
             uid: "demo-user",
@@ -203,3 +273,5 @@ export const useAuthStore = create<AuthState>()(
     }
   )
 );
+
+subscribeToAuthSessionExpired(handleExpiredAuthenticatedSession);

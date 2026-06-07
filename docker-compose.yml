@@ -1,21 +1,21 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: kurdconnect-postgres
+    container_name: kurdlove-postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: kurdconnect
+      POSTGRES_DB: kurdlove
     ports:
       - "5432:5432"
     volumes:
-      - kurdconnect-postgres-data:/var/lib/postgresql/data
+      - kurdlove-postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d kurdconnect"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d kurdlove"]
       interval: 5s
       timeout: 5s
       retries: 10
 
 volumes:
-  kurdconnect-postgres-data:
+  kurdlove-postgres-data:

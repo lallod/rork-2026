@@ -85,6 +85,10 @@ function resolveBlockedIdentity(userId: string) {
   };
 }
 
+function getSavedEntryKey(entry: Pick<SavedEntry, "entityType" | "entityId">) {
+  return `${entry.entityType}:${entry.entityId}`;
+}
+
 type AppState = {
   language: AppLanguage;
   themeMode: ThemeMode;
@@ -105,6 +109,7 @@ type AppState = {
   likedPostIds: string[];
   followedProfileIds: string[];
   connectedProfileIds: string[];
+  rsvpedEventIds: string[];
   draftedPosts: FeedPost[];
   draftedPostComments: PostComment[];
   draftedQuestions: CommunityQuestion[];
@@ -112,6 +117,7 @@ type AppState = {
   draftedEvents: EventItem[];
   draftedServices: ServiceItem[];
   savedEntries: SavedEntry[];
+  hiddenSavedEntryKeys: string[];
   feedbackEntries: FeedbackEntry[];
   qaCompletedIds: string[];
   moderationTarget: { entityType: string; entityId: string; label: string } | null;
@@ -126,12 +132,16 @@ type AppState = {
   toggleInterest: (interestId: string) => void;
   setOnboardingPurpose: (purpose: string) => void;
   addRecentSearch: (query: string) => void;
+  clearRecentSearches: () => void;
   markNotificationRead: (notificationId: string) => void;
   markAllNotificationsRead: (notifications: AppNotification[]) => void;
   pushLocalNotification: (notification: Omit<AppNotification, "id" | "createdAt" | "read">) => void;
   toggleLikedPost: (postId: string) => void;
   toggleFollowProfile: (profileId: string) => void;
   toggleConnectProfile: (profileId: string) => void;
+  setFollowProfileState: (profileId: string, following: boolean) => void;
+  setConnectProfileState: (profileId: string, connected: boolean) => void;
+  toggleEventRsvp: (eventId: string, isRsvp: boolean) => void;
   addDraftPost: (post: FeedPost) => void;
   addDraftPostComment: (comment: PostComment) => void;
   addDraftQuestion: (question: CommunityQuestion) => void;
@@ -139,6 +149,7 @@ type AppState = {
   addDraftEvent: (event: EventItem) => void;
   addDraftService: (service: ServiceItem) => void;
   toggleSavedEntry: (entry: Omit<SavedEntry, "id" | "createdAt">) => void;
+  setSavedEntryState: (entry: Omit<SavedEntry, "id" | "createdAt">, saved: boolean) => void;
   addFeedbackEntry: (entry: Omit<FeedbackEntry, "id" | "createdAt" | "reviewed">) => void;
   toggleFeedbackReviewed: (id: string) => void;
   removeFeedbackEntry: (id: string) => void;
@@ -169,6 +180,7 @@ const defaultAppState = {
     answers: true,
     follows: true,
     connections: true,
+    social: true,
     events: true,
     services: true
   } as NotificationPreferences,
@@ -188,6 +200,7 @@ const defaultAppState = {
   likedPostIds: [] as string[],
   followedProfileIds: [] as string[],
   connectedProfileIds: [] as string[],
+  rsvpedEventIds: [] as string[],
   draftedPosts: [] as FeedPost[],
   draftedPostComments: [] as PostComment[],
   draftedQuestions: [] as CommunityQuestion[],
@@ -195,6 +208,7 @@ const defaultAppState = {
   draftedEvents: [] as EventItem[],
   draftedServices: [] as ServiceItem[],
   savedEntries: [] as SavedEntry[],
+  hiddenSavedEntryKeys: [] as string[],
   feedbackEntries: [] as FeedbackEntry[],
   qaCompletedIds: [] as string[],
   moderationTarget: null as { entityType: string; entityId: string; label: string } | null,
@@ -278,6 +292,9 @@ export const useAppStore = create<AppState>()(
           recentSearches: [trimmed, ...state.recentSearches.filter((item) => item.toLowerCase() !== trimmed.toLowerCase())].slice(0, 6)
         }));
       },
+      clearRecentSearches() {
+        set({ activeDemoScenario: null, recentSearches: [] });
+      },
       markNotificationRead(notificationId) {
         set((state) => ({
           readNotificationIds: state.readNotificationIds.includes(notificationId)
@@ -338,6 +355,33 @@ export const useAppStore = create<AppState>()(
           };
         });
       },
+      setFollowProfileState(profileId, following) {
+        set((state) => {
+          const alreadyFollowing = state.followedProfileIds.includes(profileId);
+          if (alreadyFollowing === following) {
+            return {
+              activeDemoScenario: null
+            };
+          }
+
+          const name = getProfileName(profileId);
+          return {
+            activeDemoScenario: null,
+            followedProfileIds: following
+              ? [...state.followedProfileIds, profileId]
+              : state.followedProfileIds.filter((item) => item !== profileId),
+            localNotifications: following
+              ? appendLocalNotification(state.localNotifications, state.notificationPreferences, {
+                  type: "follow",
+                  entityType: "profile",
+                  entityId: profileId,
+                  title: "Following updated",
+                  body: `You are now following ${name}.`
+                })
+              : state.localNotifications
+          };
+        });
+      },
       toggleConnectProfile(profileId) {
         set((state) => {
           const alreadyConnected = state.connectedProfileIds.includes(profileId);
@@ -360,10 +404,54 @@ export const useAppStore = create<AppState>()(
           };
         });
       },
+      setConnectProfileState(profileId, connected) {
+        set((state) => {
+          const alreadyConnected = state.connectedProfileIds.includes(profileId);
+          if (alreadyConnected === connected) {
+            return {
+              activeDemoScenario: null
+            };
+          }
+
+          const name = getProfileName(profileId);
+          return {
+            activeDemoScenario: null,
+            connectedProfileIds: connected
+              ? [...state.connectedProfileIds, profileId]
+              : state.connectedProfileIds.filter((item) => item !== profileId),
+            localNotifications: connected
+              ? appendLocalNotification(state.localNotifications, state.notificationPreferences, {
+                  type: "connect",
+                  entityType: "profile",
+                  entityId: profileId,
+                  title: "Connection request sent",
+                  body: `You started a closer connection with ${name}.`
+                })
+              : state.localNotifications
+          };
+        });
+      },
+      toggleEventRsvp(eventId, isRsvp) {
+        set((state) => ({
+          activeDemoScenario: null,
+          rsvpedEventIds: isRsvp
+            ? Array.from(new Set([eventId, ...state.rsvpedEventIds]))
+            : state.rsvpedEventIds.filter((item) => item !== eventId),
+          draftedEvents: state.draftedEvents.map((event) => (
+            event.id === eventId
+              ? {
+                  ...event,
+                  isRsvp,
+                  attendees: event.isRsvp === isRsvp ? event.attendees : isRsvp ? event.attendees + 1 : Math.max(0, event.attendees - 1)
+                }
+              : event
+          ))
+        }));
+      },
       addDraftPost(post) {
         set((state) => ({
           activeDemoScenario: null,
-          draftedPosts: [post, ...state.draftedPosts],
+          draftedPosts: [post, ...state.draftedPosts.filter((item) => item.id !== post.id)],
           localNotifications: appendLocalNotification(state.localNotifications, state.notificationPreferences, {
             type: "post",
             entityType: "post",
@@ -377,7 +465,7 @@ export const useAppStore = create<AppState>()(
         const postCaption = getPostCaption(useAppStore.getState(), comment.postId);
         set((state) => ({
           activeDemoScenario: null,
-          draftedPostComments: [comment, ...state.draftedPostComments],
+          draftedPostComments: [comment, ...state.draftedPostComments.filter((item) => item.id !== comment.id)],
           localNotifications: appendLocalNotification(state.localNotifications, state.notificationPreferences, {
             type: "comment",
             entityType: "post",
@@ -390,7 +478,7 @@ export const useAppStore = create<AppState>()(
       addDraftQuestion(question) {
         set((state) => ({
           activeDemoScenario: null,
-          draftedQuestions: [question, ...state.draftedQuestions],
+          draftedQuestions: [question, ...state.draftedQuestions.filter((item) => item.id !== question.id)],
           localNotifications: appendLocalNotification(state.localNotifications, state.notificationPreferences, {
             type: "question",
             entityType: "question",
@@ -403,7 +491,7 @@ export const useAppStore = create<AppState>()(
       addDraftAnswer(answer) {
         set((state) => ({
           activeDemoScenario: null,
-          draftedAnswers: [answer, ...state.draftedAnswers],
+          draftedAnswers: [answer, ...state.draftedAnswers.filter((item) => item.id !== answer.id)],
           localNotifications: appendLocalNotification(state.localNotifications, state.notificationPreferences, {
             type: "answer",
             entityType: "question",
@@ -416,7 +504,7 @@ export const useAppStore = create<AppState>()(
       addDraftEvent(event) {
         set((state) => ({
           activeDemoScenario: null,
-          draftedEvents: [event, ...state.draftedEvents],
+          draftedEvents: [event, ...state.draftedEvents.filter((item) => item.id !== event.id)],
           localNotifications: appendLocalNotification(state.localNotifications, state.notificationPreferences, {
             type: "event",
             entityType: "event",
@@ -429,7 +517,7 @@ export const useAppStore = create<AppState>()(
       addDraftService(service) {
         set((state) => ({
           activeDemoScenario: null,
-          draftedServices: [service, ...state.draftedServices],
+          draftedServices: [service, ...state.draftedServices.filter((item) => item.id !== service.id)],
           localNotifications: appendLocalNotification(state.localNotifications, state.notificationPreferences, {
             type: "service",
             entityType: "service",
@@ -441,18 +529,21 @@ export const useAppStore = create<AppState>()(
       },
       toggleSavedEntry(entry) {
         set((state) => {
+          const entryKey = getSavedEntryKey(entry);
           const existing = state.savedEntries.find(
             (item) => item.userId === entry.userId && item.entityType === entry.entityType && item.entityId === entry.entityId
           );
           if (existing) {
             return {
               activeDemoScenario: null,
+              hiddenSavedEntryKeys: Array.from(new Set([entryKey, ...state.hiddenSavedEntryKeys])),
               savedEntries: state.savedEntries.filter((item) => item.id !== existing.id)
             };
           }
 
           return {
             activeDemoScenario: null,
+            hiddenSavedEntryKeys: state.hiddenSavedEntryKeys.filter((item) => item !== entryKey),
             savedEntries: [
               {
                 ...entry,
@@ -461,6 +552,37 @@ export const useAppStore = create<AppState>()(
               },
               ...state.savedEntries
             ]
+          };
+        });
+      },
+      setSavedEntryState(entry, saved) {
+        set((state) => {
+          const entryKey = getSavedEntryKey(entry);
+          const existing = state.savedEntries.find(
+            (item) => item.userId === entry.userId && item.entityType === entry.entityType && item.entityId === entry.entityId
+          );
+
+          if (!saved) {
+            return {
+              activeDemoScenario: null,
+              hiddenSavedEntryKeys: Array.from(new Set([entryKey, ...state.hiddenSavedEntryKeys])),
+              savedEntries: existing ? state.savedEntries.filter((item) => item.id !== existing.id) : state.savedEntries
+            };
+          }
+
+          return {
+            activeDemoScenario: null,
+            hiddenSavedEntryKeys: state.hiddenSavedEntryKeys.filter((item) => item !== entryKey),
+            savedEntries: existing
+              ? state.savedEntries
+              : [
+                  {
+                    ...entry,
+                    id: `saved-${Date.now()}`,
+                    createdAt: new Date().toISOString()
+                  },
+                  ...state.savedEntries
+                ]
           };
         });
       },
@@ -567,6 +689,7 @@ export const useAppStore = create<AppState>()(
           likedPostIds: [],
           followedProfileIds: [],
           connectedProfileIds: [],
+          rsvpedEventIds: [],
           draftedPosts: [],
           draftedPostComments: [],
           draftedQuestions: [],
@@ -574,6 +697,7 @@ export const useAppStore = create<AppState>()(
           draftedEvents: [],
           draftedServices: [],
           savedEntries: [],
+          hiddenSavedEntryKeys: [],
           feedbackEntries: [],
           qaCompletedIds: [],
           moderationTarget: null,
@@ -608,6 +732,7 @@ export const useAppStore = create<AppState>()(
             draftedEvents: [] as EventItem[],
             draftedServices: [] as ServiceItem[],
             savedEntries: [] as SavedEntry[],
+            hiddenSavedEntryKeys: [] as string[],
             likedPostIds: [] as string[],
             followedProfileIds: [] as string[],
             connectedProfileIds: [] as string[],
@@ -697,6 +822,7 @@ export const useAppStore = create<AppState>()(
                 createdAt: new Date().toISOString()
               }
             ],
+            hiddenSavedEntryKeys: [] as string[],
             likedPostIds: ["p1"],
             followedProfileIds: ["person-1"],
             connectedProfileIds: ["person-1"],
@@ -768,6 +894,7 @@ export const useAppStore = create<AppState>()(
                 createdAt: new Date().toISOString()
               }
             ],
+            hiddenSavedEntryKeys: [] as string[],
             likedPostIds: [] as string[],
             followedProfileIds: [] as string[],
             connectedProfileIds: [] as string[],
@@ -831,6 +958,7 @@ export const useAppStore = create<AppState>()(
                 createdAt: new Date().toISOString()
               }
             ],
+            hiddenSavedEntryKeys: [] as string[],
             likedPostIds: [] as string[],
             followedProfileIds: [] as string[],
             connectedProfileIds: [] as string[],
@@ -874,6 +1002,7 @@ export const useAppStore = create<AppState>()(
         likedPostIds: state.likedPostIds,
         followedProfileIds: state.followedProfileIds,
         connectedProfileIds: state.connectedProfileIds,
+        rsvpedEventIds: state.rsvpedEventIds,
         draftedPosts: state.draftedPosts,
         draftedPostComments: state.draftedPostComments,
         draftedQuestions: state.draftedQuestions,
@@ -881,6 +1010,7 @@ export const useAppStore = create<AppState>()(
         draftedEvents: state.draftedEvents,
         draftedServices: state.draftedServices,
         savedEntries: state.savedEntries,
+        hiddenSavedEntryKeys: state.hiddenSavedEntryKeys,
         feedbackEntries: state.feedbackEntries,
         qaCompletedIds: state.qaCompletedIds,
         blockedUserIds: state.blockedUserIds,

@@ -48,11 +48,13 @@ function validatePreference(payload: UserPreferenceResponse): LiveUserPreference
 }
 
 export async function fetchLiveUserPreferences(userId: string): Promise<LiveUserPreference> {
-  const payload = await apiClient.get<UserPreferenceResponse>(`/api/settings/preferences?userId=${encodeURIComponent(userId)}`);
+  void userId;
+  const payload = await apiClient.get<UserPreferenceResponse>("/api/settings/preferences");
   return validatePreference(payload);
 }
 
 export async function updateLiveUserPreferences(updates: Partial<LiveUserPreference>, userId: string): Promise<LiveUserPreference> {
-  const payload = await apiClient.patch<UserPreferenceResponse>("/api/settings/preferences", { ...updates, userId });
+  void userId;
+  const payload = await apiClient.patch<UserPreferenceResponse>("/api/settings/preferences", updates);
   return validatePreference(payload);
 }

@@ -26,16 +26,19 @@ function validateMembership(payload: LiveMembershipResponse): LiveMembership {
 }
 
 export async function fetchLiveMembership(userId: string): Promise<LiveMembership> {
-  const payload = await apiClient.get<LiveMembershipResponse>(`/api/membership?userId=${encodeURIComponent(userId)}`);
+  void userId;
+  const payload = await apiClient.get<LiveMembershipResponse>("/api/membership");
   return validateMembership(payload);
 }
 
 export async function checkoutLiveMembership(plan: Exclude<MembershipPlan, "free">, userId: string): Promise<LiveMembership> {
-  const payload = await apiClient.post<LiveMembershipResponse>("/api/membership/checkout", { plan, userId });
+  void userId;
+  const payload = await apiClient.post<LiveMembershipResponse>("/api/membership/checkout", { plan });
   return validateMembership(payload);
 }
 
 export async function restoreLiveMembership(userId: string): Promise<LiveMembership> {
-  const payload = await apiClient.post<LiveMembershipResponse>("/api/membership/restore", { userId });
+  void userId;
+  const payload = await apiClient.post<LiveMembershipResponse>("/api/membership/restore", {});
   return validateMembership(payload);
 }

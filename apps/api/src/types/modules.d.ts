@@ -168,6 +168,7 @@ declare module "@kurdlove/shared" {
     subcategories?: string[];
     priceIndication?: string;
     listingPeriod?: "day" | "week" | "month" | "year";
+    listingStatus?: "active_preview" | "pending_payment";
     profileImageUrl?: string;
     coverImageUrl?: string;
     galleryImageUrls?: string[];
@@ -228,6 +229,10 @@ declare module "@kurdlove/shared" {
     type: "answer" | "follow" | "connect" | "event" | "service" | "like" | "comment" | "question" | "post";
     entityType?: "question" | "event" | "service" | "profile" | "post";
     entityId?: string;
+    entityTitle?: string;
+    entityMeta?: string;
+    entityAvatar?: string;
+    route?: "/question-detail" | "/service-profile" | "/event-detail" | "/user-profile" | "/post-detail";
     title: string;
     body: string;
     createdAt: string;

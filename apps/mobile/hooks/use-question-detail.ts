@@ -2,16 +2,18 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { isBlockedAnswer, isBlockedQuestion } from "@/lib/blocked-content";
+import { showAppAlert } from "@/lib/ui-alerts";
 import { handleToggleSavedEntry } from "@/services/actions";
 import { createQuestionAnswer, fetchQuestionAnswers, fetchQuestionDetail } from "@/services/mock-api";
 import { appQueryClient } from "@/services/query-client";
 import { useAppStore } from "@/store/app-store";
 import { getQuestionStatusBadges } from "@/lib/status-badges";
+import { useSavedItems } from "@/hooks/use-saved-items";
 
 export function useQuestionDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const setModerationTarget = useAppStore((state) => state.setModerationTarget);
-  const savedEntries = useAppStore((state) => state.savedEntries);
+  const { data: visibleSavedItems } = useSavedItems();
   const profile = useAppStore((state) => state.profile);
   const draftedQuestions = useAppStore((state) => state.draftedQuestions);
   const draftedAnswers = useAppStore((state) => state.draftedAnswers);
@@ -40,15 +42,14 @@ export function useQuestionDetail() {
     enabled: !!question?.id
   });
 
-  const isSaved = question
-    ? savedEntries.some((item) => item.entityType === "question" && item.entityId === question.id)
-    : false;
+  const savedQuestionIds = visibleSavedItems?.filter((item) => item.entityType === "question").map((item) => item.entityId) ?? [];
+  const isSaved = question ? savedQuestionIds.includes(question.id) : false;
   const questionBadges = question
     ? getQuestionStatusBadges(question, {
         city,
         country,
         draftedQuestionIds: draftedQuestions.map((item) => item.id),
-        savedQuestionIds: savedEntries.filter((item) => item.entityType === "question").map((item) => item.entityId)
+        savedQuestionIds
       })
     : [];
 
@@ -93,6 +94,8 @@ export function useQuestionDetail() {
         appQueryClient.invalidateQueries({ queryKey: ["notifications"] })
       ]);
       setAnswerBody("");
+    } catch (error) {
+      showAppAlert("Could not publish answer", error instanceof Error && error.message.trim() ? error.message : "Check your connection and try again.");
     } finally {
       setIsSubmitting(false);
     }

@@ -275,30 +275,172 @@ export const services: ServiceItem[] = [
     rating: 4.7,
     reviews: 31,
     verified: true
+  },
+  {
+    id: "s4",
+    name: "Hana Self-care Lounge",
+    description: "Facial cleanse, skin glow, and calm self-care packages for everyday reset.",
+    category: "beauty_selfcare",
+    city: "Oslo",
+    country: "Norway",
+    rating: 4.9,
+    reviews: 64,
+    verified: true,
+    priceIndication: "750 - 1300 NOK",
+    listingPeriod: "month",
+    subcategories: ["Facial cleanse", "Skin glow", "Self-care packages"],
+    servicesOffered: [
+      { name: "Skin glow", price: "From 750 NOK", duration: "60 min" },
+      { name: "Self-care package", price: "From 1300 NOK", duration: "90 min" }
+    ]
+  },
+  {
+    id: "s5",
+    name: "Lana Hair Studio",
+    description: "Haircuts, color refresh, extensions, and event styling for women.",
+    category: "hair",
+    city: "Oslo",
+    country: "Norway",
+    rating: 4.8,
+    reviews: 96,
+    verified: true,
+    priceIndication: "700 - 1800 NOK",
+    listingPeriod: "month",
+    subcategories: ["Haircut", "Coloring", "Styling", "Extensions"]
+  },
+  {
+    id: "s6",
+    name: "Sora Nail Atelier",
+    description: "Gel nails, acrylic sets, manicure, and clean pedicure work.",
+    category: "nails",
+    city: "Oslo",
+    country: "Norway",
+    rating: 4.7,
+    reviews: 88,
+    priceIndication: "450 - 1100 NOK",
+    listingPeriod: "week",
+    subcategories: ["Gel nails", "Acrylic nails", "Manicure", "Pedicure"]
+  },
+  {
+    id: "s7",
+    name: "Roya Brow Bar",
+    description: "Brow lift, threading, henna brows, and soft microblading consultation.",
+    category: "brows",
+    city: "Stockholm",
+    country: "Sweden",
+    rating: 4.8,
+    reviews: 52,
+    priceIndication: "250 - 1200 NOK",
+    listingPeriod: "month",
+    subcategories: ["Brow lift", "Threading", "Henna brows", "Microblading"]
+  },
+  {
+    id: "s8",
+    name: "Mira Lash Room",
+    description: "Lash extensions, refills, and lash lifts with a soft beauty studio feel.",
+    category: "lashes",
+    city: "Copenhagen",
+    country: "Denmark",
+    rating: 4.9,
+    reviews: 73,
+    verified: true,
+    priceIndication: "650 - 1500 NOK",
+    listingPeriod: "month",
+    subcategories: ["Lash extensions", "Lash refill", "Lash lift"]
+  },
+  {
+    id: "s9",
+    name: "Calm Hands Massage",
+    description: "Deep tissue, sports massage, hot stone, and couples massage options.",
+    category: "massage",
+    city: "Oslo",
+    country: "Norway",
+    rating: 4.8,
+    reviews: 41,
+    priceIndication: "850 - 1700 NOK",
+    listingPeriod: "month",
+    subcategories: ["Deep tissue", "Sports massage", "Hot stone", "Couples massage"]
+  },
+  {
+    id: "s10",
+    name: "Avin Wedding Studio",
+    description: "Wedding styling, photography, makeup, and decoration packages.",
+    category: "wedding",
+    city: "Stockholm",
+    country: "Sweden",
+    rating: 4.9,
+    reviews: 38,
+    verified: true,
+    priceIndication: "1800 - 12000 NOK",
+    listingPeriod: "month",
+    subcategories: ["Wedding makeup", "Photography", "Decoration", "Styling"]
+  },
+  {
+    id: "s11",
+    name: "Renas Photo Studio",
+    description: "Portraits, couple shoots, family photos, and event photography.",
+    category: "photographers",
+    city: "Oslo",
+    country: "Norway",
+    rating: 4.8,
+    reviews: 57,
+    priceIndication: "1800 - 6000 NOK",
+    listingPeriod: "month",
+    subcategories: ["Portraits", "Couple shoot", "Event photography"]
+  },
+  {
+    id: "s12",
+    name: "Nordic Date Ideas",
+    description: "Curated date places, private dinner ideas, and local experience planning.",
+    category: "date_ideas",
+    city: "Oslo",
+    country: "Norway",
+    rating: 4.6,
+    reviews: 29,
+    priceIndication: "250 - 600 NOK",
+    listingPeriod: "week",
+    subcategories: ["Date places", "Dinner ideas", "Activity planning"]
+  },
+  {
+    id: "s13",
+    name: "Silk Hair Removal",
+    description: "Waxing, threading, and laser consultation with clear pricing.",
+    category: "hair_removal",
+    city: "Copenhagen",
+    country: "Denmark",
+    rating: 4.7,
+    reviews: 34,
+    priceIndication: "350 - 1800 NOK",
+    listingPeriod: "month",
+    subcategories: ["Waxing", "Threading", "Laser consultation"]
   }
 ];
 
 export const events: EventItem[] = [
   {
     id: "e1",
-    title: "Newroz Festival 2027",
+    title: "Kurdish Summer Festival 2026",
     description: "A full evening of music, dance, family activities, and Kurdish food stands.",
     city: "Oslo",
     country: "Norway",
-    dateLabel: "21 March 2027",
+    dateLabel: "21 June",
+    startsAt: "2026-06-21T17:00:00.000Z",
+    timeLabel: "17:00",
     dayLabel: "21",
-    monthLabel: "MAR",
+    monthLabel: "JUN",
     attendees: 342,
     coverImage: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1200&q=80",
-    category: "Culture"
+    category: "Cultural"
   },
   {
     id: "e2",
-    title: "Business Networking Night",
+    title: "Kurdish Founders Networking Night",
     description: "An evening for Kurdish founders, creatives, and professionals in Stockholm.",
     city: "Stockholm",
     country: "Sweden",
     dateLabel: "05 June",
+    startsAt: "2026-06-05T18:00:00.000Z",
+    timeLabel: "18:00",
     dayLabel: "05",
     monthLabel: "JUN",
     attendees: 56,
@@ -417,30 +559,44 @@ export const homePayload: HomePayload = {
   communityFeed: feedPosts
 };
 
+function getLegacyLookupIds(id: string, prefix: string) {
+  const trimmed = id.trim();
+  const numeric = trimmed.match(/^\d+$/) ? `${prefix}${trimmed}` : null;
+  const dashedNumeric = trimmed.match(/^\d+$/) ? `${prefix}-${trimmed}` : null;
+  return Array.from(new Set([trimmed, numeric, dashedNumeric].filter(Boolean))) as string[];
+}
+
 export function getQuestionById(id: string) {
-  return communityQuestions.find((item) => item.id === id);
+  const ids = getLegacyLookupIds(id, "q");
+  return communityQuestions.find((item) => ids.includes(item.id));
 }
 
 export function getAnswersForQuestionId(questionId: string) {
-  return communityAnswers.filter((item) => item.questionId === questionId);
+  const normalizedQuestionId = getQuestionById(questionId)?.id ?? questionId;
+  return communityAnswers.filter((item) => item.questionId === normalizedQuestionId);
 }
 
 export function getServiceById(id: string) {
-  return services.find((item) => item.id === id);
+  const ids = getLegacyLookupIds(id, "s");
+  return services.find((item) => ids.includes(item.id));
 }
 
 export function getEventById(id: string) {
-  return events.find((item) => item.id === id);
+  const ids = getLegacyLookupIds(id, "e");
+  return events.find((item) => ids.includes(item.id));
 }
 
 export function getPersonById(id: string) {
-  return peopleCards.find((item) => item.id === id || item.profile.id === id);
+  const ids = getLegacyLookupIds(id, "person");
+  return peopleCards.find((item) => ids.includes(item.id) || ids.includes(item.profile.id));
 }
 
 export function getPostById(id: string) {
-  return feedPosts.find((item) => item.id === id);
+  const ids = getLegacyLookupIds(id, "p");
+  return feedPosts.find((item) => ids.includes(item.id));
 }
 
 export function getCommentsForPostId(postId: string) {
-  return postComments.filter((item) => item.postId === postId);
+  const normalizedPostId = getPostById(postId)?.id ?? postId;
+  return postComments.filter((item) => item.postId === normalizedPostId);
 }

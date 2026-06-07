@@ -1,9 +1,9 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
 import { CreateSubmitBar } from "@/components/common/CreateSubmitBar";
 import { DetailSectionCard } from "@/components/common/DetailSectionCard";
 import { Screen } from "@/components/common/Screen";
 import { SuccessStateCard } from "@/components/common/SuccessStateCard";
-import { radius } from "@/constants/theme";
 import { SelectionChip } from "@/components/common/SelectionChip";
 import { useReportFlow, reportReasons } from "@/hooks/use-report-flow";
 import { useTheme } from "@/hooks/use-theme";
@@ -16,27 +16,34 @@ export default function ReportScreen() {
     <Screen title="Report" subtitle="Help keep KurdLove safe and respectful.">
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <DetailSectionCard backgroundColor={colors.card} borderColor={colors.border}>
-          <Text style={[styles.target, { color: colors.text }]}>{moderationTarget?.label ?? "Unknown item"}</Text>
-          <Text style={[styles.copy, { color: colors.muted }]}>Choose the reason that best describes the issue.</Text>
-          <View style={styles.reasonList}>
-            {reportReasons.map((item) => {
-              const selected = item === reason;
-              return (
-                <SelectionChip
-                  key={item}
-                  label={item}
-                  selected={selected}
-                  onPress={() => setReason(item)}
-                  backgroundColor={colors.background}
-                  borderColor={colors.border}
-                  selectedBackgroundColor={colors.accent}
-                  selectedBorderColor={colors.accent}
-                  textColor={colors.text}
-                  selectedTextColor="#FFFFFF"
-                />
-              );
-            })}
-          </View>
+          <Text style={[styles.target, { color: colors.text }]}>{moderationTarget?.label ?? "No report target selected"}</Text>
+          <Text style={[styles.copy, { color: colors.muted }]}>
+            {moderationTarget
+              ? "Choose the reason that best describes the issue."
+              : "Open a profile, post, thread, event, or service first, then use Report from that screen."}
+          </Text>
+          {moderationTarget ? (
+            <View style={styles.reasonList}>
+              {reportReasons.map((item) => {
+                const selected = item === reason;
+                return (
+                  <SelectionChip
+                    key={item}
+                    label={item}
+                    selected={selected}
+                    disabled={isSubmitting}
+                    onPress={() => setReason(item)}
+                    backgroundColor={colors.background}
+                    borderColor={colors.border}
+                    selectedBackgroundColor={colors.accent}
+                    selectedBorderColor={colors.accent}
+                    textColor={colors.text}
+                    selectedTextColor="#FFFFFF"
+                  />
+                );
+              })}
+            </View>
+          ) : null}
         </DetailSectionCard>
 
         {didSucceed ? (
@@ -48,11 +55,16 @@ export default function ReportScreen() {
         {submitError ? <Text style={[styles.errorText, { color: "#A84A4A" }]}>{submitError}</Text> : null}
 
         <CreateSubmitBar
-          label={isSubmitting ? "Submitting..." : "Submit Report"}
-          disabled={!moderationTarget || isSubmitting}
+          label={!moderationTarget ? "Open Safety Center" : isSubmitting ? "Submitting..." : "Submit Report"}
+          disabled={isSubmitting}
+          busy={isSubmitting}
           accentColor={colors.accent}
           borderColor={colors.border}
           onPress={() => {
+            if (!moderationTarget) {
+              router.replace("/settings/safety-center");
+              return;
+            }
             void submitReport();
           }}
         />
@@ -66,12 +78,6 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingBottom: 120,
     gap: 16
-  },
-  card: {
-    borderWidth: 1,
-    borderRadius: radius.xl,
-    padding: 18,
-    gap: 12
   },
   target: {
     fontSize: 18,

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useCallback, useState, useRef, useEffect } from "react";
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, Animated, useWindowDimensions,
 } from "react-native";
@@ -16,6 +16,7 @@ import { getProfileHealthReport } from "@/constants/profile-health";
 import { mockPosts } from "@/mocks/posts";
 import { mockQuestions } from "@/mocks/questions";
 import { mockEvents } from "@/mocks/events";
+import { serviceProviders } from "@/mocks/services";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { fetchLiveMembership } from "@/lib/api/membership";
@@ -36,11 +37,45 @@ import { applyLocalEventAdminState, isPublicEventStatus } from "@/lib/events/pub
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 const GRID_GAP = 2;
 const GRID_COLS = 3;
+const PROFILE_FEED_PAGE_SIZE = 20;
 
 type TabKey = "grid" | "saved" | "liked";
 
 function formatProfileHandle(name: string) {
   return name.trim().replace(/\s+/g, ".").toLowerCase();
+}
+
+function getPrefixedEntityLookupIds(input: string, prefix: string) {
+  const baseId = input.replace(/-page-\d+$/, "");
+  const prefixedId = /^\d+$/.test(baseId) ? `${prefix}${baseId}` : null;
+  return Array.from(new Set([input, baseId, prefixedId].filter(Boolean))) as string[];
+}
+
+function savedEntityIdMatches(candidateId: string, savedEntityId: string, prefix: string) {
+  return getPrefixedEntityLookupIds(savedEntityId, prefix).includes(candidateId);
+}
+
+function resolveSavedRouteEntityId(item: LiveSavedItem, isLiveMode: boolean) {
+  if (isLiveMode) {
+    return item.entityId;
+  }
+
+  if (item.entityType === "post" || item.route === "/post-detail") {
+    return mockPosts.find((candidate) => savedEntityIdMatches(candidate.id, item.entityId, "p"))?.id ?? item.entityId;
+  }
+  if (item.entityType === "question" || item.route === "/question-detail") {
+    return mockQuestions.find((candidate) => savedEntityIdMatches(candidate.id, item.entityId, "q"))?.id ?? item.entityId;
+  }
+  if (item.entityType === "event" || item.route === "/event-detail") {
+    return mockEvents.find((candidate) => savedEntityIdMatches(candidate.id, item.entityId, "e"))?.id ?? item.entityId;
+  }
+  if (item.entityType === "service" || item.route === "/service-profile") {
+    return serviceProviders.find((candidate) => (
+      savedEntityIdMatches(candidate.id, item.entityId, "s")
+      || savedEntityIdMatches(candidate.id, item.entityId, "p")
+    ))?.id ?? item.entityId;
+  }
+  return item.entityId;
 }
 
 export default function ProfileScreen() {
@@ -51,6 +86,12 @@ export default function ProfileScreen() {
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const [activeTab, setActiveTab] = useState<TabKey>("grid");
+  const [liveLikedPosts, setLiveLikedPosts] = useState<Awaited<ReturnType<typeof fetchLiveFeedPosts>>>([]);
+  const [liveOwnPostsSource, setLiveOwnPostsSource] = useState<Awaited<ReturnType<typeof fetchLiveFeedPosts>>>([]);
+  const [isLoadingMoreLikedPosts, setIsLoadingMoreLikedPosts] = useState(false);
+  const [isLoadingMoreOwnPosts, setIsLoadingMoreOwnPosts] = useState(false);
+  const [hasMoreLikedPosts, setHasMoreLikedPosts] = useState(true);
+  const [hasMoreOwnPosts, setHasMoreOwnPosts] = useState(true);
   const savedItemsQuery = useQuery({
     queryKey: dataSourceMode === "live" ? queryKeys.saved.live(liveCurrentUserId) : queryKeys.saved.local(liveCurrentUserId),
     queryFn: () => dataSourceMode === "live" ? fetchLiveSavedItems(liveCurrentUserId) : fetchLocalSavedItems(liveCurrentUserId),
@@ -71,14 +112,14 @@ export default function ProfileScreen() {
     staleTime: 30_000,
   });
   const likedPostsQuery = useQuery({
-    queryKey: [...queryKeys.feed.live, "liked", liveCurrentUserId],
-    queryFn: () => fetchLiveFeedPosts({ userId: liveCurrentUserId, likedOnly: true, limit: 100 }),
+    queryKey: [...queryKeys.feed.live, "liked", liveCurrentUserId, PROFILE_FEED_PAGE_SIZE],
+    queryFn: () => fetchLiveFeedPosts({ likedOnly: true, limit: PROFILE_FEED_PAGE_SIZE, offset: 0 }),
     enabled: isLiveMode && !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 30_000,
   });
   const liveOwnPostsQuery = useQuery({
-    queryKey: [...queryKeys.feed.live, "author", liveCurrentUserId],
-    queryFn: () => fetchLiveFeedPosts({ userId: liveCurrentUserId, authorId: liveCurrentUserId, limit: 100 }),
+    queryKey: [...queryKeys.feed.live, "author", liveCurrentUserId, PROFILE_FEED_PAGE_SIZE],
+    queryFn: () => fetchLiveFeedPosts({ authorId: liveCurrentUserId, limit: PROFILE_FEED_PAGE_SIZE, offset: 0 }),
     enabled: isLiveMode && !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 30_000,
   });
@@ -144,14 +185,14 @@ export default function ProfileScreen() {
     }
 
     if (item.entityType === "post" || item.route === "/post-detail") {
-      const post = mockPosts.find((candidate) => candidate.id === item.entityId);
+      const post = mockPosts.find((candidate) => savedEntityIdMatches(candidate.id, item.entityId, "p"));
       if (post && !canShowProfileId(post.userId)) {
         return false;
       }
     }
 
     if (item.entityType === "question" || item.route === "/question-detail") {
-      const question = mockQuestions.find((candidate) => candidate.id === item.entityId);
+      const question = mockQuestions.find((candidate) => savedEntityIdMatches(candidate.id, item.entityId, "q"));
       const isOwnQuestion = question && isSameLiveUserId(question.authorId, currentUser.id);
       if (question && question.status !== "published" && !isOwnQuestion) {
         return false;
@@ -166,7 +207,7 @@ export default function ProfileScreen() {
         return false;
       }
 
-      const event = applyLocalEventAdminState([...(localEventsQuery.data ?? []), ...mockEvents], localEventAdminStateQuery.data).find((candidate) => candidate.id === item.entityId);
+      const event = applyLocalEventAdminState([...(localEventsQuery.data ?? []), ...mockEvents], localEventAdminStateQuery.data).find((candidate) => savedEntityIdMatches(candidate.id, item.entityId, "e"));
       if (event && !isPublicEventStatus(event.status)) {
         return false;
       }
@@ -175,13 +216,18 @@ export default function ProfileScreen() {
     return true;
   };
   const visibleSavedItems = savedItems.filter(canShowSavedItem);
+  const isSavedItemsLoading = savedItemsQuery.isLoading || (!isLiveMode && (localEventAdminStateQuery.isLoading || localEventsQuery.isLoading));
+  const savedEmptyTitle = isSavedItemsLoading ? "Loading saved items" : "No saved items yet";
+  const savedEmptySubtitle = isSavedItemsLoading
+    ? "Checking your saved services, events, posts and people."
+    : "Save services, events, posts and people to find them here";
   const localSocialProfiles = profiles.filter((profile) => !isSameLiveUserId(profile.id, currentUser.id) && isPublicProfile(profile));
   const liveFollowerProfiles = (followerProfilesQuery.data ?? []).filter(isPublicProfile);
   const liveFollowingProfiles = (followingProfilesQuery.data ?? []).filter(isPublicProfile);
   const followerCount = dataSourceMode === "live" ? liveFollowerProfiles.length : localSocialProfiles.length;
   const followingCount = dataSourceMode === "live" ? liveFollowingProfiles.length : localFollowsQuery.data.filter(canShowProfileId).length;
   const likedPosts = dataSourceMode === "live"
-    ? (likedPostsQuery.data ?? [])
+    ? liveLikedPosts
       .filter((post) => post.author ? isPublicProfile(post.author) || canShowProfileId(post.author.id) : canShowProfileId(post.authorId))
       .filter((post) => post.liked)
       .map((post) => ({
@@ -203,7 +249,7 @@ export default function ProfileScreen() {
         source: "mock" as const,
       }));
   const liveOwnPosts = dataSourceMode === "live"
-    ? (liveOwnPostsQuery.data ?? [])
+    ? liveOwnPostsSource
       .filter((post) => isSameLiveUserId(post.authorId, liveCurrentUserId))
       .map((post) => ({
         id: post.id,
@@ -230,32 +276,107 @@ export default function ProfileScreen() {
   );
   const profileHandle = formatProfileHandle(currentUser.name);
   const { colors } = useTheme();
-  const headerFade = useRef(new Animated.Value(0)).current;
-  const contentSlide = useRef(new Animated.Value(20)).current;
+  const headerFade = useRef(new Animated.Value(Platform.OS === "web" ? 1 : 0)).current;
+  const contentSlide = useRef(new Animated.Value(Platform.OS === "web" ? 0 : 20)).current;
+
+  useEffect(() => {
+    if (!isLiveMode) {
+      setLiveLikedPosts([]);
+      setLiveOwnPostsSource([]);
+      setHasMoreLikedPosts(true);
+      setHasMoreOwnPosts(true);
+      return;
+    }
+
+    const likedFirstPage = likedPostsQuery.data ?? [];
+    setLiveLikedPosts(likedFirstPage);
+    setHasMoreLikedPosts(likedFirstPage.length >= PROFILE_FEED_PAGE_SIZE);
+  }, [isLiveMode, likedPostsQuery.data]);
+
+  useEffect(() => {
+    if (!isLiveMode) {
+      return;
+    }
+
+    const ownFirstPage = liveOwnPostsQuery.data ?? [];
+    setLiveOwnPostsSource(ownFirstPage);
+    setHasMoreOwnPosts(ownFirstPage.length >= PROFILE_FEED_PAGE_SIZE);
+  }, [isLiveMode, liveOwnPostsQuery.data]);
+
+  const loadMoreLikedPosts = useCallback(() => {
+    if (!isLiveMode || activeTab !== "liked" || isLoadingMoreLikedPosts || !hasMoreLikedPosts || likedPostsQuery.isLoading || likedPostsQuery.isError || !liveCurrentUserId) {
+      return;
+    }
+
+    setIsLoadingMoreLikedPosts(true);
+    void fetchLiveFeedPosts({ likedOnly: true, limit: PROFILE_FEED_PAGE_SIZE, offset: liveLikedPosts.length })
+      .then((nextPosts) => {
+        setLiveLikedPosts((previous) => {
+          const existingIds = new Set(previous.map((post) => post.id));
+          return [...previous, ...nextPosts.filter((post) => !existingIds.has(post.id))];
+        });
+        setHasMoreLikedPosts(nextPosts.length >= PROFILE_FEED_PAGE_SIZE);
+      })
+      .catch(() => undefined)
+      .finally(() => setIsLoadingMoreLikedPosts(false));
+  }, [activeTab, hasMoreLikedPosts, isLiveMode, isLoadingMoreLikedPosts, likedPostsQuery.isError, likedPostsQuery.isLoading, liveCurrentUserId, liveLikedPosts.length]);
+
+  const loadMoreOwnPosts = useCallback(() => {
+    if (!isLiveMode || activeTab !== "grid" || isLoadingMoreOwnPosts || !hasMoreOwnPosts || liveOwnPostsQuery.isLoading || liveOwnPostsQuery.isError || !liveCurrentUserId) {
+      return;
+    }
+
+    setIsLoadingMoreOwnPosts(true);
+    void fetchLiveFeedPosts({ authorId: liveCurrentUserId, limit: PROFILE_FEED_PAGE_SIZE, offset: liveOwnPostsSource.length })
+      .then((nextPosts) => {
+        setLiveOwnPostsSource((previous) => {
+          const existingIds = new Set(previous.map((post) => post.id));
+          return [...previous, ...nextPosts.filter((post) => !existingIds.has(post.id))];
+        });
+        setHasMoreOwnPosts(nextPosts.length >= PROFILE_FEED_PAGE_SIZE);
+      })
+      .catch(() => undefined)
+      .finally(() => setIsLoadingMoreOwnPosts(false));
+  }, [activeTab, hasMoreOwnPosts, isLiveMode, isLoadingMoreOwnPosts, liveCurrentUserId, liveOwnPostsQuery.isError, liveOwnPostsQuery.isLoading, liveOwnPostsSource.length]);
+
+  const handleProfileScroll = useCallback((event: { nativeEvent: { contentOffset: { y: number }; contentSize: { height: number }; layoutMeasurement: { height: number } } }) => {
+    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+    const distanceFromBottom = contentSize.height - (contentOffset.y + layoutMeasurement.height);
+    if (distanceFromBottom >= 360) {
+      return;
+    }
+
+    if (activeTab === "grid") {
+      loadMoreOwnPosts();
+    } else if (activeTab === "liked") {
+      loadMoreLikedPosts();
+    }
+  }, [activeTab, loadMoreLikedPosts, loadMoreOwnPosts]);
 
   const openSavedItem = (item: LiveSavedItem) => {
     if (!item.entityId) {
       router.push({ pathname: "/search", params: { query: item.entityTitle ?? item.entityMeta ?? "" } });
       return;
     }
+    const routeEntityId = resolveSavedRouteEntityId(item, isLiveMode);
 
     if (item.entityType === "service" || item.route === "/service-profile") {
-      router.push({ pathname: "/service-profile", params: { providerId: item.entityId } });
+      router.push({ pathname: "/service-profile", params: { providerId: routeEntityId } });
       return;
     }
 
     if (item.entityType === "event" || item.route === "/event-detail") {
-      router.push({ pathname: "/event-detail", params: { eventId: item.entityId } });
+      router.push({ pathname: "/event-detail", params: { eventId: routeEntityId } });
       return;
     }
 
     if (item.entityType === "question") {
-      router.push({ pathname: "/question-detail", params: { questionId: item.entityId } });
+      router.push({ pathname: "/question-detail", params: { questionId: routeEntityId } });
       return;
     }
 
     if (item.entityType === "post" || item.route === "/post-detail") {
-      router.push({ pathname: "/post-detail", params: { postId: item.entityId } });
+      router.push({ pathname: "/post-detail", params: { postId: routeEntityId } });
       return;
     }
 
@@ -268,6 +389,12 @@ export default function ProfileScreen() {
   };
 
   useEffect(() => {
+    if (Platform.OS === "web") {
+      headerFade.setValue(1);
+      contentSlide.setValue(0);
+      return;
+    }
+
     Animated.parallel([
       Animated.timing(headerFade, { toValue: 1, duration: 400, useNativeDriver: USE_NATIVE_DRIVER }),
       Animated.timing(contentSlide, { toValue: 0, duration: 400, useNativeDriver: USE_NATIVE_DRIVER }),
@@ -304,11 +431,11 @@ export default function ProfileScreen() {
         <BlurView tint={colors.blurTint} intensity={60} style={[styles.header, { paddingTop: insets.top + 6 }]}>{headerContent}</BlurView>
       )}
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent} onScroll={handleProfileScroll} scrollEventThrottle={200}>
         <Animated.View style={[styles.profileInfoSection, { opacity: headerFade, transform: [{ translateY: contentSlide }] }]}>
           <View style={styles.avatarContainer}>
             <View style={[styles.avatarRing, { borderColor: colors.accent }]}>
-              <Image source={{ uri: currentUser.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+              <Image source={{ uri: currentUser.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" transition={Platform.OS === "web" ? 0 : 200} />
             </View>
             <TouchableOpacity
               testID="profile-add-story"
@@ -481,7 +608,7 @@ export default function ProfileScreen() {
                   onPress={() => router.push({ pathname: "/post-detail", params: { postId: post.id, source: "profile-grid" } })}
                 >
                   {post.media ? (
-                    <Image source={{ uri: post.media }} style={[styles.gridPhoto, { width: photoSize, height: photoSize, backgroundColor: colors.secondary }]} contentFit="cover" transition={200} />
+                    <Image source={{ uri: post.media }} style={[styles.gridPhoto, { width: photoSize, height: photoSize, backgroundColor: colors.secondary }]} contentFit="cover" transition={Platform.OS === "web" ? 0 : 200} />
                   ) : (
                     <View style={[styles.gridPhoto, styles.textPostTile, { width: photoSize, height: photoSize, backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                       <FileText size={22} color={colors.primary} />
@@ -490,6 +617,13 @@ export default function ProfileScreen() {
                   )}
                 </TouchableOpacity>
               ))}
+              {dataSourceMode === "live" ? (
+                <View style={[styles.profileFeedFooter, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+                  <Text style={[styles.profileFeedFooterText, { color: colors.mutedForeground }]}>
+                    {isLoadingMoreOwnPosts ? "Loading more posts..." : hasMoreOwnPosts ? "Scroll for more posts" : "All profile posts loaded"}
+                  </Text>
+                </View>
+              ) : null}
             </View>
           ) : (
             <View style={styles.emptyTabState}>
@@ -523,12 +657,14 @@ export default function ProfileScreen() {
           ) : (
             <View style={styles.emptyTabState}>
               <Bookmark size={40} color={colors.mutedForeground} />
-              <Text style={[styles.emptyTabTitle, { color: colors.foreground }]}>{savedItemsQuery.isLoading ? "Loading saved items" : "No saved items yet"}</Text>
-              <Text style={[styles.emptyTabSub, { color: colors.mutedForeground }]}>Save services, events, posts and people to find them here</Text>
-              <TouchableOpacity testID="profile-empty-explore" accessibilityRole="button" accessibilityLabel="Explore saved items" style={[styles.emptyAction, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.push("/search")}>
-                <Search size={15} color={colors.primaryButtonText} />
-                <Text style={[styles.emptyActionText, { color: colors.primaryButtonText }]}>Explore</Text>
-              </TouchableOpacity>
+              <Text style={[styles.emptyTabTitle, { color: colors.foreground }]}>{savedEmptyTitle}</Text>
+              <Text style={[styles.emptyTabSub, { color: colors.mutedForeground }]}>{savedEmptySubtitle}</Text>
+              {!isSavedItemsLoading && (
+                <TouchableOpacity testID="profile-empty-explore" accessibilityRole="button" accessibilityLabel="Explore saved items" style={[styles.emptyAction, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.push("/search")}>
+                  <Search size={15} color={colors.primaryButtonText} />
+                  <Text style={[styles.emptyActionText, { color: colors.primaryButtonText }]}>Explore</Text>
+                </TouchableOpacity>
+              )}
             </View>
           )
         )}
@@ -559,6 +695,13 @@ export default function ProfileScreen() {
                   <ChevronRight size={16} color={colors.mutedForeground} />
                 </TouchableOpacity>
               ))}
+              {dataSourceMode === "live" ? (
+                <View style={[styles.profileFeedFooter, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+                  <Text style={[styles.profileFeedFooterText, { color: colors.mutedForeground }]}>
+                    {isLoadingMoreLikedPosts ? "Loading more liked posts..." : hasMoreLikedPosts ? "Scroll for more liked posts" : "All liked posts loaded"}
+                  </Text>
+                </View>
+              ) : null}
             </View>
           ) : (
             <View style={styles.emptyTabState}>
@@ -651,5 +794,7 @@ const styles = StyleSheet.create({
   savedTextBlock: { flex: 1 },
   savedTitle: { fontSize: 14, fontWeight: "800" as const },
   savedMeta: { fontSize: 12, marginTop: 3, textTransform: "capitalize" as const },
+  profileFeedFooter: { width: "100%", marginTop: 10, marginHorizontal: 14, borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, alignItems: "center" },
+  profileFeedFooterText: { fontSize: 12, fontWeight: "800" as const },
   bottomSpacer: { height: 48 },
 });

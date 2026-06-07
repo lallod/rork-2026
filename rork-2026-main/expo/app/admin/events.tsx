@@ -39,6 +39,7 @@ export default function AdminEventsScreen() {
   const [filter, setFilter] = useState<EventFilter>("all");
   const [publishState, setPublishState] = useState<Record<string, "published" | "hidden">>({});
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [pendingActionKeys, setPendingActionKeys] = useState<Set<string>>(() => new Set());
   const isLiveMode = dataSourceMode === "live";
   const liveEventsQuery = useQuery({
     queryKey: queryKeys.events.live,
@@ -98,6 +99,9 @@ export default function AdminEventsScreen() {
   };
 
   const handleAction = async (eventId: string, action: string) => {
+    const actionKey = `${eventId}:${action}`;
+    if (pendingActionKeys.has(actionKey)) return;
+    setPendingActionKeys((previous) => new Set(previous).add(actionKey));
     triggerHaptic();
     const nextState: "published" | "hidden" = action === "hide" ? "hidden" : "published";
     const previousState = publishState[eventId];
@@ -122,6 +126,12 @@ export default function AdminEventsScreen() {
             return next;
           });
           setActionNotice(`Local event update failed for ${eventId}`);
+        }).finally(() => {
+          setPendingActionKeys((previous) => {
+            const next = new Set(previous);
+            next.delete(actionKey);
+            return next;
+          });
         });
         return;
       }
@@ -145,13 +155,20 @@ export default function AdminEventsScreen() {
           return next;
         });
         setActionNotice(`Local event update failed for ${eventId}`);
+      }).finally(() => {
+        setPendingActionKeys((previous) => {
+          const next = new Set(previous);
+          next.delete(actionKey);
+          return next;
+        });
       });
       return;
     }
     if (dataSourceMode === "live" && (action === "publish" || action === "hide")) {
-      void updateLiveEventPublishState(eventId, action).then(() => {
+      void updateLiveEventPublishState(eventId, action).then((updatedEvent) => {
+        queryClient.setQueryData(queryKeys.events.detail(updatedEvent.id), updatedEvent);
         void queryClient.invalidateQueries({ queryKey: queryKeys.events.live });
-        void queryClient.invalidateQueries({ queryKey: queryKeys.events.detail(eventId) });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.events.detail(updatedEvent.id) });
         setPublishState((prev) => ({ ...prev, [eventId]: nextState }));
       }).catch(() => {
         setPublishState((prev) => {
@@ -164,8 +181,21 @@ export default function AdminEventsScreen() {
           return next;
         });
         setActionNotice(`Event update failed for ${eventId}`);
+      }).finally(() => {
+        setPendingActionKeys((previous) => {
+          const next = new Set(previous);
+          next.delete(actionKey);
+          return next;
+        });
       });
+      return;
     }
+
+    setPendingActionKeys((previous) => {
+      const next = new Set(previous);
+      next.delete(actionKey);
+      return next;
+    });
   };
 
   const filters: { id: EventFilter; label: string }[] = [
@@ -240,8 +270,11 @@ export default function AdminEventsScreen() {
           const fillPct = Math.round(fillRatio * 100);
           const fillColor = fillRatio > 0.85 ? colors.destructive : fillRatio > 0.6 ? colors.warning : colors.success;
           const displayStatus = effectivePublishState[event.id] ?? (event.status === "published" || event.status === "hidden" ? event.status : undefined);
-          const isPublished = displayStatus === "published";
-          const isHidden = displayStatus === "hidden";
+            const isPublished = displayStatus === "published";
+            const isHidden = displayStatus === "hidden";
+            const isPublishPending = pendingActionKeys.has(`${event.id}:publish`);
+            const isHidePending = pendingActionKeys.has(`${event.id}:hide`);
+            const isEventActionPending = isPublishPending || isHidePending;
           return (
             <View key={event.id} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} testID={`admin-event-${event.id}`}>
               <Image source={{ uri: event.cover }} style={styles.cover} />
@@ -299,29 +332,29 @@ export default function AdminEventsScreen() {
                     testID={`admin-event-publish-${event.id}`}
                     accessibilityRole="button"
                     accessibilityLabel={isPublished ? `${event.title} is already published` : `Publish ${event.title}`}
-                    accessibilityState={{ disabled: isPublished }}
-                    aria-disabled={isPublished}
-                    style={[styles.actionBtn, { backgroundColor: isPublished ? colors.secondary : colors.primary }, isPublished && styles.disabledActionBtn]}
-                    activeOpacity={0.7}
-                    disabled={isPublished}
+                    accessibilityState={{ disabled: isPublished || isEventActionPending, busy: isPublishPending }}
+                    aria-disabled={isPublished || isEventActionPending}
+                    style={[styles.actionBtn, { backgroundColor: isPublished || isEventActionPending ? colors.secondary : colors.primary }, (isPublished || isEventActionPending) && styles.disabledActionBtn]}
+                    activeOpacity={isPublished || isEventActionPending ? 1 : 0.7}
+                    disabled={isPublished || isEventActionPending}
                     onPress={() => { void handleAction(event.id, "publish"); }}
                   >
-                    <Eye size={13} color={isPublished ? colors.mutedForeground : colors.primaryButtonText} />
-                    <Text style={[styles.actionText, { color: isPublished ? colors.mutedForeground : colors.primaryButtonText }]}>{isPublished ? "Published" : "Publish"}</Text>
+                    <Eye size={13} color={isPublished || isEventActionPending ? colors.mutedForeground : colors.primaryButtonText} />
+                    <Text style={[styles.actionText, { color: isPublished || isEventActionPending ? colors.mutedForeground : colors.primaryButtonText }]}>{isPublishPending ? "Saving..." : isPublished ? "Published" : "Publish"}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     testID={`admin-event-hide-${event.id}`}
                     accessibilityRole="button"
                     accessibilityLabel={isHidden ? `${event.title} is already hidden` : `Hide ${event.title}`}
-                    accessibilityState={{ disabled: isHidden }}
-                    aria-disabled={isHidden}
-                    style={[styles.actionBtn, { backgroundColor: colors.secondary }, isHidden && styles.disabledActionBtn]}
-                    activeOpacity={0.7}
-                    disabled={isHidden}
+                    accessibilityState={{ disabled: isHidden || isEventActionPending, busy: isHidePending }}
+                    aria-disabled={isHidden || isEventActionPending}
+                    style={[styles.actionBtn, { backgroundColor: colors.secondary }, (isHidden || isEventActionPending) && styles.disabledActionBtn]}
+                    activeOpacity={isHidden || isEventActionPending ? 1 : 0.7}
+                    disabled={isHidden || isEventActionPending}
                     onPress={() => { void handleAction(event.id, "hide"); }}
                   >
-                    <EyeOff size={13} color={isHidden ? colors.mutedForeground : colors.foreground} />
-                    <Text style={[styles.actionText, { color: isHidden ? colors.mutedForeground : colors.foreground }]}>{isHidden ? "Hidden" : "Hide"}</Text>
+                    <EyeOff size={13} color={isHidden || isEventActionPending ? colors.mutedForeground : colors.foreground} />
+                    <Text style={[styles.actionText, { color: isHidden || isEventActionPending ? colors.mutedForeground : colors.foreground }]}>{isHidePending ? "Saving..." : isHidden ? "Hidden" : "Hide"}</Text>
                   </TouchableOpacity>
                 </View>
               </View>

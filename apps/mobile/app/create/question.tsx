@@ -11,6 +11,9 @@ import { useCreateQuestion } from "@/hooks/use-create-question";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 
+const MAX_SHORT_TEXT_LENGTH = 160;
+const MAX_LONG_TEXT_LENGTH = 4000;
+
 export default function CreateQuestionScreen() {
   const { colors } = useTheme();
   const { colors: v2Colors, palette, typography } = useThemeV2();
@@ -40,6 +43,8 @@ export default function CreateQuestionScreen() {
             textColor={colors.text}
             mutedColor={colors.muted}
             borderColor={colors.border}
+            disabled={isSubmitting}
+            maxLength={MAX_SHORT_TEXT_LENGTH}
           />
           <FormField
             label="Context"
@@ -50,6 +55,8 @@ export default function CreateQuestionScreen() {
             mutedColor={colors.muted}
             borderColor={colors.border}
             multiline
+            disabled={isSubmitting}
+            maxLength={MAX_LONG_TEXT_LENGTH}
           />
           <Text style={[styles.label, { color: v2Colors.text }]}>Channel</Text>
           <View style={styles.chipWrap}>
@@ -60,6 +67,7 @@ export default function CreateQuestionScreen() {
                   key={item.id}
                   label={item.label}
                   selected={selected}
+                  disabled={isSubmitting}
                   onPress={() => setCategory(item)}
                   backgroundColor={colors.background}
                   borderColor={colors.border}
@@ -83,7 +91,8 @@ export default function CreateQuestionScreen() {
 
         <CreateSubmitBar
           label={isSubmitting ? "Publishing..." : "Publish Thread"}
-          disabled={!canSubmit}
+          disabled={!canSubmit || isSubmitting}
+          busy={isSubmitting}
           accentColor={colors.accent}
           borderColor={colors.border}
           onPress={() => {

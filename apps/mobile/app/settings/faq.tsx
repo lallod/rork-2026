@@ -1,8 +1,9 @@
-import { Pressable, ScrollView, Share, StyleSheet, Text } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
 import { DetailSectionCard } from "@/components/common/DetailSectionCard";
 import { Screen } from "@/components/common/Screen";
 import { APP_NAME } from "@/constants/mock-data";
 import { radius } from "@/constants/theme";
+import { shareAppMessage } from "@/lib/share";
 import { useTheme } from "@/hooks/use-theme";
 
 const faqItems = [
@@ -38,7 +39,7 @@ export default function FaqScreen() {
       ...faqItems.flatMap((item, index) => [`${index + 1}. ${item.question}`, item.answer, ""])
     ].join("\n");
 
-    await Share.share({
+    await shareAppMessage({
       title: `${APP_NAME} - FAQ`,
       message
     });

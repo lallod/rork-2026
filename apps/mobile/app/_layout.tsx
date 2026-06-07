@@ -6,7 +6,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { appQueryClient } from "@/services/query-client";
-import { syncAuthenticatedProfile, useAuthStore } from "@/store/auth-store";
+import { reconcileAuthenticatedSession, useAuthStore } from "@/store/auth-store";
 
 function AppNavigator() {
   const user = useAuthStore((state) => state.user);
@@ -16,8 +16,8 @@ function AppNavigator() {
   const isOnboardingRoute = rootSegment === "(onboarding)";
 
   useEffect(() => {
-    if (user?.token) {
-      syncAuthenticatedProfile(user);
+    if (user) {
+      void reconcileAuthenticatedSession(user);
     }
   }, [user?.token, user?.uid, user?.displayName]);
 
