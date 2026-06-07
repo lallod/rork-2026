@@ -18,6 +18,8 @@ import { mockQuestions } from "@/mocks/questions";
 import { mockEvents } from "@/mocks/events";
 import { serviceProviders } from "@/mocks/services";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import ArtGlowCanvas from "@/components/ArtGlowCanvas";
+import GlowingOrb from "@/components/GlowingOrb";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { fetchLiveMembership } from "@/lib/api/membership";
 import { fetchLiveFeedPosts, fetchLiveSavedItems, LiveSavedItem } from "@/lib/api/social";
@@ -425,6 +427,9 @@ export default function ProfileScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <ArtGlowCanvas variant="geometric" intensity="subtle" opacity={0.5} />
+      <GlowingOrb size={150} position={{ top: 140, right: -35 }} intensity={0.14} color={colors.primary} pulseSpeed={8500} />
+      <GlowingOrb size={100} position={{ top: 500, left: -25 }} intensity={0.12} color={colors.accent} pulseSpeed={9500} />
       {Platform.OS === "web" ? (
         <View style={[styles.header, { paddingTop: insets.top + 6, backgroundColor: colors.glass }]}>{headerContent}</View>
       ) : (

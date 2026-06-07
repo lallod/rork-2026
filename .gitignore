@@ -17,3 +17,4 @@ kurdmatch2025/
 !.env.example
 .DS_Store
 expo-env.d.ts
+.rork

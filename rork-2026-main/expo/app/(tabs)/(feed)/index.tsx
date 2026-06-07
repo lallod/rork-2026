@@ -25,6 +25,8 @@ import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { ThemeColors } from "@/constants/colors";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import ArtGlowCanvas from "@/components/ArtGlowCanvas";
+import GlowingOrb from "@/components/GlowingOrb";
 import { fetchLiveFeedPosts, LiveFeedPost } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { LONG_LIST_PERFORMANCE_PROPS } from "@/lib/ui/listPerformance";
@@ -497,6 +499,10 @@ export default function FeedScreen() {
 
   return (
     <View style={[s.screen, { backgroundColor: colors.background }]}>
+      <ArtGlowCanvas variant="flowing" intensity="subtle" opacity={0.7} />
+      <GlowingOrb size={160} position={{ top: 60, right: -30 }} intensity={0.2} color={colors.accent} pulseSpeed={6000} />
+      <GlowingOrb size={100} position={{ top: 240, left: -20 }} intensity={0.15} color={colors.primary} pulseSpeed={8000} />
+      <GlowingOrb size={130} position={{ top: 500, right: -40 }} intensity={0.18} color={colors.gold} pulseSpeed={7500} />
       <GlassHeader paddingTop={insets.top} colors={colors} />
       <FlatList
         {...LONG_LIST_PERFORMANCE_PROPS}

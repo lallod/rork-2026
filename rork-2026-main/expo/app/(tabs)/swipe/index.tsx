@@ -15,6 +15,8 @@ import { useAppData } from "@/contexts/AppDataContext";
 import SwipeCard from "@/components/SwipeCard";
 import MatchOverlay from "@/components/MatchOverlay";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import ArtGlowCanvas from "@/components/ArtGlowCanvas";
+import GlowingOrb from "@/components/GlowingOrb";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { connectLiveProfile, fetchLiveSocialProfiles } from "@/lib/api/profiles";
 import { fetchLiveUserPreferences, LiveUserPreference, updateLiveUserPreferences } from "@/lib/api/settings";
@@ -666,6 +668,10 @@ export default function SwipeScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }, webScreenStyle]}>
+      <ArtGlowCanvas variant="mixed" intensity="subtle" opacity={0.6} />
+      <GlowingOrb size={180} position={{ top: 120, left: -40 }} intensity={0.16} color={colors.accent} pulseSpeed={7000} />
+      <GlowingOrb size={140} position={{ top: 400, right: -50 }} intensity={0.14} color={colors.primary} pulseSpeed={9000} />
+      <GlowingOrb size={90} position={{ top: 250, right: 20 }} intensity={0.2} color={colors.gold} pulseSpeed={5500} />
       <View style={[styles.contentShell, webContentStyle]}>
         {Platform.OS === "web" ? (
           <View style={[styles.customHeader, { paddingTop: insets.top + 4, backgroundColor: colors.glass }]}>{headerContent}</View>

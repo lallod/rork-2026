@@ -14,6 +14,8 @@ import { mockEvents } from "@/mocks/events";
 import { mockQuestions } from "@/mocks/questions";
 import NotificationItem from "@/components/NotificationItem";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import ArtGlowCanvas from "@/components/ArtGlowCanvas";
+import GlowingOrb from "@/components/GlowingOrb";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
@@ -377,6 +379,9 @@ export default function NotificationsScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <ArtGlowCanvas variant="sparkle" intensity="subtle" opacity={0.55} />
+      <GlowingOrb size={110} position={{ top: 80, right: -20 }} intensity={0.13} color={colors.accent} pulseSpeed={8000} />
+      <GlowingOrb size={80} position={{ top: 350, left: -10 }} intensity={0.12} color={colors.gold} pulseSpeed={10000} />
       {Platform.OS === "web" ? (
         <View style={[styles.customHeader, { paddingTop: insets.top + 4, backgroundColor: colors.glass }]}>{headerContent}</View>
       ) : (
