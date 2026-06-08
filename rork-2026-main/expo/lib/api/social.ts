@@ -103,6 +103,15 @@ export interface LiveSavedItem {
   route?: string;
 }
 
+export type LiveDatingActionType = "like" | "superlike" | "pass";
+
+export interface LiveDatingAction {
+  userId: string;
+  profileId: string;
+  action: LiveDatingActionType;
+  createdAt: string;
+}
+
 export interface LiveFeedPost {
   id: string;
   authorId: string;
@@ -190,6 +199,14 @@ interface SaveEntityResponse {
 
 interface SavedItemsResponse {
   data: LiveSavedItem[];
+}
+
+interface DatingActionsResponse {
+  data: LiveDatingAction[];
+}
+
+interface DatingActionResponse {
+  data: LiveDatingAction;
 }
 
 export async function createLivePost(payload: CreatePostPayload): Promise<string> {
@@ -355,4 +372,29 @@ export async function fetchLiveSavedItems(userId: string): Promise<LiveSavedItem
   }
 
   return response.data;
+}
+
+export async function fetchLiveDatingActions(userId: string): Promise<LiveDatingAction[]> {
+  void userId;
+  const response = await apiClient.get<DatingActionsResponse>("/api/dating-actions");
+  if (!Array.isArray(response.data)) {
+    throw new Error("Invalid dating actions payload");
+  }
+
+  return response.data;
+}
+
+export async function saveLiveDatingAction(userId: string, profileId: string, action: LiveDatingActionType): Promise<LiveDatingAction> {
+  void userId;
+  const response = await apiClient.post<DatingActionResponse>("/api/dating-actions", { profileId, action });
+  if (!response.data?.profileId) {
+    throw new Error("Invalid dating action payload");
+  }
+
+  return response.data;
+}
+
+export async function removeLiveDatingAction(userId: string, profileId: string): Promise<void> {
+  void userId;
+  await apiClient.delete(`/api/dating-actions/${encodeURIComponent(profileId)}`);
 }

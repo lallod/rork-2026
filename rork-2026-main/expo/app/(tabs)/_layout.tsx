@@ -17,7 +17,7 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor: colors.background, paddingBottom: 70 },
+        sceneStyle: { backgroundColor: colors.background },
       }}
       tabBar={({ state }) => (
         <AppBottomNav active={activeByRouteName[state.routeNames[state.index]] ?? "feed"} floating={false} />

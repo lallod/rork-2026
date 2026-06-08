@@ -8,27 +8,28 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { UserProfile } from "@/mocks/users";
 import { LinearGradient } from "expo-linear-gradient";
 
-const WEB_MIN_STAGE_HEIGHT = 680;
+const WEB_MIN_STAGE_HEIGHT = 640;
+const WEB_MAX_CARD_WIDTH = 560;
 
 interface SwipeCardProps {
   profile: UserProfile;
   isTop?: boolean;
+  preferredHeight?: number;
 }
 
-export default React.memo(function SwipeCard({ profile, isTop = false }: SwipeCardProps) {
+export default React.memo(function SwipeCard({ profile, isTop = false, preferredHeight }: SwipeCardProps) {
   const { colors } = useTheme();
   const { width, height } = useWindowDimensions();
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const photos = profile.photos.length > 0 ? profile.photos : [profile.avatar];
-  const stageWidth = Math.min(width, 430);
-  const cardWidth = stageWidth - 20;
+  const stageWidth = Platform.OS === "web" ? Math.min(width - 18, WEB_MAX_CARD_WIDTH) : Math.min(width, 430);
+  const cardWidth = stageWidth - 12;
   const isShortWeb = Platform.OS === "web" && height < WEB_MIN_STAGE_HEIGHT;
-  const effectiveWebHeight = isShortWeb ? height : Math.max(height, WEB_MIN_STAGE_HEIGHT);
-  const minWebCardHeight = isShortWeb ? 320 : 420;
-  const visibleWebCardHeight = Math.max(minWebCardHeight, effectiveWebHeight - (isShortWeb ? 210 : 136));
-  const roomyWebCardHeight = Math.max(minWebCardHeight, Math.min(effectiveWebHeight * 0.58, 560));
+  const minWebCardHeight = isShortWeb ? 360 : 500;
+  const webReservedChrome = isShortWeb ? 188 : 200;
+  const availableWebCardHeight = Math.max(minWebCardHeight, height - webReservedChrome);
   const cardHeight = Platform.OS === "web"
-    ? Math.min(roomyWebCardHeight, visibleWebCardHeight)
+    ? preferredHeight ?? Math.min(Math.max(availableWebCardHeight, height * 0.78), isShortWeb ? 560 : 760)
     : Math.min(height * 0.74, 620);
   const canGoPreviousPhoto = activePhotoIdx > 0;
   const canGoNextPhoto = activePhotoIdx < photos.length - 1;
@@ -144,7 +145,7 @@ export default React.memo(function SwipeCard({ profile, isTop = false }: SwipeCa
 });
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 24, overflow: "hidden", position: "absolute", alignSelf: "center" },
+  card: { borderRadius: 22, overflow: "hidden", position: "absolute", alignSelf: "center" },
   cardBehind: { transform: [{ scale: 0.95 }], opacity: 0.7 },
   photo: { width: "100%", height: "100%" },
   photoNavZones: { position: "absolute", top: 0, left: 0, right: 0, height: "55%", flexDirection: "row", zIndex: 5 },
@@ -176,7 +177,7 @@ const styles = StyleSheet.create({
   moreChipText: { color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "600" as const },
   viewProfileBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5,
-    marginTop: 10, minHeight: 44, borderRadius: 22, paddingVertical: 9, paddingHorizontal: 18,
+    marginTop: 10, minHeight: 40, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16,
     alignSelf: "center",
   },
   viewProfileText: { color: "rgba(255,255,255,0.9)", fontSize: 12, fontWeight: "600" as const },

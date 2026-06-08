@@ -5,6 +5,7 @@ export const queryKeys = {
     localCurrentUser: ["current-user", "local"] as const,
     detail: (userId: string) => ["profile", "live", userId] as const,
     social: (userId: string, mode: "followers" | "following" | "connections") => ["profile-social", "live", userId, mode] as const,
+    liveDatingActions: (userId: string) => ["profile-dating-actions", "live", userId] as const,
     localFollows: (userId: string) => ["profile-social", "local-follows", userId] as const,
     localDatingActions: (userId: string) => ["profile-dating-actions", "local", userId] as const,
     localAdminState: ["profiles", "local-admin-state"] as const,

@@ -19,6 +19,12 @@ const REQUIRE_AUTH = (process.env.NODE_ENV === "production" && !ALLOW_DEMO_ACCES
 
 function ThemedStack() {
   const { colors } = useTheme();
+  const pathname = usePathname();
+  const isFullBleedRoute = Platform.OS === "web" && (
+    pathname === "/swipe"
+    || pathname === "/dating"
+    || pathname.startsWith("/story-viewer")
+  );
 
   return (
     <View style={[styles.stage, { backgroundColor: colors.background }]}>
@@ -26,10 +32,11 @@ function ThemedStack() {
       <View
         style={[
           styles.appSurface,
+          isFullBleedRoute && styles.fullBleedSurface,
           Platform.OS === "web" && {
             backgroundColor: colors.background,
           },
-          Platform.OS === "web" && platformShadow({ color: colors.shadowColor, offsetY: 18, radius: 42, opacity: 0.16 }),
+          Platform.OS === "web" && !isFullBleedRoute && platformShadow({ color: colors.shadowColor, offsetY: 18, radius: 42, opacity: 0.16 }),
         ]}
       >
         <Stack
@@ -41,7 +48,9 @@ function ThemedStack() {
             headerShadowVisible: false,
           }}
         >
+          <Stack.Screen name="welcome" options={{ headerShown: false }} />
           <Stack.Screen name="auth" options={{ headerShown: false }} />
+          <Stack.Screen name="onboarding-profile" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="user-profile" options={{ headerShown: false }} />
           <Stack.Screen name="service-profile" options={{ headerShown: false }} />
@@ -86,8 +95,8 @@ function AccessReadyGate() {
       return;
     }
 
-    if (dataSourceMode !== "live" && pathname !== "/auth") {
-      router.replace("/auth");
+    if (dataSourceMode !== "live" && pathname !== "/auth" && pathname !== "/welcome") {
+      router.replace("/welcome");
     }
   }, [dataSourceMode, hasLoadedStoredAccess, pathname]);
 
@@ -104,7 +113,7 @@ function AccessReadyGate() {
     );
   }
 
-  if (REQUIRE_AUTH && dataSourceMode !== "live" && pathname !== "/auth") {
+  if (REQUIRE_AUTH && dataSourceMode !== "live" && pathname !== "/auth" && pathname !== "/welcome") {
     return (
       <View style={[styles.stage, { backgroundColor: colors.background }]}>
         <StatusBar style={colors.statusBar} />
@@ -134,6 +143,9 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: Platform.OS === "web" ? 430 : undefined,
     overflow: "hidden",
+  },
+  fullBleedSurface: {
+    maxWidth: undefined,
   },
   loadingSurface: {
     alignItems: "center",

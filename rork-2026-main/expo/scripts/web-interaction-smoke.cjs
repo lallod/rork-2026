@@ -256,6 +256,31 @@ async function seedSmokeSession(page) {
     await assertText(page, /Feed|What's on your mind|Trending/i);
   });
 
+  await run("onboarding profile stepper shows required profile sections", async () => {
+    await goto(page, "/onboarding-profile");
+    await assertText(page, /Complete your dating profile|About|Kurdish|Dating|Photos/i);
+
+    await page.getByLabel("Name").fill("Smoke Onboarding User", { timeout: 10_000 });
+    await page.getByLabel("Age").fill("29", { timeout: 10_000 });
+    await page.getByLabel("Short bio").fill("Kurdish community member testing onboarding", { timeout: 10_000 });
+    await page.getByLabel("About me").fill("I value family, culture, and a calm dating experience.", { timeout: 10_000 });
+    await page.getByLabel("Interests").fill("culture, food, music", { timeout: 10_000 });
+
+    await expect(page.getByTestId("onboarding-next")).toBeEnabled({ timeout: 10_000 });
+    await page.getByTestId("onboarding-next").click({ timeout: 10_000 });
+    await assertText(page, /Dialect|Kurdish level|Family values/i);
+
+    await page.getByTestId("onboarding-next").click({ timeout: 10_000 });
+    await assertText(page, /Looking for|Relationship status|Children/i);
+
+    await page.getByTestId("onboarding-next").click({ timeout: 10_000 });
+    await assertText(page, /Photo URLs|Open Swipe/i);
+    await expect(page.getByTestId("onboarding-save-profile")).toBeVisible({ timeout: 10_000 });
+
+    await page.getByTestId("onboarding-back").click({ timeout: 10_000 });
+    await assertText(page, /Looking for|Relationship status|Children/i);
+  });
+
   await run("feed quick questions", async () => {
     await goto(page, "/");
     await clickAndAssertUrl(page, "feed-questions-quick-button", /\/questions(?:\?|$)/, /Questions|Ask, answer/i);
@@ -264,6 +289,11 @@ async function seedSmokeSession(page) {
   await run("feed trending search", async () => {
     await goto(page, "/");
     await clickAndAssertUrl(page, "feed-trending-button", /\/search(?:\?|$)/, /Search|Tags|Kurdistan/i);
+  });
+
+  await run("feed search icon opens search", async () => {
+    await goto(page, "/");
+    await clickAndAssertUrl(page, "feed-search-button", /\/search(?:\?|$)/, /Search|Top|Accounts|Tags/i);
   });
 
   await run("feed post opens detail", async () => {
@@ -280,6 +310,10 @@ async function seedSmokeSession(page) {
     await goto(page, "/");
     await page.getByTestId("comments-p1").click({ timeout: 10_000 });
     await expect(page.getByTestId("comments-sheet")).toBeVisible({ timeout: 10_000 });
+    const sheetBox = await page.getByTestId("comments-sheet").boundingBox();
+    if (!sheetBox || sheetBox.width > 460 || sheetBox.height > 760) {
+      throw new Error(`Comments sheet has unexpected web size: ${JSON.stringify(sheetBox)}`);
+    }
     await page.getByTestId("comments-close-button").click({ timeout: 10_000 });
     await expect(page.getByTestId("comments-sheet")).toBeHidden({ timeout: 10_000 });
   });
@@ -509,6 +543,10 @@ async function seedSmokeSession(page) {
     await goto(page, "/edit-profile");
     await page.getByTestId("edit-profile-name").fill("Smoke Saved User", { timeout: 10_000 });
     await page.getByTestId("edit-profile-age").fill("29", { timeout: 10_000 });
+    await page.getByTestId("edit-profile-kurdish-dialect").fill("Sorani", { timeout: 10_000 });
+    await page.getByTestId("edit-profile-kurdish-values").fill("Family, Culture, Respect", { timeout: 10_000 });
+    await page.getByTestId("edit-profile-looking-for-marriage").click({ timeout: 10_000 });
+    await page.getByTestId("edit-profile-love-language").fill("Acts of Service", { timeout: 10_000 });
     await expect(page.getByTestId("edit-profile-save")).toBeEnabled({ timeout: 10_000 });
     await page.getByTestId("edit-profile-save").click({ timeout: 10_000 });
     await expectUrl(page, /\/profile(?:\?|$)/, "edit profile save");

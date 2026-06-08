@@ -71,6 +71,8 @@ model User {
   followers        ProfileFollow[]     @relation("ProfileFollowing")
   connectionsMade  ProfileConnection[] @relation("ProfileConnectionActors")
   connectionsGot   ProfileConnection[] @relation("ProfileConnectionTargets")
+  datingActionsMade DatingAction[]      @relation("DatingActionActors")
+  datingActionsGot  DatingAction[]      @relation("DatingActionTargets")
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
 
@@ -170,6 +172,22 @@ model ProfileConnection {
   @@index([actorId, createdAt])
 }
 
+model DatingAction {
+  id        String   @id @default(cuid())
+  userId    String
+  targetId  String
+  action    String
+  user      User     @relation("DatingActionActors", fields: [userId], references: [id], onDelete: Cascade)
+  target    User     @relation("DatingActionTargets", fields: [targetId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, targetId])
+  @@index([userId, action, createdAt])
+  @@index([userId, createdAt])
+  @@index([targetId, action, createdAt])
+}
+
 model Profile {
   id         String   @id @default(cuid())
   userId     String   @unique
@@ -186,6 +204,8 @@ model Profile {
   education  String?
   interests  String[]
   photos     String[]
+  kurdishCulture Json?
+  dating     Json?
   isVerified Boolean  @default(false)
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 

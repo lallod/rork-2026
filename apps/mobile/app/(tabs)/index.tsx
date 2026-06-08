@@ -165,7 +165,7 @@ export default function HomeScreen() {
 
         <RevealBlock delay={110}>
           <GlassPanel glow="default">
-            <Pressable accessibilityRole="button" accessibilityLabel="Open search" style={[styles.searchCard, { backgroundColor: colors.card, borderColor: colors.border }]} onPress={() => router.push("/search")}>
+            <Pressable testID="home-open-search" accessibilityRole="button" accessibilityLabel="Open search" style={[styles.searchCard, { backgroundColor: colors.card, borderColor: colors.border }]} onPress={() => router.push("/search")}>
               <Ionicons name="search-outline" size={20} color={colors.muted} />
               <TextInput
                 editable={false}
@@ -180,7 +180,7 @@ export default function HomeScreen() {
             </Pressable>
 
             <View style={styles.quickActionsGrid}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Create post" style={styles.quickActionTile} onPress={() => router.push("/create/post")}>
+              <Pressable testID="home-create-post" accessibilityRole="button" accessibilityLabel="Create post" style={styles.quickActionTile} onPress={() => router.push("/create/post")}>
                 <View style={[styles.quickActionIcon, { backgroundColor: "rgba(255,107,122,0.18)" }]}>
                   <Ionicons name="add-circle-outline" size={20} color={palette.coral} />
                 </View>
@@ -188,7 +188,7 @@ export default function HomeScreen() {
                 <Text style={[styles.quickActionBody, { color: v2Colors.muted }]}>Share a local moment</Text>
               </Pressable>
 
-              <Pressable accessibilityRole="button" accessibilityLabel="Open forum" style={styles.quickActionTile} onPress={() => router.push("/ask")}>
+              <Pressable testID="home-open-forum" accessibilityRole="button" accessibilityLabel="Open forum" style={styles.quickActionTile} onPress={() => router.push("/ask")}>
                 <View style={[styles.quickActionIcon, { backgroundColor: "rgba(132,228,255,0.18)" }]}>
                   <Ionicons name="chatbubble-ellipses-outline" size={20} color={palette.ice} />
                 </View>
@@ -196,7 +196,7 @@ export default function HomeScreen() {
                 <Text style={[styles.quickActionBody, { color: v2Colors.muted }]}>Join a live thread</Text>
               </Pressable>
 
-              <Pressable accessibilityRole="button" accessibilityLabel="Open matching" style={styles.quickActionTile} onPress={() => router.push("/people")}>
+              <Pressable testID="home-open-matching" accessibilityRole="button" accessibilityLabel="Open matching" style={styles.quickActionTile} onPress={() => router.push("/people")}>
                 <View style={[styles.quickActionIcon, { backgroundColor: "rgba(255,138,216,0.18)" }]}>
                   <Ionicons name="heart-outline" size={20} color={palette.aurora} />
                 </View>
@@ -204,7 +204,7 @@ export default function HomeScreen() {
                 <Text style={[styles.quickActionBody, { color: v2Colors.muted }]}>Swipe people nearby</Text>
               </Pressable>
 
-              <Pressable accessibilityRole="button" accessibilityLabel="Open events" style={styles.quickActionTile} onPress={() => router.push("/events")}>
+              <Pressable testID="home-open-events" accessibilityRole="button" accessibilityLabel="Open events" style={styles.quickActionTile} onPress={() => router.push("/events")}>
                 <View style={[styles.quickActionIcon, { backgroundColor: "rgba(123,242,198,0.18)" }]}>
                   <Ionicons name="calendar-outline" size={20} color={palette.mint} />
                 </View>

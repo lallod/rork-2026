@@ -79,10 +79,10 @@ function mapNotificationType(type: LiveNotificationType): AppNotification["type"
 
 function normalizeEntityUserId(item: LiveNotification) {
   if (item.entityType === "profile" && item.entityId) {
-    return item.entityId.replace(/^u/, "");
+    return item.entityId;
   }
 
-  return item.userId.replace(/^u/, "") || "1";
+  return item.userId || "u1";
 }
 
 function formatTimeAgo(value: string) {

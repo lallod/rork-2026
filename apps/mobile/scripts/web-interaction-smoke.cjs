@@ -58,7 +58,9 @@ function createStaticServer() {
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? "/", baseUrl || "http://127.0.0.1");
     const pathname = decodeURIComponent(url.pathname);
-    const safePath = normalize(pathname).replace(/^(\.\.(\\|\/|$))+/, "");
+    const safePath = normalize(pathname)
+      .replace(/^([/\\])+/, "")
+      .replace(/^(\.\.(\\|\/|$))+/, "");
     let filePath = join(distDir, safePath);
 
     if (!existsSync(filePath) || statSync(filePath).isDirectory()) {

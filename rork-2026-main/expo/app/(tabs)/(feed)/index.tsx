@@ -216,9 +216,9 @@ function FeedQuickActions({ colors }: { colors: ThemeColors }) {
         onPress={() => router.push({ pathname: "/search", params: { filter: "hashtags" } } as never)}
       >
         <View style={[s.quickActionIcon, { backgroundColor: colors.primary + "14" }]}>
-          <Hash size={16} color={colors.primary} />
+          <Hash size={14} color={colors.primary} />
         </View>
-        <Text style={[s.quickActionText, { color: colors.foreground }]}>Trending</Text>
+        <Text style={[s.quickActionText, { color: colors.foreground }]} numberOfLines={1}>Trending</Text>
       </TouchableOpacity>
       <TouchableOpacity
         testID="feed-events-button"
@@ -229,9 +229,9 @@ function FeedQuickActions({ colors }: { colors: ThemeColors }) {
         onPress={() => router.push("/events")}
       >
         <View style={[s.quickActionIcon, { backgroundColor: colors.warning + "18" }]}>
-          <Calendar size={16} color={colors.warning} />
+          <Calendar size={14} color={colors.warning} />
         </View>
-        <Text style={[s.quickActionText, { color: colors.foreground }]}>Events</Text>
+        <Text style={[s.quickActionText, { color: colors.foreground }]} numberOfLines={1}>Events</Text>
       </TouchableOpacity>
       <TouchableOpacity
         testID="feed-questions-quick-button"
@@ -242,9 +242,9 @@ function FeedQuickActions({ colors }: { colors: ThemeColors }) {
         onPress={() => router.push("/questions")}
       >
         <View style={[s.quickActionIcon, { backgroundColor: colors.accent + "14" }]}>
-          <HelpCircle size={16} color={colors.accent} />
+          <HelpCircle size={14} color={colors.accent} />
         </View>
-        <Text style={[s.quickActionText, { color: colors.foreground }]}>Q&A</Text>
+        <Text style={[s.quickActionText, { color: colors.foreground }]} numberOfLines={1}>Q&A</Text>
       </TouchableOpacity>
     </View>
   );
@@ -654,28 +654,29 @@ const s = StyleSheet.create({
   },
   quickActionRow: {
     flexDirection: "row",
-    gap: 8,
-    marginHorizontal: 16,
-    marginBottom: 12,
+    gap: 6,
+    marginHorizontal: 14,
+    marginBottom: 10,
   },
   quickAction: {
     flex: 1,
-    minHeight: 48,
-    borderRadius: 18,
+    minWidth: 0,
+    minHeight: 42,
+    borderRadius: 16,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 7,
-    paddingHorizontal: 8,
+    gap: 5,
+    paddingHorizontal: 6,
   },
   quickActionIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
   },
-  quickActionText: { fontSize: 12, fontWeight: "900" as const },
+  quickActionText: { flexShrink: 1, fontSize: 11, fontWeight: "800" as const },
   feedScroller: { flex: 1 },
   feedList: { paddingBottom: 18 },
   loadingPosts: { paddingHorizontal: 16, paddingTop: 2, gap: 12 },

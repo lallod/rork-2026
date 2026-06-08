@@ -11,7 +11,7 @@ import AppBottomNav from "@/components/AppBottomNav";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { firstParam } from "@/lib/routing/params";
 import { openChat } from "@/lib/routing/chat";
-import { fetchLiveSocialProfiles, followLiveProfile } from "@/lib/api/profiles";
+import { fetchLiveProfile, fetchLiveSocialProfiles, followLiveProfile } from "@/lib/api/profiles";
 import { fetchLiveFeedPosts, type LiveFeedPost } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
@@ -52,12 +52,20 @@ export default function SocialListScreen() {
   const [isLoadingMorePosts, setIsLoadingMorePosts] = useState(false);
   const [hasMoreLivePosts, setHasMoreLivePosts] = useState(true);
   const publicProfiles = useMemo(() => profiles.filter(isPublicProfile), [profiles]);
-  const ownerProfile = useMemo(
+  const localOwnerProfile = useMemo(
     () => requestedUserId
       ? [currentUser, ...profiles].find((profile) => isSameLiveUserId(profile.id, requestedUserId))
       : currentUser,
     [currentUser, profiles, requestedUserId],
   );
+  const liveOwnerProfileQuery = useQuery({
+    queryKey: queryKeys.profiles.detail(requestedUserId ?? ""),
+    queryFn: () => fetchLiveProfile(requestedUserId ?? ""),
+    enabled: isLiveMode && !isCurrentUserLoading && Boolean(requestedUserId) && !localOwnerProfile,
+    staleTime: 30_000,
+    retry: false,
+  });
+  const ownerProfile = liveOwnerProfileQuery.data ?? localOwnerProfile;
   const liveOwnerProfileId = isLiveMode && isCurrentUserLoading ? "" : ownerProfile ? toLiveUserId(ownerProfile.id) : "";
   const socialProfilesQuery = useQuery({
     queryKey: queryKeys.profiles.social(liveOwnerProfileId, relationshipMode),
@@ -264,6 +272,28 @@ export default function SocialListScreen() {
 
   if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
     return <LiveCurrentUserState activeTab="profile" isError={isCurrentUserError} errorMessage={errorMessage} />;
+  }
+
+  if (!ownerProfile && isLiveMode && liveOwnerProfileQuery.isLoading) {
+    return (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <View style={[styles.header, { borderBottomColor: colors.border }]}>
+          <TouchableOpacity testID="social-list-loading-back" accessibilityRole="button" accessibilityLabel="Go back" style={[styles.iconButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/profile")}>
+            <ArrowLeft size={20} color={colors.foreground} />
+          </TouchableOpacity>
+          <View style={styles.headerTextBlock}>
+            <Text style={[styles.title, { color: colors.foreground }]}>{title}</Text>
+            <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>Loading profile...</Text>
+          </View>
+          <View style={styles.iconButtonPlaceholder} />
+        </View>
+        <View style={[styles.missingState, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Loading profile...</Text>
+        </View>
+        <AppBottomNav active="profile" />
+      </View>
+    );
   }
 
   if (!ownerProfile) {

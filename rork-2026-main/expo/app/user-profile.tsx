@@ -206,16 +206,20 @@ export default function UserProfileScreen() {
   const localDatingActionsQueryKey = queryKeys.profiles.localDatingActions(liveCurrentUserId);
   const localProfile = profileLookupIds.map((id) => getUserById(id)).find(Boolean)
     ?? allProfiles.find((p) => profileLookupIds.includes(p.id));
-  const shouldFetchLiveProfile = hasApiBaseUrl && Boolean(liveProfileId) && (!isLiveMode || (!isCurrentUserLoading && Boolean(liveCurrentUserId))) && (isLiveMode || !localProfile);
+  const isRequestedOwnLiveProfile = Boolean(liveProfileId && isSameLiveUserId(liveProfileId, liveCurrentUserId));
+  const liveProfileLookupId = requestedUserId && requestedUserId !== "me" ? requestedUserId : liveProfileId;
+  const shouldFetchLiveProfile = hasApiBaseUrl
+    && Boolean(liveProfileLookupId)
+    && (!isRequestedOwnLiveProfile || !isLiveMode || (!isCurrentUserLoading && Boolean(liveCurrentUserId)))
+    && (isLiveMode || !localProfile);
   const liveProfileQuery = useQuery({
-    queryKey: queryKeys.profiles.detail(liveProfileId),
-    queryFn: () => fetchLiveProfile(liveProfileId),
+    queryKey: queryKeys.profiles.detail(liveProfileLookupId),
+    queryFn: () => fetchLiveProfile(liveProfileLookupId),
     enabled: shouldFetchLiveProfile,
     staleTime: 30_000,
     retry: false,
   });
   const liveProfile = liveProfileQuery.data;
-  const isRequestedOwnLiveProfile = Boolean(liveProfileId && isSameLiveUserId(liveProfileId, liveCurrentUserId));
   const profile = isLiveMode
     ? liveProfile ?? (isRequestedOwnLiveProfile ? currentUser : undefined)
     : liveProfile ?? localProfile;

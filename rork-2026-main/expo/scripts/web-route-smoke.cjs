@@ -105,7 +105,9 @@ async function createStaticServerOnAvailableLocalPort() {
   throw new Error(`Could not find a free local port for Rork route smoke after ${configuredPort}.`);
 }
 const routes = [
+  "/welcome",
   "/auth",
+  "/onboarding-profile",
   "/",
   "/feed",
   "/discover",
@@ -177,6 +179,7 @@ const blockedConsolePatterns = [
   /Unhandled/i,
   /Invariant Violation/i,
   /Route .* does not exist/i,
+  /404Page Not Found/i,
 ];
 
 async function readPageHealth(page) {

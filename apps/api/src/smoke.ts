@@ -953,6 +953,12 @@ async function main() {
     const registeredAuthHeaders = {
       Authorization: `Bearer ${registration.token}`,
     };
+    const registeredMembership = await requestJson<{ membership: { userId: string; plan: string; status: string } }>("/api/membership", {
+      headers: registeredAuthHeaders,
+    });
+    assert(registeredMembership.membership.userId === registeredUserId, "Registered user membership did not use authenticated user id");
+    assert(registeredMembership.membership.plan === "free" && registeredMembership.membership.status === "inactive", "Registered user should receive default free membership");
+
     const transferPushToken = "ExpoPushToken[smoke-transfer-token]";
     await requestJson<{ data: { tokenPreview: string } }>("/api/push/devices", {
       method: "POST",
@@ -981,6 +987,23 @@ async function main() {
       headers: registeredAuthHeaders,
     });
     assert(seededProfileForRegisteredUser.data.id === login.user.id, "Profile detail mapped another user as me");
+    const smokeDbForProfileAlias = getSmokePrisma();
+    if (smokeDbForProfileAlias) {
+      const seededDbProfile = await smokeDbForProfileAlias.profile.findUnique({
+        where: { userId: login.user.id },
+        select: { id: true },
+      });
+      if (seededDbProfile?.id) {
+        const seededProfileByDbProfileId = await requestJson<{ data: { id: string } }>(`/api/profiles/${encodeURIComponent(seededDbProfile.id)}`, {
+          headers: registeredAuthHeaders,
+        });
+        assert(seededProfileByDbProfileId.data.id === login.user.id, "Profile detail did not resolve database Profile.id to the owning user profile");
+        const seededSocialByDbProfileId = await requestJson<{ data: { id: string }[] }>(`/api/profiles/${encodeURIComponent(seededDbProfile.id)}/social?mode=followers`, {
+          headers: registeredAuthHeaders,
+        });
+        assert(Array.isArray(seededSocialByDbProfileId.data), "Profile social list did not resolve database Profile.id");
+      }
+    }
 
     const registeredPreferenceEmail = await requestJson<{ data: { userId: string; notifications: Record<string, boolean> } }>("/api/settings/preferences", {
       method: "PATCH",
@@ -1097,6 +1120,13 @@ async function main() {
     const authHeaders = {
       Authorization: `Bearer ${login.token}`,
     };
+    const smokeDbForProfileReferences = getSmokePrisma();
+    const u2DbProfileReference = smokeDbForProfileReferences
+      ? await smokeDbForProfileReferences.profile.findUnique({ where: { userId: "u2" }, select: { id: true } })
+      : null;
+    const u3DbProfileReference = smokeDbForProfileReferences
+      ? await smokeDbForProfileReferences.profile.findUnique({ where: { userId: "u3" }, select: { id: true } })
+      : null;
 
     const registeredServiceProfileImageUrl = "https://images.example.com/smoke-service-profile.jpg";
     const registeredServiceCoverImageUrl = "https://images.example.com/smoke-service-cover.jpg";
@@ -1145,6 +1175,21 @@ async function main() {
       headers: authHeaders,
     });
     assert(!osloServiceProviders.providers.some((provider) => provider.id === registeredService.provider.id), "Service city filter included non-matching Berlin provider");
+
+    if (u2DbProfileReference?.id) {
+      const profileReportByDbProfileId = await requestJson<{ data: { reporterId: string; entityType: string; entityId: string; reason: string } }>("/api/reports", {
+        method: "POST",
+        headers: authHeaders,
+        body: JSON.stringify({
+          entityType: "profile",
+          entityId: u2DbProfileReference.id,
+          reason: "Smoke test profile report by database profile id"
+        }),
+      });
+      assert(profileReportByDbProfileId.data.reporterId === login.user.id, "Profile report by database Profile.id used the wrong reporter");
+      assert(profileReportByDbProfileId.data.entityType === "profile", "Profile report by database Profile.id returned wrong type");
+      assert(profileReportByDbProfileId.data.entityId === "u2", "Profile report by database Profile.id was not canonicalized to the owning user id");
+    }
 
     const selfProfileReportStatus = await requestStatus("/api/reports", {
       method: "POST",
@@ -1471,12 +1516,38 @@ async function main() {
     });
     assert(preferences.data.userId === login.user.id, "Settings update trusted body userId over auth user");
 
+    const ownProfileByMeAlias = await requestJson<{ data: { id: string; name: string } }>("/api/profiles/me", {
+      headers: authHeaders,
+    });
+    assert(ownProfileByMeAlias.data.id === login.user.id, "Profile me alias did not return the authenticated user id");
+
+    const ownSocialByMeAlias = await requestJson<{ data: { id: string }[] }>("/api/profiles/me/social?mode=connections", {
+      headers: authHeaders,
+    });
+    assert(Array.isArray(ownSocialByMeAlias.data), "Profile me social alias did not return a list");
+
     const follow = await requestJson<{ data: { actorId: string; profileId: string; following: boolean } }>("/api/profiles/u2/follow", {
       method: "POST",
       headers: authHeaders,
       body: JSON.stringify({ userId: "u-body-spoof", following: true }),
     });
     assert(follow.data.actorId === login.user.id, "Profile follow trusted body userId over auth user");
+    const smokeDbForFollowAlias = getSmokePrisma();
+    if (smokeDbForFollowAlias) {
+      const u2DbProfile = await smokeDbForFollowAlias.profile.findUnique({
+        where: { userId: "u2" },
+        select: { id: true },
+      });
+      if (u2DbProfile?.id) {
+        const followByDbProfileId = await requestJson<{ data: { actorId: string; profileId: string; following: boolean } }>(`/api/profiles/${encodeURIComponent(u2DbProfile.id)}/follow`, {
+          method: "POST",
+          headers: authHeaders,
+          body: JSON.stringify({ following: true }),
+        });
+        assert(followByDbProfileId.data.actorId === login.user.id, "Profile follow did not resolve database Profile.id to the target user");
+        assert(followByDbProfileId.data.profileId === "u2", "Profile follow returned the database Profile.id instead of the owning user id");
+      }
+    }
     const selfFollowStatus = await requestStatus(`/api/profiles/${encodeURIComponent(login.user.id)}/follow`, {
       method: "POST",
       headers: authHeaders,
@@ -1513,6 +1584,21 @@ async function main() {
       body: JSON.stringify({ userId: "u-body-spoof" }),
     });
     assert(connection.data.actorId === login.user.id, "Profile connect trusted body userId over auth user");
+    if (smokeDbForFollowAlias) {
+      const u2DbProfile = await smokeDbForFollowAlias.profile.findUnique({
+        where: { userId: "u2" },
+        select: { id: true },
+      });
+      if (u2DbProfile?.id) {
+        const connectByDbProfileId = await requestJson<{ data: { actorId: string; profileId: string; connected: boolean } }>(`/api/profiles/${encodeURIComponent(u2DbProfile.id)}/connect`, {
+          method: "POST",
+          headers: authHeaders,
+          body: JSON.stringify({ connected: true }),
+        });
+        assert(connectByDbProfileId.data.actorId === login.user.id, "Profile connect did not resolve database Profile.id to the target user");
+        assert(connectByDbProfileId.data.profileId === "u2", "Profile connect returned the database Profile.id instead of the owning user id");
+      }
+    }
     const selfConnectStatus = await requestStatus(`/api/profiles/${encodeURIComponent(login.user.id)}/connect`, {
       method: "POST",
       headers: authHeaders,
@@ -1531,6 +1617,53 @@ async function main() {
       typeof connectedProfile?.location === "string" && connectedProfile.location.includes(","),
       "Profile connections social list did not return app-ready profile fields"
     );
+
+    const invalidDatingActionStatus = await requestStatus("/api/dating-actions", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ profileId: "u3", action: "wave" }),
+    });
+    assert(invalidDatingActionStatus === 400, "Dating action accepted an unsupported action");
+
+    const selfDatingActionStatus = await requestStatus("/api/dating-actions", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ profileId: "me", action: "like" }),
+    });
+    assert(selfDatingActionStatus === 400, "Dating action allowed a user to swipe on themselves");
+
+    const datingActionTargetId = smokeDbForFollowAlias
+      ? (await smokeDbForFollowAlias.profile.findUnique({ where: { userId: "u3" }, select: { id: true } }))?.id ?? "u3"
+      : "u3";
+    const savedDatingAction = await requestJson<{ data: { userId: string; profileId: string; action: string; createdAt: string } }>("/api/dating-actions", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", profileId: datingActionTargetId, action: "superlike" }),
+    });
+    assert(savedDatingAction.data.userId === login.user.id, "Dating action trusted body userId over auth user");
+    assert(savedDatingAction.data.profileId === "u3", "Dating action did not resolve database Profile.id to the target user");
+    assert(savedDatingAction.data.action === "superlike", "Dating action did not save the requested action");
+
+    const datingActions = await requestJson<{ data: { profileId: string; action: string }[] }>("/api/dating-actions", {
+      headers: authHeaders,
+    });
+    assert(
+      datingActions.data.some((action) => action.profileId === "u3" && action.action === "superlike"),
+      "Dating action list did not include the saved action"
+    );
+
+    await requestJson<{ data: { profileId: string; removed: boolean } }>("/api/dating-actions/u3", {
+      method: "DELETE",
+      headers: authHeaders,
+    });
+    const datingActionsAfterDelete = await requestJson<{ data: { profileId: string; action: string }[] }>("/api/dating-actions", {
+      headers: authHeaders,
+    });
+    assert(
+      !datingActionsAfterDelete.data.some((action) => action.profileId === "u3"),
+      "Dating action delete did not remove the saved action"
+    );
+
     await requestJson<{ data: { hiddenProfileIds: string[] } }>("/api/settings/preferences", {
       method: "PATCH",
       headers: authHeaders,
@@ -1920,10 +2053,11 @@ async function main() {
       "Saved items still contained post after unsave toggle"
     );
 
+    const savedProfileInputId = u2DbProfileReference?.id ?? "api-person-u2";
     const savedProfile = await requestJson<{ data: { entityType: string; entityId: string; removed?: boolean } }>("/api/saved", {
       method: "POST",
       headers: authHeaders,
-      body: JSON.stringify({ userId: "u-body-spoof", entityType: "profile", entityId: "api-person-u2" }),
+      body: JSON.stringify({ userId: "u-body-spoof", entityType: "profile", entityId: savedProfileInputId }),
     });
     assert(savedProfile.data.entityType === "person", "Saved profile response was not normalized to person");
     assert(savedProfile.data.entityId === "u2", "Saved profile response target was not canonicalized");
@@ -2556,6 +2690,7 @@ async function main() {
     assert(legacySharedServiceMessage.data?.sharedServiceName === "Kurdish-Norwegian Translation", "Legacy shared service message did not preserve sharedServiceName");
     sharedServiceMessageId = legacySharedServiceMessage.messageId;
 
+    const sharedProfileInputId = u3DbProfileReference?.id ?? "u3";
     const sharedProfileMessage = await requestJson<{ messageId: string; data?: { sharedProfileId?: string; sharedProfileName?: string } }>("/api/messages", {
       method: "POST",
       headers: authHeaders,
@@ -2563,12 +2698,12 @@ async function main() {
         senderId: "u-body-spoof",
         recipientId: registeredRecipientId,
         text: "Smoke test shared profile",
-        sharedProfileId: "u3",
+        sharedProfileId: sharedProfileInputId,
         sharedProfileName: "Rezan Khalid"
       }),
     });
     assert(sharedProfileMessage.messageId, "Shared profile message response is missing messageId");
-    assert(sharedProfileMessage.data?.sharedProfileId === "u3", "Shared profile message did not preserve sharedProfileId");
+    assert(sharedProfileMessage.data?.sharedProfileId === "u3", "Shared profile message did not canonicalize sharedProfileId");
     assert(sharedProfileMessage.data?.sharedProfileName === "Rezan Khalid", "Shared profile message did not preserve sharedProfileName");
     sharedProfileMessageId = sharedProfileMessage.messageId;
 
@@ -2615,6 +2750,13 @@ async function main() {
     assert(sharedServiceNotification.entityId === "s1", "Shared service notification did not point to the shared service");
     assert(sharedServiceNotification.entityTitle === "Kurdish-Norwegian Translation", "Shared service notification did not include service preview title");
     assert(sharedServiceNotification.route === "/service-profile", "Shared service notification did not include service route");
+    const sharedProfileNotification = recipientNotifications.data.find((notification) => notification.body === "Smoke test shared profile");
+    assert(sharedProfileNotification, "Recipient did not receive a shared profile notification");
+    assert(sharedProfileNotification.type === "connect", "Shared profile notification did not use connect type");
+    assert(sharedProfileNotification.entityType === "profile", "Shared profile notification did not point to a profile");
+    assert(sharedProfileNotification.entityId === "u3", "Shared profile notification did not canonicalize the shared profile id");
+    assert(Boolean(sharedProfileNotification.entityTitle), "Shared profile notification did not include profile preview title");
+    assert(sharedProfileNotification.route === "/user-profile", "Shared profile notification did not include profile route");
     const sharedPostNotification = recipientNotifications.data.find((notification) => notification.body === "Smoke test shared post");
     assert(sharedPostNotification, "Recipient did not receive a shared post notification");
     assert(sharedPostNotification.type === "post", "Shared post notification did not use post type");

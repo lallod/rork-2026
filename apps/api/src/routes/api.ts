@@ -154,6 +154,14 @@ function normalizeParticipantId(input: string) {
   return normalizeLegacyNumericUserId(normalizedInput);
 }
 
+function normalizeRequestedProfileId(input: string, authUser?: AuthUser | null) {
+  if ((input === "me" || input === "self") && authUser?.userId) {
+    return authUser.userId;
+  }
+
+  return normalizeParticipantId(input);
+}
+
 function getFeedPostLookupIds(input: string) {
   const baseId = input.replace(/-page-\d+$/, "");
   const prefixedId = /^\d+$/.test(baseId) ? `p${baseId}` : null;
@@ -235,6 +243,11 @@ function toLegacyDisplayUserId(input: string) {
 
 function trimmedString(input: unknown) {
   return typeof input === "string" ? input.trim() : "";
+}
+
+function normalizeDatingAction(input: unknown) {
+  const action = trimmedString(input).toLowerCase();
+  return action === "like" || action === "superlike" || action === "pass" ? action : null;
 }
 
 function isTooLong(value: string, maxLength: number) {
@@ -1202,6 +1215,8 @@ function dbUserToSharedProfile(user: {
     education?: string | null;
     interests?: string[] | null;
     photos?: string[] | null;
+    kurdishCulture?: unknown;
+    dating?: unknown;
     isVerified?: boolean | null;
   } | null;
   settings?: {
@@ -1233,10 +1248,49 @@ function dbUserToSharedProfile(user: {
     photos: user.profile?.photos ?? [],
     occupation: user.profile?.occupation ?? null,
     education: user.profile?.education ?? null,
+    kurdishCulture: isPlainRecord(user.profile?.kurdishCulture) ? user.profile?.kurdishCulture : undefined,
+    dating: isPlainRecord(user.profile?.dating) ? user.profile?.dating : undefined,
     profileVisibility: normalizeProfileVisibility(user.settings?.profileVisibility),
     onlineStatusVisible: notificationSettings["Online status"],
     verified: Boolean(user.profile?.isVerified)
   } as ReturnType<typeof getDemoStore>["profiles"][number];
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === "object" && !Array.isArray(value));
+}
+
+function isProfileOnboardingComplete(profile?: {
+  bio?: string | null;
+  aboutMe?: string | null;
+  city?: string | null;
+  country?: string | null;
+  photos?: string[] | null;
+  kurdishCulture?: unknown;
+  dating?: unknown;
+} | null) {
+  return Boolean(
+    profile?.bio?.trim()
+    && profile.aboutMe?.trim()
+    && profile.city?.trim()
+    && profile.country?.trim()
+    && (profile.photos?.length ?? 0) > 0
+    && isPlainRecord(profile.kurdishCulture)
+    && Object.keys(profile.kurdishCulture).length > 0
+    && isPlainRecord(profile.dating)
+    && Object.keys(profile.dating).length > 0
+  );
+}
+
+function getDbUserByUserOrProfileIdWhere(id: string) {
+  const normalizedId = normalizeParticipantId(id);
+  const lookupIds = Array.from(new Set([id, normalizedId]));
+  return {
+    OR: [
+      { id: { in: lookupIds } },
+      { profile: { id: { in: lookupIds } } }
+    ]
+  };
 }
 
 function dbStatusToShared(status?: string | null) {
@@ -2453,7 +2507,7 @@ async function resolveDbEntityPreviews(
     db.question.findMany({ where: { id: { in: Array.from(idsByType.question) }, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true, title: true } }),
     db.event.findMany({ where: { id: { in: Array.from(idsByType.event) }, status: "PUBLISHED", organizer: publicDbUserRelationWhere() }, select: { id: true, title: true } }),
     db.service.findMany({ where: { id: { in: Array.from(idsByType.service) }, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() }, select: { id: true, name: true } }),
-    db.user.findMany({ where: { id: { in: Array.from(idsByType.profile) }, ...publicDbUserWhere() }, include: { profile: true, settings: true } }),
+    db.user.findMany({ where: { AND: [{ id: { in: Array.from(idsByType.profile) } }, publicDbUserWhere()] }, include: { profile: true, settings: true } }),
     db.post.findMany({ where: { id: { in: Array.from(idsByType.post) }, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true, caption: true } })
   ]);
 
@@ -2682,7 +2736,7 @@ function isProfileOnlineStatusVisible(profile: ReturnType<typeof getDemoStore>["
 function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][number], index = 0, selfId = "u1") {
   const isSelf = profile.id === selfId;
   const demographics = rorkProfileDemographics[profile.id];
-  const profileExtra = profile as typeof profile & { age?: number; hometown?: string; aboutMe?: string };
+  const profileExtra = profile as typeof profile & { age?: number; hometown?: string; aboutMe?: string; kurdishCulture?: Record<string, unknown>; dating?: Record<string, unknown> };
   const gender = normalizeProfileGender((profile as { gender?: unknown }).gender) ?? demographics?.gender ?? (index % 2 === 0 ? "female" : "male");
   const isOnline = isProfileOnlineStatusVisible(profile) ? demographics?.online ?? index % 2 === 0 : false;
   const profileAge = typeof profileExtra.age === "number" && Number.isFinite(profileExtra.age) ? profileExtra.age : undefined;
@@ -2722,7 +2776,8 @@ function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][numb
       motherTongueLevel: "fluent",
       otherLanguages: profile.languages,
       diasporaGeneration: profile.country === "Norway" ? "1st" : "2nd",
-      connectionToHomeland: `Connected to ${profile.origin}`
+      connectionToHomeland: `Connected to ${profile.origin}`,
+      ...(isPlainRecord(profileExtra.kurdishCulture) ? profileExtra.kurdishCulture : {})
     },
     dating: {
       lookingFor: rorkProfileDatingIntents[profile.id] ?? (index % 4 === 0 ? "marriage" : index % 3 === 0 ? "casual" : "serious"),
@@ -2737,7 +2792,8 @@ function toRorkProfile(profile: ReturnType<typeof getDemoStore>["profiles"][numb
       familyOriented: true,
       loveLanguage: "Quality Time",
       idealDate: "Coffee, a walk, and honest conversation",
-      greenFlags: ["Kind", "Family-oriented", "Ambitious"]
+      greenFlags: ["Kind", "Family-oriented", "Ambitious"],
+      ...(isPlainRecord(profileExtra.dating) ? profileExtra.dating : {})
     }
   };
 }
@@ -3287,6 +3343,8 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
               education: "",
               interests: DEFAULT_PROFILE_INTERESTS,
               photos: photoUrl ? [photoUrl] : [],
+              kurdishCulture: {},
+              dating: {},
               isVerified: false
             }
           },
@@ -3364,6 +3422,8 @@ apiRouter.post("/auth/register", async (req: Request, res: Response) => {
       gender,
       avatar: photoUrl || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=face",
       photos: photoUrl ? [photoUrl] : [],
+      kurdishCulture: {},
+      dating: {},
       age
     } as ReturnType<typeof getDemoStore>["profiles"][number]);
     store.userPreferences.unshift({
@@ -3410,7 +3470,7 @@ apiRouter.post("/auth/login", async (req: Request, res: Response) => {
         return res.status(401).json({ message: "Invalid email or password" });
       }
 
-      const profileComplete = Boolean(user.profile?.bio && user.profile?.city && user.profile?.country);
+      const profileComplete = isProfileOnboardingComplete(user.profile);
       return res.json({
         token: createToken({ userId: user.id, email: user.email, role: user.role }),
         user: {
@@ -3442,7 +3502,7 @@ apiRouter.post("/auth/login", async (req: Request, res: Response) => {
         email: demoAuthUser.email,
         displayName: demoProfile?.name ?? demoAuthUser.displayName,
         role: normalizeRole(demoProfile?.role),
-        onboardingComplete: Boolean(demoProfile?.bio && demoProfile?.city && demoProfile?.country)
+        onboardingComplete: Boolean(demoProfile?.bio && demoProfile?.city && demoProfile?.country && demoProfile?.photos?.length)
       }
     });
   }
@@ -3493,7 +3553,7 @@ apiRouter.get("/auth/me", requireAuth, async (_req: Request, res: Response) => {
   }
   const dbUser = user as Parameters<typeof dbUserToSharedProfile>[0] & { email: string };
 
-  const profileComplete = Boolean(dbUser.profile?.bio && dbUser.profile?.city && dbUser.profile?.country);
+  const profileComplete = isProfileOnboardingComplete(dbUser.profile);
 
   return res.json({
     user: {
@@ -3795,7 +3855,9 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
     "education",
     "region",
     "hometown",
-    "photos"
+    "photos",
+    "kurdishCulture",
+    "dating"
   ].some((key) => Object.prototype.hasOwnProperty.call(req.body ?? {}, key));
 
   if (!hasProfileUpdate) {
@@ -3820,6 +3882,12 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
   }
   if (Object.prototype.hasOwnProperty.call(req.body ?? {}, "photos") && !Array.isArray(req.body?.photos)) {
     return res.status(400).json({ message: "Photos must be an array of image URLs" });
+  }
+  if (Object.prototype.hasOwnProperty.call(req.body ?? {}, "kurdishCulture") && !isPlainRecord(req.body?.kurdishCulture)) {
+    return res.status(400).json({ message: "Kurdish culture must be an object" });
+  }
+  if (Object.prototype.hasOwnProperty.call(req.body ?? {}, "dating") && !isPlainRecord(req.body?.dating)) {
+    return res.status(400).json({ message: "Dating info must be an object" });
   }
   const invalidInterest = Array.isArray(req.body?.interests)
     ? req.body.interests.find((item: unknown) => typeof item !== "string")
@@ -3858,6 +3926,8 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
       const photos: string[] | undefined = Array.isArray(req.body?.photos)
         ? Array.from(new Set(requestedPhotos))
         : undefined;
+      const kurdishCulture = isPlainRecord(req.body?.kurdishCulture) ? req.body.kurdishCulture : undefined;
+      const dating = isPlainRecord(req.body?.dating) ? req.body.dating : undefined;
       const user = await db.user.update({
         where: { id: authUser.userId },
         data: {
@@ -3877,7 +3947,9 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
                 occupation: typeof req.body?.occupation === "string" ? req.body.occupation : "",
                 education: typeof req.body?.education === "string" ? req.body.education : "",
                 interests: ensureProfileInterests(interests),
-                photos: photos ?? (avatarUrl ? [avatarUrl] : [])
+                photos: photos ?? (avatarUrl ? [avatarUrl] : []),
+                kurdishCulture,
+                dating
               },
               update: {
                 bio: req.body?.bio,
@@ -3892,7 +3964,9 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
                 occupation: typeof req.body?.occupation === "string" ? req.body.occupation : undefined,
                 education: typeof req.body?.education === "string" ? req.body.education : undefined,
                 interests: interests ? ensureProfileInterests(interests) : undefined,
-                photos
+                photos,
+                kurdishCulture,
+                dating
               }
             }
           }
@@ -3923,7 +3997,7 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
     if (!profile) {
       return null;
     }
-    const profileExtra = profile as typeof profile & { age?: number; aboutMe?: string; gender?: "male" | "female" | "non-binary"; hometown?: string };
+    const profileExtra = profile as typeof profile & { age?: number; aboutMe?: string; gender?: "male" | "female" | "non-binary"; hometown?: string; kurdishCulture?: Record<string, unknown>; dating?: Record<string, unknown> };
     profile.name = nextDisplayName ?? profile.name;
     if (requestedAge !== undefined) {
       profileExtra.age = Math.round(requestedAge);
@@ -3962,6 +4036,12 @@ apiRouter.patch("/current-user", async (req: Request, res: Response) => {
     if (Array.isArray(req.body?.photos)) {
       profile.photos = req.body.photos;
     }
+    if (isPlainRecord(req.body?.kurdishCulture)) {
+      profileExtra.kurdishCulture = req.body.kurdishCulture;
+    }
+    if (isPlainRecord(req.body?.dating)) {
+      profileExtra.dating = req.body.dating;
+    }
     if (req.body?.profileVisibility === "everyone" || req.body?.profileVisibility === "premium" || req.body?.profileVisibility === "none") {
       profile.profileVisibility = req.body.profileVisibility;
     }
@@ -3995,6 +4075,18 @@ apiRouter.get("/membership", async (req: Request, res: Response) => {
       if (membership) {
         return res.json({ membership: dbMembershipToShared(membership) });
       }
+
+      const now = nowIso();
+      return res.json({
+        membership: {
+          id: `membership-${userId}`,
+          userId,
+          plan: "free",
+          status: "inactive",
+          createdAt: now,
+          updatedAt: now
+        }
+      });
     } catch (error) {
       if (!shouldUseDemoFallbackOnDatabaseError("Membership lookup failed", error)) {
         return res.status(500).json({ message: "Could not load membership" });
@@ -4425,7 +4517,7 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
           select: { id: true }
         }) : Promise.resolve(null),
         requestedSharedEventId ? db.event.findFirst({ where: { id: { in: sharedEventLookupIds }, status: "PUBLISHED", organizer: publicDbUserRelationWhere() }, select: { id: true } }) : Promise.resolve(null),
-        sharedProfileId ? db.user.findFirst({ where: { id: normalizeLiveUserId(sharedProfileId), ...publicDbUserWhere() }, select: { id: true } }) : Promise.resolve({ id: null }),
+        sharedProfileId ? db.user.findFirst({ where: { AND: [getDbUserByUserOrProfileIdWhere(sharedProfileId), publicDbUserWhere()] }, select: { id: true } }) : Promise.resolve({ id: null }),
         requestedSharedPostId ? db.post.findFirst({
           where: {
             id: { in: sharedPostLookupIds },
@@ -4485,7 +4577,7 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
           sharedEventId,
           sharedEventName,
           sharedEventImage,
-          sharedProfileId: sharedProfileId ? normalizeLiveUserId(sharedProfileId) : undefined,
+          sharedProfileId: sharedProfile?.id ?? undefined,
           sharedProfileName,
           sharedProfileImage,
           sharedPostId,
@@ -4498,7 +4590,7 @@ apiRouter.post("/messages", async (req: Request, res: Response) => {
       });
       const sharedNotificationType = sharedServiceId ? "SERVICE" : sharedEventId ? "EVENT" : sharedPostId ? "POST" : "CONNECT";
       const sharedEntityType = sharedServiceId ? "service" : sharedEventId ? "event" : sharedPostId ? "post" : "profile";
-      const sharedEntityId = sharedServiceId ?? sharedEventId ?? sharedPostId ?? (sharedProfileId ? normalizeLiveUserId(sharedProfileId) : senderId);
+      const sharedEntityId = sharedServiceId ?? sharedEventId ?? sharedPostId ?? sharedProfile?.id ?? senderId;
       await createDatabaseNotification(db, {
         userId: recipientId,
         type: sharedNotificationType,
@@ -5373,6 +5465,8 @@ apiRouter.post("/dev/cleanup-smoke", async (req: Request, res: Response) => {
                 education: profile.education,
                 interests: profile.interests,
                 photos: profile.photos ?? [],
+                kurdishCulture: isPlainRecord((profile as { kurdishCulture?: unknown }).kurdishCulture) ? (profile as { kurdishCulture?: unknown }).kurdishCulture : undefined,
+                dating: isPlainRecord((profile as { dating?: unknown }).dating) ? (profile as { dating?: unknown }).dating : undefined,
                 isVerified: Boolean(profile.verified)
               },
               update: {
@@ -5389,6 +5483,8 @@ apiRouter.post("/dev/cleanup-smoke", async (req: Request, res: Response) => {
                 education: profile.education,
                 interests: profile.interests,
                 photos: profile.photos ?? [],
+                kurdishCulture: isPlainRecord((profile as { kurdishCulture?: unknown }).kurdishCulture) ? (profile as { kurdishCulture?: unknown }).kurdishCulture : undefined,
+                dating: isPlainRecord((profile as { dating?: unknown }).dating) ? (profile as { dating?: unknown }).dating : undefined,
                 isVerified: Boolean(profile.verified)
               }
             }
@@ -5411,6 +5507,8 @@ apiRouter.post("/dev/cleanup-smoke", async (req: Request, res: Response) => {
               education: profile.education,
               interests: profile.interests,
               photos: profile.photos ?? [],
+              kurdishCulture: isPlainRecord((profile as { kurdishCulture?: unknown }).kurdishCulture) ? (profile as { kurdishCulture?: unknown }).kurdishCulture : undefined,
+              dating: isPlainRecord((profile as { dating?: unknown }).dating) ? (profile as { dating?: unknown }).dating : undefined,
               isVerified: Boolean(profile.verified)
             }
           }
@@ -6713,10 +6811,10 @@ apiRouter.get("/profiles/:id", async (req: Request, res: Response) => {
   }
 
   const selfProfileId = authUser?.userId ?? "u1";
-  const profileId = normalizeParticipantId(req.params.id);
+  const profileId = normalizeRequestedProfileId(req.params.id, authUser);
   const dbProfile = await withDatabase(async (db) => {
-    const user = await db.user.findUnique({
-      where: { id: profileId },
+    const user = await db.user.findFirst({
+      where: getDbUserByUserOrProfileIdWhere(profileId),
       include: { profile: true, settings: true }
     });
     return user ? dbUserToSharedProfile(user) : null;
@@ -6726,7 +6824,8 @@ apiRouter.get("/profiles/:id", async (req: Request, res: Response) => {
     if (!participantIdsMatch(selfProfileId, dbProfile.id) && !isPublicSharedProfile(dbProfile)) {
       return res.status(404).json({ message: "Profile not found" });
     }
-    return res.json({ data: toRorkProfile(dbProfile, 0, selfProfileId) });
+    const isOwnProfile = participantIdsMatch(selfProfileId, dbProfile.id);
+    return res.json({ data: isOwnProfile ? toCurrentRorkProfile(dbProfile, selfProfileId) : toRorkProfile(dbProfile, 0, selfProfileId) });
   }
 
   if (isProductionDatabaseAuthoritative()) {
@@ -6741,7 +6840,8 @@ apiRouter.get("/profiles/:id", async (req: Request, res: Response) => {
     return res.status(404).json({ message: "Profile not found" });
   }
 
-  return res.json({ data: toRorkProfile(profile, store.profiles.findIndex((item) => item.id === profile.id), selfProfileId) });
+  const isOwnProfile = participantIdsMatch(selfProfileId, profile.id);
+  return res.json({ data: isOwnProfile ? toCurrentRorkProfile(profile, selfProfileId) : toRorkProfile(profile, store.profiles.findIndex((item) => item.id === profile.id), selfProfileId) });
 });
 
 apiRouter.get("/profiles/:id/social", async (req: Request, res: Response) => {
@@ -6750,7 +6850,7 @@ apiRouter.get("/profiles/:id/social", async (req: Request, res: Response) => {
     return;
   }
 
-  const profileId = normalizeParticipantId(req.params.id);
+  const profileId = normalizeRequestedProfileId(req.params.id, authUser);
   const requestedMode = req.query.mode;
   const mode = requestedMode === "following" || requestedMode === "connections" ? requestedMode : "followers";
   const limit = parseListLimit(req.query.limit);
@@ -6760,8 +6860,8 @@ apiRouter.get("/profiles/:id/social", async (req: Request, res: Response) => {
   if (db) {
     try {
       const [profileExists, requesterSettings] = await Promise.all([
-        db.user.findUnique({
-          where: { id: profileId },
+        db.user.findFirst({
+          where: getDbUserByUserOrProfileIdWhere(profileId),
           include: { profile: true, settings: true }
         }),
         db.userSettings.findUnique({
@@ -6777,15 +6877,16 @@ apiRouter.get("/profiles/:id/social", async (req: Request, res: Response) => {
         return res.status(404).json({ message: "Profile not found" });
       }
 
+      const ownerId = profileExists.id;
       const socialIds = mode === "connections"
         ? (await db.profileConnection.findMany({
-          where: { actorId: profileId },
+          where: { actorId: ownerId },
           orderBy: { createdAt: "desc" },
           select: { targetId: true },
           take: limit
         })).map((connection) => connection.targetId)
         : (await db.profileFollow.findMany({
-          where: mode === "followers" ? { followingId: profileId } : { followerId: profileId },
+          where: mode === "followers" ? { followingId: ownerId } : { followerId: ownerId },
           orderBy: { createdAt: "desc" },
           select: { followerId: true, followingId: true },
           take: limit
@@ -6870,12 +6971,12 @@ apiRouter.get("/profiles/:id/social", async (req: Request, res: Response) => {
 
 apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
   const store = getDemoStore();
-  const targetId = normalizeParticipantId(req.params.id);
   const authUser = requireAuthenticatedUser(req, res);
   if (!authUser) {
     return;
   }
 
+  const targetId = normalizeRequestedProfileId(req.params.id, authUser);
   const actorId = authUser.userId;
   const following = req.body?.following;
   if (typeof following !== "boolean") {
@@ -6890,10 +6991,10 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
   if (db) {
     try {
       const [target, actor, actorSettings, targetSettings] = await Promise.all([
-        db.user.findFirst({ where: { id: targetId, ...publicDbUserWhere() }, select: { id: true, displayName: true } }),
+        db.user.findFirst({ where: { AND: [getDbUserByUserOrProfileIdWhere(targetId), publicDbUserWhere()] }, select: { id: true, displayName: true } }),
         db.user.findFirst({ where: { id: actorId, ...publicDbUserWhere() }, select: { id: true, displayName: true } }),
         db.userSettings.findUnique({ where: { userId: actorId }, select: { blockedProfileIds: true } }),
-        db.userSettings.findUnique({ where: { userId: targetId }, select: { blockedProfileIds: true } })
+        db.user.findFirst({ where: getDbUserByUserOrProfileIdWhere(targetId), select: { settings: { select: { blockedProfileIds: true } } } })
       ]);
 
       if (!target) {
@@ -6903,8 +7004,11 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
       if (!actor) {
         return res.status(404).json({ message: "Actor not found" });
       }
+      if (participantIdsMatch(actor.id, target.id)) {
+        return res.status(400).json({ message: "Users cannot follow themselves" });
+      }
 
-      const blockConflict = getProfileBlockConflict(actorSettings?.blockedProfileIds, targetSettings?.blockedProfileIds, actor.id, target.id);
+      const blockConflict = getProfileBlockConflict(actorSettings?.blockedProfileIds, targetSettings?.settings?.blockedProfileIds, actor.id, target.id);
       if (following && blockConflict) {
         return res.status(403).json({ message: blockConflict });
       }
@@ -6999,7 +7103,6 @@ apiRouter.post("/profiles/:id/follow", async (req: Request, res: Response) => {
 });
 
 apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
-  const targetId = normalizeParticipantId(req.params.id);
   const authUser = requireAuthenticatedUser(req, res);
   if (!authUser) {
     return;
@@ -7008,6 +7111,7 @@ apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
     return;
   }
 
+  const targetId = normalizeRequestedProfileId(req.params.id, authUser);
   const actorId = authUser.userId;
   const connected = req.body?.connected !== false;
   if (participantIdsMatch(actorId, targetId)) {
@@ -7018,10 +7122,10 @@ apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
   if (db) {
     try {
       const [target, actor, actorSettings, targetSettings] = await Promise.all([
-        db.user.findFirst({ where: { id: targetId, ...publicDbUserWhere() }, select: { id: true, displayName: true } }),
+        db.user.findFirst({ where: { AND: [getDbUserByUserOrProfileIdWhere(targetId), publicDbUserWhere()] }, select: { id: true, displayName: true } }),
         db.user.findFirst({ where: { id: actorId, ...publicDbUserWhere() }, select: { id: true, displayName: true } }),
         db.userSettings.findUnique({ where: { userId: actorId }, select: { blockedProfileIds: true } }),
-        db.userSettings.findUnique({ where: { userId: targetId }, select: { blockedProfileIds: true } })
+        db.user.findFirst({ where: getDbUserByUserOrProfileIdWhere(targetId), select: { settings: { select: { blockedProfileIds: true } } } })
       ]);
 
       if (!target) {
@@ -7031,8 +7135,11 @@ apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
       if (!actor) {
         return res.status(404).json({ message: "Actor not found" });
       }
+      if (participantIdsMatch(actor.id, target.id)) {
+        return res.status(400).json({ message: "Users cannot connect with themselves" });
+      }
 
-      const blockConflict = getProfileBlockConflict(actorSettings?.blockedProfileIds, targetSettings?.blockedProfileIds, actor.id, target.id);
+      const blockConflict = getProfileBlockConflict(actorSettings?.blockedProfileIds, targetSettings?.settings?.blockedProfileIds, actor.id, target.id);
       if (connected && blockConflict) {
         return res.status(403).json({ message: blockConflict });
       }
@@ -7151,6 +7258,216 @@ apiRouter.post("/profiles/:id/connect", async (req: Request, res: Response) => {
       actorId
     }
   });
+});
+
+apiRouter.get("/dating-actions", async (req: Request, res: Response) => {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
+    return;
+  }
+
+  const userId = authUser.userId;
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const actions = await db.datingAction.findMany({
+        where: { userId },
+        orderBy: { createdAt: "desc" },
+        select: { userId: true, targetId: true, action: true, createdAt: true }
+      });
+      return res.json({
+        data: actions.map((action) => ({
+          userId: action.userId,
+          profileId: action.targetId,
+          action: action.action,
+          createdAt: action.createdAt.toISOString()
+        }))
+      });
+    } catch (error) {
+      if (!shouldUseDemoFallbackOnDatabaseError("Dating actions list failed", error)) {
+        return res.status(500).json({ message: "Could not load dating actions" });
+      }
+    }
+  }
+
+  const store = getDemoStore();
+  const preference = getOrCreateUserPreference(userId);
+  const connectionActions = store.profileConnections
+    .filter((item) => participantIdsMatch(item.actorId, userId))
+    .map((item) => ({
+      userId,
+      profileId: item.targetId,
+      action: "like",
+      createdAt: item.createdAt
+    }));
+  const passActions = (preference.hiddenProfileIds ?? []).map((profileId) => ({
+    userId,
+    profileId,
+    action: "pass",
+    createdAt: nowIso()
+  }));
+
+  return res.json({ data: [...connectionActions, ...passActions] });
+});
+
+apiRouter.post("/dating-actions", async (req: Request, res: Response) => {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
+    return;
+  }
+  if (rejectNonObjectBody(req, res)) {
+    return;
+  }
+
+  const userId = authUser.userId;
+  const targetInput = trimmedString(req.body?.profileId ?? req.body?.targetId);
+  const action = normalizeDatingAction(req.body?.action);
+
+  if (!targetInput || !action) {
+    return res.status(400).json({ message: "profileId and action are required" });
+  }
+
+  const targetId = normalizeRequestedProfileId(targetInput, authUser);
+  if (participantIdsMatch(userId, targetId)) {
+    return res.status(400).json({ message: "Users cannot swipe on themselves" });
+  }
+
+  const db = getPrisma();
+  if (db) {
+    try {
+      const [actor, target, actorSettings, targetSettings] = await Promise.all([
+        db.user.findFirst({ where: { id: userId, ...publicDbUserWhere() }, select: { id: true } }),
+        db.user.findFirst({ where: { AND: [getDbUserByUserOrProfileIdWhere(targetId), publicDbUserWhere()] }, select: { id: true } }),
+        db.userSettings.findUnique({ where: { userId }, select: { blockedProfileIds: true } }),
+        db.user.findFirst({ where: getDbUserByUserOrProfileIdWhere(targetId), select: { settings: { select: { blockedProfileIds: true } } } })
+      ]);
+
+      if (!actor) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      if (!target) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      if (participantIdsMatch(actor.id, target.id)) {
+        return res.status(400).json({ message: "Users cannot swipe on themselves" });
+      }
+
+      const blockConflict = getProfileBlockConflict(actorSettings?.blockedProfileIds, targetSettings?.settings?.blockedProfileIds, actor.id, target.id);
+      if (blockConflict) {
+        return res.status(403).json({ message: blockConflict });
+      }
+
+      const savedAction = await db.datingAction.upsert({
+        where: { userId_targetId: { userId: actor.id, targetId: target.id } },
+        update: { action },
+        create: { userId: actor.id, targetId: target.id, action },
+        select: { userId: true, targetId: true, action: true, createdAt: true }
+      });
+
+      return res.status(201).json({
+        data: {
+          userId: savedAction.userId,
+          profileId: savedAction.targetId,
+          action: savedAction.action,
+          createdAt: savedAction.createdAt.toISOString()
+        }
+      });
+    } catch (error) {
+      if (!shouldUseDemoFallbackOnDatabaseError("Dating action save failed", error)) {
+        return res.status(500).json({ message: "Could not save dating action" });
+      }
+    }
+  }
+
+  const target = findDemoProfileById(targetId);
+  if (!target || !isPublicSharedProfile(target)) {
+    return res.status(404).json({ message: "Profile not found" });
+  }
+
+  if (action === "like" || action === "superlike") {
+    mutateDemoStore((store) => {
+      store.profileConnections = store.profileConnections.filter((item) => (
+        !participantIdsMatch(item.actorId, userId) || !participantIdsMatch(item.targetId, target.id)
+      ));
+      store.profileConnections.unshift({
+        id: `connection-${normalizeParticipantId(userId)}-${normalizeParticipantId(target.id)}`,
+        actorId: userId,
+        targetId: target.id,
+        createdAt: nowIso()
+      });
+    });
+  }
+
+  return res.status(201).json({
+    data: {
+      userId,
+      profileId: target.id,
+      action,
+      createdAt: nowIso()
+    }
+  });
+});
+
+apiRouter.delete("/dating-actions/:id", async (req: Request, res: Response) => {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
+    return;
+  }
+
+  const userId = authUser.userId;
+  const targetId = normalizeRequestedProfileId(req.params.id, authUser);
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      const target = await db.user.findFirst({ where: getDbUserByUserOrProfileIdWhere(targetId), select: { id: true } });
+      if (!target) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      await db.datingAction.deleteMany({ where: { userId, targetId: target.id } });
+      return res.status(200).json({ data: { userId, profileId: target.id, removed: true } });
+    } catch (error) {
+      if (!shouldUseDemoFallbackOnDatabaseError("Dating action delete failed", error)) {
+        return res.status(500).json({ message: "Could not remove dating action" });
+      }
+    }
+  }
+
+  mutateDemoStore((store) => {
+    store.profileConnections = store.profileConnections.filter((item) => (
+      !participantIdsMatch(item.actorId, userId) || !participantIdsMatch(item.targetId, targetId)
+    ));
+  });
+
+  return res.status(200).json({ data: { userId, profileId: targetId, removed: true } });
+});
+
+apiRouter.delete("/dating-actions", async (req: Request, res: Response) => {
+  const authUser = requireAuthenticatedUser(req, res);
+  if (!authUser) {
+    return;
+  }
+
+  const userId = authUser.userId;
+  const db = getPrisma();
+
+  if (db) {
+    try {
+      await db.datingAction.deleteMany({ where: { userId } });
+      return res.status(200).json({ data: { userId, removed: true } });
+    } catch (error) {
+      if (!shouldUseDemoFallbackOnDatabaseError("Dating actions clear failed", error)) {
+        return res.status(500).json({ message: "Could not clear dating actions" });
+      }
+    }
+  }
+
+  mutateDemoStore((store) => {
+    store.profileConnections = store.profileConnections.filter((item) => !participantIdsMatch(item.actorId, userId));
+  });
+
+  return res.status(200).json({ data: { userId, removed: true } });
 });
 
 apiRouter.get("/feed", async (req: Request, res: Response) => {
@@ -9450,7 +9767,7 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
     });
 
     const idsByType = items.reduce((acc, item) => {
-      acc[item.entityType].push(item.entityType === "PROFILE" ? normalizeParticipantId(item.entityId) : item.entityId);
+      acc[item.entityType].push(item.entityId);
       return acc;
     }, {
       POST: [] as string[],
@@ -9465,7 +9782,7 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
       db.question.findMany({ where: { id: { in: idsByType.QUESTION }, status: "PUBLISHED", author: publicDbUserRelationWhere() }, select: { id: true, title: true, authorId: true, author: { select: { settings: { select: { blockedProfileIds: true } } } } } }),
       db.service.findMany({ where: { id: { in: idsByType.SERVICE }, status: "PUBLISHED", owner: publicServiceOwnerRelationWhere() }, select: { id: true, name: true, ownerId: true, owner: { select: { settings: { select: { blockedProfileIds: true } } } } } }),
       db.event.findMany({ where: { id: { in: idsByType.EVENT }, status: "PUBLISHED", organizer: publicDbUserRelationWhere() }, select: { id: true, title: true, organizerId: true, organizer: { select: { settings: { select: { blockedProfileIds: true } } } } } }),
-      db.user.findMany({ where: { id: { in: idsByType.PROFILE }, ...publicDbUserWhere() }, include: { profile: true, settings: true } }),
+      db.user.findMany({ where: { AND: [{ OR: [{ id: { in: idsByType.PROFILE } }, { profile: { id: { in: idsByType.PROFILE } } }] }, publicDbUserWhere()] }, include: { profile: true, settings: true } }),
       db.userSettings.findUnique({ where: { userId }, select: { hiddenProfileIds: true, blockedProfileIds: true } })
     ]);
 
@@ -9473,7 +9790,13 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
     const questionById = new Map(questions.map((item) => [item.id, item]));
     const serviceById = new Map(services.map((item) => [item.id, item]));
     const eventById = new Map(events.map((item) => [item.id, item]));
-    const profileUserById = new Map(profileUsers.map((item) => [item.id, item]));
+    const profileUserById = new Map<string, (typeof profileUsers)[number]>();
+    profileUsers.forEach((item) => {
+      profileUserById.set(item.id, item);
+      if (item.profile?.id) {
+        profileUserById.set(item.profile.id, item);
+      }
+    });
 
     const itemsWithPreviews = items.map((item) => {
       const sharedItem = dbSavedItemToShared(item);
@@ -9506,7 +9829,7 @@ apiRouter.get("/saved", async (req: Request, res: Response) => {
         return event ? { ...sharedItem, entityTitle: event.title ?? "Event", entityMeta: "Event", route: "/event-detail" } : null;
       }
       if (item.entityType === "PROFILE") {
-        const profileUser = profileUserById.get(normalizeParticipantId(item.entityId));
+        const profileUser = profileUserById.get(item.entityId) ?? profileUserById.get(normalizeParticipantId(item.entityId));
         if (!profileUser) return null;
         if (!canRequesterSeeProfile(
           userId,
@@ -9592,7 +9915,7 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
   const db = getPrisma();
   if (db) {
     try {
-      let savedEntityId = dbType === "PROFILE" ? normalizeParticipantId(entityId) : entityId;
+      let savedEntityId = entityId;
       const savedEntityLookupIds = new Set<string>([entityId, savedEntityId]);
       let entityExists = 0;
       let savedEntityOwnerId: string | null = null;
@@ -9658,7 +9981,7 @@ apiRouter.post("/saved", async (req: Request, res: Response) => {
         }
       } else {
         const profileTarget = await db.user.findFirst({
-          where: { id: savedEntityId, ...publicDbUserWhere() },
+          where: { AND: [getDbUserByUserOrProfileIdWhere(savedEntityId), publicDbUserWhere()] },
           select: { id: true, settings: { select: { blockedProfileIds: true } } }
         });
         if (profileTarget) {
@@ -10022,7 +10345,7 @@ apiRouter.post("/reports", async (req: Request, res: Response) => {
         return res.status(404).json({ message: "Reporter not found" });
       }
 
-      const normalizedEntityId = entityType === "profile" ? normalizeParticipantId(entityId) : entityId;
+      const normalizedEntityId = entityId;
       let reportEntityId = normalizedEntityId;
       let targetExists = false;
       let targetOwnerId: string | null = null;
@@ -10075,8 +10398,9 @@ apiRouter.post("/reports", async (req: Request, res: Response) => {
           reportEntityId = target?.id ?? reportEntityId;
           targetOwnerId = target?.organizerId ?? null;
         } else {
-          const target = await db.user.findFirst({ where: { id: normalizedEntityId, ...publicDbUserWhere() }, select: { id: true } });
+          const target = await db.user.findFirst({ where: { AND: [getDbUserByUserOrProfileIdWhere(normalizedEntityId), publicDbUserWhere()] }, select: { id: true } });
           targetExists = Boolean(target);
+          reportEntityId = target?.id ?? reportEntityId;
           targetOwnerId = target?.id ?? null;
         }
       }

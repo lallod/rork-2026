@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { Stack, router } from "expo-router";
+import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { ArrowRight, Calendar, Image as ImageIcon, ImagePlus, Lock, LogIn, Mail, UserPlus } from "lucide-react-native";
@@ -30,8 +30,9 @@ const ALLOW_DEMO_SKIP = (process.env.NODE_ENV !== "production" || ALLOW_DEMO_ACC
 export default function AuthScreen() {
   const { colors } = useTheme();
   const { setDataSourceMode } = useAppAccess();
+  const params = useLocalSearchParams<{ mode?: string }>();
   const queryClient = useQueryClient();
-  const [mode, setMode] = useState<AuthMode>("register");
+  const [mode, setMode] = useState<AuthMode>(params.mode === "login" ? "login" : "register");
   const [displayName, setDisplayName] = useState("");
   const [gender, setGender] = useState<ProfileGender>("female");
   const [age, setAge] = useState("");
@@ -99,16 +100,16 @@ export default function AuthScreen() {
         await queryClient.fetchQuery({ queryKey: queryKeys.profiles.currentUser, queryFn: fetchLiveCurrentUser, staleTime: 0 });
         await queryClient.invalidateQueries({ queryKey: queryKeys.profiles.live });
         setStatus("Account created. Complete your profile next.");
-        router.replace("/edit-profile");
+        router.replace("/onboarding-profile");
         return;
       }
 
-      await loginLiveUser(email.trim(), password);
+      const session = await loginLiveUser(email.trim(), password);
       setDataSourceMode("live");
       await queryClient.fetchQuery({ queryKey: queryKeys.profiles.currentUser, queryFn: fetchLiveCurrentUser, staleTime: 0 });
       await queryClient.invalidateQueries({ queryKey: queryKeys.profiles.live });
       setStatus("Signed in");
-      router.replace("/");
+      router.replace(session.user.onboardingComplete ? "/" : "/onboarding-profile");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not sign in");
     } finally {

@@ -15,6 +15,7 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { fetchLiveMessages, sendLiveMessage, type LiveMessage } from "@/lib/api/social";
 import { getApiBaseUrl } from "@/lib/api/client";
+import { fetchLiveProfile } from "@/lib/api/profiles";
 import { fetchLiveServiceProvider, fetchLiveServiceProviders } from "@/lib/api/services";
 import { fetchLiveEvents } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
@@ -379,9 +380,17 @@ export default function ChatScreen() {
   const resolvedUserId = legacyNamedProfile && (!rawUserId || !isSameLiveUserId(rawUserId, legacyNamedProfile.id)) ? legacyNamedProfile.id : rawUserId;
   const resolvedUserName = rawUserName ?? legacyNamedProfile?.name;
   const hasRecipient = Boolean(resolvedUserId);
-  const rawLiveRecipientId = resolvedUserId ? toLiveUserId(resolvedUserId) : "";
   const rawProfile = resolvedUserId ? getUserById(resolvedUserId) : undefined;
-  const profile = rawProfile && canShowProfileId(rawProfile.id) ? rawProfile : undefined;
+  const liveProfileLookupQuery = useQuery({
+    queryKey: queryKeys.profiles.detail(resolvedUserId ?? "unknown"),
+    queryFn: () => fetchLiveProfile(resolvedUserId ?? ""),
+    enabled: isLiveMode && hasApiBaseUrl && Boolean(resolvedUserId && !rawProfile),
+    staleTime: 30_000,
+    retry: 1,
+  });
+  const lookedUpProfile = liveProfileLookupQuery.data;
+  const candidateProfile = rawProfile ?? lookedUpProfile;
+  const profile = candidateProfile && canShowProfileId(candidateProfile.id) ? candidateProfile : undefined;
   const serviceProvidersQuery = useQuery<ServiceProvider[]>({
     queryKey: dataSourceMode === "live" ? queryKeys.services.providers : queryKeys.services.localDrafts,
     queryFn: () => dataSourceMode === "live" ? fetchLiveServiceProviders({ limit: 100 }) : fetchLocalServiceProviders(),
@@ -549,9 +558,10 @@ export default function ChatScreen() {
     router.replace({ pathname: "/messages/chat", params: cleanedParams } as never);
   }, [hasOneTimeComposerContext, providerContextId, rawUserId, rawUserName]);
   const serviceContextLookupPending = Boolean((providerContextId || sharedId) && !serviceRecipient && (serviceProvidersQuery.isLoading || liveServiceProviderQuery.isLoading));
-  const recipientLookupPending = serviceContextLookupPending || Boolean(hasRecipient && !profile && !serviceRecipient && serviceProvidersQuery.isLoading);
+  const recipientLookupPending = serviceContextLookupPending || Boolean(hasRecipient && !profile && !serviceRecipient && (serviceProvidersQuery.isLoading || liveProfileLookupQuery.isLoading));
   const hasResolvedRecipient = Boolean(hasRecipient && (profile || serviceRecipient));
   const isServiceConversation = hasResolvedRecipient && (Boolean(providerContextId && serviceRecipient) || Boolean(serviceRecipient && !profile));
+  const rawLiveRecipientId = profile?.id ? toLiveUserId(profile.id) : resolvedUserId ? toLiveUserId(resolvedUserId) : "";
   const liveRecipientId = isServiceConversation && serviceRecipient?.ownerId ? toLiveUserId(serviceRecipient.ownerId) : rawLiveRecipientId;
   const localThreadRecipientId = isServiceConversation && serviceRecipient?.id ? `service:${serviceRecipient.id}:${liveRecipientId}` : liveRecipientId;
   const displayName = (isServiceConversation ? serviceRecipient?.businessName : profile?.name) ?? resolvedUserName ?? serviceRecipient?.businessName ?? "Chat";

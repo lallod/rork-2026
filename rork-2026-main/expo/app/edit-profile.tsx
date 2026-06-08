@@ -9,7 +9,7 @@ import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import { useAppAccess } from "@/contexts/AppAccessContext";
-import { UserProfile } from "@/mocks/users";
+import { DatingInfo, KurdishCultureInfo, UserProfile } from "@/mocks/users";
 import { updateLiveCurrentUserProfile } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { showAppAlert } from "@/lib/ui/alerts";
@@ -21,22 +21,52 @@ import { uploadImageReferences } from "@/lib/media/uploadMedia";
 
 const ALL_INTERESTS = ["Community", "Poetry", "Hiking", "Photography", "Cooking", "Music", "Travel", "Art", "Film", "Dance", "Fitness", "Reading", "Gaming", "Yoga", "Fashion", "History", "Science", "Language", "Culture", "Sports", "Technology"];
 const MAX_PROFILE_PHOTOS = 6;
+const DEFAULT_PROFILE_AVATAR_URL = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80";
 const GENDER_OPTIONS: { label: string; value: UserProfile["gender"] }[] = [
   { label: "Woman", value: "female" },
   { label: "Man", value: "male" },
   { label: "Non-binary", value: "non-binary" },
 ];
+const LOOKING_FOR_OPTIONS: { label: string; value: DatingInfo["lookingFor"] }[] = [
+  { label: "Serious", value: "serious" },
+  { label: "Marriage", value: "marriage" },
+  { label: "Friendship", value: "friendship" },
+  { label: "Casual", value: "casual" },
+  { label: "Open", value: "open" },
+];
+const RELATIONSHIP_OPTIONS: { label: string; value: DatingInfo["relationshipStatus"] }[] = [
+  { label: "Single", value: "single" },
+  { label: "Divorced", value: "divorced" },
+  { label: "Widowed", value: "widowed" },
+];
+const TONGUE_OPTIONS: { label: string; value: KurdishCultureInfo["motherTongueLevel"] }[] = [
+  { label: "Native", value: "native" },
+  { label: "Fluent", value: "fluent" },
+  { label: "Conversational", value: "conversational" },
+  { label: "Basic", value: "basic" },
+  { label: "Learning", value: "learning" },
+];
+const CHILDREN_OPTIONS: { label: string; value: DatingInfo["wantsChildren"] }[] = [
+  { label: "Yes", value: "yes" },
+  { label: "Maybe", value: "maybe" },
+  { label: "No", value: "no" },
+  { label: "Have, want more", value: "have_and_want_more" },
+  { label: "Have, done", value: "have_and_done" },
+];
 const normalizeAgeValue = (value: string) => value.replace(/\D/g, "").slice(0, 3);
 const getEditableAgeValue = (age: number) => (Number.isFinite(age) && age >= 18 && age <= 100 ? String(age) : "");
 const normalizeTestIdValue = (value: string) => value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const listToText = (items: string[] | undefined) => (items ?? []).join(", ");
+const textToList = (value: string) => Array.from(new Set(value.split(",").map((item) => item.trim()).filter(Boolean)));
 const isEditablePhotoUri = (value?: string) => Boolean(value && isImageReference(value));
+const isDefaultProfileAvatar = (value?: string) => value?.trim() === DEFAULT_PROFILE_AVATAR_URL;
 const getEditablePhotos = (user: UserProfile) => {
   const photos = Array.from(new Set(user.photos.map((photo) => photo.trim()).filter(isEditablePhotoUri)));
   if (photos.length > 0) {
     return photos;
   }
 
-  return isEditablePhotoUri(user.avatar) ? [user.avatar.trim()] : [];
+  return isEditablePhotoUri(user.avatar) && !isDefaultProfileAvatar(user.avatar) ? [user.avatar.trim()] : [];
 };
 const getEditableProfileSyncKey = (user: UserProfile) => JSON.stringify({
   id: user.id,
@@ -52,6 +82,8 @@ const getEditableProfileSyncKey = (user: UserProfile) => JSON.stringify({
   gender: user.gender,
   interests: user.interests,
   photos: getEditablePhotos(user),
+  kurdishCulture: user.kurdishCulture,
+  dating: user.dating,
 });
 
 export default function EditProfileScreen() {
@@ -71,6 +103,26 @@ export default function EditProfileScreen() {
   const [hometown, setHometown] = useState(currentUser.hometown ?? "");
   const [gender, setGender] = useState<UserProfile["gender"]>(currentUser.gender);
   const [interests, setInterests] = useState<string[]>(currentUser.interests);
+  const [dialect, setDialect] = useState(currentUser.kurdishCulture.dialect);
+  const [motherTongueLevel, setMotherTongueLevel] = useState<KurdishCultureInfo["motherTongueLevel"]>(currentUser.kurdishCulture.motherTongueLevel);
+  const [tribe, setTribe] = useState(currentUser.kurdishCulture.tribe ?? "");
+  const [traditionalDance, setTraditionalDance] = useState(listToText(currentUser.kurdishCulture.traditionalDance));
+  const [favoriteKurdishFood, setFavoriteKurdishFood] = useState(listToText(currentUser.kurdishCulture.favoriteKurdishFood));
+  const [favoriteKurdishMusic, setFavoriteKurdishMusic] = useState(listToText(currentUser.kurdishCulture.favoriteKurdishMusic));
+  const [kurdishValues, setKurdishValues] = useState(listToText(currentUser.kurdishCulture.kurdishValues));
+  const [otherLanguages, setOtherLanguages] = useState(listToText(currentUser.kurdishCulture.otherLanguages));
+  const [newrozCelebration, setNewrozCelebration] = useState(currentUser.kurdishCulture.newrozCelebration ?? "");
+  const [connectionToHomeland, setConnectionToHomeland] = useState(currentUser.kurdishCulture.connectionToHomeland ?? "");
+  const [lookingFor, setLookingFor] = useState<DatingInfo["lookingFor"]>(currentUser.dating.lookingFor);
+  const [relationshipStatus, setRelationshipStatus] = useState<DatingInfo["relationshipStatus"]>(currentUser.dating.relationshipStatus);
+  const [height, setHeight] = useState(currentUser.dating.height ?? "");
+  const [bodyType, setBodyType] = useState(currentUser.dating.bodyType ?? "");
+  const [religion, setReligion] = useState(currentUser.dating.religion);
+  const [loveLanguage, setLoveLanguage] = useState(currentUser.dating.loveLanguage);
+  const [wantsChildren, setWantsChildren] = useState<DatingInfo["wantsChildren"]>(currentUser.dating.wantsChildren);
+  const [idealDate, setIdealDate] = useState(currentUser.dating.idealDate ?? "");
+  const [greenFlags, setGreenFlags] = useState(listToText(currentUser.dating.greenFlags));
+  const [dealbreakers, setDealbreakers] = useState(listToText(currentUser.dating.dealbreakers));
   const [photos, setPhotos] = useState<string[]>(() => getEditablePhotos(currentUser));
   const [newPhotoUrl, setNewPhotoUrl] = useState("");
   const [isPickingPhoto, setIsPickingPhoto] = useState(false);
@@ -106,6 +158,26 @@ export default function EditProfileScreen() {
     setHometown(currentUser.hometown ?? "");
     setGender(currentUser.gender);
     setInterests(currentUser.interests);
+    setDialect(currentUser.kurdishCulture.dialect);
+    setMotherTongueLevel(currentUser.kurdishCulture.motherTongueLevel);
+    setTribe(currentUser.kurdishCulture.tribe ?? "");
+    setTraditionalDance(listToText(currentUser.kurdishCulture.traditionalDance));
+    setFavoriteKurdishFood(listToText(currentUser.kurdishCulture.favoriteKurdishFood));
+    setFavoriteKurdishMusic(listToText(currentUser.kurdishCulture.favoriteKurdishMusic));
+    setKurdishValues(listToText(currentUser.kurdishCulture.kurdishValues));
+    setOtherLanguages(listToText(currentUser.kurdishCulture.otherLanguages));
+    setNewrozCelebration(currentUser.kurdishCulture.newrozCelebration ?? "");
+    setConnectionToHomeland(currentUser.kurdishCulture.connectionToHomeland ?? "");
+    setLookingFor(currentUser.dating.lookingFor);
+    setRelationshipStatus(currentUser.dating.relationshipStatus);
+    setHeight(currentUser.dating.height ?? "");
+    setBodyType(currentUser.dating.bodyType ?? "");
+    setReligion(currentUser.dating.religion);
+    setLoveLanguage(currentUser.dating.loveLanguage);
+    setWantsChildren(currentUser.dating.wantsChildren);
+    setIdealDate(currentUser.dating.idealDate ?? "");
+    setGreenFlags(listToText(currentUser.dating.greenFlags));
+    setDealbreakers(listToText(currentUser.dating.dealbreakers));
     setPhotos(getEditablePhotos(currentUser));
     setNewPhotoUrl("");
     setIsPickingPhoto(false);
@@ -222,6 +294,32 @@ export default function EditProfileScreen() {
       interests,
       photos: profilePhotos,
       avatar: profilePhotos[0] ?? currentUser.avatar,
+      kurdishCulture: {
+        ...currentUser.kurdishCulture,
+        dialect: dialect.trim(),
+        motherTongueLevel,
+        tribe: tribe.trim(),
+        traditionalDance: textToList(traditionalDance),
+        favoriteKurdishFood: textToList(favoriteKurdishFood),
+        favoriteKurdishMusic: textToList(favoriteKurdishMusic),
+        kurdishValues: textToList(kurdishValues),
+        otherLanguages: textToList(otherLanguages),
+        newrozCelebration: newrozCelebration.trim(),
+        connectionToHomeland: connectionToHomeland.trim(),
+      },
+      dating: {
+        ...currentUser.dating,
+        lookingFor,
+        relationshipStatus,
+        height: height.trim(),
+        bodyType: bodyType.trim(),
+        religion: religion.trim(),
+        loveLanguage: loveLanguage.trim(),
+        wantsChildren,
+        idealDate: idealDate.trim(),
+        greenFlags: textToList(greenFlags),
+        dealbreakers: textToList(dealbreakers),
+      },
     };
 
     if (dataSourceMode === "live") {
@@ -249,7 +347,7 @@ export default function EditProfileScreen() {
     }
 
     router.replace("/profile");
-  }, [name, hasValidAge, parsedAge, bio, aboutMe, occupation, education, location, region, hometown, gender, interests, photos, currentUser, dataSourceMode, isSaving, queryClient, updateCurrentUser]);
+  }, [name, hasValidAge, parsedAge, bio, aboutMe, occupation, education, location, region, hometown, gender, interests, photos, currentUser, dialect, motherTongueLevel, tribe, traditionalDance, favoriteKurdishFood, favoriteKurdishMusic, kurdishValues, otherLanguages, newrozCelebration, connectionToHomeland, lookingFor, relationshipStatus, height, bodyType, religion, loveLanguage, wantsChildren, idealDate, greenFlags, dealbreakers, dataSourceMode, isSaving, queryClient, updateCurrentUser]);
 
   if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
     return (
@@ -382,6 +480,108 @@ export default function EditProfileScreen() {
                 );
               })}
             </View>
+          </View>
+        </View>
+
+        <View style={styles.fieldSection}>
+          <Text style={[styles.sectionLabel, { color: colors.foreground }]}>Kurdish Identity</Text>
+          <View style={[styles.fieldCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            {[
+              { label: "Dialect", value: dialect, setter: setDialect, testID: "edit-profile-kurdish-dialect" },
+              { label: "Tribe / family identity", value: tribe, setter: setTribe, testID: "edit-profile-kurdish-tribe" },
+              { label: "Other languages", value: otherLanguages, setter: setOtherLanguages, testID: "edit-profile-other-languages" },
+              { label: "Traditional dance", value: traditionalDance, setter: setTraditionalDance, testID: "edit-profile-traditional-dance" },
+              { label: "Favorite Kurdish food", value: favoriteKurdishFood, setter: setFavoriteKurdishFood, testID: "edit-profile-kurdish-food" },
+              { label: "Favorite Kurdish music", value: favoriteKurdishMusic, setter: setFavoriteKurdishMusic, testID: "edit-profile-kurdish-music" },
+              { label: "Kurdish values", value: kurdishValues, setter: setKurdishValues, testID: "edit-profile-kurdish-values" },
+              { label: "Newroz celebration", value: newrozCelebration, setter: setNewrozCelebration, multiline: true, maxLength: 400, testID: "edit-profile-newroz" },
+              { label: "Connection to homeland", value: connectionToHomeland, setter: setConnectionToHomeland, multiline: true, maxLength: 500, testID: "edit-profile-homeland" },
+            ].map((field, idx, arr) => (
+              <View key={field.label}>
+                <View style={styles.field}>
+                  <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{field.label}</Text>
+                  <TextInput testID={field.testID} accessibilityLabel={field.label} accessibilityState={{ disabled: isSaving, busy: isSaving }} aria-disabled={isSaving} editable={!isSaving} style={[styles.fieldInput, { color: colors.foreground }, field.multiline && styles.fieldInputMultiline, isSaving && styles.disabledControl, WEB_TEXT_INPUT_RESET]} value={field.value} onChangeText={isSaving ? () => {} : field.setter} multiline={field.multiline} maxLength={field.maxLength ?? 240} placeholderTextColor={colors.mutedForeground} />
+                  {field.maxLength ? <Text style={[styles.charHint, { color: colors.mutedForeground }]}>{field.value.length}/{field.maxLength}</Text> : null}
+                </View>
+                {idx < arr.length - 1 && <View style={[styles.fieldDivider, { backgroundColor: colors.border }]} />}
+              </View>
+            ))}
+          </View>
+          <View style={[styles.genderCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>Kurdish level</Text>
+            <View style={styles.genderRow}>
+              {TONGUE_OPTIONS.map((option) => {
+                const selected = option.value === motherTongueLevel;
+                return (
+                  <TouchableOpacity key={option.value} testID={`edit-profile-kurdish-level-${option.value}`} accessibilityRole="radio" accessibilityLabel={`Kurdish level ${option.label}`} accessibilityState={{ checked: selected, disabled: isSaving, busy: isSaving }} aria-checked={selected} aria-disabled={isSaving} disabled={isSaving} style={[styles.genderOption, { backgroundColor: selected ? colors.primary + "1F" : colors.secondary, borderColor: selected ? colors.primary + "59" : colors.border }, isSaving && styles.disabledControl]} activeOpacity={isSaving ? 1 : 0.75} onPress={() => setMotherTongueLevel(option.value)}>
+                    <Text style={[styles.genderText, { color: selected ? colors.primary : colors.mutedForeground }]}>{option.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.fieldSection}>
+          <Text style={[styles.sectionLabel, { color: colors.foreground }]}>Dating Profile</Text>
+          <View style={[styles.genderCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>Looking for</Text>
+            <View style={styles.genderRow}>
+              {LOOKING_FOR_OPTIONS.map((option) => {
+                const selected = option.value === lookingFor;
+                return (
+                  <TouchableOpacity key={option.value} testID={`edit-profile-looking-for-${option.value}`} accessibilityRole="radio" accessibilityLabel={`Looking for ${option.label}`} accessibilityState={{ checked: selected, disabled: isSaving, busy: isSaving }} aria-checked={selected} aria-disabled={isSaving} disabled={isSaving} style={[styles.genderOption, { backgroundColor: selected ? colors.primary + "1F" : colors.secondary, borderColor: selected ? colors.primary + "59" : colors.border }, isSaving && styles.disabledControl]} activeOpacity={isSaving ? 1 : 0.75} onPress={() => setLookingFor(option.value)}>
+                    <Text style={[styles.genderText, { color: selected ? colors.primary : colors.mutedForeground }]}>{option.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+          <View style={[styles.genderCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>Relationship status</Text>
+            <View style={styles.genderRow}>
+              {RELATIONSHIP_OPTIONS.map((option) => {
+                const selected = option.value === relationshipStatus;
+                return (
+                  <TouchableOpacity key={option.value} testID={`edit-profile-relationship-${option.value}`} accessibilityRole="radio" accessibilityLabel={`Relationship status ${option.label}`} accessibilityState={{ checked: selected, disabled: isSaving, busy: isSaving }} aria-checked={selected} aria-disabled={isSaving} disabled={isSaving} style={[styles.genderOption, { backgroundColor: selected ? colors.primary + "1F" : colors.secondary, borderColor: selected ? colors.primary + "59" : colors.border }, isSaving && styles.disabledControl]} activeOpacity={isSaving ? 1 : 0.75} onPress={() => setRelationshipStatus(option.value)}>
+                    <Text style={[styles.genderText, { color: selected ? colors.primary : colors.mutedForeground }]}>{option.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+          <View style={[styles.genderCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>Children</Text>
+            <View style={styles.genderRow}>
+              {CHILDREN_OPTIONS.map((option) => {
+                const selected = option.value === wantsChildren;
+                return (
+                  <TouchableOpacity key={option.value} testID={`edit-profile-children-${option.value}`} accessibilityRole="radio" accessibilityLabel={`Children ${option.label}`} accessibilityState={{ checked: selected, disabled: isSaving, busy: isSaving }} aria-checked={selected} aria-disabled={isSaving} disabled={isSaving} style={[styles.genderOption, { backgroundColor: selected ? colors.primary + "1F" : colors.secondary, borderColor: selected ? colors.primary + "59" : colors.border }, isSaving && styles.disabledControl]} activeOpacity={isSaving ? 1 : 0.75} onPress={() => setWantsChildren(option.value)}>
+                    <Text style={[styles.genderText, { color: selected ? colors.primary : colors.mutedForeground }]}>{option.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+          <View style={[styles.fieldCard, { backgroundColor: colors.card, borderColor: colors.cardBorder, marginTop: 12 }]}>
+            {[
+              { label: "Height", value: height, setter: setHeight, testID: "edit-profile-height" },
+              { label: "Body type", value: bodyType, setter: setBodyType, testID: "edit-profile-body-type" },
+              { label: "Religion", value: religion, setter: setReligion, testID: "edit-profile-religion" },
+              { label: "Love language", value: loveLanguage, setter: setLoveLanguage, testID: "edit-profile-love-language" },
+              { label: "Ideal date", value: idealDate, setter: setIdealDate, multiline: true, maxLength: 500, testID: "edit-profile-ideal-date" },
+              { label: "Green flags", value: greenFlags, setter: setGreenFlags, testID: "edit-profile-green-flags" },
+              { label: "Dealbreakers", value: dealbreakers, setter: setDealbreakers, testID: "edit-profile-dealbreakers" },
+            ].map((field, idx, arr) => (
+              <View key={field.label}>
+                <View style={styles.field}>
+                  <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>{field.label}</Text>
+                  <TextInput testID={field.testID} accessibilityLabel={field.label} accessibilityState={{ disabled: isSaving, busy: isSaving }} aria-disabled={isSaving} editable={!isSaving} style={[styles.fieldInput, { color: colors.foreground }, field.multiline && styles.fieldInputMultiline, isSaving && styles.disabledControl, WEB_TEXT_INPUT_RESET]} value={field.value} onChangeText={isSaving ? () => {} : field.setter} multiline={field.multiline} maxLength={field.maxLength ?? 240} placeholderTextColor={colors.mutedForeground} />
+                  {field.maxLength ? <Text style={[styles.charHint, { color: colors.mutedForeground }]}>{field.value.length}/{field.maxLength}</Text> : null}
+                </View>
+                {idx < arr.length - 1 && <View style={[styles.fieldDivider, { backgroundColor: colors.border }]} />}
+              </View>
+            ))}
           </View>
         </View>
 
