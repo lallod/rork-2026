@@ -1,0 +1,495 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  MEMBER
+  ORGANIZATION
+  BUSINESS
+  ADMIN
+}
+
+enum ContentStatus {
+  PUBLISHED
+  HIDDEN
+  REPORTED
+}
+
+enum SavedItemType {
+  POST
+  QUESTION
+  SERVICE
+  EVENT
+  PROFILE
+}
+
+enum NotificationType {
+  ANSWER
+  FOLLOW
+  CONNECT
+  EVENT
+  SERVICE
+  LIKE
+  COMMENT
+  QUESTION
+  POST
+}
+
+model User {
+  id               String              @id @default(cuid())
+  email            String              @unique
+  passwordHash     String?
+  displayName      String
+  role             UserRole            @default(MEMBER)
+  profile          Profile?
+  settings         UserSettings?
+  posts            Post[]
+  postComments     PostComment[]
+  postLikes        PostLike[]
+  postCommentLikes PostCommentLike[]
+  questions        Question[]
+  answers          Answer[]
+  services         Service[]
+  serviceReviews   ServiceReview[]
+  events           Event[]
+  eventAttendees   EventAttendee[]
+  savedItems       SavedItem[]
+  memberships      Membership[]
+  notifications    Notification[]
+  pushDevices      PushDevice[]
+  reports          Report[]            @relation("ReportCreator")
+  sentMessages     Message[]           @relation("SentMessages")
+  receivedMessages Message[]           @relation("ReceivedMessages")
+  sentRequests     MessageRequest[]    @relation("SentMessageRequests")
+  receivedRequests MessageRequest[]    @relation("ReceivedMessageRequests")
+  following        ProfileFollow[]     @relation("ProfileFollowers")
+  followers        ProfileFollow[]     @relation("ProfileFollowing")
+  connectionsMade  ProfileConnection[] @relation("ProfileConnectionActors")
+  connectionsGot   ProfileConnection[] @relation("ProfileConnectionTargets")
+  datingActionsMade DatingAction[]      @relation("DatingActionActors")
+  datingActionsGot  DatingAction[]      @relation("DatingActionTargets")
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@index([role, createdAt])
+  @@index([createdAt])
+}
+
+model Membership {
+  id        String    @id @default(cuid())
+  userId    String
+  plan      String    @default("free")
+  status    String    @default("inactive")
+  renewsAt  DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([userId])
+}
+
+model Message {
+  id                 String   @id @default(cuid())
+  senderId           String
+  recipientId        String
+  text               String
+  sharedServiceId    String?
+  sharedServiceName  String?
+  sharedServiceImage String?
+  sharedEventId      String?
+  sharedEventName    String?
+  sharedEventImage   String?
+  sharedProfileId    String?
+  sharedProfileName  String?
+  sharedProfileImage String?
+  sharedPostId       String?
+  sharedPostName     String?
+  sharedPostImage    String?
+  type               String   @default("text")
+  mediaUri           String?
+  isRead             Boolean  @default(false)
+  sender             User     @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient          User     @relation("ReceivedMessages", fields: [recipientId], references: [id], onDelete: Cascade)
+  createdAt          DateTime @default(now())
+
+  @@index([recipientId, createdAt])
+  @@index([recipientId, isRead, createdAt])
+  @@index([senderId, createdAt])
+  @@index([senderId, recipientId, createdAt])
+  @@index([recipientId, senderId, createdAt])
+  @@index([sharedServiceId])
+  @@index([sharedEventId])
+  @@index([sharedProfileId])
+  @@index([sharedPostId])
+}
+
+model MessageRequest {
+  id          String   @id @default(cuid())
+  userId      String
+  recipientId String
+  name        String
+  avatar      String
+  message     String
+  status      String   @default("pending")
+  user        User     @relation("SentMessageRequests", fields: [userId], references: [id], onDelete: Cascade)
+  recipient   User     @relation("ReceivedMessageRequests", fields: [recipientId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([recipientId, status, createdAt])
+  @@index([userId, status, createdAt])
+}
+
+model ProfileFollow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  follower    User     @relation("ProfileFollowers", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("ProfileFollowing", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([followerId, followingId])
+  @@index([followingId])
+  @@index([followingId, createdAt])
+  @@index([followerId, createdAt])
+}
+
+model ProfileConnection {
+  id        String   @id @default(cuid())
+  actorId   String
+  targetId  String
+  actor     User     @relation("ProfileConnectionActors", fields: [actorId], references: [id], onDelete: Cascade)
+  target    User     @relation("ProfileConnectionTargets", fields: [targetId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([actorId, targetId])
+  @@index([targetId])
+  @@index([targetId, createdAt])
+  @@index([actorId, createdAt])
+}
+
+model DatingAction {
+  id        String   @id @default(cuid())
+  userId    String
+  targetId  String
+  action    String
+  user      User     @relation("DatingActionActors", fields: [userId], references: [id], onDelete: Cascade)
+  target    User     @relation("DatingActionTargets", fields: [targetId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, targetId])
+  @@index([userId, action, createdAt])
+  @@index([userId, createdAt])
+  @@index([targetId, action, createdAt])
+}
+
+model Profile {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  bio        String?
+  age        Int?
+  aboutMe    String?
+  avatarUrl  String?
+  city       String?
+  country    String?
+  origin     String?
+  hometown   String?
+  gender     String?
+  occupation String?
+  education  String?
+  interests  String[]
+  photos     String[]
+  kurdishCulture Json?
+  dating     Json?
+  isVerified Boolean  @default(false)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([city])
+  @@index([city, gender, age])
+  @@index([isVerified])
+}
+
+model UserSettings {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  preferredLanguage  String
+  secondaryLanguages String[]
+  city               String?
+  country            String?
+  notificationsOn    Boolean  @default(true)
+  notifications      Json     @default("{}")
+  peopleDiscoveryOn  Boolean  @default(true)
+  profileVisibility  String   @default("everyone")
+  ageRange           String   @default("24-34")
+  distance           String   @default("Worldwide")
+  genderPreference   String   @default("Everyone")
+  intent             String   @default("Any")
+  region             String   @default("All")
+  verifiedOnly       Boolean  @default(false)
+  onlineOnly         Boolean  @default(false)
+  withPhotosOnly     Boolean  @default(true)
+  hiddenProfileIds   String[]
+  blockedProfileIds  String[]
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([hiddenProfileIds], type: Gin)
+  @@index([blockedProfileIds], type: Gin)
+}
+
+model Post {
+  id        String        @id @default(cuid())
+  authorId  String
+  caption   String
+  mediaUrl  String?
+  mediaType String        @default("status")
+  visibility String       @default("Public")
+  city      String?
+  country   String?
+  language  String
+  status    ContentStatus @default(PUBLISHED)
+  author    User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments  PostComment[]
+  likes     PostLike[]
+  createdAt DateTime      @default(now())
+
+  @@index([status, createdAt])
+  @@index([status, visibility, createdAt])
+  @@index([status, city, country, createdAt])
+  @@index([status, language, createdAt])
+  @@index([authorId, createdAt])
+  @@index([city])
+}
+
+model PostComment {
+  id        String            @id @default(cuid())
+  postId    String
+  authorId  String
+  body      String
+  likes     Int               @default(0)
+  status    ContentStatus     @default(PUBLISHED)
+  post      Post              @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author    User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  likedBy   PostCommentLike[]
+  createdAt DateTime          @default(now())
+
+  @@index([postId, createdAt])
+  @@index([postId, status, createdAt])
+  @@index([authorId, createdAt])
+}
+
+model PostLike {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([postId, userId])
+  @@index([userId, createdAt])
+}
+
+model PostCommentLike {
+  id        String      @id @default(cuid())
+  commentId String
+  userId    String
+  comment   PostComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+
+  @@unique([commentId, userId])
+  @@index([userId, createdAt])
+}
+
+model Question {
+  id          String        @id @default(cuid())
+  authorId    String
+  title       String
+  body        String
+  category    String
+  city        String?
+  country     String?
+  language    String
+  isAnonymous Boolean       @default(false)
+  status      ContentStatus @default(PUBLISHED)
+  author      User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  answers     Answer[]
+  createdAt   DateTime      @default(now())
+
+  @@index([status, createdAt])
+  @@index([status, city, language, createdAt])
+  @@index([status, category, city, createdAt])
+  @@index([category, city])
+  @@index([authorId, createdAt])
+}
+
+model Answer {
+  id         String        @id @default(cuid())
+  questionId String
+  authorId   String
+  body       String
+  isBest     Boolean       @default(false)
+  status     ContentStatus @default(PUBLISHED)
+  question   Question      @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  author     User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt  DateTime      @default(now())
+
+  @@index([questionId, createdAt])
+  @@index([questionId, status, isBest, createdAt])
+  @@index([authorId, createdAt])
+}
+
+model Service {
+  id               String          @id @default(cuid())
+  ownerId          String
+  name             String
+  category         String
+  description      String
+  city             String?
+  country          String?
+  language         String
+  profileImageUrl  String?
+  coverImageUrl    String?
+  galleryImageUrls String[]
+  servicesOffered  Json?
+  tags             String[]
+  subcategories    String[]
+  priceIndication  String?
+  listingPeriod    String?
+  listingStatus    String          @default("active_preview")
+  isVerified       Boolean         @default(false)
+  status           ContentStatus   @default(PUBLISHED)
+  owner            User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  reviews          ServiceReview[]
+  createdAt        DateTime        @default(now())
+
+  @@index([status, category, city])
+  @@index([status, name])
+  @@index([status, city, createdAt])
+  @@index([status, category, city, createdAt])
+  @@index([status, createdAt])
+  @@index([ownerId, createdAt])
+  @@index([createdAt])
+  @@index([tags], type: Gin)
+  @@index([subcategories], type: Gin)
+}
+
+model ServiceReview {
+  id        String        @id @default(cuid())
+  serviceId String
+  authorId  String
+  rating    Int
+  body      String
+  status    ContentStatus @default(PUBLISHED)
+  service   Service       @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  author    User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@unique([serviceId, authorId])
+  @@index([serviceId, createdAt])
+  @@index([serviceId, status, createdAt])
+  @@index([authorId, createdAt])
+}
+
+model Event {
+  id            String          @id @default(cuid())
+  organizerId   String
+  title         String
+  description   String
+  category      String
+  city          String?
+  country       String?
+  language      String
+  coverImageUrl String?
+  startsAt      DateTime
+  status        ContentStatus   @default(PUBLISHED)
+  organizer     User            @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  attendees     EventAttendee[]
+  createdAt     DateTime        @default(now())
+
+  @@index([status, startsAt])
+  @@index([status, city, startsAt])
+  @@index([status, category, city, startsAt])
+  @@index([category, city])
+  @@index([organizerId, createdAt])
+}
+
+model EventAttendee {
+  id        String   @id @default(cuid())
+  eventId   String
+  userId    String
+  status    String   @default("interested")
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([eventId, userId])
+  @@index([userId, createdAt])
+  @@index([userId, eventId])
+}
+
+model SavedItem {
+  id         String        @id @default(cuid())
+  userId     String
+  entityType SavedItemType
+  entityId   String
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime      @default(now())
+
+  @@unique([userId, entityType, entityId])
+  @@index([userId, createdAt])
+  @@index([entityType, entityId])
+}
+
+model Notification {
+  id         String           @id @default(cuid())
+  userId     String
+  type       NotificationType
+  entityType String?
+  entityId   String?
+  title      String
+  body       String
+  isRead     Boolean          @default(false)
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime         @default(now())
+
+  @@index([userId, isRead, createdAt])
+  @@index([userId, createdAt])
+  @@index([entityType, entityId])
+}
+
+model PushDevice {
+  id         String   @id @default(cuid())
+  userId     String
+  token      String   @unique
+  platform   String?
+  deviceName String?
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, token])
+  @@index([userId, updatedAt])
+}
+
+model Report {
+  id         String   @id @default(cuid())
+  reporterId String
+  entityType String
+  entityId   String
+  reason     String
+  status     String   @default("open")
+  reporter   User     @relation("ReportCreator", fields: [reporterId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@index([reporterId, createdAt])
+  @@index([reporterId, entityType, entityId, status, createdAt])
+}
