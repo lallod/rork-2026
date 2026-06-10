@@ -305,7 +305,7 @@ export default function AppBottomNav({ active = "feed", floating = true }: { act
                     styles.navLabel,
                     {
                       color: focused ? colors.primary : colors.tabInactive,
-                      fontWeight: (focused ? "800" : "600") as const,
+                      fontWeight: focused ? "800" as const : "600" as const,
                     },
                   ]}
                 >
