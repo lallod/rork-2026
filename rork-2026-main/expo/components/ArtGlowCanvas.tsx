@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useMemo } from "react";
-import { View, StyleSheet, Animated, Platform, useWindowDimensions } from "react-native";
-import Svg, { Path, Circle, Defs, LinearGradient, Stop, RadialGradient, G } from "react-native-svg";
+import { StyleSheet, Animated, Platform, useWindowDimensions } from "react-native";
+import Svg, { Path, Circle, Defs, LinearGradient, Stop, RadialGradient } from "react-native-svg";
 import { useTheme } from "@/contexts/ThemeContext";
 
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
@@ -27,8 +27,6 @@ interface SparkleDot {
 }
 
 function buildFlowingPaths(w: number, h: number): DrawPath[] {
-  const cx = w / 2;
-  const cy = h / 2;
   return [
     {
       d: `M ${w * 0.05} ${h * 0.75} C ${w * 0.25} ${h * 0.55}, ${w * 0.5} ${h * 0.85}, ${w * 0.8} ${h * 0.15} S ${w * 0.95} ${h * 0.5}, ${w * 0.95} ${h * 0.5}`,
