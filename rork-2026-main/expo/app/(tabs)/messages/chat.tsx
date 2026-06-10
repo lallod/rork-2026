@@ -16,7 +16,7 @@ import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { fetchLiveMessages, sendLiveMessage, type LiveMessage } from "@/lib/api/social";
 import { getApiBaseUrl } from "@/lib/api/client";
 import { fetchLiveProfile } from "@/lib/api/profiles";
-import { fetchLiveServiceProvider, fetchLiveServiceProviders } from "@/lib/api/services";
+import { fetchLiveServiceProvider, fetchLiveServiceProviders, fetchLiveServiceReviews } from "@/lib/api/services";
 import { fetchLiveEvents } from "@/lib/api/events";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toDisplayUserId, toLiveUserId } from "@/lib/api/userIds";
@@ -488,14 +488,23 @@ export default function ChatScreen() {
     enabled: dataSourceMode !== "live" && Boolean(serviceRecipient?.id),
     refetchOnMount: "always",
   });
+  const liveServiceReviewsQuery = useQuery({
+    queryKey: queryKeys.services.reviews(serviceRecipient?.id ?? "unknown"),
+    queryFn: () => fetchLiveServiceReviews(serviceRecipient?.id ?? ""),
+    enabled: dataSourceMode === "live" && hasApiBaseUrl && Boolean(serviceRecipient?.id),
+    staleTime: 30_000,
+    retry: 1,
+  });
   const serviceIntroMetrics = useMemo(() => {
     if (!serviceRecipient) {
       return { rating: 0, reviews: 0 };
     }
 
-    const localReviews = dataSourceMode !== "live" ? (localServiceReviewsQuery.data ?? []) : [];
-    return calculateDisplayedServiceRating(serviceRecipient.rating, serviceRecipient.reviews, localReviews);
-  }, [dataSourceMode, localServiceReviewsQuery.data, serviceRecipient]);
+    const reviewFeedback = dataSourceMode === "live"
+      ? (liveServiceReviewsQuery.data ?? [])
+      : (localServiceReviewsQuery.data ?? []);
+    return calculateDisplayedServiceRating(serviceRecipient.rating, serviceRecipient.reviews, reviewFeedback);
+  }, [dataSourceMode, liveServiceReviewsQuery.data, localServiceReviewsQuery.data, serviceRecipient]);
   const resolvedSharedServiceName = sharedName ?? sharedServiceProvider?.businessName;
   const resolvedSharedServiceImage = sharedImage ?? sharedServiceProvider?.coverImage ?? sharedServiceProvider?.profileImage;
   const canShowSharedEvent = !sharedEventId || dataSourceMode === "live" || Boolean(sharedEvent);

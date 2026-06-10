@@ -959,6 +959,53 @@ async function main() {
     assert(registeredMembership.membership.userId === registeredUserId, "Registered user membership did not use authenticated user id");
     assert(registeredMembership.membership.plan === "free" && registeredMembership.membership.status === "inactive", "Registered user should receive default free membership");
 
+    const completedOnboardingProfile = await requestJson<{ user: { id: string; photos: string[]; kurdishCulture?: Record<string, unknown>; dating?: Record<string, unknown> } }>("/api/current-user", {
+      method: "PATCH",
+      headers: registeredAuthHeaders,
+      body: JSON.stringify({
+        name: "Smoke Register",
+        age: 29,
+        bio: "Kurdish community member testing onboarding",
+        aboutMe: "I value family, culture, and a calm dating experience.",
+        location: "Oslo, Norway",
+        region: "Duhok",
+        hometown: "Amedi",
+        occupation: "UX Designer",
+        education: "University of Oslo",
+        interests: ["culture", "food", "music"],
+        photos: ["https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800"],
+        avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800",
+        kurdishCulture: {
+          dialect: "Kurmanji",
+          motherTongueLevel: "fluent",
+          otherLanguages: ["Norwegian", "English"],
+          kurdishValues: ["Family", "Hospitality", "Community"]
+        },
+        dating: {
+          lookingFor: "serious",
+          relationshipStatus: "single",
+          religion: "Muslim",
+          loveLanguage: "Quality Time",
+          wantsChildren: "maybe",
+          greenFlags: ["Kind", "Ambitious"],
+          dealbreakers: ["Dishonesty"]
+        }
+      }),
+    });
+    assert(completedOnboardingProfile.user.id === registeredUserId, "Completed onboarding update returned the wrong user");
+    assert(completedOnboardingProfile.user.photos.length === 1, "Completed onboarding did not persist profile photos");
+    assert(Boolean(completedOnboardingProfile.user.kurdishCulture?.dialect), "Completed onboarding did not persist Kurdish culture data");
+    assert(Boolean(completedOnboardingProfile.user.dating?.lookingFor), "Completed onboarding did not persist dating data");
+    const completedOnboardingLogin = await requestJson<{ user: { onboardingComplete: boolean } }>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email: registrationEmail, password: "password123" }),
+    });
+    assert(completedOnboardingLogin.user.onboardingComplete === true, "Completed onboarding user should not be sent back to onboarding on next login");
+    const completedOnboardingMe = await requestJson<{ user: { onboardingComplete: boolean } }>("/api/auth/me", {
+      headers: registeredAuthHeaders,
+    });
+    assert(completedOnboardingMe.user.onboardingComplete === true, "Completed onboarding user should remain complete from /auth/me");
+
     const transferPushToken = "ExpoPushToken[smoke-transfer-token]";
     await requestJson<{ data: { tokenPreview: string } }>("/api/push/devices", {
       method: "POST",

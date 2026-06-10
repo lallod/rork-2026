@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Stack, router } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -8,7 +8,10 @@ import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { updateLiveCurrentUserProfile, fetchLiveCurrentUser } from "@/lib/api/profiles";
 import { queryKeys } from "@/lib/api/queryKeys";
+import { pickImageUris } from "@/lib/media/imagePicker";
+import { uploadImageReferences } from "@/lib/media/uploadMedia";
 import { fetchLocalCurrentUser, saveLocalCurrentUser } from "@/lib/profiles/localCurrentUser";
+import { showAppAlert } from "@/lib/ui/alerts";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { currentUser as fallbackUser, type DatingInfo, type KurdishCultureInfo, type UserProfile } from "@/mocks/users";
 
@@ -27,6 +30,7 @@ const RELATIONSHIP_OPTIONS: DatingInfo["relationshipStatus"][] = ["single", "div
 const TONGUE_OPTIONS: KurdishCultureInfo["motherTongueLevel"][] = ["native", "fluent", "conversational", "basic", "learning"];
 const CHILDREN_OPTIONS: DatingInfo["wantsChildren"][] = ["yes", "maybe", "no", "have_and_want_more", "have_and_done"];
 const ONBOARDING_STEPS = ["About", "Kurdish", "Dating", "Photos"] as const;
+const MAX_ONBOARDING_PHOTOS = 6;
 
 function splitList(value: string) {
   return value
@@ -89,8 +93,10 @@ export default function OnboardingProfileScreen() {
   const [greenFlags, setGreenFlags] = useState(joinList(profile.dating.greenFlags));
   const [dealbreakers, setDealbreakers] = useState(joinList(profile.dating.dealbreakers));
   const [isSaving, setIsSaving] = useState(false);
+  const [isPickingPhotos, setIsPickingPhotos] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
 
+  const photoList = useMemo(() => splitList(photos).slice(0, MAX_ONBOARDING_PHOTOS), [photos]);
   const parsedAge = Number.parseInt(age, 10);
   const aboutStepComplete = name.trim().length >= 2
     && Number.isFinite(parsedAge)
@@ -99,7 +105,7 @@ export default function OnboardingProfileScreen() {
     && splitList(interests).length >= 3
     && bio.trim().length >= 12
     && aboutMe.trim().length >= 24;
-  const photosStepComplete = splitList(photos).length >= 1;
+  const photosStepComplete = photoList.length >= 1;
   const stepComplete = [aboutStepComplete, true, true, photosStepComplete];
   const isLastStep = activeStep === ONBOARDING_STEPS.length - 1;
   const canSave = useMemo(() => (
@@ -171,7 +177,7 @@ export default function OnboardingProfileScreen() {
     occupation: occupation.trim(),
     education: education.trim(),
     interests: splitList(interests),
-    photos: splitList(photos),
+    photos: photoList,
     avatar: firstValidPhoto(photos, profile.avatar),
     kurdishCulture: {
       ...profile.kurdishCulture,
@@ -206,8 +212,14 @@ export default function OnboardingProfileScreen() {
     setIsSaving(true);
     setStatus(null);
     try {
-      const payload = makePayload();
+      let payload = makePayload();
       if (isLiveMode) {
+        const uploadedPhotos = await uploadImageReferences(photoList);
+        payload = {
+          ...payload,
+          photos: uploadedPhotos,
+          avatar: uploadedPhotos[0] ?? profile.avatar,
+        };
         const updated = await updateLiveCurrentUserProfile(payload);
         queryClient.setQueryData(queryKeys.profiles.currentUser, updated);
         await queryClient.invalidateQueries({ queryKey: queryKeys.profiles.live });
@@ -231,6 +243,49 @@ export default function OnboardingProfileScreen() {
   };
 
   const goBack = () => setActiveStep((step) => Math.max(step - 1, 0));
+
+  const pickProfilePhotos = useCallback(async () => {
+    if (isPickingPhotos || isSaving) {
+      return;
+    }
+
+    const remainingSlots = MAX_ONBOARDING_PHOTOS - photoList.length;
+    if (remainingSlots <= 0) {
+      showAppAlert("Photo limit reached", `You can add up to ${MAX_ONBOARDING_PHOTOS} profile photos.`);
+      return;
+    }
+
+    setIsPickingPhotos(true);
+    try {
+      const pickedUris = await pickImageUris({
+        allowsMultipleSelection: true,
+        errorMessage: "Could not open your photo library. You can still paste public image URLs.",
+        errorTitle: "Could not choose photos",
+        permissionMessage: "Allow photo access to choose profile photos from your device. You can still paste image URLs.",
+        selectionLimit: remainingSlots,
+      });
+      if (pickedUris.length === 0) {
+        return;
+      }
+
+      const nextPhotos = [...photoList];
+      pickedUris.forEach((uri) => {
+        if (nextPhotos.length < MAX_ONBOARDING_PHOTOS && !nextPhotos.includes(uri)) {
+          nextPhotos.push(uri);
+        }
+      });
+      setPhotos(joinList(nextPhotos));
+    } finally {
+      setIsPickingPhotos(false);
+    }
+  }, [isPickingPhotos, isSaving, photoList]);
+
+  const removeProfilePhoto = useCallback((photo: string) => {
+    if (isSaving || isPickingPhotos) {
+      return;
+    }
+    setPhotos(joinList(photoList.filter((item) => item !== photo)));
+  }, [isPickingPhotos, isSaving, photoList]);
 
   const Field = ({ label, value, onChangeText, placeholder, multiline, keyboardType = "default", maxLength = 500 }: FieldProps) => (
     <View style={styles.field}>
@@ -340,7 +395,21 @@ export default function OnboardingProfileScreen() {
         </Section> : null}
 
         {activeStep === 3 ? <Section title="Photos" icon={<Camera size={18} color={colors.primary} />}>
-          <Field label="Photo URLs" value={photos} onChangeText={setPhotos} placeholder="Paste at least one image URL. Separate several with comma." multiline maxLength={4000} />
+          <TouchableOpacity testID="onboarding-pick-photos" accessibilityRole="button" accessibilityLabel="Choose profile photos from device" accessibilityState={{ disabled: isSaving || isPickingPhotos, busy: isPickingPhotos }} disabled={isSaving || isPickingPhotos} style={[styles.pickPhotoButton, { backgroundColor: colors.primary }, (isSaving || isPickingPhotos) && styles.disabled]} onPress={pickProfilePhotos} activeOpacity={0.75}>
+            {isPickingPhotos ? <ActivityIndicator color={colors.primaryButtonText} /> : <Camera size={18} color={colors.primaryButtonText} />}
+            <Text style={[styles.pickPhotoText, { color: colors.primaryButtonText }]}>{isPickingPhotos ? "Opening..." : "Choose photos"}</Text>
+          </TouchableOpacity>
+          {photoList.length > 0 ? (
+            <View style={styles.photoChipGrid}>
+              {photoList.map((photo, index) => (
+                <TouchableOpacity key={`${photo}-${index}`} testID={`onboarding-remove-photo-${index}`} accessibilityRole="button" accessibilityLabel={`Remove profile photo ${index + 1}`} accessibilityState={{ disabled: isSaving || isPickingPhotos }} disabled={isSaving || isPickingPhotos} style={[styles.photoChip, { backgroundColor: colors.secondary, borderColor: colors.border }, (isSaving || isPickingPhotos) && styles.disabled]} onPress={() => removeProfilePhoto(photo)} activeOpacity={0.75}>
+                  <Text style={[styles.photoChipText, { color: colors.foreground }]} numberOfLines={1}>Photo {index + 1}</Text>
+                  <Text style={[styles.photoRemoveText, { color: colors.destructive }]}>Remove</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          ) : null}
+          <Field label="Photo URLs" value={photos} onChangeText={setPhotos} placeholder="Choose photos from your device, or paste image URLs separated by comma." multiline maxLength={4000} />
         </Section> : null}
 
         {status ? <Text style={[styles.status, { color: colors.destructive }]}>{status}</Text> : null}
@@ -348,7 +417,7 @@ export default function OnboardingProfileScreen() {
 
         <View style={styles.actionRow}>
           {activeStep > 0 ? (
-            <TouchableOpacity testID="onboarding-back" accessibilityRole="button" accessibilityLabel="Back to previous onboarding step" disabled={isSaving} style={[styles.secondaryButton, { backgroundColor: colors.secondary, borderColor: colors.border }, isSaving && styles.disabled]} onPress={goBack} activeOpacity={0.75}>
+            <TouchableOpacity testID="onboarding-back" accessibilityRole="button" accessibilityLabel="Back to previous onboarding step" accessibilityState={{ disabled: isSaving }} disabled={isSaving} style={[styles.secondaryButton, { backgroundColor: colors.secondary, borderColor: colors.border }, isSaving && styles.disabled]} onPress={goBack} activeOpacity={0.75}>
               <Text style={[styles.secondaryButtonText, { color: colors.foreground }]}>Back</Text>
             </TouchableOpacity>
           ) : null}
@@ -502,6 +571,42 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "800",
     textTransform: "capitalize",
+  },
+  pickPhotoButton: {
+    minHeight: 48,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
+    gap: 8,
+  },
+  pickPhotoText: {
+    fontSize: 14,
+    fontWeight: "900",
+  },
+  photoChipGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  photoChip: {
+    minHeight: 42,
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    justifyContent: "center",
+    minWidth: 96,
+    maxWidth: "100%",
+  },
+  photoChipText: {
+    fontSize: 12,
+    fontWeight: "900",
+  },
+  photoRemoveText: {
+    fontSize: 11,
+    fontWeight: "800",
+    marginTop: 2,
   },
   helper: {
     fontSize: 12,

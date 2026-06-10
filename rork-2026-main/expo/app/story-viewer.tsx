@@ -96,7 +96,6 @@ export default function StoryViewerScreen() {
   const localStoriesQuery = useQuery<Story[]>({
     queryKey: queryKeys.stories.localDrafts,
     queryFn: fetchLocalStories,
-    enabled: !isLiveMode,
     initialData: () => queryClient.getQueryData<Story[]>(queryKeys.stories.localDrafts) ?? [],
     refetchOnMount: "always",
     staleTime: 0,
@@ -524,3 +523,4 @@ const styles = StyleSheet.create({
   closeBtn: { minHeight: 44, paddingHorizontal: 24, paddingVertical: 10, borderRadius: 22, justifyContent: "center" },
   closeBtnText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" as const },
 });
+

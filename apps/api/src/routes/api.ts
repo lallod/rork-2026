@@ -9,6 +9,7 @@ import { getPublicMediaUrl, MediaUploadError, saveMediaUpload } from "../lib/med
 import { listPushDevices, normalizePushDeviceInput, normalizePushToken, PushDeviceError, removePushDevice, removePushDevicesForUser, upsertPushDevice } from "../lib/push-devices.js";
 import { sendExpoPushNotifications } from "../lib/expo-push.js";
 import type { FeedPost, Locale, Question, Service } from "@kurdlove/shared";
+import type { Prisma } from "@prisma/client";
 
 export const apiRouter = Router();
 
@@ -1258,6 +1259,14 @@ function dbUserToSharedProfile(user: {
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value && typeof value === "object" && !Array.isArray(value));
+}
+
+function toPrismaJsonRecord(value: unknown): Prisma.InputJsonValue | undefined {
+  if (!isPlainRecord(value)) {
+    return undefined;
+  }
+
+  return JSON.parse(JSON.stringify(value)) as Prisma.InputJsonValue;
 }
 
 function isProfileOnboardingComplete(profile?: {
@@ -3502,7 +3511,7 @@ apiRouter.post("/auth/login", async (req: Request, res: Response) => {
         email: demoAuthUser.email,
         displayName: demoProfile?.name ?? demoAuthUser.displayName,
         role: normalizeRole(demoProfile?.role),
-        onboardingComplete: Boolean(demoProfile?.bio && demoProfile?.city && demoProfile?.country && demoProfile?.photos?.length)
+        onboardingComplete: isProfileOnboardingComplete(demoProfile)
       }
     });
   }
@@ -3541,7 +3550,7 @@ apiRouter.get("/auth/me", requireAuth, async (_req: Request, res: Response) => {
           email: authUser.email,
           displayName: profile.name,
           role: normalizeRole(profile.role),
-          onboardingComplete: Boolean(profile.bio && profile.city && profile.country),
+          onboardingComplete: isProfileOnboardingComplete(profile),
           profile
         }
       });
@@ -5465,8 +5474,8 @@ apiRouter.post("/dev/cleanup-smoke", async (req: Request, res: Response) => {
                 education: profile.education,
                 interests: profile.interests,
                 photos: profile.photos ?? [],
-                kurdishCulture: isPlainRecord((profile as { kurdishCulture?: unknown }).kurdishCulture) ? (profile as { kurdishCulture?: unknown }).kurdishCulture : undefined,
-                dating: isPlainRecord((profile as { dating?: unknown }).dating) ? (profile as { dating?: unknown }).dating : undefined,
+                kurdishCulture: toPrismaJsonRecord((profile as { kurdishCulture?: unknown }).kurdishCulture),
+                dating: toPrismaJsonRecord((profile as { dating?: unknown }).dating),
                 isVerified: Boolean(profile.verified)
               },
               update: {
@@ -5483,8 +5492,8 @@ apiRouter.post("/dev/cleanup-smoke", async (req: Request, res: Response) => {
                 education: profile.education,
                 interests: profile.interests,
                 photos: profile.photos ?? [],
-                kurdishCulture: isPlainRecord((profile as { kurdishCulture?: unknown }).kurdishCulture) ? (profile as { kurdishCulture?: unknown }).kurdishCulture : undefined,
-                dating: isPlainRecord((profile as { dating?: unknown }).dating) ? (profile as { dating?: unknown }).dating : undefined,
+                kurdishCulture: toPrismaJsonRecord((profile as { kurdishCulture?: unknown }).kurdishCulture),
+                dating: toPrismaJsonRecord((profile as { dating?: unknown }).dating),
                 isVerified: Boolean(profile.verified)
               }
             }
@@ -5507,8 +5516,8 @@ apiRouter.post("/dev/cleanup-smoke", async (req: Request, res: Response) => {
               education: profile.education,
               interests: profile.interests,
               photos: profile.photos ?? [],
-              kurdishCulture: isPlainRecord((profile as { kurdishCulture?: unknown }).kurdishCulture) ? (profile as { kurdishCulture?: unknown }).kurdishCulture : undefined,
-              dating: isPlainRecord((profile as { dating?: unknown }).dating) ? (profile as { dating?: unknown }).dating : undefined,
+              kurdishCulture: toPrismaJsonRecord((profile as { kurdishCulture?: unknown }).kurdishCulture),
+              dating: toPrismaJsonRecord((profile as { dating?: unknown }).dating),
               isVerified: Boolean(profile.verified)
             }
           }

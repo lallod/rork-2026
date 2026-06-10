@@ -8,7 +8,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import { serviceProviders, type ServiceProvider } from "@/mocks/services";
-import { fetchLiveServiceProvider, fetchLiveServiceProviders } from "@/lib/api/services";
+import { fetchLiveServiceProvider, fetchLiveServiceProviders, fetchLiveServiceReviews } from "@/lib/api/services";
 import { getApiBaseUrl } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { firstParam } from "@/lib/routing/params";
@@ -206,6 +206,13 @@ export default function ServiceMapScreen() {
   const provider = liveProvider ?? providerFromSource ?? fallbackProvider;
   const shareTarget = useMemo(() => getFirstShareTarget(currentUser, profiles, excludedShareProfileIds), [currentUser, excludedShareProfileIds, profiles]);
   const providerUsesLiveApi = Boolean(provider?.id && hasApiBaseUrl && (liveProvider?.id === provider.id || (usingLiveProviders && providerFromSource?.id === provider.id)));
+  const liveReviewsQuery = useQuery({
+    queryKey: queryKeys.services.reviews(provider?.id ?? "unknown"),
+    queryFn: () => fetchLiveServiceReviews(provider?.id ?? ""),
+    enabled: providerUsesLiveApi && Boolean(provider?.id),
+    staleTime: 30_000,
+    retry: 1,
+  });
   const localReviewsQuery = useQuery({
     queryKey: ["service-provider-reviews", "local", provider?.id ?? "unknown"] as const,
     queryFn: () => fetchLocalServiceReviews(provider?.id ?? ""),
@@ -345,7 +352,7 @@ export default function ServiceMapScreen() {
       setIsOpeningExternalMap(false);
     }
   };
-  const reviewFeedback = providerUsesLiveApi ? [] : (localReviewsQuery.data ?? []);
+  const reviewFeedback = providerUsesLiveApi ? (liveReviewsQuery.data ?? []) : (localReviewsQuery.data ?? []);
   const displayedReviewCount = provider.reviews + reviewFeedback.length;
   const displayedRating = calculateDisplayedRating(provider.rating, provider.reviews, reviewFeedback);
   const ratingText = displayedReviewCount > 0 ? `${formatRatingValue(displayedRating)} (${displayedReviewCount})` : "New";

@@ -139,9 +139,10 @@ function StoriesRow({ localStories, showDemoStories }: { localStories: Story[]; 
     return !profile || isPublicProfile(profile);
   }, [currentUser.id, profiles]);
   const ownStory = mockStories.find((story) => story.isOwn);
+  const localStorySource = localStories.length > 0 ? localStories : [];
   const storySource = showDemoStories
-    ? (localStories.length > 0 ? [localStories[0], ...mockStories.filter((story) => !story.isOwn)] : mockStories)
-    : ownStory ? [ownStory] : [];
+    ? (localStorySource.length > 0 ? [...localStorySource, ...mockStories.filter((story) => !story.isOwn)] : mockStories)
+    : ownStory ? [ownStory, ...localStorySource.filter((story) => story.id !== ownStory.id)] : localStorySource;
   const stories = storySource
     .filter(canShowStory);
   return (
@@ -340,10 +341,9 @@ export default function FeedScreen() {
   const localDraftStoriesQuery = useQuery<Story[]>({
     queryKey: queryKeys.stories.localDrafts,
     queryFn: fetchLocalStories,
-    enabled: !usingLiveFeed,
     initialData: [],
     refetchOnMount: "always",
-    staleTime: Infinity,
+    staleTime: 0,
   });
   const hiddenPostIdsQuery = useQuery<string[]>({
     queryKey: queryKeys.feed.localHidden(liveCurrentUserId),

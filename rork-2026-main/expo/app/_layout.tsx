@@ -96,7 +96,7 @@ function AccessReadyGate() {
     }
 
     if (dataSourceMode !== "live" && pathname !== "/auth" && pathname !== "/welcome") {
-      router.replace("/welcome");
+      router.replace("/welcome" as never);
     }
   }, [dataSourceMode, hasLoadedStoredAccess, pathname]);
 

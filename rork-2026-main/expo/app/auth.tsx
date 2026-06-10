@@ -100,7 +100,7 @@ export default function AuthScreen() {
         await queryClient.fetchQuery({ queryKey: queryKeys.profiles.currentUser, queryFn: fetchLiveCurrentUser, staleTime: 0 });
         await queryClient.invalidateQueries({ queryKey: queryKeys.profiles.live });
         setStatus("Account created. Complete your profile next.");
-        router.replace("/onboarding-profile");
+        router.replace("/onboarding-profile" as never);
         return;
       }
 
@@ -109,7 +109,7 @@ export default function AuthScreen() {
       await queryClient.fetchQuery({ queryKey: queryKeys.profiles.currentUser, queryFn: fetchLiveCurrentUser, staleTime: 0 });
       await queryClient.invalidateQueries({ queryKey: queryKeys.profiles.live });
       setStatus("Signed in");
-      router.replace(session.user.onboardingComplete ? "/" : "/onboarding-profile");
+      router.replace((session.user.onboardingComplete ? "/" : "/onboarding-profile") as never);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not sign in");
     } finally {

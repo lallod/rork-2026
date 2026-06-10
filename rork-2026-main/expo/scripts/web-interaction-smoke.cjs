@@ -275,6 +275,7 @@ async function seedSmokeSession(page) {
 
     await page.getByTestId("onboarding-next").click({ timeout: 10_000 });
     await assertText(page, /Photo URLs|Open Swipe/i);
+    await expect(page.getByTestId("onboarding-pick-photos")).toBeVisible({ timeout: 10_000 });
     await expect(page.getByTestId("onboarding-save-profile")).toBeVisible({ timeout: 10_000 });
 
     await page.getByTestId("onboarding-back").click({ timeout: 10_000 });
@@ -398,6 +399,11 @@ async function seedSmokeSession(page) {
   await run("events create button", async () => {
     await goto(page, "/events");
     await clickAndAssertUrl(page, "events-create-event", /\/create-event(?:\?|$)/, /Create Event|Title|Description/i);
+  });
+
+  await run("events search button", async () => {
+    await goto(page, "/events");
+    await clickAndAssertUrl(page, "events-search-button", /\/search\?filter=events|\/search\?.*filter=events/i, /Search|Events/i);
   });
 
   await run("events search and category filters", async () => {
@@ -575,15 +581,39 @@ async function seedSmokeSession(page) {
   });
 
   await run("settings rows open details and confirmations", async () => {
-    await goto(page, "/profile/settings");
-    await clickAndAssertUrl(page, "settings-row-subscription", /\/settings-detail\?section=subscription/, /Subscription|Premium/i);
-    await goto(page, "/profile/settings");
-    await clickAndAssertUrl(page, "settings-row-privacy-safety", /\/settings-detail\?section=safety/, /Privacy|Safety|Blocked/i);
+    const linkedRows = [
+      ["settings-row-subscription", /\/settings-detail\?section=subscription/, /Subscription|Premium/i],
+      ["settings-row-verification", /\/settings-detail\?section=verification/, /Verification|Trust/i],
+      ["settings-row-privacy-safety", /\/settings-detail\?section=safety/, /Privacy|Safety|Blocked/i],
+      ["settings-row-language", /\/settings-detail\?section=language/, /Language|App language/i],
+      ["settings-row-location", /\/settings-detail\?section=location/, /Location|Discovery city/i],
+      ["settings-row-dating-preferences", /\/settings-detail\?section=dating/, /Dating Preferences|Match filters/i],
+      ["settings-row-help-center", /\/settings-detail\?section=help/, /Help Center|Account help/i],
+      ["settings-row-community-guidelines", /\/settings-detail\?section=guidelines/, /Community Guidelines|Respect/i],
+      ["settings-row-privacy-policy", /\/settings-detail\?section=privacy/, /Privacy Policy|Data use/i],
+      ["settings-row-terms-of-service", /\/settings-detail\?section=terms/, /Terms of Service|Account rules/i],
+      ["settings-row-delete-account", /\/settings-detail\?section=delete-account/, /Delete Account|Permanent deletion/i],
+    ];
+
+    for (const [testId, expectedUrl, expectedText] of linkedRows) {
+      await goto(page, "/profile/settings");
+      await clickAndAssertUrl(page, testId, expectedUrl, expectedText);
+    }
+
     await goto(page, "/profile/settings");
     await page.getByTestId("settings-row-log-out").click({ timeout: 10_000 });
     await expect(page.getByTestId("settings-confirm-dialog")).toBeVisible({ timeout: 10_000 });
     await page.getByTestId("settings-confirm-cancel").click({ timeout: 10_000 });
     await expect(page.getByTestId("settings-confirm-dialog")).toBeHidden({ timeout: 10_000 });
+  });
+
+  await run("settings delete account demo request", async () => {
+    await goto(page, "/settings-detail?section=delete-account");
+    page.once("dialog", async (dialog) => {
+      await dialog.accept();
+    });
+    await page.getByTestId("settings-detail-action-delete-account").click({ timeout: 10_000 });
+    await assertText(page, /Account deletion request saved for review|Delete Account/i);
   });
 
   await run("settings detail editable options and toggles save", async () => {
