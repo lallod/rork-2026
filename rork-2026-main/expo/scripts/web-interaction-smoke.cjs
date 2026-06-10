@@ -256,7 +256,7 @@ async function seedSmokeSession(page) {
     await assertText(page, /Feed|What's on your mind|Trending/i);
   });
 
-  await run("onboarding profile stepper shows required profile sections", async () => {
+  await run("onboarding profile stepper saves complete local profile", async () => {
     await goto(page, "/onboarding-profile");
     await assertText(page, /Complete your dating profile|About|Kurdish|Dating|Photos/i);
 
@@ -277,6 +277,16 @@ async function seedSmokeSession(page) {
     await assertText(page, /Photo URLs|Open Swipe/i);
     await expect(page.getByTestId("onboarding-pick-photos")).toBeVisible({ timeout: 10_000 });
     await expect(page.getByTestId("onboarding-save-profile")).toBeVisible({ timeout: 10_000 });
+    await page.getByLabel("Photo URLs").fill("https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800", { timeout: 10_000 });
+    await expect(page.getByTestId("onboarding-save-profile")).toBeEnabled({ timeout: 10_000 });
+    await page.getByTestId("onboarding-save-profile").click({ timeout: 10_000 });
+    await expectUrl(page, /\/swipe(?:\?|$)/, "onboarding save");
+    await assertText(page, /Dating|likes left|Super Likes/i);
+
+    await goto(page, "/onboarding-profile");
+    await page.getByTestId("onboarding-next").click({ timeout: 10_000 });
+    await page.getByTestId("onboarding-next").click({ timeout: 10_000 });
+    await page.getByTestId("onboarding-next").click({ timeout: 10_000 });
 
     await page.getByTestId("onboarding-back").click({ timeout: 10_000 });
     await assertText(page, /Looking for|Relationship status|Children/i);
