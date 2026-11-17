@@ -65,7 +65,12 @@
           "microphonePermission": "Allow KurdLove to access your microphone for voice messages."
         }
       ],
-      "expo-asset",
+      [
+        "expo-asset",
+        {
+          "assets": ["./assets/legal/third_party_notices.json"]
+        }
+      ],
       [
         "expo-secure-store",
         {
