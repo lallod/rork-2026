@@ -1,0 +1,163 @@
+{
+  "check": "profile-form-image-ownership",
+  "total": 39,
+  "passed": 39,
+  "results": [
+    {
+      "name": "Editor: abandoned new photo releases its private result",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding: abandoned new photo releases its private result",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor: late picker result after account departure is released",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor: inactive preview owner rejects a late result while the account remains active",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor: cancelled picker retains existing photos and releases unused new results",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor: rejected picker releases adopted scratch and clears its lock",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor: removal frees only newly owned scratch after a committed render",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor: extra picker output is released and visible selection stays at six",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor: picker lock prevents same-render double selection and submission",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor: failed upload keeps source for a successful retry",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor: leaving during upload holds image until operation settles",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor: leaving during save holds image until operation settles",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor: uncertain profile update preserves the usable preview, and later departure releases scratch",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor: returning a source reference conservatively protects it before profile writing",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor: legacy API upload keeps reader through deferred reading",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor: failed validation neither uploads nor leaks a retained reader",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor: source photo and restored unknown references are never deleted",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor: actual hook wiring uses the matching visible photos and account",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding: late picker result after account departure is released",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding: inactive preview owner rejects a late result while the account remains active",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding: cancelled picker retains existing photos and releases unused new results",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding: rejected picker releases adopted scratch and clears its lock",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding: removal frees only newly owned scratch after a committed render",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding: extra picker output is released and visible selection stays at six",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding: picker lock prevents same-render double selection and submission",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding: failed upload keeps source for a successful retry",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding: leaving during upload holds image until operation settles",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding: leaving during save holds image until operation settles",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding: uncertain profile update preserves the usable preview, and later departure releases scratch",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding: returning a source reference conservatively protects it before profile writing",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding: legacy API upload keeps reader through deferred reading",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding: failed validation neither uploads nor leaks a retained reader",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding: source photo and restored unknown references are never deleted",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding: actual hook wiring uses the matching visible photos and account",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor restart releases only discarded new photos, not the existing profile image",
+      "status": "PASS"
+    },
+    {
+      "name": "Local profile success retains persisted photos and avatar",
+      "status": "PASS"
+    },
+    {
+      "name": "Local profile lost acknowledgement retains persisted photos and avatar",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding autosave fields never contain picked image references",
+      "status": "PASS"
+    },
+    {
+      "name": "Onboarding retirement failure preserves confirmed success and releases images on departure",
+      "status": "PASS"
+    }
+  ]
+}

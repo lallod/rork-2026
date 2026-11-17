@@ -16,6 +16,7 @@ import { useQuestions } from "@/hooks/use-questions";
 import { useSavedItems } from "@/hooks/use-saved-items";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { getQuestionStatusBadges } from "@/lib/status-badges";
 import { handleToggleSavedEntry } from "@/services/actions";
 import { useAppStore } from "@/store/app-store";
@@ -61,7 +62,8 @@ export default function ForumScreen() {
   }, [city, data, selectedCategoryId, selectedMode]);
 
   const localQuestionCount = visibleQuestions.filter((question) => question.city === city).length;
-  const draftedQuestionCount = draftedQuestions.length;
+  const visibleDraftedQuestionIds = ALLOW_LOCAL_DATA_FALLBACK ? draftedQuestions.map((item) => item.id) : [];
+  const draftedQuestionCount = visibleDraftedQuestionIds.length;
   const trendingTags = useMemo(() => {
     const tags = new Map<string, number>();
     for (const item of data ?? []) {
@@ -235,7 +237,7 @@ export default function ForumScreen() {
                 hashtags={getThreadTags(question.id)}
                 statusBadges={getQuestionStatusBadges(question, {
                   city,
-                  draftedQuestionIds: draftedQuestions.map((item) => item.id),
+                  draftedQuestionIds: visibleDraftedQuestionIds,
                   savedQuestionIds
                 })}
                 isSaved={savedQuestionIds.includes(question.id)}

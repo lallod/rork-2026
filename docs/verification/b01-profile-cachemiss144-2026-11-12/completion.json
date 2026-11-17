@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-15T18:06:27.363Z",
+  "preparedAt": "2026-11-12",
+  "executedAt": "2026-11-15",
+  "taskId": "B01",
+  "package": 1,
+  "androidBuild": 144,
+  "status": "NOT_ACCEPTED_NATIVE_IMAGE_CACHE_MISS_SETUP",
+  "accepted": false,
+  "evidence": [
+    "00-startup-observation.png",
+    "attempt-disposition.json",
+    "instrumentation-result.json",
+    "removed.json",
+    "04-restored-editor.png",
+    "observation-disposition.json",
+    "postflight.json"
+  ],
+  "appCodeChanged": false,
+  "backendChangedByTest": false,
+  "newExportCreated": false,
+  "fullPackage1Accepted": false,
+  "package2Started": false
+}

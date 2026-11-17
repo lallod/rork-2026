@@ -1,0 +1,36 @@
+{
+  "at": "2026-11-15T19:43:07.447Z",
+  "taskId": "B01",
+  "package": 1,
+  "androidBuild": 144,
+  "status": "RUNTIME_PREREQUISITE_RESTORED_NOT_USER_FLOW_ACCEPTANCE",
+  "acceptedUserFlows": [],
+  "rootCauseProven": false,
+  "recovered": {
+    "ordinaryGuestReboot": "Booted but system ANR persisted; app start command reached 30-second limit.",
+    "normalHostRestart": "Same preserved AVD and flags; no forced termination, data wipe or configuration change.",
+    "visibleEditorWithOriginalNeutralPhoto": "host-01-editor-after-reboot.png",
+    "freshTotalBusyPercent": 1.75,
+    "sameAppVersion": 144,
+    "all119TablesAnd517SourcesUnchanged": true,
+    "accountProfileMediaAndSettingsUnchanged": true
+  },
+  "measurementCorrection": "dumpsys cpuinfo retained boot-time samples. Direct two-second top delta, not that stale report, supplies the recovered runtime gate.",
+  "previousFailuresPreserved": [
+    "docs/verification/b01-profile-cachemiss144-2026-11-12/completion.json",
+    "docs/verification/b01-image-request144-2026-11-15/disposition.json"
+  ],
+  "exportLoginPrerequisite": {
+    "approvedAAvailable": false,
+    "approvedBAvailable": false,
+    "googleAccountCount": 0,
+    "accountNamesOrTokensRecorded": false,
+    "clonedSession": false,
+    "newExport": false
+  },
+  "exportRemaining": "No approved Google account is present on the emulator. An isolated recoverable ordinary-member installation or a per-export native fault mechanism is still required before native partial-write/full-storage acceptance.",
+  "noMoreRestartsThisBranch": true,
+  "noEmailPurchasePublicationProductionOrSecurityChange": true,
+  "fullPackage1Accepted": false,
+  "package2Started": false
+}

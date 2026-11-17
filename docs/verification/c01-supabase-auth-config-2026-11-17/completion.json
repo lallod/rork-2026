@@ -1,0 +1,170 @@
+{
+  "format": "kurdlove.c01-supabase-auth-config.v1",
+  "recordedOn": "2026-11-17",
+  "taskIds": [
+    "C01",
+    "H02",
+    "H04"
+  ],
+  "result": "SCOPED_READ_ONLY_CONFIGURATION_DELIVERED",
+  "authorization": "Owner explicitly confirmed ordinary Supabase sign-in is now established; continue the existing C01/H04 read-only staging check.",
+  "project": {
+    "ref": "jajzwkfwuoxkvisvznet",
+    "name": "kurdlove-staging",
+    "organizationLabel": "KurdLove Production",
+    "planLabel": "FREE",
+    "branchLabel": "main PRODUCTION",
+    "targetBinding": "The exact project ref matches PLAN.md. Organization and branch labels are not used to infer or change the target.",
+    "url": "https://supabase.com/dashboard/project/jajzwkfwuoxkvisvznet"
+  },
+  "method": "Observed authenticated Supabase browser accessibility state. Read only the project's email, SMTP, rate, attack-protection, email-provider and session configuration. No private screenshot export, raw token access, API probing or user-table inspection.",
+  "sources": [
+    "https://supabase.com/dashboard/project/jajzwkfwuoxkvisvznet/auth/templates",
+    "https://supabase.com/dashboard/project/jajzwkfwuoxkvisvznet/auth/smtp",
+    "https://supabase.com/dashboard/project/jajzwkfwuoxkvisvznet/auth/rate-limits",
+    "https://supabase.com/dashboard/project/jajzwkfwuoxkvisvznet/auth/protection",
+    "https://supabase.com/dashboard/project/jajzwkfwuoxkvisvznet/auth/providers?provider=Email",
+    "https://supabase.com/dashboard/project/jajzwkfwuoxkvisvznet/auth/providers",
+    "https://supabase.com/dashboard/project/jajzwkfwuoxkvisvznet/auth/sessions"
+  ],
+  "observations": {
+    "access": {
+      "authenticatedProjectVisible": true,
+      "configurationReadAvailable": true,
+      "accountIdentityOrOrganizationRoleNotReaudited": true,
+      "cliApiCredentialValidityNotEstablished": true
+    },
+    "emailTransport": {
+      "customSmtpEnabled": false,
+      "saveChangesDisabled": true,
+      "notice": "Emails will be sent using the default templates. Set up custom SMTP to edit their subject and body.",
+      "defaultSupabaseEmailModeObserved": true,
+      "configuredCustomSmtpHostOrSenderNotDisplayed": true,
+      "actualDeliveredFromAddressNotObserved": true,
+      "domainOwnershipOrDnsNotVerified": true
+    },
+    "securityEmailNotifications": {
+      "passwordChanged": false,
+      "emailAddressChanged": false,
+      "phoneNumberChanged": false,
+      "signInMethodLinked": false,
+      "signInMethodRemoved": false,
+      "mfaMethodAdded": false,
+      "mfaMethodRemoved": false,
+      "saveChangesDisabled": true
+    },
+    "rateLimits": {
+      "tokenRefreshes": {
+        "requests": 150,
+        "windowMinutes": 5,
+        "scope": "per IP address",
+        "displayedHourlyEquivalent": 1800
+      },
+      "tokenVerifications": {
+        "requests": 30,
+        "windowMinutes": 5,
+        "scope": "per IP address",
+        "displayedHourlyEquivalent": 360
+      },
+      "signUpsAndSignIns": {
+        "requests": 30,
+        "windowMinutes": 5,
+        "scope": "per IP address; excludes anonymous users",
+        "displayedHourlyEquivalent": 360
+      },
+      "sendingEmailsPerHour": {
+        "value": null,
+        "reason": "The browser tool redacted this disabled field. No alternate extraction or inferred default was used."
+      },
+      "minimumIntervalPerUser": {
+        "displayedSeconds": 60,
+        "controlDisabled": true,
+        "displayedApplicability": "Only applies when Custom SMTP is configured; not accepted as an active custom-SMTP interval while custom SMTP is off."
+      },
+      "ipAddressForwardingEnabled": false,
+      "saveChangesDisabled": true
+    },
+    "protection": {
+      "captchaEnabled": false,
+      "leakedPasswordProtectionEnabled": false,
+      "leakedPasswordProtectionAvailability": "The email-provider panel states Pro plan and above.",
+      "securitySettingsChanged": false
+    },
+    "signInConfiguration": {
+      "newUsersAllowed": true,
+      "anonymousSignInsAllowed": false,
+      "manualLinkingAllowed": false,
+      "emailConfirmationRequired": true,
+      "emailProviderEnabled": true,
+      "googleProviderEnabled": true,
+      "appleProviderEnabled": false,
+      "oauthProviderSecretsOrDetailDialogsNotOpened": true
+    },
+    "emailProvider": {
+      "secureEmailChange": true,
+      "securePasswordChange": true,
+      "requireCurrentPasswordWhenUpdating": false,
+      "leakedPasswordProtection": false,
+      "minimumPasswordLength": {
+        "value": null,
+        "reason": "Redacted by the browser tool; explanatory minimum/recommendation text is not treated as the configured value."
+      },
+      "passwordRequirements": "No required characters (default)",
+      "magicLinksAndEmailOtpEnabled": true,
+      "emailOtpExpirySeconds": 3600,
+      "emailOtpLengthDigits": 8,
+      "saveDisabled": true,
+      "dialogClosedWithoutSaving": true
+    },
+    "applicationSessions": {
+      "singleSessionPerUser": false,
+      "timeBoxHours": 0,
+      "inactivityTimeoutHours": 0,
+      "zeroValuesDisplayedAs": "never",
+      "sessionLimitControlsDisabled": true,
+      "sessionLimitAvailability": "Pro plan and above",
+      "accessTokenExpirySeconds": 3600,
+      "compromisedRefreshTokenDetection": true,
+      "refreshTokenReuseIntervalSeconds": 10,
+      "saveChangesDisabled": true,
+      "scopeLimit": "These are KurdLove application's Supabase Auth settings, not the signed-in dashboard account's session or legacy PAT/Expo/Cloudflare credential lifetimes."
+    }
+  },
+  "acceptance": {
+    "normalSupabaseBrowserAccess": true,
+    "configurationFactsRead": true,
+    "priorSupabaseLoginGateResolved": true,
+    "emailDelivery": false,
+    "abuseResistanceRuntimeTest": false,
+    "nativeAccountFlows": false,
+    "providerLeastPrivilege": false,
+    "wholePackage2": false,
+    "milestoneM1": false
+  },
+  "remaining": [
+    "Decide and configure an authorized sender/SMTP route and verify actual sender/domain ownership/DNS and safe key storage; do not purchase a domain or infer ownership.",
+    "The email-per-hour limit and configured minimum password length remain unverified because their values were redacted.",
+    "Existing H04 subject/security-notification/unlink requirements remain open. The observed default-template/custom-SMTP gate is not proof that local template work is active.",
+    "Actual email sending/receipt remains prohibited and untested.",
+    "Confirm appropriate operational abuse controls within existing H04 criteria. Off/plan-gated settings are observations, not a new permission to enable security services, buy a plan or change authentication.",
+    "Identify actual job/operator/external consumers of each of the two legacy access credentials. Do not infer them from browser access or rotate blindly.",
+    "Remaining provider credential scope/expiry/least-privilege and C02 hosting requirements are unchanged.",
+    "This browser login does not establish admin-app sign-in, ordinary member B on Android, physical devices, iOS signing or restore prerequisites."
+  ],
+  "preservation": {
+    "saveButtonsClicked": false,
+    "fieldsOrSwitchesChanged": false,
+    "emailOrSupportSent": false,
+    "newTokenOrPermissionCreated": false,
+    "credentialsReadOrExported": false,
+    "existingProviderMfaChanged": false,
+    "appOrBackendCodeChanged": false,
+    "databaseUserRowsReadOrChanged": false,
+    "memberTestRerun": false,
+    "oldTokenInventoryRepeated": false,
+    "templateRoundtripRepeated": false,
+    "purchaseOrPublication": false
+  },
+  "followUpBoundary": "Do not repeat this read-only configuration inventory merely to refresh evidence. Continue with the named missing operational/provider facts or a separately authorized concrete change. A future expired browser session may require normal login, but this observation supersedes the previous unconfirmed-access blocker.",
+  "scopeLockFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8"
+}

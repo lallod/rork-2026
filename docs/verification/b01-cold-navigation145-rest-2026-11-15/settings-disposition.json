@@ -1,0 +1,21 @@
+{
+  "taskId": "B01",
+  "status": "NOT_ACCEPTED_EMPTY_ROUTER_HISTORY_NOT_ESTABLISHED",
+  "accepted": false,
+  "firstAttempt": "settings-intent.json stopped before tapping because the harness expected Theme rather than the actual transformed THEME.",
+  "correctedAttempt": "settings-corrected-intent.json reached the observed Settings screen and tapped its enabled header-back-button once. The subsequent UI dump stopped with could not get idle state before the expected Profile assertion could pass.",
+  "laterFreshScreenshot": "settings-corrected-observed.png shows the loaded Feed, not Profile. No further input occurred before that capture.",
+  "entryScreenshot": "settings-corrected-01-entry.png",
+  "sourceContract": {
+    "path": "rork-2026-main/expo/lib/routing/navigation.ts",
+    "behavior": "Use router.back when router.canGoBack is true; replace with the supplied fallback only when it is false.",
+    "settingsFallback": "/profile",
+    "internalRouterCanGoBackObserved": false
+  },
+  "interpretation": "Clearing the Android task and starting a fresh app process does not establish that Expo Router has no internal navigation history. The observed Feed return is therefore not claimed as a product defect or a successful Profile fallback.",
+  "remainingPrerequisite": "A supported, observable empty internal router history before testing the existing Settings fallback. Do not repeat this launch method as proof of that precondition.",
+  "sameCaseFurtherAttempts": 0,
+  "appCodeChanged": false,
+  "newTaskCreated": false,
+  "existingRequirementRetained": true
+}

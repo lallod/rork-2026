@@ -1,0 +1,75 @@
+{
+  "at": "2026-10-31T16:24:09.492Z",
+  "result": "PASS_NATIVE_HEIC_REPORT_AND_SCOPED_CLEANUP",
+  "taskIds": [
+    "B01"
+  ],
+  "screenId": "S14",
+  "wholeTaskComplete": false,
+  "checks": {
+    "reusedTotal": 409,
+    "reusedSuites": 8,
+    "source": "docs/verification/b01-report-account-boundary-2026-10-31/checks/results.json",
+    "scriptsAnd488MobileSourcesUnchanged": true,
+    "rerun": false,
+    "typecheckReused": "PASS"
+  },
+  "native": {
+    "build": 82,
+    "api": 36,
+    "apkSha256": "406711600dc95a67a2864e749bfc2258be9e8e15fff24d3628405937509edf66",
+    "language": "en",
+    "theme": "kurdlove",
+    "fontScale": 1,
+    "newBuild": false,
+    "groups": [
+      "Three verified HEVC HEIC charts selected through Android photo picker and rendered in app",
+      "No uploads before explicit submit; one report with three JPEGs afterwards",
+      "12MP tiled chart resized to 2048x1536; ordinary chart 1600x1200; orientation 6 normalized to 1200x800",
+      "Stored bytes visually checked and pixel-compared with decoded references; embedded Exif/GPS/XMP/IPTC absent",
+      "Six anonymous image requests denied",
+      "Done and cold restart produce empty form without duplicate report/upload"
+    ],
+    "layoutControlsChecked": 5
+  },
+  "cleanup": {
+    "reportsRemoved": 1,
+    "localGalleryCopiesRemoved": 4,
+    "distinctSourceImages": 3,
+    "storageObjectsRemoved": 3,
+    "bytesRemoved": 578655,
+    "completedQueueHistoryRetained": 3,
+    "automaticWorkerEnabled": false,
+    "originMissing": true,
+    "observedOriginalUrlsMissing": 0
+  },
+  "preservation": {
+    "allExistingRowsPreserved": true,
+    "unchangedTables": 115,
+    "totalTables": 117,
+    "accountsSessionsMfaPoliciesFlagsUnchanged": true,
+    "unchangedMobileFiles": 488,
+    "scopeLockUnchanged": true
+  },
+  "harnessNotes": [
+    "The first picker transition temporarily lacked a readable UI; the next fresh dump was used without repeating the action.",
+    "The metadata chart sorts by its January Exif date. An attempted change to the temporary copy gallery date had no effect; a byte-identical Download-album copy was selected through normal picker navigation. All four temporary copies removed.",
+    "The normal upload initially showed a busy pending state, then the receipt without a second submit.",
+    "Cold startup needed more than the initial five-second wait; fresh UI was read before opening the report. A subsequent transition returned a temporary null UI root; the open form was read without a second tap.",
+    "Android content deletion returned an empty acknowledgement. The first copy was already removed; absence of both exact file and MediaStore row was verified before cleaning the remaining copies.",
+    "Inspection used the existing staging service credential on exact neutral QA objects, not as evidence of member/admin viewing access."
+  ],
+  "limits": [
+    "Three 8-bit HEVC charts on Android API 36 only; not all HEIF variants, HDR/10-bit/Live Photos, physical Android or iOS.",
+    "No full native account switch, destructive account deletion, screen reader, other app image entrypoints or direct private-device-file inspection. Existing remainders remain open.",
+    "Metadata stripping does not remove text or location information burned into image pixels. Test GPS is synthetic.",
+    "Removal and original URL behavior observed from this host only; no instant worldwide CDN purge claim."
+  ],
+  "appCodeChanged": false,
+  "backendChanged": false,
+  "adminChanged": false,
+  "productionChanged": false,
+  "published": false,
+  "emailsSent": false,
+  "purchases": false
+}

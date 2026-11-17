@@ -1,0 +1,11 @@
+{
+  "taskId": "C05",
+  "date": "2026-10-20",
+  "status": "OWNER_APPROVED_EXACT_STAGING_SCOPE",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "readinessSha256": "a1d3f114f04909bddca5d3a8595e46efe2e300c7161ce73f310d3d8965abaa50",
+  "question": "Godkjenner du denne avgrensede C05-rettingen, bare i staging: installere den testede rettingen av de to profilreglene, tilbakeføre de ti berørte testmedieradene og ett profilbilde til nøyaktig bekreftede tidligere verdier, og fjerne kun den ene ekstra, ubehandlede slettekøposten fra testen? De to bildekoblingene til allerede slettede innlegg beholdes skjult. Jeg etterkontrollerer data og regler; ingen filer eller kontoer slettes, ingen tilgangsvern svekkes, og produksjon, mobilapp og automatisk opprydding forblir uendret.",
+  "ownerReply": "fortsett/neste",
+  "interpretation": "The reply follows the exact pending repair request and the final message repeating that request. It approves only that staging repair and its bounded verification, not broader earlier blanket permissions.",
+  "execution": "First verify the exact current state, rehearse within a rolled-back transaction, then apply once only if the same checks pass. Preserve the original failure evidence and old deleted-post links. Stop on any unexpected state, safety or function change."
+}

@@ -1,0 +1,151 @@
+{
+  "at": "2026-11-04T04:56:31.801Z",
+  "taskId": "B01",
+  "status": "PASS_SCOPED_PENDING_SERVICE_MEDIA_EDIT",
+  "delivered": "Ordinary active owners can add, replace and remove logo/cover images and add, reorder or remove up to eight gallery references on their own pending service draft.",
+  "safety": "Two additive invoker-only staging functions enforce ownership, pending state, valid owned service-media assets and the complete revision snapshot. Exact retries are idempotent; conflicting later edits are rejected. Existing assets are not deleted by reference removal.",
+  "recovery": "Native attempts retain an encrypted account/project-scoped journal and managed local image copies before network upload. Stable image IDs, explicit cold-start continuation and readback prevent duplicates after an interruption. Deleted-account cleanup includes the new journal.",
+  "preservation": "Previously delivered basic fields and catalogue, approval state, listings, payments and unrelated member data are unchanged. Retained gallery associations preserve their IDs.",
+  "localChecks": 67,
+  "screenChecks": 27,
+  "recoveryChecks": 28,
+  "regressionGroups": 11,
+  "stagingAftertestChecks": 23,
+  "nativeChecks": 27,
+  "androidVersion": 100,
+  "sourceControls": 500,
+  "apkSha256": "6cc23dd91854c9242c562ee4bab15b07567563062aea655e33595dcccb5381fd",
+  "evidence": {
+    "api": "docs/verification/b01-service-media-edit-2026-11-04/api-database-r2.json",
+    "screen": "docs/verification/b01-service-media-edit-2026-11-04/ui-r3.json",
+    "recovery": "docs/verification/b01-service-media-edit-2026-11-04/recovery-r1.json",
+    "regression": "docs/verification/b01-service-media-edit-2026-11-04/build-checks-r3.json",
+    "activation": "docs/verification/b01-service-media-edit-2026-11-04/activation.json",
+    "staging": "docs/verification/b01-service-media-edit-2026-11-04/staging-aftertest.json",
+    "native": "docs/verification/b01-service-media-edit-2026-11-04/native/acceptance.json",
+    "preservation": "docs/verification/b01-service-media-edit-2026-11-04/native/final-state.json",
+    "bundle": "docs/verification/b01-service-media-edit-2026-11-04/native100/bundle-audit.json",
+    "inventory": "docs/verification/b01-service-media-edit-2026-11-04/inventory-review.json",
+    "finalChecks": "docs/verification/b01-service-media-edit-2026-11-04/postflight.json"
+  },
+  "sourceBindings": [
+    {
+      "file": "supabase/migrations/202611040005_pending_service_media_edit.sql",
+      "sha256": "362fb1c3a072a1b806b1b6bf050f22b90ff31b13dfbe07b9474a49d0f9933f7b"
+    },
+    {
+      "file": "scripts/service-media-edit-check.cjs",
+      "sha256": "f6f3247895d59895f58cad262d3efb09501a7de65dd4d458c1de72deda2f7754"
+    },
+    {
+      "file": "scripts/service-media-edit-ui-check.cjs",
+      "sha256": "b789b171a22b53e6db9471eac2fd0ce0e6d8a97c66205d80c44528b58afacbc0"
+    },
+    {
+      "file": "scripts/service-media-edit-recovery-check.cjs",
+      "sha256": "ba3edf86f2762e4b606234decec97b53067baaea6004f4f8e5261d8829255709"
+    },
+    {
+      "file": "scripts/lib/service-media-edit-recovery-fixture.cjs",
+      "sha256": "a33df92182491960d9e66337bcec89cd667caa1c7e7c06e6d3b6b8c5fc0d5d1d"
+    },
+    {
+      "file": "rork-2026-main/expo/app/edit-service-profile.tsx",
+      "sha256": "6b8193dd3e13a52f19c19c9c1d16da71bad90db3c3bfb014a21624ae9f79736c"
+    },
+    {
+      "file": "rork-2026-main/expo/components/LocalEventRecoveryGate.tsx",
+      "sha256": "c29b37551edec2817510d67710e20823043ea04da47e506fa08669bdf2bf451b"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/auth.ts",
+      "sha256": "8bd32b78174cd087623beae84d35d16225764b14d9e394916eac3b3f0668455f"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/queryKeys.ts",
+      "sha256": "cebf34ba698c5cdafeebb4a6896218cdd67d9bb224fc61d13754b21962fb85de"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/events/localEventStorageLock.native.ts",
+      "sha256": "c491b6adfc1c73ad3f95d17fe7da2e6324b9eae415fbe6f032a9d28838a166f8"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/events/localEventStorageLock.ts",
+      "sha256": "3422bcaa61ed52c25781852e5bb4be90f8a45c588a0454d4f925c71a7436c427"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/language-pack-build.generated.json",
+      "sha256": "fed46207aa069bf7723ccd566d664601f39954c1e5b9264b9d5120ba69ca3792"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+      "sha256": "feb2a1aee234faf55025b90123770009c4bcd664bc56777269f45222f9ea5ad2"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/privacy/deviceRecoveryCleanup.ts",
+      "sha256": "6262b58e3bd3ab697873a8fb916e5c3ba82e84336f5476f348e226161977abc3"
+    },
+    {
+      "file": "rork-2026-main/expo/app/edit-service-images.tsx",
+      "sha256": "847e6502a9bbb1185e710e619fe530022503a0076593b0dc1dd7b61a8f64bf0d"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/serviceMediaEditing.ts",
+      "sha256": "62a320aa12b4c768b3576da25e24c614eea8518471c405c853dfee68c1216fde"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/services/serviceMediaEditImages.ts",
+      "sha256": "02e51ea81e960ef53158a68ae3e50bb6a4af767e83b0f4da51979c24b8e3ff89"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/services/serviceMediaEditRecovery.ts",
+      "sha256": "efa7a86b01327d7e4aa1bb719be9ffba6214d8866b16d7c8bf3cd9b50aecf037"
+    },
+    {
+      "file": "rork-2026-main/expo/scripts/web-route-smoke.cjs",
+      "sha256": "4e8e924ec9548730aadf22b11cccee5345417db7b898a537f59028e2db4ebe05"
+    },
+    {
+      "file": "scripts/auth-mutation-safety-check.cjs",
+      "sha256": "7375da397353df630773ddc996f3dcccab609632e198c5cb1c8bbdb77c8bc2c3"
+    },
+    {
+      "file": "scripts/remaining-work-audit-probes.cjs",
+      "sha256": "23cb0bf407e2ef95336ec9fdf94afd2ad37776d9e3cc480d404e831482196d8c"
+    },
+    {
+      "file": "scripts/local-event-account-deletion-check.cjs",
+      "sha256": "1711c9417f45f44e61b4317a16181b3c347116a3831321686b1d9e03ccfe8296"
+    },
+    {
+      "file": "scripts/local-cleanup-status-check.cjs",
+      "sha256": "2b4b981fe1d1fff2c753dd14b01ba64216d63fc95c8f791cfb08a722d659d7f8"
+    },
+    {
+      "file": "package.json",
+      "sha256": "665b05d7381175ec1750540d3ee02bec04b590e8c91b466e46533cc31b8fabe9"
+    }
+  ],
+  "newSoraniPhrases": 11,
+  "oldDictionaryEntriesPreserved": true,
+  "existingAdminPreserved": true,
+  "preExistingDataPreserved": true,
+  "scopeLockUnchanged": true,
+  "planMilestoneAchieved": false,
+  "firstCheckCorrections": [
+    "The isolated test fixture was aligned with the existing storage_path column and status enum. A VM-realm comparison in the test was normalized without weakening expected values.",
+    "The first inventory check correctly detected unaccepted source changes. The current in-memory scan then found one missing Remove image Sorani label; it was added. Final full inventory acceptance is separately required.",
+    "The Expo image accessible name now explicitly uses the language translator, verified in the component test."
+  ],
+  "limitations": [
+    "Pending services with one live root service and at most eight gallery references only. Approved-service resubmission, renewal and real payments remain open.",
+    "A web selection is uploaded before the recovery journal can be retained; native managed-file cold recovery is not claimed for an unsubmitted web picker selection.",
+    "Android emulator evidence is not physical Android or iPhone acceptance.",
+    "Production, admin deployment, provider account security and app stores remain unchanged."
+  ],
+  "nextConcreteRemainder": "B01 approved/paid service editing and renewal, real payment acceptance, uncovered event/host flows. Preserve completed draft editing portions.",
+  "productionChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "published": false
+}

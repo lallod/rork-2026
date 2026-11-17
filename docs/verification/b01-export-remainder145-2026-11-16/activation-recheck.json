@@ -1,0 +1,38 @@
+{
+  "recordedAt": "2026-11-16T00:40:18.668Z",
+  "taskId": "B01",
+  "package": 1,
+  "status": "C_BROWSER_DISABLE_GATE_REMAINS_AFTER_OWNER_ACTIVATION_REPORT",
+  "accepted": false,
+  "retryBasis": "Owner explicitly answered that browser control was enabled to the outstanding status question.",
+  "check": {
+    "tool": "cua.getState",
+    "attempts": 1,
+    "browsers": [],
+    "error": "Browsers: Error: Local browser use is disabled in Work settings"
+  },
+  "disposition": "The supported runtime still reports browser use disabled. The activation report does not establish usable browser access. No repeated poll, settings change, alternate browser transport or login attempt.",
+  "actions": {
+    "appTests": 0,
+    "newExports": 0,
+    "loginAttempts": 0,
+    "appCodeChanges": 0,
+    "securityChanges": 0,
+    "emailSent": false,
+    "payment": false,
+    "published": false
+  },
+  "nextPrerequisite": "Observe the actual enabled setting or a concrete supported-runtime change. Owner was asked for a screenshot of the setting they enabled, excluding credentials. No claim that a restart is required or guaranteed to fix it.",
+  "officialGuidance": {
+    "source": "https://learn.chatgpt.com/docs/app/settings",
+    "relevantSection": "Browser settings include enabling the bundled Browser plugin and Agent permissions for Browse/Download/Upload.",
+    "limitation": "Public documentation does not establish why this specific runtime still reports the disabled gate."
+  },
+  "preservation": {
+    "previousEvidence": "runtime-prerequisite.json",
+    "package1Complete": false,
+    "package2Started": false,
+    "planScopeChanged": false,
+    "scopeLockSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8"
+  }
+}

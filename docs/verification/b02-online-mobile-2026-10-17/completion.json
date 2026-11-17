@@ -1,0 +1,98 @@
+{
+  "at": "2026-10-17T15:05:15.375Z",
+  "taskIds": [
+    "B01",
+    "B02"
+  ],
+  "milestone": "M1",
+  "milestoneAchieved": false,
+  "result": "SIGNED_ANDROID_34_ONLINE_LABELS_INSTALLED_WITHOUT_DATA_RESET",
+  "versionCode": 34,
+  "apk": "tmp/b02-online-mobile-20261017.apk",
+  "sha256": "7681fce9d6359a2f0706876d5f5c450df85d0dd1694f82af6fa9045bf44ff230",
+  "bytes": 100816669,
+  "sourceCount": 440,
+  "matchedCompiledSources": 341,
+  "productChangesSinceAndroid33": [
+    "app/service-map.tsx",
+    "lib/i18n/soraniManual.ts"
+  ],
+  "sameProductSourcesAsLocallyVerifiedWeb": true,
+  "webArchive": {
+    "file": "tmp/b02-online-web-test-r2-20261017.zip",
+    "bytes": 10939120,
+    "sha256": "2839190af062268c221fa183a8a9771cabdce3424a88e759c283346ce0a3a6b7",
+    "sourceCount": 440,
+    "mappedSourceCount": 335,
+    "files": 50,
+    "privateMapsAbsent": true,
+    "published": false
+  },
+  "webPublicationClaimed": false,
+  "acceptedEvidence": "docs/verification/b02-online-service-2026-10-17/completion.json",
+  "acceptedChecksReused": {
+    "language": 137,
+    "mapBoundary": 29,
+    "originalTextGroups": 29,
+    "protectedFields": 68,
+    "typecheck": true,
+    "lint": true,
+    "rerun": false
+  },
+  "runtimeConfiguration": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "requireAuth": true,
+    "e2eBypass": false,
+    "googleNativeEnabled": true,
+    "paymentsEnabled": false,
+    "sentryUpload": false,
+    "launchQaGuide": "true"
+  },
+  "architectures": [
+    "x86_64",
+    "arm64-v8a"
+  ],
+  "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+  "existingSigningIdentityPreserved": true,
+  "permissionCount": 38,
+  "permissionsUnchanged": true,
+  "backupGuardsPreserved": true,
+  "nativeLibrariesAndZip16KbChecked": true,
+  "privateSigningFileRemoved": true,
+  "android33AndPriorWebPreserved": true,
+  "buildStartedAt": "2026-10-17T14:42:56.915Z",
+  "buildFinishedAt": "2026-10-17T15:03:04.470Z",
+  "buildDurationSeconds": 1208,
+  "installation": {
+    "receipt": "docs/verification/b02-android34-install-2026-10-17/installed.json",
+    "upgradeFrom": 33,
+    "upgradeTo": 34,
+    "bytesVerified": true,
+    "uidPreserved": true,
+    "firstInstallDatePreserved": true,
+    "dataWiped": false,
+    "appLaunched": false
+  },
+  "cleanup": {
+    "receipt": "docs/verification/b02-android34-install-2026-10-17/cleanup.json",
+    "emulatorStopped": true,
+    "adbStopped": true
+  },
+  "nativeAuthenticationAcceptance": false,
+  "nativeScreenAcceptance": false,
+  "physicalDeviceAcceptance": false,
+  "iosAcceptance": false,
+  "deviceLocationAcceptance": false,
+  "cloudBuild": false,
+  "backendChanged": false,
+  "adminChanged": false,
+  "otaPublished": false,
+  "storePublished": false,
+  "productionChanged": false,
+  "purchase": false,
+  "remaining": [
+    "Web beta delivery/aftertest tracked separately in B01/B02",
+    "Existing supported signed-in native/device-location acceptance",
+    "Separate owner recovery, human Sorani review and physical iOS/Android acceptance"
+  ]
+}

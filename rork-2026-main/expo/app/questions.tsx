@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { FlatList, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { FlatList, ScrollView, StyleSheet, View } from "react-native";
+import { LocalizedTouchableOpacity as TouchableOpacity , LocalizedText as Text, LocalizedTextInput as TextInput } from "@/components/LocalizedText";
+
 import { Stack, router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { HelpCircle, MapPin, MessageCircle, Plus, Search, Sparkles, X } from "lucide-react-native";
@@ -7,19 +9,21 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
+import { useMobileLayout } from "@/contexts/MobileLayoutContext";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
-import { fetchLiveQuestions, type LiveAnswer, type LiveQuestion } from "@/lib/api/questions";
+import { fetchLiveQuestionCategories, fetchLiveQuestions, getDefaultQuestionCategoryLabels, type LiveQuestion } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { LONG_LIST_PERFORMANCE_PROPS } from "@/lib/ui/listPerformance";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
-import { mockQuestionAnswers, mockQuestions } from "@/mocks/questions";
 import { fetchLocalQuestions } from "@/lib/questions/localQuestions";
 import { fetchLocalQuestionAnswerCounts } from "@/lib/questions/localAnswers";
 import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
+import { QuestionContentTranslation, type QuestionTranslationAccess } from "@/components/translation/QuestionTextTranslation";
+import { useQuestionTranslationAccess } from "@/lib/translation/useQuestionTranslationAccess";
 
-const BASE_CATEGORY_FILTERS = ["All", "Community", "Dating", "Culture", "Services", "Events", "Life"];
+const BASE_CATEGORY_FILTERS = ["All", ...getDefaultQuestionCategoryLabels()];
 const QUESTIONS_PAGE_SIZE = 20;
 
 function normalizeTestIdValue(value: string) {
@@ -46,40 +50,44 @@ function formatReplyCount(count: number) {
   return `${count} ${count === 1 ? "reply" : "replies"}`;
 }
 
-function QuestionCard({ item }: { item: LiveQuestion }) {
+function QuestionCard({ item, translation }: { item: LiveQuestion; translation: QuestionTranslationAccess }) {
   const { colors } = useTheme();
   return (
-    <TouchableOpacity
-      testID={`question-card-${item.id}`}
-      accessibilityRole="button"
-      accessibilityLabel={`Open question ${item.title}`}
+    <View
       style={[styles.questionCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
-      activeOpacity={0.78}
-      onPress={() => router.push({ pathname: "/question-detail", params: { questionId: item.id } })}
     >
       <View style={styles.questionTopRow}>
         <View style={[styles.questionIcon, { backgroundColor: colors.primary + "16" }]}>
           <HelpCircle size={17} color={colors.primary} />
         </View>
         <View style={styles.questionMeta}>
-          <Text style={[styles.questionCategory, { color: colors.primary }]}>{item.category}</Text>
-          <Text style={[styles.questionLocation, { color: colors.mutedForeground }]}>{item.city}, {item.country} / {formatQuestionTime(item.createdAt)}</Text>
+          <Text style={[styles.questionCategory, { color: colors.primary }]} numberOfLines={1}>{item.category}</Text>
+          <Text style={[styles.questionLocation, { color: colors.mutedForeground }]} numberOfLines={1}>{item.city}, {item.country} / {formatQuestionTime(item.createdAt)}</Text>
         </View>
       </View>
-      <Text style={[styles.questionTitle, { color: colors.foreground }]} numberOfLines={2}>{item.title}</Text>
-      <Text style={[styles.questionBody, { color: colors.textSecondary }]} numberOfLines={3}>{item.body}</Text>
+      <QuestionContentTranslation question={item} field="title" translation={translation} compact>
+        {text => <TouchableOpacity testID={`question-card-${item.id}`} accessibilityRole="button"
+          accessibilityLabel={`Open question ${item.title}`} style={styles.questionTitleButton} activeOpacity={0.78}
+          onPress={() => router.push({ pathname: "/question-detail", params: { questionId: item.id } })}>
+          <Text translate={false} style={[styles.questionTitle, { color: colors.foreground }]} numberOfLines={2}>{text}</Text>
+        </TouchableOpacity>}
+      </QuestionContentTranslation>
+      <QuestionContentTranslation question={item} field="body" translation={translation} compact>
+        {text => <Text translate={false} style={[styles.questionBody, { color: colors.textSecondary }]} numberOfLines={3}>{text}</Text>}
+      </QuestionContentTranslation>
       <View style={styles.questionFooter}>
         <View style={styles.footerMeta}>
           <MessageCircle size={13} color={colors.accent} />
           <Text style={[styles.footerMetaText, { color: colors.accent }]}>{formatReplyCount(item.answersCount)}</Text>
         </View>
-        <Text style={[styles.authorText, { color: colors.mutedForeground }]}>{item.isAnonymous ? "Anonymous" : item.author?.name ?? "Community member"}</Text>
+        <Text translate={item.isAnonymous || !item.author?.name} style={[styles.authorText, { color: colors.mutedForeground }]}>{item.isAnonymous ? "Anonymous" : item.author?.name ?? "Community member"}</Text>
       </View>
-    </TouchableOpacity>
+    </View>
   );
 }
 
 export default function QuestionsScreen() {
+  const { topInset } = useMobileLayout();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser, profiles, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
@@ -97,7 +105,7 @@ export default function QuestionsScreen() {
     }
 
     const profile = profiles.find((item) => isSameLiveUserId(item.id, userId));
-    return !profile || isPublicProfile(profile);
+    return Boolean(profile && isPublicProfile(profile));
   }, [currentUser.id, liveCurrentUserId, profiles]);
   const canShowQuestion = useCallback((question: LiveQuestion) => {
     const isOwnQuestion = isSameLiveUserId(question.authorId, currentUser.id) || isSameLiveUserId(question.authorId, liveCurrentUserId);
@@ -105,20 +113,16 @@ export default function QuestionsScreen() {
       return false;
     }
 
+    if (usingLiveQuestions) {
+      return true;
+    }
+
     if (!isOwnQuestion && question.author && !isPublicProfile(question.author)) {
       return false;
     }
 
     return isOwnQuestion || canShowProfileId(question.authorId);
-  }, [canShowProfileId, currentUser.id, liveCurrentUserId]);
-  const canShowAnswer = useCallback((answer: LiveAnswer) => {
-    const isOwnAnswer = isSameLiveUserId(answer.authorId, currentUser.id) || isSameLiveUserId(answer.authorId, liveCurrentUserId);
-    if (answer.status !== "published" && !isOwnAnswer) {
-      return false;
-    }
-
-    return isOwnAnswer || canShowProfileId(answer.authorId);
-  }, [canShowProfileId, currentUser.id, liveCurrentUserId]);
+  }, [canShowProfileId, currentUser.id, liveCurrentUserId, usingLiveQuestions]);
   const liveQuestionParams = useMemo(() => ({
     category: selectedCategory === "All" ? undefined : selectedCategory,
     query: searchQuery.trim(),
@@ -129,9 +133,17 @@ export default function QuestionsScreen() {
   const localDraftQuestionsQuery = useQuery<LiveQuestion[]>({
     queryKey: queryKeys.questions.localDrafts,
     queryFn: fetchLocalQuestions,
+    enabled: !usingLiveQuestions,
     initialData: [],
     refetchOnMount: "always",
     staleTime: Infinity,
+  });
+  const liveQuestionCategoriesQuery = useQuery({
+    queryKey: queryKeys.questions.categories,
+    queryFn: fetchLiveQuestionCategories,
+    enabled: usingLiveQuestions,
+    staleTime: 5 * 60_000,
+    retry: 1,
   });
   const questionsQuery = useQuery({
     queryKey: queryKeys.questions.liveFiltered(liveQuestionFiltersKey),
@@ -148,6 +160,8 @@ export default function QuestionsScreen() {
     refetchOnMount: "always",
     staleTime: 0,
   });
+  const questionTranslation = useQuestionTranslationAccess(liveQuestionFiltersKey,
+    () => questionsQuery.isSuccess && !questionsQuery.isFetching && !isLoadingMoreQuestions);
 
   useEffect(() => {
     if (!usingLiveQuestions) {
@@ -188,17 +202,20 @@ export default function QuestionsScreen() {
     }
 
     const localAnswerCounts = localAnswerCountsQuery.data ?? {};
-    return [...(localDraftQuestionsQuery.data ?? []), ...mockQuestions].map((question) => ({
+    return (localDraftQuestionsQuery.data ?? []).map((question) => ({
       ...question,
-      answersCount: (mockQuestionAnswers[question.id]?.filter(canShowAnswer).length ?? question.answersCount) + (localAnswerCounts[question.id] ?? 0),
+      answersCount: question.answersCount + (localAnswerCounts[question.id] ?? 0),
     })).filter(canShowQuestion);
-  }, [canShowAnswer, canShowQuestion, liveQuestions, localAnswerCountsQuery.data, localDraftQuestionsQuery.data, usingLiveQuestions]);
+  }, [canShowQuestion, liveQuestions, localAnswerCountsQuery.data, localDraftQuestionsQuery.data, usingLiveQuestions]);
   const categoryFilters = useMemo(() => {
+    const liveCategoryFilters = usingLiveQuestions && liveQuestionCategoriesQuery.data?.length
+      ? ["All", ...liveQuestionCategoriesQuery.data]
+      : BASE_CATEGORY_FILTERS;
     const questionCategories = questions
       .map((question) => question.category)
       .filter((category) => normalizeSearchText(category).length > 0);
-    return Array.from(new Set([...BASE_CATEGORY_FILTERS, ...questionCategories]));
-  }, [questions]);
+    return Array.from(new Set([...liveCategoryFilters, ...questionCategories]));
+  }, [liveQuestionCategoriesQuery.data, questions, usingLiveQuestions]);
   useEffect(() => {
     if (!categoryFilters.includes(selectedCategory)) {
       setSelectedCategory("All");
@@ -240,11 +257,10 @@ export default function QuestionsScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={[styles.header, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
-        <AppBrandBadge />
+      <View style={[styles.header, { paddingTop: topInset + 16, backgroundColor: colors.background, borderBottomColor: colors.border }]}>
+        <AppBrandBadge markOnly />
         <View style={styles.headerCopy}>
           <Text style={[styles.headerTitle, { color: colors.foreground }]}>Questions</Text>
-          <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>Ask, answer and discover local advice</Text>
         </View>
         <TouchableOpacity testID="questions-create" accessibilityRole="button" accessibilityLabel="Create question" style={[styles.headerButton, { backgroundColor: colors.primary }]} activeOpacity={0.75} onPress={() => router.push("/create-question")}>
           <Plus size={18} color={colors.primaryButtonText} />
@@ -255,20 +271,20 @@ export default function QuestionsScreen() {
         {...LONG_LIST_PERFORMANCE_PROPS}
         data={filteredQuestions}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <QuestionCard item={item} />}
+        renderItem={({ item }) => <QuestionCard item={item} translation={{ ...questionTranslation,
+          eligible: questionTranslation.eligible && liveQuestions.includes(item) }} />}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.listContent}
         onEndReached={loadMoreLiveQuestions}
         onEndReachedThreshold={0.45}
         ListHeaderComponent={
           <View>
-            <View style={[styles.heroCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <View style={styles.heroCard}>
               <View style={[styles.heroIcon, { backgroundColor: colors.accent + "18" }]}>
                 <Sparkles size={20} color={colors.accent} />
               </View>
               <View style={styles.heroCopy}>
                 <Text style={[styles.heroTitle, { color: colors.foreground }]}>Community threads</Text>
-                <Text style={[styles.heroBody, { color: colors.mutedForeground }]}>Find practical answers before dates, events, services or local plans.</Text>
               </View>
               <View style={[styles.cityPill, { backgroundColor: colors.secondary }]}>
                 <MapPin size={12} color={colors.primary} />
@@ -295,7 +311,7 @@ export default function QuestionsScreen() {
               ) : null}
             </View>
 
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroller} contentContainerStyle={styles.filterRow}>
               {categoryFilters.map((category) => {
                 const selected = selectedCategory === category;
                 return (
@@ -345,40 +361,41 @@ export default function QuestionsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth, gap: 12 },
-  headerCopy: { flex: 1, alignItems: "center" },
+  headerCopy: { flex: 1, minWidth: 0, alignItems: "center" },
   headerTitle: { fontSize: 17, fontWeight: "900" as const },
   headerSubtitle: { fontSize: 11, fontWeight: "700" as const, marginTop: 1 },
-  headerButton: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  headerButton: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },
   listContent: { paddingBottom: 112 },
-  heroCard: { margin: 16, borderRadius: 22, borderWidth: 1, padding: 15, flexDirection: "row", alignItems: "center", gap: 12 },
-  heroIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  heroCard: { marginHorizontal: 16, marginTop: 12, marginBottom: 4, flexDirection: "row", alignItems: "center", gap: 10 },
+  heroIcon: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
   heroCopy: { flex: 1 },
-  heroTitle: { fontSize: 17, fontWeight: "900" as const },
-  heroBody: { fontSize: 12, lineHeight: 17, marginTop: 3 },
+  heroTitle: { fontSize: 14, lineHeight: 20, fontWeight: "600" as const },
   cityPill: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 6 },
   cityText: { fontSize: 11, fontWeight: "900" as const },
-  searchBar: { marginHorizontal: 16, marginBottom: 12, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 13, paddingVertical: 10, flexDirection: "row", alignItems: "center", gap: 8 },
-  searchInput: { flex: 1, fontSize: 14, minHeight: 40 },
-  searchClearButton: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
-  filterRow: { paddingHorizontal: 16, gap: 8, paddingBottom: 14 },
-  filterChip: { minHeight: 40, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, justifyContent: "center" },
+  searchBar: { marginHorizontal: 16, marginBottom: 12, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 13, paddingVertical: 10, flexDirection: "row", alignItems: "center", gap: 8 },
+  searchInput: { flex: 1, minWidth: 0, fontSize: 16, minHeight: 48 },
+  searchClearButton: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  filterScroller: { flexGrow: 0, flexShrink: 0, height: 60, maxHeight: 60 },
+  filterRow: { paddingHorizontal: 16, gap: 8, paddingVertical: 8, alignItems: "center" },
+  filterChip: { height: 44, borderRadius: 999, paddingHorizontal: 14, justifyContent: "center", alignItems: "center", flexShrink: 0 },
   filterText: { fontSize: 12, fontWeight: "900" as const },
   sectionHeader: { paddingHorizontal: 16, paddingBottom: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sectionTitle: { fontSize: 17, fontWeight: "900" as const },
   sectionCount: { fontSize: 12, fontWeight: "900" as const },
-  questionCard: { marginHorizontal: 16, marginBottom: 12, borderRadius: 20, borderWidth: 1, padding: 14 },
+  questionCard: { marginHorizontal: 16, marginBottom: 12, borderRadius: 8, borderWidth: 1, padding: 14 },
   questionTopRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   questionIcon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   questionMeta: { flex: 1 },
   questionCategory: { fontSize: 12, fontWeight: "900" as const },
   questionLocation: { fontSize: 11, fontWeight: "700" as const, marginTop: 2 },
   questionTitle: { fontSize: 17, lineHeight: 22, fontWeight: "900" as const, marginTop: 12 },
+  questionTitleButton: { minHeight: 48, justifyContent: "center" },
   questionBody: { fontSize: 13, lineHeight: 19, marginTop: 6 },
   questionFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 12 },
   footerMeta: { flexDirection: "row", alignItems: "center", gap: 5 },
   footerMetaText: { fontSize: 12, fontWeight: "900" as const },
   authorText: { fontSize: 11, fontWeight: "800" as const },
-  emptyState: { margin: 16, borderRadius: 20, borderWidth: 1, padding: 24, alignItems: "center", gap: 8 },
+  emptyState: { margin: 16, borderRadius: 8, borderWidth: 1, padding: 24, alignItems: "center", gap: 8 },
   emptyTitle: { fontSize: 17, fontWeight: "900" as const },
   emptyText: { fontSize: 13, lineHeight: 18, textAlign: "center" as const },
   listFooter: { alignItems: "center", paddingHorizontal: 16, paddingTop: 8, paddingBottom: 18 },

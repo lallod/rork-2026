@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "taskId": "H01",
+  "date": "2026-10-21",
+  "status": "PARTIAL_OWNER_FACTS_RECORDED_AND_LOCALLY_VERIFIED",
+  "source": "Explicit owner message in this conversation; no identity, company or mailbox monitoring verification inferred.",
+  "confirmed": {
+    "responsiblePersonOrEntity": "Lallo Darsim",
+    "country": "Norway",
+    "countryCode": "NO",
+    "publicSupportAndPrivacyEmail": "lalo.peshawa@gmail.com",
+    "initialLaunchCountries": [
+      "NO"
+    ]
+  },
+  "changes": {
+    "localEnvironmentFiles": [
+      ".env.local",
+      "apps/web/.env.local"
+    ],
+    "environmentKeys": [
+      "NEXT_PUBLIC_KURDLOVE_LEGAL_ENTITY",
+      "NEXT_PUBLIC_KURDLOVE_LEGAL_COUNTRY",
+      "NEXT_PUBLIC_KURDLOVE_SUPPORT_EMAIL"
+    ],
+    "storeDraftField": "google.supportEmail",
+    "launchMarketRecordedInPlanOnly": true
+  },
+  "checks": {
+    "existingPublicConfigReadsValues": true,
+    "staticRoutesRenderedInMemory": [
+      "/legal",
+      "/privacy",
+      "/terms",
+      "/community-guidelines",
+      "/support",
+      "/account-deletion"
+    ],
+    "allRoutesContainOperatorCountryAndMailto": true,
+    "unrelatedEnvironmentValuesPreserved": true,
+    "otherStoreMetadataPreserved": true,
+    "productAndAdminSourceFilesPreserved": true
+  },
+  "limits": {
+    "published": false,
+    "liveAdminReleaseSettingsChanged": false,
+    "cloudBuildEnvironmentChanged": false,
+    "geographicRestrictionAdded": false,
+    "mailboxDeliveryTested": false,
+    "businessAddressSupplied": false,
+    "copyrightOwnerConfirmed": false,
+    "legalApproval": false,
+    "H01Complete": false,
+    "launchApproved": false
+  },
+  "remaining": [
+    "Contact/business address where applicable and exact operator form if needed",
+    "Monitored mailbox and operational safety/support/moderation/child-safety responsibility",
+    "Remaining H01 scope, retention, rights and competent review; final legal acceptance remains L01",
+    "Propagate these facts to approved deployed configuration and store-country selection as part of the existing release procedure"
+  ]
+}

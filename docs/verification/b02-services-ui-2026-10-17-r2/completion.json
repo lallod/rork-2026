@@ -1,0 +1,178 @@
+{
+  "at": "2026-10-17T06:14:56.976Z",
+  "taskIds": [
+    "B01",
+    "B02"
+  ],
+  "screenGroup": "S15",
+  "milestoneComplete": false,
+  "completedPortion": "Targeted service UI/Sorani corrections, local packaging and ordinary-member aftertest. Existing delivered work retained.",
+  "candidate": {
+    "file": "tmp/b02-services-web-test-20261017-r2.zip",
+    "bytes": 10939014,
+    "sha256": "73adc6550ee98a5443428b31962d1fc7b37b81c4cdac3c724162d74caa08a31e",
+    "sourceCount": 440,
+    "mappedSourceCount": 335,
+    "files": 50,
+    "stagingProject": "jajzwkfwuoxkvisvznet",
+    "published": false
+  },
+  "productChanges": [
+    "app/create-service-profile.tsx",
+    "components/ServiceMapCanvas.tsx",
+    "lib/i18n/soraniDynamic.ts",
+    "lib/i18n/soraniManual.ts"
+  ],
+  "reproducedEvidence": "docs/verification/b02-services-ui-2026-10-17/browser.json",
+  "beforeRegression": {
+    "passed": 100,
+    "failed": 12,
+    "description": "Actual translator and JSX checks reproduced the initial service-label failures before the product changes."
+  },
+  "checks": {
+    "runtimeLanguage": 117,
+    "originalContentGroups": 27,
+    "originalFields": 65,
+    "typecheck": 0,
+    "scopedLint": 0,
+    "localHttp": {
+      "at": "2026-10-17T06:11:32.602Z",
+      "assets": [
+        "_expo/static/css/default-styles-2e00b4e7501f7bba74b02fc5cbed8c86.css",
+        "_expo/static/js/web/__common-5df202c441226e96f24fb959528477bc.js",
+        "_expo/static/js/web/__expo-metro-runtime-9f1a7b6acd20011e290bc79f0164ae37.js",
+        "_expo/static/js/web/entry-3256ac694c0c7ef49a2bd274d1c50235.js",
+        "_expo/static/js/web/index-dec248a67c2a4f6e7a20ef2165f3a4c7.js",
+        "_expo/static/js/web/languageAuthorityClient-fdc6fff0570674e5c900a9264708df42.js",
+        "_expo/static/js/web/languagePackDevice-7c4e70417ca9894990b7a3e91fa4786f.js",
+        "apple-touch-icon.png",
+        "assets/__rork-2026-main/expo/vendor_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome.b06871f281fee6b241d60582ae9369b9.ttf",
+        "assets/__rork-2026-main/expo/vendor_modules/expo-router/assets/arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png",
+        "assets/__rork-2026-main/expo/vendor_modules/expo-router/assets/error.d1ea1496f9057eb392d5bbf3732a61b7.png",
+        "assets/__rork-2026-main/expo/vendor_modules/expo-router/assets/file.19eeb73b9593a38f8e9f418337fc7d10.png",
+        "assets/__rork-2026-main/expo/vendor_modules/expo-router/assets/forward.d8b800c443b8972542883e0b9de2bdc6.png",
+        "assets/__rork-2026-main/expo/vendor_modules/expo-router/assets/pkg.ab19f4cbc543357183a20571f68380a3.png",
+        "assets/__rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png",
+        "assets/__rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png",
+        "assets/__rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png",
+        "assets/__rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55@2x.png",
+        "assets/__rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55@3x.png",
+        "assets/__rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55@4x.png",
+        "assets/__rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/close-icon.808e1b1b9b53114ec2838071a7e6daa7.png",
+        "assets/__rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/close-icon.808e1b1b9b53114ec2838071a7e6daa7@2x.png",
+        "assets/__rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/close-icon.808e1b1b9b53114ec2838071a7e6daa7@3x.png",
+        "assets/__rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/close-icon.808e1b1b9b53114ec2838071a7e6daa7@4x.png",
+        "assets/__rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png",
+        "assets/__rork-2026-main/expo/vendor_modules/expo-router/assets/sitemap.412dd9275b6b48ad28f5e3d81bb1f626.png",
+        "assets/__rork-2026-main/expo/vendor_modules/expo-router/assets/unmatched.20e71bdf79e3a97bf55fd9e164041578.png",
+        "assets/assets/fonts/NotoSansArabic-Bold.6c185fb913fb3a1acc75f57485c6ffcb.ttf",
+        "assets/assets/fonts/Rudaw-Regular.a18d5685fac011f6fa82f46d62982c7c.ttf",
+        "assets/assets/images/welcome-community-card.ac96b737c3646621be19e4aa89dad604.png",
+        "assets/assets/images/welcome-kurdish-bg-edge.8d44c8cb720aa9f00117de697c05278f.png",
+        "assets/assets/images/welcome-kurdish-dance-concert-function.39ed0dd2233c0c26ac994d8e97921b96.png",
+        "assets/assets/images/welcome-kurdish-hero.2f805f728680a9ca5d3fd5b93404a16a.png",
+        "assets/assets/images/welcome-kurdistan-map-hero.7a954be81555d26ee11309153b23a747.png",
+        "assets/assets/images/welcome-match-card.4d642060110971a72d22d3e4d1665ced.png",
+        "assets/assets/images/welcome-premium-function.c23e0c280f8acbba62dabf16e14bbf24.png",
+        "assets/assets/images/welcome-search-function.b7a38d6ee0ef0c0e245552a7d40e6803.png",
+        "assets/assets/images/welcome-services-function.8c87691bf4b38f62193554e33e1204d3.png",
+        "assets/assets/images/welcome-services-market-function.2b70dab194ecba39b0279808188d0004.png",
+        "assets/assets/images/welcome-user-community-music.bb186d7acc2cd4d7781a4a993cb09007.png",
+        "assets/assets/images/welcome-user-food-love.89ff4d33ba5cea17d3655f6a4799fcfa.png",
+        "assets/assets/images/welcome-user-love-event.1f9e67246b65b4fa543070a03ff36651.png",
+        "assets/assets/images/welcome-user-love-mountain.2f9cb4e01c88a02daf662d3b308fb0f7.png",
+        "favicon.ico",
+        "icon-512.png",
+        "index.html",
+        "manifest.webmanifest",
+        "metadata.json"
+      ],
+      "routes": [
+        "/welcome",
+        "/auth",
+        "/auth?mode=login",
+        "/auth?mode=register",
+        "/forgot-password",
+        "/privacy",
+        "/onboarding-profile",
+        "/edit-profile",
+        "/auth?provider=google&mode=login&oauth_attempt=local-untrusted-test&code=not-a-real-code"
+      ],
+      "bytesMatched": true,
+      "serverClosed": true,
+      "scope": "Static local delivery only. No browser, JavaScript execution, provider request, account, token exchange or hosted header acceptance.",
+      "browserVerified": false
+    }
+  },
+  "browserAftertest": {
+    "ordinaryMemberBGoogleSignIn": true,
+    "authBypass": false,
+    "syntheticDraftNotSubmitted": true,
+    "creation": {
+      "viewportWidth": 320,
+      "allSixImageAccessibleLabelsSorani": true,
+      "subcategoryAccessibleNameSorani": true,
+      "summaryServiceCountSorani": true,
+      "originalNamePriceLocationPreserved": [
+        "Student",
+        "Private",
+        "Online"
+      ],
+      "draftDiscarded": true,
+      "reviewAlsoMeasuredAtWidth390": true
+    },
+    "serviceDetails": {
+      "widths": [
+        390,
+        320
+      ],
+      "documentWidthsMatched": true,
+      "mapButtonAndReviewCountSorani": true,
+      "appOwnedIframeTitleAndAccessibleLabelSorani": true,
+      "originalProviderNamePreserved": true,
+      "originalDescriptionAndReviewsPreserved": true
+    },
+    "firstAftertestFollowup": "AI test prefix shadowed map-location formatter. Moved only that rule before AI prefix handling and added collision fixtures.",
+    "finalAftertest": "Reloaded r2 with the normal existing B session; map-location label correctly kept the complete AI test provider name and translated surrounding text.",
+    "unchangedCreationFiles": "Creation component, map component and manual dictionary were byte-identical between r1 and r2; only dynamic rule ordering changed.",
+    "screenshotsReviewedInline": true,
+    "screenshotFileArchive": false,
+    "limitations": [
+      "OpenStreetMap tiles rendered in the initial hosted inspection but remained blank in the local aftertest. App-owned labels passed; hosted map rendering must be checked with this candidate.",
+      "Third-party iframe controls follow the provider/browser locale.",
+      "No native screen-reader, physical-mobile, image-upload, payment or full service-publication acceptance.",
+      "Existing multiple-auth-client warnings appeared; no sign-in failure or session leak reproduced in this scoped test."
+    ]
+  },
+  "cleanup": {
+    "languageRestored": "en",
+    "memberBSessions": 0,
+    "adminSessions": 0,
+    "ownerRecoverySessions": 1,
+    "accountProfilesMessagesCommunityAndSecurityPreserved": true,
+    "unsentDraftsDiscarded": true,
+    "normalLogout": true,
+    "viewportReset": true,
+    "localTabClosed": true,
+    "bothLocalServersStopped": true,
+    "recoveryHandoffUntouched": true
+  },
+  "boundaries": {
+    "newAdmin": false,
+    "backendChanged": false,
+    "passwordChanged": false,
+    "providerMfaChanged": false,
+    "publicBetaChanged": false,
+    "adminDeployed": false,
+    "android30Preserved": true,
+    "nativeRebuilt": false,
+    "otaPublished": false,
+    "storePublished": false,
+    "purchase": false
+  },
+  "remaining": [
+    "Publish and target-test this exact web candidate on the existing staging beta, including map background delivery.",
+    "Package the accepted four source changes into the next native test candidate; native member acceptance remains separate.",
+    "Only other current named B01/B02 remainders, H05 human language and physical-device gates."
+  ]
+}

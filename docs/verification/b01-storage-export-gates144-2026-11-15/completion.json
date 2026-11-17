@@ -1,0 +1,96 @@
+{
+  "at": "2026-11-15T18:55:33Z",
+  "taskId": "B01",
+  "package": 1,
+  "workType": "bounded_test_prerequisite_review",
+  "status": "C_NATIVE_STORAGE_EXPORT_PREREQUISITES_REMAIN_OPEN",
+  "accepted": false,
+  "newNativeTrials": 0,
+  "newlyAcceptedUserFlows": [],
+  "completedTestsRepeated": 0,
+  "newProductDefectClaimed": false,
+  "profileCacheRenewal": {
+    "classification": "B_acceptance_required_with_C_observation_blocker",
+    "requirementRetained": true,
+    "priorAttempt": "docs/verification/b01-profile-cachemiss144-2026-11-12/completion.json",
+    "priorDisposition": "Instrumentation stopped before its first image sample; no cache eviction. This review did not repeat that attempt.",
+    "alternativeExamined": "Android pm clear --cache-only plus am send-trim-memory, without instrumentation.",
+    "cliSupportObserved": true,
+    "commandsExecuted": false,
+    "reasonNotAcceptedAsReplacement": "Glide 5.0.5 has active resources separate from its LRU memory cache. Trimming the latter and deleting disk cache alone does not prove a visible image was fetched again. No new signed-source metadata or native cache miss was observed.",
+    "missingPrerequisite": "A bounded observation of the actual native signed source and a confirmed fresh image request after natural expiry, without the previous instrumentation startup failure or changing product/security behavior.",
+    "owner": "Codex test-harness work; not an owner password request",
+    "resumeOnlyAfter": "A concrete change removes the observation blocker; do not rerun the unchanged probe or substitute a cached screenshot."
+  },
+  "nativeExportWrite": {
+    "classification": "B_acceptance_required_with_C_environment_blocker",
+    "requirementRetained": true,
+    "priorDisposition": "docs/verification/b01-export-remainder144-2026-11-12/disposition.json",
+    "connectedDevices": ["emulator-5570"],
+    "avd": "B01Google36",
+    "dataVolumeObservation": {
+      "filesystem": "/dev/block/dm-55",
+      "mountedOn": "/data/user/0",
+      "blockSizeBytes": 1024,
+      "totalBlocks": 10167132,
+      "usedBlocks": 6024668,
+      "availableBlocks": 3995008
+    },
+    "readOnlyEmulatorOption": {
+      "installedCliSupports": true,
+      "help": "allow running multiple instances of emulators on the same AVD, but cannot save snapshot.",
+      "secondaryInstanceStarted": false,
+      "existingAccountStateCopied": false,
+      "isolationOrRecoverableLoginDemonstrated": false,
+      "conclusion": "The option is a possible environment mechanism, not acceptance evidence. A separate recoverable member installation/session and isolated data writes still need to be established before a full-storage trial. Reusing a copied sole session is not treated as proven safe recovery."
+    },
+    "missingPrerequisite": "A per-export native partial-write fault mechanism, or a demonstrated isolated recoverable native member installation/volume. The six isolated adapter tests and accepted zero-byte native failure remain delivered but do not replace this case.",
+    "owner": "Codex isolated-test-environment work",
+    "resumeOnlyAfter": "The scoped fault or isolated recovery prerequisite is demonstrated; do not fill the existing shared volume."
+  },
+  "exportRecipients": {
+    "classification": "B_acceptance_required_with_C_destination_blocker",
+    "query": "pm query-activities --brief -a android.intent.action.SEND -t application/json",
+    "observedTargets": [
+      "com.google.android.apps.docs/.common.shareitem.UploadMenuActivity",
+      "com.google.android.gm/.ComposeActivityGmailExternal",
+      "com.google.android.gm/com.google.android.apps.dynamite.DynamiteDeepLinkMultiple",
+      "com.google.android.gms/.nearby.sharing.main.MainActivity"
+    ],
+    "missingPrerequisite": "An appropriate already-scoped local receiving app/device or specifically authorized remaining destination. No email or new cloud transfer is authorized by this review.",
+    "newExportCreated": false,
+    "receiverOpened": false,
+    "dataSent": false
+  },
+  "unchangedOtherGates": {
+    "mediaDeletion": "Natural not-before 2026-11-23T16:20:32.389Z, followed by observed job/object outcome; no accelerated deletion.",
+    "warmExportDay": "The earlier interrupted run remains incomplete; no new 24-hour attempt was started.",
+    "accountBoundary": "Needs recoverable ordinary member login/switch, not the administrator or injected tokens.",
+    "unavailableChooser": "The documented protected-system-component blocker remains; no unchanged repeat."
+  },
+  "references": [
+    "rork-2026-main/expo/node_modules/expo-image/android/build.gradle",
+    "https://raw.githubusercontent.com/bumptech/glide/v5.0.5/library/src/main/java/com/bumptech/glide/Glide.java",
+    "https://raw.githubusercontent.com/bumptech/glide/v5.0.5/library/src/main/java/com/bumptech/glide/load/engine/cache/LruResourceCache.java",
+    "https://raw.githubusercontent.com/bumptech/glide/v5.0.5/library/src/main/java/com/bumptech/glide/load/engine/Engine.java",
+    "https://developer.android.com/studio/releases/emulator"
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "appOrImageCacheCleared": false,
+    "appDataCleared": false,
+    "deviceStorageFilled": false,
+    "instrumentationInstalled": false,
+    "databaseWrites": false,
+    "credentialsReadOrCopied": false,
+    "sessionCopiedOrInjected": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchaseMade": false,
+    "published": false,
+    "newDatabaseOrSourceRegressionRunClaimed": false,
+    "scopeChanged": false,
+    "fullPackage1Accepted": false,
+    "package2Started": false
+  }
+}

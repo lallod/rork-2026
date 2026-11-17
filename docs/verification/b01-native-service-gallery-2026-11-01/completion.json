@@ -1,0 +1,78 @@
+{
+  "at": "2026-11-01T05:24:06.810Z",
+  "taskId": "B01",
+  "result": "PARTIAL_NATIVE_SERVICE_GALLERY_CAPACITY",
+  "androidBuild": 89,
+  "applicationCodeChanged": false,
+  "sourceFilesUnchanged": 488,
+  "scope": "Unsent service gallery: maximum eight, rejected ninth, removal, cancelled replacement, actual replacement, cancelled discard and confirmed discard with empty reopen. Android API 36, English/light/font scale 1.0. No service submission or server upload.",
+  "functionalResult": "PASS_AFTER_CONTROLLED_RESTART",
+  "stabilityResult": "OPEN_INITIAL_FOCUS_TIMEOUT_ANR",
+  "setupCorrection": "The first selection sequence hit the picker toolbar over a lower thumbnail and cleared earlier choices; it is not eight-selection evidence. Notices were dismissed and counts asserted. Android Back from the directly launched root screen returned to the prior Android Settings task; launcher return reached the feed. That is not discard-dialog evidence. The accepted keep/discard sequence enters the form from the observed My services Create button.",
+  "observedChecks": [
+    "Eight selected; ninth refused with Select up to 8 items.",
+    "Initial return produced an Android focus-timeout ANR; Wait temporarily dismissed but the same incident dialog returned. Android Close app plus normal launch preserved login.",
+    "A clean repeat with a quiet native return showed eight real previews and disabled Gallery full. No newer ANR was recorded through cleanup.",
+    "Remove one produced seven previews and an enabled picker; cancelling a new picker preserved those seven.",
+    "One replacement restored exactly eight; pixel checks verify the seven retained fixtures and new eighth, not only accessibility labels.",
+    "Cancelling discard kept all eight; confirming discard and reopening produced an empty image step.",
+    "Nine hash-verified test gallery files and media rows removed. Twelve staging table digests, three account/session summaries, APK and 488 mobile source files unchanged."
+  ],
+  "evidence": {
+    "pickerLimit": "ui/09-ninth-image-limit.json",
+    "initialAnr": "screenshots/11-gallery-ready.png",
+    "diagnostic": "anr-main-thread.json",
+    "restart": "controlled-restart.json",
+    "repeat": "return-status/18-fresh-eight-returned.json",
+    "fullGallery": "screenshots/19-eight-gallery-visible.png",
+    "replacement": "screenshots/25-eight-after-replacement.png",
+    "keptDraft": "screenshots/36-kept-gallery-visible.png",
+    "emptyReopen": "screenshots/40-reopened-images-empty.png",
+    "pixels": "visual-checks.json",
+    "cleanup": "fixture-cleanup.json",
+    "finalState": "final-state.json"
+  },
+  "remainingFindings": [
+    {
+      "taskId": "B01",
+      "status": "OPEN",
+      "issue": "Initial picker-to-app focus timeout at 04:45:29 UTC; root cause not established. Main-thread sample was in Android SurfaceControl/insets handling; high kernel CPU was recorded. Clean retry is not proof of a fix.",
+      "evidence": [
+        "anr-diagnostic.json",
+        "anr-main-thread.json",
+        "screenshots/11-gallery-ready.png"
+      ],
+      "next": "Bounded diagnosis of this reproduced focus transition, not a new whole-app scan."
+    },
+    {
+      "taskId": "B01",
+      "status": "OPEN",
+      "issue": "Full gallery accessibility label also says busy even though no picker is active; ImagePickButton derives busy from disabled.",
+      "evidence": [
+        "ui/19-eight-gallery-visible.json"
+      ],
+      "next": "Separate capacity-disabled state from actual picker activity, then focused regression."
+    }
+  ],
+  "boundaries": {
+    "serviceProfilesSubmitted": 0,
+    "serverImagesUploaded": 0,
+    "newReports": 0,
+    "newExports": 0,
+    "newAccounts": 0,
+    "emailsSent": 0,
+    "purchases": 0,
+    "production": false,
+    "publication": false,
+    "appCacheCleared": false,
+    "backendChanges": false,
+    "securityChanges": false
+  },
+  "limitations": [
+    "No full-capacity server upload acceptance, camera/HEIC test, other locales, TalkBack, iOS or physical-phone acceptance.",
+    "The exact first ANR remains open; no application fix or root cause is claimed.",
+    "App-private decoded-file disposal was not directly inspected; only UI disposal and exact test gallery cleanup are accepted.",
+    "No whole-screen layout acceptance; scroll screenshots are evidence for preview content and controls only.",
+    "Private export transfer and natural export-cache expiry were not attempted."
+  ]
+}

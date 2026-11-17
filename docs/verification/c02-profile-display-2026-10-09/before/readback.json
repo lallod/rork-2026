@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "task": "C02",
+  "boundary": "Local display expressions and actual translation/Text-child functions with synthetic profile data. No live user data, mounted native layout, human language approval, remote packs or publication.",
+  "tests": [
+    {
+      "name": "Own profile translates each occupation and dialect before composing the visible rows",
+      "passed": false,
+      "detail": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'Engineer, Student'\n- 'ئەندازیار, خوێندکار'\n"
+    },
+    {
+      "name": "Both hero texts and visitor detail fields use the same translated choice lists",
+      "passed": false,
+      "detail": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'Engineer, Student'\n- 'ئەندازیار, خوێندکار'\n"
+    },
+    {
+      "name": "All 19 existing coded choices have the same readable labels on the own and visitor profiles",
+      "passed": false,
+      "detail": "LOOKING_FOR_LABELS:serious:en\n+ actual - expected\n\n+ 'serious'\n- 'Serious Relationship'\n"
+    },
+    {
+      "name": "Existing single-label translations are reused, with no new or silently approved translations",
+      "passed": true
+    },
+    {
+      "name": "English choice lists and all saved profile data remain unchanged",
+      "passed": true
+    },
+    {
+      "name": "Only the structured choice-list fields are formatted; free text and location keep their values",
+      "passed": true
+    },
+    {
+      "name": "Empty, unknown, partially translated and already translated lists are safe",
+      "passed": false,
+      "detail": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "No released language pack or admin deployment is activated by a display correction",
+      "passed": true
+    }
+  ],
+  "examples": [
+    {
+      "surface": "own-profile-Occupation",
+      "source": "Engineer, Student",
+      "actual": "Engineer, Student",
+      "expected": "ئەندازیار, خوێندکار"
+    },
+    {
+      "surface": "rork-2026-main/expo/app/(tabs)/profile/index.tsx",
+      "line": 496,
+      "source": "Engineer, Student",
+      "actual": "Engineer, Student",
+      "expected": "ئەندازیار, خوێندکار"
+    }
+  ],
+  "maps": {
+    "LOOKING_FOR_LABELS": {
+      "serious": "Serious Relationship",
+      "casual": "Something Casual",
+      "friendship": "Friendship",
+      "marriage": "Marriage",
+      "open": "Open to Anything"
+    },
+    "RELIGIOUS_LABELS": {
+      "very_religious": "Very Religious",
+      "moderate": "Moderately Religious",
+      "cultural": "Culturally Religious",
+      "secular": "Secular"
+    },
+    "CHILDREN_LABELS": {
+      "yes": "Want children",
+      "no": "Don't want children",
+      "maybe": "Open to children",
+      "have_and_want_more": "Have kids, want more",
+      "have_and_done": "Have kids, no more"
+    },
+    "TONGUE_LABELS": {
+      "native": "Native Speaker",
+      "fluent": "Fluent",
+      "conversational": "Conversational",
+      "basic": "Basic",
+      "learning": "Learning"
+    }
+  },
+  "inputs": [
+    {
+      "file": "rork-2026-main/expo/app/(tabs)/profile/index.tsx",
+      "sha256": "f66619d30c229049498a3ca0b23c7b892599a19f0acae82516d2713d9012a568"
+    },
+    {
+      "file": "rork-2026-main/expo/app/user-profile.tsx",
+      "sha256": "351c7882cc37fcf0e0ac22183d28a86c7d74e73fbb1575ddca110dba87ae8444"
+    },
+    {
+      "file": "rork-2026-main/expo/components/LocalizedText.tsx",
+      "sha256": "61ffbd95aef94ab2c3030d70a7f000160df489d19f64f15ab9941d0193993fa1"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/index.ts",
+      "sha256": "bfca0f2459100ac07396017c2f6d10687b4cdd71775a511560ff635867af3eef"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+      "sha256": "aed8904ffce332ce3e9deb3c46da4e45600aecdf42a7167a342ec84ff8600360"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/soraniLegacy.generated.ts",
+      "sha256": "95f83565025b5a7f52538cc0af89b106117fef35a27a8597ae190b7fe4a67a8f"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/soraniDynamic.ts",
+      "sha256": "08ee4f59538dd0f0dc20293a1bb1042ebaf4c936d1c19913ce2b9c70fc8bae0c"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/profiles.ts",
+      "sha256": "c9e027abec2affcef86f3c0dfbe139bd8c724aa3489cf4dcb738fa88062940fd"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/profileOptions.ts",
+      "sha256": "f2deba70c9b2e300467b93547b8ed6b42566b8eb26fe930957b22b8ed5a2f5cd"
+    },
+    {
+      "file": "rork-2026-main/expo/app/edit-profile.tsx",
+      "sha256": "878bc117917807ce154cab894d4479c717f0af4885d99b1fc66ed22d4198567b"
+    },
+    {
+      "file": "rork-2026-main/expo/app/onboarding-profile.tsx",
+      "sha256": "fa06ee656df537fc688dea313fc2dd5d1289afac4616a4383feabb95b21f0b72"
+    }
+  ],
+  "liveReads": 0,
+  "liveWrites": 0,
+  "activated": false
+}

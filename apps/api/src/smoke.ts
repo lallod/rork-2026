@@ -1,11 +1,24 @@
 import type { Server } from "node:http";
-import { createApp } from "./app.js";
-import { createToken } from "./lib/auth.js";
-import { mutateDemoStore } from "./lib/demo-store.js";
-import { env } from "./lib/env.js";
-import { getPrisma } from "./lib/prisma.js";
 
 const apiBaseUrlConfigured = Boolean(process.env.API_BASE_URL);
+if (!apiBaseUrlConfigured) {
+  process.env.MEDIA_STORAGE_PROVIDER = "local";
+}
+
+const [
+  { createApp },
+  { createToken },
+  { mutateDemoStore },
+  { env },
+  { disconnectPrisma, getPrisma },
+] = await Promise.all([
+  import("./app.js"),
+  import("./lib/auth.js"),
+  import("./lib/demo-store.js"),
+  import("./lib/env.js"),
+  import("./lib/prisma.js"),
+]);
+
 let baseUrl = process.env.API_BASE_URL ?? "http://localhost:4000";
 const localSmokeHosts = new Set(["localhost", "127.0.0.1", "::1"]);
 const smokeClientId = `api-smoke-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -177,6 +190,32 @@ function eventIsoFromNow(daysFromNow: number, hour = 21, minute = 0) {
   return date.toISOString();
 }
 
+function birthDateForAge(age: number) {
+  const year = new Date().getUTCFullYear() - age;
+  return `${year}-01-01`;
+}
+
+function assertMediaUploadUrl(url: string, extension: string, label: string) {
+  if (env.mediaStorageProvider === "supabase") {
+    const escapedBucket = env.supabaseStorageBucket.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern = new RegExp(`/storage/v1/object/public/${escapedBucket}/.+\\.${extension}$`, "i");
+    assert(pattern.test(url), `${label} did not return a Supabase Storage public URL`);
+    return;
+  }
+
+  assert(new RegExp(`^https?:\\/\\/.+\\/uploads\\/.+\\.${extension}$`, "i").test(url), `${label} did not return a public uploads URL`);
+}
+
+async function assertLocalMediaServed(url: string, expectedContentTypePrefix: string, label: string) {
+  if (env.mediaStorageProvider === "supabase") {
+    return;
+  }
+
+  const uploadedMedia = await requestRaw(new URL(url).pathname);
+  assert(uploadedMedia.status === 200, `${label} was not served publicly`);
+  assert(uploadedMedia.contentType.startsWith(expectedContentTypePrefix), `${label} content type was not ${expectedContentTypePrefix}`);
+}
+
 type PreviousCurrentUserProfile = {
   displayName: string;
   profile: {
@@ -201,6 +240,7 @@ async function main() {
   const smokeServer = await startSmokeServerIfNeeded();
   let postId: string | undefined;
   let feedPostId: string | undefined;
+  let mediaOnlyFeedPostId: string | undefined;
   let messageId: string | undefined;
   let sharedEventMessageId: string | undefined;
   let sharedLegacyEventMessageId: string | undefined;
@@ -213,9 +253,11 @@ async function main() {
   let registeredServiceId: string | undefined;
   let questionId: string | undefined;
   let createdEventId: string | undefined;
+  let storyId: string | undefined;
   let rsvpEventId: string | undefined;
   let authUserId: string | undefined;
   let registeredUserId: string | undefined;
+  let publicAdminProbeId: string | undefined;
   let previousFollow: boolean | undefined;
   let previousConnection: boolean | undefined;
   let previousEventRsvp: boolean | undefined;
@@ -321,10 +363,8 @@ async function main() {
     });
     assert(mediaUpload.media.mimeType === "image/png", "Media upload did not preserve PNG MIME type");
     assert(mediaUpload.media.bytes > 0, "Media upload did not return a file size");
-    assert(/^https?:\/\/.+\/uploads\/.+\.png$/i.test(mediaUpload.media.url), "Media upload did not return a public uploads URL");
-    const uploadedMedia = await requestRaw(new URL(mediaUpload.media.url).pathname);
-    assert(uploadedMedia.status === 200, "Uploaded media was not served publicly");
-    assert(uploadedMedia.contentType.startsWith("image/png"), "Uploaded media content type was not image/png");
+    assertMediaUploadUrl(mediaUpload.media.url, "png", "Media upload");
+    await assertLocalMediaServed(mediaUpload.media.url, "image/png", "Uploaded media");
 
     const audioUpload = await requestJson<{ media: { bytes: number; mimeType: string; url: string } }>("/api/media", {
       method: "POST",
@@ -336,10 +376,8 @@ async function main() {
       }),
     });
     assert(audioUpload.media.mimeType === "audio/wav", "Media upload did not preserve WAV MIME type");
-    assert(/^https?:\/\/.+\/uploads\/.+\.wav$/i.test(audioUpload.media.url), "Audio upload did not return a public uploads URL");
-    const uploadedAudio = await requestRaw(new URL(audioUpload.media.url).pathname);
-    assert(uploadedAudio.status === 200, "Uploaded audio was not served publicly");
-    assert(uploadedAudio.contentType.startsWith("audio/"), "Uploaded audio content type was not audio");
+    assertMediaUploadUrl(audioUpload.media.url, "wav", "Audio upload");
+    await assertLocalMediaServed(audioUpload.media.url, "audio/", "Uploaded audio");
 
     const pushToken = "ExpoPushToken[smoke-test-token]";
     const pushDevice = await requestJson<{ data: { tokenPreview: string; updatedAt: string } }>("/api/push/devices", {
@@ -568,6 +606,16 @@ async function main() {
       body: JSON.stringify({ email: cleanupEmail }),
     });
     assert(emailCleanup.status === "ok", "Cleanup by email did not return ok");
+    const cleanupDb = getSmokePrisma();
+    if (cleanupDb) {
+      const cleanupSeedMessagesMissingConversation = await cleanupDb.message.count({
+        where: {
+          id: { in: ["msg-live-1", "msg-live-2"] },
+          conversationId: null,
+        },
+      });
+      assert(cleanupSeedMessagesMissingConversation === 0, "Cleanup smoke recreated seed messages without conversationId");
+    }
     const cleanupEmailLoginStatus = await requestStatus("/api/auth/login", {
       method: "POST",
       body: JSON.stringify({ email: cleanupEmail, password: "password123" }),
@@ -597,12 +645,56 @@ async function main() {
       headers: deletionProbeHeaders,
       body: JSON.stringify({ token: "ExpoPushToken[smoke-delete-token]", platform: "ios" }),
     });
-    const deletedAccount = await requestJson<{ data: { deleted: boolean; userId: string; referencesRemoved: number } }>("/api/account", {
+    const deletionDb = getSmokePrisma();
+    if (deletionDb) {
+      await deletionDb.userSettings.upsert({
+        where: { userId: "u1" },
+        create: {
+          userId: "u1",
+          preferredLanguage: "English",
+          secondaryLanguages: [],
+          hiddenProfileIds: [deletionProbe.user.id],
+          blockedProfileIds: [deletionProbe.user.id],
+        },
+        update: {
+          hiddenProfileIds: { push: deletionProbe.user.id },
+          blockedProfileIds: { push: deletionProbe.user.id },
+        },
+      });
+      await deletionDb.block.createMany({
+        data: [
+          { blockerId: "u1", blockedId: deletionProbe.user.id, status: "ACTIVE" },
+          { blockerId: deletionProbe.user.id, blockedId: "u1", status: "ACTIVE" },
+        ],
+      });
+    }
+    const deletedAccount = await requestJson<{ data: { deleted: boolean; userId: string; referencesRemoved: number; profileReferencesRemoved?: number } }>("/api/account", {
       method: "DELETE",
       headers: deletionProbeHeaders,
     });
     assert(deletedAccount.data.deleted === true, "Authenticated account deletion did not report success");
     assert(deletedAccount.data.userId === deletionProbe.user.id, "Authenticated account deletion returned the wrong userId");
+    if (deletionDb) {
+      assert((deletedAccount.data.profileReferencesRemoved ?? 0) >= 2, "Account deletion did not report removed profile references");
+      const seedSettingsAfterDeletion = await deletionDb.userSettings.findUnique({
+        where: { userId: "u1" },
+        select: { hiddenProfileIds: true, blockedProfileIds: true },
+      });
+      assert(!seedSettingsAfterDeletion?.hiddenProfileIds.includes(deletionProbe.user.id), "Account deletion did not remove deleted user from hiddenProfileIds");
+      assert(!seedSettingsAfterDeletion?.blockedProfileIds.includes(deletionProbe.user.id), "Account deletion did not remove deleted user from blockedProfileIds");
+      const activeDeletionBlocks = await deletionDb.block.count({
+        where: {
+          status: "ACTIVE",
+          OR: [{ blockerId: deletionProbe.user.id }, { blockedId: deletionProbe.user.id }],
+        },
+      });
+      assert(activeDeletionBlocks === 0, "Account deletion did not remove active block rows for deleted user");
+      await deletionDb.block.deleteMany({
+        where: {
+          OR: [{ blockerId: deletionProbe.user.id }, { blockedId: deletionProbe.user.id }],
+        },
+      });
+    }
     const deletedAccountAuthMeStatus = await requestStatus("/api/auth/me", {
       headers: deletionProbeHeaders,
     });
@@ -760,6 +852,23 @@ async function main() {
       body: JSON.stringify({ liked: true }),
     });
     assert(deletedAccountFeedLikeStatus === 404, "Deleted account token should not like feed posts");
+    const deletedAccountStoryStatus = await requestStatus("/api/stories", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({ caption: "Deleted account should not create story" }),
+    });
+    assert(deletedAccountStoryStatus === 404, "Deleted account token should not create stories");
+    const deletedAccountStoryLikeStatus = await requestStatus("/api/stories/s1/like", {
+      method: "POST",
+      headers: deletionProbeHeaders,
+      body: JSON.stringify({ liked: true }),
+    });
+    assert(deletedAccountStoryLikeStatus === 404, "Deleted account token should not like stories");
+    const deletedAccountStoryDeleteStatus = await requestStatus("/api/stories/s1", {
+      method: "DELETE",
+      headers: deletionProbeHeaders,
+    });
+    assert(deletedAccountStoryDeleteStatus === 404, "Deleted account token should not delete stories");
     const deletedAccountQuestionStatus = await requestStatus("/api/questions", {
       method: "POST",
       headers: deletionProbeHeaders,
@@ -904,7 +1013,7 @@ async function main() {
           password: "password123",
           displayName: "Smoke Underage",
           gender: "female",
-          age: 17
+          birthDate: birthDateForAge(17)
         }),
       }),
       requestStatus("/api/auth/register", {
@@ -947,7 +1056,7 @@ async function main() {
       },
     });
     assert(registeredCurrentUser.user.id === registeredUserId, "Registered current user does not match session");
-    assert(registeredCurrentUser.user.interests.length >= 3, "Registered user should start with enough profile interests to save onboarding");
+    assert(registeredCurrentUser.user.interests.length === 0, "Registered user should start without hardcoded profile interests before onboarding");
     assert(registeredCurrentUser.user.photos.length <= 1, "Registered user should not receive duplicate fallback photos");
     assert(new Set(registeredCurrentUser.user.photos).size === registeredCurrentUser.user.photos.length, "Registered user photos should be unique");
     const registeredAuthHeaders = {
@@ -964,7 +1073,7 @@ async function main() {
       headers: registeredAuthHeaders,
       body: JSON.stringify({
         name: "Smoke Register",
-        age: 29,
+        birthDate: birthDateForAge(29),
         bio: "Kurdish community member testing onboarding",
         aboutMe: "I value family, culture, and a calm dating experience.",
         location: "Oslo, Norway",
@@ -979,14 +1088,23 @@ async function main() {
           dialect: "Kurmanji",
           motherTongueLevel: "fluent",
           otherLanguages: ["Norwegian", "English"],
-          kurdishValues: ["Family", "Hospitality", "Community"]
+          traditionalDance: ["Govend", "Choopi"],
+          favoriteKurdishFood: ["Dolma", "Kubba"],
+          favoriteKurdishMusic: ["Traditional", "Modern Kurdish"],
+          kurdishValues: ["Family", "Hospitality", "Community"],
+          kurdishHeroes: ["Qazi Muhammad"],
+          newrozCelebration: "Family dinner and fire with music",
+          connectionToHomeland: "Family in Duhok and yearly visits"
         },
         dating: {
           lookingFor: "serious",
           relationshipStatus: "single",
+          height: "168 cm",
+          bodyType: "Average",
           religion: "Muslim",
           loveLanguage: "Quality Time",
           wantsChildren: "maybe",
+          idealDate: "Coffee, a walk, and honest conversation",
           greenFlags: ["Kind", "Ambitious"],
           dealbreakers: ["Dishonesty"]
         }
@@ -996,6 +1114,12 @@ async function main() {
     assert(completedOnboardingProfile.user.photos.length === 1, "Completed onboarding did not persist profile photos");
     assert(Boolean(completedOnboardingProfile.user.kurdishCulture?.dialect), "Completed onboarding did not persist Kurdish culture data");
     assert(Boolean(completedOnboardingProfile.user.dating?.lookingFor), "Completed onboarding did not persist dating data");
+    assert(completedOnboardingProfile.user.kurdishCulture?.favoriteFood === "Dolma, Kubba", "Completed onboarding did not normalize favorite Kurdish food aliases");
+    assert(completedOnboardingProfile.user.kurdishCulture?.favoriteMusic === "Traditional, Modern Kurdish", "Completed onboarding did not normalize favorite Kurdish music aliases");
+    assert(Array.isArray(completedOnboardingProfile.user.kurdishCulture?.values) && completedOnboardingProfile.user.kurdishCulture.values.includes("Hospitality"), "Completed onboarding did not normalize Kurdish value aliases");
+    assert(Array.isArray(completedOnboardingProfile.user.kurdishCulture?.heroes) && completedOnboardingProfile.user.kurdishCulture.heroes.includes("Qazi Muhammad"), "Completed onboarding did not normalize Kurdish hero aliases");
+    assert(completedOnboardingProfile.user.dating?.heightCm === undefined, "Completed onboarding should not invent heightCm from display height text");
+    assert(completedOnboardingProfile.user.dating?.idealDate === "Coffee, a walk, and honest conversation", "Completed onboarding did not persist ideal date");
     const completedOnboardingLogin = await requestJson<{ user: { onboardingComplete: boolean } }>("/api/auth/login", {
       method: "POST",
       body: JSON.stringify({ email: registrationEmail, password: "password123" }),
@@ -1107,6 +1231,18 @@ async function main() {
     assert(report.data.reporterId === registeredUserId, "Report creation trusted body reporterId over auth user");
     assert(report.data.entityType === "profile", "Report creation returned wrong entity type");
     assert(report.data.entityId === login.user.id, "Report creation returned wrong entity id");
+    const duplicateReport = await requestJson<{ data: { id: string; reporterId: string; entityType: string; entityId: string; reason: string } }>("/api/reports", {
+      method: "POST",
+      headers: registeredAuthHeaders,
+      body: JSON.stringify({
+        reporterId: "u-body-spoof",
+        entityType: "profile",
+        entityId: login.user.id,
+        reason: "Smoke test report moderation target"
+      }),
+    });
+    assert(duplicateReport.data.id === report.data.id, "Duplicate report created another open report");
+    assert(duplicateReport.data.reporterId === registeredUserId, "Duplicate report used the wrong reporter");
     const longReportReasonStatus = await requestStatus("/api/reports", {
       method: "POST",
       headers: registeredAuthHeaders,
@@ -1381,11 +1517,22 @@ async function main() {
       registeredMessageThread.data.some((message) => message.text === smokeMessageRequestBody && message.senderId === login.user.id && message.recipientId === registeredRecipientId),
       "Accepted message request did not create a chat message"
     );
+    if (db) {
+      const acceptedRequestMessage = await db.message.findFirst({
+        where: {
+          senderId: login.user.id,
+          recipientId: registeredRecipientId,
+          text: smokeMessageRequestBody
+        },
+        select: { conversationId: true }
+      });
+      assert(acceptedRequestMessage?.conversationId, "Accepted message request created a message without conversationId");
+    }
     const registeredConversations = await requestJson<{ data: { userId: string; online: boolean }[] }>("/api/messages/conversations", {
       headers: registeredAuthHeaders,
     });
     const registeredConversationWithDemoUser = registeredConversations.data.find((conversation) => conversation.userId === login.user.id);
-    assert(registeredConversationWithDemoUser?.online === true, "Conversation list did not expose online status for an online visible profile");
+    assert(registeredConversationWithDemoUser?.online === false, "Conversation list exposed online status without a live presence source");
 
     const currentUser = await requestJson<{ user: { id: string; name: string } }>("/api/current-user", {
       headers: authHeaders,
@@ -1503,13 +1650,60 @@ async function main() {
 
     const lowercaseCityProfiles = await requestJson<{ data: { id: string; name: string }[] }>("/api/profiles/discover?city=oslo&language=english");
     assert(lowercaseCityProfiles.data.length > 0, "Profile discovery city/language filters should be case-insensitive");
+    if (db) {
+      const publicAdminProbe = await db.user.create({
+        data: {
+          email: `smoke-public-admin-${Date.now()}@kurdlove.test`,
+          passwordHash: "smoke-test-password-hash",
+          displayName: "Smoke Public Admin",
+          role: "ADMIN",
+          accountStatus: "ACTIVE",
+          profile: {
+            create: {
+              bio: "Smoke test public admin profile",
+              city: "Oslo",
+              country: "Norway",
+              interests: ["Smoke"],
+              photos: []
+            }
+          },
+          settings: {
+            create: {
+              preferredLanguage: "English",
+              peopleDiscoveryOn: true,
+              profileVisibility: "everyone"
+            }
+          }
+        },
+        select: { id: true }
+      });
+      publicAdminProbeId = publicAdminProbe.id;
+      const publicAdminProfileStatus = await requestStatus(`/api/profiles/${encodeURIComponent(publicAdminProbe.id)}`, {
+        headers: authHeaders,
+      });
+      assert(publicAdminProfileStatus === 404, "Public profile API exposed an admin account");
+      const publicAdminDiscover = await requestJson<{ data: { id: string }[] }>("/api/profiles/discover?city=Oslo&limit=100", {
+        headers: authHeaders,
+      });
+      assert(!publicAdminDiscover.data.some((item) => item.id === publicAdminProbe.id), "Profile discovery exposed an admin account");
+      await db.userSettings.update({
+        where: { userId: publicAdminProbe.id },
+        data: { peopleDiscoveryOn: false, profileVisibility: "none" }
+      });
+      const hiddenAdminReportsStatus = await requestStatus("/api/reports", {
+        headers: {
+          Authorization: `Bearer ${createToken({ userId: publicAdminProbe.id, email: "smoke-public-admin@kurdlove.test", role: "ADMIN" })}`,
+        },
+      });
+      assert(hiddenAdminReportsStatus === 200, "Hidden admin profile should still access admin-only reports");
+    }
 
-    const profileUpdate = await requestJson<{ user: { name: string; age: number; aboutMe?: string; gender?: string; hometown?: string; region?: string; location?: string } }>("/api/current-user", {
+    const profileUpdate = await requestJson<{ user: { name: string; age: number; birthDate?: string; aboutMe?: string; gender?: string; hometown?: string; region?: string; location?: string } }>("/api/current-user", {
       method: "PATCH",
       headers: authHeaders,
       body: JSON.stringify({
         name: currentUser.user.name,
-        age: 31,
+        birthDate: birthDateForAge(31),
         aboutMe: "Smoke profile about text",
         gender: "non-binary",
         region: "Smoke Region",
@@ -1519,6 +1713,7 @@ async function main() {
     });
     assert(profileUpdate.user.name === currentUser.user.name, "Profile update response is invalid");
     assert(profileUpdate.user.age === 31, "Profile update did not persist age");
+    assert(profileUpdate.user.birthDate === birthDateForAge(31), "Profile update did not persist birthDate for current user");
     assert(profileUpdate.user.aboutMe === "Smoke profile about text", "Profile update did not persist aboutMe");
     assert(profileUpdate.user.gender === "non-binary", "Profile update did not persist gender");
     assert(profileUpdate.user.hometown === "Smoke Hometown", "Profile update did not persist hometown");
@@ -1535,20 +1730,40 @@ async function main() {
     });
     assert(cityOnlyProfileUpdate.user.location === "Munich, Germany", "City-only profile update should preserve the previous country");
 
-    const membership = await requestJson<{ membership: { userId: string; plan: string } }>("/api/membership/checkout", {
+    const membershipCheckout = await requestJsonWithStatuses<{
+      membership?: { userId: string; plan: string };
+      message?: string;
+    }>("/api/membership/checkout", [201, 503], {
       method: "POST",
       headers: authHeaders,
       body: JSON.stringify({ userId: "u-body-spoof", plan: "gold" }),
     });
-    assert(membership.membership.userId === login.user.id, "Membership checkout trusted body userId over auth user");
+    if (membershipCheckout.status === 503) {
+      assert(
+        membershipCheckout.body.message?.includes("not configured"),
+        "Disabled membership checkout should return a clear not-configured message"
+      );
+    } else {
+      assert(membershipCheckout.body.membership?.userId === login.user.id, "Membership checkout trusted body userId over auth user");
+    }
 
-    const restoredMembership = await requestJson<{ membership: { userId: string; plan: string; status: string } }>("/api/membership/restore", {
+    const restoredMembership = await requestJsonWithStatuses<{
+      membership?: { userId: string; plan: string; status: string };
+      message?: string;
+    }>("/api/membership/restore", [200, 503], {
       method: "POST",
       headers: authHeaders,
       body: JSON.stringify({ userId: "u-body-spoof" }),
     });
-    assert(restoredMembership.membership.userId === login.user.id, "Membership restore trusted body userId over auth user");
-    assert(restoredMembership.membership.status === "restored", "Membership restore did not return restored status");
+    if (restoredMembership.status === 503) {
+      assert(
+        restoredMembership.body.message?.includes("not configured"),
+        "Disabled membership restore should return a clear not-configured message"
+      );
+    } else {
+      assert(restoredMembership.body.membership?.userId === login.user.id, "Membership restore trusted body userId over auth user");
+      assert(restoredMembership.body.membership.status === "restored", "Membership restore did not return restored status");
+    }
 
     const currentMembership = await requestJson<{ membership: { userId: string; plan: string; status: string } }>(
       `/api/membership?userId=${encodeURIComponent("u-body-spoof")}`,
@@ -1711,6 +1926,28 @@ async function main() {
       "Dating action delete did not remove the saved action"
     );
 
+    const clearDatingActionTargetId = smokeDbForFollowAlias
+      ? (await smokeDbForFollowAlias.profile.findUnique({ where: { userId: "u4" }, select: { id: true } }))?.id ?? "u4"
+      : "u4";
+    await requestJson<{ data: { userId: string; profileId: string; action: string } }>("/api/dating-actions", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ profileId: clearDatingActionTargetId, action: "pass" }),
+    });
+    const clearedDatingActions = await requestJson<{ data: { userId: string; removed: boolean } }>("/api/dating-actions", {
+      method: "DELETE",
+      headers: authHeaders,
+    });
+    assert(clearedDatingActions.data.userId === login.user.id, "Dating actions clear trusted body userId over auth user");
+    assert(clearedDatingActions.data.removed === true, "Dating actions clear did not confirm removal");
+    const datingActionsAfterClear = await requestJson<{ data: { profileId: string; action: string }[] }>("/api/dating-actions", {
+      headers: authHeaders,
+    });
+    assert(
+      !datingActionsAfterClear.data.some((action) => action.profileId === "u4"),
+      "Dating actions clear did not remove the saved pass action"
+    );
+
     await requestJson<{ data: { hiddenProfileIds: string[] } }>("/api/settings/preferences", {
       method: "PATCH",
       headers: authHeaders,
@@ -1798,7 +2035,32 @@ async function main() {
       body: JSON.stringify({ caption: "", mediaUrl: "https://example.com/smoke-media-only.jpg", city: "Berlin", country: "Germany", type: "image" }),
     });
     assert(mediaOnlyFeedPost.data.id, "Media-only feed post response is missing id");
+    mediaOnlyFeedPostId = mediaOnlyFeedPost.data.id;
     assert((mediaOnlyFeedPost.data.media ?? mediaOnlyFeedPost.data.mediaUrl) === "https://example.com/smoke-media-only.jpg", "Media-only feed post did not keep media URL");
+    const mediaOnlyComment = await requestJson<{ data: { id: string } }>(`/api/feed/${mediaOnlyFeedPost.data.id}/comments`, {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ body: "Smoke test media post comment" }),
+    });
+    assert(mediaOnlyComment.data.id, "Media-only feed post comment response is missing id");
+    const deletedMediaOnlyPost = await requestJson<{ data: { postId: string; deleted: boolean } }>(`/api/feed/${mediaOnlyFeedPost.data.id}`, {
+      method: "DELETE",
+      headers: authHeaders,
+    });
+    assert(deletedMediaOnlyPost.data.postId === mediaOnlyFeedPost.data.id, "Feed post delete response post id does not match");
+    assert(deletedMediaOnlyPost.data.deleted === true, "Feed post delete did not confirm deletion");
+    const deletedMediaOnlyPostStatus = await requestStatus(`/api/feed/${mediaOnlyFeedPost.data.id}`, {
+      headers: authHeaders,
+    });
+    assert(deletedMediaOnlyPostStatus === 404, "Deleted feed post detail should return 404");
+    if (db) {
+      const [publishedDeletedPostComments, hiddenPostMedia] = await Promise.all([
+        db.postComment.count({ where: { postId: mediaOnlyFeedPost.data.id, status: "PUBLISHED" } }),
+        db.mediaAsset.count({ where: { entityType: "post", entityId: mediaOnlyFeedPost.data.id, status: "HIDDEN", deletedAt: { not: null } } })
+      ]);
+      assert(publishedDeletedPostComments === 0, "Feed post deletion left published comments");
+      assert(hiddenPostMedia > 0, "Feed post deletion did not hide linked media assets");
+    }
     const berlinFeed = await requestJson<{ data: { id: string }[] }>("/api/feed?city=Berlin", {
       headers: authHeaders,
     });
@@ -2041,6 +2303,22 @@ async function main() {
     const commentAfterLike = commentsAfterLike.data.find((item) => item.id === comment.data.id);
     assert(commentAfterLike?.liked === true, "Feed comments did not return authenticated user's comment liked state");
     assert(commentAfterLike.likes === commentLike.data.likes, "Feed comments returned stale comment like count");
+    const deletedComment = await requestJson<{ data: { commentId: string; postId: string; deleted: boolean } }>(`/api/feed/${feedPost.data.id}/comments/${comment.data.id}`, {
+      method: "DELETE",
+      headers: authHeaders,
+    });
+    assert(deletedComment.data.commentId === comment.data.id, "Feed comment delete response comment id does not match");
+    assert(deletedComment.data.postId === feedPost.data.id, "Feed comment delete response post id does not match");
+    assert(deletedComment.data.deleted === true, "Feed comment delete did not confirm deletion");
+    const commentsAfterDelete = await requestJson<{ data: { id: string }[] }>(`/api/feed/${feedPost.data.id}/comments`, {
+      headers: authHeaders,
+    });
+    assert(!commentsAfterDelete.data.some((item) => item.id === comment.data.id), "Deleted feed comment was still listed");
+    const repeatedCommentDeleteStatus = await requestStatus(`/api/feed/${feedPost.data.id}/comments/${comment.data.id}`, {
+      method: "DELETE",
+      headers: authHeaders,
+    });
+    assert(repeatedCommentDeleteStatus === 404, "Repeated feed comment delete should return 404");
 
     const like = await requestJson<{ data: { actorId: string } }>(`/api/feed/${feedPost.data.id}/like`, {
       method: "POST",
@@ -2063,6 +2341,60 @@ async function main() {
     });
     assert(postAfterRepeatedLike.data.liked === true, "Repeated feed like lost authenticated user's liked state");
     assert(postAfterRepeatedLike.data.likes === postAfterLike.data.likes, "Repeated feed like inflated like count");
+
+    const story = await requestJson<{ storyId: string }>("/api/stories", {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        userId: "u-body-spoof",
+        caption: "Smoke test story",
+        mediaUrl: "https://images.unsplash.com/photo-1520975916090-3105956dac38?auto=format&fit=crop&w=900&q=80"
+      }),
+    });
+    storyId = story.storyId;
+    assert(storyId, "Story creation did not return a story id");
+    const storyDetail = await requestJson<{ data: { id: string; userId: string; isOwn: boolean; liked?: boolean } }>(`/api/stories/${storyId}`, {
+      headers: authHeaders,
+    });
+    assert(storyDetail.data.id === storyId, "Story detail did not return created story");
+    assert(storyDetail.data.userId === login.user.id, "Story creation trusted body userId over auth user");
+    assert(storyDetail.data.isOwn === true, "Story detail did not mark auth-owned story as own");
+    const storyList = await requestJson<{ data: { id: string }[] }>("/api/stories", {
+      headers: authHeaders,
+    });
+    assert(storyList.data.some((item) => item.id === storyId), "Stories list did not include created story");
+    const storyLike = await requestJson<{ data: { storyId: string; actorId: string; liked: boolean } }>(`/api/stories/${storyId}/like`, {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ userId: "u-body-spoof", liked: true }),
+    });
+    assert(storyLike.data.storyId === storyId, "Story like response story id does not match");
+    assert(storyLike.data.actorId === login.user.id, "Story like trusted body userId over auth user");
+    assert(storyLike.data.liked === true, "Story like did not return liked state");
+    const storyUnlike = await requestJson<{ data: { storyId: string; actorId: string; liked: boolean } }>(`/api/stories/${storyId}/like`, {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ liked: false }),
+    });
+    assert(storyUnlike.data.storyId === storyId, "Story unlike response story id does not match");
+    assert(storyUnlike.data.actorId === login.user.id, "Story unlike did not return auth user");
+    assert(storyUnlike.data.liked === false, "Story unlike did not clear liked state");
+    const deletedStory = await requestJson<{ data: { storyId: string; deleted: boolean } }>(`/api/stories/${storyId}`, {
+      method: "DELETE",
+      headers: authHeaders,
+    });
+    assert(deletedStory.data.storyId === storyId, "Story delete response story id does not match");
+    assert(deletedStory.data.deleted === true, "Story delete did not confirm deletion");
+    const deletedStoryStatus = await requestStatus(`/api/stories/${storyId}`, {
+      headers: authHeaders,
+    });
+    assert(deletedStoryStatus === 404, "Deleted story detail should return 404");
+    if (db) {
+      const hiddenStoryMedia = await db.mediaAsset.count({
+        where: { entityType: "story", entityId: storyId, status: "HIDDEN", deletedAt: { not: null } }
+      });
+      assert(hiddenStoryMedia > 0, "Story deletion did not hide linked media assets");
+    }
 
     const ownAuthorFeed = await requestJson<{ data: { id: string; authorId: string }[] }>(`/api/feed?userId=${encodeURIComponent(login.user.id)}&authorId=${encodeURIComponent(login.user.id)}&limit=100`, {
       headers: authHeaders,
@@ -2274,6 +2606,11 @@ async function main() {
         location: "Oslo",
         bio: "Smoke test provider profile",
         listingPeriod: "week",
+        profileImageUrl: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=400&h=400&fit=crop",
+        coverImageUrl: "https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?w=900&h=540&fit=crop",
+        galleryImageUrls: [
+          "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=900&h=540&fit=crop"
+        ],
         servicesOffered: [
           { name: "Smoke test consultation", price: "100 NOK", duration: "30 min" }
         ]
@@ -2337,7 +2674,7 @@ async function main() {
 
     const externalReviewTarget = providers.providers.find((provider) => provider.ownerId !== login.user.id);
     assert(externalReviewTarget?.id, "No external service provider available for review smoke");
-    const serviceReview = await requestJson<{ review: { authorId: string } }>(`/api/services/providers/${externalReviewTarget.id}/reviews`, {
+    const serviceReview = await requestJson<{ review: { id: string; serviceId: string; authorId: string } }>(`/api/services/providers/${externalReviewTarget.id}/reviews`, {
       method: "POST",
       headers: authHeaders,
       body: JSON.stringify({
@@ -2357,7 +2694,7 @@ async function main() {
     });
     assert(longServiceReviewStatus === 400, "Overlong service review did not return 400");
 
-    const serviceCommentAliasReview = await requestJson<{ review: { authorId: string; body: string } }>(`/api/services/providers/${externalReviewTarget.id}/reviews`, {
+    const serviceCommentAliasReview = await requestJson<{ review: { id: string; serviceId: string; authorId: string; body: string } }>(`/api/services/providers/${externalReviewTarget.id}/reviews`, {
       method: "POST",
       headers: authHeaders,
       body: JSON.stringify({
@@ -2368,6 +2705,18 @@ async function main() {
     });
     assert(serviceCommentAliasReview.review.authorId === login.user.id, "Service review comment alias trusted body userId over auth user");
     assert(serviceCommentAliasReview.review.body === "Smoke test auth-owned external service comment alias", "Service review comment alias was not stored as body");
+    const deletedServiceReview = await requestJson<{ data: { reviewId: string; serviceId: string; deleted: boolean } }>(`/api/services/providers/${externalReviewTarget.id}/reviews/${serviceCommentAliasReview.review.id}`, {
+      method: "DELETE",
+      headers: authHeaders,
+    });
+    assert(deletedServiceReview.data.reviewId === serviceCommentAliasReview.review.id, "Service review delete response review id does not match");
+    assert(deletedServiceReview.data.serviceId === serviceCommentAliasReview.review.serviceId, "Service review delete response service id does not match");
+    assert(deletedServiceReview.data.deleted === true, "Service review delete did not confirm deletion");
+    const repeatedServiceReviewDeleteStatus = await requestStatus(`/api/services/providers/${externalReviewTarget.id}/reviews/${serviceCommentAliasReview.review.id}`, {
+      method: "DELETE",
+      headers: authHeaders,
+    });
+    assert(repeatedServiceReviewDeleteStatus === 404, "Repeated service review delete should return 404");
 
     const adminPreviewHeaders = {
       ...authHeaders,
@@ -2474,7 +2823,7 @@ async function main() {
     });
     assert(selfQuestionReportStatus === 400, "Report creation allowed a user to report their own question");
 
-    const answer = await requestJson<{ data: { authorId: string } }>(`/api/questions/${question.data.id}/answers`, {
+    const answer = await requestJson<{ data: { id: string; questionId: string; authorId: string } }>(`/api/questions/${question.data.id}/answers`, {
       method: "POST",
       headers: authHeaders,
       body: JSON.stringify({
@@ -2483,12 +2832,41 @@ async function main() {
       }),
     });
     assert(answer.data.authorId === login.user.id, "Question answer trusted body userId over auth user");
+    assert(answer.data.questionId === question.data.id, "Question answer response question id does not match");
     const longAnswerStatus = await requestStatus(`/api/questions/${question.data.id}/answers`, {
       method: "POST",
       headers: authHeaders,
       body: JSON.stringify({ body: "x".repeat(4001) }),
     });
     assert(longAnswerStatus === 400, "Overlong question answer did not return 400");
+    const deletedAnswer = await requestJson<{ data: { answerId: string; questionId: string; deleted: boolean } }>(`/api/questions/${question.data.id}/answers/${answer.data.id}`, {
+      method: "DELETE",
+      headers: authHeaders,
+    });
+    assert(deletedAnswer.data.answerId === answer.data.id, "Question answer delete response answer id does not match");
+    assert(deletedAnswer.data.questionId === question.data.id, "Question answer delete response question id does not match");
+    assert(deletedAnswer.data.deleted === true, "Question answer delete did not confirm deletion");
+    const repeatedAnswerDeleteStatus = await requestStatus(`/api/questions/${question.data.id}/answers/${answer.data.id}`, {
+      method: "DELETE",
+      headers: authHeaders,
+    });
+    assert(repeatedAnswerDeleteStatus === 404, "Repeated answer delete should return 404");
+    const deletedQuestion = await requestJson<{ data: { questionId: string; deleted: boolean } }>(`/api/questions/${question.data.id}`, {
+      method: "DELETE",
+      headers: authHeaders,
+    });
+    assert(deletedQuestion.data.questionId === question.data.id, "Question delete response question id does not match");
+    assert(deletedQuestion.data.deleted === true, "Question delete did not confirm deletion");
+    const deletedQuestionStatus = await requestStatus(`/api/questions/${question.data.id}`, {
+      headers: authHeaders,
+    });
+    assert(deletedQuestionStatus === 404, "Deleted question detail should return 404");
+    if (db) {
+      const publishedDeletedQuestionAnswers = await db.answer.count({
+        where: { questionId: question.data.id, status: "PUBLISHED" }
+      });
+      assert(publishedDeletedQuestionAnswers === 0, "Question deletion left published answers");
+    }
 
     const smokeEventCoverImageUrl = "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=900&h=540&fit=crop";
     const createdEvent = await requestJson<{ data: { id: string; title: string; organizerId: string; city?: string; country?: string; dateLabel: string; startsAt?: string; timeLabel?: string; coverImage?: string }; event: { date?: string; time?: string; cover?: string } }>("/api/events", {
@@ -2623,6 +3001,34 @@ async function main() {
     assert(message.data?.mediaUri === smokeMediaUri, "Send message response did not preserve mediaUri");
     messageId = message.messageId;
 
+    const messageDb = getSmokePrisma();
+    if (messageDb) {
+      const storedMessage = await messageDb.message.findUnique({
+        where: { id: message.messageId },
+        select: {
+          conversationId: true,
+          senderId: true,
+          recipientId: true,
+          conversation: {
+            select: {
+              participantAId: true,
+              participantBId: true,
+              lastMessageAt: true,
+            },
+          },
+        },
+      });
+      assert(storedMessage?.conversationId, "Stored message is missing conversationId");
+      assert(storedMessage.conversation, "Stored message did not create a conversation row");
+      const expectedParticipants = [login.user.id, registeredRecipientId].sort();
+      const storedParticipants = [storedMessage.conversation.participantAId, storedMessage.conversation.participantBId].sort();
+      assert(
+        expectedParticipants[0] === storedParticipants[0] && expectedParticipants[1] === storedParticipants[1],
+        "Stored message conversation participants do not match sender and recipient"
+      );
+      assert(storedMessage.conversation.lastMessageAt, "Stored message conversation did not update lastMessageAt");
+    }
+
     const messageThread = await requestJson<{ data: { id: string; mediaUri?: string; read: boolean; type?: string }[] }>(
       `/api/messages/${encodeURIComponent(registeredRecipientId)}?userId=${encodeURIComponent(login.user.id)}`,
       { headers: authHeaders }
@@ -2637,6 +3043,23 @@ async function main() {
       { headers: registeredAuthHeaders }
     );
     assert(recipientReadThread.data.some((item) => item.id === message.messageId), "Recipient message thread did not include sent message");
+    const recipientConversationsBeforeAcknowledgement = await requestJson<{ data: { userId: string; unreadCount: number }[] }>("/api/messages/conversations", {
+      headers: registeredAuthHeaders,
+    });
+    assert(
+      (recipientConversationsBeforeAcknowledgement.data.find((conversation) => conversation.userId === login.user.id)?.unreadCount ?? 0) > 0,
+      "Fetching message history must not clear unread messages"
+    );
+    const acknowledgedMessageIds = recipientReadThread.data.filter(item => !item.read).map(item => item.id);
+    const readAcknowledgement = await requestJson<{ data: { userId: string; recipientId: string; messageIds: string[] } }>(
+      `/api/messages/${encodeURIComponent(login.user.id)}/read`, {
+        method: "POST", headers: registeredAuthHeaders,
+        body: JSON.stringify({ userId: "u-body-spoof", messageIds: acknowledgedMessageIds }),
+      }
+    );
+    assert(readAcknowledgement.data.userId === registeredRecipientId, "Read acknowledgement trusted a spoofed owner");
+    assert(readAcknowledgement.data.recipientId === login.user.id, "Read acknowledgement returned another recipient");
+    assert(readAcknowledgement.data.messageIds.includes(message.messageId), "Explicit read acknowledgement did not confirm the visible incoming message");
     const recipientConversationsAfterRead = await requestJson<{ data: { userId: string; unreadCount: number }[] }>("/api/messages/conversations", {
       headers: registeredAuthHeaders,
     });
@@ -2812,6 +3235,23 @@ async function main() {
     assert(sharedPostNotification.entityTitle, "Shared post notification did not include post preview title");
     assert(sharedPostNotification.route === "/post-detail", "Shared post notification did not include post route");
 
+    const deletedEvent = await requestJson<{ data: { eventId: string; deleted: boolean } }>(`/api/events/${createdEvent.data.id}`, {
+      method: "DELETE",
+      headers: authHeaders,
+    });
+    assert(deletedEvent.data.eventId === createdEvent.data.id, "Event delete response event id does not match");
+    assert(deletedEvent.data.deleted === true, "Event delete did not confirm deletion");
+    const deletedEventStatus = await requestStatus(`/api/events/${createdEvent.data.id}`, {
+      headers: authHeaders,
+    });
+    assert(deletedEventStatus === 404, "Deleted event detail should return 404");
+    if (db) {
+      const hiddenEventMedia = await db.mediaAsset.count({
+        where: { entityType: "event", entityId: createdEvent.data.id, status: "HIDDEN", deletedAt: { not: null } }
+      });
+      assert(hiddenEventMedia > 0, "Event deletion did not hide linked media assets");
+    }
+
     const missingNotificationStatus = await requestStatus("/api/notifications/read", {
       method: "POST",
       headers: authHeaders,
@@ -2883,6 +3323,24 @@ async function main() {
       body: JSON.stringify({ action: "feature" }),
     });
     assert(unauthAdminServiceStatus === 401, "Unauthenticated admin service update did not return 401");
+    const deletedServiceProvider = await requestJson<{ data: { providerId: string; deleted: boolean } }>(`/api/services/providers/${service.provider.id}`, {
+      method: "DELETE",
+      headers: authHeaders,
+    });
+    assert(deletedServiceProvider.data.providerId === service.provider.id, "Service provider delete response provider id does not match");
+    assert(deletedServiceProvider.data.deleted === true, "Service provider delete did not confirm deletion");
+    const providersAfterDelete = await requestJson<{ providers: { id: string }[] }>("/api/services/providers?limit=100", {
+      headers: authHeaders,
+    });
+    assert(!providersAfterDelete.providers.some((provider) => provider.id === service.provider.id), "Deleted service provider was still listed");
+    if (db) {
+      const [publishedDeletedServiceReviews, hiddenServiceMedia] = await Promise.all([
+        db.serviceReview.count({ where: { serviceId: service.provider.id, status: "PUBLISHED" } }),
+        db.mediaAsset.count({ where: { entityType: "service", entityId: service.provider.id, status: "HIDDEN", deletedAt: { not: null } } })
+      ]);
+      assert(publishedDeletedServiceReviews === 0, "Service provider deletion left published reviews");
+      assert(hiddenServiceMedia > 0, "Service provider deletion did not hide linked media assets");
+    }
 
     const selfRoleStatus = await requestStatus(`/api/admin/users/${login.user.id}`, {
       method: "PATCH",
@@ -2890,6 +3348,32 @@ async function main() {
       body: JSON.stringify({ action: "role" }),
     });
     assert(selfRoleStatus === 400, "Admin self-role update was not rejected");
+
+    const promotedAdminUser = await requestJson<{ user: { id: string; role?: string; profileVisibility?: string } }>(`/api/admin/users/${registeredRecipientId}`, {
+      method: "PATCH",
+      headers: { ...authHeaders, "X-KurdLove-Preview-Role": "admin" },
+      body: JSON.stringify({ action: "role", role: "ADMIN" }),
+    });
+    assert(promotedAdminUser.user.role === "admin", "Admin role action did not promote the target user");
+    if (db) {
+      const promotedSettings = await db.userSettings.findUnique({
+        where: { userId: registeredRecipientId },
+        select: { peopleDiscoveryOn: true, profileVisibility: true }
+      });
+      assert(promotedSettings?.peopleDiscoveryOn === false, "Admin role action did not disable public discovery");
+      assert(promotedSettings?.profileVisibility === "none", "Admin role action did not hide the promoted admin profile");
+    }
+    await requestJson<{ user: { id: string; role?: string } }>(`/api/admin/users/${registeredRecipientId}`, {
+      method: "PATCH",
+      headers: { ...authHeaders, "X-KurdLove-Preview-Role": "admin" },
+      body: JSON.stringify({ action: "role", role: "MEMBER" }),
+    });
+    if (db) {
+      await db.userSettings.update({
+        where: { userId: registeredRecipientId },
+        data: { peopleDiscoveryOn: true, profileVisibility: "everyone" }
+      });
+    }
 
     const selfSuspendStatus = await requestStatus(`/api/admin/users/${login.user.id}`, {
       method: "PATCH",
@@ -3029,11 +3513,13 @@ async function main() {
       authUserId: login.user.id,
       postId: post.postId,
       feedPostId: feedPost.data.id,
+      mediaOnlyFeedPostId,
       serviceId: service.provider.id,
       authOwnedServiceId: authOwnedService.data.id,
       registeredServiceId,
       questionId: question.data.id,
       createdEventId: createdEvent.data.id,
+      storyId,
       messageId: message.messageId,
       sharedEventMessageId,
       sharedLegacyEventMessageId,
@@ -3043,7 +3529,7 @@ async function main() {
     }, null, 2));
   } finally {
     try {
-      await cleanupSmokeArtifacts({ postId, feedPostId, messageId, sharedEventMessageId, sharedLegacyEventMessageId, sharedServiceMessageId, sharedProfileMessageId, sharedPostMessageId, messageRequestId, serviceId, authOwnedServiceId, questionId, createdEventId, rsvpEventId, authUserId, registeredUserId, previousFollow, previousConnection, previousEventRsvp, previousMembership, previousSettingsCity, previousHiddenProfileIds, previousBlockedProfileIds, previousCurrentUserProfile });
+      await cleanupSmokeArtifacts({ postId, feedPostId, mediaOnlyFeedPostId, storyId, messageId, sharedEventMessageId, sharedLegacyEventMessageId, sharedServiceMessageId, sharedProfileMessageId, sharedPostMessageId, messageRequestId, serviceId, authOwnedServiceId, questionId, createdEventId, rsvpEventId, authUserId, registeredUserId, publicAdminProbeId, previousFollow, previousConnection, previousEventRsvp, previousMembership, previousSettingsCity, previousHiddenProfileIds, previousBlockedProfileIds, previousCurrentUserProfile });
     } finally {
       if (smokeServer) {
         await closeServer(smokeServer);
@@ -3055,6 +3541,8 @@ async function main() {
 async function cleanupSmokeArtifacts({
   postId,
   feedPostId,
+  mediaOnlyFeedPostId,
+  storyId,
   messageId,
   sharedEventMessageId,
   sharedLegacyEventMessageId,
@@ -3069,6 +3557,7 @@ async function cleanupSmokeArtifacts({
   rsvpEventId,
   authUserId,
   registeredUserId,
+  publicAdminProbeId,
   previousFollow,
   previousConnection,
   previousEventRsvp,
@@ -3080,6 +3569,8 @@ async function cleanupSmokeArtifacts({
 }: {
   postId?: string;
   feedPostId?: string;
+  mediaOnlyFeedPostId?: string;
+  storyId?: string;
   messageId?: string;
   sharedEventMessageId?: string;
   sharedLegacyEventMessageId?: string;
@@ -3094,6 +3585,7 @@ async function cleanupSmokeArtifacts({
   rsvpEventId?: string;
   authUserId?: string;
   registeredUserId?: string;
+  publicAdminProbeId?: string;
   previousFollow?: boolean;
   previousConnection?: boolean;
   previousEventRsvp?: boolean;
@@ -3109,11 +3601,58 @@ async function cleanupSmokeArtifacts({
 
   if (db) {
     try {
+    if (authUserId) {
+      await db.mediaAsset.deleteMany({
+        where: {
+          ownerId: authUserId,
+          storageKey: { not: null }
+        }
+      });
+      await db.paymentTransaction.deleteMany({
+        where: {
+          userId: authUserId,
+          provider: "preview",
+          OR: [
+            { providerRef: { startsWith: "preview-checkout-" } },
+            { providerRef: { startsWith: "preview-restore-" } },
+            { providerRef: { startsWith: "preview-service-listing-" } }
+          ]
+        }
+      });
+      await db.block.deleteMany({
+        where: {
+          blockerId: authUserId,
+          blockedId: "u2",
+          reason: null
+        }
+      });
+      await db.adminAction.deleteMany({
+        where: {
+          actorId: authUserId,
+          action: { in: ["service.feature", "service.review", "moderation.resolve"] }
+        }
+      });
+      const adminActionEntityFilters = [
+        serviceId ? { entityId: serviceId } : undefined,
+        authOwnedServiceId ? { entityId: authOwnedServiceId } : undefined,
+        createdEventId ? { entityId: createdEventId } : undefined,
+        registeredUserId ? { entityId: registeredUserId } : undefined
+      ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+      if (adminActionEntityFilters.length > 0) {
+        await db.adminAction.deleteMany({
+          where: {
+            actorId: authUserId,
+            OR: adminActionEntityFilters
+          }
+        });
+      }
+    }
     await db.postCommentLike.deleteMany({
       where: {
         OR: [
           postId ? { comment: { postId } } : undefined,
           feedPostId ? { comment: { postId: feedPostId } } : undefined,
+          mediaOnlyFeedPostId ? { comment: { postId: mediaOnlyFeedPostId } } : undefined,
           { comment: { body: { contains: "Smoke test" } } }
         ].filter((item): item is NonNullable<typeof item> => Boolean(item))
       }
@@ -3123,6 +3662,7 @@ async function cleanupSmokeArtifacts({
         OR: [
           postId ? { postId } : undefined,
           feedPostId ? { postId: feedPostId } : undefined,
+          mediaOnlyFeedPostId ? { postId: mediaOnlyFeedPostId } : undefined,
           { body: { contains: "Smoke test" } }
         ].filter((item): item is NonNullable<typeof item> => Boolean(item))
       }
@@ -3131,7 +3671,8 @@ async function cleanupSmokeArtifacts({
       where: {
         OR: [
           postId ? { postId } : undefined,
-          feedPostId ? { postId: feedPostId } : undefined
+          feedPostId ? { postId: feedPostId } : undefined,
+          mediaOnlyFeedPostId ? { postId: mediaOnlyFeedPostId } : undefined
         ].filter((item): item is NonNullable<typeof item> => Boolean(item))
       }
     });
@@ -3140,8 +3681,41 @@ async function cleanupSmokeArtifacts({
         OR: [
           postId ? { id: postId } : undefined,
           feedPostId ? { id: feedPostId } : undefined,
+          mediaOnlyFeedPostId ? { id: mediaOnlyFeedPostId } : undefined,
+          { mediaUrl: "https://example.com/smoke-media-only.jpg" },
           { caption: { contains: "Smoke test post" } }
         ].filter((item): item is NonNullable<typeof item> => Boolean(item))
+      }
+    });
+    await db.storyLike.deleteMany({
+      where: {
+        OR: [
+          storyId ? { storyId } : undefined,
+          { story: { caption: { contains: "Smoke test story" } } }
+        ].filter((item): item is NonNullable<typeof item> => Boolean(item))
+      }
+    });
+    await db.story.deleteMany({
+      where: {
+        OR: [
+          storyId ? { id: storyId } : undefined,
+          { caption: { contains: "Smoke test story" } }
+        ].filter((item): item is NonNullable<typeof item> => Boolean(item))
+      }
+    });
+    await db.notification.deleteMany({
+      where: {
+        OR: [
+          { title: { contains: "Smoke test" } },
+          { body: { contains: "Smoke test" } },
+          { title: { contains: "QA message smoke" } },
+          { body: { contains: "QA message smoke" } },
+          { title: { contains: "API chat smoke" } },
+          { body: { contains: "API chat smoke" } },
+          { title: { contains: "API message scan" } },
+          { body: { contains: "API message scan" } },
+          { AND: [{ userId: "u2" }, { entityType: "profile" }, { entityId: "u1" }, { body: "Roshna Amin followed you." }] }
+        ]
       }
     });
     await db.message.deleteMany({
@@ -3179,6 +3753,28 @@ async function cleanupSmokeArtifacts({
         ]
       }
     });
+    const smokeServices = await db.service.findMany({
+      where: {
+        OR: [
+          serviceId ? { id: serviceId } : undefined,
+          authOwnedServiceId ? { id: authOwnedServiceId } : undefined,
+          { name: { contains: "Smoke test" } }
+        ].filter((item): item is NonNullable<typeof item> => Boolean(item))
+      },
+      select: { providerId: true }
+    });
+    const smokeServiceProviderIds = smokeServices.map((service) => service.providerId).filter((id): id is string => Boolean(id));
+    await db.mediaAsset.deleteMany({
+      where: {
+        OR: [
+          { entityType: "post", entityId: { in: [postId, feedPostId, mediaOnlyFeedPostId].filter((id): id is string => Boolean(id)) } },
+          storyId ? { entityType: "story", entityId: storyId } : undefined,
+          createdEventId ? { entityType: "event", entityId: createdEventId } : undefined,
+          { entityType: "service", entityId: { in: [serviceId, authOwnedServiceId].filter((id): id is string => Boolean(id)) } },
+          { url: { contains: "smoke", mode: "insensitive" as const } }
+        ].filter((item): item is NonNullable<typeof item> => Boolean(item))
+      }
+    });
     await db.service.deleteMany({
       where: {
         OR: [
@@ -3186,6 +3782,15 @@ async function cleanupSmokeArtifacts({
           authOwnedServiceId ? { id: authOwnedServiceId } : undefined,
           { name: { contains: "Smoke test" } }
         ].filter((item): item is NonNullable<typeof item> => Boolean(item))
+      }
+    });
+    await db.serviceProvider.deleteMany({
+      where: {
+        OR: [
+          { id: { in: smokeServiceProviderIds } },
+          { businessName: { contains: "Smoke test" } },
+          { bio: { contains: "Smoke test" } }
+        ]
       }
     });
     if (authUserId && previousFollow !== undefined) {
@@ -3249,6 +3854,9 @@ async function cleanupSmokeArtifacts({
         ].filter((item): item is NonNullable<typeof item> => Boolean(item))
       }
     });
+    if (publicAdminProbeId) {
+      await db.user.deleteMany({ where: { id: publicAdminProbeId } });
+    }
     if (registeredUserId) {
       await db.report.deleteMany({ where: { reporterId: registeredUserId } });
       await db.notification.deleteMany({ where: { userId: registeredUserId } });
@@ -3264,9 +3872,35 @@ async function cleanupSmokeArtifacts({
       await db.postLike.deleteMany({ where: { userId: registeredUserId } });
       await db.postComment.deleteMany({ where: { authorId: registeredUserId } });
       await db.post.deleteMany({ where: { authorId: registeredUserId } });
+      await db.storyLike.deleteMany({ where: { userId: registeredUserId } });
+      await db.story.deleteMany({ where: { authorId: registeredUserId } });
       await db.profile.deleteMany({ where: { userId: registeredUserId } });
       await db.user.deleteMany({ where: { id: registeredUserId } });
     }
+    const seedConversationLastMessageAt = new Date();
+    const seedConversation = await db.conversation.upsert({
+      where: {
+        participantAId_participantBId: {
+          participantAId: "u1",
+          participantBId: "u4"
+        }
+      },
+      create: {
+        id: "conversation-u1-u4",
+        participantAId: "u1",
+        participantBId: "u4",
+        status: "active",
+        lastMessageAt: seedConversationLastMessageAt
+      },
+      update: {
+        status: "active",
+        lastMessageAt: seedConversationLastMessageAt
+      }
+    });
+    await db.message.updateMany({
+      where: { id: { in: ["msg-live-1", "msg-live-2"] } },
+      data: { conversationId: seedConversation.id }
+    });
     if (authUserId && previousMembership !== undefined) {
       if (previousMembership) {
         await db.membership.upsert({
@@ -3315,6 +3949,31 @@ async function cleanupSmokeArtifacts({
         await db.profile.deleteMany({ where: { userId: authUserId } });
       }
     }
+    await db.postLike.upsert({
+      where: { postId_userId: { postId: "p1", userId: "u1" } },
+      create: { postId: "p1", userId: "u1" },
+      update: {}
+    });
+    await db.postCommentLike.upsert({
+      where: { commentId_userId: { commentId: "pc2", userId: "u1" } },
+      create: { commentId: "pc2", userId: "u1" },
+      update: {}
+    });
+    await db.profileFollow.upsert({
+      where: { followerId_followingId: { followerId: "u1", followingId: "u2" } },
+      create: { followerId: "u1", followingId: "u2" },
+      update: {}
+    });
+    await db.profileConnection.upsert({
+      where: { actorId_targetId: { actorId: "u1", targetId: "u3" } },
+      create: { actorId: "u1", targetId: "u3" },
+      update: {}
+    });
+    await db.datingAction.upsert({
+      where: { userId_targetId: { userId: "u1", targetId: "u4" } },
+      create: { userId: "u1", targetId: "u4", action: "like" },
+      update: { action: "like" }
+    });
     } catch (error) {
       markSmokeDatabaseUnavailable(error, "cleanup");
     }
@@ -3383,7 +4042,11 @@ async function cleanupSmokeArtifacts({
   });
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await disconnectPrisma();
+  });

@@ -1,0 +1,119 @@
+{
+  "at": "2026-11-09T12:23:42.580Z",
+  "taskId": "B01",
+  "relatedTaskId": "B02",
+  "status": "PASS_ENGLISH_DRAFT_RESET_SORANI_DIALOG_DEFECT",
+  "androidBuild": 131,
+  "environment": "Existing ordinary adult staging member A, Android 36 emulator, English and Sorani, light/default font and screen.",
+  "delivered": [
+    "English reset confirmation explains draft-only scope and unchanged account/content; Cancel retains the original profile draft.",
+    "Confirming Start Over clears the editable draft only. Eight missing requirements and disabled Save are observed, with zero photos/interests and cleared text/required visible choices.",
+    "Ordinary Back shows discard confirmation for the cleared draft. Discard returns to the unchanged saved profile, and reopened editor has original text and photo with Save enabled."
+  ],
+  "defect": {
+    "reproduced": true,
+    "evidence": "13-ckb-reset-confirmation.png",
+    "actual": "English title, body and both buttons over a Sorani profile screen.",
+    "cause": "lib/ui/alerts.ts passes untranslated strings to React Native Alert.",
+    "resetConfirmed": false,
+    "cancelled": true,
+    "originalEnglishRestored": true,
+    "requiresFocusedFixAndNativeRetest": true
+  },
+  "checks": {
+    "databaseTablesUnchanged": 119,
+    "fiveFullProfileRowsetsUnchanged": true,
+    "sessionMetadataUnchanged": true,
+    "productSourcesUnchanged": 517,
+    "appDataIdentitiesPreserved": true,
+    "originalLanguageRestored": true,
+    "networkAndDeviceSettingsUnchanged": true,
+    "emulatorsLeftOpen": true
+  },
+  "limitations": [
+    "No reset draft was saved; replacing a complete profile after rebuilding the cleared draft is not accepted here.",
+    "No deletion or visibility change was invoked, and no claim about those flows is made.",
+    "This does not accept every hidden optional field, linguistic proofreading, large-text confirmation layout, screen readers, physical phones or iOS."
+  ],
+  "captures": [
+    {
+      "file": "01-en-reset-confirmation.png",
+      "sha256": "96d93a99b95494f2bfd75f808e3eb32ab61957420f9c08ae1f9e750db1ed5ee0"
+    },
+    {
+      "file": "02-current-after-ui-read-failure.png",
+      "sha256": "8cb31ff2c9aa0d47a45d71ab339e8bc8f0ee46e7ffbf8a7908fd0cc8bfb30f47"
+    },
+    {
+      "file": "02-en-reset-cancelled.png",
+      "sha256": "62a526a09fe594668b50a91b39e2607bf7ddfb264752dd26254f99fb3978faf7"
+    },
+    {
+      "file": "03-reset-photos.png",
+      "sha256": "65a843aa75ba8863c340d11eb47e6632323c2cbd1e11dc2ed67fc6df10450a0b"
+    },
+    {
+      "file": "04-reset-about.png",
+      "sha256": "4e9a5dc0b0d5d0beee77f4f122fafadfcfd2589dd79a3ce9b91ef230bffe46e5"
+    },
+    {
+      "file": "05-reset-kurdish.png",
+      "sha256": "8d2491dca5d32cdd62a36d2fac3bf75baeee614c00c06c63f04c6e29ad6e09e2"
+    },
+    {
+      "file": "06-reset-dating.png",
+      "sha256": "cbcd185c9a02e81eeeed4a3a277a98c14fcf0eab85f3e18e830e3dc5e9ed7f38"
+    },
+    {
+      "file": "07-reset-interests.png",
+      "sha256": "0b282fc1cea16170c3048b5d3b8ce2477412c417e092303fc103b949b8608b50"
+    },
+    {
+      "file": "08-reset-account-notice.png",
+      "sha256": "ca3d66867afaaccc018ec0c6f9094cde1702f43f87a004f02d8ab49631892b64"
+    },
+    {
+      "file": "09-discard-cleared-draft.png",
+      "sha256": "1c5c1391b2b30b03719b684f1cc43e96e02c3213ffd1f9acb5c4c6339102cfcc"
+    },
+    {
+      "file": "10-saved-profile-retained.png",
+      "sha256": "214f5ea203ec78aa8e6dc121d4dc2a0ed74a29c3d27226af7d6d9a2bdc5234a3"
+    },
+    {
+      "file": "11-reopened-original-profile.png",
+      "sha256": "5a1273e648a8c9477c6ca57b7b3b145f8b5d6678c25a3527baa0e150bbc5de8a"
+    },
+    {
+      "file": "12-original-photo-retained.png",
+      "sha256": "6f4a26dc5d03c3916f6716ba935595d14ff1839fd09bd7998f6d9a827a0cc996"
+    },
+    {
+      "file": "13-ckb-reset-confirmation.png",
+      "sha256": "22e13fb7cc5c692cab882e6da6849de0f2c65eddf77022b2540c8f1ac66d5de4"
+    },
+    {
+      "file": "13-current-after-language-read-failure.png",
+      "sha256": "6f321fb909d30b5ad6a35d8c67d6c38d29080ace0ed6bcdaca77e2e210952dfe"
+    },
+    {
+      "file": "15-final-english-profile.png",
+      "sha256": "b4441a79d673e655628c9ac980490c6df96e21efc0516dabba38b6a9d3651837"
+    }
+  ],
+  "boundaries": {
+    "productCodeChanged": false,
+    "backendConfigurationChanged": false,
+    "directDatabaseWrites": false,
+    "profileSaveAttempted": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

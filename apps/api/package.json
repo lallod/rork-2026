@@ -5,28 +5,36 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
+    "admin:bootstrap": "tsx src/bootstrap-admin.ts",
     "build": "tsc --project tsconfig.json",
+    "db:connect-check": "tsx src/db-connection-check.ts",
+    "db:readiness-check": "tsx src/db-readiness-check.ts",
+    "db:readiness-strict-check": "tsx src/db-readiness-check.ts --strict",
     "db:validate": "prisma validate --schema prisma/schema.prisma",
     "db:generate": "prisma generate --schema prisma/schema.prisma",
     "db:push": "prisma db push --schema prisma/schema.prisma",
     "db:seed": "tsx src/seed.ts",
     "db:studio": "prisma studio --schema prisma/schema.prisma",
+    "production:preflight": "tsx src/production-preflight.ts",
+    "storage:check": "tsx src/storage-check.ts",
     "start": "node dist/index.js",
     "smoke": "tsx src/smoke.ts",
-    "smoke:production": "tsx src/production-smoke.ts"
+    "smoke:production": "tsx src/production-smoke.ts",
+    "smoke:production-supabase-env": "tsx src/production-supabase-env-smoke.ts"
   },
   "dependencies": {
     "@kurdlove/shared": "workspace:*",
     "@prisma/client": "6.19.0",
     "cors": "^2.8.5",
-    "express": "^4.21.0"
+    "express": "^4.21.0",
+    "google-auth-library": "^10.9.0"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
     "@types/node": "^22.10.2",
     "prisma": "^6.19.0",
-    "tsx": "^4.19.1",
+    "tsx": "4.23.15",
     "typescript": "^5.6.3"
   }
 }

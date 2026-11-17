@@ -1,0 +1,99 @@
+{
+  "date": "2026-10-17",
+  "taskIds": ["B01", "B02"],
+  "milestone": "M1",
+  "milestoneAchieved": false,
+  "completedPortion": "Controlled delivery and targeted published-member aftertest of the three accepted S03/S13/S14 Sorani source corrections. No new product source changes.",
+  "predecessor": "docs/verification/b02-community-sorani-2026-10-17/completion.json",
+  "deployment": {
+    "project": "kurdlove-beta",
+    "id": "ef127844-11e8-4158-bdc7-9cf4bab2c8d6",
+    "url": "https://kurdlove-beta.pages.dev",
+    "immutableUrl": "https://ef127844.kurdlove-beta.pages.dev",
+    "previousId": "cae5e955-0f57-4c43-bacb-977f6b5a5e6a",
+    "slot": "Production slot of the existing beta Pages project, compiled staging backend only.",
+    "stagingProject": "jajzwkfwuoxkvisvznet",
+    "archive": "tmp/b02-community-web-test-20261017.zip",
+    "sha256": "228843f205fe7d9944a2d61f6d8225d4f4ed0a3fb3f6afb0997ed48393ac8908",
+    "uploadedFiles": 50,
+    "productSources": 440,
+    "compiledSourceMatches": 335,
+    "privateSourceMapsExcluded": true,
+    "evidence": ["preflight.json", "deployment.txt", "hosted.json"]
+  },
+  "hostedChecks": {
+    "assets": 47,
+    "routes": 12,
+    "exactBytesMatched": true,
+    "securityHeadersVerified": true,
+    "staticRoutesAloneAreNotAuthenticatedAcceptance": true
+  },
+  "memberAftertest": {
+    "evidence": "browser.json",
+    "account": "Existing approved ordinary adult staging member B",
+    "normalGoogleSignIn": true,
+    "newGrantOrAuthBypass": false,
+    "savedCkbAndRtlSurvivedFullNavigation": true,
+    "originalNamesTitlesAndBodiesPreserved": true,
+    "screens": [
+      {"name": "Comments and reply", "viewports": ["390x844", "320x740"], "result": "Translated like/reply actions, exact original mention, cancel empties composer and disables sending."},
+      {"name": "Questions and Life category", "viewports": ["390x844"], "result": "Translated category and heading, confirmed selected state and two matching questions."},
+      {"name": "Question detail", "viewports": ["320x740"], "result": "Translated Life label, original question and answers, empty answer disabled."},
+      {"name": "Create question", "viewports": ["320x740"], "result": "Events category accessible name translated; empty form left without submitting."},
+      {"name": "Events", "viewports": ["390x844"], "result": "Translated categories and open/image/detail/RSVP labels with original AI titles preserved."},
+      {"name": "Event detail", "viewports": ["320x740"], "result": "Original title and description preserved; no RSVP, share, save, report or message action invoked."},
+      {"name": "Create event", "viewports": ["320x740"], "result": "Translated categories and date/time accessible names. Both native web inputs remained empty; no image or content submitted."}
+    ],
+    "noHorizontalOverflowInRecordedViews": true,
+    "screenshotsSavedAndReviewed": true,
+    "contentSubmissions": false,
+    "reactions": false,
+    "rsvps": false,
+    "note": "The first offscreen Life-category click scrolled it into view without selection; aria-checked=false was read before the direct second click. The selected state, not the attempted click, is the accepted evidence. Native browser date-format placeholders follow device locale."
+  },
+  "preservationAndCleanup": {
+    "readbacks": ["before.json", "signed-in.json", "ckb.json", "restored.json", "final.json"],
+    "languageRestored": "en",
+    "normalLogoutToWelcome": true,
+    "memberBSessions": 0,
+    "adminSessions": 0,
+    "ownerARecoverySessions": 1,
+    "adminCount": 1,
+    "profilesMessagesSettingsDatingCommunityAndSecurityUnchanged": true,
+    "productSourcesUnchanged": 440,
+    "android29Preserved": true,
+    "priorBetaArchivePreserved": true,
+    "cloudflareTabClosed": true,
+    "obsoleteLoggedOutBetaTabClosed": true,
+    "updatedLoggedOutBetaTabRetained": true,
+    "ownerRecoveryTabNotNavigatedReloadedTypedOrSubmitted": true,
+    "viewportReset": true,
+    "localServerStarted": false
+  },
+  "priorChecksRetained": {
+    "evidence": "docs/verification/b02-community-sorani-2026-10-17/checks-retry.json",
+    "runtimeLanguageTests": 100,
+    "originalContentGroups": 27,
+    "protectedFields": 65,
+    "typecheckAndScopedLint": "Passed on identical product sources; no unnecessary full rescan in this delivery step."
+  },
+  "boundaries": {
+    "backendChanged": false,
+    "productionDatabaseChanged": false,
+    "adminDeployed": false,
+    "newAdmin": false,
+    "passwordChanged": false,
+    "providerMfaChanged": false,
+    "nativeRebuilt": false,
+    "otaPublished": false,
+    "storePublished": false,
+    "purchase": false,
+    "physicalMobileAccepted": false,
+    "fullLanguageAccepted": false
+  },
+  "remaining": [
+    "Relevant native packaging and supported native/member-screen acceptance of these same three corrected sources; Android 29 still carries the previous source set.",
+    "Only other named current B01/B02 remainders, H05 human Sorani acceptance and physical-mobile criteria; preserve completed evidence.",
+    "Owner-only password handoff remains separate."
+  ]
+}

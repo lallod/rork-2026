@@ -1,0 +1,85 @@
+{
+  "at": "2026-11-11T01:06:02.660Z",
+  "taskId": "B01",
+  "relatedTaskIds": ["A03", "A04"],
+  "package": 1,
+  "status": "PASS_EARLY_PHOTO_ACK_AND_NATIVE_TRANSPORT_REPLAY_FIX",
+  "reproduction": "../b01-package1-earlyphotos141-2026-11-11/completion.json",
+  "initialLocalReproduction": "../b01-package1-earlyphotos140-2026-11-11/local-before.json",
+  "transportReplayLocalReproduction": "../b01-package1-earlyphotos141-2026-11-11/replay-local-before.json",
+  "localFix": "../b01-package1-earlyphotos141-2026-11-11/local-fix.json",
+  "changedProductFiles": ["rork-2026-main/expo/lib/supabase/profilePhotos.ts"],
+  "scope": "One UUID primary key per logical legacy photo insertion, with exact owner/id/path/asset/order/primary readback after an uncertain response. Android transport replay cannot insert a second row for that logical insertion. Unavailable, mismatched or account-changed recovery is not success.",
+  "tests": {
+    "newUploadAcknowledgementTests": 14,
+    "relatedCommitRecoveryTests": 33,
+    "relatedAccountIoTests": 17,
+    "relatedPrimaryPhotoTests": 14,
+    "totalRelevantLocalTestsPassed": 78,
+    "typecheck": true,
+    "focusedLint": true,
+    "generalScanRun": false
+  },
+  "nativeEvidence": "completion.json",
+  "android": {
+    "version": 142,
+    "apkSha256": "60a32cf330b0b6fa15192cea68d68b679547a77df4d45d6f5802b128ec7e84d5",
+    "sameSigningIdentity": true,
+    "existingSessionPreserved": true,
+    "emulatorApi": 36,
+    "physicalDevice": false
+  },
+  "nativeBefore": {
+    "build": 141,
+    "firstPhotoResponseDropped": true,
+    "photoRows": 3,
+    "mediaAssets": 2,
+    "objects": 2,
+    "explicitSecondSave": false,
+    "observedError": "Could not upload photos",
+    "preciseCleanupCompleted": true
+  },
+  "nativeAfter": {
+    "firstPhotoResponseDropped": true,
+    "photoRowsAtCut": 1,
+    "objectRowsAtCut": 1,
+    "addedPhotoRows": 2,
+    "addedMediaAssets": 2,
+    "addedObjects": 2,
+    "explicitSecondSave": false,
+    "recoveryReadAvailable": true,
+    "twoTextFieldsPersisted": true,
+    "reopenedPhotosAndText": true,
+    "preciseCleanupCompleted": true,
+    "originalRowsAndSettingsPreserved": true,
+    "androidProxyAndReverseRestored": true,
+    "sourceControls": 517
+  },
+  "visualReview": {
+    "files": ["06-reopened-photos.png", "07-reopened-text.png", "11-restored-profile.png"],
+    "findings": "Reopened editor shows the original primary plus both neutral fixtures and both exact text values. After cleanup the profile shows the original neutral bio and about text."
+  },
+  "cleanup": "Only this test's two photo rows were soft-deleted; its two neutral assets/objects follow the existing 14-day retention queue. Original profile and media rows were restored/preserved; exact temporary gallery copies removed. Failed build141 evidence and its cleanup are preserved separately.",
+  "priorDeliveredEvidencePreserved": [
+    "../b01-package1-freshphotos140-2026-11-11/resolution.json",
+    "../b01-package1-export-lifetime139-2026-11-10/completion.json"
+  ],
+  "limitations": [
+    "This closes only the first-photo insert acknowledgement with available authoritative readback in the legacy Android path.",
+    "Unavailable earlier readback/retry, interrupted second object transfer, process death, account switch and other named B01 storage boundaries remain open.",
+    "Local second-upload compensation is not native partial-transfer acceptance.",
+    "No new export test or full warm after-sharing day was performed in this run.",
+    "No v2, iOS, physical-device or full-package acceptance."
+  ],
+  "boundaries": {
+    "backendCodeChanged": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchase": false,
+    "published": false,
+    "commitOrPush": false,
+    "fullB01Accepted": false,
+    "fullPackage1Accepted": false
+  }
+}

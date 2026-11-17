@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-15T18:37:23.176Z",
+  "taskId": "B01",
+  "package": 1,
+  "accepted": true,
+  "status": "PASS_NATURAL_PROFILE_SIGNED_URL_HTTP_EXPIRY",
+  "initialStatus": 206,
+  "expiredStatus": 400,
+  "freshStatus": 206,
+  "sameExactExpiredUrlUsed": true,
+  "sameObjectFreshUrlSucceeded": true,
+  "tokenExpiredNaturally": true,
+  "noClockOrServerPolicyChange": true,
+  "nativeCacheOrIssuerAuthorizationAccepted": false,
+  "closesOnly": "A 300-second signed link to the existing neutral profile object is usable before expiry, rejected by the HTTP server after natural expiry, and a fresh link to the same object works. No bearer credential accompanies the image GETs.",
+  "evidence": [
+    "baseline.json",
+    "http-result.json",
+    "postflight.json"
+  ],
+  "limitations": [
+    "Not a native image-refresh/cache test.",
+    "Service-issued fixture link, not member authentication or authorization acceptance.",
+    "Not a browser/CDN full-image cache lifetime, pre-expiry revocation or physical deletion test."
+  ],
+  "fullPackage1Accepted": false,
+  "package2Started": false
+}

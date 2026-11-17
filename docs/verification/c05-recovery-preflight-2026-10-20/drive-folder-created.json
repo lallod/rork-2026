@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "taskIds": ["C05", "H08"],
+  "date": "2026-10-20",
+  "status": "EMPTY_OWNER_PRIVATE_DESTINATION_CREATED_AND_VERIFIED",
+  "authorization": {
+    "precedingStep": "Create the empty KurdLove encrypted backups folder on the previously verified account and confirm only the owner can access it. No backups or keys uploaded in this step.",
+    "userReply": "fortsett/neste",
+    "scope": "The exact empty folder and its access readback only."
+  },
+  "destination": {
+    "provider": "Google Drive",
+    "account": "kurdish.designer@gmail.com",
+    "folderName": "KurdLove encrypted backups",
+    "folderId": "1HWU5SqIQSbgazaP80XOWbNoqdBHsnha5",
+    "url": "https://drive.google.com/drive/u/1/folders/1HWU5SqIQSbgazaP80XOWbNoqdBHsnha5",
+    "urlSource": "Actual browser address after opening the created folder; not a synthesized URL.",
+    "parentObserved": "Min disk",
+    "emptyVerified": true
+  },
+  "creation": {
+    "existingTargetSearch": "No results before creation.",
+    "submissionCount": 1,
+    "successMessage": "KurdLove encrypted backups er opprettet.",
+    "actualFolderOpened": true,
+    "completedLoadingObserved": true,
+    "folderEmptyState": "Slipp filer her, eller trykk på «Ny»-knappen.",
+    "otherFilesOpened": false
+  },
+  "accessReadback": {
+    "dialogTitle": "Del «KurdLove encrypted backups»",
+    "listedPrincipalsCount": 1,
+    "principalEmail": "kurdish.designer@gmail.com",
+    "principalRole": "Eier",
+    "generalAccess": "Begrenset",
+    "ownerOnlyVerified": true,
+    "peopleAdded": false,
+    "sharingChanged": false,
+    "dialogClosedWithoutChanges": true
+  },
+  "actionsNotPerformed": {
+    "backupUpload": true,
+    "keyReadOrUpload": true,
+    "decryption": true,
+    "restore": true,
+    "newExport": true,
+    "gmailRead": true,
+    "paymentOrUpgrade": true,
+    "newUacAttempt": true,
+    "appOrBackendChange": true,
+    "deployment": true
+  },
+  "remaining": [
+    "Obtain scoped approval to transfer the existing encrypted database and storage archives to this exact private folder, then verify the resulting objects and integrity without decryption.",
+    "Keep keys separate and finish key-custody/recovery-access acceptance.",
+    "Retain the fresh Windows disk-protection gate before private restore.",
+    "Retain actual restore, restored-file verification and measured operational RPO/RTO acceptance.",
+    "Retain the separate KURDLOVE-ADMIN-5 email-receipt requirement."
+  ],
+  "preservedEvidence": [
+    "docs/verification/c05-recovery-preflight-2026-10-20/ownership-destination-choice.json",
+    "docs/verification/c05-recovery-preflight-2026-10-20/drive-readiness.json",
+    "docs/verification/c05-recovery-preflight-2026-10-20/encrypted-integrity.json"
+  ]
+}

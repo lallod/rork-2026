@@ -23,6 +23,7 @@ import { useSavedItems } from "@/hooks/use-saved-items";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import { getEventStatusBadges, getFeedPostStatusBadges, getQuestionStatusBadges, getServiceStatusBadges } from "@/lib/status-badges";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { handleTogglePostLike, handleToggleSavedEntry } from "@/services/actions";
 import { useAppStore } from "@/store/app-store";
 
@@ -51,7 +52,7 @@ export default function HomeScreen() {
   const visibleEvents = localEvents.length ? localEvents : data?.upcomingEvents ?? [];
 
   const visibleFeed = useMemo(() => {
-    const feed = uniqueById([...draftedPosts, ...(data?.communityFeed ?? [])], (post) => post.id);
+    const feed = uniqueById([...(ALLOW_LOCAL_DATA_FALLBACK ? draftedPosts : []), ...(data?.communityFeed ?? [])], (post) => post.id);
     if (activeFilterId === "nearby") {
       return feed.filter((post) => post.author.city === city || post.author.country === country);
     }
@@ -61,7 +62,7 @@ export default function HomeScreen() {
 
   const commentCountByPostId = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const comment of draftedPostComments) {
+    for (const comment of ALLOW_LOCAL_DATA_FALLBACK ? draftedPostComments : []) {
       counts.set(comment.postId, (counts.get(comment.postId) ?? 0) + 1);
     }
     return counts;
@@ -77,8 +78,10 @@ export default function HomeScreen() {
   const savedQuestionIds = visibleSavedItems?.filter((entry) => entry.entityType === "question").map((entry) => entry.entityId) ?? [];
   const savedEventIds = visibleSavedItems?.filter((entry) => entry.entityType === "event").map((entry) => entry.entityId) ?? [];
   const savedServiceIds = visibleSavedItems?.filter((entry) => entry.entityType === "service").map((entry) => entry.entityId) ?? [];
-  const draftedEventIds = draftedEvents.map((event) => event.id);
-  const draftedServiceIds = draftedServices.map((service) => service.id);
+  const visibleDraftedPostIds = ALLOW_LOCAL_DATA_FALLBACK ? draftedPosts.map((item) => item.id) : [];
+  const visibleLikedPostIds = ALLOW_LOCAL_DATA_FALLBACK ? likedPostIds : [];
+  const draftedEventIds = ALLOW_LOCAL_DATA_FALLBACK ? draftedEvents.map((event) => event.id) : [];
+  const draftedServiceIds = ALLOW_LOCAL_DATA_FALLBACK ? draftedServices.map((service) => service.id) : [];
   const feedHeroImage =
     visibleFeed.find((post) => post.media)?.media ??
     visibleEvents[0]?.coverImage ??
@@ -290,12 +293,12 @@ export default function HomeScreen() {
                     statusBadges={getFeedPostStatusBadges(post, {
                       city,
                       country,
-                      draftedPostIds: draftedPosts.map((item) => item.id),
-                      likedPostIds
+                      draftedPostIds: visibleDraftedPostIds,
+                      likedPostIds: visibleLikedPostIds
                     })}
-                    likeCount={post.likes + (likedPostIds.includes(post.id) ? 1 : 0)}
+                    likeCount={post.likes + (visibleLikedPostIds.includes(post.id) ? 1 : 0)}
                     commentCount={post.comments + (commentCountByPostId.get(post.id) ?? 0)}
-                    isLiked={likedPostIds.includes(post.id)}
+                    isLiked={visibleLikedPostIds.includes(post.id)}
                     onLike={() => handleTogglePostLike(post.id)}
                     onComment={() => router.push({ pathname: "/post/[id]", params: { id: post.id } })}
                     onPress={() => router.push({ pathname: "/post/[id]", params: { id: post.id } })}

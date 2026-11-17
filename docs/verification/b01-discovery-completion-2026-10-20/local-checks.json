@@ -1,0 +1,191 @@
+{
+  "taskIds": [
+    "A01",
+    "B01"
+  ],
+  "environment": "isolated local fixtures only",
+  "checkedAt": "2026-10-20T15:56:01.999Z",
+  "checks": 41,
+  "passed": 41,
+  "results": [
+    {
+      "name": "No additional criteria",
+      "status": "PASS"
+    },
+    {
+      "name": "All four fields match",
+      "status": "PASS"
+    },
+    {
+      "name": "Multiple dialects stored as a list",
+      "status": "PASS"
+    },
+    {
+      "name": "Exact language, not substring",
+      "status": "PASS"
+    },
+    {
+      "name": "Exact dialect, not substring",
+      "status": "PASS"
+    },
+    {
+      "name": "Whitespace and case normalized",
+      "status": "PASS"
+    },
+    {
+      "name": "Education mismatch",
+      "status": "PASS"
+    },
+    {
+      "name": "Smoking mismatch",
+      "status": "PASS"
+    },
+    {
+      "name": "Different categories combine with AND",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing smoking answer is not a never-smoker match",
+      "status": "PASS"
+    },
+    {
+      "name": "Unknown values do not broaden matching; malformed preferences are bounded",
+      "status": "PASS"
+    },
+    {
+      "name": "Both reset paths clear only discovery preferences, not privacy or safety lists",
+      "status": "PASS"
+    },
+    {
+      "name": "Incoming read uses pinned account and sends no caller-selected recipient",
+      "status": "PASS"
+    },
+    {
+      "name": "Incoming read fails closed: disabled",
+      "status": "PASS"
+    },
+    {
+      "name": "Incoming read fails closed: leave",
+      "status": "PASS"
+    },
+    {
+      "name": "Incoming read fails closed: error",
+      "status": "PASS"
+    },
+    {
+      "name": "Incoming read fails closed: avatarError",
+      "status": "PASS"
+    },
+    {
+      "name": "Reject malformed/foreign incoming row {\"viewer_id\":\"00000000-0000-4000-8000-000000000003\"}",
+      "status": "PASS"
+    },
+    {
+      "name": "Reject malformed/foreign incoming row {\"profile_id\":\"00000000-0000-4000-8000-000000000001\"}",
+      "status": "PASS"
+    },
+    {
+      "name": "Reject malformed/foreign incoming row {\"profile_id\":\"bad\"}",
+      "status": "PASS"
+    },
+    {
+      "name": "Reject malformed/foreign incoming row {\"age\":17}",
+      "status": "PASS"
+    },
+    {
+      "name": "Reject malformed/foreign incoming row {\"age\":\"25\"}",
+      "status": "PASS"
+    },
+    {
+      "name": "Reject malformed/foreign incoming row {\"action\":\"pass\"}",
+      "status": "PASS"
+    },
+    {
+      "name": "Reject malformed/foreign incoming row {\"created_at\":\"bad\"}",
+      "status": "PASS"
+    },
+    {
+      "name": "Reject malformed/foreign incoming row {\"verified\":\"yes\"}",
+      "status": "PASS"
+    },
+    {
+      "name": "Reject malformed/foreign incoming row {\"display_name\":\"\"}",
+      "status": "PASS"
+    },
+    {
+      "name": "Lookahead preserves exact microsecond cursor without exposing extra row",
+      "status": "PASS"
+    },
+    {
+      "name": "Duplicate, oversized and non-list responses rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing backend is an error, not empty or fabricated AI likes",
+      "status": "PASS"
+    },
+    {
+      "name": "SQL: only current recipient, not others or own outgoing history",
+      "status": "PASS"
+    },
+    {
+      "name": "SQL: grants deny anonymous execution and retain own-only table RLS",
+      "status": "PASS"
+    },
+    {
+      "name": "SQL: absent identity and unavailable viewer denied",
+      "status": "PASS"
+    },
+    {
+      "name": "SQL: outbound block or hide prevents disclosure",
+      "status": "PASS"
+    },
+    {
+      "name": "SQL: inbound block or hide prevents disclosure",
+      "status": "PASS"
+    },
+    {
+      "name": "SQL: public eligibility helper and member role required",
+      "status": "PASS"
+    },
+    {
+      "name": "SQL: already handled like excluded",
+      "status": "PASS"
+    },
+    {
+      "name": "SQL: already handled superlike excluded",
+      "status": "PASS"
+    },
+    {
+      "name": "SQL: already handled pass excluded",
+      "status": "PASS"
+    },
+    {
+      "name": "SQL: withdrawal/pass disappears; superlike retained",
+      "status": "PASS"
+    },
+    {
+      "name": "SQL: partial cursor rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "SQL: tied timestamps paginate deterministically without skipped peers",
+      "status": "PASS"
+    }
+  ],
+  "sourceHashes": {
+    "supabase/candidates/b01-incoming-likes/read.sql": "47ff75e6d279b0a522fd7a1cf8b01a4853ed0fa2412cf963fa6c1232840d7b3e",
+    "scripts/b01-discovery-completion-check.cjs": "3b52a13bc2a0fe12c6ee96a007c2b95e42d16686ccce762a9bb4c9f167328200",
+    "rork-2026-main/expo/lib/social/discoveryFilters.ts": "6cd1fb9ea92b904e5a9bfdca05dbe21677108986b9f3844a5facc5645a0d30af",
+    "rork-2026-main/expo/lib/api/incomingLikes.ts": "e1b26bda83b9b025b39cbd279f07dd2846689c2e1c41f61c09494f5b3bd216ba",
+    "rork-2026-main/expo/app/incoming-likes.tsx": "2022e9c5789e26288272c1470495565f2a60569676c7fb9812d7d10afd5f0525",
+    "rork-2026-main/expo/app/swipe-filters.tsx": "7368b5558620362f52eaae2b65898f06e6f81040b8187a73710810285acab8eb",
+    "rork-2026-main/expo/app/(tabs)/swipe/index.tsx": "cb00e3c1474e9090260694a8bc5df7d955c77235cd34a20604be1a3ca0b80e5a",
+    "rork-2026-main/expo/lib/api/profiles.ts": "b9b4a3eb461751b0e06dbe89e49d4552191a82f87f755dcc5328b337d4eefcfa"
+  },
+  "limitations": [
+    "No live migration or deployment. SQL fixture substitutes public eligibility/block helper contracts, not full production schema.",
+    "Not a physical mobile or hosted two-account acceptance test.",
+    "Advanced filters apply to existing loaded discovery candidates; no new server-wide search claim."
+  ]
+}

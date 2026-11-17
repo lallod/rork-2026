@@ -1,0 +1,75 @@
+{
+  "at": "2026-11-12T03:19:37.947Z",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "A03",
+    "A04"
+  ],
+  "package": 1,
+  "status": "PASS_PROCESS_DEATH_AFTER_FIRST_PHOTO_COMMIT",
+  "accepted": true,
+  "androidBuild": 143,
+  "closesOnly": "Native process stopped after first new photo persisted and before its acknowledgement; normal restart showed that one photo and original text, then only missing photo and two text fields were saved, reopened and restored.",
+  "singleContinuousRelay": true,
+  "activeNativeConnectionRequiredBeforeSave": true,
+  "sourceAppUnchanged": true,
+  "sourceControls": 517,
+  "tableControls": 119,
+  "firstPhotoIdentityPreserved": true,
+  "secondPhotoAddedOnlyOnce": true,
+  "twoFieldsSavedAndReopened": true,
+  "exactTestDataRestorationPassed": true,
+  "secondEmulatorTouchedOrTested": false,
+  "harnessNotes": [
+    "The picker opened correctly. An obsolete selected-state predicate timed out; the same live picker was observed and continued, without repeating the draft or restarting the relay.",
+    "One automated text input after restart dropped the leading letter. Readback stopped before Save; only the unsaved test text was corrected and verified.",
+    "No product defect or code fix is claimed by these harness corrections."
+  ],
+  "sources": [
+    {
+      "file": "fixture/b01-package1-process143retry-20261112.cjs",
+      "sha256": "b2ce4fbd22160cddc2bd4660293123f0683740194ee8c806a8915127092f1c49"
+    },
+    {
+      "file": "fixture/b01-package1-process143retry-relay-20261112.cjs",
+      "sha256": "c56ca63da01cd505a0cf7c02b80fada812e72fb5e47ae844e33301b04670aa49"
+    },
+    {
+      "file": "fixture/b01-process143-resume-input-20261112.cjs",
+      "sha256": "40fac48cfa399f5a1faa044cde799971285bfb6b887c6de929d2b04d16f33d96"
+    }
+  ],
+  "helperSourceMeaning": "Final helper sources retained for procedure review; runtime observations are the acceptance evidence.",
+  "evidence": [
+    "before.json",
+    "scope.json",
+    "relay-start.json",
+    "draft-ready.json",
+    "ack-cut.json",
+    "process-stopped.json",
+    "relay-final.json",
+    "restart-readback.json",
+    "input-correction.json",
+    "retry-readback.json",
+    "reopened.json",
+    "cleanup.json",
+    "postflight.json",
+    "completion.json"
+  ],
+  "limitations": [
+    "Not account switching, automatic persisted draft recovery, all other process-death phases, v2, iOS or physical acceptance.",
+    "Removed neutral media follows unchanged 14-day retention; actual purge not claimed."
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "newBuild": false,
+    "schemaChanged": false,
+    "securityChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "payment": false,
+    "published": false,
+    "fullPackage1Accepted": false,
+    "package2Started": false
+  }
+}

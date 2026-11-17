@@ -1,0 +1,53 @@
+.root { margin-block: 24px; padding-block: 20px; border-block: 1px solid var(--border, #d9dee3); color: var(--text, #202720); min-width: 0; letter-spacing: 0; }
+.header, .actions, .toolbar, .links { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.header { justify-content: space-between; }
+.root h2 { font-size: 20px; margin: 0 0 6px; }
+.root h3 { font-size: 17px; margin: 0 0 10px; }
+.root p { font-size: 14px; line-height: 1.5; }
+.root code, .root bdi, .root dd { overflow-wrap: anywhere; }
+.root button, .portal { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border, #d9dee3); border-radius: 6px; background: var(--surface, #fff); color: inherit; cursor: pointer; font: inherit; font-size: 14px; }
+.root button:disabled { opacity: .55; cursor: default; }
+.root button:hover:not(:disabled), .root a:hover { background: var(--surface-elevated, #eef4f2); }
+.root :is(button, a, input, select, summary):focus-visible { outline: 2px solid #357bba; outline-offset: 3px; }
+.root label { display: grid; gap: 6px; font-size: 13px; min-width: 0; }
+.root input, .root select { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 9px 10px; border: 1px solid var(--border, #d9dee3); border-radius: 6px; background: var(--surface, #fff); color: inherit; font: inherit; font-size: 14px; }
+.toolbar { align-items: flex-end; margin-block: 16px; }
+.toolbar > label { flex: 0 1 200px; }
+.toolbar .search { flex: 1 1 240px; display: flex; align-items: center; }
+.search input { flex: 1; }
+.tableWrap { width: 100%; min-width: 0; }
+.root table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; }
+.root th { text-align: start; font-size: 12px; font-weight: 600; }
+.root th, .root td { padding: 12px 8px; border-bottom: 1px solid var(--border, #d9dee3); vertical-align: top; overflow-wrap: anywhere; }
+.root td > span { display: block; margin-top: 6px; font-size: 12px; }
+.root .rowButton { justify-content: flex-start; border: 0; background: transparent; padding: 0; width: 100%; text-align: start; font-weight: 600; overflow-wrap: anywhere; }
+.root tr[aria-selected="true"] { box-shadow: inset 3px 0 #357bba; }
+.links { gap: 6px 12px; }
+.links a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: inherit; }
+.caption { text-align: start; padding-bottom: 10px; font-size: 12px; }
+.editor { padding-block: 24px; }
+.root fieldset { border: 0; padding: 12px 0 20px; margin: 0; min-width: 0; }
+.root legend { font-size: 14px; font-weight: 600; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.linkEditor { display: grid; grid-template-columns: 150px minmax(0, 1fr) 44px; align-items: end; gap: 10px; margin-bottom: 12px; }
+.error { border-inline-start: 3px solid #bb3040; padding-inline-start: 12px; }
+.transfer, .history { border-top: 1px solid var(--border, #d9dee3); margin-top: 20px; padding-top: 12px; }
+.root summary { cursor: pointer; min-height: 44px; padding-block: 10px; box-sizing: border-box; font-size: 14px; }
+.transfer summary { display: flex; gap: 8px; align-items: center; }
+.root li { margin-block: 12px; line-height: 1.5; font-size: 14px; overflow-wrap: anywhere; }
+.history li > span { display: block; font-size: 12px; }
+.history dl { display: grid; gap: 8px; margin: 0; }
+.history dl > div { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 8px; }
+.history dd { margin: 0; }
+@media (max-width: 720px) {
+  .fields { grid-template-columns: minmax(0, 1fr); }
+  .root table, .root tbody, .root tr, .root td { display: block; width: auto; }
+  .caption { display: block; width: 100%; }
+  .root thead { display: none; }
+  .root td { border: 0; padding: 6px 8px; }
+  .root tr { border-bottom: 1px solid var(--border, #d9dee3); padding-block: 10px; }
+  .root td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .linkEditor { grid-template-columns: minmax(0, 1fr) 44px; }
+  .linkEditor label:first-child { grid-column: 1 / -1; }
+  .history dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}

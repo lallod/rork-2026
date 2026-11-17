@@ -1,0 +1,90 @@
+{
+  "taskIds": [
+    "B01"
+  ],
+  "screenId": "S14",
+  "at": "2026-10-31T08:36:02.533Z",
+  "result": "PASS_NATIVE_REPORT_POSTCOMMIT_RECOVERY_THREE_IMAGES",
+  "environment": {
+    "androidBuild": 80,
+    "api": 36,
+    "language": "en",
+    "theme": "light",
+    "fontScale": 1,
+    "project": "jajzwkfwuoxkvisvznet"
+  },
+  "method": "Real ordinary-member native submission; bounded staging report-write gate, opaque TLS reply suppression before commit, independent commit verification and explicit native confirmation after full process restart. No synthetic insert, token injection or decrypted traffic.",
+  "recovery": {
+    "status": "PASS_NATIVE_LOST_ACK_RESTART_RECOVERY",
+    "reportId": "f7346945-5590-4a20-8ba0-800d07d5dafd",
+    "imageCount": 3,
+    "evidenceMediaAssetIds": [
+      "c15464e3-44e9-4453-a0cb-dc33bbe02400",
+      "d6ed6394-6070-4d22-a9e5-98876f2b16c4",
+      "96084652-37b2-41e0-84af-56b6cb7006cc"
+    ],
+    "sameReportBeforeAndAfter": true,
+    "sameUploadedAssetsAndObjects": true,
+    "oneExplicitContinue": true,
+    "realReceipt": true,
+    "blankNewReport": true,
+    "afterDoneObservationMs": 10000,
+    "noDuplicateOrDeletionQueue": true
+  },
+  "encryptedReplyBytesWithheld": 868,
+  "delivered": [
+    "Three actual private JPEG uploads linked in order to one report; server committed while its real encrypted reply was withheld.",
+    "Network return and full process restart did not automatically submit or confirm; original reason, details and 3/3 count recovered.",
+    "One explicit Check and continue confirmed the same report ID, ordered evidence IDs and existing storage objects with no duplicate or re-upload.",
+    "Real receipt, Done and empty new report with no automatic extra write.",
+    "All six anonymous storage reads denied without image bytes.",
+    "Exact QA report removed after dependency checks; three orphan test assets queued and three created local gallery copies removed. All preexisting rows and original fixture preserved."
+  ],
+  "visualReview": {
+    "screenshots": [
+      "multi/screenshots/picker.png",
+      "multi/screenshots/prepared.png",
+      "multi/screenshots/recovered-after-restart.png",
+      "multi/screenshots/confirmed.png",
+      "multi/screenshots/fresh-report.png"
+    ],
+    "result": "Three neutral previews, recovered 3/3 count, frozen text, explicit continuation, receipt and fresh form visually inspected at the tested settings. No broader design/accessibility approval."
+  },
+  "cleanup": {
+    "removedReport": "f7346945-5590-4a20-8ba0-800d07d5dafd",
+    "privateImagesQueued": 3,
+    "imageBytes": 130509,
+    "localCopiesRemoved": 3,
+    "preexistingNineEventReportFixtureImagesPreserved": true,
+    "totalEventReportFixtureImagesQueued": 12,
+    "physicalDeletionVerified": false,
+    "evidence": "postflight.json"
+  },
+  "unchanged": {
+    "mobileSourceFiles": 487,
+    "apkSha256": "ea7fc374a74d9fe1d4492816c2ecd4ff1742cb4aff0ba5e2e35040db950019be",
+    "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+    "databaseSchemaAndAccessRules": true,
+    "adminAndProviderMfa": true,
+    "existingMemberProfilesAndSettings": true,
+    "originalEvent": true,
+    "otherReportsAndEarlierEvidence": true
+  },
+  "reusedEvidence": {
+    "file": "docs/verification/b01-report-recovery-local-2026-10-31/completion.json",
+    "reason": "Identical installed APK and 487 controlled source files; prior 20 code-test suites and build checks reused, not rerun."
+  },
+  "limitations": [
+    "Only the three-image post-commit/lost-acknowledgment/restart path is closed, not all S14 or B01.",
+    "Three separate file selections use byte-identical neutral content; distinct formats, sizes or motifs are not accepted by this test.",
+    "No completed-upload-before-journal-persistence, naturally unresolved server transaction or unsent-keystroke durability acceptance.",
+    "No authenticated non-owner/admin image access, positive server-image viewing, moderation or physical private-object deletion acceptance.",
+    "No new Sorani, screen-reader, iOS or physical-device acceptance.",
+    "QA cleanup used the existing owner-scoped queue RPC in a local database transaction, not a native deletion or moderation workflow."
+  ],
+  "productCodeChanged": false,
+  "newBuildCreated": false,
+  "published": false,
+  "emailSent": false,
+  "purchases": false
+}

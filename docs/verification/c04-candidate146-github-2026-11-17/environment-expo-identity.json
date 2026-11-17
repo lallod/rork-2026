@@ -1,0 +1,92 @@
+{
+  "format": "kurdlove.c04-eas-project-signer-binding.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "recordedAt": "2026-11-17T16:35:52.897Z",
+  "method": "Existing official EAS CLI session; one fixed read-only GraphQL query. Public anon values reduced in memory; no keystore/password fields requested.",
+  "cliVersion": "23.2.0",
+  "projectId": "d0416f74-338a-46dc-a15d-b5488aee30a3",
+  "applicationIdentifier": "com.kurdlove.app",
+  "query": "query C04ProjectAndSignerBinding($appId: String!, $names: [String!]) {\n  app { byId(appId: $appId) {\n    id\n    preview: environmentVariables(environment: \"preview\", filterNames: $names) { name value visibility type }\n    production: environmentVariables(environment: \"production\", filterNames: $names) { name value visibility type }\n    androidAppCredentials(filter: { applicationIdentifier: \"com.kurdlove.app\" }) {\n      applicationIdentifier isLegacy\n      androidAppBuildCredentialsList {\n        isDefault isLegacy\n        androidKeystore { sha1CertificateFingerprint sha256CertificateFingerprint updatedAt }\n      }\n    }\n  } }\n}",
+  "querySha256": "e67ec38c77ca267a097677e69931d9ad802e2d516ecaafbd13551e7d40328c7d",
+  "environments": {
+    "preview": {
+      "expectedSupabaseRef": "jajzwkfwuoxkvisvznet",
+      "publicKey": {
+        "present": true,
+        "sha256": "722640fb5c164322369f7a88d11113fe96d22f2e6fa9616069310d5546cd7e28",
+        "format": "jwt",
+        "matchesExpectedRef": true,
+        "roleIsAnon": true,
+        "projectRef": "jajzwkfwuoxkvisvznet",
+        "signatureVerified": false
+      },
+      "easProjectVariableMatchesProject": true,
+      "easProjectVariableSha256": "66ae56d31886a0b2767a251708ce8330ca702c8ff853edadf080ced12d80ed58"
+    },
+    "production": {
+      "expectedSupabaseRef": "eauapgyhgzzasibwfxpp",
+      "publicKey": {
+        "present": true,
+        "sha256": "eb7a3849fc19f8d52aa9869037490a6a41ba686f18025cbe706e0a777f0db2f7",
+        "format": "jwt",
+        "matchesExpectedRef": true,
+        "roleIsAnon": true,
+        "projectRef": "eauapgyhgzzasibwfxpp",
+        "signatureVerified": false
+      },
+      "easProjectVariableMatchesProject": true,
+      "easProjectVariableSha256": "66ae56d31886a0b2767a251708ce8330ca702c8ff853edadf080ced12d80ed58"
+    }
+  },
+  "publicKeysDifferentAcrossEnvironments": true,
+  "signers": [
+    {
+      "applicationIdentifier": "com.kurdlove.app",
+      "credentialLegacy": false,
+      "buildCredentialLegacy": false,
+      "isDefault": true,
+      "sha1": "d35d6e63fb7fa184c01bcb1806aef7b88d8aabd0",
+      "sha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+      "updatedAt": "2026-07-27T14:43:40.669Z"
+    }
+  ],
+  "defaultSigner": {
+    "uniqueNonLegacyDefault": true,
+    "matchesAndroid146Sha256": true,
+    "matchesHistoricallyRegisteredGoogleSha1": true
+  },
+  "references": [
+    {
+      "path": "docs/verification/b01-feed-startup146-build-2026-11-17/signing.json",
+      "sha256": "f5eaeded5bc8a0a7c3a39171cc76efcaa9df2ac59f51f8ea766bfdbcd6e46695"
+    },
+    {
+      "path": "docs/verification/c01-google-enabled-app-2026-10-12/completion.json",
+      "sha256": "c749819e71281a8931e43ffb1dc2df05b8edb5de04222fe9c49c4cd9ee26e58e"
+    },
+    {
+      "path": "rork-2026-main/expo/eas.json",
+      "sha256": "fe41cba49954a8f6803ebc5032f4a586615ef9c171b78d53d59fb8d9dfbe6a22"
+    }
+  ],
+  "limits": [
+    "JWT payload identity is not signature validation or a successful backend request.",
+    "No public-key byte comparison to the old APK; its existing embedded staging-origin evidence is retained.",
+    "Default stored signer metadata is not proof of the certificate on an unbuilt future APK or Google provider state today."
+  ],
+  "boundaries": {
+    "rawPublicKeyStoredOrPrinted": false,
+    "publicKeyReadOnlyInMemory": true,
+    "privateSigningMaterialRequested": false,
+    "secretValuesRequested": false,
+    "providerMutation": false,
+    "buildOrCiStarted": false,
+    "productionChanged": false,
+    "email": false,
+    "purchase": false,
+    "publication": false,
+    "newUserJourneysApproved": []
+  }
+}

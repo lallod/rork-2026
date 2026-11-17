@@ -1,0 +1,88 @@
+{
+  "format": "kurdlove.c01-h02-cloudflare-lifetime-review.v1",
+  "recordedAt": "2026-10-25T03:32:03.0059098Z",
+  "taskIds": ["C01", "H02"],
+  "result": "PARTIAL_STORAGE_METADATA_CONFIRMED_GRANT_LIFETIME_UNKNOWN",
+  "newAcceptanceCriteriaClosed": 0,
+  "method": "Read-only inspection of the installed official Wrangler implementation, current official documentation, and the existing default profile's encrypted file envelope. No authentication command or private provider API request was executed.",
+  "existingStorage": {
+    "profile": "default",
+    "encryptedFilePresent": true,
+    "path": "%APPDATA%/xdg.config/.wrangler/config/default.enc",
+    "envelopeVersion": 1,
+    "envelopeAlgorithm": "AES-256-GCM",
+    "lengthBytes": 584,
+    "plaintextSiblingPresent": false,
+    "lastWriteTimeUtc": "2026-10-19T23:14:08.5581601Z",
+    "encryptedFileSha256Before": "ead0b29a4d899ab9f8dbd67cae094b91d7caf59aba21244068ad94d4aad3fbb3",
+    "encryptedFileSha256After": "ead0b29a4d899ab9f8dbd67cae094b91d7caf59aba21244068ad94d4aad3fbb3",
+    "encryptionKeyRetrieved": false,
+    "credentialsDecrypted": false,
+    "keyringHealthEstablished": false,
+    "scopeOfObservation": "Only the documented existing default-profile location. Not a machine-wide secret inventory or a proof that every copy is encrypted."
+  },
+  "wrangler": {
+    "version": "4.151.1",
+    "installedSource": "wrangler/wrangler-dist/cli.js",
+    "sourceFindings": [
+      {
+        "symbol": "readStoredAuthState",
+        "line": 129569,
+        "finding": "expiration_time populates accessToken.expiry, not a refresh-token or authorization-grant expiration."
+      },
+      {
+        "symbol": "EncryptedFileCredentialStore",
+        "line": 132702,
+        "finding": "The installed implementation reads an encrypted envelope using an OS-keyring key. Envelope presence alone does not prove that key retrieval or authentication works."
+      },
+      {
+        "symbol": "authTokenCommand",
+        "line": 357628,
+        "finding": "The JSON command returns a credential type and secret value. It is not a lifetime metadata endpoint and was not executed."
+      }
+    ],
+    "cachedAccessTokenExpiresAt": null,
+    "refreshTokenExpiresAt": null,
+    "authorizationGrantExpiresAt": null,
+    "authorizationCurrentlyValid": "not_tested"
+  },
+  "officialSources": [
+    {
+      "url": "https://developers.cloudflare.com/workers/wrangler/commands/general/",
+      "checkedOn": "2026-10-25",
+      "finding": "auth token exports secret material and can refresh expired OAuth access. whoami and auth list do not document grant-expiry output. Keyring mode documents an AES-256-GCM envelope and an OS-keychain key."
+    },
+    {
+      "url": "https://developers.cloudflare.com/api/resources/user/subresources/tokens/methods/verify/",
+      "checkedOn": "2026-10-25",
+      "finding": "The API-token verification schema has optional expires_on and not_before dates, but does not establish Wrangler refresh-token or OAuth-grant lifetime. No authenticated request was made to guess at OAuth support."
+    },
+    {
+      "url": "https://blog.cloudflare.com/wrangler-oauth/",
+      "checkedOn": "2026-10-25",
+      "finding": "Historical provider explanation distinguishes short-lived access tokens from refresh tokens. It is background, not a current numeric lifetime guarantee."
+    }
+  ],
+  "boundaries": {
+    "privateProviderApiRequests": 0,
+    "credentialValuesPrintedOrCopied": false,
+    "credentialRefreshRequested": false,
+    "credentialStorageChanged": false,
+    "rolesOrMfaChanged": false,
+    "newLoginStarted": false,
+    "emailOrSupportRequestSent": false,
+    "purchaseOrBillingChange": false,
+    "appOrBackendCodeChanged": false,
+    "deploymentTriggered": false,
+    "androidInteractedWith": false,
+    "providerAccessAcceptanceClaimed": false
+  },
+  "supersedes": "Only adds default-profile encrypted-envelope metadata and the checked lifetime-documentation boundary to the existing C01/H02 evidence. It does not replace earlier role, scope, account, cleanup or live-use evidence.",
+  "remaining": [
+    "Actual OAuth authorization and refresh-token expiry remain unknown; neither an encrypted cache nor an access-token expiry proves a non-expiring grant.",
+    "Named operational responsibility and any future limited replacement credential still require the existing C01/H02 conditions. No replacement is created by this review."
+  ],
+  "repeatOnlyAfter": "A relevant provider/UI/documentation change, new documented OAuth lifetime metadata, or an already-required authorized credential replacement. Do not repeat token lists, role reads, secret export or identical documentation searches merely to refresh this evidence.",
+  "nextTaskUnchanged": "B01",
+  "milestoneAchieved": false
+}

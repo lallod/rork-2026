@@ -1,0 +1,131 @@
+{
+  "at": "2026-11-09T16:01:20.283Z",
+  "taskId": "B01",
+  "status": "PASS_BOUNDED_PROFILE_PHOTO_DRAFT",
+  "androidBuilds": [
+    134,
+    129
+  ],
+  "delivered": [
+    "Last remaining original photo is protected; disabled removal touch has no effect.",
+    "Android picker cancellation preserves the original draft.",
+    "Five neutral selections produce six total photos and disable adding more; disabled-button touch has no effect.",
+    "Removing four new draft photos re-enables selection and preserves the original plus one new photo.",
+    "One offline Save shows upload error, retains both draft photos and re-enables Save/Choose photos.",
+    "Network restoration does not auto-upload in the bounded observation.",
+    "Discard followed by native reopen shows the single original photo.",
+    "Only the five added gallery fixtures are removed; other gallery metadata is unchanged during cleanup."
+  ],
+  "checks": {
+    "profileRowsetsUnchanged": 5,
+    "profileStorageMetadataUnchanged": true,
+    "databaseTableControls": 119,
+    "productSourceControls": 517,
+    "sessionsAndDeviceSettingsPreserved": true,
+    "radioSettingsRestored": true
+  },
+  "captures": [
+    {
+      "file": "01-original-photo.png",
+      "sha256": "eb027f8cb47109399fcf7c94409b0eaa90a62e1c4e675a22675717f975e2e02c"
+    },
+    {
+      "file": "02a-current-surface.png",
+      "sha256": "2e58c4d53bb0864e6d6a00223279104b5449a8e87679aceb2b94b8c73f7aa5ab"
+    },
+    {
+      "file": "03-cancelled-picker.png",
+      "sha256": "54b9ddd1cf95cf7f2992ec9d41b9ab7988961cfb6c4070b7b4ca02f6464b3cae"
+    },
+    {
+      "file": "04-five-fixture-picker.png",
+      "sha256": "ea7d4d17a6f35dbbe50f35ba418f5eb843b7e26ff838d5613a04179137f06e62"
+    },
+    {
+      "file": "05-albums.png",
+      "sha256": "07769a5225bd2df6b258866bd6db337b9af677ec4522bd337fd9544d03fc4dfa"
+    },
+    {
+      "file": "06-fixtures-ready.png",
+      "sha256": "a15df147148841b0af63e8408124f56135faf0e101339ba6605dafa2ed481b68"
+    },
+    {
+      "file": "07-first-selected.png",
+      "sha256": "b8bd36a28f46d4c2253fb94abc0b172b042ba85a5b4eb0d6fa424d63f3821b90"
+    },
+    {
+      "file": "08-five-selected.png",
+      "sha256": "2ca4013eb634fd166b4dc22275948b75b1f0111bafc1f2e37ddb3b2ce79f5442"
+    },
+    {
+      "file": "09-six-photo-limit.png",
+      "sha256": "d688c5914d98bf5145b21f95fe3ba12668011cede99dea74ffab1992f3ae89d9"
+    },
+    {
+      "file": "10-limit-tap-noop.png",
+      "sha256": "516b4644fad7ccecd1f26d76d38212f6b83d4533259d6ad984f8df087c694903"
+    },
+    {
+      "file": "11-one-new-photo-remains.png",
+      "sha256": "2f4c49cf522e93420bb8371a3258cda4b95ed94388bfa35c8f95ca3ea540bb44"
+    },
+    {
+      "file": "12-offline-photo-error.png",
+      "sha256": "9d335db1ff30cc2319a26edaef3bff9f9927f96dea04c7195af96d2ae7a832d6"
+    },
+    {
+      "file": "13-offline-photo-draft-retained.png",
+      "sha256": "a0f0516145f63fbcc74ac6fdb938165b19e8394b209164058d0f763a9708885d"
+    },
+    {
+      "file": "14-reconnected-unsaved-draft.png",
+      "sha256": "d0083e6ab49d12fa4bff7908bbae1f18829cb7f5139fe75cb9d16aaafa1ab735"
+    },
+    {
+      "file": "15-photo-discard-question.png",
+      "sha256": "10f6bb91948987b5411f93ea384b3a151b688b4a06f7aade2bbd258092208f8d"
+    },
+    {
+      "file": "16-profile-after-discard.png",
+      "sha256": "ad39a9ff9584e82212391c9ad8c6cdd30509bfdb6305512975d90202a32e2cc1"
+    },
+    {
+      "file": "17-original-photo-reopened.png",
+      "sha256": "fc7a9e78f823d166336bd38573dec44acab5679c3c46ff3a8f6f1e0d58146fec"
+    },
+    {
+      "file": "18-last-photo-tap-noop.png",
+      "sha256": "bbdf286701b9714c593a4152eda31d31519cf05cafa8f6233ea36911203a634f"
+    },
+    {
+      "file": "19-final-profile.png",
+      "sha256": "0dbc0f52b64cb1be0a60e1d1ab792e824a05c2071af5f51a48a99d32e05e4a72"
+    }
+  ],
+  "harnessNotes": [
+    "First picker observation failed with a fresh UI null-root error; a new screenshot and fresh UI dump then confirmed the picker. No cached XML was accepted.",
+    "Android Albums did not list the custom directory; the five freshly added neutral fixtures were identified and selected on Photos.",
+    "The common tap helper refuses disabled controls. The explicit no-op tests used only fresh observed bounds of the two expected disabled controls; no enabled-state protection was removed from the helper."
+  ],
+  "limitations": [
+    "English/light/default text on Android emulator; not physical Android or iOS.",
+    "No successful new-photo upload, primary replacement, persisted removal, mid-upload failure, lost acknowledgement, account switch, or native private-cache deletion acceptance.",
+    "Five selected files contain identical neutral test bytes; distinct-content behavior is not implied."
+  ],
+  "boundaries": {
+    "newBuild": false,
+    "productCodeChanged": false,
+    "directDatabaseWrites": false,
+    "backendSettingsChanged": false,
+    "onlinePhotoSave": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "at": "2026-11-07T14:49:52.557Z",
+  "taskId": "B01",
+  "screen": "S15",
+  "status": "PASS_SCOPED_NATIVE_HEIC_UPLOAD",
+  "versionCode": 124,
+  "apkSha256": "88ae84119f9ad156761e291d5ae6b0a0a118496df6100ab3cb1b4a9a5ef80eba",
+  "checks": [
+    {
+      "name": "Three neutral HEIC files selected and decoded through native picker",
+      "evidence": [
+        "11-three-selected.json",
+        "13-processing-check.png"
+      ]
+    },
+    {
+      "name": "One ordinary native submission creates exactly one pending provider and three images",
+      "evidence": [
+        "submit.json",
+        "receipt.json",
+        "16-native-receipt.json",
+        "20-owner-list.json"
+      ]
+    },
+    {
+      "name": "Stored JPEGs preserve orientation and size limits and strip embedded metadata",
+      "evidence": [
+        "output-check.json",
+        "output/grid-12mp-512px-tiles.jpg",
+        "output/orientation-6.jpg",
+        "output/exif-gps-date.jpg"
+      ]
+    },
+    {
+      "name": "Saved native gallery shows all three images in selected order",
+      "evidence": [
+        "19-gallery.png",
+        "receipt.json"
+      ]
+    },
+    {
+      "name": "Ordinary owner removal empties active list; fresh form and images are empty",
+      "evidence": [
+        "23-owner-empty.json",
+        "24-owner-empty-confirmed.json",
+        "25-fresh-draft.json",
+        "26-empty-images.json"
+      ]
+    },
+    {
+      "name": "Temporary local fixtures removed and existing environment preserved",
+      "evidence": [
+        "fixture-cleanup.json",
+        "27-final-feed.png",
+        "postflight.json"
+      ]
+    }
+  ],
+  "nativeCheckGroups": 6,
+  "evidenceHashes": [
+    {
+      "file": "11-three-selected.json",
+      "sha256": "5768dacda17f32447696139b4c83e64049f19733bfd457ff4f3e5aee8c5da727"
+    },
+    {
+      "file": "13-processing-check.png",
+      "sha256": "0da869549c4363c46505cc7753e4e6f4ccde0f406b203e9a7522a7f3bdfcbef9"
+    },
+    {
+      "file": "submit.json",
+      "sha256": "8672915849b1c5e44f921aacb31933a8144aed0deb85144d1d81fd4bd3318963"
+    },
+    {
+      "file": "receipt.json",
+      "sha256": "dfce8aa872c28c1090616e31c0f8f1eed866fbf6ddf748b72b5d638f47b1cafa"
+    },
+    {
+      "file": "16-native-receipt.json",
+      "sha256": "2248a148aadf07d837c8e27dc4aef6a5f15a79475314c3892d4a532b9a0c0db2"
+    },
+    {
+      "file": "20-owner-list.json",
+      "sha256": "c200beb5350d48006ad2fbb998a85c3b376c749f619c8f272e238dffe87dd2d1"
+    },
+    {
+      "file": "output-check.json",
+      "sha256": "8e1802ed6d96149b6e59fb464cbf864abf04b593603cab8b0e94a92b0cbc70af"
+    },
+    {
+      "file": "output/grid-12mp-512px-tiles.jpg",
+      "sha256": "15b24db1031a04f9333accddc71faab5228e80a60b084286c803917e2f168d17"
+    },
+    {
+      "file": "output/orientation-6.jpg",
+      "sha256": "2934f4da572c9086a60d5ed4d6b14d1dd9523dbd30339137f200da4ab6512417"
+    },
+    {
+      "file": "output/exif-gps-date.jpg",
+      "sha256": "897acd72026c795cc1fe5ca920deec42708e0638a06974b6a5f7872529e65802"
+    },
+    {
+      "file": "19-gallery.png",
+      "sha256": "4937ec3a07da34885c86097f01723c9bc9c9b1a00a1a30662b0feb835a0afb14"
+    },
+    {
+      "file": "23-owner-empty.json",
+      "sha256": "f7d3b515cde4ec58a4f4810d229550aba94d105e2505c2bcc33e89ffb16846bf"
+    },
+    {
+      "file": "24-owner-empty-confirmed.json",
+      "sha256": "6e30b79277b972f46be1369ccdc0f54055c7b122b1e45c14d4d92da8b37cc037"
+    },
+    {
+      "file": "25-fresh-draft.json",
+      "sha256": "1cb373b396fed2602aaf8b4565fd4dcddead5e8d8906cdf7412f6501fb281413"
+    },
+    {
+      "file": "26-empty-images.json",
+      "sha256": "363b5cdd29cc920efdc1c3ffa020164956cf7b71232908d727c4504c3d8c395c"
+    },
+    {
+      "file": "fixture-cleanup.json",
+      "sha256": "ae4ca195c0ef02c42cfd92552fd4458c13e91767d56ecb69ff33cefffcc6e35a"
+    },
+    {
+      "file": "27-final-feed.png",
+      "sha256": "1d8de9ee358598fe8f93d2a841decf460d1f7ecf8bb997fd2ce470f442e883ce"
+    },
+    {
+      "file": "postflight.json",
+      "sha256": "2b5cd796aa4df6bd735851aeaf0549a7720f87aec3214b88adbd09033cfe9b5f"
+    }
+  ],
+  "visualsReviewed": [
+    "13-processing-check.png",
+    "19-gallery.png",
+    "27-final-feed.png",
+    "output/grid-12mp-512px-tiles.jpg",
+    "output/orientation-6.jpg",
+    "output/exif-gps-date.jpg"
+  ],
+  "productCodeChanged": false,
+  "newBuild": false,
+  "providerApproved": false,
+  "productionChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "published": false,
+  "milestoneAchieved": false,
+  "observations": [
+    "A transient submission-confirmation message was observed while saving. No retry was sent; exact server receipt and native detail/list confirmed success.",
+    "The EXIF fixture has fake GPS text printed into its pixels. Pixel text is intentionally preserved; embedded EXIF/GPS and XMP are absent.",
+    "Large HEIC decoding on this emulator was slow. Waiting screens were not treated as final output or physical-device performance acceptance."
+  ],
+  "limitations": [
+    "Only these three neutral 8-bit fixtures and Android build 124 gallery upload are covered.",
+    "No camera capture, other HEIF variants, physical Android/iOS, paid/public listing or new member access-boundary acceptance.",
+    "Raw output bytes were inspected with an existing protected staging service credential, limited to the exact three newly created test assets.",
+    "Provider is soft removed. Three neutral server JPEGs and associated test history remain; all pre-existing rows and other 111 tables are unchanged.",
+    "Fresh form proves functional journal clearing, not direct inspection of private app files."
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "at": "2026-10-16T11:11:18.747Z",
+  "taskIds": [
+    "B01",
+    "H04"
+  ],
+  "result": "PASS_SCOPED_STAGING_PROFILES_COMPLETED_MEMBER_RETURN_AND_TWO_WAY_TEXT",
+  "approvals": {
+    "fictionalProfiles": "Owner-approved two clearly labelled adult staging profiles, neutral test images and preserved Google names.",
+    "temporaryCityOrigin": "Owner explicitly approved only http://127.0.0.1:61555 temporarily, with removal after the profile test."
+  },
+  "profiles": {
+    "count": 2,
+    "role": "member",
+    "completed": true,
+    "city": "Berlin",
+    "country": "Germany",
+    "neutralImagesPerProfile": 1,
+    "primaryImagesApproved": true,
+    "googleNamesPreserved": true,
+    "fictionalDataClearlyLabelled": true,
+    "realIdentityDocumentsUsed": false
+  },
+  "cityGateway": {
+    "restored": true,
+    "originalVersion": "c24a4b6b-50c3-4045-bd06-7f6305578e49",
+    "localOriginAfterTest": 403,
+    "existingHostedOriginAfterTest": 204,
+    "unauthenticatedHostedRequestAfterTest": 401,
+    "foreignOriginAfterTest": 403,
+    "evidence": "docs/verification/b01-member-onboarding-2026-10-16/city-origin-restore.json"
+  },
+  "reproducedDefect": {
+    "priorCandidate": "1d68e78137f712afc5f160663d0dd2d37b3c5682ba4d271bf43008ce49b75f4f",
+    "at": "2026-10-16T10:46:18.886Z",
+    "error": "Cannot destructure currentUser from undefined useAppData during completed-member Google return.",
+    "priorEvidenceBoundary": "docs/verification/b01-auth-browser-2026-10-16/completion.json covered incomplete-profile return; this reproduced completed-member transition was not covered.",
+    "fix": "Stable AppDataProvider above AccessReadyGate; member queries and cached results gated on loaded access, legal consent and non-public routes.",
+    "changedProductSources": [
+      "app/_layout.tsx",
+      "contexts/AppDataContext.tsx"
+    ],
+    "earlierFailureSession": "Try again reached Welcome but did not sign out. New Google start correctly refused an existing session. Normal navigation opened the session, followed by normal Settings logout before fresh OAuth tests."
+  },
+  "browser": {
+    "origin": "http://127.0.0.1:61555",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "authBypass": false,
+    "completedProfileGoogleReturns": [
+      "A",
+      "B",
+      "A"
+    ],
+    "allReachedFeedWithoutCrash": true,
+    "ownProfilesCorrectForBothAccounts": true,
+    "bothProfilesVisibleInDating": true,
+    "mutualMatchCreatedThroughUI": true,
+    "messages": [
+      "A sent a labelled fictional text; B signed in normally and read it.",
+      "B replied; A signed in again normally and read the reply."
+    ],
+    "visualChecks": [
+      "Test profile B image rendered in the dating card; controls fit 390x844.",
+      "Both text bubbles, reply, composer and navigation fit the 390x844 chat viewport."
+    ],
+    "newConsoleErrorsAfterCorrectedBuild": 0,
+    "screenshotsVisuallyInspected": true,
+    "nativeOrPhysicalDeviceTest": false
+  },
+  "chat": {
+    "matchCount": 1,
+    "conversationCount": 1,
+    "ordinaryMemberCount": 2,
+    "matchFingerprint": "062003b529e0f4b2ddb1ef62d1312fdde12aac0cbc1cf133fd386a94171ae4a1",
+    "conversationFingerprint": "e64f24b4454855d8e103a6a6b16ffa221a11e09be0a1e11f67ae2036b5afd2ad",
+    "exactTestMessageCount": 2,
+    "bothRead": true,
+    "correctSenderForEach": true,
+    "clientIdsPresent": true,
+    "duplicateTestMessages": false,
+    "receiptTable": "message_read_receipts",
+    "initialReadbackCorrection": "Legacy messages.read_at is not the app receipt source; verified recipient-owned rows in message_read_receipts instead. No app or database writes were made for this correction.",
+    "privateAttachmentsTested": false,
+    "anonymousOrThirdMemberAccessTested": false,
+    "evidence": "docs/verification/b01-member-onboarding-2026-10-16/chat-readback.json"
+  },
+  "candidate": {
+    "file": "tmp/b01-member-return-web-test-20261016-retry1.zip",
+    "bytes": 10937280,
+    "sha256": "3b1969ee457b9ec9e48b9e3f61760435f54fa1252680f635cdbf5835285d6227"
+  },
+  "sourceCount": 439,
+  "mappedSourceCount": 334,
+  "buildEvidence": "docs/verification/b01-member-return-web-2026-10-16-retry1/candidate.json",
+  "sandboxBuildFailureRetained": "docs/verification/b01-member-return-web-2026-10-16/export.json",
+  "focusedChecks": "docs/verification/b01-member-onboarding-2026-10-16/focused-checks.json",
+  "sourceHashes": {
+    "rork-2026-main/expo/app/_layout.tsx": "e4e5bec2830731debf5baff42090d370b066e04a2357ab52b9cd18dca56a5a27",
+    "rork-2026-main/expo/contexts/AppDataContext.tsx": "80704da1dd32f5bfaf3cd647fb0a76af50fbc16bb6613b86a97d762413a5339a",
+    "scripts/auth-return-layout-check.cjs": "bda7a68afb38223f211c273e9b07c38751fa35c91c9b330990178e6f1a2945de",
+    "scripts/app-data-profile-dependencies-check.cjs": "58d28c9c76f8d014f266fdcd1368945ad7af0daff01d0e9e8dacfcbf5117036f",
+    "scripts/account-isolation-behavior-check.cjs": "7000f3f309d9a3b7e0a7e418c34dc63705fa9e940240c7977dd7d737066b1760"
+  },
+  "cleanup": {
+    "normalLogoutBothAccounts": true,
+    "allThreeSessionCounts": [
+      0,
+      0,
+      0
+    ],
+    "soleAdminUnchanged": true,
+    "nameGuardUnchanged": true,
+    "viewportReset": true,
+    "temporaryTabClosed": true,
+    "oldAndNewLocalServersStopped": true,
+    "cityOriginRestored": true
+  },
+  "remaining": [
+    "Private image/attachment positive and negative acceptance, interruption/retry and other named member flows.",
+    "Selected-account provider denial and remaining activation/recovery cases.",
+    "Bring this completed-member fix into a later Android candidate and verify native Google; native Apple/iOS and physical tests remain.",
+    "Other existing B01/H04 criteria remain unchanged."
+  ],
+  "android25ContainsThisFix": false,
+  "publicBetaChanged": false,
+  "adminStagingChanged": false,
+  "productionChanged": false,
+  "published": false,
+  "b01Complete": false,
+  "m1Complete": false
+}

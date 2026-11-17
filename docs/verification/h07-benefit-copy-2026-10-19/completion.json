@@ -1,0 +1,48 @@
+{
+  "task": "H07",
+  "date": "2026-10-19",
+  "status": "LOCAL_PRESENTATION_CORRECTION_VERIFIED",
+  "reproduced": [
+    "The Premium comparison rendered a cross for Free daily likes although the client and service limit are 10.",
+    "The comparison omitted the shared allowance of 3 daily Super Likes; the legacy Gold-only row was filtered out.",
+    "Rewinds were presented as Premium-only although the existing swipe handler and service undo branch have no paid-tier requirement."
+  ],
+  "changes": [
+    "Daily Likes and Daily Super Likes comparison values now read the existing DAILY_DATING_LIMITS_BY_PLAN constants; null is displayed as Unlimited.",
+    "The Super Likes card explicitly identifies availability on Free and Premium; historical Gold keeps its existing five-Super-Like allowance.",
+    "The Free column now correctly includes Rewinds.",
+    "Three new visible strings have bundled Sorani translations.",
+    "Focused regression tests added; the older extracted-section fixture imports the same limit constants."
+  ],
+  "verification": {
+    "premiumBenefitCopy": { "passed": 6, "total": 6, "initialFailureReproduced": true },
+    "mobileWebFixture": { "passed": 10, "total": 10, "widths": [320, 390, 412, 430], "languages": ["en", "ckb"], "externalRequests": 0, "pageErrors": 0, "evidence": "visual-results.json" },
+    "typescript": "PASS: pnpm exec tsc --noEmit in the Expo workspace",
+    "scopedLint": "PASS: app/premium.tsx and lib/i18n/soraniManual.ts",
+    "membershipAccountAndCatalogRegression": "PASS: scripts/membership-account-safety-check.cjs",
+    "manualVisualInspection": ["comparison-320-en.png", "comparison-320-ckb.png"]
+  },
+  "sourceEvidence": {
+    "clientLimits": "rork-2026-main/expo/lib/social/datingLimits.ts",
+    "serverLimitsAndUndo": "supabase/migrations/202607270001_dating_action_service_boundary.sql",
+    "clientUndo": "rork-2026-main/expo/app/(tabs)/swipe/index.tsx"
+  },
+  "sha256": {
+    "premiumScreenBefore": "ac5a9afaa94f795b3dbb84808cd98f1fa7f04f4320957193a952f4b0c0aadd2e",
+    "premiumScreenAfter": "ca7e3ed0c9f3687bf4b1c39ed4d59ff834daf235e612bd9fea9db46baead3f07",
+    "soraniManualAfter": "7d7b825a61fbc0e68cf55c67344326e84016f843ef1d91ecc88b5a97bc5b5e27",
+    "clientLimitsUnmodified": "c99e1c52357db18b617eb35d436eccf981afef2b2924ac5da48c011f9e6a59c3",
+    "serverDatingMigrationUnmodified": "c7b977c00f9caa63db01045388e15b528ed1c8844fe5a187f76baaa5db94d0f2",
+    "nativePurchasesUnchangedFromAcceptedEvidence": "16fa1116e83e39195c05c176ec5d872c8c5f4a211fe9a6944fa4f94f87d283e5",
+    "membershipApiUnchangedFromAcceptedEvidence": "5bd05c55a897f310309e32dc1f1e49bbb67e788b0915b2c7e1ee4a3725c28b5e",
+    "paymentConfigUnchangedFromAcceptedEvidence": "cf399bad5279d37ae86957dfdd506c0ee68672430311516ce691113bb84fc76e",
+    "planLockFileUnchanged": "e0e968fee29bae3ff1764271922ae835767125db7541b06869ca7cee946e5361"
+  },
+  "boundaries": [
+    "This supersedes only the affected Premium presentation from the 18 October local catalog evidence, not its unchanged purchase, account, backend or restore acceptance.",
+    "No paid-tier rules, limits, prices, store IDs, products, backend, provider settings or flags changed.",
+    "No external request, account login, payment, publication, native app launch or emulator retry.",
+    "This is not an approved final benefit contract. Remaining benefit promises and their actual enforcement still require agreement and verification under H07.",
+    "Existing native tool blocker, real SDK/store lifecycle, provider retry/replay and T17 remain open."
+  ]
+}

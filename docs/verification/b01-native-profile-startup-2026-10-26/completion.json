@@ -1,0 +1,285 @@
+{
+  "at": "2026-10-26T04:09:51.030Z",
+  "taskIds": [
+    "B01"
+  ],
+  "result": "PROFILE_FIX_DELIVERED_NATIVE_RETEST_OPEN",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "boundedAcceptancePortionsClosed": 0,
+  "localFixDelivered": true,
+  "reproducedIssue": {
+    "previousEvidence": "docs/verification/b01-native-image-cache-2026-10-26/completion.json",
+    "diagnosticEvidence": "docs/verification/b01-native-profile-startup-2026-10-26/diagnosis.json",
+    "firstProfileLoadMs": 15150,
+    "maximumSecureStorageQueueMs": 5556,
+    "unchangedDeadlineMs": 12000
+  },
+  "change": {
+    "changedProductFilesFrom48": [
+      "lib/api/profiles.ts"
+    ],
+    "details": "Reuse the existing captured-account client for all six private-profile reads and photo resolution; assert account identity after asynchronous boundaries and always dispose the subscription.",
+    "secureStorageAndTimeoutByteUnchanged": true,
+    "noPlaintextSessionCacheAdded": true,
+    "accountSwitchAndSignOutGuards": true,
+    "diagnosticLogsRemovedFromSourceAndBundle": true
+  },
+  "tests": {
+    "isolatedPassed": 152,
+    "groups": 7,
+    "typeCheck": {
+      "command": "node node_modules/typescript/bin/tsc --noEmit -p rork-2026-main/expo/tsconfig.json",
+      "exitCode": 0
+    },
+    "lint": {
+      "command": "node node_modules/eslint/bin/eslint.js lib/api/profiles.ts",
+      "workingDirectory": "rork-2026-main/expo",
+      "exitCode": 0
+    },
+    "runtime": {
+      "command": "pnpm native:release-runtime-check",
+      "exitCode": 0,
+      "runtimePassed": 70,
+      "privateTaskPreviewPassed": 4
+    }
+  },
+  "finalCandidate": {
+    "versionCode": 50,
+    "apk": "tmp/b01-profile-startup50-20261026.apk",
+    "sha256": "26cbebca07a87a1bddb9af94567fd8a8db868a0a08eba3c6bd84f4985022cfe2",
+    "sourceFiles": 477,
+    "signaturePreserved": true,
+    "permissionsUnchanged": true,
+    "permissionCount": 38,
+    "backupGuardsPreserved": true,
+    "sixteenKbZipAlignment": true,
+    "dataPreservingUpgrade": true
+  },
+  "nativeRetest": {
+    "passed": false,
+    "attempts": [
+      {
+        "name": "50-cold-first",
+        "startedAt": "2026-10-26T03:56:17.953Z",
+        "captures": [
+          {
+            "seconds": 15,
+            "observedAfterMs": 66668,
+            "screenshot": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/50-cold-first-after15.png",
+            "sha256": "d0a44c792d13fad3dcf15e1d3cc2467ec2c036a58645a49ed479f951f2b3c5c5",
+            "pid": "4930"
+          },
+          {
+            "seconds": 30,
+            "observedAfterMs": 104481,
+            "screenshot": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/50-cold-first-after30.png",
+            "sha256": "131b6fb54530e9cb24e2f6ebb5b42ad1c47ad9cb5d15e39cfedcebb1e9d0fd0b",
+            "pid": "4930"
+          },
+          {
+            "seconds": 45,
+            "observedAfterMs": 137176,
+            "screenshot": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/50-cold-first-after45.png",
+            "sha256": "4cf5a3eae75af8f2af40d28a757186d22a52d9a0518f6e29c1566694c358dd63",
+            "pid": "4930"
+          },
+          {
+            "seconds": 60,
+            "observedAfterMs": 174523,
+            "screenshot": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/50-cold-first-after60.png",
+            "sha256": "bd8f147898fe5648827118ae1d717247cbfb75a14a940f88e7040fcd798513b3",
+            "pid": "4930"
+          }
+        ]
+      },
+      {
+        "name": "50-after-reboot",
+        "startedAt": "2026-10-26T04:06:39.538Z",
+        "captures": [
+          {
+            "seconds": 15,
+            "observedAfterMs": 18707,
+            "screenshot": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/50-after-reboot-after15.png",
+            "sha256": "6c758ee88b5e3a98cfb93eaebc4c5c73df5b5effa6a14bb03140a37fcf510342",
+            "pid": "2733"
+          },
+          {
+            "seconds": 30,
+            "observedAfterMs": 35094,
+            "screenshot": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/50-after-reboot-after30.png",
+            "sha256": "a75ae2792e376d7ea0a73be32cd9364e71abc124ef46029d0a98e54e07d8a2a3",
+            "pid": "2733"
+          },
+          {
+            "seconds": 45,
+            "observedAfterMs": 48568,
+            "screenshot": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/50-after-reboot-after45.png",
+            "sha256": "f13a29b3aa6a2256e6cb2840f4be6bf4004120d4cfb4b447fde922a083879f7d",
+            "pid": "2733"
+          },
+          {
+            "seconds": 60,
+            "observedAfterMs": 63697,
+            "screenshot": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/50-after-reboot-after60.png",
+            "sha256": "e0e882e3d65db4a405bffe2d59a8d78e7d1a84532ef765d844c853ebf3ebe5f3",
+            "pid": "2733"
+          }
+        ]
+      }
+    ],
+    "blockers": [
+      "Initial retest reached app and Android system ANR dialogs before member reads.",
+      "Normal Android reboot eventually completed, but Bluetooth crash and System UI ANR dialogs blocked the second retest."
+    ],
+    "normalRebootWithoutWipe": true,
+    "rebootPollingExpiredBeforeBootCompleted": true,
+    "bootCompletionLaterObservedAt": "2026-10-26T04:04:47.598Z",
+    "bluetoothDialogDismissedOnce": true,
+    "systemSettingsChanged": false,
+    "endedConversationLinkRetested": false,
+    "profileFixNativeAcceptanceClaimed": false,
+    "wholeStartupPerformanceAccepted": false,
+    "uiAutomationDumpUnavailable": true,
+    "restartMissingUidCountersHandledAsUnavailableNotZero": true
+  },
+  "screenshots": [
+    {
+      "path": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/49-cold-first-after15.png",
+      "sha256": "1311d5043419b42a656a40782bfb1b6d2dad36291a0924c1949945d5558ccfe6",
+      "at": "2026-10-26T03:38:48.826Z",
+      "focus": [
+        "  mCurrentFocus=Window{ce0b0d1 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/49-cold-first-after35.png",
+      "sha256": "2dc6f47f632079f66593c67d1a7922add47a278a19e0826691643ef0a7b52b8d",
+      "at": "2026-10-26T03:39:11.002Z",
+      "focus": [
+        "  mCurrentFocus=Window{ce0b0d1 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/49-cold-first-opening.png",
+      "sha256": "1311d5043419b42a656a40782bfb1b6d2dad36291a0924c1949945d5558ccfe6",
+      "at": "2026-10-26T03:38:30.131Z",
+      "focus": [
+        "  mCurrentFocus=null"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/49-cold-first-settled.png",
+      "sha256": "2c0ecb277094e02fa42a7c12de3396dfd4a5089bb03f289ad2549b99fa866b2c",
+      "at": "2026-10-26T03:40:06.382Z",
+      "focus": [
+        "  mCurrentFocus=Window{ce0b0d1 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/50-after-reboot-after15.png",
+      "sha256": "6c758ee88b5e3a98cfb93eaebc4c5c73df5b5effa6a14bb03140a37fcf510342",
+      "at": "2026-10-26T04:06:55.324Z",
+      "focus": [
+        "  mCurrentFocus=Window{f864f17 u0 Application Error: com.google.android.bluetooth}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/50-after-reboot-after30.png",
+      "sha256": "a75ae2792e376d7ea0a73be32cd9364e71abc124ef46029d0a98e54e07d8a2a3",
+      "at": "2026-10-26T04:07:10.642Z",
+      "focus": [
+        "  mCurrentFocus=Window{f864f17 u0 Application Error: com.google.android.bluetooth}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/50-after-reboot-after45.png",
+      "sha256": "f13a29b3aa6a2256e6cb2840f4be6bf4004120d4cfb4b447fde922a083879f7d",
+      "at": "2026-10-26T04:07:25.496Z",
+      "focus": [
+        "  mCurrentFocus=Window{f864f17 u0 Application Error: com.google.android.bluetooth}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/50-after-reboot-after60.png",
+      "sha256": "e0e882e3d65db4a405bffe2d59a8d78e7d1a84532ef765d844c853ebf3ebe5f3",
+      "at": "2026-10-26T04:07:40.388Z",
+      "focus": [
+        "  mCurrentFocus=Window{f864f17 u0 Application Error: com.google.android.bluetooth}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/50-after-system-dialog.png",
+      "sha256": "e75151609f9f7cb73432b9c829e2d76f76d04ae787b02ae02063ac82232fe3f4",
+      "at": "2026-10-26T04:08:13.907Z",
+      "focus": [
+        "  mCurrentFocus=Window{f2581e0 u0 Application Not Responding: com.android.systemui}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/50-cold-first-after15.png",
+      "sha256": "d0a44c792d13fad3dcf15e1d3cc2467ec2c036a58645a49ed479f951f2b3c5c5",
+      "at": "2026-10-26T03:56:46.777Z",
+      "focus": [
+        "  mCurrentFocus=null"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/50-cold-first-after30.png",
+      "sha256": "131b6fb54530e9cb24e2f6ebb5b42ad1c47ad9cb5d15e39cfedcebb1e9d0fd0b",
+      "at": "2026-10-26T03:57:36.696Z",
+      "focus": [
+        "  mCurrentFocus=Window{e9d56f7 u0 Application Not Responding: com.kurdlove.app}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/50-cold-first-after45.png",
+      "sha256": "4cf5a3eae75af8f2af40d28a757186d22a52d9a0518f6e29c1566694c358dd63",
+      "at": "2026-10-26T03:58:10.576Z",
+      "focus": [
+        "  mCurrentFocus=Window{e9d56f7 u0 Application Not Responding: com.kurdlove.app}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/50-cold-first-after60.png",
+      "sha256": "bd8f147898fe5648827118ae1d717247cbfb75a14a940f88e7040fcd798513b3",
+      "at": "2026-10-26T03:58:45.759Z",
+      "focus": [
+        "  mCurrentFocus=Window{a5da47e u0 Application Not Responding: system}"
+      ]
+    }
+  ],
+  "finalDeviceState": {
+    "at": "2026-10-26T04:08:13.907Z",
+    "pid": "2733",
+    "focus": [
+      "  mCurrentFocus=Window{f2581e0 u0 Application Not Responding: com.android.systemui}"
+    ],
+    "appops": "Uid mode: RECORD_AUDIO: ignore\r\nRECORD_AUDIO: allow; time=+3h16m8s267ms ago; duration=+36s544ms",
+    "airplane": "0",
+    "wifi": "1",
+    "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+    "traffic": {
+      "uid": 10217,
+      "available": false,
+      "reason": "No per-UID counters after Android reboot"
+    },
+    "screenshot": "docs/verification/b01-native-profile-startup-2026-10-26/screenshots/50-after-system-dialog.png",
+    "sha256": "e75151609f9f7cb73432b9c829e2d76f76d04ae787b02ae02063ac82232fe3f4"
+  },
+  "next": "Recover a responsive existing API 36 emulator without wiping data, then verify build 50 normal cold start and the already-ended conversation link without manual Retry. Do not repeat delivered cache/Unmatch mutations or the completed code checks without a relevant change.",
+  "limits": [
+    "No physical-device or iOS acceptance.",
+    "No successful build-50 member UI observation yet.",
+    "Emulator system errors are documented, not misreported as successful app tests."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "productionChanged": false,
+  "backendChanged": false,
+  "accountOrSecuritySettingsChanged": false,
+  "accountDataCleared": false,
+  "emulatorLeftOpen": true,
+  "emailsSent": false,
+  "purchases": false,
+  "published": false
+}

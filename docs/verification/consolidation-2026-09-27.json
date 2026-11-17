@@ -1,0 +1,364 @@
+{
+  "date": "2026-09-27",
+  "canonicalPlan": "PLAN.md",
+  "sources": [
+    {
+      "path": "roadmap.md",
+      "sha256": "1fd06b85606bb8f763b64bd9b4043dd19e715291c1a98e7c01bc6125411b66ca",
+      "bytes": 5397,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "rork-2026-main/PLAN.md",
+      "sha256": "a6fd93d9248e4f667599f06a8fb4b3ed9b9aa5a21509be780f2a6856e2ae8f7c",
+      "bytes": 2515,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/admin-launch-priority-plan-2026-08-02.md",
+      "sha256": "89d3742664bf77a25d33f840a4ebfb8aebcd66418db7b2f6a11e803fd40c62c1",
+      "bytes": 3776,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/beta-admin-qa-checklist.md",
+      "sha256": "c20f3f779762e516a82a9c61b94de9c9773ba0dc8709e69808b9124fda878d3e",
+      "bytes": 2934,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/beta-launch-execution-board.md",
+      "sha256": "70bfd5d8cd705f69527801d11240def0a390d675a49c29dec666aace273dd0e6",
+      "bytes": 8062,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/current-release-next-steps.md",
+      "sha256": "cbb07cfc5fb74e8b9f5006844314de5b41e5dcad2ec83aada0d73f7b1bfe6943",
+      "bytes": 124159,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/disclosed-ai-profile-200-plan.md",
+      "sha256": "4ceaa900dd7635e21c7b072551e7d63990294b93803ac6d901b662c3de72c904",
+      "bytes": 2010,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/kurdlove-complete-fix-and-manual-plan-2026-09-01.md",
+      "sha256": "4836026cf8b7010cc3b94c04b3490aa7a5ed58cc3594e7304c6bf3c5a8c1c246",
+      "bytes": 62758,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/kurdlove-complete-remaining-work-plan-2026-09-12.md",
+      "sha256": "ef0557bdde641c645e1465b48b5441b9f119e5a47e1da042efcc0e065142ec32",
+      "bytes": 125843,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/kurdlove-demo-qa-checklist.md",
+      "sha256": "95675e6ca4435e3e1f445e3dca9cb327d214fb9b5677c4bc16ee7f7b5ee1bc12",
+      "bytes": 4397,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/kurdlove-i18n-sorani-rtl-admin-excel-plan-2026-09-01.md",
+      "sha256": "7c3d6d08bd4905171fe1103a5075f294826122a66506702a4e50164fbe4ae5ee",
+      "bytes": 49392,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/kurdlove-launch-master-plan-2026-08-30.md",
+      "sha256": "78fbce55f77aa9350d46f536c3c789d3e6fb88de4807d7a6d9459d81bca35524",
+      "bytes": 51587,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/kurdlove-manual-plan-takeover-status-2026-09-02.md",
+      "sha256": "4e1e001dc2631d7e305585da7885aac1d1b5378d5f0a050f2fca83df59c0fe2a",
+      "bytes": 16235,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/kurdlove-plan-through-physical-mobile-test-2026-09-13.md",
+      "sha256": "026652b0a39ed88e6a9a5e14cd3cafc975284a9070e528f3d296bba22fdad5cf",
+      "bytes": 113131,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/kurdlove-product-blueprint.md",
+      "sha256": "ecd60a46a8bf80099bcd778768899edbe5dee39703ac8ec0e4980d4d6925a5f8",
+      "bytes": 6360,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/kurdlove-three-part-execution-plan-2026-09-21.md",
+      "sha256": "36123f5e9d1db4158d7af1cf1a4e696b9e85e22fb34050566796fdb4378cb0db",
+      "bytes": 47046,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/kurdlove-v2-design-blueprint.md",
+      "sha256": "990a4754cfdd77769ce7e5e915e1156e146a05b2ad484dbcce3a25099a2b20dd",
+      "bytes": 11510,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/master-scan-execution-plan.md",
+      "sha256": "195d979032bc91dabf86252eba10eca584baa02c10afa0521f816fdfdad7d28c",
+      "bytes": 12563,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/production-master-execution-plan.md",
+      "sha256": "0fc7d543365213bffaaa71a4acbb9fff7db794bda8fe74b7d81acd1b1711479a",
+      "bytes": 8370,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/store-submission/console-entry-checklist.md",
+      "sha256": "1a33135ddd1d6cfbd9fd4b413a0ab2814c66d7f6921031e78fce6b5e94181d6e",
+      "bytes": 4584,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/supabase-browser-action-plan-2026-09-04.md",
+      "sha256": "e319b057ccfd240d8eb8e9a2abb04ba284153f6acb6998130b950b33e7228c87",
+      "bytes": 12056,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/kurdlove-complete-manual-launch-runbook-2026-09-01.md",
+      "sha256": "133df691cd61a9fadc8eb4b342df63da16b4afdef1afae689b31bbc34e1264c8",
+      "bytes": 50129,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "docs/launch-test-runbook.md",
+      "sha256": "5cfe31502070a22d5e3296144e175744c3d937daadc0e00f8dde5b1d73a3eaa5",
+      "bytes": 10153,
+      "disposition": "removed; requirements consolidated into PLAN.md"
+    },
+    {
+      "path": "PLAN.md",
+      "sha256": "b9e73262ec577330a6150d4f7a5a5bee8df6710ef13008a72768e833dc9d4e5b",
+      "bytes": 2941,
+      "disposition": "replaced in place with the only plan"
+    }
+  ],
+  "historicalChecklist": {
+    "checked": 82,
+    "open": 39,
+    "isReadinessPercentage": false
+  },
+  "formerOpenEntries": [
+    {
+      "id": "O01",
+      "originalText": "Avklar eierskap for eldre miljøløse utkast/kopier/markører og lokale meldingsdata med etterprøvbare bevis, og bygg eksplisitt gjenoppretting uten ny innsending eller blind sletting. Gjennomgå lagringstid for aktive kontoers meldingskøer og slettemarkører, samt kontosletting for lokale/demo-meldinger."
+    },
+    {
+      "id": "O02",
+      "originalText": "Utvid uttrykkelig bekreftet opprydding/nullstilling til øvrige lokale demodata først etter etterprøvbar eierskapsavklaring for hver lagring. Dagens sletteforespørsel er ikke kontosletting og må ikke automatisk slette meldinger. Avklar gjenoppretting, lagringstid og trygg eksport/reparasjon også for den eldre felles modereringskøen, som beholdes uåpnet."
+    },
+    {
+      "id": "O03",
+      "originalText": "Fullfør eventuell reparasjon og sikker håndtering av ukjente/uleselige aktive utkast uten å fjerne sendekvitteringer. Ubeviste adresser og store arkiver må behandles særskilt. Eksporterte eksterne filer omfattes ikke av lokal sletting."
+    },
+    {
+      "id": "O04",
+      "originalText": "Håndter eldre tvetydige fullføringer uten forbruksmarkering, ukjente rutekontekster og tomme utkast med bare vedlegg eksplisitt."
+    },
+    {
+      "id": "O05",
+      "originalText": "Fullfør eksplisitt håndtering av skadede/motstridende forsøk og utilgjengelig delt innhold. De bevares uten blind nullstilling; vedlegg uten delingskontekst har fortsatt innholdsbasert forsøksidentitet."
+    },
+    {
+      "id": "O06",
+      "originalText": "Aktiver AI-sendekontrakten i avtalt testmiljø og verifiser faktisk idempotens med ekte kontotilgang og samtidige databaseøkter før appen distribueres. Alternativ API må også distribueres og prøves med ekte Prisma/PostgreSQL og samtidige arbeidere. Rå vedleggsreferanser og eventuelle ID-aliaser trenger tydelige kontrakter. Allerede lagrede bekreftelser er ikke kontrollert på nytt."
+    },
+    {
+      "id": "O07",
+      "originalText": "Fullfør verifisert leveringsavklaring og håndtering av miljøløse/skadede køer. Lokal avslutning er ikke leveringsbevis. Prosjektbundne live-forsøk omfattes nå av kontosletting; dedupliseringshistorikk, lagringstid og varig varsellevering må fortsatt avklares. Demo-lagringens øvrige skrivere og flere prosesser trenger egen kontroll."
+    },
+    {
+      "id": "O08",
+      "originalText": "Aktiver og verifiser AI-leseren i staging med ekte kontotilgang og media. Den gamle leseren gir fortsatt de eldste radene; kompatibilitet fungerer bare når færre enn 500 rader beviser at svaret er komplett. Ved 500 vises tydelig oppdateringsbehov. AI-rapportinnsending trenger fortsatt egen kontrakt. Full historikkontroll, minnebruk og mediesignering vokser med datamengden; serverbaserte endringslesinger og faktisk native rulling/skjermleserrekkefølge gjenstår."
+    },
+    {
+      "id": "O09",
+      "originalText": "Tilby eksplisitt reparasjon/eksport av skadede eller dupliserte lokale meldingslister. Hele det delte prosjektlageret blokkeres foreløpig ved ugyldige rader; ingen automatisk fjerning er innført. Prosjektisolering er rettet 27. september; kontoavgrenset lagring/sletting, lagringstid og koordinering mellom appkjøringer står åpne."
+    },
+    {
+      "id": "O10",
+      "originalText": "Fullfør lagringstid, kontosletting og sikker reparasjon/eksport av øvrige lokale forespørsler. Prosjektisolering og samordning mellom nye nettleserklienter er rettet 27. september. Fullførte beslutninger kan nå fjernes etter eksplisitt gjennomgang/bekreftelse; gamle gjenforsøk kan ikke gjenopprette den fjernede forespørselen. Ventende/halvferdige beslutninger, skadede data og uavhengige native-prosesser krever fortsatt egen håndtering."
+    },
+    {
+      "id": "O11",
+      "originalText": "Avklar alternativ API-kontrakt for samtidige godkjenninger/avslag, eksakt sluttstatus og halvferdig samtaleoppretting. Supabase trenger også dokumentert gjenoppretting hvis godkjenning lagres, samtaleoppretting feiler og listen oppdateres."
+    },
+    {
+      "id": "O12",
+      "originalText": "Lag verifisert gjenoppretting av eldre miljøløse sendekøer før berørte samtaler kan sende igjen. Prosjektisolering for aktive utkast/kopier og slettemarkeringer, samt kontoavgrenset sletting av prosjektbundne live-køer er lokalt rettet 27. september. Lagringstid og lesestatus for alternativ API/AI trenger fortsatt egne avklaringer og støttede kontrakter."
+    },
+    {
+      "id": "O13",
+      "originalText": "Avklar øvrig lagringstid og gjenoppretting hvis første slettemarkering ikke kunne lagres før prosessen stoppet. Fullfør tydelig gjenoppretting ved skadede eller motstridende utkast."
+    },
+    {
+      "id": "O14",
+      "originalText": "Fullfør samtidighet mellom appkjøringer, øvrig cache-/refetch-samordning og kontroll av tvetydige serverkvitteringer. Story-utkast/forsøks-ID er varige fra pakke 83, men dette beviser ikke nøyaktig én serverlevering. Kontroller fokusbytte for øvrige skjemaer som ikke avmonteres."
+    },
+    {
+      "id": "O15",
+      "originalText": "Følg vellykkede bildevalg videre gjennom skjema, avbrudd, navigasjon og gjenforsøk. Overleverte forhåndsvisninger skal ikke slettes før siste bruker av bildet er ferdig."
+    },
+    {
+      "id": "O16",
+      "originalText": "Avklar varig eierskap for delte sluttbilder og samtidige appkjøringer. Ikke innfør automatisk sletting uten pålitelige referanser."
+    },
+    {
+      "id": "O17",
+      "originalText": "Fullfør oversikten over usendte/live utkast etter omstart, offline, kontobytte og uklar lagringsbekreftelse. Behold faste ID-er der handlinger kan ha blitt lagret."
+    },
+    {
+      "id": "O18",
+      "originalText": "Avklar eldre/skadede forsøk og ugyldige slettemarkeringer uten blind nullstilling eller ny innsending. Administrativ handling må ha tydelig eierskap, bekreftelse og revisjon."
+    },
+    {
+      "id": "O19",
+      "originalText": "Gå gjennom bildeverktøyets interne mellomressurser og gjenstående native lagringsgrenser."
+    },
+    {
+      "id": "O20",
+      "originalText": "Offentlige dokumenter er fortsatt engelske utkast. Den reelle vilkårssiden mangler endelig operatørinformasjon, land og overvåket supportadresse. Avklar disse opplysningene, kvalitetssikre innhold og Sorani-oversettelse, og kontroller versjoner/språkflyt før publisering. Fungerende lenker er ikke juridisk sluttgodkjenning."
+    },
+    {
+      "id": "O21",
+      "originalText": "**Betinget eldre API-spor, ikke Supabase-mobiltestblokkering:** Før alternativ push-avsender eventuelt aktiveres, oppdater backendkontrakten med lagret varsel-ID og mottaker-ID samt personvernvennlig innhold. Dagens avsender mangler begge identitetene, og appen avviser disse ubundne varslene. Bakgrunnsvisning hos operativsystemet kan ikke sikres av forgrunnskoden alene. Eksisterende API begrenser kontrollen til 100 synlige varsler; eldre varsler trenger autorisert enkeltoppslag. Konservativ detaljruting og faktisk leverandør-/kontoeierskap må godkjennes separat."
+    },
+    {
+      "id": "O22",
+      "originalText": "Lag eksplisitt gjenoppretting for eldre ubundne og skadede/motstridende push-poster uten blind sletting. Bekreft faktisk servertillatelser og enhetseierskap i testmiljø. Deretter eksplisitt iOS-backupvern for private arrangementsbilder og versjonert kryptering av gjeldende registrerings-/profilutkast med tapsfri, avbruddssikker migrering. Øvrige chat-/kø-/demolagre følger etter egne eierskapskontroller; ikke bytt hele AsyncStorage ukritisk. Ubeviste eldre innlogginger trenger eierskapsavklart opprydding."
+    },
+    {
+      "id": "O23",
+      "originalText": "Vurder de to eksisterende effekt-oppryddingsvarslene i registrerings-/profilutkastkomponentene uten å svekke kansellering ved skjerm-/kontobytte. Sentry-konfigurasjonsvarslene krever fortsatt korrekt prosjektoppsett."
+    },
+    {
+      "id": "O24",
+      "originalText": "Gjenoppretting/sletting av eldre ubundne poster krever fortsatt uavhengig bevist eierskap og miljø; de gamle feltene er ikke nok. Sikker oppbevaring/komprimering av revisjonsmarkører står åpen. [Gjeldende oppbevaringsregler](kurdlove-device-draft-retention.md) innfører ingen automatisk sletting. Fysisk lagring, prosessdød, reinstallasjon og backup/gjenoppretting/enhetsoverføring gjenstår, inkludert nyere kryssplattform-/produsentvarianter."
+    },
+    {
+      "id": "O25",
+      "originalText": "Gjenoppretting av innhold fra eldre/skadede registreringsutkast og håndtering av ukjente versjoner står fortsatt åpne. Bekreftet sletting av gjeldende prosjektbundne kopier er ikke innholdsgjenoppretting. Ingen automatisk import av ukjent miljø, identitet eller samtykke."
+    },
+    {
+      "id": "O26",
+      "originalText": "Fysisk Hermes-/språk-/tidssonekontroll, formateringens lastetid og eventuell støtte for andre kalendere gjenstår. Tidssonebytte er lokalt kontrollert med Chromium-emulering og simulert enhetssone i WebKit, ikke ekte OS-bytte. Eldre tvetydige teksttidspunkter beholdes; de kan ikke gis oppdiktet dato/tidssone."
+    },
+    {
+      "id": "O27",
+      "originalText": "Målrettet polish etter godkjent design: swipe-bilder, kompakte overskrifter, profilheader, feed, skjemaer og tydelige feil-/suksessmeldinger."
+    },
+    {
+      "id": "O28",
+      "originalText": "Kontroller små og store skjermer, tastatur, safe areas, store systemtekster, trykkflater, begge temaer og redusert bevegelse."
+    },
+    {
+      "id": "O29",
+      "originalText": "Kontroller Sorani/RTL i faktisk visning, inkludert avkuttede verifiseringsetiketter, blandet latin/tall, skjermlesertekster og bokstavforming. Automatisk katalogdekning er ikke korrektur."
+    },
+    {
+      "id": "O30",
+      "originalText": "Gjennomfør hele forløp for gjest og innlogget bruker, ikke bare åpning av ruter."
+    },
+    {
+      "id": "O31",
+      "originalText": "Bruk to isolerte testkontoer for private bilder, blokkering, chat, varsler, sletting og samtidige handlinger."
+    },
+    {
+      "id": "O32",
+      "originalText": "Kontroller reelle e-postlenker, push, innlogging og betaling i avtalt testmiljø når nødvendig tilgang finnes. Skill sperret test fra bestått test."
+    },
+    {
+      "id": "O33",
+      "originalText": "Samle test-/lanseringsstatus og integrasjonsoppsett i admin, med ansvarlig, miljø, bevis, kontrolltid og neste handling."
+    },
+    {
+      "id": "O34",
+      "originalText": "Fullfør og test språkflyten: Excel-eksport/import, stabile nøkler, kontekst, variabler, forhåndsvisning, godkjenning, versjon og tilbakeføring."
+    },
+    {
+      "id": "O35",
+      "originalText": "Kontroller alle adminmoduler og layout uten å svekke rollevern, MFA eller revisjon. Behold eksisterende admin."
+    },
+    {
+      "id": "O36",
+      "originalText": "Kjør fersk samlet kode-, sikkerhets-, språk- og funksjonskontroll på samme kandidat. Test verktøyene er ikke det samme som å kjøre hele kontrollen."
+    },
+    {
+      "id": "O37",
+      "originalText": "Gjennomgå gamle/doble filer med import-/distribusjonsbevis, avhengigheter/lisenser, ytelse og størrelsen på byggene."
+    },
+    {
+      "id": "O38",
+      "originalText": "Avklar Sentry, driftsvarsler, backup/gjenoppretting og tilbakeføringsrutiner med nødvendige tilganger."
+    },
+    {
+      "id": "O39",
+      "originalText": "Lag signerte installasjonskandidater og en konkret fysisk iPhone-/Android-testpakke når krav og tilganger er klare."
+    }
+  ],
+  "retiredPaths": [
+    "roadmap.md",
+    "rork-2026-main/PLAN.md",
+    "docs/admin-launch-priority-plan-2026-08-02.md",
+    "docs/beta-admin-qa-checklist.md",
+    "docs/beta-launch-execution-board.md",
+    "docs/current-release-next-steps.md",
+    "docs/disclosed-ai-profile-200-plan.md",
+    "docs/kurdlove-complete-fix-and-manual-plan-2026-09-01.md",
+    "docs/kurdlove-complete-remaining-work-plan-2026-09-12.md",
+    "docs/kurdlove-demo-qa-checklist.md",
+    "docs/kurdlove-i18n-sorani-rtl-admin-excel-plan-2026-09-01.md",
+    "docs/kurdlove-launch-master-plan-2026-08-30.md",
+    "docs/kurdlove-manual-plan-takeover-status-2026-09-02.md",
+    "docs/kurdlove-plan-through-physical-mobile-test-2026-09-13.md",
+    "docs/kurdlove-product-blueprint.md",
+    "docs/kurdlove-three-part-execution-plan-2026-09-21.md",
+    "docs/kurdlove-v2-design-blueprint.md",
+    "docs/master-scan-execution-plan.md",
+    "docs/production-master-execution-plan.md",
+    "docs/store-submission/console-entry-checklist.md",
+    "docs/supabase-browser-action-plan-2026-09-04.md",
+    "docs/kurdlove-complete-manual-launch-runbook-2026-09-01.md",
+    "docs/launch-test-runbook.md"
+  ],
+  "anchors": {
+    "roadmap.md": "scope",
+    "rork-2026-main/PLAN.md": "admin",
+    "docs/admin-launch-priority-plan-2026-08-02.md": "admin",
+    "docs/beta-admin-qa-checklist.md": "testing",
+    "docs/beta-launch-execution-board.md": "release",
+    "docs/current-release-next-steps.md": "evidence",
+    "docs/disclosed-ai-profile-200-plan.md": "scope",
+    "docs/kurdlove-complete-fix-and-manual-plan-2026-09-01.md": "execution",
+    "docs/kurdlove-complete-remaining-work-plan-2026-09-12.md": "execution",
+    "docs/kurdlove-demo-qa-checklist.md": "testing",
+    "docs/kurdlove-i18n-sorani-rtl-admin-excel-plan-2026-09-01.md": "i18n",
+    "docs/kurdlove-launch-master-plan-2026-08-30.md": "execution",
+    "docs/kurdlove-manual-plan-takeover-status-2026-09-02.md": "manual",
+    "docs/kurdlove-plan-through-physical-mobile-test-2026-09-13.md": "testing",
+    "docs/kurdlove-product-blueprint.md": "scope",
+    "docs/kurdlove-three-part-execution-plan-2026-09-21.md": "execution",
+    "docs/kurdlove-v2-design-blueprint.md": "execution",
+    "docs/master-scan-execution-plan.md": "verification",
+    "docs/production-master-execution-plan.md": "execution",
+    "docs/store-submission/console-entry-checklist.md": "release",
+    "docs/supabase-browser-action-plan-2026-09-04.md": "manual",
+    "docs/kurdlove-complete-manual-launch-runbook-2026-09-01.md": "manual",
+    "docs/launch-test-runbook.md": "testing"
+  },
+  "scope": "Documentation consolidation; no fresh product acceptance."
+}

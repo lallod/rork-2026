@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "taskIds": ["C05", "H08"],
+  "date": "2026-10-20",
+  "status": "ACCOUNT_AND_DISPLAYED_CAPACITY_VERIFIED_TARGET_NOT_FOUND",
+  "scope": "Read only: intended Google Drive account, displayed storage summary and one targeted search for the agreed backup folder. No other files opened.",
+  "authorization": {
+    "userReply": "fortsett/neste",
+    "precedingStep": "Check the correct Drive account, available space and private access. No upload.",
+    "limits": "Not Gmail access, folder creation, sharing changes, archive transfer or key handling."
+  },
+  "access": {
+    "method": "Existing signed-in account in the Codex in-app browser",
+    "connectorDiscovery": "Google Drive tool discovery returned unsupported call; no connector action performed.",
+    "newLogin": false,
+    "credentialsRead": false
+  },
+  "observations": {
+    "account": "kurdish.designer@gmail.com",
+    "accountVerified": true,
+    "accountEvidence": "The visible Google account button identifies this exact email address.",
+    "storageSummary": "2,33 GB av 15 GB brukt",
+    "displayedUsedGb": 2.33,
+    "displayedTotalGb": 15,
+    "approximateAvailableGb": 12.67,
+    "capacityPrecision": "Approximation from rounded UI values, not byte-accurate quota metadata.",
+    "sufficientDisplayedSpaceForExistingEncryptedPair": true,
+    "existingEncryptedPairBytesFromPreservedEvidence": 8345846,
+    "folderSearch": {
+      "query": "KurdLove encrypted backups",
+      "url": "https://drive.google.com/drive/u/1/search?q=KurdLove%20encrypted%20backups",
+      "otherFilters": "None",
+      "visibleResult": "Ingen av filene eller mappene samsvarte med dette søket",
+      "resultsFound": 0,
+      "folderId": null,
+      "folderPermissionsVerified": false,
+      "limit": "The intended folder was not found in this search. This is not a full Drive inventory or proof about differently named folders."
+    }
+  },
+  "actions": {
+    "otherFilesOpened": false,
+    "gmailRead": false,
+    "folderCreated": false,
+    "permissionsChanged": false,
+    "backupUploaded": false,
+    "keyReadOrUploaded": false,
+    "paymentOrUpgrade": false,
+    "decryptionOrRestore": false,
+    "newUacAttempt": false,
+    "appOrBackendChange": false,
+    "deployment": false
+  },
+  "remaining": [
+    "Create the agreed empty backup folder only in the verified account, then verify its actual owner and restricted access.",
+    "Authorize the exact archive transfer separately before uploading any private encrypted backup.",
+    "Select and validate separate decryption-key custody and recovery access.",
+    "Retain the existing Windows protection gate before private restore.",
+    "Retain the separate actual-email-receipt and measured RPO/RTO acceptance requirements."
+  ],
+  "preservedEvidence": [
+    "docs/verification/c05-recovery-preflight-2026-10-20/ownership-destination-choice.json",
+    "docs/verification/c05-recovery-preflight-2026-10-20/encrypted-integrity.json"
+  ]
+}

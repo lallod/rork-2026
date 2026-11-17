@@ -1,0 +1,232 @@
+{
+  "taskId": "B06",
+  "checkedAt": "2026-10-24T04:03:03.758Z",
+  "result": "THREE_ADVISORY_TECHNICAL_DISPOSITIONS_BOUND_TO_ANDROID_36",
+  "milestone": "M1",
+  "milestoneAchieved": false,
+  "packages": [
+    {
+      "name": "node-forge",
+      "version": "1.4.0",
+      "advisory": "GHSA-86w9-cpqp-85rv",
+      "guard": "forge",
+      "evidence": "docs/verification/b06-forge-canonical-2026-10-17/integration-completion.json",
+      "commit": "889cee0901659df2379f4153be322a45c6f202b5",
+      "mitigation": "Strict DigestInfo validation and canonical DER re-encoding, not only element counts.",
+      "retainedTests": "36 canonical cases, 23 patch checks, 269 upstream passes with 4 pending; clean npm/pnpm fixtures and signing consumers.",
+      "residual": "No general cryptographic certification. New package source or signing consumers require scoped review.",
+      "advisoryUrl": "https://github.com/advisories/GHSA-86w9-cpqp-85rv",
+      "disposition": "LOCAL_MITIGATION_VERIFIED_BUILD_TOOL_EXPOSURE_RETAINED",
+      "officialFixedReleaseClaimed": false,
+      "registryFindingSuppressed": false,
+      "evidenceSha256": "72e139a7eaf7102f880f77330ff14dc549c3ae5ed1bf64662cfca803911df49d",
+      "verifiedLocations": [
+        "rork-2026-main/expo/node_modules/node-forge",
+        "node_modules/.pnpm/node-forge@1.4.0_patch_hash=6rg7tnw5h5yqhhlw4tjljkfaou/node_modules/node-forge"
+      ],
+      "consumers": [
+        {
+          "package": "node_modules/@expo/code-signing-certificates",
+          "version": "0.0.6",
+          "requested": {
+            "dependencies": "^1.3.3"
+          },
+          "resolved": "rork-2026-main/expo/node_modules/node-forge"
+        },
+        {
+          "package": "node_modules/expo/node_modules/@expo/cli",
+          "version": "57.0.23",
+          "requested": {
+            "dependencies": "^1.3.3"
+          },
+          "resolved": "rork-2026-main/expo/node_modules/node-forge"
+        }
+      ],
+      "rootLockSnapshots": [
+        "node-forge@1.4.0(patch_hash=6rg7tnw5h5yqhhlw4tjljkfaou)"
+      ],
+      "retainedInactiveCacheDirectories": [
+        "node-forge@1.4.0_patch_hash=ktirscwtnayammhrw33e7lfcdi"
+      ],
+      "sourceControls": [
+        {
+          "file": "rork-2026-main/expo/build-support/verify-forge-patch.cjs",
+          "sha256": "7c6a88e4461dba1e45ed14165981399aedcd41d3397d413c0fa9ed321f174bf7"
+        },
+        {
+          "file": "rork-2026-main/expo/patches/node-forge+1.4.0.patch",
+          "sha256": "48c0200e978c28fce9160f19ef34dc4b4fb2e9f072a5f679450a71b57f6d1320"
+        }
+      ],
+      "functionalTestsReusedNotRerun": true,
+      "android36SourceMatches": [],
+      "packagerSourceMatches": []
+    },
+    {
+      "name": "braces",
+      "version": "3.0.3",
+      "advisory": "GHSA-vfj7-8cjw-p6xm",
+      "guard": "braces",
+      "evidence": "docs/verification/b06-braces-candidate-2026-10-14/completion.json",
+      "commit": "d44b9b1ee12e7804d4232d5a47a4a0c61d2fbefe",
+      "mitigation": "Depth-100 parser clamp and bounded/cycle-checked AST walking, while retaining 3.0.3 ordinary behavior.",
+      "retainedTests": "48 candidate, 96 installed, 13 consumer, 7 integrity, 9600 ordinary comparisons; 764 upstream passes and clean installs.",
+      "residual": "Callers must handle rejection. Cartesian expansion, generated regular expressions and arbitrary hostile object behavior are not qualified.",
+      "advisoryUrl": "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm",
+      "disposition": "LOCAL_MITIGATION_VERIFIED_BUILD_TOOL_EXPOSURE_RETAINED",
+      "officialFixedReleaseClaimed": false,
+      "registryFindingSuppressed": false,
+      "evidenceSha256": "5e7b9a73d36c4c36cb27d58db5c2616da9bb49c7c4e5e4b676543e59101c9cfa",
+      "verifiedLocations": [
+        "rork-2026-main/expo/node_modules/braces",
+        "node_modules/.pnpm/braces@3.0.3_patch_hash=2nej75bc6p76k6xwbuzbfgtn64/node_modules/braces"
+      ],
+      "consumers": [
+        {
+          "package": "node_modules/micromatch",
+          "version": "4.0.8",
+          "requested": {
+            "dependencies": "^3.0.3"
+          },
+          "resolved": "rork-2026-main/expo/node_modules/braces"
+        }
+      ],
+      "rootLockSnapshots": [
+        "braces@3.0.3(patch_hash=2nej75bc6p76k6xwbuzbfgtn64)"
+      ],
+      "retainedInactiveCacheDirectories": [
+        "braces@3.0.3"
+      ],
+      "sourceControls": [
+        {
+          "file": "rork-2026-main/expo/build-support/verify-braces-patch.cjs",
+          "sha256": "0b003b2a3e90bcaef228e30946c6d464cf096d28f8f0a6701cde44575fe915a9"
+        },
+        {
+          "file": "rork-2026-main/expo/patches/braces+3.0.3.patch",
+          "sha256": "165c5e5921739fec69ff3c537432df33797ee9aa00def20d1e990b6d40d5b16e"
+        }
+      ],
+      "functionalTestsReusedNotRerun": true,
+      "android36SourceMatches": [],
+      "packagerSourceMatches": []
+    },
+    {
+      "name": "http-cache-semantics",
+      "version": "4.2.0",
+      "advisory": "GHSA-ch52-4w7c-c8xp",
+      "guard": "cache",
+      "evidence": "docs/verification/b06-cache-candidate-2026-10-15/completion.json",
+      "commit": "497f230aaefc2013daa1d9785a6c6c34d08f6c75",
+      "mitigation": "Conservative reuse boundaries for authorization, cookies, Vary, max-stale and revalidation.",
+      "retainedTests": "57 policy, 5 integrity, 8 consumer checks; 564 ordinary comparisons, 196 upstream candidate cases and clean npm fixture.",
+      "residual": "Cache owners still need correct partitioning and response directives. No member-data exploit is claimed. Published 4.3.0 failed 37/57 scoped cases on October 20 and is not an accepted replacement.",
+      "advisoryUrl": "https://github.com/advisories/GHSA-ch52-4w7c-c8xp",
+      "disposition": "LOCAL_MITIGATION_VERIFIED_BUILD_TOOL_EXPOSURE_RETAINED",
+      "officialFixedReleaseClaimed": false,
+      "registryFindingSuppressed": false,
+      "evidenceSha256": "1185c26468b5c8cc177d1eeceaecb85229a69c4074ad21defaada59b6607928c",
+      "verifiedLocations": [
+        "rork-2026-main/expo/node_modules/http-cache-semantics"
+      ],
+      "consumers": [
+        {
+          "package": "node_modules/cacheable-request",
+          "version": "7.0.4",
+          "requested": {
+            "dependencies": "^4.0.0"
+          },
+          "resolved": "rork-2026-main/expo/node_modules/http-cache-semantics"
+        }
+      ],
+      "rootLockSnapshots": [],
+      "retainedInactiveCacheDirectories": [],
+      "sourceControls": [
+        {
+          "file": "rork-2026-main/expo/build-support/verify-cache-patch.cjs",
+          "sha256": "4cca679d9dcbedc954e4df9161dde0499cb10a34d4f04d100d2ba04b22c0437d"
+        },
+        {
+          "file": "rork-2026-main/expo/patches/http-cache-semantics+4.2.0.patch",
+          "sha256": "470fd0527358005a929f77fd712eb7bd498efb07a5548bbc1e1f98fa02de67b7"
+        }
+      ],
+      "functionalTestsReusedNotRerun": true,
+      "android36SourceMatches": [],
+      "packagerSourceMatches": []
+    }
+  ],
+  "android36": {
+    "apk": "tmp/b01-recovery-mobile-20261022.apk",
+    "sha256": "240d853c131a1549ebf4725e54c16613fb05c4635cfec02294c9b3fbdc300f6e",
+    "versionCode": 36,
+    "bundleSha256": "116db783169d73f048d43ddb798110d8886102eee8e1ce194e8609eee0e75b0b",
+    "bundleBytes": 12633620,
+    "sourceMapCompositionMatches": true,
+    "sourceCount": 4636,
+    "sourceMapsPackaged": [],
+    "artifactHashes": [
+      {
+        "file": "tmp/b01-recovery-mobile-candidate-20261022/android/app/build/generated/sourcemaps/react/release/index.android.bundle.map",
+        "sha256": "b89621aa56bb7f0755e64a3613476e97da5402df3e732ad1f1427ccb5ed38bc2"
+      },
+      {
+        "file": "tmp/b01-recovery-mobile-candidate-20261022/android/app/build/intermediates/sourcemaps/react/release/index.android.bundle.packager.map",
+        "sha256": "d660e249ff963cfe5ecb71006e7e81e1a95f83ba5417e4ccea18e0cde24a34e1"
+      },
+      {
+        "file": "tmp/b01-recovery-mobile-candidate-20261022/android/app/build/intermediates/sourcemaps/react/release/index.android.bundle.compiler.map",
+        "sha256": "741b23ad72d902b6c289bdda3af9e4b59ef5dd901f8143596a3cbbbdbf5bb985"
+      },
+      {
+        "file": "tmp/b01-recovery-mobile-candidate-20261022/android/app/build/generated/assets/react/release/index.android.bundle",
+        "sha256": "116db783169d73f048d43ddb798110d8886102eee8e1ce194e8609eee0e75b0b"
+      }
+    ],
+    "basis": "The signed APK bundle is byte-identical to the preserved generated bundle; the final source map reproduces from both preserved build maps. Candidate build/source evidence supplies provenance, not an independent reproducible native build.",
+    "conclusion": "No source entry for these three packages in this Android JavaScript bundle. Build-tool exposures remain relevant. This does not certify all native libraries, other platforms, downloadable updates or all vulnerabilities."
+  },
+  "upstream": {
+    "checkedAt": "2026-10-24T03:55:23.0475941Z",
+    "publishedVersions": {
+      "node-forge": "1.4.0",
+      "braces": "3.0.3",
+      "http-cache-semantics": "4.3.0"
+    },
+    "unchangedSince": "docs/verification/b06-cache430-review-2026-10-20/upstream-followup-2026-10-22.json",
+    "openPullRequests": [
+      "https://github.com/digitalbazaar/forge/pull/1160",
+      "https://github.com/micromatch/braces/pull/87",
+      "https://github.com/kornelski/http-cache-semantics/pull/63"
+    ],
+    "cache430Rejection": "docs/verification/b06-cache430-review-2026-10-20/result.json",
+    "newInstallOrUpgrade": false,
+    "rawAuditRerun": false,
+    "findingsSuppressed": false
+  },
+  "remaining": [
+    "B06/C04: final shared candidate security, license and artifact checks across intended platforms; reassess these findings on dependency/source changes or suitable upstream release.",
+    "Release authority must decide residual risk; this technical disposition is not a waiver or release approval.",
+    "B06/T20: actual native performance and physical-device acceptance."
+  ],
+  "unchanged": {
+    "productCode": true,
+    "dependenciesAndLocks": true,
+    "apk": true,
+    "planScopeLock": true,
+    "backend": true,
+    "providerSettings": true,
+    "emulator": true,
+    "adminAccounts": true
+  },
+  "networkDuringVerification": false,
+  "emailsSent": false,
+  "purchase": false,
+  "harnessCorrection": "The initial helper incorrectly checked every pnpm store directory, including an inactive previous Forge patch. It stopped before writing a result. Corrected to the exact active lockfile snapshot; inactive cache directories are reported and retained, not treated as runtime dependencies or deleted.",
+  "appLaunched": false,
+  "storePublished": false,
+  "productionChanged": false,
+  "commitOrPush": false,
+  "procedure": "tmp/b06-android36-disposition-20261024.cjs",
+  "procedureSha256": "cdfe6b6496de3873dd408754a88e01604789bdc2af78816e9fe10e27ee1999f9"
+}

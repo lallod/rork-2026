@@ -1,0 +1,63 @@
+{
+  "at": "2026-11-07T17:31:40.639Z",
+  "taskId": "B01",
+  "related": [
+    "B02",
+    "T05",
+    "S06"
+  ],
+  "androidBuild": 124,
+  "result": "PASS_SCOPED_NATIVE_SELECTION_CARET_URL_EDITING",
+  "scope": "English app shell, actual mixed Sorani/Latin/URL text in an unsent native Android post, Gboard Kurdish (Iraq)",
+  "input": {
+    "soraniViaObservedScreenKeys": true,
+    "asciiViaNativeInputKeyEvents": true,
+    "clipboardUsed": false,
+    "original": "ئازادی https://example.invalid/a Oslo 2026"
+  },
+  "assertions": {
+    "wordSelectedByLongTouch": "34-word-selected.png",
+    "exactWordReplacement": "35-word-replaced.json",
+    "caretPlacedByTouchInsideUrl": "36-caret-in-url.png",
+    "exactInsertionAtCaret": "37-url-edited.json",
+    "unaffectedSoraniAndDigitsPreserved": true,
+    "noUrlOpened": true,
+    "noPublication": true
+  },
+  "cleanup": {
+    "ownTextCleared": "38-test-text-cleared.json",
+    "postDisabled": true,
+    "emptyComposerExited": "39-empty-composer-exited.png",
+    "originalEnglishKeyboardOnly": "44-original-keyboard-restored.json",
+    "sameMemberProfile": "48-final-profile.json"
+  },
+  "environment": {
+    "historicalAppAnrRootCauseEstablished": false,
+    "gboardAnrObserved": "11-awake-return.png",
+    "systemAnrAfterGuestReboot": "21-system-ui-anr.json",
+    "systemAnrAfterSameRendererHostRestart": "23-runtime-boot.json",
+    "whpxAvailableAndUsed": true,
+    "originalRenderer": "swiftshader",
+    "currentRenderer": "host",
+    "hardwareGpu": "NVIDIA GeForce GTX 1080",
+    "gpuBootWithoutObservedAnr": "25-host-gpu-boot.json",
+    "noAnrInBoundedGpuRun": true,
+    "persistedAvdConfigChanged": false,
+    "originalAppInstallationAndSessionPreserved": true,
+    "driverOrSecurityChanges": false
+  },
+  "limitations": [
+    "Not a full S06 stability or physical performance pass",
+    "Original KurdLove ANR has no actionable thread stack and is not declared fixed",
+    "English app shell; no claim of complete Sorani-app/iOS/physical/linguistic coverage",
+    "One UI dump could not reach idle on feed return; fresh screenshot and normal profile navigation were used instead"
+  ],
+  "unchangedPublicAndStorageTables": 119,
+  "noAppOrBackendCodeChange": true,
+  "previousSoraniInputEvidencePreserved": true,
+  "nextRuntime": "Keep this data-preserving host-GPU runtime for subsequent bounded native work; do not repeat software-renderer restart attempts. GPU observation is a changed test basis, not proof of root cause.",
+  "reference": "https://developer.android.com/studio/run/emulator-acceleration",
+  "wholeB01Accepted": false,
+  "milestoneAchieved": false,
+  "noEmailPurchaseProductionOrPublication": true
+}

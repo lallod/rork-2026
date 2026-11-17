@@ -1,0 +1,130 @@
+{
+  "at": "2026-11-04T13:00:44.205Z",
+  "status": "PASS_SCOPED_ANONYMOUS_QUESTION_ANSWERS",
+  "taskId": "B01",
+  "screenId": "S13",
+  "project": "jajzwkfwuoxkvisvznet",
+  "checks": [
+    {
+      "name": "Original defect reproduced under real member read access and Android",
+      "status": "PASS",
+      "evidence": [
+        "read-boundary-reproduction.json",
+        "screenshots/02-anonymous-before-loaded.png"
+      ]
+    },
+    {
+      "name": "staging-rehearsal-r2: 28 rollback-isolated read and ownership cases",
+      "status": "PASS",
+      "evidence": [
+        "staging-rehearsal-r2.json"
+      ]
+    },
+    {
+      "name": "staging-aftertest: 28 rollback-isolated read and ownership cases",
+      "status": "PASS",
+      "evidence": [
+        "staging-aftertest.json"
+      ]
+    },
+    {
+      "name": "List separates anonymous and named questions, with one approved reply each",
+      "status": "PASS",
+      "evidence": [
+        "screenshots/04-questions-loaded.png"
+      ]
+    },
+    {
+      "name": "Anonymous detail keeps the question author masked and renders the approved reply",
+      "status": "PASS",
+      "evidence": [
+        "screenshots/06-anonymous-answer-loaded.png"
+      ]
+    },
+    {
+      "name": "Named question retains the normal author and approved reply",
+      "status": "PASS",
+      "evidence": [
+        "screenshots/09-named-question.png"
+      ]
+    },
+    {
+      "name": "One native reply is pending, private to its author and preserved on reopen",
+      "status": "PASS",
+      "evidence": [
+        "screenshots/08-native-reply-submitted.png",
+        "screenshots/10-pending-reopened.png",
+        "native-pending.json"
+      ]
+    },
+    {
+      "name": "Controlled fixture approval renders the same native reply without the Review label",
+      "status": "PASS",
+      "evidence": [
+        "screenshots/12-approved-reply-loaded.png",
+        "native-approved.json",
+        "native-controlled-approval.json"
+      ]
+    },
+    {
+      "name": "Native own-answer confirmation and soft deletion restore the published count",
+      "status": "PASS",
+      "evidence": [
+        "screenshots/13-delete-confirmation.png",
+        "screenshots/14-own-reply-deleted.png",
+        "screenshots/15-list-after-own-delete.png",
+        "native-deleted.json"
+      ]
+    },
+    {
+      "name": "Only exact test questions and answers removed; all 119 data tables restored",
+      "status": "PASS",
+      "evidence": [
+        "cleanup.json"
+      ]
+    },
+    {
+      "name": "Cleaned native list has no remaining fixture cards",
+      "status": "PASS",
+      "evidence": [
+        "screenshots/17-cleaned-question-list-loaded.png"
+      ]
+    },
+    {
+      "name": "Same Android 106 APK, all 512 app source controls, settings, network and existing account/admin controls preserved",
+      "status": "PASS",
+      "evidence": [
+        "baseline.json",
+        "activation.json",
+        "cleanup.json"
+      ]
+    }
+  ],
+  "fix": {
+    "migration": "supabase/migrations/202611040012_anonymous_question_answer_reads.sql",
+    "sha256": "60a87cb84b77ef8572e41c021afea0d622946a8f9349311e7ce55e119c97dccd",
+    "scope": "One boolean definer helper and two existing answer SELECT predicates. No question-author projection or write-policy changes."
+  },
+  "androidVersion": 106,
+  "apkSha256": "af50f65627aea7521d066343ee1b1818aa71f47c49d5c82bdfd87e3a2eb70ae5",
+  "sourceControlsUnchanged": 512,
+  "harnessNotes": [
+    "Initial rehearsal expected a member moderation trigger rejection under a maintenance session. That case was invalid because the unchanged trigger exempts session_user=postgres. Original failed evidence retained; corrected 28-case run does not claim self-approval denial or native moderation.",
+    "First cleanup stopped before deletion because JavaScript Date was compared to the recorded ISO string. Exact ISO comparison fixed; the same guarded cleanup then committed with all 119 original tables restored.",
+    "Intermediate loading/cached snapshots are retained but are not accepted as final loaded-state evidence."
+  ],
+  "limits": [
+    "Controlled approvals are fixture preparation, not native admin moderation.",
+    "Member B reads exercise row-level access, not a second native session.",
+    "Real question/answer reporting and admin moderation, remaining S13 states, physical phones, screen reader, iOS and linguistic approval remain open under existing B01.",
+    "No blanket readiness acceptance or repeat of completed AI-question coverage."
+  ],
+  "appCodeChanged": false,
+  "testAccountsCreated": false,
+  "mfaChanged": false,
+  "productionChanged": false,
+  "emailSent": false,
+  "pushSent": false,
+  "purchased": false,
+  "published": false
+}

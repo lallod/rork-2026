@@ -56,7 +56,7 @@ export default function CreateEventScreen() {
             label="Event title"
             value={title}
             onChangeText={setTitle}
-            placeholder="Kurdish Summer Festival 2026"
+            placeholder="Kurdish Summer Festival"
             textColor={colors.text}
             mutedColor={colors.muted}
             borderColor={colors.border}

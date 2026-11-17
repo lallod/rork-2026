@@ -1,0 +1,74 @@
+{
+  "format": "kurdlove.c04-local-package-verification.v1",
+  "taskIds": ["C04"],
+  "recordedOn": "2026-11-17",
+  "result": "LOCAL_INPUT_PACKAGE_PREPARED_REFERENCE_CHECKS_PASS",
+  "sourceDirectory": "tmp/c04-local-candidate-20261117/source",
+  "manifest": {
+    "file": "tmp/c04-local-candidate-20261117/manifest.json",
+    "sha256": "d48a93ab064cb566ec034f0c0deae6230b0a55b2eaaaf63de6023d3cf14612ee"
+  },
+  "procedure": {
+    "file": "docs/verification/c04-candidate146-github-2026-11-17/prepare-local-candidate.cjs",
+    "sha256": "acb9e8e79c0d6a085960117a880eb80ad0851323baa2659ab67532d95c976b3b"
+  },
+  "inputs": {
+    "sourceAndDataFiles": 3123,
+    "totalBytes": 155761039,
+    "workspaceSourcesAndTooling": 2393,
+    "supportDocuments": 41,
+    "localPlanEvidenceFiles": 689,
+    "priorNamedSourceInputsSatisfied": 1119,
+    "android146SourceCopiesMatchExistingLock": 517,
+    "planSnapshotSha256": "ea66a083712c0d1536f8913f2a9e3145ba35a91ee58b2d0753e33a062d1c5388",
+    "selection": "Fixed Git metadata roots for existing workspace packages, support code, migrations/candidates, i18n/store data; current named manifests, exact PLAN evidence targets and bounded static document references. No general application audit.",
+    "backendCandidateMeaning": "Included as source/test dependencies only; no SQL or endpoint is activated. Existing C03 deployments are not repeated.",
+    "planCopyMeaning": "Immutable local package evidence of the sole existing PLAN.md, not a second active plan or task queue. Subsequent status-only edits remain in the workspace plan."
+  },
+  "packagingCorrections": [
+    {
+      "file": "apps/api/dist/index.js",
+      "disposition": "The earlier 1120-name metadata union included this generated API start output. It is not reached by current CI and is excluded. The required named source subset is 1119, not 1120. No source file or requirement was dropped."
+    },
+    {
+      "files": ["docs/beta-launch-tracker.csv", "docs/beta-launch-tracker-refreshed.csv"],
+      "disposition": "Housekeeping blacklist strings were initially treated conservatively as document references. These two unnecessary private copies were removed from only the newly created candidate directory after exact path/hash checks. Originals remain unchanged; no content was sent or printed. The selector now excludes these private operational paths."
+    }
+  ],
+  "preservedAbsences": [
+    "apps/web/app/admin/AdminMfaGate.tsx",
+    "docs/store-submission/console-entry-checklist.md",
+    "rork-2026-main/expo/assets/images/welcome-chat-function.png",
+    "rork-2026-main/expo/assets/images/welcome-kurdish-concert-function.png",
+    "rork-2026-main/expo/assets/images/welcome-kurdish-party-function.png",
+    "rork-2026-main/expo/constants/designSystem.ts"
+  ],
+  "verification": [
+    { "name": "Every copied file is byte-identical to its workspace input", "result": "PASS", "files": 3123 },
+    { "name": "Final directory membership exactly matches the trimmed manifest", "result": "PASS" },
+    { "name": "Unchanged single-plan checker in the separate copy", "result": "PASS", "lockedTaskIds": 32, "linksChecked": 1047 },
+    { "name": "Unchanged admin snapshot checker in the separate copy", "result": "PASS" },
+    { "name": "Unchanged package-script integrity checker in the separate copy", "result": "PASS", "packageScripts": 372, "packages": 8 },
+    { "name": "Private tracker originals retained and their unnecessary copies absent", "result": "PASS" },
+    { "name": "No .git, installed node_modules or actual environment files included", "result": "PASS" }
+  ],
+  "privacyAndExecution": {
+    "localOnly": true,
+    "uploadCleared": false,
+    "containsPrivateHistoricalEvidence": true,
+    "existingWorkspaceAccessInherited": true,
+    "newSharingOrPermissions": false,
+    "credentialStoreRead": false,
+    "providerMfaChanged": false,
+    "currentGitIndexOrBranchesChanged": false,
+    "sourceFilesDeleted": false,
+    "applicationOrBackendCodeChanged": false,
+    "dependenciesInstalled": false,
+    "appTestsRepeated": 0,
+    "newUserJourneysApproved": [],
+    "buildsOrCiRun": false,
+    "emailOrPayment": false,
+    "productionOrPublication": false
+  },
+  "remainingBoundary": "Local input packaging and path/plan checks are delivered. This is not a fully executed CI candidate or privacy clearance for upload. Resolve the remaining server/provider/CI environment binding and separately scoped submission/privacy route before execution or transfer. Dynamic runtime access is to be checked by the eventual relevant CI run, not another speculative full static scan."
+}

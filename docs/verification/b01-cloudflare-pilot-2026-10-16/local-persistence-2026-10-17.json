@@ -1,0 +1,173 @@
+{
+  "recordedAt": "2026-10-17T21:08:40.325Z",
+  "taskId": "B01",
+  "status": "LOCAL_SQL_PASS",
+  "sourcePath": "supabase/candidates/b01-member-translation/persistence.sql",
+  "sourceSha256": "921b558959f96cbdc41342d0145a79ba9b61db52561dda8746ea71b9b27f48aa",
+  "testSha256": "58403f6734e5e36e2dbb3e726f53c2f78514993f0d430032d2e38731e0bb486c",
+  "boundarySources": [
+    {
+      "sourcePath": "supabase/candidates/b01-member-translation/memberBoundary.ts",
+      "sha256": "5f309a131132ffc0f2727fd614e03979c68fef804759ce77dd9bd75b62566ecd"
+    },
+    {
+      "sourcePath": "supabase/candidates/b01-member-translation/pilotTransport.ts",
+      "sha256": "1fa8ab0e241e6ee3aafe89228fa9f28e2e87531325108bc9f5411bc4467f2d9c"
+    },
+    {
+      "sourcePath": "supabase/candidates/b01-member-translation/pilotContract.ts",
+      "sha256": "f93352a1bf5dd243d3a61e61d27e5527b5f3992093e2b7b1332b3b7228807426"
+    }
+  ],
+  "existingLegalFunctionSource": "supabase/migrations/202608020001_versioned_legal_consents.sql",
+  "existingLegalFunctionSha256": "43c65f417e097eef5e6ff6cb0fc86c5a30f1fccf9eb5b2a798298e7e129efc6c",
+  "engine": "Disk-backed PGlite PostgreSQL, single serialized connection",
+  "results": [
+    {
+      "name": "Fresh SQL installs disabled processing, unapproved gates and zero budgets; no consent or quota history exists",
+      "status": "PASS"
+    },
+    {
+      "name": "All five private tables have RLS; public, anonymous, member and service roles have no direct table grants",
+      "status": "PASS"
+    },
+    {
+      "name": "Only authenticated users can read own status/change own consent; only service role can debit budgets",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing identity and wrong JWT role are rejected; an unknown member gets no eligibility or consent",
+      "status": "PASS"
+    },
+    {
+      "name": "Authenticated status is bound to its own account and exposes no other member receipt or budget",
+      "status": "PASS"
+    },
+    {
+      "name": "Consent is explicit and versioned; a repeated decision retains one server-stamped receipt",
+      "status": "PASS"
+    },
+    {
+      "name": "Revocation stops debits, is idempotent and re-consent creates a different receipt with preserved decision history",
+      "status": "PASS"
+    },
+    {
+      "name": "Revocation works while processing is disabled and the member is suspended or legal consent is missing",
+      "status": "PASS"
+    },
+    {
+      "name": "An old consent can be withdrawn after a policy change; new policy never inherits the old grant",
+      "status": "PASS"
+    },
+    {
+      "name": "Withdrawing an absent receipt is a no-op, including a removed profile or missing policy row",
+      "status": "PASS"
+    },
+    {
+      "name": "Grant toggling is bounded per member/hour; the limit never prevents revocation or a repeated same decision",
+      "status": "PASS"
+    },
+    {
+      "name": "Inactive, hidden, deleted, suspended, synthetic and underage profiles cannot grant or spend",
+      "status": "PASS"
+    },
+    {
+      "name": "The existing legal-consent function is actually used for missing, revoked and newly required policies",
+      "status": "PASS"
+    },
+    {
+      "name": "Age gating includes the UTC eighteenth birthday but excludes the following birthday date",
+      "status": "PASS"
+    },
+    {
+      "name": "Database constraints prevent activation with missing approval or zero budgets and prevent model/provider substitution",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing policy, disabled processing, stale version and absent/revoked consent cause no debit",
+      "status": "PASS"
+    },
+    {
+      "name": "Each accepted attempt debits member and app together; a member limit does not consume the app budget",
+      "status": "PASS"
+    },
+    {
+      "name": "One application budget is shared by different members and a global denial cannot partially debit a member",
+      "status": "PASS"
+    },
+    {
+      "name": "Changing policy, lowering limits and disabling/re-enabling processing do not reset daily spending",
+      "status": "PASS"
+    },
+    {
+      "name": "A failed second counter update rolls back the first update and both row creations in the same SQL statement",
+      "status": "PASS"
+    },
+    {
+      "name": "Confirmed debit remains consumed when no provider reply exists; repeating it is another bounded attempt, not a free replay",
+      "status": "PASS"
+    },
+    {
+      "name": "Daily windows are UTC-based, and previous-day spending is preserved but cannot consume today's limit",
+      "status": "PASS"
+    },
+    {
+      "name": "Profile deletion cascades identity-linked consent/history/member counts but does not refund the app-wide budget",
+      "status": "PASS"
+    },
+    {
+      "name": "Granted and revoked receipt timestamps remain canonical UTC under different connection time zones",
+      "status": "PASS"
+    },
+    {
+      "name": "Authenticated users cannot alter limits, counters or other members' consent through direct SQL",
+      "status": "PASS"
+    },
+    {
+      "name": "Fixed search_path and fully qualified tables resist caller temp-table shadowing",
+      "status": "PASS"
+    },
+    {
+      "name": "Persistence stores no source text, translated text, message reference, email or provider credential",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual SQL policy/receipt shapes integrate with the existing boundary and stop a third attempt before simulated sending",
+      "status": "PASS"
+    },
+    {
+      "name": "SQL revocation after debit prevents simulated dispatch without refunding the reserved attempt",
+      "status": "PASS"
+    },
+    {
+      "name": "SQL revocation after simulated dispatch withholds translated output and keeps the spent attempt",
+      "status": "PASS"
+    },
+    {
+      "name": "Consent and spending survive a real disk-backed database close/reopen; this is not independent-session concurrency proof",
+      "status": "PASS"
+    }
+  ],
+  "passedGroups": 31,
+  "totalGroups": 31,
+  "reopened": true,
+  "closed": true,
+  "generatedDatabaseRemoved": true,
+  "realMemberData": false,
+  "providerCalls": 0,
+  "liveDatabaseConnection": false,
+  "deployment": false,
+  "activation": false,
+  "limits": [
+    "Fixture auth claims and a minimal profile/legal schema are used; this is not a real Supabase Auth or full-schema deployment test.",
+    "Boundary integration uses actual SQL policy/consent/debit functions, but fixture identity/content adapters and a simulated provider response; no hosted route or provider was called.",
+    "Locks and transactions execute in PostgreSQL, but independent simultaneous sessions and hosted lock/request timeouts are not proven.",
+    "The service-only debit primitive does not authorize content or validate a JWT itself; the future server adapter must supply verified identity and RLS-checked content.",
+    "The counters limit application attempts, not Cloudflare neuron usage or monetary charges; provider quota behavior remains a separate live test.",
+    "No translation source/output is stored. Retention/operational acceptance, actual adapters, content checks, live revised-contract tests and Sorani review remain open."
+  ],
+  "sources": [
+    "https://www.postgresql.org/docs/current/explicit-locking.html",
+    "https://supabase.com/docs/guides/database/functions"
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "task": "C01",
+  "date": "2026-11-17",
+  "result": "READ_ONLY_STAGING_PREREQUISITES_CONFIRMED_INSTALLATION_PENDING",
+  "method": "Existing Supabase browser session; one bounded SELECT through the visible SQL Editor. No browser session extraction or CLI credential use.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "environment": "staging",
+  "querySource": "supabase/candidates/c01-integration-assurance/accounts-preflight.sql",
+  "observedResult": {
+    "target": { "singleton": true, "environment": "staging", "project_ref": "jajzwkfwuoxkvisvznet" },
+    "admin_count": 1,
+    "legacy_records": 9,
+    "legacy_events": 2,
+    "legacy_digest": "c792b1fec2a9c536c600de8ac800dd40cca026902d2c8ae803f99338bdb890c3",
+    "account_extension_exists": false,
+    "account_rpc_exists": false
+  },
+  "guardsObserved": {
+    "target": "Requires auth.uid, is_admin and super_admin when writing=true. Compares project and environment against the singleton target with a shared lock.",
+    "activeAdmin": "Requires matching profile user_id, admin or super_admin role, deleted_at null, active status and nonsynthetic identity.",
+    "guardChangesMade": false,
+    "privateMemberRowsRead": false
+  },
+  "adminBrowser": {
+    "url": "https://kurdlove-admin-staging.pages.dev/admin/",
+    "observed": "Admin login form",
+    "signInAttempts": 0,
+    "newAdminCreated": false,
+    "passwordResetOrMailSent": false
+  },
+  "browserReadLimit": "A later convenience DOM-cell read timed out once. The full result was already visible in the accessibility state. The successful SELECT was not rerun.",
+  "authorization": {
+    "activationRequested": "Three private C01 tables and two endpoints restricted to the existing superadmin in staging; no production, MFA, key or external-account changes.",
+    "responseReceived": false,
+    "applied": false
+  },
+  "boundaries": {
+    "sqlWrites": false,
+    "newPrivateContactsUploaded": false,
+    "providerAccountTransfers": false,
+    "productionChanges": false,
+    "deployment": false,
+    "appTestsRepeated": false,
+    "newUserJourneysAccepted": []
+  },
+  "nextAuthority": "PLAN.md C01 current remainder. This read is delivered; do not repeat it as an untested feature. Installation and actual superadmin acceptance are not implied."
+}

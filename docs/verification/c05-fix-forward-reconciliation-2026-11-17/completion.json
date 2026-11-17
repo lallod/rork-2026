@@ -1,0 +1,160 @@
+{
+  "date": "2026-11-17",
+  "taskIds": [
+    "C05",
+    "H08"
+  ],
+  "status": "EXISTING_EVIDENCE_RECONCILED_PARTIAL_C05",
+  "workType": "Read-only reconciliation of delivered B01 evidence; not a new app test or recovery exercise.",
+  "existingCriterion": "C05 item 4: rollback and signing readiness without affecting production users.",
+  "supersedesOnly": "The active remainder's assertion that a same-package, same-certificate higher-version replacement and bounded data preservation still need to be demonstrated from the old Android 36 capability baseline.",
+  "previousCapabilityEvidence": "../c05-android36-recovery-2026-10-24/completion.json",
+  "reusedDelivery": {
+    "performedOn": "2026-11-15",
+    "fromVersionCode": 144,
+    "toVersionCode": 145,
+    "packageName": "com.kurdlove.app",
+    "apkSha256": "fc0c5faad4d3d170c6ea2d36e2c4e3ed2e69e1c1948ea97e763c4160675f1012",
+    "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+    "existingSigningIdentityPreserved": true,
+    "installSucceeded": true,
+    "correctedReproducedDefect": "Expired private profile photo did not renew after cache eviction in the native editor.",
+    "acceptedUserFlow": "The existing staging member reopens the profile editor; the expired photo request fails and the corrected app automatically reloads the same authorized photo from the network.",
+    "acceptanceBoundary": "Only the signed local upgrade, observed preservation controls and this specific native fix-forward result are reused. This is not full operational rollback acceptance."
+  },
+  "reconciliation": {
+    "sha256VerifiedAgainstOriginalManifests": 12,
+    "beforeAfterEvidenceCompared": true,
+    "unchanged": [
+      "app UID",
+      "app data inode",
+      "first install timestamp",
+      "second emulator controls",
+      "settings",
+      "network controls",
+      "session controls",
+      "database controls"
+    ],
+    "priorPostflightConfirms": [
+      "profile and media preserved",
+      "all 119 table controls unchanged",
+      "517 product source controls unchanged after the test",
+      "temporary probe removed"
+    ],
+    "privateSessionValuesCopiedIntoThisReceipt": false,
+    "newNativeTestsRun": 0,
+    "newBuildsRun": 0,
+    "newInstallations": 0
+  },
+  "evidenceFiles": [
+    {
+      "file": "../b01-profile-renewal145-2026-11-15/build-02.json",
+      "sha256": "9d036eda019fb027a558144e2d57e300c05dfe8db2d8d5d0120c06cb82fcaa8a",
+      "bytes": 758
+    },
+    {
+      "file": "../b01-profile-renewal145-2026-11-15/signing.json",
+      "sha256": "e53ddda73913bc6d17f0332de0ec8ba2da4edb81ac38a4b3aee6bd7dca36fd7c",
+      "bytes": 837
+    },
+    {
+      "file": "../b01-profile-renewal145-2026-11-15/bundle-audit.json",
+      "sha256": "78a44b79808f7b6e5702fa94e38a3aa00616bc1bf8a0744e443e18df8f138a3d",
+      "bytes": 34006
+    },
+    {
+      "file": "../b01-profile-renewal145-native-2026-11-15/install-before.json",
+      "sha256": "08a25fba455e0d1f685f9386843430348886545c96b9c4af8f2d6d45855cb876",
+      "bytes": 138818
+    },
+    {
+      "file": "../b01-profile-renewal145-native-2026-11-15/install-result.json",
+      "sha256": "29f3336210eb1d9899607d77fce57559af4393de1f1d6b680e02ab0d3412a9d8",
+      "bytes": 270
+    },
+    {
+      "file": "../b01-profile-renewal145-native-2026-11-15/installed-controls.json",
+      "sha256": "beebbf52e00a4d6647a443fd529533379ee2c28a8edc74840ec4c57f0c0022e1",
+      "bytes": 17554
+    },
+    {
+      "file": "../b01-image-renewal145-2026-11-15/resolution.json",
+      "sha256": "7b8f559ce36fb4199cbb699a44bc7489e93cbdbfe47521622e74696f7495e7fd",
+      "bytes": 3671
+    },
+    {
+      "file": "../b01-image-renewal145-2026-11-15/postflight.json",
+      "sha256": "1f6c45048541a5a49818f21983110dd706d69e9c70d43299ccbc548b763aa49e",
+      "bytes": 211
+    },
+    {
+      "file": "../b01-image-renewal145-2026-11-15/native-request.json",
+      "sha256": "87f664b0e31fe5d9e29e816d651e2f52677f9400804e567514a6e195df2d0b38",
+      "bytes": 409
+    },
+    {
+      "file": "../b01-image-renewal145-2026-11-15/reopened-image.json",
+      "sha256": "2043ac22f0fc21f074543f35846092f9771840addb0588d446e8b0be9d0f025c",
+      "bytes": 410
+    },
+    {
+      "file": "../b01-image-renewal144-2026-11-15/finding.json",
+      "sha256": "011e7b60a18ccdecba7fa4eb1d69dd8d27e12d5add15cf249a4d8e63300c7130",
+      "bytes": 1676
+    },
+    {
+      "file": "../b01-image-renewal144-2026-11-15/local-fix.json",
+      "sha256": "f328a46b93353aef90589d528279b0bd648f0273dc74a3cbdbcc55ab4f435bca",
+      "bytes": 19805
+    }
+  ],
+  "remaining": [
+    {
+      "class": "B",
+      "requirement": "The remaining operational rollback exercise: trusted distribution target, relevant backend and local-receipt compatibility, responsible release operator and cold-start behavior within the agreed exercise. Reuse delivered candidate-specific observations; do not require another identical upgrade."
+    },
+    {
+      "class": "C",
+      "requirement": "Separate backup-key custody and independent recovery access, plus fresh valid host disk and paging/runtime protection before opening private backup material."
+    },
+    {
+      "class": "B",
+      "requirement": "Real isolated database and six-Storage-file restore, including ownership, schema, extensions, RLS, file integrity and measured RPO/RTO against 24/24. An old archive does not establish current operational RPO."
+    },
+    {
+      "class": "B",
+      "requirement": "Other existing C05 operational thresholds, quota alerts, retention and iOS/physical alarm checks remain as listed in PLAN.md; no identical delivered alert or quota read."
+    }
+  ],
+  "notClaimed": [
+    "Full C05 or H08 completion",
+    "Full package 3 completion",
+    "M1 achievement",
+    "A new cold start or full rollback drill",
+    "iOS or physical-device acceptance",
+    "OTA or store distribution",
+    "Universal backward data compatibility",
+    "Current provider quota availability",
+    "Private backup restore"
+  ],
+  "actionsThisReconciliation": {
+    "productCodeChanged": false,
+    "emulatorControlled": false,
+    "providerAccessAttempted": false,
+    "uacStarted": false,
+    "privateBackupOpened": false,
+    "signingKeyRead": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchaseMade": false,
+    "deployed": false,
+    "scopeChanged": false
+  },
+  "governance": {
+    "onlyPlan": "PLAN.md",
+    "scopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "lockFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+    "taskStatusesRemain": "C05 and H08 DELLEVERT",
+    "noRepeatWithoutRelevantChange": true
+  }
+}

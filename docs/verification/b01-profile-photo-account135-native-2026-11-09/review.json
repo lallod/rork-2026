@@ -1,0 +1,73 @@
+{
+  "at": "2026-11-09T17:02:40.812Z",
+  "taskId": "B01",
+  "status": "PASS_BOUNDED_RELEVANT_DELTA",
+  "relevantProductChange": "docs/verification/b01-profile-photo-account135-2026-11-09/local-fix.json",
+  "sourceCount": 517,
+  "changedProductFiles": 1,
+  "localChecks": 255,
+  "hashVerifiedCaptures": 12,
+  "visuallyReviewed": [
+    "install-startup",
+    "install-startup-current",
+    "editor-current",
+    "01-original",
+    "03-one-selected",
+    "04-two-photo-draft",
+    "05-upload-result",
+    "06-upload-reopened",
+    "07-removal-draft",
+    "08-removal-saved",
+    "09-original-reopened",
+    "10-final-profile"
+  ],
+  "readinessNotes": [
+    "Early startup deep link settled on Feed rather than Profile. The read-only readiness loop was stopped, not the emulator.",
+    "Fresh UI probes failed to get a fresh or idle hierarchy. A fresh screenshot was used to tap the visible Profile tab; no cached XML was accepted.",
+    "The first picker-transition capture returned empty JSON after the neutral fixture was added. Selection continued from a later fresh hierarchy. No duplicate upload or new fixture was created."
+  ],
+  "observedSaveUpperBoundsMs": {
+    "upload": 72490,
+    "removal": 43867
+  },
+  "exactLatencyMeasured": false,
+  "comparativeSpeedupClaimed": false,
+  "performanceAccepted": false,
+  "checks": {
+    "profileRowsetsRestoredExcludingNeutralTombstone": 5,
+    "tableControls": 119,
+    "unchangedTables": 115,
+    "controlledTestOnlyAdditions": [
+      {
+        "name": "public.media_assets",
+        "addedRows": 1,
+        "originalRowsUnchanged": true
+      },
+      {
+        "name": "public.media_deletion_queue",
+        "addedRows": 1,
+        "originalRowsUnchanged": true
+      },
+      {
+        "name": "public.profile_photos",
+        "addedRows": 1,
+        "originalRowsUnchanged": true
+      },
+      {
+        "name": "storage.objects",
+        "addedRows": 1,
+        "originalRowsUnchanged": true
+      }
+    ],
+    "sourceControls": 517,
+    "sessionsDevicesSettingsPreserved": true
+  },
+  "limitations": [
+    "English/light/default text, Android emulator only; no physical Android or iOS acceptance.",
+    "Legacy media pipeline is active; no v2 flag was enabled or v2 upload tested.",
+    "No primary-photo replacement, mid-transfer interruption, lost acknowledgement or account-switch acceptance in this round.",
+    "14-day byte deletion, removed signed-link access and private image-cache clearing are not verified here."
+  ],
+  "fullB01Accepted": false,
+  "fullM1Accepted": false
+}

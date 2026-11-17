@@ -1,102 +1,60 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { LiveAnswer } from "@/lib/api/questions";
+import { isSameLiveUserId } from "@/lib/api/userIds";
 import { isLocalQaArtifactText } from "@/lib/dev/localQaArtifacts";
+import { answersStore, questionsStore, validLocalQuestionId } from "@/lib/questions/localQuestionStorage";
 
-const LOCAL_QUESTION_ANSWERS_STORAGE_KEY = "kurdlove_local_question_answers";
-
-function isLiveAnswer(value: unknown): value is LiveAnswer {
-  if (!value || typeof value !== "object") {
-    return false;
-  }
-
-  const answer = value as Partial<LiveAnswer>;
-  return typeof answer.id === "string"
-    && typeof answer.questionId === "string"
-    && typeof answer.authorId === "string"
-    && typeof answer.body === "string"
-    && typeof answer.likes === "number"
-    && typeof answer.createdAt === "string"
-    && (typeof answer.status === "undefined" || answer.status === "published" || answer.status === "hidden" || answer.status === "reported")
-    && (typeof answer.isBestAnswer === "undefined" || typeof answer.isBestAnswer === "boolean");
-}
-
-function normalizeDedupeText(value: string) {
-  return value.trim().replace(/\s+/g, " ").toLowerCase();
-}
-
-function getLocalAnswerDedupeKey(answer: LiveAnswer) {
-  return [
-    answer.questionId,
-    answer.authorId,
-    normalizeDedupeText(answer.body),
-  ].join("|");
-}
-
-function dedupeLocalAnswers(answers: LiveAnswer[]) {
-  const seenIds = new Set<string>();
-  const seenContentKeys = new Set<string>();
-  return answers.filter((answer) => {
-    const contentKey = getLocalAnswerDedupeKey(answer);
-    if (seenIds.has(answer.id) || seenContentKeys.has(contentKey)) {
-      return false;
-    }
-    seenIds.add(answer.id);
-    seenContentKeys.add(contentKey);
+function visibleAnswers(answers: LiveAnswer[]) {
+  const seen = new Set<string>();
+  return answers.filter(answer => {
+    if (isLocalQaArtifactText(answer.id, answer.body)) return false;
+    const key = JSON.stringify([answer.questionId, answer.authorId, answer.body.trim().replace(/\s+/g, " ").toLowerCase(), answer.status]);
+    if (seen.has(key)) return false;
+    seen.add(key);
     return true;
   });
 }
 
-async function readStoredAnswersRaw() {
-  const rawValue = await AsyncStorage.getItem(LOCAL_QUESTION_ANSWERS_STORAGE_KEY);
-  if (!rawValue) {
-    return [];
-  }
-
-  try {
-    const parsed = JSON.parse(rawValue) as unknown;
-    if (Array.isArray(parsed)) {
-      return dedupeLocalAnswers(parsed.filter(isLiveAnswer));
-    }
-  } catch {
-    return [];
-  }
-
-  return [];
-}
-
-async function readVisibleStoredAnswers() {
-  const answers = await readStoredAnswersRaw();
-  return answers.filter((answer) => !isLocalQaArtifactText(answer.id, answer.body));
-}
-
-async function saveStoredAnswers(answers: LiveAnswer[]) {
-  await AsyncStorage.setItem(LOCAL_QUESTION_ANSWERS_STORAGE_KEY, JSON.stringify(dedupeLocalAnswers(answers)));
-}
-
 export async function fetchLocalQuestionAnswers(questionId: string): Promise<LiveAnswer[]> {
-  const answers = await readVisibleStoredAnswers();
-  return answers.filter((answer) => answer.questionId === questionId);
+  return answersStore.run(answers => visibleAnswers(answers.filter(answer => answer.questionId === questionId)));
 }
 
 export async function fetchLocalQuestionAnswerCounts(): Promise<Record<string, number>> {
-  const answers = await readVisibleStoredAnswers();
-  return answers.reduce<Record<string, number>>((counts, answer) => {
-    if (answer.status !== "published") {
-      return counts;
-    }
-
-    counts[answer.questionId] = (counts[answer.questionId] ?? 0) + 1;
+  return answersStore.run(answers => visibleAnswers(answers).reduce<Record<string, number>>((counts, answer) => {
+    if (answer.status === "published") counts[answer.questionId] = (counts[answer.questionId] ?? 0) + 1;
     return counts;
-  }, {});
+  }, Object.create(null) as Record<string, number>));
 }
 
 export async function prependLocalQuestionAnswer(answer: LiveAnswer) {
-  const answers = await readStoredAnswersRaw();
-  const answerDedupeKey = getLocalAnswerDedupeKey(answer);
-  const nextAnswers = [
-    answer,
-    ...answers.filter((item) => item.id !== answer.id && getLocalAnswerDedupeKey(item) !== answerDedupeKey),
-  ];
-  await saveStoredAnswers(nextAnswers);
-  return nextAnswers.filter((item) => item.questionId === answer.questionId && !isLocalQaArtifactText(item.id, item.body));
+  const [snapshot] = answersStore.snapshot([answer]);
+  return answersStore.run(async (answers, save, transaction) => {
+    let assertParentCurrent: (() => Promise<void>) | undefined;
+    // Preview seed questions are not stored here; locally authored parents must exist.
+    if (snapshot.questionId.startsWith("local-question-")) {
+      assertParentCurrent = await questionsStore.run((questions, _save, _transaction, assertCurrent) => {
+        const parent = questions.find(row => row.id === snapshot.questionId);
+        if (!parent || parent.localDeletionPending) throw new Error("LOCAL_QUESTION_NOT_AVAILABLE");
+        return assertCurrent;
+      }, transaction);
+    }
+    const existing = answers.find(item => item.id === snapshot.id);
+    if (existing && (existing.authorId !== snapshot.authorId || existing.questionId !== snapshot.questionId || existing.body !== snapshot.body)) {
+      throw new Error("LOCAL_ANSWER_ID_CONFLICT");
+    }
+    const next = existing ? answers : [snapshot, ...answers];
+    if (!existing) await save(next, assertParentCurrent);
+    return visibleAnswers(next.filter(item => item.questionId === snapshot.questionId));
+  });
+}
+
+export async function removeLocalQuestionAnswer(answerId: string, ownerId?: string) {
+  if (!validLocalQuestionId(answerId) || !validLocalQuestionId(ownerId)) throw new Error("LOCAL_ANSWER_DELETE_INVALID");
+  return answersStore.run(async (answers, save) => {
+    const existing = answers.find(answer => answer.id === answerId);
+    if (existing && !isSameLiveUserId(existing.authorId, ownerId)) throw new Error("LOCAL_ANSWER_OWNER_MISMATCH");
+    const next = answers.filter(answer => answer.id !== answerId);
+    if (existing) await save(next);
+    return { questionId: existing?.questionId,
+      answers: visibleAnswers(existing ? next.filter(item => item.questionId === existing.questionId) : next) };
+  });
 }

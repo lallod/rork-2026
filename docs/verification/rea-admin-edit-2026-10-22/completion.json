@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-10-22T02:08:28.809Z",
+  "taskIds": [
+    "C03",
+    "C04",
+    "C06"
+  ],
+  "bolk": 6,
+  "result": "local-atomic-editor-repair-and-bounded-rea-review-delivered-hosted-acceptance-pending",
+  "reproducedDefect": {
+    "evidence": "docs/verification/rea-admin-2026-10-22/audit-reproduction.json",
+    "sha256": "8aa10a8f88fe34f98b9ec6bd6b8deae08722d97350cd608b52bdfd47915148d9",
+    "affected": [
+      "admin-upsert-master-data",
+      "admin-update-profile-data",
+      "admin-update-content-data"
+    ],
+    "severity": "Audit integrity and ambiguous retry: changes could succeed without a recorded administrator action. No hosted incident or authorization bypass demonstrated."
+  },
+  "delivered": [
+    "Three handlers use one service-only transaction for the edit, actor-bound audit and opaque result receipt; audit/receipt failure rolls back the edit.",
+    "The existing 28 editor configurations generate the SQL allowlist. Role, field, owner, lifecycle and parent checks remain enforced; active administrator status is rechecked and locked in the database.",
+    "Same actor/request/command replay does not duplicate writes. Receipt-only recovery locks and records not-applied when needed, fencing out a late original request.",
+    "Browser persistence contains only operation/request IDs, not edited values or tokens. Pending results survive reload and cannot be silently resubmitted.",
+    "The pending result is reachable inside all nine detail drawers as well as the main workspace. Confirmed-save refresh failure is distinguished from an unconfirmed save."
+  ],
+  "evidence": {
+    "native": {
+      "file": "docs/verification/rea-admin-edit-2026-10-22/native-verified.json",
+      "passed": 298,
+      "failed": 0,
+      "scope": "Actual three Edge handlers, shared active-admin gate, SQL candidate and client executed with a synthetic Auth/transport adapter and 28 typed editor configurations. Disposable loopback PostgreSQL with separate TCP sessions and observed blocking locks. No live access or data."
+    },
+    "cleanup": {
+      "file": "docs/verification/rea-admin-edit-2026-10-22/native-verified.json.cleanup.json",
+      "port": 63125,
+      "host": "127.0.0.1",
+      "removed": true,
+      "runId": "438cfc4c-d70a-457e-87f0-76e8792873f7",
+      "suite": "data-edit",
+      "stopped": true
+    },
+    "browser": {
+      "file": "docs/verification/rea-admin-edit-2026-10-22/browser/result.json",
+      "passed": 9,
+      "failed": 0,
+      "scope": "Actual React hook/client in isolated Chromium with deterministic synthetic transport and no external network. Three viewports; not full hosted admin or native mobile acceptance.",
+      "screenshots": [
+        "320-light.png",
+        "390-dark.png",
+        "1440-light.png"
+      ]
+    },
+    "portable": {
+      "file": "docs/verification/rea-admin-edit-2026-10-22/local-check.json",
+      "passed": 275,
+      "supersededForFinalSourceIdentityBy": "native-verified.json"
+    },
+    "earlierNativeAttempt": {
+      "file": "docs/verification/rea-admin-edit-2026-10-22/native-isolated.json",
+      "reason": "One fixture comparison interpreted an SQL date through the local JavaScript timezone. The row read now uses to_jsonb; the final native run passes all 298 tests. Earlier result retained, not relabeled."
+    }
+  },
+  "finalSources": [
+    {
+      "file": "supabase/candidates/c03-data-edit-transactions/storage.sql",
+      "sha256": "b93af11a0fe74519633b3798dad1e84fdfa712b195ef28f1110681ed66a45dbc"
+    },
+    {
+      "file": "supabase/candidates/c03-data-edit-transactions/catalog.sql",
+      "sha256": "5e23181ce3cbb48ff0cef47a011a3f18318de0b8bbdf4a0f7348051edae7ca13"
+    },
+    {
+      "file": "supabase/candidates/c03-data-edit-transactions/operations.sql",
+      "sha256": "8b1547b9f3004a85b3b948616177de5d307e2e6281d906b8d04021c001113802"
+    },
+    {
+      "file": "supabase/functions/admin-upsert-master-data/index.ts",
+      "sha256": "cacece759232e568529ca369d5866fdc449600f57de4f9b3c6633aa6218d124e"
+    },
+    {
+      "file": "supabase/functions/admin-update-profile-data/index.ts",
+      "sha256": "2be9f828e60d9e90e602d4c29d67ede83a2babbc34d534c95e2c2e8f2b14da4b"
+    },
+    {
+      "file": "supabase/functions/admin-update-content-data/index.ts",
+      "sha256": "c22df44259b7c1c34e6b09517b55bff82a18043da56ba15b528853bfaa4dede5"
+    },
+    {
+      "file": "supabase/functions/_shared/admin-data-edit.ts",
+      "sha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d"
+    },
+    {
+      "file": "supabase/functions/_shared/supabase.ts",
+      "sha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9"
+    },
+    {
+      "file": "apps/web/app/admin/dataEditClient.ts",
+      "sha256": "5b89d8ce65a9fc09cb470135a818a4e26059847247b62ff3dd79efedde9b8657"
+    },
+    {
+      "file": "apps/web/app/admin/useDataEdits.tsx",
+      "sha256": "3d8eebd1bb2f5a9761d8398c3522d753c063ec0f0dd846b3f5534d8454260389"
+    },
+    {
+      "file": "apps/web/app/admin/page.tsx",
+      "sha256": "ce4b9d0a4658281d5c193bf66249e29a4fe6edb1f3334b5a7c0961098f3f1caf"
+    },
+    {
+      "file": "scripts/admin-data-edit-check.cjs",
+      "sha256": "43a56ddf9435876132a1c62473b128555d22402be356005aaa71678766427029"
+    },
+    {
+      "file": "scripts/admin-data-edit-client-check.cjs",
+      "sha256": "a33b80f60f55405c5ba55da3d231abf2e64a702e8f28faf58c68460875e576eb"
+    },
+    {
+      "file": "scripts/admin-data-edit-catalog.cjs",
+      "sha256": "a56553d3d3d071921f49880252af7c04948674609b5c9d72010c0b24e3003e51"
+    },
+    {
+      "file": "scripts/admin-data-edit-concurrency-check.cjs",
+      "sha256": "80204205d3546390b62a769e19239abcd0c7abc61d2b13ea27d49ea4b9c51aeb"
+    },
+    {
+      "file": "scripts/admin-language-draft-concurrency-check.ps1",
+      "sha256": "9924f380f88b2fc4713317ee2daf3d9c09fdfbd5abb04e5dc791ab56cfa46465"
+    },
+    {
+      "file": "apps/web/app/admin/ModerationConfirmation.module.css",
+      "sha256": "3357a28e96bde47e53fd6d6ce91849eb2e1425ce4d18c815607e899a9e349d01"
+    },
+    {
+      "file": "scripts/admin-data-edit-browser-check.cjs",
+      "sha256": "422f5c3897b58bce4003f8514000c3480841d210963e29e3d5f2339b0316875d"
+    }
+  ],
+  "checks": [
+    {
+      "command": "node scripts/admin-data-edit-catalog.cjs",
+      "passed": true,
+      "durationMs": 380,
+      "output": "PASS: 28 editor configurations share the existing field and role allowlists."
+    },
+    {
+      "command": "node scripts/implementation-integrity-check.cjs",
+      "passed": true,
+      "durationMs": 487,
+      "output": "Implementation integrity check passed: no unfinished markers or broken runtime guards found."
+    },
+    {
+      "command": "node scripts/admin-moderation-confirmation-check.cjs",
+      "passed": true,
+      "durationMs": 1043,
+      "output": "{\n  \"scope\": \"Isolated actual source handlers, stubbed moderation controller. Controller/transport acceptance is a separate suite; no network or real data\",\n  \"sourceSha256\": \"ce4b9d0a4658281d5c193bf66249e29a4fe6edb1f3334b5a7c0961098f3f1caf\",\n  \"passed\": 52,\n  \"failed\": 0,\n  \"results\": [\n    {\n      \"name\": \"cancel: report approved\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: report approved\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: report rejected\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: report rejected\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: report hidden\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: report hidden\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: profile_verification moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: profile_verification moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: profile_photo moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: profile_photo moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: service_provider moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: service_provider moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: service moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: service moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: service_offering moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: service_offering moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: service_listing moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: service_listing moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: service_review moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: service_review moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: event moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: event moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: question moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: question moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: answer moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: answer moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: post moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: post moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: post_comment moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: post_comment moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: story moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: story moderation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: deactivate_block\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: deactivate_block\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: deactivate_profile_hide\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: deactivate_profile_hide\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: deactivate_post_hide\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: deactivate_post_hide\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: restore_block\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: restore_block\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: restore_profile_hide\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: restore_profile_hide\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cancel: restore_post_hide\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confirm: restore_post_hide\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"waits for explicit choice: moderateReport\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"unconfirmed controller does not refresh or report success: moderateReport\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"waits for explicit choice: moderateContent\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"unconfirmed controller does not refresh or report success: moderateContent\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"waits for explicit choice: updateSafetyRow\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"unconfirmed controller does not refresh or report success: updateSafetyRow\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"report hide explains its additional target effect\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"block removal warns about contact and both hide targets are identified\",\n      \"status\": \"PASS\"\n    }\n  ]\n}"
+    },
+    {
+      "command": "node scripts/operator-profile-check.cjs",
+      "passed": true,
+      "durationMs": 2875,
+      "output": "PASS Additive candidate preserves existing settings and the single admin\nPASS Anonymous, service-role RPC, members and inactive/deleted/synthetic admins cannot write\nPASS Password-only super-admin saves atomically; receipt and field-only audit match\nPASS Repeated operation is idempotent, changed reuse is rejected, old revision conflicts\nPASS Unknown fields, nulls, controls, invalid emails, markets and overlong values are rejected\nPASS Drafts may remain incomplete; candidate cannot erase required existing identity\nPASS Legacy release writes invalidate old operator drafts and cannot overwrite new details\nPASS Partial draft, unicode and whitespace normalization round trip\nPASS Editor locks unknown save result, retries identical command and reads confirmed state\nPASS Editor rejects stale save, supports explicit discard, read-only role and late-result isolation"
+    },
+    {
+      "command": "node node_modules/typescript/bin/tsc --project apps/web/tsconfig.json --noEmit --incremental false",
+      "passed": true,
+      "durationMs": 16964,
+      "output": ""
+    }
+  ],
+  "acceptedPathsUnchanged": [
+    {
+      "file": "apps/web/app/admin/moderationClient.ts",
+      "sha256": "5e8f76ca90017aad16fa88a454e8b481c6f80f2c61705d5941c38c0f72083158"
+    },
+    {
+      "file": "apps/web/app/admin/ModerationConfirmation.tsx",
+      "sha256": "45b68f8063ba26f5824365df6523a537ed7ee15796eff0223a126aa5373c573e"
+    },
+    {
+      "file": "apps/web/app/admin/ModerationConfirmation.module.css",
+      "sha256": "3357a28e96bde47e53fd6d6ce91849eb2e1425ce4d18c815607e899a9e349d01"
+    },
+    {
+      "file": "apps/web/app/admin/OperatorProfile.tsx",
+      "sha256": "0423466891f14458950f0a3568b20ddb70db839b1dc803c1e1ec41006b94570f"
+    },
+    {
+      "file": "apps/web/app/admin/OperatorProfile.module.css",
+      "sha256": "8d20c3068a37206b5677068e20df197d9a4d90186ebcaf6b5c109f13e79797da"
+    },
+    {
+      "file": "apps/web/app/admin/operatorProfileModel.ts",
+      "sha256": "3ebdb0a0ac5e79007e28ac7927e28c81dd7e09a61eb573af1c3689dafd103cd1"
+    },
+    {
+      "file": "apps/web/app/admin/operatorProfileEditor.ts",
+      "sha256": "07d58e76db56b31c79150f06c58476875341a1a5e0a1cf9567431a22db55b472"
+    },
+    {
+      "file": "supabase/functions/_shared/moderation.ts",
+      "sha256": "003c169b5ee9ff38dd0502bbf1e622394fe5958f1140a1cee86c55686c35be28"
+    },
+    {
+      "file": "supabase/candidates/c03-moderation-transactions/operations.sql",
+      "sha256": "3e124434d65240b538adc703ed0ba52ca676cb8ef8a7eac3d128a6fcaa33f503"
+    },
+    {
+      "file": "supabase/candidates/c03-moderation-transactions/replay.sql",
+      "sha256": "252b0fda50bae67c04512fdc292ece52b3cfad55df071b2bcabecbd8abe9a8aa"
+    },
+    {
+      "file": "supabase/candidates/c01-operator-profile/storage.sql",
+      "sha256": "a247d56855eb8a5cb626c25c6dc3a6aab9147e443ad8bcbc547d63172b58b0c4"
+    }
+  ],
+  "appBoundary": {
+    "byteIdenticalRemainingFilesFromBolk5": 456,
+    "baseline": "docs/verification/rea-cleanup-2026-10-22/inventory.json",
+    "candidate": "65f88812e333",
+    "androidBuild": 35,
+    "newBuildOrDeployment": false,
+    "limit": "This turn did not change the member app. Earlier EN/Sorani recovery wording remains newer than these existing builds."
+  },
+  "reaOverall": {
+    "status": "Six bounded review portions delivered; not full application or launch acceptance.",
+    "priorEvidence": [
+      {
+        "file": "docs/verification/rea-local-2026-10-22/installation.json",
+        "sha256": "a81d02adb8432d07351443dbadbb71eac21adba765405e9cb70c9540ebdeb687",
+        "reusedNotRerun": true
+      },
+      {
+        "file": "docs/verification/rea-mobile-2026-10-22/completion.json",
+        "sha256": "88833c3ef6c07c74eeb171b58d65b2f0358361b1baf32cb00c3bb60fdd3c8690",
+        "reusedNotRerun": true
+      },
+      {
+        "file": "docs/verification/rea-security-2026-10-22/review.json",
+        "sha256": "3ab1caff82729dce7ef27f3a9ae698080e2cc4f92232fb59cca950951d4acc5e",
+        "reusedNotRerun": true
+      },
+      {
+        "file": "docs/verification/rea-admin-2026-10-22/completion.json",
+        "sha256": "e2cba4bbf74b5d6485fa3271c9edba80656e008bd89eeda556b1be6021b47c90",
+        "reusedNotRerun": true
+      },
+      {
+        "file": "docs/verification/rea-cleanup-2026-10-22/completion.json",
+        "sha256": "87c23e5643302e10d2418ad7cc80e9bff13b7ccdca16bbbf3138d38bf67d57c3",
+        "reusedNotRerun": true
+      }
+    ],
+    "findings": [
+      {
+        "taskId": "B01",
+        "result": "Missing incoming-likes test inventory entry fixed; two recovery strings corrected in English/Sorani and the local admin export. No new hosted app release."
+      },
+      {
+        "taskId": "A06",
+        "result": "Missing-profile INSERT role guard reproduced, installed and independently checked in staging during bolk 4; earlier evidence is preserved."
+      },
+      {
+        "taskId": "C03",
+        "result": "The three legacy audit failures are locally repaired and tested here. Actual hosted schema/Edge/browser deployment acceptance remains pending."
+      },
+      {
+        "taskId": "B06",
+        "result": "Four proven-unused source/resource files removed with byte-identical recovery during bolk 5. All 14 duplicate groups and the 11 suspected-unused packages were retained with reasons."
+      }
+    ],
+    "coverageLimits": [
+      "REA deep data/call-flow analysis was capacity-limited and partial; a parsed source or control count is not runtime acceptance.",
+      "No physical iPhone/Android proof, actual network interruption, cleared image-cache acceptance or new provider/legal acceptance is implied.",
+      "No arbitrary member data, backup, migration history or private account content was removed."
+    ]
+  },
+  "remainingWithinExistingPlan": [
+    {
+      "taskId": "C03",
+      "work": "Check all three SQL candidate files against the actual staging schema/constraints, grant definitions and rollback boundary. Then install them in one transaction before matched Edge/frontend delivery and perform controlled hosted edit/audit/replay acceptance. No deployment occurred here."
+    },
+    {
+      "taskId": "C03",
+      "work": "Separate actual Auth role-transition evidence still needs a suitable isolated Auth surface or the documented owner decision; do not modify the only administrator or create a privileged test account."
+    },
+    {
+      "taskId": "B01",
+      "work": "Existing controlled network/upload interruption, cleared image-cache and native/device acceptance remain open."
+    },
+    {
+      "taskId": "B06",
+      "work": "The three known dependency advisories require suitable upstream correction or documented handling. Existing local patches remain unchanged."
+    },
+    {
+      "taskId": "C04",
+      "work": "Final candidate-specific artifact/security/license acceptance remains at the existing release boundary."
+    },
+    {
+      "taskId": "C06",
+      "work": "Use PLAN.md current remainder columns for provider, owner and physical-device requirements; this report is evidence, not another task queue."
+    }
+  ],
+  "unchanged": [
+    "One existing administrator and provider MFA",
+    "Staging/production data, settings and deployed functions",
+    "Accepted moderation/operator source paths listed above",
+    "Dependencies and lockfiles"
+  ],
+  "noCommitPushDeploymentPurchase": true,
+  "milestoneM1Achieved": false,
+  "noNewPlanOrScope": true
+}

@@ -1,0 +1,319 @@
+{
+  "status": "PASS_SCOPED_MEMBER_COMMENT_REPLIES",
+  "at": "2026-11-04T16:01:33.499Z",
+  "taskId": "B01",
+  "screenIds": [
+    "S03",
+    "S04"
+  ],
+  "project": "jajzwkfwuoxkvisvznet",
+  "androidBuild": 109,
+  "apk": "tmp/b01-member-comments109-20261104.apk",
+  "apkSha256": "30108b274de2d5a2c6dc7a3eeda83039f49ac3bd686073df5f5fea22beea088e",
+  "sourceCount": 513,
+  "delivered": [
+    "Real-member comment/reply prefill, empty-body rejection and cancellation",
+    "Offline reply retains text/target, reconnect performs no automatic send, explicit retry stores exactly one reply",
+    "Reply reread after process restart with correct mention and own-delete action",
+    "Own like/unlike, current-user state and exact server reaction row",
+    "Long-press own delete: cancel preserves row; confirm soft-deletes only own reply",
+    "Long-press other comment exposes report only, opens comment report and closes without submitting",
+    "Six scoped database RLS/ownership checks",
+    "Stale reply notice reproduced on Android107 and corrected; English and Sorani with 1.3 text verified on Android108",
+    "English comment-count fragment reproduced in Sorani Android108; complete count label verified on Android109 using existing translations"
+  ],
+  "reproducedDefect": {
+    "description": "Cancelling a reply leaves its Write a reply before sending validation message visible on the ordinary-comment composer.",
+    "evidence": [
+      "ui/05-reply-cancelled.json",
+      "screenshots/06-liked.png"
+    ],
+    "correction": "Clear the reply notice when cancelling or selecting a reply; guard cancellation during an active send."
+  },
+  "languageDefect": {
+    "description": "The singular comment-count label remained English in Sorani because number and word were separate translation children.",
+    "evidence": "screenshots/108-ckb-cancelled.png",
+    "correction": "Pass the complete count label as one string through the existing localized Text; no global translation behavior or catalog changes."
+  },
+  "nativeEvidence": {
+    "memberFlowBuild": 107,
+    "memberFlowApkSha256": "e10ce54d8d5f87f509f730519cea717d26271b647accdbba600a79efcbb969e0",
+    "correctionBuild": 108,
+    "correctionEvidence": "native108/followup.json",
+    "countCorrectionBuild": 109,
+    "countEvidence": "native109/followup.json",
+    "unchangedSubmissionAndReadFunctions": true,
+    "note": "Existing member-flow evidence from Android107 is preserved. Android108 changes reply-notice clearing only. Android109 adds the complete comment-count string only; the real-member mutation flows were not repeated for this presentation-only change."
+  },
+  "checks": {
+    "targetedLocalCases": 435,
+    "databaseRlsCases": 6,
+    "typecheck": true,
+    "nativeNoticeLocales": [
+      {
+        "locale": "en",
+        "fontScale": 1,
+        "prefillPreservesMemberName": true,
+        "emptyReplyRejected": true,
+        "cancelClearsNotice": true,
+        "reselectClearsNotice": true,
+        "evidence": "Existing completed English pass preserved; Sorani harness resumed separately."
+      },
+      {
+        "locale": "ckb",
+        "fontScale": 1.3,
+        "prefillPreservesMemberName": true,
+        "emptyReplyRejected": true,
+        "cancelClearsNotice": true,
+        "reselectClearsNotice": true
+      }
+    ],
+    "nativeCountLocales": [
+      {
+        "locale": "en",
+        "fontScale": 1,
+        "countLabel": "2 comments",
+        "count": 2,
+        "cancelRetested": false,
+        "evidence": "Completed English count capture preserved; extra reply check did not reach observable validation and is not accepted."
+      },
+      {
+        "locale": "ckb",
+        "fontScale": 1.3,
+        "countLabel": "2 بۆچوون",
+        "count": 2,
+        "cancelRetested": false
+      }
+    ],
+    "regressionInExistingTestChain": true
+  },
+  "cleanup": {
+    "at": "2026-11-04T15:37:52.859Z",
+    "status": "PASS",
+    "postsRemoved": 1,
+    "commentsRemoved": 2,
+    "notificationsRemoved": 2,
+    "all119TablesRestored": true,
+    "schemaAndControlsUnchanged": true
+  },
+  "restoration": {
+    "at": "2026-11-04T15:38:47.640Z",
+    "status": "PASS",
+    "language": "en",
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    },
+    "network": {
+      "airplane": "0",
+      "wifi": "1",
+      "mobileData": "1",
+      "activeDefaultNetwork": "125"
+    },
+    "timezone": {
+      "zone": "GMT",
+      "automatic": "1"
+    },
+    "motion": "1.0",
+    "emulatorLeftOpen": true,
+    "sessionPreserved": true,
+    "apkSha256": "79fb52f2cd5fd366228125024b8b48d17b572dab82d9f3c780af3e6a8823afe0",
+    "finalReadOnlyNativeCheck": {
+      "at": "2026-11-04T16:01:03.388Z",
+      "status": "PASS",
+      "frames": [
+        {
+          "locale": "en",
+          "fontScale": 1,
+          "countLabel": "2 comments",
+          "count": 2,
+          "cancelRetested": false,
+          "evidence": "Completed English count capture preserved; extra reply check did not reach observable validation and is not accepted."
+        },
+        {
+          "locale": "ckb",
+          "fontScale": 1.3,
+          "countLabel": "2 بۆچوون",
+          "count": 2,
+          "cancelRetested": false
+        }
+      ],
+      "postId": "ai:9f6e3530-c4b3-44d1-bc82-8efff79c587b",
+      "existingSyntheticPostReadOnly": true,
+      "all119TablesUnchanged": true,
+      "settingsRestored": true,
+      "emulatorLeftOpen": true,
+      "sessionPreserved": true,
+      "apkSha256": "30108b274de2d5a2c6dc7a3eeda83039f49ac3bd686073df5f5fea22beea088e"
+    }
+  },
+  "screenshots": [
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/01-post.png",
+      "sha256": "f00d3028b0425a5e6df9e05cd5f179b176f8070560112130352364f8b7028466"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/02-comments.png",
+      "sha256": "fb4011584c8be2cd66a9bab7c0228d10e8f17cfc316c350d49221f90e4510649"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/03-reply-prefill.png",
+      "sha256": "bd7ca961303bae4577060cb6fada1078493e6c818b4248b1cd7d521cf78b0499"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/04-mention-only-rejected.png",
+      "sha256": "dedeb31705dd677c80bf7c9e3ac579d313aab54cb2c201110926efd038560162"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/05-reply-cancelled.png",
+      "sha256": "e3bfd06b938a3b3d60230eeca2478e8ea66b08dd50bdef2bf22d78c2ace3d66e"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/06-liked.png",
+      "sha256": "ace7207b7451fd989baf84a0886f9ffc86a99432705d158c6f3f128592e267ac"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/07-unliked.png",
+      "sha256": "cba6ec75775e295c400b4d905d22fc334f067436ca2712d4deb11f9f0253eaa5"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/08-reply-draft.png",
+      "sha256": "89e1b0b6d32a8b31be7c50d6129b4b7070d2986d7a76d434b1f31c2f3294d193"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/09-offline-draft.png",
+      "sha256": "c19291c5a2d482cfaeb12eb5748f16cce90d07baa85a94fd257a1b0c32dad5a3"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/10-reconnected-unsent.png",
+      "sha256": "5f4adb49871172be8a39c7872314f6e6a13edb87b40597fb343a8f20fb64d29f"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/108-ckb-cancelled.png",
+      "sha256": "b9b03e57d64c7077a3f9504addf8615de35aa6359fcc170861ec0e0cf45deef1"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/108-ckb-reply.png",
+      "sha256": "d9946a5a0c5b4903fe2d504df1023f748ab377f9801b07f986123d9454e4601e"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/108-ckb-reselected.png",
+      "sha256": "fbb145b5f49220ef33192d639cf75abb5da61629f5f9dc1fbea1f50bbdb20f5e"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/108-ckb-validation.png",
+      "sha256": "cdef632fc5043a796ff69292c985c52a81ca3d3512cdadd73df2440a78a62e05"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/108-clean-feed.png",
+      "sha256": "9c6e0951f730de99ed9134b29b2814d6a8badec3a72dd6f0416c745360c1cf05"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/108-en-cancelled.png",
+      "sha256": "f6eb29e8e54f3d55deec0f72fac6d526a1d454b96f19371480863e1f6bde9fae"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/108-en-reply.png",
+      "sha256": "bf9b9539358f5e3383f0b9a733dbb22b365dcc134fc9b126da28556ff031b5bb"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/108-en-reselected.png",
+      "sha256": "af7914250e219826bb897c605f11bf346fe841b3bf6fb1571894e3e325f28d09"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/108-en-validation.png",
+      "sha256": "cf7528be01d59bb7ee66cb9dfe261af0bbe315bd0044e946872fb3af9e9e09af"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/109-ckb-count.png",
+      "sha256": "bb5561853f6302b82fd99dd373bb51a5d49d962f2dd4e73cf096c15e6fbe8323"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/109-clean-feed.png",
+      "sha256": "0b51a197c06db6969933b6e0409ea2a9d7fd321071e7be56cf91c1af16a14d73"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/109-count-clean-feed.png",
+      "sha256": "fcc23f2bf42c6f0246f03cb2a0ce573d1337e41aa4294b33cccdf565d6bbc42a"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/109-en-count.png",
+      "sha256": "815953a45eec377bd4d45b81c73734a5eaced1513fc962a060f0b3a4040a59c7"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/109-followup-current.png",
+      "sha256": "a036f58d6124f8b8fec83cb5de031ea63953b8796e953ecd8c01f60519cc699b"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/11-reply-sent.png",
+      "sha256": "cb59cd6cae672225ee9b45a00dcf9f78ac744f8aa0881239e430074b1aedc81b"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/12-restart-state.png",
+      "sha256": "e6597548c5a26e4770fd71a6ddcaa5306279644d3055301b201a72af5d234cee"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/13-reopened.png",
+      "sha256": "c4dfa6600a2b4eafdd6547e0f0decce23644329058f30e7a68b609aed032e78a"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/14-own-menu.png",
+      "sha256": "6234818df9a5c345e0abfc6f96491f43b5bb79f266518209c26d32205aca83d8"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/15-delete-confirm.png",
+      "sha256": "02597defb8d6a060e5b5757bdee0614e0f523b5d7828bfed06419dc073b09180"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/16-delete-cancelled.png",
+      "sha256": "7c234fbfb959fa04c9f2b10920afc320817acf5e4170cb40cc8e4c32639cb8d2"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/17-delete-final-confirm.png",
+      "sha256": "2135865a3a0d89853175e740baab29340814b733ae5e83888ce44a9b65362324"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/18-reply-deleted.png",
+      "sha256": "6e1ccb132da4901074a17e3692d799522a958d52df06c8c3a0648fddd47114c1"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/19-other-menu.png",
+      "sha256": "183f7982c2ccc87fd69d89244cb89ee917caba5b00a526762d7789ae61798946"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/20-report-current.png",
+      "sha256": "1758baa783c5df4912c113e9045bb224ea6e45767100200103a42b50a7b3c1ab"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/20-report-destination.png",
+      "sha256": "4fa52d5ea6c19082af48922951e2b3df45fa42d7e36162c1d7af557562dae398"
+    },
+    {
+      "path": "docs/verification/b01-member-comment-replies-2026-11-04/screenshots/21-report-cancelled.png",
+      "sha256": "20aec1e6c23b3cbe69e88d15f2010ee6ca40cf3861b865d109e5b5125289b6aa"
+    }
+  ],
+  "limits": [
+    "Live reply is an @mention comment, not a new threaded-reply feature.",
+    "Only the current member own reaction state was tested, not aggregate likes from multiple native members.",
+    "Database role checks are not a second native member session or native moderation acceptance.",
+    "No report was submitted in this step.",
+    "No spoken screen reader, Sorani keyboard, physical phone or iOS acceptance.",
+    "B01 as a whole and M1 remain incomplete."
+  ],
+  "unchanged": {
+    "schema": true,
+    "policies": true,
+    "featureFlags": true,
+    "admin": true,
+    "providerMfa": true,
+    "production": true,
+    "emailsSent": 0,
+    "purchases": 0,
+    "publications": 0,
+    "newAccounts": 0
+  },
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false
+}

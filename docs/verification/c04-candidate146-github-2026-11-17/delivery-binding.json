@@ -1,0 +1,3252 @@
+{
+  "format": "kurdlove.c04-existing-delivery-binding.v1",
+  "recordedAt": "2026-11-17T13:08:09.797Z",
+  "taskIds": [
+    "C04"
+  ],
+  "result": "HISTORICAL_DELIVERY_BINDINGS_RECONCILED_NOT_FINAL_CANDIDATE_ACCEPTANCE",
+  "migrations": {
+    "count": 43,
+    "hashMatched": 43,
+    "changedSinceInventory": [],
+    "bindings": [
+      {
+        "file": "supabase/migrations/202609250001_synthetic_message_history_pages.sql",
+        "currentSha256": "6ff9c152f0930136e6adbe304d2db4a66edb8623cc412d04616fad0ff8d9a9b4",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-chat-contracts-2026-09-28/activation.json",
+            "pointer": "/files/0",
+            "sha256": "6ff9c152f0930136e6adbe304d2db4a66edb8623cc412d04616fad0ff8d9a9b4",
+            "status": "APPLIED_AND_READ_BACK",
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/198",
+            "sha256": "6ff9c152f0930136e6adbe304d2db4a66edb8623cc412d04616fad0ff8d9a9b4",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609250002_synthetic_message_send_receipts.sql",
+        "currentSha256": "55b1a95d4df3035feab96bb2ffe357b7d22c98675a20a80238df53f06ba4daec",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-chat-contracts-2026-09-28/activation.json",
+            "pointer": "/files/1",
+            "sha256": "55b1a95d4df3035feab96bb2ffe357b7d22c98675a20a80238df53f06ba4daec",
+            "status": "APPLIED_AND_READ_BACK",
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/199",
+            "sha256": "55b1a95d4df3035feab96bb2ffe357b7d22c98675a20a80238df53f06ba4daec",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609280001_private_profile_photo_access.sql",
+        "currentSha256": "8f86cb595fea26d352604a1fa04bb14b551012e624d1f6413c2fa55f6c4f6e4b",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-private-media-2026-09-28/activation-receipt.json",
+            "pointer": "/files/0",
+            "sha256": "8f86cb595fea26d352604a1fa04bb14b551012e624d1f6413c2fa55f6c4f6e4b",
+            "status": "APPLIED_AND_READ_BACK",
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-private-media-2026-09-28/activation-approved-package.json",
+            "pointer": "/files/0",
+            "sha256": "8f86cb595fea26d352604a1fa04bb14b551012e624d1f6413c2fa55f6c4f6e4b",
+            "status": "AWAITING_EXACT_STAGING_APPROVAL",
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/200",
+            "sha256": "8f86cb595fea26d352604a1fa04bb14b551012e624d1f6413c2fa55f6c4f6e4b",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609280002_private_attachment_reference_guards.sql",
+        "currentSha256": "d2d3091761507fcae0504f411d9bab964b6d00074eace3bb6f494901f8ea7022",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-attachments-2026-09-28/activation-receipt.json",
+            "pointer": "/files/0",
+            "sha256": "d2d3091761507fcae0504f411d9bab964b6d00074eace3bb6f494901f8ea7022",
+            "status": "APPLIED_AND_READ_BACK",
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-ordinary-sharing-2026-09-29/source-manifest.json",
+            "pointer": "/files/22",
+            "sha256": "d2d3091761507fcae0504f411d9bab964b6d00074eace3bb6f494901f8ea7022",
+            "status": null,
+            "recordedAt": "2026-09-29T00:13:46.102Z"
+          },
+          {
+            "evidence": "docs/verification/a06-ordinary-sharing-2026-09-29/http/source-manifest.json",
+            "pointer": "/files/22",
+            "sha256": "d2d3091761507fcae0504f411d9bab964b6d00074eace3bb6f494901f8ea7022",
+            "status": null,
+            "recordedAt": "2026-09-29T10:11:58.336Z"
+          },
+          {
+            "evidence": "docs/verification/a06-ordinary-sharing-2026-09-29/staging/source-manifest.json",
+            "pointer": "/files/22",
+            "sha256": "d2d3091761507fcae0504f411d9bab964b6d00074eace3bb6f494901f8ea7022",
+            "status": null,
+            "recordedAt": "2026-09-29T08:11:27.723Z"
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/201",
+            "sha256": "d2d3091761507fcae0504f411d9bab964b6d00074eace3bb6f494901f8ea7022",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609290001_synthetic_message_private_media.sql",
+        "currentSha256": "255880813c1dbdca689f77de5649cca563cfd301cafe5b5068fcc22eae42c04e",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-synthetic-sharing-2026-09-29/source-manifest.json",
+            "pointer": "/files/11",
+            "sha256": "255880813c1dbdca689f77de5649cca563cfd301cafe5b5068fcc22eae42c04e",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-synthetic-media-2026-09-29/source-manifest.json",
+            "pointer": "/files/6",
+            "sha256": "255880813c1dbdca689f77de5649cca563cfd301cafe5b5068fcc22eae42c04e",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-synthetic-media-2026-09-29/activation-source-manifest.json",
+            "pointer": "/files/4",
+            "sha256": "255880813c1dbdca689f77de5649cca563cfd301cafe5b5068fcc22eae42c04e",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/202",
+            "sha256": "255880813c1dbdca689f77de5649cca563cfd301cafe5b5068fcc22eae42c04e",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609290002_synthetic_message_shared_entities.sql",
+        "currentSha256": "69c961f262ecd60a2aba7730c09a9deb26bf098f8af106f3464c11aa821cb0b8",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-synthetic-sharing-2026-09-29/staging-source-manifest.json",
+            "pointer": "/files/2",
+            "sha256": "69c961f262ecd60a2aba7730c09a9deb26bf098f8af106f3464c11aa821cb0b8",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-synthetic-sharing-2026-09-29/source-manifest.json",
+            "pointer": "/files/10",
+            "sha256": "69c961f262ecd60a2aba7730c09a9deb26bf098f8af106f3464c11aa821cb0b8",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-synthetic-sharing-2026-09-29/activation-source-manifest.json",
+            "pointer": "/files/9",
+            "sha256": "69c961f262ecd60a2aba7730c09a9deb26bf098f8af106f3464c11aa821cb0b8",
+            "status": "ACTIVATED_AND_HTTP_VERIFIED",
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-ordinary-sharing-2026-09-29/source-manifest.json",
+            "pointer": "/files/17",
+            "sha256": "69c961f262ecd60a2aba7730c09a9deb26bf098f8af106f3464c11aa821cb0b8",
+            "status": null,
+            "recordedAt": "2026-09-29T00:13:46.102Z"
+          },
+          {
+            "evidence": "docs/verification/a06-ordinary-sharing-2026-09-29/http/source-manifest.json",
+            "pointer": "/files/17",
+            "sha256": "69c961f262ecd60a2aba7730c09a9deb26bf098f8af106f3464c11aa821cb0b8",
+            "status": null,
+            "recordedAt": "2026-09-29T10:11:58.336Z"
+          },
+          {
+            "evidence": "docs/verification/a06-ordinary-sharing-2026-09-29/staging/source-manifest.json",
+            "pointer": "/files/17",
+            "sha256": "69c961f262ecd60a2aba7730c09a9deb26bf098f8af106f3464c11aa821cb0b8",
+            "status": null,
+            "recordedAt": "2026-09-29T08:11:27.723Z"
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/203",
+            "sha256": "69c961f262ecd60a2aba7730c09a9deb26bf098f8af106f3464c11aa821cb0b8",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609290003_message_shared_content_reference_guard.sql",
+        "currentSha256": "1bc910b5dff79768234ad9a050519e3d8e6c09ed0e6d0e4de07c7bf6d6d77ebe",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-ordinary-sharing-2026-09-29/source-manifest.json",
+            "pointer": "/files/16",
+            "sha256": "1bc910b5dff79768234ad9a050519e3d8e6c09ed0e6d0e4de07c7bf6d6d77ebe",
+            "status": null,
+            "recordedAt": "2026-09-29T00:13:46.102Z"
+          },
+          {
+            "evidence": "docs/verification/a06-ordinary-sharing-2026-09-29/http/source-manifest.json",
+            "pointer": "/files/16",
+            "sha256": "1bc910b5dff79768234ad9a050519e3d8e6c09ed0e6d0e4de07c7bf6d6d77ebe",
+            "status": null,
+            "recordedAt": "2026-09-29T10:11:58.336Z"
+          },
+          {
+            "evidence": "docs/verification/a06-ordinary-sharing-2026-09-29/staging/source-manifest.json",
+            "pointer": "/files/16",
+            "sha256": "1bc910b5dff79768234ad9a050519e3d8e6c09ed0e6d0e4de07c7bf6d6d77ebe",
+            "status": null,
+            "recordedAt": "2026-09-29T08:11:27.723Z"
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/204",
+            "sha256": "1bc910b5dff79768234ad9a050519e3d8e6c09ed0e6d0e4de07c7bf6d6d77ebe",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609290004_private_report_target_membership.sql",
+        "currentSha256": "3be5eb125b7ecaacc27ed8a37f7e0cea2fb230468a3b1324bfbc27813304138e",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-report-ai-targets-2026-09-29/source-manifest.json",
+            "pointer": "/files/12",
+            "sha256": "3be5eb125b7ecaacc27ed8a37f7e0cea2fb230468a3b1324bfbc27813304138e",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-report-targets-2026-09-29/source-manifest.json",
+            "pointer": "/files/13",
+            "sha256": "3be5eb125b7ecaacc27ed8a37f7e0cea2fb230468a3b1324bfbc27813304138e",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-report-targets-2026-09-29/http/source-manifest.json",
+            "pointer": "/files/20",
+            "sha256": "3be5eb125b7ecaacc27ed8a37f7e0cea2fb230468a3b1324bfbc27813304138e",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/205",
+            "sha256": "3be5eb125b7ecaacc27ed8a37f7e0cea2fb230468a3b1324bfbc27813304138e",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609290005_report_user_binding.sql",
+        "currentSha256": "c3ac7b24e783efecfc02586780eebdf6aac97299f9714a34a2a88e68f063f2f4",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-report-ai-targets-2026-09-29/source-manifest.json",
+            "pointer": "/files/13",
+            "sha256": "c3ac7b24e783efecfc02586780eebdf6aac97299f9714a34a2a88e68f063f2f4",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-report-user-binding-2026-09-29/source-manifest.json",
+            "pointer": "/files/2",
+            "sha256": "c3ac7b24e783efecfc02586780eebdf6aac97299f9714a34a2a88e68f063f2f4",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-report-user-binding-2026-09-29/http/source-manifest.json",
+            "pointer": "/files/2",
+            "sha256": "c3ac7b24e783efecfc02586780eebdf6aac97299f9714a34a2a88e68f063f2f4",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/206",
+            "sha256": "c3ac7b24e783efecfc02586780eebdf6aac97299f9714a34a2a88e68f063f2f4",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609290006_report_moderation_field_guards.sql",
+        "currentSha256": "074178e5501a6664e935303a94d67b27345a0dd5238d914c94ed6bac2fe22e2b",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-report-ai-targets-2026-09-29/source-manifest.json",
+            "pointer": "/files/14",
+            "sha256": "074178e5501a6664e935303a94d67b27345a0dd5238d914c94ed6bac2fe22e2b",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-report-moderation-fields-2026-09-29/source-manifest.json",
+            "pointer": "/files/0",
+            "sha256": "074178e5501a6664e935303a94d67b27345a0dd5238d914c94ed6bac2fe22e2b",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-report-moderation-fields-2026-09-29/http/source-manifest.json",
+            "pointer": "/files/0",
+            "sha256": "074178e5501a6664e935303a94d67b27345a0dd5238d914c94ed6bac2fe22e2b",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/207",
+            "sha256": "074178e5501a6664e935303a94d67b27345a0dd5238d914c94ed6bac2fe22e2b",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609290007_report_synthetic_parent_guards.sql",
+        "currentSha256": "43f4f79b79fada26e88b3503b14aebd846086ebd108c6eb5cfe5e2bb0fb681b1",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-report-visibility-2026-09-29/source-manifest.json",
+            "pointer": "/files/5",
+            "sha256": "43f4f79b79fada26e88b3503b14aebd846086ebd108c6eb5cfe5e2bb0fb681b1",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-report-visibility-2026-09-29/http/source-manifest.json",
+            "pointer": "/files/13",
+            "sha256": "43f4f79b79fada26e88b3503b14aebd846086ebd108c6eb5cfe5e2bb0fb681b1",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/208",
+            "sha256": "43f4f79b79fada26e88b3503b14aebd846086ebd108c6eb5cfe5e2bb0fb681b1",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609290008_content_audience_read_guards.sql",
+        "currentSha256": "39f95ba607eb41c4e6bdb58f787b30fab74dfee12ec1e3d7cc88990cfd731e26",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-report-policy-edges-2026-09-29/source-manifest.json",
+            "pointer": "/files/0",
+            "sha256": "39f95ba607eb41c4e6bdb58f787b30fab74dfee12ec1e3d7cc88990cfd731e26",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-report-policy-edges-2026-09-29/http/source-manifest.json",
+            "pointer": "/files/15",
+            "sha256": "39f95ba607eb41c4e6bdb58f787b30fab74dfee12ec1e3d7cc88990cfd731e26",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/209",
+            "sha256": "39f95ba607eb41c4e6bdb58f787b30fab74dfee12ec1e3d7cc88990cfd731e26",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609290009_reaction_value_contracts.sql",
+        "currentSha256": "f5be054eb83a5bf4ecd636d88ccbf537989a0fa0c50057c77784a6c2b795abd3",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-reaction-values-2026-09-29/source-manifest.json",
+            "pointer": "/files/7",
+            "sha256": "f5be054eb83a5bf4ecd636d88ccbf537989a0fa0c50057c77784a6c2b795abd3",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-reaction-values-2026-09-29/http/source-manifest.json",
+            "pointer": "/files/13",
+            "sha256": "f5be054eb83a5bf4ecd636d88ccbf537989a0fa0c50057c77784a6c2b795abd3",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/210",
+            "sha256": "f5be054eb83a5bf4ecd636d88ccbf537989a0fa0c50057c77784a6c2b795abd3",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609290010_persistent_member_identity_lock.sql",
+        "currentSha256": "3ba8c8033af76c81882fb00f775aaee37789c9d0b24931dfbcbc9a327e8a732b",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-identity-lock-2026-09-29/source-manifest.json",
+            "pointer": "/files/0",
+            "sha256": "3ba8c8033af76c81882fb00f775aaee37789c9d0b24931dfbcbc9a327e8a732b",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/211",
+            "sha256": "3ba8c8033af76c81882fb00f775aaee37789c9d0b24931dfbcbc9a327e8a732b",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609290011_synthetic_event_rsvp_capacity.sql",
+        "currentSha256": "8c17ee2adf4a1ab0dcba6a90edc2d2e4a3a8022ac76465290202b3c186240aaa",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-rsvp-capacity-2026-09-29/source-manifest.json",
+            "pointer": "/files/0",
+            "sha256": "8c17ee2adf4a1ab0dcba6a90edc2d2e4a3a8022ac76465290202b3c186240aaa",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/212",
+            "sha256": "8c17ee2adf4a1ab0dcba6a90edc2d2e4a3a8022ac76465290202b3c186240aaa",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609290012_ordinary_reaction_target_guards.sql",
+        "currentSha256": "4f3d6d234f93e566f85e34a93968e25e617257913a02538b93ac07317a672239",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-reaction-targets-2026-09-29/source-manifest.json",
+            "pointer": "/files/0",
+            "sha256": "4f3d6d234f93e566f85e34a93968e25e617257913a02538b93ac07317a672239",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/213",
+            "sha256": "4f3d6d234f93e566f85e34a93968e25e617257913a02538b93ac07317a672239",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609290013_ai_reaction_parent_guards.sql",
+        "currentSha256": "f637d47648fe258146b22d01f968654733d493160f72a05be7cce5bc98ed961b",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-reaction-concurrency-2026-09-29/source-manifest.json",
+            "pointer": "/files/8",
+            "sha256": "f637d47648fe258146b22d01f968654733d493160f72a05be7cce5bc98ed961b",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-ai-reaction-targets-2026-09-29/source-manifest.json",
+            "pointer": "/files/0",
+            "sha256": "f637d47648fe258146b22d01f968654733d493160f72a05be7cce5bc98ed961b",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/214",
+            "sha256": "f637d47648fe258146b22d01f968654733d493160f72a05be7cce5bc98ed961b",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609290014_child_content_read_guards.sql",
+        "currentSha256": "ebc3147be8c1161343e764e7fd8989fdff2805578fd3a55c175b0c1ed9e1185e",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-child-content-read-2026-09-29/source-manifest.json",
+            "pointer": "/files/0",
+            "sha256": "ebc3147be8c1161343e764e7fd8989fdff2805578fd3a55c175b0c1ed9e1185e",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-child-content-read-2026-09-29/delivery-source-manifest.json",
+            "pointer": "/files/0",
+            "sha256": "ebc3147be8c1161343e764e7fd8989fdff2805578fd3a55c175b0c1ed9e1185e",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/215",
+            "sha256": "ebc3147be8c1161343e764e7fd8989fdff2805578fd3a55c175b0c1ed9e1185e",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609290015_ai_child_read_parent_guards.sql",
+        "currentSha256": "e63d7f56a5189f7b1f6606b1d0088af70ba85fe31692a02191e45a4790876399",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-ai-child-read-2026-09-29/source-manifest.json",
+            "pointer": "/files/0",
+            "sha256": "e63d7f56a5189f7b1f6606b1d0088af70ba85fe31692a02191e45a4790876399",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-ai-child-read-2026-09-29/delivery-source-manifest.json",
+            "pointer": "/files/10",
+            "sha256": "e63d7f56a5189f7b1f6606b1d0088af70ba85fe31692a02191e45a4790876399",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/216",
+            "sha256": "e63d7f56a5189f7b1f6606b1d0088af70ba85fe31692a02191e45a4790876399",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609290016_ai_personal_safety_restoration.sql",
+        "currentSha256": "d732ab255342cea96419a4109c664eda74127c7d16c9a9d7e4a81e04edeec839",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-ai-safety-restoration-2026-09-29/source-manifest.json",
+            "pointer": "/files/0",
+            "sha256": "d732ab255342cea96419a4109c664eda74127c7d16c9a9d7e4a81e04edeec839",
+            "status": null,
+            "recordedAt": "2026-09-29T21:59:33.0346471Z"
+          },
+          {
+            "evidence": "docs/verification/a06-ai-safety-restoration-2026-09-29/activation-receipt.json",
+            "pointer": "/files/0",
+            "sha256": "d732ab255342cea96419a4109c664eda74127c7d16c9a9d7e4a81e04edeec839",
+            "status": "APPLIED_AND_READ_BACK",
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-ai-safety-restoration-2026-09-29/activation-http-source-manifest.json",
+            "pointer": "/files/12",
+            "sha256": "d732ab255342cea96419a4109c664eda74127c7d16c9a9d7e4a81e04edeec839",
+            "status": null,
+            "recordedAt": "2026-09-29T22:13:05.377Z"
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/217",
+            "sha256": "d732ab255342cea96419a4109c664eda74127c7d16c9a9d7e4a81e04edeec839",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609300001_ai_blocked_contact_guards.sql",
+        "currentSha256": "ccc9b224a4fc60f1ee40d8adb4a08e8be558c47a15e6babd2a06ce4d05c905d3",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-ai-blocked-contact-2026-09-30/source-manifest.json",
+            "pointer": "/files/0",
+            "sha256": "ccc9b224a4fc60f1ee40d8adb4a08e8be558c47a15e6babd2a06ce4d05c905d3",
+            "status": null,
+            "recordedAt": "2026-09-29T22:21:39.146Z"
+          },
+          {
+            "evidence": "docs/verification/a06-ai-blocked-contact-2026-09-30/activation-receipt.json",
+            "pointer": "/files/0",
+            "sha256": "ccc9b224a4fc60f1ee40d8adb4a08e8be558c47a15e6babd2a06ce4d05c905d3",
+            "status": "APPLIED_AND_READ_BACK",
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-ai-blocked-contact-2026-09-30/activation-http-source-manifest.json",
+            "pointer": "/files/0",
+            "sha256": "ccc9b224a4fc60f1ee40d8adb4a08e8be558c47a15e6babd2a06ce4d05c905d3",
+            "status": null,
+            "recordedAt": "2026-09-29T22:34:16.818Z"
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/218",
+            "sha256": "ccc9b224a4fc60f1ee40d8adb4a08e8be558c47a15e6babd2a06ce4d05c905d3",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609300002_ai_blocked_content_write_guards.sql",
+        "currentSha256": "1935dad08507c867f2c9d24185dfc0809ec0fb5bf8f3aa968c783247b65badcf",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-ai-blocked-content-2026-09-30/source-manifest.json",
+            "pointer": "/files/0",
+            "sha256": "1935dad08507c867f2c9d24185dfc0809ec0fb5bf8f3aa968c783247b65badcf",
+            "status": null,
+            "recordedAt": "2026-09-29T22:44:07.883Z"
+          },
+          {
+            "evidence": "docs/verification/a06-ai-blocked-content-2026-09-30/activation-receipt.json",
+            "pointer": "/files/0",
+            "sha256": "1935dad08507c867f2c9d24185dfc0809ec0fb5bf8f3aa968c783247b65badcf",
+            "status": "APPLIED_AND_READ_BACK",
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/a06-ai-blocked-content-2026-09-30/activation-http-source-manifest.json",
+            "pointer": "/files/0",
+            "sha256": "1935dad08507c867f2c9d24185dfc0809ec0fb5bf8f3aa968c783247b65badcf",
+            "status": null,
+            "recordedAt": "2026-09-29T22:53:31.632Z"
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/219",
+            "sha256": "1935dad08507c867f2c9d24185dfc0809ec0fb5bf8f3aa968c783247b65badcf",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609300003_content_media_reference_guards.sql",
+        "currentSha256": "3b19c164f325cf05715884c4d3f10119b368735848992b6f637b2ceac84008de",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-content-reference-2026-09-30/activation-receipt.json",
+            "pointer": "",
+            "sha256": "3b19c164f325cf05715884c4d3f10119b368735848992b6f637b2ceac84008de",
+            "status": "APPLIED_AND_READ_BACK",
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/220",
+            "sha256": "3b19c164f325cf05715884c4d3f10119b368735848992b6f637b2ceac84008de",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202609300004_private_verification_media_metadata.sql",
+        "currentSha256": "12b092353efa999e65b82857e3f027d39db9459e252ef31212d33adbf4e1b196",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/a06-content-reference-2026-09-30/metadata-activation-receipt.json",
+            "pointer": "",
+            "sha256": "12b092353efa999e65b82857e3f027d39db9459e252ef31212d33adbf4e1b196",
+            "status": "APPLIED_AND_READ_BACK",
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/221",
+            "sha256": "12b092353efa999e65b82857e3f027d39db9459e252ef31212d33adbf4e1b196",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202610050001_c02_language_drafts_disabled.sql",
+        "currentSha256": "a387e84ac649877dbb1be11ccbc3bbd9529d60338464be1d5067e609d04fcfd5",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/c02-database-text-drafts-2026-10-07/bundle-manifest.json",
+            "pointer": "/sources/91",
+            "sha256": "a387e84ac649877dbb1be11ccbc3bbd9529d60338464be1d5067e609d04fcfd5",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/222",
+            "sha256": "a387e84ac649877dbb1be11ccbc3bbd9529d60338464be1d5067e609d04fcfd5",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202610070001_c02_language_review_release_disabled.sql",
+        "currentSha256": "bf6fe76cfb98e0d1f0c82142fd9a12c87a039069f69cdfd3033e3e0eda1f9fc7",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/c02-language-connections-2026-10-08/staging-accepted-preflight/preflight.json",
+            "pointer": "/identity",
+            "sha256": "bf6fe76cfb98e0d1f0c82142fd9a12c87a039069f69cdfd3033e3e0eda1f9fc7",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/223",
+            "sha256": "bf6fe76cfb98e0d1f0c82142fd9a12c87a039069f69cdfd3033e3e0eda1f9fc7",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202610160001_unmatched_conversation_access.sql",
+        "currentSha256": "e1663f6c7520b54b961040b38e2900baf8c25bff363503d02b1410b5dd9ce05b",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/b01-unmatch-staging-2026-10-16/completion.json",
+            "pointer": "/staging",
+            "sha256": "e1663f6c7520b54b961040b38e2900baf8c25bff363503d02b1410b5dd9ce05b",
+            "status": "PASS_SCOPED_UNMATCH_STAGING_ACCESS_AND_OLD_LINK_UI",
+            "recordedAt": "2026-10-16T14:07:07.450Z"
+          },
+          {
+            "evidence": "docs/verification/b01-unmatch-2026-10-16/completion.json",
+            "pointer": "/preparedFix",
+            "sha256": "e1663f6c7520b54b961040b38e2900baf8c25bff363503d02b1410b5dd9ce05b",
+            "status": "LOCAL_UNMATCH_UI_DELIVERED_STAGING_ACCESS_DEFECT_REPRODUCED",
+            "recordedAt": "2026-10-16T13:29:29.893Z"
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sqlSources/224",
+            "sha256": "e1663f6c7520b54b961040b38e2900baf8c25bff363503d02b1410b5dd9ce05b",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202610270001_synthetic_question_answer_idempotency.sql",
+        "currentSha256": "881121aaa96192566a27a0a804e258ab79599848f8c5a77d532dbe01a24b1605",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/b01-question-answer-idempotency-2026-10-27/staging/activation.json",
+            "pointer": "",
+            "sha256": "881121aaa96192566a27a0a804e258ab79599848f8c5a77d532dbe01a24b1605",
+            "status": "PASS",
+            "recordedAt": "2026-10-27T14:02:52.370Z"
+          },
+          {
+            "evidence": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/completion.json",
+            "pointer": "/staging",
+            "sha256": "881121aaa96192566a27a0a804e258ab79599848f8c5a77d532dbe01a24b1605",
+            "status": "PASS_SCOPED_STAGING_AND_NATIVE_ANSWER_RETRY",
+            "recordedAt": "2026-10-27T14:42:36.852Z"
+          },
+          {
+            "evidence": "docs/verification/b01-question-answer-idempotency-2026-10-27/completion.json",
+            "pointer": "/files/2",
+            "sha256": "881121aaa96192566a27a0a804e258ab79599848f8c5a77d532dbe01a24b1605",
+            "status": "PASS_LOCAL_FIX_PENDING_SCOPED_STAGING_APPROVAL",
+            "recordedAt": "2026-10-27T13:48:36.066Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202610310001_report_media_owner_recovery_listing.sql",
+        "currentSha256": "839e51a701414ce4e01975252e2e330ca2716b87f0b987b9da40086f03501978",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/b01-report-media-gap-2026-10-31/stage-policy-activation.json",
+            "pointer": "",
+            "sha256": "839e51a701414ce4e01975252e2e330ca2716b87f0b987b9da40086f03501978",
+            "status": "PASS_STAGING_POLICY_ACTIVATION",
+            "recordedAt": "2026-10-31T11:56:31.307Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202611030001_service_creation_idempotency.sql",
+        "currentSha256": "a03f6a3c7e811e42b732e9bea712b2c24ec9555199881fe753dd091eaf11e182",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/b01-service-recovery-2026-11-03/staging/retry-2/activation.json",
+            "pointer": "",
+            "sha256": "a03f6a3c7e811e42b732e9bea712b2c24ec9555199881fe753dd091eaf11e182",
+            "status": "PASS",
+            "recordedAt": "2026-11-03T21:29:55.807Z"
+          },
+          {
+            "evidence": "docs/verification/b01-service-recovery-2026-11-03/ack-fixed/completion.json",
+            "pointer": "",
+            "sha256": "a03f6a3c7e811e42b732e9bea712b2c24ec9555199881fe753dd091eaf11e182",
+            "status": "PASS_SCOPED_SERVICE_CREATION_IDEMPOTENCY",
+            "recordedAt": "2026-11-03T21:49:19.994Z"
+          },
+          {
+            "evidence": "docs/verification/b01-service-recovery-2026-11-03/ack-fixed/completion.json",
+            "pointer": "",
+            "sha256": "a03f6a3c7e811e42b732e9bea712b2c24ec9555199881fe753dd091eaf11e182",
+            "status": "PASS_SCOPED_SERVICE_CREATION_IDEMPOTENCY",
+            "recordedAt": "2026-11-03T21:49:19.994Z"
+          }
+        ],
+        "otherRecordedHashes": [
+          "363dc1fdd0a4ef4ee3fa5e483f9e366933b84e4b5812b04041df16d46a4b0ae0"
+        ],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202611040001_service_listing_visibility_window.sql",
+        "currentSha256": "45580179d7ae10b29f2ada5451162fb769c3dec05249af73c9d03a8731399f7e",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/b01-service-listing-window-2026-11-04/completion.json",
+            "pointer": "",
+            "sha256": "45580179d7ae10b29f2ada5451162fb769c3dec05249af73c9d03a8731399f7e",
+            "status": "PASS_SCOPED_SERVICE_LISTING_WINDOW",
+            "recordedAt": "2026-11-04T01:20:21.654Z"
+          },
+          {
+            "evidence": "docs/verification/b01-service-listing-window-2026-11-04/completion.json",
+            "pointer": "/sourceFiles/1",
+            "sha256": "45580179d7ae10b29f2ada5451162fb769c3dec05249af73c9d03a8731399f7e",
+            "status": "PASS_SCOPED_SERVICE_LISTING_WINDOW",
+            "recordedAt": "2026-11-04T01:20:21.654Z"
+          },
+          {
+            "evidence": "docs/verification/b01-service-listing-window-2026-11-04/activation.json",
+            "pointer": "",
+            "sha256": "45580179d7ae10b29f2ada5451162fb769c3dec05249af73c9d03a8731399f7e",
+            "status": "PASS",
+            "recordedAt": "2026-11-04T01:17:17.686Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202611040002_service_listing_member_authority.sql",
+        "currentSha256": "db45229604e291e0136fbdaa0ca26cfb4c217ac53881fb21b320ad6e070b823a",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/b01-service-listing-authority-2026-11-04/completion.json",
+            "pointer": "",
+            "sha256": "db45229604e291e0136fbdaa0ca26cfb4c217ac53881fb21b320ad6e070b823a",
+            "status": "PASS_SCOPED_SERVICE_LISTING_AUTHORITY",
+            "recordedAt": "2026-11-04T01:42:50.554Z"
+          },
+          {
+            "evidence": "docs/verification/b01-service-listing-authority-2026-11-04/completion.json",
+            "pointer": "/sourceFiles/1",
+            "sha256": "db45229604e291e0136fbdaa0ca26cfb4c217ac53881fb21b320ad6e070b823a",
+            "status": "PASS_SCOPED_SERVICE_LISTING_AUTHORITY",
+            "recordedAt": "2026-11-04T01:42:50.554Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202611040003_pending_service_basics_edit.sql",
+        "currentSha256": "6a51fb2280e0d0e84ecc1ca181f68deade2c0b6836d5b89177d40c0479560d5c",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/b01-service-basics-edit-2026-11-04/completion.json",
+            "pointer": "/sourceBindings/0",
+            "sha256": "6a51fb2280e0d0e84ecc1ca181f68deade2c0b6836d5b89177d40c0479560d5c",
+            "status": "PASS_SCOPED_PENDING_SERVICE_BASICS_EDIT",
+            "recordedAt": "2026-11-04T02:45:31.088Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202611040004_pending_service_catalogue_edit.sql",
+        "currentSha256": "76c42906b03511da70bbe9112fbdc7fa42fe80cb541c9e4505394aca0d052491",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/b01-service-catalogue-edit-2026-11-04/completion.json",
+            "pointer": "/sourceBindings/0",
+            "sha256": "76c42906b03511da70bbe9112fbdc7fa42fe80cb541c9e4505394aca0d052491",
+            "status": "PASS_SCOPED_PENDING_SERVICE_CATALOGUE_EDIT",
+            "recordedAt": "2026-11-04T03:44:41.670Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202611040005_pending_service_media_edit.sql",
+        "currentSha256": "362fb1c3a072a1b806b1b6bf050f22b90ff31b13dfbe07b9474a49d0f9933f7b",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/b01-service-media-edit-2026-11-04/completion.json",
+            "pointer": "/sourceBindings/0",
+            "sha256": "362fb1c3a072a1b806b1b6bf050f22b90ff31b13dfbe07b9474a49d0f9933f7b",
+            "status": "PASS_SCOPED_PENDING_SERVICE_MEDIA_EDIT",
+            "recordedAt": "2026-11-04T04:56:31.801Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202611040006_service_revision_authority.sql",
+        "currentSha256": "f788d5b2cb743890364c90e3fdf19d0fce3f25d5a6aa92678b56c344236e42ff",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/b01-service-review-edit-2026-11-04/completion.json",
+            "pointer": "/migrations/0",
+            "sha256": "f788d5b2cb743890364c90e3fdf19d0fce3f25d5a6aa92678b56c344236e42ff",
+            "status": "PASS_SCOPED_SERVICE_REVIEW_EDIT",
+            "recordedAt": "2026-11-04T05:59:18.786Z"
+          },
+          {
+            "evidence": "docs/verification/b01-service-review-edit-2026-11-04/completion.json",
+            "pointer": "/sourceBindings/0",
+            "sha256": "f788d5b2cb743890364c90e3fdf19d0fce3f25d5a6aa92678b56c344236e42ff",
+            "status": "PASS_SCOPED_SERVICE_REVIEW_EDIT",
+            "recordedAt": "2026-11-04T05:59:18.786Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202611040007_service_edit_conflict_http_status.sql",
+        "currentSha256": "8619f9e90a4ba11c9806316da1dad02020f1d924b6c62945dd254ad270d8bfa8",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/b01-service-review-edit-2026-11-04/completion.json",
+            "pointer": "/migrations/1",
+            "sha256": "8619f9e90a4ba11c9806316da1dad02020f1d924b6c62945dd254ad270d8bfa8",
+            "status": "PASS_SCOPED_SERVICE_REVIEW_EDIT",
+            "recordedAt": "2026-11-04T05:59:18.786Z"
+          },
+          {
+            "evidence": "docs/verification/b01-service-review-edit-2026-11-04/completion.json",
+            "pointer": "/sourceBindings/1",
+            "sha256": "8619f9e90a4ba11c9806316da1dad02020f1d924b6c62945dd254ad270d8bfa8",
+            "status": "PASS_SCOPED_SERVICE_REVIEW_EDIT",
+            "recordedAt": "2026-11-04T05:59:18.786Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202611040008_service_revision_status_guard_context.sql",
+        "currentSha256": "13a23782243f32e6c66863675e3bff1181b4b0768a93800038cbad5bd55008cd",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/b01-service-review-edit-2026-11-04/completion.json",
+            "pointer": "/migrations/2",
+            "sha256": "13a23782243f32e6c66863675e3bff1181b4b0768a93800038cbad5bd55008cd",
+            "status": "PASS_SCOPED_SERVICE_REVIEW_EDIT",
+            "recordedAt": "2026-11-04T05:59:18.786Z"
+          },
+          {
+            "evidence": "docs/verification/b01-service-review-edit-2026-11-04/completion.json",
+            "pointer": "/sourceBindings/2",
+            "sha256": "13a23782243f32e6c66863675e3bff1181b4b0768a93800038cbad5bd55008cd",
+            "status": "PASS_SCOPED_SERVICE_REVIEW_EDIT",
+            "recordedAt": "2026-11-04T05:59:18.786Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202611040009_event_host_checkin.sql",
+        "currentSha256": "27448efeb931bb8cd8a01ceca137e65ad8a93b2b100b2868c476e918e60525b8",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/b01-event-checkin-2026-11-04/completion.json",
+            "pointer": "/sourceBindings/0",
+            "sha256": "27448efeb931bb8cd8a01ceca137e65ad8a93b2b100b2868c476e918e60525b8",
+            "status": "PASS_SCOPED_EVENT_HOST_CHECKIN",
+            "recordedAt": "2026-11-04T07:49:17.271Z"
+          },
+          {
+            "evidence": "docs/verification/b01-event-checkin-2026-11-04/activation.json",
+            "pointer": "",
+            "sha256": "27448efeb931bb8cd8a01ceca137e65ad8a93b2b100b2868c476e918e60525b8",
+            "status": "PASS",
+            "recordedAt": "2026-11-04T07:26:28.398Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202611040010_event_waitlist.sql",
+        "currentSha256": "851526fef39197490e2136e9eee2062539c6a0ac454627a3c78bc66e67c85f36",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/b01-event-waitlist-2026-11-04/completion.json",
+            "pointer": "/sourceBindings/0",
+            "sha256": "851526fef39197490e2136e9eee2062539c6a0ac454627a3c78bc66e67c85f36",
+            "status": "PASS_SCOPED_EVENT_WAITLIST",
+            "recordedAt": "2026-11-04T08:58:44.742Z"
+          },
+          {
+            "evidence": "docs/verification/b01-event-waitlist-2026-11-04/activation.json",
+            "pointer": "",
+            "sha256": "851526fef39197490e2136e9eee2062539c6a0ac454627a3c78bc66e67c85f36",
+            "status": "PASS",
+            "recordedAt": "2026-11-04T08:33:38.119Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202611040011_event_updates.sql",
+        "currentSha256": "ccdf2fe9958bbd306c594ddf884694034e68c74e2708a10c68863fc9dd73e500",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/b01-event-updates-2026-11-04/completion.json",
+            "pointer": "/sourceBindings/0",
+            "sha256": "ccdf2fe9958bbd306c594ddf884694034e68c74e2708a10c68863fc9dd73e500",
+            "status": "PASS_SCOPED_EVENT_UPDATES",
+            "recordedAt": "2026-11-04T10:01:59.167Z"
+          },
+          {
+            "evidence": "docs/verification/b01-event-updates-2026-11-04/activation.json",
+            "pointer": "",
+            "sha256": "ccdf2fe9958bbd306c594ddf884694034e68c74e2708a10c68863fc9dd73e500",
+            "status": "PASS",
+            "recordedAt": "2026-11-04T09:37:30.730Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202611040012_anonymous_question_answer_reads.sql",
+        "currentSha256": "60a87cb84b77ef8572e41c021afea0d622946a8f9349311e7ce55e119c97dccd",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/b01-approved-questions-2026-11-04/activation.json",
+            "pointer": "",
+            "sha256": "60a87cb84b77ef8572e41c021afea0d622946a8f9349311e7ce55e119c97dccd",
+            "status": "PASS",
+            "recordedAt": "2026-11-04T12:45:34.741Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/migrations/202611040013_post_hashtag_search.sql",
+        "currentSha256": "a5fc6eba361affaa1fadf49c4920a15d74b64cc1bf923e76597a191c0c1f26e1",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/b01-post-hashtag-2026-11-04/activation.json",
+            "pointer": "",
+            "sha256": "a5fc6eba361affaa1fadf49c4920a15d74b64cc1bf923e76597a191c0c1f26e1",
+            "status": "PASS",
+            "recordedAt": "2026-11-04T22:33:38.860Z"
+          }
+        ],
+        "otherRecordedHashes": [],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      }
+    ],
+    "meaning": "Exact source hash association only. A source manifest is not by itself proof of activation; each referenced receipt retains its own status and acceptance limits. No current database migration history was queried."
+  },
+  "backendSources": {
+    "count": 17,
+    "hashMatched": 17,
+    "changedSinceInventory": [],
+    "bindings": [
+      {
+        "file": "supabase/config.toml",
+        "currentSha256": "4c415b57de1c1c3c588ada1d353aab8db67a5cce95cbcecc68846eb12acea112",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/c02-email-subjects-2026-10-09/preservation.json",
+            "pointer": "/files/49",
+            "sha256": "4c415b57de1c1c3c588ada1d353aab8db67a5cce95cbcecc68846eb12acea112",
+            "status": null,
+            "recordedAt": "2026-10-09"
+          }
+        ],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/functions/_shared/supabase.ts",
+        "currentSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/c02-database-text-drafts-2026-10-07/bundle-manifest.json",
+            "pointer": "/sources/90",
+            "sha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+            "status": null,
+            "recordedAt": null
+          },
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sources/139",
+            "sha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          },
+          {
+            "evidence": "docs/verification/c03-moderation-install-2026-10-09/remote-check.json",
+            "pointer": "/downloadedSourceFiles/2",
+            "sha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+            "status": null,
+            "recordedAt": "2026-10-09T22:02:05.875Z"
+          },
+          {
+            "evidence": "docs/verification/h07-signed-replay-2026-10-19/live-result.json",
+            "pointer": "/verification/sourceHashes/supabase~1functions~1_shared~1supabase.ts",
+            "sha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+            "status": "ACTUAL_PROVIDER_STALE_SIGNATURE_REPLAY_PASSED_CLEANUP_COMPLETE",
+            "recordedAt": "2026-10-19"
+          },
+          {
+            "evidence": "docs/verification/c03-member-access-2026-10-20/result.json",
+            "pointer": "/sourceHashes/supabase~1functions~1_shared~1supabase.ts",
+            "sha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+            "status": "PASS_EXISTING_MEMBER_DENIED",
+            "recordedAt": "2026-10-19T23:30:57.793Z"
+          },
+          {
+            "evidence": "docs/verification/c03-data-edit-activation-2026-10-22/edge-installed.json",
+            "pointer": "/downloaded/0/files/2",
+            "sha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+            "status": "PASS",
+            "recordedAt": "2026-10-22T04:04:26.048Z"
+          },
+          {
+            "evidence": "docs/verification/c03-data-edit-activation-2026-10-22/edge-installed.json",
+            "pointer": "/downloaded/1/files/2",
+            "sha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+            "status": "PASS",
+            "recordedAt": "2026-10-22T04:04:26.048Z"
+          },
+          {
+            "evidence": "docs/verification/c03-data-edit-activation-2026-10-22/edge-installed.json",
+            "pointer": "/downloaded/2/files/2",
+            "sha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+            "status": "PASS",
+            "recordedAt": "2026-10-22T04:04:26.048Z"
+          }
+        ],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/functions/admin-moderate-content/index.ts",
+        "currentSha256": "2d949a9ed81779e634a8a0b5a034ac1388aebf6c2707ab77879ad84ee04e9cb7",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sources/144",
+            "sha256": "2d949a9ed81779e634a8a0b5a034ac1388aebf6c2707ab77879ad84ee04e9cb7",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          },
+          {
+            "evidence": "docs/verification/c03-moderation-install-2026-10-09/remote-check.json",
+            "pointer": "/downloadedSourceFiles/3",
+            "sha256": "2d949a9ed81779e634a8a0b5a034ac1388aebf6c2707ab77879ad84ee04e9cb7",
+            "status": null,
+            "recordedAt": "2026-10-09T22:02:05.875Z"
+          },
+          {
+            "evidence": "docs/verification/c03-member-access-2026-10-20/result.json",
+            "pointer": "/sourceHashes/supabase~1functions~1admin-moderate-content~1index.ts",
+            "sha256": "2d949a9ed81779e634a8a0b5a034ac1388aebf6c2707ab77879ad84ee04e9cb7",
+            "status": "PASS_EXISTING_MEMBER_DENIED",
+            "recordedAt": "2026-10-19T23:30:57.793Z"
+          }
+        ],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/functions/admin-update-content-data/index.ts",
+        "currentSha256": "c22df44259b7c1c34e6b09517b55bff82a18043da56ba15b528853bfaa4dede5",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/c03-data-edit-activation-2026-10-22/edge-installed.json",
+            "pointer": "/downloaded/2/files/3",
+            "sha256": "c22df44259b7c1c34e6b09517b55bff82a18043da56ba15b528853bfaa4dede5",
+            "status": "PASS",
+            "recordedAt": "2026-10-22T04:04:26.048Z"
+          }
+        ],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/functions/admin-update-profile-data/index.ts",
+        "currentSha256": "2be9f828e60d9e90e602d4c29d67ede83a2babbc34d534c95e2c2e8f2b14da4b",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/c03-data-edit-activation-2026-10-22/edge-installed.json",
+            "pointer": "/downloaded/1/files/3",
+            "sha256": "2be9f828e60d9e90e602d4c29d67ede83a2babbc34d534c95e2c2e8f2b14da4b",
+            "status": "PASS",
+            "recordedAt": "2026-10-22T04:04:26.048Z"
+          }
+        ],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/functions/admin-update-safety-data/index.ts",
+        "currentSha256": "65995012a4cffbc4e9055f9e314880ee9b32c7d13eb50ba6d77d467ba418b662",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sources/148",
+            "sha256": "65995012a4cffbc4e9055f9e314880ee9b32c7d13eb50ba6d77d467ba418b662",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          },
+          {
+            "evidence": "docs/verification/c03-moderation-install-2026-10-09/remote-check.json",
+            "pointer": "/downloadedSourceFiles/4",
+            "sha256": "65995012a4cffbc4e9055f9e314880ee9b32c7d13eb50ba6d77d467ba418b662",
+            "status": null,
+            "recordedAt": "2026-10-09T22:02:05.875Z"
+          },
+          {
+            "evidence": "docs/verification/c03-member-access-2026-10-20/result.json",
+            "pointer": "/sourceHashes/supabase~1functions~1admin-update-safety-data~1index.ts",
+            "sha256": "65995012a4cffbc4e9055f9e314880ee9b32c7d13eb50ba6d77d467ba418b662",
+            "status": "PASS_EXISTING_MEMBER_DENIED",
+            "recordedAt": "2026-10-19T23:30:57.793Z"
+          }
+        ],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/functions/admin-upsert-master-data/index.ts",
+        "currentSha256": "cacece759232e568529ca369d5866fdc449600f57de4f9b3c6633aa6218d124e",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/c03-data-edit-activation-2026-10-22/edge-installed.json",
+            "pointer": "/downloaded/0/files/3",
+            "sha256": "cacece759232e568529ca369d5866fdc449600f57de4f9b3c6633aa6218d124e",
+            "status": "PASS",
+            "recordedAt": "2026-10-22T04:04:26.048Z"
+          }
+        ],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/functions/moderate-report/index.ts",
+        "currentSha256": "7a474a8ca46e849ba610d495c68fdf67ebd9db2da9263ffa94db97a2e37921d8",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sources/156",
+            "sha256": "7a474a8ca46e849ba610d495c68fdf67ebd9db2da9263ffa94db97a2e37921d8",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          },
+          {
+            "evidence": "docs/verification/c03-moderation-install-2026-10-09/remote-check.json",
+            "pointer": "/downloadedSourceFiles/5",
+            "sha256": "7a474a8ca46e849ba610d495c68fdf67ebd9db2da9263ffa94db97a2e37921d8",
+            "status": null,
+            "recordedAt": "2026-10-09T22:02:05.875Z"
+          },
+          {
+            "evidence": "docs/verification/c03-member-access-2026-10-20/result.json",
+            "pointer": "/sourceHashes/supabase~1functions~1moderate-report~1index.ts",
+            "sha256": "7a474a8ca46e849ba610d495c68fdf67ebd9db2da9263ffa94db97a2e37921d8",
+            "status": "PASS_EXISTING_MEMBER_DENIED",
+            "recordedAt": "2026-10-19T23:30:57.793Z"
+          }
+        ],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/functions/payment-webhook/index.ts",
+        "currentSha256": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sources/157",
+            "sha256": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          },
+          {
+            "evidence": "docs/verification/h07-signed-replay-2026-10-19/live-result.json",
+            "pointer": "/verification/sourceHashes/supabase~1functions~1payment-webhook~1index.ts",
+            "sha256": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+            "status": "ACTUAL_PROVIDER_STALE_SIGNATURE_REPLAY_PASSED_CLEANUP_COMPLETE",
+            "recordedAt": "2026-10-19"
+          }
+        ],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/functions/process-account-deletions/index.ts",
+        "currentSha256": "895097d10abc4e4bcb887ea592f5ce1cf8c575482633f81f11cf0a0c24d1239b",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sources/158",
+            "sha256": "895097d10abc4e4bcb887ea592f5ce1cf8c575482633f81f11cf0a0c24d1239b",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          },
+          {
+            "evidence": "docs/verification/c05-worker-scope-2026-10-10/staging-activation.json",
+            "pointer": "/downloadedSources/0/files/3",
+            "sha256": "895097d10abc4e4bcb887ea592f5ce1cf8c575482633f81f11cf0a0c24d1239b",
+            "status": "INSTALLED_AND_DENIALS_VERIFIED",
+            "recordedAt": "2026-10-10T19:47:46.531Z"
+          },
+          {
+            "evidence": "docs/verification/c05-worker-scope-2026-10-10/staging-activation.json",
+            "pointer": "/activeFiles/1",
+            "sha256": "895097d10abc4e4bcb887ea592f5ce1cf8c575482633f81f11cf0a0c24d1239b",
+            "status": "INSTALLED_AND_DENIALS_VERIFIED",
+            "recordedAt": "2026-10-10T19:47:46.531Z"
+          }
+        ],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/functions/process-media-deletions/index.ts",
+        "currentSha256": "a2441e26cee3beebdb8f74196b436ef4a9b04a4d0effed560b61f8f43921dfda",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sources/159",
+            "sha256": "a2441e26cee3beebdb8f74196b436ef4a9b04a4d0effed560b61f8f43921dfda",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          },
+          {
+            "evidence": "docs/verification/c05-worker-scope-2026-10-10/staging-activation.json",
+            "pointer": "/downloadedSources/1/files/3",
+            "sha256": "a2441e26cee3beebdb8f74196b436ef4a9b04a4d0effed560b61f8f43921dfda",
+            "status": "INSTALLED_AND_DENIALS_VERIFIED",
+            "recordedAt": "2026-10-10T19:47:46.531Z"
+          },
+          {
+            "evidence": "docs/verification/c05-worker-scope-2026-10-10/staging-activation.json",
+            "pointer": "/activeFiles/2",
+            "sha256": "a2441e26cee3beebdb8f74196b436ef4a9b04a4d0effed560b61f8f43921dfda",
+            "status": "INSTALLED_AND_DENIALS_VERIFIED",
+            "recordedAt": "2026-10-10T19:47:46.531Z"
+          }
+        ],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/functions/_shared/admin-data-edit.ts",
+        "currentSha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/c03-data-edit-activation-2026-10-22/edge-installed.json",
+            "pointer": "/downloaded/0/files/0",
+            "sha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+            "status": "PASS",
+            "recordedAt": "2026-10-22T04:04:26.048Z"
+          },
+          {
+            "evidence": "docs/verification/c03-data-edit-activation-2026-10-22/edge-installed.json",
+            "pointer": "/downloaded/1/files/0",
+            "sha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+            "status": "PASS",
+            "recordedAt": "2026-10-22T04:04:26.048Z"
+          },
+          {
+            "evidence": "docs/verification/c03-data-edit-activation-2026-10-22/edge-installed.json",
+            "pointer": "/downloaded/2/files/0",
+            "sha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+            "status": "PASS",
+            "recordedAt": "2026-10-22T04:04:26.048Z"
+          }
+        ],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/functions/_shared/moderation.ts",
+        "currentSha256": "003c169b5ee9ff38dd0502bbf1e622394fe5958f1140a1cee86c55686c35be28",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sources/135",
+            "sha256": "003c169b5ee9ff38dd0502bbf1e622394fe5958f1140a1cee86c55686c35be28",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          },
+          {
+            "evidence": "docs/verification/c03-moderation-install-2026-10-09/remote-check.json",
+            "pointer": "/downloadedSourceFiles/1",
+            "sha256": "003c169b5ee9ff38dd0502bbf1e622394fe5958f1140a1cee86c55686c35be28",
+            "status": null,
+            "recordedAt": "2026-10-09T22:02:05.875Z"
+          },
+          {
+            "evidence": "docs/verification/c03-member-access-2026-10-20/result.json",
+            "pointer": "/sourceHashes/supabase~1functions~1_shared~1moderation.ts",
+            "sha256": "003c169b5ee9ff38dd0502bbf1e622394fe5958f1140a1cee86c55686c35be28",
+            "status": "PASS_EXISTING_MEMBER_DENIED",
+            "recordedAt": "2026-10-19T23:30:57.793Z"
+          }
+        ],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/functions/_shared/providerEmailBinding.ts",
+        "currentSha256": "c311e042f9acc7e647d05b5616c170daac0bac45d2ae85bc2f9df2a4ae719291",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sources/136",
+            "sha256": "c311e042f9acc7e647d05b5616c170daac0bac45d2ae85bc2f9df2a4ae719291",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          },
+          {
+            "evidence": "docs/verification/c02-email-subjects-2026-10-09/preservation.json",
+            "pointer": "/files/52",
+            "sha256": "c311e042f9acc7e647d05b5616c170daac0bac45d2ae85bc2f9df2a4ae719291",
+            "status": null,
+            "recordedAt": "2026-10-09"
+          }
+        ],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/functions/_shared/providerEmailEvent.ts",
+        "currentSha256": "f063f5b6f879a9dd8310b4bcdac7d4f5256524b6314007618e5a81a21c043f3f",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sources/137",
+            "sha256": "f063f5b6f879a9dd8310b4bcdac7d4f5256524b6314007618e5a81a21c043f3f",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          },
+          {
+            "evidence": "docs/verification/c02-email-subjects-2026-10-09/preservation.json",
+            "pointer": "/files/50",
+            "sha256": "f063f5b6f879a9dd8310b4bcdac7d4f5256524b6314007618e5a81a21c043f3f",
+            "status": null,
+            "recordedAt": "2026-10-09"
+          }
+        ],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/functions/_shared/providerEmailLocale.ts",
+        "currentSha256": "48ee1db58c0da1c3f561b6cc3779f528d860e40e002e7353e8812d61178bca89",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sources/138",
+            "sha256": "48ee1db58c0da1c3f561b6cc3779f528d860e40e002e7353e8812d61178bca89",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          },
+          {
+            "evidence": "docs/verification/c02-email-subjects-2026-10-09/preservation.json",
+            "pointer": "/files/46",
+            "sha256": "48ee1db58c0da1c3f561b6cc3779f528d860e40e002e7353e8812d61178bca89",
+            "status": null,
+            "recordedAt": "2026-10-09"
+          }
+        ],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      },
+      {
+        "file": "supabase/functions/_shared/workerScope.ts",
+        "currentSha256": "3328df7a0b0e796430b839298d74c467e1745bd2ad0886e09d4ef0d83e09f893",
+        "matchesPriorInventory": true,
+        "sourceEvidence": [
+          {
+            "evidence": "docs/verification/rea-admin-2026-10-22/source.json",
+            "pointer": "/sources/140",
+            "sha256": "3328df7a0b0e796430b839298d74c467e1745bd2ad0886e09d4ef0d83e09f893",
+            "status": null,
+            "recordedAt": "2026-10-22T00:47:43.667Z"
+          },
+          {
+            "evidence": "docs/verification/c05-worker-scope-2026-10-10/staging-activation.json",
+            "pointer": "/downloadedSources/0/files/2",
+            "sha256": "3328df7a0b0e796430b839298d74c467e1745bd2ad0886e09d4ef0d83e09f893",
+            "status": "INSTALLED_AND_DENIALS_VERIFIED",
+            "recordedAt": "2026-10-10T19:47:46.531Z"
+          },
+          {
+            "evidence": "docs/verification/c05-worker-scope-2026-10-10/staging-activation.json",
+            "pointer": "/downloadedSources/1/files/2",
+            "sha256": "3328df7a0b0e796430b839298d74c467e1745bd2ad0886e09d4ef0d83e09f893",
+            "status": "INSTALLED_AND_DENIALS_VERIFIED",
+            "recordedAt": "2026-10-10T19:47:46.531Z"
+          },
+          {
+            "evidence": "docs/verification/c05-worker-scope-2026-10-10/staging-activation.json",
+            "pointer": "/activeFiles/0",
+            "sha256": "3328df7a0b0e796430b839298d74c467e1745bd2ad0886e09d4ef0d83e09f893",
+            "status": "INSTALLED_AND_DENIALS_VERIFIED",
+            "recordedAt": "2026-10-10T19:47:46.531Z"
+          }
+        ],
+        "result": "MATCHED_HISTORICAL_SOURCE_HASH",
+        "liveStateRechecked": false
+      }
+    ],
+    "meaning": "The 17 backend paths from the bounded source inventory are associated with unchanged historical source evidence. Deployment/readback and tested-flow claims must use the named receipts, not a source-manifest match alone. Unchanged files outside this inventory were not rescanned."
+  },
+  "admin": {
+    "sourceReceipt": "docs/verification/c03-data-edit-package-2026-10-22/source.json",
+    "activationReceipt": "docs/verification/c03-data-edit-activation-2026-10-22/completion.json",
+    "recordedDeploymentId": "062c3f18-b864-46ce-befb-2ea0d3cbc65b",
+    "recordedAt": "2026-10-22T04:13:00.563Z",
+    "origin": "https://kurdlove-admin-staging.pages.dev",
+    "archiveSha256": "856ff522e88ccab6e336a29513d69db884bcc75a2c525cb7f9452b93b8cf5d51",
+    "listed": 114,
+    "matching": 108,
+    "sources": [
+      {
+        "file": "apps/web/app/(public)/account-deletion/page.tsx",
+        "expected": "696e11ea4ac43e4420bab38431b04c9216f3928b2bf0acf579307109b1e25b7a",
+        "actual": "696e11ea4ac43e4420bab38431b04c9216f3928b2bf0acf579307109b1e25b7a",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/(public)/community-guidelines/page.tsx",
+        "expected": "0d51c3823f8f56596d4af138f4697dd1ead3605a21bd9820443fd6aa9691f15f",
+        "actual": "0d51c3823f8f56596d4af138f4697dd1ead3605a21bd9820443fd6aa9691f15f",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/(public)/layout.tsx",
+        "expected": "3fdf85ea9b591c230d49693c26193c39600ab68693bf2c885284b8d7ae1e3b34",
+        "actual": "3fdf85ea9b591c230d49693c26193c39600ab68693bf2c885284b8d7ae1e3b34",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/(public)/legal/page.tsx",
+        "expected": "52411fa37d21ff9ebed02cc31c4c9507ca251466a0e7595e01daaa5ee952533d",
+        "actual": "52411fa37d21ff9ebed02cc31c4c9507ca251466a0e7595e01daaa5ee952533d",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/(public)/privacy/page.tsx",
+        "expected": "4d94fde9397918c9d1b35bb94b26663c96832da5c3e7b46fccb1a09bed9931f8",
+        "actual": "4d94fde9397918c9d1b35bb94b26663c96832da5c3e7b46fccb1a09bed9931f8",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/(public)/support/page.tsx",
+        "expected": "cfacfda514880f0c67d3124a1f26fc28e71a01b6316ede8777f337e347e7ae6d",
+        "actual": "cfacfda514880f0c67d3124a1f26fc28e71a01b6316ede8777f337e347e7ae6d",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/(public)/terms/page.tsx",
+        "expected": "3a9406fb487a43c10a781163db514522a652acc3d55218ccbbf0e84b5873f5a6",
+        "actual": "3a9406fb487a43c10a781163db514522a652acc3d55218ccbbf0e84b5873f5a6",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin-module-theme.css",
+        "expected": "f6dc6f4f0e85f601a2fa4ce560053a962803e2cbba71bf43354b76a1684b2ebc",
+        "actual": "f6dc6f4f0e85f601a2fa4ce560053a962803e2cbba71bf43354b76a1684b2ebc",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin-redesign.css",
+        "expected": "040f9b26506ce50dd8a1a012d8d5754e92ac19f2b63e873863ecfde4b87af968",
+        "actual": "040f9b26506ce50dd8a1a012d8d5754e92ac19f2b63e873863ecfde4b87af968",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/AdminRoles.tsx",
+        "expected": "33ced2feb2c34d0000f4c2d463436c3763b2ed5a87cee97ca5d43835cbfb8222",
+        "actual": "33ced2feb2c34d0000f4c2d463436c3763b2ed5a87cee97ca5d43835cbfb8222",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/AppContentReview.tsx",
+        "expected": "6d3e7e114d411de964e7522b68a2c51d5e712c6873ee1e4425d08c1bde537680",
+        "actual": "6d3e7e114d411de964e7522b68a2c51d5e712c6873ee1e4425d08c1bde537680",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/appContentWorkbook.ts",
+        "expected": "e81851ca5bb6894086dbb7cf10d917a43e9a4b72990e448f18afce043a5739d9",
+        "actual": "e81851ca5bb6894086dbb7cf10d917a43e9a4b72990e448f18afce043a5739d9",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/appContentWorkbook.worker.ts",
+        "expected": "690ed18a9e78c7425c5769f5a13ee1aa92f0326c4c440033e33c7e4e7663d0b0",
+        "actual": "690ed18a9e78c7425c5769f5a13ee1aa92f0326c4c440033e33c7e4e7663d0b0",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/DatabaseTextDraftPanel.tsx",
+        "expected": "02a1cde78a8c78fdf30c03f9778e31ddbe9452b5b70b37288d4dc6cee09d4520",
+        "actual": "02a1cde78a8c78fdf30c03f9778e31ddbe9452b5b70b37288d4dc6cee09d4520",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/DatabaseTextReviews.tsx",
+        "expected": "a2a1dba292b112493d71c18711aaee1e3e8f24e8442da59bd0abc94b04a097e8",
+        "actual": "a2a1dba292b112493d71c18711aaee1e3e8f24e8442da59bd0abc94b04a097e8",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/databaseTextSavedDraft.ts",
+        "expected": "0e77d542c924ed05964a9cf65a0a6f890b08ae1ded1cdbd44f862c048987c58e",
+        "actual": "0e77d542c924ed05964a9cf65a0a6f890b08ae1ded1cdbd44f862c048987c58e",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/dataEditClient.ts",
+        "expected": "5b89d8ce65a9fc09cb470135a818a4e26059847247b62ff3dd79efedde9b8657",
+        "actual": "5b89d8ce65a9fc09cb470135a818a4e26059847247b62ff3dd79efedde9b8657",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/error.tsx",
+        "expected": "12926fcd6839b08d11276d94fdfddffb8cf173a02a391745a484a818f391657b",
+        "actual": "12926fcd6839b08d11276d94fdfddffb8cf173a02a391745a484a818f391657b",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/IntegrationAssurance.tsx",
+        "expected": "62772eec3928b810b3fb3e444a40419e3bc650e9be66ddf6a7f53ae1bdf99380",
+        "actual": "62772eec3928b810b3fb3e444a40419e3bc650e9be66ddf6a7f53ae1bdf99380",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/integrationAssuranceClient.ts",
+        "expected": "fc155cb8ca7e804f023d162591e5a8a4fc949b8d0d54c01fd9bf3aaa2454360c",
+        "actual": "fc155cb8ca7e804f023d162591e5a8a4fc949b8d0d54c01fd9bf3aaa2454360c",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/integrationAssuranceEditor.ts",
+        "expected": "9c0486dcb0dfa12c5ce5b2a200447dc6d87c5fdb84d77bc13475cc5c6ee1b54c",
+        "actual": "9c0486dcb0dfa12c5ce5b2a200447dc6d87c5fdb84d77bc13475cc5c6ee1b54c",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/integrationCatalog.ts",
+        "expected": "5645e1a83765ca5dd97345183ab9deea9fd0b25c10635a9d5c4cb08abb65e7fa",
+        "actual": "5645e1a83765ca5dd97345183ab9deea9fd0b25c10635a9d5c4cb08abb65e7fa",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/IntegrationOverview.module.css",
+        "expected": "897c02b7e0b2a443b8783a4ad45af0da394347b2637f61a45b89a449736e46fd",
+        "actual": "897c02b7e0b2a443b8783a4ad45af0da394347b2637f61a45b89a449736e46fd",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/IntegrationOverview.tsx",
+        "expected": "704c9024a5bfe75de5d3f03e2113140d77b66680a274c331a0774febc2ecedd6",
+        "actual": "704c9024a5bfe75de5d3f03e2113140d77b66680a274c331a0774febc2ecedd6",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/language-catalog.generated.json",
+        "expected": "5d123ef98a0d64654ffff0c365cb5563aea61cd8b06741d2740777dc8b44d2b7",
+        "actual": "a721bd953b8920b3dbaadca05df9e1eb4eb283ce5f65aeac3ba1a7e53742c061",
+        "match": false
+      },
+      {
+        "file": "apps/web/app/admin/language-export.generated.json",
+        "expected": "e54c22c864249a558c97fb1c195f95159195cff17e3d30254813957c84225426",
+        "actual": "1adb50daf565818ed0ea18e7280a475cb9376bd795937f76a7dd2972293b117e",
+        "match": false
+      },
+      {
+        "file": "apps/web/app/admin/language-source.generated.json",
+        "expected": "38f0308e3d1b52ae665c309e6f3a533f2f46a7328825be483c66c7e458d35b79",
+        "actual": "961f508bb86b6cc88edaeb11dce130318ccbbbc18e377e01cbc2a651e2eadd2e",
+        "match": false
+      },
+      {
+        "file": "apps/web/app/admin/languageAdminClient.ts",
+        "expected": "a178a83878a0a298190bb2edb241bddd86edbb325397d9167f8c67177b59ed58",
+        "actual": "a178a83878a0a298190bb2edb241bddd86edbb325397d9167f8c67177b59ed58",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/languageAdminDeployment.ts",
+        "expected": "afb7777d4e7a97b67f479a939d39d4baff252f64e8609c794a09a1aecc546f52",
+        "actual": "afb7777d4e7a97b67f479a939d39d4baff252f64e8609c794a09a1aecc546f52",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/languageCatalog.ts",
+        "expected": "d993619cfc7ecf0019fbfae5243716a6b70b0f1f5f1eccd743cb6d0446cd1a94",
+        "actual": "d993619cfc7ecf0019fbfae5243716a6b70b0f1f5f1eccd743cb6d0446cd1a94",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/LanguageCenter.module.css",
+        "expected": "a5249094c55f645d42643b57d69fae2ffc04f0157f4ce15dcf36621ea2b462a6",
+        "actual": "a5249094c55f645d42643b57d69fae2ffc04f0157f4ce15dcf36621ea2b462a6",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/LanguageCenter.tsx",
+        "expected": "690e6714f927e72a9bc7b5ca4495b89d62db635d95a9e1fcd7e310babcfbc123",
+        "actual": "690e6714f927e72a9bc7b5ca4495b89d62db635d95a9e1fcd7e310babcfbc123",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/LanguageDraftPanel.tsx",
+        "expected": "2b4bda10a62e093e64342d776aa54d93d38bada878baca56e259ff564458b080",
+        "actual": "2b4bda10a62e093e64342d776aa54d93d38bada878baca56e259ff564458b080",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/languageEmailResources.ts",
+        "expected": "f5b0be56d98542ed6efd8e72b911894ba4a69f19adc247e1e08e240a2b42e002",
+        "actual": "f5b0be56d98542ed6efd8e72b911894ba4a69f19adc247e1e08e240a2b42e002",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/LanguageEvidencePanel.tsx",
+        "expected": "9fa26f93dfa88119de39ee3d06992a892b25524fc306d769e7080533bd2f8d9d",
+        "actual": "9fa26f93dfa88119de39ee3d06992a892b25524fc306d769e7080533bd2f8d9d",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/LanguageExport.tsx",
+        "expected": "a353503111830934c193561eeec51a50e9c0fd277b1838d92bb6cc77385b9d90",
+        "actual": "a353503111830934c193561eeec51a50e9c0fd277b1838d92bb6cc77385b9d90",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/languageImport.ts",
+        "expected": "3e3a996aa03e7881815ccd058e14edffda822392ccdd95af1da771b12350cf36",
+        "actual": "ffe6294ab3f54fef3877d0c5a628700d777009f33544a67907e3c221e2b59883",
+        "match": false
+      },
+      {
+        "file": "apps/web/app/admin/languageImport.worker.ts",
+        "expected": "b27c4adbb0d5078b1403998f89678730c4dee5b0659a11a5a65840d7ba08b34b",
+        "actual": "b27c4adbb0d5078b1403998f89678730c4dee5b0659a11a5a65840d7ba08b34b",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/languageImportTypes.ts",
+        "expected": "df261b0d4303ee9248b1ac8866dc57e9d3593e48c62d12f32706d512b6c1f4d6",
+        "actual": "df261b0d4303ee9248b1ac8866dc57e9d3593e48c62d12f32706d512b6c1f4d6",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/languageNativeResources.ts",
+        "expected": "68a20324b66e4bc4c9fa8df1af1327aaf61b1553e0f38e4b3ec777f5b512310d",
+        "actual": "68a20324b66e4bc4c9fa8df1af1327aaf61b1553e0f38e4b3ec777f5b512310d",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/languagePushResources.ts",
+        "expected": "36911624d7b76a8a228c6b68fced33d3f5923b445b52169d93338f3d608820fe",
+        "actual": "36911624d7b76a8a228c6b68fced33d3f5923b445b52169d93338f3d608820fe",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/LanguageReviewDetails.tsx",
+        "expected": "9a6461c120334ca5824b826ebd725246440c3084b882af46529fab36a9068d16",
+        "actual": "9a6461c120334ca5824b826ebd725246440c3084b882af46529fab36a9068d16",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/languageReviewEvidence.ts",
+        "expected": "c856a733a4e43b0942ddd9209ea976d7d458ea03048606d4f63dc8c8783868c6",
+        "actual": "c856a733a4e43b0942ddd9209ea976d7d458ea03048606d4f63dc8c8783868c6",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/languageReviewMetadata.ts",
+        "expected": "28925ee899e1b16e655532420f4a337d8390e447d4c9bbbce4dff7bfa6ed1367",
+        "actual": "28925ee899e1b16e655532420f4a337d8390e447d4c9bbbce4dff7bfa6ed1367",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/languageSavedDraft.ts",
+        "expected": "2229a7542702c549c36c4ef26ea68778bc81391be4293e909a97a815418d6de1",
+        "actual": "2229a7542702c549c36c4ef26ea68778bc81391be4293e909a97a815418d6de1",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/languageStoreResources.ts",
+        "expected": "2c1b329591a6655abd2aba66b14d6f7312d6bc0ae353271c288e1eda19a4796a",
+        "actual": "2c1b329591a6655abd2aba66b14d6f7312d6bc0ae353271c288e1eda19a4796a",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/languageTextRules.ts",
+        "expected": "cb311a05cff678dc64a835cab4d8a0729f8520575a2d28d2edaa7cb1783416c9",
+        "actual": "cb311a05cff678dc64a835cab4d8a0729f8520575a2d28d2edaa7cb1783416c9",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/languageWorkbook.ts",
+        "expected": "01535fc0f7fe969106018f57c9730fda51c4f637c03c805591304b815bc5e46f",
+        "actual": "01535fc0f7fe969106018f57c9730fda51c4f637c03c805591304b815bc5e46f",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/languageWorkbook.worker.ts",
+        "expected": "4b8d68df756a04e5ffe0800720e644adcd5674216ae4809088822749799a9040",
+        "actual": "4b8d68df756a04e5ffe0800720e644adcd5674216ae4809088822749799a9040",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/launch-status.generated.json",
+        "expected": "d381641d29d695f9e820a7635e426ed919c86bab8a7ae63e95aef6fbdca7847c",
+        "actual": "a70f3cc7f005b33765da53446672298f14701c10dacaef33695b695bed7f872a",
+        "match": false
+      },
+      {
+        "file": "apps/web/app/admin/LaunchCenter.tsx",
+        "expected": "73bd4ae956c4eda88dca3bea0ace18118f4c937daf013ac6b4dade5f97040621",
+        "actual": "73bd4ae956c4eda88dca3bea0ace18118f4c937daf013ac6b4dade5f97040621",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/launchHistory.ts",
+        "expected": "6103384aff2ba1f7436d6f05efbf7fbd126239f37903c5dd86571545784898ec",
+        "actual": "6103384aff2ba1f7436d6f05efbf7fbd126239f37903c5dd86571545784898ec",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/LaunchPlanOverview.module.css",
+        "expected": "535e1159b32bd6ef01c3eb55db2eb96fbd86c2eab6b2ed5ebff36c8a0a4ac1eb",
+        "actual": "535e1159b32bd6ef01c3eb55db2eb96fbd86c2eab6b2ed5ebff36c8a0a4ac1eb",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/LaunchPlanOverview.tsx",
+        "expected": "a45d3ab1c01ced3056a7b609fdbe11ac037d257b69c2577dbd4dc3418bf5932f",
+        "actual": "a45d3ab1c01ced3056a7b609fdbe11ac037d257b69c2577dbd4dc3418bf5932f",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/MasterDataWorkspace.module.css",
+        "expected": "1b83f33f224388e43a796b0efae8cacec0d357469c2b304d68e4e901d0020e91",
+        "actual": "1b83f33f224388e43a796b0efae8cacec0d357469c2b304d68e4e901d0020e91",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/MasterDataWorkspace.tsx",
+        "expected": "e302aba57bb72c0ef9798336ac748d64f0dcdf1b7fe746c8ee8487f359c2d591",
+        "actual": "e302aba57bb72c0ef9798336ac748d64f0dcdf1b7fe746c8ee8487f359c2d591",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/MediaPipelinePanel.tsx",
+        "expected": "44425018b36d3448f323150a2dd26feb2cefc1527bfa0552e0709b5e254becc6",
+        "actual": "44425018b36d3448f323150a2dd26feb2cefc1527bfa0552e0709b5e254becc6",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/moderationClient.ts",
+        "expected": "5e8f76ca90017aad16fa88a454e8b481c6f80f2c61705d5941c38c0f72083158",
+        "actual": "5e8f76ca90017aad16fa88a454e8b481c6f80f2c61705d5941c38c0f72083158",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/ModerationConfirmation.module.css",
+        "expected": "3357a28e96bde47e53fd6d6ce91849eb2e1425ce4d18c815607e899a9e349d01",
+        "actual": "3357a28e96bde47e53fd6d6ce91849eb2e1425ce4d18c815607e899a9e349d01",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/ModerationConfirmation.tsx",
+        "expected": "45b68f8063ba26f5824365df6523a537ed7ee15796eff0223a126aa5373c573e",
+        "actual": "45b68f8063ba26f5824365df6523a537ed7ee15796eff0223a126aa5373c573e",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/NativePermissionReview.tsx",
+        "expected": "4e7524a7299770c01a327aa47fbba5756493790eb6260fedf857e8e435f80f83",
+        "actual": "4e7524a7299770c01a327aa47fbba5756493790eb6260fedf857e8e435f80f83",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/OperatorProfile.module.css",
+        "expected": "8d20c3068a37206b5677068e20df197d9a4d90186ebcaf6b5c109f13e79797da",
+        "actual": "8d20c3068a37206b5677068e20df197d9a4d90186ebcaf6b5c109f13e79797da",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/OperatorProfile.tsx",
+        "expected": "0423466891f14458950f0a3568b20ddb70db839b1dc803c1e1ec41006b94570f",
+        "actual": "0423466891f14458950f0a3568b20ddb70db839b1dc803c1e1ec41006b94570f",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/operatorProfileEditor.ts",
+        "expected": "07d58e76db56b31c79150f06c58476875341a1a5e0a1cf9567431a22db55b472",
+        "actual": "07d58e76db56b31c79150f06c58476875341a1a5e0a1cf9567431a22db55b472",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/operatorProfileModel.ts",
+        "expected": "3ebdb0a0ac5e79007e28ac7927e28c81dd7e09a61eb573af1c3689dafd103cd1",
+        "actual": "3ebdb0a0ac5e79007e28ac7927e28c81dd7e09a61eb573af1c3689dafd103cd1",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/overview/geography.ts",
+        "expected": "9e2c09dd1faab5ee58eba9cc7989c2a24f4e4b54f0fb0810e247410df20b6647",
+        "actual": "9e2c09dd1faab5ee58eba9cc7989c2a24f4e4b54f0fb0810e247410df20b6647",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/overview/kurdistanRegion.ts",
+        "expected": "4bcc4114c7c01ccb01ec14cb9b9f99a4e0544265c0503e4e7f947b836e74201b",
+        "actual": "4bcc4114c7c01ccb01ec14cb9b9f99a4e0544265c0503e4e7f947b836e74201b",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/overview/Overview.module.css",
+        "expected": "9a145b3e19a63342bf70771a315bc0fdec489a2a5f152344195da2ab17fd597d",
+        "actual": "9a145b3e19a63342bf70771a315bc0fdec489a2a5f152344195da2ab17fd597d",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/overview/Overview.tsx",
+        "expected": "0ba9521c4a5d036f34226b938612dfbe9a1366e9a6f75ec029c42e979fbf1b0c",
+        "actual": "0ba9521c4a5d036f34226b938612dfbe9a1366e9a6f75ec029c42e979fbf1b0c",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/overview/README.md",
+        "expected": "4454fd6e4fb64c56df9859f32872f17dd2ba4833431fe99e14655c19a45e005f",
+        "actual": "4454fd6e4fb64c56df9859f32872f17dd2ba4833431fe99e14655c19a45e005f",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/overview/UserWorldMap.tsx",
+        "expected": "4ae66a0146569db5866b8cbd6cf74a51d4f58b303fd6cdcb6f749fa097dbfdc6",
+        "actual": "4ae66a0146569db5866b8cbd6cf74a51d4f58b303fd6cdcb6f749fa097dbfdc6",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/overview/Workspace.module.css",
+        "expected": "4de652bf522d9c3e1b2e19b8339b13ff5f1c83b4a28fcba8a7438a35e7fd68a4",
+        "actual": "4de652bf522d9c3e1b2e19b8339b13ff5f1c83b4a28fcba8a7438a35e7fd68a4",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/overview/Workspace.tsx",
+        "expected": "fc621190bbf02a60026561d6d247c05dad1d4d69fbefdbd2de9b43da26cc9a31",
+        "actual": "fc621190bbf02a60026561d6d247c05dad1d4d69fbefdbd2de9b43da26cc9a31",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/page.tsx",
+        "expected": "ce4b9d0a4658281d5c193bf66249e29a4fe6edb1f3334b5a7c0961098f3f1caf",
+        "actual": "ce4b9d0a4658281d5c193bf66249e29a4fe6edb1f3334b5a7c0961098f3f1caf",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/PrivatePushReview.tsx",
+        "expected": "1f663623cc46ab0ee6c9099936ed1df08eaaa81fdded0b8f3a9c9ed21d20f6e6",
+        "actual": "1f663623cc46ab0ee6c9099936ed1df08eaaa81fdded0b8f3a9c9ed21d20f6e6",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/ProfileChoiceReview.tsx",
+        "expected": "2a51dba146a3d1e5f6e2322e559e8ea9f4d072cbe8b1b08490101b7c07e0a04a",
+        "actual": "2a51dba146a3d1e5f6e2322e559e8ea9f4d072cbe8b1b08490101b7c07e0a04a",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/profileChoiceWorkbook.ts",
+        "expected": "e920abff1b1e8f8577a7c6baf5539b2801504efb54c1b5960ee79d97ee70411f",
+        "actual": "e920abff1b1e8f8577a7c6baf5539b2801504efb54c1b5960ee79d97ee70411f",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/profileChoiceWorkbook.worker.ts",
+        "expected": "fc5dcb21718c3fc0fa08c77d6fc6b68dfbb913b661386a8504cc64cfa8ec3390",
+        "actual": "fc5dcb21718c3fc0fa08c77d6fc6b68dfbb913b661386a8504cc64cfa8ec3390",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/ProviderEmailReview.tsx",
+        "expected": "60182bb99c9223964b0822261d8d3823b8aa983e4f33068d1c6242834b15e974",
+        "actual": "60182bb99c9223964b0822261d8d3823b8aa983e4f33068d1c6242834b15e974",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/ProviderIntegrations.tsx",
+        "expected": "2bd2ac4c6b00e399a48acb87a6ef77491045a95c76fed747d42354711f6c5d3e",
+        "actual": "2bd2ac4c6b00e399a48acb87a6ef77491045a95c76fed747d42354711f6c5d3e",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/providerMetadata.ts",
+        "expected": "84f87fe03a24be5b5887edd28ba61abd0fb626261988c3419cc7b2e43dc1fe57",
+        "actual": "84f87fe03a24be5b5887edd28ba61abd0fb626261988c3419cc7b2e43dc1fe57",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/ReleaseSettings.tsx",
+        "expected": "d4294f54a40be9d24d4edb3eaa9022f7a2c5ec6711d049c7fbdfe26746f2edef",
+        "actual": "d4294f54a40be9d24d4edb3eaa9022f7a2c5ec6711d049c7fbdfe26746f2edef",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/StoreTextReview.tsx",
+        "expected": "5b8796b9365ba8a5a98ddaee289aa9da19008a146f4cbbffd031f88be56749a4",
+        "actual": "5b8796b9365ba8a5a98ddaee289aa9da19008a146f4cbbffd031f88be56749a4",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/useDataEdits.tsx",
+        "expected": "3d8eebd1bb2f5a9761d8398c3522d753c063ec0f0dd846b3f5534d8454260389",
+        "actual": "3d8eebd1bb2f5a9761d8398c3522d753c063ec0f0dd846b3f5534d8454260389",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/useModerationActions.tsx",
+        "expected": "ce13ab7c0d49f8e433f8a176278c30ea91ee5230b53c5e19a2fa258e256355ad",
+        "actual": "ce13ab7c0d49f8e433f8a176278c30ea91ee5230b53c5e19a2fa258e256355ad",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/admin/WorkbookReviewPanel.tsx",
+        "expected": "a069eaaa8c554f4c4c64b2adb9fa26c2868fa0f8b0258df45d66ebe67a629834",
+        "actual": "a069eaaa8c554f4c4c64b2adb9fa26c2868fa0f8b0258df45d66ebe67a629834",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/global-error.tsx",
+        "expected": "1bd495cc4a7556bfd9ac5a73c0685352cb1b2ade7c962cc9255dba139f594917",
+        "actual": "1bd495cc4a7556bfd9ac5a73c0685352cb1b2ade7c962cc9255dba139f594917",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/globals.css",
+        "expected": "650af738d44fd29e98510d740f3ea8f930eff1f4609fc8f188fb0b39f3f2f868",
+        "actual": "650af738d44fd29e98510d740f3ea8f930eff1f4609fc8f188fb0b39f3f2f868",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/layout.tsx",
+        "expected": "6bacb24e10d62251ea2c21d6486cc6a975f0dbf66610a056c14740be9b6ce0d0",
+        "actual": "6bacb24e10d62251ea2c21d6486cc6a975f0dbf66610a056c14740be9b6ce0d0",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/page.tsx",
+        "expected": "b81b29e32fccb2e6eab552d466195415d45fc013838c23a37146fbc5628eebc5",
+        "actual": "b81b29e32fccb2e6eab552d466195415d45fc013838c23a37146fbc5628eebc5",
+        "match": true
+      },
+      {
+        "file": "apps/web/app/sorani-font.css",
+        "expected": "d3b2632e22f4f5e7b58dd85d8d05f38d22b296bf08f23641b67af580abf80183",
+        "actual": "d3b2632e22f4f5e7b58dd85d8d05f38d22b296bf08f23641b67af580abf80183",
+        "match": true
+      },
+      {
+        "file": "apps/web/components/public/PolicyDocument.tsx",
+        "expected": "475f847b0df1a6a9f3708bb3dc0355875d5ccb847c8c47424d87ea8c330eabdd",
+        "actual": "475f847b0df1a6a9f3708bb3dc0355875d5ccb847c8c47424d87ea8c330eabdd",
+        "match": true
+      },
+      {
+        "file": "apps/web/components/public/PublicSiteChrome.tsx",
+        "expected": "dd0c0b249e01377a4475e318c8e9c9bbac260c5913937188d5ec937769fcd670",
+        "actual": "dd0c0b249e01377a4475e318c8e9c9bbac260c5913937188d5ec937769fcd670",
+        "match": true
+      },
+      {
+        "file": "apps/web/instrumentation-client.ts",
+        "expected": "94ee01f9541b8bfdf0f4eeef9da262bcdf7f44ad2af8a4247fd0f2c1312cf1c8",
+        "actual": "94ee01f9541b8bfdf0f4eeef9da262bcdf7f44ad2af8a4247fd0f2c1312cf1c8",
+        "match": true
+      },
+      {
+        "file": "apps/web/instrumentation.ts",
+        "expected": "74164e628b6e891f119cce849a1ce3c73b244022103ffe54ad74a5281a02e1cd",
+        "actual": "74164e628b6e891f119cce849a1ce3c73b244022103ffe54ad74a5281a02e1cd",
+        "match": true
+      },
+      {
+        "file": "apps/web/lib/admin-password-recovery.mjs",
+        "expected": "eeb256ffe8acef396df359d4bf37f730363c4beaae8babbb736c31d7ce973756",
+        "actual": "eeb256ffe8acef396df359d4bf37f730363c4beaae8babbb736c31d7ce973756",
+        "match": true
+      },
+      {
+        "file": "apps/web/lib/admin/revenue.ts",
+        "expected": "2c0b4c0d4a7a5332da2b4daf6667f04de2c26f8e2c3e6ac3cbd6f05d07444fc6",
+        "actual": "2c0b4c0d4a7a5332da2b4daf6667f04de2c26f8e2c3e6ac3cbd6f05d07444fc6",
+        "match": true
+      },
+      {
+        "file": "apps/web/lib/monitoring/privacy.ts",
+        "expected": "3648d525845990edd6fc8089121afbd52e42de480d49f554d176ca0dd90a35f8",
+        "actual": "3648d525845990edd6fc8089121afbd52e42de480d49f554d176ca0dd90a35f8",
+        "match": true
+      },
+      {
+        "file": "apps/web/lib/network/staticJson.ts",
+        "expected": "67ada1e0cbc59135533c91aaee6e2a912f69ea711b0aa6b06fd562842ebe140a",
+        "actual": "67ada1e0cbc59135533c91aaee6e2a912f69ea711b0aa6b06fd562842ebe140a",
+        "match": true
+      },
+      {
+        "file": "apps/web/lib/public-site.ts",
+        "expected": "8540d40b72dc625f9863ec0560a4f2be6a91d3d42f59882c5376819d9071ee9e",
+        "actual": "8540d40b72dc625f9863ec0560a4f2be6a91d3d42f59882c5376819d9071ee9e",
+        "match": true
+      },
+      {
+        "file": "apps/web/lib/supabase/client.ts",
+        "expected": "d78903c59add13db336068f02634f2d1b749cffe04d25a625d9cb4b6b7061e41",
+        "actual": "d78903c59add13db336068f02634f2d1b749cffe04d25a625d9cb4b6b7061e41",
+        "match": true
+      },
+      {
+        "file": "apps/web/next-env.d.ts",
+        "expected": "f4e8976c19fc926644d72610bf1058bd6bf52add97e46a02bc0b912a751625c0",
+        "actual": "f4e8976c19fc926644d72610bf1058bd6bf52add97e46a02bc0b912a751625c0",
+        "match": true
+      },
+      {
+        "file": "apps/web/next.config.mjs",
+        "expected": "f36f5e4720999a15f648e9585cc7440d8210a824986fcf110b9dc80620f67cde",
+        "actual": "4ec6d073de214bda07644bdafb0e4a4fd4aa1c7a8e09b3e8ebb60d670c7131b2",
+        "match": false
+      },
+      {
+        "file": "apps/web/package.json",
+        "expected": "5badf8ac63f98b4d027e858322921addeb4fed8d5be917c3f4b6afdc63d689ad",
+        "actual": "5badf8ac63f98b4d027e858322921addeb4fed8d5be917c3f4b6afdc63d689ad",
+        "match": true
+      },
+      {
+        "file": "apps/web/public/admin-geography/cities.json",
+        "expected": "e39054ee921cafc1665783a7d64eb3c7917129a494f805cd9e6f07f7ffe00de2",
+        "actual": "e39054ee921cafc1665783a7d64eb3c7917129a494f805cd9e6f07f7ffe00de2",
+        "match": true
+      },
+      {
+        "file": "apps/web/public/admin-geography/sources.json",
+        "expected": "9d428ff25896ba9870fc8f3a69afd11fd1faef0e0347ae6dd1938f91a29612b1",
+        "actual": "9d428ff25896ba9870fc8f3a69afd11fd1faef0e0347ae6dd1938f91a29612b1",
+        "match": true
+      },
+      {
+        "file": "apps/web/public/admin-geography/world.json",
+        "expected": "7341867698963ecde054b75b334555cb089f9b38f4dbb0b17029265738ef3e7d",
+        "actual": "7341867698963ecde054b75b334555cb089f9b38f4dbb0b17029265738ef3e7d",
+        "match": true
+      },
+      {
+        "file": "apps/web/public/fonts/NotoSansArabic-Bold.ttf",
+        "expected": "4c6cc5ba3ffc975d2c80eb545fc1b5eb2267951d3cb2c0b3ea4d61c411ce655c",
+        "actual": "4c6cc5ba3ffc975d2c80eb545fc1b5eb2267951d3cb2c0b3ea4d61c411ce655c",
+        "match": true
+      },
+      {
+        "file": "apps/web/public/fonts/NotoSansArabic-OFL.txt",
+        "expected": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+        "actual": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+        "match": true
+      },
+      {
+        "file": "apps/web/public/fonts/Rudaw-Bold.ttf",
+        "expected": "44bfd1f2a10f3cdcc04972b0a0094e1cffea186f6c314d921ee9f74a48066286",
+        "actual": "44bfd1f2a10f3cdcc04972b0a0094e1cffea186f6c314d921ee9f74a48066286",
+        "match": true
+      },
+      {
+        "file": "apps/web/public/fonts/Rudaw-Regular.ttf",
+        "expected": "987ea6a68f06631078e893d8cbe04cdf6230982391a4ee52c9544689ce401fd4",
+        "actual": "987ea6a68f06631078e893d8cbe04cdf6230982391a4ee52c9544689ce401fd4",
+        "match": true
+      },
+      {
+        "file": "apps/web/sentry.edge.config.ts",
+        "expected": "b3bc97ad5158fd4e5e25f7f8b4ddb4c8bb4ba2238162caf08448077fafa0fec3",
+        "actual": "b3bc97ad5158fd4e5e25f7f8b4ddb4c8bb4ba2238162caf08448077fafa0fec3",
+        "match": true
+      },
+      {
+        "file": "apps/web/sentry.server.config.ts",
+        "expected": "b3bc97ad5158fd4e5e25f7f8b4ddb4c8bb4ba2238162caf08448077fafa0fec3",
+        "actual": "b3bc97ad5158fd4e5e25f7f8b4ddb4c8bb4ba2238162caf08448077fafa0fec3",
+        "match": true
+      },
+      {
+        "file": "apps/web/tsconfig.json",
+        "expected": "7bb451e6e91b30780b09aeffba9ca80b4092ef4dcbe731bc708649481b23452b",
+        "actual": "7bb451e6e91b30780b09aeffba9ca80b4092ef4dcbe731bc708649481b23452b",
+        "match": true
+      }
+    ],
+    "knownDifferences": {
+      "generatedSnapshots": "Four generated language/plan files are newer locally. They must be intentionally frozen with the final candidate, not mistaken for already hosted contents.",
+      "languageImport": {
+        "evidence": "docs/verification/c02-excel-web-2026-10-24/verification-accepted.json",
+        "status": "PASS",
+        "sourceSha256": "ffe6294ab3f54fef3877d0c5a628700d777009f33544a67907e3c221e2b59883",
+        "matchesCurrent": true,
+        "hostedByOlderPackage": false,
+        "retestExcelRequested": false
+      },
+      "nextConfig": {
+        "recordedRootSha256": "4ec6d073de214bda07644bdafb0e4a4fd4aa1c7a8e09b3e8ebb60d670c7131b2",
+        "matchesCurrent": true,
+        "derivation": "Same verified Next/Sentry configuration with only the four root-worktree snapshot refresh calls removed as one AST block. No runtime configuration change."
+      }
+    },
+    "liveStateRechecked": false
+  },
+  "c03Backend": {
+    "evidence": "docs/verification/c03-data-edit-activation-2026-10-22/edge-installed.json",
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "recordedAt": "2026-10-22T04:04:26.048Z",
+    "functions": [
+      {
+        "slug": "admin-upsert-master-data",
+        "recordedVersion": 10,
+        "recordedJwtGate": true,
+        "recordedStatus": "ACTIVE",
+        "files": [
+          {
+            "file": "supabase/functions/_shared/admin-data-edit.ts",
+            "expected": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+            "actual": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+            "match": true
+          },
+          {
+            "file": "supabase/functions/_shared/cors.ts",
+            "expected": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+            "actual": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+            "match": true
+          },
+          {
+            "file": "supabase/functions/_shared/supabase.ts",
+            "expected": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+            "actual": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+            "match": true
+          },
+          {
+            "file": "supabase/functions/admin-upsert-master-data/index.ts",
+            "expected": "cacece759232e568529ca369d5866fdc449600f57de4f9b3c6633aa6218d124e",
+            "actual": "cacece759232e568529ca369d5866fdc449600f57de4f9b3c6633aa6218d124e",
+            "match": true
+          }
+        ],
+        "liveStateRechecked": false
+      },
+      {
+        "slug": "admin-update-profile-data",
+        "recordedVersion": 10,
+        "recordedJwtGate": true,
+        "recordedStatus": "ACTIVE",
+        "files": [
+          {
+            "file": "supabase/functions/_shared/admin-data-edit.ts",
+            "expected": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+            "actual": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+            "match": true
+          },
+          {
+            "file": "supabase/functions/_shared/cors.ts",
+            "expected": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+            "actual": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+            "match": true
+          },
+          {
+            "file": "supabase/functions/_shared/supabase.ts",
+            "expected": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+            "actual": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+            "match": true
+          },
+          {
+            "file": "supabase/functions/admin-update-profile-data/index.ts",
+            "expected": "2be9f828e60d9e90e602d4c29d67ede83a2babbc34d534c95e2c2e8f2b14da4b",
+            "actual": "2be9f828e60d9e90e602d4c29d67ede83a2babbc34d534c95e2c2e8f2b14da4b",
+            "match": true
+          }
+        ],
+        "liveStateRechecked": false
+      },
+      {
+        "slug": "admin-update-content-data",
+        "recordedVersion": 10,
+        "recordedJwtGate": true,
+        "recordedStatus": "ACTIVE",
+        "files": [
+          {
+            "file": "supabase/functions/_shared/admin-data-edit.ts",
+            "expected": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+            "actual": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+            "match": true
+          },
+          {
+            "file": "supabase/functions/_shared/cors.ts",
+            "expected": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+            "actual": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+            "match": true
+          },
+          {
+            "file": "supabase/functions/_shared/supabase.ts",
+            "expected": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+            "actual": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+            "match": true
+          },
+          {
+            "file": "supabase/functions/admin-update-content-data/index.ts",
+            "expected": "c22df44259b7c1c34e6b09517b55bff82a18043da56ba15b528853bfaa4dede5",
+            "actual": "c22df44259b7c1c34e6b09517b55bff82a18043da56ba15b528853bfaa4dede5",
+            "match": true
+          }
+        ],
+        "liveStateRechecked": false
+      }
+    ],
+    "transactionSql": [
+      {
+        "file": "supabase/candidates/c03-data-edit-transactions/catalog.sql",
+        "bytes": 11106,
+        "sha256": "5e23181ce3cbb48ff0cef47a011a3f18318de0b8bbdf4a0f7348051edae7ca13",
+        "currentSha256": "5e23181ce3cbb48ff0cef47a011a3f18318de0b8bbdf4a0f7348051edae7ca13",
+        "inActivationReceipt": true
+      },
+      {
+        "file": "supabase/candidates/c03-data-edit-transactions/operations.sql",
+        "bytes": 11113,
+        "sha256": "8b1547b9f3004a85b3b948616177de5d307e2e6281d906b8d04021c001113802",
+        "currentSha256": "8b1547b9f3004a85b3b948616177de5d307e2e6281d906b8d04021c001113802",
+        "inActivationReceipt": true
+      },
+      {
+        "file": "supabase/candidates/c03-data-edit-transactions/storage.sql",
+        "bytes": 782,
+        "sha256": "b93af11a0fe74519633b3798dad1e84fdfa712b195ef28f1110681ed66a45dbc",
+        "currentSha256": "b93af11a0fe74519633b3798dad1e84fdfa712b195ef28f1110681ed66a45dbc",
+        "inActivationReceipt": true
+      }
+    ],
+    "sqlActivationEvidence": "docs/verification/c03-data-edit-activation-2026-10-22/completion.json",
+    "noReactivationRequested": true
+  },
+  "city": {
+    "evidence": "docs/verification/b01-city-lookup-cause-2026-11-07/deployment.json",
+    "worker": "kurdlove-city-staging",
+    "recordedVersion": "7af49427-9207-42df-bd8e-e91c61a0b868",
+    "recordedSha256": "2e2f113137bb895ccbbf9dab1b241ac449b588c3bcdfdb24d3e99279e1bcfe62",
+    "currentSha256": "2e2f113137bb895ccbbf9dab1b241ac449b588c3bcdfdb24d3e99279e1bcfe62",
+    "bindingsUnchangedAtRecordedReadback": true,
+    "liveStateRechecked": false
+  },
+  "languageRuntime": {
+    "evidence": "docs/verification/c02-render-controls-2026-10-23/completion.json",
+    "status": "READ_ONLY_REVIEW_DELIVERED_HOST_NOT_ACCEPTED",
+    "hostAccepted": false,
+    "keepSuspended": true,
+    "adminConfigurationSource": "apps/web/app/admin/languageAdminDeployment.ts",
+    "adminConfigurationSourceSha256": "afb7777d4e7a97b67f479a939d39d4baff252f64e8609c794a09a1aecc546f52",
+    "observedConfiguredEndpoint": null,
+    "note": "The current source explicitly keeps APPROVED_LANGUAGE_ADMIN_DEPLOYMENT null. Existing host blocker is preserved; candidate source presence does not authorize language activation."
+  },
+  "appEnvironment": {
+    "evidence": [
+      "docs/verification/b01-feed-startup146-build-2026-11-17/preflight.json",
+      "docs/verification/b01-feed-startup146-build-2026-11-17/build-02.json"
+    ],
+    "versionCode": 146,
+    "stagingPinned": true,
+    "googleEnabled": true,
+    "sentrySourceUploadDisabled": true,
+    "cloudBuildStarted": false,
+    "completeFinalFlagMatrixBound": false,
+    "meaning": "Only recorded public build booleans are reused. No credentials or environment files were read; final backend/language/payment/production flags are not inferred from stagingPinned."
+  },
+  "boundaries": {
+    "networkRequests": 0,
+    "backendCalls": 0,
+    "appTests": 0,
+    "productFileWrites": 0,
+    "gitWrites": 0,
+    "activation": false,
+    "push": false,
+    "ciStarted": false,
+    "newUserJourneysApproved": [],
+    "milestoneAchieved": false
+  },
+  "evidenceFiles": [
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/source-selection.json",
+      "sha256": "b9069835133f633a676665c5a2e0607dd30c38f4df70f044af732140d48092c3"
+    },
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/binding-evidence-inputs.json",
+      "sha256": "9c156eee9ff0ae10c092fb98351f389df20ded458c5d69b79f06c8322c8288ce"
+    },
+    {
+      "file": "docs/verification/a06-worker-access-2026-09-30/source-manifest.json",
+      "sha256": "3897ffc141f9ad1ec07983056ababbfc63afe8246c4ae01cae8803633751d701"
+    },
+    {
+      "file": "docs/verification/a06-synthetic-sharing-2026-09-29/staging-source-manifest.json",
+      "sha256": "aff239168879bf72f5322b1c5ed3239725526a4d088817453296b2caddcce772"
+    },
+    {
+      "file": "docs/verification/a06-synthetic-sharing-2026-09-29/source-manifest.json",
+      "sha256": "efd14e0acf00130dfbf11d59d704499a136ee83f8e17bc739eec3f63b26e7664"
+    },
+    {
+      "file": "docs/verification/a06-synthetic-sharing-2026-09-29/activation-source-manifest.json",
+      "sha256": "a58a2a49a5bda1cfdc4041ae9326d6f01e646211e26af23f381d32ba27da1ed2"
+    },
+    {
+      "file": "docs/verification/a06-chat-contracts-2026-09-28/migrations-after.json",
+      "sha256": "b5e11cc6f76927ce37968d0cf026250aa0a18b7684ff6650f751aad5a5001876"
+    },
+    {
+      "file": "docs/verification/a06-chat-contracts-2026-09-28/activation.json",
+      "sha256": "05cb8f407d22da19363675ea03f0bc40ac21a7a47fc1e98377cd2a3bfd490357"
+    },
+    {
+      "file": "docs/verification/a06-rsvp-capacity-2026-09-29/source-manifest.json",
+      "sha256": "0c8fb7251a6ff84ef094776d2cfc718f8e3e3490a1883667e0abe5afaf511ac9"
+    },
+    {
+      "file": "docs/verification/a06-reaction-concurrency-2026-09-29/source-manifest.json",
+      "sha256": "42d33792fd8a1fb35d7a8beaf3fa9d44c8a755894cccd30a1a5cb9f62359eb73"
+    },
+    {
+      "file": "docs/verification/a06-report-ai-targets-2026-09-29/source-manifest.json",
+      "sha256": "06f6140cbe9ad0c3c2c980b6f1a8fdb467c712b9acf8e55a7e436f89d4f3f9c0"
+    },
+    {
+      "file": "docs/verification/a06-ai-safety-restoration-2026-09-29/source-manifest.json",
+      "sha256": "b0b2d01294afdb8af0ba955339d5bfcd688b85020aef673ca894279a1c12b32e"
+    },
+    {
+      "file": "docs/verification/a06-report-targets-2026-09-29/source-manifest.json",
+      "sha256": "15dce6dd4d0903d386ea0222358e752ac626696c98601e95e91d0628f5e1965d"
+    },
+    {
+      "file": "docs/verification/a06-child-content-read-2026-09-29/source-manifest.json",
+      "sha256": "0ffffd3a1cea92bd69757da6a5cbb1f27be2c667b3faf3fe5894cd5dfe095170"
+    },
+    {
+      "file": "docs/verification/a06-attachments-2026-09-28/migration-check-applied.json",
+      "sha256": "933c5e485aa67b50d2c01458e8a86b6c299bbbb5ee0d81d88c7039fa4bb67260"
+    },
+    {
+      "file": "docs/verification/a06-synthetic-media-2026-09-29/source-manifest.json",
+      "sha256": "4d5dab693f7e375e5abeb62cf86a7eeb6ef40d5997173912f0942db6b98f6090"
+    },
+    {
+      "file": "docs/verification/a06-attachments-2026-09-28/activation-receipt.json",
+      "sha256": "121d5ac6bd32ddb3a75ea1bb295ef9d52d015bd6ee77905f07e0c2c6e21d1194"
+    },
+    {
+      "file": "docs/verification/a06-attachments-2026-09-28/activation-before.json",
+      "sha256": "4069a40126d2cc6a5258df7233436b1e843f53ba971d6c842bf31e9baa67ae64"
+    },
+    {
+      "file": "docs/verification/a06-attachments-2026-09-28/activation-after.json",
+      "sha256": "a7a9a85aae3f2865976f8f8e7304fd222ae64790dcf62fe3db87fc508f9eb3a5"
+    },
+    {
+      "file": "docs/verification/a06-ai-safety-restoration-2026-09-29/activation-receipt.json",
+      "sha256": "e00342a0e0ecae609d2bbc7fbd00554e78dd97a62998d6d11959385739dadd18"
+    },
+    {
+      "file": "docs/verification/a06-ai-safety-restoration-2026-09-29/activation-http-source-manifest.json",
+      "sha256": "3405734f912e485622ec9f15c384f82ae6bbd07116f9faafb0d0dbabca9ab0bc"
+    },
+    {
+      "file": "docs/verification/a06-synthetic-media-2026-09-29/activation-source-manifest.json",
+      "sha256": "277ac0810d07459037d34b4634d89fcae3e287fc7edce84e3052acacbd83c155"
+    },
+    {
+      "file": "docs/verification/a06-synthetic-media-2026-09-29/activation-checks.json",
+      "sha256": "94dc66c3263141d2ce802cbd8dd4a1bf381ee1c6d564e4f3820b1e6041d1b0e0"
+    },
+    {
+      "file": "docs/verification/a06-child-content-read-2026-09-29/delivery-source-manifest.json",
+      "sha256": "42d3aca37483213817ad2a80fd50f8e068cd737726b9cb76a19aadae7ca86d5b"
+    },
+    {
+      "file": "docs/verification/a06-reaction-values-2026-09-29/source-manifest.json",
+      "sha256": "11bdb2ddfdb9e86dc6add57bf53ae24f5d3ed470a6d01491698d66e2cabc1157"
+    },
+    {
+      "file": "docs/verification/a06-report-targets-2026-09-29/http/source-manifest.json",
+      "sha256": "67c7d29ee216cb4f21e56e9f07c4fd1aa0d01179680887b69cad9fe815c424a6"
+    },
+    {
+      "file": "docs/verification/a06-ai-profile-preferences-2026-09-29/source-manifest.json",
+      "sha256": "c32ce2a718c7b17f5963e9d72a8de37ea3badb8641ee2f86ca57599bf9adf73c"
+    },
+    {
+      "file": "docs/verification/a06-ai-blocked-content-2026-09-30/source-manifest.json",
+      "sha256": "942fb1d2f1f7f469155a1d976952b91eddd71b5a9b1b1878e967ed1f39ac3a20"
+    },
+    {
+      "file": "docs/verification/a06-ai-blocked-content-2026-09-30/activation-receipt.json",
+      "sha256": "e55f9c12261b0c92fc5fe486d18b96bc005a620106de9aebf8bfb3a9b1f0afe3"
+    },
+    {
+      "file": "docs/verification/a06-ai-blocked-content-2026-09-30/activation-http-source-manifest.json",
+      "sha256": "5ef097ebc2143a4c9fac9f94da86a33d2c482a9374d8f3cfe398fe65de7163c4"
+    },
+    {
+      "file": "docs/verification/a06-ai-reaction-targets-2026-09-29/source-manifest.json",
+      "sha256": "b41f969ad9e639a333eec8199393c5029af457b5f13df92d47d0a63ec2390a86"
+    },
+    {
+      "file": "docs/verification/a06-ai-blocked-contact-2026-09-30/source-manifest.json",
+      "sha256": "76837680cc55573442d24e9c765b6d48f27ff21bb15ee197975a6b786826896e"
+    },
+    {
+      "file": "docs/verification/a06-privileged-media-rpc-2026-09-30/source-manifest.json",
+      "sha256": "a750ee08951b978835c4ccb49c760ec6c7b102b5a2b18c6b8a962d2fcc0e555b"
+    },
+    {
+      "file": "docs/verification/a06-ai-member-read-2026-09-29/source-manifest.json",
+      "sha256": "68ec9d2f04eb580b97a60c44c98a3506d1d177510dedf40e6e1a4daaf416eebb"
+    },
+    {
+      "file": "docs/verification/a06-report-visibility-2026-09-29/source-manifest.json",
+      "sha256": "ffc43bfd1874f81cab1c5bed0dd394080f3c591da49273067133e37809a4d88d"
+    },
+    {
+      "file": "docs/verification/a06-signed-link-lifetime-2026-09-30/source-manifest.json",
+      "sha256": "2b294339af38b871ded9e405da397142a54c7643b864d8842d678005bfc8dbe4"
+    },
+    {
+      "file": "docs/verification/a06-reaction-values-2026-09-29/http/source-manifest.json",
+      "sha256": "9f06574c61f3620e0b222eb54574447847bae3085f81d7ce83e1ef44b902b022"
+    },
+    {
+      "file": "docs/verification/a06-report-policy-edges-2026-09-29/source-manifest.json",
+      "sha256": "18c8d66ef8f1b56de2e4ca57c8914511c68fd20c46045f36a164cf5c285dec1f"
+    },
+    {
+      "file": "docs/verification/a06-report-visibility-2026-09-29/http/source-manifest.json",
+      "sha256": "a78bb6fe11f4e0f605fe2a787b4dff648ff47f85d271d62c55cae168c84b79a4"
+    },
+    {
+      "file": "docs/verification/a06-report-policy-edges-2026-09-29/http/source-manifest.json",
+      "sha256": "60efd8b396699e32dce2fa509335abbe8c1359a570f691cecea0815a5d1625d9"
+    },
+    {
+      "file": "docs/verification/a06-ai-child-read-2026-09-29/source-manifest.json",
+      "sha256": "7827474f3fd3b581682f606dd933b2322e0a55fedd7949e81e174823013815aa"
+    },
+    {
+      "file": "docs/verification/a06-ai-child-read-2026-09-29/delivery-source-manifest.json",
+      "sha256": "b8044a3504122484a9d56fa13da3e1aaed9d6f94d07c9e500bf2fae13d3b4d0d"
+    },
+    {
+      "file": "docs/verification/a06-private-media-2026-09-28/activation-setup-rollback.json",
+      "sha256": "5e028ce355cccc7643b6c9c1a9963a475216a928cbe539ae928430febc03b23c"
+    },
+    {
+      "file": "docs/verification/a06-private-media-2026-09-28/activation-receipt.json",
+      "sha256": "b4ad7aacfbe680c041703547007c78849756411fa8fd963470dfbd90dec4397e"
+    },
+    {
+      "file": "docs/verification/a06-private-media-2026-09-28/activation-precommit.json",
+      "sha256": "4f47ec1b191d067db364beb5b31077fa4a329ddaf07f8d01741d007e182d2b6a"
+    },
+    {
+      "file": "docs/verification/a06-private-media-2026-09-28/activation-before.json",
+      "sha256": "e04da80082910a6b095cae88c7752b1888b13abfbbe61d6380660f65184ca6f5"
+    },
+    {
+      "file": "docs/verification/a06-private-media-2026-09-28/activation-approved-package.json",
+      "sha256": "a5be320f61024ce4433f8a7d4354966ba0fb1b78624e619c2a0abcf5adbe94f4"
+    },
+    {
+      "file": "docs/verification/a06-private-media-2026-09-28/activation-after.json",
+      "sha256": "f58b1e134dc831573f0ed45984883eb888168cc0f43a6f99b19fd193620ecc73"
+    },
+    {
+      "file": "docs/verification/a06-reaction-targets-2026-09-29/source-manifest.json",
+      "sha256": "3d2f1181b1f937957c394daec453965a09cfb45c75cc2c80b7e040d373ed9a46"
+    },
+    {
+      "file": "docs/verification/a06-identity-lock-2026-09-29/source-manifest.json",
+      "sha256": "8c51c5550269c3b453b941d8884fe9b12a85b9f0c5d65c3a866391db7c1c6460"
+    },
+    {
+      "file": "docs/verification/a06-report-user-binding-2026-09-29/source-manifest.json",
+      "sha256": "332f033cee00697fa6ded1f39eb7bc909424216fea504ac57dba4aa5bfcf9e17"
+    },
+    {
+      "file": "docs/verification/a06-ai-blocked-contact-2026-09-30/activation-receipt.json",
+      "sha256": "a0a366460276f7df821d26d0c038d816f78ac47eec34f0d3e2910b11f1bff086"
+    },
+    {
+      "file": "docs/verification/a06-ai-blocked-contact-2026-09-30/activation-http-source-manifest.json",
+      "sha256": "e88d86f2595718a5b656e8239645f16d329ddd94687ce76ea55b476b01aaeffb"
+    },
+    {
+      "file": "docs/verification/a06-content-reference-2026-09-30/activation-receipt.json",
+      "sha256": "8fca5c52e4a83f4efb0ad85c0a29c26af15bccb0b2f171bd069defd75c51ebdc"
+    },
+    {
+      "file": "docs/verification/a06-content-reference-2026-09-30/activation-before.json",
+      "sha256": "86026ef171f60f61c4e309dd7c3eda8149d671358aa21758f44a4ff2101d46f6"
+    },
+    {
+      "file": "docs/verification/a06-content-reference-2026-09-30/activation-after.json",
+      "sha256": "5d160b138cfe42d3376175cf5481abbb704349fa6ab89e635463949560682de3"
+    },
+    {
+      "file": "docs/verification/a06-report-user-binding-2026-09-29/http/source-manifest.json",
+      "sha256": "0260fb31584ed48dc0ceb3f9a9ffa4c9b59cf2c3b147b96e4aee30a9dad0645e"
+    },
+    {
+      "file": "docs/verification/a06-report-moderation-fields-2026-09-29/source-manifest.json",
+      "sha256": "faad793565becf356bc02d7271517dc9c3ba2e5b9c7831079ff6f33fe685df1a"
+    },
+    {
+      "file": "docs/verification/a06-report-moderation-fields-2026-09-29/http/source-manifest.json",
+      "sha256": "680d0d7637c84110384c78c2ba3f123ca584ba22f17b41ca3eee14ae939eed85"
+    },
+    {
+      "file": "docs/verification/a06-ordinary-sharing-2026-09-29/source-manifest.json",
+      "sha256": "6d0fcad40678277d660896967d5ef39f52f21b0a444e92eb222d0c41562c1be4"
+    },
+    {
+      "file": "docs/verification/a06-ordinary-sharing-2026-09-29/http/source-manifest.json",
+      "sha256": "53a1ae30c6a06137f899f52425210e97f000722a16636e9bdb994aa6e4122c4c"
+    },
+    {
+      "file": "docs/verification/a06-ordinary-sharing-2026-09-29/staging/source-manifest.json",
+      "sha256": "4b0bf92cb76d165749e4187fefa8ea7f4be4a80d89f74edae564e0e39cfadbdb"
+    },
+    {
+      "file": "docs/verification/b01-event-contact-sorani-2026-11-01/completion.json",
+      "sha256": "ad7ea61a320a29cb1067575c567cf9b3df7b4e0fdd72d0e75c6d89788af391b2"
+    },
+    {
+      "file": "docs/verification/b01-event-capacity-2026-10-30/completion.json",
+      "sha256": "4b152e2c05e580b92899015863e27d7133bacb81b440422ed5b9ebb2cc4731f5"
+    },
+    {
+      "file": "docs/verification/b01-event-checkin-2026-11-04/completion.json",
+      "sha256": "2fc628133c1069186f8043879fc858885780ed171130b152b2ae607e4494140f"
+    },
+    {
+      "file": "docs/verification/b01-event-report-multi-success-2026-10-31/completion.json",
+      "sha256": "374974d12a36284a758b9e3e07e90e5be6ed18ecfaab3bed0cf4442ee36c3caa"
+    },
+    {
+      "file": "docs/verification/b01-event-checkin-2026-11-04/activation.json",
+      "sha256": "b7d013290b1eb65d6fb3e4bf49a409f87cd961531443317c099396b78240bb7c"
+    },
+    {
+      "file": "docs/verification/b01-event-actions-2026-10-31/completion.json",
+      "sha256": "758cc8af53829237cda764845453d3bc3ba35073e2b201b5e644a0e332c577da"
+    },
+    {
+      "file": "docs/verification/b01-event-report-multi-2026-10-31/completion.json",
+      "sha256": "48a7d230e00af81b4756eadd281653b72a92390dd1cd5309b5a8181cf0195b0f"
+    },
+    {
+      "file": "docs/verification/b01-event-ack-2026-10-27/completion.json",
+      "sha256": "9edb94ed4f4fb6e7c3c50453db9edb5fd8279496c480c8364ef353eb4ca7c395"
+    },
+    {
+      "file": "docs/verification/b01-event-display-2026-10-31/completion.json",
+      "sha256": "bcd6499f835845e5901a29a339374fb30ca97719f3b47b953ad59eb64fc07569"
+    },
+    {
+      "file": "docs/verification/b01-event-report-media-ack-2026-10-31/completion.json",
+      "sha256": "6ab444a9964081f3efdb455b8a50fb61d1e3e7eb811e8a620147edff647b1351"
+    },
+    {
+      "file": "docs/verification/b01-event-precommit-2026-10-30/completion.json",
+      "sha256": "0b47cd00eba0aa9e5a2d674e461e752a27d3d7d1da1b8f54ac948abc4603998f"
+    },
+    {
+      "file": "docs/verification/b01-event-paging-2026-11-04/completion.json",
+      "sha256": "914f7081429cfbccbc751a431640c1913f5320ec739ecd22096cd95fc92cfee8"
+    },
+    {
+      "file": "docs/verification/b01-event-share-recipient-2026-10-31/completion.json",
+      "sha256": "4f11b274760015c425e3e20ebece4aa3aaed773d9eb38c25fd0c5c5fd33da9d4"
+    },
+    {
+      "file": "docs/verification/b01-event-updates-2026-11-04/completion.json",
+      "sha256": "6b2c1b9382abf51d9e892ae33ed5ac40eeeb12fcb1718854be19c9c71d55430f"
+    },
+    {
+      "file": "docs/verification/b01-event-updates-2026-11-04/activation.json",
+      "sha256": "577c51ffb478ecad62a3baa0058413c877031622a5508dd6747933af64d392a7"
+    },
+    {
+      "file": "docs/verification/b01-event-report-media-2026-10-31/completion.json",
+      "sha256": "64467664923484790105fba2d765ee2bafec94601eb44370c2cd72a9c5911c2a"
+    },
+    {
+      "file": "docs/verification/b01-event-organizer-2026-11-04/completion.json",
+      "sha256": "e0fb706a066decd19cbdb5d5a2af0b06c10144fedcd2fc5a69c9ac6c2c9c2b61"
+    },
+    {
+      "file": "docs/verification/b01-event-discovery-2026-10-31/completion.json",
+      "sha256": "14683570db19b83d53da60f4ddfe5813d8c76eb48a00af819844a60ad85a7f63"
+    },
+    {
+      "file": "docs/verification/b01-event-time-2026-10-27/completion.json",
+      "sha256": "9610f1a5258222727fa79b45d5bbc2d071e6339fd884d7839df100ddbbe4dbb6"
+    },
+    {
+      "file": "docs/verification/b01-event-live-recovery-2026-10-30/completion.json",
+      "sha256": "fbaf6e677bc75b431d7ef812ec0baee4e2cb39cc22d4daa831a0e937ecd0e605"
+    },
+    {
+      "file": "docs/verification/b01-event-report-ack-2026-10-31/completion.json",
+      "sha256": "463b7079a1a9fb2e1ed64f41ad22b6076424fb40a96f0041e98de09de9b02b07"
+    },
+    {
+      "file": "docs/verification/b01-event-share-ack-2026-10-31/completion.json",
+      "sha256": "b43364dc3ed16b3937ad610b024bf65186dbf6191171669843340295a189f1e8"
+    },
+    {
+      "file": "docs/verification/b01-event-share-2026-10-31/completion.json",
+      "sha256": "a3ba54a92a309ddc08dabbe545fe00f9db5249516df28e2547ec1146f13e70d6"
+    },
+    {
+      "file": "docs/verification/b01-event-recovery-sorani-2026-10-31/completion.json",
+      "sha256": "02bfb8b3dbafeb30f8055f7fa10b83b63eb459cb42dba5879b861ab4ccb3d79b"
+    },
+    {
+      "file": "docs/verification/b01-event-cover-process-2026-10-31/completion.json",
+      "sha256": "92ade58fb853dd7c4eeb822df437d75c70e4259718fd14fed3f6313ffb4be00d"
+    },
+    {
+      "file": "docs/verification/b01-event-host-2026-10-30/completion.json",
+      "sha256": "fb50c97d4ad1ec96704420c8092f99c02150a8604d2b38e24100ea93c718e1de"
+    },
+    {
+      "file": "docs/verification/b01-event-restart-2026-10-27/completion.json",
+      "sha256": "f8ff0226f58e6b66ecae5160cd6425a1b8beb017836d62b47857b91be5edee6e"
+    },
+    {
+      "file": "docs/verification/b01-event-waitlist-2026-11-04/completion.json",
+      "sha256": "097e932389290011a11e657d326f6f3a2778627d10aee819798daeaff76032dd"
+    },
+    {
+      "file": "docs/verification/b01-event-waitlist-2026-11-04/activation.json",
+      "sha256": "775a180bf36fdf2402c6408ebd2527adc3feb67b1f3aca1c12166566c1215c0a"
+    },
+    {
+      "file": "docs/verification/b01-event-cover-interruption-2026-10-31/completion.json",
+      "sha256": "ee7eb7e990037082de0b88555fb4427b054cc88db432cf8dd261a87a195a66c1"
+    },
+    {
+      "file": "docs/verification/b01-event-cover-ack-2026-10-31/completion.json",
+      "sha256": "c5e1b704d2ac5509d1309ebcfe54bbe4b7a244b4a17f2daa0261bc80883372dc"
+    },
+    {
+      "file": "docs/verification/b01-event-cover-2026-10-27/completion.json",
+      "sha256": "b148b5f87811fe79f0a1ab66d6449854110368190506e6a426bce1d5667778c2"
+    },
+    {
+      "file": "docs/verification/b01-question-sorani-2026-10-27/completion.json",
+      "sha256": "ee0e59defab4e301aa20d883e3f8a93474e54bfd563b5752a6baa9161400b27c"
+    },
+    {
+      "file": "docs/verification/b01-report-media-gap-2026-10-31/completion.json",
+      "sha256": "bf09164221c0b017dfa3f812efed90ad10cbff61980aec0adbb4d79f14871c7f"
+    },
+    {
+      "file": "docs/verification/b01-question-answer-idempotency-2026-10-27/staging/activation.json",
+      "sha256": "61f018b5dc0f3e2028eb069f8644b0e86f15c718580996414600cca248a096ef"
+    },
+    {
+      "file": "docs/verification/b01-question-safe-area-2026-10-27/completion.json",
+      "sha256": "285f62f2385ec079e2a5a677220e465bf2c81b550f176f8611ccaf25f9da6775"
+    },
+    {
+      "file": "docs/verification/b01-service-listing-authority-2026-11-04/completion.json",
+      "sha256": "40f9624df8b6915bf66c8f61073c531de3d142a4f561a95ff9cadb84528a1b89"
+    },
+    {
+      "file": "docs/verification/b01-service-listing-authority-2026-11-04/activation.json",
+      "sha256": "ac44a5d852c6b71598626d8a380fc59988101c024b362dbbf3f2fcb154a41fed"
+    },
+    {
+      "file": "docs/verification/b01-service-listing-authority-2026-11-04/activation-before.json",
+      "sha256": "81d08688497b6c01722f8f60909b18a8435b3f5e893ee0df833088d27dd2f8c9"
+    },
+    {
+      "file": "docs/verification/b01-service-heic124-2026-11-07/completion.json",
+      "sha256": "37ef2b07dfd3febccb13a7f333f504a62d406497e69eafc060b8b6134cc689b8"
+    },
+    {
+      "file": "docs/verification/b01-service-listing-renewal-2026-11-04/completion.json",
+      "sha256": "645879e242b1f9e6dd325442b15af42dd8955da647e6c836ca94e8743461700a"
+    },
+    {
+      "file": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/completion.json",
+      "sha256": "9eba89aa9fad086b5b412b652e62ef53e6a1b3b48ca070112af72417b72cf4a9"
+    },
+    {
+      "file": "docs/verification/b01-service-heic-upload124-2026-11-07/completion.json",
+      "sha256": "78912c0d4309cc95779da4db1c657f45646eda7f2d808944c09c633c86585ea7"
+    },
+    {
+      "file": "docs/verification/b01-service-review-edit-2026-11-04/activation.json",
+      "sha256": "d03531e0ffb284f0029a1d22e255ce113ec92b3eb6d00f659e846a73dfb0c387"
+    },
+    {
+      "file": "docs/verification/b01-service-review-edit-2026-11-04/activation-before.json",
+      "sha256": "0de0d2b49e0002bc86538e26597e106248bea6272d30faa8555fb0af1f513e0d"
+    },
+    {
+      "file": "docs/verification/b01-question-answer-idempotency-2026-10-27/completion.json",
+      "sha256": "d1338188e20001188c57dfaadbd019cc98072b5726706dd98058db93bc4e63e7"
+    },
+    {
+      "file": "docs/verification/b01-service-recovery-2026-11-03/upload-routed/completion.json",
+      "sha256": "7379a6588cd96611783ba971421a22e27ee7d2c3ad09d5f680d29773a4c4cbe2"
+    },
+    {
+      "file": "docs/verification/b01-service-gallery-live-2026-11-01/completion.json",
+      "sha256": "fb595852d79c5c9f775646abdc9e9f3e01675c982b65d4d224451da54961f8a3"
+    },
+    {
+      "file": "docs/verification/b01-service-picker-state-2026-11-01/completion.json",
+      "sha256": "27432bc5fa153f8cfdcc4c71a2b9761f656ae53ad9a7f06b5208a347e909c250"
+    },
+    {
+      "file": "docs/verification/b01-service-review-edit-2026-11-04/completion.json",
+      "sha256": "e7a95929ca77f64c6bd70d3a2ffe2c94174686a995fd56bfab7a7c48f537728a"
+    },
+    {
+      "file": "docs/verification/b01-service-recovery-2026-11-03/upload/completion.json",
+      "sha256": "650ba4e77d95251d3d32666cac98cfd9c64096825af78555f5ae1c7f25232796"
+    },
+    {
+      "file": "docs/verification/b01-service-recovery-2026-11-03/completion.json",
+      "sha256": "6b4d16afac5243012d436b38cb9df073b8081e548f8392df352fcdeb65bb89e6"
+    },
+    {
+      "file": "docs/verification/b01-service-recovery-2026-11-03/staging/retry-2/activation.json",
+      "sha256": "b2fba1b5a85efe079a9a57eacc73a2d786f6cdfe8bb3137c65c9edb4a1738fcc"
+    },
+    {
+      "file": "docs/verification/b01-service-recovery-2026-11-03/ack-fixed/completion.json",
+      "sha256": "98d1ea1f4768a97d323b832f52a5b828d40432816df509242704aae34fedcd68"
+    },
+    {
+      "file": "docs/verification/b01-service-customer-account-2026-11-04/completion.json",
+      "sha256": "53d6ec89ce31f205d74d4f05680c81a3e95bd5a2184a140bcd0327a52b4c99b4"
+    },
+    {
+      "file": "docs/verification/b01-service-owner-management-2026-11-04/completion.json",
+      "sha256": "7277264b67880d9443c27ba84c18c8dccda23a0f1ff3263dc95ace0ecf918e81"
+    },
+    {
+      "file": "docs/verification/b01-service-recovery-2026-11-03/ack/completion.json",
+      "sha256": "b1145ded66a2d1dda982c7bf0985ce72752465a9bd5bb4b54666b6859c823002"
+    },
+    {
+      "file": "docs/verification/b01-service-recovery-2026-11-03/image-process-recovery/completion.json",
+      "sha256": "16db485ade0bb28e5011f32b88d3ed01c72419f649292f41e64c7d9fd98b418a"
+    },
+    {
+      "file": "docs/verification/b01-service-chat-context-2026-11-04/completion.json",
+      "sha256": "b2f1a79a860aaa9f24d176858fcc49ddf19efa0f43bde14fd4e01485e8aec001"
+    },
+    {
+      "file": "docs/verification/b01-service-media-edit-2026-11-04/activation.json",
+      "sha256": "b41c9411c7bd178e6b74af00bf981ea0bfea3e6178c01a8636e2f6ea23b31b8b"
+    },
+    {
+      "file": "docs/verification/b01-service-media-edit-2026-11-04/activation-before.json",
+      "sha256": "94f486f6bc4112c493d39c018697a313c232ff898b2da496b3c9eb7435a03b61"
+    },
+    {
+      "file": "docs/verification/b01-service-recovery-2026-11-03/process-recovery/completion.json",
+      "sha256": "a49381834c0743d5e6deb9a9784e92870b437299cefedefaf87608b28f6567f6"
+    },
+    {
+      "file": "docs/verification/b01-service-listing-window-2026-11-04/completion.json",
+      "sha256": "d777829a2185a5feb43a9cc29c9c69a33560ea7008f932ad804ad0a27543eb98"
+    },
+    {
+      "file": "docs/verification/b01-service-listing-window-2026-11-04/activation.json",
+      "sha256": "fb45fbf2eac4f3147fe2b0d3d86ed9ccaf218cb4b4b3819b22e79162dfc5f1bc"
+    },
+    {
+      "file": "docs/verification/b01-service-listing-window-2026-11-04/activation-before.json",
+      "sha256": "4bf4f9c886db2221ca5d8ea17c8eb90e71615d369360fa13f43a1a8304c19f1b"
+    },
+    {
+      "file": "docs/verification/b01-service-media-edit-2026-11-04/completion.json",
+      "sha256": "daa397a666c08e3b6c43eb41ec7cbdc47ab620fdeb6fb7a50eeba9722f974f4c"
+    },
+    {
+      "file": "docs/verification/b01-service-catalogue-edit-2026-11-04/completion.json",
+      "sha256": "5fbd6001a0c1427c8c4c5b829092f66958caf664ec8aab381cb511dacfc12088"
+    },
+    {
+      "file": "docs/verification/b01-service-catalogue-edit-2026-11-04/activation.json",
+      "sha256": "4f198e8591d7dc81962c757e7bb14d6265611cdeadb4c78c99b26287b3299875"
+    },
+    {
+      "file": "docs/verification/b01-service-catalogue-edit-2026-11-04/activation-before.json",
+      "sha256": "e07e211b3dea7741a61ca2ea72d9fe9e215eaa42d743769c45877d086f89f040"
+    },
+    {
+      "file": "docs/verification/b01-unmatch-staging-2026-10-16/completion.json",
+      "sha256": "c1aa965878163e09c6302196616c96a1e172a19608fb3c623ba027d43f9753c8"
+    },
+    {
+      "file": "docs/verification/b01-unmatch-mobile-2026-10-16/completion.json",
+      "sha256": "20de5431bcd9ef39762dcc1cfa360b04868e929166ac6dfd2d6afe90741e2364"
+    },
+    {
+      "file": "docs/verification/b01-unmatch-2026-10-16/completion.json",
+      "sha256": "25f19594be37cfbb2e64837db14c370101c22ef67a117ac133483e7cc68e3db6"
+    },
+    {
+      "file": "docs/verification/b01-service-basics-edit-2026-11-04/completion.json",
+      "sha256": "ad9217e39bc39b770a578cf307ff8d36af80221709e4aa266eb6556555688b8b"
+    },
+    {
+      "file": "docs/verification/b01-service-basics-edit-2026-11-04/activation.json",
+      "sha256": "7eef079b545b510f0b9b2574e4c332c50182b4c6ae22e44514937e4e9aaf3bce"
+    },
+    {
+      "file": "docs/verification/b01-service-basics-edit-2026-11-04/activation-before.json",
+      "sha256": "143bffd057bf972e3f3dcdbc1835accd40a0a793f08e6dc6653060aaed75a985"
+    },
+    {
+      "file": "docs/verification/a06-content-reference-2026-09-30/metadata-activation-receipt.json",
+      "sha256": "4abf74ce7e858337ab9f536e7d490d47651fba09df5b3bc8cb8ffa85088ac4e5"
+    },
+    {
+      "file": "docs/verification/c02-database-text-drafts-2026-10-07/bundle-manifest.json",
+      "sha256": "93451522a717505edb90708cd31e6be86d72709234f56cb1b62eed30bf98717e"
+    },
+    {
+      "file": "docs/verification/c02-language-connections-2026-10-08/staging-accepted-preflight/preflight.json",
+      "sha256": "23d9352d9644c777a6d8c5a887c4e7a53a8ee9f7ce4dd1de26cf7dbc88ea9004"
+    },
+    {
+      "file": "docs/verification/b01-report-media-gap-2026-10-31/stage-policy-activation.json",
+      "sha256": "1e14a79ac763482430b4de94a924ec2060786a028c3455b2eedc0e4666cf743f"
+    },
+    {
+      "file": "docs/verification/b01-approved-questions-2026-11-04/activation.json",
+      "sha256": "cb68cb5718821e71fb1f0a5c4a874a1f5d9060d40fd7c2a37e875239a35bb435"
+    },
+    {
+      "file": "docs/verification/b01-post-hashtag-2026-11-04/activation.json",
+      "sha256": "598c0c1c7d78ae1f7faf2628bf87af5e0a7347ecd935d865b10748a9a5f7c4cd"
+    },
+    {
+      "file": "docs/verification/rea-admin-2026-10-22/source.json",
+      "sha256": "48a26a5fc331b18d48dc939547ad9838431d221677ad4f4f2c537c839b3317ed"
+    },
+    {
+      "file": "docs/verification/c02-email-subjects-2026-10-09/preservation.json",
+      "sha256": "cc3167cf3d31065ce36a970c126b54f3144780c3c252212815ad5f892ed9045d"
+    },
+    {
+      "file": "docs/verification/c05-worker-scope-2026-10-10/staging-activation.json",
+      "sha256": "3e35cc8291ed0ebcfa943c506ad3641a9f0a697bc6847488da8cf81352305fd4"
+    },
+    {
+      "file": "docs/verification/c03-moderation-install-2026-10-09/remote-check.json",
+      "sha256": "daf7a5b1fd78356d2c48aa9f304509c7200cbdf3e6e4c6d9c40eb26e63af03db"
+    },
+    {
+      "file": "docs/verification/h07-signed-replay-2026-10-19/live-result.json",
+      "sha256": "cbbcbf581b439b8bc672c4dca96e2b41c30298d112ec06341e51f5e069373147"
+    },
+    {
+      "file": "docs/verification/c03-member-access-2026-10-20/result.json",
+      "sha256": "eadb21dbc004bad4e179052b23d16ee22f41580309961d4f8defd99ecce21a7e"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/edge-installed.json",
+      "sha256": "f4d25bc669a7b54a308851022cca9ae9f62e29b725bf28d1bb6efc13e4e0462d"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-package-2026-10-22/source.json",
+      "sha256": "88ed094767fac9bae62f1228faab04a8e4462a306e0c76b3bf2703b1767f1cc4"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/completion.json",
+      "sha256": "736e305616c5c91360b5b6be41b82017ad15a94dd2fa2a848be834fedc86899d"
+    },
+    {
+      "file": "docs/verification/c02-excel-web-2026-10-24/verification-accepted.json",
+      "sha256": "6f5ae0993b7d3b2d3436de31d8ab2e09005e3dad3450d746cc9f4640ac03062d"
+    },
+    {
+      "file": "docs/verification/b01-city-lookup-cause-2026-11-07/deployment.json",
+      "sha256": "be5f4e5111c47dd43d993fed5238183e746ef294d62def67a8d917b5dfe5714d"
+    },
+    {
+      "file": "docs/verification/b01-city-lookup-cause-2026-11-07/readback.json",
+      "sha256": "8f3d1c05d1620c912153712a4fbfec1e647199681d636f9442cb75ea229804b3"
+    },
+    {
+      "file": "docs/verification/c02-render-controls-2026-10-23/completion.json",
+      "sha256": "afe3ac0d41c4a0255b5fa0f436993b9e22e0ae270b9661334d197072c8116506"
+    },
+    {
+      "file": "docs/verification/b01-feed-startup146-build-2026-11-17/preflight.json",
+      "sha256": "71ab40b77fde5549c0a1a1fbd29a0ddb7b69d62ce4545a01296ecf838694718e"
+    },
+    {
+      "file": "docs/verification/b01-feed-startup146-build-2026-11-17/build-02.json",
+      "sha256": "997486d047dda6b9b1119815a1528e528d30330467e109c268fab6fb24f064d1"
+    }
+  ],
+  "noRepeat": "Do not repeat these unchanged source/evidence comparisons as new app tests. Final deployment/configuration identity remains distinct from matching source hashes; any uncovered binding is not by itself a newly proved product defect."
+}

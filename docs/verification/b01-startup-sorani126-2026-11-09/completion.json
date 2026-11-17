@@ -1,0 +1,76 @@
+{
+  "recordedOn": "2026-11-09",
+  "taskId": "B01",
+  "testId": "T20",
+  "result": "PUBLIC_SORANI_COLD_START_AND_LANGUAGE_RESTORATION_DELIVERED",
+  "milestoneAchieved": false,
+  "candidate": {
+    "versionCode": 126,
+    "package": "com.kurdlove.app",
+    "serial": "emulator-5572",
+    "avd": "B01Client236",
+    "androidApi": 36,
+    "sha256": "7c0642833d293890e1e0bf56eb69361c1a7c89808f549e676aa2b33a68e86b74",
+    "sourceControls": "../b01-startup126-2026-11-09/candidate.json",
+    "sourceCount": 517,
+    "newBuildOrProductChange": false
+  },
+  "basis": "../b01-startup-trace126-2026-11-09/completion.json",
+  "method": {
+    "initialState": "Empty English ordinary login form; no logged-in member on client2",
+    "languageSelection": "Normal auth-back-welcome and welcome-language-toggle buttons; no preference injection",
+    "selectionEvidence": ["language-before.json", "selected-sorani.json", "selected-sorani-login.json"],
+    "recordingSeconds": 40,
+    "tool": "Android Perfetto; local Trace Processor v59.1",
+    "toolSha256": "3acc5aca1c764541033a82ba3bb0a47524b5c3c0aa194eea8d9a7b0cdb346bdc",
+    "coldLaunch": "am start -W -S -n com.kurdlove.app/.MainActivity",
+    "nativeRuns": 1,
+    "uiHierarchyReadAfterRecording": true,
+    "externalTraceUpload": false,
+    "heapContentsCredentialsOrMemberDataRead": false
+  },
+  "observed": {
+    "languageAfterColdStart": "ckb",
+    "languagePersistedThroughProcessRestart": true,
+    "launchCommandStatus": "ok",
+    "launchCommandTotalTimeMs": 4379,
+    "perfettoStartupMs": 4379.6329,
+    "androidTimeToInitialDisplayMs": 4322.6508,
+    "javaScriptCpuMs": 742.2341,
+    "javaHeapTaskCpuMs": 0.4457,
+    "traceErrorOrDataLossRows": 0,
+    "fatalExceptionInSelectedCurrentProcessLogs": false,
+    "anrOrCrashInSelectedActivityEvents": false,
+    "skippedFramesWarningInSelectedCurrentProcessLogs": false,
+    "languageSwitchElapsedIncludingUiAutomationMs": 23031,
+    "languageSwitchLatencyPreciselyMeasured": false
+  },
+  "visualChecks": {
+    "screenshotsActuallyInspected": ["after-launch.png", "restored-login.png", "restored-english.png"],
+    "soraniWelcomeTextImagesAndButtonsVisible": true,
+    "soraniWelcomeHeadingAndBodyRightAligned": true,
+    "soraniLoginLabelsAndSubmitArrowRtl": true,
+    "emptyLoginSubmitDisabled": true,
+    "englishLoginRestored": true,
+    "scope": "Visible initial welcome and empty login only; not whole-page/full-app visual or linguistic sign-off"
+  },
+  "restoration": {
+    "englishLanguageViaNormalUi": true,
+    "evidence": ["postflight.json", "restored-english.json"],
+    "originalClientVersion": 124,
+    "originalClientIdentityProcessSettingsNetworkPreserved": true,
+    "client2InstallDataIdentityPreserved": true,
+    "bothAvdConfigurationsPreserved": true,
+    "tracingDisabled": true,
+    "dataClearAccountActionBackendOrSecurityChange": false,
+    "emailPurchaseOrPublication": false
+  },
+  "limits": [
+    "One cold process launch on an already installed emulator, following a normal language switch; this is not first-install, empty-cache, offline or physical-device acceptance.",
+    "Do not infer Sorani is faster than English from single runs. Emulator scheduling and cache state vary.",
+    "This trace does not count normalized fallback calls. Correct fallback lookup behavior is covered by the existing pinned source tests, but native first-nonexact-fallback cost is not isolated here.",
+    "Language-switch elapsed time includes UI hierarchy reads and automation overhead; it is not an exact responsiveness metric.",
+    "Historical focus-ANR cause, other resource/long-duration limits, remaining native language flows, linguistic review, physical/iOS and full B01/M1 remain open."
+  ],
+  "evidence": ["language-before.json", "selected-sorani.json", "selected-sorani.png", "selected-sorani-login.json", "before.json", "recording.json", "launch.json", "trace-file.json", "runtime.json", "after-launch-ui.json", "after-launch.png", "restored-login.json", "restored-login.png", "postflight.json", "restored-english.json", "restored-english.png", "android-startup-metric.json", "trace-analysis.csv", "startup-summary.json"]
+}

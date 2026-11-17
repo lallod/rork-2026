@@ -1,0 +1,41 @@
+{
+  "at": "2026-11-15T18:06:27.362Z",
+  "status": "TEST_APP_RESTORED_WITH_SEPARATE_DATABASE_DRIFT",
+  "unchangedTables": 118,
+  "all119TablesUnchanged": false,
+  "observedDrift": {
+    "table": "storage.migrations",
+    "before": {
+      "name": "storage.migrations",
+      "rows": 80,
+      "digest": "9f158939be6194221f2ac2da43b4aca5"
+    },
+    "after": {
+      "name": "storage.migrations",
+      "rows": 81,
+      "digest": "0f51bd18cb00cb56af9355ed3c27ce19"
+    },
+    "newestMetadata": [
+      {
+        "id": 80,
+        "hash": "18cfbf5c5b356469e1e95f3aa1b59ba111d82a06",
+        "name": "revoke-extra-lifecycle-postgres-grants",
+        "executed_at": "2026-11-15T17:59:56.996947"
+      },
+      {
+        "id": 79,
+        "hash": "3b38458424d2099e6b2e3cb4233590060f527fe1",
+        "name": "lifecycle-writer-coordination",
+        "executed_at": "2026-11-03T21:39:59.868593"
+      }
+    ],
+    "causation": "Not attributed to this read-only test; no migration was executed by the test and no rollback of external changes was attempted."
+  },
+  "sourcesUnchanged": 517,
+  "appIdentitySessionProfileMediaSettingsAndScopeUnchanged": true,
+  "temporaryProbeRemoved": true,
+  "imageCacheCleared": false,
+  "newExportCreated": false,
+  "restoredEditorVisuallyReviewed": true,
+  "originalNeutralImageVisible": true
+}

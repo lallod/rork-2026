@@ -1,0 +1,88 @@
+{
+  "taskId": "B01",
+  "retrievedAt": "2026-10-18T11:08:31.980Z",
+  "url": "https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/sync-input.json",
+  "documentSha256": "5cdb0ee1fff461ee61dfc8f0456bfc86482bce7f3cecec66d584030f32007d42",
+  "schemaLocation": "/oneOf/messages/properties/response_format",
+  "responseFormatSchema": {
+    "anyOf": [
+      {
+        "description": "Specifies the format the model must output.",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "json_object"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "json_schema"
+                ]
+              },
+              "json_schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "schema": {
+                    "type": "object"
+                  },
+                  "strict": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "json_schema"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "liveSupportVerified": false,
+  "caveat": "Model-specific input schema exposes JSON Schema. The generic JSON-mode supported-model list does not list Gemma 4. Runtime enforcement still requires a separately bounded synthetic test."
+}

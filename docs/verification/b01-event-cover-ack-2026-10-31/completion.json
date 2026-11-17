@@ -1,0 +1,297 @@
+{
+  "at": "2026-10-31T20:13:58.296Z",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_COVER_AND_EVENT_POSTCOMMIT_PROCESS_RECOVERY",
+  "androidBuild": 84,
+  "environment": "Existing Android API 36 emulator, one ordinary staging member, same installed APK; not physical-device or iOS acceptance.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "changedAppFiles": [],
+  "sourceFilesVerified": 488,
+  "apkSha256": "28577f490c2c64f65731651c8c04016477b645b6fcd8af2ab4cbd37889ce2c02",
+  "native": {
+    "mediaCommitLostAcknowledgment": true,
+    "mediaWithheldEncryptedBytes": 607,
+    "eventCommitLostAcknowledgment": true,
+    "eventWithheldEncryptedBytes": 850,
+    "processStoppedBeforeExplicitSocketTeardown": true,
+    "ordinaryColdRestarts": true,
+    "loginRetained": true,
+    "submittedFieldsAndCoverRetained": true,
+    "explicitResumeAndRetryRequired": true,
+    "noAutomaticSubmissionObserved": true,
+    "oneEventOneAssetOneStorageObject": true,
+    "eventId": "9ec7b95b-0e89-4285-b48e-01279a87e95c",
+    "assetId": "aa47b998-aadc-4a1b-9383-c51f0d9f7eb6",
+    "ownedCoverBytes": 660896,
+    "sameRecordsAfterFinalRetry": true,
+    "ownerListAndReopenedDetailVerified": true,
+    "pendingReview": true,
+    "emptyColdComposerAfterSuccess": true,
+    "tlsTerminated": false,
+    "payloadsLogged": false
+  },
+  "setupCorrections": [
+    {
+      "accepted": false,
+      "result": "First setup reused an existing native connection; no proxy traffic or acknowledgment loss occurred. Its one normal pending test event was soft-deleted before the accepted test.",
+      "evidence": [
+        "relay-final.json",
+        "database-routing-cleanup-settled.json"
+      ]
+    },
+    {
+      "result": "Fast UI typing produced a 20-character title before submission. Readback marker was aligned to the observed unchanged title before event commit; the original baseline and screenshot are preserved.",
+      "plannedMarker": "QA B01 EVENT COVER ACK RETRY 20261031",
+      "observedMarker": "QA B01 EVENT COVER A",
+      "evidence": [
+        "verified/ui/84-details.json",
+        "verified/database-media-resumed-no-replay.json"
+      ]
+    },
+    {
+      "result": "Early cold-start/list captures are intermediate loading frames, not acceptance. Settled captures are used in assertions.",
+      "evidence": [
+        "verified/ui/84-media-cold-settled.json",
+        "verified/ui/84-event-cold-settled.json",
+        "verified/ui/84-own-list-settled.json"
+      ]
+    }
+  ],
+  "priorChecksReused": {
+    "rerun": false,
+    "reason": "Same 488 mobile source hashes and same installed APK. No app edit or new build in this verification slice.",
+    "suites": 12,
+    "checks": 693,
+    "typecheck": "PASS",
+    "evidence": "docs/verification/b01-event-cover-process-2026-10-31/checks-r4/results.json",
+    "sha256": "969974cef9ce80d2f7a71d205c6c40974523f77ba6dd655bd900e987b9563f8e"
+  },
+  "cleanup": {
+    "ordinaryAppRemoval": true,
+    "directDatabaseWrites": false,
+    "shortTestMemberRowGateRolledBack": true,
+    "softDeletedTestEvents": 2,
+    "activeTestEventsRemaining": 0,
+    "retainedNeutralStorageObjects": 2,
+    "retainedHistory": "One nonaccepted setup event and one accepted test event are soft-deleted; their neutral images remain referenced by that history. This is not media hard-purge acceptance.",
+    "neutralDeviceDownloadRemoved": true,
+    "privateAppFilesReadOrRemoved": false,
+    "proxyAndReverseRestored": true
+  },
+  "preservation": {
+    "previousScopedRowsAndStorageUnchanged": true,
+    "bothMemberProfilesSettingsLocationsUnchanged": true,
+    "presenceTimestampsExcluded": true,
+    "policiesAndTriggersUnchanged": true,
+    "uidAndFirstInstallRetained": true,
+    "emulatorOpenAndLoggedIn": true,
+    "backendCodeOrSchemaChanged": false,
+    "adminOrMfaChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchases": false,
+    "published": false
+  },
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "screenshots": [
+    {
+      "at": "2026-10-31T19:22:18.438Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/screenshots/84-before.png",
+      "sha256": "1b97ef3e8785fc5bfa836914b282040d1f69f07f984a35229c011ce6c06bcc80"
+    },
+    {
+      "at": "2026-10-31T19:33:59.934Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/screenshots/84-crop.png",
+      "sha256": "dd2e223c27d58caf9c83f7fcaed8803e0d0ccf6337901e7a2e9ecb3e29be33d6"
+    },
+    {
+      "at": "2026-10-31T19:30:56.433Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/screenshots/84-date-picker.png",
+      "sha256": "5c9fa88ce75f8b83d38c9ee41c8e44762cb4b980c5e41eed9f72f2f3e8061728"
+    },
+    {
+      "at": "2026-10-31T19:29:03.566Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/screenshots/84-details.png",
+      "sha256": "038c394714636f8d4849cb0b263d812963f5511e1865a2d8c270eeb4f761a8d1"
+    },
+    {
+      "at": "2026-10-31T19:26:59.969Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/screenshots/84-form.png",
+      "sha256": "0df1cc5d6ceb772ef080ffa76892cb407fe5005ca39fe524826dafd82fb43f46"
+    },
+    {
+      "at": "2026-10-31T19:29:40.391Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/screenshots/84-lower.png",
+      "sha256": "dd3ccbf66309dd9df7dceed18a755a14dbe0b54025ad2739e871174c6ba162b1"
+    },
+    {
+      "at": "2026-10-31T19:33:17.054Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/screenshots/84-picker-stable.png",
+      "sha256": "25d3908f9220f77135667bc11832e5c23d855db51f17e881e9d29d7e4c1818c4"
+    },
+    {
+      "at": "2026-10-31T19:35:16.164Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/screenshots/84-ready-submit.png",
+      "sha256": "05e37e78aa2b0b2e1bbcb869fa908964fe4a7a8ca1642cedcc385687d72c4a28"
+    },
+    {
+      "at": "2026-10-31T19:34:40.991Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/screenshots/84-ready.png",
+      "sha256": "8a010da7b250b4ac34c9778149b255133ea3214a57eaa34fa8436d5366ff4304"
+    },
+    {
+      "at": "2026-10-31T19:37:57.014Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/screenshots/84-routing-remove.png",
+      "sha256": "3f35fd8b4524b2b3d8df4639442710682ba3eefb7a2afeca34b3cc6af852dc54"
+    },
+    {
+      "at": "2026-10-31T19:37:29.464Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/screenshots/84-routing-result.png",
+      "sha256": "41fd05acde10181d6ddd8299108b35f67178f6548f9295b4a1def6d56452ae56"
+    },
+    {
+      "at": "2026-10-31T19:31:52.778Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/screenshots/84-time-picker.png",
+      "sha256": "dd5916cc326d8d2b6308db794fcd2474de2541f116e157da3a5f50b60f2c3f97"
+    },
+    {
+      "at": "2026-10-31T19:39:50.751Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-before.png",
+      "sha256": "2bc4e160d9a3003cce49bbdc9d89338bb3e014614d3fbf825afba22531600d84"
+    },
+    {
+      "at": "2026-10-31T19:45:31.508Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-crop.png",
+      "sha256": "be8e66289797ecc7b0018d30190b743eb60b02076ce4b9a76ce3c8af0acf7fa4"
+    },
+    {
+      "at": "2026-10-31T19:43:43.295Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-date-picker.png",
+      "sha256": "172a4c72c9f0da9f6087334a98ee66959a43f7723f612a43011d7faec5533b0d"
+    },
+    {
+      "at": "2026-10-31T19:43:20.538Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-details.png",
+      "sha256": "19ffe9bed8c812c2120a1ebee46666bc30e09e5cad88a0feee70ccc37ac51e6d"
+    },
+    {
+      "at": "2026-10-31T20:11:15.057Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-empty-after-success.png",
+      "sha256": "1233dd30b5ae1ee513a6b640de513a06ed6c47906d22a5e14e010f7f579bcad7"
+    },
+    {
+      "at": "2026-10-31T20:00:07.142Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-event-cold-gate.png",
+      "sha256": "d2f652afd0038dcd0d94b3e7ea1f53330d4fd7ab3be09b2ff435888f8f6f5cc2"
+    },
+    {
+      "at": "2026-10-31T20:01:03.296Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-event-cold-resumed.png",
+      "sha256": "67daa20a3935e166765893377dc32cdfeac2504e1bb5687cb5609dc851f28fe0"
+    },
+    {
+      "at": "2026-10-31T20:01:48.619Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-event-cold-retry.png",
+      "sha256": "591038ef210c7f5862a458be3600a584ca8712af2b3f1891fcff68dc75dedaa0"
+    },
+    {
+      "at": "2026-10-31T20:00:34.128Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-event-cold-settled.png",
+      "sha256": "a3c344f69e8fbc0ba34b6779aa68d876d7662b87511aa64b82f831d7278cf416"
+    },
+    {
+      "at": "2026-10-31T19:57:09.608Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-event-phase-gate.png",
+      "sha256": "939dad5b1bdf8176305d414b29ac0fd83bd55202f9553921796c208ad3841728"
+    },
+    {
+      "at": "2026-10-31T19:57:40.754Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-event-phase-retry.png",
+      "sha256": "1b0d2a2acd19e6162f634f72b5386c1bd0362ee9272a39ec7cee42fce8303619"
+    },
+    {
+      "at": "2026-10-31T19:58:23.940Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-event-phase-submit.png",
+      "sha256": "92463274d34306c388a5e33c5b6af8fca41491721c77cc51cb2d2e09a1362889"
+    },
+    {
+      "at": "2026-10-31T19:41:52.760Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-form.png",
+      "sha256": "70f699174e946e1cee18beeb85e680719766989b497c0c376e8fa72e037281ef"
+    },
+    {
+      "at": "2026-10-31T19:47:21.355Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-media-cold-choice.png",
+      "sha256": "d96997c1671532d80f09df83b2e2e6b61a0d71bfb26ec08ef460d0cdf3fe6078"
+    },
+    {
+      "at": "2026-10-31T19:50:11.377Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-media-cold-settled.png",
+      "sha256": "8185f7e8582020076ac4bf6c38f363cafe64066676cb535f74d32c4af1304730"
+    },
+    {
+      "at": "2026-10-31T19:50:52.369Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-media-resumed.png",
+      "sha256": "ca91b959e3b02bef157dc02533fb85c94b4badd075808cfab91c2d5e3d7e7fac"
+    },
+    {
+      "at": "2026-10-31T19:52:06.125Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-media-retry-ready.png",
+      "sha256": "8991ecd41c6262d196177f933929bff57b7509c395c0523ef81dbb2b508f088e"
+    },
+    {
+      "at": "2026-10-31T20:05:41.143Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-own-list-settled.png",
+      "sha256": "0672bf5549000046536ace2a330363c4ea3b9937eaaa2d8fdf0dd55d9563ee50"
+    },
+    {
+      "at": "2026-10-31T20:04:25.809Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-own-list.png",
+      "sha256": "13e5013342044fa98bd3ec48e6a6d9e9426e1dfcbac21422e28e4ce802644916"
+    },
+    {
+      "at": "2026-10-31T19:44:54.876Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-photo-picker.png",
+      "sha256": "e6fd522ec87fbd5d624d6c47ea1c7e3a6b0d0c5d2881dbfea8cc94efa8c60a4c"
+    },
+    {
+      "at": "2026-10-31T19:45:48.187Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-ready.png",
+      "sha256": "207e08cc3591adbf55de3eb435317e78e510e007307cfba13051b0e55ffc540a"
+    },
+    {
+      "at": "2026-10-31T20:03:14.097Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-recovered-detail.png",
+      "sha256": "e3812a16199db41a8ed58f41a4c6e9ebda093297d4f173433dc84ce1cdc184cc"
+    },
+    {
+      "at": "2026-10-31T20:07:49.175Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-remove-dialog.png",
+      "sha256": "006ceacb275c857d2e05c644d24ab993f3767f2b9adb90f42ec2341146663891"
+    },
+    {
+      "at": "2026-10-31T20:08:47.762Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-removed.png",
+      "sha256": "59225931999eff2f34999ed0b51ef7752d4910b0d728d58d6ed9c734f5986a47"
+    },
+    {
+      "at": "2026-10-31T20:06:36.594Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-reopened-detail.png",
+      "sha256": "4b2fc8eb7157eed6e4d1fedfba94eb395c0e2105a53ac6eca151cdf57fc7a127"
+    },
+    {
+      "at": "2026-10-31T19:44:34.956Z",
+      "screenshot": "docs/verification/b01-event-cover-ack-2026-10-31/verified/screenshots/84-time-picker.png",
+      "sha256": "3899039fedc25afbc5a253d2f6f9dbd479ed150134a553ccca7fba17b3138d28"
+    }
+  ],
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "limits": [
+    "Only submitted event drafts, not unsent keystrokes.",
+    "No native iOS, physical phone, TalkBack, Sorani or simultaneous-client acceptance.",
+    "No direct private-file forensic or final media-retention acceptance.",
+    "Encrypted byte counts are not plaintext response contents. Other B01 criteria remain open."
+  ]
+}

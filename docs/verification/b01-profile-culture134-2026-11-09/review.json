@@ -1,0 +1,42 @@
+{
+  "at": "2026-11-09T15:42:17.070Z",
+  "taskId": "B01",
+  "status": "PASS_BOUNDED_REVIEW",
+  "capturesHashVerified": 18,
+  "visuallyReviewed": [
+    "01-profile-before",
+    "02-two-selected-kurdish-dialect",
+    "03-independent-deselect-traditional-dance",
+    "02-two-selected-kurdish-music",
+    "04-relationship-exclusive",
+    "06-reopened-traditional-dance",
+    "07-cleared-kurdish-dialect",
+    "07-cleared-kurdish-music",
+    "08-reopened-relationship",
+    "06-reopened-kurdish-dialect",
+    "06-reopened-kurdish-music",
+    "09-original-relationship",
+    "10-original-restored"
+  ],
+  "observations": [
+    "Selected and unselected target choices are visibly distinct; inspected target labels fit and are readable.",
+    "Reopened dialect, dance, music and relationship choices match native checked states and exact database readback.",
+    "Scrolled content extends behind the existing translucent bottom bar; interaction targets were scrolled fully above it before use.",
+    "Original profile is displayed after restoration; no new build or product-code changes were needed."
+  ],
+  "checks": {
+    "threeMultiselectPairsAndIndependentDeselection": true,
+    "singleRelationshipSelection": true,
+    "exactSaveAndRestoration": true,
+    "completionScore81to85to81": true,
+    "tableControls": 119,
+    "sourceHashes": 517,
+    "sessionsAndDeviceControlsPreserved": true
+  },
+  "limits": [
+    "English, light theme, normal text, Android emulator only",
+    "No photo, partial-save, lost-acknowledgement, account-switch, screen-reader or physical-device acceptance"
+  ],
+  "fullB01Accepted": false,
+  "fullM1Accepted": false
+}

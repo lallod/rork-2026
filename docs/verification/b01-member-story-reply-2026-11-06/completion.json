@@ -1,0 +1,92 @@
+{
+  "at": "2026-11-06T04:16:31.417Z",
+  "taskId": "B01",
+  "screenIds": [
+    "S05"
+  ],
+  "status": "SCOPED_ORDINARY_STORY_REPLY_SENDER_PASS",
+  "milestoneAchieved": false,
+  "versionCode": 121,
+  "apkSha256": "e4b82f5ccc42fe3b6b88bb9c92787cb7c56aa7aefa16060cd2fff13dab880d4f",
+  "workspaceSourceCount": 517,
+  "workspaceSourcesUnchangedThisRun": true,
+  "candidateSourceCount": 517,
+  "installedBuildUnchanged": true,
+  "delivered": {
+    "ordinaryNativeSender": true,
+    "exactOrdinaryStoryOwner": true,
+    "endedMatchVisibleDenial": true,
+    "endedMatchMessages": 0,
+    "draftKeptAfterDenial": true,
+    "noAutomaticResendAfterMatchRestored": true,
+    "explicitRetryMessages": 1,
+    "exactRecipientThroughConversation": true,
+    "recipientMemberRead": true,
+    "nativeDraftClearedAfterSuccess": true,
+    "oldMessagesAndConversationsPreserved": true
+  },
+  "fixture": {
+    "existingAdultAccountsOnly": true,
+    "oneControlledTextStory": true,
+    "temporaryExistingTestMatchOnly": true,
+    "noOtherNativeAuthorClaim": true
+  },
+  "cleanup": {
+    "at": "2026-11-06T04:13:44.918Z",
+    "status": "PASS",
+    "storiesRemoved": 1,
+    "messagesRemoved": 1,
+    "notificationsRemoved": 3,
+    "storyViewsRemoved": 1,
+    "newSyntheticViewsRemoved": 9,
+    "existingSyntheticViewTimesRestored": 6,
+    "exactEndedMatchRestored": true,
+    "all119TablesRestoredToPendingDayBaseline": true,
+    "schemaAndSecurityControlsUnchanged": true,
+    "naturalDayStoryUnchanged": true
+  },
+  "runtime": {
+    "settingsUnchanged": true,
+    "networkUnchanged": true,
+    "existingLoginPreserved": true,
+    "freshFeedRestored": true,
+    "emulatorLeftRunning": true,
+    "sessionInjected": false,
+    "newBuild": false
+  },
+  "notClaimed": [
+    "second native recipient or native account switching",
+    "screen reader, iOS or physical devices",
+    "story reply source preserved as separate real-message metadata",
+    "natural 24-hour story expiry",
+    "native acknowledgement translation aftertest",
+    "full B01 or M1"
+  ],
+  "boundaries": {
+    "productCodeChanged": false,
+    "backendCodeChanged": false,
+    "securityRulesChanged": false,
+    "productionChanged": false,
+    "adminOrMfaChanged": false,
+    "emailSent": false,
+    "purchases": false,
+    "appPublished": false
+  },
+  "references": [
+    "baseline.json",
+    "fixture.json",
+    "ended-readback.json",
+    "ended-result-later.png",
+    "online-before-retry.json",
+    "verified.json",
+    "retry-result-later.png",
+    "cleanup.json",
+    "visual-review.json",
+    "10-restored-feed-loaded.png"
+  ],
+  "methodLimits": [
+    "Early UI idle reads failed; fresh direct screenshots and explicit target checks were used. No loading or wrong autoplay frame was accepted.",
+    "Receipt toast was not captured; successful delivery is evidenced by exactly one stored message, recipient-scoped reading and the cleared native draft.",
+    "The recipient member read uses the existing staging role harness, not a second native login."
+  ]
+}

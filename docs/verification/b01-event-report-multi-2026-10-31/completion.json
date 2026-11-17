@@ -1,0 +1,166 @@
+{
+  "at": "2026-10-31T05:57:10.442Z",
+  "localDate": "2026-10-31",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_BOUNDED_NATIVE_EVENT_REPORT_MULTI_PRECOMMIT",
+  "androidBuild": 79,
+  "apiLevel": 36,
+  "environment": "Existing ordinary member A, disclosed AI event, three neutral byte-identical test file copies, Android emulator and staging only.",
+  "nativeChecks": [
+    {
+      "name": "Native picker cancel leaves zero attachments; three separate file selections are accepted and a fourth is refused",
+      "status": "PASS",
+      "evidence": [
+        "ui/picker-cancelled.json",
+        "ui/picker-selected-1.json",
+        "ui/picker-selected-2.json",
+        "ui/picker-selected-3.json",
+        "ui/picker-fourth-refused.json",
+        "ui/three-attached.json"
+      ],
+      "limit": "Three files contain the same visually reviewed neutral test image. This is cardinality coverage, not content or format diversity."
+    },
+    {
+      "name": "Middle attachment can be removed and reselected; three neutral previews and the complete submit control are visible above navigation",
+      "status": "PASS",
+      "evidence": [
+        "ui/middle-removed.json",
+        "ui/replacement-selected.json",
+        "ui/prepared.json",
+        "screenshots/prepared.png",
+        "fixtures.json"
+      ]
+    },
+    {
+      "name": "Three native uploads completed before report persistence; app process stopped and only the guarded waiting test insert cancelled",
+      "status": "PASS",
+      "evidence": [
+        "interruption.json",
+        "uploaded-before-commit.json",
+        "ui/upload-finished-report-waiting.json"
+      ],
+      "limitation": "Server cancellation is an intentionally injected aborted-request failure, not evidence that every naturally disconnected HTTP request is rolled back.",
+      "reportCommitted": false
+    },
+    {
+      "name": "New app process preserves login; no automatic report resend or private-evidence deletion is observed",
+      "status": "PASS",
+      "evidence": [
+        "restart-observation.json",
+        "retention.json",
+        "ui/after-precommit-restart.json"
+      ],
+      "harnessCorrection": "The original restart harness asserted three automatic deletion queue entries and failed. That expectation was wrong: the current recovery code intentionally keeps uncertain report evidence until a positive report link is known. Original observations and the failed harness are preserved; no product change was made to force that assertion to pass.",
+      "limitation": "Server records were observed; recovery execution and local journal contents were not inspected. Conservative retention agrees with unchanged code, not automatic orphan cleanup."
+    },
+    {
+      "name": "Exact manual QA cleanup queues only three unreferenced private images; device copies removed and original data preserved",
+      "status": "PASS",
+      "evidence": [
+        "cleanup.json",
+        "device-fixture-cleanup.json",
+        "database-final.json"
+      ],
+      "physicalBytesDeleted": false,
+      "automaticNativeCleanup": false,
+      "originalGalleryFixturePreserved": true
+    }
+  ],
+  "localChecksRunThisSlice": 0,
+  "reusedLocalChecks": 128,
+  "reusedLocalSuites": 3,
+  "codeChecksEvidence": "../b01-event-report-media-ack-2026-10-31/checks/summary.json",
+  "changedAppFiles": [],
+  "addedAppFiles": [],
+  "sourceFilesVerified": 486,
+  "apkSha256": "966d21af3219f7014a48cfdaa149fdc7e18d46e66158f01a4ae0feb4f6f2b741",
+  "relevantPriorEvidence": [
+    "../b01-event-report-media-ack-2026-10-31/postflight.json"
+  ],
+  "earlierDeliveryPreserved": true,
+  "preservation": {
+    "allPublicAndStorageTablesChecked": 117,
+    "changedTables": [
+      "public.media_assets",
+      "public.media_deletion_queue",
+      "storage.objects"
+    ],
+    "addedRowsPerChangedTable": 3,
+    "originalMediaStorageAndQueueRowsUnchanged": true,
+    "otherReportsProfilesEventsAndSettingsPreserved": true,
+    "sameInstalledApkUidFirstInstall": true,
+    "appDataNotCleared": true,
+    "existingNativeLoginPreserved": true,
+    "state": {
+      "at": "2026-10-31T05:57:09.450Z",
+      "pid": "11381",
+      "focus": [
+        "  mCurrentFocus=Window{dcaaba9 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ],
+      "airplane": "0",
+      "wifi": "1",
+      "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK"
+    },
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    },
+    "timezone": {
+      "zone": "GMT",
+      "automatic": "1"
+    }
+  },
+  "cleanup": {
+    "reportCreated": false,
+    "mediaIds": [
+      "7b281034-3e4e-4f14-8018-9f6b75c313b5",
+      "9899eb9b-71f5-4f68-9f2d-30ac449679c8",
+      "d6a39464-ed5a-4040-aeac-11c8720a6bb4"
+    ],
+    "objectIds": [
+      "43f89f09-4f3e-485c-9e42-672c41236401",
+      "59fcf697-22d0-4e4a-b239-cc0cf73cfd1d",
+      "5baa3838-dbe2-4f9c-9fd6-72973bfb1cb6"
+    ],
+    "queueIds": [
+      "0e2e67a9-41ef-40d5-a6de-0ea92a777d51",
+      "4d418fa7-e28d-4f29-ab9f-642db04d6233",
+      "d41724b4-ef0a-49ab-be19-3a2944f91eda"
+    ],
+    "queuedBytes": 130509,
+    "physicalBytesDeleted": false,
+    "deviceCopiesRemoved": 3,
+    "originalDeviceFixturePreserved": true,
+    "residual": "Three neutral private test images, their metadata, queue entries and any conservative local upload-journal entries remain. Physical deletion is not claimed.",
+    "serverCleanupManuallyInvoked": true,
+    "workerActivated": false
+  },
+  "harnessNotes": [
+    "The original restart harness asserted three automatic deletion queue entries and failed. That expectation was wrong: the current recovery code intentionally keeps uncertain report evidence until a positive report link is known. Original observations and the failed harness are preserved; no product change was made to force that assertion to pass.",
+    "MediaStore delete returned without the expected English count text after deleting only copy 684. A fresh read proved that exact row/file absent and 685/686 present; resumed cleanup verified outcomes rather than command output wording. No other deletion was retried.",
+    "A native picker transition initially returned no readable root. A fresh read was used; no second picker action or upload was repeated."
+  ],
+  "limits": [
+    "No internal recovery invocation or journal contents were inspected.",
+    "No durable restoration of report text, later manual retry or successful three-image report commit is proved.",
+    "The exact waiting report insert was deliberately cancelled; this is not proof that every real network disconnect cancels a server transaction.",
+    "Successful three-image report commit, positive server-image viewing, authenticated non-owner/admin evidence access and moderation remain unproven.",
+    "Three new neutral private images are queued, not physically deleted. Any conservative local upload-journal entries remain untouched.",
+    "One event, one ordinary account, one emulator, English/light/normal text only. Physical Android, iOS and screen-reader acceptance are not implied.",
+    "Whole B01 and milestone M1 remain open."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "newLocalBuild": false,
+  "backendCodeChanged": false,
+  "securityChanged": false,
+  "adminChanged": false,
+  "productionChanged": false,
+  "emailsSent": false,
+  "purchases": false,
+  "published": false,
+  "emulatorLeftOpen": true
+}

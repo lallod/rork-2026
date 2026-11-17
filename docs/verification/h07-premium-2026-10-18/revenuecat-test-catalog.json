@@ -1,0 +1,191 @@
+{
+  "taskId": "H07",
+  "checkedAt": "2026-10-18T19:38:56Z",
+  "status": "ACCOUNT_AND_TEST_CATALOG_CONFIRMED_EMAIL_OWNER_HANDOFF",
+  "supersedesOnly": {
+    "evidence": "docs/verification/h07-premium-2026-10-18/signup-handoff.json",
+    "portions": [
+      "Unknown account existence",
+      "Unsubmitted registration handoff",
+      "No confirmed RevenueCat project or test catalog"
+    ],
+    "preserved": [
+      "Local payment and account tests",
+      "Webhook and local database acceptance limits",
+      "Real Apple/Google sandbox and T17 still outstanding"
+    ]
+  },
+  "authorization": {
+    "ownerRegistrationMessage": "registrert meg",
+    "existingScope": "Free RevenueCat test setup; Premium monthly and annual only; no cards, charges or publication.",
+    "ownerEmailConfirmationChoice": "Jeg bekrefter e-posten selv",
+    "passwordEnteredByAgent": false,
+    "bindingTermsAcceptedByAgent": false
+  },
+  "account": {
+    "authenticatedDashboardObserved": true,
+    "emailConfirmationBannerPresent": true,
+    "emailConfirmed": false,
+    "confirmationHandledBy": "Owner",
+    "onboardingSurveySubmitted": true,
+    "survey": {
+      "appName": "KurdLove",
+      "category": "Social Networking",
+      "project": "Brand new app with in-app purchases",
+      "role": "Founder / Executive",
+      "framework": "React Native"
+    },
+    "gmail": {
+      "attemptedOpenBlockedByReview": true,
+      "mailboxRead": false,
+      "messagesRead": 0,
+      "messagesSent": 0,
+      "explicitQuestionAsked": true,
+      "ownerChoseSelfConfirmation": true,
+      "noBypassOrRetry": true
+    }
+  },
+  "project": {
+    "name": "KurdLove",
+    "id": "3906f7c9",
+    "overviewUrl": "https://app.revenuecat.com/projects/3906f7c9/overview",
+    "testStoreAppId": "appdaa2f89acd",
+    "nativeStoreConnectionsObserved": 0,
+    "testStoreSdkKeyControlPresent": true,
+    "sdkKeyRevealed": false,
+    "sdkKeyCopied": false,
+    "sdkKeyConfigured": false,
+    "privateApiCredentialCreated": false
+  },
+  "catalog": {
+    "scope": "RevenueCat Test Store only; not App Store Connect, Google Play or staging database products.",
+    "allProductsFilterChecked": true,
+    "productCount": 2,
+    "offering": {
+      "identifier": "default",
+      "id": "ofrngaeded60ae4",
+      "packageCount": 2,
+      "isDefault": true
+    },
+    "entitlement": {
+      "identifier": "premium",
+      "id": "entl9502e79e60"
+    },
+    "products": [
+      {
+        "identifier": "monthly",
+        "id": "prod940479e89b",
+        "displayName": "Monthly",
+        "packageIdentifier": "$rc_monthly",
+        "store": "Test Store",
+        "type": "Subscription",
+        "duration": "Monthly",
+        "entitlement": "premium",
+        "freeTrial": "None",
+        "introductoryPeriod": "None",
+        "providerSuggestedTestPrice": {
+          "amount": "9.99",
+          "currency": "USD"
+        },
+        "url": "https://app.revenuecat.com/projects/3906f7c9/product-catalog/products/prod940479e89b"
+      },
+      {
+        "identifier": "yearly",
+        "id": "prod25b53912ec",
+        "displayName": "Yearly",
+        "packageIdentifier": "$rc_annual",
+        "store": "Test Store",
+        "type": "Subscription",
+        "duration": "Yearly",
+        "entitlement": "premium",
+        "freeTrial": "None",
+        "introductoryPeriod": "None",
+        "providerSuggestedTestPrice": {
+          "amount": "79.99",
+          "currency": "USD"
+        },
+        "url": "https://app.revenuecat.com/projects/3906f7c9/product-catalog/products/prod25b53912ec"
+      }
+    ],
+    "prices": "Automatically suggested by the onboarding wizard, not owner-approved launch prices. No test purchase was made.",
+    "lifetimeSuggestionRemovedBeforeCreation": true,
+    "goldProductsCreated": 0,
+    "realStoreProductIdentifiersChosen": false,
+    "screenshot": "docs/verification/h07-premium-2026-10-18/revenuecat-test-catalog.png"
+  },
+  "checks": [
+    {
+      "name": "Owner registration followed by authenticated project dashboard",
+      "result": "PASS"
+    },
+    {
+      "name": "default offering matches existing app contract",
+      "result": "PASS"
+    },
+    {
+      "name": "premium entitlement matches existing app contract",
+      "result": "PASS"
+    },
+    {
+      "name": "Only monthly and annual packages",
+      "result": "PASS"
+    },
+    {
+      "name": "Monthly Test Store product duration and entitlement",
+      "result": "PASS"
+    },
+    {
+      "name": "Annual Test Store product duration and entitlement",
+      "result": "PASS"
+    },
+    {
+      "name": "All-products view contains exactly two products",
+      "result": "PASS"
+    },
+    {
+      "name": "Only Test Store configuration; no real store integration",
+      "result": "PASS"
+    },
+    {
+      "name": "Email ownership confirmation",
+      "result": "OWNER_HANDOFF"
+    }
+  ],
+  "primarySources": [
+    {
+      "url": "https://www.revenuecat.com/docs/test-and-launch/sandbox/test-store",
+      "checkedAt": "2026-10-18",
+      "supports": "Onboarding creates Test Store and test products; Test Store differs from real store sandbox; React Native Test Store requires a debug build. No dangerous release override is used."
+    }
+  ],
+  "boundaries": {
+    "appSourceChanged": false,
+    "dependenciesChanged": false,
+    "localEnvironmentChanged": false,
+    "completedLocalTestsRerun": false,
+    "databaseWrites": false,
+    "featureFlagsChanged": false,
+    "backendTestStoreRejectionPreserved": true,
+    "serverEntitlementGranted": false,
+    "memberDataShared": false,
+    "testPurchasesPerformed": 0,
+    "storePurchasesPerformed": 0,
+    "cardsAdded": 0,
+    "billingUpgradeSelected": false,
+    "chargesAuthorized": false,
+    "buildsStarted": 0,
+    "deployments": 0,
+    "storeSubmissions": 0,
+    "productionTouched": false,
+    "providerMfaChanged": false,
+    "scopeHashChanged": false
+  },
+  "remainder": [
+    "Owner confirms RevenueCat email; verify only after that changed prerequisite.",
+    "Use a verified debuggable native artifact for a bounded Test Store SDK exercise; no key is currently configured in the app.",
+    "Do not send TEST_STORE as APP_STORE or PLAY_STORE, and do not treat SDK entitlement as server entitlement.",
+    "Agree final launch prices, exact Apple/Google product identifiers and benefit contract.",
+    "Configure actual Apple/Google sandbox and authorized server integration before real store chain/T17 acceptance.",
+    "Keep B02's separately recorded selector/inventory reconciliation, without restarting delivered scans."
+  ]
+}

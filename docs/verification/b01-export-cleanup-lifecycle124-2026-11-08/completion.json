@@ -1,0 +1,82 @@
+{
+  "at": "2026-11-08T22:33:15.182Z",
+  "taskId": "B01",
+  "screenId": "S21",
+  "androidBuild": 124,
+  "result": "PASS_NATIVE_SYNTHETIC_STARTUP_AND_FOREGROUND_CACHE_BOUNDARIES",
+  "acceptedCases": 32,
+  "expiredSyntheticFilesRemovedByApp": 8,
+  "otherSyntheticFilesRetained": 20,
+  "directoriesRetained": 4,
+  "lifecycles": [
+    {
+      "name": "activity-start-after-instrumentation-process-start",
+      "result": "PASS",
+      "cases": 16,
+      "evidence": "native-result.json#cold"
+    },
+    {
+      "name": "ordinary-background-to-active-return-in-same-process",
+      "result": "PASS",
+      "cases": 16,
+      "evidence": "foreground/native-result.json#warm"
+    }
+  ],
+  "perLifecycle": {
+    "expiredDirectFiles": [
+      "personal-data",
+      "draft-text",
+      "draft-recovery",
+      "message-recovery"
+    ],
+    "freshDirectFiles": [
+      "personal-data",
+      "draft-text",
+      "draft-recovery",
+      "message-recovery"
+    ],
+    "retainedControls": [
+      "future-timestamp",
+      "legacy-fresh-metadata-despite-old-date-in-name",
+      "wrong-extension",
+      "unrelated-json",
+      "nested-directory",
+      "nested-expired-name",
+      "directory-with-export-name",
+      "child-of-named-directory"
+    ]
+  },
+  "firstHarnessAttempt": {
+    "coldAccepted": true,
+    "warmAccepted": false,
+    "cause": "Controller used dumpsys window windows, which did not include the current-focus line",
+    "automaticFixtureCleanupPassed": true,
+    "correction": "Read dumpsys window; completed only the untested foreground phase with new synthetic fixtures",
+    "completedColdTestRepeated": false,
+    "applicationDefectClaimed": false
+  },
+  "restoration": {
+    "all32SyntheticFixturesRemoved": true,
+    "memberExportRequests": 0,
+    "all119TablesAndSecurityUnchanged": true,
+    "priorAuditRowsPreserved": true,
+    "originalMemberSessionPreserved": true,
+    "appApkAnd517SourcesUnchanged": true,
+    "cacheModeSettingsTimezoneNetworkModesAndScopeLockUnchanged": true,
+    "bothProbeRunsUninstalled": true,
+    "bothLocalSignedProbeArtifactsRemoved": true,
+    "bothPrivateSigningFilesRemoved": true,
+    "emulatorLeftOpen": true
+  },
+  "limitations": [
+    "Only synthetic cache files, with aged timestamps encoded in filenames; device clock and filesystem metadata timestamps were not changed",
+    "Separate cold and foreground runs; no continuity between the two instrumentation processes is claimed",
+    "Not a new natural 24-hour wait, exact expiry-deadline measurement, five-minute timer test or in-flight-sharing retention proof",
+    "Not partial-byte write, storage-full, account-switch/session-expiry, unavailable sharing, iOS or physical-device acceptance"
+  ],
+  "applicationCodeChanged": false,
+  "backendChanged": false,
+  "wholeB01Accepted": false,
+  "milestoneAchieved": false,
+  "noEmailPurchaseProductionPublicationAccountDeletionRootOrSecurityChange": true
+}

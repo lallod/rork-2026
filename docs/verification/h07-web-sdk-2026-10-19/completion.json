@@ -1,0 +1,178 @@
+{
+  "task": "H07",
+  "date": "2026-10-19",
+  "status": "ACTUAL_REVENUECAT_TEST_STORE_WEB_SDK_PROBE_VERIFIED",
+  "scope": "Isolated loopback browser probe using the official Web SDK, not the member app or native/store acceptance.",
+  "provider": {
+    "name": "RevenueCat",
+    "project": "3906f7c9",
+    "app": "appdaa2f89acd",
+    "sdk": "@revenuecat/purchases-js@1.71.0",
+    "sdkIntegrity": "sha512-FC118I8NvBh1gvFCw/JtL6oRoZwXws4TnfGtUY7YFPZIA39+kTpmWkGxQwSwn9XXqXPtBVD1b3Hvs7d+OgBpHQ==",
+    "identity": "H07_WEB_20261019_2b5a5992295beedcfeefe0fa",
+    "offering": "default",
+    "catalog": [
+      {
+        "package": "$rc_monthly",
+        "product": "monthly",
+        "period": "P1M",
+        "currency": "USD",
+        "testPrice": 9.99
+      },
+      {
+        "package": "$rc_annual",
+        "product": "yearly",
+        "period": "P1Y",
+        "currency": "USD",
+        "testPrice": 79.99
+      }
+    ],
+    "ownerFinalPrices": false
+  },
+  "observations": [
+    {
+      "at": "2026-10-19T02:00:49.200Z",
+      "action": "connect",
+      "premium": false,
+      "actualProviderCatalog": true
+    },
+    {
+      "at": "2026-10-19T02:01:14.962Z",
+      "action": "vendor_cancel",
+      "result": "CANCELLED"
+    },
+    {
+      "at": "2026-10-19T02:01:20.943Z",
+      "action": "customer_refresh_after_cancel",
+      "premium": false
+    },
+    {
+      "at": "2026-10-19T02:01:36.442Z",
+      "action": "vendor_test_failed_purchase",
+      "result": "SIMULATED_FAILURE"
+    },
+    {
+      "at": "2026-10-19T02:01:44.028Z",
+      "action": "customer_refresh_after_failure",
+      "premium": false
+    },
+    {
+      "at": "2026-10-19T02:02:06.202Z",
+      "action": "vendor_test_valid_purchase",
+      "premium": true,
+      "sandbox": true,
+      "store": "test_store",
+      "product": "monthly",
+      "expires": "2026-10-19T02:07:07.000Z"
+    },
+    {
+      "at": "2026-10-19T02:02:20.439Z",
+      "action": "customer_refresh_after_success",
+      "premium": true,
+      "sandbox": true,
+      "store": "test_store",
+      "product": "monthly",
+      "expires": "2026-10-19T02:07:07.000Z"
+    },
+    {
+      "at": "2026-10-19T02:02:34.825Z",
+      "action": "repeat_purchase_button",
+      "result": "ALREADY_ACTIVE",
+      "secondProviderPurchaseAttempted": false
+    },
+    {
+      "at": "2026-10-19T02:06:01.812Z",
+      "action": "close_local_sdk_session",
+      "localSessionClosed": true
+    }
+  ],
+  "independentDashboardConfirmation": {
+    "source": "RevenueCat customer and event details, read through the authenticated browser UI",
+    "eventId": "76fe3902-d9c3-4ef3-ba0f-703576ecf6ab",
+    "type": "INITIAL_PURCHASE",
+    "environment": "SANDBOX",
+    "store": "TEST_STORE",
+    "entitlements": [
+      "premium"
+    ],
+    "product": "monthly",
+    "price": 9.99,
+    "currency": "USD",
+    "eventTimestampMs": 1792375327460,
+    "purchasedAtMs": 1792375327334,
+    "expirationAtMs": 1792375627334,
+    "transactionId": "test_1792375325467_920c2463-2a40-4bea-b64e-fe6922e3fed0",
+    "renewalNumber": 1,
+    "integrations": "You have no integrations enabled.",
+    "productionViewTotalSpent": "USD 0",
+    "sandboxViewTotalSpent": "USD 9.99 (simulated, not a charge)"
+  },
+  "verification": {
+    "guardChecks": {
+      "passed": 22,
+      "total": 22,
+      "command": "node scripts/revenuecat-web-probe-check.cjs"
+    },
+    "serverChecks": {
+      "passed": 6,
+      "total": 6,
+      "cases": [
+        "Exact random route returns 200",
+        "Cache-Control no-store",
+        "POST rejected 403",
+        "Foreign Host rejected 403",
+        "Root rejected 404",
+        "Traversal/unknown asset rejected 404"
+      ]
+    },
+    "protectedSources": {
+      "unchanged": 12,
+      "baseline": "docs/verification/h07-benefit-claims-2026-10-19/completion.json#sha256.after",
+      "includesPlanLock": true
+    },
+    "syntax": "PASS for all four test-tool JavaScript modules. Nested child-process check was blocked by the sandbox; direct node --check invocations passed.",
+    "whitespace": "PASS scoped git diff --check.",
+    "rootDependencies": "The probe SDK is absent from root package.json dependencies and pnpm-lock.yaml; installed only under tmp.",
+    "planGovernance": "PASS: one locked plan, 32 fixed tasks, 732 plan/evidence links; H07 still current, M1 not achieved. Not app readiness.",
+    "inventoryReview": "PASS: plan-inventory-review.json; only generated admin status occurrences differ from the preceding accepted snapshot. Source inventory test passed: 950 files, 206639 occurrences, 71633 translation decisions, 44695 exclusions; reviewed fingerprint matches and historical CSV inputs are preserved."
+  },
+  "cleanup": {
+    "sdkClosed": true,
+    "keyInputCleared": true,
+    "publicSdkKeyHiddenAgain": true,
+    "secretKeysCreated": false,
+    "publicSdkKeyPersisted": false,
+    "localServerStopped": true,
+    "localPort58129NoListener": true,
+    "temporaryBrowserTabsClosed": true,
+    "providerSyntheticHistoryRetained": true,
+    "providerSubscriptionCancelled": false,
+    "renewalAndExpiryNotClaimed": "The provider may continue accelerated sandbox renewals. Closing the SDK does not cancel that synthetic subscription. No real charge or member entitlement is involved."
+  },
+  "changes": [
+    "Five isolated test-tool source files only; no member-app purchase code, server handler, entitlement, price or flag change.",
+    "Official npm package installed only under ignored tmp with scripts disabled; no root manifest/lockfile update.",
+    "One synthetic RevenueCat customer and one valid Test Store purchase were created. No real payment, store-account integration, provider webhook or Supabase call."
+  ],
+  "boundaries": [
+    "This advances actual provider catalog and Web SDK cancel/failure/success evidence only.",
+    "The native screen/input blocker remains. No repeated emulator attempt or native app launch.",
+    "No Apple/Google store purchase, native restore, membership activation, refund, expiration, cross-account transfer or same-event webhook retry/replay acceptance.",
+    "H07 remains open for native/member-app/store acceptance, provider retry/replay, owner final price/benefit choices and T17.",
+    "No new permanent credentials, member email/profile data, purchases with money, production changes, publishing or terms acceptance."
+  ],
+  "sources": [
+    "https://www.revenuecat.com/docs/test-and-launch/sandbox/test-store",
+    "https://www.revenuecat.com/docs/getting-started/installation/web-sdk",
+    "https://www.revenuecat.com/docs/web/web-billing/web-sdk",
+    "https://www.revenuecat.com/docs/integrations/webhooks",
+    "https://registry.npmjs.org/@revenuecat/purchases-js/-/purchases-js-1.71.0.tgz"
+  ],
+  "sha256": {
+    "scripts/revenuecat-web-probe-serve.cjs": "bc983c1f1edf455e4172420e6aa9d8c8310ab7a27b2a4aa22850831120d32229",
+    "scripts/revenuecat-web-probe-check.cjs": "254be7a4f59a75c1ee69d4b420a3893214d37ed1ead8728b5195937eadafc9b6",
+    "scripts/fixtures/revenuecat-test-store-web/guards.mjs": "1925297a2a734fdbf10599b4167a28d7aadde75d833d15086752680674e658c2",
+    "scripts/fixtures/revenuecat-test-store-web/client.mjs": "b3d76b8ee784f5876b2183f3cd96f15bdc12de1fec58ff78749e0d982ca59635",
+    "scripts/fixtures/revenuecat-test-store-web/index.html": "5bc8a3bc7ade447b4e34dc0a80961d19d0ceb57439f4beadf783d9f095d75e3a"
+  }
+}

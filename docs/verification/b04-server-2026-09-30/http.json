@@ -1,0 +1,227 @@
+{
+  "task": "B04",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "runId": "40629876-68e9-496a-92fd-212a4d7d8bea",
+  "startedAt": "2026-09-30T15:34:14.649Z",
+  "checks": [
+    {
+      "name": "Staging push delivery gate disabled",
+      "status": "PASS"
+    },
+    {
+      "name": "owner: ordinary AAL1 authenticated JWT",
+      "status": "PASS"
+    },
+    {
+      "name": "owner: Auth confirms account",
+      "status": "PASS"
+    },
+    {
+      "name": "other: ordinary AAL1 authenticated JWT",
+      "status": "PASS"
+    },
+    {
+      "name": "other: Auth confirms account",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual app registration receives timestamp and redacted token",
+      "status": "PASS"
+    },
+    {
+      "name": "HTTP duplicate registration creates one row",
+      "status": "PASS"
+    },
+    {
+      "name": "owner: HTTP own-row visibility",
+      "status": "PASS"
+    },
+    {
+      "name": "other: HTTP own-row visibility",
+      "status": "PASS"
+    },
+    {
+      "name": "owner: HTTP direct POST denied",
+      "status": "PASS",
+      "detail": {
+        "http": 403
+      }
+    },
+    {
+      "name": "owner: HTTP direct PATCH denied",
+      "status": "PASS",
+      "detail": {
+        "http": 403
+      }
+    },
+    {
+      "name": "owner: HTTP direct DELETE denied",
+      "status": "PASS",
+      "detail": {
+        "http": 403
+      }
+    },
+    {
+      "name": "other: HTTP direct POST denied",
+      "status": "PASS",
+      "detail": {
+        "http": 403
+      }
+    },
+    {
+      "name": "other: HTTP direct PATCH denied",
+      "status": "PASS",
+      "detail": {
+        "http": 403
+      }
+    },
+    {
+      "name": "other: HTTP direct DELETE denied",
+      "status": "PASS",
+      "detail": {
+        "http": 403
+      }
+    },
+    {
+      "name": "Anonymous HTTP register_push_device denied",
+      "status": "PASS",
+      "detail": {
+        "http": 401
+      }
+    },
+    {
+      "name": "Anonymous HTTP disable_push_device denied",
+      "status": "PASS",
+      "detail": {
+        "http": 401
+      }
+    },
+    {
+      "name": "Other account cannot disable token",
+      "status": "PASS"
+    },
+    {
+      "name": "Other account cannot disable installation",
+      "status": "PASS"
+    },
+    {
+      "name": "Other account attempt preserves active owner",
+      "status": "PASS"
+    },
+    {
+      "name": "HTTP rotation retires previous token",
+      "status": "PASS"
+    },
+    {
+      "name": "Two installations can remain active",
+      "status": "PASS"
+    },
+    {
+      "name": "HTTP same-device account transfer updates owner",
+      "status": "PASS"
+    },
+    {
+      "name": "Old-account cleanup cannot remove new-account token",
+      "status": "PASS"
+    },
+    {
+      "name": "Transferred token is no longer readable to old account",
+      "status": "PASS"
+    },
+    {
+      "name": "New account removes transferred token",
+      "status": "PASS"
+    },
+    {
+      "name": "Repeated disable is false rather than error",
+      "status": "PASS"
+    },
+    {
+      "name": "Independent installation remains active",
+      "status": "PASS"
+    },
+    {
+      "name": "Re-enable plus changed token has one active installation",
+      "status": "PASS"
+    },
+    {
+      "name": "hidden: real JWT registration rejected",
+      "status": "PASS",
+      "detail": {
+        "code": "P0001"
+      }
+    },
+    {
+      "name": "hidden: no active owner device",
+      "status": "PASS"
+    },
+    {
+      "name": "suspended: real JWT registration rejected",
+      "status": "PASS",
+      "detail": {
+        "code": "P0001"
+      }
+    },
+    {
+      "name": "suspended: no active owner device",
+      "status": "PASS"
+    },
+    {
+      "name": "deleted: real JWT registration rejected",
+      "status": "PASS",
+      "detail": {
+        "code": "P0001"
+      }
+    },
+    {
+      "name": "deleted: no active owner device",
+      "status": "PASS"
+    },
+    {
+      "name": "Restored account can disable after re-enable",
+      "status": "PASS"
+    },
+    {
+      "name": "No delivery was queued",
+      "status": "PASS"
+    },
+    {
+      "name": "Independent observer: pre-existing data/functions/policies/flags unchanged",
+      "status": "PASS"
+    }
+  ],
+  "cleanup": [
+    {
+      "label": "owner",
+      "status": "PASS",
+      "residue": {
+        "users": 0,
+        "sessions": 0,
+        "profiles": 0,
+        "devices": 0
+      }
+    },
+    {
+      "label": "other",
+      "status": "PASS",
+      "residue": {
+        "users": 0,
+        "sessions": 0,
+        "profiles": 0,
+        "devices": 0
+      }
+    }
+  ],
+  "sourceSha256": "eae233b90dfe6faaf7b930d6c1c8005bf92cb8f44034cd0b321f11e730bcbe68",
+  "appSha256": "11ee54dc4c645cb3f45ca41c857faa4dacd3d6d806de506b844725f66a22bcf6",
+  "limits": [
+    "Real ordinary Auth/HTTP and actual app push API functions. Test-supplied tokens are not real device tokens.",
+    "No provider delivery, worker call, flags, admin/MFA, migration or production change.",
+    "API source runs in an isolated harness with real Supabase transport; native SecureStore/permissions, process races and OS delivery remain separate.",
+    "Token/installation possession is not cryptographically attested; unknown legacy registration provenance remains unresolved."
+  ],
+  "beforeFingerprint": "6f946a205c1b357cca7a63704f3d2e46291d256a9b0d83ea9f43219d5b81f05f",
+  "afterFingerprint": "6f946a205c1b357cca7a63704f3d2e46291d256a9b0d83ea9f43219d5b81f05f",
+  "finishedAt": "2026-09-30T15:34:26.772Z",
+  "status": "PASS"
+}

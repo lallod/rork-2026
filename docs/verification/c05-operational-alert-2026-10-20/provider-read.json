@@ -1,0 +1,133 @@
+{
+  "taskId": "C05",
+  "date": "2026-10-20",
+  "status": "PROJECT_ALERT_AND_PLAN_READ_COMPLETED",
+  "supersedesAccessHold": [
+    "docs/verification/c05-operational-alert-2026-10-20/provider-access-held.json",
+    "docs/verification/c05-operational-alert-2026-10-20/provider-access-retry-held.json"
+  ],
+  "approval": {
+    "answer": "Ja, jeg godkjenner denne private lesingen i KurdLove Sentry",
+    "scope": "Existing KurdLove project, alert and free-limit settings. Private operational content may be visible. Read only; no settings, keys, payment or synthetic events."
+  },
+  "observations": {
+    "organization": {
+      "slug": "kurdlove",
+      "name": "KurdLove",
+      "region": "European Union"
+    },
+    "subscription": {
+      "url": "https://kurdlove.sentry.io/settings/billing/overview/",
+      "planShown": "Business Plan Trial",
+      "daysLeftShown": 4,
+      "usagePeriodShown": "Oct 10 - Oct 23, 2026",
+      "paymentMethodOnFile": false,
+      "billingDetailsOnFile": false,
+      "acceptedErrors": 7,
+      "trialErrorAllowance": 1000000,
+      "droppedErrors": 0,
+      "additionalSpendShownUsd": 0,
+      "cronMonitorsUsed": 0,
+      "uptimeMonitorsUsed": 0
+    },
+    "monitorList": {
+      "url": "https://kurdlove.sentry.io/monitors/",
+      "total": 2,
+      "entries": [
+        {
+          "id": "2397782",
+          "name": "Error Monitor kurdlove-mobile",
+          "type": "Error"
+        },
+        {
+          "id": "2397797",
+          "name": "Error Monitor kurdlove-admin",
+          "type": "Error"
+        }
+      ]
+    },
+    "adminMonitor": {
+      "url": "https://kurdlove.sentry.io/monitors/2397797/",
+      "environment": "All environments",
+      "autoResolution": "disabled",
+      "directlyConnectedAlerts": 0,
+      "projectAlerts": 1
+    },
+    "existingAdminAlert": {
+      "url": "https://kurdlove.sentry.io/monitors/alerts/1354606/",
+      "id": "1354606",
+      "name": "Send a notification for high priority issues",
+      "enabled": true,
+      "project": "kurdlove-admin",
+      "environment": "All environments",
+      "triggers": [
+        "new issue marked high priority",
+        "existing issue marked high priority"
+      ],
+      "filter": "Any event",
+      "action": "Notify suggested assignees, falling back to recently active members",
+      "channelShown": "Email",
+      "throttle": "Notify on every trigger",
+      "historicTriggers": 3,
+      "lastTriggeredShownUtc": "2026-10-10T18:12:00Z",
+      "noNewTriggerSent": true
+    }
+  },
+  "publicPlanReference": {
+    "url": "https://sentry.io/pricing/",
+    "method": "Read visible pricing table and its read-only find_sentry_features WebMCP output.",
+    "developer": {
+      "price": "Free",
+      "users": 1,
+      "projects": "Unlimited",
+      "errorAllowance": "5k errors",
+      "emailAlerts": true,
+      "cronMonitors": 1,
+      "dataRetention": "30-day lookback",
+      "managementApiFeature": false
+    },
+    "quotaReference": "https://www.sentry.help/en/articles/13964891-i-ve-exhausted-my-quota-what-now",
+    "quotaLimit": "Official guidance says quota exhaustion drops new events until a new usage period; the free plan has no pay-as-you-go increase.",
+    "limits": "Published Developer features are not proof that this organization has already transitioned from its active trial. Do not rely on the trial's 1M errors or paid management API features."
+  },
+  "alertDesignReference": {
+    "url": "https://docs.sentry.io/product/monitors-and-alerts/alerts/create-alerts/",
+    "supportedControls": [
+      "selected project",
+      "environment",
+      "captured-event trigger",
+      "all-match tag filters",
+      "event level >= warning",
+      "specific member notification",
+      "60-minute per-issue throttle"
+    ],
+    "proposedScope": {
+      "project": "kurdlove-admin",
+      "environment": "staging",
+      "tags": {
+        "scope": "c05-operations",
+        "operation": "account_deletion_worker"
+      },
+      "minimumLevel": "warning",
+      "throttleMinutes": 60
+    },
+    "inference": "The current high-priority-only rule does not establish warning-level operational coverage. A separate narrowly filtered rule is proposed; the existing rule is preserved."
+  },
+  "remainingPermission": {
+    "personalNotificationRead": "Navigation to account notification settings was rejected as outside the specific project/alert/free-limit read approval. No alternate access was attempted.",
+    "urlNotRead": "https://kurdlove.sentry.io/settings/account/notifications/",
+    "requestedTogether": "Read only personal email-notification settings, add one scoped staging operational rule preserving existing rules, and send one explicitly synthetic event to the existing Sentry project with notification to the existing owner address.",
+    "pending": true,
+    "gmailAccessRequested": false
+  },
+  "externalEventsSent": 0,
+  "settingsChanged": 0,
+  "credentialsReadOrCreated": 0,
+  "liveBackendOrScheduleChanged": false,
+  "limits": [
+    "Prior admin/mobile Sentry and mail evidence remains delivered and was not repeated.",
+    "No claim of external operational-alert delivery or receipt.",
+    "No paid subscription, account upgrade, trial extension, billing or provider MFA change.",
+    "Local SQL delivery state is not installed; transport and real independent-session checks remain pending."
+  ]
+}

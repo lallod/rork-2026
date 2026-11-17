@@ -1,0 +1,116 @@
+{
+  "at": "2026-10-31T01:03:53.206Z",
+  "localDate": "2026-10-31",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_DISCOVERY_RECOVERY",
+  "reproducedDefects": "reproduced-defects.json",
+  "platform": {
+    "androidApi": 36,
+    "emulator": "emulator-5570",
+    "androidBuild": 76,
+    "account": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+    "stagingProject": "jajzwkfwuoxkvisvznet"
+  },
+  "changedAppFiles": [
+    "app/events.tsx",
+    "lib/api/events.ts"
+  ],
+  "addedAppFiles": [
+    "lib/events/eventDiscoveryRead.ts"
+  ],
+  "newBuild": true,
+  "signedApkSha256": "473d741ed7bf4cd18f1166dff287aff2ae9d26cceaadd127736a41e285006c43",
+  "sourceFilesVerified": 484,
+  "nativeChecks": [
+    {
+      "name": "Category text search",
+      "expected": "Cultural returns all four existing cultural AI events",
+      "actual": "One featured event plus three more",
+      "evidence": "native-search.json"
+    },
+    {
+      "name": "Detail return",
+      "expected": "Open result and return without losing the query",
+      "actual": "Cultural query and results retained",
+      "evidence": "native-search.json"
+    },
+    {
+      "name": "Combined filters",
+      "expected": "Cultural category and partial city Erb return the single Erbil event",
+      "actual": "Single matching event and end-of-results state",
+      "evidence": "native-filters.json"
+    },
+    {
+      "name": "Empty and clear",
+      "expected": "No-match state distinct from errors; clearing search retains category; All restores eight",
+      "actual": "All three states observed",
+      "evidence": "native-filters.json"
+    },
+    {
+      "name": "Offline read recovery",
+      "expected": "Flight-mode uncached query settles to an actionable error",
+      "actual": "Govend retained with Could not load events and Retry; observed 6384 ms after helper finished typing, not an end-to-end latency measurement",
+      "evidence": "native-offline.json"
+    },
+    {
+      "name": "Explicit retry after reconnect",
+      "expected": "No unsolicited UI recovery in observation; one Retry returns two Govend events without restarting app",
+      "actual": "Error retained through reconnect and eight-second wait, then two results on explicit Retry",
+      "evidence": "native-offline.json"
+    },
+    {
+      "name": "Final session and state",
+      "expected": "Search cleared, eight existing events, preserved member session and device settings",
+      "actual": "Observed in installed build 76 with unchanged UID and first install",
+      "evidence": "final-device.json"
+    }
+  ],
+  "localChecks": {
+    "evidence": "checks/r1/results.json",
+    "distinctChecks": 227,
+    "suites": 3,
+    "typecheck": true
+  },
+  "visualReview": [
+    "76-category-four-results",
+    "76-search-empty",
+    "76-offline-error",
+    "76-offline-retry-success"
+  ],
+  "dataPreservation": {
+    "evidence": "database-final.json",
+    "baseline": "database-baseline.json",
+    "allCapturedFingerprintsUnchanged": true,
+    "memberSettingsUnchanged": true,
+    "testContentCreated": false,
+    "databaseWritesByTest": false
+  },
+  "cleanup": {
+    "searchCleared": true,
+    "emulatorNetworkRestored": true,
+    "proxyAbsent": true,
+    "reverseMappingsAbsent": true,
+    "noTestFixturesCreated": true,
+    "emulatorLeftOpen": true
+  },
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "limits": [
+    "Android API 36 emulator, existing adult staging member, English/light/100% only in this step; no physical device, iOS or screen-reader acceptance.",
+    "Only eight existing AI events were available; real approved host/attendee flows and native multi-page loading were not accepted here. Pagination retry guards have focused code tests only.",
+    "The 15-second deadline and AbortSignal cancellation bound the caller result and ignore late completion; they do not terminate the underlying Supabase transport.",
+    "The native error time is measured after the input helper completes, not from the first character or request start. The 15-second stalled-read bound is covered deterministically in code tests.",
+    "Wi-Fi-only reproduction retained cellular service and is excluded as offline evidence. Category failure proof used a normal process restart on build 75 after the stalled offline read; build 76 recovery required no restart.",
+    "No RSVP, publishing, upload or administrator acceptance is claimed by these read-only checks."
+  ],
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "backendChanged": false,
+  "adminChanged": false,
+  "securityChanged": false,
+  "providerChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "productionChanged": false,
+  "published": false
+}

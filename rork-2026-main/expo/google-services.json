@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "927812738547",
+    "project_id": "kurdlove",
+    "storage_bucket": "kurdlove.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:927812738547:android:7d7394373a47a7b5de4686",
+        "android_client_info": {
+          "package_name": "com.kurdlove.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCJvolitEVyM8BCHjXtmJhCqU7ocekX1WE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

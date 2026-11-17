@@ -1,0 +1,154 @@
+{
+  "at": "2026-10-31T06:19:16.224Z",
+  "localDate": "2026-10-31",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_THREE_IMAGE_REPORT_SUCCESS",
+  "androidBuild": 79,
+  "apiLevel": 36,
+  "environment": "Existing ordinary staging member A and one disclosed AI event, Android emulator, English/light/normal text.",
+  "nativeChecks": [
+    {
+      "name": "Three visually reviewed neutral file copies selected with native picker and prepared in the ordinary report form",
+      "status": "PASS",
+      "evidence": [
+        "fixtures.json",
+        "ui/three-attached.json",
+        "ui/prepared.json",
+        "screenshots/prepared.png"
+      ]
+    },
+    {
+      "name": "Single native submit produces a success receipt and exactly one pending report with three unique owned image references",
+      "status": "PASS",
+      "evidence": [
+        "send-intent.json",
+        "submitted.json",
+        "ui/receipt.json",
+        "database-submitted.json"
+      ],
+      "stableObservationMs": 15000
+    },
+    {
+      "name": "Done returns to event; a fresh report form contains no old text, reason or images and triggers no duplicate writes",
+      "status": "PASS",
+      "evidence": [
+        "reopened.json",
+        "ui/fresh-report.json",
+        "ui/final-event.json"
+      ],
+      "unchangedObservationMs": 15000
+    },
+    {
+      "name": "All three new private images denied through both unauthenticated URL routes",
+      "status": "PASS",
+      "evidence": [
+        "privacy.json"
+      ],
+      "requestCount": 6
+    },
+    {
+      "name": "Only the marked report removed and exact three neutral images queued; local copies removed and original rows preserved",
+      "status": "PASS",
+      "evidence": [
+        "cleanup.json",
+        "device-fixture-cleanup.json",
+        "database-final.json"
+      ],
+      "physicalBytesDeleted": false
+    }
+  ],
+  "localChecksRunThisSlice": 0,
+  "reusedLocalChecks": 128,
+  "reusedLocalSuites": 3,
+  "codeChecksEvidence": "../b01-event-report-media-ack-2026-10-31/checks/summary.json",
+  "changedAppFiles": [],
+  "addedAppFiles": [],
+  "sourceFilesVerified": 486,
+  "apkSha256": "966d21af3219f7014a48cfdaa149fdc7e18d46e66158f01a4ae0feb4f6f2b741",
+  "relevantPriorEvidence": [
+    "../b01-event-report-multi-2026-10-31/postflight.json"
+  ],
+  "earlierDeliveryPreserved": true,
+  "preservation": {
+    "allPublicAndStorageTablesChecked": 117,
+    "changedTables": [
+      "public.media_assets",
+      "public.media_deletion_queue",
+      "storage.objects"
+    ],
+    "addedRowsPerChangedTable": 3,
+    "originalRowsUnchanged": true,
+    "sameInstalledApkUidFirstInstall": true,
+    "sameProcess": true,
+    "appDataNotCleared": true,
+    "existingNativeLoginPreserved": true,
+    "state": {
+      "at": "2026-10-31T06:19:15.101Z",
+      "pid": "11381",
+      "focus": [
+        "  mCurrentFocus=Window{dcaaba9 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ],
+      "airplane": "0",
+      "wifi": "1",
+      "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK"
+    },
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    },
+    "timezone": {
+      "zone": "GMT",
+      "automatic": "1"
+    }
+  },
+  "cleanup": {
+    "removedReportId": "3ea50787-734b-4a6f-b01b-170a67dc5077",
+    "mediaIds": [
+      "2e9a78d2-6288-4b7c-9891-3534953d83c1",
+      "7bac946c-dda7-408d-ab94-f3db62acdb54",
+      "e83ed84a-99e8-4367-a90d-d7d49df1fb36"
+    ],
+    "objectIds": [
+      "6eee8a7c-cb69-4bc1-a559-253fbb6411f6",
+      "b6ec2b3c-b46a-4b92-99c0-840ac83da18a",
+      "f44da341-970f-4403-860f-82bfa485e0fe"
+    ],
+    "queueIds": [
+      "9298f1df-dc65-4573-a0aa-ffdb2a430460",
+      "a5684fb4-d164-4c37-a756-ecfa49f4d8ba",
+      "cf7b284e-2a71-4124-b02a-f0a0ebc164f7"
+    ],
+    "queuedBytes": 130509,
+    "physicalBytesDeleted": false,
+    "deviceCopiesRemoved": 3,
+    "originalDeviceFixturePreserved": true,
+    "residual": "Three new neutral images and metadata remain privately queued for the existing deletion worker.",
+    "serverCleanupManuallyInvoked": true,
+    "workerActivated": false
+  },
+  "harnessNotes": [
+    "The first comparison stopped because pg returned a Date while saved JSON contained its ISO string. A read-only check showed serialized data identical. Comparison now uses the same serialized representation; only the unfinished observation/return was resumed, with no extra submission."
+  ],
+  "limits": [
+    "This completes successful three-image report persistence and blank form after confirmed success only. It does not prove durable uncertain-form recovery, natural interrupted calls or later manual retry.",
+    "Three byte-identical neutral files. Other image content, formats, camera and HEIC are not covered.",
+    "Anonymous URL denial only. Positive server-image viewing, authenticated non-owner/admin access and moderation remain unproven.",
+    "The receipt still displays its current target identifier and optional profile actions. This test did not exercise hide/block or approve all receipt presentation.",
+    "Three new private images remain queued, not physically deleted. Earlier queued images were preserved.",
+    "No physical Android, iOS, screen-reader or language-specialist acceptance. Whole B01 and milestone M1 remain open."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "newLocalBuild": false,
+  "backendCodeChanged": false,
+  "securityChanged": false,
+  "adminChanged": false,
+  "productionChanged": false,
+  "emailsSent": false,
+  "purchases": false,
+  "published": false,
+  "emulatorLeftOpen": true
+}

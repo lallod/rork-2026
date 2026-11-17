@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "taskIds": ["B01"],
+  "date": "2026-10-25",
+  "result": "PASS_NATIVE_NETWORK_ACCESS_RECOVERY_AND_PEER_UNMATCH",
+  "wholeTaskAccepted": false,
+  "milestoneAchieved": false,
+  "candidate": {
+    "platform": "Android emulator API 36",
+    "package": "com.kurdlove.app",
+    "versionCode": 41,
+    "versionName": "1.0.0",
+    "processIdThroughout": "15119",
+    "apkSha256": "28c65de7bdf9572757b872c2d8f4c87ca0adc8318e8251f5980930ee5543a713",
+    "sourceBaseline": "docs/verification/b01-native-member-2026-10-25/final/source-lock.json",
+    "newBuildOrProductCodeChange": false,
+    "published": false
+  },
+  "scope": "Existing adult staging members A on native Android and B on the published web beta. The one existing ended test match was temporarily reopened. Only two clearly labelled fictional text messages were sent through the ordinary app screens. Existing neutral private test images were viewed, not replaced or uploaded.",
+  "authentication": {
+    "nativeA": "Owner-established ordinary member session preserved",
+    "webB": "Normal Google OAuth sign-in with the previously approved test account and existing grant; ordinary app logout after testing",
+    "administratorUsedForMemberTest": false,
+    "newAccountsOrGrants": false,
+    "sessionInjectionOrCredentialExtraction": false
+  },
+  "delivered": [
+    {
+      "case": "Native offline access failure and recovery",
+      "observations": [
+        "Android alone changed from active default network 102 to no default network. Desktop and recipient web remained online.",
+        "A labelled draft was visible before Send was tapped. The app then showed Could not check conversation access with explicit Retry; the access poll failed closed.",
+        "Read-only database observation while offline found no new message.",
+        "After the Android network returned as 105, the error remained until the user-facing Retry was tapped.",
+        "Retry restored the same draft; a second database observation still found no new message.",
+        "A normal Send tap then delivered exactly one A1 message. The composer cleared only after success.",
+        "Web member B displayed A1 once and created the correct recipient read receipt. B replied once through its normal composer; native Android displayed B1 and created A's read receipt."
+      ],
+      "qualification": "This proves the observed access-gated interruption, explicit access Retry, retained draft and later manual sending. The 5-second access poll can stop a send before transport begins; this is not proof of a failed in-flight send, durable-outbox retry or a lost server acknowledgement."
+    },
+    {
+      "case": "Native recipient hides existing images and composer after peer unmatch",
+      "observations": [
+        "Native Android visibly rendered the existing neutral private attachment from B before revocation.",
+        "Member B selected and confirmed Unmatch through the normal web app, not a database write.",
+        "Native Android changed to Match ended. Conversation text, private images and the composer were absent.",
+        "Open Messages showed no conversations or matches on Android; B's web list also showed no conversations.",
+        "Read-only staging verification confirmed can_access_conversation=false for both test members and exactly one copy of each new test message."
+      ],
+      "qualification": "Foreground rendered native revocation is covered. This does not prove cleared disk caches, offline revocation, previously copied URLs, screenshot revocation, process-restart caches or iOS."
+    }
+  ],
+  "cleanup": {
+    "baselineMessageCount": 6,
+    "existingNeutralPrivateImages": 2,
+    "newTestMessagesRemoved": 2,
+    "newTestNotificationsRemoved": 4,
+    "originalMessageAndReadReceiptRowsRestored": true,
+    "originalMatchRowRestoredExactly": true,
+    "allApplicationAndStorageTableDigestsRestored": true,
+    "securityFunctionsPoliciesAndProfilesPreserved": true,
+    "soleAdministratorPreserved": true,
+    "externalPushQueuedOrAttempted": false,
+    "noEmailSent": true,
+    "nativeMemberSessionPreserved": true,
+    "webMemberSignedOutAndTemporaryTabClosed": true,
+    "androidNetworkRestored": true,
+    "emulatorLeftOpenOnFeed": true
+  },
+  "stillNotAcceptedByThisEvidence": [
+    "Attachment upload interruption and retry",
+    "A send interrupted after transport has definitely started, lost acknowledgement and durable-outbox replay",
+    "Cold or cleared image caches and native revocation outside the covered foreground state",
+    "Other remaining B01 account, provider, service, error, appearance, startup and iOS criteria",
+    "Physical device acceptance and store publication"
+  ],
+  "evidence": [
+    "preflight.json",
+    "fixture-preflight.json",
+    "opened.json",
+    "network-trial.json",
+    "observation-1.json",
+    "observation-2.json",
+    "observation-3.json",
+    "observation-4.json",
+    "ended-readback.json",
+    "restored.json",
+    "final.json",
+    "runtime-final.json",
+    "validation.json"
+  ]
+}

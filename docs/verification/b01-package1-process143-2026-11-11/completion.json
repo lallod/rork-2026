@@ -1,0 +1,62 @@
+{
+  "at": "2026-11-11T02:27:48.160Z",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "A03",
+    "A04"
+  ],
+  "package": 1,
+  "status": "BLOCKED_PROCESS_DEATH_TEST_SETUP_CLEANED",
+  "accepted": false,
+  "androidBuild": 143,
+  "closesOnly": "No storage acceptance added. Requested interruption was not observed. Neutral normal-save mutations were precisely restored and network reset.",
+  "checks": [
+    {
+      "table": "public.media_assets",
+      "neutralRows": 2,
+      "priorRowsUnchanged": true
+    },
+    {
+      "table": "public.media_deletion_queue",
+      "neutralRows": 2,
+      "priorRowsUnchanged": true
+    },
+    {
+      "table": "public.profile_photos",
+      "neutralRows": 2,
+      "priorRowsUnchanged": true
+    },
+    {
+      "table": "storage.objects",
+      "neutralRows": 2,
+      "priorRowsUnchanged": true
+    }
+  ],
+  "evidence": [
+    "before.json",
+    "scope.json",
+    "03-picker-observed.json",
+    "draft-ready.json",
+    "relay-final.json",
+    "relay-second-final.json",
+    "process-boundary-observation.json",
+    "test-disposition.json",
+    "cleanup.json",
+    "postflight.json"
+  ],
+  "limitations": [
+    "Not account switching, automatic persisted draft recovery, all other process-death phases, v2, iOS or physical acceptance.",
+    "Removed neutral media follows unchanged 14-day retention; actual purge not claimed."
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "newBuild": false,
+    "schemaChanged": false,
+    "securityChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "payment": false,
+    "published": false,
+    "fullPackage1Accepted": false
+  }
+}

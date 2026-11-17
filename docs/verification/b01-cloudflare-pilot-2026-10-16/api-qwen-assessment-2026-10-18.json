@@ -1,0 +1,92 @@
+{
+  "taskId": "B01",
+  "checkedAt": "2026-10-18T13:18:18.791Z",
+  "status": "QWEN_TRIAL_STOPPED_AT_DEADLINE_NO_LANGUAGE_RESULT",
+  "tests": [
+    {
+      "name": "The stopped raw run, earlier v3 evidence and unchanged candidate pins are intact",
+      "status": "PASS"
+    },
+    {
+      "name": "The approved four-attempt maximum stopped after A1 without retry or resumed allowance",
+      "status": "PASS"
+    },
+    {
+      "name": "The fixed Cloudflare Qwen route does not change either approved A/B request",
+      "status": "PASS"
+    },
+    {
+      "name": "The 15-second deadline produced no HTTP result, text or semantic acceptance",
+      "status": "PASS"
+    },
+    {
+      "name": "The current Free plan was freshly observed and no paid plan or card was used",
+      "status": "PASS"
+    },
+    {
+      "name": "The separately authorized profile was revoked and the previously valid token is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "The official profile inventory contains only the preserved default without AI write",
+      "status": "PASS"
+    },
+    {
+      "name": "The prior Gemma failures remain rejected by the unchanged inspector",
+      "status": "PASS"
+    },
+    {
+      "name": "The product switches and member disclosure remain inactive",
+      "status": "PASS"
+    }
+  ],
+  "liveRequestCount": 1,
+  "additionalProviderCalls": 0,
+  "approvedMaximumRequests": 4,
+  "unusedAllowance": 3,
+  "automaticRetries": 0,
+  "completedTranslationResponses": 0,
+  "structuralReviewRequired": 0,
+  "transportRejected": 1,
+  "automaticSemanticApprovals": 0,
+  "humanSoraniApproval": false,
+  "memberActivation": false,
+  "observations": [
+    "The sole A1 attempt hit the fixed 15-second deadline (15003 ms) before a response was observed. B1/A2/B2 were not sent.",
+    "No response means Sorani quality, structured-output runtime enforcement and provider-side completion are unknown; this is not evidence of bad translation quality or universal model failure.",
+    "The local stop and credential cleanup worked. Cancellation does not prove that provider compute stopped immediately or that quota was refunded.",
+    "The earlier Gemma v3 rejection and all unchanged local candidate work remain valid historical evidence."
+  ],
+  "boundaries": [
+    "This bounded run is closed. No automatic retry, longer timeout, weaker schema, different model or re-created credential is authorized by this assessment.",
+    "Do not repair nonexistent output, infer a language pass, or activate member translation.",
+    "A documented viable provider execution path remains required before semantic review, representative acceptance, hosted staging and native acceptance can be completed.",
+    "No purchase, card, real member content, deployment, production change or MFA change occurred."
+  ],
+  "files": [
+    {
+      "file": "docs/verification/b01-cloudflare-pilot-2026-10-16/api-qwen-results-2026-10-18.json",
+      "sha256": "7c52071a286e5ed5de74b85ee57a9b6316f16ddbf1ff3947fb28b2c6ef88cba0"
+    },
+    {
+      "file": "docs/verification/b01-cloudflare-pilot-2026-10-16/api-v3-results-2026-10-18.json",
+      "sha256": "53141335447461186822cde6c2142299f29cfe1ffc67c6220cfca73b944ab838"
+    },
+    {
+      "file": "docs/verification/b01-cloudflare-pilot-2026-10-16/live-access-qwen-2026-10-18.json",
+      "sha256": "af7f77eea8da69a71ae38b2dfd0545304a8ad58c1d69219828a3c593157d5859"
+    },
+    {
+      "file": "docs/verification/b01-cloudflare-pilot-2026-10-16/fixtures.json",
+      "sha256": "ce86a11ebe52c97bd9fded58e3e928506600a7300e010269fd68a03f41e66017"
+    },
+    {
+      "file": "supabase/candidates/b01-member-translation/pilotContract.ts",
+      "sha256": "9558531ed903c893e9143f09934186c6f79061c0e7b57988984196199ab4f281"
+    },
+    {
+      "file": "scripts/member-translation-qwen-assessment.cjs",
+      "sha256": "fab4f3f3abc3f3c86326937b99f891a62eef1317d99defdccc60605493b16669"
+    }
+  ]
+}

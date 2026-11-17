@@ -1,10 +1,12 @@
 import { router } from "expo-router";
-import { Platform } from "react-native";
 import { buildChatRoute } from "@/lib/routing/params";
+import * as Crypto from "expo-crypto";
+import { hasChatComposerContext } from "@/lib/messages/chatComposerContext";
 
 export function openChat(params: Record<string, string | undefined>, options?: { replace?: boolean }) {
-  const chatRoute = buildChatRoute(params);
-  const route = (Platform.OS === "web" ? chatRoute.replace(/^\/messages\/chat/, "/chat-detail") : chatRoute) as never;
+  const chatRoute = buildChatRoute(hasChatComposerContext(params)
+    ? { ...params, shareIntentId: Crypto.randomUUID() } : params);
+  const route = chatRoute as never;
 
   if (options?.replace) {
     router.replace(route);

@@ -13,6 +13,7 @@ import { GlassPanel } from "@/components/common-v2/GlassPanel";
 import { useEvents } from "@/hooks/use-events";
 import { useSavedItems } from "@/hooks/use-saved-items";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { getEventStatusBadges } from "@/lib/status-badges";
 import { handleToggleSavedEntry } from "@/services/actions";
 import { useAppStore } from "@/store/app-store";
@@ -30,7 +31,7 @@ export default function EventsScreen() {
   const featured = data?.[0];
   const localCount = data?.filter((item) => item.city === city).length ?? 0;
   const savedEventIds = visibleSavedItems?.filter((item) => item.entityType === "event").map((item) => item.entityId) ?? [];
-  const draftedEventIds = draftedEvents.map((item) => item.id);
+  const draftedEventIds = ALLOW_LOCAL_DATA_FALLBACK ? draftedEvents.map((item) => item.id) : [];
   const nextEvents = data?.slice(1, 4) ?? [];
 
   return (

@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-19",
+  "taskIds": [
+    "A01",
+    "B01",
+    "B03",
+    "H07"
+  ],
+  "status": "LOCAL_SCOPE_REDUCTION_DELIVERED_NOT_PUBLISHED",
+  "ownerDecision": {
+    "reply": "neste",
+    "basis": "The owner explicitly accepted the immediately preceding first-release proposal under the established neste convention, not a new inferred deferral.",
+    "deferredAndHidden": [
+      "gifts",
+      "boosts",
+      "incognito",
+      "priority discovery"
+    ],
+    "voiceVideo": "Clearly labelled chat invitations only; adding a request prepares the composer, and sending remains a separate user action.",
+    "notApprovalFor": [
+      "actual voice/video engine",
+      "store or payment activation",
+      "price changes",
+      "production changes",
+      "publication"
+    ],
+    "preservedPremium": {
+      "currency": "NOK",
+      "monthly": 69,
+      "annual": 499,
+      "onlyAdditionalBenefit": "unlimited ordinary likes",
+      "historicalGoldRestore": true
+    }
+  },
+  "changes": [
+    {
+      "file": "rork-2026-main/expo/app/premium.tsx",
+      "change": "Removed three deferred comparison rows and two deferred benefit tiles; existing unavailable incoming likes/advanced filters remain explicit."
+    },
+    {
+      "file": "rork-2026-main/expo/app/modal.tsx",
+      "change": "Removed deferred boost/incognito/priority tiles and unused icons; remaining three items use the existing responsive layout."
+    },
+    {
+      "file": "rork-2026-main/expo/app/(tabs)/swipe/index.tsx",
+      "change": "Removed boost entry, retired action route and unused icon/style; remaining four dating actions and pending/account guards preserved."
+    },
+    {
+      "file": "rork-2026-main/expo/app/(tabs)/messages/chat.tsx",
+      "change": "Removed local canned-gift entry and unused icon. No changes to call-request, send, attachment, ownership or history logic."
+    }
+  ],
+  "scopeLock": {
+    "versionBefore": "1.1",
+    "versionAfter": "1.2",
+    "previousSha256": "1e89cd450b8be07053a7763fbaee524cc9c78a50cf55fe698319649dec9965e8",
+    "currentSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "exactDeltaVerified": true,
+    "delta": "Only the explicit first-release exception and B03's four instead of five swipe actions. Reconstructing the previous scope reproduces the previous lock hash.",
+    "stableTaskIds": 32
+  },
+  "verification": {
+    "planGovernance": {
+      "status": "PASS",
+      "singlePlanCheck": "One locked v1.2 plan, 32 fixed tasks, 39 source mappings, 22 screen groups, 20 physical tests, 23 retired files absent and 760 evidence links.",
+      "planRegressionTests": 23,
+      "adminProjectionTests": 9,
+      "testFixtureCorrection": "Four negative governance tests originally failed to remove rows in CRLF input. Only the test mutation regexes were corrected and checked against both LF and CRLF; production plan validation was not relaxed.",
+      "readinessApproval": false
+    },
+    "inventory": {
+      "status": "PASS",
+      "evidence": "docs/verification/a01-release-scope-2026-10-19/inventory-review.json",
+      "files": 950,
+      "occurrences": 206643,
+      "translationDecisions": 71633,
+      "exclusions": 44697,
+      "historicalCsvInputsPreserved": true,
+      "allOtherSourceOccurrencesIdentical": true,
+      "humanTranslationApproval": false
+    },
+    "scopedWhitespace": "PASS: git diff --check on the changed app, test and documentation files.",
+    "localMessageProjectVisualScript": "Updated the retired-gift expectation and passed node --check. The full historical local-message project visual suite was not rerun; current affected composer tools were instead rendered and interacted with in eight isolated mobile-web cases.",
+    "localRegression": {
+      "status": "PASS",
+      "count": 249,
+      "evidence": "docs/verification/a01-release-scope-2026-10-19/regression-results.json",
+      "limits": "Extracted actual handlers and isolated adapters; not live/native acceptance."
+    },
+    "visual": {
+      "status": "PASS",
+      "cases": 50,
+      "viewports": [
+        320,
+        390,
+        412,
+        430
+      ],
+      "languages": [
+        "en",
+        "ckb"
+      ],
+      "externalRequests": 0,
+      "pageErrors": 0,
+      "evidence": [
+        "docs/verification/a01-release-scope-2026-10-19/premium/visual-results.json",
+        "docs/verification/a01-release-scope-2026-10-19/surfaces/results.json"
+      ],
+      "coverage": "Actual Premium screen; extracted actual Premium sections, swipe action bar and chat tools; full modal; unchanged advanced-filter unavailable notice. Dark/light variants, no horizontal overflow, accessible labels and existing 44px swipe / 48px chat targets.",
+      "visuallyInspected": [
+        "surfaces/modal-390-ckb-midnight.png",
+        "premium/comparison-320-en.png",
+        "surfaces/swipe-320-ckb-kurdlove.png"
+      ],
+      "limits": "Isolated mobile-web fixtures, not full logged-in routes, native rendering, all physical hit areas or human Sorani acceptance."
+    },
+    "typecheck": {
+      "command": "node node_modules/typescript/bin/tsc --noEmit",
+      "cwd": "rork-2026-main/expo",
+      "exitCode": 0
+    },
+    "lint": {
+      "scope": "Four changed TSX files",
+      "exitCode": 0
+    },
+    "implementationIntegrity": {
+      "finalStatus": "PASS",
+      "initialFailures": 3,
+      "disposition": "Three obsolete source assertions, not reproduced product defects: Google uses platform-specific selection rather than cross-platform fallback; saved event/service projections include owner/organizer and approval/deletion guards. Assertions now require the observed stronger current contracts; auth.tsx and social.ts were not edited."
+    },
+    "fixtureCorrection": "Initial chat-tools fixture used wide-composer mode at a narrow viewport and expected a narrow-only smile button. The fixture now follows actual width<480 behavior. No product change was made for this test failure.",
+    "reactReview": "Existing hooks, keys, translations, responsive constraints and motion preference remain. No new state, dependency, abstraction or network call introduced."
+  },
+  "sourceSha256": {
+    "rork-2026-main/expo/app/premium.tsx": "b96300029db2c2109500ef66265b9471230453603f3cfbf1ab7c35627d608ff6",
+    "rork-2026-main/expo/app/modal.tsx": "1a13947a7e77d8513bb822cf1c9655db344826bb7deac17292e5032e345790ae",
+    "rork-2026-main/expo/app/(tabs)/swipe/index.tsx": "771d19225004e14ba48de1054029d1675132700bb5744cb29e3ad7383d58fb40",
+    "rork-2026-main/expo/app/(tabs)/messages/chat.tsx": "4dab2f458b43b0dd4034cd68e36f31a47ccf30512af06f0f9db88ddc4e899036"
+  },
+  "unchangedNonUiSources": {
+    "rork-2026-main/expo/lib/payments/config.ts": "cf399bad5279d37ae86957dfdd506c0ee68672430311516ce691113bb84fc76e",
+    "rork-2026-main/expo/lib/social/datingLimits.ts": "c99e1c52357db18b617eb35d436eccf981afef2b2924ac5da48c011f9e6a59c3",
+    "rork-2026-main/expo/lib/payments/nativePurchases.ts": "16fa1116e83e39195c05c176ec5d872c8c5f4a211fe9a6944fa4f94f87d283e5",
+    "rork-2026-main/expo/lib/api/membership.ts": "5bd05c55a897f310309e32dc1f1e49bbb67e788b0915b2c7e1ee4a3725c28b5e",
+    "rork-2026-main/expo/.env.example": "d0d8496d0a476b0cf53cdb4698c1f702069c752dc0db0e95a3859c0eed239bbe",
+    "apps/web/app/admin/providerMetadata.ts": "84f87fe03a24be5b5887edd28ba61abd0fb626261988c3419cc7b2e43dc1fe57",
+    "supabase/migrations/202607270001_dating_action_service_boundary.sql": "c7b977c00f9caa63db01045388e15b528ed1c8844fe5a187f76baaa5db94d0f2",
+    "rork-2026-main/expo/app.json": "c9ce6410dcfd8daf076d918b7327a3fbe6c442b8ef7553b37cb33b673ab992d4"
+  },
+  "remaining": {
+    "thisStep": "Include these local UI changes in the final C04/C06 build/release candidate and perform relevant native/physical acceptance; not published by this turn.",
+    "H07": "Real Apple/Google store bindings and localized price verification, native purchase/restore, accepted server membership lifecycle and T17 remain open.",
+    "otherScope": "All other current remainder in PLAN.md is preserved. Incoming likes/advanced filters are still unavailable, not included in this deferral. Translation/provider/privacy and human language acceptance are not closed.",
+    "deferredFeatures": "Not implemented or marked passed, and not first-release gates. Any later implementation requires an owner request."
+  },
+  "boundaries": {
+    "backendChanged": false,
+    "accountsChanged": false,
+    "secretsAdded": false,
+    "paymentsEnabled": false,
+    "storeProductsCreated": false,
+    "realCharge": false,
+    "publication": false,
+    "commitOrPush": false,
+    "nativeOrPhysicalAcceptance": false,
+    "productionChanged": false
+  }
+}

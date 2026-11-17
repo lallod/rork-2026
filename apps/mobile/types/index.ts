@@ -56,6 +56,7 @@ export interface UserProfile {
   id: string;
   name: string;
   age?: number;
+  birthDate?: string;
   city: string;
   country: string;
   origin: string;

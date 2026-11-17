@@ -1,0 +1,277 @@
+{
+  "at": "2026-10-31T21:32:50.504Z",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_SORANI_RECOVERY_AND_DISCARD",
+  "androidBuild": 85,
+  "environment": "Android API 36 emulator, existing ordinary staging member; not iOS or physical-device acceptance.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "changedAppFiles": [
+    "app/create-event.tsx",
+    "lib/i18n/soraniDynamic.ts"
+  ],
+  "sourceFilesVerified": 488,
+  "apkSha256": "1c1d8d4aa96a65e6a599859485967f0d9205a4d3306587c294dcbf1aee878e53",
+  "defect": {
+    "reproducedOnBuild": 84,
+    "evidence": "reproduced.json",
+    "nativeAlertsBypassedLanguage": true,
+    "fixedNativeAlertCallSites": 12,
+    "reusedExistingMessages": 19,
+    "localizedCapacityNumeralsCovered": true,
+    "priorEnglishPostcommitEvidencePreserved": "docs/verification/b01-event-cover-ack-2026-10-31/completion.json"
+  },
+  "checks": {
+    "rerun": true,
+    "suites": 6,
+    "typecheck": "PASS",
+    "evidence": "checks/r1/results.json",
+    "beforeFixFails": true
+  },
+  "native": {
+    "language": "ckb",
+    "theme": "KurdLove Night",
+    "fontScale": 1.3,
+    "submittedDraftSurvives84To85Install": true,
+    "loginRetained": true,
+    "fieldsAndCoverRetained": true,
+    "localizedOfflineRetryDialog": true,
+    "noAutomaticSubmissionObserved": true,
+    "coldRecovery": true,
+    "canceledDiscardPreservesDraft": true,
+    "confirmedDiscardClearsDraft": true,
+    "emptyColdComposer": true,
+    "localizedDialogsAndActionsVisibleWithoutOverlap": true,
+    "previewUsesExistingEllipsisForLongTitleAndDate": true,
+    "noWholeScreenDesignPerfectionClaim": true,
+    "initialCoverUploadErrorAfterFixTestedNatively": false,
+    "initialCoverUploadErrorAfterFixCoveredByActualCallTranslationTest": true
+  },
+  "harness": {
+    "freshUiOnly": true,
+    "cachedXmlNotAccepted": true,
+    "early85RetryFailedBeforeTap": true,
+    "acceptedRetry": "85-attempt2",
+    "afterRetrySnapshotRecoveredWithoutResubmission": true,
+    "transientUiDumpFailuresNotAppPasses": true,
+    "installAcknowledgmentTimeoutVerifiedByInstalledHash": true,
+    "restorationNavigation": "First language navigation immediately after changing system font size did not reach its target. A fresh screen showed the empty composer at normal font size; navigation was repeated after that settled observation. Only final checked language/theme and cold-composer captures are accepted."
+  },
+  "cleanup": {
+    "activeNewEvents": 0,
+    "newServerImages": 0,
+    "newStorageObjects": 0,
+    "markedLocalDraftDiscardedThroughApp": true,
+    "neutralGalleryCopyRemoved": true,
+    "unrelatedOriginalImagePreserved": true,
+    "temporaryUiXmlRemoved": true,
+    "originalLanguageThemeAndFontScaleRestored": true,
+    "networkRestored": true,
+    "privateAppFilesReadOrRemoved": false,
+    "emulatorOpenAndLoggedIn": true
+  },
+  "preservation": {
+    "previousScopedRowsAndStorageUnchanged": true,
+    "bothMemberProfilesAndSettingsUnchanged": true,
+    "presenceTimestampsExcluded": true,
+    "policiesAndTriggersUnchanged": true,
+    "uidAndFirstInstallRetained": true,
+    "backendCodeOrSchemaChanged": false,
+    "adminOrMfaChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchases": false,
+    "published": false
+  },
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "screenshots": [
+    {
+      "at": "2026-10-31T20:24:43.283Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/84-before.png",
+      "sha256": "c7d0277682c3acef807c564cd5cad27b5d656dfc0f8e54f2a81c5564620da253"
+    },
+    {
+      "at": "2026-10-31T21:04:31.850Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/84-ckb-cold-screen.png",
+      "sha256": "d14481bb898514236432c602321734a583bfc3442b4a808e2625654ac7e58524"
+    },
+    {
+      "at": "2026-10-31T21:15:13.462Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/85-attempt2-ckb-retry-error.png",
+      "sha256": "1f25bd0b83f1b90209ab76529a4890a0203416bb6437c7f7fff7da5f824c3d67"
+    },
+    {
+      "at": "2026-10-31T21:17:37.896Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/85-ckb-after-retry-settled.png",
+      "sha256": "2fb4d9fdfa243f9ee073a039132874cf7216b74ec852a1f5a97322803d6445d7"
+    },
+    {
+      "at": "2026-10-31T21:19:58.594Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/85-ckb-cold-before-discard.png",
+      "sha256": "a529f2c7dc46ae6398a08546cf99e3d10a74919986c58e5c2ebcdf836be0585e"
+    },
+    {
+      "at": "2026-10-31T21:20:32.826Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/85-ckb-discard-cancel-dialog.png",
+      "sha256": "6540bd86c198ae13f39de3461e0d4638648e3e03bb4fb72ef9ca87c869c3f8d8"
+    },
+    {
+      "at": "2026-10-31T21:20:51.956Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/85-ckb-discard-cancel-retained.png",
+      "sha256": "cb39088013c70fb4a52c590d4e16e6425d72ab36284cf1618a9fed7fe7a4c11c"
+    },
+    {
+      "at": "2026-10-31T21:21:28.576Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/85-ckb-discard-confirm-dialog.png",
+      "sha256": "97639d225432ffdaaff196180b23a1baea1543e447cdd051f8ba6826d1a4edaf"
+    },
+    {
+      "at": "2026-10-31T21:21:56.459Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/85-ckb-discard-confirm-empty.png",
+      "sha256": "cd6d73109f9d8b0be7e1342324ee76075137048dfda35b919053f835860de025"
+    },
+    {
+      "at": "2026-10-31T21:24:46.299Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/85-ckb-empty-cold.png",
+      "sha256": "56467868d3864667789d008dd1d486f48897df4ed7c557df5b583ec1e4324be4"
+    },
+    {
+      "at": "2026-10-31T21:10:52.932Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/85-ckb-resumed-bottom.png",
+      "sha256": "ae8784b32ed0213aa5802cf9a7626c9c26ddb2590bd8288d0da4c8d4f918bda1"
+    },
+    {
+      "at": "2026-10-31T21:10:22.045Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/85-ckb-resumed-fields.png",
+      "sha256": "989714a27e7d126b3ce186ab1ebb48677ba51322c36ea727ad0658384f283778"
+    },
+    {
+      "at": "2026-10-31T21:10:13.776Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/85-ckb-resumed-top.png",
+      "sha256": "c15bcf98cc23042344f7485e8bc1f86816d73aed5343e2b7cb0c377da16cde9e"
+    },
+    {
+      "at": "2026-10-31T21:09:03.979Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/85-ckb-updated-gate.png",
+      "sha256": "0eb26f5d907c42a2b7ea5b18865cd1a6563e980d1bc16125d3902c799e7d3188"
+    },
+    {
+      "at": "2026-10-31T21:27:59.921Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/85-restore-progress.png",
+      "sha256": "2f4f2af8867cc11436cf84155c166ef25c3e85fd5b031bb0775f0e94235a404a"
+    },
+    {
+      "at": "2026-10-31T21:32:08.521Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/85-restored-empty-cold.png",
+      "sha256": "0ad7291840d7bdc260ad439759dff82653f5d9e563d9df44bdb3a74b284fd285"
+    },
+    {
+      "at": "2026-10-31T20:36:13.848Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/ckb-current-after-route.png",
+      "sha256": "4fd736f8ea6e73948ac126e1c1ac3813b2e1856b58098fd02b21159254b63b8e"
+    },
+    {
+      "at": "2026-10-31T20:40:02.484Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/ckb-date-picker.png",
+      "sha256": "78c1d1029272a4d70820fa3e82fbdeff5058dc8b0431e0365f449f5b6903d59a"
+    },
+    {
+      "at": "2026-10-31T20:40:49.617Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/ckb-date-settled.png",
+      "sha256": "e83fa7fee7429a2dbdfdf9736685da376bf8029f0ce240601f1303a33515d215"
+    },
+    {
+      "at": "2026-10-31T20:39:09.770Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/ckb-details-filled.png",
+      "sha256": "2ce16468ee23897808241b7becf917f5d354d664d9572483cf3a5e6031048349"
+    },
+    {
+      "at": "2026-10-31T20:29:50.810Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/ckb-empty-form.png",
+      "sha256": "05129dbc00d966d43032b92c34a5ce634397f4f2a2780ae8d63eab6a7807d02f"
+    },
+    {
+      "at": "2026-10-31T20:42:28.881Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/ckb-media-controls.png",
+      "sha256": "ec59557bf2928b6838e25502009161f484a9d84358ab959e5f0e9cfead6665d4"
+    },
+    {
+      "at": "2026-10-31T20:44:34.374Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/ckb-neutral-crop.png",
+      "sha256": "83a2954adf3ec08b08946785403a3bfd7ed8258f5512f78d67ef709fce9f3f10"
+    },
+    {
+      "at": "2026-10-31T20:56:57.110Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/ckb-pending-after-dialog.png",
+      "sha256": "a9614b5cbddbe067dbf7aefaf76952996cfd6a80cd5dcbb791c77999ce4cd8a9"
+    },
+    {
+      "at": "2026-10-31T20:43:52.872Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/ckb-photo-picker-settled.png",
+      "sha256": "470921d12410df506ffe9c6d6cbf4882b59a4b51b50d0f2efc133749c02c9c03"
+    },
+    {
+      "at": "2026-10-31T20:45:14.879Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/ckb-ready-offline.png",
+      "sha256": "2f6c7b3033fc6e5cbd6541a032147e30f2475c96a3cbdcfded05e313a59999a1"
+    },
+    {
+      "at": "2026-10-31T20:45:51.854Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/ckb-ready-submit-visible.png",
+      "sha256": "3a88d4d78067a5d4bfe45294788ce555dbc1a10bf4586c8d5042f87a66e676bf"
+    },
+    {
+      "at": "2026-10-31T20:41:59.402Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/ckb-time-picker.png",
+      "sha256": "5c0d418c7beb48ba7f8750243e3202a0215459cb5c7eba45fcea67b7f9a7bc43"
+    },
+    {
+      "at": "2026-10-31T20:37:53.643Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/ckb-title-filled.png",
+      "sha256": "b73636acac1a8f5a11cd45a30419693b641b882c4e0e85cfd9a684445321967e"
+    },
+    {
+      "at": "2026-10-31T20:49:07.766Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/ckb-upload-error-dialog.png",
+      "sha256": "34a09491afd0c4497f0c683cea1f0a9bb41dd6d18b1b6cef49ce1a75be9179b2"
+    },
+    {
+      "at": "2026-10-31T21:29:36.370Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/language-en.png",
+      "sha256": "6269b1dfac7fb68c82678af82e9e4e7a17477f6b932dfaf2433031b2eea1e55b"
+    },
+    {
+      "at": "2026-10-31T20:28:21.148Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/language-selection-settled.png",
+      "sha256": "6ae037163e2c0fafd8425977ccf2bcd18ce39ea157a67aaa4f5824bb98f3b52f"
+    },
+    {
+      "at": "2026-10-31T20:34:34.010Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/resume-current.png",
+      "sha256": "ee948ca3bffe6ba0acfc1d76d6cf79f66254579281fbd011327061f14a5d5922"
+    },
+    {
+      "at": "2026-10-31T20:25:32.444Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/theme-before.png",
+      "sha256": "2d3769c05564c6d5ce914525d754458edb3507877fa5d1e249c841a278c7097e"
+    },
+    {
+      "at": "2026-10-31T20:26:04.022Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/theme-dark.png",
+      "sha256": "da9e96a66b20a4246b26128fe7d1fdcd66becb4183799e5eb33732ef2660c32d"
+    },
+    {
+      "at": "2026-10-31T21:29:56.230Z",
+      "screenshot": "docs/verification/b01-event-recovery-sorani-2026-10-31/screenshots/theme-restored.png",
+      "sha256": "5d9a1fffe502fdf0ae934f802049c2fa779d9508d51c803073a5de04351836e7"
+    }
+  ],
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "limits": [
+    "Only submitted event drafts, not unsent keystrokes.",
+    "No native iOS, physical phone, TalkBack or private-file forensic acceptance.",
+    "No new online publication or postcommit-loss test in this slice; previous English evidence is retained.",
+    "Other B01 criteria remain open."
+  ]
+}

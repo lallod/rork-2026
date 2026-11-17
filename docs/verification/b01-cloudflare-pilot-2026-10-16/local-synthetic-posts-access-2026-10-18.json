@@ -1,0 +1,482 @@
+{
+  "recordedAt": "2026-10-18T02:30:04.408Z",
+  "taskId": "B01",
+  "status": "LOCAL_ACCESS_PASS",
+  "sources": [
+    {
+      "path": "supabase/candidates/b01-member-translation/supabaseAccess.ts",
+      "sha256": "45f794efcb6e5aa178ec18a46272a632b90e572cb03d04c85d35c78d9ca3db4a"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/memberBoundary.ts",
+      "sha256": "e94523e1284e72fcde3afe0f7a8cb3e506caec1a9d99abb182a62e41d4f16be8"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/contentFields.ts",
+      "sha256": "cdf9ced752226ae64bb9e4cd515092fd0a403c8812290e73d639e4e4c7f29cc5"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/localSource.ts",
+      "sha256": "d18c5f87610ce3865b07be3d1771051f076947f69271c24fe8bdfa3837df9298"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/fasttext.d.ts",
+      "sha256": "02599d6569d04bbd1d40fc2741919f27e4ea4dda9c12b17c76a9d95b9562a084"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/package-lock.json",
+      "sha256": "a013a4a29803a9a9a8975db3fbe7d7c3dd84cdda33c74899f2c58f5c73ff3b83"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/pilotTransport.ts",
+      "sha256": "1fa8ab0e241e6ee3aafe89228fa9f28e2e87531325108bc9f5411bc4467f2d9c"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/pilotContract.ts",
+      "sha256": "f93352a1bf5dd243d3a61e61d27e5527b5f3992093e2b7b1332b3b7228807426"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/persistence.sql",
+      "sha256": "921b558959f96cbdc41342d0145a79ba9b61db52561dda8746ea71b9b27f48aa"
+    }
+  ],
+  "testSha256": "20b807fcae7c85472a10f9be69712bbc5e9551c5aaf33ebc332a4762f8ebe683",
+  "sqlFragments": [
+    {
+      "source": "supabase/migrations/202608020001_versioned_legal_consents.sql",
+      "name": "has_current_legal_consents",
+      "sha256": "43c65f417e097eef5e6ff6cb0fc86c5a30f1fccf9eb5b2a798298e7e129efc6c"
+    },
+    {
+      "source": "supabase/migrations/202606260001_initial_platform.sql",
+      "name": "has_block_between",
+      "sha256": "0957b8221d49dd317bf63387ce6e361431ed11301b21ff1d1542e1e40b55cc9e"
+    },
+    {
+      "source": "supabase/migrations/202606270004_separate_profile_completion_from_public_visibility.sql",
+      "name": "is_active_profile",
+      "sha256": "3490ff1dbe6f26a2e79d753c19c3170c9d59c4cfcdbfb8760c6a7a5e7995f47d"
+    },
+    {
+      "source": "supabase/migrations/202608010001_security_boundary_hardening.sql",
+      "name": "can_view_public_profile",
+      "sha256": "f86a405472555691cef1cae8037a759f6e008fa3408e9f4476afad83e85cf55f"
+    },
+    {
+      "source": "supabase/migrations/202608150004_internal_test_account_integrity.sql",
+      "name": "is_real_active_profile",
+      "sha256": "30355a254d32f20f30f04521de524c55f80d0d21f58c6969efc93965ce4bfc24"
+    },
+    {
+      "source": "supabase/migrations/202606270008_message_request_boundary.sql",
+      "name": "is_conversation_member",
+      "sha256": "d5d9c8392f0d928b99e2c603717b06c70459eba3d83da8ffb2ef75be5144d695"
+    },
+    {
+      "source": "supabase/migrations/202610160001_unmatched_conversation_access.sql",
+      "name": "can_access_conversation",
+      "sha256": "93c998d755c7267f53fb49bdb0b61a759c541f7ce402218eee8e0d9811ace633"
+    },
+    {
+      "source": "supabase/migrations/202607300001_service_visibility_and_synthetic_readiness_fix.sql",
+      "name": "is_current_service_provider_owner",
+      "sha256": "6a75da9e7caf01240d675760c22d5dd7a936e4ff701c943a62fde0cfdf19575b"
+    },
+    {
+      "source": "supabase/migrations/202607300001_service_visibility_and_synthetic_readiness_fix.sql",
+      "name": "is_public_service_provider",
+      "sha256": "459a9a3f2577c8d2726a59a798c443491f5b7e7a4ca7d0ca3cf73205b602d92e"
+    },
+    {
+      "source": "supabase/migrations/202607300001_service_visibility_and_synthetic_readiness_fix.sql",
+      "name": "is_public_service",
+      "sha256": "c554119b6e27a66c4733d742ef8ec914759598749d73ff0d900c4ed633fc9b8a"
+    },
+    {
+      "source": "supabase/migrations/202608290005_real_interactions_on_disclosed_ai_content.sql",
+      "name": "is_visible_beta_synthetic_activity",
+      "sha256": "5b50f67742981c2103a3e6efa5930157a66b0cc511d220cf34f66cc47d8b9982"
+    },
+    {
+      "source": "supabase/migrations/202609290015_ai_child_read_parent_guards.sql",
+      "name": "beta_synthetic_public_activities",
+      "sha256": "adbf7ac02120eca206074b51c65252a6dd1f9a191496912ea34b8dd6e672f2b5"
+    },
+    {
+      "source": "supabase/migrations/202609290015_ai_child_read_parent_guards.sql",
+      "name": "beta_synthetic_activity_engagement",
+      "sha256": "e48f4db1b4aab94df8499c4e59341e1485f7bcb2653c901ab904d133a86eb268"
+    },
+    {
+      "source": "supabase/migrations/202608010001_security_boundary_hardening.sql",
+      "name": "profiles_select_visible",
+      "sha256": "76ea68e558a8f6f17946cd12598e6c902ede7565b9449a4f68af3bd49b444786"
+    },
+    {
+      "source": "supabase/migrations/202606260001_initial_platform.sql",
+      "name": "posts_select_visible",
+      "sha256": "f032c11029fdb02364d36c2fc6e31d2ee412849156562b04ef75765c60e62970"
+    },
+    {
+      "source": "supabase/migrations/202606260001_initial_platform.sql",
+      "name": "posts_manage_own",
+      "sha256": "a58429adee617eb568b99e8df23d74b6965d4b47322e2a8c6a6c34863d998519"
+    },
+    {
+      "source": "supabase/migrations/202606260001_initial_platform.sql",
+      "name": "comments_manage_own",
+      "sha256": "876237ddebcd6247dd2a68e0a96757b407cc2442da2d93aceaa470433736ea4b"
+    },
+    {
+      "source": "supabase/migrations/202606260001_initial_platform.sql",
+      "name": "stories_manage_own",
+      "sha256": "4a9d3af6d9476083a0a08defc15db8b198fecc0cb813d812b0f5a8f018a0bed7"
+    },
+    {
+      "source": "supabase/migrations/202606270007_block_hard_enforcement.sql",
+      "name": "comments_select_visible",
+      "sha256": "49b05c5cb0f0bde819716c61d8a4c6c21e233f7dd09fd6855aa3cbbeb6957c30"
+    },
+    {
+      "source": "supabase/migrations/202606270007_block_hard_enforcement.sql",
+      "name": "stories_select_visible",
+      "sha256": "3cfc39de1a4171e92511b14d1ffa335ec1ab64a0171c6554594b6f213c6c9f0c"
+    },
+    {
+      "source": "supabase/migrations/202606270008_message_request_boundary.sql",
+      "name": "messages_select_member",
+      "sha256": "d1237cb44608648c22bbad83b8be2a1f1a53a118c84f88ccdb5bdb53c50e6d9d"
+    },
+    {
+      "source": "supabase/migrations/202607100035_public_content_launch_ready_read_policies.sql",
+      "name": "events_read_visible",
+      "sha256": "c22dfe546467f4a7abdc3d5fcb621637566789b258afe1a7f415d9f83b09edaf"
+    },
+    {
+      "source": "supabase/migrations/202607300001_service_visibility_and_synthetic_readiness_fix.sql",
+      "name": "services_read_visible",
+      "sha256": "cfa4b3b1e9ed47082886e28570b3c7f2f588be99eefcdfb608ad22ac8afd18fe"
+    },
+    {
+      "source": "supabase/migrations/202607300001_service_visibility_and_synthetic_readiness_fix.sql",
+      "name": "service_providers_read_visible",
+      "sha256": "678515b3c2eed8ded797493e36a7b0aadf3427c6ed24659ff3133f58a2cfbb72"
+    },
+    {
+      "source": "supabase/migrations/202607300001_service_visibility_and_synthetic_readiness_fix.sql",
+      "name": "service_offerings_read_visible",
+      "sha256": "abbc24a36a07bb340e8e38f558dc4136981da163494374661531612840340fb8"
+    },
+    {
+      "source": "supabase/migrations/202607300001_service_visibility_and_synthetic_readiness_fix.sql",
+      "name": "service_reviews_read_visible",
+      "sha256": "93a2ac3961516f03a489f75d489c324c3a28608573aafec78847049526f047e6"
+    },
+    {
+      "source": "supabase/migrations/202609290008_content_audience_read_guards.sql",
+      "name": "posts_audience_read_guard",
+      "sha256": "c366b9e23fb78c35c09daa46a81b172465142f54c08ca1a33f0a9bad8022c7c9"
+    },
+    {
+      "source": "supabase/migrations/202609290008_content_audience_read_guards.sql",
+      "name": "events_audience_read_guard",
+      "sha256": "2e0d695539c99149408d7958475779e44dff63df94e7e942bd8055256192b590"
+    },
+    {
+      "source": "supabase/migrations/202609290014_child_content_read_guards.sql",
+      "name": "comments_parent_read_guard",
+      "sha256": "a446a2008d74cf23357b29788237fdf02064efcf88ad80dea55534cecf2f579d"
+    }
+  ],
+  "results": [
+    {
+      "name": "All eight fixed projections use the member JWT and actual PostgreSQL RLS; only quota debit uses the service key",
+      "status": "PASS"
+    },
+    {
+      "name": "Private or deleted posts and comments whose parent is private/deleted are not translated",
+      "status": "PASS"
+    },
+    {
+      "name": "A block in either direction denies post/comment/profile/event/service/message translation",
+      "status": "PASS"
+    },
+    {
+      "name": "An ended match, deleted conversation or missing membership denies message translation",
+      "status": "PASS"
+    },
+    {
+      "name": "Profile incompleteness and inactive service listings remain subject to the existing read rules",
+      "status": "PASS"
+    },
+    {
+      "name": "The member cannot select private profile fields and the adapter never requests them",
+      "status": "PASS"
+    },
+    {
+      "name": "Unknown content identifiers return the same unavailable result without spending or simulated sending",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid references and extra body credentials cannot reach Auth or SQL",
+      "status": "PASS"
+    },
+    {
+      "name": "Bad hosts, credentials, timeouts and source resolvers fail before network access",
+      "status": "PASS"
+    },
+    {
+      "name": "Auth verifies the token remotely; expired/invalid sessions do not reach persistence or content",
+      "status": "PASS"
+    },
+    {
+      "name": "Anonymous or malformed Auth identities and identities inconsistent with SQL are rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "An identity change between verification rounds stops dispatch without replacing the pinned member",
+      "status": "PASS"
+    },
+    {
+      "name": "Disabled policy, revoked consent and an inactive requester cannot consume quota or reach the provider",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing, asynchronous or invalid source metadata fails closed instead of assuming English or UI language",
+      "status": "PASS"
+    },
+    {
+      "name": "Source metadata receives only frozen authorized text, not email, location, credentials or requester data",
+      "status": "PASS"
+    },
+    {
+      "name": "Empty or over-limit source text is rejected rather than silently truncated",
+      "status": "PASS"
+    },
+    {
+      "name": "Unexpected columns, duplicate rows, wrong IDs and invalid statuses from REST fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "A third translation is rejected by the durable SQL quota, not an in-memory counter",
+      "status": "PASS"
+    },
+    {
+      "name": "An own-status response cannot substitute another account in either member or consent metadata",
+      "status": "PASS"
+    },
+    {
+      "name": "Only an exact boolean true from the debit RPC authorizes a provider request",
+      "status": "PASS"
+    },
+    {
+      "name": "A lost quota reply is not retried or refunded, and no provider request follows it",
+      "status": "PASS"
+    },
+    {
+      "name": "Content edits, blocks, consent revocation or unmatch after debit prevent dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "Content deletion or revocation after simulated inference withholds output but does not refund",
+      "status": "PASS"
+    },
+    {
+      "name": "Provider and database failures never expose raw bodies, credentials or source text",
+      "status": "PASS"
+    },
+    {
+      "name": "Redirects, HTML, malformed JSON and oversized REST responses are rejected before reading content",
+      "status": "PASS"
+    },
+    {
+      "name": "A pre-cancelled request makes no network calls; a hanging fetch has a bounded deadline",
+      "status": "PASS"
+    },
+    {
+      "name": "A hanging response body is cancelled by the request deadline",
+      "status": "PASS"
+    },
+    {
+      "name": "A total deadline covers the provider phase without refunding an accepted debit",
+      "status": "PASS"
+    },
+    {
+      "name": "Owner cancellation just after a committed debit prevents dispatch and does not refund the attempt",
+      "status": "PASS"
+    },
+    {
+      "name": "Server options are captured before awaits; mutation cannot replace identity, host or keys during a request",
+      "status": "PASS"
+    },
+    {
+      "name": "All eleven field bindings select and send only the requested text, never concatenated sibling fields",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing, private and arbitrary field selectors fail before Auth or database access",
+      "status": "PASS"
+    },
+    {
+      "name": "An unrelated long or changed profile field is neither loaded nor allowed to pollute a selected bio",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual local language detection runs only after consent and RLS, without caller language/text input",
+      "status": "PASS"
+    },
+    {
+      "name": "Uncertain/short source and same-language targets spend no quota and make no provider request",
+      "status": "PASS"
+    },
+    {
+      "name": "A selected field language/content change after debit prevents dispatch with the real local resolver",
+      "status": "PASS"
+    },
+    {
+      "name": "A provider ID cannot substitute an offering/service ID or vice versa, even when readable",
+      "status": "PASS"
+    },
+    {
+      "name": "Offering and provider field selectors exclude brands, prices and arbitrary text",
+      "status": "PASS"
+    },
+    {
+      "name": "Pending/deleted provider and offering records cannot be translated through owner RLS",
+      "status": "PASS"
+    },
+    {
+      "name": "An expired listing is denied even to its owner for bio, offering and service text",
+      "status": "PASS"
+    },
+    {
+      "name": "Review and both duration fields load exact source text through the member JWT",
+      "status": "PASS"
+    },
+    {
+      "name": "Review references cannot read author names, prices, tags or fabricated parents",
+      "status": "PASS"
+    },
+    {
+      "name": "Pending, hidden and deleted own reviews are not eligible through owner-readable RLS",
+      "status": "PASS"
+    },
+    {
+      "name": "Review access requires the public service, active listing and visible real author",
+      "status": "PASS"
+    },
+    {
+      "name": "Malformed or missing review author and service references cannot reach the provider",
+      "status": "PASS"
+    },
+    {
+      "name": "Review author, service and provider changes after quota debit invalidate unchanged prose",
+      "status": "PASS"
+    },
+    {
+      "name": "Review edits, deletion and blocked authors during inference withhold output",
+      "status": "PASS"
+    },
+    {
+      "name": "Both duration fields invalidate edits, reject blank values and obey parent listing visibility",
+      "status": "PASS"
+    },
+    {
+      "name": "Offering text needs its own active provider and any linked service must belong to that provider",
+      "status": "PASS"
+    },
+    {
+      "name": "Provider ownership and offering parent changes after quota debit prevent dispatch, even with unchanged text",
+      "status": "PASS"
+    },
+    {
+      "name": "New service fields withhold output after listing expiration, blocking or original edits during inference",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing or malformed offering parent IDs and non-boolean public eligibility fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "Ordinary and disclosed synthetic stories use separate member-authorized sources and caption only",
+      "status": "PASS"
+    },
+    {
+      "name": "Expired/deleted/unapproved stories, blocked authors and synthetic real-profile impostors fail before quota",
+      "status": "PASS"
+    },
+    {
+      "name": "Paused/hidden synthetic stories, disabled surface or unavailable actor cannot be translated",
+      "status": "PASS"
+    },
+    {
+      "name": "Malformed synthetic projections never fall back to an ordinary story or send display prefixes",
+      "status": "PASS"
+    },
+    {
+      "name": "Story owner, expiry, synthetic actor and disclosure changes invalidate even unchanged captions",
+      "status": "PASS"
+    },
+    {
+      "name": "Expiration, source edits and synthetic surface removal during inference withhold output",
+      "status": "PASS"
+    },
+    {
+      "name": "Story media, actor names, AI-prefixed IDs and unknown synthetic kinds are not translation fields",
+      "status": "PASS"
+    },
+    {
+      "name": "Synthetic post/comment sources use exact fields and member RPCs, never ordinary or direct private tables",
+      "status": "PASS"
+    },
+    {
+      "name": "Synthetic comments require an available post parent and both activities must be visible",
+      "status": "PASS"
+    },
+    {
+      "name": "Member-hidden AI posts, comments and parents cannot spend quota or send text",
+      "status": "PASS"
+    },
+    {
+      "name": "Real member comments and wrong-kind IDs cannot be read through synthetic translation",
+      "status": "PASS"
+    },
+    {
+      "name": "Malformed engagement, duplicated IDs and missing parents fail closed without inference",
+      "status": "PASS"
+    },
+    {
+      "name": "Reparenting, actor and disclosure changes invalidate unchanged synthetic text after quota",
+      "status": "PASS"
+    },
+    {
+      "name": "Late removal, edits and member hiding withhold synthetic output after the provider",
+      "status": "PASS"
+    },
+    {
+      "name": "Synthetic actor/media/unsupported fields and prefixed IDs are never translation input",
+      "status": "PASS"
+    }
+  ],
+  "passedGroups": 67,
+  "totalGroups": 67,
+  "localHttpRequests": 1559,
+  "databaseClosed": true,
+  "serverClosed": true,
+  "realAuthCalls": 0,
+  "providerCalls": 0,
+  "deployment": false,
+  "activation": false,
+  "realMemberData": false,
+  "limits": [
+    "Real loopback HTTP and PostgreSQL RLS execute selected existing policies/functions. GoTrue identity, gateway and profile completion/media readiness are explicit fixtures, not hosted Supabase acceptance.",
+    "The full migration stack, independent concurrent DB sessions, hosted Auth/session-revocation behavior and production timeouts are not certified by this test.",
+    "Ordinary/synthetic stories and generated AI posts/comments are locally verified using selected real RLS/RPC SQL, including the newer parent-read guard. Real member comments on AI posts, remaining synthetic surfaces, Q&A and hosted full-schema acceptance are not certified.",
+    "Earlier access fixtures use a synthetic resolver; additional integration groups use the actual pinned fastText WASM/model. These samples are not general language accuracy, human Sorani acceptance or UI integration. Unknown text remains original; no language is inferred from UI settings.",
+    "The adapter has no route, environment reads or active runtime import. Consent SQL, actual hosting, live revised-provider tests, Sorani/privacy acceptance and provider-quota checks remain open."
+  ],
+  "documentation": [
+    "https://supabase.com/docs/reference/javascript/auth-getuser",
+    "https://supabase.com/docs/guides/api/securing-your-api"
+  ]
+}

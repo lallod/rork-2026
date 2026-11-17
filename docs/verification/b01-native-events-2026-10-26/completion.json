@@ -1,0 +1,277 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-26T19:59:57.119Z",
+  "result": "PASS_NATIVE_AI_EVENT_RSVP_SAVE_RETRY",
+  "androidBuild": 55,
+  "environment": "Existing Android API 36 emulator; ordinary staging member A. Not a physical phone.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "targetActivity": "eb302989-953a-4f9e-9405-7fb8f3bd073c",
+  "apkSha256": "9c20a8726d09559863dd7a232b0c1ad0fc5d5d69b91e455f91bf222d9e251892",
+  "sourceFilesVerified": 482,
+  "changedAppFiles": [],
+  "newBuild": false,
+  "nativeChecks": [
+    {
+      "result": "PASS",
+      "name": "Open disclosed AI event from the loaded events list; original RSVP, 3/30 attendees and empty bookmark",
+      "evidence": [
+        "docs/verification/b01-native-events-2026-10-26/screenshots/55-events-ready.png",
+        "docs/verification/b01-native-events-2026-10-26/screenshots/55-event-ready.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "One RSVP shows Going and 4/30; save shows filled bookmark, each creates one correctly owned interaction",
+      "evidence": [
+        "docs/verification/b01-native-events-2026-10-26/screenshots/55-rsvp-saved.png",
+        "docs/verification/b01-native-events-2026-10-26/screenshots/55-event-bookmarked.png",
+        "docs/verification/b01-native-events-2026-10-26/screenshots/55-list-going.png"
+      ],
+      "database": "database-joined-saved.json"
+    },
+    {
+      "result": "PASS",
+      "name": "Saved profile tab contains the correct event and reopens its confirmed Going, filled bookmark and 4/30 state",
+      "evidence": [
+        "docs/verification/b01-native-events-2026-10-26/screenshots/55-saved-event-row.png",
+        "docs/verification/b01-native-events-2026-10-26/screenshots/55-event-reopened-from-saved.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Offline withdrawal shows a readable error and Retry, preserves 4/30 and the RSVP; reconnection does not silently replay",
+      "evidence": [
+        "docs/verification/b01-native-events-2026-10-26/screenshots/55-offline-before-withdraw.png",
+        "docs/verification/b01-native-events-2026-10-26/screenshots/55-offline-withdraw-result.png",
+        "docs/verification/b01-native-events-2026-10-26/screenshots/55-online-withdraw-awaiting-retry.png"
+      ],
+      "database": "database-offline-withdraw.json"
+    },
+    {
+      "result": "PASS",
+      "name": "Explicit Retry confirms withdrawal with RSVP and 3/30, retaining the independent save",
+      "evidence": [
+        "docs/verification/b01-native-events-2026-10-26/screenshots/55-withdraw-retry-success.png"
+      ],
+      "database": "database-withdrawn.json"
+    },
+    {
+      "result": "PASS",
+      "name": "Offline unsave restores the filled bookmark with an error; reconnect leaves the original save unchanged",
+      "evidence": [
+        "docs/verification/b01-native-events-2026-10-26/screenshots/55-offline-unsave-result.png",
+        "docs/verification/b01-native-events-2026-10-26/screenshots/55-online-unsave-not-replayed.png",
+        "docs/verification/b01-native-events-2026-10-26/screenshots/55-resume-before-unsave.png"
+      ],
+      "database": "database-offline-unsave.json"
+    },
+    {
+      "result": "PASS",
+      "name": "One manual online unsave shows success and empty bookmark; Back displays No saved items yet",
+      "evidence": [
+        "docs/verification/b01-native-events-2026-10-26/screenshots/55-unsave-retry-success.png",
+        "docs/verification/b01-native-events-2026-10-26/screenshots/55-saved-list-after-removal.png"
+      ],
+      "database": "database-final.json"
+    },
+    {
+      "result": "PASS",
+      "name": "Return to loaded English STAGING TEST A feed in the same signed-in process",
+      "evidence": [
+        "docs/verification/b01-native-events-2026-10-26/screenshots/55-final-feed.png"
+      ]
+    }
+  ],
+  "observations": [
+    "My Events is the organizer-owned list, not an attendee list. Its empty state for this test account was not treated as a defect or attendee-overview acceptance.",
+    "The disclosed synthetic event has a seeded past date. This test does not validate real-event date rules, organizer publication or capacity concurrency.",
+    "Transient loading captures are preserved but not counted as loaded-screen acceptance."
+  ],
+  "localChecks": {
+    "rerun": false,
+    "reason": "No app code changed; this delivery closes previously unproven native interaction evidence rather than repeating completed local suites."
+  },
+  "cleanup": {
+    "throughOrdinaryAppActions": true,
+    "directDatabaseWrites": false,
+    "rsvpCreated": 1,
+    "rsvpRemoved": 1,
+    "saveCreated": 1,
+    "saveRemoved": 1,
+    "remainingSelectedInteractions": 0,
+    "countsRestored": true,
+    "evidence": [
+      "database-baseline.json",
+      "database-final.json"
+    ]
+  },
+  "preservation": {
+    "bothAccountProfilesPreferencesAndLocationsUnchanged": true,
+    "presenceTimestampsExcluded": true,
+    "sessionPreserved": true,
+    "processPreserved": true,
+    "uidAndFirstInstallPreserved": true,
+    "installedApkUnchanged": true,
+    "eightSyntheticEventsUnchanged": true,
+    "allOtherSyntheticInteractionsUnchanged": true,
+    "interactionFunctionAndTriggerDefinitionsUnchanged": true,
+    "wholeDatabaseCompared": false,
+    "appCodeChanged": false,
+    "backendCodeOrSchemaChanged": false,
+    "providerSettingsChanged": false,
+    "adminOrMfaChanged": false,
+    "payments": false,
+    "emailSent": false,
+    "productionChanged": false,
+    "published": false,
+    "newUiVocabulary": false
+  },
+  "finalDevice": {
+    "at": "2026-10-26T19:59:55.722Z",
+    "pid": "17592",
+    "focus": [
+      "  mCurrentFocus=Window{53dbcef u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+    ],
+    "airplane": "0",
+    "wifi": "1",
+    "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+    "emulatorLeftOpen": true,
+    "screen": "English member feed"
+  },
+  "screenshots": [
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-before.png",
+      "sha256": "1fe09534446920049310500b76378449b85d2c9bf6f9eb1df8931ad66c0a8d76",
+      "at": "2026-10-26T19:35:30.099Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-event-bookmarked.png",
+      "sha256": "adabecdbb8af2daa5d68b01b45ba083defb9a3ff661df3a438ce3f31be4d13b5",
+      "at": "2026-10-26T19:40:06.130Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-event-detail.png",
+      "sha256": "83347055c1b882ff2ba29dc6c73a2d59576949a7be4f364db75a2ad5b390a476",
+      "at": "2026-10-26T19:38:15.290Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-event-ready.png",
+      "sha256": "50621dffbf8276c50e25a3e5b848de405d1006fbd2e11c9fcdfd457a348a49fc",
+      "at": "2026-10-26T19:38:54.661Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-event-reopened-from-saved.png",
+      "sha256": "ce78f31cfadbc57ffa71113eef28402426276401673d7bc22ed32efe0d1d5e1f",
+      "at": "2026-10-26T19:44:38.398Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-events-list.png",
+      "sha256": "a69b9adadc538a720d27582abf13e8ecd959e8a708d758cca8b5e0d4ad38b3e1",
+      "at": "2026-10-26T19:37:16.717Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-events-ready.png",
+      "sha256": "e8b855d0387046c6c5a407c0bab2c07d261d3dd0d32d6da9daeeb685df090d03",
+      "at": "2026-10-26T19:37:43.049Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-feed-top.png",
+      "sha256": "e35a771fc451cfaaf40de5e0d58ce34e4cd864e19a959da2ba08b1c5616a7c2a",
+      "at": "2026-10-26T19:36:47.181Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-final-feed.png",
+      "sha256": "6a4f072a7bdca0fa627c2917e8234523d257c23c2f3adcf0d8ab3f090cf32c61",
+      "at": "2026-10-26T19:56:44.980Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-list-going.png",
+      "sha256": "2b138259d95c5bbe03e5a43ac831c9a29b36c5c3820c2e44845ae3cf5db8dbf2",
+      "at": "2026-10-26T19:40:53.955Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-my-events.png",
+      "sha256": "3421787068ce79a4b4f9a250d63806e9d3fed3daf4b0b72a4ab3402677097b6a",
+      "at": "2026-10-26T19:41:34.050Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-offline-before-withdraw.png",
+      "sha256": "319728cb7087e5bafd77c945a4d6ec287d68ed1fdc78d5094269a7c44ddae443",
+      "at": "2026-10-26T19:46:01.956Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-offline-unsave-result.png",
+      "sha256": "e0cbbbb0409341c6900eb4d251137ab5cd0e604d4b713af7dfc0a33052309c6d",
+      "at": "2026-10-26T19:48:24.476Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-offline-withdraw-result.png",
+      "sha256": "946ec9974ed53186704b89d0adff8b69e912a866d477b817ed7d18562edfb7d2",
+      "at": "2026-10-26T19:46:12.257Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-online-unsave-not-replayed.png",
+      "sha256": "cb6e16d1e77b3997748c4551d47232a4784c4d87f1e15539fa273903321aaffa",
+      "at": "2026-10-26T19:48:31.133Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-online-withdraw-awaiting-retry.png",
+      "sha256": "c086f15034e51400cce71a3117e38536481b3cd7c064ad9aa88475a07bbd91d9",
+      "at": "2026-10-26T19:46:19.224Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-profile-saved-entry.png",
+      "sha256": "605c51bf3728d51f907a75831d8ed20f84b6c82c53265e1fcd1ac6d576fab77f",
+      "at": "2026-10-26T19:42:13.549Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-profile-tabs-visible.png",
+      "sha256": "fa417e079b13cebbe5af9c7366351f515e1e71be1f199d1ee1aeb1fb21a9edcf",
+      "at": "2026-10-26T19:43:28.876Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-profile-tabs.png",
+      "sha256": "5441d30e2b35f91055c59aa719a9007f76247975de0ab89047ae0a6dfcc54a49",
+      "at": "2026-10-26T19:42:56.544Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-resume-before-unsave.png",
+      "sha256": "f0517a956f7f36210c046a0e53fbdb199a8722d5936e4e9c3ce433a2fa9b3e48",
+      "at": "2026-10-26T19:53:47.184Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-rsvp-saved.png",
+      "sha256": "765fef5710fdf14294fe67e8d5edce880acffd1f8f785c24aa48c3203c84e0b7",
+      "at": "2026-10-26T19:39:34.116Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-saved-event-row.png",
+      "sha256": "71453fd5a8ec06745ee7caac84b09059cd99220750b09012ca8aad0a61a22db0",
+      "at": "2026-10-26T19:44:00.438Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-saved-list-after-removal.png",
+      "sha256": "9a4867aae331f783fda05751b475fe57c3ffa40311b47beebb4454a4fb65ceb7",
+      "at": "2026-10-26T19:55:29.113Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-unsave-retry-success.png",
+      "sha256": "4fdf000753752fd30baeb52c525330c1949f3d3ea886b4b8aaaae45ccd0fbb2e",
+      "at": "2026-10-26T19:54:43.159Z"
+    },
+    {
+      "path": "docs/verification/b01-native-events-2026-10-26/screenshots/55-withdraw-retry-success.png",
+      "sha256": "9315212234491aded2fcb726bd43c562aa48f1bae21c82708db186482dbe11a7",
+      "at": "2026-10-26T19:47:30.130Z"
+    }
+  ],
+  "limits": [
+    "One disclosed AI event is covered, not all event targets, real organizer lifecycle, capacity races, deleted events or real-event time policies.",
+    "No actual lost-response-after-commit, share/organizer message/report, native screen reader, Sorani, iOS or physical device acceptance.",
+    "Other B01 member/write/error flows, GPS/geocoding/maps, unresolved native authentication and external dependencies remain open."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "physicalDevice": false
+}

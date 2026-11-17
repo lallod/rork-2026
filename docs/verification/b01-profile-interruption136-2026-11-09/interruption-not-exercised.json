@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-09T17:55:22.758Z",
+  "status": "HARNESS_DID_NOT_INTERCEPT_TRANSFER",
+  "applicationFailure": false,
+  "encryptedBytes": 4406,
+  "relayConnections": 2,
+  "cutoffReached": false,
+  "nativeSaveSucceeded": true,
+  "networkRestored": true,
+  "interruptionAccepted": false
+}

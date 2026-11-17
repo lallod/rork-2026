@@ -1,0 +1,58 @@
+{
+  "at": "2026-11-08T22:45:42.641Z",
+  "taskId": "B01",
+  "screenId": "S21",
+  "androidBuild": 124,
+  "result": "PASS_NATIVE_ACTIVE_PERIODIC_CACHE_CLEANUP",
+  "acceptedCases": 16,
+  "elapsedAfterFixtureSeedingMs": 288929,
+  "observedSinceTestStartMs": 313927,
+  "assertions": {
+    "oldFilesInitiallyPresent": 4,
+    "retainedControlsThroughoutEarlySamples": 12,
+    "oldFilesEventuallyRemoved": 4,
+    "freshAndUnrelatedFilesRetained": 10,
+    "directoriesRetained": 2,
+    "ordinaryDataAccessScreenVisibleBeforeSeeding": true,
+    "noNavigationOrExportAfterSeeding": true,
+    "foregroundSamples": 10,
+    "sameProcessAtAllSamples": true,
+    "all16FinalCasesPassed": true
+  },
+  "stimulus": {
+    "syntheticFilesOnly": true,
+    "memberExportRequests": 0,
+    "clockChanged": false,
+    "filesystemMetadataTimestampsChanged": false,
+    "ageEncodedOnlyInSyntheticNames": true,
+    "temporaryActivityKeepAwakeFlag": true,
+    "originalFlagRestored": true
+  },
+  "restoration": {
+    "allSyntheticFilesAndDirectoriesRemoved": true,
+    "probeUninstalled": true,
+    "signedProbeArtifactRemoved": true,
+    "privateSigningFileRemoved": true,
+    "originalMemberSessionPreserved": true,
+    "all119TablesAndSecurityUnchanged": true,
+    "appApk517SourcesIdentitySettingsTimezoneNetworkModesAndScopeLockUnchanged": true,
+    "appCacheOrDataCleared": false
+  },
+  "evidence": [
+    "native-result.json",
+    "native-proof.json",
+    "00-visible-before-timer.png",
+    "postflight.json",
+    "visual-review.json"
+  ],
+  "limitations": [
+    "Observed periodic cleanup in the foreground, not background timer suppression or continuous tracing of every lifecycle event",
+    "Synthetic files only; no active share/recipient retention, natural full-day wait, or exact 24-hour deletion deadline acceptance",
+    "Other session, account, write-failure, unavailable-sharing, iOS and physical-device boundaries remain open",
+    "Instrumentation restarts the app before and after the measured period; process continuity is scoped to the interval observations"
+  ],
+  "appOrBackendCodeChanged": false,
+  "wholeB01Accepted": false,
+  "milestoneAchieved": false,
+  "noEmailPurchaseProductionPublicationRootSecurityOrAccountDeletionChange": true
+}

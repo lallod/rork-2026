@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "B01"
+  ],
+  "date": "2026-10-24",
+  "result": "NATIVE_KEYBOARD_PUBLIC_LAUNCH_LANGUAGE_AND_BACKGROUND_RETURN_DELIVERED",
+  "reasonForNewAttempt": "A changed prerequisite was reproduced: both hardware keyboard and D-pad were disabled in config.ini and generated hardware-qemu.ini. This was not another identical Windows capture attempt.",
+  "configuration": {
+    "existingAvd": "B01Google36",
+    "serial": "emulator-5570",
+    "fields": [
+      {
+        "name": "hw.keyboard",
+        "before": "no",
+        "after": "yes"
+      },
+      {
+        "name": "hw.dPad",
+        "before": "no",
+        "after": "yes"
+      }
+    ],
+    "onlyTheseTwoFieldsChanged": true,
+    "before": {
+      "atUtc": "2026-10-24T19:46:31.5699238Z",
+      "bootComplete": true,
+      "versionCode": 36,
+      "uid": 10217,
+      "firstInstall": "2026-10-14 23:15:18",
+      "apkSha256": "240d853c131a1549ebf4725e54c16613fb05c4635cfec02294c9b3fbdc300f6e",
+      "configSha256": "efa1c5d230b7b450e6219e5a757bfc909a362199001eab591506226fe893ca97",
+      "hardwareInput": [
+        "hw.keyboard = false",
+        "hw.dPad = false"
+      ]
+    },
+    "stop": {
+      "atUtc": "2026-10-24T19:46:36.3446869Z",
+      "scopedEmulatorStopped": true,
+      "wipe": false,
+      "adbServerPreserved": true
+    },
+    "start": {
+      "atUtc": "2026-10-24T19:46:49.5235231Z",
+      "pid": 18184,
+      "avd": "B01Google36",
+      "hardwareKeyboard": true,
+      "dPad": true,
+      "wipe": false,
+      "reinstall": false,
+      "appLaunchCommandSent": false
+    },
+    "after": {
+      "atUtc": "2026-10-24T19:47:28.6166718Z",
+      "bootComplete": true,
+      "versionCode": 36,
+      "uid": 10217,
+      "firstInstall": "2026-10-14 23:15:18",
+      "apkSha256": "240d853c131a1549ebf4725e54c16613fb05c4635cfec02294c9b3fbdc300f6e",
+      "configSha256": "7c9ed6e00bd7b43f4de6e960dba301888198128b09c4cc7b6f70569d1e2e2289",
+      "hardwareInput": [
+        "hw.keyboard = true",
+        "hw.dPad = true"
+      ]
+    },
+    "noWipe": true,
+    "noReinstall": true,
+    "noAppRebuild": true,
+    "newAvdCreated": false,
+    "preservedInstallationIdentity": true,
+    "appDataByteInventoryPerformed": false,
+    "retainedForSupportedTesting": true
+  },
+  "control": {
+    "method": "@oai/sky only for native UI: individually observed keyboard actions with immediate accessibility refresh; emulator Ctrl+S PNGs viewed with view_image.",
+    "windowId": 393384,
+    "windowsGraphicsCaptureRetried": false,
+    "windowsGeometryAvailable": false,
+    "guestAccessibilityAvailable": false,
+    "keyboardFocusVisiblyVerified": true,
+    "adbUiInputOrCaptureUsed": false,
+    "authenticationAutomated": false,
+    "coordinatesInvented": false
+  },
+  "checks": [
+    {
+      "name": "Controlled public app launch after OS boot",
+      "result": "PASS_LIMITED",
+      "atUtc": "2026-10-24T19:50:18.604Z",
+      "detail": "Launcher search, visible icon focus, Return, splash and rendered English welcome. No authenticated cold-start/deep-link result or launch-time benchmark."
+    },
+    {
+      "name": "Public welcome EN to Sorani",
+      "result": "PASS_LIMITED",
+      "detail": "Visible language-button focus and actual changed Sorani screen. No human translation-quality sign-off."
+    },
+    {
+      "name": "Foreground/background return with Sorani retained",
+      "result": "PASS_LIMITED",
+      "backgroundAtUtc": "2026-10-24T19:58:06.439Z",
+      "returnAtUtc": "2026-10-24T20:00:19.589Z",
+      "detail": "Android launcher observed between app screens, same Sorani screen after return. No force-stop, PID measurement or process-death acceptance."
+    },
+    {
+      "name": "Restore original English language",
+      "result": "PASS",
+      "detail": "Actual EN button activation returned the page to English."
+    },
+    {
+      "name": "Page Down scroll from language-button focus",
+      "result": "NOT_ACCEPTED",
+      "detail": "No visible scroll. Stop unchanged retries; touch and broader navigation remain unproven."
+    }
+  ],
+  "resourceObservation": {
+    "installedLauncherAppearance": "Black circle on white background, visible in both launch-selection images.",
+    "source": "rork-2026-main/expo/assets/images/adaptive-icon.png",
+    "sourceSha256": "01f625e2d94d4ea0ba82d13c7d72252e9cfa019757ac600948c260498c842b82",
+    "sourceViewed": true,
+    "sourceAppearance": "Same black circle on white rounded background.",
+    "conclusion": "Matches the current configured asset; not evidence of a renderer defect. Final branded-resource acceptance remains within the existing C04 resource gate. No icon replacement or redesign performed."
+  },
+  "captures": [
+    {
+      "path": "launcher-keyboard-focus.png",
+      "sourceFilename": "Screenshot_1792871299.png",
+      "atUtc": "2026-10-24T19:48:19.853Z",
+      "bytes": 1849930,
+      "sha256": "deae91d5e07de8e5cbba247fc37d0a9da29881aa8de7664316b91587e85cae64",
+      "width": 1080,
+      "height": 2400,
+      "observation": "One Tab produced visible focus on the launcher date widget after hardware keyboard and D-pad were enabled."
+    },
+    {
+      "path": "kurd-love-launch-focus.png",
+      "sourceFilename": "Screenshot_1792871410.png",
+      "atUtc": "2026-10-24T19:50:10.341Z",
+      "bytes": 189800,
+      "sha256": "582f80063f58fdd2fcef92d051261fe66881a4011108830e6e2c4f6976299edc",
+      "width": 1080,
+      "height": 2400,
+      "observation": "Unique KurdLove search result visibly focused before Return; no blind activation."
+    },
+    {
+      "path": "controlled-launch-splash.png",
+      "sourceFilename": "Screenshot_1792871427.png",
+      "atUtc": "2026-10-24T19:50:27.287Z",
+      "bytes": 89159,
+      "sha256": "8c05c887059e55e30960e30c91b7e781a97eb4c55c3281433063afe8f3ca2146",
+      "width": 1080,
+      "height": 2400,
+      "observation": "Splash observed after controlled launcher activation following a completed OS boot."
+    },
+    {
+      "path": "welcome-en.png",
+      "sourceFilename": "Screenshot_1792871452.png",
+      "atUtc": "2026-10-24T19:50:52.252Z",
+      "bytes": 2632973,
+      "sha256": "f2c9f3e46e7e05ab643e5c3142eaf8dca2204583bcdfa281a430050451cedbc3",
+      "width": 1080,
+      "height": 2400,
+      "observation": "English public welcome rendered without visible crash, loading overlay or overlap in this viewport."
+    },
+    {
+      "path": "welcome-language-focus.png",
+      "sourceFilename": "Screenshot_1792871472.png",
+      "atUtc": "2026-10-24T19:51:12.933Z",
+      "bytes": 2632716,
+      "sha256": "21883f6e6c853b4c103c12b1d3ea473e8f5a48d890b59e84dfa7fdee3484aeb4",
+      "width": 1080,
+      "height": 2400,
+      "observation": "Tab visibly focused the public language button before activation."
+    },
+    {
+      "path": "welcome-ckb.png",
+      "sourceFilename": "Screenshot_1792871489.png",
+      "atUtc": "2026-10-24T19:51:29.999Z",
+      "bytes": 2668220,
+      "sha256": "87d84655b217a51b803f842992bbc02e4d4532642dcb9d5964694999036d7ab9",
+      "width": 1080,
+      "height": 2400,
+      "observation": "Return on the focused language button changed the public welcome to Sorani. Text and actions fit the observed viewport; this is not competent linguistic acceptance."
+    },
+    {
+      "path": "background-launcher.png",
+      "sourceFilename": "Screenshot_1792871900.png",
+      "atUtc": "2026-10-24T19:58:20.894Z",
+      "bytes": 416104,
+      "sha256": "841ae7b490e869eb76eeb4075db1bfd0f27bca8e4d892e2af09d4e795169fb9e",
+      "width": 1080,
+      "height": 2400,
+      "observation": "Ctrl+H left KurdLove and showed the Android launcher app list. No app was force-stopped or removed."
+    },
+    {
+      "path": "warm-return-launch-focus.png",
+      "sourceFilename": "Screenshot_1792872001.png",
+      "atUtc": "2026-10-24T20:00:02.051Z",
+      "bytes": 414212,
+      "sha256": "0917acc9eeef7119db6a5175f65046763e1ad820c262ca648905705a1fde51e8",
+      "width": 1080,
+      "height": 2400,
+      "observation": "KurdLove icon visibly focused after individually observed arrow navigation, before Return."
+    },
+    {
+      "path": "warm-return-ckb.png",
+      "sourceFilename": "Screenshot_1792872036.png",
+      "atUtc": "2026-10-24T20:00:36.246Z",
+      "bytes": 2669222,
+      "sha256": "5f6ddfc245663f826944f85d17e8ac31294339b8107eef8ba577a5c55d6d62fb",
+      "width": 1080,
+      "height": 2400,
+      "observation": "Return to KurdLove preserved Sorani and the welcome page. No process-identity or recreation measurement; this proves foreground/background return, not process-death recovery."
+    },
+    {
+      "path": "welcome-en-restored.png",
+      "sourceFilename": "Screenshot_1792872073.png",
+      "atUtc": "2026-10-24T20:01:13.576Z",
+      "bytes": 2633170,
+      "sha256": "dd7f12012e22925741c433c8a7ec40807a653270a0d77872eb38264e286c92bb",
+      "width": 1080,
+      "height": 2400,
+      "observation": "Return on the still-focused EN button restored English, the original language."
+    },
+    {
+      "path": "page-down-no-scroll.png",
+      "sourceFilename": "Screenshot_1792872117.png",
+      "atUtc": "2026-10-24T20:01:57.784Z",
+      "bytes": 2633042,
+      "sha256": "98d92d8c2e449189f2162457cee6da9e647c66c0f92e485e5a2b86389347294e",
+      "width": 1080,
+      "height": 2400,
+      "observation": "One Page Down with the language control focused did not visibly scroll. No scrolling acceptance or touch-input claim; no repeated identical probe."
+    }
+  ],
+  "finalState": {
+    "emulatorLeftOpen": true,
+    "appVisible": "KurdLove public welcome",
+    "language": "en",
+    "loginAttempted": false,
+    "emailSent": false,
+    "providerOrSecuritySettingsChanged": false,
+    "productionChanged": false,
+    "published": false
+  },
+  "supersedes": {
+    "evidence": "../completion.json",
+    "portions": [
+      "Current claim that all safe app input is blocked",
+      "Current claim that APK36 has never been deliberately launched",
+      "Current absence of public EN/Sorani and foreground/background-return evidence"
+    ],
+    "preserves": [
+      "Earlier failed WGC observations",
+      "Earlier nonresponsive input with disabled virtual hardware",
+      "All authenticated/native/network/cache/physical remainders"
+    ]
+  },
+  "remaining": [
+    "Personal authentication handoff; do not automate auth dialogs or inject a session",
+    "Authenticated Google/Apple return, cancellation, account separation and deep links",
+    "Actual two-user network/attachment/retry and cold-cache behavior",
+    "Other native member/error surfaces and permissions",
+    "Physical Android/iPhone tests and external release gates"
+  ],
+  "sources": [
+    "https://developer.android.com/develop/ui/views/touch-and-input/keyboard-input/navigation",
+    "https://android.googlesource.com/platform/packages/apps/Launcher3/+/9a5f99bfe6/src/com/android/launcher3/Launcher.java",
+    "https://android.googlesource.com/platform/frameworks/base/+/84bf8073a8a80cf464eba1dada0eb7585f9943d5/docs/html/tools/devices/emulator.jd",
+    "https://developer.android.com/studio/run/emulator-extended-controls"
+  ],
+  "milestoneAchieved": false
+}

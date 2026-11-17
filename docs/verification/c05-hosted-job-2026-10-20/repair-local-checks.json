@@ -1,0 +1,101 @@
+{
+  "taskId": "C05",
+  "at": "2026-10-20T08:57:15.737Z",
+  "status": "PASS_LOCAL_REPAIR_CHECKS",
+  "scriptSha256": "9bd80ecdab38bc83a04f2dfb0a847a5736875cd9872ef902b790d8446d970d1b",
+  "checks": [
+    {
+      "name": "Only the three approved table fingerprints may change",
+      "status": "PASS"
+    },
+    {
+      "name": "Unexpected auth.users change is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Unexpected public.profiles change is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Unexpected public.post_media change is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Unexpected storage.objects change is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Unexpected public.feature_flags change is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "An incorrect repaired fingerprint is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "An admin-session change is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Exactly the two approved function edits pass",
+      "status": "PASS"
+    },
+    {
+      "name": "Function proacl changes are rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Function proconfig changes are rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Function prosecdef changes are rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "A changed guard function is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing or extra functions are rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Exact 10 assets, one photo and one queue row are changed",
+      "status": "PASS"
+    },
+    {
+      "name": "Unrelated media, old queue row and hidden post links stay untouched",
+      "status": "PASS"
+    },
+    {
+      "name": "Transaction rollback restores every fixture row",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing approved asset aborts and rolls back earlier updates",
+      "status": "PASS"
+    },
+    {
+      "name": "An unavailable owner is rejected by the unchanged live guard",
+      "status": "PASS"
+    },
+    {
+      "name": "A different photo asset aborts without broadening the target",
+      "status": "PASS"
+    },
+    {
+      "name": "Processing queue row is never deleted and all updates roll back",
+      "status": "PASS"
+    },
+    {
+      "name": "A repeated repair cannot silently run again",
+      "status": "PASS"
+    }
+  ],
+  "scope": "Pure state/function validators and isolated PGlite mutation tests with two actual visible-owner guard definitions.",
+  "limits": [
+    "No live mutation in these tests.",
+    "The approved live transactional rehearsal separately checks all actual triggers and complete fingerprints."
+  ]
+}

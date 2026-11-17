@@ -1,0 +1,57 @@
+{
+  "at": "2026-11-08T22:05:40.915Z",
+  "taskId": "B01",
+  "screenId": "S21",
+  "androidBuild": 124,
+  "result": "PASS_SCOPED_NATIVE_EXPORT_FILE_CREATION_FAILURE",
+  "stimulus": {
+    "normalMemberExportButtonPresses": 1,
+    "directTargetCacheOwnerWriteTemporarilyRemoved": true,
+    "nativeZeroByteControlAllowedBefore": true,
+    "nativeZeroByteControlDeniedWhileGuarded": true,
+    "nativeZeroByteControlAllowedAfter": true,
+    "originalCacheMode": "2771",
+    "temporaryCacheMode": "2551",
+    "finalCacheMode": "2771",
+    "watchdogSeconds": 150,
+    "watchdogExpired": false,
+    "noRootOrClockChange": true,
+    "protectedSystemChooserUnchanged": true
+  },
+  "assertions": {
+    "safeLocalizedBoundaryText": "Could not create your data export.",
+    "localeActuallyObserved": "en",
+    "actionEnabledAgain": true,
+    "noPrivateFilePathOrPayloadInUi": true,
+    "noChooserOpened": true,
+    "noExportFileCreated": true,
+    "oneExpectedServerExportAudit": true,
+    "noAutomaticDuplicateExportObservedThroughPostflight": true
+  },
+  "preservation": {
+    "unchangedOtherTables": 118,
+    "originalExportAuditRowsUnchanged": true,
+    "newAuditRowRetained": true,
+    "originalMemberSessionPreserved": true,
+    "appApkAnd517SourceFilesUnchanged": true,
+    "identityAndSecurityUnchanged": true,
+    "cacheModeExactlyRestored": true,
+    "networkModesSettingsTimezoneAndScopeLockUnchanged": true,
+    "zeroByteControlFilesRemoved": true,
+    "probeUninstalled": true,
+    "localSignedProbeRemoved": true,
+    "privateSigningFileRemoved": true
+  },
+  "limitations": [
+    "Controlled native file creation denial, not a device-full or mid-write/partial-write failure",
+    "Normal export retry was not pressed because the server export cooldown is retained",
+    "Other receivers, session/account changes, unavailable system sharing, iOS and physical devices remain separate",
+    "Instrumentation restarts the target process; this is not process-continuity evidence"
+  ],
+  "supersedesNoCompletedTest": true,
+  "wholeB01Accepted": false,
+  "milestoneAchieved": false,
+  "appOrBackendCodeChanged": false,
+  "exportPayloadReadByTestHelper": false,
+  "noEmailPurchasePublicationProductionOrAccountDeletion": true
+}

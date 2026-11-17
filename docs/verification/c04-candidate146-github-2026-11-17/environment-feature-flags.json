@@ -1,0 +1,135 @@
+{
+  "format": "kurdlove.c04-staging-feature-flags.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "recordedOn": "2026-11-17",
+  "recordedAt": "2026-11-17T14:13:25Z",
+  "result": "STAGING_FEATURE_FLAG_TABLE_OBSERVED_NO_CONFIGURATION_CHANGE",
+  "scope": "One bounded read of public.feature_flags for the Android146 staging environment. No repeated app acceptance or general scan.",
+  "target": {
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "projectName": "kurdlove-staging",
+    "projectUrl": "https://jajzwkfwuoxkvisvznet.supabase.co",
+    "environment": "staging",
+    "identityNote": "The dashboard organization label KurdLove Production and branch label main PRODUCTION are not the environment identity; the exact project ref matches the existing Android146 receipt."
+  },
+  "observation": {
+    "method": "Existing signed-in Supabase dashboard SQL Editor; visible result table read through CUA accessibility state.",
+    "query": "select key, enabled, audience, updated_at\nfrom public.feature_flags\norder by key\nlimit 200;",
+    "queryUrl": "https://supabase.com/dashboard/project/jajzwkfwuoxkvisvznet/sql/10087771-0e6b-40ee-a8e8-7719c18a7d28",
+    "rowCount": 8,
+    "limitReached": false,
+    "columns": [
+      "key",
+      "enabled",
+      "audience",
+      "updated_at"
+    ],
+    "metadataRead": false,
+    "memberRowsRead": false,
+    "rawScreenshotsSaved": false,
+    "dashboardSideEffect": "SQL Editor automatically created a private draft containing only this SELECT. No explicit save, sharing or deletion was performed. Query history/draft is not a database setting change."
+  },
+  "rows": [
+    {
+      "key": "admin_role_management",
+      "enabled": true,
+      "audience": "super_admin",
+      "updatedAt": "2026-09-02 18:36:08.304503+00"
+    },
+    {
+      "key": "media_cleanup_enabled",
+      "enabled": false,
+      "audience": "authenticated",
+      "updatedAt": "2026-09-02 18:36:33.868115+00"
+    },
+    {
+      "key": "media_moderation_pending",
+      "enabled": false,
+      "audience": "authenticated",
+      "updatedAt": "2026-09-02 18:36:32.438263+00"
+    },
+    {
+      "key": "media_pipeline_v2",
+      "enabled": false,
+      "audience": "authenticated",
+      "updatedAt": "2026-09-02 18:36:32.438263+00"
+    },
+    {
+      "key": "payments_enabled",
+      "enabled": false,
+      "audience": "admin",
+      "updatedAt": "2026-09-02 18:36:08.304503+00"
+    },
+    {
+      "key": "photo_blur_enabled",
+      "enabled": false,
+      "audience": "authenticated",
+      "updatedAt": "2026-09-02 18:36:32.438263+00"
+    },
+    {
+      "key": "push_delivery_enabled",
+      "enabled": false,
+      "audience": "admin",
+      "updatedAt": "2026-09-02 18:36:08.304503+00"
+    },
+    {
+      "key": "story_video_uploads",
+      "enabled": false,
+      "audience": "admin",
+      "updatedAt": "2026-09-02 18:36:08.304503+00"
+    }
+  ],
+  "comparison": {
+    "androidEnvironment": {
+      "path": "docs/verification/c04-candidate146-github-2026-11-17/environment-binding.json",
+      "sha256": "6adf6340fb56236b6e377ebbf76c8311e1126c785a496cd38549b32586528ff6"
+    },
+    "stagingProjectMatches": true,
+    "paymentsEnabledMatchesRecordedAndroid146False": true,
+    "enabledCount": 1,
+    "disabledCount": 7
+  },
+  "sourceInterpretation": {
+    "scope": "Interpretation of named local source only, not a fresh deployed-function identity check or member execution.",
+    "references": [
+      {
+        "path": "supabase/migrations/202608190010_deterministic_media_feature_rollout.sql",
+        "sha256": "1bc2d69b71416798d27bf723a7bbe94c40f58406ffa84866ad57516937192c2d",
+        "interpretation": "The local media gate returns false for disabled rows before consulting QA allowlists or rollout metadata. No member identifiers were needed for this limited flag-state binding."
+      },
+      {
+        "path": "supabase/migrations/202608020018_push_delivery_hardening.sql",
+        "sha256": "208a0f838e3fe360eb6f56305efd608d23832ddcaf52f10435d32a5a02198195",
+        "interpretation": "The local enqueue trigger requires enabled=true and production_ready metadata. Observing false does not establish delivery readiness; no push was sent."
+      }
+    ]
+  },
+  "acceptance": {
+    "flagTableSnapshotCompleteForThisQuery": true,
+    "otherDatabaseConfigTablesClaimedComplete": false,
+    "fullCloudEnvironmentBound": false,
+    "finalReleaseCandidateBound": false,
+    "newUserJourneysApproved": [],
+    "appTestsRepeated": 0
+  },
+  "access": {
+    "adminStagingUi": "Login form observed; no credential entered or login attempted.",
+    "supabase": "Existing session used for the exact staging project; no credential retrieved or stored.",
+    "temporaryTestTokenUsed": false
+  },
+  "unchanged": {
+    "productCode": true,
+    "databaseData": true,
+    "featureFlagSettings": true,
+    "providerSecuritySettings": true,
+    "credentials": true,
+    "production": true,
+    "emails": true,
+    "purchases": true,
+    "gitRefsAndIndex": true,
+    "publication": true
+  },
+  "remaining": "Other named cloud/provider/CI environment identities and separately scoped privacy-safe submission remain. C01 operator/ordinary consumer-job prerequisites, native release policy and C02 language-host binding stay open. Do not reread this table as unfinished without relevant configuration change."
+}

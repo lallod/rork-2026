@@ -1,0 +1,117 @@
+{
+  "at": "2026-11-01T03:08:44.327Z",
+  "result": "PASS_NATIVE_ACCOUNT_DATA_HEADING_FIX",
+  "taskId": "B01",
+  "screenId": "S21",
+  "androidBuild": 89,
+  "reproducedDefect": "reproduced-defect.json",
+  "fix": {
+    "file": "rork-2026-main/expo/app/settings-detail.tsx",
+    "style": "cardTitle",
+    "valuesAdded": {
+      "flex": 1,
+      "minWidth": 0
+    },
+    "userFacingWordsChanged": false,
+    "regressionEvidence": "checks/results.json"
+  },
+  "screenshotCases": [
+    {
+      "name": "en-light-130",
+      "action": {
+        "label": "Download My Data",
+        "bounds": "[42,863][1038,993]",
+        "widthDp": 379.42857142857144,
+        "heightDp": 49.523809523809526
+      },
+      "evidence": "native89/en-light-130.json",
+      "screenshot": "screenshots/89-en-light-130.png"
+    },
+    {
+      "name": "en-night-130",
+      "action": {
+        "label": "Download My Data",
+        "bounds": "[42,863][1038,993]",
+        "widthDp": 379.42857142857144,
+        "heightDp": 49.523809523809526
+      },
+      "evidence": "native89/en-night-130.json",
+      "screenshot": "screenshots/89-en-night-130.png"
+    },
+    {
+      "name": "ckb-night-130",
+      "action": {
+        "label": "داگرتنی داتاکانم",
+        "bounds": "[42,863][1038,1038]",
+        "widthDp": 379.42857142857144,
+        "heightDp": 66.66666666666667
+      },
+      "evidence": "native89/ckb-night-130.json",
+      "screenshot": "screenshots/89-ckb-night-130.png"
+    },
+    {
+      "name": "ckb-light-130",
+      "action": {
+        "label": "داگرتنی داتاکانم",
+        "bounds": "[42,863][1038,1038]",
+        "widthDp": 379.42857142857144,
+        "heightDp": 66.66666666666667
+      },
+      "evidence": "native89/ckb-light-130.json",
+      "screenshot": "screenshots/89-ckb-light-130.png"
+    }
+  ],
+  "sourceFilesVerified": 488,
+  "sourceFilesUnchanged": 487,
+  "changedSourceFiles": [
+    "app/settings-detail.tsx"
+  ],
+  "appCodeChanged": true,
+  "installedAppChanged": true,
+  "sourceCopyExported": false,
+  "exportTapped": false,
+  "languageRestored": "en",
+  "themeRestored": "KurdLove",
+  "fontScaleRestored": "1.0",
+  "sessionPreserved": true,
+  "emulatorLeftOpen": true,
+  "blockedSetup": {
+    "evidence": "docs/verification/b01-native-export-share-unavailable-2026-11-01/blocked-test.json",
+    "unavailableShareTestPassed": false,
+    "exportStarted": false,
+    "newAuditRows": 0,
+    "protectedComponentUnchanged": true,
+    "privilegedBypassAttempted": false
+  },
+  "staging": {
+    "evidence": "staging/final-visual89.json",
+    "newExports": 0,
+    "unchangedAccounts": true,
+    "oneExistingAdmin": true,
+    "matchedPairStillEnded": true,
+    "unchangedPoliciesAndFunctions": true,
+    "ordinaryLanguagePreferenceTimestampRetained": true
+  },
+  "previousEvidence": "docs/verification/b01-export-error-boundaries-2026-11-01/postflight.json",
+  "evidence": [
+    "matrix-run.json",
+    "matrix-run-retry.json",
+    "matrix-run-remaining.json",
+    "reproduced-defect.json",
+    "visual-review.json",
+    "native89/verification-run.json",
+    "native89/restored.json",
+    "native89/install.json",
+    "native89/signing.json",
+    "native89/bundle-audit.json",
+    "checks/results.json",
+    "staging/before.json",
+    "staging/final-visual89.json"
+  ],
+  "limitations": [
+    "Bounded portrait Android emulator visual review; not TalkBack, physical-device or iOS acceptance.",
+    "Unavailable-share setup was rejected by the protected Android component rule. No native failure test occurred; do not retry this route without a relevant change.",
+    "Natural 24-hour file expiry, native account-switch/expired-session and actual storage-failure behavior remain open.",
+    "No account logout, admin/security change, production, email, purchase or publishing."
+  ]
+}

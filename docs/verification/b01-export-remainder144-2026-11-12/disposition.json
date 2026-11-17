@@ -1,0 +1,38 @@
+{
+  "at": "2026-11-12T05:17:27.245Z",
+  "taskId": "B01",
+  "package": 1,
+  "status": "C_NATIVE_EXPORT_ENVIRONMENT_PREREQUISITES_NOT_MET",
+  "accepted": false,
+  "partialWriteAndLowStorage": {
+    "requirementRetained": true,
+    "evidence": "Existing native write-open proof explicitly covers zero bytes; the six partial-write tests use isolated adapters. The installed native implementation writes the serialized byte array through FileOutputStream. The current data partition is shared with the only logged-in test installation.",
+    "missingPrerequisite": "A bounded native fault mechanism for only the export write, or an isolated recoverable native test installation/volume. Neither has been established in this candidate. Permission removal before open is not partial-write/full-disk evidence.",
+    "notAttempted": [
+      "Filling the shared emulator data volume",
+      "Changing process-wide file-size limits",
+      "Closing live application file descriptors",
+      "Root, debug or protection bypass",
+      "Repeating the accepted zero-byte test"
+    ]
+  },
+  "recipients": {
+    "requirementRetained": true,
+    "observedTargets": [
+      "Google Drive upload",
+      "Gmail compose (two activities)",
+      "Nearby sharing"
+    ],
+    "missingPrerequisite": "An appropriate previously scoped destination/receiving device for a remaining recipient case. No additional local-only target is currently installed; the approved local receivers already have delivered evidence.",
+    "boundaries": "Do not send email, upload an account export to a new cloud destination, invent a new receiver requirement or repeat the accepted local receiver tests."
+  },
+  "otherKnownBlocks": {
+    "unavailableChooser": "Preserve the existing protected-component blocker; no repeated attempt.",
+    "warmFullDay": "Preserve the existing interrupted original-runtime blocker; no repeated 24-hour run.",
+    "accountBoundary": "Needs a recoverable ordinary member session/account switch, not admin credentials or bypass."
+  },
+  "hypothesisIsNotProductDefect": true,
+  "newExportCreated": false,
+  "noNewTaskId": true,
+  "fullPackage1Accepted": false
+}

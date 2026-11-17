@@ -1,0 +1,108 @@
+{
+  "at": "2026-10-16T11:51:25.226Z",
+  "taskIds": [
+    "B01",
+    "H04"
+  ],
+  "result": "PASS_SCOPED_DRAFT_RELOAD_ACCOUNT_ISOLATION_AND_DOUBLE_SEND",
+  "candidate": {
+    "file": "tmp/b01-member-return-web-test-20261016-retry1.zip",
+    "bytes": 10937280,
+    "sha256": "3b1969ee457b9ec9e48b9e3f61760435f54fa1252680f635cdbf5835285d6227"
+  },
+  "productCodeChanged": false,
+  "published": false,
+  "productionChanged": false,
+  "browser": {
+    "origin": "http://127.0.0.1:61555",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "authBypass": false,
+    "normalGoogleAccountSequence": [
+      "A",
+      "B",
+      "A",
+      "B",
+      "A"
+    ],
+    "observations": [
+      "A composed the labelled fictional RECOVERY A text without sending. Reload restored its exact text.",
+      "After normal A logout and B login, B composer was empty and did not expose the A draft.",
+      "B composed the separate fictional RECOVERY B text. Returning to Messages and reopening the conversation restored its exact text.",
+      "Read-only database baseline found neither draft published; the existing four messages remained.",
+      "After normal B logout and A login, A saw only its own exact draft.",
+      "A clicked Send message and immediately reloaded. The message appeared once; the composer was empty.",
+      "After normal A logout and B login, B retained its own exact draft and received the A message.",
+      "B double-clicked Send message. The send control became disabled while pending; one B message appeared and the composer cleared.",
+      "A further page reload retained both sent messages and kept the B composer empty.",
+      "After normal B logout and A login, A received the B message once and its composer remained empty.",
+      "Normal final logout reached Welcome. The temporary viewport was reset, agent tab closed and local server stopped."
+    ],
+    "physicalOrNativeTest": false
+  },
+  "database": {
+    "onlyReadOnlyTransactions": true,
+    "allRolledBack": true,
+    "beforeSendCounts": [
+      0,
+      0
+    ],
+    "afterASendCounts": [
+      1,
+      0
+    ],
+    "finalCounts": [
+      1,
+      1
+    ],
+    "correctSenders": true,
+    "clientIdsPresent": true,
+    "bothRecipientReceipts": true,
+    "previousFourMessagesPreserved": true,
+    "totalMessages": 6,
+    "duplicateTestMessages": false
+  },
+  "cleanup": {
+    "bothTestAccountsLoggedOut": true,
+    "allThreeSessionCounts": [
+      0,
+      0,
+      0
+    ],
+    "allThreeProfilesIdenticalToPreviousFinalReadback": true,
+    "currentConsentsPreserved": true,
+    "soleAdminUnchanged": true,
+    "administratorCount": 1,
+    "activeBlocks": 0,
+    "testServerStopped": true,
+    "temporaryBrowserTabClosed": true,
+    "viewportRestored": true,
+    "labelledTestMessagesRetained": true,
+    "noTemporaryCityOriginReopened": true,
+    "noSecretsOrSignedUrlsStoredInEvidence": true
+  },
+  "evidence": [
+    "before.json",
+    "after-a.json",
+    "final.json",
+    "accounts-final.json"
+  ],
+  "limitations": [
+    "Reload immediately after Send does not establish whether the server commit won the race. No forced network failure, lost acknowledgement or actual Retry action was observed.",
+    "Double-click suppression was exercised through browser input, not physical touchscreen timing.",
+    "Private-image upload interruption/retry, expired signed links and unmatch were not exercised in this step.",
+    "This is local web against staging, not published web, Android, iOS or physical-device acceptance.",
+    "Android 25 still lacks the latest two-file member-return correction; no Android build or publication was performed."
+  ],
+  "preservedEarlierEvidence": [
+    "docs/verification/b05-chat-drafts-2026-10-03",
+    "docs/verification/b05-outbox-2026-10-03",
+    "docs/verification/c05-chat-draft-native-2026-10-11",
+    "docs/verification/b01-private-attachments-2026-10-16/completion.json"
+  ],
+  "accountReadbackNote": "ordinaryAccountUnchanged in accounts-final.json compares an older pre-onboarding baseline. This completion compares all three accounts and profiles with the immediately preceding final readback and confirms they are identical.",
+  "milestoneAchieved": false,
+  "scopeExpanded": false
+}

@@ -1,0 +1,155 @@
+{
+  "recordedDate": "2026-10-17",
+  "timeZone": "Europe/Oslo",
+  "taskIds": [
+    "B01"
+  ],
+  "result": "PUBLISHED_WEB_PROFILE_IMAGE_CONTINUITY_OBSERVED",
+  "environment": {
+    "app": "https://kurdlove-beta.pages.dev",
+    "supabaseProject": "jajzwkfwuoxkvisvznet",
+    "deployment": "9325d275-8324-4a82-84e9-b831c28e07a0",
+    "artifactSha256": "7cf64c76079727029c79da0e24a676048c23c9404d2deb630298e712063a559e"
+  },
+  "authorization": {
+    "freshOwnerMessage": "Alt er tillat, du får tilgang til alt",
+    "scope": "Normal Google sign-in for previously approved ordinary adult staging member B, as named immediately before the owner's confirmation. Existing name/profile/email grant only; no administrator sign-in or security change.",
+    "outcome": "Normal sign-in succeeded through the existing account chooser. No credential was read, filled or changed; no alternate authentication route or bypass was used."
+  },
+  "observations": [
+    {
+      "at": "2026-10-16T22:28:55.280Z",
+      "route": "/profile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "phase": "start",
+      "image": {
+        "complete": true,
+        "naturalWidth": 900,
+        "naturalHeight": 1100,
+        "referenceFingerprint": "a35ee850"
+      }
+    },
+    {
+      "at": "2026-10-16T22:31:43.611Z",
+      "route": "/profile",
+      "viewportWidth": 390,
+      "documentWidth": 390,
+      "phase": "middle",
+      "image": {
+        "complete": true,
+        "naturalWidth": 900,
+        "naturalHeight": 1100,
+        "referenceFingerprint": "a35ee850"
+      }
+    },
+    {
+      "at": "2026-10-16T22:34:19.613Z",
+      "route": "/profile",
+      "viewportWidth": 390,
+      "documentWidth": 390,
+      "phase": "after_natural_lifetime",
+      "elapsedSeconds": 324,
+      "image": {
+        "complete": true,
+        "naturalWidth": 900,
+        "naturalHeight": 1100,
+        "referenceFingerprint": "a35ee850"
+      }
+    },
+    {
+      "at": "2026-10-16T22:34:34.971Z",
+      "route": "/edit-profile",
+      "viewportWidth": 390,
+      "documentWidth": 390,
+      "phase": "ordinary_navigation_after_lifetime",
+      "image": {
+        "complete": true,
+        "naturalWidth": 900,
+        "naturalHeight": 1100,
+        "referenceFingerprint": "a35ee850",
+        "displayWidth": 100,
+        "displayHeight": 130
+      }
+    },
+    {
+      "at": "2026-10-16T22:34:46.529Z",
+      "route": "/profile",
+      "viewport": {
+        "width": 320,
+        "height": 740
+      },
+      "documentWidth": 320,
+      "phase": "return_without_save",
+      "image": {
+        "complete": true,
+        "naturalWidth": 900,
+        "naturalHeight": 1100,
+        "referenceFingerprint": "a35ee850"
+      }
+    }
+  ],
+  "method": {
+    "profileLinkLifetimeSeconds": 300,
+    "wallClockNotSimulated": true,
+    "noReloadOrManualRefetchDuringObservation": true,
+    "noBrowserStorageOrRuntimeAccess": true,
+    "noRawSignedUrlOrTokenRecorded": true,
+    "referenceFingerprint": "Non-cryptographic FNV-1a of the DOM image source, used only to compare references; not a security or byte-integrity hash.",
+    "screenshots": "Inline screenshots were visually inspected at start, after 324 seconds, in profile editing, and after return at 320px. No local screenshot files were saved.",
+    "beforeJsonTiming": "Read-only baseline was captured after normal sign-in and the initial image observation, not before authentication."
+  },
+  "acceptance": {
+    "cachedImageRemainedRenderedAcrossNaturalLifetime": true,
+    "editAndReturnWithoutSaving": true,
+    "horizontalOverflowAt390And320": false,
+    "publishedWebOnly": true,
+    "automaticSignedUrlRenewalProven": false,
+    "coldCacheOrEvictionProven": false,
+    "nativeOrPhysicalDeviceAcceptance": false,
+    "newProductDefectReproduced": false
+  },
+  "preservation": {
+    "evidence": [
+      "before.json",
+      "final.json"
+    ],
+    "productSourcesUnchanged": 440,
+    "profiles": 3,
+    "messages": 6,
+    "declinedMessageRequestUnchanged": true,
+    "profileMessagesRequestsAndSecurityUnchanged": true,
+    "oneExistingAdministratorPreserved": true,
+    "finalSessions": {
+      "ARecovery": 1,
+      "B": 0,
+      "admin": 0
+    },
+    "recoveryStatus": "Secure link verified. Choose a new password.",
+    "recoveryUpdateEnabled": false,
+    "recoveryFieldsUntouched": true,
+    "normalLogoutReturnedToWelcome": true,
+    "testTabClosed": true,
+    "viewportOverrideReset": true
+  },
+  "changes": {
+    "productCode": false,
+    "backend": false,
+    "securitySettings": false,
+    "adminAccount": false,
+    "publish": false,
+    "planScope": false
+  },
+  "remainder": [
+    "Owner enters and submits the new password in the preserved recovery form; full recovery and ordinary password login remain open.",
+    "This closes only the observed cached public-web profile continuity slice. Automatic renewed image references, cold-cache behavior, native continuity and the other existing B01/H04 criteria are not claimed.",
+    "Earlier completed acceptance remains preserved; no new full scan or duplicate plan."
+  ],
+  "supersedesAccessBlockOnly": [
+    "docs/verification/b01-profile-continuity-2026-10-17/completion.json",
+    "docs/verification/b01-login-handoff-2026-10-17/completion.json"
+  ],
+  "milestoneAchieved": false
+}

@@ -1,0 +1,280 @@
+{
+  "at": "2026-11-15T21:39:35.368Z",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "A03",
+    "A04"
+  ],
+  "package": 1,
+  "status": "PASS_SCOPED_NATIVE_SECOND_PHOTO_ACK_RETRY",
+  "accepted": true,
+  "androidBuild": 145,
+  "environment": "Existing API 36 emulator / release APK / ordinary staging member A / EN / light / standard text",
+  "scope": "Second of two new profile photo insertions committed before lost response and unavailable recovery. One explicit retry, stable photo/asset/object IDs, two text fields persisted, reopened, test data restored.",
+  "criterion": "Existing B01/B3 secondary-photo acknowledgement and explicit retry boundary; no new scenario family or full scan.",
+  "completedTestsRepeated": false,
+  "firstNativeAttempt": true,
+  "acceptance": {
+    "secondPhotoCommittedBeforeLostResponse": true,
+    "withheldEncryptedResponseBytes": 372,
+    "rejectedRecoveryConnections": 39,
+    "safeErrorAndDraftRetained": true,
+    "explicitRetryCount": 1,
+    "bothPhotoAssetAndObjectIdsReused": true,
+    "noDuplicateUploadsOrRows": true,
+    "bothTextFieldsSavedAndReopened": true,
+    "photosVisuallyReopened": true,
+    "testProfileRestored": true,
+    "localFixtureCopiesRemoved": true,
+    "ordinarySessionPreserved": true,
+    "networkRestored": true
+  },
+  "visualReview": {
+    "status": "PASS_SCOPED_VISUAL_REVIEW",
+    "files": [
+      "03-picker.png",
+      "05-interrupted.png",
+      "06-draft-retained.png",
+      "09-reopened-photos.png",
+      "10-reopened-text.png",
+      "11-restored-profile.png"
+    ],
+    "observations": [
+      "Exactly the two neutral fixtures selected. The controlled outage displays the upload error while retaining all three photo entries and both text fields.",
+      "One newly uploaded preview is blank while network recovery is deliberately unavailable; no claim that every preview stayed rendered during the outage.",
+      "After the single retry, native reopening displays the original and both neutral photos. Both changed text values are visible and match server readback.",
+      "Restored profile shows the original neutral photo and original fictional-test-member text."
+    ]
+  },
+  "preservation": {
+    "databaseTablesChecked": 119,
+    "sourceFilesUnchanged": 517,
+    "priorRowsUnchanged": true,
+    "retainedNeutralHistory": [
+      {
+        "table": "public.media_assets",
+        "neutralRows": 2,
+        "priorRowsUnchanged": true
+      },
+      {
+        "table": "public.media_deletion_queue",
+        "neutralRows": 2,
+        "priorRowsUnchanged": true
+      },
+      {
+        "table": "public.profile_photos",
+        "neutralRows": 2,
+        "priorRowsUnchanged": true
+      },
+      {
+        "table": "storage.objects",
+        "neutralRows": 2,
+        "priorRowsUnchanged": true
+      }
+    ],
+    "settingsAndNetworkUnchanged": true,
+    "sessionMetadataUnchanged": true,
+    "scopeLockSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+    "appCodeChanged": false,
+    "newBuild": false
+  },
+  "limitations": [
+    "Not account switch, all other partial writes, export, iOS or physical acceptance.",
+    "Two removed neutral test photos retain normal 14-day deletion history; physical purge is not claimed.",
+    "Cleanup is an exact compensated test-data restoration, not native deletion acceptance."
+  ],
+  "exportDisposition": "No export started. Existing native partial-write/low-storage, account/receiver/system-share and warm-lifetime gates remain unchanged; no identical blocked method retried.",
+  "package1Complete": false,
+  "package2Started": false,
+  "boundaries": {
+    "appCodeChanged": false,
+    "newBuild": false,
+    "productionChanged": false,
+    "securityChanged": false,
+    "emailSent": false,
+    "payment": false,
+    "published": false,
+    "package1Complete": false,
+    "package2Started": false
+  },
+  "rawCompletion": "completion.json",
+  "procedureArchive": {
+    "files": [
+      "fixture/driver.cjs",
+      "fixture/relay.cjs"
+    ],
+    "note": "Archived source for evidence; original paths and dependencies are required for execution.",
+    "sourceHashes": [
+      {
+        "file": "tmp/b01-secondphoto145-20261115.cjs",
+        "sha256": "9061d1ef79770ce77f941d54f1a2023a049b70c1905cf00e11a9c36a279564d0"
+      },
+      {
+        "file": "tmp/b01-secondphoto145-relay-20261115.cjs",
+        "sha256": "35cebe9c36fdd8ae2d2d58b879eeb054ebe46bffeaaad9888f78bd5beaeded47"
+      },
+      {
+        "file": "tmp/b01-package1-partial139-20261109.cjs",
+        "sha256": "8d70f528f2702bc565ee4ab7bf20c52d02d15f473b5a3d3af6a9eed56ef10b01"
+      },
+      {
+        "file": "tmp/b01-package1-earlyphotos141-relay-20261111.cjs",
+        "sha256": "b4e48e37447441d77b8165cc3bd5ee045812efe87ad2305bb971befa1dc73f5d"
+      },
+      {
+        "file": "tmp/b01-native-voice-ack-relay-20261026.cjs",
+        "sha256": "4d230fba01ae40f1858281939988258f7a9ea1c5161f4acb83b040350af210b3"
+      }
+    ]
+  },
+  "manifest": [
+    {
+      "file": "01-before.json",
+      "sha256": "f8ad88f973310fe97fa41706f4fb3bb2cb04ce23bb078dbed24c4cf33779e6db"
+    },
+    {
+      "file": "01-before.png",
+      "sha256": "9e531191942797a988835b76054f7cbd87538a6680c1b4651db0ba571b3292ce"
+    },
+    {
+      "file": "01a-editor.json",
+      "sha256": "3127e5a8c64bcfa872fc7cb9d1cdd337c6d5e5c9974fe2a2ccdc9b5f84dbe9c8"
+    },
+    {
+      "file": "01a-editor.png",
+      "sha256": "e094756ad599010b3cc3c1a6409c38ee66c4403dbb9944c99fc61de7ab5fb522"
+    },
+    {
+      "file": "02-text-draft.json",
+      "sha256": "29ca22c77954ade81043095ef693fe1baaf4ae9565553f92c737e942fcb4e2ab"
+    },
+    {
+      "file": "02-text-draft.png",
+      "sha256": "9caae479a4a269e523e901efd8c086aa231ce3e826820b21effbb4f1de3f844c"
+    },
+    {
+      "file": "03-picker.json",
+      "sha256": "6a70ef9a969128165d3b2d72a582db1cf139b9843c52e7b4c2838bfed7b33d3b"
+    },
+    {
+      "file": "03-picker.png",
+      "sha256": "51981ec5fe3fc438c3835dc54160ca92cec4328d6c731e2d2ee78858b8fe00e2"
+    },
+    {
+      "file": "04-combined-draft.json",
+      "sha256": "6f0866aaa7f6aee66c5947159d9bfd8b3a2e36915b5ca12d67215e263079dc07"
+    },
+    {
+      "file": "04-combined-draft.png",
+      "sha256": "50d768db6f128f7b292adfaae2474db1ab92fb46cd3b709253dcf4310e5ba658"
+    },
+    {
+      "file": "05-interrupted.json",
+      "sha256": "2173145c2c4673c0c58e58eb052c2afa4466b0f1cfb4efe23d8007b09cad64d8"
+    },
+    {
+      "file": "05-interrupted.png",
+      "sha256": "6e28a31abb35c944c99df1c84eca0c17475145b1da84aa1b9e9512519c29893d"
+    },
+    {
+      "file": "06-draft-retained.json",
+      "sha256": "83728fc03ff699ec5899c7ccfed614b82d4b6a71bb09da67544fc30c11df573f"
+    },
+    {
+      "file": "06-draft-retained.png",
+      "sha256": "b8755006e7b5d0cb7f83a478068725e3c8462525b4bc073346bc748833037c34"
+    },
+    {
+      "file": "07-text-retained.json",
+      "sha256": "082697862678db48b83bef9dbe8a840265f88221bfcca94d99993a3723f6f430"
+    },
+    {
+      "file": "07-text-retained.png",
+      "sha256": "aa3f7779f40546e5dd22db018e6bae3d63dfc43e54bec6fd4edbeed006469f4f"
+    },
+    {
+      "file": "08-retry-result.json",
+      "sha256": "660c7568f3110e0c25d1341d9bbf8295f3b960ab71df92bf1bfcff9e589dc561"
+    },
+    {
+      "file": "08-retry-result.png",
+      "sha256": "4c4e2c907a02d9eabe20346ec601fef166607d84a68587dea2fb188ddc7ccaa1"
+    },
+    {
+      "file": "09-reopened-photos.json",
+      "sha256": "0e9bf2a97b788a7593f9d9c71bc491f19b598e778810a16a73bbd7c5d6c02845"
+    },
+    {
+      "file": "09-reopened-photos.png",
+      "sha256": "b13229a9f7c264d83e4961caf3ed6ed094ba118c4ecf9a0aabe8301575f681f3"
+    },
+    {
+      "file": "10-reopened-text.json",
+      "sha256": "e485ce339b5b058f7bd6818ca72ae0267f2cd029f89fd7f447a47832f10a1e46"
+    },
+    {
+      "file": "10-reopened-text.png",
+      "sha256": "95a2407826d13ff597e257851584ef30c6d39d05fa80d6473a22a9b161538997"
+    },
+    {
+      "file": "11-restored-profile.json",
+      "sha256": "623d798015fcc87ac61c2e93b42efcc30e54f4dff31b984bf15e3c8b9d353ff7"
+    },
+    {
+      "file": "11-restored-profile.png",
+      "sha256": "e8de403afa66f802992473001b0ed9d97f9b3cb53063d476edc580878bc188e5"
+    },
+    {
+      "file": "ack-cut.json",
+      "sha256": "0b0a32253217a450975ee68c28fa4c2ab759b4e5acd4ed2ecbc040f6fda859e3"
+    },
+    {
+      "file": "before.json",
+      "sha256": "0d0003b070e56ad83ade46e15da5f7f9b914ba92250a82f9dc4721ded53b9e29"
+    },
+    {
+      "file": "cleanup.json",
+      "sha256": "ed349b96133a38d828ade64aedcf46525ea88d663017800886aa98899e94de95"
+    },
+    {
+      "file": "compensating-cleanup.json",
+      "sha256": "e5a30d3425821e5d10136f30cc3c67905266fbab848cc05668d818bcc2f41d5f"
+    },
+    {
+      "file": "completion.json",
+      "sha256": "105b589248bb7dd70a012a6004262bf36227816b5cf9decde98fff6c5c7fba34"
+    },
+    {
+      "file": "draft-ready.json",
+      "sha256": "3073905ec5f74bebb9b883cf8511d5c5baf0a2a06e1d9a4a09922650e2f3f244"
+    },
+    {
+      "file": "fixtures.json",
+      "sha256": "63ab46093f9ad798946d1c9075cdff49ea0799aeb075dcab7852d2315db3eeba"
+    },
+    {
+      "file": "interrupted-readback.json",
+      "sha256": "be69cb5d4ca5e8ce756866b9b90a8284ef42b1b683fb097f588585ee31cb2aae"
+    },
+    {
+      "file": "postflight.json",
+      "sha256": "dbc02c51dda24f473dd7ebdf352609491fb3ae871e26fe4bcf2fdf8278849112"
+    },
+    {
+      "file": "relay-final.json",
+      "sha256": "3c7d39ac9ad7e5d7463a935e520b856229e44a9e822f0a39ea14e3825b98286b"
+    },
+    {
+      "file": "relay-start.json",
+      "sha256": "437dba497da9c9eeb47dc6afae31e555e7a1e6389cc791d837d03b595d13cc7c"
+    },
+    {
+      "file": "reopened.json",
+      "sha256": "c5d26e4ab8af7a109a29197160e3e4a3afaeb2931ebd9f7fc2a958c517a15946"
+    },
+    {
+      "file": "retry-readback.json",
+      "sha256": "661d6c6505d39c6e9ac549ad149c4cd31539bdca00d61b25791dc8c54f4c4fad"
+    }
+  ]
+}

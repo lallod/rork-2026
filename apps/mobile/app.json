@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "KurdLove",
-    "slug": "kurdlove",
+    "name": "KurdLove Legacy Prototype",
+    "slug": "kurdlove-legacy-prototype",
     "version": "1.0.0",
-    "scheme": "kurdlove",
+    "scheme": "kurdlove-legacy",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "automatic",
@@ -29,14 +29,14 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.kurdlove.app"
+      "bundleIdentifier": "com.kurdlove.legacy"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#F8F6F3"
       },
-      "package": "com.kurdlove.app"
+      "package": "com.kurdlove.legacy"
     },
     "web": {
       "favicon": "./assets/images/favicon.png"

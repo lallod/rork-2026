@@ -1,0 +1,77 @@
+{
+  "at": "2026-10-17T15:47:56.225Z",
+  "taskIds": [
+    "B01",
+    "H04"
+  ],
+  "status": "native-acceptance-blocked-by-desktop-capture",
+  "scope": "Existing signed-in native Android and device-location remainder only",
+  "runtime": {
+    "receipt": "r2/runtime-ready.json",
+    "versionCode": 34,
+    "apkSha256": "7681fce9d6359a2f0706876d5f5c450df85d0dd1694f82af6fa9045bf44ff230",
+    "uid": "10217",
+    "firstInstall": "2026-10-14 23:15:18",
+    "retainedData": true,
+    "newBuild": false
+  },
+  "supportedControl": {
+    "api": "@oai/sky",
+    "windowDiscoverySucceeded": true,
+    "observedWindowTitle": "Android Emulator - B01Google36:5570",
+    "attempts": [
+      {
+        "action": "get_window_state",
+        "result": "Computer Use app approval timed out"
+      },
+      {
+        "action": "fresh window selection and get_window_state, one recovery attempt",
+        "result": "SetIsBorderRequired failed: Det er ingen støtte for dette grensesnittet (0x80004002)"
+      }
+    ],
+    "screenshotCaptured": false,
+    "appInputPerformed": false
+  },
+  "failedInitialHarness": {
+    "cause": "Sandbox denied emulator feature-flags lock outside workspace; Windows PowerShell 5 treated boot-time device-not-found stderr as terminating",
+    "supersedesPrematureCleanupReceipt": "cleanup.json",
+    "resolution": "Only owned emulator processes stopped; supported PowerShell 7 scoped elevated retry booted successfully",
+    "originalLog": {
+      "compressedFile": "emulator.stdout.log.gz",
+      "originalBytes": 187632237,
+      "originalSha256": "0a278303cd8545610b68cc1ec6079129e46f9dd61d8ea23163a815f3900e10e2",
+      "compressedBytes": 637332,
+      "roundtripVerified": true,
+      "originalLogRetained": true,
+      "retentionReason": "Windows file lock; no forced handle closure"
+    }
+  },
+  "acceptance": {
+    "appScreenInspected": false,
+    "successfulNativeLogin": false,
+    "nativeAccountIsolation": false,
+    "deviceLocation": false,
+    "permissionDecisions": false,
+    "physicalDevice": false,
+    "iOS": false,
+    "appDefectReproduced": false
+  },
+  "preservation": {
+    "packageReinstalled": false,
+    "dataWiped": false,
+    "passwordsEntered": false,
+    "sessionsInjected": false,
+    "permissionsChanged": false,
+    "appCodeChanged": false,
+    "backendChanged": false,
+    "browserRecoveryHandoffTouched": false,
+    "published": false
+  },
+  "cleanup": {
+    "receipt": "r2/cleanup.json",
+    "emulatorStopped": true,
+    "adbStopped": true,
+    "testPortsClear": true
+  },
+  "remainder": "Existing native login/location acceptance stays open. Do not retry the unchanged failed capture path without a supported-control change. Native authentication and privacy permission dialogs require owner interaction under the Windows control rules; do not substitute injected sessions or ADB UI actions. Existing recovery, human Sorani and physical acceptance stay separate."
+}

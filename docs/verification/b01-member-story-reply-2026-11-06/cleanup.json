@@ -1,0 +1,14 @@
+{
+  "at": "2026-11-06T04:13:44.918Z",
+  "status": "PASS",
+  "storiesRemoved": 1,
+  "messagesRemoved": 1,
+  "notificationsRemoved": 3,
+  "storyViewsRemoved": 1,
+  "newSyntheticViewsRemoved": 9,
+  "existingSyntheticViewTimesRestored": 6,
+  "exactEndedMatchRestored": true,
+  "all119TablesRestoredToPendingDayBaseline": true,
+  "schemaAndSecurityControlsUnchanged": true,
+  "naturalDayStoryUnchanged": true
+}

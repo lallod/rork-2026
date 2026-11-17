@@ -1,0 +1,53 @@
+{
+  "task": "C01",
+  "date": "2026-11-17",
+  "observedAt": "2026-11-17T20:35:54.380Z",
+  "result": "STAGING_ANONYMOUS_RPC_DENIAL_PASSED_NORMAL_ADMIN_ACCEPTANCE_PENDING",
+  "reason": "The account RPCs were newly installed in staging. Prior postflight proved catalog grants and exact function bodies, but had not exercised these endpoints through PostgREST.",
+  "target": {
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "environment": "staging",
+    "baseUrl": "https://jajzwkfwuoxkvisvznet.supabase.co"
+  },
+  "method": {
+    "transport": "Two bounded HTTPS POST requests to the exact new RPC endpoints; 12-second request timeout.",
+    "identity": "Existing public anon key from apps/web/.env.local; URL, declared project and anon role checked before use. No member or admin session.",
+    "readArguments": { "target": { "projectRef": "jajzwkfwuoxkvisvznet", "environment": "staging" }, "before_revision": null },
+    "writeArguments": { "target": { "projectRef": "jajzwkfwuoxkvisvznet", "environment": "staging" }, "command": {} },
+    "writeSafety": "No account record or private contact data in the request. Function EXECUTE was denied before validation or write logic.",
+    "savedResponseData": "Only status, SQLSTATE, expected-message comparison, response size and error-only shape; no raw credentials or account values."
+  },
+  "results": [
+    {
+      "endpoint": "admin_read_integration_accounts",
+      "httpStatus": 401,
+      "errorCode": "42501",
+      "expectedPermissionMessage": true,
+      "errorOnly": true,
+      "responseBytes": 118
+    },
+    {
+      "endpoint": "admin_record_integration_account",
+      "httpStatus": 401,
+      "errorCode": "42501",
+      "expectedPermissionMessage": true,
+      "errorOnly": true,
+      "responseBytes": 119
+    }
+  ],
+  "adminPreconditions": {
+    "hostedTab": "Existing admin tab still displays empty login fields; no login or password-reset attempt made.",
+    "localEnvironment": "apps/web/.env.local names the exact staging URL and public anon project/role, not production.",
+    "localServerAttempt": "One hidden loopback-only Next dev launch on unused port 3027 was rejected by execution policy before CreateProcess. No retry by an alternative launch mechanism.",
+    "localServerStarted": false,
+    "localCandidateOpened": false,
+    "hostedUiDeployed": false
+  },
+  "limits": [
+    "Anonymous EXECUTE denial only. Does not grant acceptance to ordinary-member role denial or successful superadmin operations.",
+    "No new account records imported, no live save/read/update or browser-to-server acceptance.",
+    "No repeat of completed isolated SQL, editor, UI or app tests.",
+    "No production, provider account, MFA, email, purchase, CI or publication change."
+  ],
+  "remaining": "Normal existing-superadmin session plus an available current admin UI candidate, then actual record save/read acceptance and unresolved identity reconciliation. Same PLAN.md C01 remainder; not a new task queue."
+}

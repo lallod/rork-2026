@@ -1,0 +1,127 @@
+{
+  "at": "2026-11-01T01:25:02.230Z",
+  "taskId": "B01",
+  "screenId": "S21",
+  "result": "PASS_NATIVE_ACCOUNT_EXPORT_RECIPIENT_TRANSFER",
+  "androidBuild": 88,
+  "scope": "Actual account-export handoff from the existing ordinary staging member to a temporary local-only Android receiver. No third-party cloud, new account or login, admin/security change, email, purchase, production or publication.",
+  "app": {
+    "changedFiles": [],
+    "sourceFilesUnchanged": 488,
+    "apkSha256": "8a5d1cca844aebde2d72007c5eb813866405917cda49863992b9311169c6a6e5",
+    "uid": 10217,
+    "firstInstall": "2026-10-14 23:15:18",
+    "processAndLoginPreserved": true
+  },
+  "receiver": {
+    "package": "com.kurdlove.qa.exportreceiver",
+    "requestedPermissions": [],
+    "debuggable": false,
+    "allowBackup": false,
+    "temporarySigningKeyDeleted": true,
+    "source": "fixture/ReceiverActivity.java",
+    "manifest": "fixture/AndroidManifest.xml",
+    "apkSha256": "3f5c3d029453736ceaa97a3b0ec5870c82b5b5b0c84784db68236bd07ac5da22",
+    "privatePayloadCopiedToWorkspace": false
+  },
+  "native": {
+    "actualChooserSelection": true,
+    "sourceAuthority": "com.kurdlove.app.SharingFileProvider",
+    "mimeType": "application/json",
+    "readOnlyGrant": true,
+    "delayedSourceReadMs": 63346,
+    "bytes": 68909,
+    "sha256": "b85b59e6b77798d923598b0aef62e554e15d69e935bde1199977102ac88893a3",
+    "copySavedAndReadBack": true,
+    "savedCopySurvivedReceiverProcessRestart": true,
+    "exportFingerprint": "26646f9739a5ed236e7cea46d6adc096fe3138ddb909e5c5c530eacb770d84a6",
+    "returnedToDataAccess": true
+  },
+  "privacyChecks": {
+    "ownAccount": true,
+    "ownSentMessages": 3,
+    "ownPhotos": 1,
+    "ownMediaAssets": 43,
+    "ownConsents": 5,
+    "specifiedAuthTokenFieldsAbsent": true,
+    "knownOtherTestAndAdminEmailsAbsent": true,
+    "specifiedInternalProfileFieldsAbsent": true,
+    "internalConsentEvidenceAbsent": true,
+    "limit": "Checks cover the explicit schema and ownership assertions in the receiver; they are not an unrestricted whole-database privacy audit."
+  },
+  "tests": {
+    "groups": [
+      {
+        "name": "data-export-session-check",
+        "passed": 7,
+        "evidence": "tests/data-export-session-check.json"
+      },
+      {
+        "name": "personal-data-export-cache-check",
+        "passed": 19,
+        "evidence": "tests/personal-data-export-cache-check.json"
+      }
+    ],
+    "totalPassed": 26,
+    "scope": "Isolated simulated export/session/cache tests. Native transfer has separate actual-device evidence."
+  },
+  "staging": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "readOnlyMetadataChecks": true,
+    "generatedExports": 1,
+    "otherAccountExports": 0,
+    "retainedCompletedAuditRows": 1,
+    "changedTables": [
+      "public.data_export_requests"
+    ],
+    "everyOtherApplicationAndStorageTablePreserved": true,
+    "accountsAndSessionsPreserved": true,
+    "adminCount": 1,
+    "policiesAndFunctionsUnchanged": true
+  },
+  "cleanup": {
+    "receiverPrivateCopyDeleted": true,
+    "receiverUninstalled": true,
+    "receiverExternalDirectoryAbsent": true,
+    "settingsUnchanged": true,
+    "appSourceCacheLeftToExistingRetentionPolicy": true,
+    "emulatorOpenAndLoggedIn": true
+  },
+  "harnessNotes": [
+    "The first isolated test-runner spawn was blocked locally and then rerun successfully with process permission.",
+    "After successful receiver uninstall, a shell-quoting error affected only the directory check; a direct directory check confirmed absence."
+  ],
+  "limitations": [
+    "No general approval for every external recipient or Android vendor.",
+    "Native natural 24-hour source-cache expiry and physical storage forensics were not tested.",
+    "iOS and physical-device acceptance remain open.",
+    "No new app build, release, production deployment or entire-B01 completion."
+  ],
+  "evidence": [
+    "baseline.json",
+    "receiver-build.json",
+    "receiver-installed.json",
+    "receiver/ready.json",
+    "receiver/saved.json",
+    "receiver/verified.json",
+    "receiver/relaunch.json",
+    "receiver/reopened.json",
+    "receiver/deleted.json",
+    "receiver-cleanup.json",
+    "staging/before.json",
+    "staging/after.json",
+    "staging/final.json",
+    "final-device.json"
+  ],
+  "screenshots": [
+    "screenshots/88-data-access.png",
+    "screenshots/88-share-receiver-choice.png",
+    "screenshots/receiver-ready.png",
+    "screenshots/receiver-copy-saved.png",
+    "screenshots/receiver-reopened.png",
+    "screenshots/receiver-reopened-verified.png",
+    "screenshots/receiver-copy-deleted.png",
+    "screenshots/88-return-after-transfer.png",
+    "screenshots/88-final-data-access.png"
+  ]
+}

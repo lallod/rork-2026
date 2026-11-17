@@ -1,0 +1,61 @@
+{
+  "at": "2026-10-16T12:24:29.174Z",
+  "taskIds": [
+    "B01",
+    "H04"
+  ],
+  "result": "SIGNED_ANDROID_26_COMPLETED_MEMBER_RETURN_FIX_DELIVERED",
+  "versionCode": 26,
+  "apk": "tmp/b01-member-mobile-r2-20261016.apk",
+  "apkSha256": "e38f4a8f92c98f580ab2c3d2b9590524094fcd2bdf122addbaeef06ccf430693",
+  "bytes": 100796189,
+  "sourceCount": 439,
+  "sameProductSourcesAsVerifiedWeb": true,
+  "verifiedWeb": {
+    "file": "tmp/b01-member-return-web-test-20261016-retry1.zip",
+    "bytes": 10937280,
+    "sha256": "3b1969ee457b9ec9e48b9e3f61760435f54fa1252680f635cdbf5835285d6227"
+  },
+  "productChangesSinceAndroid25": [
+    "app/_layout.tsx",
+    "contexts/AppDataContext.tsx"
+  ],
+  "matchedCompiledSources": 340,
+  "authenticationLayoutIncludedInCompiledBundle": true,
+  "stableMemberDataProviderIncludedInCompiledBundle": true,
+  "architectures": [
+    "x86_64",
+    "arm64-v8a"
+  ],
+  "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+  "sameSigningIdentity": true,
+  "backupGuardsPreserved": true,
+  "permissionsUnchanged": true,
+  "googleNativeLibrariesAndApkZip16KbAligned": true,
+  "privateSigningFileRemoved": true,
+  "android24And25AndCorrectedWebPreserved": true,
+  "activeProductSourcesUnchanged": true,
+  "buildStartedAt": "2026-10-16T11:56:48.288Z",
+  "buildFinishedAt": "2026-10-16T12:23:54.276Z",
+  "buildDurationSeconds": 1626,
+  "installed": false,
+  "nativeAuthenticationAcceptance": false,
+  "physicalDeviceAcceptance": false,
+  "iosAcceptance": false,
+  "cloudBuildStarted": false,
+  "sentryUpload": false,
+  "backendChanged": false,
+  "adminChanged": false,
+  "published": false,
+  "productionChanged": false,
+  "b01Complete": false,
+  "m1Complete": false,
+  "networkFaultAcceptance": {
+    "performed": false,
+    "reason": "Current supported browser surface exposes visibility and viewport, not per-tab network interruption. Host network and security settings were left unchanged.",
+    "previousDraftReloadAndDoubleSendEvidence": "docs/verification/b01-chat-interruption-2026-10-16/completion.json",
+    "noNewWholeAppScan": true
+  },
+  "failedSandboxPreparationPreserved": "docs/verification/b01-member-mobile-2026-10-16/prebuild.txt",
+  "preparationRecovery": "First preparation child process returned null exit status with empty output. A new isolated r2 candidate prepared successfully after approved process escalation; no previous evidence overwritten."
+}

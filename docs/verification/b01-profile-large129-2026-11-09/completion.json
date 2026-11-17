@@ -1,0 +1,479 @@
+{
+  "at": "2026-11-09T03:31:30.911Z",
+  "taskId": "B01",
+  "relatedCriteria": [
+    "T06",
+    "B02"
+  ],
+  "status": "bounded-profile-viewing-and-header-fix-delivered",
+  "profileObservations": {
+    "build": 129,
+    "fontScale": 2,
+    "languagesAndThemes": [
+      {
+        "language": "en",
+        "theme": "kurdlove"
+      },
+      {
+        "language": "ckb",
+        "theme": "midnight"
+      }
+    ],
+    "sections": [
+      "photos",
+      "about",
+      "kurdish",
+      "dating",
+      "interests",
+      "account"
+    ],
+    "scope": "All six sections opened and representative options viewed, plus final account actions reached by scrolling; no destructive action, field edit, choice change or profile save.",
+    "keyboardEvidence": [
+      "en-bio-keyboard.png",
+      "en-about-me-keyboard.png",
+      "ckb-bio-keyboard-scrolled.png",
+      "ckb-about-me-keyboard.png"
+    ],
+    "keyboardScope": "Existing bio/about text was focused without editing. Sorani bio initially extended below IME; ordinary scrolling exposed the whole field. No automatic-focus-scroll or keyboard text-entry acceptance claimed."
+  },
+  "reproducedDefect": {
+    "build": 129,
+    "evidence": "ckb-photos-ready.png",
+    "description": "Large Sorani profile header title overlapped the save target."
+  },
+  "localFix": {
+    "changedProductSources": [
+      {
+        "file": "app/edit-profile.tsx",
+        "before": "881b6fa77d047d642c31fda58e21a68a7efa11f1438c2990f06f6163bf183d02",
+        "after": "27ae58c12b75cad416d546e9139ff7a20648c0a6e429244762da0b36e221e78b"
+      }
+    ],
+    "passedTests": 67,
+    "typecheck": true,
+    "focusedLint": true,
+    "results": [
+      {
+        "name": "header-layout",
+        "startedAt": "2026-11-09T03:19:36.886Z",
+        "finishedAt": "2026-11-09T03:19:37.339Z",
+        "exitCode": 0,
+        "passed": 15
+      },
+      {
+        "name": "profile-safety",
+        "startedAt": "2026-11-09T03:19:37.340Z",
+        "finishedAt": "2026-11-09T03:19:39.425Z",
+        "exitCode": 0,
+        "passed": 52
+      },
+      {
+        "name": "typecheck",
+        "startedAt": "2026-11-09T03:19:39.426Z",
+        "finishedAt": "2026-11-09T03:20:12.743Z",
+        "exitCode": 0,
+        "passed": null
+      },
+      {
+        "name": "focused-lint",
+        "startedAt": "2026-11-09T03:20:12.744Z",
+        "finishedAt": "2026-11-09T03:20:21.093Z",
+        "exitCode": 0,
+        "passed": null
+      }
+    ],
+    "reproducedDefect": "Android 129, Sorani, font scale 2.0: full custom profile title draws under the save action.",
+    "beforeEvidence": [
+      "ckb-photos-ready.png",
+      "ckb-bio-keyboard-scrolled.png"
+    ],
+    "scope": "Only the native profile title: reserve safe-area and action space, truncate one visual line while keeping full accessible label, theme and system text scaling. No save, data, language or global header logic changes."
+  },
+  "nativeHeaderAftertest": {
+    "build": 131,
+    "checks": [
+      {
+        "name": "fixed131-en-normal",
+        "at": "2026-11-09T03:27:48.255Z",
+        "title": {
+          "label": "Edit Profile",
+          "text": "Edit Profile",
+          "bounds": "[168,179][828,240]"
+        },
+        "back": [
+          42,
+          146,
+          168,
+          272
+        ],
+        "save": [
+          912,
+          146,
+          1038,
+          272
+        ],
+        "nonOverlapping": true,
+        "font": "1.0",
+        "size": "Physical size: 1080x2400"
+      },
+      {
+        "name": "fixed131-en-large",
+        "at": "2026-11-09T03:28:13.737Z",
+        "title": {
+          "label": "Edit Profile",
+          "text": "Edit Profile",
+          "bounds": "[168,158][828,261]"
+        },
+        "back": [
+          42,
+          146,
+          168,
+          272
+        ],
+        "save": [
+          912,
+          146,
+          1038,
+          272
+        ],
+        "nonOverlapping": true,
+        "font": "2.0",
+        "size": "Physical size: 1080x2400"
+      },
+      {
+        "name": "fixed131-en-compact",
+        "at": "2026-11-09T03:28:25.094Z",
+        "title": {
+          "label": "Edit Profile",
+          "text": "Edit Profile",
+          "bounds": "[168,117][693,220]"
+        },
+        "back": [
+          42,
+          105,
+          168,
+          231
+        ],
+        "save": [
+          777,
+          105,
+          903,
+          231
+        ],
+        "nonOverlapping": true,
+        "font": "2.0",
+        "size": "Physical size: 1080x2400\r\nOverride size: 945x1680"
+      },
+      {
+        "name": "fixed131-ckb-normal",
+        "at": "2026-11-09T03:30:12.708Z",
+        "title": {
+          "label": "دەستکاریکردنی پرۆفایل",
+          "text": "دەستکاریکردنی پرۆفایل",
+          "bounds": "[168,159][828,259]"
+        },
+        "back": [
+          42,
+          146,
+          168,
+          272
+        ],
+        "save": [
+          912,
+          146,
+          1038,
+          272
+        ],
+        "nonOverlapping": true,
+        "font": "1.0",
+        "size": "Physical size: 1080x2400"
+      },
+      {
+        "name": "fixed131-ckb-large",
+        "at": "2026-11-09T03:29:57.122Z",
+        "title": {
+          "label": "دەستکاریکردنی پرۆفایل",
+          "text": "دەستکاریکردنی پرۆفایل",
+          "bounds": "[168,136][828,308]"
+        },
+        "back": [
+          42,
+          159,
+          168,
+          285
+        ],
+        "save": [
+          912,
+          159,
+          1038,
+          285
+        ],
+        "nonOverlapping": true,
+        "font": "2.0",
+        "size": "Physical size: 1080x2400"
+      },
+      {
+        "name": "fixed131-ckb-compact-ready",
+        "at": "2026-11-09T03:29:43.922Z",
+        "title": {
+          "label": "دەستکاریکردنی پرۆفایل",
+          "text": "دەستکاریکردنی پرۆفایل",
+          "bounds": "[168,95][693,267]"
+        },
+        "back": [
+          42,
+          118,
+          168,
+          244
+        ],
+        "save": [
+          777,
+          118,
+          903,
+          244
+        ],
+        "nonOverlapping": true,
+        "font": "2.0",
+        "size": "Physical size: 1080x2400\r\nOverride size: 945x1680"
+      }
+    ],
+    "visuallyReviewed": [
+      "fixed131-en-normal.png",
+      "fixed131-en-large.png",
+      "fixed131-en-compact.png",
+      "fixed131-ckb-normal.png",
+      "fixed131-ckb-large.png",
+      "fixed131-ckb-compact-ready.png"
+    ],
+    "excludedCapture": "fixed131-ckb-compact.json was captured during navigation and contains the previous language settings view; the later PNG already shows the editor. Only the fresh compact-ready pair is accepted.",
+    "scope": "Six observed English/light and Sorani/night cases at normal/large font and compact/default portrait geometry. Full accessible title retained; visual title truncates when necessary. This is not acceptance of the entire screen, image loading or every profile option."
+  },
+  "sourceControls": {
+    "count": 517,
+    "changed": [
+      "app/edit-profile.tsx"
+    ]
+  },
+  "buildEvidence": "../b01-profile-header131-2026-11-09/signing.json",
+  "restoration": {
+    "databaseTableCount": 119,
+    "tableDigestsUnchanged": true,
+    "sessionMetadataUnchanged": true,
+    "profileNotSaved": true,
+    "englishRestored": true,
+    "lightThemeRestored": true,
+    "systemFontAndScreenRestored": true,
+    "networkUnchanged": true,
+    "firstAppDataIdentityPreserved": true,
+    "secondClientUnchanged": true,
+    "emulatorsLeftOpen": true
+  },
+  "executionNotes": [
+    "Early screen captures after font/install change show loading, not accepted UI.",
+    "Two UI idle dumps failed during normal-font restoration; a fresh direct screenshot showed the ordinary member feed. Later final profile verification is recorded separately.",
+    "The initial header callback ColorValue type mismatch was fixed. Candidate 130 then reproduced a SceneView hook-order error in native testing and was rejected; candidate 131 returns a React element instead of directly running the stateful title function. Its additional regression test and native aftertest cover this correction. The lint runner path was corrected to the existing app installation."
+  ],
+  "boundaries": {
+    "productionChanged": false,
+    "backendChanged": false,
+    "adminChanged": false,
+    "emailSent": false,
+    "purchase": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  },
+  "remaining": "Existing PLAN.md B01 remainder only: full ordinary account/two-member flows, other native device/screen/language boundaries, actual screen readers, integrations and physical/iOS acceptance. This does not verify every profile option or perform profile saving.",
+  "captures": [
+    {
+      "file": "after-upgrade.png",
+      "sha256": "4565be1c8d1ed061e193b65a47f5a4277b52868f5fe24cfe4facfcae78e1a11f"
+    },
+    {
+      "file": "before-upgrade.png",
+      "sha256": "1de793dca6458ba61bd5d5c1839213a1627852512d0686de68d022b2418049c9"
+    },
+    {
+      "file": "ckb-about-me-keyboard.png",
+      "sha256": "b402e3a89ea590352fc029b7ebe7a97bed506e86be14c0e4b782f9c515c37406"
+    },
+    {
+      "file": "ckb-about-ready.png",
+      "sha256": "cda88d10cbf94f01fbbcb546b84fd0b24acb5990655dd2ef08cfe20648a1477e"
+    },
+    {
+      "file": "ckb-account-lower.png",
+      "sha256": "d76f6a57c4c5de6e3dae0092b94b75070299ff59c2c537ee0eef3b23dfb9e936"
+    },
+    {
+      "file": "ckb-account-top.png",
+      "sha256": "f84f895d4ed04988e6f7df386a495ee45226a6ee760a6d241d11ad1d32fc0d02"
+    },
+    {
+      "file": "ckb-bio-keyboard-scrolled.png",
+      "sha256": "ef904cdbe0519cb1411dbc7c20a4fcddc09a821a5aed9340fe724b1be219dac2"
+    },
+    {
+      "file": "ckb-bio-keyboard.png",
+      "sha256": "993cbea0c42b2600a99d5c551380c396096db88c023113c2b47a4eb318c55515"
+    },
+    {
+      "file": "ckb-dating-lower.png",
+      "sha256": "3282fd4db8b71d82bf281c60f1f417ee9ed72b0f0c7ff1bb81ec4cb55345f9f0"
+    },
+    {
+      "file": "ckb-dating-top.png",
+      "sha256": "9cfc57af1d443244a58e2c2b354d798b3b75dd6e1586e4d45a7d0ccee88078c6"
+    },
+    {
+      "file": "ckb-interests-lower.png",
+      "sha256": "c2bce745e6ac038fa08c5f0f61e868e52d3efd8d644b8848faa3c7527cb4bb19"
+    },
+    {
+      "file": "ckb-interests-top.png",
+      "sha256": "159d97e01e5d0f72000da08891e5ab73acc4e67ec7f2311e703a84d7c085e41f"
+    },
+    {
+      "file": "ckb-kurdish-lower.png",
+      "sha256": "cfa7118244435494164d97cc2494c52b0042a9eb63c5da87e881ab08ea489ab6"
+    },
+    {
+      "file": "ckb-kurdish-top.png",
+      "sha256": "5f3d1ff5968fec151e71435f444646e34e9eba351ba4b37635f769f6bfe3136a"
+    },
+    {
+      "file": "ckb-photos-ready.png",
+      "sha256": "6801373ed30c2ad92d142f58fb57478edc420d21a5562cef5a7f712eec161581"
+    },
+    {
+      "file": "en-about-lower.png",
+      "sha256": "ef72d3b29f72c3c4c9caced99e460282d9232b9d83e3e84a4394652dd30d9be1"
+    },
+    {
+      "file": "en-about-me-keyboard.png",
+      "sha256": "8e9b75a0696e3b131033572c55b8b0de76de54c41806749ee2b5259dd40e5a5d"
+    },
+    {
+      "file": "en-about-ready.png",
+      "sha256": "0fff1bf761cea1f69b640161b41511b9fab5f651ec206131441f0ec520849ba6"
+    },
+    {
+      "file": "en-account-bottom.png",
+      "sha256": "09a8771dfab011806e639c4fbf665d8998486229dda497c46043cfe3a6313466"
+    },
+    {
+      "file": "en-account-open-bottom.png",
+      "sha256": "8eb9f57229a3aff25a0be2a3ca07be7a727a039a117f23b5c79674ab09f45086"
+    },
+    {
+      "file": "en-account-top.png",
+      "sha256": "f16f0e02a340b71f7541a04cca3f38340db24d005effbe7a3b195019fcfb503b"
+    },
+    {
+      "file": "en-bio-keyboard.png",
+      "sha256": "6fe7209096d2bb4241ce6ea10a17302cbe046aac3110b0343e803abc6afb4cb0"
+    },
+    {
+      "file": "en-dating-choices.png",
+      "sha256": "063ecaf984b8b4800802ec924e59a93123f191d8731cfdedcba9797dce00a59c"
+    },
+    {
+      "file": "en-dating-top.png",
+      "sha256": "b4421e5ea6833e69ea923b4cfbdf1a45784072962b9068b499f4d900cfb18c98"
+    },
+    {
+      "file": "en-editor-top.png",
+      "sha256": "5315c8d988b11612cbe6738fb8fb5275511eeed87b306b0828b1abb5724996df"
+    },
+    {
+      "file": "en-interests-choices.png",
+      "sha256": "382ce38620d83112a0cdfbdbeb6d4a99016a92c43ab55aa281c2460485c9ca68"
+    },
+    {
+      "file": "en-interests-top.png",
+      "sha256": "6bb5e488f04280512d82d26acf653e519be8a565c5dcbea28ffc425862068184"
+    },
+    {
+      "file": "en-kurdish-choices.png",
+      "sha256": "cc1a80ec8802f816e06cb3f125fbbbf0ca8da17772942d152ff83fe8c2316b64"
+    },
+    {
+      "file": "en-kurdish-top.png",
+      "sha256": "cfbe5c413cbd3dd5bdd4f63bb6b486fe07d78a4f9b5a4d0c3218ddebb3754668"
+    },
+    {
+      "file": "en-photos-ready.png",
+      "sha256": "74c2c5a6c0b4a29d7f81f8a1131ae7578b8fc305dfe84c5ab495df980504542f"
+    },
+    {
+      "file": "en-settings.png",
+      "sha256": "e6574c273b61515c8fcfa2df1f0c27e0de08a04289aef872968d228ef06ce69a"
+    },
+    {
+      "file": "english-theme-restore-ready.png",
+      "sha256": "aafab39fc28d407ce1d47e08bdf74ccb90431a963f5c37bd08ae5885cd9a0254"
+    },
+    {
+      "file": "fixed-en-normal.png",
+      "sha256": "f01a1f7fc1fb6b558d497d5c7852951e43eab649c7c6fe6c77015f71f6a5d33d"
+    },
+    {
+      "file": "fixed131-ckb-compact-ready.png",
+      "sha256": "553c2ca7430b0167ff97b4d2a553eb0e74777ee8a129c15dc90d1d8ce846ffc3"
+    },
+    {
+      "file": "fixed131-ckb-compact.png",
+      "sha256": "99ddb8554af408a76de74f45c57ebe62cdc28b82062b859554b4bff1c956a646"
+    },
+    {
+      "file": "fixed131-ckb-large.png",
+      "sha256": "74a07178958593e53790a28b179737ae73e6b474a85482d206f49d15554280e5"
+    },
+    {
+      "file": "fixed131-ckb-normal.png",
+      "sha256": "3871c4b7cb5df83e59b39e9eb1e11c36011e3c65c7c6296c9ad3fea988365912"
+    },
+    {
+      "file": "fixed131-en-compact.png",
+      "sha256": "7660e03266ecc523c6b9848907490e74c53a9a1d1724541f15d5f3752f00ed9d"
+    },
+    {
+      "file": "fixed131-en-large.png",
+      "sha256": "64d5f38dc603029a1f4de84d2efb252111dd0d95cf896d0d2a7ee41ffa2e94dd"
+    },
+    {
+      "file": "fixed131-en-normal.png",
+      "sha256": "ae3bd87180c60a869e7f748e1cdebd33d22e569cca70db6ffdfd4587c3f49c44"
+    },
+    {
+      "file": "fixed131-restored-profile.png",
+      "sha256": "881b347ffbd1a5d008d0acb88f90ee66a35172cd66ad926f56c60ff2d1d9ee97"
+    },
+    {
+      "file": "fixed131-restored-theme.png",
+      "sha256": "0bf5ae588e40fb0cd1cdc400ee043be62ca9254b1f3ecc8d486c75b2962de9e9"
+    },
+    {
+      "file": "idle-unavailable.png",
+      "sha256": "f1ad876bc33c1a9a69720035cdcba0fe0c7229bc8aa8641cbac984c81ff648ef"
+    },
+    {
+      "file": "language-before.png",
+      "sha256": "a2393dda723161783cf7ddcefdac367b6c10da4796c62f38162af02979f216e0"
+    },
+    {
+      "file": "language-sorani.png",
+      "sha256": "a2393dda723161783cf7ddcefdac367b6c10da4796c62f38162af02979f216e0"
+    },
+    {
+      "file": "night-selected.png",
+      "sha256": "6c656b0d702835b672acbdaf96a20d262ce3d7f51503819a885874bc64f183c8"
+    },
+    {
+      "file": "upgrade-settled.png",
+      "sha256": "54baeec8c56d055ec260fc316806d194b132d9b25512fd169dd8d933ff2e53b4"
+    }
+  ]
+}

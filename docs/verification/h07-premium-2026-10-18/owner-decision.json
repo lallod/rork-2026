@@ -1,0 +1,49 @@
+{
+  "taskIds": [
+    "A01",
+    "H07"
+  ],
+  "recordedAt": "2026-10-18T15:02:41Z",
+  "status": "PREMIUM_INCLUDED_IN_FIRST_RELEASE_TEST_PREPARATION_ONLY",
+  "ownerProposal": "Premium ved første lansering, men nå gjør vi bare lokal klargjøring og sandbox-testing. Ingen kjøp, betalingskort, ekte belastninger eller publisering. Ditt neste Neste godkjenner dette konkrete omfanget.",
+  "ownerReply": "Neste",
+  "approvalAppliesToImmediatelyPrecedingConcreteProposal": true,
+  "selected": {
+    "paidPremiumAtFirstLaunch": true,
+    "localPreparation": true,
+    "sandboxTesting": true
+  },
+  "excluded": {
+    "purchases": false,
+    "paymentCard": false,
+    "realCharges": false,
+    "publication": false,
+    "productionActivation": false,
+    "newAccountTermsAccepted": false
+  },
+  "existingProvider": "RevenueCat via native Apple/Google store billing, as already named in H07.",
+  "subsequentProductDecision": {
+    "date": "2026-10-18",
+    "proposal": "Bare Premium i maanedlig og aarlig variant foerst, mens Gold forblir avslaatt. Lokal utvikling og sandbox, uten fastsettelse av priser, kjoep eller publisering.",
+    "ownerReply": "Neste",
+    "premiumBillingPeriods": ["monthly", "annual"],
+    "goldNewPurchasesEnabled": false,
+    "historicalGoldRestorePreserved": true,
+    "pricesOrProductIdsChosen": false,
+    "providerActivationOrPublicationApproved": false
+  },
+  "notDecided": [
+    "Final prices and store product identifiers",
+    "Premium/Gold benefits and entitlement contract",
+    "Calls/video/gifts scope",
+    "Store/provider accounts, terms and any costs",
+    "Physical T17 acceptance"
+  ],
+  "scopeGovernance": {
+    "newTaskIds": false,
+    "criteriaChanged": false,
+    "lockedScopeHashChanged": false,
+    "completedEvidenceReset": false
+  },
+  "limitations": "Product scope is selected, not purchase acceptance or proof of configured provider/store accounts."
+}

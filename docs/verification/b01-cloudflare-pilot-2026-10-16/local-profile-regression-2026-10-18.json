@@ -1,0 +1,154 @@
+{
+  "recordedAt": "2026-10-18T00:55:21.8256414Z",
+  "taskId": "B01",
+  "status": "LOCAL_PROFILE_REGRESSION_PASS",
+  "commands": [
+    {
+      "command": "node scripts/event-removal-check.cjs",
+      "exitCode": 0,
+      "passed": 66
+    },
+    {
+      "command": "node scripts/local-saved-storage-check.cjs",
+      "exitCode": 0,
+      "passed": 101
+    },
+    {
+      "command": "node scripts/event-removal-visual-check.cjs --profile-regression",
+      "exitCode": 0,
+      "variants": 8,
+      "screenshots": 16
+    },
+    {
+      "command": "node scripts/supabase-live-surface-check.cjs",
+      "exitCode": 0,
+      "checkedContracts": 79,
+      "note": "An initial false positive expected the profile read inline in loginWithGoogle. The contract now separately checks the existing called finalizeGoogleSupabaseSession implementation and original provider gate; auth.ts is unchanged."
+    },
+    {
+      "command": "node node_modules/typescript/bin/tsc --noEmit",
+      "cwd": "rork-2026-main/expo",
+      "exitCode": 0
+    },
+    {
+      "command": "node node_modules/eslint/bin/eslint.js 'app/(tabs)/profile/index.tsx' app/my-events.tsx lib/api/social.ts --max-warnings 0",
+      "cwd": "rork-2026-main/expo",
+      "exitCode": 0
+    },
+    {
+      "command": "git diff --check -- <affected paths>",
+      "exitCode": 0,
+      "note": "Only existing Windows LF/CRLF conversion notices."
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "rork-2026-main/expo/app/(tabs)/profile/index.tsx",
+      "sha256": "21cf89c8bbd1f8c94320baaa232c4de602022c643b934a07657cb63150f93236"
+    },
+    {
+      "path": "rork-2026-main/expo/app/my-events.tsx",
+      "sha256": "1e86ba7e5ebb3853d14ca8dcc72cb2570ce728dde1ff2554254467371844b205"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/api/social.ts",
+      "sha256": "2d58130da5ca878ea251ee74d7da20bda6e05020b7417c1c51c3e4c524de0128"
+    },
+    {
+      "path": "scripts/event-removal-visual-check.cjs",
+      "sha256": "7e03281fa1ddae1569af10d395db64fba9e52040bf085137e493b72e95ddf687"
+    },
+    {
+      "path": "scripts/event-removal-check.cjs",
+      "sha256": "b8dee171ff42fdf0046c4ef85371499fe540949e37de7c892367fe69ea1129e5"
+    },
+    {
+      "path": "scripts/local-saved-storage-check.cjs",
+      "sha256": "051eb63562af4a0fa33f6698ff52bfc355a6c8a289fcad7fc106e0a797db7f9d"
+    },
+    {
+      "path": "scripts/supabase-live-surface-check.cjs",
+      "sha256": "0b8de99d822264efb1ea511d10391b5dcd894b4889e461edd05cd90775f428ba"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "tmp/b01-profile-removal-2026-10-18/ckb-kurdlove-320-confirm.png",
+      "sha256": "1929191e58546cbe35d1d6440c8a51a29a95ecb7fccb93d27c2ee3e00a8d496f"
+    },
+    {
+      "path": "tmp/b01-profile-removal-2026-10-18/ckb-kurdlove-320-pending.png",
+      "sha256": "e4ea05acaa22cc49327e9b172ed8d75dafd67f61074cd0e43e9c743ae4cd8ba2"
+    },
+    {
+      "path": "tmp/b01-profile-removal-2026-10-18/ckb-kurdlove-390-confirm.png",
+      "sha256": "9aed6792b435052de2354a622ef38e931696399b37dcdc3347c26c2ec1ae5082"
+    },
+    {
+      "path": "tmp/b01-profile-removal-2026-10-18/ckb-kurdlove-390-pending.png",
+      "sha256": "e54e44c1cce3630a923dbf77bac386f1af27a42c5c0689e058d5e1621775b63e"
+    },
+    {
+      "path": "tmp/b01-profile-removal-2026-10-18/ckb-midnight-320-confirm.png",
+      "sha256": "854a10f71d2445e04832e49e4579b2566a8220187db6e86f43a87fc96a558eab"
+    },
+    {
+      "path": "tmp/b01-profile-removal-2026-10-18/ckb-midnight-320-pending.png",
+      "sha256": "65e20db0859f67d8a9409cfa4f9b38044d1618a407b9dab11bc94917de2456fa"
+    },
+    {
+      "path": "tmp/b01-profile-removal-2026-10-18/ckb-midnight-390-confirm.png",
+      "sha256": "6d32bf59dd748004b69b95e6f9e96ef3db6ff5528dfda73b5167d48d9fb6e6b4"
+    },
+    {
+      "path": "tmp/b01-profile-removal-2026-10-18/ckb-midnight-390-pending.png",
+      "sha256": "be13733bf64b13359829974db6aa00e84e0116a8746c3ac530e95942b9c3823f"
+    },
+    {
+      "path": "tmp/b01-profile-removal-2026-10-18/en-kurdlove-320-confirm.png",
+      "sha256": "6e70f38c185ff19a2ff6a7ed44a257acabd7e7758ed135efa059701e4b4b6f0c"
+    },
+    {
+      "path": "tmp/b01-profile-removal-2026-10-18/en-kurdlove-320-pending.png",
+      "sha256": "9e103494e4e6eef1b2fb0ce764bbd8fc618dfeec166fbc07ad8832765b5c0d19"
+    },
+    {
+      "path": "tmp/b01-profile-removal-2026-10-18/en-kurdlove-390-confirm.png",
+      "sha256": "52b7278e9801d277ac6177624396445a0770fa13a774811c72e82d044d699091"
+    },
+    {
+      "path": "tmp/b01-profile-removal-2026-10-18/en-kurdlove-390-pending.png",
+      "sha256": "f44e30c5d470e09fd94ec4a919f62c9ef8c86dfdaa264699d4fa1be8bd77087e"
+    },
+    {
+      "path": "tmp/b01-profile-removal-2026-10-18/en-midnight-320-confirm.png",
+      "sha256": "db2f9587cd7d3c7c92b38bd10773dfc31592954efd6a9541a7d0df096de50688"
+    },
+    {
+      "path": "tmp/b01-profile-removal-2026-10-18/en-midnight-320-pending.png",
+      "sha256": "21c6e4a208083f217589c600f6f8c30fa866bef750e93e2c53a6fa3e40aa6bcf"
+    },
+    {
+      "path": "tmp/b01-profile-removal-2026-10-18/en-midnight-390-confirm.png",
+      "sha256": "774fbb7ff57c80adac82cb211accb83d84cc4e4e0567c30026b7180c8bc4cc39"
+    },
+    {
+      "path": "tmp/b01-profile-removal-2026-10-18/en-midnight-390-pending.png",
+      "sha256": "4aa8683467351f87a87b8f8b76be2bae65102c459326df859ff5ac0c99fa1ed8"
+    }
+  ],
+  "activation": false,
+  "deployment": false,
+  "backendChanges": false,
+  "realMemberData": false,
+  "review": [
+    "Existing React Native components, icons, theme and localized UI retained. Source-bound manual translation, no nested pressables, 48px controls, fixed grid cells with separately scrollable text preview.",
+    "Safety read disabled when translation runtime is null; callback guards invalidate account/tab/focus/refetch scopes; full raw saved originals and reader/owner IDs retained independently of display and navigation.",
+    "Inspected Chromium 320px Sorani grid preview and WebKit 390px English translated lists. No observed horizontal overflow, clipped controls or overlapping text in these fixtures."
+  ],
+  "limits": [
+    "Component tests use synthetic auth, network and callbacks; event-removal regression uses the real removal hook and confirmation UI with a disabled translation stub.",
+    "Not full authenticated routes, hosted saved-item relation acceptance, physical devices, provider privacy or language acceptance. Both shipping switches remain false.",
+    "Previous evidence and its screenshots remain unchanged; this receipt supplements only the profile/saved/My Events B01 delivery."
+  ]
+}

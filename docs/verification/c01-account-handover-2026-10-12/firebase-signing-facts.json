@@ -1,0 +1,95 @@
+{
+  "format": "kurdlove.c01-h02-firebase-signing-facts.v1",
+  "recordedAt": "2026-10-12T12:44:13Z",
+  "tasks": [
+    "C01",
+    "H02"
+  ],
+  "status": "READ_ONLY_PROVIDER_AND_CERTIFICATE_FACTS",
+  "firebase": {
+    "sourceConfig": "rork-2026-main/expo/google-services.json",
+    "sourceConfigSha256": "b1d171b5c7bcc49eb2498c9a793d82f04464a0440e1ff608a9491520d8d28b59",
+    "localProjectId": "kurdlove",
+    "localProjectNumber": "927812738547",
+    "localAndroidPackages": [
+      "com.kurdlove.app"
+    ],
+    "providerProjectName": "KurdLove",
+    "providerProjectId": "kurdlove",
+    "providerProjectNumberIndependentlyRead": false,
+    "ownerAccount": "lalo.peshawa@gmail.com",
+    "ownerDisplayName": "Lallo D",
+    "ownerRole": "Owner",
+    "roleScopeLabel": "These permissions affect this project and all of its resources.",
+    "googleProvidedRoleGrantsIncluded": false,
+    "serviceAccount": {
+      "email": "firebase-adminsdk-fbsvc@kurdlove.iam.gserviceaccount.com",
+      "uniqueId": "106243524423581725523",
+      "name": "firebase-adminsdk",
+      "status": "Enabled",
+      "roles": [
+        "Firebase Admin SDK Administrator Service Agent",
+        "Service Account Token Creator"
+      ]
+    },
+    "keyMetadata": {
+      "keyId": "27af35a210d012700079ee8893b4b4e6c7a4e183",
+      "statusLabel": "Active",
+      "typeLabel": "Generated key (Google provided)",
+      "creationDateLabel": "Sep 5, 2026",
+      "expirationDateLabel": "Jan 1, 10000",
+      "normalisedExpiry": null,
+      "interpretation": "Exact console display only; not converted to a guarantee of perpetual availability or a rotation policy."
+    },
+    "observedSourcePaths": [
+      "https://console.cloud.google.com/iam-admin/iam?project=kurdlove",
+      "https://console.cloud.google.com/iam-admin/serviceaccounts/details/106243524423581725523/keys?project=kurdlove"
+    ],
+    "easInstalledFcmKeyBindingVerified": false,
+    "googleOAuthClientsVerified": false,
+    "mfaStatusAssessed": false,
+    "privateKeyOpenedDownloadedCreated": false,
+    "permissionsOrKeyStatusChanged": false,
+    "browserBoundary": "Firebase console tab failed to respond and subsequently showed a page-crashed document. The same project was successfully inspected using its Google Cloud IAM and service-account metadata pages.",
+    "googleCloudTabClosed": true,
+    "firebaseCrashedTabCloseVerified": false,
+    "cleanupBoundary": "Closing the crashed temporary Firebase tab was blocked by the browser tool's data-URL policy. No bypass was attempted."
+  },
+  "androidSigning": {
+    "observedAt": "2026-10-12T12:42:10.212Z",
+    "artifact": "tmp/c02-comment-time-native-20261012-r2.apk",
+    "artifactSha256": "d73c6c3157736f81c00e9789e2c11117ae2563becac84993b53a75dcb627d248",
+    "bytes": 72927622,
+    "versionCode": 20,
+    "package": "com.kurdlove.app",
+    "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+    "validFrom": "2026-07-27T14:43:39.000Z",
+    "validTo": "2053-12-12T14:43:39.000Z",
+    "withinValidity": true,
+    "subject": "C=\nST=\nL=\nO=\nOU=\nCN=",
+    "issuer": "C=\nST=\nL=\nO=\nOU=\nCN=",
+    "selfSignatureVerifies": true,
+    "keyType": "rsa",
+    "keyBits": 2048,
+    "artifactPreserved": true,
+    "privateKeyAccessed": false,
+    "newBuild": false,
+    "physicalAcceptance": false,
+    "method": "Existing apksigner verify --print-certs-pem; the one public X.509 certificate was parsed with Node crypto.X509Certificate. APK hash and signer were matched against delivered signing evidence.",
+    "baselineSigningReceipt": "docs/verification/c02-comment-time-native-2026-10-12/signing.json",
+    "priorProviderBindingReceipt": "docs/verification/c05-native-build-2026-10-10/signing-identity.json",
+    "priorProviderBindingRequeried": false,
+    "limitation": "Only the certificate in existing diagnostic Android build 20 r2. Not EAS-token expiry, FCM credentials, Apple provisioning, store signing, recovery custody or physical release acceptance."
+  },
+  "appAdminLoginEstablished": false,
+  "assuranceRecordsWritten": false,
+  "namedOperationalOwnerAssigned": false,
+  "providerAcceptanceClaimedPassed": false,
+  "privateCredentialsAccessed": false,
+  "accountOrMfaChanged": false,
+  "buildOrDeviceTestStarted": false,
+  "purchaseOrBillingChanged": false,
+  "deploymentOccurred": false,
+  "nextTaskUnchanged": "C05",
+  "milestoneAchieved": false
+}

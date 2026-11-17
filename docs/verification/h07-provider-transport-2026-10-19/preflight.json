@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "taskId": "H07",
+  "date": "2026-10-19",
+  "status": "read-only-preflight-complete-provider-test-not-run",
+  "purpose": "Identify the actual RevenueCat-to-staging transport remainder without repeating delivered local concurrency or blocked native capture tests.",
+  "revenueCat": {
+    "project": "KurdLove",
+    "dashboardProjectId": "3906f7c9",
+    "testStoreAppId": "appdaa2f89acd",
+    "webhookList": "No existing webhook entries were visible after loading completed.",
+    "createFormInspected": true,
+    "formSubmitted": false,
+    "eventTypeFilter": "The unsaved Specify types view exposes purchase/lifecycle switches, but no TEST switch. No event switch was enabled.",
+    "hmacControl": "Not visible on the unsaved creation form. Official documentation places HMAC enablement on an existing integration; actual account support is not yet verified.",
+    "sdkKeyRevealedOrCopied": false
+  },
+  "staging": {
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "source": "Authenticated Supabase CLI functions list and secrets list, pinned to this staging project.",
+    "paymentWebhook": { "slug": "payment-webhook", "status": "ACTIVE", "version": 3, "verifyJwt": false, "updatedAt": 1788374263407 },
+    "secretEntryCount": 7,
+    "revenueCatSecretNameCount": 0,
+    "secretValuesPrintedOrPersisted": false,
+    "note": "Inventory is deployment/configuration evidence, not successful runtime delivery. Only aggregate counts and field names were emitted from the secret-list result; value fields were not inspected or persisted.",
+    "cliSandboxRetry": "Initial CLI invocation could not write its local telemetry state. A scoped elevated read-only retry succeeded; no remote state was modified."
+  },
+  "localContract": {
+    "handler": "supabase/functions/payment-webhook/index.ts",
+    "sha256": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+    "security": "Requires Authorization, raw-body HMAC SHA-256, five-minute timestamp tolerance, app allowlist and environment allowlist. Missing configuration fails closed.",
+    "testEvent": "Authenticated and signed TEST events return ignored before service-client creation or any database RPC.",
+    "testStoreBilling": "TEST_STORE billing events are not converted to Apple/Google and cannot grant membership.",
+    "newTestExecution": false
+  },
+  "nextActionBoundary": {
+    "needsActionTimeConfirmation": true,
+    "scope": "Temporary Sandbox-only webhook for the existing Test Store app to the existing payment-webhook in staging, with fresh scoped authorization/signing secrets and only a dashboard TEST delivery plus retry. Deploy the already-tested receiver if needed after reviewing its shared dependencies. Remove temporary secrets and disable delivery after the test.",
+    "noDatabaseWritesExpected": true,
+    "noRealStoreConnection": true,
+    "stopIfSigningUnavailable": true,
+    "noHmacDowngrade": true,
+    "acceptanceLimit": "Successful TEST transport would not complete native SDK, member-app/server lifecycle, real-store acceptance or physical T17."
+  },
+  "sources": [
+    "https://www.revenuecat.com/docs/integrations/webhooks",
+    "https://www.revenuecat.com/docs/test-and-launch/sandbox/test-store"
+  ],
+  "documentationVerification": {
+    "planCheck": "Passed: one locked plan, 32 tasks, 720 evidence links; generated admin snapshot matches.",
+    "inventoryCheck": "Passed: 950 files, 206615 occurrences; all occurrences outside generated admin status identical to the preceding accepted snapshot; ten historical CSV inputs unchanged.",
+    "scopedDiffCheck": "Passed without whitespace errors.",
+    "applicationReadinessClaim": false
+  },
+  "productCodeChanged": false,
+  "providerConfigurationChanged": false,
+  "remoteSecretsCreatedOrChanged": false,
+  "databaseChanged": false,
+  "purchaseOrPayment": false,
+  "productionChanged": false,
+  "published": false,
+  "nativeToolFailureRetried": false,
+  "completedLocalAcceptancePreserved": true
+}

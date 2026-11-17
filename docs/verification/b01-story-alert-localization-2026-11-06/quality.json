@@ -1,0 +1,20 @@
+{
+  "recordedAt": "2026-11-06T03:53:14Z",
+  "taskId": "B01",
+  "status": "LOCAL_FIX_VERIFIED_NATIVE_PENDING",
+  "focusedChecksPassed": 110,
+  "checks": [
+    { "file": "scripts/story-delete-localization-check.cjs", "passed": 21, "exitCode": 0, "evidence": "after-final-story-delete-localization-check.cjs.log" },
+    { "file": "scripts/story-account-deletion-check.cjs", "passed": 31, "exitCode": 0, "evidence": "after-story-account-deletion-check.cjs.log" },
+    { "file": "scripts/story-expiry-check.cjs", "passed": 22, "exitCode": 0, "evidence": "after-story-expiry-check.cjs.log" },
+    { "file": "scripts/story-reply-recovery-check.cjs", "passed": 36, "exitCode": 0, "evidence": "after-story-reply-recovery-check.cjs.log" }
+  ],
+  "qualityCommands": [
+    { "cwd": "rork-2026-main/expo", "command": "pnpm exec tsc --noEmit", "exitCode": 0, "output": "" },
+    { "cwd": "rork-2026-main/expo", "command": "pnpm exec eslint app/story-viewer.tsx lib/ui/alerts.ts", "exitCode": 0, "output": "" },
+    { "cwd": ".", "command": "node --check scripts/story-delete-localization-check.cjs", "exitCode": 0, "output": "" }
+  ],
+  "newBuild": false,
+  "nativeAftercheck": false,
+  "fullDayAcceptance": false
+}

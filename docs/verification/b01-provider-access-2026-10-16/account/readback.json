@@ -1,0 +1,42 @@
+{
+  "taskIds": ["B01", "H02"],
+  "observedOn": "2026-10-16",
+  "supersedesCurrentBlockerIn": "docs/verification/b01-provider-access-2026-10-16/readback.json",
+  "ownerApproval": "Start Microsoft account setup with kurdish.designer@gmail.com, without purchases or payment cards; stop before terms or password creation.",
+  "observedProgress": [
+    "Opened the official Microsoft account setup and submitted the approved project email address.",
+    "Reached email verification. The matching Microsoft email was found in the existing project Gmail session; message-opening attempts did not expose or submit a code.",
+    "A subsequent browser observation showed the Azure portal signed in as the project email address. The agent did not perform the intervening verification, password entry or terms acceptance and does not claim those actions.",
+    "Azure then returned AADSTS16000: the personal Microsoft account was not present in the Microsoft Services tenant. One normal sign-in refresh returned the same denial.",
+    "Followed Azure's own free-account link to the official registration form. Step 1 of 3 was visible with account-purpose, country, profile, notification-email and phone fields. No registration values were entered or submitted by the agent."
+  ],
+  "microsoftAccountAvailable": true,
+  "azureResourceAccessVerified": false,
+  "subscriptionAvailable": "Not verified; no usable subscription was observed and resource access was denied.",
+  "translatorResourceCreated": false,
+  "providerConnected": false,
+  "latestOwnerDecision": "Retain the no-payment-card boundary. Do not continue Azure free-account registration that requires a payment card.",
+  "currentPrerequisites": [
+    "An already-authorized, usable Azure subscription or a separately chosen provider path compatible with the confirmed no-payment-card boundary. No provider switch or new subscription is authorized by this decision.",
+    "Any later Azure registration, identity checks or agreements require a changed explicit boundary; do not retry the unchanged blocked registration.",
+    "Translator F0 eligibility, EU resource setup, scoped secret handling, cost controls, data-processing agreement and isolated translation tests."
+  ],
+  "officialSignupRequirements": {
+    "source": "https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account",
+    "requirements": "Microsoft's free-account guidance requires a phone number and non-prepaid credit/debit card for identity verification.",
+    "possibleCardAuthorization": "Temporary USD 1 authorization, reversed after verification; no authorization was initiated by the agent.",
+    "paidUpgrade": "Free signup and paid pay-as-you-go upgrade are separate. Neither was submitted by the agent."
+  },
+  "privacyBoundary": "Only the project-account Microsoft verification message was targeted. A broad Gmail screenshot was rejected by the privacy control and was not retried or bypassed. No verification codes, mailbox contents, session tokens or private account identifiers are stored in this report.",
+  "agentActionsNotPerformed": [
+    "Password entry or credential change",
+    "Verification-code submission or legal agreement acceptance",
+    "Payment-card or phone-number submission",
+    "Azure subscription creation, purchase or paid upgrade",
+    "Translator resource or API key creation",
+    "Translation API requests or member-content transfer",
+    "App/backend integration, deployment or publication"
+  ],
+  "scopeExpanded": false,
+  "milestoneAchieved": false
+}

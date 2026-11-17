@@ -1,0 +1,69 @@
+{
+  "at": "2026-10-31T14:49:50.446Z",
+  "result": "PASS_REPORT_ACCOUNT_CANCELLATION_AND_SCOPED_CLEANUP",
+  "taskIds": [
+    "B01"
+  ],
+  "screenId": "S14",
+  "wholeTaskComplete": false,
+  "checks": {
+    "total": 409,
+    "suites": 8,
+    "newFaultAndScopeChecks": 18,
+    "typecheck": "PASS",
+    "execution": "isolated Android/iOS adapters; not a physical iOS or native disk-fault test"
+  },
+  "native": {
+    "build": 82,
+    "api": 36,
+    "apkSha256": "406711600dc95a67a2864e749bfc2258be9e8e15fff24d3628405937509edf66",
+    "groups": [
+      "logout Cancel preserves session and pending report",
+      "logout Back dismisses without signing out",
+      "account deletion Cancel preserves session and pending report",
+      "account deletion Back keeps confirmation open without deleting; explicit Cancel closes it",
+      "process stop with deletion confirmation open preserves session and pending report",
+      "one explicit continuation keeps the photo and writes one report",
+      "truthful receipt and empty form before and after cold restart"
+    ],
+    "acceptedAccountDeletion": false,
+    "accountSwitch": false,
+    "privateFileInspection": false,
+    "newBuild": false
+  },
+  "cleanup": {
+    "reportsRemoved": 1,
+    "localGalleryCopiesRemoved": 1,
+    "storageObjectsRemoved": 1,
+    "bytesRemoved": 43503,
+    "completedQueueHistoryRetained": 1,
+    "automaticWorkerEnabled": false,
+    "originMissing": true,
+    "observedOriginalUrlMissing": false
+  },
+  "preservation": {
+    "allExistingRowsPreserved": true,
+    "unchangedTables": 115,
+    "totalTables": 117,
+    "accountsSessionsMfaPoliciesFlagsUnchanged": true,
+    "unchangedMobileFiles": 488,
+    "scopeLockUnchanged": true
+  },
+  "harnessNotes": [
+    "Initial picker read hit the activity transition; a fresh successful UI/screenshot was used without repeating input.",
+    "Initial Back-dismiss expectation was incorrect for this non-cancelable native Alert. The unchanged dialog and absence of deletion are preserved, then explicit Cancel was used."
+  ],
+  "limits": [
+    "No full native two-account switch or accepted account deletion. Actual destructive account deletion remains last in T19 as required by PLAN.md.",
+    "Private native files are not directly inspected; installed release security remains unchanged.",
+    "Account/project changes, late responses, partial file deletion and durable cleanup retries were checked with isolated source adapters.",
+    "No physical-device, iOS-runtime, other-image-format or wider B01 acceptance."
+  ],
+  "appCodeChanged": false,
+  "backendChanged": false,
+  "adminChanged": false,
+  "productionChanged": false,
+  "published": false,
+  "emailsSent": false,
+  "purchases": false
+}

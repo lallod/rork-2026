@@ -1,4 +1,5 @@
 import { Alert, Platform } from "react-native";
+import { translateTextNode } from "@/lib/i18n";
 
 export type AppAlertRequest = {
   id: number;
@@ -37,10 +38,14 @@ export function subscribeAppAlerts(listener: AppAlertListener) {
   };
 }
 
-export function showAppAlert(title: string, message?: string) {
+export function showAppAlert(title: string, message?: string, confirmLabel?: string) {
+  title = translateTextNode(title);
+  message = message === undefined ? undefined : translateTextNode(message);
+  confirmLabel = confirmLabel === undefined ? undefined : translateTextNode(confirmLabel);
+
   if (Platform.OS === "web") {
     if (webAlertListener) {
-      webAlertListener({ id: nextAlertId(), kind: "alert", title, message });
+      webAlertListener({ id: nextAlertId(), kind: "alert", title, message, confirmLabel });
       return;
     }
 
@@ -49,7 +54,11 @@ export function showAppAlert(title: string, message?: string) {
     return;
   }
 
-  Alert.alert(title, message);
+  if (confirmLabel !== undefined) {
+    Alert.alert(title, message, [{ text: confirmLabel }]);
+  } else {
+    Alert.alert(title, message);
+  }
 }
 
 export function confirmAppAction(
@@ -57,7 +66,13 @@ export function confirmAppAction(
   message: string,
   confirmLabel: string,
   onConfirm: () => void,
+  cancelLabel = "Cancel",
 ) {
+  title = translateTextNode(title);
+  message = translateTextNode(message);
+  confirmLabel = translateTextNode(confirmLabel);
+  cancelLabel = translateTextNode(cancelLabel);
+
   if (Platform.OS === "web") {
     if (webAlertListener) {
       webAlertListener({
@@ -66,7 +81,7 @@ export function confirmAppAction(
         title,
         message,
         confirmLabel,
-        cancelLabel: "Cancel",
+        cancelLabel,
         onConfirm,
       });
       return;
@@ -80,7 +95,7 @@ export function confirmAppAction(
   }
 
   Alert.alert(title, message, [
-    { text: "Cancel", style: "cancel" },
+    { text: cancelLabel, style: "cancel" },
     { text: confirmLabel, style: "destructive", onPress: onConfirm },
   ]);
 }

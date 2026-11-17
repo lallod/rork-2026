@@ -1,0 +1,136 @@
+{
+  "task": "C04",
+  "recordedOn": "2026-11-17",
+  "scope": "Only exact hash-bound findings in the preselected candidate inputs; no blanket source allowlist or upload approval.",
+  "records": [
+    {
+      "file": ".env.example",
+      "sha256": "111e88683b7f1c271aa91a85526ab0dc4e2161d5733de041613a54c7032d92df",
+      "findings": [
+        "Hardcoded DATABASE_URL assignment",
+        "database-credential-url"
+      ],
+      "decision": "REVIEWED_SYNTHETIC_OR_TEMPLATE_NOT_A_LIVE_CREDENTIAL",
+      "reason": "Template placeholders and local example credentials; no live password observed."
+    },
+    {
+      "file": "apps/api/.env.example",
+      "sha256": "9e8a61dcd04d29dc2ba5ca77c7fffc119ad847f32fd70615a0b9367a0dffba5d",
+      "findings": [
+        "Hardcoded DATABASE_URL assignment",
+        "database-credential-url"
+      ],
+      "decision": "REVIEWED_SYNTHETIC_OR_TEMPLATE_NOT_A_LIVE_CREDENTIAL",
+      "reason": "Template placeholders and local example credentials; no live password observed."
+    },
+    {
+      "file": "apps/api/src/production-smoke.ts",
+      "sha256": "59ab98532732ec74de56fa8fede70d3c352748972d42dc02867495e402047675",
+      "findings": [
+        "database-credential-url"
+      ],
+      "decision": "REVIEWED_SYNTHETIC_OR_TEMPLATE_NOT_A_LIVE_CREDENTIAL",
+      "reason": "Loopback-only smoke defaults; the service-role-shaped token contains only a role claim and a nine-character fixture signature."
+    },
+    {
+      "file": "apps/api/src/production-supabase-env-smoke.ts",
+      "sha256": "db27c1888af0f208b94e58d8f75bb1304262aff11e2b0f19854ad0250f00b5ea",
+      "findings": [
+        "database-credential-url",
+        "supabase-service-role-jwt"
+      ],
+      "decision": "REVIEWED_SYNTHETIC_OR_TEMPLATE_NOT_A_LIVE_CREDENTIAL",
+      "reason": "Loopback-only smoke defaults; the service-role-shaped token contains only a role claim and a nine-character fixture signature."
+    },
+    {
+      "file": "apps/api/supabase.env.example",
+      "sha256": "55576c66f801b3a0a75d3b7eadb659beda0316478e3cbb11b5851a8deead50b4",
+      "findings": [
+        "Hardcoded DATABASE_URL assignment",
+        "Hardcoded JWT_SECRET assignment",
+        "database-credential-url"
+      ],
+      "decision": "REVIEWED_SYNTHETIC_OR_TEMPLATE_NOT_A_LIVE_CREDENTIAL",
+      "reason": "Template placeholders and local example credentials; no live password observed."
+    },
+    {
+      "file": "scripts/admin-integration-metadata-check.cjs",
+      "sha256": "34eb0cd5fb01c5479ba521f26f59b7aeca0fd7c809b2741c19cd5df9f972ab0b",
+      "findings": [
+        "Private key block",
+        "private-key-block",
+        "unclassified-embedded-jwt"
+      ],
+      "decision": "REVIEWED_SYNTHETIC_OR_TEMPLATE_NOT_A_LIVE_CREDENTIAL",
+      "reason": "Explicit rejection/redaction test inputs; invalid token/private-key-shaped strings are necessary negative fixtures."
+    },
+    {
+      "file": "scripts/admin-language-catalog-check.cjs",
+      "sha256": "ae21da361bf565e2a591f6a4dcaa2ef041a659d1e1e176ba04c5e74d1640ed48",
+      "findings": [
+        "supabase-secret-key"
+      ],
+      "decision": "REVIEWED_SYNTHETIC_OR_TEMPLATE_NOT_A_LIVE_CREDENTIAL",
+      "reason": "Explicit rejection/redaction test inputs; invalid token/private-key-shaped strings are necessary negative fixtures."
+    },
+    {
+      "file": "scripts/admin-pages-export-check.cjs",
+      "sha256": "15be2eb3ee9766b9b0511b77c5f0d743a6f2266eb1cd51feda63d08ee2eb7915",
+      "findings": [
+        "Private key block",
+        "database-credential-url",
+        "private-key-block"
+      ],
+      "decision": "REVIEWED_SYNTHETIC_OR_TEMPLATE_NOT_A_LIVE_CREDENTIAL",
+      "reason": "Explicit rejection/redaction test inputs; invalid token/private-key-shaped strings are necessary negative fixtures."
+    },
+    {
+      "file": "scripts/artifact-secret-policy-test.cjs",
+      "sha256": "3cf577da4f3627efcb9cd7bbc6c6eb6e5bf3fe4fc744dc69d48049a53e4693ec",
+      "findings": [
+        "database-credential-url"
+      ],
+      "decision": "REVIEWED_SYNTHETIC_OR_TEMPLATE_NOT_A_LIVE_CREDENTIAL",
+      "reason": "Explicit rejection/redaction test inputs; invalid token/private-key-shaped strings are necessary negative fixtures."
+    },
+    {
+      "file": "scripts/integration-accounts-check.cjs",
+      "sha256": "ad7093e301158f901eb0356cc8a51f0c30d4b4648b8fac3faa0f654857d37533",
+      "findings": [
+        "Private key block",
+        "private-key-block",
+        "unclassified-embedded-jwt"
+      ],
+      "decision": "REVIEWED_SYNTHETIC_OR_TEMPLATE_NOT_A_LIVE_CREDENTIAL",
+      "reason": "Explicit rejection/redaction test inputs; invalid token/private-key-shaped strings are necessary negative fixtures."
+    },
+    {
+      "file": "scripts/integration-assurance-check.cjs",
+      "sha256": "bb7dea75ebea35a2e2065111fce32c0fd08ae26f622bdd8e5920cfc677df10f6",
+      "findings": [
+        "Private key block",
+        "private-key-block"
+      ],
+      "decision": "REVIEWED_SYNTHETIC_OR_TEMPLATE_NOT_A_LIVE_CREDENTIAL",
+      "reason": "Explicit rejection/redaction test inputs; invalid token/private-key-shaped strings are necessary negative fixtures."
+    },
+    {
+      "file": "scripts/master-scan-runner-test.cjs",
+      "sha256": "79882df5c696316d7a605e12195a3fde53fafca62cd84b2a7d9a0d5ac290d568",
+      "findings": [
+        "database-credential-url"
+      ],
+      "decision": "REVIEWED_SYNTHETIC_OR_TEMPLATE_NOT_A_LIVE_CREDENTIAL",
+      "reason": "Explicit rejection/redaction test inputs; invalid token/private-key-shaped strings are necessary negative fixtures."
+    },
+    {
+      "file": "scripts/supabase-switch-project.cjs",
+      "sha256": "6de689312ae2b678a96313a8da2773a5561ff55afdb48f24e5f0e53289d56add",
+      "findings": [
+        "database-credential-url"
+      ],
+      "decision": "REVIEWED_SYNTHETIC_OR_TEMPLATE_NOT_A_LIVE_CREDENTIAL",
+      "reason": "Localhost template fallback, not a retrieved provider credential."
+    }
+  ]
+}

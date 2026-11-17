@@ -1,0 +1,89 @@
+{
+  "taskIds": [
+    "B01"
+  ],
+  "screenId": "S14",
+  "at": "2026-10-31T09:04:35.978Z",
+  "result": "PASS_NATIVE_REPORT_UPLOAD_INTERRUPTION_WARM_RETRY",
+  "environment": {
+    "androidBuild": 80,
+    "api": 36,
+    "language": "en",
+    "theme": "light",
+    "fontScale": 1,
+    "project": "jajzwkfwuoxkvisvznet"
+  },
+  "method": "Actual ordinary-member report submission through an opaque staging-only TLS byte relay. Transfer interrupted at a measured outgoing-byte threshold, independent zero-write readback, normal network restored, then one explicit native retry. No decrypted payloads or auth injection.",
+  "delivered": [
+    "Actual upload cut after 98,304 encrypted outgoing bytes on one connection; no report, media asset or stored object after the first attempt.",
+    "Visible upload failure retained reason, details and one neutral preview; no false success.",
+    "Network return did not automatically upload or submit during the bounded 10-second observation.",
+    "One explicit warm retry stored one report, one private JPEG object of 660,277 bytes and one evidence reference.",
+    "Native success receipt, Done return and fresh empty 0/3 form; no additional write in the following 10-second observation.",
+    "Both anonymous object reads denied; exact QA report removed after dependency checks; one unreferenced test image queued, not physically deleted.",
+    "One exact local gallery copy removed. Original neutral files, all preexisting database rows, app sources and installed APK preserved."
+  ],
+  "retry": {
+    "at": "2026-10-31T09:01:04.790Z",
+    "status": "PASS_NATIVE_EXPLICIT_WARM_RETRY",
+    "singleReportId": "11eb82ca-0bdb-4800-a1d8-1c3777b17b5e",
+    "singleImageId": "8bbbdeb1-3f32-4446-a5dd-76b8bb3db511",
+    "bytes": 660277,
+    "receiptObserved": true,
+    "doneReturnedToEvent": true,
+    "freshFormEmpty": true,
+    "noFurtherWriteObservationMs": 10000,
+    "processRestartTested": false
+  },
+  "encryptedOutgoingBytesAtCut": 98304,
+  "cutConnectionCount": 1,
+  "visualReview": {
+    "files": [
+      "image/screenshots/picker.png",
+      "image/screenshots/prepared.png",
+      "image/screenshots/interrupted-warm.png",
+      "image/screenshots/confirmed.png",
+      "image/screenshots/fresh-report.png"
+    ],
+    "result": "Neutral fixture, retained draft and preview, visible error, receipt and empty new form inspected. The error-state submit label was visible and actionable; full control clearance under every scroll position is not accepted by this test."
+  },
+  "setupAttempt": {
+    "file": "image/relay-final.json",
+    "result": "Initial non-interactive relay closed on stdin EOF and restored settings before any native submission. Subsequent interactive relay performed the actual accepted test."
+  },
+  "cleanup": {
+    "reportIdRemoved": "11eb82ca-0bdb-4800-a1d8-1c3777b17b5e",
+    "privateImagesQueued": 1,
+    "bytes": 660277,
+    "localCopyRemoved": true,
+    "previousEventReportFixtureImagesPreserved": 12,
+    "totalEventReportFixtureImagesQueued": 13,
+    "physicalDeletionVerified": false
+  },
+  "unchanged": {
+    "mobileSourceFiles": 487,
+    "apkSha256": "ea7fc374a74d9fe1d4492816c2ecd4ff1742cb4aff0ba5e2e35040db950019be",
+    "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+    "databaseSchemaAndAccessRules": true,
+    "adminAndProviderMfa": true,
+    "existingMembersAndSettings": true,
+    "existingEvent": true
+  },
+  "reusedEvidence": {
+    "file": "docs/verification/b01-report-recovery-local-2026-10-31/completion.json",
+    "reason": "Identical APK and all 487 controlled app source files. Prior 20 code-test suites reused, not rerun."
+  },
+  "limitations": [
+    "Only interrupted upload with a live retained form and explicit warm retry is closed, not all S14 or B01.",
+    "No process death during unfinished upload, before report journaling, or naturally unresolved server call acceptance.",
+    "Interrupted-upload journal removal is not proven; no hidden journal was read or changed.",
+    "One neutral JPEG fixture only; no HEIC/other-format or multiple-image mid-transfer acceptance.",
+    "No positive server-image viewer, authenticated non-owner/admin access, moderation or physical object deletion acceptance.",
+    "No new Sorani, screen-reader, iOS or physical-device acceptance."
+  ],
+  "productCodeChanged": false,
+  "newBuildCreated": false,
+  "published": false,
+  "emailSent": false,
+  "purchases": false
+}

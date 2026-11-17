@@ -1,0 +1,119 @@
+{
+  "taskId": "B01",
+  "date": "2026-10-16",
+  "scopeFile": "scope.json",
+  "fixturesFile": "fixtures.json",
+  "providerFactsFile": "provider-facts.json",
+  "method": "Real public Cloudflare Playground UI requests; model selections and delivered output read from visible DOM/AX. No mock responses or authenticated API calls.",
+  "controlledSettings": {
+    "temperature": 0,
+    "webSearch": false,
+    "developerLibrariesSelected": 0,
+    "customMcpServers": 0,
+    "instruction": "Translation-only system instruction in fixtures.json",
+    "exception": "Attempt 1 used the Playground defaults before the programming-oriented system instruction and 10 selected public developer libraries were discovered. It is not a controlled translation result."
+  },
+  "attempts": [
+    {
+      "id": "P1",
+      "model": "@cf/zai-org/glm-4.7-flash",
+      "input": "toSorani",
+      "configuration": "Unmodified Playground defaults",
+      "status": "No finished translation visible when input returned to an idle state",
+      "finalOutput": null,
+      "timing": "Not reliably measured",
+      "accepted": false
+    },
+    {
+      "id": "P2",
+      "model": "@cf/zai-org/glm-4.7-flash",
+      "input": "toSorani",
+      "configuration": "Controlled settings",
+      "startedAt": "2026-10-15T22:56:05.656Z",
+      "stoppedAt": "2026-10-15T22:57:01.220Z",
+      "elapsedSecondsBeforeOperatorStop": 55.564,
+      "status": "Operator stopped after no final answer; expandable intermediate model analysis was visible after stopping",
+      "finalOutput": null,
+      "accepted": false,
+      "note": "Intermediate text is not scored as a finished translation. This is not a provider-reported timeout."
+    },
+    {
+      "id": "P3",
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "input": "toSorani",
+      "configuration": "Controlled settings",
+      "startedAt": "2026-10-15T22:57:42.838Z",
+      "stoppedAt": "2026-10-15T22:59:55.575Z",
+      "elapsedSecondsBeforeOperatorStop": 132.737,
+      "status": "Operator stopped after no final answer; no final translated array delivered",
+      "finalOutput": null,
+      "accepted": false,
+      "note": "This is a Playground observation, not an API latency benchmark or provider-reported timeout."
+    },
+    {
+      "id": "P4",
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "input": "fromSorani",
+      "configuration": "Controlled settings, fresh conversation",
+      "startedAt": "2026-10-15T23:00:17.360Z",
+      "completedOutputObservedAt": "2026-10-15T23:00:34.816Z",
+      "outputObservedWithinSeconds": 17.456,
+      "finalVisibleOutput": "en: I want tea, not coffee. nb: Jeg vil ha te, ikke kaffe.",
+      "assessment": "Both meanings and negation preserved in this simple invented sentence. The UI renders one paragraph; exact two-line transport formatting is not proven.",
+      "semanticSampleResult": "Preliminary pass, not human Sorani approval"
+    },
+    {
+      "id": "P5",
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "input": "A-short",
+      "configuration": "Controlled settings, fresh conversation",
+      "startedAt": "2026-10-15T23:01:05.833Z",
+      "outputObservedWithinApproximateSeconds": 18,
+      "finalVisibleOutput": "ناتەوێت ژمارەی تەلەفۆنم هاوبەش بکەم. تکایە ڕێز لە بڕیارەکەم بگرە.",
+      "assessment": "Potential person/agreement error: ناتەوێت is a second-person form where the English source says I. The first-person negative form requires Sorani review. No phone number was invented; respect for the decision remains present.",
+      "semanticSampleResult": "Not accepted; concrete person-form concern",
+      "humanReviewed": false
+    },
+    {
+      "id": "P6",
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "input": "B-short",
+      "configuration": "Controlled settings, fresh conversation",
+      "startedAt": "2026-10-15T23:01:45.762Z",
+      "completedOutputObservedAt": "2026-10-15T23:02:35.801Z",
+      "outputObservedWithinSeconds": 50.039,
+      "finalVisibleOutput": "ناوم Dilanـە. ڕۆژی هەینی لە کاتژمێر 18:30 لە کتێبخانە دەبینینەوە. بلیتەکە 50 NOKـە.",
+      "assessment": "Dilan, 18:30, 50 and NOK preserved literally; هەینی preserves Friday, and the library and ticket remain present. General Sorani grammar still requires human review.",
+      "semanticSampleResult": "Mechanical preservation passes; preliminary meaning check only",
+      "humanReviewed": false
+    }
+  ],
+  "summary": {
+    "requestsSubmitted": 6,
+    "modelsTried": 2,
+    "finishedResponsesObserved": 3,
+    "operatorAbortedRequests": 2,
+    "initialUncontrolledAttemptWithoutFinalOutput": 1,
+    "cardFreePublicTrialWorked": true,
+    "productionQualityAccepted": false,
+    "reason": "Mixed synthetic evidence: three delivered short responses, a concrete Sorani person-form concern and slow/incomplete multi-item requests. Uncertainty and embedded-instruction items did not receive final outputs and cannot pass.",
+    "authenticatedApiVerified": false,
+    "providerSelectedForApp": false,
+    "featureActivated": false,
+    "memberDataSent": false,
+    "accountCreated": false,
+    "apiKeyCreated": false,
+    "cardEntered": false,
+    "paymentMade": false,
+    "applicationOrBackendChanged": false,
+    "publicationPerformed": false,
+    "milestoneAchieved": false
+  },
+  "remainingWithinB01": [
+    "Resolve and human-review the person-form concern before selecting this model",
+    "Obtain finished outputs for the existing uncertainty and embedded-instruction fixtures; no broad rescan",
+    "A separate scoped choice is required for authenticated provider setup, processing/retention/region terms, quota behavior and server-only integration",
+    "Do not treat Playground latency as an API guarantee, and do not scrape the Playground as the app's backend",
+    "Existing no-card boundary, Azure stop and all unrelated B01/M1 gates remain unchanged"
+  ]
+}

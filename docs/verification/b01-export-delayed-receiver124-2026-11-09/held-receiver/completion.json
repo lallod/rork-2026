@@ -1,0 +1,58 @@
+{
+  "at": "2026-11-08T23:25:27.720Z",
+  "taskId": "B01",
+  "screenId": "S21",
+  "androidBuild": 124,
+  "result": "PASS_DELAYED_NATIVE_EXPORT_READ_AND_TASK_REVOCATION",
+  "receiverVisibleObservationMs": 315621.6015,
+  "firstReadDelayMs": 333413,
+  "nativeAssertions": [
+    "No receiver payload read before the delay",
+    "Receiver visible for at least 315 seconds with unchanged original activity token, task, source process and receiver process",
+    "Existing receiver task reads its own-account export after the delay without receiving another intent or URI grant",
+    "Write, persistent grant and sibling access denied",
+    "Ordinary task finish and ungranted relaunch deny the same URI"
+  ],
+  "restoration": {
+    "receiverUninstalled": true,
+    "receiverReceiptDirectoryRemoved": true,
+    "originalMemberSessionPreserved": true,
+    "originalExportAuditRowsUnchanged": true,
+    "expectedNewCompletedExportAudits": 2,
+    "oneAuditPerBoundedAttempt": true,
+    "otherTablesUnchanged": 118,
+    "securityApk517SourcesIdentitySettingsNetworkTimezoneScopeLockUnchanged": true,
+    "sourceCacheCleared": false
+  },
+  "evidence": [
+    "native-proof.json",
+    "delay-observation.json",
+    "guard/ready-unread.json",
+    "guard/returned-unread.json",
+    "guard/selected-first.json",
+    "guard/after-finish.json",
+    "postflight.json",
+    "visual-review.json",
+    "../attempt-disposition.json",
+    "../receiver-task-events.json",
+    "../postflight.json"
+  ],
+  "initialAttempt": {
+    "accepted": false,
+    "receiverActivityFinishedByTestDriver": true,
+    "noPayloadRead": true,
+    "correction": "Keep receiver activity visible and check exact activity token, not process alone",
+    "normalExportCooldownRespected": true
+  },
+  "limitations": [
+    "Fresh export only; not an aged in-flight file at its 24-hour threshold or exact deletion deadline",
+    "Source app was backgrounded; no foreground cleanup callback during active sharing was exercised",
+    "No process death, session/account switch, other real recipients, iOS or physical-device acceptance"
+  ],
+  "noReceiverPayloadSavedOrTransmitted": true,
+  "sourceExportCacheLeftToNormalRetention": true,
+  "noEmailPurchaseProductionPublicationAccountDeletionOrClockChange": true,
+  "appOrBackendCodeChanged": false,
+  "wholeB01Accepted": false,
+  "milestoneAchieved": false
+}

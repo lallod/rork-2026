@@ -1,0 +1,147 @@
+{
+  "at": "2026-11-06T01:20:58.399Z",
+  "status": "SCOPED_ANDROID120_STORY_EXPIRY_BOUNDARY_PASS",
+  "taskId": "B01",
+  "screenIds": [
+    "S03",
+    "S05"
+  ],
+  "versionCode": 120,
+  "apkSha256": "eb69daefe3ee16e6df3cfdee7a7c438e140d9211e7fde9b46f0219bc828f5872",
+  "sourceCount": 517,
+  "compiledSourceBindings": 412,
+  "targetedTests": 399,
+  "typecheck": true,
+  "scopedEslint": true,
+  "reproducedVersion": 119,
+  "reproducedEvidence": "reproduced.json",
+  "nativeChecks": {
+    "beforeExpiryVisible": true,
+    "expiresWhileOpenWithEmptyReplyFocused": true,
+    "expiredCachedReopenRejected": true,
+    "backgroundResumeRejected": true,
+    "sameProcessOnBackgroundResume": true,
+    "finalFeedInspected": true,
+    "sessionPreserved": true
+  },
+  "controlledHistoricalCreatedAt": true,
+  "original24HourTtlPreserved": true,
+  "fullNatural24HourDwell": false,
+  "clocksChanged": false,
+  "restoration": {
+    "tablesRestored": 119,
+    "schemaAndSecurityControlsUnchanged": true,
+    "serverNow": "2026-11-06T01:20:57.979Z",
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    },
+    "network": {
+      "airplane": "0",
+      "wifi": "1",
+      "mobileData": "1",
+      "activeDefaultNetwork": "100"
+    },
+    "timezone": {
+      "zone": "GMT",
+      "automatic": "1"
+    },
+    "cameraPermission": [
+      "        android.permission.CAMERA: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]"
+    ]
+  },
+  "productionChanged": false,
+  "published": false,
+  "backendChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "earlierAttempts": [
+    "Initial local subprocess checks were blocked by Windows process permissions; final checks supersede them.",
+    "Initial build preceded the lint purity correction and failed the unchanged-source guard; only final build-02 was signed and installed.",
+    "The initial audit selected nonexistent build-01; the final audit explicitly checked build-02.",
+    "Background screenshot at 700ms captured an empty transition frame; the subsequent fresh native UI dump verified Story not found and the return button.",
+    "Final feed UI dump did not reach idle; the fresh final feed screenshot was visually inspected instead, without reusing XML."
+  ],
+  "remaining": [
+    "Full natural 24-hour dwell",
+    "Real recipient/reply native acceptance",
+    "Other named B01 story/account boundaries",
+    "Physical mobile acceptance"
+  ],
+  "evidenceFiles": [
+    {
+      "file": "01-trial-before-expiry.png",
+      "sha256": "98e8809656fb00df92b8c90ee232f1ec63c53702c76ed1c4ff61d4166c7465cb"
+    },
+    {
+      "file": "02-loaded-before-expiry.png",
+      "sha256": "3d1508e5c021142e380a0cdfad8e6a7345a227cc8570e02435d696b9caa3613e"
+    },
+    {
+      "file": "03-focused-before-expiry.png",
+      "sha256": "fbb3a90147b5bb1abfa3ec2ca444c4a68e91be60aa8857885b5db803df0aea99"
+    },
+    {
+      "file": "04-waiting-current-screen.png",
+      "sha256": "b863ffd8a196d019c08dbdbad90ce7e00a98e9398cbc68adebc4d73109a64009"
+    },
+    {
+      "file": "05-reopened-after-expiry.png",
+      "sha256": "ace23e078b85be1f1609fac4dcdc036d4bcc539551c68d3afda89355ca08b576"
+    },
+    {
+      "file": "10-native120-started.png",
+      "sha256": "66691472d0adafea2e19030cbb13f3cd18dcafc1ee3d42378a7fb67436df0371"
+    },
+    {
+      "file": "11-background-loaded.png",
+      "sha256": "8e881e8942c5121f67f1ed6a3bb8c18c7ad68b604d817633098c9cb93ea96e73"
+    },
+    {
+      "file": "11-foreground-loaded.png",
+      "sha256": "182c3c13930f3c53643654d8bafec45bc41c91749e9ac83d8596e9e4be17c2fb"
+    },
+    {
+      "file": "12-foreground-focused.png",
+      "sha256": "96e47e94db2f483b39a7ab536646a44df0a9173570faf69453c80d36c300ffc7"
+    },
+    {
+      "file": "13-background-expired.png",
+      "sha256": "a1cffa0243b7d706323eae84718ac8ede0fe60abb8f96c11cc32d08d51c65a0e"
+    },
+    {
+      "file": "13-foreground-expired.png",
+      "sha256": "c7ae8896a26ab5745328ac79cad1788734c8071c3a89a90769da072936f1b004"
+    },
+    {
+      "file": "14-reopened-expired.png",
+      "sha256": "c7ae8896a26ab5745328ac79cad1788734c8071c3a89a90769da072936f1b004"
+    },
+    {
+      "file": "15-final-feed.png",
+      "sha256": "096dc29d3c032bd15604f45756356089b9f0325e3a613efc5196be0c4b170180"
+    },
+    {
+      "file": "native120-background-after.json",
+      "sha256": "dbcdd6d9a2f62cf210f5da81c2f312c06d94b12f9f0753e9b92856bd4bcf61a0"
+    },
+    {
+      "file": "native120-background-boundary.json",
+      "sha256": "3c5bb5ce4b5ddf1b5d0198dad12015d5f14810d9e769dd55c9d8d777a10e48cb"
+    },
+    {
+      "file": "native120-foreground-after.json",
+      "sha256": "c8304e41ba7ae3354d56d8a128cc04d06d896af4b8aa7e32fdfa219ea1390a33"
+    },
+    {
+      "file": "native120-foreground-boundary.json",
+      "sha256": "da946e0dd898ada11eab0ea82a068655701beeb87eee33562691c08ffcba7aa0"
+    },
+    {
+      "file": "reproduced.json",
+      "sha256": "038ea83e4fd54bcadc6991157af56ff5554419b4991c69c1d55aa440a91bb18a"
+    }
+  ],
+  "milestoneAchieved": false
+}

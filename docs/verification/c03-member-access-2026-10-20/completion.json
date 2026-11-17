@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C03",
+  "date": "2026-10-20",
+  "status": "PASS_EXISTING_MEMBER_DIRECT_ACCESS_DENIED",
+  "taskComplete": false,
+  "target": "Supabase staging jajzwkfwuoxkvisvznet",
+  "result": "docs/verification/c03-member-access-2026-10-20/result.json",
+  "resultSha256": "eadb21dbc004bad4e179052b23d16ee22f41580309961d4f8defd99ecce21a7e",
+  "runner": "scripts/c03-member-access-stage.cjs",
+  "delivered": {
+    "normalExistingMemberSignIn": 200,
+    "verifiedAuthIdentity": 200,
+    "adminEdgePermissionDenials": 5,
+    "adminRpcPermissionDenials": 2,
+    "nonemptyAdminTablesHiddenByRls": 2,
+    "localLogout": 204,
+    "fixtureSessionsBeforeAndAfter": 0,
+    "unchangedPublicAndModerationTables": 109,
+    "unchangedAdminCount": 1,
+    "unchangedAuditRows": 18,
+    "sourceHashesIndependentlyVerified": 8
+  },
+  "offlineFixtureGuards": {
+    "status": "PASS",
+    "acceptedValidFixture": 1,
+    "rejectedInvalidFixtures": 14,
+    "cases": ["project", "owner", "purpose", "keyring service", "user identity", "email", "admin role", "super admin role", "inactive", "public profile", "deleted", "synthetic", "purpose marker", "run marker"],
+    "networkRequests": 0,
+    "credentialReads": 0
+  },
+  "authComparison": {
+    "stableUserFieldsUnchanged": true,
+    "mfaFactorsUnchanged": true,
+    "onlyExcludedFields": "The existing fixture's last_sign_in_at and updated_at, expected to change during normal password sign-in.",
+    "ordinaryAuthLifecycleIsReadOnly": false
+  },
+  "browserPrerequisite": {
+    "existingOwnerAdminSession": "Preserved in the existing staging tab.",
+    "independentSecondTab": "Normal email/password sign-in form; no second authenticated admin session available.",
+    "attemptedCredentialSubmission": false,
+    "copiedSession": false,
+    "temporaryTabClosed": true,
+    "classification": "Unmet test prerequisite, not a reproduced product defect."
+  },
+  "limits": [
+    "The probes use non-executable bodies or null mutation targets; this proves authentication/permission rejection, not positive account actions.",
+    "No browser member UI or expired/revoked administrator role acceptance is claimed.",
+    "No two-independent-login conflict, lost-response retry or positive report/safety queue acceptance is claimed.",
+    "No account creation, role assignment, new administrator, password change, email, backend change, deployment, production change or physical mobile acceptance.",
+    "Previous C03 delivery and the documented native-dialog incident are preserved; this evidence only closes the actual ordinary-member direct-access portion."
+  ]
+}

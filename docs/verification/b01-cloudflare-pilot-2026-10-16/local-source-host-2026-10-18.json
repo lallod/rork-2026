@@ -1,0 +1,405 @@
+{
+  "recordedAt": "2026-10-18T04:37:56.088Z",
+  "taskId": "B01",
+  "status": "LOCAL_SOURCE_HOST_PASS",
+  "passedGroups": 16,
+  "totalGroups": 16,
+  "results": [
+    {
+      "name": "Initialization is lazy, single-flight and shared without an automatic retry",
+      "status": "PASS"
+    },
+    {
+      "name": "Initialization errors are sanitized and failed initialization cannot retry",
+      "status": "PASS"
+    },
+    {
+      "name": "A timed-out loader cannot allocate an engine when its bytes arrive late",
+      "status": "PASS"
+    },
+    {
+      "name": "A timed-out or disposed startup disposes its late engine exactly once",
+      "status": "PASS"
+    },
+    {
+      "name": "Elapsed startup budget is enforced even when a timer could not preempt synchronous work",
+      "status": "PASS"
+    },
+    {
+      "name": "Disposing before startup microtasks run prevents resource reads",
+      "status": "PASS"
+    },
+    {
+      "name": "Pre-abort, reentrant access and cancellation during resolution withhold output",
+      "status": "PASS"
+    },
+    {
+      "name": "Over-budget or throwing resolutions close the detector without retry or leaked errors",
+      "status": "PASS"
+    },
+    {
+      "name": "Disposal during resolve discards the result and remains idempotent",
+      "status": "PASS"
+    },
+    {
+      "name": "No translation result is cached across repeated source resolutions",
+      "status": "PASS"
+    },
+    {
+      "name": "Pinned engine/model package builds deterministically with no external imports and complete attribution",
+      "status": "PASS"
+    },
+    {
+      "name": "Corrupted pinned assets reject before artifact creation",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual embedded package runs in permission-restricted Deno 1.46 with capped WASM and no Node or Worker dependency",
+      "status": "PASS"
+    },
+    {
+      "name": "Relevant regression: local-source",
+      "status": "PASS"
+    },
+    {
+      "name": "Relevant regression: local-access",
+      "status": "PASS"
+    },
+    {
+      "name": "Relevant regression: strict-types",
+      "status": "PASS"
+    }
+  ],
+  "deno": {
+    "status": "LOCAL_DENO_SOURCE_PACKAGE_PASS",
+    "deno": {
+      "deno": "1.46.3",
+      "v8": "12.9.202.5-rusty",
+      "typescript": "5.5.2"
+    },
+    "permissions": {
+      "read": "prompt",
+      "write": "prompt",
+      "net": "prompt",
+      "env": "prompt",
+      "run": "prompt",
+      "ffi": "prompt",
+      "sys": "prompt"
+    },
+    "environment": {
+      "window": "object",
+      "document": "undefined",
+      "process": "undefined",
+      "importScripts": "undefined"
+    },
+    "runtimeFileAccessDenied": true,
+    "startupMs": 520,
+    "resolveMaxMs": 10,
+    "predictions": 90,
+    "samples": [
+      "en",
+      "nb",
+      "ckb"
+    ],
+    "wasmMemoryBytes": 16777216,
+    "wasmMemoryCeilingBytes": 67108864,
+    "memoryLimitEnforced": true,
+    "memoryUsage": {
+      "rss": 74686464,
+      "heapTotal": 16592896,
+      "heapUsed": 14412496,
+      "external": 24303235
+    },
+    "networkCalls": 0,
+    "workerCalls": 0,
+    "logCalls": 0,
+    "disposed": true,
+    "hostedSupabaseAcceptance": false
+  },
+  "regressions": [
+    {
+      "name": "local-source",
+      "status": "PASS",
+      "command": [
+        "node",
+        "scripts/member-translation-source-check.cjs"
+      ],
+      "output": {
+        "passedGroups": 15,
+        "totalGroups": 15,
+        "networkCalls": 0,
+        "disposed": true,
+        "samples": [
+          {
+            "language": "en",
+            "text": "I enjoy spending time with my family and meeting new people. I would like to share a quiet walk and an honest conversation with someone who is kind.",
+            "detected": "en"
+          },
+          {
+            "language": "nb",
+            "text": "Jeg ønsker å bli kjent med deg før vi avtaler å møtes.",
+            "detected": "nb"
+          },
+          {
+            "language": "ckb",
+            "text": "من حەز دەکەم کات لەگەڵ خێزانەکەم بەسەر ببەم و کەسانی نوێ بناسم. دەمەوێت لەگەڵ کەسێکی میهرەباندا پیاسەیەکی ئارام بکەم و گفتوگۆیەکی ڕاستگۆیانە بکەین.",
+            "detected": "ckb"
+          }
+        ],
+        "failures": []
+      }
+    },
+    {
+      "name": "local-access",
+      "status": "PASS",
+      "command": [
+        "node",
+        "scripts/member-translation-access-check.cjs",
+        "--questions"
+      ],
+      "output": {
+        "passedGroups": 113,
+        "totalGroups": 113,
+        "localHttpRequests": 4040,
+        "databaseClosed": true,
+        "serverClosed": true,
+        "failures": []
+      }
+    },
+    {
+      "name": "strict-types",
+      "status": "PASS",
+      "command": [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--strict",
+        "--target",
+        "es2022",
+        "--lib",
+        "es2022,dom",
+        "--module",
+        "esnext",
+        "--moduleResolution",
+        "bundler",
+        "--allowImportingTsExtensions",
+        "--skipLibCheck",
+        "supabase/candidates/b01-member-translation/packagedSource.ts"
+      ],
+      "output": null
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "supabase/candidates/b01-member-translation/localSource.ts",
+      "sha256": "530a7ea3154705c7df40ee49a35a49339c4ea03ab0c0ba6efbbf19fa2e7065f3"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/fasttext.d.ts",
+      "sha256": "b68ab31ed34633e766ba99a13ecafd510f8069e2b37e97a541aaa2875f0d334f"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/sourceHost.ts",
+      "sha256": "a3a8c81ae3652393719dd7382b07070192c4441660437ef84c022caf2db9dcd2"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/packagedSource.ts",
+      "sha256": "c61058a55c03f36ecf657140b0738aa80974ffb9f25453ef132a4ca0956271f8"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/contentFields.ts",
+      "sha256": "02af7bc0e54e20eb755635dcf464e25e8d42e6b98c5e99f458f99d9e959c37a9"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/supabaseAccess.ts",
+      "sha256": "58238656d3e827d9b9e64f2996bd7210c23a78b6d16eac62b292394a2a35b9c1"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/memberBoundary.ts",
+      "sha256": "e94523e1284e72fcde3afe0f7a8cb3e506caec1a9d99abb182a62e41d4f16be8"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/pilotTransport.ts",
+      "sha256": "1fa8ab0e241e6ee3aafe89228fa9f28e2e87531325108bc9f5411bc4467f2d9c"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/pilotContract.ts",
+      "sha256": "f93352a1bf5dd243d3a61e61d27e5527b5f3992093e2b7b1332b3b7228807426"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/persistence.sql",
+      "sha256": "921b558959f96cbdc41342d0145a79ba9b61db52561dda8746ea71b9b27f48aa"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/memberCommentSource.sql",
+      "sha256": "e0db61be2e6093666c5a5e9a521d98afc7bc7d160ad540901a0743a0f6f6fbda"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/memberReviewSource.sql",
+      "sha256": "510ef4097f2388285afb6af65b5f0667bcd023bdb91dc73bef0e6368910374bf"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/questionSources.sql",
+      "sha256": "925fc96af9e3c4fcbdf47c9c3e3b05cdd9cf37430f2b4f3b893d88b0e6c6c640"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/NOTICE.txt",
+      "sha256": "97fd6166815000ea590e8850889d18be0e401f5647ce9a7d4a6fcd92e3131b1f"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/LICENSE.fasttext.txt",
+      "sha256": "d9cfdfdf548c48712f05c67eb76c79e7c9f45cba78db50794b780e3564b85ef7"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/package.json",
+      "sha256": "d10ad780b109aeb2d1ee7cd7f7036ce41c7d798e980541997bc438286af6bd73"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/package-lock.json",
+      "sha256": "a013a4a29803a9a9a8975db3fbe7d7c3dd84cdda33c74899f2c58f5c73ff3b83"
+    },
+    {
+      "path": "scripts/member-translation-source-package.cjs",
+      "sha256": "25e34464d94742dccb730e90c6128d1b9563549797b4658476e94e82f4dac8ca"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-source-host-deno.mjs",
+      "sha256": "e6339a54e1187379837a78979e6a65f5c1828733af344a254f04ba8b55dc23a5"
+    },
+    {
+      "path": "scripts/member-translation-source-check.cjs",
+      "sha256": "f572fa61e895e2a16ee741c32f63fd848aefcbb47fcb060886c26d6df9219a7e"
+    },
+    {
+      "path": "scripts/member-translation-access-check.cjs",
+      "sha256": "6ab8fcfe0595cb96739d1437577c87d47d78e8633d581ee11cce243bf3fed975"
+    },
+    {
+      "path": "scripts/lib/isolated-source-test.cjs",
+      "sha256": "38715c5f6bf17b95f8054fc86f1a2e67ea2e52d1ad3e110c0d7ee60fcc34481f"
+    }
+  ],
+  "testSha256": "98d08f5ca39d0c970aa305d9ab691b2a369fbda5b233893b16755c6abc99bf18",
+  "artifact": {
+    "path": "tmp/b01-source-host-Vf2Jk8/package",
+    "manifest": {
+      "version": "b01-source-host-package-v1",
+      "activation": false,
+      "deployment": false,
+      "entry": "source-host.mjs",
+      "esbuildVersion": "0.28.1",
+      "dependency": {
+        "name": "@echogarden/fasttext-wasm",
+        "version": "0.1.0",
+        "resources": [
+          {
+            "name": "lid.176.ftz",
+            "sha256": "8f3472cfe8738a7b6099e8e999c3cbfae0dcd15696aac7d7738a8039db603e83",
+            "bytes": 938013
+          },
+          {
+            "name": "fasttext_wasm.wasm",
+            "sha256": "b670788a65dd0f7d1ecbec5107269b1013d0a879d39f1d0269148436656863ab",
+            "bytes": 875075
+          },
+          {
+            "name": "fasttext_wasm.cjs",
+            "sha256": "a0310236cd188918389f948bcf880eb8b4af909fe1aad298e7d9b396e208fbdd",
+            "bytes": 373967
+          },
+          {
+            "name": "LICENSE",
+            "sha256": "968dbd948039139832db2f163941e15b9ec97ec24178af8ed4883870188b04f2",
+            "bytes": 1070
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "source-host.mjs",
+          "bytes": 2594903,
+          "sha256": "f09cacc269c4c396e31471fcde195d0088837e6bbe185d4acd4b4217ba55d7c0"
+        },
+        {
+          "name": "NOTICE.txt",
+          "bytes": 2611,
+          "sha256": "97fd6166815000ea590e8850889d18be0e401f5647ce9a7d4a6fcd92e3131b1f"
+        },
+        {
+          "name": "LICENSE.fasttext.txt",
+          "bytes": 1080,
+          "sha256": "d9cfdfdf548c48712f05c67eb76c79e7c9f45cba78db50794b780e3564b85ef7"
+        },
+        {
+          "name": "LICENSE.wasm-package.txt",
+          "bytes": 1070,
+          "sha256": "968dbd948039139832db2f163941e15b9ec97ec24178af8ed4883870188b04f2"
+        }
+      ],
+      "inputs": [
+        {
+          "path": "supabase/candidates/b01-member-translation/contentFields.ts",
+          "sha256": "02af7bc0e54e20eb755635dcf464e25e8d42e6b98c5e99f458f99d9e959c37a9"
+        },
+        {
+          "path": "supabase/candidates/b01-member-translation/localSource.ts",
+          "sha256": "530a7ea3154705c7df40ee49a35a49339c4ea03ab0c0ba6efbbf19fa2e7065f3"
+        },
+        {
+          "path": "supabase/candidates/b01-member-translation/node_modules/@echogarden/fasttext-wasm/fasttext_wasm.cjs",
+          "sha256": "a0310236cd188918389f948bcf880eb8b4af909fe1aad298e7d9b396e208fbdd"
+        },
+        {
+          "path": "supabase/candidates/b01-member-translation/node_modules/@echogarden/fasttext-wasm/fasttext_wasm.wasm",
+          "sha256": "b670788a65dd0f7d1ecbec5107269b1013d0a879d39f1d0269148436656863ab"
+        },
+        {
+          "path": "supabase/candidates/b01-member-translation/node_modules/@echogarden/fasttext-wasm/lid.176.ftz",
+          "sha256": "8f3472cfe8738a7b6099e8e999c3cbfae0dcd15696aac7d7738a8039db603e83"
+        },
+        {
+          "path": "supabase/candidates/b01-member-translation/packagedSource.ts",
+          "sha256": "c61058a55c03f36ecf657140b0738aa80974ffb9f25453ef132a4ca0956271f8"
+        },
+        {
+          "path": "supabase/candidates/b01-member-translation/sourceHost.ts",
+          "sha256": "a3a8c81ae3652393719dd7382b07070192c4441660437ef84c022caf2db9dcd2"
+        }
+      ],
+      "limits": [
+        "Private offline artifact only; no runtime secrets, HTTP handler or live endpoint.",
+        "64 MiB applies to WASM linear memory, not all JavaScript/runtime memory.",
+        "Clock budgets reject late results; only the hosting runtime can preempt synchronous CPU work.",
+        "Local Deno compatibility is not hosted Supabase acceptance or a deployment approval."
+      ]
+    },
+    "manifestSha256": "6b9183c846e321a7a193f85ce3ed37c399d5bc2fb236effd0a192c00e7c97067"
+  },
+  "runtime": {
+    "version": "1.46.3",
+    "source": "https://github.com/denoland/deno/releases/tag/v1.46.3",
+    "archiveSha256": "d9428daa1b3763bdf562054d0fc40832658515b7071c7f7e98d61961adc2d61a",
+    "executableSha256": "15d0a97b5dadbfa632cb773c966d98bd0f48f9add3bc6ad74d78a612ecf0a566",
+    "verification": "Downloaded from official GitHub release over HTTPS; byte count checked against release metadata. Hashes measured locally, not independently signed upstream checksums.",
+    "installedGlobally": false,
+    "networkPermission": false,
+    "filesystemPermission": false,
+    "processTimeoutMs": 20000
+  },
+  "activation": false,
+  "deployment": false,
+  "memberData": false,
+  "providerInferenceCalls": 0,
+  "documentation": [
+    "https://supabase.com/docs/guides/functions/limits",
+    "https://supabase.com/docs/guides/functions/wasm",
+    "https://docs.deno.com/runtime/reference/permissions/"
+  ],
+  "limits": [
+    "Deno CLI is not the Supabase Edge Runtime; hosted compatibility and resource accounting remain unverified.",
+    "64 MiB is the WASM linear-memory cap, not total process memory. JavaScript clock checks cannot interrupt synchronous WASM.",
+    "The hosting service must enforce CPU and total-memory limits. No Worker or node:vm isolation is claimed in Supabase.",
+    "Synthetic classification tests are not Sorani translation quality acceptance. Provider v2, privacy, hosted authorization and native acceptance remain open.",
+    "No source detector is initialized automatically or wired into a live gateway. App translation switches remain off."
+  ]
+}

@@ -1,107 +1,71 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { LiveQuestion } from "@/lib/api/questions";
+import { isSameLiveUserId } from "@/lib/api/userIds";
 import { isLocalQaArtifactText } from "@/lib/dev/localQaArtifacts";
-
-const LOCAL_QUESTIONS_STORAGE_KEY = "kurdlove_local_questions";
-
-function normalizeDedupeText(value: string) {
-  return value.trim().replace(/\s+/g, " ").toLowerCase();
-}
+import { finishLocalQuestionDeletion, questionsStore, validLocalQuestionId } from "@/lib/questions/localQuestionStorage";
 
 function getLocalQuestionDedupeKey(question: LiveQuestion) {
-  return [
-    question.authorId,
-    normalizeDedupeText(question.title),
-    normalizeDedupeText(question.body),
-    normalizeDedupeText(question.category),
-    normalizeDedupeText(question.city),
-  ].join("|");
+  const normalize = (value: string) => value.trim().replace(/\s+/g, " ").toLowerCase();
+  return JSON.stringify([question.authorId, normalize(question.title), normalize(question.body), normalize(question.category),
+    normalize(question.city), normalize(question.country), question.language, Boolean(question.isAnonymous), question.status]);
 }
 
-function dedupeLocalQuestions(questions: LiveQuestion[]) {
-  const seenKeys = new Set<string>();
-  return questions.filter((question) => {
+function visibleQuestions(questions: LiveQuestion[]) {
+  const seen = new Set<string>();
+  return questions.filter(question => {
+    if (isLocalQaArtifactText(question.id, question.title, question.body)) return false;
     const key = getLocalQuestionDedupeKey(question);
-    if (seenKeys.has(key)) {
-      return false;
-    }
-    seenKeys.add(key);
+    if (seen.has(key)) return false;
+    seen.add(key);
     return true;
   });
 }
 
-function isAuthor(value: unknown): value is NonNullable<LiveQuestion["author"]> {
-  return Boolean(value && typeof value === "object" && typeof (value as { id?: unknown }).id === "string");
-}
-
-function isLocalQuestion(value: unknown): value is LiveQuestion {
-  if (!value || typeof value !== "object") {
-    return false;
-  }
-
-  const question = value as Partial<LiveQuestion>;
-  return typeof question.id === "string"
-    && typeof question.authorId === "string"
-    && typeof question.title === "string"
-    && typeof question.body === "string"
-    && typeof question.category === "string"
-    && typeof question.city === "string"
-    && typeof question.country === "string"
-    && typeof question.language === "string"
-    && typeof question.answersCount === "number"
-    && typeof question.createdAt === "string"
-    && (typeof question.isAnonymous === "undefined" || typeof question.isAnonymous === "boolean")
-    && (question.status === "published" || question.status === "hidden" || question.status === "reported")
-    && (typeof question.author === "undefined" || isAuthor(question.author));
-}
-
-async function readLocalQuestions(): Promise<LiveQuestion[]> {
-  const rawValue = await AsyncStorage.getItem(LOCAL_QUESTIONS_STORAGE_KEY);
-  if (!rawValue) {
-    return [];
-  }
-
-  try {
-    const parsed = JSON.parse(rawValue) as unknown;
-    if (Array.isArray(parsed) && parsed.every(isLocalQuestion)) {
-      return parsed;
+async function readLocalQuestions() {
+  return questionsStore.run(async (questions, save, transaction, assertCurrent) => {
+    let remaining = questions;
+    for (const question of questions) {
+      if (question.localDeletionPending) {
+        remaining = await finishLocalQuestionDeletion(remaining, question.id, save, transaction, assertCurrent);
+      }
     }
-  } catch {
-    return [];
-  }
-
-  return [];
+    return remaining;
+  });
 }
 
 export async function fetchLocalQuestions(): Promise<LiveQuestion[]> {
-  const questions = await readLocalQuestions();
-  return dedupeLocalQuestions(questions.filter((question) => !isLocalQaArtifactText(question.id, question.title, question.body)));
+  return visibleQuestions(await readLocalQuestions());
 }
 
 export async function fetchLocalQuestion(questionId: string): Promise<LiveQuestion | null> {
-  if (!questionId) {
-    return null;
-  }
-
-  const questions = await readLocalQuestions();
-  return questions.find((question) => question.id === questionId) ?? null;
-}
-
-export async function saveLocalQuestions(questions: LiveQuestion[]) {
-  await AsyncStorage.setItem(LOCAL_QUESTIONS_STORAGE_KEY, JSON.stringify(questions));
+  if (!questionId) return null;
+  return (await readLocalQuestions()).find(question => question.id === questionId) ?? null;
 }
 
 export async function prependLocalQuestion(question: LiveQuestion) {
-  const questionDedupeKey = getLocalQuestionDedupeKey(question);
-  const currentQuestions = (await readLocalQuestions()).filter((item) => (
-    !isLocalQaArtifactText(item.id, item.title, item.body)
-    && item.id !== question.id
-    && getLocalQuestionDedupeKey(item) !== questionDedupeKey
-  ));
-  const nextQuestions = [
-    question,
-    ...currentQuestions,
-  ];
-  await saveLocalQuestions(nextQuestions);
-  return nextQuestions;
+  const [snapshot] = questionsStore.snapshot([question]);
+  if (snapshot.localDeletionPending) throw new Error("LOCAL_QUESTION_DELETE_PENDING");
+  return questionsStore.run(async (questions, save) => {
+    const existing = questions.find(item => item.id === snapshot.id);
+    if (existing) {
+      if (existing.localDeletionPending || existing.authorId !== snapshot.authorId || existing.title !== snapshot.title
+        || existing.body !== snapshot.body || existing.category !== snapshot.category || existing.city !== snapshot.city
+        || existing.country !== snapshot.country || existing.language !== snapshot.language
+        || Boolean(existing.isAnonymous) !== Boolean(snapshot.isAnonymous)) throw new Error("LOCAL_QUESTION_ID_CONFLICT");
+      return visibleQuestions(questions.filter(item => !item.localDeletionPending));
+    }
+    const next = [snapshot, ...questions];
+    await save(next);
+    return visibleQuestions(next.filter(item => !item.localDeletionPending));
+  });
+}
+
+export async function removeLocalQuestion(questionId: string, ownerId?: string) {
+  if (!validLocalQuestionId(questionId) || !validLocalQuestionId(ownerId)) throw new Error("LOCAL_QUESTION_DELETE_INVALID");
+  return questionsStore.run(async (questions, save, transaction, assertCurrent) => {
+    const existing = questions.find(question => question.id === questionId);
+    if (!existing) return visibleQuestions(questions.filter(item => !item.localDeletionPending));
+    if (!isSameLiveUserId(existing.authorId, ownerId)) throw new Error("LOCAL_QUESTION_OWNER_MISMATCH");
+    const next = await finishLocalQuestionDeletion(questions, questionId, save, transaction, assertCurrent);
+    return visibleQuestions(next.filter(item => !item.localDeletionPending));
+  });
 }

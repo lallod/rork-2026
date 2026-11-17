@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "taskIds": ["C01", "H01"],
+  "date": "2026-10-21",
+  "status": "STAGING_EXTENSION_ACTIVE_BROWSER_WRITE_ACCEPTANCE_PENDING",
+  "ownerApproval": "Explicit approval for exactly 19 operator/contact fields, audit history and editing by the existing superadmin in staging only",
+  "location": "Admin > Release Settings > Public operator",
+  "fieldCount": 19,
+  "groups": ["Operator and address", "Contacts and responsibility", "Launch markets"],
+  "delivery": {
+    "database": "staging-installed.json",
+    "candidateSha256": "a247d56855eb8a5cb626c25c6dc3a6aab9147e443ad8bcbc547d63172b58b0c4",
+    "existingTablesPreservedDuringInstall": 120,
+    "adminCount": 1,
+    "frontend": "staging-delivery.json",
+    "origin": "https://kurdlove-admin-staging.pages.dev/admin/",
+    "matchingPublishedResources": 52,
+    "closedDiagnosticsPreserved": true,
+    "scopedSourceChanges": 5,
+    "baselineProvenance": "package-baseline-provenance.json",
+    "byteIdenticalBaselineRebuild": false
+  },
+  "checks": {
+    "sourceInventoryReview": "inventory-review.json",
+    "sourceInventoryTest": { "status": "PASS", "files": 957, "occurrences": 208021, "historicalCsvInputsPreserved": 11 },
+    "planGovernance": { "status": "PASS", "fixedTaskCount": 32, "readinessApproval": false },
+    "reactReview": "Checked effect cleanup, session isolation, stable callbacks, disabled states, labelled inputs and accordion accessibility in the changed components",
+    "localSqlAndEditorGroups": { "passed": 10, "evidence": "local-check.json" },
+    "stagingDatabaseAndAnonymousHttp": { "passed": 6, "evidence": "staging-acceptance.json", "sqlRoleSimulationNotBrowserLogin": true, "allTestWritesRolledBack": true },
+    "typescript": "PASS",
+    "isolatedNextBuild": "PASS",
+    "localRenderedEditor": {
+      "normalSaveAndReadback": true,
+      "validation": true,
+      "conflictAndDiscard": true,
+      "lostAcknowledgementAndSameOperationRetry": true,
+      "readOnlyRole": true,
+      "singleOpenAccordion": true,
+      "widths": [960, 390, 320],
+      "smallestContentWidth": 305,
+      "horizontalOverflow": false,
+      "minimumInputHeight": 44,
+      "mobileInputFontSize": 16,
+      "screenshot": "contact-preview.png",
+      "data": "Synthetic in-memory fixture; no Supabase connection",
+      "nativeOrPhysicalDeviceAcceptance": false
+    }
+  },
+  "remaining": [
+    "Open the published operator editor in a valid existing-superadmin browser session and verify save/readback/audit. Login rejected the available credentials; no reset or access change performed.",
+    "Supply still-unknown operator facts. Confirmed owner facts remain valid and must not be requested again.",
+    "Publishing approved facts to public legal pages or stores remains a separate existing release procedure."
+  ],
+  "boundaries": {
+    "temporaryPreviewStopped": true,
+    "productionChanged": false,
+    "operatorFactsPublished": false,
+    "actualOperatorDraftEdited": false,
+    "newAdminCreated": false,
+    "mfaChanged": false,
+    "passwordChangedOrPersisted": false,
+    "payment": false,
+    "secretFields": false,
+    "legalOrLaunchApproval": false
+  }
+}

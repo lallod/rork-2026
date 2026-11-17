@@ -1,0 +1,104 @@
+{
+  "taskId": "H07",
+  "at": "2026-10-18T23:17:08.269Z",
+  "result": "PROVIDER_SDK_KEY_ACCESS_AVAILABLE_EXISTING_APK_NOT_DEBUGGABLE",
+  "providerObservation": {
+    "method": "Authenticated browser UI, read-only; existing public SDK key temporarily shown and hidden again.",
+    "projectId": "3906f7c9",
+    "restProjectId": "proj3906f7c9",
+    "projectName": "KurdLove",
+    "testStoreAppId": "appdaa2f89acd",
+    "accountEmailObserved": "lalo.peshawa@gmail.com",
+    "accountEmailChangedByAgent": false,
+    "unverifiedEmailBannerObserved": false,
+    "emailVerificationChallengeOnKeyRead": false,
+    "providerEmailVerifiedFieldObserved": false,
+    "emailConclusion": "The previously observed email barrier is no longer present and the existing test SDK key is readable. This is not a direct email_verified field read or mailbox inspection.",
+    "existingPublicSdkKeyReadable": true,
+    "existingPublicSdkKeyPrefix": "test_",
+    "publicSdkKeyHiddenAgain": true,
+    "publicSdkKeySavedOrConfigured": false,
+    "privateApiKeyCount": 0,
+    "sandboxTestingAccess": "Anybody",
+    "restoreBehavior": "Transfer to new App User ID",
+    "separateSandboxRestoreBehavior": false,
+    "providerSettingsChanged": false,
+    "testTransactionsQueried": false,
+    "realStoreConnectionsChanged": false
+  },
+  "apkInspection": {
+    "file": "tmp/b02-online-mobile-20261017.apk",
+    "sha256": "7681fce9d6359a2f0706876d5f5c450df85d0dd1694f82af6fa9045bf44ff230",
+    "bytes": 100816669,
+    "packageName": "com.kurdlove.app",
+    "versionCode": 34,
+    "debuggableManifestAttributePresent": false,
+    "applicationDebuggableBadgingPresent": false,
+    "testStoreEligible": false,
+    "debugSigningIsNotDebugCompilation": true,
+    "existingArtifactChanged": false,
+    "inspectionTool": "Android SDK aapt2 36.0.0"
+  },
+  "sourceControls": {
+    "rork-2026-main/expo/lib/payments/nativePurchases.ts": "16fa1116e83e39195c05c176ec5d872c8c5f4a211fe9a6944fa4f94f87d283e5",
+    "rork-2026-main/expo/eas.json": "aaacc9b496931617ee6a63b0d64543cae2a121be32be88c41eee2dabc78cb805",
+    "docs/plan-lock.json": "e0e968fee29bae3ff1764271922ae835767125db7541b06869ca7cee946e5361"
+  },
+  "sdk": {
+    "reactNativeVersion": "10.5.0",
+    "minimumDocumentedTestStoreVersion": "9.5.4",
+    "dangerousReleaseOverrideAdded": false
+  },
+  "primarySources": [
+    {
+      "url": "https://www.revenuecat.com/docs/test-and-launch/sandbox/test-store",
+      "checkedAt": "2026-10-19",
+      "supports": "React Native requires debug compilation. Release/internal-track builds are not Test Store eligible, regardless of distribution or signing. Test Store is not Apple/Google sandbox."
+    },
+    {
+      "url": "https://www.revenuecat.com/docs/projects/sandbox-access",
+      "checkedAt": "2026-10-19",
+      "supports": "Sandbox entitlement scope and receipt-transfer settings must be understood before tests with customer IDs."
+    }
+  ],
+  "supersedesOnly": {
+    "evidence": "docs/verification/h07-premium-2026-10-18/revenuecat-test-catalog.json",
+    "portions": [
+      "The unverified-email banner is no longer observed.",
+      "Existing public SDK key availability is now confirmed, not merely a visible Show control."
+    ]
+  },
+  "preserved": [
+    "Two existing Test Store products and default/premium contract; no new catalog scan.",
+    "65 client checks, 35 metadata checks, 25 webhook checks and 11 local SQL groups; not rerun.",
+    "Server TEST_STORE rejection; no false Apple/Google attribution."
+  ],
+  "boundaries": {
+    "gmailOpened": false,
+    "mailboxRead": false,
+    "credentialsCreated": false,
+    "keyRotated": false,
+    "memberDataSent": false,
+    "providerMfaChanged": false,
+    "cardsAdded": false,
+    "testPurchasesPerformed": 0,
+    "realPurchasesPerformed": 0,
+    "buildsStarted": 0,
+    "appSourceChanged": false,
+    "databaseWrites": false,
+    "featureFlagsChanged": false,
+    "deployments": 0,
+    "storeSubmissions": 0,
+    "productionChanged": false,
+    "runtimeSdkAcceptance": false,
+    "reactNativeBridgeAcceptance": false,
+    "physicalDeviceAcceptance": false,
+    "T17Accepted": false
+  },
+  "currentRemainder": [
+    "Prepare a separate, verifiably debuggable native Test Store artifact and supported execution surface before configuring the public SDK test key. Keep the existing release candidate unchanged.",
+    "Use an isolated synthetic customer identity and deliberate sandbox/restore boundaries; no real member or sole admin identity for a provider-only probe.",
+    "Execute the bounded native SDK test; no test purchase, cancellation, restore or entitlement result is claimed by this preflight.",
+    "Final prices, exact Apple/Google products, benefit contract, authorized server chain and T17 remain open."
+  ]
+}

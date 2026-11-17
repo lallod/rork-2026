@@ -1,0 +1,99 @@
+{
+  "at": "2026-11-04T02:45:31.088Z",
+  "taskId": "B01",
+  "status": "PASS_SCOPED_PENDING_SERVICE_BASICS_EDIT",
+  "delivered": "Ordinary active owners can edit name, description, location label and price indication on their own pending service. Four basics are updated in place. Media, category, offerings, approval and paid periods are untouched.",
+  "safety": "Invoker-only revision-checked staging RPC. Identical retries return the same result; conflicting changes are refused. The client pins the account, reconciles a lost write reply with one read, prevents duplicate saves, preserves a failed draft and confirms discard. No published/hidden/rejected/deleted provider can use this editor.",
+  "localChecks": 55,
+  "screenChecks": 28,
+  "regressionGroups": 15,
+  "stagingAftertestChecks": 19,
+  "androidVersion": 98,
+  "sourceControls": 494,
+  "apkSha256": "75b7193ce19045c1d41dfd35434bcea4f961160dbae735abb9110688035b0ac6",
+  "evidence": {
+    "local": "docs/verification/b01-service-basics-edit-2026-11-04/local-tests.json",
+    "screen": "docs/verification/b01-service-basics-edit-2026-11-04/ui-tests-r2.json",
+    "regression": "docs/verification/b01-service-basics-edit-2026-11-04/build-checks.json",
+    "activation": "docs/verification/b01-service-basics-edit-2026-11-04/activation.json",
+    "staging": "docs/verification/b01-service-basics-edit-2026-11-04/staging-aftertest.json",
+    "native": "docs/verification/b01-service-basics-edit-2026-11-04/native/acceptance.json",
+    "preservation": "docs/verification/b01-service-basics-edit-2026-11-04/native/final-state.json",
+    "bundle": "docs/verification/b01-service-basics-edit-2026-11-04/native98/bundle-audit.json"
+  },
+  "sourceBindings": [
+    {
+      "file": "supabase/migrations/202611040003_pending_service_basics_edit.sql",
+      "sha256": "6a51fb2280e0d0e84ecc1ca181f68deade2c0b6836d5b89177d40c0479560d5c"
+    },
+    {
+      "file": "scripts/service-basics-edit-check.cjs",
+      "sha256": "18abb383e8c4b4d9b64d07b38ef24d5611b95dd92802e59efbb76b9d02bb594e"
+    },
+    {
+      "file": "scripts/service-basics-edit-ui-check.cjs",
+      "sha256": "75e0b432b9b4eb4a262bbdaa6e81937ad4fa36ae36be2401e74a334e66f68690"
+    },
+    {
+      "file": "rork-2026-main/expo/app/edit-service-profile.tsx",
+      "sha256": "5de8c5308311a94cdc9f1d274eaedf6875353cb2e2b94157e863a9f58dd8bbb2"
+    },
+    {
+      "file": "rork-2026-main/expo/app/my-services.tsx",
+      "sha256": "60af0a2398b837d4cf2e5ec16ca0bf8e093a1e6be977918ab424037116251f28"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/serviceEditing.ts",
+      "sha256": "a858d53d2fcbd3c0e8e32b9576a288fcbbeeda51055a7d0693e2b3e845a9d7da"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/services.ts",
+      "sha256": "d1dbd8f88b59903234a443d1beed5ee9e78a0238ee7c8f957adec9cc9c5057fc"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/queryKeys.ts",
+      "sha256": "80b94ae50c6c6f8d01d4451516ab54ffde0b20ed28f6679f0c951798491e89ee"
+    },
+    {
+      "file": "rork-2026-main/expo/types/domain.ts",
+      "sha256": "195529d26a3492fa9a0161916883e567a8d5cff2226e2337442e76a98b9acdaf"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+      "sha256": "a7e892cfcfc5b1e4662d0b215f16d3aa120a3a270e6d79fb40ba3c33328b1a7c"
+    },
+    {
+      "file": "rork-2026-main/expo/scripts/web-route-smoke.cjs",
+      "sha256": "fb44e5cc2d320ef4a3ceedb1705b6f1ad493f44536ed070eca0d0e681ffc6570"
+    },
+    {
+      "file": "package.json",
+      "sha256": "51f474365d34ab410efc2855d031dbca138ce1a90f75c2ce80670439b0b3528b"
+    }
+  ],
+  "newSoraniPhrases": 7,
+  "oldDictionaryEntriesPreserved": true,
+  "existingAdminPreserved": true,
+  "preExistingDataPreserved": true,
+  "onlyMarkedUnpublishedSoftDeletedQaHistoryRetained": true,
+  "scopeLockUnchanged": true,
+  "planMilestoneAchieved": false,
+  "firstCheckCorrections": [
+    "Source inventory freshness correctly required explicit review of new screen strings; its first failure is retained and final postflight supersedes it.",
+    "The new route was added to the existing browser smoke inventory, and its unavailable-state back action now uses the existing navigation helper.",
+    "The full coverage check also exposed three scoped internal-token/error false positives and an already-localized native chat banner. The audit now tests exact source contexts and a reviewed implementation hash; other visible uses and modified or additional raw controls remain rejected. No app/runtime or native source changed for this correction."
+  ],
+  "nativeCheckCount": 21,
+  "finalValidationEvidence": "docs/verification/b01-service-basics-edit-2026-11-04/postflight-r3.json",
+  "limitations": [
+    "This is basic editing of pending services only, not full category/offering/gallery editing.",
+    "Approved-service resubmission, renewal and paid-provider acceptance remain open under B01.",
+    "Android emulator acceptance is not a physical Android or iPhone test.",
+    "Production and the public/admin websites are unchanged; no cloud build, app-store publication, payment, email or provider security setting changed."
+  ],
+  "nextConcreteRemainder": "B01 remaining approved/paid services, full editing/renewal and uncovered event/host flows. Do not repeat completed portions without relevant change or reproduced defect.",
+  "productionChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "published": false
+}

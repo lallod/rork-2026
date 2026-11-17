@@ -1,0 +1,243 @@
+{
+  "at": "2026-11-09T20:46:06.649Z",
+  "taskId": "B01",
+  "status": "LOCAL_PRIORITY_FIX_NATIVE_BLOCKED_BY_ANDROID_SYSTEM",
+  "affectedPriorEvidence": "docs/verification/b01-startup138-optimization-2026-11-09/completion.json",
+  "localFix": {
+    "changedProductSources": [
+      {
+        "file": "contexts/AppDataContext.tsx",
+        "before": "8f6456038e4b86961e50383e82b98b8d86f203095159530e9227ae4e7b494569",
+        "after": "874a39ff450df91e009e5cb17d3ef7361a855e1e163eac2acf58d9726ddc38db"
+      }
+    ],
+    "passedTests": 247,
+    "typecheck": true,
+    "focusedLint": true
+  },
+  "checks": [
+    {
+      "script": "current-profile-load-check.cjs",
+      "passed": 11,
+      "sha256": "4dabcca3aaf1f2ccb2ca527939137fe3f40ab122cf20255b58ce67c1d3f28282"
+    },
+    {
+      "script": "current-profile-account-read-check.cjs",
+      "passed": 28,
+      "sha256": "6543f78b3f233113cbc05e59af437be9b4f3a4c9a414478e6dbbe75239c1aad2"
+    },
+    {
+      "script": "app-data-profile-dependencies-check.cjs",
+      "passed": 25,
+      "sha256": "e413d1aab85a9eb4fa79ff7e57fd2cc230d6e200b17a48dc0901a90d232e558a"
+    },
+    {
+      "script": "account-isolation-behavior-check.cjs",
+      "passed": 11,
+      "sha256": "83a1876ea3a93cb585883aa82dc07baf081efe017fa8e17c1ef45645ea131ea4"
+    },
+    {
+      "script": "profile-photo-account-io-check.cjs",
+      "passed": 17,
+      "sha256": "4397350080ac75f6fe475d7f620cfab9a572687f0f170d7015e2a432d6d9d910"
+    },
+    {
+      "script": "profile-image-lifecycle-check.cjs",
+      "passed": 70,
+      "sha256": "3ff07cd63c098aef8e037a2d8179dcb14f2e91e0ce8449c7feeb05816430c521"
+    },
+    {
+      "script": "auth-mutation-safety-check.cjs",
+      "passed": 76,
+      "sha256": "6a7e9bbb9b13e09ad16000d15dc9a737bd0f1860cbd599e15a40a742d20318a9"
+    },
+    {
+      "script": "post-publication-deadline-check.cjs",
+      "passed": 9,
+      "sha256": "66d052c2e801fa1f8cf5401b99cc15db4f49f91f51cfed487d9f6a7c84a082ab"
+    }
+  ],
+  "beforeFailures": 5,
+  "contextChecks": 25,
+  "codeReview": {
+    "singleProductFile": true,
+    "allFourQueryHooksUnconditional": true,
+    "existingAccountMatchRequired": true,
+    "queryKeysAndCachingUnchanged": true,
+    "deadlineStill12000ms": true,
+    "automaticRetryStillOne": true,
+    "cancellationAndStorageUnchanged": true,
+    "noLayoutChanges": true,
+    "noNewCredentialCache": true
+  },
+  "native": {
+    "versionCode": 139,
+    "otherTestClientVersion": 129,
+    "apk": "tmp/b01-profile-priority139-20261109.apk",
+    "apkSha256": "37c1063609d6306045d26361cf5d73af378ab862d802a7913006d7001bce104c",
+    "sourceControls": 517,
+    "installedArt": "[com.kurdlove.app]\r\n  path: /data/app/~~GYvF_sYgc-HfZgfrHStSjA==/com.kurdlove.app-_pAR5ICEOLoNbWGjkLRk_w==/base.apk\r\n    x86_64: [status=run-from-apk] [reason=unknown] [primary-abi]\r\n      [location is error]",
+    "installationUsedExistingSigningIdentity": true,
+    "reinstalledWithDataPreserved": true,
+    "installationEvidence": {
+      "at": "2026-11-09T20:35:34.334Z",
+      "originalClientTimedOutAfterMs": 600000,
+      "originalClientSuccessOutputObserved": false,
+      "anotherInstallStarted": false,
+      "installedVersionAndApkHashVerified": true,
+      "installationCompletedOnDevice": true,
+      "systemRecoveryEvidence": "environment-recovery-after.json",
+      "volatileNetworkIdBefore": "109",
+      "volatileNetworkIdAfter": "101"
+    },
+    "attempts": [
+      {
+        "index": 1,
+        "at": "2026-11-09T20:37:36.353Z",
+        "elapsedUntilImageMs": 92430,
+        "exactStartupDurationMeasured": false,
+        "image": {
+          "file": "cold-start-1.png",
+          "sha256": "0bd47c09c51cfbece068b7d042adecf3b02faf908e7a0adbc66eb4b85b671f43"
+        },
+        "uiPolledWhileLoading": false,
+        "manualRetryUsed": false,
+        "reauthenticationUsed": false,
+        "requiresVisualReview": true
+      },
+      {
+        "index": 2,
+        "at": "2026-11-09T20:39:08.572Z",
+        "elapsedUntilImageMs": 92217,
+        "exactStartupDurationMeasured": false,
+        "image": {
+          "file": "cold-start-2.png",
+          "sha256": "adbe4a7048f663d3e2e99f450d157475a83ab308fd7df652ba66f683aca1f5ab"
+        },
+        "uiPolledWhileLoading": false,
+        "manualRetryUsed": false,
+        "reauthenticationUsed": false,
+        "requiresVisualReview": true
+      },
+      {
+        "index": 3,
+        "at": "2026-11-09T20:40:40.643Z",
+        "elapsedUntilImageMs": 92070,
+        "exactStartupDurationMeasured": false,
+        "image": {
+          "file": "cold-start-3.png",
+          "sha256": "b554c5f0b299e257c6cf5d30035ab81c64e80378e8db60ff73b5b21fc405fba4"
+        },
+        "uiPolledWhileLoading": false,
+        "manualRetryUsed": false,
+        "reauthenticationUsed": false,
+        "requiresVisualReview": true
+      }
+    ],
+    "visualReview": [
+      {
+        "index": 1,
+        "imageSha256": "0bd47c09c51cfbece068b7d042adecf3b02faf908e7a0adbc66eb4b85b671f43",
+        "profileReady": false,
+        "profileError": false,
+        "feedPostsVisible": false,
+        "storiesVisible": false,
+        "appContentObservable": false,
+        "blockedBySystemUi": true,
+        "observation": "Android Bluetooth keeps stopping dialog covers the app area. App info and Close app are visible. No KurdLove profile or feed state can be accepted from this image."
+      },
+      {
+        "index": 2,
+        "imageSha256": "adbe4a7048f663d3e2e99f450d157475a83ab308fd7df652ba66f683aca1f5ab",
+        "profileReady": false,
+        "profileError": false,
+        "feedPostsVisible": false,
+        "storiesVisible": false,
+        "appContentObservable": false,
+        "blockedBySystemUi": true,
+        "observation": "Blank Android dialog surface over a dim gray screen; only the system status and gesture bars remain legible. No app-content acceptance or diagnosis is possible."
+      },
+      {
+        "index": 3,
+        "imageSha256": "b554c5f0b299e257c6cf5d30035ab81c64e80378e8db60ff73b5b21fc405fba4",
+        "profileReady": false,
+        "profileError": false,
+        "feedPostsVisible": false,
+        "storiesVisible": false,
+        "appContentObservable": false,
+        "blockedBySystemUi": true,
+        "observation": "Android Pixel Launcher isn't responding dialog covers the app area, with Close app and Wait. This is not a visible KurdLove profile-error screen."
+      }
+    ],
+    "profileReadinessPassed": 0,
+    "fullFeedObserved": 0,
+    "systemUiBlockedObservations": 3,
+    "nativeAppOutcomeConclusive": false,
+    "observedAtAbout90000ms": true,
+    "exactStartupDurationMeasured": false,
+    "performanceAccepted": false,
+    "manualRetryUsed": false,
+    "reauthenticationUsed": false
+  },
+  "postflight": {
+    "evidence": "docs/verification/b01-profile-priority139-native-2026-11-09/final-controls.json",
+    "tablesUnchanged": 119,
+    "originalProfileAndSessionsPreserved": true,
+    "settingsAndOtherEmulatorPreserved": true,
+    "validatedNetworkCurrentlyObserved": true,
+    "volatileNetworkId": "102"
+  },
+  "finalRecoveryObservation": {
+    "evidence": "docs/verification/b01-profile-priority139-native-2026-11-09/after-system-dialog-review.json",
+    "image": "after-system-dialog.png",
+    "imageSha256": "dd85963cc0bcde209d8ee23214546906a0449985c42e5005578016025fc3e4ed",
+    "reviewMethod": "Direct visual inspection of the original fresh PNG.",
+    "profileReadyObservedBehindSystemDialog": true,
+    "feedPostsVisibleBehindSystemDialog": true,
+    "storiesVisibleBehindSystemDialog": true,
+    "systemDialog": "Process system isn't responding",
+    "systemDialogStillBlocksInteraction": true,
+    "foregroundedExistingActivity": true,
+    "newColdStart": false,
+    "appRetryClicked": false,
+    "reauthenticated": false,
+    "nativeColdStartAccepted": false,
+    "conclusion": "The ordinary staging profile, stories and posts are visibly loaded behind the Android system ANR dialog. This supports bounded recovery observation, not automatic cold-start, performance or stable interaction acceptance."
+  },
+  "testEnvironment": {
+    "systemFailureBeforeAftertests": "Android system_server FinalizerWatchdogDaemon: ApkAssets.finalize() timeout",
+    "incidentEvidence": "docs/verification/b01-profile-priority139-native-2026-11-09/environment-recovery-before.json",
+    "recoveryEvidence": "docs/verification/b01-profile-priority139-native-2026-11-09/environment-recovery-after.json",
+    "ordinaryReboots": 1,
+    "dataWiped": false,
+    "networkConfigurationChanged": false,
+    "volatileDefaultNetworkIdChanged": true,
+    "originalInstallClientTimedOut": true,
+    "secondInstallAttempted": false,
+    "installedPackageHashVerified": true,
+    "artStatus": "run-from-apk",
+    "pairedStartupPerformanceComparisonValid": false
+  },
+  "limits": [
+    "The controlled tests reproduce and fix global discovery starting before a matching current profile. They do not establish that all cold-start latency or every prior failure had this single cause.",
+    "Three direct screenshots are taken around 90 seconds after each launch without UI polling. They can demonstrate the observed profile/feed state, not exact readiness latency or a physical-device performance budget.",
+    "The Android system process failed before app aftertests and the existing emulator was normally rebooted once. Its validated network recovered without configuration changes. ART reports run-from-apk rather than the earlier speed-profile state; this is not a paired startup-performance comparison.",
+    "All three attempted launches returned Android Status: timeout. Screenshots show Bluetooth/Pixel Launcher system dialogs, not an observable KurdLove profile or feed result. None of these attempts is accepted as a passed app test or proof of an app-profile failure.",
+    "After normally closing one Pixel Launcher dialog and foregrounding the already running app, profile, stories and posts were visible behind a Process system is not responding dialog. This is not a new cold-start or stable interaction pass. No additional dialog loop or reinstall was attempted.",
+    "Only one ordinary staging account in English/light/default text size on the existing Android emulator. Physical Android, iOS, TalkBack, remaining B01 and M1 acceptance stay open.",
+    "Previously completed cancellation, account isolation and profile-edit tests remain delivered. No new scope or full scan was added."
+  ],
+  "boundaries": {
+    "backendChanged": false,
+    "providerSettingsChanged": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

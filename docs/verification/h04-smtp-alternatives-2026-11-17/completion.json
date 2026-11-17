@@ -1,0 +1,126 @@
+{
+  "format": "kurdlove.h04-smtp-alternatives.v1",
+  "recordedOn": "2026-11-17",
+  "taskIds": [
+    "H04",
+    "C01"
+  ],
+  "result": "BOUNDED_PUBLIC_DOCUMENTATION_REVIEW_COMPLETE_NOT_PROVIDER_ACCEPTANCE",
+  "scope": "Only the existing H04 sender/SMTP prerequisite under no owned domain, no purchases/payment card and no email/support messages. Not a general provider scan or new work queue.",
+  "existingEvidence": {
+    "stagingConfig": "docs/verification/c01-supabase-auth-config-2026-11-17/completion.json",
+    "noOwnedDomain": "docs/kurdlove-preferences-discovery-admin-audit-2026-09-11.md#c02-owner-no-domain-12-october-2026",
+    "preserved": "Custom SMTP was observed off. Numeric project email-per-hour and minimum-password-length values were redacted; this research does not infer them from public defaults."
+  },
+  "method": "Read public official documentation with the web tool. No provider/account access, signup, credential creation, connectivity probe, mail send or support contact.",
+  "sources": [
+    {
+      "id": "supabase-smtp",
+      "url": "https://supabase.com/docs/guides/auth/auth-smtp",
+      "finding": "Default SMTP is non-production, team-recipient restricted and has no delivery/uptime SLA. Custom SMTP accepts providers supporting SMTP. Generic published defaults are not a readback of this project's configuration."
+    },
+    {
+      "id": "google-smtp",
+      "url": "https://developers.google.com/workspace/gmail/imap/imap-smtp",
+      "finding": "Gmail exposes authenticated SMTP at smtp.gmail.com using TLS on 465 or STARTTLS on 587."
+    },
+    {
+      "id": "google-app-password",
+      "url": "https://support.google.com/accounts/answer/185833?hl=en",
+      "finding": "App passwords require existing two-step verification, are unavailable for some account configurations, and are revoked after the account password changes. Google recommends more secure sign-in where available."
+    },
+    {
+      "id": "gmail-limits",
+      "url": "https://support.google.com/mail/answer/22839?hl=en",
+      "finding": "Consumer Gmail can block sending above 500 messages/day or 500 recipients/message. Recovery may take 1-24 hours. Delivery failures may also restrict sending; this is not guaranteed application capacity."
+    },
+    {
+      "id": "supabase-google-example",
+      "url": "https://supabase.com/kb/troubleshooting/using-google-smtp-with-supabase-custom-smtp-ZZzU4Y",
+      "finding": "The example was tested using a trial Workspace account and an app password. It does not verify this owner's consumer Gmail account or the staging connection."
+    },
+    {
+      "id": "brevo-free",
+      "url": "https://help.brevo.com/hc/en-us/articles/208589409-About-Brevo-s-pricing-plans",
+      "finding": "Free plan includes transactional email and 300 daily sends, with no card required and no time limit. This does not establish an approved KurdLove account."
+    },
+    {
+      "id": "brevo-sender",
+      "url": "https://help.brevo.com/hc/en-us/articles/16045394674066-Troubleshooting-Domain-authentication",
+      "finding": "Brevo describes temporarily substituting a brevosend.com address for unauthenticated domains, including Gmail. Public-mail domains cannot be authenticated by the customer. Brevo recommends authenticating an owned domain."
+    },
+    {
+      "id": "brevo-activation",
+      "url": "https://help.brevo.com/hc/en-us/articles/115000188150-Troubleshooting-Issues-with-Brevo-SMTP",
+      "finding": "Transactional sending has a separate activation step. For a new inactive sender, the documented procedure is a support ticket. SMTP credentials are separate from the account password/API key."
+    },
+    {
+      "id": "brevo-quota",
+      "url": "https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan",
+      "finding": "After the 300/day limit, up to 1000 transactional messages may be queued; messages beyond that queue are not delivered."
+    }
+  ],
+  "assessments": [
+    {
+      "option": "Consumer Gmail SMTP",
+      "factSourceIds": [
+        "google-smtp",
+        "google-app-password",
+        "gmail-limits",
+        "supabase-google-example"
+      ],
+      "assessmentType": "Engineering assessment, not a provider guarantee or observed test",
+      "disposition": "Technically plausible transport without a purchased custom domain, but not selected, connected or accepted.",
+      "missing": [
+        "Explicitly chosen sending identity and accountable operator",
+        "Account eligibility and an authorized secure credential route without changing provider MFA",
+        "Accepted rate/abuse and credential-revocation handling",
+        "Actual sender authentication and receipt tests once email is permitted"
+      ],
+      "risk": "Personal-mail sending limits and password-linked credential revocation would couple app recovery availability to that mailbox. Do not silently reuse the owner's private mailbox or treat a generic Workspace example as proof."
+    },
+    {
+      "option": "Brevo Free with substituted sender",
+      "factSourceIds": [
+        "brevo-free",
+        "brevo-sender",
+        "brevo-activation",
+        "brevo-quota"
+      ],
+      "assessmentType": "Engineering assessment, not a provider guarantee or observed test",
+      "disposition": "Documented no-card candidate, not a verified permanent sender route.",
+      "missing": [
+        "Authorized selected provider and sender with account acceptance",
+        "Actual transactional activation; any required support ticket conflicts with the current no-support-message instruction",
+        "Confirmed From identity and acceptable duration/terms of the temporary substituted domain",
+        "Credential custody, rate/abuse acceptance and actual delivery after sending is permitted"
+      ],
+      "risk": "Quota queuing can delay authentication links beyond the observed 3600-second expiry. This is a design/operations dependency, not a reproduced KurdLove defect. A permanent branded sender is not established by temporary domain replacement."
+    }
+  ],
+  "conclusion": {
+    "factual": "Alternatives exist; no purchase or custom domain is proven universally mandatory for every SMTP route. Neither researched option is currently a verified KurdLove sender.",
+    "selectedProvider": null,
+    "smtpReady": false,
+    "actualUserJourneysApproved": [],
+    "remainingClassC": "Chosen authorized sender/provider, corresponding account/activation/credential facts and existing no-email constraint.",
+    "remainingClassB": "Keep all H04 effective template/subject, security-notification/unlink, DNS/authentication where relevant, abuse-limit and actual receipt criteria.",
+    "stop": "Do not repeat this public-provider review or registrar search on 'next' alone. Resume this branch only with a concrete selected/available sender route or changed authorization/facts. No automatic support request, MFA change, signup or send.",
+    "scopeChanged": false,
+    "taskStatusesChanged": false,
+    "milestoneAchieved": false
+  },
+  "changesPerformed": {
+    "appCode": false,
+    "backend": false,
+    "providerSettings": false,
+    "accounts": false,
+    "credentials": false,
+    "mfa": false,
+    "emails": false,
+    "supportMessages": false,
+    "purchases": false,
+    "publication": false,
+    "documentationOnly": true
+  }
+}

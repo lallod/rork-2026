@@ -1,0 +1,292 @@
+{
+  "at": "2026-10-27T20:09:45.985Z",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_TIME_DST",
+  "androidBuild": 72,
+  "environment": "Existing Android API 36 emulator and ordinary staging member A; not a physical phone.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "apkSha256": "1363de91f5f3ccb4d79f66d349a82b27be33b81c2d284bb6c1aa7af5e3db6252",
+  "sourceFilesVerified": 482,
+  "changedAppFiles": [
+    "app/create-event.tsx"
+  ],
+  "fixes": [
+    "Reject local date/time normalization over a DST gap.",
+    "Filter native time options for the selected local date.",
+    "Use existing locale time formatting instead of hardcoded English day periods.",
+    "Reuse the already translated invalid-date/time message inline."
+  ],
+  "localChecks": {
+    "distinctChecks": 493,
+    "typecheck": true,
+    "evidence": "checks/results.json",
+    "timezoneChecks": 95,
+    "zones": [
+      "Europe/Oslo",
+      "Europe/Stockholm",
+      "Europe/Berlin",
+      "America/New_York",
+      "Australia/Lord_Howe",
+      "Asia/Baghdad",
+      "Asia/Kolkata",
+      "UTC"
+    ],
+    "includes": [
+      "Spring gaps and fall folds",
+      "Half-hour offset transitions",
+      "Leap/invalid calendar dates",
+      "365 distinct picker dates across year/DST boundaries",
+      "Actual UTC mapping and formatting helpers",
+      "Locale wiring and submission eligibility"
+    ]
+  },
+  "nativeChecks": [
+    {
+      "name": "Retained nonexistent 02:30 on Norway spring DST date has a visible validation error",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-time-2026-10-27/screenshots/dst-invalid-retained-time-03.png"
+      ]
+    },
+    {
+      "name": "Native date-aware picker excludes nonexistent 02:00 and 02:30",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-time-2026-10-27/screenshots/dst-valid-time-options-03.png"
+      ]
+    },
+    {
+      "name": "A valid 03:30 selection clears the error",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-time-2026-10-27/screenshots/dst-valid-time-selected-03.png"
+      ]
+    },
+    {
+      "name": "One pending event saves as 01:30 UTC and renders 03:30 in Oslo list and detail",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-time-2026-10-27/screenshots/oslo-saved-event-03.png",
+        "docs/verification/b01-event-time-2026-10-27/screenshots/oslo-event-detail-03.png"
+      ],
+      "database": "database-created.json"
+    },
+    {
+      "name": "After app restart the same instant renders 04:30 in Baghdad list and detail",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-time-2026-10-27/screenshots/baghdad-read-list.png",
+        "docs/verification/b01-event-time-2026-10-27/screenshots/baghdad-read-detail.png"
+      ],
+      "database": "database-baghdad-read.json"
+    },
+    {
+      "name": "After app restart the same instant renders 01:30 in GMT list and detail",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-time-2026-10-27/screenshots/gmt-read-list.png",
+        "docs/verification/b01-event-time-2026-10-27/screenshots/gmt-read-detail.png"
+      ],
+      "database": "database-gmt-read.json"
+    },
+    {
+      "name": "Sorani picker uses local digits/day periods without fixed English AM/PM",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-time-2026-10-27/screenshots/sorani-time-options.png",
+        "docs/verification/b01-event-time-2026-10-27/screenshots/english-restored.png"
+      ]
+    },
+    {
+      "name": "Ordinary member soft-removes only the marked pending event, without new media",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-time-2026-10-27/screenshots/cleanup-confirmation.png",
+        "docs/verification/b01-event-time-2026-10-27/screenshots/cleanup-empty.png",
+        "docs/verification/b01-event-time-2026-10-27/screenshots/cleanup-list.png"
+      ],
+      "database": "database-after.json"
+    },
+    {
+      "name": "Original member feed, English preference, time zone, automatic zone setting and network are restored",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-time-2026-10-27/screenshots/final-feed-loaded.png"
+      ],
+      "database": "database-after.json"
+    }
+  ],
+  "screenshots": [
+    {
+      "at": "2026-10-27T19:16:38.166Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/71-before.png",
+      "sha256": "19c2ec190fe286618b6bbf8d7f55210c3cee1ac78ef1e71082854df6ac1db103"
+    },
+    {
+      "at": "2026-10-27T19:57:05.834Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/baghdad-read-detail.png",
+      "sha256": "95ad2d012519ff1d99babe8432be376a58b6bd96bdc09332e66c462717875808"
+    },
+    {
+      "at": "2026-10-27T19:56:49.524Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/baghdad-read-list.png",
+      "sha256": "e25ba1256b2b7404b317b5725bacf6283603233bd972e8a8898ca60eaef1be0d"
+    },
+    {
+      "at": "2026-10-27T20:03:11.478Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/cleanup-confirmation.png",
+      "sha256": "593aaa0910e0cab9f96ae5048f8ee3cb8600fc14779a0f34e857c9c8e09418e0"
+    },
+    {
+      "at": "2026-10-27T20:03:42.249Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/cleanup-empty.png",
+      "sha256": "4dbc604efedb626e0152fac22cea51d9d5ff1183ef8a6ffa574f34fd5d20c8ef"
+    },
+    {
+      "at": "2026-10-27T20:04:12.893Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/cleanup-list.png",
+      "sha256": "7d072732cea94ad8a5fc6535f24b7c56156eb2b3818939526f0898a8ed273b62"
+    },
+    {
+      "at": "2026-10-27T19:53:23.321Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/dst-invalid-retained-time-03.png",
+      "sha256": "df958ce1e8c6e683759fd851d69ff7aeb5493287619ed3805a73599204b6af35"
+    },
+    {
+      "at": "2026-10-27T19:53:35.005Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/dst-valid-time-options-03.png",
+      "sha256": "959c0a3bf5d7c7367c4c01215d30517bc49aba82aeb2b9b889d571fc4b127771"
+    },
+    {
+      "at": "2026-10-27T19:53:49.929Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/dst-valid-time-selected-03.png",
+      "sha256": "a60535b7466138206d4cd0ca18b8d56c0a87d1eb5aa11eb87202d1c515a6e7d9"
+    },
+    {
+      "at": "2026-10-27T20:05:59.147Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/english-restored.png",
+      "sha256": "31d6027513f7bd7427e05c25a8809a6fa28901abd05deb10af901707dea90353"
+    },
+    {
+      "at": "2026-10-27T20:07:24.051Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/final-feed-loaded.png",
+      "sha256": "10c48ff320395202e5eeba6ad2546350e3bd0aab0e7dbb8b22cb3497bcab0ffc"
+    },
+    {
+      "at": "2026-10-27T20:06:10.735Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/final-feed.png",
+      "sha256": "7eef7f5b368c4436a792b03e1a5f55ae1341821fa86f8e83dad37e6a383c9a98"
+    },
+    {
+      "at": "2026-10-27T19:35:19.628Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/form-start.png",
+      "sha256": "e35a2e41cc79544dbefb9bd94eb125e2bb52c32c1233cc452b8cdafb07794cd6"
+    },
+    {
+      "at": "2026-10-27T20:01:57.410Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/gmt-read-detail.png",
+      "sha256": "ceb06d6e10ff9836205bf49592dfd25ac6f7000ac52ecbdc237175c65683a3c4"
+    },
+    {
+      "at": "2026-10-27T20:01:39.686Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/gmt-read-list.png",
+      "sha256": "11e9aa6ba65f2fe2928c851f1714949e1f02b81bb889be9769662c60618b870f"
+    },
+    {
+      "at": "2026-10-27T19:32:40.755Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/install-wait.png",
+      "sha256": "eb9da85a6835d9c688413c70bd77aae76c5dd980960b5e1b93e606f0c6014378"
+    },
+    {
+      "at": "2026-10-27T19:47:57.713Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/oslo-create-failure-02.png",
+      "sha256": "5ccb7df1142c317d1156cffc5c6d0034218b1ba146c9739a8591554b9eff8bf8"
+    },
+    {
+      "at": "2026-10-27T19:42:54.609Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/oslo-create-failure.png",
+      "sha256": "8b10d89a303403987b2e366149faed2b73135f726d70732ed2f2b055d31795bb"
+    },
+    {
+      "at": "2026-10-27T19:54:35.093Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/oslo-event-detail-03.png",
+      "sha256": "8312802077bd83c4a8e91e39d089257dc30b1745a2f33fc200d2bce6650831bc"
+    },
+    {
+      "at": "2026-10-27T19:54:17.317Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/oslo-saved-event-03.png",
+      "sha256": "5fed669354918536a6a31470634bae6c10e5a2ca945f95ea1e37c923f25dd68c"
+    },
+    {
+      "at": "2026-10-27T20:05:29.394Z",
+      "screenshot": "docs/verification/b01-event-time-2026-10-27/screenshots/sorani-time-options.png",
+      "sha256": "a37e6a9a868b485684304f140efc719d5add10e82d6bada58a65225753b5cc7d"
+    }
+  ],
+  "cleanup": {
+    "throughOrdinaryAppActions": true,
+    "directDatabaseWrites": false,
+    "createdEvents": 1,
+    "softDeletedEvents": 1,
+    "activeTestEventsRemaining": 0,
+    "newAssets": 0,
+    "newStorageObjects": 0,
+    "retainedHistory": "One marked pending soft-deleted test event remains as history. No event was approved or published."
+  },
+  "preservation": {
+    "otherEventsUnchanged": 5,
+    "bothOrdinaryProfilesSettingsLocationsUnchanged": true,
+    "presenceTimestampsExcluded": true,
+    "scopedOtherDataFingerprintsUnchanged": true,
+    "policiesAndTriggersUnchanged": true,
+    "sessionPreserved": true,
+    "uidAndFirstInstallPreserved": true,
+    "backendOrSchemaChanged": false,
+    "adminOrMfaChanged": false,
+    "providerSettingsChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchases": false,
+    "published": false
+  },
+  "finalDevice": {
+    "at": "2026-10-27T20:09:42.456Z",
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    },
+    "state": {
+      "at": "2026-10-27T20:09:43.854Z",
+      "pid": "27990",
+      "focus": [
+        "  mCurrentFocus=Window{62be7ca u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ],
+      "airplane": "0",
+      "wifi": "1",
+      "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK"
+    },
+    "timezone": {
+      "zone": "GMT",
+      "automatic": "1"
+    },
+    "emulatorLeftOpen": true
+  },
+  "observations": [
+    "Two preserved harness failures occurred before submission (Unicode label argument and modal-read timing); the same unsent draft was resumed in attempt 03, with read-only confirmation of zero rows before saving.",
+    "An unguarded standalone timezone command was declined before execution. All actual timezone changes used bounded commands with finally restoration on success or failure.",
+    "final-feed.png shows the initial loading state; final-feed-loaded.png is the visually inspected settled feed.",
+    "Fall-back ambiguous local times retain JavaScript Date earlier-occurrence behavior, covered by code tests. No second-occurrence selector or venue-timezone feature is introduced."
+  ],
+  "limits": [
+    "Approved attendee/host flows, capacity concurrency, committed-request lost-response recovery and other S14 remainder are still open.",
+    "Native proof covers a pending event, its owner list/detail and Sorani picker; other event surfaces retain their existing evidence or remainder.",
+    "Fall-back transitions and half-hour DST are code-tested, not independently exercised on a physical device.",
+    "No new physical iOS/Android, screen-reader or store acceptance."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "physicalDevice": false
+}

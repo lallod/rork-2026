@@ -1,0 +1,69 @@
+{
+  "at": "2026-11-09T01:32:50.011Z",
+  "taskId": "B01",
+  "status": "PASS_NATIVE_PUBLIC_DOCUMENT_OPEN_AND_RETURN",
+  "supersedes": "Only the Chrome first-run document-display blocker in docs/verification/b01-android36-resume-2026-10-24/public-welcome-navigation/completion.json. Earlier welcome/modal/keyboard evidence is preserved.",
+  "device": "emulator-5572",
+  "apiLevel": 36,
+  "versionCode": 127,
+  "language": "en",
+  "entry": "The actual four public document links in the native welcome footer; no direct URL launch substituted for app navigation.",
+  "browserSetup": {
+    "preinstalledChrome": true,
+    "firstRunCompletedNormally": true,
+    "useWithoutAccount": true,
+    "standardChromeTermsAcceptedThroughContinue": true,
+    "optionalUsageAndCrashReportingDisabledBeforeContinue": true,
+    "reportingOffScreenshotVisuallyInspected": "chrome-telemetry-off.png",
+    "notificationOfferDeclined": true,
+    "googleAccountAdded": false,
+    "syncEnabled": false,
+    "securityInterstitialBypass": false,
+    "resetOrDataClear": false,
+    "setupEvidence": ["chrome-first-run.json", "chrome-telemetry-choice.json", "chrome-telemetry-off.json", "chrome-without-account.json"]
+  },
+  "documents": [
+    { "id": "terms", "url": "https://kurdlove-public.pages.dev/terms/", "title": "Terms of Service | KurdLove", "visible": "terms-visible.png", "hierarchy": "terms-visible.json", "return": "terms-return.json" },
+    { "id": "privacy", "url": "https://kurdlove-public.pages.dev/privacy/", "title": "Privacy Policy | KurdLove", "visible": "privacy-visible.png", "hierarchy": "privacy-visible.json", "return": "privacy-return.json" },
+    { "id": "guidelines", "url": "https://kurdlove-public.pages.dev/community-guidelines/", "title": "Community Guidelines | KurdLove", "visible": "guidelines-visible.png", "hierarchy": "guidelines-visible.json", "return": "guidelines-return.json" },
+    { "id": "support", "url": "https://kurdlove-public.pages.dev/support/", "title": "KurdLove Support | KurdLove", "visible": "support-visible.png", "hierarchy": "support-visible.json", "return": "support-return.json" }
+  ],
+  "checks": {
+    "allFourExactPublicHostAndPaths": true,
+    "secureConnectionIndicatorForEach": true,
+    "noAccountOrRedirectQueryInObservedAddresses": true,
+    "fourWebTitlesAndBodyRenderingObserved": true,
+    "fourDocumentScreenshotsVisuallyInspected": true,
+    "normalAndroidBackReturnsToWelcomeFooterForEach": true,
+    "noContactMessageOrDeleteActionSubmitted": true,
+    "emptyEnglishLoginRestored": true,
+    "firstClientVersion": 124,
+    "firstClientProcessIdentitySettingsAndNetworkUnchanged": true,
+    "secondClientAppIdentityUnchanged": true,
+    "stagingAccountAndSessionMetadataUnchanged": true,
+    "sourceHashesMatched": 517,
+    "postflight": "postflight.json"
+  },
+  "transitionHandling": "Fresh UI dumps during two setup/return transitions were unavailable; fresh settled hierarchy and screenshots were obtained instead. The three-document batch used bounded state checks; Support required one additional read. No app defect or cached-screen acceptance is asserted.",
+  "knownReleaseDependency": {
+    "observed": "All pages show pre-release copy; Support explicitly says the final support mailbox has not been configured.",
+    "existingTaskIds": ["H01", "H04", "L01"],
+    "meaning": "Document rendering is delivered; legal acceptance, final operator/contact configuration, monitored support and store submission readiness remain open. No new task or invented operator fact."
+  },
+  "changes": {
+    "productCode": false,
+    "newAppBuild": false,
+    "backendConfiguration": false,
+    "admin": false,
+    "productionOrPublishing": false,
+    "email": false,
+    "purchase": false,
+    "browserFirstRunCompletedOnTestClientOnly": true
+  },
+  "limits": [
+    "Android emulator and English public documents only; not physical Android or iOS acceptance.",
+    "This is functional opening/rendering/return evidence, not a legal review, full document-content review, all-screen-size layout audit or language sign-off.",
+    "No successful native B login, two-member chain or M1 completion is claimed.",
+    "B01 stays partially delivered and locked scope/task IDs are unchanged."
+  ]
+}

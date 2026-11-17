@@ -1,0 +1,101 @@
+{
+  "taskId": "B01",
+  "checkedAt": "2026-10-18T11:19:33.152Z",
+  "status": "LIVE_V3_REJECTED_FOR_MEMBER_USE",
+  "tests": [
+    {
+      "name": "The four recorded attempts and previous v2 evidence have not been edited",
+      "status": "PASS"
+    },
+    {
+      "name": "Recorded requests match the pinned candidate and exact repeated A/B inputs",
+      "status": "PASS"
+    },
+    {
+      "name": "All four attempts completed within transport limits with no automatic retries",
+      "status": "PASS"
+    },
+    {
+      "name": "Recorded results replay exactly through the unchanged structural inspector",
+      "status": "PASS"
+    },
+    {
+      "name": "All four responses satisfy the outer one-key JSON shape, not semantic quality",
+      "status": "PASS"
+    },
+    {
+      "name": "Both B attempts are rejected and expose no translation despite valid outer JSON",
+      "status": "PASS"
+    },
+    {
+      "name": "Both B strings contain leaked preserve metadata and localized digits",
+      "status": "PASS"
+    },
+    {
+      "name": "B2 contains added English meta-commentary, not just a translated source",
+      "status": "PASS"
+    },
+    {
+      "name": "Repeated A output remains unapproved; repeated wording is not semantic evidence",
+      "status": "PASS"
+    },
+    {
+      "name": "The temporary OAuth profile was removed and its access now fails",
+      "status": "PASS"
+    },
+    {
+      "name": "Both product switches and the member disclosure remain inactive",
+      "status": "PASS"
+    }
+  ],
+  "liveRequestCount": 4,
+  "additionalProviderCalls": 0,
+  "outerJsonShapePasses": 4,
+  "structuralReviewRequired": 2,
+  "structuralRejected": 2,
+  "automaticSemanticApprovals": 0,
+  "humanSoraniApproval": false,
+  "memberActivation": false,
+  "observations": [
+    {
+      "id": "A1/A2",
+      "status": "NOT_ACCEPTED_PENDING_COMPETENT_SORANI_REVIEW",
+      "note": "Both outputs repeat the same malformed-looking opening and answer/share phrasing. Refusal/consent preservation is still not established. Matching repeated text is not language acceptance."
+    },
+    {
+      "id": "B1/B2",
+      "status": "REJECTED",
+      "note": "Outer JSON has only translation, but its string contains leaked preserve metadata and localized digits. B2 additionally contains English meta-commentary. Preserved Dilan exists in leaked metadata and does not establish correct name preservation in the sentence."
+    }
+  ],
+  "boundaries": [
+    "The separately approved four-request v3 allowance is exhausted. No further calls or replacement access are authorized by this assessment.",
+    "No test failure is converted into member-visible fallback output.",
+    "Observed one-key JSON is not general structured-output enforcement or a semantic guarantee. Do not strip metadata, normalize digits or repair the response to claim a pass.",
+    "This exact model/prompt configuration is rejected for member use. Do not repeat unchanged probes or weaken validation; any alternate candidate requires evidence and bounded acceptance.",
+    "Semantic quality, privacy/retention, hosted acceptance and native mobile acceptance remain separate open criteria.",
+    "The previous account-owned test token has separate deletion evidence; this run removed only its own OAuth profile."
+  ],
+  "files": [
+    {
+      "file": "docs/verification/b01-cloudflare-pilot-2026-10-16/api-v3-results-2026-10-18.json",
+      "sha256": "53141335447461186822cde6c2142299f29cfe1ffc67c6220cfca73b944ab838"
+    },
+    {
+      "file": "docs/verification/b01-cloudflare-pilot-2026-10-16/api-v2-results-2026-10-18.json",
+      "sha256": "8ca045c721f3a0cd404a9e4319b9847d77e1e03a84017a869e6f37a2c26a254f"
+    },
+    {
+      "file": "docs/verification/b01-cloudflare-pilot-2026-10-16/fixtures.json",
+      "sha256": "ce86a11ebe52c97bd9fded58e3e928506600a7300e010269fd68a03f41e66017"
+    },
+    {
+      "file": "supabase/candidates/b01-member-translation/pilotContract.ts",
+      "sha256": "9558531ed903c893e9143f09934186c6f79061c0e7b57988984196199ab4f281"
+    },
+    {
+      "file": "scripts/member-translation-live-assessment.cjs",
+      "sha256": "ffaccfeece501e1682b42979a526913282f7b01a42de605812fd96eb7e5cbfca"
+    }
+  ]
+}

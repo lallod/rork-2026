@@ -1,0 +1,71 @@
+{
+  "date": "2026-10-16",
+  "taskIds": ["B01", "H04"],
+  "milestone": "M1",
+  "milestoneAchieved": false,
+  "result": "PUBLIC_STAGING_RECOVERY_LINK_VERIFIED_PASSWORD_HANDOFF_PENDING",
+  "deployment": "9325d275-8324-4a82-84e9-b831c28e07a0",
+  "candidateSha256": "7cf64c76079727029c79da0e24a676048c23c9404d2deb630298e712063a559e",
+  "sourceFilesUnchangedSinceLocalAcceptance": 440,
+  "publishedAssetsByteVerified": 47,
+  "publishedRoutesByteAndHeaderVerified": 6,
+  "actualEmail": {
+    "account": "approved ordinary staging member A",
+    "requests": 1,
+    "requestConfirmedAt": "2026-10-16T16:52:59.766Z",
+    "receivedInGmail": true,
+    "displayedReceivedTime": "2026-10-16 18:53 Europe/Oslo",
+    "sender": "Supabase Auth <noreply@mail.app.supabase.io>",
+    "subject": "Reset your password",
+    "verificationOrigin": "https://jajzwkfwuoxkvisvznet.supabase.co",
+    "verificationPath": "/auth/v1/verify",
+    "type": "recovery",
+    "redirect": "https://kurdlove-beta.pages.dev/auth?mode=recovery",
+    "clickedNewestMessageViaEmailUI": true,
+    "freshLinkResult": "Secure link verified. Choose a new password.",
+    "freshLinkRejected": false,
+    "landingUrlQueryKeys": ["mode"],
+    "landingHashPresent": false,
+    "credentialsRecorded": false
+  },
+  "browserChecks": {
+    "verifiedRecoveryViewports": [{"width":390,"height":844,"scrollWidth":390},{"width":320,"height":740,"scrollWidth":320}],
+    "screenshotsVisuallyReviewed": true,
+    "passwordFieldsLeftEmptyByAgent": true,
+    "updateDisabledWithEmptyFields": true,
+    "memberNavigationAbsent": true,
+    "sameEmailLinkClickedAgain": true,
+    "usedLinkProviderError": "otp_expired",
+    "usedLinkUiResult": "This password link is invalid or has expired.",
+    "usedLinkUpdateDisabled": true,
+    "usedLinkCredentialsAbsent": true,
+    "separateMemberSettingsTabRedirect": "/welcome",
+    "originalVerifiedTabStillUsableAfterNegativeChecks": true,
+    "physicalDeviceAcceptance": false
+  },
+  "preservation": {
+    "profileDataAndSecurityUnchanged": true,
+    "passwordsUnchangedAtReadback": true,
+    "soleAdminSessions": 0,
+    "memberBSessions": 0,
+    "memberARecoverySessions": 1,
+    "memberASessionKeptForOwnerHandoff": true,
+    "backendConfigurationChanged": false,
+    "adminDeployed": false,
+    "nativeOrOtaPublished": false,
+    "productionDatabaseChanged": false,
+    "purchase": false
+  },
+  "cleanup": {
+    "temporaryCloudflareGmailRequestAndNegativeTabsClosed": true,
+    "viewportReset": true,
+    "verifiedRecoveryTabId": "31",
+    "verifiedRecoveryTabMarkedHandoffAndShown": true,
+    "localServerStarted": false
+  },
+  "remaining": [
+    "Owner must enter, confirm and submit the new password directly in the verified form. The agent did not enter any password or submit a password change.",
+    "After owner submission, verify completion, session cleanup and ordinary password login without exposing the credential. Full recovery acceptance remains open until this succeeds.",
+    "Natural expiry/interruption and remaining native, registration, activation, media and physical-device boundaries stay under the existing B01/H04 criteria. Used-link rejection is now evidenced and need not be repeated unchanged."
+  ]
+}

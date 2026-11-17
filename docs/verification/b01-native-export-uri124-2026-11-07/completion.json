@@ -1,0 +1,55 @@
+{
+  "at": "2026-11-07T16:09:29.646Z",
+  "taskId": "B01",
+  "screenId": "S21",
+  "result": "PASS_SCOPED_NATIVE_EXPORT_URI_BOUNDARIES",
+  "androidBuild": 124,
+  "scopedOwnerConsent": true,
+  "accountExportCount": 1,
+  "selectedReceiverRead": true,
+  "writeOpenDenied": true,
+  "persistablePermissionDenied": true,
+  "siblingFileDenied": true,
+  "unselectedReceiverReadDenied": true,
+  "unselectedDenialType": "FileNotFoundException",
+  "unselectedProviderVisible": false,
+  "sameUriAndUnchangedFilePositiveControl": true,
+  "readRevokedAfterTaskFinish": true,
+  "reopenedWithoutNewGrant": true,
+  "receiverAppsRemoved": true,
+  "fixturePayloadSaved": false,
+  "fixtureNetworkAccess": false,
+  "exportAuditRetained": true,
+  "changedTables": [
+    "public.data_export_requests"
+  ],
+  "originalAuditRowsAnd118OtherTablesUnchanged": true,
+  "securityAndAppIdentityUnchanged": true,
+  "appCodeChanged": false,
+  "appBuildChanged": false,
+  "mobileSourceFilesUnchanged": 517,
+  "networkModesUnchanged": true,
+  "transientNetworkIdChanged": true,
+  "reviewedScreenshots": [
+    "124-system-chooser.png",
+    "observer-v3-denied.png",
+    "guard-after-finish-denied.png",
+    "124-restored-data-access.png"
+  ],
+  "testSetupCorrections": [
+    "Initial UI read failure recovered by ordinary app restart; no app data cleared.",
+    "Observer v1/v2 stopped before the read attempt; not pass evidence.",
+    "Observer v3 isolates read rejection; selected receiver confirms the same file still exists.",
+    "Postflight distinguishes a transient network ID and the expected new export audit from unchanged controls."
+  ],
+  "supersedes": "docs/verification/b01-native-export-uri-2026-11-01/completion.json",
+  "remaining": [
+    "Natural 24-hour export source-cache expiry",
+    "Other receivers, account/session changes and remaining native export error/lifecycle cases",
+    "iOS and physical devices",
+    "Other existing B01 remainder"
+  ],
+  "milestoneAchieved": false,
+  "wholeB01Accepted": false,
+  "noEmailPurchaseProductionOrPublication": true
+}

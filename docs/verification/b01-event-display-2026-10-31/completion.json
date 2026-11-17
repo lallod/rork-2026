@@ -1,0 +1,177 @@
+{
+  "at": "2026-10-31T02:29:54.340Z",
+  "localDate": "2026-10-31",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_DISPLAY_ACCESSIBILITY",
+  "androidBuild": 77,
+  "apiLevel": 36,
+  "environment": "Existing Android emulator and ordinary staging member; no real content submitted.",
+  "changedAppFiles": [
+    "app/report.tsx",
+    "lib/i18n/soraniDynamic.ts"
+  ],
+  "addedAppFiles": [],
+  "sourceFilesVerified": 484,
+  "nativeChecks": [
+    {
+      "id": "event-list-and-detail",
+      "result": "PASS",
+      "builds": [
+        76,
+        77
+      ],
+      "evidence": [
+        "ui/events-list-ckb-dark-large.json",
+        "screenshots/events-list-ckb-dark-large.png",
+        "ui/event-detail-lower-ckb-dark-large.json",
+        "screenshots/event-detail-lower-ckb-dark-large.png",
+        "ui/77-events-ckb-dark-large.json",
+        "screenshots/77-events-ckb-dark-large.png",
+        "ui/77-events-en-light-normal.json",
+        "screenshots/77-events-en-light-normal.png"
+      ],
+      "detail": "Sorani/dark/130 percent event cards and detail controls inspected. Description/information accessibility labels are fully localized in build 77, preserving original member titles and content. English labels unchanged."
+    },
+    {
+      "id": "my-events-and-create-form",
+      "result": "PASS",
+      "builds": [
+        76
+      ],
+      "evidence": [
+        "ui/my-events-ckb-dark-large.json",
+        "screenshots/my-events-ckb-dark-large.png",
+        "ui/create-event-ready-ckb-dark-large.json",
+        "screenshots/create-event-ready-ckb-dark-large.png",
+        "ui/create-event-title-keyboard-ckb-dark-large.json",
+        "screenshots/create-event-title-keyboard-ckb-dark-large.png",
+        "ui/create-event-category-visible-ckb-dark-large.json",
+        "screenshots/create-event-category-visible-ckb-dark-large.png",
+        "ui/create-event-submit-visible-ckb-dark-large.json",
+        "screenshots/create-event-submit-visible-ckb-dark-large.png"
+      ],
+      "detail": "Empty My Events and blank creation form inspected in Sorani/dark/130 percent text. Five category choices, focused title above keyboard and full disabled footer are reachable. These sources are unchanged in build 77. No event submitted."
+    },
+    {
+      "id": "report-keyboard",
+      "result": "PASS",
+      "builds": [
+        77
+      ],
+      "evidence": [
+        "ui/report-focus-settled-ckb-dark-large.json",
+        "screenshots/report-focus-settled-ckb-dark-large.png",
+        "ui/77-report-keyboard-ckb-dark-large.json",
+        "screenshots/77-report-keyboard-ckb-dark-large.png",
+        "ui/77-report-keyboard-en-light-normal.json",
+        "screenshots/77-report-keyboard-en-light-normal.png",
+        "ui/77-report-footer-ckb-dark-large.json",
+        "screenshots/77-report-footer-ckb-dark-large.png"
+      ],
+      "detail": "Previously covered details field now fully visible above Gboard in both Sorani/dark/130 percent and English/light/default text. Screenshot-reviewed keyboard top is y=1517; field bottom is at or above this edge. Footer remains reachable after keyboard dismissal and scrolling."
+    },
+    {
+      "id": "report-header-and-draft",
+      "result": "PASS",
+      "builds": [
+        77
+      ],
+      "evidence": [
+        "ui/77-report-back-confirm-ckb.json",
+        "screenshots/77-report-back-confirm-ckb.png",
+        "ui/77-report-back-cancel-ckb.json",
+        "screenshots/77-report-back-cancel-ckb.png",
+        "ui/77-report-close-confirm-ckb.json",
+        "screenshots/77-report-close-confirm-ckb.png",
+        "ui/77-report-fresh-after-discard-ckb.json",
+        "screenshots/77-report-fresh-after-discard-ckb.png",
+        "ui/77-report-back-confirm-en.json",
+        "screenshots/77-report-back-confirm-en.png",
+        "ui/77-event-return-after-back-en.json",
+        "screenshots/77-event-return-after-back-en.png"
+      ],
+      "detail": "Localized 44dp back control with direction-aware arrow uses the same existing draft-safe close path. Cancel retains the plain QA draft, explicit discard clears it, and English back-discard returns to the event. No report sent."
+    },
+    {
+      "id": "restoration-and-preservation",
+      "result": "PASS",
+      "builds": [
+        77
+      ],
+      "evidence": [
+        "ui/77-language-restored-en.json",
+        "screenshots/77-language-restored-en.png",
+        "ui/77-theme-restored-verified.json",
+        "screenshots/77-theme-restored-verified.png",
+        "ui/77-final-restored-events.json",
+        "screenshots/77-final-restored-events.png",
+        "database-after.json"
+      ],
+      "detail": "English, KurdLove light and font_scale 1.0 restored. Existing member session, install identity, two member fingerprints and 16 content fingerprints preserved. No report/message writes or fixture cleanup required."
+    }
+  ],
+  "localChecks": 220,
+  "runtimePatternsCovered": 265,
+  "typecheck": true,
+  "focusedCheckEvidence": "checks/r1/results.json",
+  "fixes": [
+    "Two partially English dynamic event accessibility labels",
+    "Android keyboard covering report details on focus",
+    "Unlocalized, direction-insensitive native report back control"
+  ],
+  "relevantPriorEvidence": [
+    "docs/verification/b01-event-actions-2026-10-31/completion.json"
+  ],
+  "earlierDeliveryPreserved": "Report submission and AI organizer messaging acceptance retained. Only report header/draft handling is regressed because the header changed; no unrelated functional work reopened.",
+  "preservation": {
+    "databaseFingerprints": 16,
+    "ordinaryMembersUnchanged": true,
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    },
+    "state": {
+      "at": "2026-10-31T02:29:53.278Z",
+      "pid": "28998",
+      "focus": [
+        "  mCurrentFocus=Window{36239e1 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ],
+      "airplane": "0",
+      "wifi": "1",
+      "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK"
+    },
+    "timezone": {
+      "zone": "GMT",
+      "automatic": "1"
+    },
+    "proxy": "null",
+    "reversePorts": [],
+    "noContentWrites": true
+  },
+  "harnessNotes": [
+    "The initial footer swipe was inside the multiline field; edge scrolling confirmed the button was reachable, not a footer defect.",
+    "Loading-state images are not used as ready-state acceptance.",
+    "The first signing command omitted its attempt number and stopped at preflight; rerun with 01 succeeded without changing keys.",
+    "Invalid offscreen UIAutomator bounds are excluded from geometry assertions."
+  ],
+  "limits": [
+    "One Android emulator only; no iOS or physical TalkBack/VoiceOver acceptance.",
+    "Sorani UI rendering and semantic labels are checked, not expert linguistic approval or a real Sorani keyboard.",
+    "Create form is blank and My Events empty. Native date/time/cover actions are not reaccepted by this visual pass.",
+    "Real organizer/matched-peer sharing, report attachments/moderation, actual lost report acknowledgement after commit and other previously open S14 flows remain unproven."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "newLocalBuild": true,
+  "backendChanged": false,
+  "securityChanged": false,
+  "adminChanged": false,
+  "productionChanged": false,
+  "emailsSent": 0,
+  "purchases": 0,
+  "published": false,
+  "emulatorLeftOpen": true
+}

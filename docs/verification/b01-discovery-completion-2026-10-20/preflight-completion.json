@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "taskIds": ["A01", "B01"],
+  "date": "2026-10-20",
+  "status": "STAGING_PREFLIGHT_COMPLETE_LOCAL_DIALECT_FIX_VERIFIED",
+  "evidence": {
+    "firstPreflight": "docs/verification/b01-discovery-completion-2026-10-20/staging-preflight.json",
+    "schemaAndCandidateCompatibility": "docs/verification/b01-discovery-completion-2026-10-20/staging-preflight-v2.json",
+    "anonymousAccess": "docs/verification/b01-discovery-completion-2026-10-20/anonymous-access-followup.json",
+    "firstLocalComparison": "docs/verification/b01-discovery-completion-2026-10-20/culture-dialects-check.json",
+    "localDialectRegression": "docs/verification/b01-discovery-completion-2026-10-20/culture-dialects-check-v2.json"
+  },
+  "verified": [
+    "Exact staging identity, read-only transactions, TLS verification, rollback and closed connections.",
+    "The incoming-like candidate's actual RETURN QUERY resolves with all seven expected database types and returns zero member rows.",
+    "Education, JSON filter preferences, public languages, public dialect text, smoking and the proposed multi-dialect expression resolve against actual staging.",
+    "The anonymous role receives an empty dating_actions result under RLS and permission denial for user_settings. No member rows are returned.",
+    "Observed staging culture function is unchanged between reads. Local candidate preserves its contract, access conditions, privacy exclusions and ACL while joining stored dialect choices.",
+    "Eleven isolated PostgreSQL checks pass, including reproduction of the prior missing-second-dialect filter result, both dialect matches through the actual app filter, legacy fallback, missing values, denied/unrequested profiles, preserved field exclusions and rollback."
+  ],
+  "finding": {
+    "scope": "B01 existing Kurdish dialect filter",
+    "cause": "The later retired-field migration replaced the earlier multi-dialect projection with culture.dialect. Actual staging has that singular-only projection.",
+    "affectedPriorEvidence": "The Multiple dialects stored as a list case in local-checks.json passes for a synthetic comma-list, but did not establish that hosted public profiles supply that list.",
+    "candidate": "supabase/candidates/b01-incoming-likes/culture-dialects.sql",
+    "candidateInstalled": false,
+    "change": "Restore array-to-text projection inside the existing dialect return column; no new data fields, permissions or policies."
+  },
+  "testCorrections": [
+    "Initial preflight incorrectly treated a table grant as effective anonymous visibility. Follow-up tests exercise the actual anonymous role with RLS instead.",
+    "Initial culture probe requested a non-existent dialects RPC return column. The app contract uses dialect text and other_languages; the stored dialects column exists.",
+    "The combined anonymous query received 42501 because settings access is denied. Separate negative probes verify each table and count explicit permission denial as blocked access, not as schema failure.",
+    "First local function comparison differed only because pg_get_functiondef omitted the visible public schema on the return enum type. The comparison now qualifies that known type before AST comparison. All other function nodes must remain equal except the dialect expression."
+  ],
+  "boundaries": {
+    "stagingWrites": false,
+    "memberRowsReturned": 0,
+    "memberAuthSessionsCreated": false,
+    "simulatedMemberClaimsInStaging": false,
+    "productionChanged": false,
+    "adminChanged": false,
+    "published": false
+  },
+  "remaining": [
+    "Install the incoming-like read function and the narrow public-culture projection correction only in staging, with definition/ACL preservation checks and rollback material.",
+    "Use the existing two ordinary adult test accounts for recipient isolation, like/superlike/withdrawal, block/hide, handled actions, pagination and actual filter save/reset acceptance.",
+    "Integrate the final app candidate and verify native/physical behavior separately. These read-only and synthetic checks are not mobile or real-member acceptance."
+  ]
+}

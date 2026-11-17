@@ -1,0 +1,625 @@
+{
+  "recordedAt": "2026-10-18T03:26:08.207Z",
+  "taskId": "B01",
+  "status": "LOCAL_PROFILE_COMPONENTS_PASS",
+  "passedChecks": 90,
+  "variants": 5,
+  "results": [
+    {
+      "name": "chromium-320-en-light",
+      "check": "Disabled shipping bundle preserves original previews and has no translation effects or grid overlay",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Seven manual entry points retain square grid size; consent and opening the route send no translation request",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Saved title/bio, liked caption and own-event title translate without altering name, price, location, attendance or navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Narrow EN/Sorani controls retain 48px targets and actual image assets load",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Grid opens a separate readable preview; all seven requests use exact source references, never truncated text or provider navigation ID",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Grid, liked, saved service and event retain correct routes and independent removal action",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Show original restores the display excerpt, not an expanded or modified saved row",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Pending removal disables only the owned event action and its translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "tab-scope aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "source-text aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "close-preview aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "access aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "focus aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "background aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "removed aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Review-only replies remain original and display a readable error",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Local/synthetic content and unpublished owned events do not gain ordinary translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Runtime rejects an unmatched member even when a component is mistakenly marked eligible",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Disabled shipping bundle preserves original previews and has no translation effects or grid overlay",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Seven manual entry points retain square grid size; consent and opening the route send no translation request",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Saved title/bio, liked caption and own-event title translate without altering name, price, location, attendance or navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Narrow EN/Sorani controls retain 48px targets and actual image assets load",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Grid opens a separate readable preview; all seven requests use exact source references, never truncated text or provider navigation ID",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Grid, liked, saved service and event retain correct routes and independent removal action",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Show original restores the display excerpt, not an expanded or modified saved row",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Pending removal disables only the owned event action and its translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "tab-scope aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "source-text aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "close-preview aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "access aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "focus aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "background aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "removed aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Review-only replies remain original and display a readable error",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Local/synthetic content and unpublished owned events do not gain ordinary translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Runtime rejects an unmatched member even when a component is mistakenly marked eligible",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Disabled shipping bundle preserves original previews and has no translation effects or grid overlay",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Seven manual entry points retain square grid size; consent and opening the route send no translation request",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Saved title/bio, liked caption and own-event title translate without altering name, price, location, attendance or navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Narrow EN/Sorani controls retain 48px targets and actual image assets load",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Grid opens a separate readable preview; all seven requests use exact source references, never truncated text or provider navigation ID",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Grid, liked, saved service and event retain correct routes and independent removal action",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Show original restores the display excerpt, not an expanded or modified saved row",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Pending removal disables only the owned event action and its translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "tab-scope aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "source-text aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "close-preview aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "access aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "focus aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "background aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "removed aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Review-only replies remain original and display a readable error",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Local/synthetic content and unpublished owned events do not gain ordinary translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Runtime rejects an unmatched member even when a component is mistakenly marked eligible",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Disabled shipping bundle preserves original previews and has no translation effects or grid overlay",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Seven manual entry points retain square grid size; consent and opening the route send no translation request",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Saved title/bio, liked caption and own-event title translate without altering name, price, location, attendance or navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Narrow EN/Sorani controls retain 48px targets and actual image assets load",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Grid opens a separate readable preview; all seven requests use exact source references, never truncated text or provider navigation ID",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Grid, liked, saved service and event retain correct routes and independent removal action",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Show original restores the display excerpt, not an expanded or modified saved row",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Pending removal disables only the owned event action and its translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "tab-scope aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "source-text aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "close-preview aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "access aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "focus aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "background aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "removed aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Review-only replies remain original and display a readable error",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Local/synthetic content and unpublished owned events do not gain ordinary translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Runtime rejects an unmatched member even when a component is mistakenly marked eligible",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Disabled shipping bundle preserves original previews and has no translation effects or grid overlay",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Seven manual entry points retain square grid size; consent and opening the route send no translation request",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Saved title/bio, liked caption and own-event title translate without altering name, price, location, attendance or navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Narrow EN/Sorani controls retain 48px targets and actual image assets load",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Grid opens a separate readable preview; all seven requests use exact source references, never truncated text or provider navigation ID",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Grid, liked, saved service and event retain correct routes and independent removal action",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Show original restores the display excerpt, not an expanded or modified saved row",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Pending removal disables only the owned event action and its translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "tab-scope aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "source-text aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "close-preview aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "access aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "focus aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "background aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "removed aborts the old grid translation and rejects the late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Review-only replies remain original and display a readable error",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Local/synthetic content and unpublished owned events do not gain ordinary translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Runtime rejects an unmatched member even when a component is mistakenly marked eligible",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "screenshots": [
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/chromium-320-ckb-dark-disabled.png",
+      "sha256": "826f42b77693b11fede45b4938deff5d0c1ad0f1ef9da527751875c5010dd8ef"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/chromium-320-ckb-dark-grid-preview.png",
+      "sha256": "c6647ee988475b2d1949d0ecf75abf941fdb86721fe49964757928f599a3ed36"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/chromium-320-ckb-dark-review-rejected.png",
+      "sha256": "0bdce0770210f188a8b9ae0f66b1f766e6a16e1ea7dd0b2e2f29a4a0d27fbfa9"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/chromium-320-ckb-dark-translated.png",
+      "sha256": "9e9292307c5b2af43080b5db3e39bb1b31f223f5aa9659ff982611bbf543add8"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/chromium-320-en-light-disabled.png",
+      "sha256": "ce7ac13ba51b8a26c9b788c563581ad67948ed51c05b23c3e794a0703ac1326b"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/chromium-320-en-light-grid-preview.png",
+      "sha256": "61c81544d5c05045aae87fc4bc36349c3775a124e6908325d44e5b1f0add8677"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/chromium-320-en-light-review-rejected.png",
+      "sha256": "31846c986b3becc47284b4631ca88801eace306d4736ae8735ec91488aa82118"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/chromium-320-en-light-translated.png",
+      "sha256": "187a0b9006662f01a01088676e942eee32392550fd4cad1b92fa0a973dda888e"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/chromium-412-ckb-dark-disabled.png",
+      "sha256": "8f0ebb3a60b753e00940ac18f518818982ff6557609f750ef7ba1f576daa76e8"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/chromium-412-ckb-dark-grid-preview.png",
+      "sha256": "7155df5b8b18e8ce54eee203ed98e6456415a6408238c348123979e00b677b01"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/chromium-412-ckb-dark-review-rejected.png",
+      "sha256": "85b56dc99dfecb8708c804e26d5acdceb44687e812426751844ce65e8122f29c"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/chromium-412-ckb-dark-translated.png",
+      "sha256": "15f9cdae626e98b9ddc288f32c6efa821cf280b767f6170b647e2ca89a19bc90"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/webkit-390-ckb-dark-disabled.png",
+      "sha256": "64f77794c31152f788d722d9d17db89e453da099799c621f72aa78452554168c"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/webkit-390-ckb-dark-grid-preview.png",
+      "sha256": "52e166cabea55b9e89ac98fd2a0526a4e4a9eaf26fefd45297c6f96ca189316d"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/webkit-390-ckb-dark-review-rejected.png",
+      "sha256": "39c0ff98dde66838df3ea5a94066e04714a1594bcdeceb58fbcb1f5266d54b7e"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/webkit-390-ckb-dark-translated.png",
+      "sha256": "51eedb5b77e8a3521e72cd712adaa356997a58aca81c1f29d36996754fd0898b"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/webkit-390-en-light-disabled.png",
+      "sha256": "c1cac495174bff0442bac350b9478caabd959181d1f7bfce4e0ed01b8b1d75aa"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/webkit-390-en-light-grid-preview.png",
+      "sha256": "75138d269290124ba124fdc075d568b4e92bab4a3d09137938e8ba43ace0d452"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/webkit-390-en-light-review-rejected.png",
+      "sha256": "35532618947cc573e07a06b769f2ea10f5ce0d65f1d11ea2c5e7e554a05f4038"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-profile-regression-2026-10-18/webkit-390-en-light-translated.png",
+      "sha256": "b5be74df77a097eff2f62e0c22d50ea1878d07867ba51dadf5af8580f0f02547"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "scripts/fixtures/member-translation-profile.tsx",
+      "sha256": "ddd2f6a60466d524db40a89f3e2e04dc36a6bd2787c81309ffb90c64b46a378d"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-lists-ports.tsx",
+      "sha256": "f2e7a746eb56a513e63841c36db8f234b2794011d015b03188120fd23ede8455"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-previews-ports.tsx",
+      "sha256": "f96ce8d61c5014e797ba035da7766f97e23cbc7a67828d7e35fd7cc2c7682eb7"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-synthetic-events-ports.tsx",
+      "sha256": "cd4a9b5820b1d77b7bcfe628964b2ee1f9024166f88ee8734adc7dff57f46bf1"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SyntheticEventTranslation.tsx",
+      "sha256": "c25eabcd07d88206ed209feecbef0bacd50e047548843159f8f50319d7781230"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/syntheticEventTranslationSource.ts",
+      "sha256": "a607f1f4d8380a6b91d7410da20c9a5c97a05edf9bdf729f5ab7ac5df4435ec1"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-fields-ports.tsx",
+      "sha256": "2b343c7fcb839297a4ecd784729dc88be1c85d990bac138b67c59a753775a2e1"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-runtime-ports.tsx",
+      "sha256": "fdee46f5f6dee8ada43ea7d1e38c8502031adc13ed96a53d51fffe7f9bf2652c"
+    },
+    {
+      "path": "rork-2026-main/expo/app/(tabs)/profile/index.tsx",
+      "sha256": "fe873af186c25fcaeb0eb2173a53a65bf068ba0c1639ca87b1dfe988fa4aeebd"
+    },
+    {
+      "path": "rork-2026-main/expo/app/my-events.tsx",
+      "sha256": "1e86ba7e5ebb3853d14ca8dcc72cb2570ce728dde1ff2554254467371844b205"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationField.tsx",
+      "sha256": "f4806e8a1570250259ce7051333911309a6c6ad01958ea05bbfd1635fb9f50e7"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationControls.tsx",
+      "sha256": "fff17c230e3177885830f0eaf1cbd85a5dbb07bae4d7991eb24faa450a732214"
+    },
+    {
+      "path": "rork-2026-main/expo/contexts/MemberTranslationContext.tsx",
+      "sha256": "09aecef37da044f4af8fca8bbc3540dd84f01a0abae60cabc902fa8eee410d85"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "5d7d7069d264f9486a001fd741715d2dab00a29d8e3e6dc1f4480b171bc9cc1a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationRuntime.ts",
+      "sha256": "76245f300545b980417cded4933350049ea3128ab5f63eb46ca0f8c260d12cd6"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationSession.ts",
+      "sha256": "7c721ca113bcbe97d88b48bcc733734cbba55fea8164c0e7e8b9e5f0ff4db52a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "568615042e7183f8b20f2b21e8e4bcfba34f6b3e389ce6f1e2a154655e080452"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationTransport.ts",
+      "sha256": "8aa65a2ea0a652858199802678e2b747a3728584b4c8f12539235f422e0fefa2"
+    }
+  ],
+  "testSha256": "13c7996451c4c3613498bfe3fcc942064231443c1954537af0dd3c0594ad4f73",
+  "limits": [
+    "Actual profile preview and MyEventCard components/styles with real translation runtime; synthetic Auth, consent, response and removal/navigation callbacks.",
+    "Route access guards, saved mapper and paging are tested separately. Not full logged-in routes, native physical devices or hosted provider acceptance. Shipping switches remain false."
+  ]
+}

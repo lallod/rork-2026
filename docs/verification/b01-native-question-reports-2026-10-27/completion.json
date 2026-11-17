@@ -1,0 +1,266 @@
+{
+  "taskId": "B01",
+  "screenIds": [
+    "S13"
+  ],
+  "at": "2026-10-27T04:54:43.551Z",
+  "result": "PASS_SCOPED_NATIVE_QUESTION_REPORTS",
+  "wholeTaskComplete": false,
+  "versionCode": 63,
+  "apkSha256": "8603846ce42db710b16c5694ebfb0d1c3b8c175ca94f6399a3436326e6031f2c",
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "appCodeChanged": false,
+  "buildInstalled": false,
+  "sourceFilesUnchanged": 482,
+  "checks": [
+    {
+      "result": "PASS",
+      "observation": "Question target and reason-required state",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-question-report.png"
+    },
+    {
+      "result": "PASS",
+      "observation": "Native picker uses only the selected neutral PRIVATE TEST A image",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-picker-selected.png"
+    },
+    {
+      "result": "PASS",
+      "observation": "Attachment preview count 1/3",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-attachment-added.png"
+    },
+    {
+      "result": "PASS",
+      "observation": "Removing the attachment preserves reason/text and returns count to 0/3",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-attachment-removed.png"
+    },
+    {
+      "result": "PASS",
+      "observation": "The image can be selected again",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-attachment-readded.png"
+    },
+    {
+      "result": "PASS",
+      "observation": "Offline submission preserves draft/image and shows an explicit retryable error; no report/media/object written",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-report-offline-error.png"
+    },
+    {
+      "result": "PASS",
+      "observation": "Explicit online retry confirms one question report with one linked private image",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-question-report-submitted.png"
+    },
+    {
+      "result": "PASS",
+      "observation": "Answer flag opens Report answer for the selected Diyar answer",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-answer-report.png"
+    },
+    {
+      "result": "PASS",
+      "observation": "Leaving a nonempty report requires confirmation",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-answer-exit-confirmation.png"
+    },
+    {
+      "result": "PASS",
+      "observation": "Canceling discard keeps the draft",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-answer-draft-kept.png"
+    },
+    {
+      "result": "PASS",
+      "observation": "Answer report without image confirms exactly one correctly targeted row",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-answer-report-submitted.png"
+    },
+    {
+      "result": "PASS",
+      "observation": "Done returns to the original session and feed",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-final-feed.png"
+    }
+  ],
+  "privacy": {
+    "taskId": "B01",
+    "at": "2026-10-27T04:51:55.381Z",
+    "result": "PASS_ANONYMOUS_IMAGE_DENIED",
+    "mediaId": "74327d1c-e82b-49ae-a938-dd8034d67d2a",
+    "privateBucket": true,
+    "results": [
+      {
+        "route": "object/public",
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "bytes": 98,
+        "sha256": "cdaff975adcfebff6d6ee1f4d0116d6e86ce03d9718d0d90a3c364f229316aca",
+        "credentialsSent": false
+      },
+      {
+        "route": "object/authenticated",
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "bytes": 124,
+        "sha256": "0c685b9005f1c3d3e2b7b86d111b626a18fd9a1378bc7e9d586f362db1b767be",
+        "credentialsSent": false
+      }
+    ],
+    "limit": "Anonymous public/authenticated URL checks only; not a new complete signed-URL or cross-member authorization audit."
+  },
+  "cleanup": {
+    "taskId": "B01",
+    "at": "2026-10-27T04:52:08.120Z",
+    "result": "PASS_EXACT_REPORTS_REMOVED_MEDIA_QUEUED",
+    "project": "jajzwkfwuoxkvisvznet",
+    "removedReports": [
+      "1beec3a2-528a-4334-a709-1d5f803f5442",
+      "39b41cec-0b28-44b6-b05e-7da2e865fe10"
+    ],
+    "mediaId": "74327d1c-e82b-49ae-a938-dd8034d67d2a",
+    "queued": [
+      {
+        "queue_unlinked_report_media_for_deletion": "74327d1c-e82b-49ae-a938-dd8034d67d2a"
+      }
+    ],
+    "queue": [
+      {
+        "id": "e8301d48-f7db-4b30-ad6f-1edffbaca01e",
+        "media_asset_id": "74327d1c-e82b-49ae-a938-dd8034d67d2a",
+        "requested_by": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+        "status": "pending",
+        "reason": "abandoned_report_upload"
+      }
+    ],
+    "dependentCounts": [],
+    "procedure": "Exact staging fixture cleanup only. Existing owner-scoped orphan RPC used in a local database transaction; no app session or token injected. Not native/admin moderation acceptance.",
+    "physicalBytesDeleted": false,
+    "residual": "One neutral test image remains private in storage until the existing deletion worker processes its queue item.",
+    "realReportsRemoved": 0,
+    "securityChanged": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailsSent": 0
+  },
+  "originalTableFingerprintsPreserved": 17,
+  "originalMembersPreserved": 2,
+  "originalMediaQueueStorageRowsPreserved": true,
+  "originalSessionAndProcessPreserved": true,
+  "screenshots": [
+    {
+      "at": "2026-10-27T04:49:27.786Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-answer-draft-guard.png",
+      "sha256": "0c92c42d6389ecf189dc49dea2dc6bf8b32496c1244aaa8ea18962ca638af4ac"
+    },
+    {
+      "at": "2026-10-27T04:50:26.203Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-answer-draft-kept.png",
+      "sha256": "fd835b559b693d7541b7abb02068c544d2b87e892f440fd96b49ff72a5e5988d"
+    },
+    {
+      "at": "2026-10-27T04:50:02.694Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-answer-exit-confirmation.png",
+      "sha256": "aa792ea463e8053742d39c2c29b64d27f2e05ff66ac2ac180bf20b0bac5168e7"
+    },
+    {
+      "at": "2026-10-27T04:50:32.875Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-answer-report-submitted.png",
+      "sha256": "8674765da0fbf64c7af9d376744561dd8baeea68901558f33f6acb7fd3f6afca"
+    },
+    {
+      "at": "2026-10-27T04:48:53.342Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-answer-report.png",
+      "sha256": "6a583da7e3ed2fe2309446721c9672fd66d3b952bc7eceb3009d95d415bf8a7f"
+    },
+    {
+      "at": "2026-10-27T04:48:28.566Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-answers.png",
+      "sha256": "11f1ffe29691c0ffa24a185b68bc5beafa001c3c9b12326741ebb26a28e965b2"
+    },
+    {
+      "at": "2026-10-27T04:45:00.736Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-attachment-added.png",
+      "sha256": "2dbe884e3cb82c48b493388b05601cc9906bc5f5b183d731a2f2ba7465374997"
+    },
+    {
+      "at": "2026-10-27T04:46:18.417Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-attachment-readded.png",
+      "sha256": "d1d16006ae19806bd3ccc097c65d2aef0c66c7274ef8564a53068092d1b41914"
+    },
+    {
+      "at": "2026-10-27T04:45:28.953Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-attachment-removed.png",
+      "sha256": "9da7d6c6590ebb052d0361bf9bf93dbd99926675a57116cd195c8efda9639119"
+    },
+    {
+      "at": "2026-10-27T04:41:24.811Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-before.png",
+      "sha256": "67f1923171db638423cc485bb6833a832015ca22304c4a307418b66319b1045e"
+    },
+    {
+      "at": "2026-10-27T04:52:34.901Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-final-feed.png",
+      "sha256": "627e5233f162eba2bb86594e86e29497a81f616106b9d898dbb68561c627da5f"
+    },
+    {
+      "at": "2026-10-27T04:44:11.264Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-picker-open.png",
+      "sha256": "f19c9a36c70ca09be4a5cb66c7b5d4355cdb5a2333eeeff0cf34cbff8c4ed43e"
+    },
+    {
+      "at": "2026-10-27T04:45:32.899Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-picker-reopen.png",
+      "sha256": "e02153f5c181f4f877a8935000d6c1b147bc7c18a8f0cd8212f3c02504952dc4"
+    },
+    {
+      "at": "2026-10-27T04:45:53.538Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-picker-returned.png",
+      "sha256": "4bf57ebc4b7f256c7224f73509951ca1148bf7013e8865ba13b67e5aa89f3efc"
+    },
+    {
+      "at": "2026-10-27T04:44:36.523Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-picker-selected.png",
+      "sha256": "9ba1e24f77dc309216ccc3bec471d720c6dc79091c46aca5b502d4e9cf503ce5"
+    },
+    {
+      "at": "2026-10-27T04:43:41.916Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-picker.png",
+      "sha256": "b40208584a29726e42d9466d3a87e1dd6d2da7d324e508d564a7fd19492dd0ef"
+    },
+    {
+      "at": "2026-10-27T04:42:44.873Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-question-detail.png",
+      "sha256": "47e1d34802a7091adbfd7c591816da3bad156f52581045229f02c57c0c1f2230"
+    },
+    {
+      "at": "2026-10-27T04:47:31.705Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-question-report-submitted.png",
+      "sha256": "829d19175e152b23d72598481e92cfc115a8c5257410ef54e591c0990a7db81b"
+    },
+    {
+      "at": "2026-10-27T04:43:06.780Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-question-report.png",
+      "sha256": "c50ba11a5c03cc56d0d6ba0d5eb99894a1701d15733d19a66d93ade1ee0141e9"
+    },
+    {
+      "at": "2026-10-27T04:48:26.340Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-question-returned.png",
+      "sha256": "2581254355a7966624eb9f78d780a9a3a4d94980cfd41df729c290cc4187a7e5"
+    },
+    {
+      "at": "2026-10-27T04:42:24.003Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-questions.png",
+      "sha256": "82dea3799adf16de426903a2d4a87ee38a350f1de0de57173fe6eb602b86eeb1"
+    },
+    {
+      "at": "2026-10-27T04:46:48.672Z",
+      "screenshot": "docs/verification/b01-native-question-reports-2026-10-27/screenshots/63-report-offline-error.png",
+      "sha256": "1f8301a21b89237380306e3e456efd2b0bbf3a095c44348503098abe6eaee20c"
+    }
+  ],
+  "remaining": [
+    "Exact neutral image is private and queued; physical byte deletion is not claimed.",
+    "Real approved member question/answer and admin moderation acceptance remain open.",
+    "No new signed URL expiry, lost acknowledgement, no-cache initial answers, screen-reader, Sorani, iOS or physical-device acceptance."
+  ],
+  "safety": {
+    "adminChanged": false,
+    "securityChanged": false,
+    "emailsSent": 0,
+    "productionChanged": false,
+    "publication": false,
+    "purchases": false
+  }
+}

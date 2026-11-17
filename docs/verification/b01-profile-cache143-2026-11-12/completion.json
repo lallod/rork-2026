@@ -1,0 +1,59 @@
+{
+  "at": "2026-11-12T03:49:39.295Z",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "A04",
+    "B02"
+  ],
+  "package": 1,
+  "status": "PASS_BOUNDED_PROFILE_COLD_CACHE_OFFLINE_RECOVERY",
+  "accepted": true,
+  "androidBuild": 143,
+  "closesOnly": "Existing neutral profile photo after Android Clear cache, app-process termination, natural five-minute boundary, session verification gate, one observed offline session retry and online recovery with explicit navigation after retry. Original member/profile/photo restored and unchanged.",
+  "explicitRetryUsed": true,
+  "sourceControls": 517,
+  "tableControls": 119,
+  "secondEmulatorTested": false,
+  "evidence": [
+    "before.json",
+    "01-original-photo.png",
+    "process-stopped.json",
+    "cache-cleared.json",
+    "offline-network.json",
+    "05a-after-restored-network.json",
+    "offline-session-network.json",
+    "05b-offline-session-retry.png",
+    "offline-readback.json",
+    "network-restored.json",
+    "retry-network-restored.json",
+    "06-online-before-retry.png",
+    "06b-online-retry-result.png",
+    "06d-member-route-screen.png",
+    "online-retry-state.json",
+    "bounded-log-summary.json",
+    "07-recovered-photo.png",
+    "recovery-readback.json",
+    "visual-review.json",
+    "postflight.json"
+  ],
+  "limitations": [
+    "No claim about individual token server denial, continuously open-screen refresh, logout cache revocation, all signing failures or iOS.",
+    "Five-minute boundary measured from the old process stopping; individual signed tokens and their server status were not extracted or observed.",
+    "The initial offline screen was captured only after network restoration; only the subsequent explicit offline session retry has verified offline UI evidence.",
+    "Automatic return to member navigation after online retry is not accepted. The welcome route remained; explicit member navigation opened authenticated content without a new sign-in.",
+    "No proof of the exact image-cache deletion lifetime after logout or profile-access revocation."
+  ],
+  "boundaries": {
+    "productCodeChanged": false,
+    "backendWrites": false,
+    "securityChanged": false,
+    "newBuild": false,
+    "appDataCleared": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "fullPackage1Accepted": false,
+    "package2Started": false
+  }
+}

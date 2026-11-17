@@ -1,0 +1,80 @@
+{
+  "result": "PASS_NATIVE_REPORT_CACHE_REPLACEMENT",
+  "taskIds": [
+    "B01"
+  ],
+  "screenId": "S14",
+  "at": "2026-10-31T13:26:58.598Z",
+  "environment": {
+    "androidBuild": 81,
+    "api": 36,
+    "stagingProject": "jajzwkfwuoxkvisvznet",
+    "ordinaryMember": true
+  },
+  "nativeGroups": [
+    "offline-pending",
+    "network-stable",
+    "cold-draft",
+    "missing-photo",
+    "cancelled-picker",
+    "wrong-photo",
+    "same-photo",
+    "replaced-cold-draft",
+    "android-clear-cache-only",
+    "single-explicit-completion",
+    "empty-after-confirmation",
+    "empty-after-cold-restart"
+  ],
+  "delivered": [
+    "Offline frozen report and one planned photo retained before any server write.",
+    "Android Clear cache only showed 56.51 MB to 0 byte; same installed app, ordinary session and frozen report returned after cold start.",
+    "Missing local photo was reported; cancelling the picker kept the report unchanged.",
+    "A different neutral photo was rejected; the original photo was accepted without automatic submission.",
+    "The replacement survived another cold start; one explicit continue created one report and one private JPEG. Its bytes equal the initial original-photo trial.",
+    "Confirmed report did not return in fresh form, including after a further cold process restart.",
+    "Both marked QA reports and gallery copies removed; both exact private server objects deleted with retained completed queue history."
+  ],
+  "setupCorrection": {
+    "initialAttempt": "image",
+    "acceptedAttempt": "image/attempt-2",
+    "reason": "Wi-Fi-only disable left emulator mobile data active. The initial marked report legitimately reached staging and was not cache acceptance. Corrected attempt disabled both with airplane mode plus Wi-Fi off; zero writes independently verified.",
+    "harnessNotes": [
+      "Some UI reads during activity transitions failed; only fresh successful UI snapshots were accepted.",
+      "One evidence filename collision occurred after assertions; a fresh network-stable checkpoint verified the same unchanged state."
+    ]
+  },
+  "preservation": {
+    "sourceFiles": 488,
+    "signedApkUnchanged": true,
+    "scopeLockUnchanged": true,
+    "unchangedTables": 115,
+    "totalTables": 117,
+    "changedTables": [
+      "public.media_assets",
+      "public.media_deletion_queue"
+    ],
+    "allExistingRowsPreserved": true,
+    "authSessionsMfaPoliciesFlagsUnchanged": true,
+    "testStorageObjectsRemoved": 2,
+    "bytesRemoved": 87006,
+    "automaticCleanupStillDisabled": true,
+    "emulatorLeftOpen": true
+  },
+  "limits": [
+    "One neutral PNG selected and sanitized to JPEG on Android emulator API 36; not all image formats or physical devices.",
+    "Clear cache is an explicit Android OS operation; it does not prove low-memory eviction timing.",
+    "Functional journal consumption is proven. No direct private-file inspection or forensic erasure, automatic successful-send cleanup, account deletion or account-switch acceptance is claimed.",
+    "All other current B01 remainders, including pre-journal process death, other natural server outcomes, positive native image access/moderation, Sorani/screen-reader and physical iOS, remain open."
+  ],
+  "sources": [
+    "https://support.google.com/android/answer/7431795",
+    "https://developer.android.com/training/data-storage/app-specific"
+  ],
+  "mobileCodeChanged": false,
+  "backendRulesChanged": false,
+  "adminChanged": false,
+  "productionChanged": false,
+  "published": false,
+  "emailSent": false,
+  "purchases": false
+}

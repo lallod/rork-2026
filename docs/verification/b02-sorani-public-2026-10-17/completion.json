@@ -1,0 +1,108 @@
+{
+  "at": "2026-10-17T01:41:27.365Z",
+  "taskIds": [
+    "B01",
+    "B02"
+  ],
+  "milestone": "M1",
+  "complete": false,
+  "completedPortion": "Controlled public staging-beta delivery and targeted ordinary-member aftertest of the seven accepted Sorani source corrections. No new product change.",
+  "deployment": {
+    "project": "kurdlove-beta",
+    "id": "cae5e955-0f57-4c43-bacb-977f6b5a5e6a",
+    "url": "https://kurdlove-beta.pages.dev",
+    "immutableUrl": "https://cae5e955.kurdlove-beta.pages.dev",
+    "cloudflareSlot": "Production slot of the existing beta Pages project; compiled backend is staging only",
+    "stagingProject": "jajzwkfwuoxkvisvznet",
+    "archive": "tmp/b02-member-sorani-web-test-20261017-r3.zip",
+    "sha256": "52ae555e8db74410d2fd96145030544cdcc89cd18c35244c0795c34da5ca90bb",
+    "files": 50,
+    "sources": 440,
+    "mappedSources": 335,
+    "privateSourceMapsExcluded": true
+  },
+  "predecessor": "docs/verification/b02-member-sorani-web-2026-10-17-r3/completion.json",
+  "browserEvidence": "docs/verification/b02-sorani-public-2026-10-17/browser.json",
+  "hostedChecks": {
+    "assets": 47,
+    "routes": 10,
+    "exactBytes": true,
+    "securityHeaders": true,
+    "routeChecksAreNotAuthenticatedAcceptance": true
+  },
+  "uiAftertest": {
+    "screens": [
+      "language",
+      "settings",
+      "profile",
+      "edit-profile About",
+      "feed and post menu",
+      "services"
+    ],
+    "viewport": [
+      390,
+      844
+    ],
+    "languageAndPostMenuAlsoAt": [
+      320,
+      740
+    ],
+    "ordinaryGoogleSignIn": true,
+    "authBypass": false,
+    "savedSoraniSurvivedReload": true,
+    "originalMemberTextAndNamesPreserved": true,
+    "hideReportSaveMessageShareNotSubmitted": true,
+    "removeSavedAndHashtagCoverage": "Previous 76 runtime tests, not invoked in hosted UI",
+    "screenshots": "Reviewed inline during CUA interaction. No screenshot-file archive claimed."
+  },
+  "cleanup": {
+    "languageRestored": "en",
+    "normalLogoutToWelcome": true,
+    "viewportReset": true,
+    "cloudflareTabClosed": true,
+    "loggedOutBetaTabRetainedAsDeliverable": true,
+    "recoveryTabRetained": true,
+    "recoveryStatus": "Secure link verified. Choose a new password.",
+    "recoveryUpdateButtonDisabled": true,
+    "recoveryFieldsEntered": false,
+    "recoveryReloadedOrSubmitted": false,
+    "memberBSessions": 0,
+    "adminSessions": 0,
+    "ownerARecoverySessions": 1,
+    "adminCount": 1,
+    "profileMessagesRequestsSettingsDatingAndSecurityUnchanged": true,
+    "productSourcesUnchanged": 440
+  },
+  "priorCodeChecks": {
+    "evidence": "docs/verification/b02-member-sorani-web-2026-10-17-r3/check-results.json",
+    "runtimeLanguageTests": 76,
+    "originalTextGroups": 27,
+    "fields": 65,
+    "typecheckAndLint": "Prior passing evidence retained on identical product sources; no broad rescan in this deployment step"
+  },
+  "boundaries": {
+    "backendChanged": false,
+    "productionDatabaseChanged": false,
+    "adminDeployed": false,
+    "newAdmin": false,
+    "passwordChanged": false,
+    "providerMfaChanged": false,
+    "nativeRebuilt": false,
+    "otaPublished": false,
+    "storePublished": false,
+    "physicalMobileAccepted": false,
+    "fullLanguageAccepted": false
+  },
+  "rollback": {
+    "previousDeployment": "9325d275-8324-4a82-84e9-b831c28e07a0",
+    "protectedArtifacts": {
+      "tmp/b01-recovery-web-test-20261016.zip": "7cf64c76079727029c79da0e24a676048c23c9404d2deb630298e712063a559e",
+      "tmp/b01-account-journey-mobile-20261016.apk": "91189c38bcafde0f2e28654974c16b2ec1cb4efc0fff9f6bc1dd9d5ed78a64cc"
+    }
+  },
+  "remaining": [
+    "Relevant native packaging and acceptance of the same seven Sorani fixes.",
+    "Only named remaining member/error surfaces and H05 human Sorani/font-rights acceptance; preserve completed evidence.",
+    "Owner password handoff and other current B01/H04 work remain separate."
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "at": "2026-11-09T16:41:28.176Z",
+  "taskId": "B01",
+  "status": "PASS_BOUNDED_DIAGNOSTIC_DATA_PRESERVED",
+  "versionCode": 134,
+  "scope": "One normal unchanged-value save, no new photo. Local Perfetto scheduling trace, no external upload.",
+  "observations": {
+    "profileReturned": true,
+    "firstPostTraceObservationMs": 152115,
+    "exactSaveDuration": false,
+    "traceDurationMs": 116813.12,
+    "appCpuMsAcrossThreads": 114526.51,
+    "appMainRunnableWaitMs": 54235.66,
+    "jsRunnableWaitMs": 58006.21,
+    "nonzeroTraceIntegrityErrors": 0,
+    "proxyOrNetworkShaping": false
+  },
+  "conclusions": [
+    "Emulator scheduling contention is substantial; native wall time is not solely network latency.",
+    "Separate controlled source reproduction found redundant shared-session access in profile photo helpers.",
+    "This diagnostic does not attribute all save delay to that code and does not establish a speedup."
+  ],
+  "controls": {
+    "profileAndPhotoRowsPreserved": true,
+    "mediaPreserved": true,
+    "tableCount": 119,
+    "tableDigestsPreserved": true,
+    "sessionsPreserved": true,
+    "networkPreserved": true,
+    "sourceCount": 517,
+    "sourcesPreserved": true,
+    "tracingDisabled": true,
+    "remoteTraceRemoved": true
+  },
+  "imagesVisuallyReviewed": [
+    "01-editor-ready.png",
+    "02-after-recording.png",
+    "03-save-result.png"
+  ],
+  "rawTrace": {
+    "at": "2026-11-09T16:31:02.697Z",
+    "localPath": "tmp/b01-profile-save-timing134-20261109.perfetto-trace",
+    "sha256": "2a79bf317128516a44278f0e1199310a90ff43cfdd93b09413de45b5e91e8442",
+    "bytes": 17454439,
+    "externalUpload": false
+  },
+  "nativePerformanceAccepted": false,
+  "physicalOrIosAccepted": false
+}

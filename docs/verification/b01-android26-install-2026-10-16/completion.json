@@ -1,0 +1,32 @@
+{
+  "at": "2026-10-16T12:26:22.167Z",
+  "taskIds": [
+    "B01",
+    "H04"
+  ],
+  "result": "ANDROID_26_INSTALLED_WITHOUT_DATA_RESET",
+  "versionCode": 26,
+  "apk": "tmp/b01-member-mobile-r2-20261016.apk",
+  "apkSha256": "e38f4a8f92c98f580ab2c3d2b9590524094fcd2bdf122addbaeef06ccf430693",
+  "emulator": "B01Google36",
+  "serial": "emulator-5570",
+  "previousVersionOnThisEmulator": 25,
+  "android24OnSeparateRuntimePreserved": true,
+  "installWithoutUninstallOrDataWipe": true,
+  "appUidAndFirstInstallTimePreserved": true,
+  "installedBytesMatchSignedCandidate": true,
+  "emulatorAndAdbStopped": true,
+  "unrelatedRuntimeMetadataPreserved": true,
+  "browserAttempt": null,
+  "appLaunchedForVisualTest": false,
+  "nativeGoogleLoginAcceptance": false,
+  "physicalDeviceAcceptance": false,
+  "iosAcceptance": false,
+  "accountIsolationAcceptance": false,
+  "productSourceEdited": false,
+  "backendChanged": false,
+  "adminChanged": false,
+  "published": false,
+  "b01Complete": false,
+  "m1Complete": false
+}

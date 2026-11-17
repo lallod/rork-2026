@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createLocalFeedStore } from "@/lib/feed/localFeedStorage";
 
 const LOCAL_STORY_LIKES_STORAGE_KEY = "kurdlove_local_story_likes";
 
@@ -9,57 +9,59 @@ export interface LocalStoryLike {
   updatedAt: string;
 }
 
-function isLocalStoryLike(value: unknown): value is LocalStoryLike {
-  if (!value || typeof value !== "object") {
-    return false;
+function assertId(value: unknown): asserts value is string {
+  if (typeof value !== "string" || !value.trim() || value !== value.trim()) {
+    throw new Error("LOCAL_STORY_LIKES_ID_INVALID");
   }
+}
 
+function assertLike(value: unknown): asserts value is LocalStoryLike {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("LOCAL_STORY_LIKES_INVALID");
+  }
   const item = value as Partial<LocalStoryLike>;
-  return typeof item.userId === "string"
-    && typeof item.storyId === "string"
-    && typeof item.liked === "boolean"
-    && typeof item.updatedAt === "string";
-}
-
-async function readStoredStoryLikes() {
-  const rawValue = await AsyncStorage.getItem(LOCAL_STORY_LIKES_STORAGE_KEY);
-  if (!rawValue) {
-    return [];
+  assertId(item.userId);
+  assertId(item.storyId);
+  if (typeof item.liked !== "boolean" || typeof item.updatedAt !== "string"
+    || !Number.isFinite(Date.parse(item.updatedAt))) {
+    throw new Error("LOCAL_STORY_LIKES_INVALID");
   }
+}
 
-  try {
-    const parsed = JSON.parse(rawValue) as unknown;
-    if (Array.isArray(parsed)) {
-      return parsed.filter(isLocalStoryLike);
-    }
-  } catch {
-    return [];
+function assertLikes(parsed: unknown): asserts parsed is LocalStoryLike[] {
+  if (!Array.isArray(parsed)) throw new Error("LOCAL_STORY_LIKES_INVALID");
+  const identities = new Set<string>();
+  for (const item of parsed) {
+    assertLike(item);
+    const identity = JSON.stringify([item.userId, item.storyId]);
+    if (identities.has(identity)) throw new Error("LOCAL_STORY_LIKES_DUPLICATE");
+    identities.add(identity);
   }
-
-  return [];
 }
 
-async function saveStoredStoryLikes(likes: LocalStoryLike[]) {
-  await AsyncStorage.setItem(LOCAL_STORY_LIKES_STORAGE_KEY, JSON.stringify(likes));
-}
+const store = createLocalFeedStore(LOCAL_STORY_LIKES_STORAGE_KEY, assertLikes);
 
 export async function fetchLocalStoryLike(userId: string, storyId: string): Promise<boolean> {
-  const likes = await readStoredStoryLikes();
-  return likes.find((item) => item.userId === userId && item.storyId === storyId)?.liked ?? false;
+  assertId(userId);
+  assertId(storyId);
+  return store.run(likes => likes.find((item) => item.userId === userId && item.storyId === storyId)?.liked ?? false);
 }
 
 export async function saveLocalStoryLike(userId: string, storyId: string, liked: boolean) {
-  const likes = await readStoredStoryLikes();
-  const nextLike: LocalStoryLike = {
-    userId,
-    storyId,
-    liked,
-    updatedAt: new Date().toISOString(),
-  };
-  const nextLikes = [
-    nextLike,
-    ...likes.filter((item) => item.userId !== userId || item.storyId !== storyId),
-  ];
-  await saveStoredStoryLikes(nextLikes);
-  return nextLike;
+  assertId(userId);
+  assertId(storyId);
+  if (typeof liked !== "boolean") throw new Error("LOCAL_STORY_LIKES_INVALID");
+  return store.run(async (likes, save) => {
+    const index = likes.findIndex((item) => item.userId === userId && item.storyId === storyId);
+    if (index >= 0 && likes[index].liked === liked) return likes[index];
+    const nextLike: LocalStoryLike = {
+      ...(index < 0 ? {} : likes[index]),
+      userId, storyId, liked, updatedAt: new Date().toISOString(),
+    };
+    if (index < 0) likes.unshift(nextLike);
+    else likes[index] = nextLike;
+    // Do not roll back or replay a rejected write: its acknowledgement may have been lost.
+    await save(likes);
+    return nextLike;
+  });
 }

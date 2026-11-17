@@ -1,19 +1,8 @@
-import type { UserProfile } from "@/mocks/users";
-import type { LocalAdminProfileState } from "@/lib/profiles/localAdminProfileState";
-
-export function applyLocalAdminProfileStateToProfiles(profiles: UserProfile[], adminState?: LocalAdminProfileState) {
-  if (!adminState) {
-    return profiles;
-  }
-
-  return profiles.map((profile) => ({
-    ...profile,
-    ...(adminState[profile.id] ?? {}),
-  }));
-}
+import type { UserProfile } from "@/types/domain";
+import { getProfileCompletionReport } from "@/lib/profiles/profileCompletion";
 
 export function isPublicProfile(profile: UserProfile) {
-  return profile.accountStatus !== "suspended" && profile.profileVisibility !== "none";
+  return getProfileCompletionReport(profile).canAppearInSwipe;
 }
 
 export function getPublicProfiles(profiles: UserProfile[]) {

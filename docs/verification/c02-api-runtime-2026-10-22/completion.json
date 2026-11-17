@@ -1,0 +1,132 @@
+{
+  "task": "C02",
+  "date": "2026-10-22",
+  "status": "LOCAL_API_RUNTIME_DELIVERED_HOSTED_ACCEPTANCE_OPEN",
+  "summary": "Inactive fixed-API process wired to the existing approved API chain. Exact private key pipe, process guard, bounded HTTP admission/response, cancellation and immutable offline package accepted locally.",
+  "acceptance": {
+    "runtimeChecks": 21,
+    "legacyRegressionChecks": 20,
+    "typescript": "PASS",
+    "actualHttpSockets": true,
+    "actualChildProcesses": true,
+    "liveOrProductionChanges": false
+  },
+  "evidence": {
+    "beforeFix": "docs/verification/c02-api-runtime-2026-10-22/auth-close-before.json",
+    "accepted": "docs/verification/c02-api-runtime-2026-10-22/attempt-3.json",
+    "earlierAttempts": [
+      "docs/verification/c02-api-runtime-2026-10-22/attempt-1.json",
+      "docs/verification/c02-api-runtime-2026-10-22/attempt-2.json"
+    ],
+    "legacyRegression": "docs/verification/c02-api-runtime-2026-10-22/legacy-regression/runtime-results.json",
+    "procedure": "supabase/candidates/c02-language-release/API_RUNTIME_OPERATIONS.md"
+  },
+  "changeNotes": [
+    "Extracted the existing private HTTP transport. The old runtime default policy and dedicated DB guards remain unchanged; its actual sockets and guarded role fixture pass.",
+    "New API-only process has no SQL driver or owner connection. App delivery is always disabled. Config accepts only the existing staging project and explicit reviewed HTTPS origins.",
+    "A binary noninteractive key pipe requires exactly 32 nonzero bytes and EOF within five seconds. No config/env/argv key or secret-store integration is fabricated.",
+    "Enabled dedicated process rejects inspector/unknown Node flags, known diagnostics/TLS-override/credential environment and requires the 512 MiB V8 heap flag. Linux also requires SIGUSR1 debugging disabled.",
+    "One admitted release POST per process, no queue/retry, 64 KiB public response cap. Existing 8 KiB/10 MiB incoming and bounded upstream RPC limits remain.",
+    "Reproduced one shutdown defect against apiServer.ts a273a9d57bf24c4c7a2314502de9d33f4b0081e7d48d7575ce3ed5f84170e9f5: Auth held the original request signal. The request now shares the shutdown controller; Auth/RPC/body cancellation pass.",
+    "Attempt 1 passed 19 controls; attempt 2 added deterministic packaging and real malformed-input CLI tests (21 pass). Focused review then rejected trailing-newline key IDs and aligned the public-key length with Auth; attempt 3 passes 21.",
+    "The generated package is immutable and contains only the Node-builtins bundle, procedure and manifest. No config, key, SQL install, proxy setup, gate or publication."
+  ],
+  "metrics": {
+    "maxRpcRequestBytes": 13981752,
+    "peakRssObserved": 338612224,
+    "catalogueEntries": 4478,
+    "evidenceBytes": 10485760,
+    "runtimePackage": {
+      "directory": "tmp/c02-language-api-runtime/runtime-check-3",
+      "sha256": "d85a8f086194934c3bd94bcda8ce5c048dcc8b468716fed99f871e4cfaeab7e2",
+      "sourceSha256": "8a37aed8ed656094425fecfc5995acea8143735ec0536e13d03839e1ac824008",
+      "manifestSha256": "eaa7002eb450cdf010a6a595472a72da8f2c0ff89a8b45f510dc22e61f5d4eb0"
+    },
+    "measurementBoundary": "RSS is a point-in-time observation in the local test harness including the compiler and synthetic fetch. It is not a peak benchmark, deployment sizing or a full activation capacity acceptance."
+  },
+  "nodeLocal": "v22.13.0 on Windows; no Linux supervisor claim",
+  "sourceBindings": [
+    {
+      "path": "supabase/candidates/c02-language-release/runtime.ts",
+      "sha256": "f7abb14ac23fa28e91443766a24863ae3c5443942603586d6d7a0cbb368c152b"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/runtimeHttp.ts",
+      "sha256": "bf11d17c09fc67aa62d8de1dc85f5dbe137efd21db19e669651d47ded3b7a212"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiServer.ts",
+      "sha256": "fd3236f570b16d3edaed76396780cd9ea5b4e098a3002684ca760572f8db10a8"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiRuntime.ts",
+      "sha256": "bbb74dbc669699392f48106cbd5eea8d8306b5ff0c73a93c7a7d2946144e5d4e"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiRuntimeEntry.ts",
+      "sha256": "a8967286f23976d0e69f2856a71a071b1316fe7be552f7396231380f288beb76"
+    },
+    {
+      "path": "scripts/language-release-api-runtime-check.cjs",
+      "sha256": "577f77f2e89b798070e1cc5f1711b10baf00cbdd86904a2e8e630880abcc5465"
+    },
+    {
+      "path": "scripts/language-release-api-runtime-package.cjs",
+      "sha256": "c6e0341c37247c81d29517036c889593a6742babe96def3fc81f2518acb636dc"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/API_RUNTIME_OPERATIONS.md",
+      "sha256": "ef77e0ab34af7fa761e3f272fe9fd99c4e3cd8e88e01a863b8da4aa81370793f"
+    }
+  ],
+  "priorEvidenceCheck": [
+    {
+      "file": "docs/verification/c02-api-runtime-2026-10-22/attempt-3.json",
+      "total": 22,
+      "changed": []
+    },
+    {
+      "file": "docs/verification/c02-api-runtime-2026-10-22/legacy-regression/runtime-results.json",
+      "total": 22,
+      "changed": []
+    },
+    {
+      "file": "docs/verification/c02-api-postgrest-2026-10-22/attempt-5.json",
+      "total": 17,
+      "changed": [
+        "supabase/candidates/c02-language-release/apiServer.ts"
+      ]
+    },
+    {
+      "file": "docs/verification/c02-key-lifecycle-2026-10-22/attempt-5.json",
+      "total": 8,
+      "changed": []
+    }
+  ],
+  "preservedEvidence": [
+    "Private key-lifecycle SQL/helper and all 8 bound sources are unchanged; the 20 actual key controls were not repeated.",
+    "16/17 actual PostgREST bindings remain identical. Only the documented Auth cancellation composition changed and has focused end-to-end runtime coverage. Existing 19 database/concurrency controls remain delivered.",
+    "No new scan or scope/hash refresh. C02 remains partially delivered; Excel, app retrieval and human Sorani/font acceptance are not reset."
+  ],
+  "cleanup": {
+    "allStartedTestProcessesStopped": true,
+    "localTestKeysNotPersisted": true,
+    "callerKeyBufferCleared": true,
+    "artifactsPreserved": true,
+    "noSecureErasureClaim": true
+  },
+  "remaining": [
+    "Capacity of the complete activation path under the actual process/OS memory and HTTPS proxy limits, not just a maximum evidence upload.",
+    "Reviewed hosted service identity, anonymous private secret handoff/storage, TLS verification, proxy behavior, provider/supervisor log and crash/swap controls.",
+    "An exact reversible staging installation package and scoped hosted acceptance. The runtime-only artifact does not authorize or perform it.",
+    "Existing C02 Excel round-trip, mobile language retrieval, human Sorani review and Rudaw font/native acceptance; other PLAN gates unchanged."
+  ],
+  "productionChanged": false,
+  "stagingChanged": false,
+  "appChanged": false,
+  "realKeyUsed": false,
+  "realAccountCreated": false,
+  "published": false,
+  "milestoneAchieved": false
+}
+

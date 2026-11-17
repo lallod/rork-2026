@@ -1,0 +1,84 @@
+{
+  "at": "2026-11-09T12:52:24.714Z",
+  "taskId": "B01",
+  "status": "PASS_ENGLISH_PROFILE_RETURN_TARGETS_ANDROID_132_LANGUAGE_TRANSITION_UNRESOLVED",
+  "evidenceCorrection": "Review of the actual screenshots and accessibility labels showed that capture 02 selected Sorani, but captures 03-06 were English. The initial generated Sorani status was incorrect. These captures accept the three return targets in English only; language persistence and Sorani return remain unaccepted by this batch. Original captures are retained.",
+  "affectedEvidence": "../b01-alert-localization132-2026-11-09/return-target-observation.json",
+  "delivered": [
+    "After entry from language settings through the existing editor deep link and confirmation Cancel, one Android Back returns to language settings.",
+    "After ordinary Profile > Edit profile entry, one Android Back returns to Profile.",
+    "After ordinary Profile > Edit profile entry, one in-app header Back returns to Profile."
+  ],
+  "interpretation": "The earlier harness assumed that every editor entry must return to Profile. The fresh observations confirm navigation history determines the return page. No product change is needed for these cases.",
+  "checks": {
+    "returnCases": 3,
+    "databaseTablesUnchanged": 119,
+    "fiveFullProfileRowsetsUnchanged": true,
+    "productSourcesUnchanged": 517,
+    "sessionsAndAppDataUnchanged": true,
+    "networkAndSettingsUnchanged": true,
+    "originalEnglishRestored": true,
+    "bothEmulatorsLeftOpen": true
+  },
+  "captures": [
+    {
+      "file": "01-before.png",
+      "sha256": "a487db6761442c0ff90a0b209b89478ac2c748751d9f3f71a5ca45a7a62ebbfe"
+    },
+    {
+      "file": "02-sorani-language-source.png",
+      "sha256": "a5a58a7bd702cae728f239f84cb409e2719e123d874443c7898c3d3d3e3881b6"
+    },
+    {
+      "file": "03-language-entry-hardware-after.png",
+      "sha256": "3bb3fc42efa8c74f7b8c7fd2143d539a52847e065c7798bc49b0e26182a200a8"
+    },
+    {
+      "file": "03-language-entry-hardware-before.png",
+      "sha256": "f74e2e39d1830070985e8f22d70a6b301cb2fcfc0ae8d2c452df9dbd158b80f3"
+    },
+    {
+      "file": "04-sorani-profile-source.png",
+      "sha256": "38836547880ca8cb7448640393733a20f38db9ed0753310c299a0965e15fd6a8"
+    },
+    {
+      "file": "05-profile-entry-hardware-after.png",
+      "sha256": "8065ce81938ec959655e1d0e7ab3cd0b3d00cb96440170a6602061546e80bfbe"
+    },
+    {
+      "file": "05-profile-entry-hardware-before.png",
+      "sha256": "e6a0ab4d612ad430fd41984217ac7fe04aa497e066c6b668a2246d6b00b0f3c1"
+    },
+    {
+      "file": "06-profile-entry-header-after.png",
+      "sha256": "e9f13f16d1295e061f25b409c162d860bbe920dab5f0a638f3a8ead5a4a4ca70"
+    },
+    {
+      "file": "06-profile-entry-header-before.png",
+      "sha256": "ae19e5bf6bddcbb30a5c9425620d7c4e54c32f64224047290c22c122cb662f88"
+    },
+    {
+      "file": "07-restored-english-profile.png",
+      "sha256": "ee3cd95234d904d62a6f21437d35a2b59189524d88ecfeb2c91151c09aab2ad8"
+    }
+  ],
+  "limitations": [
+    "Android emulator only, not physical Android or iOS.",
+    "No profile changes, reset confirmation, Save, root-history fallback or account-switch flow is accepted by this test."
+  ],
+  "boundaries": {
+    "productCodeChanged": false,
+    "backendChanged": false,
+    "directDatabaseWrite": false,
+    "profileSaved": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

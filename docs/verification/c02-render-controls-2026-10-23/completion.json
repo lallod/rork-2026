@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C02",
+  "date": "2026-10-23",
+  "status": "READ_ONLY_REVIEW_DELIVERED_HOST_NOT_ACCEPTED",
+  "scope": "Review only the remaining host controls after the bounded key-free Render probe. This is evidence for the existing C02 task, not a new plan, host approval, installation or scope extension.",
+  "priorEvidence": "docs/verification/c02-render-retry-2026-10-22/completion.json",
+  "localContract": "supabase/candidates/c02-language-release/API_RUNTIME_OPERATIONS.md",
+  "ownerBoundary": {
+    "instruction": "No email is to be sent.",
+    "supportMessageSent": false,
+    "emailSent": false,
+    "publicQuestionPosted": false,
+    "awaitingSupportReply": false,
+    "observation": "The attempt to type a technical support question was blocked before entry. The owner then declined sending email. The empty message field was verified and the support panel closed. No alternate route will be used to send it."
+  },
+  "serviceReadback": {
+    "serviceId": "srv-dbd20iom7kps73daageg",
+    "plan": "Free",
+    "region": "Frankfurt (EU Central)",
+    "state": "Suspended by you",
+    "billingNotice": "You are not billed for suspended services.",
+    "latestDeploymentId": "dep-dbd2cb2fngtc73fv0i7g",
+    "latestDeploymentState": "Suspended",
+    "image": "docker.io/library/node@sha256:ea11b74b986d520137cdef9a5346e447a00f275ecc4abc0055b7151226231e09",
+    "registryCredentials": "No credentials",
+    "environmentVariablesListed": 0,
+    "secretFilesListed": 0,
+    "linkedEnvironmentGroups": "No environment groups available to link.",
+    "healthPath": "/healthz",
+    "maintenanceMode": "Paid-only control; unavailable on this Free service.",
+    "privateDeployHook": "Remained masked; not shown, copied, regenerated or used.",
+    "networkingSection": "Did not finish loading in Settings; no absence-of-feature conclusion is drawn from this."
+  },
+  "controls": [
+    {
+      "id": "key-delivery",
+      "result": "NOT_VERIFIED",
+      "required": "A reviewed secret-store/supervisor path supplies exactly 32 raw bytes over an anonymous private stdin pipe; key material must not enter argv, environment, image, config or logs.",
+      "observed": "Render documents environment variables and plaintext secret files. Its public guide does not establish the required store, permissions, pipe delivery or retention guarantees.",
+      "limit": "A supervisor reading a secret file is only a possible design, not an implemented or accepted solution. With a Render-built image, secret-file build-context exposure requires separate handling; that build behavior is not asserted for the current prebuilt image.",
+      "sources": [
+        "https://render.com/docs/configure-environment-variables",
+        "https://render.com/docs/docker"
+      ]
+    },
+    {
+      "id": "immutable-package-and-identity",
+      "result": "PARTIAL",
+      "required": "Reviewed package/config is read-only under a dedicated unprivileged runtime identity.",
+      "observed": "The prior probe measured UID/GID 1000, no effective capabilities and NoNewPrivs=1. The image is pinned by digest; Render documents image-digest deployments.",
+      "limit": "Digest pinning is not proof of read-only runtime files, config permissions, supervisor isolation or complete group identity. These were not newly measured.",
+      "sources": [
+        "https://render.com/docs/deploying-an-image"
+      ]
+    },
+    {
+      "id": "proxy-and-internal-transport",
+      "result": "UNMODIFIED_RUNTIME_MISMATCH",
+      "required": "Exact-Host HTTPS ingress, no automatic write retry/cache/body logging, preserved authorization and streaming limits, with the API listening on loopback.",
+      "observed": "Render web services require binding to 0.0.0.0. The reviewed API binds to 127.0.0.1. Free web services cannot receive private-network traffic. The previous public TLS result verifies only the public connection.",
+      "inference": "The unmodified API cannot be exposed directly under this contract. An in-container proxy might bridge it, but no reviewed proxy package, internal-hop guarantees or complete ingress acceptance exists.",
+      "sources": [
+        "https://render.com/docs/web-services",
+        "https://render.com/docs/private-network",
+        "https://render.com/docs/tls"
+      ]
+    },
+    {
+      "id": "outbound-destination-controls",
+      "result": "NOT_VERIFIED",
+      "required": "Default-deny outbound connections with access limited to the approved staging auth/data endpoints.",
+      "observed": "The reviewed Render networking guide describes outbound source IP ranges. Inbound IP rules describe a different traffic direction.",
+      "limit": "Neither establishes destination-level deny-by-default egress for this Free web service. Lack of documentation is not proof that every Render offering lacks the capability.",
+      "sources": [
+        "https://render.com/docs/outbound-ip-addresses",
+        "https://render.com/docs/inbound-ip-rules"
+      ]
+    },
+    {
+      "id": "provider-logging-and-storage",
+      "result": "PARTIAL",
+      "required": "Known application/proxy/provider log content, retention and access; no request bodies, credentials or key material in logs, crash files or snapshots.",
+      "observed": "Render documents runtime/deploy logs and seven-day Hobby dashboard retention. HTTP request log access is a paid-plan feature.",
+      "limit": "A missing Free HTTP-log screen does not prove that provider-side traffic/security logs are absent. Full internal-hop capture, crash/snapshot handling and secret-file retention remain unverified.",
+      "sources": [
+        "https://render.com/docs/logging",
+        "https://render.com/docs/configure-environment-variables"
+      ]
+    },
+    {
+      "id": "stop-before-start-replacement",
+      "result": "DEFAULT_DEPLOYMENT_MISMATCH",
+      "required": "Stop admission and finish/cancel old work before starting another key-bearing runtime; uncertain writes must be reconciled, not replayed.",
+      "observed": "Render's default zero-downtime deployment starts the replacement while the old instance still serves requests. Restarts also replace with a new instance. Maintenance mode is not available on Free.",
+      "inference": "The default deploy/restart workflow does not satisfy the current stop-before-start contract. Serializing deployment jobs alone does not solve process overlap.",
+      "limit": "A suspend-confirm-stop-update-resume sequence remains a candidate procedure, not verified handling of provider-initiated replacements.",
+      "sources": [
+        "https://render.com/docs/deploys",
+        "https://render.com/docs/maintenance-mode",
+        "https://render.com/docs/free"
+      ]
+    },
+    {
+      "id": "actual-api-capacity-and-availability",
+      "result": "PROBE_ONLY",
+      "required": "The real reviewed runtime must satisfy resource, cold-start, replacement and rollback acceptance on its eventual host.",
+      "observed": "Prior key-free diagnostics measured 512 MiB, no swap and no core dumps. Free services may sleep after inactivity and may restart at provider discretion.",
+      "limit": "The successful diagnostic does not accept actual API capacity, rollback, key delivery or stable process lifetime. The two approved starts are already used; no new diagnostic run occurred.",
+      "sources": [
+        "https://render.com/docs/free"
+      ]
+    }
+  ],
+  "decision": {
+    "credentialledRuntimeAccepted": false,
+    "stagingInstallAccepted": false,
+    "languageActivationAccepted": false,
+    "milestoneM1Achieved": false,
+    "keepSuspended": true,
+    "conclusion": "Read-only review is complete. The existing Free service with the unmodified package is not accepted for real-key C02 hosting; this is not a claim that Render is generally insecure or that a reviewed adapter is impossible.",
+    "restartCondition": "New relevant public/vendor specifications or a reviewed supported no-cost/existing-host arrangement must address the unresolved controls before any new host change. No repeated identical probe, unbounded provider search or unsent-support wait is created.",
+    "unchangedRemainder": "Existing Excel/app-fetch acceptance and human Sorani/font acceptance remain under C02. Other tasks retain their existing evidence and current remainders."
+  },
+  "boundaries": {
+    "appCodeChanged": false,
+    "documentationChanged": true,
+    "localGeneratedAdminStatusChanged": true,
+    "hostSettingsChanged": false,
+    "environmentChanged": false,
+    "secretAdded": false,
+    "newStartup": false,
+    "deployment": false,
+    "realKeyUsed": false,
+    "memberDataUsed": false,
+    "deployedAdminChanged": false,
+    "mfaChanged": false,
+    "productionChanged": false,
+    "purchase": false,
+    "paymentCard": false,
+    "accountCreated": false,
+    "storePublication": false
+  },
+  "validationScope": "Documentation and generated status reconciliation only. No fresh application acceptance is claimed.",
+  "baseline": {
+    "planSha256": "e75edcf3c25fd8eba25291b86d01a1193644f7902d2979700b6fc4d7c6ef42d1",
+    "snapshotSha256": "8946f91c4666006a3fb518d01b6879198b162ac2ce5f4f982838d07e51223149",
+    "scopeLockSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8"
+  }
+}

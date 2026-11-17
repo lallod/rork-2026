@@ -1,0 +1,58 @@
+{
+  "at": "2026-11-11T01:23:03.067Z",
+  "taskId": "B01",
+  "relatedTaskIds": ["A03", "A04"],
+  "package": 1,
+  "status": "PASS_BOUNDED_SECOND_PHOTO_TRANSFER_RECOVERY",
+  "nativeEvidence": "completion.json",
+  "androidBuild": 142,
+  "newBuild": false,
+  "appCodeChanged": false,
+  "stimulus": {
+    "ordinarySavePresses": 1,
+    "newNeutralLocalPhotos": 2,
+    "editedTextFields": 2,
+    "firstPhotoAlreadyPersistedAtCut": true,
+    "secondObjectAbsentAtCut": true,
+    "encryptedUpstreamBytesForwardedBeforeCut": 32768,
+    "encryptedUpstreamBytesWithheld": 8432,
+    "connectionsInterrupted": 1,
+    "networkAvailableForSubsequentAttempts": true,
+    "tlsTerminated": false,
+    "payloadsRecorded": false
+  },
+  "observations": {
+    "nativeRecoveryCompletedSameSaveAttempt": true,
+    "addedPhotoRows": 2,
+    "addedAssets": 2,
+    "addedObjects": 2,
+    "additionalExplicitSave": false,
+    "bothTextFieldsPersistedAndReopened": true,
+    "originalPrimaryAndTwoNewPhotosVisibleAfterReopen": true,
+    "originalDataPreciselyRestored": true,
+    "temporaryGalleryCopiesRemoved": true,
+    "temporaryProxyAndReverseRemoved": true,
+    "originalSourceFilesSessionsAndSettingsPreserved": true
+  },
+  "visualReview": ["06-reopened-photos.png", "07-reopened-text.png", "11-restored-profile.png"],
+  "cleanup": "Original profile and existing rows restored/preserved. Only this test's two photo rows soft-deleted; its neutral assets/objects remain in the ordinary 14-day retention queue. No purge or new retention acceptance claimed.",
+  "harnessNote": "Initial second-emulator identity metadata was incomplete. A direct read confirmed unchanged build129; the scoped reader used a bounded 30-second dumpsys timeout. The relay was not started until the valid baseline existed. This was not an app-save attempt.",
+  "limitations": [
+    "One transient interruption during the second photo transfer, not prolonged outage or failed partial-transfer compensation.",
+    "Earlier photo acknowledgement with unavailable readback/retry, process death and account switch remain under existing B01 criteria.",
+    "No v2, iOS, physical-device or full-package acceptance.",
+    "Previously passed local tests and export lifetime evidence were not rerun; no product source changed."
+  ],
+  "boundaries": {
+    "backendCodeChanged": false,
+    "securityChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchase": false,
+    "published": false,
+    "commitOrPush": false,
+    "fullB01Accepted": false,
+    "fullPackage1Accepted": false,
+    "package2Started": false
+  }
+}

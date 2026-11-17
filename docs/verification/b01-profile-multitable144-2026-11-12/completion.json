@@ -1,0 +1,32 @@
+{
+  "at": "2026-11-12T04:32:40.959Z",
+  "taskId": "B01",
+  "package": 1,
+  "status": "PASS_BOUNDED_NATIVE_MULTI_TABLE_PARTIAL_SAVE",
+  "accepted": true,
+  "androidBuild": 144,
+  "closesOnly": "Native profile bio commits before later location/culture/dating calls; encrypted acknowledgement withheld, later tables unchanged, truthful partial-save error and both drafts retained, one explicit retry, native reopen, exact restoration.",
+  "evidence": [
+    "ack-cut.json",
+    "partial-readback.json",
+    "draft-retained.json",
+    "retry-readback.json",
+    "reopened.json",
+    "restore-readback.json",
+    "postflight.json"
+  ],
+  "limitations": [
+    "Only the first profile-write boundary, not every later table boundary.",
+    "No export, process death, account switching, iOS or physical device acceptance."
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "backendCodeChanged": false,
+    "newBuild": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "payment": false,
+    "published": false,
+    "fullPackage1Accepted": false
+  }
+}

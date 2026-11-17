@@ -1,0 +1,144 @@
+{
+  "at": "2026-11-09T15:15:57.409Z",
+  "taskId": "B01",
+  "status": "PASS_BOUNDED_OPTIONAL_CLEAR",
+  "androidBuilds": [
+    134,
+    129
+  ],
+  "fields": [
+    "region",
+    "hometown",
+    "education",
+    "kurdish-tribe",
+    "homeland",
+    "body-type",
+    "religion"
+  ],
+  "localChecks": 87,
+  "scope": "Seven optional native field selection/save/reopen/clear/save with exact restoration. Shared busy-dropdown protection is component-tested, not forced mid-request on staging.",
+  "captures": [
+    {
+      "file": "00-after-completed-install.png",
+      "sha256": "57390cd6448bdb5d34539126ab96c2260ec86dbb13cd91e935b331ced0eeba41"
+    },
+    {
+      "file": "00-startup-retry-needed.png",
+      "sha256": "157aa344fee502f5c013da56a01ca27e62ef643e284676b08aff114b590666ea"
+    },
+    {
+      "file": "01-profile-after-install.png",
+      "sha256": "5194050832e549fcc88e8370d7cb8f32c361e7c38f113122ca474893f15a42b8"
+    },
+    {
+      "file": "02-selected-body-type.png",
+      "sha256": "ce3b03702efa24a15a254507abb588530fe6eae916990cd81dd6bf681b92f8da"
+    },
+    {
+      "file": "02-selected-education.png",
+      "sha256": "06aaa0fd9d7ae9646d758d48d412bf15a862d22f9c1566a7c28feab91e8bbbdb"
+    },
+    {
+      "file": "02-selected-homeland.png",
+      "sha256": "2fd55bb23d17ef2b78b93f74ee275b3dee4acf99f3fb0dd725c472609d084d94"
+    },
+    {
+      "file": "02-selected-hometown.png",
+      "sha256": "844176de3f219db3564acc9226868ac69ae9dde25271cba011b969e8e1a1571f"
+    },
+    {
+      "file": "02-selected-kurdish-tribe.png",
+      "sha256": "9472242eaae5da370146a5bf27f61a24a56dd65212f75903976fde2fc83fa6e4"
+    },
+    {
+      "file": "02-selected-region.png",
+      "sha256": "341392e6ae3f6d269eac35e153a66971c3de75d18730e6fb15fc372c8c950601"
+    },
+    {
+      "file": "02-selected-religion.png",
+      "sha256": "a4b1f838d89f88231db74619f3dc50afcf7767c2a9cc3bf9198a6c9de724bf53"
+    },
+    {
+      "file": "03-seven-values-saved.png",
+      "sha256": "781ed9c2826ca95d25774d17fcb73eddd29b10629654ef7a8b822e87cbe214e0"
+    },
+    {
+      "file": "04-reopened-body-type.png",
+      "sha256": "5646cc1c3135629f2d6b3a3b5ad607646fa58c062de38f969406e2a6c3c9af09"
+    },
+    {
+      "file": "04-reopened-education.png",
+      "sha256": "25f5bdda502c7e4f1ec61ab63f76f2155e6f83c26d9baf811d302284eea5f753"
+    },
+    {
+      "file": "04-reopened-homeland.png",
+      "sha256": "957d9bb33d9476c82ef544ac89ea0f2dd2e2e48fe36e572347e6763d7b2f3843"
+    },
+    {
+      "file": "04-reopened-hometown.png",
+      "sha256": "3eb40f89096967efcf8a55baef99c0a38d1af4496fc7b69fd8b63d1492d9c027"
+    },
+    {
+      "file": "04-reopened-kurdish-tribe.png",
+      "sha256": "c374bf818a513a07dc7667e7cc0c46cbe612203d6ab9ff9bf9cbc22ab8df4d1b"
+    },
+    {
+      "file": "04-reopened-region.png",
+      "sha256": "98ef1733aef5a7e1be82dea80b518b2d15636238613ff04c49c516d1c0dbfd57"
+    },
+    {
+      "file": "04-reopened-religion.png",
+      "sha256": "a9c821db38c1b4fabb948e12b72a3c95c79a57f412f658d91675a1f0d170a31e"
+    },
+    {
+      "file": "05-cleared-body-type.png",
+      "sha256": "a9c821db38c1b4fabb948e12b72a3c95c79a57f412f658d91675a1f0d170a31e"
+    },
+    {
+      "file": "05-cleared-education.png",
+      "sha256": "69c97e622b9ad6a01c149a1e29595ad984ed08ef7ebe31676f7a382a2435e214"
+    },
+    {
+      "file": "05-cleared-homeland.png",
+      "sha256": "c27dfb85e2016d5e86205f3827c5ae85fc7fb53f930fc31f8547fab4601ce768"
+    },
+    {
+      "file": "05-cleared-hometown.png",
+      "sha256": "69616d666ee99cf59ef7be6a1d905d824d24946eb9cc1d2c5e3bd767d5d63085"
+    },
+    {
+      "file": "05-cleared-kurdish-tribe.png",
+      "sha256": "59908b9cef83d0e0af7e290f0f56a795097e836fe0a6cd04e64b6c1296fdacf4"
+    },
+    {
+      "file": "05-cleared-region.png",
+      "sha256": "3eb40f89096967efcf8a55baef99c0a38d1af4496fc7b69fd8b63d1492d9c027"
+    },
+    {
+      "file": "05-cleared-religion.png",
+      "sha256": "af1eb04a2f186cf8da5894468b6c78ca0a0997cf627e9040e69941e0e37d0dd3"
+    },
+    {
+      "file": "06-original-restored.png",
+      "sha256": "b241f509d9ac53ceddf69dd220965fbd5d373fa3ec138e5bbdd40423e303113e"
+    }
+  ],
+  "checks": {
+    "profileRowsetsRestored": 5,
+    "databaseTableControls": 119,
+    "productSourceControls": 517,
+    "appDataAndSessionsPreserved": true
+  },
+  "boundaries": {
+    "productionChanged": false,
+    "schemaChanged": false,
+    "adminChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

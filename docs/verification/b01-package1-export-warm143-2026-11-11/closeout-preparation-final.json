@@ -1,0 +1,21 @@
+{
+  "at": "2026-11-11T02:46:01.271Z",
+  "taskId": "B01",
+  "package": 1,
+  "status": "CLOSEOUT_PREPARED_NOT_EXECUTED",
+  "localEvidence": "closeout-preparation.json",
+  "localChecks": 28,
+  "validationLogicUnchanged": true,
+  "onlyFollowupChange": "Repeat existing control assertions after original member screen is restored.",
+  "syntaxChecks": 3,
+  "sourceControls": {
+    "tmp/b01-export-warm143-validation.cjs": "087947f8bfc9b03049006de4d1199dd2654b8269050a4d28e32f19071b851865",
+    "tmp/b01-export-warm143-closeout.cjs": "3f058c7ad64eb9eba1fcf9182d361782011935be377bd19f742e93a17cc1f251",
+    "tmp/b01-export-warm143-validation-check.cjs": "54c50607bfbba3d88ad392459ecc71b175cf6427b8cc40fde755937ea2d35669"
+  },
+  "deviceCommandsExecuted": 0,
+  "networkRequests": 0,
+  "nativeRetentionAccepted": false,
+  "cleanupPerformed": false,
+  "fullPackage1Accepted": false
+}

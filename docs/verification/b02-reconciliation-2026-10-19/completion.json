@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "taskIds": ["B02"],
+  "date": "2026-10-19",
+  "status": "BOUNDED_TEST_AND_INVENTORY_RECONCILIATION_DELIVERED",
+  "review": "docs/verification/b02-reconciliation-2026-10-19/review.json",
+  "classificationEvidence": "docs/verification/b02-reconciliation-2026-10-19/classification-readback.json",
+  "finalReadback": "docs/verification/b02-reconciliation-2026-10-19/final-readback.json",
+  "checks": [
+    {"command": "node scripts/member-text-localization-check.cjs", "exitCode": 0, "groups": 31, "renderBoundaries": 71, "evidence": "docs/verification/b02-reconciliation-2026-10-19/member-text-after.json"},
+    {"command": "node scripts/member-translation-fields-check.cjs", "exitCode": 0, "groups": 16, "scope": "Existing field/provenance/access bindings; no provider or device execution."},
+    {"command": "pnpm i18n:check", "exitCode": 0, "evidence": "docs/verification/b02-reconciliation-2026-10-19/i18n-gate.log", "includes": ["member-text protection", "inventory isolation and deterministic generation", "catalog portability", "active-source review", "Sorani coverage", "dynamic coverage", "font contract", "welcome/auth labels"]},
+    {"command": "node scripts/i18n-source-inventory-test.cjs", "exitCode": 0, "evidence": "docs/verification/b02-reconciliation-2026-10-19/final-inventory-gate.log", "scope": "Repeated after the PLAN/admin snapshot update. All non-snapshot occurrences remain identical; final reviewed fingerprint and deterministic generation pass."},
+    {"command": "pnpm plan:check", "exitCode": 0, "scope": "One locked plan, 32 task IDs, matching admin snapshot; governance only, not mobile readiness."}
+  ],
+  "coverage": {"registeredActiveUserVisibleSources": 3356, "missing": 0, "unclassifiedHumanLookingAppSources": 0, "humanQualityApproval": false},
+  "preservation": {"namedAppSourceHashesUnchanged": 23, "historicalCsvInputsUnchanged": 12, "registeredOccurrencesPreserved": 206601, "classificationChanges": 130, "finalOccurrencesAfterAdminPlanUpdate": 206603, "planLockSha256": "e0e968fee29bae3ff1764271922ae835767125db7541b06869ca7cee946e5361", "productCodeChanged": false, "backendChanged": false, "scopeExpanded": false},
+  "remaining": ["Existing B02 native/member/device-position acceptance", "H05 competent human Sorani review", "T04/T05/T07 physical iOS/Android acceptance", "H07 owner email verification and controlled RevenueCat debug test, then real-store products/prices and T17"],
+  "limits": ["Source coverage is not a guarantee that every runtime state has been tested.", "No human review rows automatically approved; catalog fingerprint acceptance is not translation-quality approval.", "No deployment, purchase, provider call, email access, account change or activation.", "The existing plan and all other task remainders remain authoritative."]
+}

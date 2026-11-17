@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C03",
+  "date": "2026-10-20",
+  "status": "LOCAL_FIX_VERIFIED_HOSTED_ACCEPTANCE_PENDING",
+  "target": {
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "environment": "staging",
+    "url": "https://kurdlove-admin-staging.pages.dev/admin/"
+  },
+  "adminAccess": {
+    "ownerReportedSignedIn": true,
+    "authenticatedDashboardObserved": true,
+    "passwordEntryObservedByAgent": false,
+    "credentialsReadOrChanged": false,
+    "sessionCopied": false,
+    "administratorCount": 1
+  },
+  "hostedAttempt": {
+    "action": "Activate already-active C05 Publication Test",
+    "targetId": "14b63a4f-099e-43c8-b29f-3dc3929f11f0",
+    "intended": "Open confirmation and cancel; do not execute",
+    "observed": "Browser click reported native JavaScript confirm interruption; getJsDialog returned undefined. Activation was recorded before cancellation could be performed.",
+    "confirmationAcceptedByAgent": false,
+    "cancellationVerified": false,
+    "rootCause": "Not established; do not claim native browser or application cause",
+    "newAuditRow": {
+      "action": "admin_update_user_status",
+      "createdAt": "2026-10-19T22:55:46.209Z",
+      "metadata": {
+        "status": "active",
+        "restored": false,
+        "soft_delete": false
+      }
+    },
+    "profileUnchanged": true,
+    "furtherNativeConfirmationAttempts": 0,
+    "previousEvidenceAffected": "docs/verification/c03-account-dialogs-2026-10-10/recovered.json"
+  },
+  "before": {
+    "recordedAt": "2026-10-19T22:55:30.790Z",
+    "target": {
+      "projectRef": "jajzwkfwuoxkvisvznet",
+      "environment": "staging"
+    },
+    "readOnly": true,
+    "admins": 1,
+    "tables": {
+      "public.profiles": {
+        "count": 15,
+        "sha256": "24927f1340abd4e97792a4df6f7eb4772dacb98cbb139840157fbf2b1b60a16b"
+      },
+      "public.admin_actions": {
+        "count": 17,
+        "sha256": "c13e0349a56bbf3b1c735763f204ecefaea32372accfea943c765331d9f44ddc"
+      },
+      "public.reports": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "public.blocks": {
+        "count": 1,
+        "sha256": "af945e13e7cb5a5dd21270ad66bda0cbbeecfa69ff9ed4b062757e03dddc4375"
+      },
+      "public.profile_hides": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "public.post_hides": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "public.feature_flags": {
+        "count": 8,
+        "sha256": "6f72af53b0b1022632ff21cc2508a67093db06a3e091474b06fd5463ce4373c6"
+      },
+      "public.release_settings": {
+        "count": 1,
+        "sha256": "a3ee09d8a04688d987b9c4f8e6cfad25cc4ce5006f4c0903549ca958f6540d76"
+      },
+      "public.release_provider_settings": {
+        "count": 1,
+        "sha256": "b02fcf492745ea4ea19035abd813641b020adf2ed051e9fcdf0b070a9577919c"
+      },
+      "auth.users": {
+        "count": 15,
+        "sha256": "032e2423a82568c7948f53a8209eaa166f7ceb043223e6183ef0ee4c7a81e8c4"
+      }
+    }
+  },
+  "after": {
+    "recordedAt": "2026-10-19T22:59:52.075Z",
+    "target": {
+      "projectRef": "jajzwkfwuoxkvisvznet",
+      "environment": "staging"
+    },
+    "readOnly": true,
+    "admins": 1,
+    "tables": {
+      "public.profiles": {
+        "count": 15,
+        "sha256": "24927f1340abd4e97792a4df6f7eb4772dacb98cbb139840157fbf2b1b60a16b"
+      },
+      "public.admin_actions": {
+        "count": 18,
+        "sha256": "0d8e85bd670cd20c90fd35bf71f06537f57bef3d5c8db0f89ff6be9546a11483"
+      },
+      "public.reports": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "public.blocks": {
+        "count": 1,
+        "sha256": "af945e13e7cb5a5dd21270ad66bda0cbbeecfa69ff9ed4b062757e03dddc4375"
+      },
+      "public.profile_hides": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "public.post_hides": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "public.feature_flags": {
+        "count": 8,
+        "sha256": "6f72af53b0b1022632ff21cc2508a67093db06a3e091474b06fd5463ce4373c6"
+      },
+      "public.release_settings": {
+        "count": 1,
+        "sha256": "a3ee09d8a04688d987b9c4f8e6cfad25cc4ce5006f4c0903549ca958f6540d76"
+      },
+      "public.release_provider_settings": {
+        "count": 1,
+        "sha256": "b02fcf492745ea4ea19035abd813641b020adf2ed051e9fcdf0b070a9577919c"
+      },
+      "auth.users": {
+        "count": 15,
+        "sha256": "032e2423a82568c7948f53a8209eaa166f7ceb043223e6183ef0ee4c7a81e8c4"
+      }
+    }
+  },
+  "dataComparison": {
+    "allCapturedTablesExceptAuditUnchanged": true,
+    "previousAuditRows": {
+      "count": 17,
+      "sha256": "c13e0349a56bbf3b1c735763f204ecefaea32372accfea943c765331d9f44ddc",
+      "unchanged": true
+    },
+    "newAuditRows": 1,
+    "auditDeleted": false
+  },
+  "fix": {
+    "scope": "Replace only two native account/password-email confirmations with existing useModerationConfirmation; retain endpoints, payloads, role checks and backend.",
+    "files": [
+      "apps/web/app/admin/page.tsx",
+      "scripts/admin-account-actions-check.cjs",
+      "scripts/admin-account-dialog-browser-check.cjs",
+      "package.json"
+    ],
+    "backendChanged": false
+  },
+  "checks": {
+    "accountHandlers": {
+      "passed": 17,
+      "failed": 0
+    },
+    "isolatedBrowser": {
+      "passed": 20,
+      "failed": 0,
+      "evidence": "docs/verification/c03-account-dialogs-2026-10-20/browser.json"
+    },
+    "moderationHandlers": {
+      "passed": 52,
+      "failed": 0
+    },
+    "webTypecheck": "PASS",
+    "adminPlanProjection": { "passed": 9, "failed": 0 },
+    "generatedLanguageCatalog": { "passed": 28, "failed": 0 },
+    "languageSourceProvenance": {
+      "passed": 50,
+      "failed": 0,
+      "unresolvedHistoricalDynamicExpressions": 17,
+      "additionalRetirementApprovals": 0,
+      "testOnlyCorrection": "scripts/admin-language-source-check.cjs now asserts preservation of every unresolved ID instead of an obsolete fixed count. The runtime mapper and its single named exception are unchanged."
+    },
+    "postBuildInventoryEvidence": "docs/verification/c03-account-dialogs-2026-10-20/inventory-after-build-review.json",
+    "postBuildInventoryValidation": {
+      "status": "PASS",
+      "files": 950,
+      "occurrences": 207080,
+      "translationDecisions": 71773,
+      "exclusions": 44767,
+      "historicalInputsPreserved": true
+    },
+    "planGovernance": "PASS; 32 fixed tasks and 764 evidence links, scope lock unchanged",
+    "scriptIntegrity": "PASS; 390 scripts across 11 packages",
+    "scopedDiffWhitespace": "PASS",
+    "screenshotsVisuallyInspected": [
+      "320-light-account-email.png",
+      "390-dark-account-email.png"
+    ]
+  },
+  "build": {
+    "status": "PASS_NOT_DEPLOYED",
+    "command": "pnpm admin:web:export",
+    "output": "apps/web/.next-admin-pages",
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "matchingProject": true,
+    "textFilesCheckedForSecrets": 71,
+    "textBytesChecked": 24738409,
+    "securityHeaders": {
+      "routes": 27,
+      "rules": 29,
+      "sha256": "4ca76287a6441f1ba6370f76246d262a506eb6c771f36d5ccfe5fc53c3ac5589"
+    },
+    "artifactFiles": 74,
+    "artifactBytes": 25026869,
+    "artifactManifestSha256": "61d06d3aae5f916b7d2ecd3c3bc6c6f8fe806fcf7a3cfea7da51e0bce1d645ce",
+    "manifestAlgorithm": "SHA-256 of JSON array of {file,sha256,bytes}, all relative file paths with forward slashes, sorted by file using code-point ordering.",
+    "adminHtmlSha256": "28f23aadfe9e0d4ff734188afb4c682007554a9eaa162ce2f6aba58d85b7a50c",
+    "sourcePageSha256": "65c6fa0e447575fffc0a211019d533d36ae5869e704d29eb318b638783dd5982",
+    "planLockUnchangedSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+    "automaticGeneratedFiles": [
+      "apps/web/app/admin/language-catalog.generated.json",
+      "apps/web/app/admin/language-export.generated.json",
+      "apps/web/app/admin/language-source.generated.json"
+    ]
+  },
+  "pending": [
+    "Exact admin-staging frontend publication approval and actual cancellation after deployment",
+    "Existing member/expired-role Auth, separately normally signed-in tab conflict/retry and suitable report/safety action acceptance"
+  ],
+  "boundaries": [
+    "No actual password reset email requested, password changed, status hidden/suspended/deleted, new administrator or security setting changed",
+    "One unexpected no-status-change activation audit is retained; hosted cancellation is NOT passed",
+    "No deployment, production, member app or physical-device acceptance",
+    "Local stubbed handler/browser success is not hosted write/audit proof"
+  ]
+}

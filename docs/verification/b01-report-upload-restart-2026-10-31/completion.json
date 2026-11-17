@@ -1,0 +1,134 @@
+{
+  "taskIds": [
+    "B01"
+  ],
+  "screenId": "S14",
+  "at": "2026-10-31T10:16:50.247Z",
+  "result": "PASS_NATIVE_REPORT_UPLOAD_COLD_RESTART_RECOVERY",
+  "environment": {
+    "androidBuild": 81,
+    "api": 36,
+    "language": "en",
+    "theme": "light",
+    "fontScale": 1,
+    "project": "jajzwkfwuoxkvisvznet"
+  },
+  "reproducedDefect": {
+    "androidBuild": 80,
+    "evidence": "image/ui/cold-report.json",
+    "result": "App process death during the unfinished upload lost reason, details and selected image before the old journal was written.",
+    "affectedPriorEvidence": "docs/verification/b01-report-upload-interruption-2026-10-31/completion.json",
+    "priorWarmRetryAcceptanceInvalidated": false,
+    "explanation": "Prior evidence explicitly excluded process death; this is its remaining lifecycle case, not a reopened warm test."
+  },
+  "source": {
+    "changed": [
+      "app/report.tsx",
+      "lib/i18n/soraniManual.ts",
+      "lib/moderation/reportRecovery.ts"
+    ],
+    "added": [
+      "lib/moderation/reportRecoveryPhotos.ts"
+    ],
+    "count": 488,
+    "lock": "native81/source-lock.json"
+  },
+  "delivered": [
+    "Freeze encrypted report identity, text and photo references before upload; stage sanitized JPEG bytes in account/project-scoped app-private cache excluded from backups.",
+    "Validate private cached bytes by size, MIME and SHA-256; explicit recovery resumes planned media IDs and paths. No journal URI is trusted as a filesystem path.",
+    "Preserve legacy journals; fail closed across account changes; missing cache offers same-photo replacement without automatic sending.",
+    "Android 81 process stopped after 98,304 outgoing encrypted bytes. No report, asset or complete object existed after stop.",
+    "Normal restart restored reason, details and 1/3 evidence count. No automatic upload or report during 10-second idle observation.",
+    "One explicit native continuation uploaded one 660,277-byte JPEG and created exactly one report with one evidence reference.",
+    "Receipt, Done return, empty new form and 10-second no-extra-write observation passed. Both anonymous image reads denied.",
+    "Both marked QA reports removed, two private test images queued; exact gallery test copy removed and original fixture preserved."
+  ],
+  "nativeEvidence": "fixed/image/attempt-2",
+  "retry": {
+    "at": "2026-10-31T10:12:12.288Z",
+    "status": "PASS_NATIVE_EXPLICIT_COLD_RETRY",
+    "singleReportId": "9e9edb8b-2b16-4c40-9f12-d424078e0c19",
+    "singleImageId": "29ac91c8-7116-4e1c-9387-5c80c1d3adb8",
+    "bytes": 660277,
+    "receiptObserved": true,
+    "doneReturnedToEvent": true,
+    "freshFormEmpty": true,
+    "noFurtherWriteObservationMs": 10000,
+    "processRestartTested": true
+  },
+  "encryptedOutgoingBytesAtStop": 98304,
+  "setupAttempt": {
+    "evidence": "fixed/image/test-outcome.json",
+    "coldAcceptance": false,
+    "result": "Relay arm preflight rejected before traffic; explicit submission completed normally. Exact QA cleanup retained. Second attempt established native traffic before arming."
+  },
+  "checks": {
+    "evidence": "checks-r3/results.json",
+    "suites": 21,
+    "knownChecks": 1223,
+    "typecheck": "PASS",
+    "qualification": "Twenty unchanged R2 results reused within this delivery, report-recovery and typecheck rerun in R3. Cross-VM assertion-only failures and initial process-spawn restrictions retained in earlier logs."
+  },
+  "verificationFollowup": {
+    "at": "2026-10-31T10:47:55.203Z",
+    "status": "PASS",
+    "evidence": "final-checks-r2/results.json",
+    "priorFailedCheckRetained": "final-checks/1-i18n-check.txt",
+    "reportChecks": {
+      "passed": 107,
+      "evidence": "final-checks/2-active-app-report-recovery-check.txt"
+    },
+    "i18n": {
+      "command": "pnpm i18n:check",
+      "exitCode": 0,
+      "activeUserVisibleSources": 3360,
+      "missingSources": 0,
+      "runtimeLocalizationChecks": 139,
+      "inventoryIsolationChecks": 17,
+      "review": "inventory-review-r3.json",
+      "previousReview": "inventory-review-r2.json",
+      "change": "Verification only: two existing translated chat failure constants now classified as display copy; one AST-proven service placement token excluded; three internal failures confirmed to use translated screen guidance; two existing dynamic metadata translations exercised in the actual runtime.",
+      "historicalCsvInputsPreserved": 12,
+      "qualification": "Coverage and runtime checks do not establish linguistic quality or native Sorani layout acceptance."
+    },
+    "scriptsCheck": "PASS",
+    "nativeSourceFilesUnchanged": 488,
+    "newAppBuildRequiredForVerificationChanges": false,
+    "newProductOrBackendChanges": false
+  },
+  "cleanup": {
+    "reportIdsRemoved": [
+      "da4d6a7a-24fc-476d-bd92-d01d71c015f0",
+      "9e9edb8b-2b16-4c40-9f12-d424078e0c19"
+    ],
+    "newPrivateImagesQueued": 2,
+    "previousEventReportFixtureImagesPreserved": 13,
+    "totalEventReportFixtureImagesQueued": 15,
+    "totalEventReportFixtures": 9,
+    "physicalDeletionVerified": false,
+    "localGalleryCopyRemoved": true,
+    "hiddenAppFilesRead": false
+  },
+  "unchanged": {
+    "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+    "databaseSchemaAndAccessRules": true,
+    "adminAndProviderMfa": true,
+    "existingMembersAndSettings": true,
+    "existingEvent": true,
+    "existingEvidencePreserved": true
+  },
+  "limitations": [
+    "Only one neutral JPEG mid-upload process-death case is natively accepted; multiple images, other formats and pre-journal preparation interruption remain open.",
+    "Object-written/metadata-not-confirmed and other naturally unresolved server-call gaps are not natively accepted.",
+    "Missing-cache replacement, account deletion and cross-process safety have code tests, not new native acceptance.",
+    "No private app storage inspection; empty fresh form proves functional journal consumption, not physical cache-byte deletion.",
+    "No authenticated non-owner/admin image viewing, positive server-image display, moderation or physical object deletion acceptance.",
+    "No new Sorani layout, screen-reader, iOS or physical-device acceptance. B01 and M1 remain incomplete."
+  ],
+  "productCodeChanged": true,
+  "newLocalBuild": true,
+  "stagingBackendChanged": false,
+  "published": false,
+  "emailSent": false,
+  "purchases": false
+}

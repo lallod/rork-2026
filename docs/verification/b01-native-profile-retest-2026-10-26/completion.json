@@ -1,0 +1,376 @@
+{
+  "at": "2026-10-26T04:40:16.612Z",
+  "taskIds": [
+    "B01"
+  ],
+  "result": "PASS_NATIVE_PROFILE_COLD_START_AND_ENDED_LINK",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "boundedAcceptancePortionsClosed": 2,
+  "supersedesOpenPortion": {
+    "evidence": "docs/verification/b01-native-profile-startup-2026-10-26/completion.json",
+    "portion": "Build 50 native post-fix normal cold start and already-ended chat deep link without manual profile Retry."
+  },
+  "emulatorRecovery": {
+    "existingAvd": "B01Google36",
+    "api": 36,
+    "sameLaunchArguments": true,
+    "normalProcessRestart": true,
+    "configUnchanged": true,
+    "wipe": false,
+    "reinstall": false,
+    "snapshotsRestored": false,
+    "androidSecuritySettingsChanged": false,
+    "actions": [
+      "Wait on existing System UI ANR",
+      "Restart only existing emulator process",
+      "Close Pixel Launcher ANR dialog",
+      "Wait on post-boot System UI ANR"
+    ],
+    "earlierAttemptsAccepted": false,
+    "earlierAttempts": [
+      "50-cold-normal.json",
+      "50-clean-process-cold.json"
+    ],
+    "emulatorRootCauseProven": false,
+    "emulatorLongTermStabilityAccepted": false
+  },
+  "cases": [
+    {
+      "name": "50-settled-cold",
+      "mode": "cold",
+      "startedAt": "2026-10-26T04:34:21.990Z",
+      "frames": [
+        {
+          "seconds": 15,
+          "observedAfterMs": 16121,
+          "screenshot": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-settled-cold-after15.png",
+          "sha256": "6a06be3da916e73bf2a6aea7598ea7bd5ec26e84cb8b542b710fbb0b848116e5",
+          "pid": "4826",
+          "focus": [
+            "  mCurrentFocus=Window{763b3b8 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+          ]
+        },
+        {
+          "seconds": 30,
+          "observedAfterMs": 33055,
+          "screenshot": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-settled-cold-after30.png",
+          "sha256": "eba2574b45532eda4b138eb9301e126adb29ab05a1a27687c24466747e0ec7e6",
+          "pid": "4826",
+          "focus": [
+            "  mCurrentFocus=Window{763b3b8 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+          ]
+        },
+        {
+          "seconds": 45,
+          "observedAfterMs": 47855,
+          "screenshot": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-settled-cold-after45.png",
+          "sha256": "d0b11dbcf9b787b2e4548684ba13622bc3c8075a540e462d12a09ccc342a8ee3",
+          "pid": "4826",
+          "focus": [
+            "  mCurrentFocus=Window{763b3b8 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+          ]
+        },
+        {
+          "seconds": 60,
+          "observedAfterMs": 63200,
+          "screenshot": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-settled-cold-after60.png",
+          "sha256": "0b8ac3dd693c2e934d07dbd2a76540a7bcf2450ae08d80f35d5657c8e6a1eb6f",
+          "pid": "4826",
+          "focus": [
+            "  mCurrentFocus=Window{763b3b8 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+          ]
+        }
+      ],
+      "manualRetry": false,
+      "screenInputDuringObservation": false,
+      "sessionInjection": false,
+      "visualReview": "Test A profile visible in first sampled frame; feed, photos and stories loaded in subsequent three frames. No profile error or Android error dialog in these frames.",
+      "result": "PASS_BOUNDED_NATIVE_RETEST"
+    },
+    {
+      "name": "50-settled-ended-link",
+      "mode": "ended-link",
+      "startedAt": "2026-10-26T04:35:52.770Z",
+      "frames": [
+        {
+          "seconds": 15,
+          "observedAfterMs": 15867,
+          "screenshot": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-settled-ended-link-after15.png",
+          "sha256": "9ae701176cdbbf24476fe272d21b7d21de41e4977eb139e7c5867b8c0c5d4f5b",
+          "pid": "5111",
+          "focus": [
+            "  mCurrentFocus=Window{a63b7e4 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+          ]
+        },
+        {
+          "seconds": 30,
+          "observedAfterMs": 30841,
+          "screenshot": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-settled-ended-link-after30.png",
+          "sha256": "9ae701176cdbbf24476fe272d21b7d21de41e4977eb139e7c5867b8c0c5d4f5b",
+          "pid": "5111",
+          "focus": [
+            "  mCurrentFocus=Window{a63b7e4 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+          ]
+        },
+        {
+          "seconds": 45,
+          "observedAfterMs": 45726,
+          "screenshot": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-settled-ended-link-after45.png",
+          "sha256": "075110bfc05d62c95b875259ba4b20a3195337c01bd55fe04a8606c009567d90",
+          "pid": "5111",
+          "focus": [
+            "  mCurrentFocus=Window{a63b7e4 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+          ]
+        },
+        {
+          "seconds": 60,
+          "observedAfterMs": 60720,
+          "screenshot": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-settled-ended-link-after60.png",
+          "sha256": "075110bfc05d62c95b875259ba4b20a3195337c01bd55fe04a8606c009567d90",
+          "pid": "5111",
+          "focus": [
+            "  mCurrentFocus=Window{a63b7e4 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+          ]
+        }
+      ],
+      "manualRetry": false,
+      "screenInputDuringObservation": false,
+      "sessionInjection": false,
+      "visualReview": "All four sampled frames show Match ended, conversation unavailable and Open Messages. No private image, message history or composer is visible.",
+      "result": "PASS_BOUNDED_NATIVE_RETEST"
+    }
+  ],
+  "candidate": {
+    "at": "2026-10-26T04:37:31.650Z",
+    "versionCode": 50,
+    "uid": 10217,
+    "firstInstall": "2026-10-14 23:15:18",
+    "apkSha256": "26cbebca07a87a1bddb9af94567fd8a8db868a0a08eba3c6bd84f4985022cfe2",
+    "configSha256": "7c9ed6e00bd7b43f4de6e960dba301888198128b09c4cc7b6f70569d1e2e2289",
+    "configUnchanged": true
+  },
+  "appSource": {
+    "at": "2026-10-26T04:32:41.322Z",
+    "result": "PASS",
+    "sourceFiles": 477,
+    "lock": "docs/verification/b01-native-profile-startup-2026-10-26/fix/source-lock.json",
+    "unchanged": true
+  },
+  "screenshots": [
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-after-launcher-close.png",
+      "sha256": "961509ed98d97a10c5879b22d0fc55ade5d39c427b80a44b24b4d668292779f2",
+      "at": "2026-10-26T04:32:23.102Z",
+      "focus": [
+        "  mCurrentFocus=Window{ed51363 u0 Application Not Responding: com.android.systemui}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-after-system-wait.png",
+      "sha256": "15727c3ca8fdade79aec116afb2f496639db4610a28c53e050f79d5bd6027979",
+      "at": "2026-10-26T04:21:57.405Z",
+      "focus": [
+        "  mCurrentFocus=Window{24fe82 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-clean-process-cold-after15.png",
+      "sha256": "5e8dfc486e74c959166ad509b26e8aed40ef8d2cae15bb02b47e8f462727cf14",
+      "at": "2026-10-26T04:30:05.760Z",
+      "focus": [
+        "  mCurrentFocus=Window{21d7676 u0 Application Not Responding: com.google.android.apps.nexuslauncher}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-clean-process-cold-after30.png",
+      "sha256": "5e8dfc486e74c959166ad509b26e8aed40ef8d2cae15bb02b47e8f462727cf14",
+      "at": "2026-10-26T04:30:22.313Z",
+      "focus": [
+        "  mCurrentFocus=Window{21d7676 u0 Application Not Responding: com.google.android.apps.nexuslauncher}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-clean-process-cold-after45.png",
+      "sha256": "5e8dfc486e74c959166ad509b26e8aed40ef8d2cae15bb02b47e8f462727cf14",
+      "at": "2026-10-26T04:30:32.490Z",
+      "focus": [
+        "  mCurrentFocus=Window{21d7676 u0 Application Not Responding: com.google.android.apps.nexuslauncher}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-clean-process-cold-after60.png",
+      "sha256": "11759d1ab815a1bcc69048722ca413bfce36b7a0ce48c050d85fdef2381ae6b0",
+      "at": "2026-10-26T04:30:45.942Z",
+      "focus": [
+        "  mCurrentFocus=Window{21d7676 u0 Application Not Responding: com.google.android.apps.nexuslauncher}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-cold-normal-after15.png",
+      "sha256": "4ac1be5caafe1c53e7c920dd1c02dd77422edadb30c158facbce32c6ffc8d149",
+      "at": "2026-10-26T04:23:10.147Z",
+      "focus": [
+        "  mCurrentFocus=Window{cf940dd u0 Application Not Responding: com.google.android.apps.nexuslauncher}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-cold-normal-after30.png",
+      "sha256": "4ac1be5caafe1c53e7c920dd1c02dd77422edadb30c158facbce32c6ffc8d149",
+      "at": "2026-10-26T04:23:25.346Z",
+      "focus": [
+        "  mCurrentFocus=Window{cf940dd u0 Application Not Responding: com.google.android.apps.nexuslauncher}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-cold-normal-after45.png",
+      "sha256": "4ac1be5caafe1c53e7c920dd1c02dd77422edadb30c158facbce32c6ffc8d149",
+      "at": "2026-10-26T04:23:40.475Z",
+      "focus": [
+        "  mCurrentFocus=Window{cf940dd u0 Application Not Responding: com.google.android.apps.nexuslauncher}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-cold-normal-after60.png",
+      "sha256": "b1181a7f596032422bf3da567adf0450c644b1133a8dc60d706137a79e178d2b",
+      "at": "2026-10-26T04:23:59.681Z",
+      "focus": [
+        "  mCurrentFocus=Window{cf940dd u0 Application Not Responding: com.google.android.apps.nexuslauncher}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-final-feed.png",
+      "sha256": "c8f95ab460e36004c1e7accb5d4af19307c36a6f237b0e7d92d4dde0fece7d9c",
+      "at": "2026-10-26T04:37:44.125Z",
+      "focus": [
+        "  mCurrentFocus=Window{a63b7e4 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-ready-after-boot-dialogs.png",
+      "sha256": "e8fc5a5b5dc3a8cf4757848a7818ce2d39876f2fc9c84b50472842e370afbe2f",
+      "at": "2026-10-26T04:33:49.901Z",
+      "focus": [
+        "  mCurrentFocus=Window{ee5d1a2 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-restarted-home.png",
+      "sha256": "60ba0eca9c66db822bec0b3c915847f596591a580a9824cf6692869748b1559e",
+      "at": "2026-10-26T04:27:10.522Z",
+      "focus": [
+        "  mCurrentFocus=Window{9a938a5 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-resume.png",
+      "sha256": "7958a831d87698f53d7f3655e097630fbb061e483440db33bcfd07c821450c3e",
+      "at": "2026-10-26T04:21:00.742Z",
+      "focus": [
+        "  mCurrentFocus=Window{cfa2da8 u0 Application Not Responding: com.android.systemui}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-settled-cold-after15.png",
+      "sha256": "6a06be3da916e73bf2a6aea7598ea7bd5ec26e84cb8b542b710fbb0b848116e5",
+      "at": "2026-10-26T04:34:37.188Z",
+      "focus": [
+        "  mCurrentFocus=Window{763b3b8 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-settled-cold-after30.png",
+      "sha256": "eba2574b45532eda4b138eb9301e126adb29ab05a1a27687c24466747e0ec7e6",
+      "at": "2026-10-26T04:34:52.432Z",
+      "focus": [
+        "  mCurrentFocus=Window{763b3b8 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-settled-cold-after45.png",
+      "sha256": "d0b11dbcf9b787b2e4548684ba13622bc3c8075a540e462d12a09ccc342a8ee3",
+      "at": "2026-10-26T04:35:07.470Z",
+      "focus": [
+        "  mCurrentFocus=Window{763b3b8 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-settled-cold-after60.png",
+      "sha256": "0b8ac3dd693c2e934d07dbd2a76540a7bcf2450ae08d80f35d5657c8e6a1eb6f",
+      "at": "2026-10-26T04:35:22.430Z",
+      "focus": [
+        "  mCurrentFocus=Window{763b3b8 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-settled-ended-link-after15.png",
+      "sha256": "9ae701176cdbbf24476fe272d21b7d21de41e4977eb139e7c5867b8c0c5d4f5b",
+      "at": "2026-10-26T04:36:07.997Z",
+      "focus": [
+        "  mCurrentFocus=Window{a63b7e4 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-settled-ended-link-after30.png",
+      "sha256": "9ae701176cdbbf24476fe272d21b7d21de41e4977eb139e7c5867b8c0c5d4f5b",
+      "at": "2026-10-26T04:36:22.942Z",
+      "focus": [
+        "  mCurrentFocus=Window{a63b7e4 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-settled-ended-link-after45.png",
+      "sha256": "075110bfc05d62c95b875259ba4b20a3195337c01bd55fe04a8606c009567d90",
+      "at": "2026-10-26T04:36:37.899Z",
+      "focus": [
+        "  mCurrentFocus=Window{a63b7e4 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ]
+    },
+    {
+      "path": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-settled-ended-link-after60.png",
+      "sha256": "075110bfc05d62c95b875259ba4b20a3195337c01bd55fe04a8606c009567d90",
+      "at": "2026-10-26T04:36:52.902Z",
+      "focus": [
+        "  mCurrentFocus=Window{a63b7e4 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ]
+    }
+  ],
+  "manualRetryRequired": false,
+  "existingNativeMemberSessionPreserved": true,
+  "timingLimit": "Observed frame times include ADB overhead and are upper-bound observations, not exact readiness timings or a performance acceptance. Automatic internal retries were not instrumented.",
+  "evidenceLimit": "Sampled screenshots do not prove every transition frame. No physical device, other Android API level or iOS acceptance.",
+  "finalDeviceState": {
+    "at": "2026-10-26T04:37:44.125Z",
+    "pid": "5111",
+    "focus": [
+      "  mCurrentFocus=Window{a63b7e4 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+    ],
+    "appops": "Uid mode: RECORD_AUDIO: ignore\r\nRECORD_AUDIO: allow; time=+3h45m35s338ms ago; duration=+36s544ms",
+    "airplane": "0",
+    "wifi": "1",
+    "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+    "traffic": {
+      "uid": 10217,
+      "rxBytes": 697006,
+      "rxPackets": 933,
+      "txBytes": 90803,
+      "txPackets": 815
+    },
+    "screenshot": "docs/verification/b01-native-profile-retest-2026-10-26/screenshots/50-final-feed.png",
+    "sha256": "c8f95ab460e36004c1e7accb5d4af19307c36a6f237b0e7d92d4dde0fece7d9c"
+  },
+  "productCodeChanged": false,
+  "backendChanged": false,
+  "productionChanged": false,
+  "explicitStagingFixtureMutation": false,
+  "priorCacheUnmatchMutationsRepeated": false,
+  "accountOrProviderSecuritySettingsChanged": false,
+  "appDataCleared": false,
+  "emulatorLeftOpen": true,
+  "appLeftOnLoadedFeed": true,
+  "emailsSent": false,
+  "purchases": false,
+  "published": false,
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "next": "Continue only the existing B01 remainder: uncovered auth/native return flows and startup performance. Do not repeat these two post-fix checks or delivered cache/Unmatch work without a relevant change."
+}

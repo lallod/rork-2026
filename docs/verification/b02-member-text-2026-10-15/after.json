@@ -1,0 +1,612 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "B01",
+    "B02"
+  ],
+  "passed": true,
+  "results": [
+    {
+      "name": "Original member text: components/PostCard.tsx",
+      "passed": true
+    },
+    {
+      "name": "Original member text: components/CommentsSheet.tsx",
+      "passed": true
+    },
+    {
+      "name": "Original member text: components/ConversationItem.tsx",
+      "passed": true
+    },
+    {
+      "name": "Original member text: components/SwipeCard.tsx",
+      "passed": true
+    },
+    {
+      "name": "Original member text: app/story-viewer.tsx",
+      "passed": true
+    },
+    {
+      "name": "Original member text: app/(tabs)/messages/chat.tsx",
+      "passed": true
+    },
+    {
+      "name": "Original member text: app/(tabs)/messages/index.tsx",
+      "passed": true
+    },
+    {
+      "name": "Original member text: app/message-requests.tsx",
+      "passed": true
+    },
+    {
+      "name": "Original member text: app/user-profile.tsx",
+      "passed": true
+    },
+    {
+      "name": "Original member text: app/(tabs)/profile/index.tsx",
+      "passed": true
+    },
+    {
+      "name": "Original member text: app/events.tsx",
+      "passed": true
+    },
+    {
+      "name": "Original member text: app/event-detail.tsx",
+      "passed": true
+    },
+    {
+      "name": "Original member text: app/my-events.tsx",
+      "passed": true
+    },
+    {
+      "name": "Original member text: app/questions.tsx",
+      "passed": true
+    },
+    {
+      "name": "Original member text: app/question-detail.tsx",
+      "passed": true
+    },
+    {
+      "name": "Original member text: app/service-profile.tsx",
+      "passed": true
+    },
+    {
+      "name": "Original member text: app/my-services.tsx",
+      "passed": true
+    },
+    {
+      "name": "Original member text: app/search.tsx",
+      "passed": true
+    },
+    {
+      "name": "Actual text component preserves dictionary collisions, Sorani, mixed scripts and whitespace",
+      "passed": true
+    },
+    {
+      "name": "Default UI labels and structured choices still translate",
+      "passed": true
+    },
+    {
+      "name": "Text opt-out also preserves its explicit accessible name; default labels still translate",
+      "passed": true
+    },
+    {
+      "name": "Translated app labels surrounding member text keep the original member name",
+      "passed": true
+    },
+    {
+      "name": "Actual conditional JSX flags distinguish system fallbacks from identical member words",
+      "passed": true
+    },
+    {
+      "name": "Own profile rows explicitly separate eight original values from translated choices",
+      "passed": true
+    },
+    {
+      "name": "Visitor profile only opts out original InfoRow values, not choice labels",
+      "passed": true
+    },
+    {
+      "name": "Conversation fallback provenance is derived from missing data, never from matching a UI word",
+      "passed": true
+    },
+    {
+      "name": "Story header provenance handles ordinary stories and the profile-photo union safely",
+      "passed": true
+    }
+  ],
+  "boundaries": [
+    {
+      "file": "components/PostCard.tsx",
+      "line": 482,
+      "expression": "post.userName",
+      "translate": "false"
+    },
+    {
+      "file": "components/PostCard.tsx",
+      "line": 605,
+      "expression": "contentText",
+      "translate": "false"
+    },
+    {
+      "file": "components/PostCard.tsx",
+      "line": 613,
+      "expression": "tag",
+      "translate": "false"
+    },
+    {
+      "file": "components/CommentsSheet.tsx",
+      "line": 299,
+      "expression": "comment.userName",
+      "translate": "false"
+    },
+    {
+      "file": "components/CommentsSheet.tsx",
+      "line": 298,
+      "expression": "comment.text",
+      "translate": "false"
+    },
+    {
+      "file": "components/CommentsSheet.tsx",
+      "line": 733,
+      "expression": "commentAction?.comment.userName",
+      "translate": "false"
+    },
+    {
+      "file": "components/CommentsSheet.tsx",
+      "line": 734,
+      "expression": "commentAction?.comment.text",
+      "translate": "false"
+    },
+    {
+      "file": "components/CommentsSheet.tsx",
+      "line": 677,
+      "expression": "replyTo.userName",
+      "translate": "false"
+    },
+    {
+      "file": "components/ConversationItem.tsx",
+      "line": 62,
+      "expression": "conversation.userName",
+      "translate": "false"
+    },
+    {
+      "file": "components/SwipeCard.tsx",
+      "line": 112,
+      "expression": "profile.name",
+      "translate": "false"
+    },
+    {
+      "file": "components/SwipeCard.tsx",
+      "line": 131,
+      "expression": "profile.bio",
+      "translate": "false"
+    },
+    {
+      "file": "components/SwipeCard.tsx",
+      "line": 119,
+      "expression": "profile.location",
+      "translate": "false"
+    },
+    {
+      "file": "app/story-viewer.tsx",
+      "line": 650,
+      "expression": "storyCaption",
+      "translate": "false"
+    },
+    {
+      "file": "app/story-viewer.tsx",
+      "line": 655,
+      "expression": "sentReply",
+      "translate": "false"
+    },
+    {
+      "file": "app/(tabs)/messages/chat.tsx",
+      "line": 199,
+      "expression": "name",
+      "translate": "false"
+    },
+    {
+      "file": "app/(tabs)/messages/chat.tsx",
+      "line": 241,
+      "expression": "name",
+      "translate": "false"
+    },
+    {
+      "file": "app/(tabs)/messages/chat.tsx",
+      "line": 283,
+      "expression": "provider.businessName",
+      "translate": "false"
+    },
+    {
+      "file": "app/(tabs)/messages/chat.tsx",
+      "line": 341,
+      "expression": "service.name",
+      "translate": "false"
+    },
+    {
+      "file": "app/(tabs)/messages/chat.tsx",
+      "line": 1637,
+      "expression": "sharedPreview.name",
+      "translate": "false"
+    },
+    {
+      "file": "app/(tabs)/messages/chat.tsx",
+      "line": 1651,
+      "expression": "item.text",
+      "translate": "false"
+    },
+    {
+      "file": "app/(tabs)/messages/chat.tsx",
+      "line": 1674,
+      "expression": "item.text",
+      "translate": "false"
+    },
+    {
+      "file": "app/(tabs)/messages/chat.tsx",
+      "line": 1677,
+      "expression": "item.text",
+      "translate": "false"
+    },
+    {
+      "file": "app/(tabs)/messages/chat.tsx",
+      "line": 1823,
+      "expression": "displayName",
+      "translate": "false"
+    },
+    {
+      "file": "app/(tabs)/messages/chat.tsx",
+      "line": 1921,
+      "expression": "displayName",
+      "translate": "false"
+    },
+    {
+      "file": "app/(tabs)/messages/index.tsx",
+      "line": 241,
+      "expression": "match.name",
+      "translate": "false"
+    },
+    {
+      "file": "app/message-requests.tsx",
+      "line": 193,
+      "expression": "request.name",
+      "translate": "false"
+    },
+    {
+      "file": "app/message-requests.tsx",
+      "line": 196,
+      "expression": "request.message",
+      "translate": "false"
+    },
+    {
+      "file": "app/user-profile.tsx",
+      "line": 959,
+      "expression": "profile.name",
+      "translate": "false"
+    },
+    {
+      "file": "app/user-profile.tsx",
+      "line": 1118,
+      "expression": "profile.name",
+      "translate": "false"
+    },
+    {
+      "file": "app/user-profile.tsx",
+      "line": 1124,
+      "expression": "profile.location",
+      "translate": "false"
+    },
+    {
+      "file": "app/user-profile.tsx",
+      "line": 1128,
+      "expression": "profile.hometown",
+      "translate": "false"
+    },
+    {
+      "file": "app/user-profile.tsx",
+      "line": 1484,
+      "expression": "profile.aboutMe",
+      "translate": "false"
+    },
+    {
+      "file": "app/user-profile.tsx",
+      "line": 1506,
+      "expression": "profile.bio",
+      "translate": "false"
+    },
+    {
+      "file": "app/user-profile.tsx",
+      "line": 1555,
+      "expression": "culture.connectionToHomeland",
+      "translate": "false"
+    },
+    {
+      "file": "app/user-profile.tsx",
+      "line": 1600,
+      "expression": "dating.idealDate",
+      "translate": "false"
+    },
+    {
+      "file": "app/(tabs)/profile/index.tsx",
+      "line": 496,
+      "expression": "currentUser.name",
+      "translate": "false"
+    },
+    {
+      "file": "app/(tabs)/profile/index.tsx",
+      "line": 498,
+      "expression": "currentUser.bio",
+      "translate": "false"
+    },
+    {
+      "file": "app/(tabs)/profile/index.tsx",
+      "line": 620,
+      "expression": "post.content",
+      "translate": "false"
+    },
+    {
+      "file": "app/(tabs)/profile/index.tsx",
+      "line": 710,
+      "expression": "post.content",
+      "translate": "false"
+    },
+    {
+      "file": "app/(tabs)/profile/index.tsx",
+      "line": 709,
+      "expression": "post.userName",
+      "translate": "false"
+    },
+    {
+      "file": "app/events.tsx",
+      "line": 74,
+      "expression": "item.title",
+      "translate": "false"
+    },
+    {
+      "file": "app/events.tsx",
+      "line": 84,
+      "expression": "item.description",
+      "translate": "false"
+    },
+    {
+      "file": "app/events.tsx",
+      "line": 369,
+      "expression": "featuredEvent.title",
+      "translate": "false"
+    },
+    {
+      "file": "app/events.tsx",
+      "line": 370,
+      "expression": "featuredEvent.description",
+      "translate": "false"
+    },
+    {
+      "file": "app/events.tsx",
+      "line": 380,
+      "expression": "featuredEvent.organizer",
+      "translate": "false"
+    },
+    {
+      "file": "app/event-detail.tsx",
+      "line": 394,
+      "expression": "event.title",
+      "translate": "false"
+    },
+    {
+      "file": "app/event-detail.tsx",
+      "line": 475,
+      "expression": "event.organizer",
+      "translate": "false"
+    },
+    {
+      "file": "app/event-detail.tsx",
+      "line": 539,
+      "expression": "event.description",
+      "translate": "false"
+    },
+    {
+      "file": "app/my-events.tsx",
+      "line": 48,
+      "expression": "event.title",
+      "translate": "false"
+    },
+    {
+      "file": "app/questions.tsx",
+      "line": 71,
+      "expression": "item.title",
+      "translate": "false"
+    },
+    {
+      "file": "app/questions.tsx",
+      "line": 72,
+      "expression": "item.body",
+      "translate": "false"
+    },
+    {
+      "file": "app/question-detail.tsx",
+      "line": 117,
+      "expression": "answer.body",
+      "translate": "false"
+    },
+    {
+      "file": "app/question-detail.tsx",
+      "line": 580,
+      "expression": "question.title",
+      "translate": "false"
+    },
+    {
+      "file": "app/question-detail.tsx",
+      "line": 581,
+      "expression": "question.body",
+      "translate": "false"
+    },
+    {
+      "file": "app/service-profile.tsx",
+      "line": 686,
+      "expression": "provider.businessName",
+      "translate": "false"
+    },
+    {
+      "file": "app/service-profile.tsx",
+      "line": 894,
+      "expression": "provider.businessName",
+      "translate": "false"
+    },
+    {
+      "file": "app/service-profile.tsx",
+      "line": 738,
+      "expression": "provider.bio",
+      "translate": "false"
+    },
+    {
+      "file": "app/service-profile.tsx",
+      "line": 773,
+      "expression": "service.name",
+      "translate": "false"
+    },
+    {
+      "file": "app/service-profile.tsx",
+      "line": 812,
+      "expression": "service.name",
+      "translate": "false"
+    },
+    {
+      "file": "app/service-profile.tsx",
+      "line": 877,
+      "expression": "item.businessName",
+      "translate": "false"
+    },
+    {
+      "file": "app/service-profile.tsx",
+      "line": 1002,
+      "expression": "review.author",
+      "translate": "false"
+    },
+    {
+      "file": "app/service-profile.tsx",
+      "line": 1043,
+      "expression": "review.body",
+      "translate": "false"
+    },
+    {
+      "file": "app/my-services.tsx",
+      "line": 58,
+      "expression": "provider.businessName",
+      "translate": "false"
+    },
+    {
+      "file": "app/search.tsx",
+      "line": 841,
+      "expression": "item.title",
+      "translate": "false"
+    },
+    {
+      "file": "app/search.tsx",
+      "line": 842,
+      "expression": "item.subtitle",
+      "translate": "false"
+    }
+  ],
+  "inputs": [
+    {
+      "file": "rork-2026-main/expo/components/PostCard.tsx",
+      "sha256": "95aa683da63140806b99a4a772f2bece621d9c9e37b021ac532d37bad8ab9468"
+    },
+    {
+      "file": "rork-2026-main/expo/components/CommentsSheet.tsx",
+      "sha256": "9f3e5ad76e60da9c6a2846df05627ca12b50d5d607086a9496c053335eaecc46"
+    },
+    {
+      "file": "rork-2026-main/expo/components/ConversationItem.tsx",
+      "sha256": "83a7258a497312e37a599582e3affe076a2e2888d57d73a4cf411ad91ff5433e"
+    },
+    {
+      "file": "rork-2026-main/expo/components/SwipeCard.tsx",
+      "sha256": "fefbdecb41ea940338441fe0765ed07aa4d148580ef877b1769a0b5f55068ffe"
+    },
+    {
+      "file": "rork-2026-main/expo/app/story-viewer.tsx",
+      "sha256": "e61c7f7edc559a51e65d4d7b720dde5f1546c73695125333faa4959bc72c8582"
+    },
+    {
+      "file": "rork-2026-main/expo/app/(tabs)/messages/chat.tsx",
+      "sha256": "26df9b06b8e0df2e3c2f2caab6f018d8517916feed88f9f8ba3525de92a29309"
+    },
+    {
+      "file": "rork-2026-main/expo/app/(tabs)/messages/index.tsx",
+      "sha256": "9af9dddf1c04633150cc68cb30eba2e27e780add757fefdb2707f7df0c173691"
+    },
+    {
+      "file": "rork-2026-main/expo/app/message-requests.tsx",
+      "sha256": "5790f0d3a2c6cf6ed2ea48f327046676ca80982d267c58e626bcdd9e22055539"
+    },
+    {
+      "file": "rork-2026-main/expo/app/user-profile.tsx",
+      "sha256": "0111e776edfaa2360fff77d22e5621f4125770b3c3231ca6b60b28bb0dacf547"
+    },
+    {
+      "file": "rork-2026-main/expo/app/(tabs)/profile/index.tsx",
+      "sha256": "50fd46bc53235dfe7182121242a68e0eb7a16e28f9ad46a6e56330d667065ecb"
+    },
+    {
+      "file": "rork-2026-main/expo/app/events.tsx",
+      "sha256": "0c49c65802af552ba62cf26378666e1f12a81698800568f544e28a800312a5dd"
+    },
+    {
+      "file": "rork-2026-main/expo/app/event-detail.tsx",
+      "sha256": "1235ec474b1e4bac16fe85344563ccc3ebd626bfc32ed86fd849afa679f914fa"
+    },
+    {
+      "file": "rork-2026-main/expo/app/my-events.tsx",
+      "sha256": "3b311c7c90c0acfecc7ce508b3992767b924108fc9598c8de05ccef155d1d338"
+    },
+    {
+      "file": "rork-2026-main/expo/app/questions.tsx",
+      "sha256": "9ffd727f14bf11aabc4e0cd3d2a389fdc73b74576723cd526b321b9daa48744d"
+    },
+    {
+      "file": "rork-2026-main/expo/app/question-detail.tsx",
+      "sha256": "a11f5e84bf09bb2765e8ab1d7cd6b76a45eee82b8742d84ca70dba94495359fb"
+    },
+    {
+      "file": "rork-2026-main/expo/app/service-profile.tsx",
+      "sha256": "6bc761874243e36c2f07679d073f3d3bb7bb45407e644094276f14641bbb575d"
+    },
+    {
+      "file": "rork-2026-main/expo/app/my-services.tsx",
+      "sha256": "503e39b123750756714fcaa6012530e1566abd5f8af4076c89962f1b4c20599d"
+    },
+    {
+      "file": "rork-2026-main/expo/app/search.tsx",
+      "sha256": "c813df02fb615704f04854e8c4b94c0a99d4f5aa725b3ab3e82336d15925a92f"
+    },
+    {
+      "file": "rork-2026-main/expo/components/LocalizedText.tsx",
+      "sha256": "94b256a385a22ba85144f81c3a953e20f1457d2b9b6b53af17343f98e5425441"
+    },
+    {
+      "file": "rork-2026-main/expo/components/StoryCircle.tsx",
+      "sha256": "08994249f0c23aeee6effb4691e52b266e6a9d0128b90f4732c7237c88b0ae96"
+    },
+    {
+      "file": "rork-2026-main/expo/types/domain.ts",
+      "sha256": "75a817defd1c95b8a2d3a1b0184f7d2c4f3c14f473c35d959542a06d62fe4305"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/social.ts",
+      "sha256": "e184a904d41f77ebdb0bb3751021afaa099105c634d60c10ac7f2abe57ff0b8f"
+    },
+    {
+      "file": "scripts/member-text-localization-check.cjs",
+      "sha256": "a6d3e235aaf316762efa9d02ecb9da3b3c8a710aa7438910166964dbaa2a9ce5"
+    },
+    {
+      "file": "package.json",
+      "sha256": "1effb7112046ba8fbaa582b90d17d74df2a9aa0a23bb184d9b39eb291511ab96"
+    }
+  ],
+  "limits": [
+    "Isolated React server render with native primitives substituted, not physical mobile or browser acceptance.",
+    "Named member-text boundaries only; no external provider, data transfer, language activation or deployment."
+  ]
+}

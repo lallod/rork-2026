@@ -1,0 +1,47 @@
+{
+  "recordType": "delivery-evidence-not-an-execution-plan",
+  "date": "2026-10-24",
+  "taskId": "K00",
+  "ownerRequest": "Consolidate the existing plan into large remaining-only work packages; preserve completed work and avoid repeated permission questions or unchanged blocker attempts.",
+  "plan": "PLAN.md",
+  "planVersion": "1.2",
+  "lockedScopeChanged": false,
+  "taskStatusesChanged": false,
+  "deliveryEvidenceRemoved": false,
+  "activeWorkPackages": 6,
+  "workPackagesBeforePhysicalMobileTest": 4,
+  "nextTask": "B01",
+  "milestone": "M1",
+  "milestoneAchieved": false,
+  "historicalArchive": "docs/verification/rest-consolidation-2026-10-24/before-state.json.gz",
+  "preservationEvidence": "docs/verification/rest-consolidation-2026-10-24/preservation.json",
+  "inventoryEvidence": "docs/verification/rest-consolidation-2026-10-24/inventory-review.json",
+  "delivered": [
+    "Replaced the old 25 microsteps and chronological execution history with one remaining-only order.",
+    "Retained all 32 stable task IDs, task statuses, delivery evidence and locked acceptance criteria.",
+    "Collapsed evidence and locked reference material instead of treating it as active work.",
+    "Removed completed Excel roundtrip, REA work and other delivered portions from the active queue.",
+    "Made actual access, host, human review, physical device and release dependencies explicit.",
+    "Continue independent authorized work when a known blocker is unchanged; no guarantee of a fixed message count."
+  ],
+  "boundariesPreserved": [
+    "No email or support sending, payment card or purchase.",
+    "One existing administrator; provider MFA unchanged; no unrelated private account.",
+    "No production, store or OTA publication or key rotation.",
+    "No new feature, redesign or repeated full product scan.",
+    "No substitution of desktop checks for physical device or competent human acceptance."
+  ],
+  "productCodeChangedThisTurn": false,
+  "liveSystemChangedThisTurn": false,
+  "publishedAdminUpdated": false,
+  "localAdminStatusRegenerated": true,
+  "checks": {
+    "preservation": "PASS",
+    "planGovernance": "PASS: one locked plan, 32 tasks, 39 source mappings, 22 screen groups, 20 physical tests, 555 plan/evidence links",
+    "inventoryReconciliation": "PASS: only 35 generated admin status values replaced; member worklist and source controls unchanged",
+    "sourceInventoryRegression": "PASS: deterministic reviewed fingerprints; 960 files and 208102 occurrences; historical inputs not rewritten",
+    "scopedGitDiffWhitespace": "PASS for tracked changes; preservation and inventory checks also cover the generated untracked evidence"
+  },
+  "productTestsRerun": false,
+  "productTestsRerunReason": "Plan-only consolidation. Existing product evidence remains valid; no new product readiness assertion."
+}

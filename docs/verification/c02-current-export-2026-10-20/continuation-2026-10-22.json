@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C02",
+  "date": "2026-10-22",
+  "status": "EXCEL_DOWNLOAD_AND_HOSTED_CONNECTION_REMAIN_BLOCKED",
+  "previousEvidence": "docs/verification/c02-current-export-2026-10-20/excel-web-observation.json",
+  "excel": {
+    "existingPrivateFile": "kurdlove-c02-excel-web-test.xlsx",
+    "sourceIdentity": "75d1e40075923d35853aef4ca6968fdb46ca2c3954ffabe9a5fc8dcb2ac81e49",
+    "sourceRows": 4478,
+    "privateStatusObserved": true,
+    "displayedSize": "1.50 MB",
+    "displayedModifiedLocalTime": "2026-10-20 23:45:38 CEST",
+    "readOnlyPreviewOpened": true,
+    "protectedWorksheetTabsObserved": 9,
+    "newSupportedPath": "Existing OneDrive file > Preview > Download this file to your device; one invocation, without download interception.",
+    "directDownloadLinkAvailable": false,
+    "directLinkObservation": "The visible list and preview download controls were buttons with no href or download attribute. No hidden signed URL, cookie, token or network workaround was accessed.",
+    "actualDownloadedBytesObtained": false,
+    "namedDownloadsDirectoryMatchesBefore": 0,
+    "namedDownloadsDirectoryMatchesAfter": 0,
+    "downloadCompletionClaimed": false,
+    "priorClientEditSaveReopenPreserved": true,
+    "newUpload": false,
+    "cellsEdited": false,
+    "sharingChanged": false,
+    "clientAcceptance": false,
+    "importerAcceptance": false,
+    "connectorDiscovery": "No connected OneDrive file-download tool is available. Provider search returned SharePoint only; no unverified personal-OneDrive compatibility or new connection was assumed.",
+    "resumeCondition": "Obtain the actual already Excel-saved XLSX through a functioning supported download or an owner-provided copy. Do not repeat the list, preview, interception or unsupported content-export paths unchanged; do not fabricate a replacement workbook."
+  },
+  "hostedConnection": {
+    "readback": "docs/verification/c02-current-export-2026-10-20/connection-readback-2026-10-22.json",
+    "currentMetadataObservedAt": "2026-10-22T04:54:45.291Z",
+    "connectionReady": false,
+    "outstandingRelationRolePairs": 4,
+    "outstandingNetworkFunctionRolePairs": 24,
+    "languageRolesRemainNoLogin": true,
+    "dedicatedConnectionsExist": false,
+    "existingSupportRequest": "docs/verification/c02-provider-support-2026-10-08/submitted.json",
+    "existingSupportUiReadOnly": true,
+    "currentFormShowedDifferentDefaultProject": true,
+    "existingCaseListOrReplyExposed": false,
+    "historicalRecipientNotInferred": true,
+    "privateMailboxRead": false,
+    "newRequestSubmitted": false,
+    "resumeCondition": "Resolve the documented provider-owned PUBLIC pg_net privilege boundary through the existing provider case or an explicitly reviewed supported isolation design. Then reassess least privilege before creating connections or activating any language."
+  },
+  "attempts": [
+    {
+      "kind": "Local environment-bound readonly preflight",
+      "result": "Rejected by the existing target guard before database client creation; local target context was not bound to the staging project and had no CA-file setting.",
+      "changedConfiguration": false
+    },
+    {
+      "kind": "Existing explicit staging-only connection helper",
+      "result": "TLS-verified read-only metadata inspection succeeded; expected two blocker categories remain.",
+      "readOnly": true
+    }
+  ],
+  "preservation": {
+    "soleAdministratorUntouched": true,
+    "providerMfaUntouched": true,
+    "productCodeChanged": false,
+    "workbooksChanged": false,
+    "productionAccess": false,
+    "deploy": false,
+    "languageActivation": false,
+    "newSupportCase": false,
+    "temporaryTabsClosed": true,
+    "preExistingTabsPreserved": true
+  },
+  "boundary": "No new product defect or completed acceptance. Existing client save/reopen, prior installed-disabled language upgrade and C03 completion remain accepted. This is not a new scan or a replacement plan."
+}

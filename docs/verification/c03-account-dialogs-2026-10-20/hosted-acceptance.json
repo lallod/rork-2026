@@ -1,0 +1,398 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C03",
+  "date": "2026-10-20",
+  "status": "HOSTED_ACCOUNT_CANCELLATION_ACCEPTED",
+  "previousEvidence": "docs/verification/c03-account-dialogs-2026-10-20/completion.json",
+  "authorization": "Owner's fortsett/neste continued the pending scoped request to deploy only the prepared admin-staging account-dialog frontend and retest cancellation.",
+  "target": {
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "environment": "staging",
+    "url": "https://kurdlove-admin-staging.pages.dev/admin/",
+    "testProfileId": "14b63a4f-099e-43c8-b29f-3dc3929f11f0",
+    "testProfileName": "C05 Publication Test"
+  },
+  "deployment": {
+    "provider": "Cloudflare Pages",
+    "project": "kurdlove-admin-staging",
+    "deploymentId": "acacd0d0-77ec-4c2c-8d61-8118827a3f2c",
+    "pinnedUrl": "https://acacd0d0.kurdlove-admin-staging.pages.dev",
+    "previousDeploymentId": "ade65cac-f4e2-46dc-a08e-268f25cd81b0",
+    "method": "Existing signed-in dashboard, ZIP upload, existing staging project's main address",
+    "providerEnvironmentLabel": "Production within the staging-only Pages project; not the production member app or database",
+    "uploadFiles": 74,
+    "archiveBytes": 5930942,
+    "archiveSha256": "0ddaa2fbff167087b33d44c535c510d2f5aade85aeb990db46b68545dfdd5a93",
+    "artifactManifestSha256": "61d06d3aae5f916b7d2ecd3c3bc6c6f8fe806fcf7a3cfea7da51e0bce1d645ce",
+    "providerSuccessObserved": true,
+    "previousDeploymentPreserved": true,
+    "credentialOrPermissionExpansion": false
+  },
+  "publicDelivery": {
+    "recordedAt": "2026-10-19T23:20:44.631Z",
+    "status": 200,
+    "htmlSha256": "28f23aadfe9e0d4ff734188afb4c682007554a9eaa162ce2f6aba58d85b7a50c",
+    "matchesLocal": true,
+    "headers": {
+      "content-security-policy": "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; script-src-attr 'none'; upgrade-insecure-requests, default-src 'none'; script-src 'self' 'sha256-7Ne3mvvwxp9HWnb+s3j7tFoakHpseU16jQDJLko6DcE=' 'sha256-CJcAl1JeIm/ehGUoNvdkIJ7zM8g2xNC2Jd17+AKhob0=' 'sha256-H/SnbH1V4J9GfgmYg7Dp9xB5ebPS3YTNms4oRbMZZEc=' 'sha256-KhPFbeaWl+j9Y3VzA9tdSoMDXoImOsk5YpaEK2FMXls=' 'sha256-MWoOraEMbOvlbkv9GVRGft8I3UNPM+I/hwFaSjiwNvk=' 'sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=' 'sha256-oY/645YNniIz2j02YqDv54lUER2HbHWJaYCXOjS1SOk='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; font-src 'self'; connect-src 'self' https://jajzwkfwuoxkvisvznet.supabase.co wss://jajzwkfwuoxkvisvznet.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; script-src-attr 'none'; upgrade-insecure-requests",
+      "x-frame-options": "DENY",
+      "x-content-type-options": "nosniff",
+      "cache-control": "no-store",
+      "referrer-policy": "no-referrer"
+    },
+    "assets": [
+      {
+        "asset": "/_next/static/css/56ac0df3449f825d.css",
+        "status": 200,
+        "sha256": "467e20b5c1597bf7a85f73f0b668be88f71cefb6380b3c5c60d789b6e8fd3346",
+        "matchesLocal": true
+      },
+      {
+        "asset": "/_next/static/css/60591b925fa86341.css",
+        "status": 200,
+        "sha256": "5efbc59316d720e8d48e74bec111ea51224670be1caffe061267c7d7a57f3084",
+        "matchesLocal": true
+      },
+      {
+        "asset": "/_next/static/css/cb9104b86dfbd632.css",
+        "status": 200,
+        "sha256": "6a2b0fa342ace55e5b83d80d13b2794a01b2efd0c8b9f901b16c589589f2b40c",
+        "matchesLocal": true
+      },
+      {
+        "asset": "/_next/static/chunks/webpack-77df52221e9f6415.js",
+        "status": 200,
+        "sha256": "fde11cf9605c8487eae67be63f15049fe60b44ea79103e74bd28e2c7e58641c5",
+        "matchesLocal": true
+      },
+      {
+        "asset": "/_next/static/chunks/cbfddaed-4a35b6123ac99e3d.js",
+        "status": 200,
+        "sha256": "8ad510f2c21d87598e8970d8b3f1ff26bb3ce38b2b2cc5fbbd58555c71dc5ddf",
+        "matchesLocal": true
+      },
+      {
+        "asset": "/_next/static/chunks/f4af8756-d5ed66d1a85a07ac.js",
+        "status": 200,
+        "sha256": "04de7c84eb8ec08a38cbfd93aec1de2b73deb0a8e84506ee96af986da635bc4b",
+        "matchesLocal": true
+      },
+      {
+        "asset": "/_next/static/chunks/387-fbfb17c4dfd38771.js",
+        "status": 200,
+        "sha256": "5915eaa3ddd543624aba0006eda63a51d7c623e33a664b4a3220d7effb963aca",
+        "matchesLocal": true
+      },
+      {
+        "asset": "/_next/static/chunks/main-app-12508b794e64ac6c.js",
+        "status": 200,
+        "sha256": "a666a7577200eea15898a5c6f23c8f9a5273aec80e1d9b40190472fa674353d1",
+        "matchesLocal": true
+      },
+      {
+        "asset": "/_next/static/chunks/app/admin/error-8f2dc17cd557e9ae.js",
+        "status": 200,
+        "sha256": "29d16d19b5c429e19864256fc024953cbb6ec7c6f13d5ef08e156f3329dd6518",
+        "matchesLocal": true
+      },
+      {
+        "asset": "/_next/static/chunks/1a79d5c7-60caa522fc6b15ea.js",
+        "status": 200,
+        "sha256": "0637e6ac455a25b41b7e57ad49eb523d48e86be000076dd8fbff97293d7a5b2c",
+        "matchesLocal": true
+      },
+      {
+        "asset": "/_next/static/chunks/430-5f2eb2310ce3a60a.js",
+        "status": 200,
+        "sha256": "353fd5cd586beb8e06ba9381f25f71236a4bc5f4c811875cdd46dc7abc001ba4",
+        "matchesLocal": true
+      },
+      {
+        "asset": "/_next/static/chunks/app/admin/page-f231204137fc7f40.js",
+        "status": 200,
+        "sha256": "e66175354ec92dca101abd294d59840f195802e25b67f4d8acd4e86c1af9b9e3",
+        "matchesLocal": true
+      },
+      {
+        "asset": "/_next/static/chunks/app/global-error-4af4f2eba3be2032.js",
+        "status": 200,
+        "sha256": "51381bfd537049f3c813237c668769d43275705a2af892325fc995233557643a",
+        "matchesLocal": true
+      },
+      {
+        "asset": "/_next/static/chunks/polyfills-42372ed130431b0a.js",
+        "status": 200,
+        "sha256": "0973c1d64c88adc8e3c950410cb58b288f72118d5965b78049438deb8f2f9683",
+        "matchesLocal": true
+      }
+    ]
+  },
+  "adminAccess": {
+    "existingOwnerSession": true,
+    "passwordEntryObserved": false,
+    "credentialsReadOrChanged": false,
+    "sessionCopied": false,
+    "administratorCount": 1
+  },
+  "checks": [
+    {
+      "action": "Activate profile",
+      "scope": "User list, named staging test profile",
+      "dismissal": "Cancel click",
+      "title": "Review account status",
+      "defaultFocus": "Cancel",
+      "dialogClosed": true,
+      "focusReturnedToTrigger": true,
+      "status": "PASS"
+    },
+    {
+      "action": "Hide profile",
+      "scope": "User list, named staging test profile",
+      "dismissal": "Escape",
+      "title": "Review account status",
+      "defaultFocus": "Cancel",
+      "dialogClosed": true,
+      "focusReturnedToTrigger": true,
+      "status": "PASS"
+    },
+    {
+      "action": "Suspend account",
+      "scope": "User list, named staging test profile",
+      "dismissal": "Cancel click",
+      "title": "Review account status",
+      "defaultFocus": "Cancel",
+      "dialogClosed": true,
+      "focusReturnedToTrigger": true,
+      "status": "PASS"
+    },
+    {
+      "action": "Soft delete profile",
+      "scope": "User list, named staging test profile",
+      "dismissal": "Escape",
+      "title": "Review account status",
+      "defaultFocus": "Cancel",
+      "dialogClosed": true,
+      "focusReturnedToTrigger": true,
+      "status": "PASS"
+    },
+    {
+      "action": "Send password reset email",
+      "scope": "User detail, named staging test profile",
+      "dismissal": "Cancel click",
+      "title": "Review password reset email",
+      "defaultFocus": "Cancel",
+      "dialogClosed": true,
+      "focusReturnedToTrigger": true,
+      "status": "PASS"
+    },
+    {
+      "action": "Send password reset email",
+      "scope": "User detail, named staging test profile",
+      "dismissal": "Escape",
+      "title": "Review password reset email",
+      "defaultFocus": "Cancel",
+      "dialogClosed": true,
+      "focusReturnedToTrigger": true,
+      "status": "PASS"
+    }
+  ],
+  "visualInspection": {
+    "hostedEmailDialog": true,
+    "targetAndConsequenceReadable": true,
+    "explicitCancelAndConfirmVisible": true,
+    "domWidth": 480,
+    "domHeight": 270.53125,
+    "mobileEvidence": "Existing isolated 320px light and 390px dark screenshots remain in browser.json; this hosted session is not physical-device acceptance."
+  },
+  "before": {
+    "recordedAt": "2026-10-19T23:18:33.516Z",
+    "target": {
+      "projectRef": "jajzwkfwuoxkvisvznet",
+      "environment": "staging"
+    },
+    "readOnly": true,
+    "admins": 1,
+    "tables": {
+      "public.profiles": {
+        "count": 15,
+        "sha256": "24927f1340abd4e97792a4df6f7eb4772dacb98cbb139840157fbf2b1b60a16b"
+      },
+      "public.admin_actions": {
+        "count": 18,
+        "sha256": "0d8e85bd670cd20c90fd35bf71f06537f57bef3d5c8db0f89ff6be9546a11483"
+      },
+      "public.reports": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "public.blocks": {
+        "count": 1,
+        "sha256": "af945e13e7cb5a5dd21270ad66bda0cbbeecfa69ff9ed4b062757e03dddc4375"
+      },
+      "public.profile_hides": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "public.post_hides": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "public.feature_flags": {
+        "count": 8,
+        "sha256": "6f72af53b0b1022632ff21cc2508a67093db06a3e091474b06fd5463ce4373c6"
+      },
+      "public.release_settings": {
+        "count": 1,
+        "sha256": "a3ee09d8a04688d987b9c4f8e6cfad25cc4ce5006f4c0903549ca958f6540d76"
+      },
+      "public.release_provider_settings": {
+        "count": 1,
+        "sha256": "b02fcf492745ea4ea19035abd813641b020adf2ed051e9fcdf0b070a9577919c"
+      },
+      "auth.users": {
+        "count": 15,
+        "sha256": "032e2423a82568c7948f53a8209eaa166f7ceb043223e6183ef0ee4c7a81e8c4"
+      }
+    }
+  },
+  "afterFirstCancel": {
+    "recordedAt": "2026-10-19T23:18:55.081Z",
+    "target": {
+      "projectRef": "jajzwkfwuoxkvisvznet",
+      "environment": "staging"
+    },
+    "readOnly": true,
+    "admins": 1,
+    "tables": {
+      "public.profiles": {
+        "count": 15,
+        "sha256": "24927f1340abd4e97792a4df6f7eb4772dacb98cbb139840157fbf2b1b60a16b"
+      },
+      "public.admin_actions": {
+        "count": 18,
+        "sha256": "0d8e85bd670cd20c90fd35bf71f06537f57bef3d5c8db0f89ff6be9546a11483"
+      },
+      "public.reports": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "public.blocks": {
+        "count": 1,
+        "sha256": "af945e13e7cb5a5dd21270ad66bda0cbbeecfa69ff9ed4b062757e03dddc4375"
+      },
+      "public.profile_hides": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "public.post_hides": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "public.feature_flags": {
+        "count": 8,
+        "sha256": "6f72af53b0b1022632ff21cc2508a67093db06a3e091474b06fd5463ce4373c6"
+      },
+      "public.release_settings": {
+        "count": 1,
+        "sha256": "a3ee09d8a04688d987b9c4f8e6cfad25cc4ce5006f4c0903549ca958f6540d76"
+      },
+      "public.release_provider_settings": {
+        "count": 1,
+        "sha256": "b02fcf492745ea4ea19035abd813641b020adf2ed051e9fcdf0b070a9577919c"
+      },
+      "auth.users": {
+        "count": 15,
+        "sha256": "032e2423a82568c7948f53a8209eaa166f7ceb043223e6183ef0ee4c7a81e8c4"
+      }
+    }
+  },
+  "after": {
+    "recordedAt": "2026-10-19T23:20:08.741Z",
+    "target": {
+      "projectRef": "jajzwkfwuoxkvisvznet",
+      "environment": "staging"
+    },
+    "readOnly": true,
+    "admins": 1,
+    "tables": {
+      "public.profiles": {
+        "count": 15,
+        "sha256": "24927f1340abd4e97792a4df6f7eb4772dacb98cbb139840157fbf2b1b60a16b"
+      },
+      "public.admin_actions": {
+        "count": 18,
+        "sha256": "0d8e85bd670cd20c90fd35bf71f06537f57bef3d5c8db0f89ff6be9546a11483"
+      },
+      "public.reports": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "public.blocks": {
+        "count": 1,
+        "sha256": "af945e13e7cb5a5dd21270ad66bda0cbbeecfa69ff9ed4b062757e03dddc4375"
+      },
+      "public.profile_hides": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "public.post_hides": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "public.feature_flags": {
+        "count": 8,
+        "sha256": "6f72af53b0b1022632ff21cc2508a67093db06a3e091474b06fd5463ce4373c6"
+      },
+      "public.release_settings": {
+        "count": 1,
+        "sha256": "a3ee09d8a04688d987b9c4f8e6cfad25cc4ce5006f4c0903549ca958f6540d76"
+      },
+      "public.release_provider_settings": {
+        "count": 1,
+        "sha256": "b02fcf492745ea4ea19035abd813641b020adf2ed051e9fcdf0b070a9577919c"
+      },
+      "auth.users": {
+        "count": 15,
+        "sha256": "032e2423a82568c7948f53a8209eaa166f7ceb043223e6183ef0ee4c7a81e8c4"
+      }
+    }
+  },
+  "comparison": {
+    "allTenCapturedTablesUnchanged": true,
+    "auditRowsBefore": 18,
+    "auditRowsAfter": 18,
+    "newAuditRows": 0,
+    "adminCountUnchanged": true,
+    "previousIncidentAuditRetained": true
+  },
+  "localCloseoutChecks": {
+    "planGovernance": "PASS: one locked plan, 32 fixed tasks, 766 evidence links; this is governance, not app readiness",
+    "planProjection": { "passed": 9, "failed": 0 },
+    "sourceInventory": {
+      "status": "PASS",
+      "filesScanned": 950,
+      "occurrences": 207082,
+      "translationDecisions": 71774,
+      "exclusions": 44768,
+      "review": "docs/verification/c03-account-dialogs-2026-10-20/inventory-after-hosted-review.json"
+    },
+    "evidenceConsistency": "PASS: six cancellations, ten unchanged table fingerprints, one admin, 18 audit rows, 14 matching assets and 12 inventory fingerprints",
+    "scopedDiffWhitespace": "PASS",
+    "previousSourceTestsRerun": false,
+    "reason": "No handler, runtime language or backend source changed during deployment acceptance; the prior 89 targeted tests and typecheck are preserved."
+  },
+  "cleanup": {
+    "allTestDialogsClosed": true,
+    "testProfileDetailClosed": true,
+    "temporaryCloudflareTabClosed": true,
+    "existingAdminTabRetained": true
+  },
+  "boundaries": [
+    "No confirm action was accepted in this hosted retest; no actual status change or password reset email was requested.",
+    "No backend, access rule, production app, provider MFA, password, new administrator, purchase or store publishing change.",
+    "The earlier native-confirm incident is preserved in completion.json and is not reclassified as a successful cancellation.",
+    "Only hosted cancellation of the two repaired handlers is delivered; member/expired-role Auth, normally signed-in two-tab conflict/retry and suitable report/safety queue acceptance remain C03.",
+    "This is not complete C03, M1 or mobile-device acceptance.",
+    "The deployed bundle retains the pre-acceptance status snapshot; later local PLAN.md status updates do not imply another deployment."
+  ]
+}

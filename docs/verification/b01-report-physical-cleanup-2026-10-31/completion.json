@@ -1,0 +1,64 @@
+{
+  "result": "PASS_EXACT_REPORT_FIXTURE_STORAGE_CLEANUP",
+  "taskIds": [
+    "B01"
+  ],
+  "screenId": "S14",
+  "at": "2026-10-31T12:40:31.300Z",
+  "environment": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "androidBuild": 81,
+    "newNativeInteraction": false
+  },
+  "delivered": {
+    "exactNeutralImagesRemoved": 20,
+    "bytesRemoved": 3337156,
+    "eventReportFixtures": 12,
+    "completedQueueRowsRetained": 20,
+    "metadataTombstonesRetained": 20,
+    "originReadsBeforeDelete": 20,
+    "originReadsAfterDelete": 20,
+    "laterOriginalUrlMissing": 20,
+    "laterFreshUrlMissing": 20,
+    "requestGuardChecks": 28
+  },
+  "method": "One-time controlled QA teardown of IDs independently reconstructed from prior fixture evidence. Zero references and no variants checked, exact jobs marked processing to retain reference guards, one Storage API DELETE per exact object, origin absence checked, then existing completion function called. Automatic cleanup stays disabled; no unscoped queue claim or worker run.",
+  "cacheObservation": {
+    "immediateAuthenticatedCachedImageResponses": 20,
+    "laterCheckedUrlsMissing": true,
+    "initialCheckFailure": "The first check incorrectly expected JSON immediately after deletion; its cached JPEG response was preserved as a failed harness expectation. Origin absence and exact state were checked before completion; that object was not deleted twice.",
+    "source": "https://supabase.com/docs/guides/storage/cdn/smart-cdn",
+    "evidence": "cache-recheck.json"
+  },
+  "preservation": {
+    "unchangedTables": 114,
+    "totalTables": 117,
+    "changedTables": [
+      "public.media_assets",
+      "public.media_deletion_queue",
+      "storage.objects"
+    ],
+    "allNonFixtureRowsPreserved": true,
+    "priorQuestionImagePreserved": true,
+    "previousEvidencePreserved": true,
+    "flagsPoliciesFunctionsUsersSessionsMfaUnchanged": true,
+    "sourceFilesUnchanged": 488,
+    "signedApkUnchanged": true,
+    "emulatorLeftOpen": true
+  },
+  "limitations": [
+    "Only these twenty neutral event-report fixtures are closed for server object cleanup.",
+    "No claim of physical disk overwrite, provider backup erasure, every CDN edge or already downloaded client bytes.",
+    "Automatic worker activation, schedules, retention decisions and production deletion are not approved by this test.",
+    "Private Android recovery/cache file erasure and the other remaining B01 acceptance cases remain open."
+  ],
+  "manualQaTeardown": true,
+  "workerAcceptance": false,
+  "mobileProductCodeChanged": false,
+  "backendRulesChanged": false,
+  "adminOrMfaChanged": false,
+  "productionChanged": false,
+  "published": false,
+  "emailSent": false,
+  "purchases": false
+}

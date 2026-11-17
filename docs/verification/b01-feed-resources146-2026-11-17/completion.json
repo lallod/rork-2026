@@ -1,0 +1,150 @@
+{
+  "date": "2026-11-17",
+  "taskIds": [
+    "B01",
+    "B06"
+  ],
+  "relatedAcceptance": "T20",
+  "status": "PASS_SCOPED_FEED_SCROLL_AND_RETURN_RESOURCE_OBSERVATIONS",
+  "acceptanceScope": "Signed Android 146: the existing ordinary staging member opens Feed, scrolls to the observed lower boundary and back to the top, remains on Feed during a bounded idle period, and returns to the original profile in the same process. Resource counters are observations, not performance acceptance.",
+  "accepted": {
+    "boundedNavigation": true,
+    "measurementsCollected": true,
+    "generalPerformance": false,
+    "leakFree": false,
+    "fullPagination": false,
+    "wholeB01": false,
+    "wholeB06": false,
+    "milestone": false
+  },
+  "reasonForTest": "Relevant Android 146 change to the scheduling of five related feed reads. The completed Android 124 navigation/background soak and Android 145/146 startup measurements are preserved, not repeated.",
+  "preservedEvidence": [
+    "../b01-gpu-soak124-2026-11-07/completion.json",
+    "../b01-feed-startup146-2026-11-17/completion.json"
+  ],
+  "candidate": {
+    "versionCode": 146,
+    "package": "com.kurdlove.app",
+    "device": "emulator-5570 / B01Google36 / API 36",
+    "apkSha256": "e96117120626265d50ad69bcc938b1dc9a976299323dd98577520b485429fc09",
+    "source": "rork-2026-main/expo/lib/api/social.ts",
+    "sourceSha256": "11bca4971b293b4d338cb73ef4588463f81a0e4cb7061b61f4273f9206c30de0",
+    "sourceStillMatchesDeliveredFix": true
+  },
+  "window": {
+    "startedAt": "2026-11-17T00:33:30.6925188Z",
+    "finishedAt": "2026-11-17T00:39:56.7318895Z",
+    "elapsedSeconds": 386.039,
+    "meaning": "Includes screenshot inspection, host-side analysis pauses, scrolling and explicit idle waits. Not 386 seconds of continuous active scrolling or a continuous video."
+  },
+  "workload": {
+    "scrollGesturesDown": 14,
+    "scrollGesturesUp": 12,
+    "gestureDurationMs": 450,
+    "gestureSpacingMs": 350,
+    "explicitIdleWaitsSeconds": [
+      20,
+      20,
+      20
+    ],
+    "profileToFeedAndBack": true,
+    "contentActionsRequested": false,
+    "newLogin": false,
+    "processRestart": false,
+    "forcedGarbageCollection": false,
+    "counterReset": false,
+    "networkFaultInjection": false
+  },
+  "memory": {
+    "unit": "KiB as reported by dumpsys meminfo",
+    "samples": 10,
+    "pssStart": 264150,
+    "pssEnd": 287162,
+    "pssMin": 263351,
+    "pssMax": 302642,
+    "rssStart": 386108,
+    "rssEnd": 410080,
+    "rssMin": 385200,
+    "rssMax": 425048,
+    "bitmapStart": 24402,
+    "bitmapEnd": 31529,
+    "bitmapMax": 38916,
+    "viewsStart": 832,
+    "viewsEnd": 832,
+    "viewsMax": 1048,
+    "interpretation": "Memory increased while additional images were shown, then fell below the observed peak. The final value remains above baseline. Cache/GC and emulator/host load are uncontrolled; neither a leak nor absence of a leak is established."
+  },
+  "graphics": {
+    "statsSinceNs": 103744592315000,
+    "sameStatsEpoch": true,
+    "frameCounterDelta": 7489,
+    "jankyCounterDelta": 5891,
+    "finalCumulativeP50Ms": 73,
+    "finalCumulativeP95Ms": 117,
+    "interpretation": "Android app graphics counters show slow frames in this emulator. Counters also advance while the feed is idle. This does not establish JS frame rate, a new regression, app-only cause, or physical-device speed/battery. Existing T20 remains open; no performance pass or speculative code fix."
+  },
+  "runtime": {
+    "pid": 25069,
+    "samePidAtAllSamples": true,
+    "processLossObserved": false,
+    "errorOverlayInReviewedImages": false,
+    "originalTestProfileReturned": true,
+    "emulatorLeftRunningOnProfile": true
+  },
+  "visualReview": {
+    "01-profile-baseline.png": "Original lallo.d / STAGING TEST A profile.",
+    "02-feed-baseline.png": "Loaded stories, composer, first post and image.",
+    "03-feed-down.png": "Lower visible feed post and image, navigation visible.",
+    "04-feed-lower-bound.png": "Same lower visible boundary after additional downward gestures; does not prove server dataset exhaustion or pagination completeness.",
+    "05-feed-up.png": "Earlier feed post and image during upward return.",
+    "06-feed-return-top.png": "First post, stories and composer visible again.",
+    "07-idle-3.png": "Feed still visible after idle samples, no error overlay.",
+    "08-returned-profile.png": "Original lallo.d / STAGING TEST A profile restored."
+  },
+  "evidence": {
+    "driver": "observe.ps1",
+    "importedDriver": "../b01-startup-timing145-2026-11-17/fixture/measure.ps1",
+    "before": "before.json",
+    "after": "postflight.json",
+    "samples": [
+      "01-profile-baseline.json",
+      "02-feed-baseline.json",
+      "03-feed-down.json",
+      "04-feed-lower-bound.json",
+      "05-feed-up.json",
+      "06-feed-return-top.json",
+      "07-idle-1.json",
+      "07-idle-2.json",
+      "07-idle-3.json",
+      "08-returned-profile.json"
+    ],
+    "gestureLogs": [
+      "03-feed-down-gestures.json",
+      "04-feed-lower-bound-gestures.json",
+      "05-feed-up-gestures.json",
+      "06-feed-return-top-gestures.json"
+    ],
+    "hashManifest": "hashes.json"
+  },
+  "preservation": {
+    "installedApkAndRecordedControlsUnchanged": true,
+    "appDataIdentityPreserved": true,
+    "noAppOrBackendEdits": true,
+    "noNewBuild": true,
+    "noLogoutOrAccountChange": true,
+    "noDataOrCacheClear": true,
+    "noSessionSecretsRead": true,
+    "noDirectDatabaseAccess": true,
+    "noIntentionalMemberContentMutation": true,
+    "noEmailPurchasePublicationOrProductionChange": true,
+    "serverDatabaseEqualityNotMeasured": true
+  },
+  "limitations": [
+    "One emulator and existing warmed data/cache; no physical-device or iOS evidence.",
+    "No exact server request counts, pagination completeness, network latency, CPU/battery/thermal or low-storage measurements.",
+    "No new long swipe-card/chat workload and no substitute for two-member native tests.",
+    "Screenshots and same PID do not rule out every transient stall or establish historic ANR cause.",
+    "The screenshot viewer was invoked once before the last idle image existed; inspection followed successful capture completion. No test rerun."
+  ],
+  "disposition": "Close only this bounded post-change observation. Preserve completed historical work. Remaining B01/B06 requirements stay in PLAN.md; C01/provider-login and account/export branches remain parked without a changed prerequisite."
+}

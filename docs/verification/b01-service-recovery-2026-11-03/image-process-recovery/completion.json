@@ -1,0 +1,76 @@
+{
+  "at": "2026-11-03T23:14:16.208Z",
+  "localDate": "2026-11-04",
+  "taskId": "B01",
+  "status": "PASS_SCOPED_SERVICE_IMAGE_PROCESS_RECOVERY",
+  "project": "jajzwkfwuoxkvisvznet",
+  "versionCode": 94,
+  "apkSha256": "cf78ecb82270f0a84afa77b538d22c71e7791953748f3d6e679de1de5a14d30f",
+  "sourceFiles": 490,
+  "localRecoveryCases": 38,
+  "affectedRegressionSuites": 17,
+  "visual": [
+    {
+      "file": "docs/verification/b01-service-recovery-2026-11-03/image-process-recovery/native/screenshots/15-cold-recovery.png",
+      "sha256": "1f5066eecc1b6f8f3a997364a4fddb4700cc49841cfeeb21af0222d87b928d2f",
+      "inspected": true
+    },
+    {
+      "file": "docs/verification/b01-service-recovery-2026-11-03/image-process-recovery/native/screenshots/16-recovered-images.png",
+      "sha256": "e8c2d502a92dd45e2b3871fa9a39455d027000eb02e9d91dee77e8e9485d0558",
+      "inspected": true
+    },
+    {
+      "file": "docs/verification/b01-service-recovery-2026-11-03/image-process-recovery/native/screenshots/21-detail-gallery.png",
+      "sha256": "c305c07d917f934cda137b9d78ddf81e55d75cc7486db831d28c995426366dd2",
+      "inspected": true
+    }
+  ],
+  "native": {
+    "actualMemberSubmission": true,
+    "opaqueEncryptedUploadBytesBeforeStop": 98304,
+    "fullProcessStopped": true,
+    "previousPid": "16144",
+    "newPid": "17464",
+    "noCommittedImageOrServiceAtInterruption": true,
+    "recoveryChoiceShown": true,
+    "galleryPreviewRetained": true,
+    "noAutomaticSubmissionOnRestartOrResume": true,
+    "explicitManualRetry": true,
+    "oneProviderOneServiceOneOfferingOneListingOneGalleryImage": true,
+    "providerId": "21ef5b85-5d76-4852-ba98-d078af49ac11",
+    "assetId": "e670e44e-62a1-4ac8-b096-d2766e5a685a",
+    "reopenedFromOwnerList": true,
+    "uploadedImageVisuallyConfirmed": true,
+    "savedJournalClearedAfterConfirmation": true,
+    "ownerSoftDeleted": true,
+    "galleryFixtureRemoved": true,
+    "cleanupVerified": true
+  },
+  "security": {
+    "nativeEncryptedOwnerProjectJournal": true,
+    "privateImageCopyBeforeUpload": true,
+    "stablePhotoIdsAndFrozenSubmission": true,
+    "sourceHashAndScopeValidated": true,
+    "corruptOrMissingJournalBlocksDispatch": true,
+    "accountDepartureStopsWrites": true,
+    "localFileLifecycleAndAccountDeletionFixtureTested": true,
+    "existingCommittedServiceReconciledBeforePhotoReads": true,
+    "noNewDatabaseMigration": true,
+    "providerMfaUnchanged": true
+  },
+  "limitations": [
+    "This delivery covers a submitted service with unfinished image upload. Unsubmitted form edits are not claimed as durably saved.",
+    "Actual Android proof uses one neutral gallery image. Logo, cover, eight gallery images and acknowledgement-loss variants are fixture-tested, not claimed as separate new native runs.",
+    "Private file lifecycle and account deletion are verified by local native-file fixtures; the release app private filesystem was not opened to inspect its contents.",
+    "No physical Android/iPhone, store/payment acceptance, complete service/event acceptance, or B01/M1 completion is claimed.",
+    "The historical November 1 focus-timeout ANR is not closed; no new ANR appeared in this run.",
+    "Owner removal soft-deletes the neutral provider. Historical test rows and its one neutral uploaded media object are retained; only the local gallery fixture and saved-draft entry are removed.",
+    "The first empty-form assertion mistook Android placeholder text for an entered value. It was corrected to verify the actual placeholder, zero counters, disabled next action and absent recovery gate without changing app code."
+  ],
+  "scopeLockUnchanged": true,
+  "productionChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "storeOrOtaPublished": false
+}

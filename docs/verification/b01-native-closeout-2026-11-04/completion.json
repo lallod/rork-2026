@@ -1,0 +1,187 @@
+{
+  "at": "2026-11-04T17:57:52.486Z",
+  "taskId": "B01",
+  "milestone": "M1",
+  "status": "SCOPED_CHECKS_COMPLETE_WITH_OPEN_CAMERA_RECOVERY",
+  "versionCode": 109,
+  "sourceControls": 513,
+  "apkSha256": "30108b274de2d5a2c6dc7a3eeda83039f49ac3bd686073df5f5fea22beea088e",
+  "environment": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "device": "emulator-5570",
+    "androidApi": 36,
+    "physicalDevice": false
+  },
+  "passed": {
+    "memberCommentReport": {
+      "targetType": "comment",
+      "nativeSubmission": true,
+      "requiredReason": true,
+      "submittedOnce": true,
+      "reporterRead": true,
+      "otherMemberDenied": true,
+      "nativeAdminModeration": false,
+      "cleanup": "One neutral report, post and comment removed; all 119 table digests restored."
+    },
+    "swipeCityPriority": {
+      "firstCardErbil": "Viyan",
+      "firstCardSulaymaniyah": "Rebin",
+      "disclosedSyntheticProfiles": true,
+      "preparation": "Only member A location/preferences were changed temporarily; coordinates stayed Erbil during the second city-priority check.",
+      "preferencesAndLocationRestored": true,
+      "swipeActionsSubmitted": 0,
+      "fullSwipeSequenceAccepted": false,
+      "gpsAccepted": false,
+      "screenReaderAccepted": false
+    },
+    "cameraNormal": {
+      "permissionDeniedWithExplanation": true,
+      "cancelWithoutAttachment": true,
+      "artificialPhotoReturnedToStoryDraft": true,
+      "publishEnabledOnlyWithPhoto": true,
+      "photoRemovedThroughApp": true,
+      "nothingUploadedOrPublished": true,
+      "physicalLensAndHeicAccepted": false
+    },
+    "startup": {
+      "launcherStart": true,
+      "sessionPreserved": true,
+      "frames": 26,
+      "captureDurationMs": 17465,
+      "brandToFeedObserved": true,
+      "finalFeedLoaded": true,
+      "noAppCrashInCapturedCrashBuffer": true,
+      "performanceAccepted": false,
+      "historicalFocusAnrResolved": false,
+      "visualReview": "Contact-sheet frames 0,1,2,3,5,9,17,25 and final feed inspected; all 26 source frames have nonblank pixels. Slow emulator capture is not a physical performance benchmark."
+    }
+  },
+  "environmentCorrection": {
+    "disabledCameraRuntimeCausedAndroidCamera2Crash": true,
+    "notAttributedToKurdLove": true,
+    "correction": "Restarted only B01Google36 with back camera emulated and front camera none. No webcam, data wipe or new app installation.",
+    "artificialCameraLeftAvailable": true
+  },
+  "openObservation": {
+    "taskId": "B01",
+    "screen": "S04",
+    "status": "NOT_ACCEPTED_FOR_INTERRUPTION_RECOVERY",
+    "occurredAt": "2026-11-04T17:36:39.498Z",
+    "affectedEvidence": "camera-normal tests do not cover camera-return-settled / camera-return-diagnostic",
+    "observation": "During the slower one-time-permission camera test Android revoked the permission and terminated KurdLove. Returning showed an empty composer without the captured image or a recovery explanation.",
+    "appCrashProven": false,
+    "recoveryImplementedOrRetested": false,
+    "nextBoundedWork": "Review owner-bound camera interruption handling in the existing S04 criteria; after a relevant fix, test only the affected normal/interrupt return. Do not repeat completed report, swipe, comment, gallery or upload tests.",
+    "platformPendingResultsAloneAreNotAcceptance": "A pending native picker result must not be attached to another account, composer or later attempt. No blind recovery or permission bypass was added."
+  },
+  "preservation": {
+    "all119TablesRestored": true,
+    "schemaAndControlsUnchanged": true,
+    "administratorCount": 1,
+    "appSourcesUnchanged": true,
+    "existingLoginPreserved": true,
+    "fontRotationTimezoneNetworkModesAndAnimationsRestored": true,
+    "cameraPermissionExactlyRestored": true,
+    "mediaRemovedFromDraft": true,
+    "privateCacheDeletionNotClaimed": true,
+    "emulatorLeftOpenOnEnglishFeed": true
+  },
+  "unchangedDependencies": [
+    "Second native member login and native existing-admin moderation remain blocked without new login evidence.",
+    "Native auth/recovery/Apple, map configuration, remaining private export/receiver boundaries and other current B01 remainder are not accepted by this packet.",
+    "Store payment prerequisites, provider translation prerequisites, physical iPhone/Android, spoken screen-reader and language review remain separate locked requirements.",
+    "Historical 2026-11-01 focus ANR and physical startup performance remain open; one successful start is not a fix."
+  ],
+  "noEmail": true,
+  "noPurchase": true,
+  "noProductionChange": true,
+  "noPublication": true,
+  "noNewPlanOrScope": true,
+  "governance": {
+    "planCheck": "PASS: one locked plan, 32 fixed tasks, 721 plan/evidence links",
+    "inventoryReview": "PASS: no member/source vocabulary changes; all task statuses and scope preserved",
+    "diffCheck": "PASS: only existing line-ending warnings",
+    "appReadinessImplied": false
+  },
+  "wholeTaskAccepted": false,
+  "milestoneAchieved": false,
+  "allComputerTestingComplete": false,
+  "evidence": [
+    {
+      "file": "comment-report.json",
+      "sha256": "7376abdd99dc484537cad6296b668ce3399c0deaa0fc6d293b957b92e2d9ec43"
+    },
+    {
+      "file": "report-cleanup.json",
+      "sha256": "d247e7c9a751f907cc511d6d809838d1fe7cfd3b368fbd323fbb78fd05948532"
+    },
+    {
+      "file": "swipe-cleanup.json",
+      "sha256": "221da3139af22414794000e7115e65f74eaa1fd2fefeb0d62d1a806b215f42a6"
+    },
+    {
+      "file": "screenshots/swipe-erbil-loaded.png",
+      "sha256": "a6385bccfc1882bf51816f6c523084c3b44ac2a83d456b2cbb87df9c6ea78f0a"
+    },
+    {
+      "file": "screenshots/swipe-sulaymaniyah-loaded.png",
+      "sha256": "b7543cbea1006a20c846eff96fce37104cbd3f55c6256ad6276551e3b06c26e3"
+    },
+    {
+      "file": "screenshots/camera-denied.png",
+      "sha256": "ea4cdd2526ddb453f2cce2b7281892a0041e912e1d6c852430392aaecc11aab6"
+    },
+    {
+      "file": "screenshots/camera-cancel-return.png",
+      "sha256": "f7a8d825884ca1f46f457b208ba2fc2d87259bad5af7546daaef4a06cb3ef398"
+    },
+    {
+      "file": "screenshots/camera-normal-return.png",
+      "sha256": "61423d92195e3a806211e552ba2bd05e3dc5839f3b083ddbb8dd048308646865"
+    },
+    {
+      "file": "screenshots/camera-photo-removed.png",
+      "sha256": "12804317c732094da1352c5f70a35870bdf78e2bb2eccf1ab889127e733ac213"
+    },
+    {
+      "file": "screenshots/camera-return-settled.png",
+      "sha256": "c4390a2f2938f1731153f3970234f22efca952197e36426bc8e199cd92115ed8"
+    },
+    {
+      "file": "camera-return-diagnostic.json",
+      "sha256": "3f26964427f4c5b6155181dab83155b295beb7fc87f679519632efb200ba78d5"
+    },
+    {
+      "file": "camera-crash-diagnostic.json",
+      "sha256": "f9164f33b55a208825ee789c9d6dd306886608f096e10a98b25f55842d7cc7b2"
+    },
+    {
+      "file": "camera-runtime-restart.json",
+      "sha256": "25911bd71b5174df8424cca3450aec47365c68ad927b51267e7071da5fc912a7"
+    },
+    {
+      "file": "camera-permission-restored.json",
+      "sha256": "05623bd2e1686d140f1572c7dbf2801d8c78b103dc9a6e63b41eec32c45ca9e8"
+    },
+    {
+      "file": "startup/frames.json",
+      "sha256": "1b2b2b5358e88f9d2e81c68d90006694c4e8823a5b0f0b619bc0d29da71aee68"
+    },
+    {
+      "file": "startup/contact-sheet.png",
+      "sha256": "cf81ee781fc7a42fe737d89792798567acf0f2fad3f49a56bf12e6d60232fec7"
+    },
+    {
+      "file": "startup/observation.json",
+      "sha256": "bb8a07f2bcf62c54240806c5738a91f25c39e591dbfe76cf4c0d0726b5a8b3dc"
+    },
+    {
+      "file": "screenshots/final-feed.png",
+      "sha256": "71c1115ddca3a22f57d6dafb3b40dcb953ede5c1963c12ce436d8048fba44e9a"
+    },
+    {
+      "file": "final-state.json",
+      "sha256": "a26f942db405fe92c2d2151b5f892d4b223e2729abffb1a022562532554c9874"
+    }
+  ]
+}

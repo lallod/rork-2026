@@ -1,0 +1,206 @@
+{
+  "at": "2026-10-30T21:54:23.245Z",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_LAST_SEAT_REFRESH_RETRY",
+  "androidBuild": 74,
+  "project": "jajzwkfwuoxkvisvznet",
+  "apkSha256": "fe03f63ba234a4724384641b6c7e88844e91ece12adf40665a5655a262f6a2aa",
+  "environment": "Android API 36 emulator, ordinary member A through native app. Existing ordinary member B competes through authenticated-role database RPC, not another native client.",
+  "sourceFilesVerified": 482,
+  "changedAppFiles": [
+    "lib/events/useLiveEventRsvps.ts"
+  ],
+  "procedureHashes": {
+    "scripts/live-event-ui-check.cjs": "87638411bc9c2211c48366c5b50e068c248e21d5961ba61540eec131e201546f",
+    "tmp/b01-event-capacity-actions-20261030.cjs": "a50a110d3f068afae297641126eb5eb277be0e70b97c76423e80c09cb89dd074",
+    "tmp/b01-event-capacity-db-20261030.cjs": "8f895cffd582958e2686ec00559dce5d3bb4c005a3af3ae3af3d75047b02aa54",
+    "tmp/b01-event-capacity-checks-20261030.cjs": "c2b34506738cc661a759d02a76106392882cc6a290255c28e7afc0aab9ecaf43",
+    "tmp/b01-event-capacity-complete-20261030.cjs": "059a588daeac284e00f2c23d636dee38274dfc41054ac3c541acfaad386f5de1"
+  },
+  "reproducedDefect": "Android 73 rejected an over-capacity join but continued displaying one free place after peer B had taken it.",
+  "fix": "After a failed RSVP, invalidate only the initiating current account event queries. Refetch reads; keep failure and explicit retry intent. Do not automatically repeat writes. Late account/route callbacks and refetch failures remain guarded.",
+  "localChecks": {
+    "distinctChecks": 373,
+    "newRegressionCases": 6,
+    "typecheck": true,
+    "evidence": "checks/results.json"
+  },
+  "nativeChecks": [
+    {
+      "name": "Native member A opens the one-seat fixture",
+      "result": "PASS",
+      "evidence": "screenshots/74-open-seat.png"
+    },
+    {
+      "name": "Peer B takes the last seat; native A is rejected and sees the refreshed full count",
+      "result": "PASS",
+      "evidence": "screenshots/74-last-seat-rejected.png",
+      "database": "database-rejected-native-74.json"
+    },
+    {
+      "name": "Explicit native retry while full does not add a second RSVP or claim success",
+      "result": "PASS",
+      "evidence": "screenshots/74-retry-while-full.png",
+      "database": "database-retry-full-native-74.json"
+    },
+    {
+      "name": "After B cancels, explicit A retry joins exactly once",
+      "result": "PASS",
+      "evidence": "screenshots/74-retry-saved.png",
+      "database": "database-joined-native-74.json"
+    },
+    {
+      "name": "Reopening the event preserves A membership and full capacity",
+      "result": "PASS",
+      "evidence": "screenshots/74-reopened-joined.png",
+      "database": "database-reopened-native-74.json"
+    },
+    {
+      "name": "A can cancel a full event through the app, returning the sole place",
+      "result": "PASS",
+      "evidence": "screenshots/74-cancelled.png",
+      "database": "database-cancelled-native-74.json"
+    },
+    {
+      "name": "Exact fixture is removed with zero RSVP rows, and the ordinary member feed stays open",
+      "result": "PASS",
+      "evidence": "screenshots/final-feed-settled.png",
+      "database": "database-after-cleanup.json"
+    }
+  ],
+  "screenshots": [
+    {
+      "at": "2026-10-30T21:27:00.716Z",
+      "screenshot": "docs/verification/b01-event-capacity-2026-10-30/screenshots/73-before.png",
+      "sha256": "444f9dbe85d37a4dca69232f0d3f412d1d42bc008394d322540448d02fa5dc72"
+    },
+    {
+      "at": "2026-10-30T21:36:52.730Z",
+      "screenshot": "docs/verification/b01-event-capacity-2026-10-30/screenshots/73-cancelled.png",
+      "sha256": "e00d7f14b846775ad617901f9418eaccd2f9e3b8efdce4d6f6b93e3ab2379b9b"
+    },
+    {
+      "at": "2026-10-30T21:36:21.018Z",
+      "screenshot": "docs/verification/b01-event-capacity-2026-10-30/screenshots/73-explicit-retry.png",
+      "sha256": "ad311ec0e42bbfd8fc0b4070b72c2e23a44944452b2d833521e5c5cc67497f19"
+    },
+    {
+      "at": "2026-10-30T21:52:28.627Z",
+      "screenshot": "docs/verification/b01-event-capacity-2026-10-30/screenshots/74-cancelled.png",
+      "sha256": "27f26430ef9bdf9479824a7a3975d2dbe8b8beb39b83e9f6573f875a1d60de05"
+    },
+    {
+      "at": "2026-10-30T21:48:59.072Z",
+      "screenshot": "docs/verification/b01-event-capacity-2026-10-30/screenshots/74-last-seat-rejected.png",
+      "sha256": "0e9d646cc0906817921ae8ea72f64292a1ff5240b3fdb63bd503a2e1675a2d5b"
+    },
+    {
+      "at": "2026-10-30T21:51:21.036Z",
+      "screenshot": "docs/verification/b01-event-capacity-2026-10-30/screenshots/74-left-detail.png",
+      "sha256": "3c9f803bb62cd80089639caba872fa150372135774bcec65f049e84d288969d0"
+    },
+    {
+      "at": "2026-10-30T21:48:22.694Z",
+      "screenshot": "docs/verification/b01-event-capacity-2026-10-30/screenshots/74-open-seat.png",
+      "sha256": "8a52a4935bf4f6672c9f0538c48eb5c3d6752ed3ef9ef1f6092ae19c09add2e4"
+    },
+    {
+      "at": "2026-10-30T21:51:53.996Z",
+      "screenshot": "docs/verification/b01-event-capacity-2026-10-30/screenshots/74-reopened-joined.png",
+      "sha256": "66e3142f0552cb2317e18f5fd1d49b0fb0196e2b4ea1c4f5ca5a0215a4796874"
+    },
+    {
+      "at": "2026-10-30T21:50:35.049Z",
+      "screenshot": "docs/verification/b01-event-capacity-2026-10-30/screenshots/74-retry-saved.png",
+      "sha256": "4e9fef56d0cdb7009c7fbc30e5016d1197b656711b0b7430f1dd91ce6f266fd9"
+    },
+    {
+      "at": "2026-10-30T21:49:44.383Z",
+      "screenshot": "docs/verification/b01-event-capacity-2026-10-30/screenshots/74-retry-while-full.png",
+      "sha256": "285cc347526396545bf1c6a7010c72f15c8e465938b1d03e58ed292102dc447c"
+    },
+    {
+      "at": "2026-10-30T21:53:46.796Z",
+      "screenshot": "docs/verification/b01-event-capacity-2026-10-30/screenshots/final-feed-settled.png",
+      "sha256": "b85f7cde30786df57a4005bdeec2bd81eb060a5ca27a1e25a9103ab014f84731"
+    },
+    {
+      "at": "2026-10-30T21:53:17.055Z",
+      "screenshot": "docs/verification/b01-event-capacity-2026-10-30/screenshots/final-feed.png",
+      "sha256": "4367ca23275fcab2ece147907afa2a9f8688b970b07fe48d43c0d0d4cc9b8563"
+    },
+    {
+      "at": "2026-10-30T21:33:17.993Z",
+      "screenshot": "docs/verification/b01-event-capacity-2026-10-30/screenshots/initial-open-seat.png",
+      "sha256": "2efb0b2d126894f2c1e8ff60c332f88eb9e82f528669e0c76537c0904d150a43"
+    },
+    {
+      "at": "2026-10-30T21:34:04.604Z",
+      "screenshot": "docs/verification/b01-event-capacity-2026-10-30/screenshots/last-seat-rejected.png",
+      "sha256": "e0f6364b2fa8976eea4c999791d8df63455d353b9fd1b9bfc17560a113356738"
+    }
+  ],
+  "priorServerEvidence": "docs/verification/a06-rsvp-capacity-2026-09-29/http/results.json",
+  "cleanup": {
+    "createdSyntheticFixtures": 1,
+    "remainingSyntheticFixtures": 0,
+    "remainingFixtureInteractions": 0,
+    "ordinaryNativeCancelVerified": true,
+    "peerCancelViaOrdinaryRoleRpc": true,
+    "onlyExactNewFixtureDeleted": true,
+    "newMediaAssets": 0,
+    "newStorageObjects": 0
+  },
+  "preservation": {
+    "otherScopedDataFingerprintsUnchanged": true,
+    "profilesSettingsLocationsUnchanged": true,
+    "presenceTimestampsExcluded": true,
+    "functionsAclPoliciesTriggersUnchanged": true,
+    "sessionUidAndFirstInstallPreserved": true,
+    "backendOrSchemaChanged": false,
+    "adminOrMfaChanged": false,
+    "providerSettingsChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchases": false,
+    "published": false
+  },
+  "observations": [
+    "The first local check wrapper could not spawn its child process in restricted execution. The retained failed attempt did not run a test; the permitted second attempt passed all focused tests and typecheck.",
+    "The prior Android 73 native run already proved rejection and explicit retry, but exposed the stale-count defect; only Android 74 closes that specific UI defect."
+  ],
+  "limits": [
+    "The competitor is an existing member exercised through an authenticated-role database RPC, not a simultaneous second native device. Prior server concurrency/HTTP evidence remains separate.",
+    "Native proof uses one synthetic one-seat event; approved real-member attendee/host flows and their native concurrency remain open.",
+    "Persistent host check-in/waitlist, participant broadcasts, before-commit draft/retry and remaining S14 criteria are not delivered by this check.",
+    "No physical iOS/Android, TalkBack, full-route scan, production, store or OTA acceptance."
+  ],
+  "finalDevice": {
+    "at": "2026-10-30T21:54:21.442Z",
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    },
+    "state": {
+      "at": "2026-10-30T21:54:21.926Z",
+      "pid": "9831",
+      "focus": [
+        "  mCurrentFocus=Window{15a4f7f u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ],
+      "airplane": "0",
+      "wifi": "1",
+      "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK"
+    },
+    "timezone": {
+      "zone": "GMT",
+      "automatic": "1"
+    },
+    "emulatorLeftOpen": true
+  },
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "physicalDevice": false
+}

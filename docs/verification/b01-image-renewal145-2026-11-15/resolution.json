@@ -1,0 +1,80 @@
+{
+  "at": "2026-11-15T20:52:06.654Z",
+  "taskId": "B01",
+  "package": 1,
+  "status": "PASS_SCOPED_NATIVE_PROFILE_PHOTO_RENEWAL",
+  "accepted": true,
+  "androidBuild": 145,
+  "reproducedDefect": "../b01-image-renewal144-2026-11-15/finding.json",
+  "localCorrection": "../b01-image-renewal144-2026-11-15/local-fix.json",
+  "productDelta": {
+    "files": [
+      "app/edit-profile.tsx",
+      "lib/profile/editProfileDraft.ts"
+    ],
+    "change": "One bounded preview-only renewal through the existing ordinary current-account loader after image onError; match the same HTTPS origin and private profile-photo path. Abort/ignore on unmount or account change. Do not modify editable values, photo order, saved references or permissions.",
+    "other515SourcesUnchanged": true
+  },
+  "localTests": {
+    "passed": 129,
+    "failed": 0,
+    "previewRenewal": 20,
+    "editProfileSafety": 52,
+    "currentProfileLoad": 12,
+    "profileFormImageOwnership": 45,
+    "typecheck": true,
+    "focusedLint": true
+  },
+  "artifact": {
+    "buildEvidence": "../b01-profile-renewal145-2026-11-15/build-02.json",
+    "bundleAudit": "../b01-profile-renewal145-2026-11-15/bundle-audit.json",
+    "apkSha256": "fc0c5faad4d3d170c6ea2d36e2c4e3ed2e69e1c1948ea97e763c4160675f1012",
+    "inventorySources": 517,
+    "matchedBundleSources": 412,
+    "installedExistingCertificate": true,
+    "installedDataPreserved": "../b01-profile-renewal145-native-2026-11-15/installed-controls.json"
+  },
+  "acceptedUserFlow": "Existing ordinary staging member reopens profile editing after the neutral private photo URL expires naturally and Glide image cache is evicted. The expired native load fails, the editor obtains a new signed source automatically, and the same photo loads visibly from the network in the same process.",
+  "nativeEvidence": {
+    "initial": "initial-sample.json",
+    "naturalExpiry": "expired-sample.json",
+    "imageCacheEviction": "image-cache-cleared.json",
+    "initialExpiredFailure": "first-native-request.json",
+    "automaticRenewal": "native-request.json",
+    "visibleImage": "reopened-image.json",
+    "samePid": 5154,
+    "nativeDataSource": "REMOTE",
+    "requestEvents": 2,
+    "millisecondsFromFailedRequestToRemoteCompletion": 1722,
+    "rawUrlsOrTokensRecorded": false,
+    "clockChanged": false
+  },
+  "visualReview": {
+    "03-reopened-image.png": "Original neutral STAGING TEST A primary image is visible in the editor after automatic renewal.",
+    "04-restored-editor.png": "Ordinary editor with the original neutral photo is visible after helper removal."
+  },
+  "postflight": "postflight.json",
+  "cleanup": "cleanup.json",
+  "exportReconciliation": "export-reconciliation.json",
+  "remainingOutsideThisAcceptance": [
+    "Other previously named storage/account/signer/lifetime cases remain as recorded in PLAN.md.",
+    "Native export partial-write and low-storage acceptance still needs a per-export fault or isolated recoverable ordinary-member installation.",
+    "Remaining receiver, account-switch, unavailable-chooser and uninterrupted warm-day export gates are not replaced by this result.",
+    "Physical deletion of the existing removed neutral photo is still not due before 2026-11-23T16:20:32.389Z.",
+    "No iOS, physical-device or full-package acceptance is claimed."
+  ],
+  "boundaries": {
+    "backendChanged": false,
+    "permissionsChanged": false,
+    "adminChanged": false,
+    "sessionCloned": false,
+    "newExportCreated": false,
+    "emailSent": false,
+    "purchaseMade": false,
+    "productionChanged": false,
+    "published": false,
+    "scopeChanged": false,
+    "fullPackage1Accepted": false,
+    "package2Started": false
+  }
+}

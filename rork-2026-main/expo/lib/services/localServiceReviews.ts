@@ -1,4 +1,5 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createPrivateLocalStore, isPrivateLocalId } from "@/lib/storage/privateLocalRecord";
+import { isSameLiveUserId } from "@/lib/api/userIds";
 import { isLocalQaArtifactText } from "@/lib/dev/localQaArtifacts";
 
 const LOCAL_SERVICE_REVIEWS_STORAGE_KEY = "kurdlove_local_service_reviews";
@@ -6,6 +7,7 @@ const LOCAL_SERVICE_REVIEWS_STORAGE_KEY = "kurdlove_local_service_reviews";
 export interface LocalServiceReview {
   id: string;
   providerId: string;
+  authorId?: string;
   author: string;
   rating: number;
   body: string;
@@ -19,10 +21,11 @@ function isLocalServiceReview(value: unknown): value is LocalServiceReview {
   }
 
   const item = value as Partial<LocalServiceReview>;
-  return typeof item.id === "string"
-    && typeof item.providerId === "string"
+  return isPrivateLocalId(item.id)
+    && isPrivateLocalId(item.providerId)
+    && (typeof item.authorId === "undefined" || typeof item.authorId === "string")
     && typeof item.author === "string"
-    && typeof item.rating === "number"
+    && typeof item.rating === "number" && Number.isFinite(item.rating) && item.rating >= 0 && item.rating <= 5
     && typeof item.body === "string"
     && typeof item.date === "string"
     && typeof item.createdAt === "string";
@@ -33,12 +36,13 @@ function normalizeDedupeText(value: string) {
 }
 
 function getLocalServiceReviewDedupeKey(review: LocalServiceReview) {
-  return [
+  return JSON.stringify([
     review.providerId,
+    review.authorId ?? "",
     normalizeDedupeText(review.author),
     review.rating,
     normalizeDedupeText(review.body),
-  ].join("|");
+  ]);
 }
 
 function dedupeLocalServiceReviews(reviews: LocalServiceReview[]) {
@@ -55,48 +59,54 @@ function dedupeLocalServiceReviews(reviews: LocalServiceReview[]) {
   });
 }
 
-async function readStoredReviewsRaw() {
-  const rawValue = await AsyncStorage.getItem(LOCAL_SERVICE_REVIEWS_STORAGE_KEY);
-  if (!rawValue) {
-    return [];
+function assertReviews(value: unknown): asserts value is LocalServiceReview[] {
+  if (!Array.isArray(value) || !value.every(isLocalServiceReview)
+    || new Set(value.map(item => item.id)).size !== value.length) {
+    throw new Error("LOCAL_SERVICE_REVIEWS_INVALID");
   }
-
-  try {
-    const parsed = JSON.parse(rawValue) as unknown;
-    if (Array.isArray(parsed)) {
-      return dedupeLocalServiceReviews(parsed.filter(isLocalServiceReview));
-    }
-  } catch {
-    return [];
-  }
-
-  return [];
 }
 
-async function readVisibleStoredReviews() {
-  const reviews = await readStoredReviewsRaw();
-  return reviews.filter((review) => !isLocalQaArtifactText(review.id, review.body));
-}
+const store = createPrivateLocalStore(LOCAL_SERVICE_REVIEWS_STORAGE_KEY, assertReviews, () => []);
 
-async function saveStoredReviews(reviews: LocalServiceReview[]) {
-  await AsyncStorage.setItem(LOCAL_SERVICE_REVIEWS_STORAGE_KEY, JSON.stringify(dedupeLocalServiceReviews(reviews)));
+function visibleReviews(reviews: LocalServiceReview[], providerId: string) {
+  return dedupeLocalServiceReviews(reviews.filter(review => review.providerId === providerId
+    && !isLocalQaArtifactText(review.id, review.body)));
 }
 
 export async function fetchLocalServiceReviews(providerId: string): Promise<LocalServiceReview[]> {
-  const reviews = await readVisibleStoredReviews();
-  return reviews.filter((review) => review.providerId === providerId);
+  if (!isPrivateLocalId(providerId)) throw new Error("LOCAL_SERVICE_REVIEW_TARGET_REQUIRED");
+  return store.run(reviews => visibleReviews(reviews, providerId));
 }
 
 export async function prependLocalServiceReview(providerId: string, review: Omit<LocalServiceReview, "providerId">) {
-  const reviews = (await readStoredReviewsRaw()).filter((item) => !isLocalQaArtifactText(item.id, item.body));
-  const nextReview = { ...review, providerId };
-  const reviewDedupeKey = getLocalServiceReviewDedupeKey(nextReview);
-  const nextReviews = isLocalQaArtifactText(nextReview.id, nextReview.body)
-    ? reviews
-    : [
-      nextReview,
-      ...reviews.filter((item) => item.id !== review.id && getLocalServiceReviewDedupeKey(item) !== reviewDedupeKey),
-    ];
-  await saveStoredReviews(nextReviews);
-  return nextReviews.filter((item) => item.providerId === providerId && !isLocalQaArtifactText(item.id, item.body));
+  const nextReview = store.snapshot([{ ...review, providerId }])[0];
+  if (!isPrivateLocalId(nextReview.authorId)) throw new Error("LOCAL_SERVICE_REVIEW_OWNER_REQUIRED");
+  return store.run(async (reviews, save) => {
+    const existing = reviews.find(item => item.id === nextReview.id);
+    if (existing && (existing.providerId !== providerId || !existing.authorId
+      || !isSameLiveUserId(existing.authorId, nextReview.authorId))) {
+      throw new Error("LOCAL_SERVICE_REVIEW_OWNER_MISMATCH");
+    }
+    if (existing && existing.author === nextReview.author && existing.body === nextReview.body
+      && existing.rating === nextReview.rating) return visibleReviews(reviews, providerId);
+    const next = [{ ...existing, ...nextReview }, ...reviews.filter(item => item.id !== nextReview.id)];
+    await save(next);
+    return visibleReviews(next, providerId);
+  });
+}
+
+export async function removeLocalServiceReview(providerId: string, reviewId: string, ownerId?: string): Promise<LocalServiceReview[]> {
+  if (!isPrivateLocalId(providerId) || !isPrivateLocalId(reviewId) || !isPrivateLocalId(ownerId)) {
+    throw new Error("LOCAL_SERVICE_REVIEW_OWNER_REQUIRED");
+  }
+  return store.run(async (reviews, save) => {
+    const existing = reviews.find(item => item.id === reviewId);
+    if (!existing) return visibleReviews(reviews, providerId);
+    if (existing.providerId !== providerId || !existing.authorId || !isSameLiveUserId(existing.authorId, ownerId)) {
+      throw new Error("LOCAL_SERVICE_REVIEW_OWNER_MISMATCH");
+    }
+    const next = reviews.filter(item => item.id !== reviewId);
+    await save(next);
+    return visibleReviews(next, providerId);
+  });
 }

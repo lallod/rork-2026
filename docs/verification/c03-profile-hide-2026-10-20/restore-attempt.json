@@ -1,0 +1,66 @@
+{
+  "taskId": "C03",
+  "date": "2026-10-20",
+  "status": "RESTORE_REJECTED_WRONG_TEST_TARGET_POSITIVE_ACCEPTANCE_NOT_DELIVERED",
+  "supersedesPendingApprovalIn": "completion.json",
+  "authorization": "Owner replied fortsett/neste after the explicit request for restoring and then deactivating the C05 Publication Test / Aram staging hide. The previously rejected browser click was not bypassed; the new authorized browser click proceeded.",
+  "before": "approved-baseline.json",
+  "attempt": {
+    "deployment": "14f8ad44-a63f-4a0e-a562-d6704193b5d4",
+    "viewerId": "14b63a4f-099e-43c8-b29f-3dc3929f11f0",
+    "targetId": "c3391678-4941-4cc0-98b0-22424d409c5f",
+    "action": "restore_profile_hide",
+    "confirmedClicks": 1,
+    "result": "The request was rejected. Refresh and review the action again.",
+    "screenshot": "restore-rejected.png",
+    "automaticRetries": 0,
+    "deactivateAttempted": false,
+    "deactivateNotNeeded": "Restore did not change the inactive row"
+  },
+  "after": {
+    "evidence": "restore-rejected.json",
+    "unchangedTableFingerprints": 111,
+    "hideActive": false,
+    "auditRows": 23,
+    "receipts": 6,
+    "administrators": 1,
+    "testMemberSessions": 0,
+    "profilesAuthMfaPoliciesAndHistoryUnchanged": true
+  },
+  "diagnosis": {
+    "evidence": "eligibility.json",
+    "finding": "The selected Aram profile is_internal_test_account=true and fails the live is_real_active_profile predicate. The installed restore operation requires both members to pass that predicate. The original test fixture preflight checked role/status/visibility but failed to require restoration eligibility.",
+    "classification": "Test setup mistake; no demonstrated product regression",
+    "limit": "The browser displays only a generic rejection, not the exact SQL error. Live eligibility and installed guard source independently prove that this target cannot pass this operation.",
+    "preserved": "No relabeling of the internal profile, role/status changes, weakened guard, backend deployment or forced database mutation",
+    "localCorrection": "Reusable validateEligiblePair guard binds the two exact allowed members, requires both live eligibility results, rejects internal/synthetic/deleted/suspended/admin/mismatched targets and preserves a hidden viewer",
+    "guardTests": "18/18 PASS in c03-profile-hide-eligibility-check.cjs"
+  },
+  "next": {
+    "viewerId": "14b63a4f-099e-43c8-b29f-3dc3929f11f0",
+    "candidateId": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+    "candidateLabel": "Lallo D",
+    "eligibility": "Both members pass the live predicate; candidate profile remains everyone, viewer remains none",
+    "requested": "One inactive member-owned hide, restore and deactivate, preserving profile/account/role/visibility and ending inactive with two audit rows/two receipts",
+    "scopedApproval": "Requested, no response yet",
+    "newPairCreated": false,
+    "instruction": "Recheck this exact pair with validateEligiblePair immediately before any approved new fixture creation; do not retry Aram or change its eligibility. The old inactive row and its rejection evidence remain preserved."
+  },
+  "verification": {
+    "eligiblePairGuards": "18/18 PASS; no network or database writes",
+    "planGovernance": "PASS: one locked plan, 32 fixed tasks, 780 plan/evidence links; generated snapshot matches PLAN.md",
+    "planProjection": "9/9 PASS",
+    "sourceInventory": "PASS: 950 files, 207110 occurrences, 71788 translation decisions and 44777 exclusions; reviewed fingerprint matches, historical CSV inputs preserved",
+    "inventoryEvidence": "inventory-after-rejection-review.json",
+    "scriptSyntax": "Both c03-profile-hide-acceptance.cjs and c03-profile-hide-eligibility-check.cjs passed node --check",
+    "scopedDiffWhitespace": "PASS; only the existing PLAN.md LF/CRLF warning",
+    "productCodeChanged": false,
+    "hostedPlanRepublished": false,
+    "acceptanceLimit": "These checks validate the local test guard and documentation consistency, not a successful profile-hide restoration or complete launch readiness"
+  },
+  "limits": [
+    "The earlier report-target/profile-hide cancellations remain delivered",
+    "Positive profile-hide, report-target and post-hide acceptance remain open; expired-role and two-login conflict/retry remain separate C03 work",
+    "No app/backend/auth policy change, publication, purchase or additional administrator"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "taskId": "C05",
+  "observedOn": "2026-10-20",
+  "status": "SYNTHETIC_EVENT_AND_ONE_RULE_TRIGGER_CONFIRMED",
+  "method": "Read visible Sentry issue details, stored tags, contexts and alert history after one approved envelope ingestion.",
+  "event": {
+    "id": "731cb009c5cc473a9c45a8b0e9160a32",
+    "issueId": "154846119",
+    "issue": "KURDLOVE-ADMIN-4",
+    "url": "https://kurdlove.sentry.io/issues/154846119/",
+    "projectId": "4512229587681360",
+    "project": "kurdlove-admin",
+    "eventCount": 1,
+    "userCount": 0,
+    "level": "warning",
+    "priorityShown": "Med",
+    "message": "C05_OPERATIONS_SYNTHETIC_20261020: synthetic fixture only; no real worker failure",
+    "tags": {
+      "environment": "staging",
+      "scope": "c05-operations",
+      "operation": "account_deletion_worker",
+      "alert_code": "heartbeat_missing",
+      "synthetic": "true",
+      "logger": "kurdlove.operations",
+      "level": "warning"
+    },
+    "additionalData": { "due": 0, "failed": 0, "staleProcessing": 0 },
+    "geographyShown": "[Filtered] ([Filtered])",
+    "replays": 0,
+    "attachments": 0,
+    "rawProcessedJsonInspected": false
+  },
+  "alert": {
+    "id": "1395253",
+    "url": "https://kurdlove.sentry.io/monitors/alerts/1395253/",
+    "name": "C05 staging operations",
+    "totalTriggers": 1,
+    "historyRows": 1,
+    "historyIssueId": "154846119",
+    "historyMonitorId": "2397797",
+    "historyAlerts": 1,
+    "lastTriggeredShownUtc": "2026-10-20T09:52:00Z",
+    "throttleShown": "1 hour",
+    "matchingFiltersReadBack": true,
+    "firstImmediateRead": "0 triggers before asynchronous processing completed; no resend",
+    "emailReceiptConfirmed": false
+  },
+  "inputSafety": {
+    "dataSource": "Fixed synthetic fixture only; no database reads or worker calls",
+    "existingPublicDsnReadFrom": "https://kurdlove.sentry.io/settings/projects/kurdlove-admin/keys/",
+    "privateBuildTokenRead": false,
+    "newCredentialsCreated": false,
+    "transmissionCount": 1,
+    "automaticRetries": 0,
+    "providerReceiptMatchedEventId": true,
+    "syntheticFingerprintSeparatedFromRealOperationalAlerts": true
+  },
+  "references": {
+    "rule": "docs/verification/c05-operational-alert-2026-10-20/provider-rule.json",
+    "localChecks": "docs/verification/c05-operational-alert-2026-10-20/probe-local-checks.json",
+    "attempt": "docs/verification/c05-operational-alert-2026-10-20/probe-attempt.json",
+    "receipt": "docs/verification/c05-operational-alert-2026-10-20/probe-result.json",
+    "protocol": "https://develop.sentry.dev/sdk/foundations/envelopes/"
+  },
+  "remaining": [
+    "Owner confirms this specific email arrived; no Gmail access was requested or used.",
+    "Install and verify bounded operational transport and durable reservation only under scoped staging approval.",
+    "Actual independent PostgreSQL-session concurrency remains unproved by embedded PGlite tests.",
+    "Retention, operational ownership and schedule approval remain separate before automation.",
+    "Trial-to-free plan status, real isolated restore and existing C05/H08 boundaries remain open."
+  ],
+  "unchanged": {
+    "production": true,
+    "mobileApp": true,
+    "backend": true,
+    "schedules": true,
+    "existingAlertRules": true,
+    "personalNotificationSettings": true
+  },
+  "limits": "Provider acceptance, processed event and triggered notification are verified. Inbox delivery, automatic real-worker monitoring, crash recovery, operational durability and full C05 acceptance are not claimed."
+}

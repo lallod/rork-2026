@@ -1,0 +1,117 @@
+{
+  "taskIds": [
+    "B01"
+  ],
+  "screenId": "S14",
+  "at": "2026-10-31T11:20:12.547Z",
+  "result": "PASS_NATIVE_REPORT_PARTIAL_MULTI_IMAGE_COLD_RESTART",
+  "environment": {
+    "androidBuild": 81,
+    "api": 36,
+    "language": "en",
+    "theme": "light",
+    "fontScale": 1,
+    "project": "jajzwkfwuoxkvisvznet"
+  },
+  "method": "One ordinary-member native submission with three neutral file selections, first and third small PNG sources sanitized to JPEG and middle large JPEG. Opaque staging-only outgoing TLS forwarding stopped at 196608 aggregate encrypted bytes; process stopped while busy. No payload inspection or session injection.",
+  "delivered": [
+    "Exactly one complete 43503-byte image asset and object existed at process stop; no report or deletion queue entry existed.",
+    "Normal startup and normal event-to-report navigation recovered reason, marked text and 3/3 count. Ten-second observation confirmed no automatic sending or extra upload.",
+    "One explicit continuation retained the first asset ID, storage ID and path, completed the two remaining images, and saved exactly one report with three ordered distinct media IDs.",
+    "Image sizes are 43503, 660277 and 43503 bytes; no duplicated asset, object or report.",
+    "Receipt, Done, empty new form and ten-second no-extra-write observation passed.",
+    "Six anonymous reads rejected without image bytes; exact QA report removed and its three private images queued.",
+    "Three local gallery copies removed after path/index/hash checks; original images, other reports, members, settings and all prior media/storage/queue rows preserved."
+  ],
+  "nativeEvidence": "multi",
+  "cut": {
+    "at": "2026-10-31T11:09:04.883Z",
+    "status": "PASS_ONE_COMPLETED_IMAGE_BEFORE_PROCESS_STOP",
+    "completedMedia": "80cb21ca-0cc3-4655-b276-e0e54b1f2abd",
+    "completedStorage": "fdeb5855-d9e1-4fbd-8d27-6f8b43178134",
+    "completedBytes": 43503,
+    "aggregateEncryptedBytes": 196608,
+    "reportCount": 0,
+    "remainingImages": 2,
+    "appDataCleared": false
+  },
+  "restored": {
+    "at": "2026-10-31T11:12:20.886Z",
+    "status": "PASS_COLD_RESTART_PRESERVES_THREE_IMAGE_DRAFT",
+    "noAutomaticSendingSeconds": 10,
+    "completedMediaUnchanged": true
+  },
+  "retry": {
+    "at": "2026-10-31T11:14:49.514Z",
+    "status": "PASS_NATIVE_PARTIAL_MULTI_IMAGE_COLD_RESTART",
+    "reportId": "7560fbbf-9434-4e15-a726-3129c67b2e6a",
+    "mediaIds": [
+      "80cb21ca-0cc3-4655-b276-e0e54b1f2abd",
+      "ae7fbe9b-abbe-43f4-8372-2a19e57d935a",
+      "2f2646f8-fc30-46a4-b3b5-cd237bb7b11b"
+    ],
+    "firstCompletedMediaPreserved": "80cb21ca-0cc3-4655-b276-e0e54b1f2abd",
+    "firstCompletedStoragePreserved": "fdeb5855-d9e1-4fbd-8d27-6f8b43178134",
+    "confirmedImages": 3,
+    "duplicateReports": 0,
+    "duplicateImages": 0,
+    "receipt": true,
+    "freshFormCleared": true,
+    "noFurtherWriteSeconds": 10,
+    "processRestartTested": true
+  },
+  "visualReview": {
+    "screenshots": [
+      "multi/screenshots/picker-initial.png",
+      "multi/screenshots/prepared.png",
+      "multi/screenshots/upload-paused-before-process-stop.png",
+      "multi/screenshots/restored-after-observation.png",
+      "multi/screenshots/receipt.png",
+      "multi/screenshots/fresh-report.png"
+    ],
+    "result": "Neutral source previews and small/large/small order inspected; busy state, recovered text/count, explicit continuation, success receipt and empty fresh form inspected. No broader design or accessibility approval."
+  },
+  "cleanup": {
+    "removedReport": "7560fbbf-9434-4e15-a726-3129c67b2e6a",
+    "privateImagesQueued": 3,
+    "imageBytes": 747283,
+    "localCopiesRemoved": 3,
+    "previousEventReportFixtureImagesPreserved": 15,
+    "totalEventReportFixtureImagesQueued": 18,
+    "totalEventReportFixtures": 10,
+    "physicalDeletionVerified": false,
+    "hiddenAppFilesRead": false,
+    "evidence": "postflight.json"
+  },
+  "reusedEvidence": {
+    "file": "docs/verification/b01-report-upload-restart-2026-10-31/completion.json",
+    "reason": "Identical installed APK and all 488 controlled source files. Existing 21 code suites, typecheck and prior single-image evidence remain delivered and were not rerun."
+  },
+  "unchanged": {
+    "mobileSourceFiles": 488,
+    "apkSha256": "2bc45b3bc7c1f640659284ed3ef64f6c84698b38055a8c2e4642cde806d781ec",
+    "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+    "databaseSchemaAndAccessRules": true,
+    "adminAndProviderMfa": true,
+    "existingMembersAndSettings": true,
+    "existingEvent": true,
+    "earlierEvidence": true
+  },
+  "harnessNotes": [
+    "The initial event navigation had not settled when the report control was checked; no second action was executed until fresh UI showed it.",
+    "A console-only result formatter after the initial Submit tap expected an array but the tap helper returns an acknowledgement. The tap executed once; relay/process-stop and server evidence prove the test, and Submit was not repeated."
+  ],
+  "limitations": [
+    "Only the one-complete/two-unfinished three-image restart path is newly closed, not all S14 or B01.",
+    "Other image formats such as HEIC, preparation-before-journal interruption and object-stored/metadata-unconfirmed gaps remain open.",
+    "Missing-cache replacement and cross-account recovery retain code tests, not new native acceptance.",
+    "Fresh empty form proves functional journal consumption, not physical app-private cache erasure.",
+    "No positive server-image viewing, authenticated non-owner/admin access, moderation, physical object deletion, new Sorani, screen reader, iOS or physical-device acceptance."
+  ],
+  "productCodeChanged": false,
+  "newBuildCreated": false,
+  "stagingBackendChanged": false,
+  "published": false,
+  "emailSent": false,
+  "purchases": false
+}

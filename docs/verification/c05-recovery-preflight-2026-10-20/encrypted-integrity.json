@@ -1,0 +1,47 @@
+{
+  "taskIds": ["C05", "H08"],
+  "status": "ENCRYPTED_ENVELOPES_MATCH_ORIGINAL_EVIDENCE",
+  "startedAt": "2026-10-20T11:45:21.385Z",
+  "completedAt": "2026-10-20T11:45:21.411Z",
+  "artifacts": [
+    {
+      "kind": "database",
+      "sourceEvidence": "docs/verification/c05-encrypted-backup-2026-10-10/jajzwkfwuoxkvisvznet-dfb0d3dd-2203-45ff-b194-4c5e43a48e59.json",
+      "destination": ".local/state/c05-backups/jajzwkfwuoxkvisvznet-dfb0d3dd-2203-45ff-b194-4c5e43a48e59.kbackup",
+      "encryptedBytes": 4522313,
+      "envelopeSha256": "77ea47b88e523007e3430d296a8fb8dd51ff8152066c42b9763c72620624391c",
+      "matchesOriginalEnvelope": true,
+      "fileStableDuringRead": true,
+      "lastModified": "2026-10-10T00:25:45.350Z"
+    },
+    {
+      "kind": "storage",
+      "sourceEvidence": "docs/verification/c05-encrypted-backup-2026-10-10/jajzwkfwuoxkvisvznet-storage-a02ef7fa-025d-49f1-b375-b9772ccc2d5d.json",
+      "destination": ".local/state/c05-backups/jajzwkfwuoxkvisvznet-storage-a02ef7fa-025d-49f1-b375-b9772ccc2d5d.kbackup",
+      "encryptedBytes": 3823533,
+      "envelopeSha256": "be3c0864efebc8b28aab65bc35e5663de459c76d9fbb62b8010e685ccebbeed3",
+      "matchesOriginalEnvelope": true,
+      "fileStableDuringRead": true,
+      "lastModified": "2026-10-10T00:38:44.595Z"
+    }
+  ],
+  "pairBindingMatches": true,
+  "method": "Read only the two exact encrypted files with bounded chunks; compare size and SHA-256 with existing original reports; check file identity/size/timestamps remain stable during each read.",
+  "decryptedContentsRead": false,
+  "keyRead": false,
+  "decryptionPerformed": false,
+  "restoreStarted": false,
+  "copyOrUpload": false,
+  "newExport": false,
+  "hostProtectionRetried": false,
+  "runtimeStarted": false,
+  "settingsChanged": false,
+  "providerRequests": 0,
+  "alertTestRepeated": false,
+  "recoveryAcceptance": false,
+  "limitations": [
+    "Encrypted-file integrity only; no renewed plaintext/per-object validation or restore acceptance.",
+    "Historical snapshot age is not an operational RPO measurement.",
+    "Windows protection, paging/runtime isolation, separate custody and named responsibility remain prerequisites."
+  ]
+}

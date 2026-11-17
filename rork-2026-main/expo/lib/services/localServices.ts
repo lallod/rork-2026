@@ -1,5 +1,7 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { serviceCategories, type ProviderAudience, type ServiceCategoryId, type ServiceProvider } from "@/mocks/services";
+import { createPrivateLocalStore, isPrivateLocalId } from "@/lib/storage/privateLocalRecord";
+import { isSameLiveUserId } from "@/lib/api/userIds";
+import { serviceCategories, type ProviderAudience, type ServiceCategoryId } from "@/constants/serviceCategories";
+import type { ServiceProvider } from "@/types/domain";
 import { isLocalQaArtifactText } from "@/lib/dev/localQaArtifacts";
 
 const LOCAL_SERVICE_PROVIDERS_STORAGE_KEY = "kurdlove_local_service_providers";
@@ -11,13 +13,13 @@ function normalizeDedupeText(value: string) {
 }
 
 function getLocalServiceProviderDedupeKey(provider: ServiceProvider) {
-  return [
+  return JSON.stringify([
     provider.ownerId ?? "",
     normalizeDedupeText(provider.businessName),
     normalizeDedupeText(provider.location),
     provider.category,
     normalizeDedupeText(provider.bio),
-  ].join("|");
+  ]);
 }
 
 function dedupeLocalServiceProviders(providers: ServiceProvider[]) {
@@ -66,7 +68,7 @@ function isLocalServiceProvider(value: unknown): value is ServiceProvider {
   }
 
   const provider = value as Partial<ServiceProvider>;
-  return typeof provider.id === "string"
+  return isPrivateLocalId(provider.id)
     && typeof provider.businessName === "string"
     && typeof provider.category === "string"
     && SERVICE_CATEGORY_IDS.has(provider.category as ServiceCategoryId)
@@ -79,8 +81,8 @@ function isLocalServiceProvider(value: unknown): value is ServiceProvider {
     && Array.isArray(provider.servicesOffered)
     && provider.servicesOffered.every(isServiceOffered)
     && typeof provider.priceIndication === "string"
-    && typeof provider.rating === "number"
-    && typeof provider.reviews === "number"
+    && typeof provider.rating === "number" && Number.isFinite(provider.rating) && provider.rating >= 0 && provider.rating <= 5
+    && Number.isSafeInteger(provider.reviews) && (provider.reviews as number) >= 0
     && typeof provider.verified === "boolean"
     && isStringArray(provider.tags)
     && typeof provider.audience === "string"
@@ -92,53 +94,60 @@ function isLocalServiceProvider(value: unknown): value is ServiceProvider {
     && (typeof provider.reviewHighlights === "undefined" || (Array.isArray(provider.reviewHighlights) && provider.reviewHighlights.every(isReviewHighlight)));
 }
 
-async function readLocalServiceProviders(): Promise<ServiceProvider[]> {
-  const rawValue = await AsyncStorage.getItem(LOCAL_SERVICE_PROVIDERS_STORAGE_KEY);
-  if (!rawValue) {
-    return [];
-  }
-
-  try {
-    const parsed = JSON.parse(rawValue) as unknown;
-    if (Array.isArray(parsed) && parsed.every(isLocalServiceProvider)) {
-      return parsed;
-    }
-  } catch {
-    return [];
-  }
-
-  return [];
+function assertProviders(value: unknown): asserts value is ServiceProvider[] {
+  if (!Array.isArray(value) || !value.every(isLocalServiceProvider)) throw new Error("LOCAL_SERVICE_STORE_INVALID");
+  if (new Set(value.map(item => item.id)).size !== value.length) throw new Error("LOCAL_SERVICE_DUPLICATE_ID");
 }
 
-export async function fetchLocalServiceProviders(): Promise<ServiceProvider[]> {
-  const providers = await readLocalServiceProviders();
+const store = createPrivateLocalStore(LOCAL_SERVICE_PROVIDERS_STORAGE_KEY, assertProviders, () => []);
+
+function visibleProviders(providers: ServiceProvider[]) {
   return dedupeLocalServiceProviders(providers.filter((provider) => !isLocalQaArtifactText(provider.id, provider.businessName, provider.bio)));
 }
 
+export async function fetchLocalServiceProviders(): Promise<ServiceProvider[]> {
+  return store.run(visibleProviders);
+}
+
 export async function fetchLocalServiceProvidersForWrite(): Promise<ServiceProvider[]> {
-  return readLocalServiceProviders();
+  return store.run(providers => providers);
 }
 
 export async function fetchLocalServiceProvider(providerId: string): Promise<ServiceProvider | undefined> {
-  const providers = await readLocalServiceProviders();
-  return providers.find((provider) => provider.id === providerId);
+  return store.run(providers => providers.find((provider) => provider.id === providerId));
 }
 
 export async function saveLocalServiceProviders(providers: ServiceProvider[]) {
-  await AsyncStorage.setItem(LOCAL_SERVICE_PROVIDERS_STORAGE_KEY, JSON.stringify(providers));
+  const snapshot = store.snapshot(providers);
+  await store.run((_providers, save) => save(snapshot));
 }
 
 export async function prependLocalServiceProvider(provider: ServiceProvider) {
-  const providerDedupeKey = getLocalServiceProviderDedupeKey(provider);
-  const currentProviders = (await readLocalServiceProviders()).filter((item) => (
-    !isLocalQaArtifactText(item.id, item.businessName, item.bio)
-    && item.id !== provider.id
-    && getLocalServiceProviderDedupeKey(item) !== providerDedupeKey
-  ));
-  const nextProviders = [
-    provider,
-    ...currentProviders,
-  ];
-  await saveLocalServiceProviders(nextProviders);
-  return nextProviders;
+  const [snapshot] = store.snapshot([provider]);
+  if (!isPrivateLocalId(snapshot.ownerId)) throw new Error("LOCAL_SERVICE_OWNER_REQUIRED");
+  const identity = (item: ServiceProvider) => JSON.stringify([item.ownerId, item.businessName, item.category,
+    item.subcategories, item.location, item.bio, item.profileImage, item.coverImage, item.gallery,
+    item.servicesOffered, item.priceIndication, item.audience, item.listingPeriod]);
+  return store.run(async (providers, save) => {
+    const existing = providers.find(item => item.id === snapshot.id);
+    if (existing) {
+      if (identity(existing) !== identity(snapshot)) throw new Error("LOCAL_SERVICE_ID_CONFLICT");
+      return visibleProviders(providers);
+    }
+    const next = [snapshot, ...providers];
+    await save(next);
+    return visibleProviders(next);
+  });
+}
+
+export async function removeLocalServiceProvider(providerId: string, ownerId?: string) {
+  if (!isPrivateLocalId(providerId) || !isPrivateLocalId(ownerId)) throw new Error("LOCAL_SERVICE_DELETE_INVALID");
+  return store.run(async (providers, save) => {
+    const existing = providers.find(item => item.id === providerId);
+    if (!existing) return visibleProviders(providers);
+    if (!existing.ownerId || !isSameLiveUserId(existing.ownerId, ownerId)) throw new Error("LOCAL_SERVICE_OWNER_MISMATCH");
+    const next = providers.filter(item => item.id !== providerId);
+    await save(next);
+    return visibleProviders(next);
+  });
 }

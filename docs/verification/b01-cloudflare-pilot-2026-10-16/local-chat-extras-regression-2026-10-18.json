@@ -1,0 +1,147 @@
+{
+  "recordedAt": "2026-10-18T01:12:43.925Z",
+  "taskId": "B01",
+  "status": "LOCAL_CHAT_EXTRAS_REGRESSION_PASS",
+  "results": [
+    {
+      "command": [
+        "node",
+        "scripts/member-translation-fields-check.cjs"
+      ],
+      "cwd": ".",
+      "status": "PASS",
+      "checks": 16,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "scripts/member-translation-services-check.cjs"
+      ],
+      "cwd": ".",
+      "status": "PASS",
+      "checks": 11,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "scripts/chat-share-context-recovery-check.cjs"
+      ],
+      "cwd": ".",
+      "status": "PASS",
+      "checks": 36,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "scripts/message-send-foreground-check.cjs"
+      ],
+      "cwd": ".",
+      "status": "PASS",
+      "checks": 46,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "scripts/ordinary-message-shares-check.cjs"
+      ],
+      "cwd": ".",
+      "status": "PASS",
+      "checks": 106,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "scripts/chat-image-account-safety-check.cjs"
+      ],
+      "cwd": ".",
+      "status": "PASS",
+      "checks": 61,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      "cwd": "rork-2026-main/expo",
+      "status": "PASS",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "node_modules/eslint/bin/eslint.js",
+        "app/service-profile.tsx",
+        "app/(tabs)/messages/chat.tsx",
+        "components/translation/SharedMemberTranslation.tsx",
+        "lib/translation/sharedTranslationSource.ts",
+        "lib/messages/attachmentLabel.ts",
+        "--max-warnings",
+        "0"
+      ],
+      "cwd": "rork-2026-main/expo",
+      "status": "PASS",
+      "stderr": ""
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "rork-2026-main/expo/app/service-profile.tsx",
+      "sha256": "7e3644914e02afede19ee0f408e13b3ba865341907b0d5a020571766d97a4348"
+    },
+    {
+      "path": "rork-2026-main/expo/app/(tabs)/messages/chat.tsx",
+      "sha256": "c9df5cb313c27436a914c34782c448b4253f3e8784f0945ea7124bfe46749d53"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SharedMemberTranslation.tsx",
+      "sha256": "2931bbe7f3cf231a47b218ecd5cfd561c15b8e60800c334b833a2bdd99e10a21"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/sharedTranslationSource.ts",
+      "sha256": "20986aef828cf5d1534e72838c593b6389f785d0a67c89729c05b76f413320cb"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/messages/attachmentLabel.ts",
+      "sha256": "52ad7abba5297c4eee98626edf343eec38b2d38cf5246620c89baa6efd38b662"
+    },
+    {
+      "path": "scripts/member-translation-fields-check.cjs",
+      "sha256": "d25f02a15b32cd538e7d27e55cc6b724b114cf7e95f4ff5e376af633ba1ebb91"
+    },
+    {
+      "path": "scripts/member-translation-services-check.cjs",
+      "sha256": "bfc57818dba1650929ca12416b96d2e641315a3fb638970ee9bd06be5d102942"
+    },
+    {
+      "path": "scripts/chat-share-context-recovery-check.cjs",
+      "sha256": "f5c73f06064c43b7b0ae4cd64be31fe7b4600e719d61fd1f6b5e59fab18079b2"
+    },
+    {
+      "path": "scripts/message-send-foreground-check.cjs",
+      "sha256": "549addf23242fbc5979897ef2c9f82d289e930e410def452cde39edbb750bab3"
+    },
+    {
+      "path": "scripts/ordinary-message-shares-check.cjs",
+      "sha256": "ccf984ba04c4826847b10a7957826f96219d1990a070b9205b68052f29259d7c"
+    },
+    {
+      "path": "scripts/chat-image-account-safety-check.cjs",
+      "sha256": "59adfcf1414bf9d994157f2716b69045496a307c7711840846abfa99895def85"
+    }
+  ],
+  "testSha256": "970da2b0241a6fc02778ff1847632e51fa3e1db1c933c396cd66c80e443fe7ba",
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "limits": [
+    "Local actual-source regression, fixture SQL and isolated transport/storage; no hosted or physical-device acceptance.",
+    "Earlier field/service receipts are retained unchanged. Only test selection/handler markers were adapted for the new extracted consumers."
+  ]
+}

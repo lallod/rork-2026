@@ -1,0 +1,192 @@
+{
+  "taskId": "B01",
+  "relatedTaskId": "B02",
+  "date": "2026-11-09",
+  "affectedEvidence": "../b01-profile-back132-2026-11-09/completion.json",
+  "native132": {
+    "earlyNavigationPassedThisAttempt": true,
+    "earlierIntermittentReversionCauseNotProven": true,
+    "evidence": [
+      "02-immediate-editor.png",
+      "03-settled-editor.png",
+      "04-returned-language.png"
+    ],
+    "allBaselineControlsRestored": true
+  },
+  "reproducedSourceDefect": "The actual hydration callback applies an old saved English value during an optimistic Sorani write or while a current preference read is still in flight.",
+  "before": {
+    "suite": "settings-language-transition",
+    "status": "FAIL",
+    "passed": 4,
+    "failed": 8,
+    "checks": [
+      {
+        "name": "Idle confirmed server language is applied",
+        "status": "PASS"
+      },
+      {
+        "name": "Late old preference response cannot replace an in-flight Sorani choice",
+        "status": "FAIL",
+        "message": "Expected values to be strictly equal:\n\n'en' !== 'ckb'\n"
+      },
+      {
+        "name": "Cached language is not applied while a current read is fetching",
+        "status": "FAIL",
+        "message": "Expected values to be strictly equal:\n\n'en' !== 'ckb'\n"
+      },
+      {
+        "name": "Settled current Sorani result is applied",
+        "status": "PASS"
+      },
+      {
+        "name": "Hydration reruns after pending or fetching state changes",
+        "status": "FAIL",
+        "message": "The expression evaluated to a falsy value:\n\n  assert(deps.includes('isSavingPreferences'))\n"
+      },
+      {
+        "name": "Preference queries pause during writes without bypassing identity gating",
+        "status": "FAIL",
+        "message": "Expected values to be strictly equal:\n\ntrue !== false\n"
+      },
+      {
+        "name": "Preference mutation uses its account-scoped query key",
+        "status": "FAIL",
+        "message": "undefined is not iterable (cannot read property Symbol(Symbol.iterator))"
+      },
+      {
+        "name": "Old reads are cancelled before the preference write",
+        "status": "FAIL",
+        "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   'cancel',\n    'write'\n  ]\n"
+      },
+      {
+        "name": "An account change during query cancellation prevents the write",
+        "status": "FAIL",
+        "message": "Missing expected rejection."
+      },
+      {
+        "name": "Already stale account cannot cancel queries or write",
+        "status": "PASS"
+      },
+      {
+        "name": "Language options are all disabled during a preference write",
+        "status": "FAIL",
+        "message": "Expected values to be strictly equal:\n\nfalse !== true\n"
+      },
+      {
+        "name": "Failure rollback remains current-account-only",
+        "status": "PASS"
+      }
+    ],
+    "boundary": "Actual settings hydration callback, query/mutation options and pending expression with controlled dependencies; no network or native acceptance."
+  },
+  "after": {
+    "suite": "settings-language-transition",
+    "status": "PASS",
+    "passed": 14,
+    "failed": 0,
+    "checks": [
+      {
+        "name": "Idle confirmed server language is applied",
+        "status": "PASS"
+      },
+      {
+        "name": "Late old preference response cannot replace an in-flight Sorani choice",
+        "status": "PASS"
+      },
+      {
+        "name": "Cached language is not applied while a current read is fetching",
+        "status": "PASS"
+      },
+      {
+        "name": "Settled current Sorani result is applied",
+        "status": "PASS"
+      },
+      {
+        "name": "Hydration reruns after pending or fetching state changes",
+        "status": "PASS"
+      },
+      {
+        "name": "Preference queries pause during writes without bypassing identity gating",
+        "status": "PASS"
+      },
+      {
+        "name": "Preference mutation uses its account-scoped query key",
+        "status": "PASS"
+      },
+      {
+        "name": "Old reads are cancelled before the preference write",
+        "status": "PASS"
+      },
+      {
+        "name": "An account change during query cancellation prevents the write",
+        "status": "PASS"
+      },
+      {
+        "name": "Already stale account cannot cancel queries or write",
+        "status": "PASS"
+      },
+      {
+        "name": "Language options are all disabled during a preference write",
+        "status": "PASS"
+      },
+      {
+        "name": "Failure rollback remains current-account-only",
+        "status": "PASS"
+      },
+      {
+        "name": "Shared busy state observes only this account and local pending writes",
+        "status": "PASS"
+      },
+      {
+        "name": "Installed query engine discards a cancelled late read and keeps confirmed language",
+        "status": "PASS"
+      }
+    ],
+    "boundary": "Actual settings hydration callback, query/mutation options and pending expression with controlled dependencies; no network or native acceptance."
+  },
+  "localFix": {
+    "changedProductSources": [
+      {
+        "file": "app/settings-detail.tsx",
+        "before": "9812b07ee1097ff8ef88121f2074f9f140bc12c675fedf312d52cd400663ea52",
+        "after": "104f15c45b2f113d641bc782eb374d7aeb3a21a0b049f0a4716160991956fc0f"
+      }
+    ],
+    "passedTests": 216,
+    "typecheck": true,
+    "focusedLint": true,
+    "suites": [
+      {
+        "name": "settings-language-transition",
+        "passed": 14
+      },
+      {
+        "name": "preference-identity-timeout",
+        "passed": 5
+      },
+      {
+        "name": "ai-profile-preferences",
+        "passed": 13
+      },
+      {
+        "name": "push-registration-account",
+        "passed": 55
+      },
+      {
+        "name": "local-preferences-encryption",
+        "passed": 129
+      }
+    ],
+    "fixtureCorrection": "Four push-network checks used an obsolete whole-script VM loader. The fixture now invokes the existing exported inspectSource function; all 55 checks pass. No network policy was changed.",
+    "queryTestCorrection": "The installed query engine returns reverted cached data for a cancelled fetch. The assertion was corrected to verify that behavior, idle fetch state and rejection of the late old response.",
+    "packageScriptsCheck": true
+  },
+  "boundaries": {
+    "backendChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "native133Accepted": false
+  }
+}

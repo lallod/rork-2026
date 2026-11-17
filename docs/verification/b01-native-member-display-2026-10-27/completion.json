@@ -1,0 +1,355 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-27T02:15:40.023Z",
+  "result": "PASS_SCOPED_NATIVE_MEMBER_DISPLAY",
+  "wholeTaskComplete": false,
+  "environment": "Local installed Android build 60; API 36 emulator; existing ordinary member in staging; portrait 1080x2400 at density 420",
+  "batch": "One combined build after three reproduced frontend display defects. No completed business workflow was reopened.",
+  "changedAppFiles": [
+    "app/(tabs)/messages/chat.tsx",
+    "app/service-profile.tsx"
+  ],
+  "sourceFilesVerified": 482,
+  "apk": "tmp/b01-member-display60-20261027.apk",
+  "apkSha256": "f620e9f59f71c28507476223431b53c526dbfff32b8430e38eaf0cfb59cd0fbb",
+  "checks": {
+    "checks": [
+      {
+        "name": "service-member-display-check",
+        "exitCode": 0,
+        "at": "2026-10-27T01:53:10.839Z"
+      },
+      {
+        "name": "service-contact-notice-check",
+        "exitCode": 0,
+        "at": "2026-10-27T01:53:11.756Z"
+      },
+      {
+        "name": "service-chat-rating-check",
+        "exitCode": 0,
+        "at": "2026-10-27T01:53:12.596Z"
+      },
+      {
+        "name": "service-profile-safe-area-check",
+        "exitCode": 0,
+        "at": "2026-10-27T01:53:13.550Z"
+      },
+      {
+        "name": "service-preview-status-check",
+        "exitCode": 0,
+        "at": "2026-10-27T01:53:14.317Z"
+      },
+      {
+        "name": "mobile-layout-check",
+        "exitCode": 0,
+        "at": "2026-10-27T01:53:15.007Z"
+      },
+      {
+        "name": "member-translation-chat-context-check",
+        "exitCode": 0,
+        "at": "2026-10-27T01:53:18.669Z"
+      },
+      {
+        "name": "expo-types",
+        "exitCode": 0,
+        "at": "2026-10-27T01:54:04.592Z"
+      }
+    ],
+    "status": "PASS"
+  },
+  "nativeCases": [
+    {
+      "name": "Preferred-time hint and input, Sorani/dark/130%",
+      "before": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-details-focused-ckb-dark-large.png",
+      "after": [
+        "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-service-request-fields-ckb-dark-large.png",
+        "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-service-time-keyboard-ckb-dark-large.png"
+      ],
+      "result": "PASS",
+      "observation": "The full existing hint is now visible outside the input. The translated Optional placeholder and focused field remain visible above the keyboard. No request was sent."
+    },
+    {
+      "name": "Rating group, Sorani/dark/130%",
+      "before": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-review-form-ckb-dark-large.png",
+      "after": [
+        "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-service-review-form-ckb-dark-large.png"
+      ],
+      "result": "PASS",
+      "observation": "The label wraps onto its own row and all five existing 44dp touch targets remain inside the form. No review was sent."
+    },
+    {
+      "name": "Chat composer, Sorani/dark/130%",
+      "before": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-chat-keyboard-settled-ckb-dark-large.png",
+      "after": [
+        "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-chat-keyboard-ckb-dark-large.png",
+        "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-chat-keyboard-dismissed-ckb-dark-large.png"
+      ],
+      "result": "PASS",
+      "observation": "The empty composer is visible above the keyboard; dismissal restores the chat and bottom tabs without a leftover gap. No message was typed or sent."
+    },
+    {
+      "name": "English/light/100% affected-surface regression",
+      "after": [
+        "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-chat-keyboard-en-light-normal.png",
+        "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-service-en-light-normal.png",
+        "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-service-review-en-light-normal.png"
+      ],
+      "result": "PASS",
+      "observation": "The composer clears the keyboard. Full time hint and input fit. The rating label and five stars still fit on one row."
+    },
+    {
+      "name": "Restoration and existing member session",
+      "after": [
+        "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-language-restored-en.png",
+        "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-theme-restored-light.png",
+        "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-final-feed-settled.png"
+      ],
+      "result": "PASS",
+      "observation": "English, light theme and 1.0 system font scale restored. App remains open with the ordinary test member; backend profile/settings/location fingerprints and 13 content table fingerprints match baseline."
+    }
+  ],
+  "screenshots": [
+    {
+      "at": "2026-10-27T01:25:31.199Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/59-before.png",
+      "sha256": "df5af42313b027c03f2b77a903ed01745f03bcacbebaafa88f5d79f29e5901ff"
+    },
+    {
+      "at": "2026-10-27T02:03:37.762Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-chat-ckb-dark-large-settled.png",
+      "sha256": "721934413fec19b8f4e3f849d323a7a5e24e3750c5e8c466e53fc1b300a1a260"
+    },
+    {
+      "at": "2026-10-27T02:02:55.215Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-chat-ckb-dark-large.png",
+      "sha256": "5ff6d236a9655dca70745b76bb3c6c9adb133a3e5ffde6f8044a48f977c474ac"
+    },
+    {
+      "at": "2026-10-27T02:09:21.235Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-chat-en-light-normal.png",
+      "sha256": "d5a0df5f9eaed7016b4557a65ac2f22a1ad009eecd45d4cfb76b73e753219b15"
+    },
+    {
+      "at": "2026-10-27T02:04:07.952Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-chat-keyboard-ckb-dark-large.png",
+      "sha256": "c8e9bb40848a9d00e71b67a0a81b64eec7d99c861828fca9549f4e83bc42b219"
+    },
+    {
+      "at": "2026-10-27T02:04:38.335Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-chat-keyboard-dismissed-ckb-dark-large.png",
+      "sha256": "5f5f0dee509babffd203f805bbd29a66a292c63050d0228963c1a5438eafb0f5"
+    },
+    {
+      "at": "2026-10-27T02:10:04.805Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-chat-keyboard-en-light-normal.png",
+      "sha256": "c3d35954c808d1ce01b4ec1bdbecc5427d1090333be5ce35cc3508b5bff779a3"
+    },
+    {
+      "at": "2026-10-27T02:13:40.288Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-final-feed-settled.png",
+      "sha256": "1d468b720e59f841d943f00be388189ee7fe87d87ed99d1e788214edde0ae9c0"
+    },
+    {
+      "at": "2026-10-27T02:11:46.827Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-final-feed.png",
+      "sha256": "b89a24ce993016e07ebd024ac3ba93d36a8c5b6ea0d3dcec64a7aadabe2be1d0"
+    },
+    {
+      "at": "2026-10-27T02:07:34.818Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-language-before-restore.png",
+      "sha256": "a8061086048bd4179fb9600aeef2ff52315704dae815a2e60b7ba84777021954"
+    },
+    {
+      "at": "2026-10-27T02:08:31.399Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-language-restored-en.png",
+      "sha256": "917b29185bf2e2035e0645fd54840005820470eacd44e52bbcce42773865572c"
+    },
+    {
+      "at": "2026-10-27T02:07:12.433Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-review-keyboard-ckb-dark-large.png",
+      "sha256": "9b20d1aa4effc5c85627699db8e538182c707c92661d7e30e24203bf0184854b"
+    },
+    {
+      "at": "2026-10-27T02:04:46.478Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-service-ckb-dark-large.png",
+      "sha256": "516543d4d3b394966fa1269edfaea76714eea38eaa0a4b8d8ed239ed44bed2a3"
+    },
+    {
+      "at": "2026-10-27T02:10:15.042Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-service-en-light-normal.png",
+      "sha256": "028b5dba8c6ec87cfb43ac9bf11483a6ab48afc060dc503a8daec0ce0a48a0b5"
+    },
+    {
+      "at": "2026-10-27T02:05:25.666Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-service-request-fields-ckb-dark-large.png",
+      "sha256": "7b9126d94a3fe9cd54fdd955511d68f033bd3f40e30ce478a6b6f88697848896"
+    },
+    {
+      "at": "2026-10-27T02:11:03.470Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-service-review-en-light-normal.png",
+      "sha256": "0de35923b5505d2ebb81e797fdb83d536eef50fc57a8939015cca05361a29c02"
+    },
+    {
+      "at": "2026-10-27T02:06:35.466Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-service-review-form-ckb-dark-large.png",
+      "sha256": "96dfc2f4d07fb5f6eaf26a292fdecc19403d8fb2e873ecb93021bd9ea3fab3d1"
+    },
+    {
+      "at": "2026-10-27T02:06:02.596Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-service-reviews-ckb-dark-large.png",
+      "sha256": "a9f77f2150aa54ac551a309efa41c48be3aeaeca0f1fbe58386f9fce19baff4a"
+    },
+    {
+      "at": "2026-10-27T02:05:57.345Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-service-time-keyboard-ckb-dark-large.png",
+      "sha256": "86d69b4631356dcc878e66e575ebb56d3c06728d1ba7f1bda80a21b30d8c3cf2"
+    },
+    {
+      "at": "2026-10-27T02:08:36.793Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-theme-before-restore.png",
+      "sha256": "d092a3250a280397154d4a65cc2402481b64b2cbbb3a906a6c53964e197f92d7"
+    },
+    {
+      "at": "2026-10-27T02:09:15.701Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-theme-restored-light.png",
+      "sha256": "5232aea7ed2fd0ab5607fadff12956f48bb6c442888fde7a567b2f8b22084f81"
+    },
+    {
+      "at": "2026-10-27T01:43:45.615Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/language-ckb-dark-large-settled.png",
+      "sha256": "0108f911b98e9c452b952f746b8a61b9936da564aba793ca4711454aec0ce9e2"
+    },
+    {
+      "at": "2026-10-27T01:29:14.674Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/language-ckb-dark-large.png",
+      "sha256": "13c5f439267a79155359ed55cb5156ba820c83f6130725c24eb1e03f441fcdba"
+    },
+    {
+      "at": "2026-10-27T01:28:18.700Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/language-ckb-dark.png",
+      "sha256": "e2d4badf9cdac602e375a11585fbdb52538a225591dd688a653f271fc9be936e"
+    },
+    {
+      "at": "2026-10-27T01:27:48.666Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/language-en.png",
+      "sha256": "21c3e26229fbcaa9dc39a2371d97862230a1cab5459d20a608131ce6d152f54f"
+    },
+    {
+      "at": "2026-10-27T01:42:29.530Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-chat-ckb-dark-large.png",
+      "sha256": "61c74f740749cb3b1f474a46ebd4120389b317c34f8548157962ac521e8a9098"
+    },
+    {
+      "at": "2026-10-27T01:43:39.464Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-chat-keyboard-ckb-dark-large.png",
+      "sha256": "1eca1a2371d1a9fb5ff7858442d0a3396dfa8b305fde77bf97d6931b02a935c1"
+    },
+    {
+      "at": "2026-10-27T01:47:50.863Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-chat-keyboard-settled-ckb-dark-large.png",
+      "sha256": "c744809947929178a8f44a71d88d3f578eeeeb115d2c2a1756be34ea36d5fc2d"
+    },
+    {
+      "at": "2026-10-27T01:33:38.021Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-ckb-dark-large-settled.png",
+      "sha256": "364983f460db2fefa77ce753b76cd355bd6a5624385f296c77cc17159af09510"
+    },
+    {
+      "at": "2026-10-27T01:29:29.903Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-ckb-dark-large.png",
+      "sha256": "8c38bda2d049148632cf12a3b1552c74b712f143af19c9c971857f66bb755d5f"
+    },
+    {
+      "at": "2026-10-27T01:38:38.339Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-details-focused-ckb-dark-large.png",
+      "sha256": "5ea08dc3207a1499f6de848fa1bacf98e012717f36afc694277352e1ed34592d"
+    },
+    {
+      "at": "2026-10-27T01:34:40.191Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-offerings-ckb-dark-large.png",
+      "sha256": "a581e66a51002f84f056d05ea141db0388050171a25ee7b8ebad73881e4851a7"
+    },
+    {
+      "at": "2026-10-27T01:35:09.392Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-request-ckb-dark-large.png",
+      "sha256": "45fefddea8869ac2b9dd628cb45e74ed3b08d28728385059d73bf4f384c6b351"
+    },
+    {
+      "at": "2026-10-27T01:35:45.456Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-request-fields-ckb-dark-large.png",
+      "sha256": "d885a6291315354b6374bd472d81af7f3a3d464a0cac89dd10d24e6073b66428"
+    },
+    {
+      "at": "2026-10-27T01:39:49.175Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-request-keyboard-scroll-ckb-dark-large.png",
+      "sha256": "5cc7787870610fe4e6e31fc3b774e606636bcfce0728228deed03264a1434c68"
+    },
+    {
+      "at": "2026-10-27T01:40:45.510Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-review-form-ckb-dark-large.png",
+      "sha256": "e8acc8b3a01e693b854ec2a56c2c0e93291298e501f29f7b54323f8c90371c9f"
+    },
+    {
+      "at": "2026-10-27T01:42:21.406Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-review-keyboard-ckb-dark-large.png",
+      "sha256": "c4be82ad73b2885ea4a558013d29f3e6eedc4a49af5137e39e80a25ddf36a40f"
+    },
+    {
+      "at": "2026-10-27T01:39:57.054Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-reviews-ckb-dark-large.png",
+      "sha256": "760d9652879ea8f0a683fa94ef4d27e627680253e50b6e8a57ff6a9e675437bd"
+    },
+    {
+      "at": "2026-10-27T01:37:28.829Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-time-draft-ckb-dark-large.png",
+      "sha256": "b94e136d5a8049e14a8d0f0f68a5fbf7b0b6b35a7dc9d7c4a8c798b0888ee6c9"
+    },
+    {
+      "at": "2026-10-27T01:38:17.233Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-time-draft-settled-ckb-dark-large.png",
+      "sha256": "5798d9195fdd92646f7b8f4ba76f2c6af78416dad791c248e5cd8d792b49b98a"
+    },
+    {
+      "at": "2026-10-27T01:37:15.459Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/service-time-focused-ckb-dark-large.png",
+      "sha256": "f6d6e3141592172e3636f576dc2590bd0bd88b548c674c7e438791f5806d3aa3"
+    },
+    {
+      "at": "2026-10-27T01:27:42.715Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/settings-dark-en.png",
+      "sha256": "b1aa5c4dd1c777f790cd2492cac8058bce2a755fe0476f069ca5bb58107974d5"
+    },
+    {
+      "at": "2026-10-27T01:27:03.241Z",
+      "screenshot": "docs/verification/b01-native-member-display-2026-10-27/screenshots/settings-en.png",
+      "sha256": "e2e92bff864d54d94946f9ec27f745857d769d8f5e18cc75368c7ea4f428d5a2"
+    }
+  ],
+  "preservation": {
+    "uid": "10217",
+    "firstInstall": "2026-10-14 23:15:18",
+    "dataPreservingUpgrade": true,
+    "existingMemberSessionPreserved": true,
+    "memberProfileSettingsLocationFingerprints": 2,
+    "unchangedContentTableFingerprints": 13,
+    "noSubmittedMessagesRequestsReviews": true,
+    "timeFieldTestDraftCleared": true,
+    "languageThemeFontRestored": true,
+    "networkAndRotationSettingsRestored": true,
+    "emulatorLeftOpen": true
+  },
+  "limitations": [
+    "Scope is these service/chat surfaces, not every member screen or a complete B01 visual acceptance.",
+    "Sorani appearance was inspected, not a human linguistic or screen-reader sign-off. The keyboard itself remained Latin; Sorani typing was not tested.",
+    "The enlarged review-count text wraps inside its narrow summary box as before. This batch does not certify the whole review layout.",
+    "The review keyboard capture before scrolling is not accepted as proof of automatic input reveal. Manual scrolling remains necessary and the broader keyboard/visual matrix remains open.",
+    "Transient bootstrap, early feed and mislabeled intermediate captures are retained as observations, not acceptance evidence. Only nativeCases above are accepted.",
+    "No iOS, physical mobile, landscape, GPS/map-provider, paid-service, new login, recovery or release acceptance."
+  ],
+  "noBackendChanges": true,
+  "noAdminOrMfaChanges": true,
+  "noPurchasesOrEmail": true,
+  "noProductionChanges": true,
+  "published": false,
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8"
+}

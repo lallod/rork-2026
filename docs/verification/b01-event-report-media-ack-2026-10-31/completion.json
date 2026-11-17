@@ -1,0 +1,154 @@
+{
+  "at": "2026-10-31T05:15:21.192Z",
+  "localDate": "2026-10-31",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_REPORT_MEDIA_LOST_ACK",
+  "androidBuild": 79,
+  "apiLevel": 36,
+  "environment": "Ordinary member A in the existing Android emulator; disclosed AI event, one visually inspected neutral PRIVATE TEST A fixture, staging only.",
+  "nativeChecks": [
+    {
+      "name": "Native upload completes before report write gate; one committed report references that same owned image while actual acknowledgement bytes are withheld",
+      "status": "PASS",
+      "evidence": [
+        "ui/prepared.json",
+        "media-before-report-commit.json",
+        "ack-cut.json",
+        "database-submitted.json"
+      ],
+      "withheldEncryptedBytes": 756,
+      "reportId": "4d122025-4b8e-4894-a4a5-328f86f58660",
+      "mediaId": "d1f6907b-8758-464a-94fa-8ad297ad13cd",
+      "objectId": "5ab4273e-578d-4d97-81af-12f3bd038b0e",
+      "operation": "Short transaction SHARE lock on staging reports only; reads and media uploads remain possible. No schema, function, policy or credential changes. TLS remains end-to-end."
+    },
+    {
+      "name": "Uncertain acknowledgement retains the visible neutral image and details, locks evidence editing, and shows no false success",
+      "status": "PASS",
+      "evidence": [
+        "ui/uncertain-held.json",
+        "screenshots/uncertain-held.png",
+        "ui/uncertain-scrolled.json",
+        "ui/uncertain-restored.json"
+      ],
+      "visualReview": "Error text is visible. At initial scroll position the disabled send button extends under bottom navigation; normal scrolling brings the complete button above navigation. No inability to reach the control was reproduced."
+    },
+    {
+      "name": "Restored connection, disabled send tap and disabled remove tap cause no duplicate report/upload and no evidence removal",
+      "status": "PASS",
+      "evidence": [
+        "ui/after-disabled-tap.json",
+        "ui/after-disabled-remove.json",
+        "database-submitted.json"
+      ]
+    },
+    {
+      "name": "Process stopped while report remained uncertain; new process retains login and leaves one report/image/reference without automatic duplicate or deletion queue",
+      "status": "PASS",
+      "evidence": [
+        "restart.json",
+        "ui/after-uncertain-restart.json",
+        "database-after-restart.json"
+      ],
+      "observationAfterEventsReadyMs": 15000,
+      "limit": "This proves server record/reference preservation across this restart, not persistence of the uncertain form, an internal recovery-journal deletion or protection against a later new submission."
+    },
+    {
+      "name": "Private evidence is denied through both unauthenticated public and authenticated storage URL routes",
+      "status": "PASS",
+      "evidence": [
+        "privacy.json"
+      ]
+    },
+    {
+      "name": "Only the exact pending QA report removed; neutral orphan image queued through existing owner-scoped procedure; original rows and network settings preserved",
+      "status": "PASS",
+      "evidence": [
+        "cleanup.json",
+        "database-final.json",
+        "relay-final-reconnected.json"
+      ],
+      "physicalBytesDeleted": false
+    }
+  ],
+  "localChecks": 128,
+  "localSuites": 3,
+  "codeChecksEvidence": "checks/summary.json",
+  "changedAppFiles": [],
+  "addedAppFiles": [],
+  "sourceFilesVerified": 486,
+  "apkSha256": "966d21af3219f7014a48cfdaa149fdc7e18d46e66158f01a4ae0feb4f6f2b741",
+  "relevantPriorEvidence": [
+    "../b01-event-report-ack-2026-10-31/postflight.json",
+    "../b01-event-report-media-2026-10-31/postflight.json"
+  ],
+  "earlierDeliveryPreserved": true,
+  "preservation": {
+    "allPublicAndStorageTablesChecked": 117,
+    "changedTables": [
+      "public.media_assets",
+      "public.media_deletion_queue",
+      "storage.objects"
+    ],
+    "originalMediaStorageAndDeletionQueueRowsUnchanged": true,
+    "otherReportsProfilesEventsAndSettingsPreserved": true,
+    "sameInstalledApkUidFirstInstall": true,
+    "appDataNotCleared": true,
+    "existingNativeLoginPreserved": true,
+    "state": {
+      "at": "2026-10-31T05:15:20.225Z",
+      "pid": "9572",
+      "focus": [
+        "  mCurrentFocus=Window{7685365 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ],
+      "airplane": "0",
+      "wifi": "1",
+      "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK"
+    },
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    },
+    "timezone": {
+      "zone": "GMT",
+      "automatic": "1"
+    }
+  },
+  "cleanup": {
+    "markedReportRemoved": "4d122025-4b8e-4894-a4a5-328f86f58660",
+    "imageQueued": "d1f6907b-8758-464a-94fa-8ad297ad13cd",
+    "objectId": "5ab4273e-578d-4d97-81af-12f3bd038b0e",
+    "queueId": "b16f9cb1-8e23-43e1-ba81-0366da1e5612",
+    "queuedBytes": 43503,
+    "privateBucket": "reports-media",
+    "physicalBytesDeleted": false,
+    "residual": "One additional neutral private image, its metadata and the existing worker queue item remain. No old rows were removed or altered.",
+    "temporaryProxyAndReverseRemoved": true
+  },
+  "harnessNotes": [
+    "One UI extraction returned incomplete JSON during the native picker transition. A fresh read showed the correct picker; no second tap or extra submission occurred.",
+    "Existing app process was restarted before relay setup to avoid the already documented old-connection bypass. It was separately restarted after the actual uncertain submission for the recovery test."
+  ],
+  "limits": [
+    "One attachment, one disclosed AI event, one ordinary account and one Android emulator only; multiple attachments, other target types, physical Android, iOS and screen reader remain unproven.",
+    "After-commit restart preserves records and the reference. It does not prove precommit death, a durable uncertain-form state, server idempotency, later manual resubmission handling or exact internal journal cleanup.",
+    "Anonymous denial only. No authenticated non-owner/admin evidence viewing, positive server-image download or moderation acceptance is claimed.",
+    "One neutral image remains private in the existing deletion queue. Physical deletion has not been proved.",
+    "English/light/normal text only for this slice. Earlier language, picker, share and report deliveries remain preserved.",
+    "Whole B01 and milestone M1 remain open."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "newLocalBuild": false,
+  "backendCodeChanged": false,
+  "securityChanged": false,
+  "adminChanged": false,
+  "productionChanged": false,
+  "emailsSent": false,
+  "purchases": false,
+  "published": false,
+  "emulatorLeftOpen": true
+}

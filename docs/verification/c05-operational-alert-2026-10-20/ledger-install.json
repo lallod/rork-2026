@@ -1,0 +1,723 @@
+{
+  "taskId": "C05",
+  "at": "2026-10-20T10:26:33.384Z",
+  "candidateSha256": "9915006f9ac218b21740a6a88e97c0fa4e0cf4f64bc0a563063140306c7426c9",
+  "scriptSha256": "48001223575a6c4ab99d789d381b5eeca558b35416ec50fe0fe99e1858d54d2a",
+  "status": "PASS_SCOPED_STAGING_LEDGER_INSTALL",
+  "committed": true,
+  "independentReadback": true,
+  "details": {
+    "afterObjects": {
+      "relation": [
+        {
+          "name": "operation_alert_deliveries",
+          "owner": "postgres",
+          "rls": true,
+          "force_rls": false,
+          "policies": 0,
+          "triggers": 0,
+          "indexes": 2,
+          "constraints": 8
+        }
+      ],
+      "functions": [
+        {
+          "name": "c05_assert_alert_candidate_target",
+          "owner": "postgres",
+          "body": "\nbegin\n  if auth.role() is distinct from 'service_role' then\n    raise exception 'Service role required';\n  end if;\n  if (select count(*) from c01_integration_assurance.target) <> 1\n    or not exists (\n      select 1 from c01_integration_assurance.target\n      where project_ref = 'jajzwkfwuoxkvisvznet' and environment = 'staging'\n    ) then\n    raise exception 'Explicit staging target required';\n  end if;\nend;\n",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public, pg_temp"
+          ],
+          "returns": "void",
+          "arguments": ""
+        },
+        {
+          "name": "service_reserve_operation_alert",
+          "owner": "postgres",
+          "body": "\ndeclare\n  delivery public.operation_alert_deliveries%rowtype;\n  proposed_event uuid := gen_random_uuid();\n  current_timepoint timestamptz := clock_timestamp();\nbegin\n  perform public.c05_assert_alert_candidate_target();\n  if target_environment is null or target_environment not in ('staging', 'test')\n    or target_alert_code is null or target_alert_code not in (\n      'observation_invalid', 'job_failed', 'job_stalled', 'worker_failed',\n      'heartbeat_missing', 'heartbeat_stale', 'queue_due'\n    ) then\n    raise exception 'Invalid alert category or environment';\n  end if;\n  if target_alert_code = 'observation_invalid' then\n    if due_count is not null or failed_count is not null or stalled_count is not null then\n      raise exception 'Invalid observation must not include counts';\n    end if;\n  elsif due_count is null or failed_count is null or stalled_count is null\n    or due_count not between 0 and 1000000 or failed_count not between 0 and 1000000\n    or stalled_count not between 0 and 1000000 then\n    raise exception 'Invalid alert counts';\n  end if;\n\n  -- The unique key serializes first reservations; the row lock serializes later claims.\n  insert into public.operation_alert_deliveries as d (\n    environment, operation_key, alert_code, event_id, delivery_status, reserved_at,\n    due_count, failed_count, stalled_count\n  ) values (\n    target_environment, 'account_deletion_worker', target_alert_code, proposed_event,\n    'reserved', current_timepoint, due_count, failed_count, stalled_count\n  ) on conflict (environment, operation_key, alert_code) do nothing;\n\n  select * into strict delivery from public.operation_alert_deliveries d\n  where d.environment = target_environment and d.operation_key = 'account_deletion_worker'\n    and d.alert_code = target_alert_code for update;\n  current_timepoint := clock_timestamp();\n\n  if delivery.event_id <> proposed_event then\n    -- An interrupted send is ambiguous. Never steal it or auto-retry on a timer.\n    if delivery.delivery_status in ('reserved', 'uncertain') then\n      return jsonb_build_object('send', false, 'reason', 'delivery_unconfirmed');\n    end if;\n    if delivery.resolved_at > current_timepoint or delivery.reserved_at > current_timepoint then\n      return jsonb_build_object('send', false, 'reason', 'clock_invalid');\n    end if;\n    if delivery.delivery_status = 'accepted'\n      and current_timepoint < delivery.resolved_at + interval '1 hour' then\n      return jsonb_build_object('send', false, 'reason', 'cooldown');\n    end if;\n    if delivery.delivery_status = 'not_accepted'\n      and current_timepoint < delivery.resolved_at + interval '5 minutes' then\n      return jsonb_build_object('send', false, 'reason', 'rejection_backoff');\n    end if;\n    update public.operation_alert_deliveries d set\n      event_id = proposed_event, delivery_status = 'reserved', reserved_at = current_timepoint,\n      resolved_at = null, due_count = service_reserve_operation_alert.due_count,\n      failed_count = service_reserve_operation_alert.failed_count,\n      stalled_count = service_reserve_operation_alert.stalled_count\n    where d.environment = target_environment and d.operation_key = 'account_deletion_worker'\n      and d.alert_code = target_alert_code\n    returning * into delivery;\n  end if;\n  return jsonb_build_object(\n    'send', true, 'reason', 'reserved', 'eventId', replace(delivery.event_id::text, '-', ''),\n    'environment', delivery.environment, 'operation', delivery.operation_key, 'code', delivery.alert_code,\n    'reservedAt', delivery.reserved_at, 'counts', case when target_alert_code = 'observation_invalid'\n      then null else jsonb_build_object('due', delivery.due_count, 'failed', delivery.failed_count,\n        'staleProcessing', delivery.stalled_count) end\n  );\nend;\n",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public, pg_temp"
+          ],
+          "returns": "jsonb",
+          "arguments": "target_environment text, target_alert_code text, due_count integer, failed_count integer, stalled_count integer"
+        },
+        {
+          "name": "service_resolve_operation_alert",
+          "owner": "postgres",
+          "body": "\ndeclare\n  delivery public.operation_alert_deliveries%rowtype;\n  current_timepoint timestamptz;\nbegin\n  perform public.c05_assert_alert_candidate_target();\n  if target_environment is null or target_environment not in ('staging', 'test')\n    or target_alert_code is null or target_alert_code not in (\n      'observation_invalid', 'job_failed', 'job_stalled', 'worker_failed',\n      'heartbeat_missing', 'heartbeat_stale', 'queue_due'\n    ) or target_event_id is null or outcome is null\n    or outcome not in ('accepted', 'not_accepted', 'uncertain') then\n    raise exception 'Invalid resolution';\n  end if;\n  select * into delivery from public.operation_alert_deliveries d\n  where d.environment = target_environment and d.operation_key = 'account_deletion_worker'\n    and d.alert_code = target_alert_code for update;\n  if not found or delivery.event_id <> target_event_id then\n    return jsonb_build_object('recorded', false, 'reason', 'stale_or_missing_event');\n  end if;\n  if delivery.delivery_status = outcome then\n    return jsonb_build_object('recorded', true, 'reason', 'already_recorded');\n  end if;\n  if delivery.delivery_status in ('accepted', 'not_accepted') then\n    raise exception 'Terminal outcome cannot be overwritten';\n  end if;\n  current_timepoint := clock_timestamp();\n  if current_timepoint < delivery.reserved_at then\n    raise exception 'Invalid resolution clock';\n  end if;\n  update public.operation_alert_deliveries d\n  set delivery_status = outcome, resolved_at = current_timepoint\n  where d.environment = target_environment and d.operation_key = 'account_deletion_worker'\n    and d.alert_code = target_alert_code;\n  return jsonb_build_object('recorded', true, 'reason', 'recorded');\nend;\n",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public, pg_temp"
+          ],
+          "returns": "jsonb",
+          "arguments": "target_environment text, target_alert_code text, target_event_id uuid, outcome text"
+        }
+      ],
+      "columns": [
+        {
+          "name": "environment",
+          "type": "text",
+          "required": true,
+          "has_default": false
+        },
+        {
+          "name": "operation_key",
+          "type": "text",
+          "required": true,
+          "has_default": false
+        },
+        {
+          "name": "alert_code",
+          "type": "text",
+          "required": true,
+          "has_default": false
+        },
+        {
+          "name": "event_id",
+          "type": "uuid",
+          "required": true,
+          "has_default": false
+        },
+        {
+          "name": "delivery_status",
+          "type": "text",
+          "required": true,
+          "has_default": false
+        },
+        {
+          "name": "reserved_at",
+          "type": "timestamp with time zone",
+          "required": true,
+          "has_default": false
+        },
+        {
+          "name": "resolved_at",
+          "type": "timestamp with time zone",
+          "required": false,
+          "has_default": false
+        },
+        {
+          "name": "due_count",
+          "type": "integer",
+          "required": false,
+          "has_default": false
+        },
+        {
+          "name": "failed_count",
+          "type": "integer",
+          "required": false,
+          "has_default": false
+        },
+        {
+          "name": "stalled_count",
+          "type": "integer",
+          "required": false,
+          "has_default": false
+        }
+      ],
+      "grants": [
+        {
+          "kind": "service_reserve_operation_alert",
+          "role": "service_role",
+          "privilege": "EXECUTE"
+        },
+        {
+          "kind": "service_resolve_operation_alert",
+          "role": "service_role",
+          "privilege": "EXECUTE"
+        }
+      ],
+      "ledger": []
+    },
+    "accessChecks": [
+      {
+        "role": "anon",
+        "permissionDenied": true
+      },
+      {
+        "role": "authenticated",
+        "permissionDenied": true
+      },
+      {
+        "environment": "production",
+        "rejected": true
+      }
+    ],
+    "preservedState": {
+      "tables": {
+        "c01_integration_assurance.events": {
+          "count": 2,
+          "sha256": "9cc8b0526fc2637d8b5f1169ffbcac37d7d1d7f9c7f69f947a3d5964c9e6858c"
+        },
+        "c01_integration_assurance.integrations": {
+          "count": 9,
+          "sha256": "ec35b9f746df3d3304cb156c9e8f5bec5623322e6aafb6427e97a8a5bb12c1f9"
+        },
+        "c01_integration_assurance.target": {
+          "count": 1,
+          "sha256": "20269a590c440c71fe0c6a6d169d4fb14698982c784243ecdcefa14527a05387"
+        },
+        "c03_moderation.receipts": {
+          "count": 15,
+          "sha256": "1356c53d6cb5c497ad6059c5de53ade4660790c38f6ca1ef59c3c03b5ccfba9d"
+        },
+        "public.account_deletion_requests": {
+          "count": 6,
+          "sha256": "367a710bddd009d846a9e18bd6d4701ece20c1b0232fb0bbc1bd10e54ea828be"
+        },
+        "public.account_deletion_worker_activations": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.admin_actions": {
+          "count": 32,
+          "sha256": "2d8b19136eb54857093f13f451d87f21e80960b42d608eb8947c7e750798bb88"
+        },
+        "public.admin_launch_tasks": {
+          "count": 25,
+          "sha256": "413c1092eaf9f249c3db0f25b5dc40a56c59cef22b8eb69c9f0a403814ac3212"
+        },
+        "public.admin_role_permissions": {
+          "count": 23,
+          "sha256": "81d60b59fd7ca009a89a8edcc8eea464a2e33f8f464f51275e491a251e4fd090"
+        },
+        "public.admin_sessions": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.answer_reactions": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.answers": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.app_content_blocks": {
+          "count": 9,
+          "sha256": "a502ff456c448a77382b28a57fce7a55c24775809ac6a4afb07071d9528c48b7"
+        },
+        "public.beta_invites": {
+          "count": 10,
+          "sha256": "07665b0d2ab65ba55c3649152347a955246990a397a66c75fe7f18cc259eee45"
+        },
+        "public.beta_synthetic_activities": {
+          "count": 622,
+          "sha256": "c756b71788b68aacb791fd1c8060ae05a0b2dbcf125165fccba0a514114a8508"
+        },
+        "public.beta_synthetic_activity_interactions": {
+          "count": 20,
+          "sha256": "eb817306e6554e4229347db60ad744d47f7f8158524be503dfbad6198a5bad7d"
+        },
+        "public.beta_synthetic_activity_settings": {
+          "count": 1,
+          "sha256": "901c77128795d73185d53d698dace5fa5e99b29d83dc7a2e210d313f07c37d2d"
+        },
+        "public.beta_synthetic_pool_settings": {
+          "count": 1,
+          "sha256": "44c3c0ce85ec0f40dc7a67c8a778c43366f185a2e6928f757a45770062265c95"
+        },
+        "public.beta_synthetic_post_comment_reactions": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.beta_synthetic_post_comments": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.beta_synthetic_profile_interactions": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.beta_synthetic_profile_messages": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.beta_synthetic_profiles": {
+          "count": 50,
+          "sha256": "94827f08d54a588606beb39bdfbda7840dbbbac920931cd96101df6e812323d6"
+        },
+        "public.beta_synthetic_question_answers": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.beta_synthetic_service_contacts": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.beta_synthetic_service_reviews": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.blocks": {
+          "count": 1,
+          "sha256": "79a13028fde9e1d49f120277871d500d7963f381d37babdad72a4cc26aee7bab"
+        },
+        "public.content_moderation_queue": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.conversation_members": {
+          "count": 2,
+          "sha256": "5a2e3af83e8451b2b285f9a4c5aa05d806f9e9239f627391903e6aec4d1c00fb"
+        },
+        "public.conversations": {
+          "count": 1,
+          "sha256": "aa3d9a97ce1119be97a8cbcdb4bf3f410efe6c708da8df5840d4f6cf73267fa6"
+        },
+        "public.data_export_requests": {
+          "count": 10,
+          "sha256": "3de83a7c76917bce90d54603435318f8e840b837d1195c97f1ccfb623ef7a807"
+        },
+        "public.data_retention_policies": {
+          "count": 6,
+          "sha256": "3a9c8bc480f7986a798a69c3c0cf426ca3545ea2abb51f8a1b1b98de134b98db"
+        },
+        "public.dating_action_events": {
+          "count": 2,
+          "sha256": "d485f2741cfb1b12fa5eed2ef11c1c8f2725089cd6d945e2bb548c3624c3cf92"
+        },
+        "public.dating_actions": {
+          "count": 2,
+          "sha256": "decaa1d5b3d2404fe7d01c41589949853067ce45e080ac76b659446c2028f359"
+        },
+        "public.dating_preferences": {
+          "count": 5,
+          "sha256": "46888f82359f57ff4b8c960c481ce370ee56f6caaaf5ece085c3267aca15363e"
+        },
+        "public.event_categories": {
+          "count": 5,
+          "sha256": "66ec7e6d3afeade31b236e12f0babf5cb1d4d44e520bffe9cb641587a5e5553e"
+        },
+        "public.event_rsvps": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.events": {
+          "count": 3,
+          "sha256": "295ccd26efeccfa81b8063442ab7ac5c791d72a1af37257477f5ee6da368a53e"
+        },
+        "public.feature_flags": {
+          "count": 8,
+          "sha256": "6f72af53b0b1022632ff21cc2508a67093db06a3e091474b06fd5463ce4373c6"
+        },
+        "public.kurdish_culture_info": {
+          "count": 5,
+          "sha256": "b93dcc1d5d7fbf867888de0eed3f438ee9e944fdf1028b8af83a5559d91fbc36"
+        },
+        "public.legal_policy_versions": {
+          "count": 5,
+          "sha256": "19bd594eb673dff40d339d1e0c76a25de6e3220a336f97b6190ab27a8122d6cf"
+        },
+        "public.matches": {
+          "count": 1,
+          "sha256": "d99c576fedfa4bd9485634cf213e790e6bd0136fda9da68eb60853a8cbec6ebd"
+        },
+        "public.media_assets": {
+          "count": 26,
+          "sha256": "dd8fbf54baf2e0c4ec6396f761c2afb429c10e5ff7b7171f9ad70de7c3a1f419"
+        },
+        "public.media_deletion_queue": {
+          "count": 1,
+          "sha256": "71113476520251806b7273444d030e3d09d80a8413f8c4bbbf1cb9f17f19635b"
+        },
+        "public.media_legacy_migrations": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.media_moderation_decisions": {
+          "count": 1,
+          "sha256": "d8f2c89f21b48dd2991a2c75c620ebd7a343e0cd79249e9f9f65c93cdd4de3dd"
+        },
+        "public.media_processing_jobs": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.media_storage_snapshots": {
+          "count": 5,
+          "sha256": "f4814fdc9b5e31b6d11e85dc83113a693ce9c7cfbb60044958dc25c6a03e4c42"
+        },
+        "public.media_variants": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.membership_plans": {
+          "count": 2,
+          "sha256": "f48bd5652526a5f2a899d82d53b3279e2b2816d6af546936b58db3322cd5a57c"
+        },
+        "public.memberships": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.message_attachments": {
+          "count": 2,
+          "sha256": "e298fcd9e96e05b00c1bef4d09817ee229adf6e15df3e0ad450dc8a89efd34be"
+        },
+        "public.message_read_receipts": {
+          "count": 6,
+          "sha256": "67ebf98be4c3bbfc48bdf70f64e886f78307f42228215c2755f7213048a9036b"
+        },
+        "public.message_requests": {
+          "count": 1,
+          "sha256": "28fe36de0a6e11417a387dbaca32ec1e0e4d9d792a6c62be6bdc33c9010e604d"
+        },
+        "public.messages": {
+          "count": 6,
+          "sha256": "f8bfcbdf935e9da918fcf565f1d509bcfc1eed9caa0b5897b82e5783b7c0083d"
+        },
+        "public.moderation_status_events": {
+          "count": 10,
+          "sha256": "a7f1eee05930fd0982fed0c6a8b6b3af75a51364ab350f4060d0935597374255"
+        },
+        "public.notifications": {
+          "count": 9,
+          "sha256": "796625fb1a0532651c7cd295d64ce944ebaace8875aa04c59060eb7db2ceb7e6"
+        },
+        "public.onboarding_events": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.operations_heartbeats": {
+          "count": 1,
+          "sha256": "09d30332d206e10b8c8c92aef29538067d101b2085435f0e0a2b72e2dad4009a"
+        },
+        "public.payment_events": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.payment_receipts": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.payment_transactions": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.photo_access_grants": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.photo_access_requests": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.post_comment_reactions": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.post_comments": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.post_hides": {
+          "count": 1,
+          "sha256": "934add5187fc673de8fb6f157b7315728e29122b8ee3981898853528892a1c78"
+        },
+        "public.post_media": {
+          "count": 2,
+          "sha256": "4b1ef0a9247fa44b8706e44abe25b65c833e4aea7c99e125e8ddcf4d06467c48"
+        },
+        "public.post_reactions": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.posts": {
+          "count": 3,
+          "sha256": "2a6cc576d74a51acedc280964407a2f4cf89dd29f8594fc0aa90eb7ba8b5e78a"
+        },
+        "public.profile_connections": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.profile_follows": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.profile_hides": {
+          "count": 2,
+          "sha256": "57f211033bdf78fbc80de6120c0dc0a3a1c96b2430c580a3a90c595853af0412"
+        },
+        "public.profile_option_groups": {
+          "count": 33,
+          "sha256": "3834baccbd5c652955539fe3c2dcbcc02826e39bcadad0a88896470ae6940f9c"
+        },
+        "public.profile_options": {
+          "count": 357,
+          "sha256": "bd5f1220d069c5ee97a29a17e50fa3cc836518ad3054bcbdcb8e837a2712a203"
+        },
+        "public.profile_photo_privacy_settings": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.profile_photo_reviews": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.profile_photos": {
+          "count": 11,
+          "sha256": "1af5ca1a39e64fa6f7d930c3b81c4060873d4733edfd746c06e5c6c7f01b90a4"
+        },
+        "public.profile_verifications": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.profiles": {
+          "count": 15,
+          "sha256": "24927f1340abd4e97792a4df6f7eb4772dacb98cbb139840157fbf2b1b60a16b"
+        },
+        "public.push_delivery_attempts": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.push_delivery_queue": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.push_devices": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.question_categories": {
+          "count": 5,
+          "sha256": "42488074958eb15e6fb0a430592f796f0b1d11b96c1ebe0aa295be1bcc86bee4"
+        },
+        "public.questions": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.release_provider_settings": {
+          "count": 1,
+          "sha256": "b02fcf492745ea4ea19035abd813641b020adf2ed051e9fcdf0b070a9577919c"
+        },
+        "public.release_settings": {
+          "count": 1,
+          "sha256": "a3ee09d8a04688d987b9c4f8e6cfad25cc4ce5006f4c0903549ca958f6540d76"
+        },
+        "public.report_categories": {
+          "count": 7,
+          "sha256": "0f625710d9ca5ea0e5abce6ee4c6a84d60c61cf073ccf80b19b251264652690f"
+        },
+        "public.reports": {
+          "count": 2,
+          "sha256": "be749c0547824aef7a95e6be2259a2d8466cc5c954d6b166ab1456e80fdeefa6"
+        },
+        "public.safety_content_pages": {
+          "count": 3,
+          "sha256": "198ff65f3a385a36a86e810102c972605cbbacdb00700df8447b118534c510dd"
+        },
+        "public.saved_items": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.service_categories": {
+          "count": 5,
+          "sha256": "5c61df67e40fa89411655bf991b8ed70c0f361b43a5d01561f90952c24b05294"
+        },
+        "public.service_category_options": {
+          "count": 5,
+          "sha256": "dfde80572a80def80f31a6428bda522dfbf98cc63145d6035bb31636ee6880ab"
+        },
+        "public.service_contacts": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.service_gallery": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.service_listings": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.service_offerings": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.service_providers": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.service_reviews": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.services": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.spatial_ref_sys": {
+          "count": 8500,
+          "sha256": "94e0d21887c82926e1f5278a9764058bf92c3687c8835d1989c2675d44045dd0"
+        },
+        "public.store_products": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.stories": {
+          "count": 2,
+          "sha256": "f91a6674e66059091f75fedcb6b8ad307fec24a12374a9cab7f1bc2582788e6f"
+        },
+        "public.story_reactions": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.story_views": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.subscription_entitlements": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.synthetic_photo_pool": {
+          "count": 360,
+          "sha256": "68db1171bb5e4bcea457b9740654ad8fd951ff71061e2c9d9748dbbf671ab76e"
+        },
+        "public.synthetic_profile_photo_assignments": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.synthetic_user_batches": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "public.user_legal_consents": {
+          "count": 95,
+          "sha256": "782097b4fdb1eca56c1d5ec26c49959d9fafe3bf3ade6d68af9d8c76e2960a3c"
+        },
+        "public.user_locations": {
+          "count": 5,
+          "sha256": "129edb22bc6fd27340bf351309d4585c62eb892be003595b679378a54bbc1368"
+        },
+        "public.user_settings": {
+          "count": 13,
+          "sha256": "c06074ca8e48ccf55d0515ea9944052239840215f346eee2cce64ee70a11806d"
+        },
+        "auth.users": {
+          "count": 15,
+          "sha256": "01e8de4715f2e369012d6e463ddab03da696c48ac283c967eaa7e40cee6c10fc"
+        },
+        "auth.mfa_factors": {
+          "count": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "storage.objects": {
+          "count": 26,
+          "sha256": "1d8725270fc96d5596c2298ec2a1675d741daae0b4b21e99e3782dbb25a3e840"
+        },
+        "storage.buckets": {
+          "count": 8,
+          "sha256": "5aee1dfffca9df4b008a5aa9d4fab1f275c9215aa8db1e4a6b04d3422b137413"
+        }
+      },
+      "admins": [
+        {
+          "user_id": "2d0d51ec-3171-48d3-8369-300a721a48bc",
+          "role": "super_admin",
+          "status": "active"
+        }
+      ],
+      "sessions": 1,
+      "schedules": {
+        "count": 0,
+        "digest": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "existingCatalog": [
+        {
+          "kind": "attribute",
+          "count": 2499,
+          "sha256": "f0dd5f479d1f221b9e3c00baa189f1e4bf3547319263f9f9377e4c56d7ecc205"
+        },
+        {
+          "kind": "constraint",
+          "count": 687,
+          "sha256": "27a8828bf3bbbddc11b29910e5699228c1f797e7ac0c5c288569be8bbce56af8"
+        },
+        {
+          "kind": "default",
+          "count": 654,
+          "sha256": "2a36466c374b6a989437a7451600002ccd64cb623eb35172f29a163761a10f16"
+        },
+        {
+          "kind": "default_acl",
+          "count": 27,
+          "sha256": "c660152e1ba73a861d686e47844c7936738192b9b8c3771e9b61e68f1b2245fc"
+        },
+        {
+          "kind": "enum",
+          "count": 108,
+          "sha256": "e71b8bfff4c63d5e81f0d2af2ad00e497265340e4c51e93b1d725e1e7bf20561"
+        },
+        {
+          "kind": "event_trigger",
+          "count": 6,
+          "sha256": "89b8da47a21185b21d7934dc26e41c8118e81852fefd0cbb6b45eac9ad0f7be8"
+        },
+        {
+          "kind": "extension",
+          "count": 8,
+          "sha256": "b3d856757f893d79c7443f1c5389c9deb86c6bc28b55e8f56dd2fcbb33e8936b"
+        },
+        {
+          "kind": "function",
+          "count": 1198,
+          "sha256": "683ddc2598956d83c947a0262d9236fd2c57f007f4d6ca13ad89ad8ca8b91e11"
+        },
+        {
+          "kind": "index",
+          "count": 500,
+          "sha256": "3519aede6eafd05f72b5289918db1711c3462d9a4619822ec07666a33a56ae38"
+        },
+        {
+          "kind": "namespace",
+          "count": 17,
+          "sha256": "7f698fc59141951f5a7a3abe4ae659a2540731b521c4d0ce0e902e4f4d6eedb7"
+        },
+        {
+          "kind": "policy",
+          "count": 189,
+          "sha256": "3f7ca6f9d8de35f78633db0bc81b982b9ac95cf6ccca132769603bfc73adbb05"
+        },
+        {
+          "kind": "relation",
+          "count": 689,
+          "sha256": "c3f54ec3d9f15d5b710907975dca1dc95736d725367f61a324278ac3a8af2799"
+        },
+        {
+          "kind": "rewrite",
+          "count": 9,
+          "sha256": "5125cd71790bc1473cfdc7990417d39d1c2ae2a2febdc3eff144528b87d1999d"
+        },
+        {
+          "kind": "role",
+          "count": 33,
+          "sha256": "62922043480540c7d46916a19130022abfef8217f3539430aa7139b2740b778d"
+        },
+        {
+          "kind": "role_membership",
+          "count": 26,
+          "sha256": "60a02b591066eff5ccb1e63e324951acc27a88c5f5f200f47549cfb8fbb8e933"
+        },
+        {
+          "kind": "trigger",
+          "count": 1092,
+          "sha256": "3a8a6830d42e568e2d7cf41d0f5f0b5e1fc67352a69a17793b00b9cb715ae6ee"
+        },
+        {
+          "kind": "type",
+          "count": 430,
+          "sha256": "c880647d25177aa72a7c275007da98ad057272ccc37ac7b5af72f1b1bbad4747"
+        }
+      ]
+    }
+  },
+  "providerCalls": 0,
+  "scheduleChanged": false,
+  "limits": [
+    "Empty delivery log and service-only RPCs; no installed observation/transport worker.",
+    "Role tests use SQL SET ROLE and synthetic claims, not real client JWT authentication.",
+    "No member, Auth, Storage, existing admin, operational job or production changes."
+  ]
+}

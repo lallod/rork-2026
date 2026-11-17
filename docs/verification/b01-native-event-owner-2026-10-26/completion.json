@@ -1,0 +1,399 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-26T20:38:52.276Z",
+  "result": "PASS_NATIVE_EVENT_OWNER_PENDING_LIFECYCLE",
+  "androidBuild": 55,
+  "environment": "Existing Android API 36 emulator; ordinary staging member A. Not a physical phone.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "testEventId": "cc717d51-b391-488a-a852-2704df24ef2d",
+  "apkSha256": "9c20a8726d09559863dd7a232b0c1ad0fc5d5d69b91e455f91bf222d9e251892",
+  "sourceFilesVerified": 482,
+  "changedAppFiles": [],
+  "newBuild": false,
+  "nativeChecks": [
+    {
+      "result": "PASS",
+      "name": "Unsaved draft prompts before Back; Cancel preserves its title",
+      "evidence": [
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-unsaved-confirmation.png",
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-draft-kept.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Past date/time is rejected without creating an event",
+      "evidence": [
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-past-date-ready.png",
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-past-date-rejected.png"
+      ],
+      "database": "database-date-rejected.json"
+    },
+    {
+      "result": "PASS",
+      "name": "Zero capacity disables submission; 12 enables it with the future date",
+      "evidence": [
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-zero-capacity.png",
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-valid-ready.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Offline submission reports uncertainty, retains the draft and does not replay on reconnection",
+      "evidence": [
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-offline-submit-result.png",
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-submit-network-restored.png",
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-draft-after-network-loss.png"
+      ],
+      "database": "database-offline-submit.json"
+    },
+    {
+      "result": "PASS",
+      "name": "One manual online retry creates one owned pending event with exact date, city, capacity and category",
+      "evidence": [
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-online-submit-result.png"
+      ],
+      "database": "database-pending-created.json"
+    },
+    {
+      "result": "PASS",
+      "name": "Pending QA event is absent from the ordinary discovery search",
+      "evidence": [
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-pending-not-in-discovery.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "My events contains exactly one Pending review row and reopens matching details",
+      "evidence": [
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-my-events.png",
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-own-detail-reopened.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Cancel in the removal confirmation leaves the event unchanged",
+      "evidence": [
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-delete-confirmation.png",
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-delete-cancelled.png"
+      ],
+      "database": "database-delete-cancel.json"
+    },
+    {
+      "result": "PASS",
+      "name": "Offline removal reports failure and retains the event after reconnection",
+      "evidence": [
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-offline-delete-result.png",
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-delete-network-restored.png",
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-event-kept-after-delete-error.png"
+      ],
+      "database": "database-offline-delete.json"
+    },
+    {
+      "result": "PASS",
+      "name": "Explicit online removal soft-deletes only the QA row and returns to an empty My events list",
+      "evidence": [
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-online-delete-result.png"
+      ],
+      "database": "database-removed.json"
+    },
+    {
+      "result": "PASS",
+      "name": "Fresh create form is empty; explicit discard of a second unsent draft returns to My events and reopening stays empty",
+      "evidence": [
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-new-form-reset.png",
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-discard-only-draft.png",
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-draft-discarded.png",
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-discard-fresh-form.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Empty form returns without a discard prompt; final loaded feed retains the original ordinary member session",
+      "evidence": [
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-empty-form-back-no-prompt.png",
+        "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-final-feed-settled.png"
+      ],
+      "database": "database-final.json"
+    }
+  ],
+  "observations": [
+    "The real event API was exercised only as an ordinary member: status stayed pending. Public visibility metadata did not mean approved discovery availability.",
+    "The entered time was checked in the emulator time zone only; cross-time-zone and daylight-saving behavior were not exercised.",
+    "An input-automation coordinate shift initially appended the city to the QA description. The city field was then filled separately and verified before submission. This was not treated as an application defect.",
+    "The early draft-back, date-picker and discard-reopened-empty captures show intermediate states. Their filenames are not proof of the later assertions; final evidence is identified per check above.",
+    "The offline removal message mentions organizer permission as well as connection failure. It correctly reported failure and preserved data; no new error-copy claim is made."
+  ],
+  "localChecks": {
+    "rerun": false,
+    "reason": "No app code changed; this delivery supplies previously missing native organizer evidence, not a repeat of completed code suites."
+  },
+  "cleanup": {
+    "throughOrdinaryAppActions": true,
+    "directDatabaseWrites": false,
+    "pendingEventsCreated": 1,
+    "softDeleted": 1,
+    "activeTestEventsRemaining": 0,
+    "unsentDraftDiscarded": true,
+    "uploadedMedia": 0,
+    "retainedHistory": "One clearly marked pending soft-deleted QA event remains as ordinary deletion history; no hard purge.",
+    "evidence": [
+      "database-baseline.json",
+      "database-pending-created.json",
+      "database-final.json"
+    ]
+  },
+  "preservation": {
+    "otherEventRowsUnchanged": 3,
+    "bothAccountProfilesPreferencesAndLocationsUnchanged": true,
+    "presenceTimestampsExcluded": true,
+    "eventRsvpsNotificationsMediaAndSyntheticRecordsUnchanged": true,
+    "eventPoliciesAndTriggerDefinitionsUnchanged": true,
+    "sessionPreserved": true,
+    "processPreserved": true,
+    "uidAndFirstInstallPreserved": true,
+    "installedApkUnchanged": true,
+    "wholeDatabaseCompared": false,
+    "appCodeChanged": false,
+    "backendCodeOrSchemaChanged": false,
+    "providerSettingsChanged": false,
+    "adminOrMfaChanged": false,
+    "payments": false,
+    "emailSent": false,
+    "productionChanged": false,
+    "published": false,
+    "newUiVocabulary": false
+  },
+  "finalDevice": {
+    "at": "2026-10-26T20:38:51.164Z",
+    "pid": "17592",
+    "focus": [
+      "  mCurrentFocus=Window{53dbcef u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+    ],
+    "airplane": "0",
+    "wifi": "1",
+    "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+    "emulatorLeftOpen": true,
+    "screen": "Loaded English member feed"
+  },
+  "screenshots": [
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-after-create-back.png",
+      "sha256": "a59560cb1d5dd6e80357bd9d8e71d6108428c55b12f1c79978fe057a9279c7c8",
+      "at": "2026-10-26T20:30:31.040Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-before.png",
+      "sha256": "03e06defef2599d5631ea5fd1831038a93300c7d7bb1852021ed7c09d840c442",
+      "at": "2026-10-26T20:12:13.402Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-city-filled.png",
+      "sha256": "048cf106fccae41cbfedd82a32449acb411364cde73fc2e7988d4d534770b2d5",
+      "at": "2026-10-26T20:21:12.305Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-create-empty.png",
+      "sha256": "39821f925390662b1b5d545c01ba86e28ec5639af5e3823b3ecbd727abbedb79",
+      "at": "2026-10-26T20:13:20.014Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-date-picker-ready.png",
+      "sha256": "4a9daa6eb1aa692dcb56b3ab9a8797e1c71960d23da3b9ad4ec486e92237984e",
+      "at": "2026-10-26T20:22:24.692Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-date-picker.png",
+      "sha256": "06a3918a43c396c8952cf65e3fa69bf212ee5c778aa8e700e0f18144b5865669",
+      "at": "2026-10-26T20:22:04.277Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-delete-cancelled.png",
+      "sha256": "e85c76b5ff6c8d82ee0503af11c76997a66feb73d69807376f0fdde7c399d925",
+      "at": "2026-10-26T20:31:53.666Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-delete-confirmation.png",
+      "sha256": "d087e19a7b20e25267668bbffa015af7f5df2dc3daf51916db65e947f998ff30",
+      "at": "2026-10-26T20:31:35.960Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-delete-network-restored.png",
+      "sha256": "778fe9577c14816116b36fbcb39ce810b99e3cb8ed1e81978a1b5bb34adf9af8",
+      "at": "2026-10-26T20:32:43.504Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-details-scroll.png",
+      "sha256": "3eca50c51257a94d5ea9e714befd46fead3f6f4387979a691aa45962590a4357",
+      "at": "2026-10-26T20:20:39.388Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-discard-fresh-form.png",
+      "sha256": "a09e635427a071ec1485924391f245f06f25966bb9ff0dd66a62006cb4caecc3",
+      "at": "2026-10-26T20:35:29.465Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-discard-only-draft.png",
+      "sha256": "d0f8921ae5453f8ef1a2f0aa2e6881a9619c2ca1a784587c1eadc39052300b16",
+      "at": "2026-10-26T20:34:48.830Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-discard-reopened-empty.png",
+      "sha256": "58bbb28686b97ad4f069d4fc9d76696a9ca6afb410659806beb2968af1eb2245",
+      "at": "2026-10-26T20:35:08.746Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-draft-after-network-loss.png",
+      "sha256": "1a6971430e4b9c19b7d98a714b60a9d11fd514c8ad156b35fff5e6163cdfc72d",
+      "at": "2026-10-26T20:29:31.851Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-draft-back-prompt.png",
+      "sha256": "8650e54b0bc87d4d32e7958b43592f786748ff631b67d422027b0ff828ddd127",
+      "at": "2026-10-26T20:14:06.064Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-draft-details.png",
+      "sha256": "13ebca2ad5489af00aea965d8a16e5e73b03abf308a45c282aaf05c2def32d79",
+      "at": "2026-10-26T20:19:29.088Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-draft-discarded.png",
+      "sha256": "c4d54e95679d7a171effb3f7fec4db8f8d706c7687158613740ac1fe532a613a",
+      "at": "2026-10-26T20:35:07.278Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-draft-kept.png",
+      "sha256": "9980366b7a03589fc878b2c9ba6b02234e881c5f473176108d207edd174d9a05",
+      "at": "2026-10-26T20:16:04.835Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-empty-form-back-no-prompt.png",
+      "sha256": "41344a495c871d9df5e6dae28ecc6bfd5a1be410f0452b0bcf7b510e54164b29",
+      "at": "2026-10-26T20:35:49.552Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-event-kept-after-delete-error.png",
+      "sha256": "1b23be3402deebb923e8ccacb659e0c08f9353be2c441b6d2ab0aae3a9bec586",
+      "at": "2026-10-26T20:33:28.218Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-events-entry.png",
+      "sha256": "faec3d4aa76e0bb6be5fa452ae145cd88017a52e7132f52c307af65cf8e31310",
+      "at": "2026-10-26T20:12:54.638Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-final-feed-settled.png",
+      "sha256": "cb1cf8e34a58f7b708e11b3af3cd68dc969375c919662f5afff853a9d27d8d38",
+      "at": "2026-10-26T20:37:07.516Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-final-feed.png",
+      "sha256": "4c25bd1368c019c8d12af6e2ce184372a45b50733e1555e012de058e3f7513cc",
+      "at": "2026-10-26T20:35:53.506Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-future-date-picker.png",
+      "sha256": "2eabf29fa52a5c05f9a5f8a92081e11f1dd0e0a6e9a570f0d029da8c7abd70a4",
+      "at": "2026-10-26T20:27:31.339Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-my-events.png",
+      "sha256": "05504595f0c0423a33495359257fef76bf3c58e658d074254373d5c247fdb7c4",
+      "at": "2026-10-26T20:31:12.674Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-new-form-reset.png",
+      "sha256": "df292f556b2c6511485d222e7a67af8b4929523380204f5e6fe3aa49989f3c30",
+      "at": "2026-10-26T20:34:26.679Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-offline-delete-confirmation.png",
+      "sha256": "a8ed58a841c6da03290e116b58967677ea3c96fec996dadbb891da90d5e3ae16",
+      "at": "2026-10-26T20:32:28.012Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-offline-delete-result.png",
+      "sha256": "3a08bddb7871912568f2ac91780fb097d35b587fe7dfa570a3be361e4ee40325",
+      "at": "2026-10-26T20:32:38.255Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-offline-submit-result.png",
+      "sha256": "a789c05ca448a016250c5105db0e13395cedfe456a4155fa98dc93aab9504d05",
+      "at": "2026-10-26T20:28:46.482Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-online-delete-result.png",
+      "sha256": "589d814abf270149f2a45bbf8586186ec8bd09393c9d74b030d76e0c075eea0b",
+      "at": "2026-10-26T20:33:34.799Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-online-submit-result.png",
+      "sha256": "9e7c4aedf2ee2073d7f96037045e66d4a26301cca871c32e589039e6ca1b7415",
+      "at": "2026-10-26T20:29:38.441Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-own-detail-reopened.png",
+      "sha256": "e85c76b5ff6c8d82ee0503af11c76997a66feb73d69807376f0fdde7c399d925",
+      "at": "2026-10-26T20:31:33.996Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-past-date-ready.png",
+      "sha256": "adb03fc1d6f15e2445657a2aa75d99f18975ffbeb08e1a3461acb118177e8990",
+      "at": "2026-10-26T20:23:10.502Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-past-date-rejected.png",
+      "sha256": "6bc853d03396d0c6654423b00b23cf48eb4d2ae8da3099cbd604c230c4db8b77",
+      "at": "2026-10-26T20:23:29.574Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-pending-not-in-discovery.png",
+      "sha256": "af6e77f8a6d5dbdf8d603fb809dddcfba7b52cb2eb58b67bc37ef943a2765a41",
+      "at": "2026-10-26T20:30:54.795Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-resumed-state.png",
+      "sha256": "ce465ee58ad3c047bc356ab7fa8d1fd8b41f0e6254e3b6f72a38c955881217b3",
+      "at": "2026-10-26T20:26:59.220Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-submit-network-restored.png",
+      "sha256": "9f5c55560fda509ceaf6ca3f965be9d05f9519897d8ca95f92488f8c7512971d",
+      "at": "2026-10-26T20:28:51.817Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-time-picker.png",
+      "sha256": "7c2499ce968493e5ce98030fe7b05c3a0f09b887787f7f25d4d450e651a253a1",
+      "at": "2026-10-26T20:22:48.546Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-time-section.png",
+      "sha256": "76b73b31d14b074008b31fd997f5f621b47561ae56df8bfe2a3c57be826bc28d",
+      "at": "2026-10-26T20:21:43.535Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-unsaved-confirmation.png",
+      "sha256": "af68cd40f163929054aa78cbb667e421f5ead69f1f25c3619858d6b0e4aac393",
+      "at": "2026-10-26T20:15:10.462Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-valid-ready.png",
+      "sha256": "c2bd31a3e3da03dce63fa064d8c995aa944efbdc02816cf4e3242e46972cfa84",
+      "at": "2026-10-26T20:28:10.520Z"
+    },
+    {
+      "path": "docs/verification/b01-native-event-owner-2026-10-26/screenshots/55-zero-capacity.png",
+      "sha256": "0c8f1be4d03a35b37b832f923c1a3342f6c79b983224bd6758cdad3b879e7860",
+      "at": "2026-10-26T20:27:52.612Z"
+    }
+  ],
+  "limits": [
+    "One no-cover pending real event: no approval, approved attendee/host actions, capacity race, waitlist, check-in, organizer update, cover upload or edit acceptance.",
+    "Offline-before-request and manual retry were tested, not a lost response after server commit or retry after process termination.",
+    "No new Sorani, screen-reader, iOS, physical-device, GPS/maps or native-authentication acceptance; other current B01 remainder stays open."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "physicalDevice": false
+}

@@ -1,0 +1,1540 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-18T14:49:55.231Z",
+  "status": "HOSTED_FIXED_SOURCE_PROBE_PASS_CLEANED_UP",
+  "approval": {
+    "userMessage": "Neste",
+    "scope": "One corrected temporary b01-source-host-probe in existing staging; at most six sequential requests and removal. Same three fixed synthetic texts, current existing-key SHA-256 verifier, platform JWT=true, original expiry retained. No raw key upload, new key, SQL, member data, production or app activation.",
+    "packageSha256": "2d165a3ff0e46642f979cd61153f4a7bf6069c266da81dddb2c962aed9c45627",
+    "expiresAt": "2026-10-19T14:00:00Z",
+    "fulfilled": true,
+    "additionalRetriesAuthorized": false
+  },
+  "preparedEvidence": "docs/verification/b01-cloudflare-pilot-2026-10-16/staging-source-retry-prepared-2026-10-18.json",
+  "earlierAttemptEvidence": "docs/verification/b01-cloudflare-pilot-2026-10-16/staging-source-attempt-2026-10-18.json",
+  "runnerPreflight": {
+    "at": "2026-10-18T14:46:57.073Z",
+    "taskId": "B01",
+    "status": "RUNNER_PREFLIGHT_PASS",
+    "groupsPassed": 6,
+    "results": [
+      {
+        "name": "Only the exact approved corrected package is accepted",
+        "status": "PASS"
+      },
+      {
+        "name": "Only a new canonical retry receipt is accepted; the first attempt is preserved",
+        "status": "PASS"
+      },
+      {
+        "name": "Existing key must match both pinned verifier and current API catalog",
+        "status": "PASS"
+      },
+      {
+        "name": "Cleanup rejects changed identity, version, hash, update time and JWT flag",
+        "status": "PASS"
+      },
+      {
+        "name": "Retained baseline changes fail closed",
+        "status": "PASS"
+      },
+      {
+        "name": "Unexpected response text cannot persist credentials",
+        "status": "PASS"
+      }
+    ],
+    "runnerSha256": "f38942b31ca53ab519a0c1b0eaac190c3760e80d897adf8b6caea3a52b20f193",
+    "approvedPackageSha256": "2d165a3ff0e46642f979cd61153f4a7bf6069c266da81dddb2c962aed9c45627",
+    "sourceSha256": "c9b104818d6a42e5789dbadeb4d6f8618a30974e8042a7990fe122c7c18c5e6f",
+    "remoteCalls": 0,
+    "realCredentialsUsed": false,
+    "originalReportSha256": "852be17923029572271604675b9863cbedd0232c7e11c0335dc7c6cffd06f543"
+  },
+  "execution": {
+    "taskId": "B01",
+    "startedAt": "2026-10-18T14:47:14.943Z",
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "slug": "b01-source-host-probe",
+    "approval": {
+      "userMessage": "Neste",
+      "scopedQuestion": "One corrected temporary staging source probe using the existing-key verifier, at most six test requests and removal of only that probe; original expiry unchanged.",
+      "preparedEvidence": "docs/verification/b01-cloudflare-pilot-2026-10-16/staging-source-retry-prepared-2026-10-18.json",
+      "packageSha256": "2d165a3ff0e46642f979cd61153f4a7bf6069c266da81dddb2c962aed9c45627"
+    },
+    "sourceSha256": "c9b104818d6a42e5789dbadeb4d6f8618a30974e8042a7990fe122c7c18c5e6f",
+    "requests": [
+      {
+        "name": "unauthenticated_rejected",
+        "at": "2026-10-18T14:47:24.479Z",
+        "expectedStatus": 401,
+        "status": "PASS",
+        "httpStatus": 401,
+        "elapsedMs": 1273.6100000000006,
+        "body": {
+          "code": null,
+          "message": "Missing authorization header"
+        },
+        "cacheControl": null,
+        "requestId": "01a14f7b-617a-7239-82c1-a29be70a38c6"
+      },
+      {
+        "name": "anonymous_key_rejected",
+        "at": "2026-10-18T14:47:25.754Z",
+        "expectedStatus": 401,
+        "status": "PASS",
+        "httpStatus": 401,
+        "elapsedMs": 1125.412699999999,
+        "body": {
+          "code": "UNAUTHORIZED",
+          "message": null
+        },
+        "cacheControl": "no-store",
+        "requestId": "01a14f7b-65ee-7662-8f1d-e23d9e562398"
+      },
+      {
+        "name": "method_rejected",
+        "at": "2026-10-18T14:47:26.880Z",
+        "expectedStatus": 405,
+        "status": "PASS",
+        "httpStatus": 405,
+        "elapsedMs": 142.64350000000013,
+        "body": {
+          "code": "GET_ONLY",
+          "message": null
+        },
+        "cacheControl": "no-store",
+        "requestId": "01a14f7b-6a4f-77ba-a6a1-e28d8821a5aa"
+      },
+      {
+        "name": "custom_query_rejected",
+        "at": "2026-10-18T14:47:27.024Z",
+        "expectedStatus": 400,
+        "status": "PASS",
+        "httpStatus": 400,
+        "elapsedMs": 156.6177000000007,
+        "body": {
+          "code": "FIXED_PROBE_ONLY",
+          "message": null
+        },
+        "cacheControl": "no-store",
+        "requestId": "01a14f7b-6ae1-798b-b20c-8ae1c5f735fd"
+      },
+      {
+        "name": "fixed_source_first",
+        "at": "2026-10-18T14:47:27.183Z",
+        "expectedStatus": 200,
+        "status": "PASS",
+        "httpStatus": 200,
+        "elapsedMs": 588.7391000000007,
+        "body": {
+          "ok": true,
+          "taskId": "B01",
+          "instance": "2dc4e4e8-dfeb-4f2f-8ddc-e750408f8f65",
+          "invocation": 1,
+          "sourceSha256": "c9b104818d6a42e5789dbadeb4d6f8618a30974e8042a7990fe122c7c18c5e6f",
+          "initializationMs": 412.405932,
+          "totalMs": 447.154507,
+          "predictions": [
+            {
+              "expected": "en",
+              "actual": "en",
+              "ms": 7.704413999999986
+            },
+            {
+              "expected": "nb",
+              "actual": "nb",
+              "ms": 1.4796059999999898
+            },
+            {
+              "expected": "ckb",
+              "actual": "ckb",
+              "ms": 4.819518000000016
+            }
+          ],
+          "memoryBefore": {
+            "rss": 0,
+            "heapTotal": 9891840,
+            "heapUsed": 7918920,
+            "external": 3097835
+          },
+          "memoryAfter": {
+            "rss": 0,
+            "heapTotal": 17793024,
+            "heapUsed": 14869840,
+            "external": 24373295
+          },
+          "runtime": {
+            "deno": "supabase-edge-runtime-1.77.0 (compatible with Deno v2.1.4)",
+            "v8": "11.6.189.12",
+            "typescript": "5.1.6"
+          },
+          "memberContentAccepted": false,
+          "providerCalls": 0,
+          "databaseCalls": 0
+        },
+        "cacheControl": "no-store",
+        "requestId": "01a14f7b-6b81-77ad-abb2-8ebec11b569b"
+      },
+      {
+        "name": "fixed_source_second",
+        "at": "2026-10-18T14:47:27.773Z",
+        "expectedStatus": 200,
+        "status": "PASS",
+        "httpStatus": 200,
+        "elapsedMs": 770.1460999999999,
+        "body": {
+          "ok": true,
+          "taskId": "B01",
+          "instance": "5cc437ec-cca1-4d78-95cc-fdd5721ff850",
+          "invocation": 1,
+          "sourceSha256": "c9b104818d6a42e5789dbadeb4d6f8618a30974e8042a7990fe122c7c18c5e6f",
+          "initializationMs": 563.4122490000001,
+          "totalMs": 610.3163930000001,
+          "predictions": [
+            {
+              "expected": "en",
+              "actual": "en",
+              "ms": 11.954611
+            },
+            {
+              "expected": "nb",
+              "actual": "nb",
+              "ms": 2.2439939999999297
+            },
+            {
+              "expected": "ckb",
+              "actual": "ckb",
+              "ms": 7.012590000000046
+            }
+          ],
+          "memoryBefore": {
+            "rss": 0,
+            "heapTotal": 9891840,
+            "heapUsed": 7918992,
+            "external": 3097835
+          },
+          "memoryAfter": {
+            "rss": 0,
+            "heapTotal": 17530880,
+            "heapUsed": 14928224,
+            "external": 24373295
+          },
+          "runtime": {
+            "deno": "supabase-edge-runtime-1.77.0 (compatible with Deno v2.1.4)",
+            "v8": "11.6.189.12",
+            "typescript": "5.1.6"
+          },
+          "memberContentAccepted": false,
+          "providerCalls": 0,
+          "databaseCalls": 0
+        },
+        "cacheControl": "no-store",
+        "requestId": "01a14f7b-6dca-777e-8bb9-4e08d2622a90"
+      }
+    ],
+    "commands": [
+      {
+        "kind": "deploy",
+        "at": "2026-10-18T14:47:22.443Z",
+        "arguments": [
+          "functions",
+          "deploy",
+          "b01-source-host-probe",
+          "--project-ref",
+          "jajzwkfwuoxkvisvznet",
+          "--use-api",
+          "--workdir",
+          "C:\\Users\\Lallo\\Desktop\\codex\\1\\tmp\\b01-source-stage-20261018-r3"
+        ],
+        "exitCode": 0,
+        "errorCode": null,
+        "stdoutSha256": "6c3030df0a3a050b754a186883d6e4179e58cf5c37ce06c123c3ffb983a8e4ca",
+        "stderrSha256": "bd8d42ba13da5e8a3d749a78a90d039b1cc4476193af52a97a6ca3dd928c78a3"
+      },
+      {
+        "kind": "delete-owned-probe",
+        "at": "2026-10-18T14:47:31.715Z",
+        "arguments": [
+          "functions",
+          "delete",
+          "b01-source-host-probe",
+          "--project-ref",
+          "jajzwkfwuoxkvisvznet",
+          "--yes"
+        ],
+        "exitCode": 0,
+        "errorCode": null,
+        "stdoutSha256": "f9d9e85a4edef673399260e875a16d2e7f2e264f48c6265c3b479595f6dad213",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "uploadAttempted": true,
+    "deploymentConfirmed": true,
+    "cleanupConfirmed": true,
+    "sqlPerformed": false,
+    "providerCalls": 0,
+    "newCredentials": false,
+    "memberData": false,
+    "appActivation": false,
+    "productionChanged": false,
+    "before": {
+      "functions": [
+        {
+          "slug": "admin-auth-user-action",
+          "id": "1464c766-7011-4b0a-8502-bed8fa781b8b",
+          "name": "admin-auth-user-action",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "ad03e9a8855cc9ff0b719c6499384c60a62b2316873d90a2a136e6cdf037ea0f",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-create-synthetic-users",
+          "id": "9a01d59c-9581-481f-a976-774292ecc3f9",
+          "name": "admin-create-synthetic-users",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "893f0fcf604d49fbe25cd4e488a287777e51f4067b1e0a98bb01117e5ad58d4c",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-generate-curated-synthetic-users",
+          "id": "cca04344-a8f3-4ff1-a70e-8dfc039ca34e",
+          "name": "admin-generate-curated-synthetic-users",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "6854e54a0264b4a25ce50fa95408945016b309266f935e1ba920ea58a1173de6",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-moderate-content",
+          "id": "40112c47-34cf-4fe3-9b45-695d3dc96d07",
+          "name": "admin-moderate-content",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "b8191f3ad6850c4af420c2cf8923d2119c0f213ab3e6aaa0e89712a5bec7656e",
+          "updated_at": 1791583257746
+        },
+        {
+          "slug": "admin-synthetic-user-preflight",
+          "id": "fdce8bd7-17e0-401d-8b08-625f63de9534",
+          "name": "admin-synthetic-user-preflight",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "8959fb87d290f7d3a19284e85dcc4ec60a267680f2a9097be90cf13d8c8a37b3",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-update-content-data",
+          "id": "16296209-0ec3-47d3-aac0-e72c3a0df1ae",
+          "name": "admin-update-content-data",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "daf896340b4c8611571e3707da7a7a4cbaac4335037addc98e8cc50586b17d5a",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-update-profile-data",
+          "id": "9c6655e7-4c9f-4d9b-9fcc-aff006c2d8ac",
+          "name": "admin-update-profile-data",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "5d7994484f29bfa67a4bfd94a5bd060e59a8371bc8bafa314e58d431cb1c8583",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-update-safety-data",
+          "id": "626c5d71-2e28-43cd-9768-23ff72ff8b7f",
+          "name": "admin-update-safety-data",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "91181f7e0a14aed8ba131e0955a7b00b535bf5097790c2b5fb1c435d84eddd36",
+          "updated_at": 1791583262893
+        },
+        {
+          "slug": "admin-update-user-status",
+          "id": "b977ca8f-ff26-41b8-b332-df5eead69a70",
+          "name": "admin-update-user-status",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "dbd44753b255817bef81c47b46c6b5e7220c6cc45680fc7069d0e1950abf9c03",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-upload-synthetic-photo",
+          "id": "b87eca58-12ca-409e-8cb1-87852ff24607",
+          "name": "admin-upload-synthetic-photo",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "f463581fc5343fd5d163efdc14ec7581ee157a2f9109557cfa54e557af17ae7d",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-upsert-master-data",
+          "id": "d1d509b3-0b8d-4152-9e34-87b9786a5610",
+          "name": "admin-upsert-master-data",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "2eb52592e4ddfbda6c54ec8856b99656c6cf3f3bba6fce54d3df7dd91ea3d4c6",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "c02-language-draft-command",
+          "id": "57bf3e9d-de36-4267-a97b-19c9af778bc8",
+          "name": "c02-language-draft-command",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "2ea51c03eacecdfa6cad93db5a42aeb23312cf346b1411af165774fb86cbea31",
+          "updated_at": 1791387932579
+        },
+        {
+          "slug": "c02-language-draft-read",
+          "id": "518a0e4c-8576-48f8-bddc-3b2a8b230ae3",
+          "name": "c02-language-draft-read",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "56a7493e3921f29aab432b76763be9f6b1e60c9772b68a6a3cb5e20448b73923",
+          "updated_at": 1791387945800
+        },
+        {
+          "slug": "complete-onboarding",
+          "id": "ac6d7353-f9d9-46e1-bb2a-7c8048bcbff2",
+          "name": "complete-onboarding",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "dda50d36ac3b3c34672f3e96f59ebb8b3a88ce297d14d3c089edbe8d2752dead",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "create-payment-checkout",
+          "id": "ea87dda5-9f17-4f96-8f39-ee2f274e3c5d",
+          "name": "create-payment-checkout",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "31117714d2ba409145c8ca9e06722021765abfcdccf85a3a5156a24b7c3392b4",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "dating-action",
+          "id": "b1096ddb-c853-4a81-8c77-f8113abedc64",
+          "name": "dating-action",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "7f4b8fc069200d00146aa54011648363114da68792d4aa9c2aecf150095549e8",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "delete-account-soft",
+          "id": "57e30ea0-c68c-4939-ba12-65986fc2a5fd",
+          "name": "delete-account-soft",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "e6d33f0f799503de74ec7c5605c2fe8e06c5257c617b0bf3bf5c5fce0a46fe5c",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "moderate-report",
+          "id": "f228b91e-8154-4e8f-aae0-1e7830424a1d",
+          "name": "moderate-report",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "5ac1a5cb38913f993b6d7ba390cb7dce99593c9b0ad845a5adaf89d0a43522d9",
+          "updated_at": 1791583260478
+        },
+        {
+          "slug": "payment-webhook",
+          "id": "710bcdfa-faca-4328-81c1-857c6865c27a",
+          "name": "payment-webhook",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": false,
+          "ezbr_sha256": "883f507eccbfb57cff621e674738db4e66178f0584436dfd389124668ff01a55",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "process-account-deletions",
+          "id": "d793f1d1-6e59-450f-9dab-1086504b5c22",
+          "name": "process-account-deletions",
+          "status": "ACTIVE",
+          "version": 5,
+          "verify_jwt": true,
+          "ezbr_sha256": "19253810ca8b6792f3e0eb0108b1c3c815e62571195c91116ed7ca223b2b15c9",
+          "updated_at": 1791661417216
+        },
+        {
+          "slug": "process-media-deletions",
+          "id": "351cbe7e-ea1a-40f5-b2ec-d41a1eccbabc",
+          "name": "process-media-deletions",
+          "status": "ACTIVE",
+          "version": 5,
+          "verify_jwt": true,
+          "ezbr_sha256": "8ba0cddbeee9d48142fc04c7b312b4c9f89788f4c5d38a71d5035887cadb933d",
+          "updated_at": 1791661418697
+        },
+        {
+          "slug": "resolve-profile-media",
+          "id": "6edcdfd1-075c-4497-9e4d-7969fa05fff8",
+          "name": "resolve-profile-media",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "c0b85c733d6dd7e59e272c164f31bbfc098b68055e5b014567f643bcf787f1e5",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "send-push-notification",
+          "id": "a5dd8064-8e00-4477-b185-237118790dfd",
+          "name": "send-push-notification",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "cbc80737e2f6b37d3583cb7c46e42f27c0902d478ee85d0f12009cd7dfc8f5ec",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "service-listing-payment-confirmed",
+          "id": "278a6cad-c6d8-4031-b581-792f6de9664d",
+          "name": "service-listing-payment-confirmed",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "d161e1b2cc322cc2fc197147a09dab77693ff7f9d1890c0fafd8e8323e5f7e4e",
+          "updated_at": 1788374263407
+        }
+      ],
+      "functionsSha256": "43a95dc54072f4f79aadf8bf8091c996581d46eb80139462c67d40cf98140059",
+      "secretNames": [
+        "SUPABASE_ANON_KEY",
+        "SUPABASE_DB_URL",
+        "SUPABASE_JWKS",
+        "SUPABASE_PUBLISHABLE_KEYS",
+        "SUPABASE_SECRET_KEYS",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "SUPABASE_URL"
+      ],
+      "secretNamesSha256": "747ef3a84faa827c7707a808a59307972d9c7f9ee0f10494f393a57b9a261155",
+      "secretCount": 7
+    },
+    "credentialBinding": {
+      "existingProtectedKeyMatchesApiCatalog": true,
+      "existingKeyMatchesApprovedVerifier": true,
+      "projectAndRoleValidated": true,
+      "rawKeyRecorded": false,
+      "newKeyCreated": false
+    },
+    "afterUpload": {
+      "functions": [
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_1464c766-7011-4b0a-8502-bed8fa781b8b_1/source/supabase/functions/admin-auth-user-action/index.ts",
+          "ezbr_sha256": "ad03e9a8855cc9ff0b719c6499384c60a62b2316873d90a2a136e6cdf037ea0f",
+          "id": "1464c766-7011-4b0a-8502-bed8fa781b8b",
+          "import_map": false,
+          "name": "admin-auth-user-action",
+          "slug": "admin-auth-user-action",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_9a01d59c-9581-481f-a976-774292ecc3f9_1/source/supabase/functions/admin-create-synthetic-users/index.ts",
+          "ezbr_sha256": "893f0fcf604d49fbe25cd4e488a287777e51f4067b1e0a98bb01117e5ad58d4c",
+          "id": "9a01d59c-9581-481f-a976-774292ecc3f9",
+          "import_map": false,
+          "name": "admin-create-synthetic-users",
+          "slug": "admin-create-synthetic-users",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_cca04344-a8f3-4ff1-a70e-8dfc039ca34e_1/source/supabase/functions/admin-generate-curated-synthetic-users/index.ts",
+          "ezbr_sha256": "6854e54a0264b4a25ce50fa95408945016b309266f935e1ba920ea58a1173de6",
+          "id": "cca04344-a8f3-4ff1-a70e-8dfc039ca34e",
+          "import_map": false,
+          "name": "admin-generate-curated-synthetic-users",
+          "slug": "admin-generate-curated-synthetic-users",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_40112c47-34cf-4fe3-9b45-695d3dc96d07_4/source/supabase/functions/admin-moderate-content/index.ts",
+          "ezbr_sha256": "b8191f3ad6850c4af420c2cf8923d2119c0f213ab3e6aaa0e89712a5bec7656e",
+          "id": "40112c47-34cf-4fe3-9b45-695d3dc96d07",
+          "import_map": false,
+          "name": "admin-moderate-content",
+          "slug": "admin-moderate-content",
+          "status": "ACTIVE",
+          "updated_at": 1791583257746,
+          "verify_jwt": true,
+          "version": 4
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_fdce8bd7-17e0-401d-8b08-625f63de9534_1/source/supabase/functions/admin-synthetic-user-preflight/index.ts",
+          "ezbr_sha256": "8959fb87d290f7d3a19284e85dcc4ec60a267680f2a9097be90cf13d8c8a37b3",
+          "id": "fdce8bd7-17e0-401d-8b08-625f63de9534",
+          "import_map": false,
+          "name": "admin-synthetic-user-preflight",
+          "slug": "admin-synthetic-user-preflight",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_16296209-0ec3-47d3-aac0-e72c3a0df1ae_1/source/supabase/functions/admin-update-content-data/index.ts",
+          "ezbr_sha256": "daf896340b4c8611571e3707da7a7a4cbaac4335037addc98e8cc50586b17d5a",
+          "id": "16296209-0ec3-47d3-aac0-e72c3a0df1ae",
+          "import_map": false,
+          "name": "admin-update-content-data",
+          "slug": "admin-update-content-data",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_9c6655e7-4c9f-4d9b-9fcc-aff006c2d8ac_1/source/supabase/functions/admin-update-profile-data/index.ts",
+          "ezbr_sha256": "5d7994484f29bfa67a4bfd94a5bd060e59a8371bc8bafa314e58d431cb1c8583",
+          "id": "9c6655e7-4c9f-4d9b-9fcc-aff006c2d8ac",
+          "import_map": false,
+          "name": "admin-update-profile-data",
+          "slug": "admin-update-profile-data",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_626c5d71-2e28-43cd-9768-23ff72ff8b7f_4/source/supabase/functions/admin-update-safety-data/index.ts",
+          "ezbr_sha256": "91181f7e0a14aed8ba131e0955a7b00b535bf5097790c2b5fb1c435d84eddd36",
+          "id": "626c5d71-2e28-43cd-9768-23ff72ff8b7f",
+          "import_map": false,
+          "name": "admin-update-safety-data",
+          "slug": "admin-update-safety-data",
+          "status": "ACTIVE",
+          "updated_at": 1791583262893,
+          "verify_jwt": true,
+          "version": 4
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_b977ca8f-ff26-41b8-b332-df5eead69a70_1/source/supabase/functions/admin-update-user-status/index.ts",
+          "ezbr_sha256": "dbd44753b255817bef81c47b46c6b5e7220c6cc45680fc7069d0e1950abf9c03",
+          "id": "b977ca8f-ff26-41b8-b332-df5eead69a70",
+          "import_map": false,
+          "name": "admin-update-user-status",
+          "slug": "admin-update-user-status",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_b87eca58-12ca-409e-8cb1-87852ff24607_1/source/supabase/functions/admin-upload-synthetic-photo/index.ts",
+          "ezbr_sha256": "f463581fc5343fd5d163efdc14ec7581ee157a2f9109557cfa54e557af17ae7d",
+          "id": "b87eca58-12ca-409e-8cb1-87852ff24607",
+          "import_map": false,
+          "name": "admin-upload-synthetic-photo",
+          "slug": "admin-upload-synthetic-photo",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_d1d509b3-0b8d-4152-9e34-87b9786a5610_1/source/supabase/functions/admin-upsert-master-data/index.ts",
+          "ezbr_sha256": "2eb52592e4ddfbda6c54ec8856b99656c6cf3f3bba6fce54d3df7dd91ea3d4c6",
+          "id": "d1d509b3-0b8d-4152-9e34-87b9786a5610",
+          "import_map": false,
+          "name": "admin-upsert-master-data",
+          "slug": "admin-upsert-master-data",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_ac6d7353-f9d9-46e1-bb2a-7c8048bcbff2_1/source/supabase/functions/complete-onboarding/index.ts",
+          "ezbr_sha256": "dda50d36ac3b3c34672f3e96f59ebb8b3a88ce297d14d3c089edbe8d2752dead",
+          "id": "ac6d7353-f9d9-46e1-bb2a-7c8048bcbff2",
+          "import_map": false,
+          "name": "complete-onboarding",
+          "slug": "complete-onboarding",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_ea87dda5-9f17-4f96-8f39-ee2f274e3c5d_1/source/supabase/functions/create-payment-checkout/index.ts",
+          "ezbr_sha256": "31117714d2ba409145c8ca9e06722021765abfcdccf85a3a5156a24b7c3392b4",
+          "id": "ea87dda5-9f17-4f96-8f39-ee2f274e3c5d",
+          "import_map": false,
+          "name": "create-payment-checkout",
+          "slug": "create-payment-checkout",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_b1096ddb-c853-4a81-8c77-f8113abedc64_1/source/supabase/functions/dating-action/index.ts",
+          "ezbr_sha256": "7f4b8fc069200d00146aa54011648363114da68792d4aa9c2aecf150095549e8",
+          "id": "b1096ddb-c853-4a81-8c77-f8113abedc64",
+          "import_map": false,
+          "name": "dating-action",
+          "slug": "dating-action",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_57e30ea0-c68c-4939-ba12-65986fc2a5fd_1/source/supabase/functions/delete-account-soft/index.ts",
+          "ezbr_sha256": "e6d33f0f799503de74ec7c5605c2fe8e06c5257c617b0bf3bf5c5fce0a46fe5c",
+          "id": "57e30ea0-c68c-4939-ba12-65986fc2a5fd",
+          "import_map": false,
+          "name": "delete-account-soft",
+          "slug": "delete-account-soft",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_f228b91e-8154-4e8f-aae0-1e7830424a1d_4/source/supabase/functions/moderate-report/index.ts",
+          "ezbr_sha256": "5ac1a5cb38913f993b6d7ba390cb7dce99593c9b0ad845a5adaf89d0a43522d9",
+          "id": "f228b91e-8154-4e8f-aae0-1e7830424a1d",
+          "import_map": false,
+          "name": "moderate-report",
+          "slug": "moderate-report",
+          "status": "ACTIVE",
+          "updated_at": 1791583260478,
+          "verify_jwt": true,
+          "version": 4
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_710bcdfa-faca-4328-81c1-857c6865c27a_1/source/supabase/functions/payment-webhook/index.ts",
+          "ezbr_sha256": "883f507eccbfb57cff621e674738db4e66178f0584436dfd389124668ff01a55",
+          "id": "710bcdfa-faca-4328-81c1-857c6865c27a",
+          "import_map": false,
+          "name": "payment-webhook",
+          "slug": "payment-webhook",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": false,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_d793f1d1-6e59-450f-9dab-1086504b5c22_5/source/supabase/functions/process-account-deletions/index.ts",
+          "ezbr_sha256": "19253810ca8b6792f3e0eb0108b1c3c815e62571195c91116ed7ca223b2b15c9",
+          "id": "d793f1d1-6e59-450f-9dab-1086504b5c22",
+          "import_map": false,
+          "name": "process-account-deletions",
+          "slug": "process-account-deletions",
+          "status": "ACTIVE",
+          "updated_at": 1791661417216,
+          "verify_jwt": true,
+          "version": 5
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_351cbe7e-ea1a-40f5-b2ec-d41a1eccbabc_5/source/supabase/functions/process-media-deletions/index.ts",
+          "ezbr_sha256": "8ba0cddbeee9d48142fc04c7b312b4c9f89788f4c5d38a71d5035887cadb933d",
+          "id": "351cbe7e-ea1a-40f5-b2ec-d41a1eccbabc",
+          "import_map": false,
+          "name": "process-media-deletions",
+          "slug": "process-media-deletions",
+          "status": "ACTIVE",
+          "updated_at": 1791661418697,
+          "verify_jwt": true,
+          "version": 5
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_6edcdfd1-075c-4497-9e4d-7969fa05fff8_1/source/supabase/functions/resolve-profile-media/index.ts",
+          "ezbr_sha256": "c0b85c733d6dd7e59e272c164f31bbfc098b68055e5b014567f643bcf787f1e5",
+          "id": "6edcdfd1-075c-4497-9e4d-7969fa05fff8",
+          "import_map": false,
+          "name": "resolve-profile-media",
+          "slug": "resolve-profile-media",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_a5dd8064-8e00-4477-b185-237118790dfd_1/source/supabase/functions/send-push-notification/index.ts",
+          "ezbr_sha256": "cbc80737e2f6b37d3583cb7c46e42f27c0902d478ee85d0f12009cd7dfc8f5ec",
+          "id": "a5dd8064-8e00-4477-b185-237118790dfd",
+          "import_map": false,
+          "name": "send-push-notification",
+          "slug": "send-push-notification",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_278a6cad-c6d8-4031-b581-792f6de9664d_1/source/supabase/functions/service-listing-payment-confirmed/index.ts",
+          "ezbr_sha256": "d161e1b2cc322cc2fc197147a09dab77693ff7f9d1890c0fafd8e8323e5f7e4e",
+          "id": "278a6cad-c6d8-4031-b581-792f6de9664d",
+          "import_map": false,
+          "name": "service-listing-payment-confirmed",
+          "slug": "service-listing-payment-confirmed",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1791187020238,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_57bf3e9d-de36-4267-a97b-19c9af778bc8_2/source/supabase/functions/c02-language-draft-command/index.ts",
+          "ezbr_sha256": "2ea51c03eacecdfa6cad93db5a42aeb23312cf346b1411af165774fb86cbea31",
+          "id": "57bf3e9d-de36-4267-a97b-19c9af778bc8",
+          "import_map": true,
+          "import_map_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_57bf3e9d-de36-4267-a97b-19c9af778bc8_2/source/supabase/functions/c02-language-draft-command/deno.json",
+          "name": "c02-language-draft-command",
+          "slug": "c02-language-draft-command",
+          "status": "ACTIVE",
+          "updated_at": 1791387932579,
+          "verify_jwt": true,
+          "version": 4
+        },
+        {
+          "created_at": 1791187379054,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_518a0e4c-8576-48f8-bddc-3b2a8b230ae3_2/source/supabase/functions/c02-language-draft-read/index.ts",
+          "ezbr_sha256": "56a7493e3921f29aab432b76763be9f6b1e60c9772b68a6a3cb5e20448b73923",
+          "id": "518a0e4c-8576-48f8-bddc-3b2a8b230ae3",
+          "import_map": true,
+          "import_map_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_518a0e4c-8576-48f8-bddc-3b2a8b230ae3_2/source/supabase/functions/c02-language-draft-read/deno.json",
+          "name": "c02-language-draft-read",
+          "slug": "c02-language-draft-read",
+          "status": "ACTIVE",
+          "updated_at": 1791387945800,
+          "verify_jwt": true,
+          "version": 4
+        },
+        {
+          "created_at": 1792334845740,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_4eab46d4-0692-434e-acab-89f18700901b_1/source/supabase/functions/b01-source-host-probe/index.ts",
+          "ezbr_sha256": "005b7f864f25da77465967ca4d074156a8956c6eba6c83349900089babcdb030",
+          "id": "4eab46d4-0692-434e-acab-89f18700901b",
+          "import_map": false,
+          "name": "b01-source-host-probe",
+          "slug": "b01-source-host-probe",
+          "status": "ACTIVE",
+          "updated_at": 1792334845740,
+          "verify_jwt": true,
+          "version": 1
+        }
+      ],
+      "retained": {
+        "functions": [
+          {
+            "slug": "admin-auth-user-action",
+            "id": "1464c766-7011-4b0a-8502-bed8fa781b8b",
+            "name": "admin-auth-user-action",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "ad03e9a8855cc9ff0b719c6499384c60a62b2316873d90a2a136e6cdf037ea0f",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "admin-create-synthetic-users",
+            "id": "9a01d59c-9581-481f-a976-774292ecc3f9",
+            "name": "admin-create-synthetic-users",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "893f0fcf604d49fbe25cd4e488a287777e51f4067b1e0a98bb01117e5ad58d4c",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "admin-generate-curated-synthetic-users",
+            "id": "cca04344-a8f3-4ff1-a70e-8dfc039ca34e",
+            "name": "admin-generate-curated-synthetic-users",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "6854e54a0264b4a25ce50fa95408945016b309266f935e1ba920ea58a1173de6",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "admin-moderate-content",
+            "id": "40112c47-34cf-4fe3-9b45-695d3dc96d07",
+            "name": "admin-moderate-content",
+            "status": "ACTIVE",
+            "version": 4,
+            "verify_jwt": true,
+            "ezbr_sha256": "b8191f3ad6850c4af420c2cf8923d2119c0f213ab3e6aaa0e89712a5bec7656e",
+            "updated_at": 1791583257746
+          },
+          {
+            "slug": "admin-synthetic-user-preflight",
+            "id": "fdce8bd7-17e0-401d-8b08-625f63de9534",
+            "name": "admin-synthetic-user-preflight",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "8959fb87d290f7d3a19284e85dcc4ec60a267680f2a9097be90cf13d8c8a37b3",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "admin-update-content-data",
+            "id": "16296209-0ec3-47d3-aac0-e72c3a0df1ae",
+            "name": "admin-update-content-data",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "daf896340b4c8611571e3707da7a7a4cbaac4335037addc98e8cc50586b17d5a",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "admin-update-profile-data",
+            "id": "9c6655e7-4c9f-4d9b-9fcc-aff006c2d8ac",
+            "name": "admin-update-profile-data",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "5d7994484f29bfa67a4bfd94a5bd060e59a8371bc8bafa314e58d431cb1c8583",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "admin-update-safety-data",
+            "id": "626c5d71-2e28-43cd-9768-23ff72ff8b7f",
+            "name": "admin-update-safety-data",
+            "status": "ACTIVE",
+            "version": 4,
+            "verify_jwt": true,
+            "ezbr_sha256": "91181f7e0a14aed8ba131e0955a7b00b535bf5097790c2b5fb1c435d84eddd36",
+            "updated_at": 1791583262893
+          },
+          {
+            "slug": "admin-update-user-status",
+            "id": "b977ca8f-ff26-41b8-b332-df5eead69a70",
+            "name": "admin-update-user-status",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "dbd44753b255817bef81c47b46c6b5e7220c6cc45680fc7069d0e1950abf9c03",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "admin-upload-synthetic-photo",
+            "id": "b87eca58-12ca-409e-8cb1-87852ff24607",
+            "name": "admin-upload-synthetic-photo",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "f463581fc5343fd5d163efdc14ec7581ee157a2f9109557cfa54e557af17ae7d",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "admin-upsert-master-data",
+            "id": "d1d509b3-0b8d-4152-9e34-87b9786a5610",
+            "name": "admin-upsert-master-data",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "2eb52592e4ddfbda6c54ec8856b99656c6cf3f3bba6fce54d3df7dd91ea3d4c6",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "c02-language-draft-command",
+            "id": "57bf3e9d-de36-4267-a97b-19c9af778bc8",
+            "name": "c02-language-draft-command",
+            "status": "ACTIVE",
+            "version": 4,
+            "verify_jwt": true,
+            "ezbr_sha256": "2ea51c03eacecdfa6cad93db5a42aeb23312cf346b1411af165774fb86cbea31",
+            "updated_at": 1791387932579
+          },
+          {
+            "slug": "c02-language-draft-read",
+            "id": "518a0e4c-8576-48f8-bddc-3b2a8b230ae3",
+            "name": "c02-language-draft-read",
+            "status": "ACTIVE",
+            "version": 4,
+            "verify_jwt": true,
+            "ezbr_sha256": "56a7493e3921f29aab432b76763be9f6b1e60c9772b68a6a3cb5e20448b73923",
+            "updated_at": 1791387945800
+          },
+          {
+            "slug": "complete-onboarding",
+            "id": "ac6d7353-f9d9-46e1-bb2a-7c8048bcbff2",
+            "name": "complete-onboarding",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "dda50d36ac3b3c34672f3e96f59ebb8b3a88ce297d14d3c089edbe8d2752dead",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "create-payment-checkout",
+            "id": "ea87dda5-9f17-4f96-8f39-ee2f274e3c5d",
+            "name": "create-payment-checkout",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "31117714d2ba409145c8ca9e06722021765abfcdccf85a3a5156a24b7c3392b4",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "dating-action",
+            "id": "b1096ddb-c853-4a81-8c77-f8113abedc64",
+            "name": "dating-action",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "7f4b8fc069200d00146aa54011648363114da68792d4aa9c2aecf150095549e8",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "delete-account-soft",
+            "id": "57e30ea0-c68c-4939-ba12-65986fc2a5fd",
+            "name": "delete-account-soft",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "e6d33f0f799503de74ec7c5605c2fe8e06c5257c617b0bf3bf5c5fce0a46fe5c",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "moderate-report",
+            "id": "f228b91e-8154-4e8f-aae0-1e7830424a1d",
+            "name": "moderate-report",
+            "status": "ACTIVE",
+            "version": 4,
+            "verify_jwt": true,
+            "ezbr_sha256": "5ac1a5cb38913f993b6d7ba390cb7dce99593c9b0ad845a5adaf89d0a43522d9",
+            "updated_at": 1791583260478
+          },
+          {
+            "slug": "payment-webhook",
+            "id": "710bcdfa-faca-4328-81c1-857c6865c27a",
+            "name": "payment-webhook",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": false,
+            "ezbr_sha256": "883f507eccbfb57cff621e674738db4e66178f0584436dfd389124668ff01a55",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "process-account-deletions",
+            "id": "d793f1d1-6e59-450f-9dab-1086504b5c22",
+            "name": "process-account-deletions",
+            "status": "ACTIVE",
+            "version": 5,
+            "verify_jwt": true,
+            "ezbr_sha256": "19253810ca8b6792f3e0eb0108b1c3c815e62571195c91116ed7ca223b2b15c9",
+            "updated_at": 1791661417216
+          },
+          {
+            "slug": "process-media-deletions",
+            "id": "351cbe7e-ea1a-40f5-b2ec-d41a1eccbabc",
+            "name": "process-media-deletions",
+            "status": "ACTIVE",
+            "version": 5,
+            "verify_jwt": true,
+            "ezbr_sha256": "8ba0cddbeee9d48142fc04c7b312b4c9f89788f4c5d38a71d5035887cadb933d",
+            "updated_at": 1791661418697
+          },
+          {
+            "slug": "resolve-profile-media",
+            "id": "6edcdfd1-075c-4497-9e4d-7969fa05fff8",
+            "name": "resolve-profile-media",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "c0b85c733d6dd7e59e272c164f31bbfc098b68055e5b014567f643bcf787f1e5",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "send-push-notification",
+            "id": "a5dd8064-8e00-4477-b185-237118790dfd",
+            "name": "send-push-notification",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "cbc80737e2f6b37d3583cb7c46e42f27c0902d478ee85d0f12009cd7dfc8f5ec",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "service-listing-payment-confirmed",
+            "id": "278a6cad-c6d8-4031-b581-792f6de9664d",
+            "name": "service-listing-payment-confirmed",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "d161e1b2cc322cc2fc197147a09dab77693ff7f9d1890c0fafd8e8323e5f7e4e",
+            "updated_at": 1788374263407
+          }
+        ],
+        "functionsSha256": "43a95dc54072f4f79aadf8bf8091c996581d46eb80139462c67d40cf98140059",
+        "secretNames": [
+          "SUPABASE_ANON_KEY",
+          "SUPABASE_DB_URL",
+          "SUPABASE_JWKS",
+          "SUPABASE_PUBLISHABLE_KEYS",
+          "SUPABASE_SECRET_KEYS",
+          "SUPABASE_SERVICE_ROLE_KEY",
+          "SUPABASE_URL"
+        ],
+        "secretNamesSha256": "747ef3a84faa827c7707a808a59307972d9c7f9ee0f10494f393a57b9a261155",
+        "secretCount": 7
+      },
+      "probe": {
+        "created_at": 1792334845740,
+        "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_4eab46d4-0692-434e-acab-89f18700901b_1/source/supabase/functions/b01-source-host-probe/index.ts",
+        "ezbr_sha256": "005b7f864f25da77465967ca4d074156a8956c6eba6c83349900089babcdb030",
+        "id": "4eab46d4-0692-434e-acab-89f18700901b",
+        "import_map": false,
+        "name": "b01-source-host-probe",
+        "slug": "b01-source-host-probe",
+        "status": "ACTIVE",
+        "updated_at": 1792334845740,
+        "verify_jwt": true,
+        "version": 1
+      }
+    },
+    "ownedDeployment": {
+      "created_at": 1792334845740,
+      "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_4eab46d4-0692-434e-acab-89f18700901b_1/source/supabase/functions/b01-source-host-probe/index.ts",
+      "ezbr_sha256": "005b7f864f25da77465967ca4d074156a8956c6eba6c83349900089babcdb030",
+      "id": "4eab46d4-0692-434e-acab-89f18700901b",
+      "import_map": false,
+      "name": "b01-source-host-probe",
+      "slug": "b01-source-host-probe",
+      "status": "ACTIVE",
+      "updated_at": 1792334845740,
+      "verify_jwt": true,
+      "version": 1
+    },
+    "cleanupStartedAt": "2026-10-18T14:47:30.517Z",
+    "afterCleanup": {
+      "functions": [
+        {
+          "slug": "admin-auth-user-action",
+          "id": "1464c766-7011-4b0a-8502-bed8fa781b8b",
+          "name": "admin-auth-user-action",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "ad03e9a8855cc9ff0b719c6499384c60a62b2316873d90a2a136e6cdf037ea0f",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-create-synthetic-users",
+          "id": "9a01d59c-9581-481f-a976-774292ecc3f9",
+          "name": "admin-create-synthetic-users",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "893f0fcf604d49fbe25cd4e488a287777e51f4067b1e0a98bb01117e5ad58d4c",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-generate-curated-synthetic-users",
+          "id": "cca04344-a8f3-4ff1-a70e-8dfc039ca34e",
+          "name": "admin-generate-curated-synthetic-users",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "6854e54a0264b4a25ce50fa95408945016b309266f935e1ba920ea58a1173de6",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-moderate-content",
+          "id": "40112c47-34cf-4fe3-9b45-695d3dc96d07",
+          "name": "admin-moderate-content",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "b8191f3ad6850c4af420c2cf8923d2119c0f213ab3e6aaa0e89712a5bec7656e",
+          "updated_at": 1791583257746
+        },
+        {
+          "slug": "admin-synthetic-user-preflight",
+          "id": "fdce8bd7-17e0-401d-8b08-625f63de9534",
+          "name": "admin-synthetic-user-preflight",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "8959fb87d290f7d3a19284e85dcc4ec60a267680f2a9097be90cf13d8c8a37b3",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-update-content-data",
+          "id": "16296209-0ec3-47d3-aac0-e72c3a0df1ae",
+          "name": "admin-update-content-data",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "daf896340b4c8611571e3707da7a7a4cbaac4335037addc98e8cc50586b17d5a",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-update-profile-data",
+          "id": "9c6655e7-4c9f-4d9b-9fcc-aff006c2d8ac",
+          "name": "admin-update-profile-data",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "5d7994484f29bfa67a4bfd94a5bd060e59a8371bc8bafa314e58d431cb1c8583",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-update-safety-data",
+          "id": "626c5d71-2e28-43cd-9768-23ff72ff8b7f",
+          "name": "admin-update-safety-data",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "91181f7e0a14aed8ba131e0955a7b00b535bf5097790c2b5fb1c435d84eddd36",
+          "updated_at": 1791583262893
+        },
+        {
+          "slug": "admin-update-user-status",
+          "id": "b977ca8f-ff26-41b8-b332-df5eead69a70",
+          "name": "admin-update-user-status",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "dbd44753b255817bef81c47b46c6b5e7220c6cc45680fc7069d0e1950abf9c03",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-upload-synthetic-photo",
+          "id": "b87eca58-12ca-409e-8cb1-87852ff24607",
+          "name": "admin-upload-synthetic-photo",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "f463581fc5343fd5d163efdc14ec7581ee157a2f9109557cfa54e557af17ae7d",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-upsert-master-data",
+          "id": "d1d509b3-0b8d-4152-9e34-87b9786a5610",
+          "name": "admin-upsert-master-data",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "2eb52592e4ddfbda6c54ec8856b99656c6cf3f3bba6fce54d3df7dd91ea3d4c6",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "c02-language-draft-command",
+          "id": "57bf3e9d-de36-4267-a97b-19c9af778bc8",
+          "name": "c02-language-draft-command",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "2ea51c03eacecdfa6cad93db5a42aeb23312cf346b1411af165774fb86cbea31",
+          "updated_at": 1791387932579
+        },
+        {
+          "slug": "c02-language-draft-read",
+          "id": "518a0e4c-8576-48f8-bddc-3b2a8b230ae3",
+          "name": "c02-language-draft-read",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "56a7493e3921f29aab432b76763be9f6b1e60c9772b68a6a3cb5e20448b73923",
+          "updated_at": 1791387945800
+        },
+        {
+          "slug": "complete-onboarding",
+          "id": "ac6d7353-f9d9-46e1-bb2a-7c8048bcbff2",
+          "name": "complete-onboarding",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "dda50d36ac3b3c34672f3e96f59ebb8b3a88ce297d14d3c089edbe8d2752dead",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "create-payment-checkout",
+          "id": "ea87dda5-9f17-4f96-8f39-ee2f274e3c5d",
+          "name": "create-payment-checkout",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "31117714d2ba409145c8ca9e06722021765abfcdccf85a3a5156a24b7c3392b4",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "dating-action",
+          "id": "b1096ddb-c853-4a81-8c77-f8113abedc64",
+          "name": "dating-action",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "7f4b8fc069200d00146aa54011648363114da68792d4aa9c2aecf150095549e8",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "delete-account-soft",
+          "id": "57e30ea0-c68c-4939-ba12-65986fc2a5fd",
+          "name": "delete-account-soft",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "e6d33f0f799503de74ec7c5605c2fe8e06c5257c617b0bf3bf5c5fce0a46fe5c",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "moderate-report",
+          "id": "f228b91e-8154-4e8f-aae0-1e7830424a1d",
+          "name": "moderate-report",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "5ac1a5cb38913f993b6d7ba390cb7dce99593c9b0ad845a5adaf89d0a43522d9",
+          "updated_at": 1791583260478
+        },
+        {
+          "slug": "payment-webhook",
+          "id": "710bcdfa-faca-4328-81c1-857c6865c27a",
+          "name": "payment-webhook",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": false,
+          "ezbr_sha256": "883f507eccbfb57cff621e674738db4e66178f0584436dfd389124668ff01a55",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "process-account-deletions",
+          "id": "d793f1d1-6e59-450f-9dab-1086504b5c22",
+          "name": "process-account-deletions",
+          "status": "ACTIVE",
+          "version": 5,
+          "verify_jwt": true,
+          "ezbr_sha256": "19253810ca8b6792f3e0eb0108b1c3c815e62571195c91116ed7ca223b2b15c9",
+          "updated_at": 1791661417216
+        },
+        {
+          "slug": "process-media-deletions",
+          "id": "351cbe7e-ea1a-40f5-b2ec-d41a1eccbabc",
+          "name": "process-media-deletions",
+          "status": "ACTIVE",
+          "version": 5,
+          "verify_jwt": true,
+          "ezbr_sha256": "8ba0cddbeee9d48142fc04c7b312b4c9f89788f4c5d38a71d5035887cadb933d",
+          "updated_at": 1791661418697
+        },
+        {
+          "slug": "resolve-profile-media",
+          "id": "6edcdfd1-075c-4497-9e4d-7969fa05fff8",
+          "name": "resolve-profile-media",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "c0b85c733d6dd7e59e272c164f31bbfc098b68055e5b014567f643bcf787f1e5",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "send-push-notification",
+          "id": "a5dd8064-8e00-4477-b185-237118790dfd",
+          "name": "send-push-notification",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "cbc80737e2f6b37d3583cb7c46e42f27c0902d478ee85d0f12009cd7dfc8f5ec",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "service-listing-payment-confirmed",
+          "id": "278a6cad-c6d8-4031-b581-792f6de9664d",
+          "name": "service-listing-payment-confirmed",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "d161e1b2cc322cc2fc197147a09dab77693ff7f9d1890c0fafd8e8323e5f7e4e",
+          "updated_at": 1788374263407
+        }
+      ],
+      "functionsSha256": "43a95dc54072f4f79aadf8bf8091c996581d46eb80139462c67d40cf98140059",
+      "secretNames": [
+        "SUPABASE_ANON_KEY",
+        "SUPABASE_DB_URL",
+        "SUPABASE_JWKS",
+        "SUPABASE_PUBLISHABLE_KEYS",
+        "SUPABASE_SECRET_KEYS",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "SUPABASE_URL"
+      ],
+      "secretNamesSha256": "747ef3a84faa827c7707a808a59307972d9c7f9ee0f10494f393a57b9a261155",
+      "secretCount": 7
+    },
+    "cleanupDeleteCliSucceeded": true,
+    "finishedAt": "2026-10-18T14:47:33.881Z",
+    "groupsPassed": 6,
+    "sameIsolateReused": false,
+    "status": "HOSTED_FIXED_SOURCE_PROBE_PASS",
+    "limitations": [
+      "Finite fixed-input staging probe, not member Auth/consent or translation acceptance.",
+      "No hosted resource stress test or supervisor-policy proof; returned memory samples are not peak memory.",
+      "A second request is only warm-worker proof when instance and invocation show reuse.",
+      "No SQL, provider inference, production or feature switch change."
+    ]
+  },
+  "postchecks": {
+    "at": "2026-10-18T14:49:55.231Z",
+    "status": "POSTCHECK_PASS",
+    "allSixExpectedResponses": true,
+    "exactSourceHashAndLanguages": true,
+    "temporaryFunctionRemoved": true,
+    "retained24FunctionsUnchanged": true,
+    "sevenSecretNamesUnchanged": true,
+    "originalAttemptSha256": "852be17923029572271604675b9863cbedd0232c7e11c0335dc7c6cffd06f543",
+    "runnerSha256": "f38942b31ca53ab519a0c1b0eaac190c3760e80d897adf8b6caea3a52b20f193",
+    "retryReceiptSha256": "64194236c40f782e99ccaa96714463c9b7b4da093d5e808d38aff4cb9ce36d8c",
+    "oneShotReplayRejected": true,
+    "rawCredentialPatternsFound": false,
+    "successfulSourceInvocations": 2,
+    "twoDifferentColdInstances": true,
+    "warmReuseObserved": false,
+    "remoteCalls": 0
+  },
+  "acceptance": {
+    "boundedHostedSourceCompatibility": true,
+    "completedHttpRequests": 6,
+    "observedRejections": [
+      "No credential: platform 401",
+      "Existing staging anonymous key: handler 401 UNAUTHORIZED",
+      "Server key with POST: handler 405 GET_ONLY",
+      "Server key with custom query: handler 400 FIXED_PROBE_ONLY"
+    ],
+    "successfulSourceInvocations": 2,
+    "correctLanguagesOnBoth": [
+      "en",
+      "nb",
+      "ckb"
+    ],
+    "detectorUnchanged": true,
+    "sourceSha256": "c9b104818d6a42e5789dbadeb4d6f8618a30974e8042a7990fe122c7c18c5e6f",
+    "coldStarts": [
+      {
+        "initializationMs": 412.405932,
+        "totalHandlerElapsedMs": 447.154507,
+        "clientElapsedMs": 588.7391000000007,
+        "instance": "2dc4e4e8-dfeb-4f2f-8ddc-e750408f8f65",
+        "invocation": 1,
+        "runtime": {
+          "deno": "supabase-edge-runtime-1.77.0 (compatible with Deno v2.1.4)",
+          "v8": "11.6.189.12",
+          "typescript": "5.1.6"
+        },
+        "memoryBefore": {
+          "rss": 0,
+          "heapTotal": 9891840,
+          "heapUsed": 7918920,
+          "external": 3097835
+        },
+        "memoryAfter": {
+          "rss": 0,
+          "heapTotal": 17793024,
+          "heapUsed": 14869840,
+          "external": 24373295
+        }
+      },
+      {
+        "initializationMs": 563.4122490000001,
+        "totalHandlerElapsedMs": 610.3163930000001,
+        "clientElapsedMs": 770.1460999999999,
+        "instance": "5cc437ec-cca1-4d78-95cc-fdd5721ff850",
+        "invocation": 1,
+        "runtime": {
+          "deno": "supabase-edge-runtime-1.77.0 (compatible with Deno v2.1.4)",
+          "v8": "11.6.189.12",
+          "typescript": "5.1.6"
+        },
+        "memoryBefore": {
+          "rss": 0,
+          "heapTotal": 9891840,
+          "heapUsed": 7918992,
+          "external": 3097835
+        },
+        "memoryAfter": {
+          "rss": 0,
+          "heapTotal": 17530880,
+          "heapUsed": 14928224,
+          "external": 24373295
+        }
+      }
+    ],
+    "warmIsolateReuseObserved": false,
+    "reliesOnWarmReuse": false,
+    "temporaryFunctionRemoved": true,
+    "retainedFunctionsUnchanged": 24,
+    "retainedSecretNamesUnchanged": 7,
+    "memberTranslationActivated": false,
+    "fullB01Acceptance": false
+  },
+  "boundaries": [
+    "This closes only the fixed synthetic source-detector compatibility probe in the actual staging Edge runtime.",
+    "Both successful runs were invocation 1 in different instances. They are two observed cold starts, not a warm-reuse pass or a guarantee about all future routing.",
+    "The 447.15 ms and 610.32 ms handler durations are elapsed time for this fixture, not CPU-time measurements, latency guarantees or full-adapter budgets.",
+    "Deno reported rss=0. Treat RSS as unavailable here, not zero memory use. Heap/external samples are not peak process memory or proof of a hosted allocation limit.",
+    "No hosted stress, CPU/memory termination, member Auth/session revocation, consent, provider inference, translation quality or physical/native test was performed.",
+    "Existing local source/runtime and 15-group preparation evidence remains delivered. This does not reopen unchanged completed portions.",
+    "The original failed receipt is unchanged. Both consumed attempt receipts block repeat execution under the approved one-shot paths.",
+    "Secret-name equality does not prove all secret values; no secret-write, key rotation or new key operation was performed."
+  ],
+  "providerFollowup": {
+    "at": "2026-10-18T14:49:55Z",
+    "checkedVia": "Existing authenticated Cloudflare Community browser tab, reloaded once; visible UI only.",
+    "url": "https://community.cloudflare.com/u/lalo.peshawa/activity/pending",
+    "visibleStatus": "Pending (1)",
+    "title": "Qwen3.8-27B: disabled thinking, strict JSON schema and a 15s client deadline",
+    "currentResult": "The same question remains in moderation. No public response or technical resolution was visible on the pending page.",
+    "noResubmission": true,
+    "noNewInference": true,
+    "noNewAccess": true,
+    "earlierReceipt": "docs/verification/b01-cloudflare-pilot-2026-10-16/qwen-community-submission-2026-10-18.json"
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C02",
+  "date": "2026-10-22",
+  "status": "ACTUAL_PRODUCT_POSTGREST_AND_MULTI_CONNECTION_CHECKS_PASS_STAGING_PENDING",
+  "precedingEvidence": "docs/verification/c02-api-access-2026-10-22/completion.json",
+  "validationEvidence": "docs/verification/c02-api-postgrest-2026-10-22/validation.json",
+  "scope": "Existing locked C02 actual API and independent-connection remainder. No new task, feature or scope expansion.",
+  "delivered": {
+    "acceptedAttempt": "docs/verification/c02-api-postgrest-2026-10-22/attempt-5.json",
+    "command": "node scripts/language-release-postgrest-check.cjs --run --attempt 5",
+    "passed": 19,
+    "failed": 0,
+    "runner": "scripts/language-release-postgrest-check.cjs",
+    "productCodeChanged": false,
+    "actualChain": "Existing admin client -> actual draft/read handlers and private Node release composition -> actual PostgREST -> actual PostgreSQL 17.6 candidate SQL. The existing producer, preparation, proof checks, retained evidence and atomic release functions are unchanged.",
+    "transportBoundary": "The Node gateway is invoked in process. A test fetch bridge sends actual RPC JSON through curl raw stdin over loopback HTTP inside the isolated database network namespace. Real PostgREST verifies synthetic HS256 JWTs. The online Auth endpoint response is synthetic; real HTTPS, hosted Auth and a hosted gateway are not accepted here.",
+    "isolation": "Dedicated existing WSL distribution. Non-root read-only containers with no external network, no published ports, no host bind mounts, no persistent data volumes, no added capabilities, no new privileges and one GiB memory each. Only generated fixture credentials and synthetic profiles/drafts/reviews are used.",
+    "authorization": "Actual PostgREST denies anonymous, invalid-signature and expired tokens and ordinary members; private schemas, arbitrary SQL parameters and pg_net queue are not exposed. Four release roles remain NOLOGIN, non-superuser and non-BYPASSRLS. Direct login as the API owner is rejected. The fixture intentionally retains provider-like public pg_net table grants; its queue stays empty.",
+    "concurrency": "Independent backend PIDs and blocking relationships are observed. Concurrent identical evidence uploads create one immutable binding and one replay. Two prepared release commands compete for one head: one commits and one conflicts, with one audit and receipt.",
+    "revocation": "When actor/scope/producer-key revocation commits first, the waiting RPC refuses without changing release/evidence rows. When an already-authorized command holds its profile lock, revocation waits; that command commits atomically and subsequent receipt replay is denied. This is transaction ordering, not a claim that a committed response can be retroactively revoked.",
+    "rollback": "Activation, replacement, recorded fallback rollback, bundled fallback and identical-request replay use the actual product functions.",
+    "failures": "Lost real commit response is attempted once and reconciled only by explicit same-request replay. Separate-connection lock timeout, current-source archive, proof expiry under a held lock and a deferred commit failure leave release rows unchanged.",
+    "scale": {
+      "runtimeCatalogEntries": 4478,
+      "catalogJsonBytes": 1054748,
+      "evidenceBytes": 10485760,
+      "largestObservedRequestBytes": 13981752,
+      "largestObservedResponseBytes": 15784384,
+      "fullWorkflowDurationMs": 98415,
+      "totalSuiteSeconds": 148.006,
+      "caveat": "Full workflow timing includes hundreds of separate Windows/WSL test bridge calls and multiple paginated draft reloads. It is not a production latency benchmark. This exercises the current complete runtime catalogue, not every theoretical schema maximum or future catalogue."
+    },
+    "humanReviewBoundary": "All 4478 source strings come from the current catalogue. Translations and reviewer confirmations are deliberately synthetic and metadata is made review-ready only inside the disposable fixture. No actual linguistic, context, legal, critical-string or font approval is inferred."
+  },
+  "attempts": [
+    {
+      "path": "docs/verification/c02-api-postgrest-2026-10-22/attempt-1.json",
+      "disposition": "14 prior checks passed; the short-window fixture could not observe its expected blocked connection. Added an arrival barrier, aligned expiry window and bounded observation deadline. No product guard changed."
+    },
+    {
+      "path": "docs/verification/c02-api-postgrest-2026-10-22/attempt-2.json",
+      "disposition": "16 checks passed; the new lock observer tried to parse PostgreSQL t/f text as JSON. Corrected only the test query to return JSON."
+    },
+    {
+      "path": "docs/verification/c02-api-postgrest-2026-10-22/attempt-3.json",
+      "disposition": "17 checks passed; full catalogue draft create/submit completed but large evidence transfer was unconfirmed. Added metadata-only diagnostics, not payload logging."
+    },
+    {
+      "path": "docs/verification/c02-api-postgrest-2026-10-22/attempt-4.json",
+      "disposition": "17 checks passed. Diagnostics showed paginated full-draft reads succeeded before the large upload. The fixture had encoded the entire upload in one curl configuration line, exceeding curl's line parser limit."
+    },
+    {
+      "path": "docs/verification/c02-api-postgrest-2026-10-22/attempt-5.json",
+      "disposition": "19/19 PASS. Raw-body stdin transport completes all 4478 translations and 10 MiB evidence. Separate oversized-config-line reproduction exits 26, parser rejected. No product change or guard relaxation."
+    }
+  ],
+  "externalReference": {
+    "url": "https://curl.se/docs/manpage.html#--config",
+    "checkedAt": "2026-10-22",
+    "finding": "curl config lines are limited to 10 MiB; --data-binary @- sends the request body through stdin without the config parser. Fixture curl is 8.22.0."
+  },
+  "sourceBindings": [
+    {
+      "path": "scripts/language-release-postgrest-check.cjs",
+      "sha256": "2e8134bc932cd7169378b0d331503a348461aeda4a2b7e684dffcd353830bc5d"
+    },
+    {
+      "path": "scripts/admin-language-workflow-fixture.cjs",
+      "sha256": "122a2d019f44514d51d673366e35ee7f1d84f40a264ff83ab0d3b096cb03839a"
+    },
+    {
+      "path": "apps/web/app/admin/languageAdminClient.ts",
+      "sha256": "a178a83878a0a298190bb2edb241bddd86edbb325397d9167f8c67177b59ed58"
+    },
+    {
+      "path": "supabase/candidates/c02-language-drafts/schema.sql",
+      "sha256": "71d959e7fa0e2db6500c9acac3c3bf3c6a8aff8690540aee4458cc20b61d1f6b"
+    },
+    {
+      "path": "supabase/candidates/c02-language-drafts/read.sql",
+      "sha256": "d2a3e725edd982509abfd8913fffcdd2b22c928f1063e264572038b9751fe82e"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiServer.ts",
+      "sha256": "a273a9d57bf24c4c7a2314502de9d33f4b0081e7d48d7575ce3ed5f84170e9f5"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiTransport.ts",
+      "sha256": "cbe5fa05945f2a03f0fa7c6cadd416935f67a8b58b5602ca99ffb9e6cd15248c"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiAccess.ts",
+      "sha256": "82995552adb609948e21a10131a18b326340753b6838f86cbbf133b746e61596"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiAccess.sql",
+      "sha256": "779354d680f3caed5fb6e8aebe3ab1bd057a65015b6ccc38f48aeecdda704783"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiCommit.ts",
+      "sha256": "e95d37ab966aca50686d0a7b023cf4c8822c43d122988619a3e209e164d6ee14"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiCommit.sql",
+      "sha256": "6da7c04af8506176e080da76357cec5f585ff388ad9b70807ef35e2349079dcb"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiPreparation.ts",
+      "sha256": "438f3f8237ca6edb37f08a1c0c10cb0281ea274f1fe516c71046a3b6a6084c9d"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/producer.ts",
+      "sha256": "bb6859c6cbc4536243244288dddfa06ff1417b7218fb4ad113c7d85de395d8d0"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/service.ts",
+      "sha256": "b11ad424c31beb608199bca0461914b8172e36fff6acfc4d961bffde6fa523f0"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/storage.sql",
+      "sha256": "1cef46f29042598c1607ad0b9f7324a3eafbb836f7a39b9f1182082fa2557481"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/auth.ts",
+      "sha256": "aff60ddd34d741242a535514ce302c0a93d29a92b70133adb4d88551936aae0b"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/gateway.ts",
+      "sha256": "79383f3e6c9a2fc625a1c8da8e5c865eeec237b1bbc2e9f46fcdaf49ca41e42d"
+    }
+  ],
+  "preservedSourceBindings": [
+    {
+      "path": "supabase/candidates/c02-language-release/apiAccess.ts",
+      "sha256": "82995552adb609948e21a10131a18b326340753b6838f86cbbf133b746e61596",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiTransport.ts",
+      "sha256": "cbe5fa05945f2a03f0fa7c6cadd416935f67a8b58b5602ca99ffb9e6cd15248c",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiServer.ts",
+      "sha256": "a273a9d57bf24c4c7a2314502de9d33f4b0081e7d48d7575ce3ed5f84170e9f5",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiCommit.ts",
+      "sha256": "e95d37ab966aca50686d0a7b023cf4c8822c43d122988619a3e209e164d6ee14",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiAccess.sql",
+      "sha256": "779354d680f3caed5fb6e8aebe3ab1bd057a65015b6ccc38f48aeecdda704783",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiCommit.sql",
+      "sha256": "6da7c04af8506176e080da76357cec5f585ff388ad9b70807ef35e2349079dcb",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiPreparation.ts",
+      "sha256": "438f3f8237ca6edb37f08a1c0c10cb0281ea274f1fe516c71046a3b6a6084c9d",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/language-release-api-access-check.cjs",
+      "sha256": "928af2ee2c84b4f97cc0fa9ff4bd31fe71ccb852a7add7a9e943a6b2d363c21c",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/admin-language-workflow-fixture.cjs",
+      "sha256": "122a2d019f44514d51d673366e35ee7f1d84f40a264ff83ab0d3b096cb03839a",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiCommit.ts",
+      "sha256": "e95d37ab966aca50686d0a7b023cf4c8822c43d122988619a3e209e164d6ee14",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiCommit.sql",
+      "sha256": "6da7c04af8506176e080da76357cec5f585ff388ad9b70807ef35e2349079dcb",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiPreparation.ts",
+      "sha256": "438f3f8237ca6edb37f08a1c0c10cb0281ea274f1fe516c71046a3b6a6084c9d",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/admin-language-workflow-fixture.cjs",
+      "sha256": "122a2d019f44514d51d673366e35ee7f1d84f40a264ff83ab0d3b096cb03839a",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/language-release-api-commit-check.cjs",
+      "sha256": "bc6cbe0852b86e436ff5d08e505690a5ad9f88162a629a3c827e9125745f8e6e",
+      "unchanged": true
+    },
+    {
+      "path": "docs/verification/c02-api-commit-2026-10-22/attempt-6/checks.json",
+      "sha256": "fb4e280daed57f2e06c541777065880058e98dcba7a6638455074c6cbebd829d",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/repository.ts",
+      "sha256": "701ce02a89207243ac7f1019799732e228d8ddb3a3c36998cb0c362331c0b2c6",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/service.ts",
+      "sha256": "b11ad424c31beb608199bca0461914b8172e36fff6acfc4d961bffde6fa523f0",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/producer.ts",
+      "sha256": "bb6859c6cbc4536243244288dddfa06ff1417b7218fb4ad113c7d85de395d8d0",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/pool.ts",
+      "sha256": "d5af32e5a452c1c864ab4cba7ff4e188c146b262e24d5a95a047b86be7f1bb5c",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/connections-disabled.sql",
+      "sha256": "b3f9d36f0c1b3091fd73e7a1cc853f24cf96d53428221989f5dd1048505c6806",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/admin-language-connection-preflight.cjs",
+      "sha256": "a8b117690acffe82fd2004498b90144ca5a1fabd4828a690ea5986d72d7348ab",
+      "unchanged": true
+    }
+  ],
+  "notProven": [
+    "Hosted HTTPS, actual Supabase Auth, gateway hosting and provider-specific limits are not exercised. No real account or privileged hosted database is accessed.",
+    "Next current remainder is scoped key provisioning/rotation/revocation, deployed request/log redaction, hosted request/deadline/memory limits and the reversible runtime/staging package. No API installation or enabling is authorized by this report itself.",
+    "The current catalogue and 10 MiB evidence pass. Theoretical maximum catalogue payloads, peak runtime memory and production performance are not claimed.",
+    "The unchanged Excel saved-file download/diff/import roundtrip, real human Sorani/font acceptance, app language retrieval/offline/native paths and all other current C02/H05 and M1 gates remain open."
+  ],
+  "cleanup": {
+    "allAttemptContainersRemoved": true,
+    "newPostgrestImageRemoved": true,
+    "existingPostgresImagesPreserved": true,
+    "ephemeralSyntheticKeysCleared": true,
+    "serverClosed": true,
+    "testDaemonStopped": true,
+    "dedicatedWslStopped": true,
+    "noLiveCredentialsUsed": true
+  },
+  "acceptance": {
+    "singlePlan": true,
+    "taskStatus": "DELLEVERT",
+    "candidateOnly": true,
+    "activeRuntimeWired": false,
+    "stagingChanged": false,
+    "productionChanged": false,
+    "providerMfaChanged": false,
+    "realAdminCreated": false,
+    "realKeyProvisioned": false,
+    "languageActivated": false,
+    "published": false,
+    "C02Complete": false,
+    "milestoneAchieved": false
+  }
+}

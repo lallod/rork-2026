@@ -1,0 +1,72 @@
+{
+  "date": "2026-10-26",
+  "artifact": "dyar-profile-live.html",
+  "sha256": "4296B31BB376F4C499A093BA5BD80B7A63AEABA97749FDB6DBFBB576371F86E3",
+  "bytes": 202317,
+  "request": "Egen visuell profil med person, livsløp, selskaper, økonomi, nettverk, arbeidsmetoder og kategoriserte artikler med originalkilder. De tre tidligere bildene er inspirasjon, ikke motivgrunnlag.",
+  "delivery": {
+    "kind": "Interaktiv lokal designprototype til gjennomgang",
+    "identity": "Åpen profil: mørk bakgrunn, mintfarget aksent, egne typografiske selskapsmerker og kildekreditert portrettillustrasjon fra Stenoly.",
+    "categories": ["Oversikt", "Livsløp", "Selskaper", "Økonomi", "Nettverk", "Arbeid & metoder", "Artikler", "Kilder & avklaringer"],
+    "articles": 13,
+    "sourceEntries": 27,
+    "companyProfiles": 5,
+    "networkViews": ["Selskapsroller", "Omtalte pengestrømmer", "Faglige forbindelser"],
+    "presentation": "Åtte kapitler med neste/forrige/avslutt. Brukerstartet, tidsavgrenset animasjon av forbindelsene.",
+    "liveMeaning": "Datert interaktiv kildeoversikt. Ingen automatisk nyhetsinnhenting, løpende overvåking eller publisering er aktivert.",
+    "previousWork": "dyar-cyber-concepts.html og verification.json er bevart som tidligere alternativer og bevis. Denne filen dokumenterer den nyere eierstyrte profilretningen."
+  },
+  "research": {
+    "sourceAccess": "Tilgang og kildetype er beskrevet per kilde i fragmentets kildebibliotek. Begrensede ingresser og indekserte utdrag er ikke fremstilt som fulltekstlesing.",
+    "directNorwegianRegistry": [
+      {"name":"Dyar Holding AS","org":"812782932","founded":"2013-11-15","roles":["Styreleder"],"latestAccounts":2025},
+      {"name":"Pear AS","org":"919062517","founded":"2017-04-27","roles":["Daglig leder","Styreleder"],"latestAccounts":2025},
+      {"name":"Stenoly AS","org":"934407040","founded":"2024-10-18","roles":["Daglig leder","Styreleder"],"latestAccounts":2025},
+      {"name":"DAAM AS","org":"913157885","founded":"2014-01-15","roles":["Styreleder"],"latestAccounts":2025}
+    ],
+    "registryMethod": "Enhetsregisterets offentlige /api/enheter/{org} og /roller ble lest direkte 26.10.2026. Bare relevante selskaps- og rollefelt er gjengitt; personadresse og full fødselsdato er utelatt.",
+    "ukRole": {"company":"Drivemax Ventures Ltd","companyNumber":"15773245","role":"Director","appointed":"2026-02-22","source":"https://find-and-update.company-information.service.gov.uk/company/15773245/officers"},
+    "latestArticle": {"date":"2026-10-26","publisher":"Journalisten","url":"https://www.journalisten.no/siktet-finansmann-forteller-slik-fikk-han-tilgang-til-upubliserte-dn-artikler/686656","access":"Åpen fulltekst lest","treatment":"Al-Ashtaris avvisning, DNs tilsvar og pågående etterforskning er gjengitt sammen. Siktelse omtales ikke som dom."},
+    "financialBasis": "Pear-tabellen bruker Proffs sammenlignbare 2024/2025-oppstilling i hele tusen NOK, omregnet til millioner NOK. Privatøkonomi er avisomtale av angitte inntektsår. Holding-tall er morselskapets eget regnskap, ikke konsernsum.",
+    "ownershipBasis": "Aksjonærdata for 2025 holdes atskilt fra rolleoppslag kontrollert 26.10.2026.",
+    "limitations": [
+      "Skolenavn og fullført utdanningsløp er ikke dokumentert; dette står uttrykkelig i profilen.",
+      "Vedlagt PDF oppgir Pears 2024-resultat før skatt som 117,0 mill.; Proff viser 117,352 mill. DNs juli-ingress bruker andre sammenligningsbeløp. Avvikene vises i kildeavklaringene.",
+      "Eiendom omtales med område og pris, uten privat gateadresse. Tidlig prisanslag 110 mill. og senere tinglysingsomtale 150 mill. er datert og forklart. Grunnboken er ikke hentet direkte.",
+      "Perago- og Social Virality-betalinger bygger på journalistikk, uten egen kontroll av kontoutskrifter eller kontrakter. Omtalene om over 600 og over 650 mill. skal ikke summeres.",
+      "PBN beskrives faglig og historisk. Dagens Pear-modell tilskrives ikke udokumentert bruk av samme fremgangsmåte.",
+      "Stenolys produkter, team og internasjonale aktivitet er selskapets egne opplysninger. Kundetall og markedsandel er ikke uavhengig kontrollert.",
+      "Dette er et avgrenset utvalg offentlige virksomhetsopplysninger og artikler, ikke en uttømmende personkartlegging eller fullstendig mediedatabase."
+    ]
+  },
+  "validation": {
+    "javascript": "node --check bestått etter siste endring.",
+    "render": "Bundlet visualize-renderer brukt. Nettleserkontroll utført på direkte QA-uttrekk av samme fragment og vertsressurser.",
+    "desktop": "Visuell kontroll ved 1024 px: oversikt, selskapsvalg, Pear-regnskap og pengestrømmer. Endelig forside lagret etter kontrastjustering av portrettvisningen.",
+    "mobile": "Alle åtte kategorier åpnet ved 320 px. Lang selskapsoverskrift og forbindelsesruter ble rettet. Endelig selskapsvisning og stabilisert nettverksvisning har dokumentbredde 305 px ved 320 px viewport med scrollbar.",
+    "observedInteractions": [
+      "Klikk på Stenoly fra oversikt åpnet riktig selskapsprofil; britisk profil viste registrert Director-verv.",
+      "Regnskapsvisningen viste Pear 2024/2025 og sammenlignbare endringer. Person & eiendom viste egne tall og datert prisforklaring.",
+      "Nettverksvalg byttet mellom roller, pengestrømmer og faglige forbindelser. Valg av Perago oppdaterte kildedetaljene.",
+      "Artikkeloversikten hadde 13 saker. DN-saken-filteret viste fire saker med korrekte originale lenker.",
+      "Metodevalg viste PBN-forklaring med historisk kildeavgrensning.",
+      "Start presentasjon viste 01 / 08 og startet kort forbindelsesanimajon. Neste viste 02 / 08 og Livsløp. Avslutt skjulte presentasjonskontrollene."
+    ],
+    "console": "Ingen observerte warn/error-meldinger i siste nettleserkontroll.",
+    "motion": "Koden har endelig avspillingslengde, stoppkontroll og støtte for prefers-reduced-motion. Operativsystemets bevegelsespreferanse ble ikke endret eller manuelt ettertestet.",
+    "networkAccess": "Fragmentet har ingen fetch, XHR eller WebSocket. Verts-API er begrenset til widgetState/setWidgetState.",
+    "rawObservations": "qa/profile-browser-checks.json",
+    "supersededObservations": "Råobservasjonene beholder den oppdagede selskapsbredden på 379 px før retting. companies-final og network-mobile-settled dokumenterer sluttmålingene."
+  },
+  "screenshots": [
+    "qa/profile-overview-desktop-1024.png",
+    "qa/profile-finance-desktop-1024.png",
+    "qa/profile-money-desktop-1024.png",
+    "qa/profile-overview-mobile-320.png",
+    "qa/profile-companies-mobile-320.png",
+    "qa/profile-people-mobile-320.png",
+    "qa/profile-roles-mobile-320.png",
+    "qa/profile-money-mobile-320.png"
+  ],
+  "governance": "Separat eierbestilling. Ingen KurdLove-appkode, konto, tilgang, milepæl, restkrav eller låst scope-hash er endret."
+}

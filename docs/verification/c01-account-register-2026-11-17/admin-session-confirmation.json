@@ -1,0 +1,41 @@
+{
+  "task": "C01",
+  "observedOn": "2026-11-17",
+  "result": "NORMAL_ADMIN_SESSION_CONFIRMED_NEW_REGISTER_UI_NOT_HOSTED",
+  "userReport": "Admin is logged in; continue the plan.",
+  "url": "https://kurdlove-admin-staging.pages.dev/admin/",
+  "observations": {
+    "normalAuthenticatedWorkspaceVisible": true,
+    "signOutControlVisible": true,
+    "navigation": ["Launch Center", "Open integration setup", "Release Settings"],
+    "connectedEnvironment": "Staging",
+    "connectedProjectRef": "jajzwkfwuoxkvisvznet",
+    "hostedPlanSnapshotDate": "2026-10-20",
+    "hostedPlanSnapshotFingerprintPrefix": "8522eb25cdf7c79e",
+    "existingIntegrationGuideCount": 9,
+    "existingIntegrationRecordsVisible": true,
+    "newIntegrationAccountsRegisterVisible": false
+  },
+  "acceptanceBoundary": {
+    "previousMissingAdminSessionBlockResolved": true,
+    "superadminWriteAcceptance": false,
+    "newRegisterSaveReadAcceptance": false,
+    "providerCredentialOrSessionExtraction": false,
+    "passwordAttempt": false,
+    "accountOrPermissionChange": false,
+    "recordsImported": 0,
+    "recordsEdited": 0,
+    "oldAcceptanceTestsRepeated": false
+  },
+  "nextDependency": "The current locally prepared admin export must be made available in staging before normal UI save/read testing. A narrowly scoped staging-update approval has been requested; no upload performed.",
+  "candidateEvidence": "docs/verification/c01-account-register-2026-11-17/hosted-candidate.json",
+  "compiledArtifactReview": {
+    "fileCount": 74,
+    "nonRuntimeAssets": "Admin/root/legal static pages, public geographic resources, existing fonts and security headers.",
+    "privateEvidenceFilesIncluded": false,
+    "sourceMapsIncluded": false,
+    "forbiddenAccountReferenceInTextAssets": false,
+    "credentialValuesReported": false
+  },
+  "limits": "Read-only hosted UI confirmation plus local build; no deployment, mobile app acceptance, backend mutation, production, email or purchase."
+}

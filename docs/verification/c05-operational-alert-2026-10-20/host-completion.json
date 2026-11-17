@@ -1,0 +1,76 @@
+{
+  "taskId": "C05",
+  "at": "2026-10-20T10:48:51.982Z",
+  "status": "HOSTED_OBSERVATION_DELIVERED_DISPATCH_DISABLED",
+  "milestoneAchieved": false,
+  "scopeChanged": false,
+  "authorization": "Owner's fortsett/neste continued the explicitly described staging server connection. This turn kept provider sending and scheduling disabled.",
+  "target": "jajzwkfwuoxkvisvznet",
+  "deployment": {
+    "slug": "c05-operation-alert",
+    "id": "42b6bce5-dddb-4f91-8e43-ac57248a9950",
+    "version": 2,
+    "ezbrSha256": "f3adb64809ea401203ce324c89bf9077603564290905f11b20120e4c0ec6a891",
+    "packageSha256": "daf2bf229c0a60ce37c5b17a43e48cbbde0f71f74ec2ffa10df4ee6bdb9fc343",
+    "verifyJwt": true,
+    "dispatchEnabled": false,
+    "scheduled": false,
+    "rawCredentialInPackage": false
+  },
+  "database": {
+    "addedFunction": "public.service_observe_account_deletion()",
+    "sqlSha256": "ebb9148f1098330bf8707e2efd168799edb689caf7981e8c59ef71d51b5a6511",
+    "rehearsalRolledBack": true,
+    "installedOnce": true,
+    "serviceRoleOnly": true,
+    "aggregateFieldsOnly": true,
+    "preservedExistingTables": 116,
+    "preservedExistingCatalogRows": 8172,
+    "existingDeliveryLedgerUnchanged": true,
+    "existingAdminAndSessionsUnchanged": true,
+    "schedulesUnchanged": true
+  },
+  "verification": {
+    "currentLocalChecksPassed": 35,
+    "firstLocalVersionChecksPassed": 32,
+    "firstHostedAttempt": "Stopped after two HTTP checks. The anonymous request returned CONFIGURATION_UNAVAILABLE/503 instead of 401 before any database or provider call.",
+    "firstAttemptCauseBoundary": "The exact failed runtime condition was not exposed. A prior runtime credential alias was already documented in B01; v2 removes dependence on that alias and pins the catalog-verified caller key.",
+    "currentHostedHttpChecksPassed": 5,
+    "downloadedSourceFilesMatch": 2,
+    "preservedOtherFunctions": 24,
+    "preservedSecretNames": 7,
+    "actualState": "manual_success",
+    "actualQueue": { "due": 0, "failed": 0, "staleProcessing": 0 },
+    "actualScheduleExpected": false,
+    "denoRuntime": {
+      "version": "1.46.3",
+      "v1AndV2ExactBundleSmokeChecksPassed": true,
+      "simulatedRpcCallsPerCheck": 1,
+      "networkCalls": 0,
+      "typeCheck": "Initial deno check could not fetch uncached @types/node under restricted network. After scoped approval to retrieve the public type dependency, the exact deployed v2 entry and bundle passed deno check. The initial blocked attempt is retained as history, not a current failure.",
+      "typeCheckCommand": "deno check --no-config --no-lock tmp/c05-operation-alert-host-20261020-v2/supabase/functions/c05-operation-alert/index.ts",
+      "typeCheckExitCode": 0,
+      "typeCheckSourceOrServerChanges": false
+    }
+  },
+  "evidence": [
+    "host-local-checks.json",
+    "host-v2-local-checks.json",
+    "host-preflight.json",
+    "host-sql-rehearsal.json",
+    "host-sql-install.json",
+    "host-first-attempt-reconciliation.json",
+    "host-v2-acceptance.json",
+    "host-v2-source-readback.json"
+  ],
+  "providerCalls": 0,
+  "emailReceiptConfirmed": false,
+  "limits": [
+    "Only the protected observe mode is enabled; the transport adapter is packaged but dispatch is hard-disabled.",
+    "The existing service key is checked against the live API catalog before packaging/deployment and its verifier is pinned. The full key, project, role and expiry plus platform JWT verification are required. No new secret or member/admin login privilege is introduced.",
+    "No account-deletion worker or heartbeat was rerun. No new delivery row, Sentry event, email, Gmail access, schedule, production or mobile/OTA change.",
+    "KURDLOVE-ADMIN-4 email receipt is still unconfirmed; generic next is not receipt evidence.",
+    "Hosted external delivery acceptance remains open. A controlled end-to-end test is next; no automatic run is implied.",
+    "The existing C05/H08 Windows protection, real restore, separate encrypted copy/key custody, retention and operational ownership remainder is unchanged."
+  ]
+}

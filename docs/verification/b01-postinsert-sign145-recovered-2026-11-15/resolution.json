@@ -1,0 +1,347 @@
+{
+  "at": "2026-11-15T22:40:57.289Z",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "A03",
+    "A04"
+  ],
+  "package": 1,
+  "status": "PASS_SCOPED_NATIVE_POST_INSERT_SIGNING_NETWORK_RETRY",
+  "accepted": true,
+  "androidBuild": 145,
+  "scope": "Native retained-draft retry after network failure at the signing step following the first new photo insertion. One explicit retry reuses the first photo, asset and object, adds only the second photo, persists both text fields, reopens and restores the test data.",
+  "existingRequirement": {
+    "source": "docs/verification/b01-package1-earlyphotos143-2026-11-11/resolution.json",
+    "codeOnlyCase": "Signing failure after insertion retries the same media and photo identity",
+    "test": "scripts/profile-photo-upload-ack-check.cjs",
+    "newScope": false
+  },
+  "inputGate": {
+    "previousEvidence": "docs/verification/b01-postinsert-sign145-2026-11-15/completion.json",
+    "oldAttemptsPreserved": 2,
+    "oldMethodRepeated": false,
+    "newTechnicalBasis": "The previous PowerShell helper types individual characters immediately after clearing. The isolated replacement observes the empty focused field, enters the whole neutral text in one command, and verifies it before and after keyboard dismissal.",
+    "newPreparationAttemptCount": 1,
+    "bioVerified": true,
+    "aboutVerified": true,
+    "exactOldFailureCauseClaimed": false,
+    "appInputDefectClaimed": false,
+    "existingSharedHelperChanged": false
+  },
+  "stimulus": {
+    "firstPhotoPersistedBeforeInterruption": true,
+    "photoRowsAtCut": 1,
+    "objectRowsAtCut": 1,
+    "postInsertEncryptedResponseBytesForwarded": 391,
+    "nextEncryptedRequestBytesBlocked": 143,
+    "responseConnectionId": 2,
+    "nextRequestConnectionId": 2,
+    "responseBytesSuppressed": 0,
+    "rejectedConnections": 3,
+    "tlsTerminated": false,
+    "payloadsRecorded": false
+  },
+  "operationBinding": {
+    "observed": "Independent database read confirms exactly one new photo and stored object. The corresponding response bytes are forwarded on connection 2; the next outbound request on the same connection is blocked. Native upload failure then preserves the draft.",
+    "inferredFromSource": "uploadSupabaseProfilePhotoForOwner calls createSignedSupabaseMediaUrl immediately after successful insertion. That helper has three bounded signing attempts. The native request URL and HTTP body were not decrypted or logged.",
+    "sourceFiles": [
+      "rork-2026-main/expo/lib/supabase/profilePhotos.ts",
+      "rork-2026-main/expo/lib/supabase/mediaUrls.ts"
+    ],
+    "exactProviderHttpStatusClaimed": false
+  },
+  "native": {
+    "environment": "Android API 36 emulator, ordinary staging member A, English, light/default text",
+    "errorVisible": true,
+    "noFalseSuccess": true,
+    "threePhotoDraftRetained": true,
+    "twoTextFieldsRetained": true,
+    "explicitRetryCount": 1,
+    "firstPhotoAssetAndObjectReused": true,
+    "onlySecondPhotoAdded": true,
+    "noDuplicateAssetsOrObjects": true,
+    "finalNewPhotos": 2,
+    "finalNewAssets": 2,
+    "finalNewObjects": 2,
+    "twoFieldsPersisted": true,
+    "reopened": true
+  },
+  "visualReview": {
+    "accepted": true,
+    "files": [
+      "05-interrupted.png",
+      "09-reopened-photos.png",
+      "10-reopened-text.png",
+      "11-restored-profile.png"
+    ],
+    "observations": [
+      "Native failure states that the draft is retained; all three photo previews remain.",
+      "Reopened editor shows original primary plus the two selected neutral test images.",
+      "Reopened text fields match the verified neutral draft.",
+      "Final profile again shows the original neutral image and original text."
+    ],
+    "supersedesPendingVisualReview": "completion.json"
+  },
+  "cleanup": {
+    "originalProfileTextOrderPrimaryAndTimestampRestored": true,
+    "localFixtureCopiesRemoved": true,
+    "neutralPhotosSoftDeleted": 2,
+    "ordinaryRetentionDays": 14,
+    "physicalPurgeClaimed": false,
+    "compensatedTestDataRestorationNotNativeDeletionAcceptance": true,
+    "networkPreserved": true,
+    "proxyAndReverseRestored": true,
+    "sessionsIdentitiesSettingsPreserved": true,
+    "tableControls": 119,
+    "sourceFilesUnchanged": 517,
+    "priorRowsUnchanged": [
+      {
+        "table": "public.media_assets",
+        "neutralRows": 2,
+        "priorRowsUnchanged": true
+      },
+      {
+        "table": "public.media_deletion_queue",
+        "neutralRows": 2,
+        "priorRowsUnchanged": true
+      },
+      {
+        "table": "public.profile_photos",
+        "neutralRows": 2,
+        "priorRowsUnchanged": true
+      },
+      {
+        "table": "storage.objects",
+        "neutralRows": 2,
+        "priorRowsUnchanged": true
+      }
+    ]
+  },
+  "scopeLockFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "rawEvidence": [
+    {
+      "file": "01-before.json",
+      "sha256": "4345f550aad1ae2654f41d4774eec4049729ae68e64e5341fd70cb66af47616b"
+    },
+    {
+      "file": "01-before.png",
+      "sha256": "84cb506cad174b1897911f32e5564317ccb48050c5c2f65551c626e024d8922e"
+    },
+    {
+      "file": "01a-editor.json",
+      "sha256": "acb01d2f85e6f0de208e0bec8c76285a846eb1d2c9fe11bd8174012d471f488c"
+    },
+    {
+      "file": "01a-editor.png",
+      "sha256": "1566289a8dc0cb676172ca731e67f1f5a7b5ad522b7df3d5a338d8f392e6346a"
+    },
+    {
+      "file": "02-text-draft.json",
+      "sha256": "fde28e51b1788d45bb074a2ed9473819ae24f642848b9efb3a136e2aef9c0fc4"
+    },
+    {
+      "file": "02-text-draft.png",
+      "sha256": "12b825f51e0909d4c8d19bc144a5b2b6f1a3770db3e81cf3303155a8a769ea4e"
+    },
+    {
+      "file": "03-picker.json",
+      "sha256": "cff3d79501bdcc624fcfa70bffd073d03790236ced1ecaf1f89de9aeca277f20"
+    },
+    {
+      "file": "03-picker.png",
+      "sha256": "06282c32c268660212d6fc7ed7b9b15851a13991bd309841f9956ba089b23e1e"
+    },
+    {
+      "file": "04-combined-draft.json",
+      "sha256": "b6a1b3ce9134e08c598c92ee9babce06047b64cc152a538cac8f33ea43e487b8"
+    },
+    {
+      "file": "04-combined-draft.png",
+      "sha256": "ad3a0f91bf3533e4139f78b5332609957dacee4eac3dec8c29b78c2ea567c3d4"
+    },
+    {
+      "file": "05-interrupted.json",
+      "sha256": "de779e962bd9638ded565fce23d87183039bfc3f726e0073239dfad2f9764178"
+    },
+    {
+      "file": "05-interrupted.png",
+      "sha256": "da855ef36594a9ed6013e68fbaae86f81a6c8e7268c01117216aafae21af8255"
+    },
+    {
+      "file": "06-draft-retained.json",
+      "sha256": "d65e3a4bdd6fe21a4ce1553ccd7a682cf2aa6413a4a49a2e9daf7cf1c078d341"
+    },
+    {
+      "file": "06-draft-retained.png",
+      "sha256": "33dacbe6738cdd61084acde31c41890c56e80c4dcf376cb4a0761d4715dd497e"
+    },
+    {
+      "file": "07-text-retained.json",
+      "sha256": "6a6775e270a4cbce28f1affe34fe5388ac9753ac52d0d96e5867e6a7c971c68b"
+    },
+    {
+      "file": "07-text-retained.png",
+      "sha256": "44c5fb2f47d8c00d2515db408adbbb3d5f78edf8dbbd0a3470da4e35b32b2e68"
+    },
+    {
+      "file": "08-retry-result.json",
+      "sha256": "77f8e79ecc4fc4c576dbae1734c6b44672829d9ab03168630a3bb806d2f4a43d"
+    },
+    {
+      "file": "08-retry-result.png",
+      "sha256": "830a0ac7bea697d64c2c2975c729b528299500694e4c83108bfdceb2f6495eca"
+    },
+    {
+      "file": "09-reopened-photos.json",
+      "sha256": "d0f7e53c589a1e150e3fe71bc28f5d9cca459f6f51e62a006e0c471dd9345af4"
+    },
+    {
+      "file": "09-reopened-photos.png",
+      "sha256": "9d4025df4e841d591f7679ddfcd82a8dabdb7baaa1c468c53407e48333a2e4bf"
+    },
+    {
+      "file": "10-reopened-text.json",
+      "sha256": "a087f3166809ad9e44da615d12577378271fbfe6a04a6a31679a3e53d54568da"
+    },
+    {
+      "file": "10-reopened-text.png",
+      "sha256": "3158a8e339803aca8a6b1b9a2db84c5ee7d9ddb433211f57c07f0870cc36532b"
+    },
+    {
+      "file": "11-restored-profile.json",
+      "sha256": "293291cc36fa6dcc4e5ade098bb6c84bdc02a1f6b82057fd9b41374176df6b94"
+    },
+    {
+      "file": "11-restored-profile.png",
+      "sha256": "0a49ff3c62f1fa3e4f475e011b0ceae7a0153d62034dc2760b6d4928f9a245c9"
+    },
+    {
+      "file": "ack-cut.json",
+      "sha256": "425e210d7f35dc48a4f646de5ad4130dcf659a515d44e60070162efcd01815f2"
+    },
+    {
+      "file": "before.json",
+      "sha256": "0966e9061a79ff24115ac453dc2b1e533fe53405138f2ff21635e4e72ce1e7b3"
+    },
+    {
+      "file": "cleanup.json",
+      "sha256": "b95203d6c52ff0e67cbee9664bb65931203355cbfa211f6ba7ce7cd0caca36b7"
+    },
+    {
+      "file": "compensating-cleanup.json",
+      "sha256": "7040e356e5d796b0b00fa7b05333f4e7655d0f05c24fc8dde50764358d81e600"
+    },
+    {
+      "file": "completion.json",
+      "sha256": "799862b1520843fe870eab3b2dfe6d519bf81979151b7599f39f27fabe0b1dc0"
+    },
+    {
+      "file": "draft-ready.json",
+      "sha256": "6c3e6af551ad7b28ee50520585b00d7df0ece88a44dc761ba6eeffa91083e8a0"
+    },
+    {
+      "file": "fixtures.json",
+      "sha256": "361829f1beeb65613e3881c7315d5088a29eed003ecc46b859f30a5b582be3d6"
+    },
+    {
+      "file": "input-about-verified.json",
+      "sha256": "b28643185c89ca3282e9adb8b334f0b839e956af57e5d63d94a2f1c8bcf2e5c5"
+    },
+    {
+      "file": "input-bio-verified.json",
+      "sha256": "170f44536f22ed3ab9a2ac8785eb8bdf706bcb87a074f04beed5e5bbfc8f3a84"
+    },
+    {
+      "file": "interrupted-readback.json",
+      "sha256": "24ba82b344f2a53bed9a158027826f85626f12d5154d1ced35dc4577d9d08c8f"
+    },
+    {
+      "file": "postflight.json",
+      "sha256": "18546bee1eab523eff36d17b21fa100ebdb5a5808d4a8dd6d305c61982076c84"
+    },
+    {
+      "file": "relay-final.json",
+      "sha256": "eed5dfa1196970da10e020b54683c2884a15b1187134977f03488134ee0faac3"
+    },
+    {
+      "file": "relay-start.json",
+      "sha256": "6a62a1957bcc3adc81cdd0963ca16c6e3a99ea0483bb2da5adb2d16ddcc7326b"
+    },
+    {
+      "file": "reopened.json",
+      "sha256": "55c953f53f3ddba6b2c052f0cad38d07d8bb2ffefaf9d6af8b74d7207cdc395a"
+    },
+    {
+      "file": "retry-readback.json",
+      "sha256": "8e4e547bdd1a45693c9cc8893f8514a81293522729f524a070e88fdff172dec1"
+    }
+  ],
+  "procedures": {
+    "archived": [
+      "fixture/b01-postinsert-sign145-recovered-20261115.cjs",
+      "fixture/b01-postinsert-sign145-recovered-relay-20261115.cjs",
+      "fixture/b01-postinsert-sign145-20261115.cjs",
+      "fixture/b01-postinsert-sign145-relay-20261115.cjs"
+    ],
+    "sourceHashes": [
+      {
+        "file": "tmp/b01-postinsert-sign145-recovered-20261115.cjs",
+        "sha256": "5ff14922b7c54c353653cc336d684149a9c6ddae2cd0d59e0b3b2f8acf75cb55"
+      },
+      {
+        "file": "tmp/b01-postinsert-sign145-recovered-relay-20261115.cjs",
+        "sha256": "aac16b4ee062ebb8fcd968e8027fc0f367e96e0e43e2604e7f0a8de35c13f81b"
+      },
+      {
+        "file": "tmp/b01-postinsert-sign145-20261115.cjs",
+        "sha256": "6a0a2098c8bd760a4b35593aca1c86da8f794da74d6330c41a7bdbbf214a503e"
+      },
+      {
+        "file": "tmp/b01-postinsert-sign145-relay-20261115.cjs",
+        "sha256": "c6356aada1cfc29520f63d7a12f54b8201bde72f2e3ae2c94f7ec9e65d30fd5c"
+      },
+      {
+        "file": "tmp/b01-secondphoto145-20261115.cjs",
+        "sha256": "9061d1ef79770ce77f941d54f1a2023a049b70c1905cf00e11a9c36a279564d0"
+      },
+      {
+        "file": "tmp/b01-package1-partial139-20261109.cjs",
+        "sha256": "8d70f528f2702bc565ee4ab7bf20c52d02d15f473b5a3d3af6a9eed56ef10b01"
+      },
+      {
+        "file": "tmp/b01-event-host-ui-native-20261030.ps1",
+        "sha256": "7058514134cc40f12277280c670d520b03034a795d4e1d2cdb37ead7f7521ae7"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/supabase/profilePhotos.ts",
+        "sha256": "a35664a513afa6645c2a96f116736b34e295020d24a927112768bbf1d6b10a27"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/supabase/mediaUrls.ts",
+        "sha256": "1539fc51aaa0cb6b1861aeea7dabc1bd894dc95cd3d4b966cf0487855032c575"
+      }
+    ],
+    "dependenciesRemainAtRecordedPaths": true
+  },
+  "limitations": [
+    "Only the already named network/signing-step interruption after insertion is accepted, not every signer/provider status or malformed response.",
+    "No new account-switch, process-death, export, iOS or physical-device acceptance.",
+    "Two neutral soft-deleted photos remain under the existing 14-day retention rule; physical removal is not claimed.",
+    "Package 1 remains open. Existing export and other B01 prerequisites remain."
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "newBuild": false,
+    "schemaChanged": false,
+    "securityChanged": false,
+    "productionChanged": false,
+    "adminChanged": false,
+    "emailSent": false,
+    "payment": false,
+    "published": false,
+    "commitOrPush": false,
+    "package1Complete": false,
+    "package2Started": false
+  }
+}
+

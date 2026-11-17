@@ -7,44 +7,43 @@ on:
       - main
       - codex/**
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  readiness:
+  active-release:
     runs-on: ubuntu-latest
-
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: kurdconnect
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d kurdconnect"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
+    timeout-minutes: 45
     env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kurdconnect
-      JWT_SECRET: ci-only-secret-change-in-production
-      PORT: 4000
-      CORS_ORIGIN: http://localhost:8091,http://localhost:3000
-      EXPO_PUBLIC_API_URL: http://localhost:4000
-      EXPO_PUBLIC_RORK_API_BASE_URL: http://localhost:4000
+      CI: "true"
+      EXPO_PUBLIC_AUTH_PROVIDER: supabase
+      EXPO_PUBLIC_SUPABASE_URL: https://eauapgyhgzzasibwfxpp.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      EXPO_PUBLIC_SUPABASE_EMAIL_REDIRECT_URL: kurdlove://auth
+      EXPO_PUBLIC_REQUIRE_AUTH: "true"
+      EXPO_PUBLIC_REQUIRE_BETA_INVITE: "false"
+      EXPO_PUBLIC_PUBLIC_SIGNUP_APPROVED: "true"
+      EXPO_PUBLIC_ALLOW_DEMO_ACCESS: "false"
+      EXPO_PUBLIC_ENABLE_DEMO_TOOLS: "false"
+      EXPO_PUBLIC_ENABLE_E2E_AUTH: "false"
+      EXPO_PUBLIC_LAUNCH_QA_MODE: "false"
+      EXPO_PUBLIC_PAYMENTS_ENABLED: "false"
+      NEXT_PUBLIC_SUPABASE_URL: https://eauapgyhgzzasibwfxpp.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      SENTRY_DISABLE_AUTO_UPLOAD: "true"
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 9.12.0
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: pnpm
@@ -56,29 +55,30 @@ jobs:
         working-directory: rork-2026-main/expo
         run: npm ci
 
-      - name: Generate Prisma client
-        run: pnpm api:db:generate
+      - name: Install Playwright Chromium
+        working-directory: rork-2026-main/expo
+        run: npm exec -- playwright install --with-deps chromium
 
-      - name: Push database schema
-        run: pnpm api:db:push
+      - name: Check active app and production contracts
+        run: pnpm app:check
 
-      - name: Seed database
-        run: pnpm api:db:seed
+      - name: Check admin release
+        run: pnpm admin:release-check
 
-      - name: Start API
-        run: pnpm api:dev > api.log 2>&1 &
+      - name: Test public legal pages
+        run: pnpm public:legal-smoke
 
-      - name: Wait for API
-        shell: bash
-        run: |
-          for i in {1..30}; do
-            if curl -fsS http://localhost:4000/api/health; then
-              exit 0
-            fi
-            sleep 2
-          done
-          cat api.log
-          exit 1
+      - name: Test signed-out app routes
+        run: pnpm rork:web:route-smoke
 
-      - name: Run readiness checks
-        run: pnpm ci:check
+      - name: Test signed-out app interactions
+        run: pnpm rork:web:interaction-smoke
+
+      - name: Test authenticated app release flows
+        run: pnpm rork:web:release-smoke
+
+      - name: Package Cloudflare web beta assets
+        run: pnpm beta:web:package
+
+      - name: Check release housekeeping
+        run: pnpm release:housekeeping-check

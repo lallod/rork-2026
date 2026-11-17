@@ -1,0 +1,581 @@
+{
+  "recordedAt": "2026-10-18T03:24:53.084Z",
+  "taskId": "B01",
+  "status": "LOCAL_LIST_COMPONENTS_PASS",
+  "passedChecks": 85,
+  "variants": 5,
+  "results": [
+    {
+      "name": "chromium-320-en-light",
+      "check": "Disabled shipping bundle preserves original card text and starts no Auth/translation effects",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Five fields stay manual; synthetic consent alone sends no member-translation request",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Exact reference-only title/description/body calls change no city, date, organizer, price or engagement metadata",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Compact event controls retain 48px targets, text links retain 44px and bitmaps load at narrow EN/Sorani widths",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "RSVP remains independent of translation, retains translations through count clones and opens correct record routes",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Original title, description and caption restore without new provider calls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Both RSVP pending and failed/retry states survive the component extraction",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "filter-scope aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "owner aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "caption aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "access aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "focus aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "background aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "removed aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Review-only provider results stay original with a visible compact error",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Synthetic, local and unpublished fixtures cannot initiate ordinary member translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Wrong active member removes all translation controls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Disabled shipping bundle preserves original card text and starts no Auth/translation effects",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Five fields stay manual; synthetic consent alone sends no member-translation request",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Exact reference-only title/description/body calls change no city, date, organizer, price or engagement metadata",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Compact event controls retain 48px targets, text links retain 44px and bitmaps load at narrow EN/Sorani widths",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "RSVP remains independent of translation, retains translations through count clones and opens correct record routes",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Original title, description and caption restore without new provider calls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Both RSVP pending and failed/retry states survive the component extraction",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "filter-scope aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "owner aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "caption aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "access aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "focus aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "background aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "removed aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Review-only provider results stay original with a visible compact error",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Synthetic, local and unpublished fixtures cannot initiate ordinary member translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Wrong active member removes all translation controls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Disabled shipping bundle preserves original card text and starts no Auth/translation effects",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Five fields stay manual; synthetic consent alone sends no member-translation request",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Exact reference-only title/description/body calls change no city, date, organizer, price or engagement metadata",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Compact event controls retain 48px targets, text links retain 44px and bitmaps load at narrow EN/Sorani widths",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "RSVP remains independent of translation, retains translations through count clones and opens correct record routes",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Original title, description and caption restore without new provider calls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Both RSVP pending and failed/retry states survive the component extraction",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "filter-scope aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "owner aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "caption aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "access aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "focus aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "background aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "removed aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Review-only provider results stay original with a visible compact error",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Synthetic, local and unpublished fixtures cannot initiate ordinary member translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Wrong active member removes all translation controls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Disabled shipping bundle preserves original card text and starts no Auth/translation effects",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Five fields stay manual; synthetic consent alone sends no member-translation request",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Exact reference-only title/description/body calls change no city, date, organizer, price or engagement metadata",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Compact event controls retain 48px targets, text links retain 44px and bitmaps load at narrow EN/Sorani widths",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "RSVP remains independent of translation, retains translations through count clones and opens correct record routes",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Original title, description and caption restore without new provider calls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Both RSVP pending and failed/retry states survive the component extraction",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "filter-scope aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "owner aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "caption aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "access aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "focus aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "background aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "removed aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Review-only provider results stay original with a visible compact error",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Synthetic, local and unpublished fixtures cannot initiate ordinary member translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Wrong active member removes all translation controls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Disabled shipping bundle preserves original card text and starts no Auth/translation effects",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Five fields stay manual; synthetic consent alone sends no member-translation request",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Exact reference-only title/description/body calls change no city, date, organizer, price or engagement metadata",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Compact event controls retain 48px targets, text links retain 44px and bitmaps load at narrow EN/Sorani widths",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "RSVP remains independent of translation, retains translations through count clones and opens correct record routes",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Original title, description and caption restore without new provider calls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Both RSVP pending and failed/retry states survive the component extraction",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "filter-scope aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "owner aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "caption aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "access aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "focus aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "background aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "removed aborts obsolete text and refuses the late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Review-only provider results stay original with a visible compact error",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Synthetic, local and unpublished fixtures cannot initiate ordinary member translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Wrong active member removes all translation controls",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "screenshots": [
+    {
+      "path": "tmp/b01-synthetic-events-list-regression-2026-10-18/chromium-320-ckb-dark-disabled.png",
+      "sha256": "39a0d3b39ebebfa3727ac18ae84e994fb550243404e69fd34139a521a57f938a"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-list-regression-2026-10-18/chromium-320-ckb-dark-review-rejected.png",
+      "sha256": "8c0e7c1af3f16e907eefbd5afd648258c0d408f665b1bf0cf7b9f1133da852d2"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-list-regression-2026-10-18/chromium-320-ckb-dark-translated.png",
+      "sha256": "2c2141f07f1a7d9bc688c14d457a70ad9c114edcf67ce3efa3c56039d27cd749"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-list-regression-2026-10-18/chromium-320-en-light-disabled.png",
+      "sha256": "b294a78bf619d5d8292c590b147ebb1c5780cb35536ee4b6533f96fc29396ce4"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-list-regression-2026-10-18/chromium-320-en-light-review-rejected.png",
+      "sha256": "042ddb850bbff6c016c2718c055c107d38d4d10ccf9aedba64254dabda800151"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-list-regression-2026-10-18/chromium-320-en-light-translated.png",
+      "sha256": "3489a7b7c078488e2d9387f737b8d704f68a83661bbe21ab600adf65f5a9b87f"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-list-regression-2026-10-18/chromium-412-ckb-dark-disabled.png",
+      "sha256": "a7adc18653e41d42be3e970f75acddf3a548037ae94888f4ea723328bcbaba9e"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-list-regression-2026-10-18/chromium-412-ckb-dark-review-rejected.png",
+      "sha256": "ea2212e02325c241d87d9b00b4ef7edfad9b67871ad87e700f141e425289bba6"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-list-regression-2026-10-18/chromium-412-ckb-dark-translated.png",
+      "sha256": "1f637761e5a73b613e3ad8ec37c417281df5c95022f7fd56a417154fa0fec3df"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-list-regression-2026-10-18/webkit-390-ckb-dark-disabled.png",
+      "sha256": "dd040ffde399fb6f03c6f2cd8f339303c4df3615f0a553f49633fe3648782854"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-list-regression-2026-10-18/webkit-390-ckb-dark-review-rejected.png",
+      "sha256": "90e1669f391aab84c5dcd9cde33ad4ddd0f6707b8c2182e93f828b5f14b86752"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-list-regression-2026-10-18/webkit-390-ckb-dark-translated.png",
+      "sha256": "3e38bd01f9a0c65305bfae807d1be07a4516c3676a424f2d698573c0cb58ef6a"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-list-regression-2026-10-18/webkit-390-en-light-disabled.png",
+      "sha256": "f7e958ba119b6b0c471d78d08e44adb31233a1b79e4afe9f436382bec54cb00c"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-list-regression-2026-10-18/webkit-390-en-light-review-rejected.png",
+      "sha256": "21489e36b0e71d21c993017b3d81370e87aaf94e538a25aa982e0b5aaaa6168c"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-list-regression-2026-10-18/webkit-390-en-light-translated.png",
+      "sha256": "8f1cd341aaa05b59102194c95e4634fc5dd2ab5492fa4b06799ef9f437a94b99"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "scripts/fixtures/member-translation-lists.tsx",
+      "sha256": "7b1e4e4460e9c03ea483eba8bd1d29c9577df90270be41280c44d9f6b4a7b20e"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-lists-ports.tsx",
+      "sha256": "f2e7a746eb56a513e63841c36db8f234b2794011d015b03188120fd23ede8455"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-synthetic-events-ports.tsx",
+      "sha256": "cd4a9b5820b1d77b7bcfe628964b2ee1f9024166f88ee8734adc7dff57f46bf1"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SyntheticEventTranslation.tsx",
+      "sha256": "c25eabcd07d88206ed209feecbef0bacd50e047548843159f8f50319d7781230"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/syntheticEventTranslationSource.ts",
+      "sha256": "a607f1f4d8380a6b91d7410da20c9a5c97a05edf9bdf729f5ab7ac5df4435ec1"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-previews-ports.tsx",
+      "sha256": "f96ce8d61c5014e797ba035da7766f97e23cbc7a67828d7e35fd7cc2c7682eb7"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-fields-ports.tsx",
+      "sha256": "2b343c7fcb839297a4ecd784729dc88be1c85d990bac138b67c59a753775a2e1"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-runtime-ports.tsx",
+      "sha256": "fdee46f5f6dee8ada43ea7d1e38c8502031adc13ed96a53d51fffe7f9bf2652c"
+    },
+    {
+      "path": "rork-2026-main/expo/app/events.tsx",
+      "sha256": "6317064c9d4609d1a0598b6be48163487a96e9c6a8adcf7cedc6fc80c3e5f7d4"
+    },
+    {
+      "path": "rork-2026-main/expo/app/social-list.tsx",
+      "sha256": "2f721174af5614fe0e3c5eecd37328c9a11c974656aef7764368b1fd9d424111"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationField.tsx",
+      "sha256": "f4806e8a1570250259ce7051333911309a6c6ad01958ea05bbfd1635fb9f50e7"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationControls.tsx",
+      "sha256": "fff17c230e3177885830f0eaf1cbd85a5dbb07bae4d7991eb24faa450a732214"
+    },
+    {
+      "path": "rork-2026-main/expo/contexts/MemberTranslationContext.tsx",
+      "sha256": "09aecef37da044f4af8fca8bbc3540dd84f01a0abae60cabc902fa8eee410d85"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "5d7d7069d264f9486a001fd741715d2dab00a29d8e3e6dc1f4480b171bc9cc1a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationRuntime.ts",
+      "sha256": "76245f300545b980417cded4933350049ea3128ab5f63eb46ca0f8c260d12cd6"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationSession.ts",
+      "sha256": "7c721ca113bcbe97d88b48bcc733734cbba55fea8164c0e7e8b9e5f0ff4db52a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "568615042e7183f8b20f2b21e8e4bcfba34f6b3e389ce6f1e2a154655e080452"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationTransport.ts",
+      "sha256": "8aa65a2ea0a652858199802678e2b747a3728584b4c8f12539235f422e0fefa2"
+    }
+  ],
+  "testSha256": "0f7926cc2910f364e01184cf27b43dfec4fd6ee79e5221c4ebf2992966870b0e",
+  "limits": [
+    "Actual EventCard, FeaturedEventCard and PostRow/styles extracted by TypeScript AST; real translation components/runtime and gradient.",
+    "Synthetic auth/network, consent, media and RSVP callback ports; route source guards checked separately, not full logged-in routes or native physical acceptance.",
+    "Flags overridden only in test bundles; no approved privacy notice or hosted member-visible provider response is implemented by this test."
+  ]
+}

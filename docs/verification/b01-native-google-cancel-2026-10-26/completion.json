@@ -1,0 +1,349 @@
+{
+  "at": "2026-10-26T06:40:07.299Z",
+  "taskIds": [
+    "B01"
+  ],
+  "result": "PASS_NATIVE_GOOGLE_LAUNCHER_CANCELLATION",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "reproducedDefect": {
+    "versionCode": 51,
+    "description": "Pending Google login remains busy after HOME and ordinary app-icon return. Reproduced with actual icon, not only an ADB launcher intent. Still busy at 06:18 before upgrade.",
+    "evidence": [
+      "screenshots/51-control-icon-return.png",
+      "screenshots/51-control-settled.png",
+      "screenshots/51-before-upgrade.png"
+    ],
+    "affectedPriorEvidence": "15 October signed-out Google cancellation covered provider entry and Back, not launcher dismissal with an existing native member session. That completed coverage is preserved.",
+    "change": "Pinned Android-only dependency patch cancels the actual CredentialManager coroutine on MAIN plus LAUNCHER. Other intents and ordinary background handoff are untouched. Cleanup runs on all exits; parent cancellation is preserved.",
+    "postinstallGuard": "The exact patched package source is required after patch-package. No dependency versions, JS auth logic, manifest launchMode or session authorization were changed.",
+    "retested": "screenshots/52-launcher-settled.png"
+  },
+  "earlierAnr": {
+    "evidence": "background-anr-threads.json",
+    "occurredInVersion": 51,
+    "route": "ADB MAIN/LAUNCHER return",
+    "actualIconControlAlsoReproducedBusyState": true,
+    "causeProven": false,
+    "newPackageAnrOrCrashRecordsDuring52Test": 0,
+    "limit": "Do not claim this patch resolves all emulator ANRs. Overall startup performance and long-term stability remain open."
+  },
+  "candidate": {
+    "versionCode": 52,
+    "apk": "tmp/b01-google-cancel52-20261026.apk",
+    "apkSha256": "bef3ec4849778d751f5eb2275706312e4511a85264092af77d4337fe5190a3d6",
+    "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+    "permissions": 38,
+    "sourceFiles": 479,
+    "changed": [
+      "package.json"
+    ],
+    "added": [
+      "build-support/verify-google-launcher-patch.cjs",
+      "patches/react-native-nitro-google-signin+2.3.0.patch"
+    ],
+    "nativeDependency": "react-native-nitro-google-signin@2.3.0",
+    "installation": {
+      "at": "2026-10-26T06:20:58.036Z",
+      "taskIds": [
+        "B01"
+      ],
+      "before": {
+        "version": "51",
+        "uid": "10217",
+        "firstInstall": "2026-10-14 23:15:18",
+        "apkSha256": "5e16d8ebbcda66e2fdcb4a18307de3e7a899e56198d25aa7b3323e6f7a167a39"
+      },
+      "after": {
+        "version": "52",
+        "uid": "10217",
+        "firstInstall": "2026-10-14 23:15:18",
+        "apkSha256": "bef3ec4849778d751f5eb2275706312e4511a85264092af77d4337fe5190a3d6"
+      },
+      "apk": "tmp/b01-google-cancel52-20261026.apk",
+      "dataPreservingUpgrade": true,
+      "wipeUsed": false,
+      "uninstalled": false,
+      "installedBytesMatchSignedCandidate": true,
+      "privateAppDataReadByInstaller": false,
+      "installerStartsApp": false,
+      "installationOnly": true,
+      "physicalDevice": false,
+      "emulatorLeftOpen": true,
+      "protectedFilesPreserved": true,
+      "productionChanged": false,
+      "published": false
+    }
+  },
+  "cases": [
+    {
+      "name": "direct-back",
+      "result": "PASS_BOUNDED_NATIVE",
+      "frame": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-direct-cancel.png",
+      "visualReview": "Android Back from the ready Google provider returns to idle blank login. Google button enabled, no error, no token or account selected."
+    },
+    {
+      "name": "launcher-return",
+      "result": "PASS_BOUNDED_NATIVE",
+      "frame": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-launcher-settled.png",
+      "visualReview": "HOME then actual launcher icon cancels the outstanding request. The temporary Google cancellation notice closes without further input; login is idle, not Please wait."
+    },
+    {
+      "name": "retry-after-launcher",
+      "result": "PASS_BOUNDED_NATIVE",
+      "frame": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-retry-cancelled.png",
+      "visualReview": "A fresh explicit Google request opens the provider after launcher cancellation. Android Back returns to idle login again."
+    },
+    {
+      "name": "existing-session",
+      "result": "PASS_BOUNDED_NATIVE",
+      "frame": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-final-feed.png",
+      "visualReview": "Android Back from auth returns to the loaded member feed, with STAGING TEST A in own-story and composer images. No sign-in or process restart used after upgrade."
+    }
+  ],
+  "localChecks": {
+    "result": "PASS",
+    "checkJobs": 10,
+    "actualKotlinCoroutineCases": 12,
+    "isolatedPatchInstallationCases": 6,
+    "nativeAndroidCompile": true,
+    "details": [
+      "tests/results.json",
+      "kotlin-unit.json",
+      "kotlin-unit-source.kt",
+      "patch-install-check.json",
+      "fix/native-dex-audit.json"
+    ]
+  },
+  "screenshots": [
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-before-upgrade.png",
+      "sha256": "3d4567a49ccb167729d506214ed9495c1c7ec077bbac2d6b2e24105fe085c184",
+      "at": "2026-10-26T06:18:04.096Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-before.png",
+      "sha256": "050652c18d0e216cbfdab1160000b9e51af4881fb3ddaf6245c02c4bdeaad696",
+      "at": "2026-10-26T05:29:22.037Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-control-home.png",
+      "sha256": "c7903becc20d33872aa273246b503640ff5ecb729644c4c6e7e1be8407e73a6e",
+      "at": "2026-10-26T05:50:12.377Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-control-icon-return.png",
+      "sha256": "82bec9f062684afd0d7753fd2b50af48dce08c35edda7b189da4b7d72fd2a712",
+      "at": "2026-10-26T05:50:55.310Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-control-login.png",
+      "sha256": "446b5cf195da45542c3ff33de444f420021b85bb9feb3190b6d15acf3a686e60",
+      "at": "2026-10-26T05:48:11.271Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-control-provider.png",
+      "sha256": "2c4d4de20fa4c19d34ef8c66085e794bb99819c3dd629042977bd5a30a3ca4d7",
+      "at": "2026-10-26T05:49:22.614Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-control-settled.png",
+      "sha256": "deb96cf66e9e4ff6e51e4a98d1c86e588526d716362d024d45c34342aecd8d4f",
+      "at": "2026-10-26T05:51:55.028Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-google-after-wait.png",
+      "sha256": "c70e4a1fd53de905569e0bbfabb48840ef2ddcfecdbed705f48bdc88cc9b03ad",
+      "at": "2026-10-26T05:42:03.894Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-google-background-return.png",
+      "sha256": "b2df67746d5c26305d1d9bb53272f8575ab28af3d0fa3587cdc7cd642172253d",
+      "at": "2026-10-26T05:37:11.157Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-google-background-settled.png",
+      "sha256": "815b1c454f6c1a5320576a31444585a28b5aa7b4604c956e874d90b770e51262",
+      "at": "2026-10-26T05:38:12.672Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-google-background.png",
+      "sha256": "00b212f408727a19468680c23509cd1e2b6d7c125db3dd9ed871fccefcfa1d01",
+      "at": "2026-10-26T05:36:15.766Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-google-before-background.png",
+      "sha256": "93213e0d1331294a9df55f5ef82e74e489fdccc4a99b7b1c8281759178c786ba",
+      "at": "2026-10-26T05:36:07.922Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-google-cancelled.png",
+      "sha256": "ae14e07b76275722edd866819898c44330ba0d56bf14c0e8db54e20d1f27c064",
+      "at": "2026-10-26T05:34:34.727Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-google-open.png",
+      "sha256": "96dad137a603bafca40c1d6c59f7252132a4d2e5612b0e20355cd5b3cdd6efba",
+      "at": "2026-10-26T05:33:24.070Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-google-ready.png",
+      "sha256": "d9eb47f60e563342bcccce65cac48df6652bf4b7110275e999e496120f4078e4",
+      "at": "2026-10-26T05:34:02.273Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-google-second-open.png",
+      "sha256": "776db924e32e0d713ddf1771ae7c6fef3d4250f2d95a854e6c6ce3a096e9cf78",
+      "at": "2026-10-26T05:35:17.939Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-login.png",
+      "sha256": "a2a3b78f0b2ab2ae0b82a166e73e95930057b74a3eb592f0fd290ba0b9d3aec6",
+      "at": "2026-10-26T05:32:41.695Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-recovery-feed.png",
+      "sha256": "1d307b40fd2eac3e1b2ddbee66af7a0d92dd140bfd5a527c6287d73bc0463cdd",
+      "at": "2026-10-26T05:45:17.050Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-recovery-launcher.png",
+      "sha256": "1f17de47faa372a471728a6b183e9471bdabaa2bf315e2e392933ffc83c3621f",
+      "at": "2026-10-26T05:44:08.512Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/51-recovery-settled.png",
+      "sha256": "58660e8c6afc960c0c553b0a3e242b5e6cf24754fc1cd5ff13d8b4316e7a14c2",
+      "at": "2026-10-26T05:47:04.631Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-direct-cancel.png",
+      "sha256": "d1f16a5fb920375a4bc34b944eb7e6bdefe67d6c7831b75101cebf0babb1538b",
+      "at": "2026-10-26T06:29:55.495Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-final-feed.png",
+      "sha256": "b8d9585a6a3bf5a4d2035c7a00e9c1a1bfc68d4d8c749c093b973c701ab95c79",
+      "at": "2026-10-26T06:35:59.634Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-first-open.png",
+      "sha256": "e0db0bc39f920fb0209b5379ebc2cd6ef8f64173151e712b341845528adc82d1",
+      "at": "2026-10-26T06:23:14.761Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-google-home.png",
+      "sha256": "3bd5069be876e7610b23a5bfe075178c0d104220adb9468857b895de233e629c",
+      "at": "2026-10-26T06:31:40.507Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-google-provider.png",
+      "sha256": "b8d4f3d851c9c5f75eedba11baa7a4d1342ce7e536b358c13f27c7591f6e0df7",
+      "at": "2026-10-26T06:28:21.664Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-google-ready.png",
+      "sha256": "8834275be128c85ca8dcaba08493d3314e0846935a3dbdc60f15f287001c65a6",
+      "at": "2026-10-26T06:29:17.696Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-launcher-return.png",
+      "sha256": "0eff9f3ea9ed3fa82f62c0b33e8d2fe3b58fcbc0dd81d679ad3ceb1cd22ecdac",
+      "at": "2026-10-26T06:32:08.346Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-launcher-settled.png",
+      "sha256": "506da1da03f1f143ae854d28291b1cda8ac97cd6c5dff6a3fb07369fece1a899",
+      "at": "2026-10-26T06:33:02.268Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-launcher.png",
+      "sha256": "c72b6491f2e65caa137ee4adcef02084af6b1534f55691f10605f9f7be46d25c",
+      "at": "2026-10-26T06:21:50.161Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-login.png",
+      "sha256": "7a97ec142e3bb24f5db63b912fdf50a152c7ef4e71bd49abce011d4346b1091f",
+      "at": "2026-10-26T06:26:53.831Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-open-settled.png",
+      "sha256": "03760c36346bd79af1efff35de12eae1fa4e80b97f6961085bddae9c54437ff4",
+      "at": "2026-10-26T06:24:58.765Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-retry-cancelled.png",
+      "sha256": "0b24c0c8c8106de0a5a1c4b6b1f417044283fa5e21d92eda6a56f72f5e79850d",
+      "at": "2026-10-26T06:35:24.951Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-retry-provider.png",
+      "sha256": "c1abab3ab6b6b77157f03ad35637c7fc299c55f1075492e60e1bd90fd975a2c3",
+      "at": "2026-10-26T06:33:46.836Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-second-provider.png",
+      "sha256": "aedbf2cba2bf5d6a1c6135825a448a6e0543cc6214530601af3b8681ec42de77",
+      "at": "2026-10-26T06:30:43.387Z"
+    },
+    {
+      "path": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-second-ready.png",
+      "sha256": "16e22f990d7b13c78f49b21e35aef245d10587449895453010b2c7c647f6635a",
+      "at": "2026-10-26T06:31:20.078Z"
+    }
+  ],
+  "finalDeviceState": {
+    "at": "2026-10-26T06:35:59.634Z",
+    "pid": "8360",
+    "focus": [
+      "  mCurrentFocus=Window{87e2e9 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+    ],
+    "appops": "Uid mode: RECORD_AUDIO: ignore\r\nRECORD_AUDIO: allow; time=+5h43m50s856ms ago; duration=+36s544ms",
+    "airplane": "0",
+    "wifi": "1",
+    "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+    "traffic": {
+      "uid": 10217,
+      "rxBytes": 1981857,
+      "rxPackets": 2965,
+      "txBytes": 288696,
+      "txPackets": 2602
+    },
+    "screenshot": "docs/verification/b01-native-google-cancel-2026-10-26/screenshots/52-final-feed.png",
+    "sha256": "b8d9585a6a3bf5a4d2035c7a00e9c1a1bfc68d4d8c749c093b973c701ab95c79"
+  },
+  "healthSummary": "52-health-summary.json",
+  "observationTiming": {
+    "launcherTapAt": "2026-10-26T06:32:03.127Z",
+    "cancellationNoticeAt": "2026-10-26T06:32:08.346Z",
+    "idleObservedAt": "2026-10-26T06:33:02.268Z",
+    "exactUiRecoveryLatencyMeasured": false,
+    "limit": "Discrete screenshots bound completion; this is not a performance benchmark."
+  },
+  "nativeGoogleCancellationAccepted": true,
+  "existingNativeMemberSessionPreserved": true,
+  "fullGoogleSignInAccepted": false,
+  "expiredGoogleSessionAccepted": false,
+  "appleSignInAccepted": false,
+  "physicalDeviceAccepted": false,
+  "iosAccepted": false,
+  "overallStartupPerformanceAccepted": false,
+  "realPasswordEntered": false,
+  "passwordChanged": false,
+  "googleAccountSelected": false,
+  "newProviderConsent": false,
+  "backendChanged": false,
+  "productionChanged": false,
+  "explicitStagingFixtureMutation": false,
+  "accountOrProviderSecuritySettingsChanged": false,
+  "appDataCleared": false,
+  "sessionInjected": false,
+  "signedOut": false,
+  "emulatorLeftOpen": true,
+  "appLeftOnLoadedFeed": true,
+  "emailsSent": false,
+  "purchases": false,
+  "published": false,
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "next": "Continue only the existing B01 remainder; do not repeat this delivered Back/launcher/retry coverage without a relevant change."
+}

@@ -1,0 +1,339 @@
+{
+  "taskId": "B01",
+  "screenId": "S13",
+  "at": "2026-10-27T04:29:01.127Z",
+  "result": "PASS_SCOPED_QUESTION_DISCOVERY",
+  "wholeTaskComplete": false,
+  "scope": "Existing question discovery, saved-question round trip and answer refresh failure on ordinary staging Android member.",
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "versionCode": 63,
+  "apk": "tmp/b01-question-discovery63-20261027.apk",
+  "apkSha256": "8603846ce42db710b16c5694ebfb0d1c3b8c175ca94f6399a3436326e6031f2c",
+  "fixes": [
+    {
+      "file": "lib/api/questions.ts",
+      "defect": "Synthetic Culture did not match the existing Kurdish culture catalog filter.",
+      "evidenceBefore": "screenshots/62-kurdish-culture-filter.png",
+      "evidenceAfter": "screenshots/63-kurdish-culture-filter.png"
+    },
+    {
+      "file": "lib/api/questions.ts",
+      "defect": "Synthetic search omitted category text despite the search field contract.",
+      "evidenceBefore": "screenshots/62-category-search-culture.png",
+      "evidenceAfter": "screenshots/63-category-search-culture.png"
+    },
+    {
+      "file": "app/question-detail.tsx",
+      "defect": "Answer read errors had no explicit error/retry and could look like an empty successful list.",
+      "evidenceBefore": "regression-before.json",
+      "evidenceAfter": "screenshots/63-answers-refresh-offline.png",
+      "soraniTranslation": "lib/i18n/soraniManual.ts"
+    }
+  ],
+  "nativeChecks": [
+    {
+      "check": "Kurdish culture filter",
+      "result": "PASS",
+      "observed": "Two matching synthetic questions, rather than zero."
+    },
+    {
+      "check": "Category search culture",
+      "result": "PASS",
+      "observed": "Four matches: category matches plus existing title matches."
+    },
+    {
+      "check": "Partial city search and combined category",
+      "result": "PASS",
+      "observed": "Actual native input rbil returns four Erbil questions, then one with Kurdish culture selected."
+    },
+    {
+      "check": "No-match and clear",
+      "result": "PASS",
+      "observed": "Actual native input match-123 yields zero; clearing returns all ten questions."
+    },
+    {
+      "check": "Offline save",
+      "result": "PASS",
+      "observed": "Visible failure, outline bookmark, zero persisted saves."
+    },
+    {
+      "check": "Answer refresh failure",
+      "result": "PASS",
+      "observed": "Both cached answers remain alongside error and retry; not an empty-success state."
+    },
+    {
+      "check": "Explicit answer retry",
+      "result": "PASS",
+      "observed": "After reconnection the error remained until retry; retry cleared error and retained two answers."
+    },
+    {
+      "check": "Save and profile route",
+      "result": "PASS",
+      "observed": "Exactly one save is listed in the member saved projection and profile; opening returns the same AI question with filled bookmark."
+    },
+    {
+      "check": "Offline unsave",
+      "result": "PASS",
+      "observed": "Visible failure, filled bookmark and original single save retained."
+    },
+    {
+      "check": "Explicit online unsave and cleanup",
+      "result": "PASS",
+      "observed": "Exactly zero target saves after retry; native profile shows No saved items yet."
+    }
+  ],
+  "isolatedChecks": {
+    "cases": 13,
+    "pass": 13,
+    "failureBefore": 8,
+    "evidence": "checks63/question-discovery-check.log",
+    "limitation": "API functions use synthetic fixtures; answer JSX uses isolated query states. Initial no-cache answer error and loading count were not independently reproduced natively."
+  },
+  "qualityChecks": [
+    {
+      "name": "question-discovery-check",
+      "exitCode": 0,
+      "at": "2026-10-27T04:06:19.758Z"
+    },
+    {
+      "name": "question-moderation-compose-check",
+      "exitCode": 0,
+      "at": "2026-10-27T04:06:20.243Z"
+    },
+    {
+      "name": "member-translation-questions-check",
+      "exitCode": 0,
+      "at": "2026-10-27T04:06:22.310Z"
+    },
+    {
+      "name": "member-text-localization-check",
+      "exitCode": 0,
+      "at": "2026-10-27T04:06:24.901Z"
+    },
+    {
+      "name": "local-saved-storage-check",
+      "exitCode": 0,
+      "at": "2026-10-27T04:06:30.442Z"
+    },
+    {
+      "name": "expo-types",
+      "exitCode": 0,
+      "at": "2026-10-27T04:06:53.603Z"
+    }
+  ],
+  "sourceCount": 482,
+  "bundledSourceMatches": 379,
+  "changedAppSources": [
+    "app/question-detail.tsx",
+    "lib/api/questions.ts",
+    "lib/i18n/soraniManual.ts"
+  ],
+  "database": {
+    "changesThroughNativeMemberUiOnly": true,
+    "privilegedReadsOnly": true,
+    "targetSaveCounts": {
+      "baseline": 0,
+      "after-offline-save": 0,
+      "after-save": 1,
+      "after-offline-unsave": 1,
+      "final": 0
+    },
+    "targetSaveRestoredToBaseline": true,
+    "unchangedMemberFingerprints": 2,
+    "unchangedOtherTableFingerprints": 18,
+    "questionsCreated": 0,
+    "answersCreated": 0,
+    "reportsSubmitted": 0,
+    "mediaUploaded": 0
+  },
+  "evidence": {
+    "source": "fix63/source-lock.json",
+    "build": "fix63/build-01.json",
+    "bundle": "fix63/bundle-audit.json",
+    "signing": "fix63/signing.json",
+    "install": "fix63/install/installed.json",
+    "finalDatabase": "database-final.json",
+    "finalDevice": "final-device.json",
+    "screenshots": [
+      {
+        "at": "2026-10-27T03:59:04.997Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/62-before.png",
+        "sha256": "129d1070b76b52f0e9ded0963c4bd7363b7edf63890285f6efbc20568fed63e7"
+      },
+      {
+        "at": "2026-10-27T04:00:22.111Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/62-category-search-culture.png",
+        "sha256": "85df1e9b2051a50041d38e4771159903ef90e59d0ab6433c3e708fc2840f366d"
+      },
+      {
+        "at": "2026-10-27T04:01:03.448Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/62-kurdish-culture-filter.png",
+        "sha256": "349d6a1dd7c4d8b83f94a07108cd04f488d696dca53a33cc8fbbe817e193e2eb"
+      },
+      {
+        "at": "2026-10-27T03:59:49.701Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/62-questions-all.png",
+        "sha256": "73f8416ab9e33ecd3c89fe53f3a79eaaea88ac6cb3782b4999860694aa513f12"
+      },
+      {
+        "at": "2026-10-27T04:18:53.654Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-answers-reconnected-before-retry.png",
+        "sha256": "0abbde833ebab482c86c1ca6448c887e4381dd3f3ff8bfbb243f5b02e751b933"
+      },
+      {
+        "at": "2026-10-27T04:18:17.608Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-answers-refresh-offline.png",
+        "sha256": "7d323c3473bcab14c2f24303d17aed6302be502020d45c07b1c282f7f0866b6b"
+      },
+      {
+        "at": "2026-10-27T04:19:01.530Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-answers-retry-recovered.png",
+        "sha256": "99185f4bf441b375e013e25016581e1fdf6a005acafc09e57c8ef3f662748831"
+      },
+      {
+        "at": "2026-10-27T04:19:04.723Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-before-online-save.png",
+        "sha256": "7f1d7130efd1ac50aa02cb8c3b5c3f84d88dec0f20dfdbb5e5159913a88aa1fc"
+      },
+      {
+        "at": "2026-10-27T04:15:05.381Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-category-search-culture.png",
+        "sha256": "553e7884b5e3b8bcc4ad221c35d98e774f0739137ef78e7c01d7681e24576c03"
+      },
+      {
+        "at": "2026-10-27T04:16:10.875Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-city-category-combined.png",
+        "sha256": "53ceacf7b06968c2b37f258b8a69fb4d0762a8fcf020e2631704beca967b5661"
+      },
+      {
+        "at": "2026-10-27T04:16:03.044Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-city-search.png",
+        "sha256": "32bb34e3426bee67058dd684dd397de02e6f40929a7dfd8fb833dc242d08e728"
+      },
+      {
+        "at": "2026-10-27T04:26:16.298Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-cleaned-profile-tabs.png",
+        "sha256": "1b875abe94c9c1b83fcbdbb95debffda91347466eb22a446eac566ef30e92569"
+      },
+      {
+        "at": "2026-10-27T04:13:53.767Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-feed-ready.png",
+        "sha256": "8a0899900e5bdbd2f2ae525818d2b478cc11abcc6f1ba90827c95b673a35dbc5"
+      },
+      {
+        "at": "2026-10-27T04:27:02.904Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-final-feed.png",
+        "sha256": "95323d2c47a51d2e4108d024d50629539d012767ed93c52bb37e4313f5f693b5"
+      },
+      {
+        "at": "2026-10-27T04:14:35.421Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-kurdish-culture-filter.png",
+        "sha256": "b5863428341d8cfa396d5c50880eb0f3838e930a8f75cdd19a45aabf9049194d"
+      },
+      {
+        "at": "2026-10-27T04:22:59.350Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-profile-lower.png",
+        "sha256": "47b17636107e723a3c9dc4026d4b2088c1fee1149188d09b844d5d51948b0ba8"
+      },
+      {
+        "at": "2026-10-27T04:23:22.696Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-profile-tabs.png",
+        "sha256": "eb9120a768928f515bf5e901fd8d99fa96ea83146cd432624b9a36fb23f184a8"
+      },
+      {
+        "at": "2026-10-27T04:19:52.473Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-profile.png",
+        "sha256": "51a3108a3d74565656162cc50a010e0fd7ddc331c7d9930f5091a7f8741d899c"
+      },
+      {
+        "at": "2026-10-27T04:16:59.733Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-question-ready.png",
+        "sha256": "7dda4b3ecf94043077a9b408378a8a4c9444f7e42ec506e8702b2ac186429828"
+      },
+      {
+        "at": "2026-10-27T04:19:43.649Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-question-saved.png",
+        "sha256": "09da42b00ce561d4235e48c68638a0774d53e8fab7de0157e8c8ba4a4d5c966c"
+      },
+      {
+        "at": "2026-10-27T04:25:37.899Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-question-unsaved.png",
+        "sha256": "26aacb72191b357cf11ed344f11661862a3a5bd767820a6fa398bda5fad94fb9"
+      },
+      {
+        "at": "2026-10-27T04:14:26.509Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-questions-all.png",
+        "sha256": "abf004dc90c37026a63f2019f9f89651e1f5240a165ffb35e96f0c1e942c5535"
+      },
+      {
+        "at": "2026-10-27T04:18:00.179Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-save-offline-rejected.png",
+        "sha256": "fb1a35491849f8ad895d43b3b670ab5ced1644f9140a3d44df8602e4ca224805"
+      },
+      {
+        "at": "2026-10-27T04:26:49.892Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-saved-empty-confirmed.png",
+        "sha256": "8f21247e5a2d30d423ba80ecec47156d7dd085133dd4634b90b92d029048aadb"
+      },
+      {
+        "at": "2026-10-27T04:25:43.575Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-saved-list-cleaned.png",
+        "sha256": "c396bd8d89afaa708429f3847462febadac50bcdb8b2c027aa28d9b79f23f60b"
+      },
+      {
+        "at": "2026-10-27T04:23:48.301Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-saved-list.png",
+        "sha256": "24e8451b95e1cd8558bbd71dd32f4b32f05409e85f04e60864e0219eb15b83d4"
+      },
+      {
+        "at": "2026-10-27T04:24:15.105Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-saved-question-opened.png",
+        "sha256": "595baac2ea9b252c050f5b9aa1ddff529154ffa369a992aa2c0b36026b7f224f"
+      },
+      {
+        "at": "2026-10-27T04:16:50.977Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-search-cleared.png",
+        "sha256": "97161bd87f3c804afa214832cef1f0dd0782785794eb0884171077a1b5b6f93f"
+      },
+      {
+        "at": "2026-10-27T04:15:49.576Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-search-no-match.png",
+        "sha256": "04bea378081bb3161b12f9fcb30dd0d0ba21c0d95e2d822b7ba99318c42ad0c8"
+      },
+      {
+        "at": "2026-10-27T04:13:21.658Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-start.png",
+        "sha256": "6ac1ff5aeee05e4792a8741d576bf6a30457281709cfa846a3a6f71f9c69c886"
+      },
+      {
+        "at": "2026-10-27T04:24:48.133Z",
+        "screenshot": "docs/verification/b01-native-question-discovery-2026-10-27/screenshots/63-unsave-offline-rejected.png",
+        "sha256": "40ca7562b63852767be13548d22a799feb1954718bea744f5050b1b337d415ec"
+      }
+    ]
+  },
+  "preserved": {
+    "completedPriorPortions": true,
+    "pendingQuestionComposeGuard": true,
+    "existingMemberSession": true,
+    "installedUidAndData": true,
+    "networkAndDisplaySettings": true,
+    "administrator": true,
+    "backendAndSecuritySettings": true,
+    "production": true
+  },
+  "limitations": [
+    "Native first answer read failure without cached answers remains untested.",
+    "Published real-member question/answer and moderation, anonymous public projection, and lost write acknowledgement remain open.",
+    "Remaining question screens, report submission/attachments, Sorani runtime/accessibility and physical iOS/Android remain in PLAN.md."
+  ],
+  "purchases": false,
+  "emailSent": false,
+  "backendChanged": false,
+  "administratorUsed": false,
+  "providerSecurityChanged": false,
+  "cloudBuild": false,
+  "published": false,
+  "physicalDeviceAcceptance": false,
+  "emulatorLeftOpen": true
+}

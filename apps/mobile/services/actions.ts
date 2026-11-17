@@ -1,4 +1,5 @@
 import { getEventById, getPersonById, getPostById, getQuestionById, getServiceById } from "@/constants/mock-data";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { showAppAlert } from "@/lib/ui-alerts";
 import { saveEntityAction, toggleEventRsvpAction, toggleProfileConnectAction, toggleProfileFollowAction, togglePostLikeAction } from "@/services/mock-api";
 import { appQueryClient } from "@/services/query-client";
@@ -63,7 +64,7 @@ export async function handleToggleSavedEntry(entry: Omit<SavedEntry, "id" | "cre
     const state = useAppStore.getState();
     const result = await saveEntityAction(entry);
 
-    if (result.saved) {
+    if (result.saved && ALLOW_LOCAL_DATA_FALLBACK) {
       let label = getPersonById(entry.entityId)?.profile.name ?? "this person";
 
       if (entry.entityType === "question") {

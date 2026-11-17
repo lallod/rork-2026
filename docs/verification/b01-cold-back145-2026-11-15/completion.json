@@ -1,0 +1,109 @@
+{
+  "at": "2026-11-15T21:24:45Z",
+  "taskId": "B01",
+  "package": 1,
+  "androidBuild": 145,
+  "status": "PASS_SCOPED_NATIVE_COLD_HEADER_RETURN",
+  "accepted": true,
+  "closesOnly": [
+    "Cold direct entry to Data & Access followed by one visible header-back tap reaches Settings.",
+    "Cold direct entry to Edit Profile followed by one visible header-back tap reaches the existing ordinary member profile, without editing or saving."
+  ],
+  "entryConditions": {
+    "ordinaryExistingMember": "A",
+    "platform": "Android API 36 emulator",
+    "language": "en",
+    "theme": "existing light theme",
+    "fontScale": 1,
+    "newAppProcessPerCase": true,
+    "androidTaskCleared": true,
+    "launchFlags": "NEW_TASK | CLEAR_TASK (0x10008000)",
+    "noUserNavigationBeforeHeaderBack": true,
+    "installedApkSha256": "fc0c5faad4d3d170c6ea2d36e2c4e3ed2e69e1c1948ea97e763c4160675f1012",
+    "internalRouterCanGoBackNotInstrumented": true
+  },
+  "cases": [
+    {
+      "route": "kurdlove://settings-detail?section=data",
+      "expectedFallback": "/profile/settings",
+      "passed": true,
+      "source": "data-result.json",
+      "entryEvidence": "data-intent.json",
+      "screenshots": [
+        "data-01-cold-entry.png",
+        "data-02-returned.png"
+      ],
+      "visualReview": "Data & Access is visible first; Settings is visible after the single header-back tap. Download My Data was not selected."
+    },
+    {
+      "route": "kurdlove://edit-profile",
+      "expectedFallback": "/profile",
+      "passed": true,
+      "source": "profile-result.json",
+      "entryEvidence": "profile-intent.json",
+      "screenshots": [
+        "profile-01-cold-entry.png",
+        "profile-02-returned.png"
+      ],
+      "visualReview": "Edit Profile with the existing neutral STAGING TEST A photo is visible first. The ordinary profile with matching neutral test bio/photo is visible after the single header-back tap; no save or discard action."
+    }
+  ],
+  "postflight": {
+    "evidence": "postflight.json",
+    "all119TableDigestsUnchanged": true,
+    "noExportAuditAdded": true,
+    "profileMediaAndMemberSessionsUnchanged": true,
+    "settingsNetworkAndAccountCountUnchanged": true,
+    "appIdentityAnd517SourceFilesUnchanged": true,
+    "scopeLockFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+    "noNewLoginSessionCopyAdminChangeOrSecurityChange": true,
+    "noExportEmailPaymentPublicationOrProductionChange": true,
+    "finalVisibleScreen": "Existing ordinary member A profile"
+  },
+  "limitations": [
+    "Only these two cold direct-entry header-return flows are accepted; not every route or empty-history transition.",
+    "No hardware/system-back, unsaved-edit, account-switch, TalkBack/VoiceOver, Sorani, iOS or physical-device acceptance is added.",
+    "No export partial-write, full-storage, recipient or lifetime requirement is closed.",
+    "The two native result receipts retain their pre-visual-review status; this later completion supplies the visual review and final bounded acceptance."
+  ],
+  "procedure": {
+    "source": "tmp/b01-cold-back145-20261115.cjs",
+    "archive": "fixture/driver.cjs",
+    "sha256": "c4708763c1989297c35a13d59f649fcb75a1208e4f597f2f082705132a95223f",
+    "commands": [
+      "node tmp/b01-cold-back145-20261115.cjs baseline",
+      "node tmp/b01-cold-back145-20261115.cjs case data",
+      "node tmp/b01-cold-back145-20261115.cjs case profile",
+      "node tmp/b01-cold-back145-20261115.cjs postflight"
+    ],
+    "allExitCodes": 0,
+    "archiveSha256": "c4708763c1989297c35a13d59f649fcb75a1208e4f597f2f082705132a95223f"
+  },
+  "package1Complete": false,
+  "package2Started": false,
+  "completedTestsRepeated": 0,
+  "newProductCodeChanges": 0,
+  "governance": {
+    "status": "PASS_DOCUMENTATION_GOVERNANCE_ONLY",
+    "notAppReadiness": true,
+    "checks": {
+      "onlyB01RowAndAdminCandidateChanged": true,
+      "all32TaskStatusesUnchanged": true,
+      "scopeLockUnchanged": true,
+      "allPriorB01EvidenceLinksPreserved": true,
+      "priorDeliveryPreserved": true,
+      "expectedRow": true,
+      "expectedParsedMetadata": true
+    },
+    "updatedPlanSha256": "dd796de78cee6bc42c24130651958ad690b7ba8a3a4d71a0354b71c63565821b",
+    "priorPlanSha256": "987c3975e8151175e4689c7e0c6a9e69430d5b7e9572b6321c97610ca0d34adc",
+    "commands": [
+      "node scripts/admin-plan-snapshot.cjs",
+      "pnpm plan:check",
+      "git diff --check -- PLAN.md apps/web/app/admin/launch-status.generated.json docs/verification/b01-cold-back145-2026-11-15"
+    ],
+    "allExitCodes": 0,
+    "planCheckSummary": "32 fixed tasks; 39 source mappings; 22 screen groups; 20 physical tests; 23 retired files absent; 1037 links checked.",
+    "comparisonNote": "Metadata compared as parsed JSON; the first raw-string assertion differed only by CRLF line ending. No metadata or product correction was needed."
+  }
+}

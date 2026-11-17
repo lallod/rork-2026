@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "taskId": "B01",
+  "date": "2026-10-20",
+  "status": "INTEGRATED_FOUR_FILTER_WEB_FLOW_VERIFIED_AND_RESTORED",
+  "scope": "The existing four discovery filters in the actual local app, with the real approved member A session and the existing fictional staging member B. No new member accounts, admin accounts or incoming likes were created.",
+  "appUrl": "http://localhost:8091/swipe",
+  "backend": "Supabase staging jajzwkfwuoxkvisvznet",
+  "fixture": {
+    "harness": "scripts/b01-integrated-filter-fixture.cjs",
+    "baseline": "baseline.json",
+    "prepared": "prepared.json",
+    "temporaryChange": "Removed only the two prior handled pair likes. Gave fictional B the temporary existing-data values English, Sorani and Kurmanji, and Bachelor's degree. B's existing smoking value was never. Filter preferences were saved through A's actual app UI.",
+    "preflight": "The first fixture attempt rolled back before commit because the table-name guard rejected schema identifiers containing digits. Original snapshot was preserved as preflight-rolled-back.json; an independent 117-table comparison confirmed rollback. The test-tool identifier guard was corrected, then preparation succeeded with before-commit side-effect checks.",
+    "restored": "restored.json",
+    "exactOriginalRowsAndPreferencesRestored": true,
+    "all117ProtectedTablesIdentical": true,
+    "noNewDatingAuditEvents": true,
+    "adminMfaSchemaAndSchedulesPreserved": true
+  },
+  "observedUiCases": [
+    {
+      "evidence": "all-four-match.json",
+      "selection": "English + Sorani + Bachelor's degree + Never",
+      "result": "Filters saved, then B's card was visible."
+    },
+    {
+      "evidence": "language-mismatch.json",
+      "selection": "German; other three filters still match",
+      "result": "No profiles match."
+    },
+    {
+      "evidence": "dialect-mismatch.json",
+      "selection": "Feyli; other three filters still match",
+      "result": "No profiles match."
+    },
+    {
+      "evidence": "second-dialect-match.json",
+      "selection": "Kurmanji; other three filters still match",
+      "result": "B's card returned, proving that the second stored dialect is usable through the integrated app flow."
+    },
+    {
+      "evidence": "education-mismatch.json",
+      "selection": "Master's degree; other three filters still match",
+      "result": "No profiles match."
+    },
+    {
+      "evidence": "smoking-mismatch.json",
+      "selection": "Regularly; other three filters still match",
+      "result": "No profiles match."
+    },
+    {
+      "evidence": "persisted-match.json",
+      "selection": "English + Kurmanji + Bachelor's degree + Never",
+      "result": "B returned, remained visible after a full page reload, opened the correct user-profile route and remained available after visiting incoming likes and returning."
+    }
+  ],
+  "profileNavigation": [
+    "The opened profile displayed the expected STAGING TEST B label and Bachelor's degree.",
+    "The Kurdish tab displayed Sorani, Kurmanji and English.",
+    "The Dating tab displayed Never for smoking.",
+    "The existing header opened incoming likes, showed the correct empty state with no pending actions, and returned to the same filtered card."
+  ],
+  "verification": {
+    "independentEvidenceCheck": "evidence-recheck.json",
+    "readbackGroups": 7,
+    "unrelatedPreferencesPreservedInEveryRead": true,
+    "protectedTablesCompared": 117,
+    "changedTablesAfterRestore": [],
+    "localCandidate": "local-candidate.json",
+    "latestProfileFailureFixPresentInServedBundle": true,
+    "previous63ChecksSourceHashesUnchanged": true
+  },
+  "boundaries": [
+    "This is the full app's authenticated React Native Web flow, not the earlier mocked component fixture.",
+    "No physical iOS/Android or native viewport acceptance is claimed. The browser remained at its normal desktop viewport.",
+    "The local Metro server was restarted with a clean bundle. The served compiled catch branch is verified, but its failure path was not newly injected in this browser test.",
+    "The prior 45-row SQL/API parser pagination and isolated UI pagination evidence remain delivered. An actual multi-page incoming-like UI run is not claimed from a two-member filter exercise.",
+    "Filters narrow loaded discovery candidates; this is not proof of exhaustive server-side search.",
+    "No production change, remote publication, mobile package upload, purchase, new access grant or translation-provider call. Existing member sessions remain signed in."
+  ],
+  "remainingWithinB01": [
+    "Actual multi-page incoming-like UI acceptance with an appropriate representative test dataset, without replaying the completed unchanged SQL and component proofs.",
+    "Carry the source-attested local fix into the final approved mobile test candidate and finish native/physical acceptance.",
+    "All other specifically named PLAN.md remainder, including translation-provider, language and privacy acceptance, is unchanged."
+  ]
+}

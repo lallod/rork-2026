@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "taskId": "B01",
+  "date": "2026-10-20",
+  "status": "LOCAL_PROFILE_SAVE_FAILURE_RECONCILIATION_FIXED",
+  "reproduction": "docs/verification/b01-discovery-completion-2026-10-20/profile-save-failure-before.json",
+  "affectedEarlierEvidence": "docs/verification/b01-discovery-completion-2026-10-20/completion.json",
+  "reopenedPortion": "Only user-profile dating-action failure handling, due to eight reproduced cases of one destructive compensating-undo defect.",
+  "change": [
+    "Removed automatic undo after failed or uncertain profile save.",
+    "Invalidate dating actions, matches and conversations for read-back; stay on the profile with existing failure message.",
+    "A rejected refresh is caught; no second write or fake success.",
+    "Normal explicit swipe rewind, successful saves, server API, quotas, translations and account permissions remain unchanged."
+  ],
+  "verification": [
+    {
+      "command": "node scripts/swipe-action-safety-check.cjs",
+      "exitCode": 0,
+      "checks": 63,
+      "passed": 63,
+      "failures": []
+    },
+    {
+      "command": "pnpm exec tsc --noEmit",
+      "cwd": "rork-2026-main/expo",
+      "exitCode": 0
+    },
+    {
+      "command": "pnpm exec eslint app/user-profile.tsx",
+      "cwd": "rork-2026-main/expo",
+      "exitCode": 0
+    }
+  ],
+  "sourceHashes": {
+    "rork-2026-main/expo/app/user-profile.tsx": "5d88be1b626f6adc46ef0c42f4e22f23694e8b36e680127dcd38f8ad8be7f5e8",
+    "scripts/swipe-action-safety-check.cjs": "dc446d974262316fd686bf28c1543c3901138a472e6e14c788735a16617ec66b"
+  },
+  "liveDataChanged": false,
+  "published": false,
+  "scopeChanged": false,
+  "limits": [
+    "Actual callback executed in an isolated harness with mocked transport/state, not an authenticated browser or mobile session.",
+    "B01 real two-member acceptance is still blocked on explicit B-account sign-in approval; no alternate authentication route was attempted.",
+    "This local fix must be included in the next approved app test candidate; existing deployed builds do not include it.",
+    "Previously completed SQL pagination, culture projection and Reset evidence remains valid; no unchanged tests reopened."
+  ]
+}

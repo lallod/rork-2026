@@ -1,0 +1,159 @@
+{
+  "at": "2026-11-04T00:19:32.458Z",
+  "date": "2026-11-04",
+  "taskId": "B01",
+  "status": "PASS_SCOPED_SERVICE_CHAT_CONTEXT",
+  "scope": "Exact selected service and recipient identity in chat, within the existing B01 service customer-chain acceptance criteria.",
+  "affectedPriorEvidence": [
+    "docs/verification/b01-service-customer-account-2026-11-04/native/ui/03-profile95-ready.json",
+    "docs/verification/b01-service-customer-account-2026-11-04/native/ui/18-contact-discovery.json"
+  ],
+  "reproduction": "Android 95 selected Halabja but its chat introduction showed a different same-name Zakho service. The contact row was already scoped correctly. The native listings have distinct owners; local fixtures additionally cover multiple services under one owner.",
+  "fix": [
+    "Explicit route user ID takes precedence over legacy name lookup.",
+    "Explicit service ID must match the recipient and is resolved before any legacy fallback.",
+    "Missing or mismatched explicit context does not open another service or silently fall back to a profile conversation.",
+    "Ordinary profile chats and shared-service banners remain separate; ambiguous owner-only legacy selection is not guessed."
+  ],
+  "source": {
+    "rork-2026-main/expo/app/(tabs)/messages/chat.tsx": "2e4376bbd482dc75b4d469b4a048074fc45cee987ae2ada46fac3c8e6a898568",
+    "rork-2026-main/expo/lib/api/userIds.ts": "be8a643591525faaa0c0c17cf0ad8e84e18ede5ff77144d17060218ddcb1a8aa"
+  },
+  "newBehaviorTests": {
+    "beforePassed": 14,
+    "afterPassed": 58,
+    "total": 58,
+    "evidence": [
+      "docs/verification/b01-service-chat-context-2026-11-04/before.json",
+      "docs/verification/b01-service-chat-context-2026-11-04/after.json"
+    ]
+  },
+  "regression": {
+    "status": "PASS",
+    "groups": 15,
+    "evidence": "docs/verification/b01-service-chat-context-2026-11-04/local/checks.json",
+    "includesTypeScriptAndEslint": true
+  },
+  "native": {
+    "platform": "Android emulator API 36",
+    "versionCode": 96,
+    "apk": "tmp/b01-service-chat96-20261104.apk",
+    "apkSha256": "469e5cd63f99ba2150f97f4a8cbc8f9a66b26efe7000a2f11376485d5ab293c0",
+    "sourceCount": 490,
+    "changedAppFiles": [
+      "app/(tabs)/messages/chat.tsx"
+    ],
+    "inPlaceUpdate": true,
+    "previousSessionRetained": true,
+    "authenticationInjected": false,
+    "groups": [
+      {
+        "name": "halabja-profile-contact-chat-return",
+        "status": "PASS",
+        "evidence": [
+          "03-halabja-ready96",
+          "04-halabja-chat96",
+          "05-halabja-return96"
+        ]
+      },
+      {
+        "name": "zakho-profile-contact-chat-return",
+        "status": "PASS",
+        "evidence": [
+          "06-zakho-profile96",
+          "07-zakho-chat96",
+          "08-zakho-return96"
+        ]
+      },
+      {
+        "name": "explicit-halabja-reopen-after-zakho",
+        "status": "PASS",
+        "evidence": [
+          "09b-halabja-valid-reopen96"
+        ]
+      },
+      {
+        "name": "10-foreign-context96",
+        "status": "PASS",
+        "evidence": [
+          "10-foreign-context96"
+        ]
+      },
+      {
+        "name": "11-missing-context96",
+        "status": "PASS",
+        "evidence": [
+          "11-missing-context96"
+        ]
+      },
+      {
+        "name": "ordinary-profile-chat-without-service-context",
+        "status": "PASS",
+        "evidence": [
+          "12-profile-chat96"
+        ]
+      },
+      {
+        "name": "exact-contact-storage-cleanup-and-preservation",
+        "status": "PASS",
+        "evidence": [
+          "native/database-baseline.json",
+          "native/database-after-navigation.json",
+          "native/database-final.json",
+          "native/contact-cleanup.json",
+          "native/final-state.json"
+        ]
+      }
+    ],
+    "screenshots": [
+      {
+        "file": "docs/verification/b01-service-chat-context-2026-11-04/native/screenshots/04-halabja-chat96.png",
+        "sha256": "3b9dacfb7e62f824d64ab79413d774685b9ee36a8e5b5da44db00abcbde93a8f",
+        "visuallyInspected": true
+      },
+      {
+        "file": "docs/verification/b01-service-chat-context-2026-11-04/native/screenshots/07-zakho-chat96.png",
+        "sha256": "757cdbe84915aab2f3790dbb9642418ca7ffffecb8e6ee199e77500992eec637",
+        "visuallyInspected": true
+      },
+      {
+        "file": "docs/verification/b01-service-chat-context-2026-11-04/native/screenshots/10-foreign-context96.png",
+        "sha256": "0a9978e029dd872faf485aa0ab831a5fae10aab22c63894ebd04e12d26b58c15",
+        "visuallyInspected": true
+      }
+    ]
+  },
+  "cleanup": {
+    "exactNewContactsRemoved": 2,
+    "noChatMessageSent": true,
+    "noReviewSubmitted": true,
+    "checkedDataAndSecurityControlsRestored": true,
+    "deviceSettingsAndNetworkUnchanged": true,
+    "newAnrObserved": false
+  },
+  "testHarnessNotes": [
+    "The first read-only baseline assertion incorrectly assumed the same owner. Existing staging data established equal names but different owners; no mutation occurred before the correction.",
+    "The first manually constructed reopen URL added an invalid ai: prefix to the actor UUID. It was rejected and retained as evidence, not counted as a successful reopen. The actual raw actor UUID used by the app was then verified successfully in 09b.",
+    "Both native baseline listings currently show 4.5 (2). Distinct rating/count selection is proven by isolated source fixtures, not a native differential-rating claim.",
+    "Cold update first showed the existing profile-loading view before opening the correct service; startup timing is not accepted by this test."
+  ],
+  "preserved": {
+    "previousDeliveries": true,
+    "scopeHash": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+    "taskStatuses": 32,
+    "milestoneM1Achieved": false,
+    "oneExistingAdmin": true,
+    "providerMfaUnchanged": true
+  },
+  "limitations": [
+    "Not whole-app acceptance, physical-device or iOS acceptance.",
+    "Remaining approved/paid service customer chains, edit/renewal, events and other named B01 remainders stay open.",
+    "Three historical aggregate source-check mismatches documented in Android 95 remain historical; no fresh all-green whole-repo scan is claimed."
+  ],
+  "productionChanged": false,
+  "backendCodeChanged": false,
+  "migrationActivated": false,
+  "published": false,
+  "emailSent": false,
+  "purchase": false
+}

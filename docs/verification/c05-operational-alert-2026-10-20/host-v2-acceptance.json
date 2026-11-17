@@ -1,0 +1,116 @@
+{
+  "taskId": "C05",
+  "at": "2026-10-20T10:48:51.982Z",
+  "status": "PASS_HOSTED_OBSERVE_ONLY",
+  "packageSha256": "daf2bf229c0a60ce37c5b17a43e48cbbde0f71f74ec2ffa10df4ee6bdb9fc343",
+  "deployment": {
+    "created_at": 1792492999873,
+    "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_42b6bce5-dddb-4f91-8e43-ac57248a9950_2/source/supabase/functions/c05-operation-alert/index.ts",
+    "ezbr_sha256": "f3adb64809ea401203ce324c89bf9077603564290905f11b20120e4c0ec6a891",
+    "id": "42b6bce5-dddb-4f91-8e43-ac57248a9950",
+    "import_map": false,
+    "name": "c05-operation-alert",
+    "slug": "c05-operation-alert",
+    "status": "ACTIVE",
+    "updated_at": 1792493325572,
+    "verify_jwt": true,
+    "version": 2
+  },
+  "requests": [
+    {
+      "name": "no_auth",
+      "at": "2026-10-20T10:48:44.168Z",
+      "expectedStatus": 401,
+      "httpStatus": 401,
+      "body": {
+        "code": "UNAUTHORIZED_NO_AUTH_HEADER",
+        "message": "Missing authorization header"
+      },
+      "cacheControl": null
+    },
+    {
+      "name": "anon_rejected",
+      "at": "2026-10-20T10:48:44.799Z",
+      "expectedStatus": 401,
+      "httpStatus": 401,
+      "body": {
+        "code": "UNAUTHORIZED"
+      },
+      "cacheControl": "no-store"
+    },
+    {
+      "name": "invalid_input_rejected",
+      "at": "2026-10-20T10:48:45.313Z",
+      "expectedStatus": 400,
+      "httpStatus": 400,
+      "body": {
+        "code": "INVALID_REQUEST"
+      },
+      "cacheControl": "no-store"
+    },
+    {
+      "name": "dispatch_disabled",
+      "at": "2026-10-20T10:48:45.434Z",
+      "expectedStatus": 409,
+      "httpStatus": 409,
+      "body": {
+        "code": "DISPATCH_DISABLED"
+      },
+      "cacheControl": "no-store"
+    },
+    {
+      "name": "read_only_observation",
+      "at": "2026-10-20T10:48:45.553Z",
+      "expectedStatus": 200,
+      "httpStatus": 200,
+      "body": {
+        "taskId": "C05",
+        "mode": "observe",
+        "observation": {
+          "operation": "account_deletion_worker",
+          "observedAt": "2026-10-20T10:48:49.279Z",
+          "scheduleExpected": false,
+          "heartbeat": {
+            "lastStartedAt": "2026-10-20T08:17:45.815Z",
+            "lastSucceededAt": "2026-10-20T08:17:46.880Z",
+            "lastFailedAt": null
+          },
+          "queue": {
+            "due": 0,
+            "failed": 0,
+            "staleProcessing": 0
+          }
+        },
+        "evaluation": {
+          "operation": "account_deletion_worker",
+          "state": "manual_success",
+          "code": null,
+          "counts": {
+            "due": 0,
+            "failed": 0,
+            "staleProcessing": 0
+          }
+        },
+        "providerAttempts": 0,
+        "dispatchEnabled": false,
+        "scheduledByThisEndpoint": false
+      },
+      "cacheControl": "no-store"
+    }
+  ],
+  "unchangedExistingFunctions": 24,
+  "unchangedSecretNames": 7,
+  "preservedTables": 116,
+  "preservedLedger": true,
+  "providerCalls": 0,
+  "dispatchEnabled": false,
+  "scheduleChanged": false,
+  "emailReceiptConfirmed": false,
+  "earlierAttemptPreserved": "host-first-attempt-reconciliation.json",
+  "limits": [
+    "Full existing caller key and project/role/expiry are checked against a catalog-bound verifier; platform JWT remains enabled.",
+    "Runtime service alias is not trusted or exposed; the exact cause of the earlier configuration failure was not disclosed.",
+    "Transport is packaged but disabled. Hosted external delivery has not been accepted.",
+    "No worker deletion, heartbeat, new schedule/key, member input, production or mobile change."
+  ]
+}

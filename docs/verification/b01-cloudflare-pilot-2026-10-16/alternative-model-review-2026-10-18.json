@@ -1,0 +1,217 @@
+{
+  "taskId": "B01",
+  "recordedAt": "2026-10-18T11:28:04.387Z",
+  "status": "CONDITIONAL_QWEN38_PILOT_CANDIDATE_NOT_APPROVED_FOR_MEMBER_USE",
+  "purpose": "Evidence for the existing alternative Sorani model remainder after the rejected Gemma v3 trial; not a new plan or a member-translation approval.",
+  "priorEvidence": {
+    "file": "api-v3-results-2026-10-18.json",
+    "sha256": "53141335447461186822cde6c2142299f29cfe1ffc67c6220cfca73b944ab838",
+    "assessment": "api-v3-assessment-2026-10-18.json",
+    "disposition": "Preserved. Four-call allowance consumed; do not repeat the unchanged Gemma configuration."
+  },
+  "candidates": [
+    {
+      "id": "meta-nllb-200-distilled-600m",
+      "languageEvidence": "Official token list includes ckb_Arab, distinct from kmr_Latn.",
+      "licenseEvidence": "Official model card labels CC-BY-NC-4.0 and says production deployment is outside its intended scope.",
+      "noCardBoundary": "Publicly downloadable weights do not establish a supported, funded production API or suitable mobile hosting.",
+      "decision": "NOT_SELECTED_FOR_MEMBER_USE",
+      "reason": "The published license and research-only deployment caveats do not provide a clear production path for this app. No installation or inference was attempted.",
+      "sources": [
+        "https://huggingface.co/facebook/nllb-200-distilled-600M",
+        "https://huggingface.co/facebook/nllb-200-distilled-600M/blob/main/special_tokens_map.json"
+      ]
+    },
+    {
+      "id": "cloudflare-meta-m2m100-1.2b",
+      "languageEvidence": "The upstream 100-language list contains neither ckb nor Kurdish. Cloudflare's translation category alone is not Sorani support.",
+      "decision": "NOT_SELECTED_MISSING_DOCUMENTED_TARGET",
+      "sources": [
+        "https://huggingface.co/facebook/m2m100_1.2B",
+        "https://developers.cloudflare.com/workers-ai/models/m2m100-1.2b/"
+      ]
+    },
+    {
+      "id": "cloudflare-qwen3-30b-a3b-fp8",
+      "languageEvidence": "Qwen3's official 119-language table lists English and Norwegian Bokmal but not Central Kurdish/Sorani.",
+      "decision": "NOT_SELECTED_MISSING_DOCUMENTED_TARGET",
+      "reason": "Generic multilingual claims do not qualify this earlier Qwen generation for the requested Sorani use.",
+      "sources": [
+        "https://qwenlm.github.io/blog/qwen3/",
+        "https://developers.cloudflare.com/workers-ai/models/qwen3-30b-a3b-fp8/"
+      ]
+    },
+    {
+      "id": "qwen3.5-family",
+      "languageEvidence": "The official Qwen3.5 release blog's indexed language table explicitly includes Central Kurdish and Northern Kurdish separately, alongside English and Norwegian Bokmal. The 27B card documents 201 languages/dialects.",
+      "evidenceLimit": "Canonical blog is dynamically rendered and returned no body in the text-only reader; the language-table observation came from the indexed official qwen.ai page, corroborated by the linked official model card's language-count claim. The card does not itself enumerate Sorani.",
+      "decision": "LANGUAGE_FAMILY_BASIS_ONLY",
+      "hostingBoundary": "The inspected Cloudflare alibaba/qwen3.5-397b-a17b entry is a third-party priced route, not evidence that Workers AI free neurons apply. It is not selected and was not called. No local serving infrastructure was installed.",
+      "sources": [
+        "https://qwen.ai/blog?id=qwen3.5",
+        "https://huggingface.co/Qwen/Qwen3.5-27B",
+        "https://developers.cloudflare.com/ai/models/alibaba/qwen3.5-397b-a17b/"
+      ]
+    },
+    {
+      "id": "@cf/qwen/qwen3.8-27b",
+      "decision": "CONDITIONAL_CANDIDATE_FOR_BOUNDED_SYNTHETIC_PILOT_ONLY",
+      "languageEvidence": "Official Qwen3.8 repository and 27B card identify the Qwen3.5 foundation. Combined with the explicit Qwen3.5 family language list, this is a reason to test the newer model, not direct proof of this hosted endpoint's Sorani accuracy.",
+      "exactEndpointSoraniBenchmarkFound": false,
+      "exactEndpointLanguageGuaranteeFound": false,
+      "licenseEvidence": "The official Qwen3.8-27B model card labels the checkpoint Apache-2.0. Cloudflare's service terms and member-data obligations remain separate.",
+      "hostingEvidence": "Cloudflare's exact model page and August 17 changelog list the Cloudflare-hosted model and /ai/run route.",
+      "noCardEvidence": "The October 15 Workers AI pricing page retains 10,000 free neurons/day. This exact model is listed and is not among the listed paid-billing-required exceptions. Eligibility is documentation-based, not a successful model request or fresh billing-state check.",
+      "whySelected": "Existing provider, documented free-plan path, compatible fixed request format, and a stronger Sorani family-language basis than the earlier Qwen3 model. Avoids new provider onboarding and unverified local mobile hosting.",
+      "sources": [
+        "https://github.com/QwenLM/Qwen3.8/blob/main/README.md",
+        "https://huggingface.co/Qwen/Qwen3.8-27B",
+        "https://developers.cloudflare.com/workers-ai/models/qwen3.8-27b/",
+        "https://developers.cloudflare.com/changelog/post/2026-08-17-qwen-3.8-27b-workers-ai/",
+        "https://developers.cloudflare.com/workers-ai/platform/pricing/"
+      ]
+    }
+  ],
+  "localPreflight": {
+    "checkedAt": "2026-10-18T11:28:04.387Z",
+    "source": "https://developers.cloudflare.com/workers-ai/models/qwen3.8-27b/sync-input.json",
+    "documentSha256": "cb6dd091b56550d51a1148a2112e71419e3badf2d4d0659347c90315ca2048c2",
+    "checks": [
+      {
+        "id": "A",
+        "validAgainstFullSyncInputSchema": true,
+        "requestSha256": "8c85009d47be6ab2195c8738deed028f2dfdba0e720666fb7cbb5e363b6fc082",
+        "bytes": 1707,
+        "unchangedFromV3": true
+      },
+      {
+        "id": "B",
+        "validAgainstFullSyncInputSchema": true,
+        "requestSha256": "99fe10c99b85aa1de5b4e12048b7c454b9997d1387737b3f475f5f2b3b4f8860",
+        "bytes": 1768,
+        "unchangedFromV3": true
+      }
+    ],
+    "pins": [
+      {
+        "file": "supabase/candidates/b01-member-translation/pilotContract.ts",
+        "sha256": "9558531ed903c893e9143f09934186c6f79061c0e7b57988984196199ab4f281"
+      },
+      {
+        "file": "supabase/candidates/b01-member-translation/pilotTransport.ts",
+        "sha256": "1fa8ab0e241e6ee3aafe89228fa9f28e2e87531325108bc9f5411bc4467f2d9c"
+      },
+      {
+        "file": "docs/verification/b01-cloudflare-pilot-2026-10-16/fixtures.json",
+        "sha256": "ce86a11ebe52c97bd9fded58e3e928506600a7300e010269fd68a03f41e66017"
+      },
+      {
+        "file": "docs/verification/b01-cloudflare-pilot-2026-10-16/api-v3-results-2026-10-18.json",
+        "sha256": "53141335447461186822cde6c2142299f29cfe1ffc67c6220cfca73b944ab838"
+      }
+    ],
+    "schemaOptions": {
+      "enableThinking": {
+        "type": "boolean",
+        "default": true,
+        "description": "Whether to enable reasoning for this model."
+      },
+      "maxCompletionTokens": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "An upper bound for the number of tokens that can be generated for a completion."
+      },
+      "store": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": false,
+        "description": "Whether to store the output for model distillation / evals."
+      },
+      "stream": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": false,
+        "description": "If true, partial message deltas will be sent as server-sent events."
+      }
+    },
+    "inferenceRequests": 0,
+    "credentialsRead": 0,
+    "filesWritten": 0,
+    "limits": "Public-schema compatibility only; no provider execution, Sorani quality or runtime integration is established."
+  },
+  "privacy": {
+    "source": "https://developers.cloudflare.com/workers-ai/platform/data-usage/",
+    "sourceUpdated": "2026-10-16",
+    "observation": "Workers AI states no Customer Content training and no retained input/output after standard stateless inference is fulfilled, with legal/safety exceptions. Operational metadata may remain. Stateful features and gateway caching/logging have separate retention.",
+    "boundary": "These published statements do not settle KurdLove's account/operator, legal basis, disclosure, location or all model-specific retention requirements. No EU-only inference claim and no new legal acceptance.",
+    "proposedRoute": "Direct Cloudflare-hosted /ai/run only. No third-party AI Gateway route, prompt cache, batch, file upload, model training, tools or member content."
+  },
+  "reliabilityCaveat": {
+    "source": "https://github.com/cloudflare/workers-sdk/issues/16165",
+    "observation": "An open user report describes timeout 3046 for some Qwen3.8 JSON-schema requests with low reasoning effort.",
+    "limit": "Not reproduced here, and not a finding that all Qwen3.8 requests fail. The unchanged candidate request explicitly disables thinking and does not set reasoning_effort. Documented parameter acceptance is not proof of runtime enforcement.",
+    "action": "Keep the existing deadline and fail-closed behavior; no retries or schema weakening to obtain a passing result."
+  },
+  "proposedProbe": {
+    "authorization": "PENDING_CONCRETE_OWNER_RESPONSE",
+    "asked": "2026-10-18",
+    "question": "Godkjenner du maksimalt fire nye testkall med Qwen 3.8 27B i Cloudflares gratisoppsett, kun med de samme oppdiktede A/B-tekstene? Separat midlertidig Workers AI-tilgang tilbakekalles etterpaa. Ingen medlemsdata, appaktivering, kort eller kjoep; stopp hvis betaling kreves.",
+    "model": "@cf/qwen/qwen3.8-27b",
+    "maxRequests": 4,
+    "sequence": [
+      "A1",
+      "B1",
+      "A2",
+      "B2"
+    ],
+    "fixtureSource": "fixtures.json",
+    "requestChangesFromV3": "Model destination only in a separately bounded test execution; prompt, fixture texts and validation rules remain unchanged. The current hard-coded Gemma transport has NOT been switched.",
+    "responseFormat": "Existing strict one-key translation JSON schema",
+    "maxCompletionTokens": 1024,
+    "thinking": false,
+    "store": false,
+    "stream": false,
+    "tools": false,
+    "automaticRetries": 0,
+    "responseByteLimit": 65536,
+    "deadlineMs": 15000,
+    "access": "Separate temporary named OAuth profile with user:read, account:read, ai:write and provider-required offline_access; revoke/delete after the attempt. Keep the default build profile unchanged and without AI scope.",
+    "prerequisites": "Specific response to this bounded question, fresh Free-plan/quota check, and pinned test-runner endpoint/hash evidence before sending. Stop on changed billing requirements, unavailable free access, transport/auth/quota failure or timeout.",
+    "acceptance": "Structural review-required is not member acceptance. Preserve exact names/numbers, negation and consent. Reject metadata/commentary, wrong language and meaning changes. A language reviewer must still provide H05 acceptance; no output repair or automatic activation.",
+    "conclusionIfFailed": "Keep automatic member translation off and record the specific failure under B01. Do not loop through models or enlarge the call allowance silently."
+  },
+  "unchanged": {
+    "memberRuntimeEnabled": false,
+    "languageToolsAvailable": false,
+    "disclosure": null,
+    "liveInferenceCallsThisReview": 0,
+    "credentialsCreated": 0,
+    "credentialsRead": 0,
+    "newAccounts": 0,
+    "newLegalAcceptances": 0,
+    "purchases": 0,
+    "deployment": false,
+    "productionChanges": false,
+    "candidateCodeChanged": false,
+    "planScopeChanged": false
+  },
+  "outstanding": "B01 remains open: exact-model Sorani quality, H05 review, account/operator/privacy acceptance, hosted staging/Auth/source-detector acceptance and native/device acceptance remain as already listed in PLAN.md. No delivered field work was reopened."
+}

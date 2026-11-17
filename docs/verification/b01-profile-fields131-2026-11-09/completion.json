@@ -1,0 +1,114 @@
+{
+  "at": "2026-11-09T12:03:46.909Z",
+  "taskId": "B01",
+  "relatedTaskId": "B02",
+  "status": "PASS_BOUNDED_PROFILE_FIELDS_AND_COLD_READBACK",
+  "androidBuild": 131,
+  "environment": "Existing ordinary adult staging member A on Android 36, English/light/default screen and font.",
+  "delivered": [
+    "About me shorter than 24 characters blocks Save and shows the requirement without backend changes.",
+    "Two neutral occupation choices can be selected and one deselected independently.",
+    "Removing the third interest blocks Save and shows the minimum requirement; restoring it and adding Reading enables Save.",
+    "One combined native save persists exact About me, occupation and interest values in profiles and the interest mirror in dating_preferences. Existing completion formula increases completion_score from 81 to 85 when occupation is added; all other inspected values unchanged.",
+    "App process is stopped and confirmed absent, then restarted with a new PID. Existing session, exact About me, selected occupation and all four interests are read back in the native editor.",
+    "All original values, including completion_score, restored through ordinary app controls and Save; five full profile rowsets exactly match baseline."
+  ],
+  "checks": {
+    "databaseTablesUnchangedAfterRestoration": 119,
+    "sessionMetadataUnchanged": true,
+    "productSourcesUnchanged": 517,
+    "appDataIdentitiesPreserved": true,
+    "settingsAndNetworkUnchanged": true,
+    "emulatorsLeftOpen": true
+  },
+  "limitations": [
+    "This is an Android emulator native test, not physical Android or iOS acceptance.",
+    "Other profile fields, uploads, account/visibility changes, account switching, interrupted writes and lost acknowledgement remain outside this test.",
+    "Only the saved profile fields named here have process-restart readback acceptance, not every application cold-start flow.",
+    "Initial harness expected no derived completion_score change. Source formula and exact readback explained it; the expectation was corrected without another save or product change."
+  ],
+  "captures": [
+    {
+      "file": "01-original-about.png",
+      "sha256": "c88cc7cd8d94090929be03f48fef709bf0a6060bb3bb6b54426e54ce5c46308f"
+    },
+    {
+      "file": "02-short-about.png",
+      "sha256": "ac5a4cf50d543eab70baadc1393498f32375662e66c4f471e771c9cec6507e45"
+    },
+    {
+      "file": "03-about-validation.png",
+      "sha256": "db97365aea40fd73c9d296a9f0a55c94adf171a429904ca970fccbee0ef128b1"
+    },
+    {
+      "file": "04-valid-about.png",
+      "sha256": "567c46b5e7121402a144ffd63d3144a457a41d7b88fc7e0a78fd6917d90aa428"
+    },
+    {
+      "file": "05-two-occupations.png",
+      "sha256": "3f2b213117b1e66f6d80f4e5ea47e571febe785a87dd5901c5ddaf8dc928b1fd"
+    },
+    {
+      "file": "06-one-occupation.png",
+      "sha256": "35ac744c3805b921d92001213784445d1d80a7ffb4eaf0c8c311bf8fcf2a959a"
+    },
+    {
+      "file": "07-two-interests.png",
+      "sha256": "8dda2bf0a66b29580b895e12a6fb278fe9e001f0bb8901b13fb911008a6659ee"
+    },
+    {
+      "file": "08-interests-validation.png",
+      "sha256": "ba1a69ba09170dd78099bd913e407f9113f2c90b8aaf25b9a3871129fb4cfc7d"
+    },
+    {
+      "file": "09-four-interests.png",
+      "sha256": "19352a0de1864173fbad777c144840c488204ca15da5d937f6de929a18d0ca2b"
+    },
+    {
+      "file": "10-saved-profile.png",
+      "sha256": "286d1e7114566ba1ca25e836d2c7f90da8605afbe981f8fdacd437f6d90bfb4e"
+    },
+    {
+      "file": "11-cold-about.png",
+      "sha256": "d00baab697c31df021c89a03319d61a71a6575902fd57facc6efbc25f39f07f4"
+    },
+    {
+      "file": "12-cold-occupation.png",
+      "sha256": "d00baab697c31df021c89a03319d61a71a6575902fd57facc6efbc25f39f07f4"
+    },
+    {
+      "file": "13-cold-interests.png",
+      "sha256": "85ef149cc828e8480a523daed613697cdcf8549d0c6a0e6e94eb41e6da040dd4"
+    },
+    {
+      "file": "14-original-interests.png",
+      "sha256": "c19d209ceeff19dd63b94fda5de481bd68eac3fbd95ba5ef2653d80d86ae86ca"
+    },
+    {
+      "file": "15-original-occupation.png",
+      "sha256": "cbc853dabc13d5ed7b54745a288f78ce7cb556a7c33c458f45bc4738a951a6a3"
+    },
+    {
+      "file": "16-original-about.png",
+      "sha256": "3a5b2fd20204f43ebc0ba95460a889fe63612c79d40c375118b203e1264b5342"
+    },
+    {
+      "file": "17-restored-profile.png",
+      "sha256": "542dee4610817e3b3d0d8b417b2796077805876c202f031c5ec2b8195eb0e499"
+    }
+  ],
+  "boundaries": {
+    "productCodeChanged": false,
+    "backendConfigurationChanged": false,
+    "directDatabaseWrites": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

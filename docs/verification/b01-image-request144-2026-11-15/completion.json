@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-15T19:10:43.797Z",
+  "taskId": "B01",
+  "package": 1,
+  "androidBuild": 144,
+  "accepted": false,
+  "status": "NATIVE_OBSERVATION_SETUP_BLOCKED",
+  "classification": "C_startup_ANR_before_probe_ready_B_acceptance_retained",
+  "nativeAttemptsThisTurn": 1,
+  "imageCacheEvictionReached": false,
+  "originalMemberAppRestored": true,
+  "noAutomaticRetry": true,
+  "evidence": [
+    "baseline.json",
+    "instrumentation-result.json",
+    "postflight.json",
+    "removed.json",
+    "disposition.json",
+    "cleanup.json",
+    "05-restored-editor-settled.png"
+  ],
+  "newAppBuild": false,
+  "appCodeChanged": false,
+  "backendChanged": false,
+  "fullPackage1Accepted": false
+}

@@ -1,0 +1,181 @@
+{
+  "at": "2026-11-06T01:41:00.326Z",
+  "taskId": "B01",
+  "screenIds": [
+    "S04",
+    "S05"
+  ],
+  "status": "SCOPED_ANDROID120_STORY_PUBLICATION_LOST_ACK_PASS",
+  "taskStatus": "DELLEVERT",
+  "milestoneAchieved": false,
+  "project": "jajzwkfwuoxkvisvznet",
+  "versionCode": 120,
+  "apkSha256": "eb69daefe3ee16e6df3cfdee7a7c438e140d9211e7fde9b46f0219bc828f5872",
+  "sourceCount": 517,
+  "appCodeUnchanged": true,
+  "newBuild": false,
+  "native": {
+    "ordinaryExistingMemberSession": true,
+    "artificialCamera": true,
+    "actualNativeInsertObserved": true,
+    "oneCommittedStoryBeforeLostResponse": true,
+    "discardedEncryptedBytes": 472,
+    "visibleHonestFailure": true,
+    "draftPreserved": true,
+    "manualRetryRequired": true,
+    "sameStoryAssetAndObject": true,
+    "recoveredImageVisuallyVerified": "05c-retry-open-story.png",
+    "finalAuthenticatedFeedVisuallyVerified": "08-final-feed.png"
+  },
+  "cleanup": {
+    "at": "2026-11-06T01:39:07.948Z",
+    "status": "PASS",
+    "all119TablesRestored": true,
+    "schemaAndSecurityControlsUnchanged": true,
+    "storyId": "d3909416-3d72-4f2f-98a2-a233e02a5bd3",
+    "assetId": "7be2a707-0ca0-471d-ae18-04e31009ab5d",
+    "objectId": "1e08cf20-f1cf-4267-9dad-bbbdb406dd4f",
+    "initialTrialAlsoCleaned": true,
+    "initialTrialEvidence": "initial-attempt/cleanup.json"
+  },
+  "device": {
+    "at": "2026-11-06T01:39:26.001Z",
+    "status": "PASS",
+    "cameraRestored": true,
+    "settingsRestored": true,
+    "networkRestored": true,
+    "reverseRestored": true
+  },
+  "transport": {
+    "loopbackOnly": true,
+    "stagingAuthorityOnly": true,
+    "tlsTerminated": false,
+    "payloadLogged": false,
+    "proxyRestored": true,
+    "relayStopped": true,
+    "temporaryGateReleased": true
+  },
+  "unchangedExistingTests": {
+    "reference": "../b01-story-expiry-2026-11-06/checks-final/validation.json",
+    "rerun": false,
+    "reason": "Product sources are byte-identical; this step adds native acceptance evidence, not a product change."
+  },
+  "diagnostics": [
+    "Initial helper syntax error occurred before any relay or settings change and was corrected.",
+    "First native trial used a case-sensitive SQL observer and stopped before suppression. It published normally and is not an interruption pass. Its exact content was removed and all 119 tables restored.",
+    "First-trial cleanup stopped because autoplay added a view after preflight. The app was stopped; cleanup resumed with the already removed storage object verified absent. All rows were then restored.",
+    "05-retry-result is an early busy frame; 05b-retry-settled is a privacy transition. Only 05c-retry-open-story is the settled successful image.",
+    "07-restored-feed is an early loading frame; 08-final-feed is the visually inspected settled feed.",
+    "The active publication path is a direct PostgREST story insert, not a SQL RPC. Older plan wording about lost publication RPC response refers to this boundary."
+  ],
+  "notClaimed": [
+    "Cold-process survival of a discarded composer draft",
+    "Second native recipient or reply acceptance",
+    "Natural full 24-hour dwell",
+    "Native account switching",
+    "Native admin moderation",
+    "iOS or physical mobile acceptance",
+    "Full B01 or M1"
+  ],
+  "productionChanged": false,
+  "backendChanged": false,
+  "accountsOrMfaChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "published": false,
+  "scopeExpanded": false,
+  "files": [
+    {
+      "file": "01-photo-draft.json",
+      "sha256": "a47a9b7d80e226a1e93842cbc6b2519cdae92df9d6ae36cb479582301ae47552"
+    },
+    {
+      "file": "01-photo-draft.png",
+      "sha256": "d563645defd7ae84f73003b37bd9b8200c95e55b412cc01e8db66a32db4a11d2"
+    },
+    {
+      "file": "02-publication-error.json",
+      "sha256": "7c21d7ad7a2a121549db1dd075535a862f20fe53464d760c13024bf388e98d30"
+    },
+    {
+      "file": "02-publication-error.png",
+      "sha256": "07b2e07f781484c48d9f810a94057629e38193f6e0db8419890cc30088392eb3"
+    },
+    {
+      "file": "03-retained-draft.json",
+      "sha256": "90877a351270e0e5efd6ee9bae473362c8011da58d9abc9fb6e6080616d971cd"
+    },
+    {
+      "file": "03-retained-draft.png",
+      "sha256": "ebead0bcdf9ee042ededb63ba8a7e8f34579970ab419f6bab376cf86847ff8f8"
+    },
+    {
+      "file": "04-network-restored-draft.json",
+      "sha256": "9441253b6450fb6f3485b3780c2e36b754bd12274d34d9b065162e47ef0b7a09"
+    },
+    {
+      "file": "04-network-restored-draft.png",
+      "sha256": "8818d50403fd3152b1186cb5e53dbd5c52fc8ae087ddfa48ec6027bf226403b7"
+    },
+    {
+      "file": "05-retry-result.png",
+      "sha256": "b6c1682ce9278ff04223eeaa2d4080958b37b435a2837a55989a95053dcc157e"
+    },
+    {
+      "file": "05b-retry-settled.png",
+      "sha256": "1e09fb7257402e8a91d993ee0ddb1eb1947d247a50a7789377a03fb09be86622"
+    },
+    {
+      "file": "05c-retry-open-story.png",
+      "sha256": "ce9f620b06b3678b8b5f508a5f75272dabc2525a023267fb7922b46dbb0ffde5"
+    },
+    {
+      "file": "07-restored-feed.png",
+      "sha256": "76c7a316a2efe699e54b9942d5ac7a40747a851296d551880e1f3fd7ad8b180c"
+    },
+    {
+      "file": "08-final-feed.png",
+      "sha256": "100328cf520e45ed4aa2a69da963ae54ca0cd6821cfad5cf0be1e3de3af94aa5"
+    },
+    {
+      "file": "ack-cut.json",
+      "sha256": "e0779a8872f3d8dd2e8cb20b99683818ff03a9840bb18ace6b3b05c57e46b8a6"
+    },
+    {
+      "file": "baseline.json",
+      "sha256": "6cf850be94876679d66f8b9c2517ecc7ac1851785fc035d0b2fbdf59d9a34c2b"
+    },
+    {
+      "file": "cleanup-preflight.json",
+      "sha256": "b511f8d04b2fc5a493b73c38c03074e1fd2d32de00f1d54d42f24b793c902d54"
+    },
+    {
+      "file": "cleanup-storage.json",
+      "sha256": "b8e34b2935f18bbdca7b672b88402c8095b053d51e07831d38a8c7868a4f57c4"
+    },
+    {
+      "file": "cleanup.json",
+      "sha256": "63ba1bf68663d14ced7eb1a3b72cf5d44c477443b5351d8d3da7544f65ae2e3e"
+    },
+    {
+      "file": "device-restored.json",
+      "sha256": "33411e273f0a06d71a12622911b4e046c4f0da68c224cee26c85863a2b9fe0fa"
+    },
+    {
+      "file": "relay-final.json",
+      "sha256": "201bd55ed95302dff8d4414a93a9358511691e5fb2cd8eaf1d9547aa65b15aec"
+    },
+    {
+      "file": "relay-start.json",
+      "sha256": "56293d34dfa36cfc0aa239009e3c5c2fb6a715d5af0100e11a50771c9c84cbfb"
+    },
+    {
+      "file": "retry-action.json",
+      "sha256": "6107f92b9def15f729fb70121795e6be0e44123c133801612932e669952bda0c"
+    },
+    {
+      "file": "retry-verified.json",
+      "sha256": "66272fef93eca44fa35d4fd68e821d46463a2dae1671dbce86e86a506fe35e72"
+    }
+  ]
+}

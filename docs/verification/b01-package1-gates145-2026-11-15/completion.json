@@ -1,0 +1,111 @@
+{
+  "at": "2026-11-15T21:04:02Z",
+  "taskId": "B01",
+  "package": 1,
+  "status": "SCOPED_GATE_RECONCILIATION_NO_NEW_APP_ACCEPTANCE",
+  "accepted": false,
+  "newNativeTests": 0,
+  "newExports": 0,
+  "completedTestsRepeated": 0,
+  "scope": "Only the already open storage/export prerequisites and the existing screen-reader input gate. No general rescan.",
+  "reviewedEvidence": [
+    "docs/verification/b01-image-renewal145-2026-11-15/resolution.json",
+    "docs/verification/b01-image-renewal145-2026-11-15/export-reconciliation.json",
+    "docs/verification/b01-export-remainder144-2026-11-12/disposition.json",
+    "docs/verification/b01-accessibility127-2026-11-09/completion.json",
+    "docs/verification/b01-accessibility-keyboard129-2026-11-09/completion.json",
+    "docs/verification/b01-native-data-access-accessibility-2026-11-01/completion.json",
+    "docs/verification/b01-profile-removed-reference144-2026-11-15/completion.json"
+  ],
+  "scopedSourceReview": [
+    "rork-2026-main/expo/lib/api/dataExport.ts",
+    "rork-2026-main/expo/lib/privacy/personalDataExportCache.ts"
+  ],
+  "observations": [
+    {
+      "case": "Partial native export write and low storage",
+      "classification": "B acceptance test with C test-environment gate",
+      "result": "No new bounded native per-export fault or isolated recoverable ordinary-member installation established. Existing adapter tests are preserved, not rerun or relabeled as native acceptance.",
+      "nextPrerequisite": "A per-export bounded native fault or isolated recoverable installation/storage with normal member login. Do not fill the only logged-in shared data volume."
+    },
+    {
+      "case": "Remaining export receivers, account changes and system-share boundaries",
+      "classification": "B with existing C gates",
+      "result": "No new local recipient, recoverable ordinary account-switch setup or protected system-share test capability established. Profile-image changes do not reopen delivered export tests."
+    },
+    {
+      "case": "TalkBack input",
+      "classification": "B acceptance test with C input-observation gate",
+      "result": "Earlier swipe and hardware-key trials lacked focus movement/activation/spoken-output acceptance. Their evidence remains valid; none was repeated."
+    },
+    {
+      "case": "Original Windows emulator window",
+      "classification": "C observation-tool gate, not an app defect",
+      "result": "A fresh unique emulator window was found. One screenshot request failed before any activation or input.",
+      "windowTitle": "Android Emulator - B01Google36:5570",
+      "windowId": 262590,
+      "tool": "sky.get_window_state",
+      "error": "FrameArrived timed out: timed out waiting on channel",
+      "attemptsThisReview": 1,
+      "noInputSent": true,
+      "noTalkBackSettingChanged": true,
+      "stopped": true,
+      "reason": "Same existing capture limitation reproduced; no additional identical attempt."
+    },
+    {
+      "case": "Removed neutral profile photo physical deletion",
+      "classification": "C natural retention prerequisite",
+      "notBefore": "2026-11-23T16:20:32.389Z",
+      "result": "Not yet due. No new deletion, file fixture or accelerated retention."
+    }
+  ],
+  "preservation": {
+    "candidate145AcceptanceUnchanged": true,
+    "package1Complete": false,
+    "package2Started": false,
+    "noAppCodeChanges": true,
+    "noAccountSessionCredentialChanges": true,
+    "noBackendOrSettingChanges": true,
+    "noEmailCloudUploadPaymentPublishingOrProductionChanges": true,
+    "previousPlanSha256": "5f983f8b682ca3825b0d454679d3a47656f787f5b9a4554616f222b901243b99",
+    "scopeLockFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+    "previousRemainderCharacters": 14153,
+    "newRemainderCharacters": 4478,
+    "allPriorB01EvidenceLinksRetained": true,
+    "previousRemainderIsHistoricalOnly": true,
+    "previousRemainder": "**Avstemt 15. november i avslutningsmodus; pakke 1.** Bare punktene her er aktiv rest. Den tidligere detaljerte resthistorikken er bevart i leveransekolonnen; nyere bevis overstyrer eldre åpne notater. **A, dokumentert funksjonsmangel:** tjenestespesifikk betalings-/kvitteringskobling mangler ifølge eksisterende plan; kildebekreftet 9. november i de to eksisterende endepunkt-/konfigurasjonsfilene; faktisk tjenestespesifikk produkt-/sandbox-/kvitteringskobling er fortsatt åpen. Ikke påvist feilbelastning. **B, konto og medlemmer:** udekket registrering/aktivering/recovery med vanlig etterfølgende innlogging; utløpt økt, logout/login/kontobytte, full native Google/Apple og kalde/varme returgrenser. To samtidige vanlige native medlemmer: match/block/unblock/unmatch, chat/lyd/private bilder, storysvar, gjenværende arrangements-/tjeneste-/spørsmålsmottakere og faktisk medlem-til-modereringsutfall. Kontoskille og riktig mottaker må vises; tidligere medlems-RPC er ikke toklientbevis. **B, profil og media:** bare øvrige på forhånd navngitte, udekkede brudd midt i flerfelts-/flerbildelagring og delvis lagring; avbruddet etter profilens første feltskriving med beholdt utkast og senere eksplisitt fullføring, samt prosessdød etter første feltskriving med omstart og fullføring av bare manglende felt, er levert i Android 144, øvrige udekkede tidligere enkeltopplastings-/gjenforsøksgrenser og andre lagringsgrenser enn den nå leverte sluttkvitteringen for tre lagrede bilder/to tekstfelt, øvrige signert-lenke-feil utenfor den leverte manglende-objektprøven, øvrige udekkede prosessdødgrenser/kontobytte, profilbildenes øvrige utestede private cache-, lenkefornyelses-, referanse- og medieslettelevetid; den tidligere observasjonen med synlig hurtiglagret bilde i 144 er bevart som historikk, ikke gjenprøving; naturlig utløp med ny editor, tømt Glide-cache og faktisk automatisk ny signert REMOTE-lasting er nå avgrenset levert i 145 ([sluttbevis](docs/verification/b01-image-renewal145-2026-11-15/resolution.json)), ikke aktiv rest; den leverte avgrensede kald-cache/nettreturprøven er ikke aktiv rest. Tidligere avgrenset chatbilde etter tømt cache, bakgrunns-unmatch og kald avsluttet-samtalelenke med profilgjenforsøk er levert, ikke ny rest. Aktiv v2 beholdes bare innen allerede dokumentert kandidatgrense. **B, eksport/filer:** native øktutløp/kontobytte, øvrige allerede navngitte mottakere, utilgjengelig systemdeling, feil under påbegynt/delvis skriving og lav lagring, øvrig delt fillevetid utenfor den nå leverte første lesingen i samme valgte mottaker etter avsenderens prosessdød, inkludert et helt varmt etter-delingsdøgn. Naturlig aktiv deling gjennom 24-timersgrensen, første lesing, tilbakekalling og filfravær etter normal omstart er nå avgrenset levert ([sluttbevis](docs/verification/b01-package1-export-lifetime139-2026-11-10/completion.json)); denne prøven gjentas ikke. Eksakt slettetid eller fullt varmt etter-delingsdøgn er ikke påstått. Privat backup og destruktiv kontosletting tas fysisk, sist i T19. **B, integrasjoner:** faktisk Android-karttegning, medlemsoversettelse med original/reserve og personverngrenser, Premium og tjenestenes særskilte betaling/aktivering/fornyelse helt til korrekt serverrettighet. **B, native/språk/ytelse:** bare udekkede EN/ckb-/tema-/skjerm-/variabel-/flertalls-/tastatur-/fokusgrenser i restflytene, tom navigasjonshistorikk, TalkBack/VoiceOver, målt lagrings-/oppstartstid og øvrige låste ressurs-/langtidsgrenser. Uavklart historisk ANR-årsak er en bevisgrense, ikke ny påvist kodefeil. Faktisk iOS-kompilering/modulkobling/backup følger B05/H09; fysisk GPS/tillatelse følger T15 og fysisk ytelse T20. **C, konkrete sperrer:** fysisk sletting av det allerede fjernede nøytrale profilbildet avventer uendret naturlig frist **23. november 2026 kl. 17:20 norsk tid** og observert jobb-/objektutfall ([frist og bevis](docs/verification/b01-profile-removed-reference144-2026-11-15/completion.json)). Ingen ny sletting, ny testfil eller fremskynding; før fristen er fravær av fysisk sletting ikke en feil. Den tidligere instrumenterings-/oppstartssperren er avløst av [konkret gjenopprettet runtime](docs/verification/b01-runtime-gate144-2026-11-15/completion.json), gjenskapt utløpt-bilde-feil og [avgrenset retting/native ettertest i 145](docs/verification/b01-image-renewal145-2026-11-15/resolution.json). Historiske ANR-forsøk og ukjent rotårsak beholdes som bevisgrenser; det leverte bilde-forløpet gjentas ikke. [native delvis eksportskriving/full lagring](docs/verification/b01-export-remainder144-2026-11-12/disposition.json) krever en avgrenset native filfeilmekanisme eller isolert gjenopprettbar testinstallasjon/lagringsenhet; den innloggede emulatorens delte datavolum fylles ikke. Ytterligere mottakeraksept mangler egnet avgrenset mottakermål/enhet; dagens Drive/Gmail/Nearby brukes ikke til ny privat overføring eller e-post. Kravene beholdes, ingen test er godkjent av denne forutsetningskontrollen. Sist bekreftet mangler vanlig konto-B-innlogging og fungerende skjermleserstyring; faktisk admininnsyn trenger normal eksisterende økt. E-postforbud/H04, egnet kortfri oversetter og databehandlingsgrunnlag, kart-/butikk-/sandboxtilgang, Mac/Xcode eller annen støttet iOS-byggevei/signering, menneskelig Sorani-/fontaksept, enheter/testpersoner og nødvendige operatør-/rettighetsfakta beholdes. Ingen identisk gjenprøving uten nytt grunnlag eller ekstra admin. **Ikke rest:** automatisk fornyelse av det eksisterende nøytrale profilbildet ved native lastefeil etter naturlig 300-sekunders utløp, ny editor og tømt Glide-cache i samme prosess; ny gyldig kilde, REMOTE-lasting og synlig bilde er native levert i Android 145, med 129 relevante lokale tester og uendrede data ([sluttbevis](docs/verification/b01-image-renewal145-2026-11-15/resolution.json)). Bare forhåndsvisningen endres, ikke redigeringsutkast eller lagrede referanser. Dette godkjenner ikke andre konto-/signerings-/slette- eller iOS-grenser. rollenavngitt database-Storage-avslag for den allerede fjernede testfilen, med eier-/aktivt-bilde-positivkontroll ([bevis](docs/verification/b01-profile-storage-denial144-2026-11-15/completion.json)); serverens avvisning av samme signerte prøvelenke etter naturlige 300 sekunder og fungerende ny lenke til samme objekt ([HTTP-bevis](docs/verification/b01-profile-signed-http-expiry144-2026-11-15/completion.json)). Dette er ikke native cache-/fornyelses-, medlemssignerings-, fullbilde-CDN- eller fysisk sletteaksept. lesende resolverekskludering av det allerede native-fjernede nøytrale bildet for to eksisterende vanlige medlemsroller, med aktivt-bilde-positivkontroll og uendrede data ([15. november-bevis](docs/verification/b01-profile-removed-reference144-2026-11-15/completion.json)). Dette lukker bare database-/referansedelen, ikke native toklient-, Storage-/HTTP-, lenke-, cache- eller fysisk sletteaksept. prosessavbrudd etter første profilfelt med omstart, fullføring og nøyaktig tilbakeføring ([bevis](docs/verification/b01-profile-process144-2026-11-12/completion.json)); samme valgte mottakers første eksportlesing etter avsenderens prosessdød, med opprydding og bevart økt ([bevis](docs/verification/b01-export-sourceprocess144-2026-11-12/completion.json)). Også levert: avgrenset fler-tabell-lagring etter første profilskriving, beholdt utkast, ett eksplisitt gjenforsøk, gjenåpning og nøyaktig tilbakeføring i Android 144 ([bevis](docs/verification/b01-profile-multitable144-2026-11-12/completion.json)). Seks nye isolerte eksportprøver for delvis filskriving/ENOSPC/EIO består ([bevis](docs/verification/b01-export-partialwrite-2026-11-12/completion.json)); native feil under delvis skriving/lav lagring er fortsatt rest, ikke godkjent av kodebeviset. Også levert: avgrenset kald tom-cache/nettretur med opprinnelig profilbilde i Android 143 ([bevis](docs/verification/b01-profile-cache143-2026-11-12/completion.json)); profilredigeringens skjulte lastefeil er rettet og native ettertestet i 144 med manglende bildeobjekt, synlig feil og ett gjenforsøk etter automatisk tilbakeføring ([bevis](docs/verification/b01-profile-sign144-2026-11-12/completion.json)). Ingen ny innlogging eller dataendring gjenstår fra disse prøvene. Også prosessavbrudd etter første-av-to-bilders serverlagring og før kvittering er native bestått i Android 143: normal omstart viser det ene nye bildet/opprinnelig tekst, bare manglende bilde og to tekstfelt legges til, gjenåpnes og tilbakeføres uten duplikat ([sluttbevis](docs/verification/b01-package1-process143-2026-11-12/resolution.json)); tapt første-av-to-bilders innsettingskvittering med utilgjengelig etterlesing, beholdt utkast og ett eksplisitt gjenforsøk er avgrenset native bestått i Android 143; første bilde/asset/objekt gjenbrukt, bare bilde to lagt til, begge tekstfelt lagret/gjenåpnet og testdata tilbakeført ([sluttbevis](docs/verification/b01-package1-earlyphotos143-2026-11-11/resolution.json)); avgrenset avbrudd under andre av to nye bildeoverføringer med tilgjengelig nettverk for native gjenoppretting er nå bestått i uendret Android 142; nøyaktig to nye bilder/to tekstfelt fullført, gjenåpnet og testdata tilbakeført ([sluttbevis](docs/verification/b01-package1-partialupload142-2026-11-11/resolution.json)); første nye bildes innsettingskvittering med tilgjengelig autoritativ etterlesing er rettet og native ettertestet i Android 142: fast bilde-ID hindrer transportduplikat, begge nye bilder og tekstfelt fullføres i samme Lagre-forsøk, gjenåpnes og tilbakeføres ([sluttbevis](docs/verification/b01-package1-earlyphotos142-2026-11-11/resolution.json)); den påviste doble nye-bildeopplastingen ved tapt sluttkvittering/utilgjengelig etterlesing og ett eksplisitt gjenforsøk er rettet og avgrenset native ettertestet i Android 140; samme to media-ID-er gjenbrukt, begge tekstfelt lagret/gjenåpnet og testdata tilbakeført ([sluttbevis](docs/verification/b01-package1-freshphotos140-2026-11-11/resolution.json)). Også avgrenset tapt sluttkvittering for tre lagrede bilder/to endrede tekstfelt med utilgjengelig etterlesing, beholdt utkast, ett eksplisitt senere Lagre-gjenforsøk uten dubletter og kontrollert gjenåpning/tilbakeføring ([bevis](docs/verification/b01-package1-partial139-2026-11-09/completion.json)); gjenoppbygging etter Start profile over med native lagring/etterlesing/gjenåpning på eksisterende testkonto A (Android 139, EN, lys/standardtekst), leverte profilfelt/valg/bildeutkast, normal bildeopplasting/fjerning/hovedbildevalg, avgrenset overføringsavbrudd, tapt sluttkvittering med tilgjengelig etterlesing, de tre rene 139-kaldstartene, leverte eksportmottaker-/oppryddings-/terskelprøver, offentlig tastatur/kompakt auth, dokumentretur og Sorani-innskriving. Disse gjentas bare ved relevant endring eller gjenskapt feil; se bevart kildebundet leveransebevis. Også naturlig 24-timers story-utløp, leverte storyavbrudd/gjenforsøk, ett native arrangementsmottak med tilbakekalt mål, innsjekking, venteliste, arrangøroppdateringer, paginering, bildeinnlegg/kommentarsvar og tjenesters leverte eier-/redigeringskjeder beholdes som utført. Resten er kun udekket toklient-, konto-, integrasjons- og plattformaksept. Lokal eksportfeilmatrise er allerede levert med isolerte Android/iOS-adaptere; native/system-/kontogrenser er ikke dermed godkjent. [Siste lukkede native oppstartsprøve](docs/verification/b01-runtime139-recovery-2026-11-09/completion.json). **Neste:** bare en navngitt lagrings-/eksportprøve der den konkrete forutsetningen faktisk er løst; ellers annet uavhengig B01-arbeid etter stoppreglene, uten å godkjenne eller stryke blokkert rest. [Lesende forutsetningskontroll 15. november](docs/verification/b01-storage-export-gates144-2026-11-15/completion.json) gir ingen ny native-aksept: cache/minnevarsel beviser ikke fresh innlasting; ikke-varig emulatorinstans alene beviser ikke isolert, gjenopprettbar medlemsøkt; bare originaltelefonen og Drive/Gmail/Nearby er observert. Innen den eldre lesende forutsetningskontrollen ble ingen cachetømming, øktkopiering, ny emulator eller eksport utført; den senere 145-ettertesten ovenfor er separat dokumentert. Codex har ansvar for avgrenset testobservasjon og isolert testoppsett, ikke å be om administratorpassord eller omgå sikkerhet. Prosessavbrudd etter første profilfelt og valgt mottakers første lesing etter avsenderens prosessdød er avgrenset levert i 144; tidligere native- og kodeleveranser gjentas ikke. Native delvis filskriving/lav lagring er fortsatt udekket; de seks isolerte prøvene er ikke en erstatning. Ingen nye testkombinasjoner legges til. Andre allerede navngitte bilde-/signeringsgrenser beholdes som B; den påviste utløpt-bilde-feilen er rettet og native ettertestet i 145. Synlig hurtiglagret bilde alene er fortsatt ikke fornyelsesbevis. Eksportens dokumenterte miljø-/mottakersperrer skal løses før ny tilsvarende native prøve, ikke omgås eller testes på nytt uten grunnlag; [avstemt etter 145-rettingen](docs/verification/b01-image-renewal145-2026-11-15/export-reconciliation.json), uten ny eksport eller gjentakelse av ferdige tester. **C, testmiljø:** varm eksportdøgnprøve er avbrutt fordi original emulator manglet ved fristen; bevart metadata viser omtrent 14 timer, ikke filutløp. Årsak ukjent. Begge testhjelpere er fjernet etter loggbevaring og tilstandskontroll ([avbrutt sluttbevis](docs/verification/b01-package1-export-warm143-2026-11-11/interrupted-completion.json)). Manglende forutsetning er et uavbrutt originalt kjøremiljø gjennom den naturlige døgnfristen og observert filutløp før omstart; ingen automatisk gjenprøving eller oppgradering av kaldstart til varm aksept. Øvrige allerede navngitte udekkede lagringsgrenser, kontobytte, lenkesignering og eksportgrenser beholdes. Beskyttet systemdeling gjentas ikke uten nytt konkret testgrunnlag. Leveranser i Android 140/142/143 og den tidligere naturlige eksportdøgnprøven gjentas ikke uten relevant endring eller konkret feil. To-forsøk/30-minuttersgrensen gjelder. M1/B01 er fortsatt dellevert; pakke 2 er ikke startet. Ingen ny generell skanning, redesign, publisering, e-post, kjøp eller sikkerhetsomgåelse."
+  },
+  "governance": {
+    "status": "PASS_DOCUMENTATION_GOVERNANCE_ONLY",
+    "notAppReadiness": true,
+    "commands": [
+      {
+        "command": "node scripts/admin-plan-snapshot.cjs",
+        "exitCode": 0
+      },
+      {
+        "command": "pnpm plan:check",
+        "exitCode": 0,
+        "summary": "32 fixed tasks; 39 source mappings; 22 screen groups; 20 physical tests; 23 retired files absent; 1033 plan/evidence links checked."
+      },
+      {
+        "command": "git diff --check -- PLAN.md apps/web/app/admin/launch-status.generated.json docs/verification/b01-package1-gates145-2026-11-15/completion.json",
+        "exitCode": 0
+      }
+    ],
+    "checks": {
+      "onlyB01PlanRowChanged": true,
+      "all32TaskStatusesPreserved": true,
+      "lockedScopeFilePreserved": true,
+      "allPriorB01EvidenceLinksPreserved": true,
+      "priorDeliveryTextPreserved": true,
+      "expectedRow": true,
+      "fourRelevantProductFilesUnchanged": true,
+      "historicalActiveSnapshotExact": true
+    },
+    "updatedPlanSha256": "c2d4d23edd7bc7a0fa42e05d33d84b29a2349265586ce6abcd3225cc9eb6ae08",
+    "allPriorB01EvidenceLinkTargets": 468,
+    "tasksUnchanged": 32,
+    "onlyB01PlanRowChanged": true
+  }
+}

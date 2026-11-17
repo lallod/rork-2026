@@ -1,0 +1,31 @@
+{
+  "at": "2026-11-09T22:21:58.782Z",
+  "taskIds": [
+    "B01",
+    "H07"
+  ],
+  "status": "CONFIRMED_EXISTING_SERVICE_PAYMENT_DEPENDENCY",
+  "method": "Read only the two existing evidence-named source files; no endpoint invocation or new scan.",
+  "sources": [
+    {
+      "file": "supabase/functions/service-listing-payment-confirmed/index.ts",
+      "sha256": "fbe34116711bd439328878d0676fe4efb344a390c481ad49eb7a0736f77224c9"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/payments/config.ts",
+      "sha256": "2ae540c6fb11d8a4679c4a37404d2b6cd5e98f1683edf124db11119d722e4c87"
+    }
+  ],
+  "facts": [
+    "The service-listing-payment-confirmed handler returns HTTP 501 for every non-OPTIONS request.",
+    "hasConfiguredServiceListingPaymentProvider returns false.",
+    "Membership purchase configuration is separate and cannot establish service-listing payment readiness."
+  ],
+  "stillRequired": "A listing-specific product and authorized sandbox/receipt-provider configuration, with owner-to-listing server verification before paid activation and renewal.",
+  "priorEvidence": "docs/verification/b01-service-listing-renewal-2026-11-04/completion.json",
+  "newDefectClaimed": false,
+  "testsRerun": false,
+  "providerChanged": false,
+  "paymentPerformed": false,
+  "publicationPerformed": false
+}

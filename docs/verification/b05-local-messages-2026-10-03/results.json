@@ -1,0 +1,466 @@
+{
+  "date": "2026-10-03T20:02:16.011Z",
+  "scope": "Actual local/demo message source and authenticated Node AES-GCM; simulated native stores, not device acceptance",
+  "total": 107,
+  "passed": 107,
+  "results": [
+    {
+      "name": "ios: threads: validated legacy bytes migrate exactly and restart without rewriting",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: threads: available interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: threads: key-read interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: threads: generate interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: threads: key-write interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: threads: encrypt interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: threads: decrypt interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: threads: missing-key cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: threads: wrong-key cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: threads: ciphertext cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: threads: truncated cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: threads: authenticated address rejects cross-project ciphertext with transplanted key",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: threads: malformed and unproven legacy storage stays unopened or unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: threads: legacy guard is rechecked after asynchronous encryption",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: requests: validated legacy bytes migrate exactly and restart without rewriting",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: requests: available interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: requests: key-read interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: requests: generate interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: requests: key-write interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: requests: encrypt interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: requests: decrypt interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: requests: missing-key cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: requests: wrong-key cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: requests: ciphertext cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: requests: truncated cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: requests: authenticated address rejects cross-project ciphertext with transplanted key",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: requests: malformed and unproven legacy storage stays unopened or unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: requests: legacy guard is rechecked after asynchronous encryption",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: attempts: validated legacy bytes migrate exactly and restart without rewriting",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: attempts: available interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: attempts: key-read interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: attempts: generate interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: attempts: key-write interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: attempts: encrypt interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: attempts: decrypt interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: attempts: missing-key cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: attempts: wrong-key cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: attempts: ciphertext cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: attempts: truncated cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: attempts: authenticated address rejects cross-project ciphertext with transplanted key",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: attempts: malformed and unproven legacy storage stays unopened or unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: attempts: legacy guard is rechecked after asynchronous encryption",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: send attempt to thread to confirmed draft recovery preserves identity across restart",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: lost attempt acknowledgement reuses the stored ID and confirmation",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: unbound retry is explicit, does not gain draft authority and does not redeliver a confirmed receipt",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: request acceptance retries after prepared acknowledgement loss without duplicate messages",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: request acceptance retries after thread acknowledgement loss without duplicate messages",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: request acceptance retries after completed acknowledgement loss without duplicate messages",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: cleanup review is payload-read-only and cleanup preserves foreign rows and accepted history",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: stale context during encrypted cleanup never commits",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: thread append and read receipts preserve other owners and timestamps",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: large Sorani record crosses ciphertext size boundary without truncation",
+      "status": "PASS"
+    },
+    {
+      "name": "ios: oversized plaintext record is retained rather than truncated during migration",
+      "status": "PASS"
+    },
+    {
+      "name": "android: threads: validated legacy bytes migrate exactly and restart without rewriting",
+      "status": "PASS"
+    },
+    {
+      "name": "android: threads: available interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "android: threads: key-read interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "android: threads: generate interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "android: threads: key-write interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "android: threads: encrypt interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "android: threads: decrypt interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "android: threads: missing-key cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "android: threads: wrong-key cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "android: threads: ciphertext cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "android: threads: truncated cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "android: threads: authenticated address rejects cross-project ciphertext with transplanted key",
+      "status": "PASS"
+    },
+    {
+      "name": "android: threads: malformed and unproven legacy storage stays unopened or unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "android: threads: legacy guard is rechecked after asynchronous encryption",
+      "status": "PASS"
+    },
+    {
+      "name": "android: requests: validated legacy bytes migrate exactly and restart without rewriting",
+      "status": "PASS"
+    },
+    {
+      "name": "android: requests: available interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "android: requests: key-read interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "android: requests: generate interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "android: requests: key-write interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "android: requests: encrypt interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "android: requests: decrypt interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "android: requests: missing-key cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "android: requests: wrong-key cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "android: requests: ciphertext cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "android: requests: truncated cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "android: requests: authenticated address rejects cross-project ciphertext with transplanted key",
+      "status": "PASS"
+    },
+    {
+      "name": "android: requests: malformed and unproven legacy storage stays unopened or unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "android: requests: legacy guard is rechecked after asynchronous encryption",
+      "status": "PASS"
+    },
+    {
+      "name": "android: attempts: validated legacy bytes migrate exactly and restart without rewriting",
+      "status": "PASS"
+    },
+    {
+      "name": "android: attempts: available interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "android: attempts: key-read interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "android: attempts: generate interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "android: attempts: key-write interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "android: attempts: encrypt interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "android: attempts: decrypt interruption preserves original and retry identity",
+      "status": "PASS"
+    },
+    {
+      "name": "android: attempts: missing-key cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "android: attempts: wrong-key cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "android: attempts: ciphertext cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "android: attempts: truncated cannot silently reset or seed an unreadable record",
+      "status": "PASS"
+    },
+    {
+      "name": "android: attempts: authenticated address rejects cross-project ciphertext with transplanted key",
+      "status": "PASS"
+    },
+    {
+      "name": "android: attempts: malformed and unproven legacy storage stays unopened or unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "android: attempts: legacy guard is rechecked after asynchronous encryption",
+      "status": "PASS"
+    },
+    {
+      "name": "android: send attempt to thread to confirmed draft recovery preserves identity across restart",
+      "status": "PASS"
+    },
+    {
+      "name": "android: lost attempt acknowledgement reuses the stored ID and confirmation",
+      "status": "PASS"
+    },
+    {
+      "name": "android: unbound retry is explicit, does not gain draft authority and does not redeliver a confirmed receipt",
+      "status": "PASS"
+    },
+    {
+      "name": "android: request acceptance retries after prepared acknowledgement loss without duplicate messages",
+      "status": "PASS"
+    },
+    {
+      "name": "android: request acceptance retries after thread acknowledgement loss without duplicate messages",
+      "status": "PASS"
+    },
+    {
+      "name": "android: request acceptance retries after completed acknowledgement loss without duplicate messages",
+      "status": "PASS"
+    },
+    {
+      "name": "android: cleanup review is payload-read-only and cleanup preserves foreign rows and accepted history",
+      "status": "PASS"
+    },
+    {
+      "name": "android: stale context during encrypted cleanup never commits",
+      "status": "PASS"
+    },
+    {
+      "name": "android: thread append and read receipts preserve other owners and timestamps",
+      "status": "PASS"
+    },
+    {
+      "name": "android: large Sorani record crosses ciphertext size boundary without truncation",
+      "status": "PASS"
+    },
+    {
+      "name": "android: oversized plaintext record is retained rather than truncated during migration",
+      "status": "PASS"
+    },
+    {
+      "name": "web retains JSON and never invokes native secure storage",
+      "status": "PASS"
+    }
+  ],
+  "sources": [
+    {
+      "file": "rork-2026-main/expo/lib/messages/localMessageStorage.ts",
+      "sha256": "b530935898f01b893a6759d168ffaaab465abc9a99b4c401ceb58c3be93c4aac"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/messages/localSendAttempts.ts",
+      "sha256": "c0931d0dd68c13d85d72679bd467771bd8f3921b156977daec3c0f4258193632"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/messages/localThreads.ts",
+      "sha256": "d17cb0e5abf9d3d9506644d74e3ed41d4247ee5720bb93dbc3b69bebb8c4aa35"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/messages/localRequests.ts",
+      "sha256": "690c2634e86f2afdf3800b860574a10a7c06cb0029163f272cef7b5d9f773330"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/messages/chatDraft.ts",
+      "sha256": "332bd34c179bb1f43eec89f6234439276488f73172c608b4e633f3a59d951735"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/onboarding/draftEncryption.ts",
+      "sha256": "c3643f97bcc9d37733a733168f5b8c053bf2702bd609cc32fb1b595a1c5c3f7b"
+    },
+    {
+      "file": "scripts/local-message-encryption-check.cjs",
+      "sha256": "4844e3808929c24e396dcc886752ad532a704e59892d20d0ac552aa04edecc5a"
+    }
+  ]
+}

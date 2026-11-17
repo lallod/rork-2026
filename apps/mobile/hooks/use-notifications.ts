@@ -5,6 +5,7 @@ import { isNotificationEnabled } from "@/lib/user-preferences";
 import { fetchNotifications } from "@/services/mock-api";
 import { useAppStore } from "@/store/app-store";
 import type { AppNotification } from "@/types";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 
 export function useNotifications() {
   const readNotificationIds = useAppStore((state) => state.readNotificationIds);
@@ -17,7 +18,7 @@ export function useNotifications() {
     queryFn: fetchNotifications
   });
 
-  const mergedNotifications: AppNotification[] = [...localNotifications, ...((query.data ?? []) as AppNotification[])];
+  const mergedNotifications: AppNotification[] = [...(ALLOW_LOCAL_DATA_FALLBACK ? localNotifications : []), ...((query.data ?? []) as AppNotification[])];
   const seen = new Set<string>();
 
   return {
@@ -32,7 +33,7 @@ export function useNotifications() {
       })
       .map((item) => ({
         ...item,
-        read: item.read || readNotificationIds.includes(item.id)
+        read: item.read || (ALLOW_LOCAL_DATA_FALLBACK && readNotificationIds.includes(item.id))
       }))
       .map(resolveNotification)
       .sort((left, right) => new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime())

@@ -1,0 +1,133 @@
+{
+  "format": "kurdlove.c01-staging-readonly-preflight.v1",
+  "recordedOn": "2026-11-17",
+  "taskIds": [
+    "C01",
+    "H02"
+  ],
+  "result": "READ_ONLY_PROVIDER_FORM_OBSERVED_NO_CREDENTIAL_CREATED",
+  "evidenceReused": [
+    "docs/verification/c01-supabase-permission-map-2026-10-17.json",
+    "docs/verification/c01-supabase-consumer-map-host-2026-10-17.json",
+    "docs/verification/c01-supabase-consumer-scope-2026-11-17/completion.json"
+  ],
+  "reason": "Owner has now confirmed both legacy Supabase credentials are only used for KurdLove on this PC. The next existing C01 need is a concrete consumer/target/permission/expiry boundary, not another broad token or local-secret inventory.",
+  "localConsumer": {
+    "file": "scripts/supabase-edge-deployment-scan.cjs",
+    "files": [
+      {
+        "path": "scripts/supabase-edge-deployment-scan.cjs",
+        "sha256": "106c5545a92b90f9fed1e3a827dcfecbf100ad851c5b27cfd0fe63c4915a7c11"
+      },
+      {
+        "path": "scripts/lib/load-local-target-context.cjs",
+        "sha256": "a19e797ff49eceb389d5281066850e5dfc9bce4c7920377a9c60f27376630a3e"
+      },
+      {
+        "path": "scripts/lib/edge-deployment-inventory.cjs",
+        "sha256": "f7a75388618d989748b439ee68690bea627d8bff2013d5e1539d489ae7d0926d"
+      }
+    ],
+    "command": "supabase functions list --project-ref jajzwkfwuoxkvisvznet --output json",
+    "target": "jajzwkfwuoxkvisvznet",
+    "observedInSource": [
+      "Target is taken from SUPABASE_TARGET_PROJECT_REF; a 20-letter/numeric shape is required.",
+      "The allowlisted local-target loader does not override an already nonempty process target.",
+      "The script invokes the CLI with an explicit --project-ref and requests a function inventory only.",
+      "The loader does not load SUPABASE_ACCESS_TOKEN from .env.local; the child process inherits its process environment.",
+      "Local function inventory comparison is separate from proving credential permissions."
+    ],
+    "exactProjectAllowlistBuiltIntoScript": false,
+    "proposedExecutionBoundary": "A future authorized credential test must bind the exact staging ref and explicitly supplied short-lived credential in an isolated child process. Never silently fall back to the current CLI login. Do not rerun deployment parity as a new app acceptance test.",
+    "permissionsFromExistingMap": [
+      "edge_functions_read"
+    ],
+    "cliAdditionalRequestsNotVerified": true,
+    "secretStoreRead": false,
+    "liveCommandExecuted": false,
+    "productDefectClaimed": false
+  },
+  "providerBoundary": {
+    "attemptedAction": "Navigate the existing Supabase browser tab to /dashboard/account/tokens to reach the scoped creation options.",
+    "result": "Blocked by the safety reviewer before private token-list output.",
+    "reason": "Existing plan restricts repeat private token-list/credential metadata inspection without a specifically bounded authorization.",
+    "attemptCount": 1,
+    "alternateUrlApiOrCredentialExtractionAttempted": false,
+    "scopedQuestion": "Read only the creation form's project, permission and expiry options for a possible staging function-list credential. No credential value, creation, revocation, permission mutation or production test.",
+    "scopedAnswerAtRecordTime": null,
+    "newCredentialCreationApproved": false,
+    "expirySelected": false,
+    "tokenCreated": false,
+    "oldTokensChanged": false
+  },
+  "acceptance": {
+    "userJourneyApproved": false,
+    "providerPermissionTestPassed": false,
+    "package2Complete": false,
+    "milestoneAchieved": false,
+    "unresolved": "Form-read prerequisite resolved. No actual credential permission test has run. A bounded new credential needs a specific staging target, 24-hour expiry, disclosed Edge Functions source-read capability, secure local custody and action-time approval before creation. Existing legacy entries remain untouched.",
+    "noAutomaticRetry": "Do not repeat the completed form inspection on 'next'. Reopen the form only for an explicitly authorized creation or a concrete changed field. No secret-export or alternate-API workaround."
+  },
+  "boundaries": {
+    "appCodeChanged": false,
+    "backendChanged": false,
+    "credentialsRead": false,
+    "credentialsStored": false,
+    "mfaChanged": false,
+    "providerSettingsChanged": false,
+    "emailSent": false,
+    "purchase": false,
+    "publication": false,
+    "completedTestsRepeated": false
+  },
+  "providerFormRead": {
+    "recordedOn": "2026-11-17",
+    "userReply": "fortsett planen",
+    "authorizationContext": "Continuation reply to the previous scoped metadata-read question, interpreted and announced as approval only to read project/permission/expiry choices. No credential creation, secret copying or deletion inferred.",
+    "method": "Observed ordinary signed-in Supabase UI. The former tab was gone; one temporary tab in the same browser was used. No direct provider API request or credential-store read.",
+    "url": "https://supabase.com/dashboard/account/tokens",
+    "organizationLabel": "KurdLove Production",
+    "resourceMode": "Project",
+    "selectedDraftProjectName": "kurdlove-staging",
+    "targetRefFromExistingProjectBinding": "jajzwkfwuoxkvisvznet",
+    "refVisibility": "The selector displayed the project name, not the ref. Ref/name binding is from the existing staging configuration evidence, not a new raw API extraction.",
+    "expiryChoices": [
+      "24 hours",
+      "7 days (recommended)",
+      "30 days",
+      "90 days",
+      "Custom",
+      "Never"
+    ],
+    "defaultExpiry": "7 days",
+    "expiryChanged": false,
+    "defaultPermissionPreset": "No access",
+    "edgeFunctionsChoices": [
+      "None",
+      "Read",
+      "Read-write"
+    ],
+    "edgeFunctionsFinalDraftValue": "None",
+    "edgeFunctionSecretsFinalDraftValue": "None",
+    "apiKeysFinalDraftValue": "None",
+    "apiKeySecretsFinalDraftValue": "None",
+    "authConfigFinalDraftValue": "None",
+    "storageFinalDraftValue": "None",
+    "otherPermissionGroupsChanged": false,
+    "draftInteractions": "Only the existing KurdLove organization and staging project were selected to inspect the available project boundary. Permission and expiry menus were opened but their values were not changed.",
+    "generationReviewOpened": false,
+    "generationSubmitted": false,
+    "nameEntered": false,
+    "credentialCreated": false,
+    "secretValueReadOrCopied": false,
+    "codeOrMembersRead": false,
+    "oldTokensModified": false,
+    "cleanup": "Cancel was clicked, then the temporary tab was closed. The final accessibility diff did not independently establish Cancel completion; no Review access or creation submission was performed.",
+    "closedPrerequisite": "Availability of a project-specific, time-limited Edge Functions read option in the authenticated account.",
+    "permissionCaveat": "The existing endpoint permission map also assigns edge_functions_read to function-body reads. It is not a list-only or function-slug-specific grant. This broader source-read capability must be disclosed before creation; no function body was downloaded.",
+    "sourceEvidence": [
+      "docs/verification/c01-supabase-auth-config-2026-11-17/completion.json",
+      "docs/verification/c01-supabase-permission-map-2026-10-17.json"
+    ]
+  }
+}

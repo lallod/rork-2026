@@ -1,0 +1,615 @@
+{
+  "taskId": "B01",
+  "startedAt": "2026-10-18T04:44:04.762Z",
+  "results": [
+    {
+      "name": "Fresh candidate is disabled, unapproved and has no consent or spending history",
+      "status": "PASS",
+      "ms": 3
+    },
+    {
+      "name": "Concurrent first grants / holder commit",
+      "status": "PASS",
+      "ms": 62
+    },
+    {
+      "name": "Concurrent first grants / holder rollback",
+      "status": "PASS",
+      "ms": 56
+    },
+    {
+      "name": "Concurrent revocations keep one revocation receipt and prevent subsequent spending",
+      "status": "PASS",
+      "ms": 63
+    },
+    {
+      "name": "Revocation queued after a first grant is not overwritten by that earlier grant",
+      "status": "PASS",
+      "ms": 50
+    },
+    {
+      "name": "A separately explicit grant after a queued revocation gets a new receipt, never reuses the old grant",
+      "status": "PASS",
+      "ms": 55
+    },
+    {
+      "name": "The tenth hourly grant is idempotent under contention and an eleventh distinct grant is denied",
+      "status": "PASS",
+      "ms": 98
+    },
+    {
+      "name": "Competing last member slot / holder commit",
+      "status": "PASS",
+      "ms": 61
+    },
+    {
+      "name": "Competing last member slot / holder rollback",
+      "status": "PASS",
+      "ms": 55
+    },
+    {
+      "name": "Competing last application slot / holder commit",
+      "status": "PASS",
+      "ms": 63
+    },
+    {
+      "name": "Competing last application slot / holder rollback",
+      "status": "PASS",
+      "ms": 59
+    },
+    {
+      "name": "Pending consent revocation / commit",
+      "status": "PASS",
+      "ms": 59
+    },
+    {
+      "name": "Pending consent revocation / rollback",
+      "status": "PASS",
+      "ms": 51
+    },
+    {
+      "name": "Pending disabled policy / commit",
+      "status": "PASS",
+      "ms": 51
+    },
+    {
+      "name": "Pending disabled policy / rollback",
+      "status": "PASS",
+      "ms": 43
+    },
+    {
+      "name": "Pending rotated policy / commit",
+      "status": "PASS",
+      "ms": 68
+    },
+    {
+      "name": "Pending rotated policy / rollback",
+      "status": "PASS",
+      "ms": 36
+    },
+    {
+      "name": "Pending suspended profile / commit",
+      "status": "PASS",
+      "ms": 55
+    },
+    {
+      "name": "Pending suspended profile / rollback",
+      "status": "PASS",
+      "ms": 67
+    },
+    {
+      "name": "Pending underage profile / commit",
+      "status": "PASS",
+      "ms": 72
+    },
+    {
+      "name": "Pending underage profile / rollback",
+      "status": "PASS",
+      "ms": 73
+    },
+    {
+      "name": "Pending deleted profile / commit",
+      "status": "PASS",
+      "ms": 61
+    },
+    {
+      "name": "Pending deleted profile / rollback",
+      "status": "PASS",
+      "ms": 61
+    },
+    {
+      "name": "Debit first, then consent revocation: one prior attempt, no later reuse",
+      "status": "PASS",
+      "ms": 65
+    },
+    {
+      "name": "Debit first, then policy revocation: one prior attempt, no later reuse",
+      "status": "PASS",
+      "ms": 70
+    },
+    {
+      "name": "consent waiter cancelled leaves no partial write",
+      "status": "PASS",
+      "ms": 66
+    },
+    {
+      "name": "consent waiter lock timed out leaves no partial write",
+      "status": "PASS",
+      "ms": 3045
+    },
+    {
+      "name": "budget waiter cancelled leaves no partial write",
+      "status": "PASS",
+      "ms": 71
+    },
+    {
+      "name": "budget waiter lock timed out leaves no partial write",
+      "status": "PASS",
+      "ms": 3049
+    },
+    {
+      "name": "Disconnecting the uncommitted budget holder rolls it back and releases the waiting last slot",
+      "status": "PASS",
+      "ms": 79
+    },
+    {
+      "name": "Eight independent requests do not overspend the member limit",
+      "status": "PASS",
+      "ms": 405
+    },
+    {
+      "name": "Eight independent requests do not overspend the application limit",
+      "status": "PASS",
+      "ms": 732
+    }
+  ],
+  "locks": [
+    {
+      "name": "first consent decision",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "first consent decision",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "duplicate revocation",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "grant then revoke",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "explicit grant after revoke",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "last grant rate slot",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "member final slot",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "member final slot",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "application final slot",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "application final slot",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "revoke before budget",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "revoke before budget",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "disabled policy before budget",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "disabled policy before budget",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "rotated policy before budget",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "rotated policy before budget",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "suspended profile before budget",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "suspended profile before budget",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "underage profile before budget",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "underage profile before budget",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "deleted profile before budget",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "deleted profile before budget",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "debit before consent revocation",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "debit before policy revocation",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "consent cancellation",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "consent timeout",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "budget cancellation",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "budget timeout",
+      "holderPid": 22064,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "holder disconnect",
+      "holderPid": 27452,
+      "waiterPid": 20476,
+      "observedBlockers": [
+        27452
+      ]
+    },
+    {
+      "name": "member burst worker 0",
+      "holderPid": 22064,
+      "waiterPid": 6620,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "member burst worker 1",
+      "holderPid": 22064,
+      "waiterPid": 27560,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "member burst worker 2",
+      "holderPid": 22064,
+      "waiterPid": 4676,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "member burst worker 3",
+      "holderPid": 22064,
+      "waiterPid": 24184,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "member burst worker 4",
+      "holderPid": 22064,
+      "waiterPid": 16092,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "member burst worker 5",
+      "holderPid": 22064,
+      "waiterPid": 20168,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "member burst worker 6",
+      "holderPid": 22064,
+      "waiterPid": 20984,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "member burst worker 7",
+      "holderPid": 22064,
+      "waiterPid": 18436,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "application burst worker 0",
+      "holderPid": 22064,
+      "waiterPid": 23424,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "application burst worker 1",
+      "holderPid": 22064,
+      "waiterPid": 16372,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "application burst worker 2",
+      "holderPid": 22064,
+      "waiterPid": 26636,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "application burst worker 3",
+      "holderPid": 22064,
+      "waiterPid": 740,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "application burst worker 4",
+      "holderPid": 22064,
+      "waiterPid": 11748,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "application burst worker 5",
+      "holderPid": 22064,
+      "waiterPid": 25336,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "application burst worker 6",
+      "holderPid": 22064,
+      "waiterPid": 9804,
+      "observedBlockers": [
+        22064
+      ]
+    },
+    {
+      "name": "application burst worker 7",
+      "holderPid": 22064,
+      "waiterPid": 23972,
+      "observedBlockers": [
+        22064
+      ]
+    }
+  ],
+  "sourceSha256Before": "921b558959f96cbdc41342d0145a79ba9b61db52561dda8746ea71b9b27f48aa",
+  "activation": false,
+  "deployment": false,
+  "externalProviderCalls": 0,
+  "realMemberData": false,
+  "liveSupabaseConnection": false,
+  "realAuthVerification": false,
+  "scope": "Disposable loopback PostgreSQL, independent TCP sessions, synthetic adult profiles and auth-claim fixtures.",
+  "runId": "7d40b335-8d5e-405f-bb55-31853b5dcf93",
+  "server": {
+    "version": "17.11",
+    "host": "127.0.0.1",
+    "port": 61807,
+    "independentBackendPids": [
+      16184,
+      22064,
+      20476
+    ]
+  },
+  "bursts": [
+    {
+      "scope": "member",
+      "requests": 8,
+      "allowed": 1,
+      "backendPids": [
+        6620,
+        27560,
+        4676,
+        24184,
+        16092,
+        20168,
+        20984,
+        18436
+      ]
+    },
+    {
+      "scope": "application",
+      "requests": 8,
+      "allowed": 5,
+      "backendPids": [
+        23424,
+        16372,
+        26636,
+        740,
+        11748,
+        25336,
+        9804,
+        23972
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-18T04:44:13.930Z",
+  "status": "LOCAL_POSTGRES_CONCURRENCY_PASS",
+  "passedGroups": 32,
+  "totalGroups": 32,
+  "clientsClosed": true,
+  "sources": [
+    {
+      "path": "supabase/candidates/b01-member-translation/persistence.sql",
+      "sha256": "921b558959f96cbdc41342d0145a79ba9b61db52561dda8746ea71b9b27f48aa"
+    },
+    {
+      "path": "supabase/migrations/202608020001_versioned_legal_consents.sql",
+      "sha256": "9e033027f19f375ae3e1fefae89f841e6768cca4aba41f6895989d21f2d147a7"
+    },
+    {
+      "path": "scripts/admin-language-draft-concurrency-check.ps1",
+      "sha256": "af4bf870efa0157aa48871af4c4b3e7bc90223a6d11863bc09b5083045faefe3"
+    },
+    {
+      "path": "scripts/member-translation-concurrency-check.cjs",
+      "sha256": "d1ddcc69be510579d738bcba6fdb9c910e18d69621ee405e8498e5b85dc7e215"
+    }
+  ],
+  "existingLegalFunctionSha256": "43c65f417e097eef5e6ff6cb0fc86c5a30f1fccf9eb5b2a798298e7e129efc6c",
+  "limits": [
+    "Independent PostgreSQL sessions are tested, but this is not hosted Supabase, GoTrue, PostgREST or full-schema acceptance.",
+    "Auth roles and adult profiles are explicit local fixtures. No real account, admin role, consent, translation or provider request is created.",
+    "Application attempt counters do not prove external provider quotas, charges or automatic retries.",
+    "A committed debit is not a reusable permission to dispatch: the existing server boundary must recheck current access and consent.",
+    "Cleanup is recorded separately by the existing isolated-cluster launcher. Nothing is applied to staging or production."
+  ],
+  "documentation": [
+    "https://www.postgresql.org/docs/17/explicit-locking.html",
+    "https://www.postgresql.org/docs/17/transaction-iso.html",
+    "https://www.postgresql.org/docs/17/runtime-config-client.html"
+  ]
+}

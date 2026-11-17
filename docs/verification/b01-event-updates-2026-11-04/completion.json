@@ -1,0 +1,180 @@
+{
+  "at": "2026-11-04T10:01:59.167Z",
+  "taskId": "B01",
+  "screenId": "S14",
+  "status": "PASS_SCOPED_EVENT_UPDATES",
+  "delivered": "Real private organizer-to-attendee updates with explicit in-app delivery count, own history, notification routing, current-membership access checks and idempotent receipt recovery.",
+  "affectedEarlierEvidence": [
+    "docs/verification/b01-event-host-2026-10-30/completion.json",
+    "docs/verification/b01-event-waitlist-2026-11-04/completion.json"
+  ],
+  "supersessionScope": "Only the formerly unsent first-match chat draft and the participant-update remainder. Existing RSVP, check-in, waitlist and service editor deliveries remain accepted.",
+  "databaseChecks": 47,
+  "apiChecks": 48,
+  "screenChecks": 25,
+  "stagingChecksBeforeAndAfter": [
+    14,
+    14
+  ],
+  "visualCombinations": 8,
+  "hostRegressionCombinations": 8,
+  "nativeBehaviourChecks": 10,
+  "androidVersion": 105,
+  "sourceControls": 512,
+  "compiledSourceBindings": 407,
+  "apkSha256": "83375689367f70b837b4469613963f26cf236c823aad4b9fd05a6602d9cfe170",
+  "native": "Owner UI sent one neutral update to account B; B read the exact text through its authenticated member path. Account B sent a separate neutral fixture update; A opened its notification and event entry in the actual emulator without owner controls. Restart, read-only refresh, exact replay, Sorani and 130 percent text passed. Two marked event graphs and their six notifications were removed; unrelated state, settings, accounts and admin remained unchanged.",
+  "database": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "migration": "supabase/migrations/202611040011_event_updates.sql",
+    "newTables": false,
+    "newFunctions": 3,
+    "newUniqueReceiptIndex": 1,
+    "existingFunctionsAndPoliciesChanged": false,
+    "migrationAftertested": true,
+    "recipientRules": "Current active ordinary going members, excluding organizer and either-direction blocks. No waitlisted/interested/declined recipients. New joiners do not receive old copies.",
+    "persistenceLifecycle": "Existing private notification account export/deletion lifecycle. Current participant checks govern the event-updates RPC. Already received raw copies retain existing notification retention/access semantics.",
+    "deliveryMeaning": "Stored in-app copy, not proof of reading, push receipt or email delivery."
+  },
+  "review": {
+    "effectDrivenWrites": false,
+    "synchronousDuplicateGuard": true,
+    "pinnedActorAndAccountScope": true,
+    "serverPaging": 30,
+    "minimumTouchTargetsDp": [
+      44,
+      48
+    ],
+    "lateAccountFeedbackGuard": true,
+    "existingThemeAndLocalizationUsed": true,
+    "rpcPayloadsValidated": true,
+    "ambiguousWrite": "One explicit write and exact receipt read. Manual retry retains the same request/body while the form is mounted; no blind automatic resend.",
+    "crossRemountUnconfirmedDraftRecovery": false,
+    "genericPushPreview": true
+  },
+  "evidence": {
+    "database": "docs/verification/b01-event-updates-2026-11-04/sql-after-fixture-correction.json",
+    "api": "docs/verification/b01-event-updates-2026-11-04/api-after-realm-correction.json",
+    "ui": "docs/verification/b01-event-updates-2026-11-04/ui.json",
+    "activation": "docs/verification/b01-event-updates-2026-11-04/activation.json",
+    "stagingAftertest": "docs/verification/b01-event-updates-2026-11-04/staging-aftertest.json",
+    "native": "docs/verification/b01-event-updates-2026-11-04/native/steps.json",
+    "nativeDelivery": "docs/verification/b01-event-updates-2026-11-04/native/delivery.json",
+    "nativePreservation": "docs/verification/b01-event-updates-2026-11-04/native/final-state.json",
+    "visual": "docs/verification/b01-event-updates-2026-11-04/visual-review.json",
+    "bundle": "docs/verification/b01-event-updates-2026-11-04/native105/bundle-audit.json",
+    "inventory": "docs/verification/b01-event-updates-2026-11-04/inventory-review.json",
+    "initialFinalChecks": "docs/verification/b01-event-updates-2026-11-04/postflight.json",
+    "processPermissionAttempt": "docs/verification/b01-event-updates-2026-11-04/postflight-final.json",
+    "finalChecks": "docs/verification/b01-event-updates-2026-11-04/postflight-final-r2.json"
+  },
+  "sourceBindings": [
+    {
+      "file": "supabase/migrations/202611040011_event_updates.sql",
+      "sha256": "ccdf2fe9958bbd306c594ddf884694034e68c74e2708a10c68863fc9dd73e500"
+    },
+    {
+      "file": "scripts/event-updates-check.cjs",
+      "sha256": "7ad127263587f410ab4a16b0ed31dccda3dbfd3a3978b3292d4447829715b245"
+    },
+    {
+      "file": "scripts/event-updates-api-check.cjs",
+      "sha256": "ed4889cbfe2d1e5d2f98c1bea9f6753a9816076beff95c3f057cdb101421489d"
+    },
+    {
+      "file": "scripts/event-updates-ui-check.cjs",
+      "sha256": "d1df92eb80f2cc4f5cb8df9a9254d15b2946242598cdf6ad1903b95b2e57bd66"
+    },
+    {
+      "file": "scripts/event-updates-visual-check.cjs",
+      "sha256": "f3846125d94d22a7bcfa8d38796a7795faa9aa350960d65af7d56915279c544b"
+    },
+    {
+      "file": "scripts/event-host-integrity-check.cjs",
+      "sha256": "02ab769efbb47eca65f663685a18dde0acbeb0228e5d24d51f1caad8239522f7"
+    },
+    {
+      "file": "rork-2026-main/expo/scripts/web-route-smoke.cjs",
+      "sha256": "40289901dfc6c9206f4a254533e5fd16a66186badf409502d902a819df63aa39"
+    },
+    {
+      "file": "package.json",
+      "sha256": "7827d986b4fb78031e7e66b83e02608ae36d406680c625da2702417cf0d90ef0"
+    },
+    {
+      "file": "rork-2026-main/expo/app/event-detail.tsx",
+      "sha256": "2709317f24294c78795655928acbeee0cb70860818f9801e9cb67278f6efec8a"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/notifications.ts",
+      "sha256": "58721865ff8502f11188e532878d45d136e44d85b81aec6152d1fed818e2b501"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/queryKeys.ts",
+      "sha256": "d84729638cc5055ce5ef42ee2595f0836b9c33e838ee88411b6f0128fa9da549"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/language-pack-build.generated.json",
+      "sha256": "2ea1ac2a0dce6bd43d369e363e3fcd8012f1c411da0291d7c064792a8734c4cb"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+      "sha256": "b39f120e9aee3a493fa15ee448d4fdd2bd756aa3c0d9a016387cd29d97228bfa"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/notifications/navigation.ts",
+      "sha256": "c50bb467b4b776ade873040bacc723c0c594950f879402040f87618dbcfc80ac"
+    },
+    {
+      "file": "rork-2026-main/expo/types/domain.ts",
+      "sha256": "b77b95a5560efd77ecf1c96376e299b24cf692926d37a1562b802c01e8787d32"
+    },
+    {
+      "file": "rork-2026-main/expo/app/event-updates.tsx",
+      "sha256": "f508f2467fbba8853aee1cb816716760d1a0faa48296b66acce5f075c57ea131"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/eventUpdates.ts",
+      "sha256": "09a3b61e7bad06757844857748b4877ff74d4233be7b8f9ca38013fa56fdcb9d"
+    },
+    {
+      "file": "scripts/i18n-build-sorani-catalog.cjs",
+      "sha256": "8c154a8daf3aa85c301a66917d6077750f3d1454c7971edcd6c6832a56fda106"
+    },
+    {
+      "file": "scripts/i18n-catalog-portability-test.cjs",
+      "sha256": "b5807617d573318f203b7ba58e5f2f6ca14b028f5fabe509493bdafbd748ab09"
+    },
+    {
+      "file": "scripts/notification-boundary-behavior-check.cjs",
+      "sha256": "4f216bcd0f6a5331d16191915c042c85125686d20c5fc52cfeb2394c0caa655e"
+    }
+  ],
+  "newSoraniPhrases": 17,
+  "oldDictionaryEntriesPreserved": true,
+  "oneExistingAdminPreserved": true,
+  "preExistingDataPreserved": true,
+  "scopeLockUnchanged": true,
+  "planMilestoneAchieved": false,
+  "testProcedureCorrections": [
+    "Initial local SQL assertions needed a stable RSVP alias and explicit UUID cast; the corrected run passed.",
+    "Cross-realm API fixtures needed JSON-normalized equality; application code was not changed for that test correction.",
+    "Staging preservation assertion was narrowed to exclude only the two expected new update copies; all other state still compared exactly.",
+    "RN Web omits aria-disabled=false; the host harness now checks not true.",
+    "Generated catalogue context IDs shift when source-array entries are inserted; all old strings and translations were explicitly retained.",
+    "Postflight initially found two internal code values incorrectly counted as visible text and an omitted password-recovery binding in the notification fixture. Exact-context classification and the fixture were corrected; 86 exclusion-boundary checks, 46 notification cases and the merged 23 postflight groups passed without changing the built app or staging database.",
+    "The first postflight retry could not start child processes (EPERM), so no tests ran in that attempt. The separately recorded authorized retry passed; earlier failure evidence is retained."
+  ],
+  "limitations": [
+    "Only account A was operated in one Android emulator. B actions/readback used existing ordinary member claims in staging, not a second native client.",
+    "Paging, account-switch ABA, blocked/inactive peers and lost replies were covered in isolated/staging tests, not two physical phones.",
+    "Push remains disabled; no push delivery or email is claimed.",
+    "Service-specific payment and renewal remain blocked under B01/H07; membership billing is not service-listing payment.",
+    "No physical phone, iPhone, app-wide readiness, production deployment, hosted admin/app update or store publication is claimed."
+  ],
+  "nextConcreteRemainder": "B01/S14: only uncovered event sequences, especially multi-page real results and two concurrent native clients. Then follow the existing remainder/order. Preserve Android 98-105 delivered portions; do not repeat provider blockers without new basis.",
+  "productionChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "published": false
+}

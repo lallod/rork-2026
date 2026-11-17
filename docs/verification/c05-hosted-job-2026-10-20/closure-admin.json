@@ -1,0 +1,10 @@
+{
+  "taskId": "C05",
+  "at": "2026-10-20T08:38:21.609Z",
+  "status": "PASS_NORMAL_ADMIN_AFTER_CLOSURE",
+  "url": "https://kurdlove-admin-staging.pages.dev/admin/",
+  "signOutVisible": true,
+  "adminSessionAvailable": true,
+  "deploymentUrl": "https://ed4fbda1.kurdlove-admin-staging.pages.dev",
+  "deploymentDetails": "/2366ab70fd9511d448eebb775fd7997d/pages/view/kurdlove-admin-staging/ed4fbda1-286b-44bb-8aab-0fa824193ca3"
+}

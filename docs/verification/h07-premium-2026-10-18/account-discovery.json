@@ -1,0 +1,54 @@
+{
+  "taskId": "H07",
+  "checkedAt": "2026-10-18T15:28:28Z",
+  "status": "REVENUECAT_ACCOUNT_STATUS_UNRESOLVED",
+  "previousEvidence": "docs/verification/h07-premium-2026-10-18/catalog-preflight.json",
+  "observations": {
+    "loginPage": "https://app.revenuecat.com/login",
+    "loginState": "Password form for the previously selected project email; no authenticated dashboard observed.",
+    "mailbox": "Existing authenticated project mailbox, confirmed by the account label.",
+    "searches": [
+      {
+        "query": "in:anywhere revenuecat",
+        "resultCount": 6,
+        "accountConfirmationObserved": false,
+        "openedMessages": 0
+      },
+      {
+        "query": "in:anywhere from:(revenuecat.com)",
+        "resultCount": 0,
+        "visibleResult": "No emails matched the search."
+      }
+    ],
+    "accountExistence": "Unknown. Search results and the uniform login form do not establish that an account exists or is absent.",
+    "newSetupQuestionPresented": true,
+    "newSetupQuestionAnswered": false
+  },
+  "interpretation": {
+    "premiumDecisionPreserved": true,
+    "noPurchaseOrCardBoundaryPreserved": true,
+    "noPasswordFromAnotherServiceReused": true,
+    "noUnrelatedEmailContentRecorded": true,
+    "checksCompletedPreviously": "25 webhook groups, 26 account groups, and six read-only staging checks are retained, not rerun.",
+    "readinessClaimed": false
+  },
+  "scope": {
+    "emailsSent": 0,
+    "passwordAttempts": 0,
+    "passwordResets": 0,
+    "accountsCreated": 0,
+    "termsAccepted": 0,
+    "credentialsCreated": 0,
+    "providerOrStoreChanges": 0,
+    "paymentsActivated": false,
+    "purchases": 0,
+    "cardAdded": false,
+    "deployments": 0,
+    "memberDataShared": false
+  },
+  "continuation": {
+    "next": "Owner may identify an existing RevenueCat account or approve starting a free setup. Stop before new password creation or binding terms; neither is covered by the unanswered factual account question.",
+    "productsPricesBenefitsStillUnresolved": true,
+    "sandboxAndT17StillOutstanding": true
+  }
+}

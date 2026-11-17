@@ -1,0 +1,111 @@
+{
+  "taskIds": [
+    "B01"
+  ],
+  "screenId": "S14",
+  "at": "2026-10-31T07:14:04.840Z",
+  "result": "PASS_NATIVE_REPORT_OFFLINE_RESTART_RECOVERY",
+  "source": {
+    "changed": [
+      "app/report.tsx",
+      "lib/api/auth.ts",
+      "lib/api/reports.ts",
+      "lib/events/localEventStorageLock.native.ts",
+      "lib/events/localEventStorageLock.ts",
+      "lib/i18n/soraniManual.ts",
+      "lib/privacy/deviceRecoveryCleanup.ts"
+    ],
+    "added": [
+      "lib/moderation/reportRecovery.ts"
+    ],
+    "controlledCount": 487,
+    "unchangedSinceBuild": true
+  },
+  "delivered": [
+    {
+      "id": "encrypted-native-attempt",
+      "result": "PASS_LOCAL",
+      "evidence": "checks-r3/report-recovery-check.txt",
+      "detail": "A frozen report payload and owned uploaded-image references are encrypted per account/project before submission. Strict schema, native process lock, stale-session refusal, explicit retry and accepted-account-deletion cleanup are covered by 76 focused tests. No raw image, local URI, signed URL or credential is kept in the new journal."
+    },
+    {
+      "id": "stable-id-confirmation",
+      "result": "PASS_LOCAL",
+      "evidence": "checks-r3/report-recovery-check.txt",
+      "detail": "Same primary-key insertion and exact owned-row readback cover pre/post-commit failures, 0/1/3 images, concurrent duplicate attempts, foreign or changed receipts and account changes. No upsert, mutation of existing reports, new database policy or permission change."
+    },
+    {
+      "id": "android-offline-restart",
+      "result": "PASS_NATIVE",
+      "evidence": [
+        "native80/recovery-test/offline-check.json",
+        "native80/recovery-test/restart-check.json",
+        "native80/recovery-test/resume-check.json"
+      ],
+      "detail": "Actual Android 80: zero-image marked event report, offline failure with zero server rows, no automatic send on network return, full app-process restart, restored frozen reason/details, explicit continue, one report with correct owner/target, real success receipt, Done and blank new form. The first offline attempt has no server row; its ID is not independently visible server-side."
+    },
+    {
+      "id": "cleanup-preservation",
+      "result": "PASS_NATIVE",
+      "evidence": [
+        "native80/recovery-test/cleanup.json",
+        "native80/recovery-test/database-cleaned.json"
+      ],
+      "detail": "Only the exact unchanged QA report was removed after zero dependency checks. All 117 public/storage table fingerprints match the baseline. No images created or deleted; the previous eight queued report images remain unchanged. Same installation, normal user session, font, language, network and timezone are retained; emulator remains open."
+    },
+    {
+      "id": "focused-regression",
+      "result": "PASS",
+      "evidence": "checks-r3/results.json",
+      "detail": "All 20 affected suites pass, including 76 new report-recovery tests. Mobile TypeScript check was rerun after the final app edit and exited 0. Build, bundle audit, signing and data-preserving Android upgrade passed."
+    },
+    {
+      "id": "language-and-visual",
+      "result": "PASS_BOUNDED",
+      "evidence": [
+        "native80/recovery-test/screenshots/80-recovered-after-restart.png",
+        "native80/recovery-test/screenshots/80-recovery-confirmed.png",
+        "native80/recovery-test/screenshots/80-fresh-report.png"
+      ],
+      "detail": "Six new member-facing messages have explicit Sorani translations. English/light/default-font recovery, receipt and blank form screenshots were visually inspected with no clipping or overlap in the changed panel. This is not a Sorani native, screen-reader, physical-device or iOS signoff."
+    }
+  ],
+  "earlierRuns": {
+    "firstLocalIntegration": "The new report lock namespace was initially rejected by the existing exact allowlist. Only that namespace was added and the affected storage suites passed afterward.",
+    "checksR1": "Windows EPERM prevented test child processes from starting; not app failures.",
+    "checksR2": "19/20 suites passed. One old fixture still expected a changed event payload to create a new publication ID. It was aligned with the already delivered frozen live-event recovery contract; no event app code was changed.",
+    "checksR3": "20/20 suites passed."
+  },
+  "limitations": [
+    "Actual native same-ID confirmation after server commit but lost acknowledgment, and recovered submissions with images, still need the changed-code acceptance slice. Old Android 79 evidence is preserved but does not prove the new retry UI.",
+    "No iOS native execution, physical device, screen reader or final Sorani linguistic acceptance.",
+    "Web/legacy report transport retains its prior behavior; the new durable journal is native-only and has no plaintext fallback.",
+    "No claim of durable unsent keystrokes, completed upload interrupted before journal persistence, physical private-file deletion or completed moderation/non-owner access acceptance."
+  ],
+  "android": {
+    "versionCode": 80,
+    "apk": "tmp/b01-report-recovery80-20261031.apk",
+    "sha256": "ea7fc374a74d9fe1d4492816c2ecd4ff1742cb4aff0ba5e2e35040db950019be",
+    "uid": 10217,
+    "physicalDevice": false
+  },
+  "typecheck": {
+    "command": "pnpm mobile:typecheck",
+    "exitCode": 0,
+    "evidence": "Executed in this turn after final app edits; terminal session 50955 completed successfully."
+  },
+  "unchanged": {
+    "lockedScope": true,
+    "priorCompletedEvidence": true,
+    "backendSchemaAndPolicies": true,
+    "adminAndProviderAccounts": true,
+    "mfa": true,
+    "production": true,
+    "featureFlags": true,
+    "existingQueuedImages": true
+  },
+  "published": false,
+  "cloudBuildStarted": false,
+  "emailSent": false,
+  "purchases": false
+}

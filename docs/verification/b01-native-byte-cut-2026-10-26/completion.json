@@ -1,0 +1,203 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-26T00:37:05.721Z",
+  "localDate": "2026-10-26",
+  "milestone": "M1",
+  "wholeTaskComplete": false,
+  "result": "PASS_NATIVE_VOICE_MID_FILE_INTERRUPTION_RECOVERY",
+  "newAcceptanceCriteriaClosed": 1,
+  "scope": "Native Android 46 interruption during a silent voice file upload and recovery of that recording through the normal conversation Retry action. Not post-commit acknowledgement-loss acceptance.",
+  "preliminaryAttempts": [
+    {
+      "evidence": "relay-final.json",
+      "result": "NOT_ARMED_ROUTE_DISCOVERY",
+      "nativeTlsConnections": 3,
+      "cutoffArmed": false,
+      "cutoffTriggered": false
+    },
+    {
+      "evidence": "reverse-relay-final.json",
+      "result": "NOT_ARMED_ROUTE_DISCOVERY",
+      "nativeTlsConnections": 3,
+      "cutoffArmed": false,
+      "cutoffTriggered": false
+    },
+    {
+      "evidence": "console-relay-final.json",
+      "result": "NOT_ARMED_ROUTE_DISCOVERY",
+      "nativeTlsConnections": 0,
+      "cutoffArmed": false,
+      "cutoffTriggered": false
+    }
+  ],
+  "routingCorrection": "Early snapshots showed zero connections, but final route-discovery receipts showed three connections for each Android proxy route. These late connections supplied new evidence for the successful bounded reverse-route test. The earlier no-traffic interpretation was corrected before plan acceptance.",
+  "transfer": {
+    "evidence": "reverse2-relay-cut.json",
+    "nativeVoiceRecordingStartedAndStopped": true,
+    "cutoffAt": "2026-10-26T00:28:58.994Z",
+    "encryptedClientBytesForwardedSinceArm": 98304,
+    "recoveredFileBytes": 265397,
+    "boundary": "Count covers encrypted staging traffic, including TLS/request overhead; it is not a decrypted file-payload count. The entire forwarded amount was smaller than the final audio file. No completed object, metadata, attachment or message existed during the cutoff; Retry recovered the same single recording.",
+    "serverStateDuringHold": "staging-2/observation-1.json",
+    "errorScreenshot": "screenshots/r2-transfer-cut.png",
+    "recoveredMessage": {
+      "id": "38c89746-8059-400f-9fba-cf69a04f8046",
+      "clientMessageId": "c816bfc5-3011-4609-b227-17cd1ee572e4",
+      "mediaAssetId": "da454973-7fc1-4062-890c-43803081af33"
+    },
+    "recoveredCounts": {
+      "messages": 1,
+      "attachments": 1,
+      "assets": 1,
+      "objects": 1
+    },
+    "repeatedReadbackUnchanged": true,
+    "recoveredScreenshot": "screenshots/r2-recovered-voice.png",
+    "visibleDuration": "2:03"
+  },
+  "cleanup": {
+    "unchangedTables": 117,
+    "changedTables": [],
+    "existingAdminCount": 1,
+    "trialOneNotificationsRemoved": 2,
+    "trialTwoNotificationsRemoved": 3,
+    "neutralMessagesRemoved": 1,
+    "neutralAssetsRemoved": 1,
+    "neutralObjectsRemoved": 1,
+    "matchEndedAgain": true,
+    "evidence": "staging-2/final.json"
+  },
+  "network": {
+    "settings": {
+      "http_proxy": "null",
+      "global_http_proxy_host": "",
+      "global_http_proxy_port": "0",
+      "global_http_proxy_exclusion_list": "",
+      "global_proxy_pac_url": ""
+    },
+    "reverseMappingsEmpty": true,
+    "emulatorProxyCleared": true,
+    "companionCleanup": "proxy-companion-cleanup.json",
+    "correction": "Earlier relay receipts checked only legacy http_proxy. Android had retained the temporary host/port in companion settings. Explicit no-proxy cleared those fields; final values above supersede earlier cleanup assertions."
+  },
+  "sourceUnchanged": {
+    "files": 476,
+    "installedCandidate": 46,
+    "apkSha256": "a67db85567ae1261ea5eab5db5f4e6517f370d5508f79774053d9bc286bf8308",
+    "noNewBuildOrInstallation": true
+  },
+  "device": {
+    "at": "2026-10-26T00:37:02.943Z",
+    "pid": "28691",
+    "focus": [
+      "  mCurrentFocus=Window{844204d u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+    ],
+    "appops": "Uid mode: RECORD_AUDIO: foreground\r\nRECORD_AUDIO: allow; time=+10m15s985ms ago; duration=+2m5s967ms",
+    "airplane": "0",
+    "wifi": "1",
+    "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+    "traffic": {
+      "uid": 10217,
+      "rxBytes": 142262585,
+      "rxPackets": 156706,
+      "txBytes": 11924087,
+      "txPackets": 93716
+    }
+  },
+  "screenshots": [
+    {
+      "path": "docs/verification/b01-native-byte-cut-2026-10-26/screenshots/before-chat.png",
+      "sha256": "86acc222bf85e58d9efc6a3b4988142175576ac648b8c959617e1c392b3837df",
+      "at": "2026-10-26T00:05:15.394Z"
+    },
+    {
+      "path": "docs/verification/b01-native-byte-cut-2026-10-26/screenshots/chat-list.png",
+      "sha256": "79703d992198c1d05775118527986f12b88a607142130ad45a3da331112a00a1",
+      "at": "2026-10-26T00:05:52.694Z"
+    },
+    {
+      "path": "docs/verification/b01-native-byte-cut-2026-10-26/screenshots/console-proxy-state.png",
+      "sha256": "28259db0c3b054a18f3d1eb323f50280a6141d2c75cd86f2e9b2425fd0b0a90e",
+      "at": "2026-10-26T00:12:47.309Z"
+    },
+    {
+      "path": "docs/verification/b01-native-byte-cut-2026-10-26/screenshots/final-feed.png",
+      "sha256": "ea808947bf501c35726cc001c0429795ebcdb4bed83ac2d885ddd904dfa807c3",
+      "at": "2026-10-26T00:17:02.528Z"
+    },
+    {
+      "path": "docs/verification/b01-native-byte-cut-2026-10-26/screenshots/proxy-restart.png",
+      "sha256": "bda445bec11d26985b1c8b7d4dd0bd560e40dc22dda39d1127011d92f92a9649",
+      "at": "2026-10-26T00:06:58.569Z"
+    },
+    {
+      "path": "docs/verification/b01-native-byte-cut-2026-10-26/screenshots/r2-before-chat.png",
+      "sha256": "4008a29ec86a8fc9ebac37cbb6671dc78e486aee2956fb1770976dfd236d291d",
+      "at": "2026-10-26T00:25:01.656Z"
+    },
+    {
+      "path": "docs/verification/b01-native-byte-cut-2026-10-26/screenshots/r2-chat-list.png",
+      "sha256": "532706172ee19ffc92ea1ac109b8f3bfb708228a7c34eda69e3108d50d69ea92",
+      "at": "2026-10-26T00:25:47.842Z"
+    },
+    {
+      "path": "docs/verification/b01-native-byte-cut-2026-10-26/screenshots/r2-final-feed.png",
+      "sha256": "1bf14ca99edd3f6a1ccfb1f2a7e1057004e004ba5c7c56bcb9d4214a841052dd",
+      "at": "2026-10-26T00:35:13.638Z"
+    },
+    {
+      "path": "docs/verification/b01-native-byte-cut-2026-10-26/screenshots/r2-ready-chat.png",
+      "sha256": "ec1c75672ce060e7db3653721161535cf3ad97e0273fcd9a106edc0a68971013",
+      "at": "2026-10-26T00:26:17.328Z"
+    },
+    {
+      "path": "docs/verification/b01-native-byte-cut-2026-10-26/screenshots/r2-recording-before-send.png",
+      "sha256": "f6186218bc526fc8bfe6195eb108934c48ecacf9ac41391444d82995a6443fcf",
+      "at": "2026-10-26T00:28:21.627Z"
+    },
+    {
+      "path": "docs/verification/b01-native-byte-cut-2026-10-26/screenshots/r2-recording-start.png",
+      "sha256": "5680671b0c20a6b4bb3b612a02a992a59f4fef7a2eaca10d9e5c2995c7c3baf0",
+      "at": "2026-10-26T00:26:53.207Z"
+    },
+    {
+      "path": "docs/verification/b01-native-byte-cut-2026-10-26/screenshots/r2-recovered-chat.png",
+      "sha256": "57925de06897017a6c5e28abf3aa750010fe5e030cdeac513e381ace10311968",
+      "at": "2026-10-26T00:31:56.936Z"
+    },
+    {
+      "path": "docs/verification/b01-native-byte-cut-2026-10-26/screenshots/r2-recovered-voice.png",
+      "sha256": "2a1e65011573131207adda4b032cda448e9dccded009d1777f78a1c93abc8eca",
+      "at": "2026-10-26T00:32:31.740Z"
+    },
+    {
+      "path": "docs/verification/b01-native-byte-cut-2026-10-26/screenshots/r2-transfer-cut.png",
+      "sha256": "474a1f72b781d8d6abf0445b8680b495f498affb244945d14b6a9e0739d601b6",
+      "at": "2026-10-26T00:29:45.004Z"
+    },
+    {
+      "path": "docs/verification/b01-native-byte-cut-2026-10-26/screenshots/restored-network-return.png",
+      "sha256": "5b74677d5fef795eef8f2364df172046dc67eebdfcadf601c6ef71e532327c29",
+      "at": "2026-10-26T00:14:45.731Z"
+    }
+  ],
+  "visualBoundary": "The recovered single voice bubble and final fully loaded signed-in Feed were visually inspected. Earlier loading images and one failed screencap remain historical evidence, not startup-performance acceptance.",
+  "boundaries": {
+    "appSourceChanged": false,
+    "productionChanged": false,
+    "providerSecurityChanged": false,
+    "tlsDecrypted": false,
+    "credentialsOrPayloadsCaptured": false,
+    "hostMicrophoneDisabled": true,
+    "camerasDisabled": true,
+    "emailsSent": false,
+    "purchases": false,
+    "published": false,
+    "emulatorLeftOpen": true
+  },
+  "remaining": [
+    "Voice send acknowledgement loss after commit remains unproven.",
+    "Physical audio quality/playback, iOS and other undelivered B01 native/auth/cache criteria retain their existing status."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8"
+}

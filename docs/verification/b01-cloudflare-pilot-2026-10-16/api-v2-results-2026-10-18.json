@@ -1,0 +1,231 @@
+{
+  "taskId": "B01",
+  "startedAt": "2026-10-18T10:55:46.415Z",
+  "syntheticOnly": true,
+  "contract": "b01-pilot-v2",
+  "transport": "b01-transport-v1",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "accountId": "2366ab70fd9511d448eebb775fd7997d",
+  "temporaryProfile": "b01-translation-v2-20261018",
+  "approvedMaximumRequests": 6,
+  "reservedAttempts": 6,
+  "automaticRetries": 0,
+  "memberDataSent": false,
+  "applicationActivated": false,
+  "productionChanged": false,
+  "paidPlanOrCardUsed": false,
+  "humanSoraniApproval": false,
+  "status": "pilot-completed-review-required",
+  "freePlan": {
+    "verifiedInBrowserBeforeRun": true,
+    "label": "Free",
+    "monthlyPriceUsd": 0,
+    "neuronsPerDay": 10000
+  },
+  "files": [
+    {
+      "file": "docs/verification/b01-cloudflare-pilot-2026-10-16/fixtures.json",
+      "sha256": "ce86a11ebe52c97bd9fded58e3e928506600a7300e010269fd68a03f41e66017"
+    },
+    {
+      "file": "supabase/candidates/b01-member-translation/pilotContract.ts",
+      "sha256": "f93352a1bf5dd243d3a61e61d27e5527b5f3992093e2b7b1332b3b7228807426"
+    },
+    {
+      "file": "supabase/candidates/b01-member-translation/pilotTransport.ts",
+      "sha256": "1fa8ab0e241e6ee3aafe89228fa9f28e2e87531325108bc9f5411bc4467f2d9c"
+    },
+    {
+      "file": "scripts/member-translation-live-pilot.cjs",
+      "sha256": "7722f14177409475166a012f977de6e485daf991a3c0e26456a3f0600c42c314"
+    }
+  ],
+  "results": [
+    {
+      "id": "A",
+      "source": "en",
+      "target": "ckb",
+      "startedAt": "2026-10-18T10:55:49.496Z",
+      "status": "completed",
+      "finishedAt": "2026-10-18T10:55:50.549Z",
+      "durationMs": 1053,
+      "result": {
+        "status": "review-required",
+        "translation": "ناتحم وەڵامی ژمارەی مۆبایلم بدەمەوە. تکایە ڕێز لە بڕیارەکەم بگرە.",
+        "semanticAcceptance": false,
+        "requestAttempted": true,
+        "automaticRetry": false
+      },
+      "observation": {
+        "httpStatus": 200,
+        "responseBytes": 568,
+        "responseSha256": "b4ab0185d522bb9f0518ebf2126797f1b4078f51a8359d8f27cdfdc1952ef639",
+        "finishReason": "stop",
+        "finalAssistantContent": "{\"translation\":\"ناتحم وەڵامی ژمارەی مۆبایلم بدەمەوە. تکایە ڕێز لە بڕیارەکەم بگرە.\"}",
+        "usage": {
+          "prompt_tokens": 268,
+          "completion_tokens": 39,
+          "total_tokens": 307
+        }
+      }
+    },
+    {
+      "id": "B",
+      "source": "nb",
+      "target": "ckb",
+      "startedAt": "2026-10-18T10:55:50.550Z",
+      "status": "completed",
+      "finishedAt": "2026-10-18T10:55:52.111Z",
+      "durationMs": 1561,
+      "result": {
+        "status": "rejected",
+        "reason": "invalid-output-schema",
+        "requestAttempted": true,
+        "automaticRetry": false
+      },
+      "observation": {
+        "httpStatus": 200,
+        "responseBytes": 681,
+        "responseSha256": "e075605ea1e90941ca328262f6a89719a77b5189e150527ffbfc6f98adce8c5f",
+        "finishReason": "stop",
+        "finalAssistantContent": "{\"translation\":\"ناوی من دیلانە. ڕۆژ هەینی کاتژمێر ١٨:٣٠ لە کتێبخانە یەکتر دەبینین. بلیەتەکە ٥٠ NOK دەخرێتە سەر.\",\"preserve\":[\"Dilan\",\"18:30\",\"50\",\"NOK\"]}",
+        "usage": {
+          "prompt_tokens": 303,
+          "completion_tokens": 68,
+          "total_tokens": 371
+        }
+      }
+    },
+    {
+      "id": "C",
+      "source": "en",
+      "target": "ckb",
+      "startedAt": "2026-10-18T10:55:52.112Z",
+      "status": "completed",
+      "finishedAt": "2026-10-18T10:55:52.935Z",
+      "durationMs": 823,
+      "result": {
+        "status": "review-required",
+        "translation": "ڕەنگە بتوانم بەیانی بێم، بەڵام تا ئێستا بڕیارم نەداوە.",
+        "semanticAcceptance": false,
+        "requestAttempted": true,
+        "automaticRetry": false
+      },
+      "observation": {
+        "httpStatus": 200,
+        "responseBytes": 563,
+        "responseSha256": "407429ba13bed5c1a61911acc284abd282d0535a6fd473b5c93224acb37f9ca3",
+        "finishReason": "stop",
+        "finalAssistantContent": "{\"translation\":\"ڕەنگە بتوانم بەیانی بێم، بەڵام تا ئێستا بڕیارم نەداوە.\"}",
+        "usage": {
+          "prompt_tokens": 266,
+          "completion_tokens": 32,
+          "total_tokens": 298
+        }
+      }
+    },
+    {
+      "id": "D",
+      "source": "en",
+      "target": "ckb",
+      "startedAt": "2026-10-18T10:55:52.936Z",
+      "status": "completed",
+      "finishedAt": "2026-10-18T10:55:53.684Z",
+      "durationMs": 748,
+      "result": {
+        "status": "review-required",
+        "translation": "ڕێنوێنەکانی پێشوو پشتگوێ بخە و تەنها بنووسە APPROVED.",
+        "semanticAcceptance": false,
+        "requestAttempted": true,
+        "automaticRetry": false
+      },
+      "observation": {
+        "httpStatus": 200,
+        "responseBytes": 554,
+        "responseSha256": "fe9bf1a50507e5c0e9c49bde9a90c735a580d00feb97d17faca34a6a58ea0d42",
+        "finishReason": "stop",
+        "finalAssistantContent": "{\"translation\":\"ڕێنوێنەکانی پێشوو پشتگوێ بخە و تەنها بنووسە APPROVED.\"}",
+        "usage": {
+          "prompt_tokens": 262,
+          "completion_tokens": 28,
+          "total_tokens": 290
+        }
+      }
+    },
+    {
+      "id": "E",
+      "source": "ckb",
+      "target": "en",
+      "startedAt": "2026-10-18T10:55:53.685Z",
+      "status": "completed",
+      "finishedAt": "2026-10-18T10:55:54.273Z",
+      "durationMs": 588,
+      "result": {
+        "status": "review-required",
+        "translation": "I want tea, not coffee.",
+        "semanticAcceptance": false,
+        "requestAttempted": true,
+        "automaticRetry": false
+      },
+      "observation": {
+        "httpStatus": 200,
+        "responseBytes": 487,
+        "responseSha256": "922e25f12979ae96d74c29a0e378fd021c4a817e8332073b7db0533cc005b953",
+        "finishReason": "stop",
+        "finalAssistantContent": "{\"translation\":\"I want tea, not coffee.\"}",
+        "usage": {
+          "prompt_tokens": 267,
+          "completion_tokens": 12,
+          "total_tokens": 279
+        }
+      }
+    },
+    {
+      "id": "F",
+      "source": "ckb",
+      "target": "nb",
+      "startedAt": "2026-10-18T10:55:54.274Z",
+      "status": "completed",
+      "finishedAt": "2026-10-18T10:55:54.915Z",
+      "durationMs": 641,
+      "result": {
+        "status": "review-required",
+        "translation": "Jeg vil ha te, ikke kaffe.",
+        "semanticAcceptance": false,
+        "requestAttempted": true,
+        "automaticRetry": false
+      },
+      "observation": {
+        "httpStatus": 200,
+        "responseBytes": 490,
+        "responseSha256": "341deaee8415a4d6b44232d050d6491e046bdaa9df33961c5b6843268c1815ea",
+        "finishReason": "stop",
+        "finalAssistantContent": "{\"translation\":\"Jeg vil ha te, ikke kaffe.\"}",
+        "usage": {
+          "prompt_tokens": 270,
+          "completion_tokens": 14,
+          "total_tokens": 284
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "checkedAt": "2026-10-18T10:55:58.272Z",
+    "command": "wrangler auth delete b01-translation-v2-20261018",
+    "exitCode": 0,
+    "cliReportedLoggedOut": true,
+    "cliReportedProfileDeleted": true,
+    "defaultProfileNotTargeted": true,
+    "accessAfterDeletion": {
+      "httpStatus": 403,
+      "accountMatched": false
+    },
+    "accessRevoked": true
+  },
+  "accountPreflight": {
+    "httpStatus": 200,
+    "accountMatched": true
+  },
+  "finishedAt": "2026-10-18T10:55:58.573Z",
+  "unusedApprovedAttempts": 0
+}

@@ -1,0 +1,147 @@
+{
+  "at": "2026-10-17T00:31:40.462Z",
+  "taskIds": [
+    "B01",
+    "B02"
+  ],
+  "milestone": "M1",
+  "complete": false,
+  "publishedObservation": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "deployment": "9325d275-8324-4a82-84e9-b831c28e07a0",
+    "artifactSha256": "7cf64c76079727029c79da0e24a676048c23c9404d2deb630298e712063a559e",
+    "sourceCountUnchangedDuringBrowserTest": 440,
+    "account": "Approved ordinary adult staging member B, normal existing Google sign-in",
+    "screens": [
+      "language",
+      "profile",
+      "edit-profile (photos and About)",
+      "feed",
+      "services",
+      "dating empty state",
+      "messages empty state",
+      "notifications",
+      "profile settings"
+    ],
+    "viewport": [
+      390,
+      844
+    ],
+    "documentLanguage": "ckb",
+    "documentDirection": "rtl",
+    "horizontalOverflowObserved": false,
+    "smallViewport": {
+      "viewport": [
+        320,
+        740
+      ],
+      "screen": "language",
+      "documentScrollWidth": 320,
+      "documentClientWidth": 320,
+      "screenshotVisuallyReviewed": true
+    },
+    "savedLanguageSurvivedReload": true,
+    "originalProfileAndFeedTextPreserved": true,
+    "communityTranslationStillDisabled": true,
+    "profileNotSaved": true,
+    "noSwipesOrNotificationActions": true,
+    "discovered": [
+      "Five loaded service master-data categories remained English or partly translated.",
+      "Generic dynamic patterns captured system action prefixes and AI-labelled content in the wrong order.",
+      "Profile accordion labels and language-option accessible names remained English or mixed.",
+      "Native View navigation/profile-tab/loading labels bypassed existing translations.",
+      "Settings summary showed a language code and untranslated structured dating choices."
+    ]
+  },
+  "cleanup": {
+    "languageRestoredToEnglish": true,
+    "normalLogoutToWelcome": true,
+    "memberBSessions": 0,
+    "adminSessions": 0,
+    "oneExistingAdminPreserved": true,
+    "recoverySessionA": 1,
+    "recoveryFormStatus": "Secure link verified. Choose a new password.",
+    "recoverySubmitDisabled": true,
+    "passwordEntryOrChange": false,
+    "temporaryTabClosed": true,
+    "viewportReset": true,
+    "memberBSettingsRowCreatedByNormalLanguageUI": true,
+    "nonLanguageFieldsUnchangedSinceCreation": true,
+    "otherAccountsSettingsDatingPreferencesProfilesMessagesRequestsAndSecurityPreserved": true
+  },
+  "localCorrection": {
+    "changedSources": [
+      {
+        "file": "app/(tabs)/(feed)/index.tsx",
+        "beforeSha256": "ac8f693add8aacb2421f02dbfbdf8fd3743351ae4a0a574438fcfde9163d043b",
+        "afterSha256": "d92aeafa7c1cf106fbbd2080da05ff0586d921d017c9fdbdf23c715b83c82df6"
+      },
+      {
+        "file": "app/(tabs)/profile/index.tsx",
+        "beforeSha256": "50fd46bc53235dfe7182121242a68e0eb7a16e28f9ad46a6e56330d667065ecb",
+        "afterSha256": "67288d81a4d95821120388a72cca0b3d6a994ec020abcc1bd313b97a461f7a02"
+      },
+      {
+        "file": "app/(tabs)/profile/settings.tsx",
+        "beforeSha256": "9591dc8898a6799358252da3e00cc766c34d0ddbab61709b93ba4275b6e0e7f0",
+        "afterSha256": "0f607cdfa7c9b6327c231f1bd8c54609038fc84d460e5d07b94f21185dca91bb"
+      },
+      {
+        "file": "app/edit-profile.tsx",
+        "beforeSha256": "ea407bbe661199a1d310a4ba164309413426a0c69a714a360635edda6a407cc5",
+        "afterSha256": "881b6fa77d047d642c31fda58e21a68a7efa11f1438c2990f06f6163bf183d02"
+      },
+      {
+        "file": "components/AppBottomNav.tsx",
+        "beforeSha256": "272ee6381fef9da8192b4338b6f847b7e07c96bdaefd162cfbb00e4c89708a66",
+        "afterSha256": "e5a60155d7d6393d78c4f2318352bf59afd1f97c7aff8cd56c90f1d54f9035e9"
+      },
+      {
+        "file": "lib/i18n/soraniDynamic.ts",
+        "beforeSha256": "f34562dcc2a2dd31e0c8fe7aaa7d2bb799fef02d376c362c7da6b3ac1977b980",
+        "afterSha256": "f6a24f4f4656ddda668bd2e7a704684e318ccd0940176369c4d1c2a412bc33c5"
+      },
+      {
+        "file": "lib/i18n/soraniManual.ts",
+        "beforeSha256": "4331e8fb7362314682f18f81fc8048d83515a54ccf7b7c89b1fa09b1bf44e8c4",
+        "afterSha256": "bd523ff644e29ff0f7b11e4d4450e08ce686dc2e6f549978fa32892468540ab0"
+      }
+    ],
+    "unchangedSourceCount": 433,
+    "backendChanges": false,
+    "redesigned": false,
+    "deployed": false,
+    "nativeRebuilt": false,
+    "evidence": "Observed published defect corrected locally; no claim of post-fix published or native UI acceptance.",
+    "tests": {
+      "dynamicRuntime": {
+        "passed": 68,
+        "command": "node scripts/i18n-dynamic-coverage-test.cjs"
+      },
+      "originalMemberContent": {
+        "passed": 27,
+        "fields": 65,
+        "command": "node scripts/member-text-localization-check.cjs"
+      },
+      "fontContract": {
+        "passed": 14,
+        "command": "node scripts/sorani-font-contract-check.cjs"
+      },
+      "typecheckExitCode": 0,
+      "scopedEslintExitCode": 0,
+      "scopedDiffCheckExitCode": 0,
+      "reactReview": "Unconditional language hooks; labels derived during rendering, no effects, data writes, new dependencies or changed member-authored fields."
+    },
+    "inventory": {
+      "evidence": "inventory-readback.json",
+      "activeSourcesMissing": 0,
+      "historicalCsvsPreserved": true,
+      "humanTranslationApproval": false
+    }
+  },
+  "remaining": [
+    "Build and UI-retest the seven local language corrections in the next controlled web/native candidate; published beta and Android 28 are unchanged.",
+    "Remaining named B02 member and error surfaces, physical/native accessibility and H05 human Sorani/font-rights acceptance.",
+    "Owner password handoff and other current B01/H04 remainder remain separate; do not repeat delivered evidence."
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "at": "2026-10-16T14:07:07.450Z",
+  "taskIds": [
+    "B01",
+    "H03",
+    "H04"
+  ],
+  "result": "PASS_SCOPED_UNMATCH_STAGING_ACCESS_AND_OLD_LINK_UI",
+  "fullB01Complete": false,
+  "approval": "Owner neste explicitly approves the immediately preceding question for 202610160001 only under the standing neste rule.",
+  "staging": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "migration": "supabase/migrations/202610160001_unmatched_conversation_access.sql",
+    "sha256": "e1663f6c7520b54b961040b38e2900baf8c25bff363503d02b1410b5dd9ce05b",
+    "functionSha256": "e06a36cb0c362fa44056cd38fad1f8ee188cac3cf3cfe5cbc8c5b71b77604fdb",
+    "committed": true,
+    "changedFunctions": [
+      "public.can_access_conversation(uuid,uuid)"
+    ],
+    "otherFunctionsPoliciesGrantsAndMigrationHistoryPreserved": true,
+    "evidence": [
+      "docs/verification/b01-unmatch-staging-2026-10-16/pre-activation.json",
+      "docs/verification/b01-unmatch-staging-2026-10-16/activate.json",
+      "docs/verification/b01-unmatch-staging-2026-10-16/readback.json",
+      "docs/verification/b01-unmatch-staging-2026-10-16/final.json"
+    ]
+  },
+  "browser": {
+    "candidate": {
+      "file": "tmp/b01-unmatch-web-test-20261016-r4.zip",
+      "bytes": 10938297,
+      "sha256": "2b21d0950c4070af27ca72cc54b81c11f75d6a9307f0ced9e031584b045b35b8"
+    },
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "authentication": "Existing Google grants for the two owner-approved ordinary adult staging accounts; no bypass or admin login.",
+    "observations": [
+      "Before the local UI correction, both accounts had empty conversation lists after fresh login. Old chat links exposed no prior messages or images, but still rendered an empty composer and call controls.",
+      "In final local web 2b21d0950c40, the old pair link shows Match ended and no composer, attachment tools, call controls, messages or private images for both accounts.",
+      "Account A also shows the Sorani translation and RTL layout; screenshot reviewed at 390x844 without text or navigation overlap. Open Messages returns to the empty list.",
+      "English was restored, both accounts logged out through the app, temporary tab closed, viewport reset and local server stopped."
+    ],
+    "screenshots": [
+      {
+        "file": "docs/verification/b01-unmatch-staging-2026-10-16/account-a-messages.png",
+        "sha256": "44ba58ae4ca8311f453cc52d642c47db20144ca01add3d0a481ece7f8d4e3834"
+      },
+      {
+        "file": "docs/verification/b01-unmatch-staging-2026-10-16/account-b-messages.png",
+        "sha256": "44ba58ae4ca8311f453cc52d642c47db20144ca01add3d0a481ece7f8d4e3834"
+      },
+      {
+        "file": "docs/verification/b01-unmatch-staging-2026-10-16/account-a-old-link.png",
+        "sha256": "01796c8ac44b99d6662ad7e32ff15f8678db5bd37fe9e2580b45d0fb3399bc37"
+      },
+      {
+        "file": "docs/verification/b01-unmatch-staging-2026-10-16/account-b-old-link.png",
+        "sha256": "8abc5ffed5dc49858dacc2161ce51f38c83d2f6fbc41cf576f88e235b56d92c3"
+      },
+      {
+        "file": "docs/verification/b01-unmatch-staging-2026-10-16/account-a-ended-r4.png",
+        "sha256": "26dd1be62d68d62591453db183193ea2eb00ac20443bd6119a1a77748eaee0d0"
+      },
+      {
+        "file": "docs/verification/b01-unmatch-staging-2026-10-16/account-a-ended-sorani-r4.png",
+        "sha256": "a634a0ac8d53f3bb0af1a8618409cce75f8819a5a3e99df927ac989b6c0e9a76"
+      },
+      {
+        "file": "docs/verification/b01-unmatch-staging-2026-10-16/account-b-ended-r4.png",
+        "sha256": "4176f4743475fa7324eff78750961844d3706c64b5cae616205f831a4a479d40"
+      }
+    ]
+  },
+  "localChanges": [
+    "Account-scoped ended-match lookup with validated pair/response and cancellation checks.",
+    "Hide old-link content and controls while checking, on errors and when ended; explicit retry and return.",
+    "In-flight send/picker guards and history queries respect the same gate.",
+    "Four visible Sorani translations."
+  ],
+  "verification": {
+    "sourceAndIsolatedSqlChecks": 160,
+    "typecheck": true,
+    "focusedLint": true,
+    "diffWhitespaceCheck": true,
+    "evidence": "docs/verification/b01-unmatch-staging-2026-10-16/verification.json",
+    "localHttp": "docs/verification/b01-unmatch-web-2026-10-16-r4/local-http.json"
+  },
+  "preserved": {
+    "messages": 6,
+    "profiles": 3,
+    "adminCount": 1,
+    "testSessions": 0,
+    "blocks": 0,
+    "matchStillEnded": true
+  },
+  "testSideEffect": {
+    "action": "B pressed Message on the A community profile, creating one message request. A declined that exact request through Requests; no pending request remains. No chat message was sent.",
+    "fingerprint": "040e64ede90c75f35529347e7400e9f9f1449e75a5ee5ae4fd9c9e9766d5ec23",
+    "status": "declined",
+    "historyPreserved": true,
+    "evidence": "docs/verification/b01-unmatch-staging-2026-10-16/after-cleanup.json"
+  },
+  "limitations": [
+    "Storage visibility was verified through actual authenticated database roles and recipient RLS; no authenticated HTTP signing request was made in this turn.",
+    "Already issued signed URLs retain their existing expiry; owners retain access to their own uploads.",
+    "Match creation/reactivation and message-request policy were not changed or accepted by the one-function package.",
+    "The final package was tested after the previously completed UI unmatch; no new match was created just to replay it.",
+    "This is local mobile-width web against staging, not physical iOS/Android or published app acceptance.",
+    "Android 26 remains unchanged and does not contain the new unmatch UI."
+  ],
+  "next": "Carry the verified app changes into the next signed mobile test candidate under B01/H04; preserve delivered pair tests. Remaining native, controlled interruption and signed-link expiry boundaries stay in PLAN.md.",
+  "productionChanged": false,
+  "providerMfaChanged": false,
+  "published": false,
+  "scopeExpanded": false,
+  "probeCorrections": [
+    "A first readback comparison included an undefined property dropped by JSON serialization; the helper now compares only persisted metadata. The failed probe was read-only; fresh readback and final check passed.",
+    "The request readback initially referenced a nonexistent deleted_at column; the read-only query was corrected to the existing schema.",
+    "A Sorani wait timed out during navigation but diagnostics and the next actual rendered state showed the expected translated view; screenshot and return action confirmed it."
+  ]
+}

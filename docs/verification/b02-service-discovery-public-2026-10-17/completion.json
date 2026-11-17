@@ -1,0 +1,154 @@
+{
+  "at": "2026-10-17T07:47:05.282Z",
+  "taskIds": [
+    "B01",
+    "B02"
+  ],
+  "screen": "S16",
+  "milestoneComplete": false,
+  "result": "EXACT_STAGING_BETA_DELIVERY_AND_TARGETED_PUBLISHED_AFTERTEST_PASSED",
+  "deployment": {
+    "taskIds": [
+      "B01",
+      "B02"
+    ],
+    "date": "2026-10-17",
+    "cloudflareProject": "kurdlove-beta",
+    "deploymentId": "704e2d8f-81fb-4bc7-a8ae-afb244ad3345",
+    "immutableUrl": "https://704e2d8f.kurdlove-beta.pages.dev",
+    "alias": "https://kurdlove-beta.pages.dev",
+    "slot": "Existing beta project's Production/main slot; compiled backend remains staging only",
+    "stagingProject": "jajzwkfwuoxkvisvznet",
+    "archive": "tmp/b02-service-discovery-web-test-20261017.zip",
+    "sha256": "21ebe8a44c4e9012be9717415f02a43e031772443ff7a666a9ca7a1b3e8bee21",
+    "uploadedFiles": 50,
+    "cloudflareSuccessObserved": true,
+    "predecessor": "301253ce-bd90-4a15-80fa-799f2e4e1dab",
+    "backendChanged": false,
+    "adminDeployed": false,
+    "nativePublished": false,
+    "purchase": false
+  },
+  "hosted": {
+    "assets": 47,
+    "routes": 10,
+    "exactBytesAndSecurityHeaders": true,
+    "productSourcesUnchanged": 440
+  },
+  "browser": {
+    "ordinaryMemberBGoogleLogin": true,
+    "mobileMeasurements": 10,
+    "widths": [
+      320,
+      390
+    ],
+    "overviewAndKnownDetailEnglishAndSorani": true,
+    "unknownCoordinateDetailSorani": true,
+    "contentAndBackButtonFullyInsideViewport": true,
+    "backButtonSize": "44x44",
+    "translatedCountAndActionLabels": true,
+    "originalBusinessNamesPreserved": true,
+    "approximateFallbackTranslated": true,
+    "unknownLocationHasNoInventedMap": true,
+    "detailBackNavigationBothLanguages": true,
+    "mapBackgroundRenderedInEightScreens": true,
+    "consoleErrors": 0,
+    "screenshots": [
+      {
+        "file": "overview-en-320.png",
+        "bytes": 49280,
+        "sha256": "bfe922670eff2b5621d52792d034691f60499d423df2f6f63fe8ec3225be9909"
+      },
+      {
+        "file": "overview-en-390.png",
+        "bytes": 58676,
+        "sha256": "b65e194c4802c4425e119c6dd2d9ad9ac233d5d164ff98110cfee3784f8c94b8"
+      },
+      {
+        "file": "known-en-390.png",
+        "bytes": 44028,
+        "sha256": "e14b42d3fe682257a3d5c2109187a42cd317a349c1031f27b20458c60c242c8e"
+      },
+      {
+        "file": "known-en-320.png",
+        "bytes": 35194,
+        "sha256": "df7ba0a88b27e5fd578bdf10ba9915e815a3eb82a276c2a4e9c8adc3b7f80e31"
+      },
+      {
+        "file": "overview-ckb-320.png",
+        "bytes": 47247,
+        "sha256": "3e2a2cfce2dea76d01cbc4451075577740a15f1a1afe1ae3f88fad9b28b12eb6"
+      },
+      {
+        "file": "overview-ckb-390.png",
+        "bytes": 56404,
+        "sha256": "70916cf5c6362a1b0989c64b46ae91b14360c24ee9a22e8abac0dc0f333e45cd"
+      },
+      {
+        "file": "known-ckb-390.png",
+        "bytes": 39159,
+        "sha256": "aaf31441ba31e69667df195d4d8fe5af2c73da0941485399baf257fd85e15bc2"
+      },
+      {
+        "file": "known-ckb-320.png",
+        "bytes": 33231,
+        "sha256": "9ba667b885fd0bbd1411f9b2f746d445c4e963629b079c91b0ae2110ea8182ca"
+      },
+      {
+        "file": "unknown-ckb-320.png",
+        "bytes": 24625,
+        "sha256": "dc6e616655fb0ba5d734e1474f796667115a511a0f39334de19cc5a7e3393c45"
+      },
+      {
+        "file": "unknown-ckb-390.png",
+        "bytes": 26478,
+        "sha256": "8276194d85e93e93f4a7a6d99298043805d10547d8ad439e612f1aa03c9d9025"
+      }
+    ]
+  },
+  "priorChecks": {
+    "evidence": "docs/verification/b02-service-discovery-2026-10-17/completion.json",
+    "languageChecks": 126,
+    "originalTextGroups": 28,
+    "protectedFields": 68,
+    "typecheckAndScopedLintPassed": true,
+    "rerun": false,
+    "reason": "All 440 product source hashes match the already-tested local candidate."
+  },
+  "cleanup": {
+    "languageRestored": "en",
+    "sessions": {
+      "A": 1,
+      "admin": 0,
+      "B": 0
+    },
+    "normalLogout": true,
+    "viewportReset": true,
+    "cloudflareTabClosed": true,
+    "ownerRecoveryUntouched": true,
+    "profilesMessagesCommunityAndSecurityPreserved": true
+  },
+  "boundaries": {
+    "productCodeChanged": false,
+    "backendChanged": false,
+    "productionDatabaseChanged": false,
+    "adminDeployed": false,
+    "passwordChanged": false,
+    "providerMfaChanged": false,
+    "android31Preserved": true,
+    "nativeRebuilt": false,
+    "otaPublished": false,
+    "storePublished": false,
+    "purchase": false
+  },
+  "limitations": [
+    "Mobile browser widths are not native or physical-device acceptance.",
+    "Location permission/device position, ambiguous cities and online-provider live fixture remain separate.",
+    "Third-party map controls follow provider/browser locale; original business names and user-provided location strings remain original."
+  ],
+  "remaining": [
+    "Package the same three accepted S16 product source changes in the next native test candidate.",
+    "Supported native member acceptance, location permission/device position, ambiguous cities and physical-device testing remain separate.",
+    "Owner recovery and other named current B01/B02 remainders in PLAN.md remain open; no fresh full scan is needed."
+  ]
+}

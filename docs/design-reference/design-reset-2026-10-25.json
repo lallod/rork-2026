@@ -1,0 +1,1389 @@
+{
+  "date": "2026-10-25",
+  "decision": "Owner explicitly requested deletion of all generated design work while preserving actual application screenshots.",
+  "activeDesignBasis": "Existing app and original actual app screenshots only. All design discussion choices are reset.",
+  "status": "Completed: generated design work removed to Windows Recycle Bin; preserved files verified unchanged",
+  "applicationCodeChanged": false,
+  "lockedProjectScopeChanged": false,
+  "preservedFiles": [
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/01-registration-start.jpg",
+      "bytes": 38195,
+      "sha256": "49624bdc5cbc4ea7da8b608de8ce51bec85019e64495a8f2430c13cd54d7d487"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/02-login.jpg",
+      "bytes": 29074,
+      "sha256": "d59f59a3117c6947b6b2704fda76a81ff42fc47ba8f39906443ee556f5f48f96"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/03-password-recovery.jpg",
+      "bytes": 17797,
+      "sha256": "95997e190cbfe88970795ddf6787531ac31214859a34512d0b7a70d9e8f20fbf"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/04-feed-part-0.jpg",
+      "bytes": 35298,
+      "sha256": "bd79e0da76c17b720180b7079ee0e0bce12d8e808da089f8706180d109539e9b"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/04-feed-part-1.jpg",
+      "bytes": 31466,
+      "sha256": "e01fa7ffa2b8098bf433d00a8845fbbd8075621e18042815d81296731c3031cc"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/04-feed-part-2.jpg",
+      "bytes": 36002,
+      "sha256": "2daaa4a35843dadb55977cf07aa2f92398f5babcfcf1d398328730362bff0ef5"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/04-feed.png",
+      "bytes": 321546,
+      "sha256": "55f92d7d277bd9c8c1e4f385014d97b6f3f912b7225dd57fc467051ea877ef9e"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/05-dating-part-0.jpg",
+      "bytes": 40260,
+      "sha256": "06474eeaa6e1a229396c65a3e60020792b925312806b587bbab6e0d4e9194c5d"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/05-dating.png",
+      "bytes": 403895,
+      "sha256": "efb9699696700a9213312075ea88a0b229a71b1d43fe6ba77afe45cc93c5975b"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/06-own-profile-part-0.jpg",
+      "bytes": 31057,
+      "sha256": "1ad19c1106693d1eb7bc836b8246c7a8115704cbece7790c3255d1244b564cb5"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/06-own-profile-part-1.jpg",
+      "bytes": 29396,
+      "sha256": "1f320772e3b586a1a656c56c643daa2813979d84ece872739c555fe64bfdf9b4"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/06-own-profile-part-2.jpg",
+      "bytes": 26600,
+      "sha256": "07e4424e16a94df71e50a8f49d7af81f1bed4961cbb35e344a0a4851043a5221"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/06-own-profile-part-3.jpg",
+      "bytes": 26285,
+      "sha256": "d0d6a173c4afdbe93dc0e91ddacaca0db3b5079dc5533c7a128aee404f5df108"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/06-own-profile-part-4.jpg",
+      "bytes": 19235,
+      "sha256": "1dc6b87699649a6868c6580fa5b8b934cac67f926ae941c1272cb28cee0d2bd1"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/06-own-profile.png",
+      "bytes": 375109,
+      "sha256": "285eb9634e96003c572875e0b055a6848a9d0c2b4a73518ba84f1c3e9abe752a"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/07-messages-part-0.jpg",
+      "bytes": 24149,
+      "sha256": "93eea9415631627ca1412705b53c553642ca9e2f69193ba25d3e6b05bb17f6ab"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/07-messages.png",
+      "bytes": 127689,
+      "sha256": "ef5f091c45dac040bdfe656cc46e437a02f1474ec5978a205a5d2f11ead0d564"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/08-notifications-part-0.jpg",
+      "bytes": 14163,
+      "sha256": "6eb3100be4c51d459be3bec8b864376313a324045b8dd0bbdaf4d5aa738fb2f4"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/08-notifications.png",
+      "bytes": 70279,
+      "sha256": "d2b980a511897db4bbe12cb4f8eb7848610497fe99e21e8a83990e0c7196d80b"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/09-services-part-0.jpg",
+      "bytes": 37145,
+      "sha256": "f936079fc474a0ad8464bd1a7841ecf661e958678259ee7ae2b63d48c4c01001"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/09-services-part-1.jpg",
+      "bytes": 39241,
+      "sha256": "b07cb3f4334817efcc777fb85296b551fc5cf57f138fb7e4c2962f7abbb8c7b9"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/09-services-part-2.jpg",
+      "bytes": 34641,
+      "sha256": "e0539ef163235a83af1303aedbe714c609af6e3f9f9a30915ce9cd8f6deb70e1"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/09-services.png",
+      "bytes": 606368,
+      "sha256": "59208c0268e378234c31733d87eea7279db66326f59f937184871f7137bf322e"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/10-search-part-0.jpg",
+      "bytes": 32817,
+      "sha256": "5c4a52bdfb31d1c48347d7c11bdfaad12e086b98d704c320761987215a92d4fc"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/10-search-part-1.jpg",
+      "bytes": 37698,
+      "sha256": "eb2a2722ca0fda551614a8527a581a78999b1ca6157df754f02f082cae0b63f4"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/10-search-part-2.jpg",
+      "bytes": 35985,
+      "sha256": "5322304e3e1d683b846b2f83f1e6c3d49ff5fd5a3e226b993d0d623a77405710"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/10-search-part-3.jpg",
+      "bytes": 41566,
+      "sha256": "c925ea163bf7eb728d414a632e2f00fe413b7a0fdec02464cf31fb1eee4b98a8"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/10-search.png",
+      "bytes": 473516,
+      "sha256": "2af530800e703dd113ff55c949b55434ee8676d811099b02ead97afa0b8bb587"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/11-message-requests-part-0.jpg",
+      "bytes": 14758,
+      "sha256": "cbf9d75c1f0cf10eae772c855daaebcf8a1490cc42e85ccb0ad1f1e024ff4233"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/11-message-requests.png",
+      "bytes": 63171,
+      "sha256": "7831662e645b3137a9a607050db9bf84278d52bbb11d17ca2f39e952114d8d46"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/12-chat-part-0.jpg",
+      "bytes": 14196,
+      "sha256": "b765209b8c83eaac88fb13245a69907b729b15435fb3110ed8864320e7535c87"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/12-chat.png",
+      "bytes": 72376,
+      "sha256": "35f92fa1606792ddfab2de18ebb33bc73583c2c92e16097e3cb9fa83bcba5b58"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/13-dating-filters-part-0.jpg",
+      "bytes": 29981,
+      "sha256": "82d337a81ed5d1396deef5b17ed6c4585e8770b52f3b40658179661be6e12c03"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/13-dating-filters-part-1.jpg",
+      "bytes": 28890,
+      "sha256": "388742b0e89786ddeab74c658dfb179e353a9053611fee607b00ecc12ce951e2"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/13-dating-filters-part-2.jpg",
+      "bytes": 23352,
+      "sha256": "90a8bdbe1ca730b93110f159f84ad72dd4df86ae89e4e769f498bb6219a82945"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/13-dating-filters-part-3.jpg",
+      "bytes": 19926,
+      "sha256": "683a0ee0b970fe6fa5d85612798157055314c1bd54f5ed967365111f56b8d8a5"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/13-dating-filters.png",
+      "bytes": 269673,
+      "sha256": "a743a890696d868d7fea476e05aba247d0b292bb0e279c8ec21b445886ae1f4f"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/14-incoming-likes-part-0.jpg",
+      "bytes": 9202,
+      "sha256": "2770a9a7266bf04d14f0d418506201e3bf733edb0c0ecd7bfa90f5f0274e836c"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/14-incoming-likes.png",
+      "bytes": 44249,
+      "sha256": "b381dace07898eb68a426f321229f9f98e0447c7f9559ed414b268a7e61d3dc6"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/15-events-part-0.jpg",
+      "bytes": 37347,
+      "sha256": "186947efec25430055fa43b6ce157985f4a971c3aad538415aca6acaf5afe265"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/15-events-part-1.jpg",
+      "bytes": 33780,
+      "sha256": "1a2178641fbd5ea7d536c4fbfba95869178df8beab15fca5682505fa91012906"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/15-events.png",
+      "bytes": 463742,
+      "sha256": "69e16102eb2c22885f83d10c7219619567cbb6d81d5dc654ac2d6a6d957eb315"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/16-event-detail-part-0.jpg",
+      "bytes": 33984,
+      "sha256": "b492eb883af371989532e24dee5d17b304989c813d82d8c067e233fecd3e573d"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/16-event-detail-part-1.jpg",
+      "bytes": 30985,
+      "sha256": "3351aa4ae38b66c25a5bef5a078a1f9ba5d60e1e8b8751b6a3cbb7b03f7bb54c"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/16-event-detail.png",
+      "bytes": 269310,
+      "sha256": "3cdcc2415189f6abdff6ba310f14ddebf541fe8123b2d836dbd4eed97cb3ae4f"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/17-my-events-part-0.jpg",
+      "bytes": 27357,
+      "sha256": "d080c43eae2926ff7c23d9088b8d4c52ca25bd08d8d93441acbe7ec48849af90"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/17-my-events.png",
+      "bytes": 184425,
+      "sha256": "c78690ed2ddf5d32c52b5f1f2abe00ab2c1bc0ca4f1dbfa8646db80caa70994c"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/18-create-event-part-0.jpg",
+      "bytes": 25742,
+      "sha256": "e39f51a1ad1dea3288f3102313d1ecb633b16fda65493e7f46b40e1ac6f215e3"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/18-create-event-part-1.jpg",
+      "bytes": 29700,
+      "sha256": "7aa2c22d39da570faa1454c341ea923e0471f04546659807b51e462d1018b54a"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/18-create-event-part-2.jpg",
+      "bytes": 28677,
+      "sha256": "309698b2a065730d58a42b131982658fd375b95be0c5bfbcb8b7642eba880d57"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/18-create-event.png",
+      "bytes": 202627,
+      "sha256": "e4995b08486e28a48b91b9065c504da1fa4a86f4148bd8b54ab9f80c689100c7"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/19-questions-part-0.jpg",
+      "bytes": 24857,
+      "sha256": "414bfd194422edfa3950e1f1a9688446ba38fc057dea4beb59373acae52d7b8b"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/19-questions.png",
+      "bytes": 111304,
+      "sha256": "f05bbe7926cb0d9acf61f10367b74d9f9b9ba7a946a25f67bc7a1f04bad08307"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/20-question-detail-part-0.jpg",
+      "bytes": 28656,
+      "sha256": "4f40449eeb5562b38c088b3859e182b8b8d67e95680a30518f0616cab35a639a"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/20-question-detail.png",
+      "bytes": 113261,
+      "sha256": "81b95c0a8dd5eae4ba5252f675cfde982f600b5d7a42ab8ee4bc66ac6c408fc5"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/21-create-question-part-0.jpg",
+      "bytes": 32085,
+      "sha256": "8a5f32a81e501007a86ce0b5bd1ff8478e238bae63c9ee6efab81ba94a8c265e"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/21-create-question-part-1.jpg",
+      "bytes": 30418,
+      "sha256": "fe63988c3a91498dff330525a08ebfc4e26c0847a314741641dd2398a5fb5741"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/21-create-question.png",
+      "bytes": 152085,
+      "sha256": "ac6811f447e7ecf643040522df470d131710481250cc5ca06068ee9f789f5a6d"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/22-create-post-part-0.jpg",
+      "bytes": 26167,
+      "sha256": "fbbc8c7ef2d5e2cd120a39ca151d20606c60c567c749ce6ebd4a5ffb65c70fe0"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/22-create-post-part-1.jpg",
+      "bytes": 21091,
+      "sha256": "f3475e25057b033dee5696d9c63331d848a77d6f4b2b4fb80106e09800b78ac8"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/22-create-post.png",
+      "bytes": 137562,
+      "sha256": "e6b808a769c8946f79cd67e45fe0b91565ccea8ec53de93463b9d5c97ee00045"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/23-post-detail-part-0.jpg",
+      "bytes": 25049,
+      "sha256": "8a6286c540f94a616f4356f62fc7cda49488299eef8628d9222fed34b2e7aa82"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/23-post-detail.png",
+      "bytes": 193378,
+      "sha256": "3d2fe76d5a5bb93ad2abab0d313ef866bab941b5d92cf42aee29c24ce1c77006"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/24-service-profile-part-0.jpg",
+      "bytes": 38233,
+      "sha256": "7e0e828574924373af22c2f58ec50fc6b9ac7169abd16229287f2cfe98364490"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/24-service-profile-part-1.jpg",
+      "bytes": 36172,
+      "sha256": "9f711b272be3a50d78f59b5230f99c6c9536f45e240960108bea39943842ef07"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/24-service-profile-part-2.jpg",
+      "bytes": 32458,
+      "sha256": "9bae1c0297456f69f79bad9cac55d1d8d62f9f7feede7200e4772cbe0cf2111d"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/24-service-profile-part-3.jpg",
+      "bytes": 31144,
+      "sha256": "6f9a0a0f3f6d8b028d0a3868d02ac6c69c16281f884471954d66d3d7a26b71ce"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/24-service-profile.png",
+      "bytes": 599189,
+      "sha256": "e62f781f17b2667ab1dd2359538420bd841033ae8dc9d663ae761c99a1075083"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/25-my-services-part-0.jpg",
+      "bytes": 20588,
+      "sha256": "7b6f3958c6862a3c859036b7486f1d5a793bc7bb0f592b2ce848ae264a7ee7cc"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/25-my-services.png",
+      "bytes": 84955,
+      "sha256": "2b584109f7e9b937d61b321d8de191414279452f84c6bf7d694dba93535fbcaa"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/26-service-map-part-0.jpg",
+      "bytes": 28177,
+      "sha256": "694d9b10058b2b2e2528536d56fae3aeae19bde99d4efb580b0032166654c212"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/26-service-map.png",
+      "bytes": 121710,
+      "sha256": "ed66ee152492fa9d91ed72dbab8683e53d7439c566029a3fb757a1f784d7e21c"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/27-create-service-part-0.jpg",
+      "bytes": 39202,
+      "sha256": "ac8049309f7e84598b2f660cdebe2f69f24cb000c2a811056fb4c3ddac0df5ba"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/27-create-service-part-1.jpg",
+      "bytes": 25286,
+      "sha256": "b67fc5642673780a577675e00346b6bd7237d93fa7c58486743b1a73b8759fb1"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/27-create-service.png",
+      "bytes": 233405,
+      "sha256": "960f82f11926147c17236f4c705ffe28c99a01becbed6fdd7cc00cd9776cf64d"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/28-user-profile-part-0.jpg",
+      "bytes": 39118,
+      "sha256": "61901e7ee7d737caedac1073f3fbd38f984261c990315239f9865332dc9e71ca"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/28-user-profile-part-1.jpg",
+      "bytes": 26431,
+      "sha256": "573af372f92d42278fa31dbff862ffaeb180600024766cbdd803eef95a0c32f9"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/28-user-profile-part-2.jpg",
+      "bytes": 26419,
+      "sha256": "57feafdc33bf523d12f6d044c0c06750414eda67fac8ebc05dc2c9f1879c6abc"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/28-user-profile.png",
+      "bytes": 389642,
+      "sha256": "bc5b6943aca4d48683a09ae0ec96f9457f73889254cea328086f545f51a021bf"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/29-followers-part-0.jpg",
+      "bytes": 20762,
+      "sha256": "5ae8980631bfebddcda0abf50aa88c43b5fc0737a2eb01c7e32fafe1f41c3c56"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/29-followers.png",
+      "bytes": 104180,
+      "sha256": "7f2947be05ab7955b5be27f0a56f67071aff4d4abd08da473443813dca51a232"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/30-following-part-0.jpg",
+      "bytes": 19544,
+      "sha256": "01af299345a64ab43e3927c54085099ee2cb63385e3c8db3e2052fa118a9e644"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/30-following.png",
+      "bytes": 93323,
+      "sha256": "a9f95ba97769b5ca7aad98ba11db7d5c819f678e20ab27948ba9e72cf3e7ff6d"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/31-profile-posts-part-0.jpg",
+      "bytes": 12258,
+      "sha256": "317abc76b48c57bfa7752f3f2f9645b1ac201419e7f80039d85f84393792dac7"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/31-profile-posts.png",
+      "bytes": 50205,
+      "sha256": "e75dd2f871fced459587dc4f53b27f60b3e1fe77aac2b59fb8856749aaf2f412"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/32-settings-part-0.jpg",
+      "bytes": 32051,
+      "sha256": "f9452961c404139adcc8cb791cb37efe72875abf925042343488e33dfada25ee"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/32-settings-part-1.jpg",
+      "bytes": 34402,
+      "sha256": "80589655fe394c070d22a2924dea5c43949014689404afd76b7cb3eabedd08aa"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/32-settings-part-2.jpg",
+      "bytes": 28880,
+      "sha256": "6c1936c66f2c059c2fc9b3b745f9cd16269e9fdc4d59ce41ff1747030f3d8a74"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/32-settings-part-3.jpg",
+      "bytes": 24823,
+      "sha256": "538a3d56033cd3756735d5c8c4275986b44b9a9bcbb58c138558d61ac063ca3a"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/32-settings.png",
+      "bytes": 314285,
+      "sha256": "1cdd6ecb900efcde9e71bbb7a378436e6c0738300060b4e05ba876e64e424d00"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/33-edit-profile-part-0.jpg",
+      "bytes": 31072,
+      "sha256": "a788770ae03251b244fbc15fdcac93d1157d0d383fa65fb05302bb5d87ab67a6"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/33-edit-profile-part-1.jpg",
+      "bytes": 28644,
+      "sha256": "1f0cd47606ba049e1e66d12aae1476f831b9a36201a59b8aa6d7d9977d07ae90"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/33-edit-profile.png",
+      "bytes": 163584,
+      "sha256": "75674075a9a859fd1686c6bf7a9a2aaa4005e74d5eca75c19c25d19d652e00f8"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/34-premium-part-0.jpg",
+      "bytes": 22479,
+      "sha256": "212890726464cb63e7d287378612d155a0b84d2f11f56c3991806f663f214e28"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/34-premium-part-1.jpg",
+      "bytes": 22327,
+      "sha256": "f6446d2f6ccae9663b3b9af9bfdffc285530c7d3fd16b7890c082e2566a4cf72"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/34-premium.png",
+      "bytes": 111675,
+      "sha256": "e50e8807ec397711f46130afc9d168d547f814cdf683bea67fdede2b130add0e"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/35-photo-access-part-0.jpg",
+      "bytes": 13257,
+      "sha256": "b57633f7cba58ea9488ff97cb037755637780b1881296bc5d6d6d32818c98717"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/35-photo-access.png",
+      "bytes": 52434,
+      "sha256": "76997f23fecc816f95b39c0ec79ed46d6dffffd62279e2b7313e3cbd72390079"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/36-subscription-part-0.jpg",
+      "bytes": 19476,
+      "sha256": "2057f6c4d8f475795c4e75645def77c1621571d95780dd9b9fc6b828db77d3b5"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/36-subscription.png",
+      "bytes": 82255,
+      "sha256": "80267ece7e079ec3a5e194840d1cd40fb4f7c995aef1ed510cfcbf472895db22"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/37-verification-part-0.jpg",
+      "bytes": 26166,
+      "sha256": "8d1d7b71221af21e52359458d8a12e800fe93b615fa496bd095e4a5eb4964e57"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/37-verification.png",
+      "bytes": 114008,
+      "sha256": "43494d42dec8cb386a731ae04f86f8e36f43ffe9405546b0a256bbe11b2fcbe8"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/38-notification-settings-part-0.jpg",
+      "bytes": 18325,
+      "sha256": "ad8ce1abca239885a9f036ad53b17cb694c996e0e14d541b9faf13ebad1df552"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/38-notification-settings.png",
+      "bytes": 80572,
+      "sha256": "65177926285d4dae8db027266a27403759da0e77f5f0cf8879e1ce5293b6a0f2"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/39-language-part-0.jpg",
+      "bytes": 30740,
+      "sha256": "0b214e71761804e992fb7d227883211f7f73138b2f65fb07d3732dd8e7855991"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/39-language.png",
+      "bytes": 141083,
+      "sha256": "a30f95e1d23c0cd76bcbea3d016fd52f45ba5049860539bc99d6d87e033be734"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/40-location-part-0.jpg",
+      "bytes": 21257,
+      "sha256": "8862b2178d6363ae800673cc23210a1ffa566c5113099fa55920129aa1f425d9"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/40-location.png",
+      "bytes": 92819,
+      "sha256": "0246e5d77da13a8cac90fbcd5bf6ac66f55eee5e83f93f713a62c4714ea3f037"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/41-dating-settings-part-0.jpg",
+      "bytes": 31943,
+      "sha256": "32dd7e8b27a208773c429738d390212bea2e089a21fe0c9081f63dd8bf591954"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/41-dating-settings-part-1.jpg",
+      "bytes": 31517,
+      "sha256": "3f733c6c673099040bdb1ef622555a9a94a5597d3e4432afae5c59d43735ae26"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/41-dating-settings.png",
+      "bytes": 193525,
+      "sha256": "3e050e9816cef5b45a25472538efaf5c4b80ae071a2111b3a82c9cc17b20f763"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/42-display-part-0.jpg",
+      "bytes": 20812,
+      "sha256": "b8f6d11b86e6dbceffa115a88b6b57cec28d3b6dc43f65fdfba632ee6b681352"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/42-display.png",
+      "bytes": 88436,
+      "sha256": "f6caab06a1cd7bbd8bc672296b81e861e83b41197e873adebac2d89841e54bb1"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/43-safety-settings-part-0.jpg",
+      "bytes": 30949,
+      "sha256": "69eb530a5394370b7c3104fa3e724dfacb889ba3e0a3b3b7edf28407702574e0"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/43-safety-settings-part-1.jpg",
+      "bytes": 35947,
+      "sha256": "8454b5b8c1cf50b853c30a3c2a7ff7b8879483c0c8a34bfe8a2268d0c0506f69"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/43-safety-settings-part-2.jpg",
+      "bytes": 36872,
+      "sha256": "d0b0b716338b5e3314ed44104d976f53dbc56aa12ad982e0a1293f9d21d7de2c"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/43-safety-settings.png",
+      "bytes": 275632,
+      "sha256": "b6085e6f2d59ed27e440e109b766f49c3e2d8c00e1eb2e238e2c0c3e4c1cbf29"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/44-blocked-part-0.jpg",
+      "bytes": 24092,
+      "sha256": "9a07d0f1a70e2a3b4d8d0f4ad336e2224288f9e7fd952db1a23a0a0302200b8d"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/44-blocked.png",
+      "bytes": 106541,
+      "sha256": "99d0f524cfb868f04c835589c35b8f969ba3702c8bbbc0c578051b47cf4b4fef"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/45-safety-center-part-0.jpg",
+      "bytes": 26501,
+      "sha256": "a6c83dfcf2466985d02e13ac725c39c099c4b9dce6744315dbccb0f81c3c84d2"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/45-safety-center.png",
+      "bytes": 118357,
+      "sha256": "ce23e98561abe731fdb7d9c2095faf8481bedfde3c9746e89483f14361507e97"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/46-data-part-0.jpg",
+      "bytes": 26341,
+      "sha256": "1a1b9b5462df1a10ecf2d6efc893dd333afda404f6aa13abc47ae2768445c286"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/46-data.png",
+      "bytes": 119428,
+      "sha256": "fb4bcd670689b1ad61cb0d0067f8269479c3d734caf5a8d7a1aeffce5404a149"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/47-legal-part-0.jpg",
+      "bytes": 35483,
+      "sha256": "78ba8528bb15a67f1fde277dacdf6840d95d1bca9d5455624943cdcb17522b1c"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/47-legal.png",
+      "bytes": 147244,
+      "sha256": "89a271ce19489edb571317fd00b2ad19e16e2296f0fabe87d6760bf8fb0a5f64"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/48-privacy-part-0.jpg",
+      "bytes": 25623,
+      "sha256": "bb0c2533664b8e5da8a364a512d1d2b4fe313bdd41b2d2c2fa0db821843930f9"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/48-privacy.png",
+      "bytes": 109690,
+      "sha256": "cb32dafaf1eff60371d622da7d0ddd565f365c1a243b80b2a1e6f6da3cb4103c"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/49-terms-part-0.jpg",
+      "bytes": 26580,
+      "sha256": "856ee83c2403367a226fabe295f3f1aff74759ac5a99abd4813311abc0704a67"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/49-terms.png",
+      "bytes": 114578,
+      "sha256": "973f3d24e76c30892e57ff51019d433c200d3cc185384e76c072d8a266ba475d"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/50-delete-account-part-0.jpg",
+      "bytes": 39786,
+      "sha256": "8ee728282b99d333fd6fd2eb3824525fd0c6e4ee163ded3ef93c322c9317ef0e"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/50-delete-account-part-1.jpg",
+      "bytes": 39022,
+      "sha256": "2c037090f060465e27899d633380ff399895098687928fd7d2b2773ce2ecb353"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/50-delete-account.png",
+      "bytes": 234029,
+      "sha256": "bc8105bc70c8002cd6e8d048744c69182a70a2288c7cf6cb01cbfad549bf84ef"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/51-help-part-0.jpg",
+      "bytes": 28577,
+      "sha256": "e5e5b07b83ed6237a68d1361c945827200227899b10afcafe361f61491fe4417"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/51-help-part-1.jpg",
+      "bytes": 29261,
+      "sha256": "fedd0c0654438e23b79eb78cecccda79c2c20b4cce5c30af90cff340fdb79f45"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/51-help.png",
+      "bytes": 152320,
+      "sha256": "44eb93c20fffe97a69dbf64691296b96802d4febef402ebebcd4d5c1ed0b9501"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/52-guidelines-part-0.jpg",
+      "bytes": 24446,
+      "sha256": "2dfdee51eba8449d6e4b9d79dc43f5f19616a4ccae6709b10a9b0ffaa63c4740"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/52-guidelines.png",
+      "bytes": 107177,
+      "sha256": "c200c8feb587a33f7e6ee2467c252822b415791b332800406b408dc6e5dff0fb"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/53-safety-hub-part-0.jpg",
+      "bytes": 41105,
+      "sha256": "4731bc4946f340e16ceff90d865b13e512bee9e5e6f8726637d1253ab6d90564"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/53-safety-hub-part-1.jpg",
+      "bytes": 47540,
+      "sha256": "f13b667f1fda8147067d48bfbdd4abc5662e6f38a04252d1a39c3343d5c498cc"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/53-safety-hub-part-2.jpg",
+      "bytes": 41848,
+      "sha256": "b510f589e34561f325b0956997e4d44c3c01c470a2a42999d3aae8eb7f18aeb5"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/53-safety-hub.png",
+      "bytes": 354354,
+      "sha256": "c6a211f2539975465a8b9d6599a7b6d803d4d916bdcc31bf8cd2e57e7f2f781c"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/54-report-part-0.jpg",
+      "bytes": 28622,
+      "sha256": "9bd2c6051d3a349b6dd4056331317863d0905784f586760bab69fb7cd2e36ec3"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/54-report-part-1.jpg",
+      "bytes": 28296,
+      "sha256": "67aad20afc47062fbed694e4897f1750a17fd3f2380b1a92ec5c8f0803ebe519"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/54-report.png",
+      "bytes": 124167,
+      "sha256": "b8dcc83e034a9ccd266eefc9d3408f4c733e5ceba7a4e16b448dd6ae161e3115"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/55-modal-part-0.jpg",
+      "bytes": 20334,
+      "sha256": "e4bbafa51fdafe272657214606f87175b36be5bf19a2ee2b2090670af4bef75b"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/55-modal.png",
+      "bytes": 74068,
+      "sha256": "60277195aa7bdfaccbf91e6d35e7ded969eba3f8b2cef21e5ab73e5574270077"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/56-admin-boundary-part-0.jpg",
+      "bytes": 19112,
+      "sha256": "bb0cfebd755e2745481f33d2bf20ee2017a251ba3478ed7b7e7d9f41b6844d96"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/56-admin-boundary.png",
+      "bytes": 87075,
+      "sha256": "a7f6ee6d769b65efd5844ff48ad4de142116925a293de0325e92c560d78720a3"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/57-not-found-part-0.jpg",
+      "bytes": 15535,
+      "sha256": "ed5eb5098e845f06f0f580d81f101214c95bd92b59f37009d6dbd7c8ac2b14b2"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/57-not-found.png",
+      "bytes": 86077,
+      "sha256": "f6d93986b5f2418ba58d6daeee801d1de9239032ebcbced5c2ac6710cd6a693b"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/58-legal-consent-part-0.jpg",
+      "bytes": 42607,
+      "sha256": "30569227b953d3cd4c315032aa953a08656ffee7e0fa859eb6229484985fba54"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/58-legal-consent-part-1.jpg",
+      "bytes": 44128,
+      "sha256": "f8fd0091ab45061e7cd362082deebdc05e779a5b1ba035343e7fd2c0dc45845b"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/58-legal-consent.png",
+      "bytes": 229249,
+      "sha256": "29d55010f502ec2c0ddc6d8a2ad99b8b1b7e76aea27d73aded742eb8988f9ec0"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/59-onboarding-unavailable-part-0.jpg",
+      "bytes": 6417,
+      "sha256": "f6acb93e6e4af7292de0793d5591a479a60ff1f0c60cc43e144b20090e869868"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/59-onboarding-unavailable.png",
+      "bytes": 23469,
+      "sha256": "97a3787c4f346b21f4053ab7ec26f4d5ddb56f7cabc1640bd9e73d0b00a4d7dd"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/60-story-part-0.jpg",
+      "bytes": 34960,
+      "sha256": "4b9a8443053b791bef5c4a6b9de8215baf9eadf27c6e70e5766fa2b45409439b"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/60-story-part-1.jpg",
+      "bytes": 31434,
+      "sha256": "0ad6378958dee919140e77fff49f9b90dfd1b655198d9d0a705f19c81edb6d24"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/60-story.png",
+      "bytes": 451119,
+      "sha256": "edfb4e22ed1b099f9fff4028ce163a37f3a485fb9cd51ca357040e27dd00dfcc"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/61-edit-about-part-0.jpg",
+      "bytes": 36203,
+      "sha256": "634e93215b7a1d340bbc042014583e16c90a6119c3a9872c920e83260286208b"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/61-edit-about-part-1.jpg",
+      "bytes": 38432,
+      "sha256": "2929a8d8e347f3edecb76b15b8ba4b396cd9aa6344a74c4d20fb3d9d209643e7"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/61-edit-about-part-2.jpg",
+      "bytes": 38178,
+      "sha256": "03832b8a60ce8e24148d69dae55a9214217f8e82e5df0fc2a978e22c49d17ddb"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/61-edit-about-part-3.jpg",
+      "bytes": 39086,
+      "sha256": "59549ede8333550988c2c23ba18793629d7d23c805479138c358138abd69b440"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/61-edit-about-part-4.jpg",
+      "bytes": 32704,
+      "sha256": "cf3b0b08ced7db4b66b789d6aa052296e77e807dbd99bdd9e1e8da1929f45d4d"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/61-edit-about.png",
+      "bytes": 505736,
+      "sha256": "67c17197c54355e26e6132d3cc8a560382587dff747494dae69dd1783c6a6149"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/62-edit-kurdish-part-0.jpg",
+      "bytes": 43204,
+      "sha256": "ffe2cd73d36491c9e12ad9581a187aa0740a4dc18814817c1a904641feb0d0c4"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/62-edit-kurdish-part-1.jpg",
+      "bytes": 42916,
+      "sha256": "f4958b2932e6a51b27f8254352c4bffe3ca907b41b7c0505b509b1d8cf1a2f00"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/62-edit-kurdish-part-2.jpg",
+      "bytes": 42715,
+      "sha256": "b198fa8d000b59ac9809a53d71cd54583960981a13e037cd1f78a96f5b858be4"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/62-edit-kurdish-part-3.jpg",
+      "bytes": 40030,
+      "sha256": "6d62e9dfe534e5ff1ecb5a4726a7847fc218dcc3126c91ab397335802dfb09b3"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/62-edit-kurdish-part-4.jpg",
+      "bytes": 33701,
+      "sha256": "44430d9e99fe3fae1e864366090c767d77840b9d66d1e9da95730f4ce7a64672"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/62-edit-kurdish.png",
+      "bytes": 595922,
+      "sha256": "e91254e0dc2c6fdb3c0be76e4864b6073ccede641a965dddeba550f9fee5281c"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/63-edit-dating-part-0.jpg",
+      "bytes": 34155,
+      "sha256": "ebdb1766055c9c2072cdb7be2146bb70fa8da8e45cef450e10d50c02bbf92626"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/63-edit-dating-part-1.jpg",
+      "bytes": 30902,
+      "sha256": "40b3351055fae9687307ccd2bf2b3ece1f198b89b4174ad776a0b4b678c27433"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/63-edit-dating-part-2.jpg",
+      "bytes": 27766,
+      "sha256": "7d20dda84f3648714d7870e269b4c235293757558cd56450013c22d4450d7e3a"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/63-edit-dating.png",
+      "bytes": 264866,
+      "sha256": "9d719e4a06cea6a484406c7a4a714d07004566ef6975745cdb62a6a251bcade1"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/64-edit-interests-part-0.jpg",
+      "bytes": 38682,
+      "sha256": "f1238b15982198fa690ed6cec2d4bf9c282408fb9e230e34958ca66b5f7da329"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/64-edit-interests-part-1.jpg",
+      "bytes": 36042,
+      "sha256": "177bb0d0674ed9883b1e43db3e1dd6094b6b97a4c81397bd45a4aac20eff3615"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/64-edit-interests-part-2.jpg",
+      "bytes": 34756,
+      "sha256": "9f2f779ea902e5ddc567a290827e3961f4377a166f196e803c956918b8e2218d"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/64-edit-interests.png",
+      "bytes": 290735,
+      "sha256": "f50f3af49b908d26ca445200b39132a9cff66ee40385ff36c8f41a9fc343d6b3"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/65-edit-controls-part-0.jpg",
+      "bytes": 38313,
+      "sha256": "6165f537050f99f8f47e92fd0f88d0fd37b6b8bbe58717e3eb2f0f283cb2910c"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/65-edit-controls-part-1.jpg",
+      "bytes": 35137,
+      "sha256": "4be1884bf1d7d120577773eeab58aa27dfd0940fe449f32d782e16b2827c6001"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/65-edit-controls.png",
+      "bytes": 171590,
+      "sha256": "5f6d37ba55eeec7ada595dfc200efa4a56a3e1cbe71fd11b5bea261a3b7483fb"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/66-profile-saved-part-0.jpg",
+      "bytes": 31057,
+      "sha256": "1ad19c1106693d1eb7bc836b8246c7a8115704cbece7790c3255d1244b564cb5"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/66-profile-saved-part-1.jpg",
+      "bytes": 29396,
+      "sha256": "1f320772e3b586a1a656c56c643daa2813979d84ece872739c555fe64bfdf9b4"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/66-profile-saved-part-2.jpg",
+      "bytes": 26600,
+      "sha256": "07e4424e16a94df71e50a8f49d7af81f1bed4961cbb35e344a0a4851043a5221"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/66-profile-saved-part-3.jpg",
+      "bytes": 26438,
+      "sha256": "082c9d63d6eff2b230309596a90a293dddc81ac9e0390967549c5d0b4884a131"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/66-profile-saved-part-4.jpg",
+      "bytes": 19440,
+      "sha256": "e9996e5c4c19c284232a1789aa7300d09d3104952ee488ee8f748d05ae6b4e7f"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/66-profile-saved.png",
+      "bytes": 373858,
+      "sha256": "dadb9e7b78e9c3b86d34e669fa4fc065474e3bc87791447abc53e45665b96bfe"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/67-profile-liked-part-0.jpg",
+      "bytes": 31057,
+      "sha256": "1ad19c1106693d1eb7bc836b8246c7a8115704cbece7790c3255d1244b564cb5"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/67-profile-liked-part-1.jpg",
+      "bytes": 29396,
+      "sha256": "1f320772e3b586a1a656c56c643daa2813979d84ece872739c555fe64bfdf9b4"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/67-profile-liked-part-2.jpg",
+      "bytes": 26600,
+      "sha256": "07e4424e16a94df71e50a8f49d7af81f1bed4961cbb35e344a0a4851043a5221"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/67-profile-liked-part-3.jpg",
+      "bytes": 24291,
+      "sha256": "97d4f591085a090c0863f4a79a715f6442db13745ca9b7fed50c9c70962e630f"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/67-profile-liked-part-4.jpg",
+      "bytes": 23114,
+      "sha256": "7f5968de2a4d28e2f1e1ced05439feafb27e069121d6d178de60f91dc9c08d0f"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/67-profile-liked.png",
+      "bytes": 353223,
+      "sha256": "60eeec35265067b1b5d0371a5b51ad5f2c5124d10d041bf9efd3a464de34b867"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/68-user-culture-part-0.jpg",
+      "bytes": 37593,
+      "sha256": "0561a9d2f730b844dc1338de20060e6efb738ce7e5feaca6ba5c5ecaf8855115"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/68-user-culture-part-1.jpg",
+      "bytes": 26435,
+      "sha256": "480e7f8336b9868e7f9a482ee73cb615d93bfb1829b5c968c329f615772a0980"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/68-user-culture.png",
+      "bytes": 363268,
+      "sha256": "666e72ca866554e4949da047a013ea0c4d64700dfc40a0cf8c9e804174d3aad6"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/69-user-photos-part-0.jpg",
+      "bytes": 37500,
+      "sha256": "fd1aad7420c5f2dbd439b65f1b2c5f30d1a32da3fc5b786b7b21e0ebda0f6265"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/69-user-photos-part-1.jpg",
+      "bytes": 35592,
+      "sha256": "20d227ead37c08546e3e929b8aeb4f5b9b656305993484ffa8a24c14bd10e855"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/69-user-photos.png",
+      "bytes": 343200,
+      "sha256": "147dc983031af68669faadfb88bf5a8ea694c5f1556f2f1a65a2b7f50e4e89ee"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/70-create-service-offerings-part-0.jpg",
+      "bytes": 35874,
+      "sha256": "3cc6b57668e99d658cb4db34bdcdc11d67875ac278b348cd2b1b2b5483797584"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/70-create-service-offerings-part-1.jpg",
+      "bytes": 23694,
+      "sha256": "183d2b9a948c21c15bdcb034a1ac598f976b14edcd8545ddf00524c3e0e1f534"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/70-create-service-offerings.png",
+      "bytes": 238766,
+      "sha256": "860ff6975481dbc7ef7c5762f5e45f1a83ec36e4283820646b7bce9d6526c12a"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/71-create-service-category-part-0.jpg",
+      "bytes": 44201,
+      "sha256": "f43bfbc66d2e9348fed99da71661e433a4f63a356f87fdfb0374797deafef330"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/71-create-service-category-part-1.jpg",
+      "bytes": 33200,
+      "sha256": "b2c885b6c38e526cab020a4f225013d59cb92cc8ff3340592b36d4666bcf8cac"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/71-create-service-category.png",
+      "bytes": 335228,
+      "sha256": "26118652d8bdb8a75589cb32126a68cb14804c6d8cf3a867272ca930b502e16e"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/72-create-service-listing-part-0.jpg",
+      "bytes": 34308,
+      "sha256": "2c1db6247cd798a54c8d36b4baef2b318e1227ae6045b49ad4bf99f12d128761"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/72-create-service-listing-part-1.jpg",
+      "bytes": 25288,
+      "sha256": "13ea3f92fe8e810ce825c25a2bef719ac00471fbc43e4b1b418c416a3843d772"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/72-create-service-listing.png",
+      "bytes": 252649,
+      "sha256": "7606efbcf19997b95019b81bbcba7bfd0780662e7ad8b7a22e5ba1a289950f1c"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/73-create-service-images-part-0.jpg",
+      "bytes": 35651,
+      "sha256": "bbd0393fb7dc85f1aaa19f2c2a5094a7a7de2ef91289059d80e81319ea55b20b"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/73-create-service-images-part-1.jpg",
+      "bytes": 37370,
+      "sha256": "2aec21c65450ea16dc641c5d3bfd902d08dc12b9d6c1bbfe6235ab2efa7605d8"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/73-create-service-images.png",
+      "bytes": 230836,
+      "sha256": "9f19c733d77c18f8afc30c2854fe6cdbf2f5294f437d7e7061c48143bf4b5dcf"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/74-create-service-review-part-0.jpg",
+      "bytes": 35107,
+      "sha256": "843f8f1160d5d4d22a51facec23267d581c4d0a6c0afb3d9cb9ea4b0c427f19f"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/74-create-service-review-part-1.jpg",
+      "bytes": 31911,
+      "sha256": "6eb76fd1a2ca10aaccd2971b6716cf070792ddbcbe6d490497e9c852f1202232"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/74-create-service-review.png",
+      "bytes": 216028,
+      "sha256": "97dce0524a855a9081251095ffbc605da55db54747ee57589086e45a08c51e93"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/75-comments-part-0.jpg",
+      "bytes": 35401,
+      "sha256": "fc9e27058e774890b99c3721d6224213277f4f27f77d0b2d16f89f72a312e418"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/75-comments-part-1.jpg",
+      "bytes": 32261,
+      "sha256": "26e64ecd7620b923dc9d7e3cb298e67f670035204129cf2bc3ca68a1932cd941"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/75-comments-part-2.jpg",
+      "bytes": 29103,
+      "sha256": "5a14831cbb9f04192987053d83beef449c53d86c240d70481adf27bf0f5f3592"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/75-comments.png",
+      "bytes": 369167,
+      "sha256": "e288b0f7160237adb6238ff4cb2195b6b98b48e4786a83859074675170d9aefb"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/76-dating-profile-part-0.jpg",
+      "bytes": 35901,
+      "sha256": "bd72aeab6b603ddd176ed49a68d93263e315f435d842e756fc17b35b13de27db"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/76-dating-profile-part-1.jpg",
+      "bytes": 26144,
+      "sha256": "4316cf502a7f022c1118c959bac9f00941ee0cb9af87eb0da0615f78ddd68224"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/76-dating-profile-part-2.jpg",
+      "bytes": 23032,
+      "sha256": "528d0e0ea9062554b6c559f41cffbd8869a125f7277a8bcd3bd16c91207b6203"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/76-dating-profile.png",
+      "bytes": 391692,
+      "sha256": "1ca9b804a8c89d9ba0c1cbcba709b35b315cc4d8f096a62fe162e1dad148caad"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/77-new-chat-search-part-0.jpg",
+      "bytes": 33832,
+      "sha256": "3fc5095e5b525ee45f2747836b9e4f8c1633a94bdedc3a7a4523fb4a9be35ba8"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/77-new-chat-search-part-1.jpg",
+      "bytes": 37121,
+      "sha256": "52f9feb0e06727f684eaf08c3efc8d11d7e554d141399ae2a99c5ff8ddbd11f4"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/77-new-chat-search.png",
+      "bytes": 194889,
+      "sha256": "3ba3b6a8e4b0edbcffcd3843282ef4863adda9cb21735390c550d6aadca59504"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/78-chat-tools-part-0.jpg",
+      "bytes": 14720,
+      "sha256": "4f8f12206939f16c682e64a88d2da68c9683bed153505b6dcfee2f0e0096ce0c"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/78-chat-tools.png",
+      "bytes": 75344,
+      "sha256": "368056b968a779fdbd967b8acb0dd8f0de8e0d81050afe875640231a6925f554"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/79-chat-menu-part-0.jpg",
+      "bytes": 19079,
+      "sha256": "a3341679264f8818dd5bc8552424295480bfff67a9966c9f72e41efc28fcca4d"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/79-chat-menu.png",
+      "bytes": 96725,
+      "sha256": "8a4999cabb2e58deb532eca4cd454aeccc29aff82caaf79a6462bca057806a21"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/80-message-drafts-part-0.jpg",
+      "bytes": 19109,
+      "sha256": "6a9e96b8da06fbef3f1b835ebb96509dd0b033ffb1b4cd977d8b1e9857433605"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/80-message-drafts.png",
+      "bytes": 112530,
+      "sha256": "e15314ee12fe5496b952a73ba41f4f096e25a1661c16d695edd35c8a052dcd9e"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/81-profile-dating-info-part-0.jpg",
+      "bytes": 34466,
+      "sha256": "777cfe93cf1e059d5999d3874276d6a10dd6a2216d30b6e32bfe288308d60dcc"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/81-profile-dating-info-part-1.jpg",
+      "bytes": 22584,
+      "sha256": "f85878ba92d69046b494be44a8184f8b3d70ff7c84a3612b6b088c3fe7c50f1f"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/81-profile-dating-info-part-2.jpg",
+      "bytes": 26662,
+      "sha256": "237b46a66e2cad0cfe40a68e1c6d057bbfc09fac17e77e69bae7a4839f1ac14e"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/81-profile-dating-info.png",
+      "bytes": 440399,
+      "sha256": "ee849592ea06818ad615fa405732fc05b5c83349c2a3aec5fcac8846a9d12475"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/82-match-part-0.jpg",
+      "bytes": 17376,
+      "sha256": "bd9d33726ac4f3e72e1aae8faf438f7a80199cb6e21385e10ffde941e0fdc50f"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/82-match.png",
+      "bytes": 127527,
+      "sha256": "531558085a8dde8d0ca78c93f3f7fb96ed63fa7ea2751ed415b450c53a1a44c4"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/83-registration-identity-part-0.jpg",
+      "bytes": 40254,
+      "sha256": "2c88746250de69e04fd0a229cd1d736fdb04bca98bde235e4c2a66abf2e95b32"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/83-registration-identity.png",
+      "bytes": 234205,
+      "sha256": "e5cd11cc010321341648bd7031af82d79c3f92cd3952214fc81fabd8fc7344eb"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/84-registration-birthday-part-0.jpg",
+      "bytes": 35404,
+      "sha256": "4dda57f8000f150f562496a60d759accd4cae89340190e3252b5943ac0713b0f"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/84-registration-birthday.png",
+      "bytes": 233553,
+      "sha256": "c7430f486146ee8e3b6f17309dacc27f4d2a59a6be601214641c3c6c4166e004"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/85-registration-account-part-0.jpg",
+      "bytes": 32750,
+      "sha256": "6dc65e623657eb186a51fd359f022bcd3a8addb7863449a70292f49ba808df63"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/85-registration-account.png",
+      "bytes": 199198,
+      "sha256": "6b02458edb778b85dbfc29bdbb50f129bf08423b491e77a492d4b405ffe5a396"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/86-birthday-picker-part-0.jpg",
+      "bytes": 38358,
+      "sha256": "469964f7d7b2c1ddd852c1c6b978cf42044a69495f73f262d42f8d7e455143ce"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/86-birthday-picker.png",
+      "bytes": 244338,
+      "sha256": "5c09b26832c546ba0780d66d1657dcfffbb52a8d89f313ae3416a929fe4bbe39"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/capture-overrides.json",
+      "bytes": 380,
+      "sha256": "fbb93c331881dd4311ca71c3da09535d0d97d32407cc48f5e7b5b815643084e1"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/captures.json",
+      "bytes": 49887,
+      "sha256": "108aa4b576510b0d42c3fc1be3aa9c80a51a75acb830b1460a5029598f86e227"
+    },
+    {
+      "file": "docs/design-reference/all-pages-2026-10-25/coverage.json",
+      "bytes": 73257,
+      "sha256": "fec770ff031bdb926e45febce48747321fd953078abdd455be02cfa0240ad2d2"
+    },
+    {
+      "file": "docs/design-reference/welcome-2026-10-25/01-welcome-full.png",
+      "bytes": 755453,
+      "sha256": "195ef5b6b81eb50da37fd0b014ea37bc10fac2b2dfb3a05bcde009cbd35b1b77"
+    },
+    {
+      "file": "docs/design-reference/welcome-2026-10-25/02-dating.jpg",
+      "bytes": 47762,
+      "sha256": "fd6866cd9e87196ceb5c6d118903cb748464adab14e8a1484f98d06bcd1372f2"
+    },
+    {
+      "file": "docs/design-reference/welcome-2026-10-25/03-services.jpg",
+      "bytes": 56984,
+      "sha256": "95f44746be50cfadd435d182b2e52265bea0b4acd628245f9b81d2856d17345d"
+    },
+    {
+      "file": "docs/design-reference/welcome-2026-10-25/04-events.jpg",
+      "bytes": 54004,
+      "sha256": "be7df193762f1898fd51716ee33109cef38fc69c021a39ca530db973b3c0e434"
+    },
+    {
+      "file": "docs/design-reference/welcome-2026-10-25/05-safety.jpg",
+      "bytes": 53845,
+      "sha256": "c951087720c346139408ffc95c417911180dc51160a20f52f2c66bea741dc269"
+    },
+    {
+      "file": "docs/design-reference/welcome-2026-10-25/capture.json",
+      "bytes": 2542,
+      "sha256": "3cb971e929fbc7b5da530cc26e22f46cd7aaca39551087fb99a666c6533e1916"
+    },
+    {
+      "file": "docs/design-reference/welcome-2026-10-25/welcome-bottom.jpg",
+      "bytes": 60845,
+      "sha256": "6d2c44f85ac2098070be330467547c3441a44e59ad3f03c7636a2742f69ad04f"
+    },
+    {
+      "file": "docs/design-reference/welcome-2026-10-25/welcome-top.jpg",
+      "bytes": 62989,
+      "sha256": "ab101f78e1d6f702a912b90174db409941de139d40ae7b7a138010a22632c44a"
+    },
+    {
+      "file": "docs/design-reference/KurdLove-alle-skjermbilder-2026-10-25.zip",
+      "bytes": 18702286,
+      "sha256": "adf474202a904c9759c56e05e860905c1d57b2fb62c9cd475ae575b202575d3e"
+    },
+    {
+      "file": "docs/design-reference/KurdLove-alle-skjermbilder-2026-10-25.zip.json",
+      "bytes": 467,
+      "sha256": "cb53a12f64cc2aef21be2c4f67e0a64a38f776ee02d927b47577c6a055d9614c"
+    },
+    {
+      "file": "docs/plan-lock.json",
+      "bytes": 2242,
+      "sha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8"
+    },
+    {
+      "file": "rork-2026-main/expo/constants/colors.ts",
+      "bytes": 2851,
+      "sha256": "dbebefbc4bac1e6609313ac7c2cfecf707c1cd8d51b336f1c8c6484c8b97b9b7"
+    },
+    {
+      "file": "rork-2026-main/expo/components/AppBottomNav.tsx",
+      "bytes": 12977,
+      "sha256": "e5a60155d7d6393d78c4f2318352bf59afd1f97c7aff8cd56c90f1d54f9035e9"
+    },
+    {
+      "file": "rork-2026-main/expo/app/(tabs)/profile/index.tsx",
+      "bytes": 61393,
+      "sha256": "d71ba67fd67d74d98aa68856df889bcbfdc236bc7bcdf8086472849f64992349"
+    },
+    {
+      "file": "rork-2026-main/expo/app/(tabs)/messages/index.tsx",
+      "bytes": 22254,
+      "sha256": "9af9dddf1c04633150cc68cb30eba2e27e780add757fefdb2707f7df0c173691"
+    }
+  ],
+  "removedTargets": [
+    {
+      "path": "C:\\Users\\Lallo\\Desktop\\codex\\1\\docs\\design-reference\\nawroz-design-system-2026-10-25",
+      "directory": true,
+      "files": 136
+    },
+    {
+      "path": "C:\\Users\\Lallo\\Desktop\\codex\\1\\docs\\design-reference\\nawroz-page-examples-2026-10-25",
+      "directory": true,
+      "files": 7
+    },
+    {
+      "path": "C:\\Users\\Lallo\\Desktop\\codex\\1\\docs\\design-reference\\profile-nawroz-current-template-2026-10-25",
+      "directory": true,
+      "files": 8
+    },
+    {
+      "path": "C:\\Users\\Lallo\\Desktop\\codex\\1\\docs\\design-reference\\newroz-festival-theme-2026-10-25",
+      "directory": true,
+      "files": 72
+    },
+    {
+      "path": "C:\\Users\\Lallo\\Desktop\\codex\\1\\docs\\design-reference\\KurdLove-Nawroz-designsystem-v0.1-2026-10-25.zip",
+      "directory": false,
+      "files": 1
+    },
+    {
+      "path": "C:\\Users\\Lallo\\Desktop\\codex\\1\\docs\\design-reference\\KurdLove-Nawroz-designsystem-v0.1-2026-10-25.zip.json",
+      "directory": false,
+      "files": 1
+    },
+    {
+      "path": "C:\\Users\\Lallo\\Desktop\\codex\\1\\docs\\design-reference\\KurdLove-Nawroz-sideeksempler-2026-10-25.zip",
+      "directory": false,
+      "files": 1
+    },
+    {
+      "path": "C:\\Users\\Lallo\\Desktop\\codex\\1\\docs\\design-reference\\KurdLove-Nawroz-sideeksempler-2026-10-25.zip.json",
+      "directory": false,
+      "files": 1
+    },
+    {
+      "path": "C:\\Users\\Lallo\\Desktop\\codex\\1\\docs\\design-reference\\KurdLove-Newroz-theme-2026-10-25.zip",
+      "directory": false,
+      "files": 1
+    },
+    {
+      "path": "C:\\Users\\Lallo\\.codex\\generated_images\\01a17000-b99c-7620-a4fa-b95961305c8a",
+      "directory": true,
+      "files": 10
+    }
+  ],
+  "removalMethod": "Windows Recycle Bin; no permanent purge",
+  "removedFileCount": 238,
+  "registeredApplicationImagesVerified": 93,
+  "deliveredApplicationImages": 91,
+  "additionalRegisteredOriginalCaptures": 2,
+  "preservedFilesVerified": 263,
+  "missingOrChangedPreservedFiles": [],
+  "removedTargetsStillPresent": [],
+  "designChoicesReset": true,
+  "originalUploadsDeleted": false,
+  "designPreviewTabsClosed": true,
+  "chatHistory": "Existing chat messages and rendered attachments were not deleted; they are no longer an active design basis."
+}

@@ -1,0 +1,167 @@
+{
+  "at": "2026-11-04T06:58:05.606Z",
+  "taskId": "B01",
+  "status": "PASS_SCOPED_SERVICE_LISTING_LIFECYCLE",
+  "delivered": "Accurate owner listing status and read-only period history with account-bound access, error/retry handling, English/Sorani and time-window refresh. Service-payment capability is distinct from membership billing and remains closed.",
+  "reproducedDefects": [
+    "A newer pending-payment period concealed a currently active period.",
+    "An active-status period remained labeled active after its expiry.",
+    "An approved provider without a listing received an invented active fallback.",
+    "A future paid period was labeled active before its start.",
+    "Configured membership billing falsely advertised service-listing payment readiness."
+  ],
+  "affectedEarlierEvidence": [
+    "docs/verification/b01-service-owner-management-2026-11-04/completion.json"
+  ],
+  "supersessionScope": "Only effective owner listing-status selection and membership/service-payment readiness. Previous owner removal, account boundaries and delivered service editors are retained, with targeted regressions rerun.",
+  "sourceChecks": 52,
+  "screenChecks": 27,
+  "regressionGroups": 12,
+  "nativeChecks": 14,
+  "screenshots": 17,
+  "androidVersion": 102,
+  "sourceControls": 506,
+  "apkSha256": "ec5ff0c313a83b66af467e5ab9bbb0b32240017fbf1118ac27a222641766a318",
+  "native": "Existing ordinary staging session kept during in-place update. Actual owner control opened one marked pending unpaid listing. History, unrecorded dates, offline failure, manual retry, Sorani/RTL, 130 percent text and malformed-link rejection verified. Exact graph reads made no changes; fixture soft-removed through the app and original network, language and font restored.",
+  "billingDependency": {
+    "status": "BLOCKED_PROVIDER_PATH",
+    "taskIds": [
+      "B01",
+      "H07"
+    ],
+    "cause": "No listing-specific checkout/receipt provider exists. service-listing-payment-confirmed returns 501; current RevenueCat products cover membership, not service listings.",
+    "evidence": [
+      "supabase/functions/service-listing-payment-confirmed/index.ts",
+      "rork-2026-main/expo/lib/payments/config.ts"
+    ],
+    "effect": "Actual purchase, verified paid activation and renewal are not accepted. No payment, renewal, extension or fabricated active period was performed."
+  },
+  "evidence": {
+    "reproduced": "docs/verification/b01-service-listing-renewal-2026-11-04/reproduced.json",
+    "source": "docs/verification/b01-service-listing-renewal-2026-11-04/source-r1.json",
+    "screen": "docs/verification/b01-service-listing-renewal-2026-11-04/ui-r2.json",
+    "regression": "docs/verification/b01-service-listing-renewal-2026-11-04/build-checks.json",
+    "native": "docs/verification/b01-service-listing-renewal-2026-11-04/native/acceptance.json",
+    "preservation": "docs/verification/b01-service-listing-renewal-2026-11-04/native/final-state.json",
+    "bundle": "docs/verification/b01-service-listing-renewal-2026-11-04/native102-r2/bundle-audit.json",
+    "inventory": "docs/verification/b01-service-listing-renewal-2026-11-04/inventory-review-final.json",
+    "finalChecks": "docs/verification/b01-service-listing-renewal-2026-11-04/postflight-final.json",
+    "latestNative": "docs/verification/b01-service-listing-renewal-2026-11-04/native-r2/smoke.json",
+    "latestPreservation": "docs/verification/b01-service-listing-renewal-2026-11-04/native-r2/final-state.json",
+    "firstPostflight": "docs/verification/b01-service-listing-renewal-2026-11-04/postflight.json"
+  },
+  "sourceBindings": [
+    {
+      "file": "scripts/service-listing-renewal-check.cjs",
+      "sha256": "64b67f393a379acfb9cc670368903c3f94176705929d444a1c7cfe6ba905b228"
+    },
+    {
+      "file": "scripts/service-listing-renewal-ui-check.cjs",
+      "sha256": "046b71452f01bc3cf9521521f13429c1fc2cd6b8a9b203547918cc9aa51db800"
+    },
+    {
+      "file": "scripts/service-owner-management-check.cjs",
+      "sha256": "5bd2c4c5a769d55700f907f4526055c664d015f49bf595324bd3130f04844eb0"
+    },
+    {
+      "file": "scripts/service-revision-ui-check.cjs",
+      "sha256": "f3c7eac09de33b09fea3b3e085d9024cc0f4a1cf952c342e1a7da5773cfea5b9"
+    },
+    {
+      "file": "rork-2026-main/expo/scripts/web-route-smoke.cjs",
+      "sha256": "d50982854bac27ee8ded93aa01f3d06a18157751e59058e292d1fb6fe856680f"
+    },
+    {
+      "file": "package.json",
+      "sha256": "aee09d54500519efe9522c6069447f554643452db6d1598a1b2070e1bc64696e"
+    },
+    {
+      "file": "rork-2026-main/expo/app/create-service-profile.tsx",
+      "sha256": "be132880d884d4b7ff89dd282c263ee269b6cce45e4c9ba86af73ea84e371072"
+    },
+    {
+      "file": "rork-2026-main/expo/app/my-services.tsx",
+      "sha256": "e7ede45b4167307794473e58716d7c74ad964b6fdc8366c97c4d596762ccdd78"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/queryKeys.ts",
+      "sha256": "d625d44bfac3a75817567153260f4578b1733234e28f5535014fee48e9eb1d07"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/services.ts",
+      "sha256": "fc5287f02d71d66d4c69f14a34377e85ac12e5815dc3ed94ec06174d8a5e814b"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/language-pack-build.generated.json",
+      "sha256": "c061094c3d0f53ddc02d07d3f8dc2ae542db8c75bd9d9ff9fac1728c189f2b90"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+      "sha256": "bce224a798005c7d4c88e9860a553a79feb217a8e299ab378ce83a880f0b35bd"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/payments/config.ts",
+      "sha256": "2ae540c6fb11d8a4679c4a37404d2b6cd5e98f1683edf124db11119d722e4c87"
+    },
+    {
+      "file": "rork-2026-main/expo/types/domain.ts",
+      "sha256": "94c3336364170e3419241027891b3801e7128c2719e285cd4c3adf958ece1866"
+    },
+    {
+      "file": "rork-2026-main/expo/app/service-listing.tsx",
+      "sha256": "c92238a4566c1fbc861b0fb6b6e79b836da28b9185b5c18f2279be2682fff370"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/serviceListing.ts",
+      "sha256": "91d4252200f840133db2e6e9ae8dc1aba5e2b86ddd1d04daf123bdd339714665"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/services/listingState.ts",
+      "sha256": "a9215d33d4484c43ed70d4cedec3dcb7b7a5f02ad31ddbb60b99ea8da9b37046"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/services/useListingClock.ts",
+      "sha256": "0750c3dd316fc08906374e3a8692ff6d5cfbc1e5e0f2fa56d59e1c594c042de4"
+    },
+    {
+      "file": "scripts/i18n-source-inventory.cjs",
+      "sha256": "ace09a7cd5a89f1ab90d526e6e7f7ebce510bb0cf3b34b905cc398c61736b766"
+    },
+    {
+      "file": "scripts/i18n-source-inventory-test.cjs",
+      "sha256": "b2e6f7eb9ccfca465e97b4120163789827005ea22dff6056dfc9297aba93cd93"
+    }
+  ],
+  "newSoraniPhrases": 15,
+  "oldDictionaryEntriesPreserved": true,
+  "existingAdminPreserved": true,
+  "preExistingDataPreserved": true,
+  "databaseSchemaChanged": false,
+  "scopeLockUnchanged": true,
+  "planMilestoneAchieved": false,
+  "harnessCorrections": [
+    "First signing call omitted required attempt number and stopped before credential access; the corrected call signed attempt 01.",
+    "The first larger-text capture returned to owner list during Android configuration recreation. It is explicitly excluded from details acceptance; the corrected run entered through the real owner control and verified the details header."
+  ],
+  "limitations": [
+    "Actual paid checkout, provider receipt, renewal and native paid lifecycle remain blocked, not complete.",
+    "Active/expired/future boundaries and account changes were tested in isolated source/API fixtures, not by fabricating paid native data.",
+    "Android emulator testing does not replace physical Android/iPhone, screen-reader or professional Sorani signoff.",
+    "No production deployment, admin deployment, store publication or full-app readiness is claimed."
+  ],
+  "nextConcreteRemainder": "B01 remaining event and host flows. Do not repeat completed service editing or blocked payment-provider attempts without new evidence.",
+  "productionChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "published": false,
+  "finalRefinement": {
+    "status": "PASS",
+    "changedMobileSource": [
+      "app/my-services.tsx"
+    ],
+    "reason": "MyServiceCard now requires the existing lifecycle-clock argument; no impure render-time default. All other 505 source controls remain identical.",
+    "check": "One additional owner-clock regression and corrected-package native owner/history/cleanup test.",
+    "classification": "All nine visible listing status labels explicitly classified as translatable, with scanner regression checks; none excluded."
+  },
+  "firstPostflightSuperseded": "Initial lint found the unused clock fallback; language review found four unclassified visible status words. Both were corrected and the final report records the rerun. Native r1 history/RTL/offline evidence retained because its source is unchanged."
+}

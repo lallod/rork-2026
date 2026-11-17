@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C03",
+  "date": "2026-10-20",
+  "status": "HOSTED_BLOCK_CANCEL_RESTORE_DEACTIVATE_PASS_LOCAL_SAFETY_VIEW_FIXES_NOT_DEPLOYED",
+  "environment": "staging",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "hostedAdmin": "https://kurdlove-admin-staging.pages.dev/admin/",
+  "hostedPackage": "57f36171-67e5-4619-b209-a41d32a494d7",
+  "fixture": {
+    "blockId": "7cc23b79-63bb-4a36-bf46-cbcec5e0847b",
+    "scope": "One pre-existing deactivated block between the two owner-approved ordinary adult staging test members. No new account, role or admin.",
+    "initialState": "deactivated",
+    "finalState": "deactivated",
+    "retainedDifference": "The final deleted_at timestamp records the successful deactivation test. Original audit history and new receipts are retained; no evidence is purged."
+  },
+  "actualAcceptance": [
+    {"check": "Read-only baseline matches all 111 fingerprints from previous report acceptance", "status": "PASS", "evidence": "before.json"},
+    {"check": "Restore confirmation identifies correct block, inactive state and restricted-contact consequence; Cancel has initial focus and returns focus to Restore", "status": "PASS", "evidence": "restore-confirmation.png"},
+    {"check": "Cancel preserves all 111 table fingerprints and exact block state", "status": "PASS", "evidence": "after-cancel.json"},
+    {"check": "Confirmed Restore activates only the target block and appends exactly one audit and one receipt", "status": "PASS", "evidence": "after-restore.json"},
+    {"check": "Queue refresh changes row to active and offers Deactivate block", "status": "PASS", "evidence": "restored.png"},
+    {"check": "Deactivate confirmation identifies active block and explains renewed contact eligibility", "status": "PASS", "evidence": "deactivate-confirmation.png"},
+    {"check": "Confirmed Deactivate returns target block to inactive with exactly one further audit and receipt", "status": "PASS", "evidence": "after-deactivate.json"},
+    {"check": "Queue refresh shows deactivated and Restore block again", "status": "PASS", "evidence": "deactivated.png"},
+    {"check": "Other 108 table fingerprints, other blocks, prior audit/receipts, Auth users, MFA, profiles and messages remain unchanged", "status": "PASS", "evidence": "after-deactivate.json"}
+  ],
+  "auditCountBefore": 21,
+  "auditCountAfter": 23,
+  "receiptCountBefore": 4,
+  "receiptCountAfter": 6,
+  "adminCount": 1,
+  "reproducedDefects": [
+    {
+      "defect": "Safety status dropdown offered content moderation states instead of active/deactivated.",
+      "reproduction": "Observed in hosted Safety Enforcement and reproduced against actual source in local-before-fix.json.",
+      "fix": "Provide only active/deactivated for the safety section; other section filters unchanged."
+    },
+    {
+      "defect": "Safety row title fell back to its status and detail repeated status/record instead of identifying the actor and target.",
+      "reproduction": "Hosted block row showed deactivated/deactivated/record. Actual row renderer reproduced all three safety types.",
+      "fix": "Use safety type plus loaded primary member identity; show secondary member or post identity with existing data."
+    },
+    {
+      "defect": "Profile-hide status was always active; post-hide also discarded deleted_at, selecting Deactivate instead of Restore for inactive rows.",
+      "reproduction": "Actual buildSafetyRows and RowActions in isolated fixtures. No live profile-hide or post-hide action is claimed.",
+      "fix": "Preserve server deleted_at and derive status consistently for all three safety types. No command or backend mutation logic changed."
+    }
+  ],
+  "affectedEvidence": "Only the hosted 57f36171 safety presentation/filter surface and source hide-row normalization. Prior report/account acceptance remains delivered; the block transaction acceptance above is unaffected.",
+  "localVerification": {
+    "beforeFix": {"passed": 11, "failed": 12, "evidence": "local-before-fix.json"},
+    "afterFix": {"passed": 23, "failed": 0, "evidence": "local-checks.json"},
+    "targetBoundaryChecks": {"passed": 9, "failed": 0, "command": "node scripts/c03-safety-hosted-acceptance.cjs self-test"},
+    "moderationConfirmationChecks": {"passed": 52, "failed": 0, "command": "node scripts/admin-moderation-confirmation-check.cjs"},
+    "moderationClientChecks": {"passed": 21, "failed": 0, "command": "node scripts/admin-moderation-client-check.cjs"},
+    "dashboardIntegrity": {"status": "PASS", "command": "node scripts/admin-dashboard-integrity-check.cjs"},
+    "webTypecheck": {"status": "PASS", "command": "pnpm --dir apps/web exec tsc --noEmit"},
+    "browserFixture": {
+      "status": "PASS",
+      "scope": "Local React fixture renders extracted actual mapping, filters, AdminRowView and RowActions. Network disabled by CSP. Not full dashboard styling or native mobile acceptance.",
+      "observations": [
+        "Initial list contains one active block and two deactivated hide rows with actor/target labels.",
+        "Deactivated filter shows exactly two rows; post-hide type narrows to one.",
+        "Restore post hide emits the correct restore_post_hide command and member/post pair.",
+        "Profile-hide type shows the right row and emits restore_profile_hide with the correct profile pair.",
+        "Active/all types contains only the block; its command remains deactivate_block with the correct ID.",
+        "Combined unmatched search returns zero rows."
+      ],
+      "screenshot": "local-post-restore.png",
+      "temporaryTabClosed": true,
+      "temporaryServerStopped": true
+    }
+  },
+  "source": {"path": "apps/web/app/admin/page.tsx", "sha256": "ea52d4de033caa0513537398a1fc210fe026b77c9d58f1929a4adc2bdf9daf54"},
+  "documentationVerification": {
+    "solePlan": "PASS: pnpm plan:check, 32 locked task IDs, 774 evidence links; no scope or lock change.",
+    "adminPlanProjection": "PASS: nine source/projection checks; generated projection is local, not a deployment.",
+    "sourceInventory": "PASS: 950 files, 207104 occurrences, 71785 review/translation contexts, 44774 exclusions. Reviewed current fingerprints match and historical CSVs are unchanged.",
+    "inventoryEvidence": "inventory-review.json",
+    "whitespaceCheck": "PASS: scoped git diff --check.",
+    "scriptSyntax": "PASS: both new safety scripts pass node --check."
+  },
+  "limits": [
+    "Local safety presentation fixes are not built/published to staging yet; hosted package still has these presentation defects.",
+    "The live positive safety acceptance covers blocks only, not profile hiding or post hiding.",
+    "Actual expired-role authentication, two independent normally authenticated admin sessions with conflict/lost-response retry, report target actions and remaining safety acceptance stay open in PLAN.md.",
+    "No backend code, provider MFA, role, password, production or store setting changed; no new admin or session copying.",
+    "No physical mobile test, full C03 completion or launch approval is claimed."
+  ]
+}

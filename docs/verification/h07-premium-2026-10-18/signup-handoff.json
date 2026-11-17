@@ -1,0 +1,103 @@
+{
+  "taskId": "H07",
+  "checkedAt": "2026-10-18T15:35:27Z",
+  "status": "SIGNUP_PREPARED_AWAITING_OWNER_PASSWORD_AND_TERMS",
+  "approval": {
+    "ownerResponse": "Neste",
+    "appliesTo": "The immediately preceding concrete question to start a free RevenueCat setup for the project email.",
+    "exclusions": [
+      "New password entry and submission by the agent",
+      "Acceptance of binding terms by the agent",
+      "Cards, purchases, real charges, payment activation or publication"
+    ]
+  },
+  "previousEvidence": [
+    "docs/verification/h07-premium-2026-10-18/account-discovery.json",
+    "docs/verification/h07-premium-2026-10-18/local-webhook-results.json",
+    "docs/verification/h07-premium-2026-10-18/catalog-preflight.json"
+  ],
+  "signup": {
+    "url": "https://app.revenuecat.com/signup",
+    "displayName": "KurdLove Admin",
+    "projectEmailEntered": true,
+    "projectEmailVerifiedVisually": true,
+    "passwordEntered": false,
+    "referral": "AI Tool (ChatGPT, Claude, ...)",
+    "marketingCheckboxSelected": false,
+    "submitButtonEnabled": false,
+    "submitButtonClicked": false,
+    "accountCreated": false,
+    "accountExistenceStillUnknown": true,
+    "termsUrl": "https://www.revenuecat.com/terms",
+    "privacyUrl": "https://www.revenuecat.com/privacy",
+    "termsAcceptedByAgent": false,
+    "handoffRequested": true,
+    "ownerCompletionObserved": false,
+    "tabPreservedForHandoff": true,
+    "appPanelOpenRequest": "Queued; actual foreground display is not asserted."
+  },
+  "preliminaryTestRoute": {
+    "status": "DOCUMENTED_AND_LOCALLY_VERSION_COMPATIBLE_NOT_EXECUTED",
+    "priorTestStoreBoundaryPreserved": true,
+    "sdkDeclared": "^10.4.4",
+    "sdkInstalled": "10.5.0",
+    "documentedMinimumReactNativeSdk": "9.5.4",
+    "requirements": "Test Store may be used for preliminary purchase UI and RevenueCat entitlement tests without platform store accounts. React Native must use a debug build; do not place a Test Store key in release, TestFlight or Play testing builds.",
+    "actualBuildVerified": false,
+    "buildProfileObservation": "Existing development profile declares developmentClient=true and internal distribution. This does not prove that a compiled artifact is debuggable.",
+    "serverBoundary": "Existing payment-webhook rejects TEST_STORE. Do not relabel it APP_STORE or PLAY_STORE or infer a database entitlement from client SDK success.",
+    "finalStoreAcceptance": "Actual Apple/Google sandbox receipts and T17 remain separate.",
+    "keysConfigured": false,
+    "buildStarted": false,
+    "testPurchasesPerformed": 0
+  },
+  "primarySources": [
+    {
+      "url": "https://www.revenuecat.com/docs/test-and-launch/sandbox/test-store",
+      "supports": "SDK minimum, debug-only React Native test keys, distinct test purchase modal and sandbox data."
+    },
+    {
+      "url": "https://www.revenuecat.com/docs/test-and-launch/sandbox",
+      "supports": "Test Store versus platform sandbox acceptance."
+    },
+    {
+      "url": "https://www.revenuecat.com/docs/integrations/webhooks",
+      "supports": "Existing raw-body HMAC contract remains documented; no security downgrade needed or performed."
+    },
+    {
+      "url": "https://www.revenuecat.com/pricing",
+      "supports": "Published free-start pricing up to USD 2500 monthly tracked revenue, then 1 percent. No account billing state or paid enrollment is claimed."
+    }
+  ],
+  "sourceSha256": {
+    "rork-2026-main/expo/package.json": "922c6f52434e32105c3f49923d295460c3c4aea9d9ee70a5a07b52913c73226a",
+    "rork-2026-main/expo/eas.json": "aaacc9b496931617ee6a63b0d64543cae2a121be32be88c41eee2dabc78cb805",
+    "rork-2026-main/expo/lib/payments/nativePurchases.ts": "0bb44d40e961869aec35e1c2ec00c6c822cd5f4692114c59b64a8e945a0e3fff",
+    "supabase/functions/payment-webhook/index.ts": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706"
+  },
+  "scope": {
+    "productSourceChanges": 0,
+    "dependencyChanges": 0,
+    "completedTestsRerun": false,
+    "accountCreationSubmissions": 0,
+    "passwordResets": 0,
+    "credentialsCreated": 0,
+    "providerProjectsCreated": 0,
+    "providerOrStoreProductsCreated": 0,
+    "memberDataShared": false,
+    "cardsAdded": 0,
+    "purchases": 0,
+    "charges": 0,
+    "databaseWrites": 0,
+    "deployments": 0,
+    "featureFlagsChanged": false,
+    "productionTouched": false,
+    "scopeHashChanged": false
+  },
+  "continuation": {
+    "next": "Owner completes password creation and signup directly in RevenueCat if they accept the linked terms. The agent may then verify the resulting account/project UI and continue the existing H07 sandbox criteria.",
+    "nextAloneDoesNotProveSignupCompleted": true,
+    "doNot": "Guess or reuse another service password, submit an agent-created password, accept unapproved terms, create duplicate accounts after an existing-account error, or activate payments.",
+    "outstanding": "Products, prices, periods, Gold and benefits contract; provider/store setup and genuine sandbox/T17 acceptance."
+  }
+}

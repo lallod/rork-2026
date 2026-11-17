@@ -1,9 +1,0 @@
-{
-  "apps": [
-    {
-      "name": "Expo",
-      "path": "rork-2026-main/expo",
-      "framework": "react-native"
-    }
-  ]
-}

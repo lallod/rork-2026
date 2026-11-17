@@ -1,0 +1,136 @@
+{
+  "at": "2026-11-06T00:42:09.835Z",
+  "taskId": "B01",
+  "screenIds": [
+    "S04",
+    "S05"
+  ],
+  "status": "SCOPED_ANDROID119_STORY_UPLOAD_LOST_ACK_PASS",
+  "taskStatus": "DELLEVERT",
+  "milestoneAchieved": false,
+  "versionCode": 119,
+  "apkSha256": "f1529f481295088795db6a5e64347fbd1e10c5ec3bcdbe758152c15fb43ac402",
+  "sourceCount": 515,
+  "sourceCodeUnchanged": true,
+  "delivered": {
+    "actualOrdinaryNativeMemberSession": true,
+    "nativeArtificialCamera": true,
+    "actualFileStoredBeforeResponseLoss": true,
+    "encryptedResponseDiscardedBytes": 621,
+    "noAssetOrStoryBeforeRetry": true,
+    "visibleUploadError": true,
+    "samePhotoDraftRetained": true,
+    "originalStorageObjectUnchangedAfterRetry": true,
+    "finalObjectCount": 1,
+    "finalAssetCount": 1,
+    "finalStoryCount": 1,
+    "ownStoryImageVisuallyVerified": true,
+    "localRecoveryChecksPassed": 55
+  },
+  "cleanup": {
+    "at": "2026-11-06T00:38:11.192Z",
+    "status": "PASS",
+    "storyId": "90ce2fdb-f7de-4f97-b793-6b838fdbbd85",
+    "assetId": "fe434924-48b2-4c2f-8c13-b13be38f45b4",
+    "objectId": "31b49b3f-96e4-4b27-8fa1-06e8bf1a06e8",
+    "syntheticViewsRemoved": 6,
+    "storyViewsRemoved": 0,
+    "all119TablesRestored": true,
+    "schemaAndSecurityControlsUnchanged": true,
+    "exactObjectRemoved": true
+  },
+  "device": {
+    "at": "2026-11-06T00:39:39.627Z",
+    "status": "PASS",
+    "cameraPermissionRestored": true,
+    "settingsRestored": true,
+    "networkRestored": true,
+    "reverseRestored": true,
+    "sameLoginPreserved": true,
+    "appLeftOpen": true,
+    "authenticatedFeedVerified": true
+  },
+  "network": {
+    "loopbackOnly": true,
+    "stagingAuthorityOnly": true,
+    "tlsTerminated": false,
+    "payloadsOrTokensLogged": false,
+    "proxyRestored": true,
+    "reverseRemoved": true,
+    "relayStopped": true
+  },
+  "diagnostics": [
+    "The initial warm-client trial bypassed the new proxy on an existing connection and published normally. It is not counted as an interruption pass. Its exact story, asset, object and views were removed and all 119 tables restored before the cold-client trial.",
+    "The first reopening screenshot showed the ongoing autoplay story, not the target. Routing through feed before the exact story produced 06-recovered-own-story.png. No second publication was sent.",
+    "Restoring the camera grant also required clearing the USER_SET flag introduced by the test permission dialog. The first post-revoke screenshot showed the empty composer, not feed. The ordinary bottom-nav Feed control was then used. UIAutomator could not obtain idle state; fresh direct screenshot 09-feed-observation.png was visually inspected and confirms authenticated feed, normal test-account avatar and no temporary own-story image. No cached XML or failed screenshot is counted as acceptance."
+  ],
+  "notClaimed": [
+    "cold-process survival of a discarded composer draft",
+    "lost story-publication RPC acknowledgement on native",
+    "second native recipient/reply",
+    "natural 24-hour expiry",
+    "native account switching",
+    "native admin moderation",
+    "iOS or physical mobile acceptance",
+    "full B01 or M1"
+  ],
+  "boundaries": {
+    "appOrBackendCodeChanged": false,
+    "newBuild": false,
+    "productionChanged": false,
+    "accountsOrMfaChanged": false,
+    "emailSent": false,
+    "purchaseMade": false,
+    "published": false,
+    "scopeExpanded": false
+  },
+  "references": [
+    "baseline.json",
+    "server-accepted-response-held.json",
+    "relay-cut.json",
+    "retry-verified.json",
+    "cleanup-warm-connection.json",
+    "cleanup-completed-trial.json",
+    "relay-cold-final.json",
+    "device-restored.json",
+    "local-recovery-checks.json"
+  ],
+  "images": [
+    {
+      "file": "00-progress.png",
+      "sha256": "bc53ae2ce3cf128ec0bfd24b029256d41b39c74a77def24a7275ac0d8b0e13dc"
+    },
+    {
+      "file": "01-photo-draft.png",
+      "sha256": "bc53ae2ce3cf128ec0bfd24b029256d41b39c74a77def24a7275ac0d8b0e13dc"
+    },
+    {
+      "file": "02-acknowledgement-error.png",
+      "sha256": "a4a5851ad8244ad1456d8e199c7279e9d62a19561c7f651e18738f36fc6c1be9"
+    },
+    {
+      "file": "03-retained-draft.png",
+      "sha256": "3114eea7a8e9d33d0100d5c4628f095770e9f80cc79ed06689f6eb7ead43ad54"
+    },
+    {
+      "file": "04-cold-photo-draft.png",
+      "sha256": "39118117a4b314e2189687a7409270958732b95981082f9b88fad6cd92a12c0b"
+    },
+    {
+      "file": "05-recovered-story.png",
+      "sha256": "f71b21ec2216e07481dbca4e9776f0ac062a9701fb011a86ba42cb349ba75758"
+    },
+    {
+      "file": "06-recovered-own-story.png",
+      "sha256": "c659b943e9bbdb634bda3d0cb5d13c21a176432b6af2bedd676d5ec3e9dac953"
+    },
+    {
+      "file": "07-restored-feed.png",
+      "sha256": "1e46c7cdf81ea25b1377e3619c2620dc9063377ef69f7d6c5213a4f08d57eddc"
+    },
+    {
+      "file": "09-feed-observation.png",
+      "sha256": "2665fc4bc94b2eff57004e2ee9194eb657f41846ceaeadcb13b362b6073fe828"
+    }
+  ]
+}

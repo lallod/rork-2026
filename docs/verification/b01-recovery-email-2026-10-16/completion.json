@@ -1,0 +1,97 @@
+{
+  "at": "2026-10-16T16:42:12.129Z",
+  "taskIds": [
+    "B01",
+    "H04"
+  ],
+  "milestone": "M1",
+  "milestoneAchieved": false,
+  "result": "EMAIL_RECEIVED_CALLBACK_DEFECT_FIXED_LOCALLY_PENDING_PUBLIC_RETEST",
+  "actualEmail": {
+    "account": "approved ordinary staging member A",
+    "requestCount": 1,
+    "requestConfirmedAt": "2026-10-16T16:21:55.496Z",
+    "receivedInGmail": true,
+    "displayedReceivedTime": "2026-10-16 18:21 Europe/Oslo",
+    "sender": "Supabase Auth <noreply@mail.app.supabase.io>",
+    "subject": "Reset your password",
+    "verificationOrigin": "https://jajzwkfwuoxkvisvznet.supabase.co",
+    "verificationPath": "/auth/v1/verify",
+    "type": "recovery",
+    "redirect": "https://kurdlove-beta.pages.dev/auth?mode=recovery",
+    "localOrAdminRedirect": false,
+    "clickedViaEmailUI": true,
+    "landing": "https://kurdlove-beta.pages.dev/auth?mode=recovery",
+    "observed": "Fresh link displayed invalid-or-expired state; SDK session initialization warning was present, URL fragment already removed, no provider error remained. Navigating to member settings restored the recovery-created session.",
+    "cleanup": "Logged out through ordinary app UI and returned to welcome. Database readback confirms zero sessions for A, B and the unchanged sole administrator.",
+    "passwordEntered": false,
+    "passwordChanged": false,
+    "credentialsStoredInEvidence": false
+  },
+  "reproducedRegression": {
+    "before": "Callback owner assertion failed: SDK URL detection was true on recovery entry.",
+    "after": "15 focused cases pass, including the installed auth SDK with isolated storage/transport."
+  },
+  "changes": [
+    "Recovery web entry disables competing SDK URL initialization; the existing screen owns the token/code exchange.",
+    "Recovery uses an in-memory session, does not replace stored ordinary login, and is excluded from ordinary member-access restoration.",
+    "Credential callback parameters are removed after handling when the current URL still matches; a different page is not rewritten."
+  ],
+  "productChanges": [
+    "contexts/AppAccessContext.tsx",
+    "lib/supabase/auth.ts",
+    "lib/supabase/client.ts"
+  ],
+  "sourceCount": 440,
+  "mappedSourceCount": 335,
+  "candidate": {
+    "file": "tmp/b01-recovery-web-test-20261016.zip",
+    "bytes": 10938498,
+    "sha256": "7cf64c76079727029c79da0e24a676048c23c9404d2deb630298e712063a559e"
+  },
+  "allEightCheckCommandsPassed": true,
+  "staticHttp": {
+    "assets": 48,
+    "routes": 9,
+    "bytesMatched": true
+  },
+  "localBrowser": {
+    "missingCredentialsRejectedAt": [
+      390,
+      844
+    ],
+    "constructedErrorRejectedAt": [
+      320,
+      740
+    ],
+    "horizontalOverflow": false,
+    "updateDisabled": true,
+    "memberNavigationAbsent": true,
+    "signedOutSettingsRedirect": "/welcome",
+    "passwordFieldsLeftEmpty": true,
+    "validEmailOnFixedBuildTested": false,
+    "renderedTokenCleanupVerified": false,
+    "note": "Error-only URL remained in browser state; no credential was present. Real received/used-link acceptance is still required on the updated public test build."
+  },
+  "preservation": {
+    "profileDataAndSecurityUnchanged": true,
+    "passwordsUnchanged": true,
+    "testSessions": 0,
+    "priorAndroid28AndWebArchivesUnchanged": true,
+    "backendChanged": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "publication": false,
+    "purchase": false
+  },
+  "cleanup": {
+    "testTabsClosed": true,
+    "viewportReset": true,
+    "bothLocalServersStopped": true
+  },
+  "remainingWithinSameTasks": [
+    "Update the public staging test build and repeat a newly received recovery link; old public beta still contains the reproduced defect.",
+    "Owner must enter, confirm and submit any new password directly; no password entry/change was performed by the agent.",
+    "Actual used/expired link, interrupted recovery and the existing native/account/privacy acceptance boundaries remain open."
+  ]
+}

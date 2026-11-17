@@ -53,6 +53,32 @@ export const interests: InterestTag[] = [
   { id: "music", label: "Music" }
 ];
 
+function getFutureEventDate(daysFromNow: number, hour: number) {
+  const date = new Date();
+  date.setDate(date.getDate() + daysFromNow);
+  date.setHours(hour, 0, 0, 0);
+  return date;
+}
+
+export function getRecentISOString(daysAgo: number, hour: number, minute = 0) {
+  const date = new Date();
+  date.setDate(date.getDate() - daysAgo);
+  date.setHours(hour, minute, 0, 0);
+  return date.toISOString();
+}
+
+function getEventDateDisplay(date: Date) {
+  const dayLabel = date.toLocaleDateString("en-GB", { day: "2-digit" });
+  const monthLabel = date.toLocaleDateString("en-GB", { month: "short" }).toUpperCase();
+  return {
+    dateLabel: date.toLocaleDateString("en-GB", { day: "2-digit", month: "long" }),
+    startsAt: date.toISOString(),
+    timeLabel: date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }),
+    dayLabel,
+    monthLabel
+  };
+}
+
 export const currentUser: UserProfile = {
   id: "self",
   name: "Roshna Amin",
@@ -419,15 +445,11 @@ export const services: ServiceItem[] = [
 export const events: EventItem[] = [
   {
     id: "e1",
-    title: "Kurdish Summer Festival 2026",
+    title: "Kurdish Summer Festival",
     description: "A full evening of music, dance, family activities, and Kurdish food stands.",
     city: "Oslo",
     country: "Norway",
-    dateLabel: "21 June",
-    startsAt: "2026-06-21T17:00:00.000Z",
-    timeLabel: "17:00",
-    dayLabel: "21",
-    monthLabel: "JUN",
+    ...getEventDateDisplay(getFutureEventDate(14, 17)),
     attendees: 342,
     coverImage: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1200&q=80",
     category: "Cultural"
@@ -438,11 +460,7 @@ export const events: EventItem[] = [
     description: "An evening for Kurdish founders, creatives, and professionals in Stockholm.",
     city: "Stockholm",
     country: "Sweden",
-    dateLabel: "05 June",
-    startsAt: "2026-06-05T18:00:00.000Z",
-    timeLabel: "18:00",
-    dayLabel: "05",
-    monthLabel: "JUN",
+    ...getEventDateDisplay(getFutureEventDate(21, 18)),
     attendees: 56,
     coverImage: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80",
     category: "Business"
@@ -453,9 +471,7 @@ export const events: EventItem[] = [
     description: "Relaxed outdoor gathering with food, games, and music for families.",
     city: "Copenhagen",
     country: "Denmark",
-    dateLabel: "16 May",
-    dayLabel: "16",
-    monthLabel: "MAY",
+    ...getEventDateDisplay(getFutureEventDate(28, 12)),
     attendees: 88,
     coverImage: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80",
     category: "Family"
@@ -506,8 +522,8 @@ export const feedPosts: FeedPost[] = [
     id: "p1",
     author: azad,
     media: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=80",
-    caption: "Organizing a Newroz celebration in Stockholm this March. Everyone is welcome. Bring your families.",
-    createdAt: "2026-03-29T18:40:00.000Z",
+    caption: "Sharing plans for our next Newroz celebration in Stockholm. Everyone is welcome. Bring your families.",
+    createdAt: getRecentISOString(2, 18, 40),
     likes: 128,
     comments: 32,
     type: "image"
@@ -516,7 +532,7 @@ export const feedPosts: FeedPost[] = [
     id: "p2",
     author: rojinCollective,
     caption: "Language night this Friday: Sorani conversation tables and a short Kurdish film screening.",
-    createdAt: "2026-03-30T09:20:00.000Z",
+    createdAt: getRecentISOString(1, 9, 20),
     likes: 84,
     comments: 14,
     type: "text"

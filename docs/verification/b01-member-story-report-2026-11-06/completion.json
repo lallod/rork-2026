@@ -1,0 +1,122 @@
+{
+  "at": "2026-11-06T00:18:43.510Z",
+  "taskId": "B01",
+  "screenIds": [
+    "S05"
+  ],
+  "status": "SCOPED_MEMBER_STORY_REPORT_AND_OWN_GUARD_PASS",
+  "taskStatus": "DELLEVERT",
+  "milestoneAchieved": false,
+  "versionCode": 119,
+  "apkSha256": "f1529f481295088795db6a5e64347fbd1e10c5ec3bcdbe758152c15fb43ac402",
+  "activeSourcesUnchanged": true,
+  "sourceCount": 515,
+  "scope": "Ordinary member reporting another member-owned story, exact target/owner persistence, private report visibility and own-story submit rejection. Existing Android candidate reused.",
+  "fixture": {
+    "controlledPreparation": true,
+    "existingAdultAccountsOnly": true,
+    "textOnlyStories": 2,
+    "mediaUploaded": false,
+    "nativeOtherAuthorPublication": false
+  },
+  "delivered": {
+    "ownReportDisabledAfterReasonSelection": true,
+    "ownReportRows": 0,
+    "reportOpenedFromMemberStoryFlag": true,
+    "requiredReason": true,
+    "actualReports": 1,
+    "exactStoryAndOwner": true,
+    "reporterCanRead": true,
+    "targetOwnerCannotRead": true,
+    "ordinaryNativeMemberSession": true
+  },
+  "cleanup": {
+    "at": "2026-11-06T00:16:40.391Z",
+    "status": "PASS",
+    "reportsRemoved": 1,
+    "storyViewsRemoved": 1,
+    "syntheticViewsRemoved": 1,
+    "storiesRemoved": 2,
+    "all119TablesRestored": true,
+    "schemaAndSecurityControlsUnchanged": true
+  },
+  "runtime": {
+    "newBuild": false,
+    "dataCleared": false,
+    "sessionInjected": false,
+    "existingLoginPreserved": true,
+    "authenticatedFeedRestored": true,
+    "testStoriesAbsentAfterPullToRefresh": true,
+    "emulatorLeftRunning": true
+  },
+  "notClaimed": [
+    "second native author or reply recipient",
+    "story media upload or image rendering",
+    "native admin moderation",
+    "lost upload acknowledgement",
+    "natural 24-hour expiry",
+    "native account switching",
+    "iOS or physical mobile testing",
+    "full B01 or M1"
+  ],
+  "boundaries": {
+    "backendCodeChanged": false,
+    "securityRulesChanged": false,
+    "productionChanged": false,
+    "accountsOrMfaChanged": false,
+    "emailSent": false,
+    "purchaseMade": false,
+    "published": false,
+    "scopeExpanded": false
+  },
+  "references": [
+    "baseline.json",
+    "fixture.json",
+    "own-guard.json",
+    "submitted.json",
+    "cleanup.json"
+  ],
+  "images": [
+    {
+      "file": "01-own-story-blocked.png",
+      "sha256": "5fd514318d3bba77d6c3dd648522628b3d9917e9c8ae42a0a2be6031fa5a5c12"
+    },
+    {
+      "file": "02-member-story.png",
+      "sha256": "98e8809656fb00df92b8c90ee232f1ec63c53702c76ed1c4ff61d4166c7465cb"
+    },
+    {
+      "file": "02b-member-story-loaded.png",
+      "sha256": "b211603ee97d22f112e2460790b88ca9a38aacb4f566cc3adbea87ab5d58d1c1"
+    },
+    {
+      "file": "03-member-story-report.png",
+      "sha256": "946dbb7598386f8f9768c67bdee5a97c99ec493397b743b47e10051df6918c36"
+    },
+    {
+      "file": "04-ready-to-submit.png",
+      "sha256": "98058dbc4c8a247956e31c8dfcadba9a7f9d2e215e90c0dd825df95190acde27"
+    },
+    {
+      "file": "05-submitted.png",
+      "sha256": "3766f92369cfd066d7544acb243190f7985a643210c751af1e65eb44d309bdd5"
+    },
+    {
+      "file": "06-return-observation.png",
+      "sha256": "54ea263041fbc3a010b39c5415e14f63c4e9e065b64e3f20c1853bd5efeee505"
+    },
+    {
+      "file": "07-restored-feed.png",
+      "sha256": "e7c99ddf6af109edb2f5eee9db08050cf24c97033d506bfce320c20e39a104c0"
+    },
+    {
+      "file": "08-refreshed-feed.png",
+      "sha256": "994c0396ba24548e1bb64baad2f0f649393ec188341473df778172db01234b88"
+    }
+  ],
+  "notes": [
+    "The first story screenshot showed loading. A fresh capture after loading confirmed the ordinary test-account name, marked caption and report flag. No general startup-performance acceptance.",
+    "The UI-idle read after successful report submission timed out. A fresh direct Android screenshot confirmed authenticated feed, and persistence verification resumed separately without submitting again.",
+    "The first persistence assertion incorrectly required target_user_id for a content report. Existing createLiveReport sets that field only for direct non-synthetic profile reports. The test now requires null and resolves the exact ordinary owner through the persisted story target. No product change or defect claim."
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "format": "kurdlove.c01-h02-cloudflare-access-metadata.v1",
+  "recordedAt": "2026-10-17T16:16:43Z",
+  "tasks": ["C01", "H02"],
+  "method": "Read-only Cloudflare dashboard UI in the existing signed-in browser session. Visible token lists and connected-application dialogs only.",
+  "accountId": "2366ab70fd9511d448eebb775fd7997d",
+  "providerMemberAccount": "lalo.peshawa@gmail.com",
+  "userApiTokens": {
+    "sourceUrl": "https://dash.cloudflare.com/profile/api-tokens",
+    "searchWasBlank": true,
+    "visibleEmptyState": "No API tokens",
+    "visibleCount": 0,
+    "scopeAndExpiryForListedTokens": "not_applicable_no_listed_tokens",
+    "otherUsersAssessed": false
+  },
+  "accountApiTokens": {
+    "sourceUrl": "https://dash.cloudflare.com/2366ab70fd9511d448eebb775fd7997d/api-tokens",
+    "searchWasBlank": true,
+    "visibleEmptyState": "Create your first API token",
+    "visibleCount": 0,
+    "scopeAndExpiryForListedTokens": "not_applicable_no_listed_tokens"
+  },
+  "connectedApplications": {
+    "sourceUrl": "https://dash.cloudflare.com/profile/access-management/authorization",
+    "visiblePaginationText": "Showing 1-1 of 1 connected apps",
+    "application": "Wrangler",
+    "displayedDomain": "workers.cloudflare.com",
+    "lastAccessedUi": "October 11, 2026 4:38 PM",
+    "lastAccessTimezoneEstablished": false,
+    "displayedPermissions": ["Workers Scripts Write", "Account Read", "User Read"],
+    "permissionGroups": ["Developer Platform", "Account & Billing"],
+    "displayedAccountCount": 1,
+    "displayedAccountName": "Lalo.peshawa@gmail.com's Account",
+    "expiryState": "unknown",
+    "expiresOn": null,
+    "expiryReason": "The connected-app list and the two read-only permission/account dialogs display no authorization or access-token expiry. This is not evidence of a non-expiring credential.",
+    "credentialUsedByLatestDeploymentEstablished": false,
+    "liveTokenValidityTested": false
+  },
+  "globalApiKey": {
+    "uiRowPresent": true,
+    "viewOrChangePressed": false,
+    "valueReadOrCopied": false,
+    "useOrLifetimeEstablished": false
+  },
+  "boundaries": {
+    "credentialValuesReadOrCopied": false,
+    "credentialsCreatedRotatedRevoked": false,
+    "rolesOrMfaChanged": false,
+    "accountTransferPerformed": false,
+    "normalAppAdminLoginAttempted": false,
+    "hostedAssuranceRecordsWritten": false,
+    "operationalOwnerAssigned": false,
+    "connectionTestClaimedPassed": false,
+    "purchaseOrBillingChange": false,
+    "deploymentTriggered": false,
+    "recoveryAndBetaTabsInteractedWith": false,
+    "originalCloudflarePagesUrlRestored": true
+  },
+  "supersedes": "Only the unknown token-list and Wrangler displayed-permission/account portion of the October 12 Cloudflare metadata evidence. Existing member-role observations remain intact.",
+  "remaining": [
+    "Wrangler authorization/credential lifetime remains unknown; no hidden-state or credential-value inspection was used.",
+    "Named operational/recovery responsibility still needs an actual owner decision; provider membership is not that assignment.",
+    "Ordinary authenticated admin use of the published account-change guides and dated integration acceptance remain open.",
+    "Other provider unknown scopes/expiry are unchanged; this check does not establish complete credential inventory across users or products."
+  ],
+  "repeatOnlyAfterRelevantChange": true,
+  "nextTaskUnchanged": "B01",
+  "milestoneAchieved": false
+}

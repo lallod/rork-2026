@@ -1,8 +1,11 @@
 import React, { useMemo } from "react";
-import { Platform, StyleSheet, Text, TouchableOpacity, View, type ViewStyle } from "react-native";
+import { Platform, StyleSheet, View, type ViewStyle } from "react-native";
+import { requireOptionalNativeModule } from "expo-modules-core";
+import { LocalizedTouchableOpacity as TouchableOpacity , LocalizedText as Text } from "@/components/LocalizedText";
 import { MapPin } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
-import { type ServiceProvider } from "@/mocks/services";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { type ServiceProvider } from "@/types/domain";
 import { getServiceMapInfo } from "@/lib/services/mapInfo";
 
 declare const require: (moduleName: string) => unknown;
@@ -154,24 +157,36 @@ function getWebPinPositions(points: MapPoint[], bounds: MapBounds) {
 function getNativeMapModule() {
   if (Platform.OS === "web") return null;
   try {
+    // Missing Android metadata crashes during native mounting, beyond a React error boundary.
+    if (Platform.OS === "android") {
+      const capability = requireOptionalNativeModule<{ googleMapsConfigured: boolean }>("KurdLoveMapCapabilities");
+      if (capability?.googleMapsConfigured !== true) return null;
+    }
     return require("react-native-maps") as NativeMapModule;
   } catch {
     return null;
   }
 }
 
-function EmptyMap() {
+export function isServiceMapAvailable() {
+  return Platform.OS === "web" || getNativeMapModule() !== null;
+}
+
+function EmptyMap({ unavailable = false }: { unavailable?: boolean }) {
   const { colors } = useTheme();
   return (
     <View style={[styles.emptyMap, { backgroundColor: colors.secondary }]}>
       <MapPin size={24} color={colors.mutedForeground} />
-      <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>No physical location available</Text>
+      <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
+        {unavailable ? "Map unavailable" : "No physical location available"}
+      </Text>
     </View>
   );
 }
 
 function WebMap({ points, selectedProviderId, onProviderPress }: { points: MapPoint[]; selectedProviderId?: string; onProviderPress?: (providerId: string) => void }) {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const selectedPoint = points.find((point) => point.id === selectedProviderId);
   const bounds = getBounds(points, selectedPoint);
   const pinPositions = getWebPinPositions(points, bounds);
@@ -182,12 +197,12 @@ function WebMap({ points, selectedProviderId, onProviderPress }: { points: MapPo
   return (
     <View style={styles.container}>
       {React.createElement("iframe", {
-        "aria-label": "OpenStreetMap service locations",
+        "aria-label": t("OpenStreetMap service locations"),
         loading: "lazy",
         referrerPolicy: "no-referrer-when-downgrade",
         src: iframeSource,
         style: webIframeStyle,
-        title: "Service locations map",
+        title: t("Service locations map"),
       })}
       {points.map((point) => {
         const position = pinPositions.get(point.id);
@@ -209,7 +224,7 @@ function WebMap({ points, selectedProviderId, onProviderPress }: { points: MapPo
             <View
               key={point.id}
               testID={`service-real-map-pin-${point.id}`}
-              accessibilityLabel={`${point.label} map location`}
+              accessibilityLabel={t(`${point.label} map location`)}
               style={pinStyle}
             >
               <MapPin size={selected ? 18 : 15} color={selected ? colors.primaryButtonText : colors.primary} />
@@ -240,7 +255,7 @@ function NativeMap({ points, selectedProviderId, onProviderPress }: { points: Ma
   const nativeMapModule = getNativeMapModule();
 
   if (!nativeMapModule) {
-    return <EmptyMap />;
+    return <EmptyMap unavailable />;
   }
 
   const MapView = nativeMapModule.default;
@@ -249,7 +264,7 @@ function NativeMap({ points, selectedProviderId, onProviderPress }: { points: Ma
   return React.createElement(
     MapView,
     {
-      style: StyleSheet.absoluteFillObject,
+      style: StyleSheet.absoluteFill,
       initialRegion: getNativeRegion(points, selectedProviderId),
     },
     points.map((point) =>
@@ -279,8 +294,8 @@ export default function ServiceMapCanvas({ providers, selectedProviderId, onProv
 }
 
 const styles = StyleSheet.create({
-  container: { ...StyleSheet.absoluteFillObject },
-  emptyMap: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", gap: 8 },
+  container: { ...StyleSheet.absoluteFill },
+  emptyMap: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center", gap: 8 },
   emptyText: { fontSize: 12, fontWeight: "800" as const },
   pin: {
     position: "absolute",

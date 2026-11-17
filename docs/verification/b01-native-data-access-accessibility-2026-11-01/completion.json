@@ -1,0 +1,52 @@
+{
+  "at": "2026-11-01T03:59:10.162Z",
+  "taskId": "B01",
+  "screenId": "S21",
+  "result": "INCOMPLETE_SCREEN_READER_NAVIGATION_NOT_VERIFIED",
+  "nativeAccessibilityAccepted": false,
+  "androidBuild": 89,
+  "applicationCodeChanged": false,
+  "sourceFilesUnchanged": 488,
+  "scope": "Existing static Data and Access screen only; no export or private payload read. No broader rescan or new task.",
+  "observations": [
+    "Preinstalled TalkBack 16.0.0 started on the existing Android 36 emulator while the emulator was offline.",
+    "The installed speech service reported an en-US voice not requiring a network connection. Audible speech was not captured or accepted.",
+    "A green TalkBack focus rectangle was visible on Go back.",
+    "Injected swipe and keyboard attempts did not provide evidence of sequential focus movement. This does not establish an app defect.",
+    "The ordinary native hierarchy was available before and after the test, but not during the TalkBack run.",
+    "Windows window capture failed, then failed once more after refreshing window selection. No Windows input was issued."
+  ],
+  "windowsCapture": {
+    "attempts": 2,
+    "error": "window capture timed out: timed out waiting on channel",
+    "inputIssued": false,
+    "furtherRetryAllowedWithoutNewBasis": false
+  },
+  "evidence": {
+    "before": "screenshots/89-data-access-before.png",
+    "focus": "screenshots/89-talkback-first-item.png",
+    "lastFocusAttempt": "screenshots/89-talkback-hardware-next.png",
+    "restored": "screenshots/89-data-access-restored.png",
+    "restoration": "restored.json",
+    "finalState": "final-state.json"
+  },
+  "restoration": {
+    "originalAccessibilityKeys": true,
+    "originalNetwork": true,
+    "sameAppProcessAndLogin": true,
+    "notificationPermissionNotGranted": true,
+    "accountSettingsUnchanged": true,
+    "sourceCacheCleared": false,
+    "emulatorLeftOpen": true
+  },
+  "newExports": 0,
+  "accountAndSessionMetadataUnchanged": true,
+  "priorDeliveryPreserved": "docs/verification/b01-native-export-visual-2026-11-01/completion.json",
+  "limitations": [
+    "Do not mark TalkBack order, full announcement content, Sorani speech, error announcements or export accessibility as passed.",
+    "Do not repeat the same failed control method without new input/capture capability; retain this check for a controllable native screen reader or the physical-phone pass.",
+    "The separate local export-receiver test still awaits its scoped private-data approval. No alternate transfer was attempted.",
+    "Natural 24-hour source expiry and the other existing export, physical-phone and iOS remainders are unchanged.",
+    "No app/backend/security-policy code, production, publication, email, purchase, account, logout or cache deletion."
+  ]
+}

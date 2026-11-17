@@ -1,0 +1,484 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-18T10:41:24.478Z",
+  "mode": "staging-read-only-name-context-preflight",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "sources": [
+    {
+      "file": "scripts/member-translation-schema-preflight.cjs",
+      "sha256": "ddc4875b078f3da28f17834f0b506c7d951f1f062acc5246f484d3d463d2f934"
+    },
+    {
+      "file": "supabase/candidates/b01-member-translation/contentFields.ts",
+      "sha256": "369123597069b8ad0f7e5b64e541f324222bac1555dc56b3c1951f339a8db746"
+    },
+    {
+      "file": "supabase/candidates/b01-member-translation/supabaseAccess.ts",
+      "sha256": "6fc0fe3c942260e7c1f83cae2de5a8fb5e8242d684ad2ea53a51d573cdd094c9"
+    }
+  ],
+  "results": [
+    {
+      "name": "Verified staging, read-only transaction and candidate absent",
+      "status": "PASS"
+    },
+    {
+      "name": "Client roles cannot bypass RLS",
+      "status": "PASS"
+    },
+    {
+      "name": "All referenced relations exist and have RLS",
+      "status": "PASS",
+      "tables": [
+        {
+          "name": "public.events",
+          "rls": true
+        },
+        {
+          "name": "public.messages",
+          "rls": true
+        },
+        {
+          "name": "public.post_comments",
+          "rls": true
+        },
+        {
+          "name": "public.posts",
+          "rls": true
+        },
+        {
+          "name": "public.profiles",
+          "rls": true
+        },
+        {
+          "name": "public.service_providers",
+          "rls": true
+        }
+      ]
+    },
+    {
+      "name": "Eligibility and identity dependencies exist",
+      "status": "PASS",
+      "dependencies": [
+        {
+          "name": "public.has_current_legal_consents(uuid)",
+          "available": true
+        },
+        {
+          "name": "auth.uid()",
+          "available": true
+        },
+        {
+          "name": "auth.jwt()",
+          "available": true
+        }
+      ]
+    },
+    {
+      "name": "Eligibility profile columns resolve without reading profiles",
+      "status": "PASS",
+      "fields": [
+        {
+          "name": "user_id",
+          "oid": 2950
+        },
+        {
+          "name": "status",
+          "oid": 18434
+        },
+        {
+          "name": "birthday",
+          "oid": 1082
+        },
+        {
+          "name": "deleted_at",
+          "oid": 1184
+        },
+        {
+          "name": "suspended_at",
+          "oid": 1184
+        },
+        {
+          "name": "is_synthetic_user",
+          "oid": 16
+        }
+      ]
+    },
+    {
+      "name": "1: public.posts name-context-projection",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/contentFields.ts",
+      "querySha256": "8d545afd9280e8c08a377eff2b360b6061e1b15f5fc801bea6f8b8597f28645e",
+      "fields": [
+        {
+          "name": "id",
+          "oid": 2950
+        },
+        {
+          "name": "body",
+          "oid": 25
+        },
+        {
+          "name": "status",
+          "oid": 18446
+        },
+        {
+          "name": "deleted_at",
+          "oid": 1184
+        },
+        {
+          "name": "author_id",
+          "oid": 2950
+        }
+      ],
+      "expectedTypes": null
+    },
+    {
+      "name": "public.posts: authenticated column grants",
+      "status": "PASS",
+      "grants": [
+        {
+          "name": "id",
+          "readable": true
+        },
+        {
+          "name": "body",
+          "readable": true
+        },
+        {
+          "name": "status",
+          "readable": true
+        },
+        {
+          "name": "deleted_at",
+          "readable": true
+        },
+        {
+          "name": "author_id",
+          "readable": true
+        }
+      ]
+    },
+    {
+      "name": "2: public.post_comments name-context-projection",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/contentFields.ts",
+      "querySha256": "aca1a6adbc43157c4f01efa50d07a8fc30cae5193b4cb7fa13a1d0560ba80151",
+      "fields": [
+        {
+          "name": "id",
+          "oid": 2950
+        },
+        {
+          "name": "body",
+          "oid": 25
+        },
+        {
+          "name": "status",
+          "oid": 18446
+        },
+        {
+          "name": "deleted_at",
+          "oid": 1184
+        },
+        {
+          "name": "author_id",
+          "oid": 2950
+        }
+      ],
+      "expectedTypes": null
+    },
+    {
+      "name": "public.post_comments: authenticated column grants",
+      "status": "PASS",
+      "grants": [
+        {
+          "name": "id",
+          "readable": true
+        },
+        {
+          "name": "body",
+          "readable": true
+        },
+        {
+          "name": "status",
+          "readable": true
+        },
+        {
+          "name": "deleted_at",
+          "readable": true
+        },
+        {
+          "name": "author_id",
+          "readable": true
+        }
+      ]
+    },
+    {
+      "name": "3: public.messages name-context-projection",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/contentFields.ts",
+      "querySha256": "024f31346aa0cd93e80f98f8df9a542c270c1010f56926b24a6240ad83872762",
+      "fields": [
+        {
+          "name": "id",
+          "oid": 2950
+        },
+        {
+          "name": "body",
+          "oid": 25
+        },
+        {
+          "name": "deleted_at",
+          "oid": 1184
+        },
+        {
+          "name": "sender_id",
+          "oid": 2950
+        }
+      ],
+      "expectedTypes": null
+    },
+    {
+      "name": "public.messages: authenticated column grants",
+      "status": "PASS",
+      "grants": [
+        {
+          "name": "id",
+          "readable": true
+        },
+        {
+          "name": "body",
+          "readable": true
+        },
+        {
+          "name": "deleted_at",
+          "readable": true
+        },
+        {
+          "name": "sender_id",
+          "readable": true
+        }
+      ]
+    },
+    {
+      "name": "4: public.profiles name-context-projection",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/contentFields.ts",
+      "querySha256": "29c2da3b50f7db5743ed9d2990291d7a283217e174d7850d9db6fd21ea9a3c2d",
+      "fields": [
+        {
+          "name": "user_id",
+          "oid": 2950
+        },
+        {
+          "name": "display_name",
+          "oid": 25
+        },
+        {
+          "name": "bio",
+          "oid": 25
+        },
+        {
+          "name": "about",
+          "oid": 25
+        },
+        {
+          "name": "status",
+          "oid": 18434
+        },
+        {
+          "name": "deleted_at",
+          "oid": 1184
+        }
+      ],
+      "expectedTypes": null
+    },
+    {
+      "name": "public.profiles: authenticated column grants",
+      "status": "PASS",
+      "grants": [
+        {
+          "name": "user_id",
+          "readable": true
+        },
+        {
+          "name": "display_name",
+          "readable": true
+        },
+        {
+          "name": "bio",
+          "readable": true
+        },
+        {
+          "name": "about",
+          "readable": true
+        },
+        {
+          "name": "status",
+          "readable": true
+        },
+        {
+          "name": "deleted_at",
+          "readable": true
+        }
+      ]
+    },
+    {
+      "name": "5: public.events name-context-projection",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/contentFields.ts",
+      "querySha256": "faea7490ace33879e2da75df5da64617a8c7d382ce6fd1dc0446f7e93fe37589",
+      "fields": [
+        {
+          "name": "id",
+          "oid": 2950
+        },
+        {
+          "name": "title",
+          "oid": 25
+        },
+        {
+          "name": "description",
+          "oid": 25
+        },
+        {
+          "name": "status",
+          "oid": 18446
+        },
+        {
+          "name": "deleted_at",
+          "oid": 1184
+        },
+        {
+          "name": "organizer_id",
+          "oid": 2950
+        }
+      ],
+      "expectedTypes": null
+    },
+    {
+      "name": "public.events: authenticated column grants",
+      "status": "PASS",
+      "grants": [
+        {
+          "name": "id",
+          "readable": true
+        },
+        {
+          "name": "title",
+          "readable": true
+        },
+        {
+          "name": "description",
+          "readable": true
+        },
+        {
+          "name": "status",
+          "readable": true
+        },
+        {
+          "name": "deleted_at",
+          "readable": true
+        },
+        {
+          "name": "organizer_id",
+          "readable": true
+        }
+      ]
+    },
+    {
+      "name": "6: public.service_providers name-context-projection",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/contentFields.ts",
+      "querySha256": "b9733295440e6dcb851807483f81a3696bed845304a770f63a494b146cc14d32",
+      "fields": [
+        {
+          "name": "id",
+          "oid": 2950
+        },
+        {
+          "name": "owner_id",
+          "oid": 2950
+        },
+        {
+          "name": "bio",
+          "oid": 25
+        },
+        {
+          "name": "status",
+          "oid": 18446
+        },
+        {
+          "name": "deleted_at",
+          "oid": 1184
+        },
+        {
+          "name": "display_name",
+          "oid": 25
+        },
+        {
+          "name": "business_name",
+          "oid": 25
+        }
+      ],
+      "expectedTypes": null
+    },
+    {
+      "name": "public.service_providers: authenticated column grants",
+      "status": "PASS",
+      "grants": [
+        {
+          "name": "id",
+          "readable": true
+        },
+        {
+          "name": "owner_id",
+          "readable": true
+        },
+        {
+          "name": "bio",
+          "readable": true
+        },
+        {
+          "name": "status",
+          "readable": true
+        },
+        {
+          "name": "deleted_at",
+          "readable": true
+        },
+        {
+          "name": "display_name",
+          "readable": true
+        },
+        {
+          "name": "business_name",
+          "readable": true
+        }
+      ]
+    },
+    {
+      "name": "Read-only boundary and absent candidate preserved",
+      "status": "PASS"
+    }
+  ],
+  "rowCount": 0,
+  "schemaInstalled": false,
+  "memberContentRead": false,
+  "providerCalls": 0,
+  "limitations": [
+    "No candidate installation or RLS/runtime authorization acceptance",
+    "No real Auth, session revocation, consent, concurrent hosted budgets or provider inference",
+    "Only fixed context projections and authenticated column grants are checked; no member rows or RPC execution"
+  ],
+  "identity": {
+    "read_only": "on",
+    "version": "17.6",
+    "candidate_absent": true,
+    "roles_restricted": true
+  },
+  "transactionRolledBack": true,
+  "connectionClosed": true,
+  "ok": true
+}

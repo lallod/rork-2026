@@ -1,0 +1,70 @@
+{
+  "taskId": "C03",
+  "date": "2026-10-20",
+  "status": "PASS_QUALIFIED_PROFILE_HIDE_CANCEL_RESTORE_DEACTIVATE",
+  "authorization": "Owner fortsett/neste after the explicit request for one inactive C05 Publication Test / Lallo D staging hide, Restore and Deactivate. Only this personal test hide and the two operation audit/receipt records were authorized; no profile/account/role/visibility changes.",
+  "deployment": "14f8ad44-a63f-4a0e-a562-d6704193b5d4",
+  "pair": {
+    "viewerId": "14b63a4f-099e-43c8-b29f-3dc3929f11f0",
+    "viewerLabel": "C05 Publication Test",
+    "hiddenUserId": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+    "hiddenUserLabel": "Lallo D",
+    "eligibility": "Both exact members passed the live is_real_active_profile predicate immediately before fixture creation and at each subsequent snapshot; neither is internal, synthetic, suspended, deleted or an administrator.",
+    "visibility": "Viewer remains none; target remains everyone"
+  },
+  "baseline": {
+    "evidence": "before.json",
+    "comparisonWithPriorTurn": "110/111 fingerprints match restore-rejected.json. Only auth.users changed between turns; count remains 15, and only the existing admin has updated_at newer than the previous snapshot. Its last_sign_in_at predates the snapshot. The exact changed Auth field cannot be proven from historical hashes. A fresh pre-test baseline was recorded before any test mutation; subsequent admin-action Auth comparisons are strict.",
+    "rejectedFixturePreserved": "The earlier inactive C05/Aram row and rejection evidence remain unchanged. No retry or eligibility relabeling."
+  },
+  "fixture": {
+    "evidence": "create-attempt.json and created.json",
+    "normalMemberAuth": {"signIn": 200, "getUser": 200, "insert": 201, "logout": 204},
+    "created": "Exactly one inactive own profile_hides row through the normal member API, not privileged SQL",
+    "preservation": "All other public tables and stable Auth fields unchanged. Only this member's ordinary last_sign_in_at/updated_at excluded during sign-in comparison. No admin action or receipt from fixture creation.",
+    "testMemberSessionsAfter": 0
+  },
+  "browserAcceptance": {
+    "existingAdminSession": true,
+    "newLoginOrSessionCopy": false,
+    "cancel": "Exact viewer/hidden IDs and inactive state shown; Cancel focused by default; dialog closed and focus returned to the correct Restore button. All 111 fingerprints unchanged.",
+    "restore": "One confirmed Restore protection click. Action confirmed; C05/Lallo D row automatically updated to ACTIVE with Deactivate profile hide. Aram stayed DEACTIVATED.",
+    "deactivate": "Exact IDs and active status verified in the next confirmation. One confirmed Remove protection click. Action confirmed; C05/Lallo D row automatically updated to DEACTIVATED with Restore profile hide.",
+    "screenshots": ["restored.png", "deactivated.png"],
+    "automaticRetries": 0,
+    "forcedRefreshToCorrectStatus": false
+  },
+  "databaseAcceptance": {
+    "cancelEvidence": "after-cancel.json",
+    "restoreEvidence": "after-restore.json",
+    "deactivateEvidence": "after-deactivate.json",
+    "perConfirmedAction": "Only public.profile_hides, public.admin_actions and c03_moderation.receipts change. The other 108 fingerprints are identical; all previous audit/receipt rows and the other hide remain intact. Each action adds exactly one audit and one fresh matching receipt.",
+    "rowIdentityAndCreationPreserved": true,
+    "finalHideActive": false,
+    "finalAuditRows": 25,
+    "finalReceipts": 8,
+    "administrators": 1,
+    "testMemberSessions": 0,
+    "profilesAuthMfaRolesVisibilityPoliciesMessagesUnchangedDuringAdminActions": true
+  },
+  "localVerification": {
+    "evidenceValidator": "24/24 PASS: both delivered transitions accepted and 22 corrupted evidence variants rejected; no network or writes",
+    "eligiblePairGuard": "18/18 PASS; live pair also rechecked before creation and each acceptance snapshot",
+    "scriptSyntax": "node --check PASS",
+    "planProjection": "9/9 PASS",
+    "sourceInventory": "PASS: 950 files, 207112 occurrences, 71789 translation decisions and 44778 exclusions; reviewed fingerprint matches and historical CSV inputs preserved",
+    "inventoryEvidence": "inventory-review.json",
+    "scopedDiffWhitespace": "PASS; existing PLAN.md LF/CRLF warning only",
+    "productCodeChanged": false
+  },
+  "remaining": [
+    "Positive reported-target and post-hide acceptance, including the previously identified unproven post_hides admin-read question",
+    "Expired-role Auth and two independently normally authenticated admin sessions with conflict/retry",
+    "No repetition of delivered profile-hide, block, report-status, member-denial or account-cancellation acceptance without a relevant change or reproduced defect"
+  ],
+  "limits": [
+    "No backend, policy, MFA, account, profile, role or visibility change; no production action, publication or purchase",
+    "One inactive test row and two historical audit/receipt pairs intentionally retained; this is not erasure of test history",
+    "This delivers the positive profile-hide portion of C03 only, not full C03 or physical mobile acceptance"
+  ]
+}

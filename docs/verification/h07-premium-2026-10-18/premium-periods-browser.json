@@ -1,0 +1,218 @@
+{
+  "checkedAt": "2026-10-18T17:50:38.815Z",
+  "task": "H07",
+  "type": "isolated React Native Web fixture",
+  "backend": "mocked, CSP connect-src none",
+  "prices": "synthetic, not approved or configured sale prices",
+  "actualScreen": "rork-2026-main/expo/app/premium.tsx",
+  "actualLocalizedText": true,
+  "actualSoraniFonts": true,
+  "otherMocks": [
+    "navigation",
+    "contexts",
+    "query data",
+    "membership API",
+    "RevenueCat SDK",
+    "linear gradient"
+  ],
+  "nativeStoreAcceptance": false,
+  "checks": [
+    {
+      "case": "en-390x844-annual",
+      "result": {
+        "overflow": false,
+        "periods": [
+          {
+            "checked": "false",
+            "height": 106.33333587646484,
+            "overflow": false,
+            "width": 358
+          },
+          {
+            "checked": "true",
+            "height": 106.33333587646484,
+            "overflow": false,
+            "width": 358
+          }
+        ],
+        "width": 390
+      }
+    },
+    {
+      "case": "annual-selection-reaches-handler",
+      "result": "{\"product\":{\"plan\":\"premium\",\"billingPeriod\":\"annual\",\"productId\":\"fixture-annual\",\"packageId\":\"package-annual\",\"offeringId\":\"fixture\",\"priceLabel\":\"999,00 kr\",\"priceAmount\":999,\"currencyCode\":\"NOK\"},\"userId\":\"fixture-member\"}"
+    },
+    {
+      "case": "ckb-360x800-annual",
+      "result": {
+        "direction": "rtl",
+        "language": "ckb",
+        "overflow": false,
+        "periods": [
+          {
+            "checked": "false",
+            "height": 119,
+            "label": "Premiumی مانگانە هەڵبژێرە",
+            "overflow": false,
+            "width": 328
+          },
+          {
+            "checked": "true",
+            "height": 119,
+            "label": "Premiumی ساڵانە هەڵبژێرە",
+            "overflow": false,
+            "width": 328
+          }
+        ],
+        "width": 360
+      }
+    },
+    {
+      "case": "en-320x740-keyboard",
+      "result": {
+        "overflow": false,
+        "periods": [
+          {
+            "checked": "false",
+            "height": 106.33333587646484,
+            "overflow": false,
+            "width": 288
+          },
+          {
+            "checked": "true",
+            "height": 106.33333587646484,
+            "overflow": false,
+            "width": 288
+          }
+        ],
+        "width": 320
+      }
+    },
+    {
+      "case": "unavailable",
+      "result": {
+        "databasePriceVisible": false,
+        "goldVisible": false,
+        "overflow": false,
+        "periods": [
+          {
+            "disabled": "true",
+            "overflow": false
+          },
+          {
+            "disabled": "true",
+            "overflow": false
+          }
+        ],
+        "restoreDisabled": null,
+        "subscribeDisabled": "true"
+      }
+    },
+    {
+      "case": "missing",
+      "result": {
+        "databasePriceVisible": false,
+        "goldVisible": false,
+        "overflow": false,
+        "periods": [
+          {
+            "disabled": "true",
+            "overflow": false
+          },
+          {
+            "disabled": "true",
+            "overflow": false
+          }
+        ],
+        "restoreDisabled": null,
+        "subscribeDisabled": "true"
+      }
+    },
+    {
+      "case": "loading",
+      "result": {
+        "databasePriceVisible": false,
+        "goldVisible": false,
+        "overflow": false,
+        "periods": [
+          {
+            "disabled": "true",
+            "overflow": false
+          },
+          {
+            "disabled": "true",
+            "overflow": false
+          }
+        ],
+        "restoreDisabled": null,
+        "subscribeDisabled": "true"
+      }
+    },
+    {
+      "case": "error",
+      "result": {
+        "databasePriceVisible": false,
+        "goldVisible": false,
+        "overflow": false,
+        "periods": [
+          {
+            "disabled": "true",
+            "overflow": false
+          },
+          {
+            "disabled": "true",
+            "overflow": false
+          }
+        ],
+        "restoreDisabled": null,
+        "subscribeDisabled": "true"
+      }
+    },
+    {
+      "case": "empty",
+      "result": {
+        "databasePriceVisible": false,
+        "goldVisible": false,
+        "overflow": false,
+        "periods": [],
+        "restoreDisabled": null,
+        "subscribeDisabled": "true"
+      }
+    },
+    {
+      "case": "historical-gold-restore-empty-catalog",
+      "result": {
+        "status": "Gold purchase restored",
+        "purchaseEnabled": false,
+        "goldSaleCount": 0
+      }
+    },
+    {
+      "case": "ckb-430x932-monthly",
+      "result": {
+        "direction": "rtl",
+        "overflow": false,
+        "periods": [
+          {
+            "checked": "true",
+            "height": 119,
+            "overflow": false,
+            "width": 398
+          },
+          {
+            "checked": "false",
+            "height": 119,
+            "overflow": false,
+            "width": 398
+          }
+        ],
+        "width": 430
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "screenshots": [
+    "premium-periods-en.png",
+    "premium-periods-ckb.png"
+  ]
+}

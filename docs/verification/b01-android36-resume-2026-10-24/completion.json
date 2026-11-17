@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "B01"
+  ],
+  "date": "2026-10-24",
+  "result": "NATIVE_KEYBOARD_PUBLIC_LAUNCH_LANGUAGE_AND_BACKGROUND_RETURN_DELIVERED",
+  "reasonForResume": "Owner said the earlier PC interruption was accidental and requested Android continuation; later explicitly said not to stop before display.",
+  "startupRepair": {
+    "initialFailure": "crashpad_handler breakpoint dialog and repeated access-denied writes to default .android feature-flags lock",
+    "changes": [
+      "Scoped ANDROID_EMULATOR_HOME and ANDROID_SDK_HOME to the existing workspace runtime",
+      "Used the existing no-metrics/no-crash-report test-start options",
+      "Started the existing emulator on the normal desktop for UI visibility"
+    ],
+    "newAvdCreated": false,
+    "reinstall": false,
+    "wipe": false,
+    "androidBootComplete": true,
+    "installedCandidate": {
+      "at": "2026-10-24T03:26:58.7941301Z",
+      "boot": "1",
+      "version": "36",
+      "firstInstall": "2026-10-14 23:15:18",
+      "uid": 10217,
+      "sha256": "240d853c131a1549ebf4725e54c16613fb05c4635cfec02294c9b3fbdc300f6e",
+      "inspectionOnly": true
+    }
+  },
+  "hostCompatibility": {
+    "date": "2026-10-24",
+    "inspection": "Read-only Windows CurrentVersion registry metadata; no UI capture, privileged call or setting change",
+    "observedHost": {
+      "productName": "Windows 10 Home",
+      "displayVersion": "22H2",
+      "build": 19045,
+      "revision": 7807,
+      "editionId": "Core"
+    },
+    "historicalFailureEvidence": "docs/verification/b01-native-ui-boundary-2026-10-17/completion.json",
+    "historicalFailure": "SetIsBorderRequired failed with 0x80004002",
+    "runtimeMetadataProbe": {
+      "method": "Read-only Windows.Foundation.Metadata.ApiInformation type/property availability check",
+      "result": "The shell could not resolve the ApiInformation WinRT type; no property-presence value was returned.",
+      "propertyAbsenceConfirmedByRuntimeProbe": false,
+      "boundary": "Use the observed OS build and official documented version boundary; do not misreport the failed shell projection as a negative API result. No capture or configuration action occurred.",
+      "reference": "https://learn.microsoft.com/en-us/uwp/api/windows.foundation.metadata.apiinformation.ispropertypresent?view=winrt-26100"
+    },
+    "officialRequirements": {
+      "graphicsCaptureSessionMinimumBuild": 17134,
+      "isBorderRequiredMinimumBuild": 20348,
+      "hresultMeaning": "E_NOINTERFACE: No such interface supported",
+      "sources": [
+        "https://learn.microsoft.com/en-us/uwp/api/windows.graphics.capture.graphicscapturesession.isborderrequired?view=winrt-26100",
+        "https://learn.microsoft.com/en-us/uwp/api/windows.graphics.capture.graphicscapturesession?view=winrt-26100",
+        "https://learn.microsoft.com/en-us/windows/win32/seccrypto/common-hresult-values"
+      ]
+    },
+    "conclusion": "The observed host build is below the documented IsBorderRequired introduction. This provides a concrete compatibility explanation for the earlier named interface failure, not proof of the cause of every later capture timeout.",
+    "limits": [
+      "Basic Windows.Graphics.Capture has an earlier minimum; this does not claim that all Windows 10 capture is impossible.",
+      "No supported helper internals were inspected or modified and no alternate capture implementation was used.",
+      "A supported capture-client compatibility fix or a suitable supported host would be a relevant new prerequisite, not automatic proof that capture will work.",
+      "No Windows upgrade, driver change, security/privacy change, app rebuild, capture retry or guest input was performed."
+    ]
+  },
+  "appUpdateCheck": {
+    "date": "2026-10-24",
+    "method": "check_app_update, one read-only call",
+    "installedVersion": "26.1021.22027",
+    "installedBuildVersion": "21747",
+    "installedReleaseChannel": "prod",
+    "status": "restart_required",
+    "availableVersionReturned": false,
+    "captureCompatibilityFixConfirmed": false,
+    "officialDocumentation": [
+      "https://learn.chatgpt.com/docs/computer-use",
+      "https://learn.chatgpt.com/docs/changelog"
+    ],
+    "documentationFinding": "The inspected public changelog did not identify version 26.1021 or an IsBorderRequired fix. Official guidance requires a visible target on the active Windows desktop and does not allow automating the ChatGPT app itself.",
+    "actionsNotPerformed": [
+      "Download or installation",
+      "Codex shutdown or restart",
+      "Windows upgrade or driver change",
+      "Security/privacy or app-access changes",
+      "Capture retry, guest input or app acceptance",
+      "Support or email submission"
+    ],
+    "handoff": "Historical handoff completed by the owner on 2026-10-24. See postClientRestart for the bounded after-check; restarting did not restore capture."
+  },
+  "postClientRestart": {
+    "date": "2026-10-24",
+    "ownerConfirmedRestart": true,
+    "desktopProcess": {
+      "name": "ChatGPT",
+      "id": 18376,
+      "startedUtc": "2026-10-24T19:04:03.2450741Z",
+      "inspection": "Read-only process start metadata; no desktop-app control or update installation by the agent"
+    },
+    "initialObservation": "No Android window or emulator process after the owner restart",
+    "startup": {
+      "existingAvd": "B01Google36",
+      "initialExecutionSurface": "A scoped launch created a window that was not returned by supported Computer Use; only that new emulator instance was stopped before the normal-desktop launch.",
+      "normalDesktopStartedUtc": "2026-10-24T19:12:19.3958586Z",
+      "windowId": 198136,
+      "wipe": false,
+      "reinstall": false,
+      "bootComplete": true,
+      "identityCheckedUtc": "2026-10-24T19:13:12.8718521Z",
+      "version": "36",
+      "uid": 10217,
+      "firstInstall": "2026-10-14 23:15:18",
+      "sha256": "240d853c131a1549ebf4725e54c16613fb05c4635cfec02294c9b3fbdc300f6e"
+    },
+    "capture": {
+      "method": "@oai/sky list_windows, get_window, get_window_state; one recovery with fresh selection and activate_window after confirmed Android boot",
+      "initialFailure": "FrameArrived timed out: timed out waiting on channel",
+      "recoveryFailure": "window capture timed out: timed out waiting on channel",
+      "screenshotReturned": false,
+      "guestInputSent": false,
+      "appLaunched": false,
+      "authenticationAttempted": false,
+      "nativeAcceptance": false
+    },
+    "result": "OWNER_RESTART_CONFIRMED_CAPTURE_STILL_BLOCKED",
+    "boundary": "The requested restart is complete, not a remaining owner action. No more identical retries. A supported compatibility fix or other suitable supported test surface is required; no product-code defect is established by this capture failure. Emulator left open with existing data."
+  },
+  "supportedUi": {
+    "windowObserved": "Android Emulator - B01Google36:5570",
+    "finalWindowId": 198136,
+    "accessibility": "Emulator controls only; no member app screen contents",
+    "screenshotAfterCompletedBoot": "window capture timed out: timed out waiting on channel",
+    "screenshotAccepted": false,
+    "directWindowObservation": {
+      "date": "2026-10-24",
+      "method": "@oai/sky: list_windows, get_window, get_window_state with include_screenshot true and include_text false",
+      "windowId": 329338,
+      "uniqueWindowSelected": true,
+      "result": "window capture timed out: timed out waiting on channel",
+      "screenshotReturned": false,
+      "inputSent": false,
+      "recoveryRetryPerformed": true,
+      "foregroundRecovery": {
+        "date": "2026-10-24",
+        "windowSelectionRefreshed": true,
+        "windowId": 329338,
+        "activateWindowCompleted": true,
+        "captureResult": "window capture timed out: timed out waiting on channel",
+        "screenshotReturned": false,
+        "guestInputSent": false,
+        "restartOrReinstall": false,
+        "conclusion": "Activating the selected existing emulator window did not restore supported capture. No additional unchanged retry."
+      },
+      "boundary": "The documented direct Windows observation also failed. Do not repeat either capture entry point without a relevant changed prerequisite. No application or native acceptance."
+    },
+    "appLaunchCommandSent": false,
+    "authenticationAttempted": false,
+    "guestInputSent": false,
+    "nativeFlowsAccepted": false
+  },
+  "nativeScreenshotRoute": {
+    "date": "2026-10-24",
+    "reason": "Distinct supported UI route: invoke the emulator's own screenshot action instead of repeating Windows.Graphics.Capture.",
+    "windowId": 198136,
+    "method": "@oai/sky accessibility-only observations and press_key; emulator-generated PNG files read with view_image. No ADB screenshot/input, custom capture helper or fabricated screenshot geometry.",
+    "toolbarAttempt": {
+      "observedElement": "ToolControls.scrShot_button",
+      "result": "coordinate input geometry is unavailable",
+      "clickedSuccessfully": false
+    },
+    "keyboardHelp": {
+      "f1OpenedExtendedControls": true,
+      "helpWindowId": 3671076,
+      "accessibilityRead": true,
+      "helpClosedWithoutStoppingEmulator": true,
+      "shortcutSource": "https://android.googlesource.com/platform/frameworks/base/+/84bf8073a8a80cf464eba1dada0eb7585f9943d5/docs/html/tools/devices/emulator.jd",
+      "currentDocumentation": "https://developer.android.com/studio/run/emulator",
+      "settingsDocumentation": "https://developer.android.com/studio/run/emulator-extended-controls",
+      "boundary": "Ctrl+S was documented by the official Android source and then confirmed by actual saved output; it was not guessed from the partial help table."
+    },
+    "captures": [
+      {
+        "atUtc": "2026-10-24T19:38:57.543Z",
+        "path": "native-screenshot-route/welcome-en.png",
+        "bytes": 2697161,
+        "sha256": "ffdf1891dcb14581f3a8705d9fd8208b0337812c57bbb65dd504ccd2a4e2cd88",
+        "observation": "KurdLove English welcome screen was already visible. Header, hero image, main actions and start of the next section render; no crash or loading overlay. The agent did not launch the app in this attempt."
+      },
+      {
+        "atUtc": "2026-10-24T19:39:36Z",
+        "path": "native-screenshot-route/welcome-after-tab.png",
+        "bytes": 2697193,
+        "sha256": "0cf9ed1d41d5ca01701cd96194e594d3863b6145f3aed8f4df89f0f42cf38c34",
+        "observation": "One Tab input produced no visible focus indicator or content change. No Enter, form submission or guessed control activation followed."
+      },
+      {
+        "atUtc": "2026-10-24T19:40:02Z",
+        "path": "native-screenshot-route/welcome-after-page-down.png",
+        "bytes": 2696810,
+        "sha256": "b077cc978ac04202cac718dd4b3dbdb22f08cbdff70dc5f25895395682c7b8bf",
+        "observation": "One Page Down input produced no visible scroll or navigation. Same welcome content remains visible."
+      }
+    ],
+    "imageDimensions": { "width": 1080, "height": 2400 },
+    "screenshotReadabilityAccepted": true,
+    "appInputAcceptance": false,
+    "windowsCaptureRetried": false,
+    "appLaunchAttributedToAgent": false,
+    "authenticationAttempted": false,
+    "newPackageIdentityInspection": false,
+    "candidateBinding": "Same existing B01Google36:5570 window as the earlier APK36 inspection. The image proves rendered KurdLove content, not a fresh foreground-package/hash measurement or controlled cold/warm launch.",
+    "nativeFlowsAccepted": false,
+    "boundary": "Saved device images are usable visual evidence, but do not provide a supported Windows screenshotId or coordinate mapping. Accessibility still exposes emulator controls only. No blind clicks, auth dialog automation, reinstall, data wipe, permission/security change, email or publication.",
+    "next": "Use the confirmed Ctrl+S UI route for visual observation where appropriate. Actual interaction still requires a supported input surface with verified target geometry or real app accessibility; do not repeat unchanged WGC, Tab or Page Down probes."
+  },
+  "keyboardInputRoute": {
+    "evidence": "keyboard-input-route/completion.json",
+    "result": "PUBLIC_LAUNCH_EN_CKB_AND_BACKGROUND_RETURN_DELIVERED",
+    "changedPrerequisite": "Existing AVD hw.keyboard and hw.dPad changed from no to yes; generated runtime confirms both true. Same APK36 hash, UID and first-install timestamp retained; no wipe or reinstall.",
+    "scope": "Supported keyboard navigation with visibly observed focus. Public app launch after OS boot, EN to Sorani, background/foreground return retaining Sorani, and restoration to English. Eleven saved device images with SHA-256 evidence.",
+    "historicalSectionsPreserved": true,
+    "supersedesCurrentInputBlock": true,
+    "windowsGraphicsCaptureRepaired": false,
+    "authenticatedFlowsAccepted": false,
+    "physicalAcceptance": false
+  },
+  "ownerScreenshot": {
+    "providedAfterBoot": true,
+    "observed": "Android home screen in B01Google36:5570; no crash dialog. KurdLove is not open in the supplied image.",
+    "scope": "Confirms emulator display only; does not prove agent screen capture or app behavior.",
+    "privateDesktopImageCopiedIntoRepository": false
+  },
+  "finalState": {
+    "emulatorRunning": true,
+    "adbRunningForThisEmulator": true,
+    "leftOpenAtOwnerRequest": true,
+    "earlierFailedAttemptsStopped": true,
+    "userChromeUntouched": true,
+    "hostSecurityChanged": false,
+    "providerSettingsChanged": false,
+    "productionChanged": false,
+    "publication": false
+  },
+  "logCompaction": {
+    "original": {
+      "bytes": 230556713,
+      "sha256": "3f0f248dbd02f6ce313834f005838ddf0da058a4a0de922c09a7e3d2759cda6e"
+    },
+    "compressedPath": "tmp/b01-android36-resume-20261024/stdout.log.gz",
+    "compressedBytes": 783045,
+    "roundTripHashVerified": true
+  },
+  "next": "Use the verified visible-focus keyboard and emulator Ctrl+S path for allowed non-auth UI work. Personal authentication, remaining native/network/cache flows and physical tests remain open. No auth-dialog automation or session injection. Keep Android36 open; no repeated WGC, blind input, rebuild or wipe.",
+  "limits": [
+    "Package identity and controlled public launch, EN/Sorani switch and foreground/background return are delivered only for the public welcome. Authenticated cold/warm/deep-link flows and process-death recovery are not accepted.",
+    "No physical Android or iOS acceptance",
+    "No app-data byte inventory; same UID, first-install timestamp and installed APK hash verified"
+  ],
+  "milestoneAchieved": false
+}

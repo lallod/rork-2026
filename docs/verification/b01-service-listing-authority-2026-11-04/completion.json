@@ -1,0 +1,55 @@
+{
+  "at": "2026-11-04T01:42:50.554Z",
+  "taskId": "B01",
+  "status": "PASS_SCOPED_SERVICE_LISTING_AUTHORITY",
+  "issue": "Owner RLS and the successful-payment trigger did not make listing dates, paid period and activation server-owned. Actual staging owner-role tests reproduced paid-date extension/removal, period change, old-payment reuse and revival of cancellation.",
+  "affectedPriorEvidence": "The 2026-11-04 listing-window delivery protects reads against future/elapsed timestamps; it did not protect those timestamps against direct owner edits. Its evidence and Android 97 owner/removal delivery remain valid.",
+  "fixed": "One invoker-only listing trigger blocks member activation, payment reuse, paid-field changes and revival. Unpaid drafts, cancellation with server time, existing creation RPCs, administrator authority and trusted billing/cleanup retain their behavior.",
+  "baselineFailedChecks": 32,
+  "localPassedChecks": 49,
+  "stagingReproductionChecks": 9,
+  "stagingRollbackPassedChecks": 48,
+  "stagingAftertestPassedChecks": 47,
+  "regressionGroups": 7,
+  "regressionEvidence": "docs/verification/b01-service-listing-authority-2026-11-04/checks-r2.json",
+  "stagingActivated": true,
+  "migration": "supabase/migrations/202611040002_service_listing_member_authority.sql",
+  "migrationSha256": "db45229604e291e0136fbdaa0ca26cfb4c217ac53881fb21b320ad6e070b823a",
+  "sourceFiles": [
+    {
+      "file": "scripts/service-listing-authority-check.cjs",
+      "sha256": "67af23be5abb6478ab11d1a89fe5d794847d25019fa8e0ad3ebc96bb5e5cccd2"
+    },
+    {
+      "file": "supabase/migrations/202611040002_service_listing_member_authority.sql",
+      "sha256": "db45229604e291e0136fbdaa0ca26cfb4c217ac53881fb21b320ad6e070b823a"
+    },
+    {
+      "file": "package.json",
+      "sha256": "0b361b95664018118bd5e53ef5c43a411524e29d4b0d7fc0134a559f64713d55"
+    }
+  ],
+  "existingAndroid97SourceControlsPreserved": 492,
+  "newAppBuild": false,
+  "noCommittedTestFixtures": true,
+  "originalDataDigestsPreserved": 17,
+  "existingAdminPreserved": true,
+  "scopeLockUnchanged": true,
+  "planMilestoneAchieved": false,
+  "noWholeAppAcceptanceClaim": true,
+  "correctedTestAssumptions": [
+    "Initial local baseline compared equal timestamps with different zone formatting. The assertion was corrected and the baseline rerun without altering migration or app behavior; original evidence retained.",
+    "Initial staging probe incorrectly expected provider soft removal to rewrite listing billing rows. A baseline retest confirmed it hides the provider without those rewrites; the corrected probe verifies that pre-existing behavior. No cleanup behavior or account was changed."
+  ],
+  "limits": [
+    "No native acceptance for real approved/paid service, checkout, provider renewal or edit UI.",
+    "No payment provider invoked. Zero-value payment metadata existed only inside rolled-back staging test transactions.",
+    "Listing renewal UI and billing provider implementation are not claimed by a database authority guard.",
+    "Production was not queried or changed. No new admin, email, purchase, account-security change or app publication."
+  ],
+  "nextConcreteRemainder": "B01: remaining approved/paid service, edit/renewal and event/host acceptance. Do not reopen delivered portions without a relevant change or reproduced defect.",
+  "productionChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "published": false
+}

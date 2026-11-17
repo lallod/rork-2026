@@ -1,0 +1,118 @@
+{
+  "taskIds": [
+    "B01",
+    "H04"
+  ],
+  "at": "2026-10-16T01:03:15.065Z",
+  "result": "PASS_GOOGLE_WEB_ACCOUNT_SESSION_AND_ONBOARDING_DRAFT_SEPARATION",
+  "environment": "staging",
+  "webCandidatePrefix": "1d68e78137f7",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "ordinaryGoogleAccounts": 2,
+  "currentConsentsPerAccount": 5,
+  "administratorCount": 1,
+  "sequence": [
+    {
+      "phase": "account-2",
+      "activeSessions": [
+        0,
+        1
+      ]
+    },
+    {
+      "phase": "signed-out-2",
+      "activeSessions": [
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "account-1",
+      "activeSessions": [
+        1,
+        0
+      ]
+    },
+    {
+      "phase": "signed-out-1",
+      "activeSessions": [
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "account-2-return",
+      "activeSessions": [
+        0,
+        1
+      ]
+    },
+    {
+      "phase": "after",
+      "activeSessions": [
+        0,
+        0
+      ]
+    }
+  ],
+  "profilesUnchanged": true,
+  "soleAdministratorUnchanged": true,
+  "nameGuardUnchanged": true,
+  "firstAccountConsentsPreserved": true,
+  "secondAccountConsentsPersistAcrossLogin": true,
+  "localDraftMarkerIsolated": true,
+  "markerRemovedAndReloadVerified": true,
+  "cleanup": {
+    "testMarkerRemoved": true,
+    "viewportReset": true,
+    "temporaryTabClosed": true,
+    "temporaryWebServerStopped": true
+  },
+  "fullPrivateDataIsolationAccepted": false,
+  "nativeAcceptance": false,
+  "milestoneComplete": false,
+  "remaining": [
+    "Completed ordinary test profiles for private chat/media and remaining account journeys",
+    "Selected-account provider denial",
+    "Native and published candidate acceptance",
+    "Other named B01/H04 criteria"
+  ],
+  "testProfileFixtureApprovalPending": true,
+  "productCodeChanged": false,
+  "backendConfigurationChanged": false,
+  "productionChanged": false,
+  "published": false,
+  "evidence": [
+    {
+      "file": "browser.json",
+      "sha256": "4ffc92b921274c7e085b48d0e81ff1bf78df06424d706913cc9c8783b1802160"
+    },
+    {
+      "file": "accounts-account-2.json",
+      "sha256": "77b4d27c04a570fd364403fdd7f11222d827f4d7b053efd83e9e5e46d48c617d"
+    },
+    {
+      "file": "accounts-signed-out-2.json",
+      "sha256": "d9e23e614edd195780a32eafe727f9353ebe92af5b23163600718b4a547d4d05"
+    },
+    {
+      "file": "accounts-account-1.json",
+      "sha256": "1a0cc2fef516673d64be61efa8f2cb7ed1a5cfedde9db03cd959dd80ef78939f"
+    },
+    {
+      "file": "accounts-signed-out-1.json",
+      "sha256": "2454660908812d7cd26692b5fc6dd5ef266be88b04cb91534c40e48a065a384e"
+    },
+    {
+      "file": "accounts-account-2-return.json",
+      "sha256": "80e5fdae692cb27c6b4eb3974124b5cb41d024cbd2fca55bcaac3bd41c8ced24"
+    },
+    {
+      "file": "accounts-after.json",
+      "sha256": "7d831bc720493d78fffaf3440703e32d7f491fd1b677009cd10c43f89a77a652"
+    }
+  ]
+}

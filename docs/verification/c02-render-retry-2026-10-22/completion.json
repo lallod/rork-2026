@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "C02"
+  ],
+  "date": "2026-10-22",
+  "status": "BOUNDED_HOST_PROBE_COMPLETED_PROCESS_CONTROLS_OBSERVED_SERVICE_SUSPENDED_NOT_CREDENTIAL_ACCEPTED",
+  "previousEvidence": "docs/verification/c02-render-live-probe-2026-10-22/completion.json",
+  "purpose": "Complete the specifically approved command-format correction and at most two credential-free starts on the same Render Free service; inspect actual results and suspend.",
+  "authorization": {
+    "response": "The user's fortsett follows the exact approval request for correcting only command format, resuming the same Free/Frankfurt service, at most two new starts and suspension after inspection.",
+    "approvedNewStarts": 2,
+    "submittedNewStarts": 2,
+    "newServices": 0,
+    "scope": "Unchanged synthetic diagnostic, exact pinned official Node image, no app package, real key, member data, repository connection, payment or security-setting change."
+  },
+  "service": {
+    "name": "kurdlove-c02-host-probe",
+    "id": "srv-dbd20iom7kps73daageg",
+    "plan": "Free",
+    "displayedCost": "$0 / month",
+    "region": "Frankfurt (EU Central)",
+    "image": "docker.io/library/node@sha256:ea11b74b986d520137cdef9a5346e447a00f275ecc4abc0055b7151226231e09",
+    "url": "https://kurdlove-c02-host-probe.onrender.com",
+    "providerDefaultEnvironmentLabel": "Production",
+    "environmentLabelMeaning": "The existing empty diagnostic Render project only; not KurdLove's production backend or app.",
+    "registryCredentials": "No credentials",
+    "healthPath": "/healthz",
+    "environmentValuesAdded": false,
+    "secretFilesAdded": false,
+    "privateDeployHookRead": false
+  },
+  "attempts": [
+    {
+      "deploymentId": "dep-dbd2an2fngtc73furc70",
+      "deployedAt": "2026-10-22T15:01:48Z",
+      "trigger": "Manual deploy after command saved while suspended and service resumed",
+      "providerDurationSeconds": 6.7,
+      "status": "FAILED_BEFORE_DIAGNOSTIC",
+      "exitCode": 128,
+      "diagnosticReportProduced": false,
+      "commandFile": "docs/verification/c02-render-host-probe-2026-10-22/diagnostic-command-3.txt",
+      "commandSha256": "ff4f467d029f52d6bf05a0dbad09e36b63199805f0ad2506076eba740c9ca09e",
+      "observation": "Logs show starting service and exit 128, without diagnostic output. No host-control conclusion from this attempt."
+    },
+    {
+      "deploymentId": "dep-dbd2cb2fngtc73fv0i7g",
+      "deployedAt": "2026-10-22T15:05:16Z",
+      "trigger": "Docker command updated; provider automatically started deployment, so no additional manual deploy was sent",
+      "providerDurationSeconds": 11.2,
+      "status": "DEPLOY_SUCCEEDED_LIVE_THEN_SUSPENDED",
+      "diagnosticAt": "2026-10-22T15:05:26Z",
+      "readyAt": "2026-10-22T15:05:26Z",
+      "providerLiveAt": "2026-10-22T15:05:31Z",
+      "diagnosticReportProduced": true,
+      "commandFile": "docs/verification/c02-render-host-probe-2026-10-22/diagnostic-command-4.txt",
+      "commandSha256": "fb28e7c291b29683dd428b184249eaadeac4756dd0a3b833c1a19b3f6f9625a2",
+      "commandBytes": 3723
+    }
+  ],
+  "commandCorrection": {
+    "changedOnly": "Restored explicit /bin/sh -c prefix without an extra quote layer around the whole command tail, matching Render's documented Docker Command form.",
+    "sourceUnchanged": {
+      "file": "scripts/fixtures/c02-render-host-probe.cjs",
+      "sha256": "09beb22240e7fb4b18346448887de839025875233b92921baf78c494b02e0131"
+    },
+    "generator": {
+      "file": "scripts/language-release-host-probe-check.cjs",
+      "sha256": "202ba53f9ea3f89bc0d07ae153ddc0286acbe6d555cbc9e9030655f5e1f8b15b"
+    },
+    "localCheck": "docs/verification/c02-render-host-probe-2026-10-22/local-check-4.json",
+    "isolatedVmChecksPassed": 10,
+    "documentation": "https://render.com/docs/docker",
+    "limitation": "VM checks cover synthetic diagnostic behavior, not shell execution. The successful actual deployment separately proves this command starts this pinned image on this service."
+  },
+  "observedHostReport": {
+    "kind": "C02_RENDER_NO_SECRET_HOST_PROBE_V1",
+    "node": "v22.23.4",
+    "platform": "linux",
+    "architecture": "x64",
+    "initialUid": 0,
+    "currentUid": 1000,
+    "currentGid": 1000,
+    "supplementaryGroupCount": 1,
+    "dropResult": "dropped-to-test-user",
+    "forbiddenEnvPresent": false,
+    "cgroupV2NamespaceRoot": true,
+    "observedMemoryMax": "536870912",
+    "observedSwapMax": "0",
+    "observedLegacyMemory": null,
+    "observedLegacyMemsw": null,
+    "effectiveMemoryBound": "536870912",
+    "swapForbiddenByObservedCgroup": true,
+    "coreSoft": "0",
+    "coreHard": "0",
+    "visibleHostSwapEntries": 0,
+    "effectiveCapabilities": "0000000000000000",
+    "noNewPrivileges": "1",
+    "seccomp": "0",
+    "immutablePackage": "not-tested",
+    "secretStorage": "not-tested-no-secrets",
+    "egressRestriction": "not-tested-no-outbound-requests",
+    "internalTransport": "not-tested",
+    "providerLogging": "synthetic-fixed-output-only",
+    "credentialledDeploymentAccepted": false
+  },
+  "httpCheck": {
+    "at": "2026-10-22T15:06:16.942Z",
+    "host": "kurdlove-c02-host-probe.onrender.com",
+    "results": [
+      {
+        "path": "/healthz",
+        "status": 200,
+        "cacheControl": "no-store",
+        "contentType": "text/plain; charset=utf-8",
+        "nosniff": "nosniff",
+        "body": "C02_HOST_PROBE\n",
+        "tls": {
+          "authorized": true,
+          "protocol": "TLSv1.3"
+        }
+      },
+      {
+        "path": "/",
+        "status": 404,
+        "cacheControl": "no-store",
+        "contentType": "text/plain; charset=utf-8",
+        "nosniff": "nosniff",
+        "body": "NOT_AVAILABLE\n",
+        "tls": {
+          "authorized": true,
+          "protocol": "TLSv1.3"
+        }
+      }
+    ]
+  },
+  "interpretation": {
+    "observedOnlyInThisProcess": [
+      "Linux x64 Node v22.23.4 starts the unchanged synthetic diagnostic.",
+      "Cgroup-v2 namespace root is observed with a 536870912-byte memory maximum and zero allowed swap.",
+      "Process core soft and hard limits are both zero; visible host swap list is empty.",
+      "Effective UID/GID are 1000 after root drop, effective capabilities are zero and NoNewPrivs is 1.",
+      "Two public responses have the expected fixed bodies, no-store and nosniff, with normally validated TLS 1.3."
+    ],
+    "cautions": [
+      "The report's group-count field is 1, not the mocked zero. Individual group IDs were not recorded, so absence of additional groups is not established.",
+      "Seccomp is reported as 0; no seccomp filtering is proven or accepted.",
+      "Raw Node/kernel/provider failure paths and provider retention or collection are not tested by a masked synthetic output.",
+      "One observed process and current limits do not establish future replacement behavior, durable provider settings, or free-tier capacity for the actual language API.",
+      "The disposable probe listens on 0.0.0.0 for Render routing. The real API's reviewed loopback-only binding is unchanged and must not be widened to fit this test."
+    ],
+    "remainingHostAcceptance": [
+      "Immutable reviewed runtime/configuration and dedicated identity across deploys",
+      "Private binary key-delivery channel without environment, argv, logs or build exposure",
+      "Exact-host HTTPS proxy, internal transport, body/time/memory limits and no body logging/cache/tracing/retries",
+      "Destination-limited egress to the existing staging Auth/PostgREST services",
+      "Provider logging, crash/snapshot and retention acceptance",
+      "Controlled admission and shutdown with no overlapping key-bearing processes during replacement",
+      "Actual deployed runtime resource/cold-start acceptance on the selected no-cost host"
+    ]
+  },
+  "cleanup": {
+    "state": "SUSPENDED",
+    "confirmationRecordedAt": "2026-10-22 15:09:10 UTC",
+    "visibleStatus": "Suspended by you",
+    "visibleBillingNotice": "You are not billed for suspended services.",
+    "visibleAction": "Resume Web Service",
+    "permanentlyDeleted": false,
+    "thirdNewAttemptSubmitted": false,
+    "tenMinuteTimerNotReliedOn": true
+  },
+  "currentRemainder": "The bounded key-free process/HTTP probe is delivered and must not be repeated unchanged. Next within C02 is a targeted feasibility assessment of the remaining key/proxy/logging/egress/replacement controls before any new provider change or credential-bearing install. Preserve existing Excel, app-fetch, human Sorani/font and other C02 gates. No new real key or language activation is authorized by this probe.",
+  "boundaries": {
+    "realKeysUsed": false,
+    "memberDataUsed": false,
+    "privateAppCodeTransferred": false,
+    "productRuntimeChanged": false,
+    "stagingDatabaseChanged": false,
+    "kurdLoveProductionChanged": false,
+    "adminOrMfaChanged": false,
+    "languageDeliveryEnabled": false,
+    "hostAcceptedForCredentials": false,
+    "paymentCardAdded": false,
+    "purchaseMade": false,
+    "milestoneM1Achieved": false
+  },
+  "baseline": {
+    "planSha256": "4f24ace45fdcbe288b5cc07dc39ba5c78eda0c0573dde11fb164d32dab390912",
+    "adminSnapshotSha256": "2b1088ff5aab9d54f6ef0f6eb2ec4670a2b52bfad57163b315b8cf566d2e5b80",
+    "inventoryEvidence": "docs/verification/c02-render-live-probe-2026-10-22/inventory-review.json"
+  },
+  "evidenceSource": {
+    "method": "Render browser accessibility observations of settings and both deploy results, plus two direct unauthenticated fixed-path HTTPS requests.",
+    "deployPages": [
+      "https://dashboard.render.com/web/srv-dbd20iom7kps73daageg/deploys/dep-dbd2an2fngtc73furc70",
+      "https://dashboard.render.com/web/srv-dbd20iom7kps73daageg/deploys/dep-dbd2cb2fngtc73fv0i7g"
+    ],
+    "settingsPage": "https://dashboard.render.com/web/srv-dbd20iom7kps73daageg/settings",
+    "rawPrivateLogsOrAuthUrlsStored": false
+  },
+  "validationEvidence": "docs/verification/c02-render-retry-2026-10-22/validation.json"
+}

@@ -1,0 +1,128 @@
+{
+  "taskIds": [
+    "B01"
+  ],
+  "screenId": "S14",
+  "at": "2026-10-31T08:08:34.219Z",
+  "result": "PASS_NATIVE_REPORT_POSTCOMMIT_RECOVERY_0_AND_1_IMAGE",
+  "method": "Real native report submission in staging; bounded report-table gate releases only after opaque TLS response suppression is armed. Independent read confirms commit while actual encrypted reply bytes are withheld. No TLS termination, request-body/token logging, synthetic report insert or session injection.",
+  "environment": {
+    "androidBuild": 80,
+    "api": 36,
+    "serial": "emulator-5570",
+    "language": "en",
+    "theme": "light",
+    "fontScale": 1,
+    "project": "jajzwkfwuoxkvisvznet"
+  },
+  "cases": [
+    {
+      "case": "plain/attempt-2",
+      "status": "PASS_NATIVE_LOST_ACK_RESTART_RECOVERY",
+      "reportId": "839b4fee-69cb-445b-ae67-eba3815b17bf",
+      "imageCount": 0,
+      "evidenceMediaAssetIds": [],
+      "sameReportBeforeAndAfter": true,
+      "sameUploadedAssetsAndObjects": true,
+      "oneExplicitContinue": true,
+      "realReceipt": true,
+      "blankNewReport": true,
+      "afterDoneObservationMs": 10000,
+      "noDuplicateOrDeletionQueue": true,
+      "encryptedReplyBytesWithheld": 797,
+      "cleanupReportRemoved": "839b4fee-69cb-445b-ae67-eba3815b17bf",
+      "unchangedTablesAfterCleanup": 117,
+      "changedTablesAfterCleanup": [],
+      "evidence": "plain/attempt-2/recovery-check.json"
+    },
+    {
+      "case": "image",
+      "status": "PASS_NATIVE_LOST_ACK_RESTART_RECOVERY",
+      "reportId": "cb2893c2-8380-4da7-91db-97d94871e9f3",
+      "imageCount": 1,
+      "evidenceMediaAssetIds": [
+        "585a1875-52ba-4520-97b9-171c7e52d53a"
+      ],
+      "sameReportBeforeAndAfter": true,
+      "sameUploadedAssetsAndObjects": true,
+      "oneExplicitContinue": true,
+      "realReceipt": true,
+      "blankNewReport": true,
+      "afterDoneObservationMs": 10000,
+      "noDuplicateOrDeletionQueue": true,
+      "encryptedReplyBytesWithheld": 743,
+      "cleanupReportRemoved": "cb2893c2-8380-4da7-91db-97d94871e9f3",
+      "unchangedTablesAfterCleanup": 114,
+      "changedTablesAfterCleanup": [
+        "public.media_assets",
+        "public.media_deletion_queue",
+        "storage.objects"
+      ],
+      "evidence": "image/recovery-check.json"
+    }
+  ],
+  "setupAttempt": {
+    "accepted": false,
+    "evidence": "plain/attempt-result.json",
+    "reason": "The relay process had loaded the old expected reason before the harness correction. It restored networking after the assertion failed; the app then confirmed the existing report. No native pending/restart/retry acceptance is claimed from this setup attempt.",
+    "exactCleanupVerified": true
+  },
+  "delivered": [
+    "Actual lost acknowledgment after report commit for zero and one evidence image.",
+    "No automatic confirmation or new write on network return and full process restart; frozen reason, details and 0/3 or 1/3 count recovered.",
+    "One explicit Check and continue confirms the original report ID and existing private asset/object; no duplicate or re-upload.",
+    "Real success receipt and Done followed by blank report, disabled submit and no automatic extra write.",
+    "Two anonymous storage requests deny access to the private neutral JPEG.",
+    "All three QA reports removed after dependency checks; plain attempts restore all 117 tables. Image cleanup preserves all pre-existing rows with only one new asset/object/deletion-queue entry."
+  ],
+  "visualReview": {
+    "images": [
+      "plain/attempt-2/screenshots/pending-after-commit.png",
+      "plain/attempt-2/screenshots/confirmed.png",
+      "image/screenshots/recovered-after-restart.png",
+      "image/screenshots/confirmed.png",
+      "image/screenshots/fresh-report.png"
+    ],
+    "result": "Recovery reason, text, count and explicit control are readable without overlap at tested settings. Receipt and fresh empty form observed. Not a full design or accessibility approval."
+  },
+  "cleanup": {
+    "reportIdsRemoved": [
+      "97713f6e-1ed2-42dc-b6af-485c0e78c3e6",
+      "839b4fee-69cb-445b-ae67-eba3815b17bf",
+      "cb2893c2-8380-4da7-91db-97d94871e9f3"
+    ],
+    "addedPrivateImageCount": 1,
+    "addedImageBytes": 43503,
+    "privateDeletionQueueCountAdded": 1,
+    "previousEightEventReportImagesPreserved": true,
+    "totalEventReportFixtureImagesQueued": 9,
+    "physicalDeletionVerified": false,
+    "evidence": "postflight.json"
+  },
+  "unchanged": {
+    "mobileSourceFiles": 487,
+    "apkSha256": "ea7fc374a74d9fe1d4492816c2ecd4ff1742cb4aff0ba5e2e35040db950019be",
+    "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+    "databaseSchemaAndAccessRules": true,
+    "adminAndProviderMfa": true,
+    "existingMemberProfilesAndSettings": true,
+    "originalEvent": true,
+    "otherReportsAndPriorEvidence": true
+  },
+  "reusedEvidence": {
+    "file": "docs/verification/b01-report-recovery-local-2026-10-31/completion.json",
+    "reason": "Same installed APK and all 487 controlled mobile source files; the prior 20 suites and TypeScript/build checks were not rerun this turn."
+  },
+  "limitations": [
+    "Only the post-commit restart/explicit-confirmation paths with zero and one neutral JPEG are closed; not all S14 or B01.",
+    "No native three-image recovered submission, other formats, incomplete upload before journal persistence or naturally unresolved server transaction after process death acceptance.",
+    "No authenticated non-owner/admin image read, positive server-image viewing, moderation or physical file deletion acceptance.",
+    "No new Sorani, screen-reader, iOS or physical-device acceptance; prior evidence remains preserved.",
+    "Cleanup uses the existing owner-scoped queue RPC in an isolated database transaction, not native user deletion acceptance."
+  ],
+  "productCodeChanged": false,
+  "newBuildCreated": false,
+  "published": false,
+  "emailSent": false,
+  "purchases": false
+}

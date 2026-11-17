@@ -1,0 +1,62 @@
+{
+  "format": "kurdlove.c01-staging-cli-consumer.v1",
+  "startedAt": "2026-11-17T21:10:18.810Z",
+  "completedAt": "2026-11-17T21:10:19.942Z",
+  "tasks": ["C01", "H02"],
+  "project": "jajzwkfwuoxkvisvznet",
+  "credentialService": "kurdlove-c01-staging-read-test",
+  "credentialAccount": "jajzwkfwuoxkvisvznet",
+  "existingCredentialEvidence": "docs/verification/c01-staging-readonly-probe-2026-11-17/completion.json",
+  "helper": "docs/verification/c01-staging-cli-consumer-2026-11-17/run.cjs",
+  "command": "node scripts/supabase-edge-deployment-scan.cjs",
+  "underlyingCommand": "supabase functions list --project-ref jajzwkfwuoxkvisvznet --output json",
+  "cliVersion": "2.108.0",
+  "cliSha256": "d7b7da6c5140490807d47b8ce2656504b8db35aa4592a84c3c936b36144de7fd",
+  "sourceHashes": {
+    "scripts/supabase-edge-deployment-scan.cjs": "106c5545a92b90f9fed1e3a827dcfecbf100ad851c5b27cfd0fe63c4915a7c11",
+    "scripts/lib/load-local-target-context.cjs": "a19e797ff49eceb389d5281066850e5dfc9bce4c7920377a9c60f27376630a3e",
+    "scripts/lib/edge-deployment-inventory.cjs": "f7a75388618d989748b439ee68690bea627d8bff2013d5e1539d489ae7d0926d"
+  },
+  "sourcesUnchanged": true,
+  "ordinaryReadConsumerAccepted": true,
+  "exitCode": 0,
+  "inventory": {
+    "allLocalFunctionsActive": true,
+    "localCount": 22,
+    "activeLocalCount": 22,
+    "missing": []
+  },
+  "processError": null,
+  "custody": {
+    "namedWindowsCredentialEntryOnly": true,
+    "handoff": "Child-process environment in memory, not command arguments or a file",
+    "inheritedCredentialEnvironmentExcluded": true,
+    "rawStdoutOrStderrPublished": false,
+    "credentialStoreModified": false,
+    "legacyCredentialModified": false,
+    "providerMfaModified": false,
+    "testEntryRetained": true,
+    "expiryObserved": false,
+    "subsequentUseRequiresConcreteAuthorizedNeed": true
+  },
+  "acceptedBoundary": [
+    "The unchanged existing function-inventory consumer completed using the separate staging-only credential.",
+    "All 22 local function names were reported ACTIVE by the ordinary CLI inventory."
+  ],
+  "notAccepted": [
+    "Function body/version parity or runtime behavior",
+    "Write/build/deployment access or full replacement of the legacy credentials",
+    "Provider expiry, complete CLI network trace, or other-project denial",
+    "Admin register save/read, member app flows, C01 completion, or M1"
+  ],
+  "actionsNotPerformed": [
+    "No app tests, new build, deployment, production command, or publication",
+    "No old token changes, provider-account/MFA changes, email, purchase, or secret inventory",
+    "No repeat of the previously completed direct API allow/deny probes"
+  ],
+  "preparation": {
+    "helperSyntaxCheckPassed": true,
+    "installedCliHelpRead": true,
+    "guessedUpstreamSourceUrls": "Two upstream source paths returned 404; no source-inspection claim is made and no further path guessing was attempted."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "@kurdlove/member-translation-candidate",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": {
+    "@echogarden/fasttext-wasm": "0.1.0"
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C03",
+  "at": "2026-10-22T03:11:28.819Z",
+  "status": "MATCHED_C03_PACKAGE_AND_FAIL_CLOSED_RECOVERY_VERIFIED_NOT_ACTIVATED",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "origin": "https://kurdlove-admin-staging.pages.dev",
+  "package": "tmp/c03-data-edit-delivery-20261022",
+  "evidence": [
+    {
+      "file": "docs/verification/c03-data-edit-package-2026-10-22/source.json",
+      "sha256": "88ed094767fac9bae62f1228faab04a8e4462a306e0c76b3bf2703b1767f1cc4"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-package-2026-10-22/admin-build.json",
+      "sha256": "ab4edbfc813a20318069c032e05b01fd855bab34eeb15d3dcba49d75d3758ebb"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-package-2026-10-22/edge-rollback.json",
+      "sha256": "a9c5dab0bdab2cb6c0d8bf117bd91a4641b67890fa2c1118833e79a6791d3e6c"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-package-2026-10-22/recovery-hold.json",
+      "sha256": "cb1614dee07f0b34c48bd8b1960f6677766bbfa113d346775dc8da6723518c3a"
+    }
+  ],
+  "candidate": {
+    "sqlFiles": 3,
+    "acceptedProductSourcesUnchanged": true,
+    "edgeHandlers": 3,
+    "adminChangedSources": [
+      "app/admin/page.tsx",
+      "app/admin/dataEditClient.ts",
+      "app/admin/useDataEdits.tsx"
+    ],
+    "unchangedPriorWebSources": 103,
+    "adminArchive": {
+      "file": "tmp/c03-data-edit-delivery-20261022/admin-data-edit.zip",
+      "bytes": 5915617,
+      "sha256": "856ff522e88ccab6e336a29513d69db884bcc75a2c525cb7f9452b93b8cf5d51"
+    },
+    "archiveFilesReadBack": 79,
+    "inheritedGeneratedSnapshots": true,
+    "priorAdminArchiveReadBack": 79,
+    "priorEdgeVersions": [
+      {
+        "slug": "admin-upsert-master-data",
+        "version": 9,
+        "sha256": "2eb52592e4ddfbda6c54ec8856b99656c6cf3f3bba6fce54d3df7dd91ea3d4c6"
+      },
+      {
+        "slug": "admin-update-profile-data",
+        "version": 9,
+        "sha256": "5d7994484f29bfa67a4bfd94a5bd060e59a8371bc8bafa314e58d431cb1c8583"
+      },
+      {
+        "slug": "admin-update-content-data",
+        "version": 9,
+        "sha256": "daf896340b4c8611571e3707da7a7a4cbaac4335037addc98e8cc50586b17d5a"
+      }
+    ],
+    "fixedSnapshotBoundary": "Frozen generated language/plan snapshots and metadata are deliberately retained from the previous admin delivery. This preparation does not refresh their content; PLAN.md holds the current task status.",
+    "authBoundary": "All three deployed JWT gates remain enabled. The source-only helper difference removes the already-inactive optional MFA branch under the existing approved password-only policy. Runtime flag absence was checked, no setting was changed.",
+    "monitoringAndSecurityRulesPreserved": true,
+    "sourceMaps": false,
+    "secretScan": "PASS: candidate source and all exported text files; known secret-token patterns and wrong project JWTs rejected.",
+    "compileBoundary": "All local Edge imports compile. The existing external supabase-js@2 URL is retained, not executed or certified as a hosted Deno build in this step."
+  },
+  "recovery": {
+    "localChecks": 18,
+    "failed": 0,
+    "noWritableLegacyFallback": true,
+    "sqlAndReceiptsRetained": true,
+    "providerOrAccountMfaChange": false
+  },
+  "unchanged": {
+    "observedAdminResources": [
+      {
+        "route": "/_next/static/chunks/app/admin/page-8b8d64fb30e7cc45.js",
+        "sha256": "70bb5e769796a304113da542bdbef91c15da8f6d1cfaf15454673185b2239a85"
+      },
+      {
+        "route": "/admin/",
+        "sha256": "91f9665032b25636ce9f4987d38c470c4d0d9573a000d0e67ce9af9efebef925"
+      }
+    ],
+    "edgeFunctionIdentities": 25,
+    "production": true,
+    "memberApp": true,
+    "lockfile": true,
+    "soleAdmin": true
+  },
+  "previousEvidenceReused": [
+    "docs/verification/rea-admin-edit-2026-10-22/completion.json",
+    "docs/verification/c03-data-edit-stage-2026-10-22/completion.json"
+  ],
+  "priorAcceptanceNotRerun": [
+    "298 isolated database/client checks",
+    "9 browser checks",
+    "45 actual staging rollback checks",
+    "52 moderation and 10 operator regressions"
+  ],
+  "remainingWithinC03": [
+    "Matched staged activation and downloaded source identity confirmation, then bounded authenticated admin edit/audit/receipt acceptance. No partial rollout.",
+    "Valid existing-admin session remains unavailable. Do not repeat the rejected password attempt, create another admin or relax access.",
+    "Separate real Auth role-transition acceptance still needs the previously recorded isolated surface or owner decision."
+  ],
+  "deploymentPerformed": false,
+  "databaseChanged": false,
+  "adminLoginRetried": false,
+  "newAccount": false,
+  "payment": false,
+  "commitOrPush": false,
+  "milestoneM1Achieved": false,
+  "toolBoundary": "Initial restricted-process EPERM was resolved through the execution permission boundary, not by changing application security. An initial CLI metadata-path check was corrected; its unverified download is not used as an artifact.",
+  "authority": "Verification evidence and bounded recovery procedure only. PLAN.md remains the sole task queue."
+}

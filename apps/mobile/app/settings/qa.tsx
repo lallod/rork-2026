@@ -208,7 +208,7 @@ export default function QaChecklistScreen() {
           descriptionColor={colors.muted}
         >
           <Text style={[styles.docHint, { color: colors.muted }]}>
-            See `docs/KurdLove-demo-release-notes.md` and `docs/KurdLove-demo-qa-checklist.md`.
+            See `docs/KurdLove-demo-release-notes.md` and the root `PLAN.md`.
           </Text>
           <View style={styles.actionRow}>
             <ActionPillButton

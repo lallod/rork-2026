@@ -1,0 +1,122 @@
+{
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "observedAt": "2026-10-24T20:21:15.796Z",
+  "result": "LOCAL_BRAND_RESOURCE_FIX_VERIFIED_NOT_INSTALLED",
+  "reproducedDefect": "APK36 launcher shows the generic black-circle mark matching the active adaptive PNG; active web manifest declares 512x512 but its icon was 1024x1024.",
+  "affectedEvidence": [
+    "docs/verification/b01-android36-resume-2026-10-24/keyboard-input-route/completion.json"
+  ],
+  "source": {
+    "component": "rork-2026-main/expo/components/AppBrandBadge.tsx",
+    "palette": "rork-2026-main/expo/constants/brand.ts",
+    "icon": "Installed lucide-react-native Sun, same 15:28 proportions and strokeWidth 2.4",
+    "licenseNotice": "rork-2026-main/expo/assets/images/ICON-LICENSE.txt"
+  },
+  "beforeEvidence": "docs/verification/c04-native-brand-assets-2026-10-24/before.json",
+  "after": [
+    {
+      "path": "rork-2026-main/expo/assets/images/icon.png",
+      "sha256": "56d19a448fd68b0802300af848c53a06ced5381c8a5358c18f33c3051796a9ca",
+      "width": 1024,
+      "height": 1024,
+      "hasAlpha": false,
+      "bytes": 25013,
+      "redPixels": 38133,
+      "badgePixels": 411578,
+      "maxMarkRadiusPixels": 379.5240440341034
+    },
+    {
+      "path": "rork-2026-main/expo/assets/images/adaptive-icon.png",
+      "sha256": "43601148fea2450d8bd82efe982ca0c3c52f825f966ca1b2811566d0506d9450",
+      "width": 1024,
+      "height": 1024,
+      "hasAlpha": true,
+      "bytes": 24317,
+      "redPixels": 23458,
+      "badgePixels": 253777,
+      "maxMarkRadiusPixels": 297.66508024959865
+    },
+    {
+      "path": "rork-2026-main/expo/assets/images/splash-icon.png",
+      "sha256": "43601148fea2450d8bd82efe982ca0c3c52f825f966ca1b2811566d0506d9450",
+      "width": 1024,
+      "height": 1024,
+      "hasAlpha": true,
+      "bytes": 24317,
+      "redPixels": 23458,
+      "badgePixels": 253777,
+      "maxMarkRadiusPixels": 297.66508024959865
+    },
+    {
+      "path": "rork-2026-main/expo/assets/images/favicon.png",
+      "sha256": "321975bd14743b10e1193708eb5948946371cd18c6985d34edee2aec914d4eb4",
+      "width": 48,
+      "height": 48,
+      "hasAlpha": true,
+      "bytes": 948,
+      "redPixels": 100,
+      "badgePixels": 1292,
+      "maxMarkRadiusPixels": 21.691011963483863
+    },
+    {
+      "path": "rork-2026-main/expo/public/icon-512.png",
+      "sha256": "d40f786ebe7fd54e29a2175bf95582e4278eb5fc6bbd1a0f03213926324d4e08",
+      "width": 512,
+      "height": 512,
+      "hasAlpha": false,
+      "bytes": 10621,
+      "redPixels": 9481,
+      "badgePixels": 102616,
+      "maxMarkRadiusPixels": 190.02236710450694
+    },
+    {
+      "path": "rork-2026-main/expo/public/apple-touch-icon.png",
+      "sha256": "1ae7f29e140953e27c8c5adcd8322f5b99d2ef0045090163ff7e522f1d8a211d",
+      "width": 180,
+      "height": 180,
+      "hasAlpha": false,
+      "bytes": 2935,
+      "redPixels": 1080,
+      "badgePixels": 12608,
+      "maxMarkRadiusPixels": 67.19002902216965
+    }
+  ],
+  "checks": {
+    "activeAssetCheck": "PASS: pnpm native:assets-check",
+    "packageScriptIntegrity": "PASS: pnpm scripts:check, 390 scripts across 13 packages",
+    "inventoryReview": "docs/verification/c04-native-brand-assets-2026-10-24/inventory-review.json",
+    "planGovernance": "PASS: pnpm plan:check; one unchanged locked scope, 32 tasks and 575 plan/evidence links. Governance only, not app-readiness acceptance.",
+    "configuredExpoAndManifestReferences": "PASS",
+    "deterministicRegeneration": "PASS",
+    "oldAssetsRejected": 6,
+    "malformedAssetsRejected": [
+      "wrong-size",
+      "ios-alpha-channel",
+      "blank-white-image"
+    ],
+    "androidSafeCircle": "PASS",
+    "pwaSafeCircle": "PASS",
+    "iosNoAlpha": "PASS",
+    "unchangedAppConfig": true,
+    "unchangedScopeLock": true,
+    "preview": "docs/verification/c04-native-brand-assets-2026-10-24/platform-preview.png",
+    "visualReview": "PASS: the before/after sheet was inspected at native resolution. The existing Sun mark stays centered and unclipped in round/rounded Android masks, iOS and PWA variants, with 48px and 16px favicons. This is a rendered asset preview, not an installed-build screenshot."
+  },
+  "sources": [
+    "https://docs.expo.dev/develop/user-interface/splash-screen-and-app-icon/",
+    "https://developer.android.com/develop/ui/compose/system/icon_design_adaptive",
+    "https://developer.apple.com/design/human-interface-guidelines/app-icons"
+  ],
+  "boundaries": {
+    "newBuild": false,
+    "installedApkChanged": false,
+    "backendChanged": false,
+    "published": false,
+    "deviceAcceptance": false,
+    "existingApk": 36
+  },
+  "remaining": "Use these resources in the next authorized common candidate; inspect actual native launcher and splash on Android and iOS. APK36 is still the old asset build. Other B01 and M1 remainders unchanged."
+}

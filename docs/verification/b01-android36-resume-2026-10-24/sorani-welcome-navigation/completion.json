@@ -1,0 +1,468 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "B01"
+  ],
+  "date": "2026-10-24",
+  "result": "ANDROID36_SORANI_PUBLIC_INFORMATION_DELIVERED_SAFE_AREA_LOCAL_FIX_AWAITS_NATIVE_RETEST",
+  "environment": {
+    "existingAvd": "B01Google36",
+    "windowId": 393384,
+    "windowTitle": "Android Emulator - B01Google36:5570",
+    "installedCandidate": "Previously verified APK 36; same emulator, no install/restart/rebuild this turn.",
+    "priorIdentityEvidence": "../keyboard-input-route/completion.json",
+    "freshApkHashMeasured": false,
+    "screenshotSize": {
+      "width": 1080,
+      "height": 2400
+    },
+    "languageAtStart": "en",
+    "languageAtEnd": "ckb",
+    "authenticated": false
+  },
+  "control": {
+    "method": "@oai/sky keyboard actions only, each input followed by accessibility refresh and emulator-owned Ctrl+S screenshot inspection before the next state-dependent action.",
+    "guestAccessibilityAvailable": false,
+    "windowsGeometryAvailable": false,
+    "windowsGraphicsCaptureRetried": false,
+    "adbUiInputOrCaptureUsed": false,
+    "inventedCoordinatesUsed": false,
+    "authenticationAutomated": false,
+    "androidBack": "Control_L+BackSpace"
+  },
+  "nativeChecks": [
+    {
+      "name": "Sorani Dating modal and Close",
+      "result": "PASS_LIMITED",
+      "detail": "Actually opened, copy and both actions fit; Close retains card focus/scroll. Only this installed candidate and viewport."
+    },
+    {
+      "name": "Sorani Services, Events and public Safety modals",
+      "result": "PASS_LIMITED",
+      "detail": "Each opened and inspected; Android Back closes each with card focus/scroll retained. No human linguistic sign-off."
+    },
+    {
+      "name": "Language switch and public keyboard traversal",
+      "result": "PASS_LIMITED",
+      "detail": "English to Sorani, visible card focus and lower-row auto-scroll. Account and external-document controls not activated."
+    },
+    {
+      "name": "Header fixed safe area during focus-driven scroll",
+      "result": "REPRODUCED_DEFECT",
+      "detail": "Header controls overlap Android status icons/camera area after wrap to the header; same defect visible in English and Sorani."
+    }
+  ],
+  "localRepair": {
+    "file": "rork-2026-main/expo/app/welcome.tsx",
+    "beforeSha256": "56b9fd7bbc78a688c58f7d688be002d2f588003c085bd7053bcce38bec578ae3",
+    "afterSha256": "201a22f60063a626479a178d6503bfbdf4e56284209bb4a6374f4b5d1c52bc5d",
+    "diagnosis": "Top inset was inside scrollable content and could be scrolled away. The fixed viewport did not reserve bottom/side insets.",
+    "change": "Reserve four insets on the fixed outer View; bound the ScrollView with flex:1; preserve ordinary content top spacing of 12 and bottom spacing of 30. Modal bounds, text, assets, actions and backend remain unchanged.",
+    "sourceRegression": {
+      "beforePassed": 12,
+      "afterPassed": 17,
+      "total": 17
+    },
+    "visualRegression": {
+      "beforePassed": 2,
+      "afterPassed": 12,
+      "total": 12,
+      "externalRequests": 0,
+      "pageErrors": 0,
+      "limit": "Browser reproduces missing fixed viewport edges and one small-screen footer intrusion, not the exact Android focus-scroll implementation. Actual native header overlap is separately pictured above."
+    },
+    "otherChecks": [
+      {
+        "command": "pnpm exec tsc --noEmit",
+        "cwd": "rork-2026-main/expo",
+        "exitCode": 0
+      },
+      {
+        "command": "pnpm exec eslint app/welcome.tsx",
+        "cwd": "rork-2026-main/expo",
+        "exitCode": 0
+      },
+      {
+        "command": "node scripts/welcome-auth-locale-check.cjs",
+        "exitCode": 0,
+        "passed": 23,
+        "total": 23
+      }
+    ],
+    "installedInApk36": false,
+    "nativeAfterFixAccepted": false
+  },
+  "supersedes": {
+    "evidence": "../public-welcome-navigation/completion.json",
+    "portions": [
+      "Current absence of actual Sorani information-modal evidence at this viewport"
+    ],
+    "preserves": [
+      "Previously delivered English modals and scrolling",
+      "Chrome first-use blocker and unviewed legal documents",
+      "All authentication, native network/cache, touch/gesture, other native viewports, iOS, linguistic and physical acceptance remainders"
+    ]
+  },
+  "boundaries": {
+    "frontendCodeChanged": true,
+    "backendChanged": false,
+    "installedCandidateChanged": false,
+    "accountButtonsActivated": false,
+    "externalDocumentsOpenedThisTurn": false,
+    "chromeFirstUseControlsActivated": false,
+    "privacyOrSecuritySettingsChanged": false,
+    "consentSubmitted": false,
+    "emailSent": false,
+    "purchaseMade": false,
+    "productionChanged": false,
+    "published": false
+  },
+  "finalState": {
+    "emulatorLeftOpen": true,
+    "appVisible": "KurdLove Sorani public welcome lower card row",
+    "focusedControl": "Safety information card",
+    "chromeSetupLeftUnchanged": true
+  },
+  "captures": [
+    "native/initial-en-terms-focus.png",
+    "native/privacy-focus.png",
+    "native/community-guidelines-focus.png",
+    "native/support-focus.png",
+    "native/en-header-overlap.png",
+    "native/sorani-header-overlap.png",
+    "native/sorani-join-focus.png",
+    "native/sorani-start-focus.png",
+    "native/sorani-login-focus.png",
+    "native/sorani-dating-focus-scroll.png",
+    "native/sorani-dating-modal.png",
+    "native/sorani-dating-close-focus.png",
+    "native/sorani-dating-close-return.png",
+    "native/sorani-services-focus.png",
+    "native/sorani-services-modal.png",
+    "native/sorani-services-back-return.png",
+    "native/sorani-events-focus-scroll.png",
+    "native/sorani-events-modal.png",
+    "native/sorani-events-back-return.png",
+    "native/sorani-safety-focus.png",
+    "native/sorani-safety-modal.png",
+    "native/sorani-safety-back-return.png"
+  ],
+  "files": [
+    {
+      "path": "native/initial-en-terms-focus.png",
+      "sha256": "5fd4264270808b7b6bec10464909b9a317009aecac5084b21e8778ae27520e91",
+      "bytes": 1727170,
+      "observation": "Starting public English footer, Terms focused. No link opened.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792875526.png",
+      "atUtc": "2026-10-24T20:58:46.373Z"
+    },
+    {
+      "path": "native/privacy-focus.png",
+      "sha256": "16f82109a5762081037ef2ec732348043a1d44840b043340e1c4e08f6b4fe9cc",
+      "bytes": 1726594,
+      "observation": "Tab focuses Privacy only. No document opened.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792875562.png",
+      "atUtc": "2026-10-24T20:59:22.243Z"
+    },
+    {
+      "path": "native/community-guidelines-focus.png",
+      "sha256": "2b934e1f14d0b084607317effd662313a1863856a3290e1624bdfd50f04e6a07",
+      "bytes": 1727691,
+      "observation": "Tab focuses Community Guidelines only.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792875590.png",
+      "atUtc": "2026-10-24T20:59:50.368Z"
+    },
+    {
+      "path": "native/support-focus.png",
+      "sha256": "40e27211a3e12c981b0130967b19e12a06a3010068047768b3b4464510eb7363",
+      "bytes": 1726680,
+      "observation": "Tab focuses Support only. No mail or document action.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792875625.png",
+      "atUtc": "2026-10-24T21:00:25.336Z"
+    },
+    {
+      "path": "native/en-header-overlap.png",
+      "sha256": "2aa58ccfc7f6a520f64848b712fc84cc4ea669317894bf472c56cd46c760a606",
+      "bytes": 2668065,
+      "observation": "Tab wraps to language control. Brand and header controls overlap Android status icons/camera area. Reproduced defect.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792875657.png",
+      "atUtc": "2026-10-24T21:00:58.099Z"
+    },
+    {
+      "path": "native/sorani-header-overlap.png",
+      "sha256": "be7022ba493e8953738fb3f585a724b5b86e0445832a0d0054b961b648a21892",
+      "bytes": 2692899,
+      "observation": "Return changes English to Sorani. Header overlap remains visible.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792875698.png",
+      "atUtc": "2026-10-24T21:01:38.372Z"
+    },
+    {
+      "path": "native/sorani-join-focus.png",
+      "sha256": "56693f9716ec18cdacb472750bb899d47a47f6df1488d729b810036712b357de",
+      "bytes": 2693028,
+      "observation": "Join focused, not activated.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792875740.png",
+      "atUtc": "2026-10-24T21:02:21.042Z"
+    },
+    {
+      "path": "native/sorani-start-focus.png",
+      "sha256": "0f5af96be2d169480299800872bd421e87ce495512b7917d1ddccf64c5534db4",
+      "bytes": 2692927,
+      "observation": "Get started focused, not activated.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792875779.png",
+      "atUtc": "2026-10-24T21:02:59.181Z"
+    },
+    {
+      "path": "native/sorani-login-focus.png",
+      "sha256": "2b7568d4164ef93bcba85f2af8fdedbda67453725383d1a37eedb3229e80ece1",
+      "bytes": 2692113,
+      "observation": "Login focused, not activated.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792875815.png",
+      "atUtc": "2026-10-24T21:03:35.991Z"
+    },
+    {
+      "path": "native/sorani-dating-focus-scroll.png",
+      "sha256": "cb0b37fd6431c3bb0333c0492da085fe43190a48941237ce4801818e5a7b429f",
+      "bytes": 2692363,
+      "observation": "Dating card focused by Tab with auto-scroll. Header remains under the status area.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792875854.png",
+      "atUtc": "2026-10-24T21:04:14.854Z"
+    },
+    {
+      "path": "native/sorani-dating-modal.png",
+      "sha256": "08ba2890f5f747bb09731d170be5184869736ad6c9e0cec09cdf78a63238ae8a",
+      "bytes": 2088786,
+      "observation": "Dating opened; full Sorani copy and both buttons fit this viewport.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792875897.png",
+      "atUtc": "2026-10-24T21:04:57.522Z"
+    },
+    {
+      "path": "native/sorani-dating-close-focus.png",
+      "sha256": "1869c439a4be86bdec8cfbd9ed320228605d2791a55d978093d5aff85bdcb797",
+      "bytes": 2097322,
+      "observation": "Close button visibly focused.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792875942.png",
+      "atUtc": "2026-10-24T21:05:42.220Z"
+    },
+    {
+      "path": "native/sorani-dating-close-return.png",
+      "sha256": "dff90832126aa4ffd8e4e9f784a66dbf9d429f17a390190513b35d92c6605bf7",
+      "bytes": 2692592,
+      "observation": "Return on Close dismisses Dating, retaining card focus and scroll position.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792875989.png",
+      "atUtc": "2026-10-24T21:06:29.884Z"
+    },
+    {
+      "path": "native/sorani-services-focus.png",
+      "sha256": "ca292b33623d6b3e1dfaf1cc8a1625d97cad4da190ffeb2a2cff429821fa0c38",
+      "bytes": 2690101,
+      "observation": "Services card visibly focused.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792876043.png",
+      "atUtc": "2026-10-24T21:07:23.967Z"
+    },
+    {
+      "path": "native/sorani-services-modal.png",
+      "sha256": "36cd3a5ca98863a0015a61e4053efd86c3fd43b89ca0e1f8fa9c5686d1394ecc",
+      "bytes": 2239729,
+      "observation": "Services opened; full Sorani copy and both buttons fit.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792876098.png",
+      "atUtc": "2026-10-24T21:08:18.329Z"
+    },
+    {
+      "path": "native/sorani-services-back-return.png",
+      "sha256": "4a912c73386444a7037405dd09d6df80d9626615ef30c77a868eb8a970578f8d",
+      "bytes": 2690185,
+      "observation": "Android Back dismisses Services with card focus and position retained.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792876152.png",
+      "atUtc": "2026-10-24T21:09:12.372Z"
+    },
+    {
+      "path": "native/sorani-events-focus-scroll.png",
+      "sha256": "b4f079f305d41b7a1e293ff94156c5978d5b313fa71c907714295e83af72cd66",
+      "bytes": 2310740,
+      "observation": "Events focused; lower card row auto-scrolls into view.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792876216.png",
+      "atUtc": "2026-10-24T21:10:16.472Z"
+    },
+    {
+      "path": "native/sorani-events-modal.png",
+      "sha256": "f66ec3b210beed528d6df6e101827c559db708bc54a95025c26b9040165ba991",
+      "bytes": 2077501,
+      "observation": "Events opened; full Sorani copy and both buttons fit.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792876281.png",
+      "atUtc": "2026-10-24T21:11:21.374Z"
+    },
+    {
+      "path": "native/sorani-events-back-return.png",
+      "sha256": "a50b0c2d66657cfd3dc7cf217cf6e8b77c1e11e56470a2bce7e6c42c965ed549",
+      "bytes": 2311019,
+      "observation": "Android Back dismisses Events with focus and position retained.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792876340.png",
+      "atUtc": "2026-10-24T21:12:20.558Z"
+    },
+    {
+      "path": "native/sorani-safety-focus.png",
+      "sha256": "0c926377a18f27b7d23281222f21e21f0bd415c4502ac32947b7a4204b3502e0",
+      "bytes": 2310976,
+      "observation": "Public Safety information card focused. No settings opened.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792876412.png",
+      "atUtc": "2026-10-24T21:13:32.469Z"
+    },
+    {
+      "path": "native/sorani-safety-modal.png",
+      "sha256": "dd852086ae3b34839702c65e013783a890c91b39887e5d86fea7e74aebf32665",
+      "bytes": 2125870,
+      "observation": "Public Safety information opened; full Sorani copy and both buttons fit. No security settings or permission controls.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792876486.png",
+      "atUtc": "2026-10-24T21:14:47.014Z"
+    },
+    {
+      "path": "native/sorani-safety-back-return.png",
+      "sha256": "7b71969a7e52de71e64210918fa677c26b4444680263052ec361e35b31a8d5c1",
+      "bytes": 2310707,
+      "observation": "Android Back dismisses Safety; its card focus and scroll position remain. Final observed native state.",
+      "width": 1080,
+      "height": 2400,
+      "sourceFilename": "Screenshot_1792876550.png",
+      "atUtc": "2026-10-24T21:15:50.888Z"
+    },
+    {
+      "path": "local-safe-area/source-before.json",
+      "sha256": "d90d89491d70653bbed622cbb7d39d89d19eabd9c248821a3651cf80b3423bdd",
+      "bytes": 6649,
+      "observation": "New fixed-viewport regression checks fail on the prior source; existing 12 checks pass."
+    },
+    {
+      "path": "local-safe-area/source-after.json",
+      "sha256": "3bd10ee65e6c1662e4016bd73d2e648969f0bcb478dd081db2468ae1defb3aa0",
+      "bytes": 2147,
+      "observation": "All 17 isolated source checks pass after the narrow safe-area change."
+    },
+    {
+      "path": "local-safe-area/before/results.json",
+      "sha256": "7a63b86eef6f4dd56aa7842ef5d979130c41d6d6d00b9fe19c46fbe92fdb8d30",
+      "bytes": 22661,
+      "observation": "Actual React Native Web welcome component with isolated providers and simulated insets. Not native after-fix acceptance."
+    },
+    {
+      "path": "local-safe-area/before/android-en-header.png",
+      "sha256": "3515d51150e7f6f2ec7d545dbeddd09341133d9f14d7880f7bd3079d13bb3fb1",
+      "bytes": 302264,
+      "observation": "before local component rendering; simulated device insets. No system UI or real account.",
+      "width": 360,
+      "height": 800
+    },
+    {
+      "path": "local-safe-area/before/iphone-ckb-header.png",
+      "sha256": "5e050de40bc0bf2a18d31024fd130c39e135904f1b6a1b871cf72c3617e67fe1",
+      "bytes": 344476,
+      "observation": "before local component rendering; simulated device insets. No system UI or real account.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "path": "local-safe-area/before/small-en-footer.png",
+      "sha256": "3a93d54fbe214055da51e6330f80f28816e9e87ab49acfc311724c1b7387fd31",
+      "bytes": 75604,
+      "observation": "before local component rendering; simulated device insets. No system UI or real account.",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "path": "local-safe-area/before/landscape-left-ckb-footer.png",
+      "sha256": "378a7f746aa372f41ed20f5c2239b2cc550351d09dff9ff0b064f6212ea670fd",
+      "bytes": 55412,
+      "observation": "before local component rendering; simulated device insets. No system UI or real account.",
+      "width": 844,
+      "height": 390
+    },
+    {
+      "path": "local-safe-area/after/results.json",
+      "sha256": "5f3accb9311aab085cfdabd061a2f948059338e1ade2bd4b240dc4a4f60d8505",
+      "bytes": 22657,
+      "observation": "Actual React Native Web welcome component with isolated providers and simulated insets. Not native after-fix acceptance."
+    },
+    {
+      "path": "local-safe-area/after/android-en-header.png",
+      "sha256": "910472b2539d37c3e268dace782d28187f69187afd20ee0be4d02f85abfc8f0e",
+      "bytes": 301080,
+      "observation": "after local component rendering; simulated device insets. No system UI or real account.",
+      "width": 360,
+      "height": 800
+    },
+    {
+      "path": "local-safe-area/after/iphone-ckb-header.png",
+      "sha256": "554abc87ab9a7f0e289fed0c81e80f22e3b649095125a0b353fc165d179b4fc8",
+      "bytes": 328854,
+      "observation": "after local component rendering; simulated device insets. No system UI or real account.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "path": "local-safe-area/after/small-en-footer.png",
+      "sha256": "d5fef57aa448ec3335d44dec7565e3fc2c63a32f5bb53a12905faef7840b6014",
+      "bytes": 38189,
+      "observation": "after local component rendering; simulated device insets. No system UI or real account.",
+      "width": 320,
+      "height": 568
+    },
+    {
+      "path": "local-safe-area/after/landscape-left-ckb-footer.png",
+      "sha256": "96bf42d1879cc1d1a7d194cdfb7ab583fb6c3d724371d98f1dc8987293952888",
+      "bytes": 50124,
+      "observation": "after local component rendering; simulated device insets. No system UI or real account.",
+      "width": 844,
+      "height": 390
+    }
+  ],
+  "remaining": [
+    "Package this local safe-area fix with the already-delivered C04 brand resources in the next agreed candidate; then repeat only affected native top/bottom focus-scroll checks.",
+    "Personal authentication handoff and remaining authenticated native flows; no session injection.",
+    "Chrome first-use handoff before actual public document viewing; do not repeat unchanged launches.",
+    "Actual network interruption, lost receipt/retry, cold image cache and attachment/unmatch behavior.",
+    "Touch/gestures, other native viewports, competent language review, iOS and physical acceptance."
+  ],
+  "milestoneAchieved": false
+}

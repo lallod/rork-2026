@@ -1,0 +1,51 @@
+{
+  "at": "2026-11-09T16:41:51.879Z",
+  "taskId": "B01",
+  "localFix": {
+    "changedProductSources": [
+      {
+        "file": "lib/supabase/profilePhotos.ts",
+        "before": "75e8f2535f9317f8ea0c603c6b6d5dacaa745acdd9d706e97cfc302f34e02233",
+        "after": "2c9b469156bf4b709f077c2cf059d2fcdc36d5dd592644ea9de4f807caea261b"
+      }
+    ],
+    "passedTests": 255,
+    "typecheck": true,
+    "focusedLint": true
+  },
+  "checks": [
+    {
+      "script": "profile-photo-account-io-check.cjs",
+      "passed": 17,
+      "sha256": "90f3988f4c6f4f67e687d40a20a94d12ff6cf30164bbc924d5d5a6362083e304"
+    },
+    {
+      "script": "profile-image-lifecycle-check.cjs",
+      "passed": 70,
+      "sha256": "3ff07cd63c098aef8e037a2d8179dcb14f2e91e0ce8449c7feeb05816430c521"
+    },
+    {
+      "script": "profile-form-image-ownership-check.cjs",
+      "passed": 39,
+      "sha256": "aa5a1a6b2560ea954fe9ceac98b50c904e32fd818e51fdd1ad3ad762a6f89570"
+    },
+    {
+      "script": "edit-profile-safety-check.cjs",
+      "passed": 52,
+      "sha256": "cb2e5dae2ce1d4ec40fb675b88d151c63f133828b0bc7b76be9abfda4d3ac2d5"
+    },
+    {
+      "script": "active-app-media-upload-integrity-check.cjs",
+      "passed": 1,
+      "sha256": "e7662c6a9497dc139e0133d18f8a5f8756877dabf318836f935f46ba0a2edae9"
+    },
+    {
+      "script": "auth-mutation-safety-check.cjs",
+      "passed": 76,
+      "sha256": "6a7e9bbb9b13e09ad16000d15dc9a737bd0f1860cbd599e15a40a742d20318a9"
+    }
+  ],
+  "nativeAccepted": false,
+  "backendChanged": false,
+  "limits": "Shared-session lookup counts are controlled-source evidence, not native latency measurements."
+}

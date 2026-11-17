@@ -1,0 +1,40 @@
+{
+  "at": "2026-11-09T14:37:08.862Z",
+  "taskId": "B01",
+  "localFix": {
+    "changedProductSources": [
+      {
+        "file": "app/edit-profile.tsx",
+        "before": "27ae58c12b75cad416d546e9139ff7a20648c0a6e429244762da0b36e221e78b",
+        "after": "4826f9a2a5a2676aad22b943e7e7866f5c5b6780bb8b12f562813978c00cf251"
+      },
+      {
+        "file": "components/ProfileChoiceControls.tsx",
+        "before": "fc4e2af79bda1b739621b0d5ad95fd96dc7036f2f34fc986150d80cd45ca14d4",
+        "after": "d628d38251aed5a365d3e5a8f2b3066c125e386a6da11652eb73dcd024715361"
+      }
+    ],
+    "passedTests": 87,
+    "typecheck": true,
+    "focusedLint": true
+  },
+  "checks": [
+    {
+      "script": "profile-choice-clear-check.cjs",
+      "passed": 20,
+      "sha256": "d6e4c91d1c17b0339e49bf013e2eb625535162028a968229c8dcfe6bb6bb3000"
+    },
+    {
+      "script": "edit-profile-safety-check.cjs",
+      "passed": 52,
+      "sha256": "cb2e5dae2ce1d4ec40fb675b88d151c63f133828b0bc7b76be9abfda4d3ac2d5"
+    },
+    {
+      "script": "edit-profile-header-layout-check.cjs",
+      "passed": 15,
+      "sha256": "9bcd93aeabc3125c991aab7a68b4c7943c8b829ae7999eede4d7a812ab06a128"
+    }
+  ],
+  "nativeAccepted": false,
+  "backendChanged": false
+}

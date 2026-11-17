@@ -1,0 +1,201 @@
+{
+  "at": "2026-11-07T17:53:02.111Z",
+  "taskId": "B01",
+  "related": [
+    "S06",
+    "T20"
+  ],
+  "androidBuild": 124,
+  "result": "PASS_BOUNDED_CONTINUOUS_READ_ONLY_NAVIGATION",
+  "windowStart": "2026-11-07T17:35:29.303Z",
+  "windowEnd": "2026-11-07T17:52:20.672Z",
+  "elapsedSeconds": 1011,
+  "workload": {
+    "completedCycles": 5,
+    "feedScrollPairsPerCycle": 2,
+    "screens": [
+      "Feed with existing AI test posts",
+      "Dating empty state",
+      "Filters opened without changes",
+      "Empty chat list",
+      "Existing member profile"
+    ],
+    "backgroundReturns": 5,
+    "secondsEachBackground": 90,
+    "noProcessRestart": true,
+    "noAndroidReboot": true,
+    "initialManualNavigationIncluded": true
+  },
+  "memory": {
+    "units": "KiB reported by dumpsys meminfo",
+    "samples": 21,
+    "pssStart": 246536,
+    "pssEnd": 268591,
+    "pssMin": 244921,
+    "pssMax": 289117,
+    "rssStart": 323048,
+    "rssEnd": 305068,
+    "rssMin": 286144,
+    "rssMax": 387140,
+    "noForcedGarbageCollection": true,
+    "interpretation": "Bounded observations only, not proof of no memory leak or physical-device performance"
+  },
+  "evidence": {
+    "samples": [
+      {
+        "at": "2026-11-07T17:35:30.810Z",
+        "elapsedSeconds": 2,
+        "pssKb": 246536,
+        "rssKb": 323048
+      },
+      {
+        "at": "2026-11-07T17:36:13.441Z",
+        "elapsedSeconds": 44,
+        "pssKb": 244921,
+        "rssKb": 322880
+      },
+      {
+        "at": "2026-11-07T17:36:51.734Z",
+        "elapsedSeconds": 82,
+        "pssKb": 254218,
+        "rssKb": 336452
+      },
+      {
+        "at": "2026-11-07T17:37:13.536Z",
+        "elapsedSeconds": 104,
+        "pssKb": 266178,
+        "rssKb": 348932
+      },
+      {
+        "at": "2026-11-07T17:38:14.597Z",
+        "elapsedSeconds": 165,
+        "pssKb": 284475,
+        "rssKb": 378924
+      },
+      {
+        "at": "2026-11-07T17:39:02.163Z",
+        "elapsedSeconds": 213,
+        "pssKb": 275864,
+        "rssKb": 370328
+      },
+      {
+        "at": "2026-11-07T17:39:52.430Z",
+        "elapsedSeconds": 263,
+        "pssKb": 289117,
+        "rssKb": 387140
+      },
+      {
+        "at": "2026-11-07T17:41:28.858Z",
+        "elapsedSeconds": 360,
+        "pssKb": 259634,
+        "rssKb": 293856
+      },
+      {
+        "at": "2026-11-07T17:41:39.671Z",
+        "elapsedSeconds": 370,
+        "pssKb": 273344,
+        "rssKb": 308432
+      },
+      {
+        "at": "2026-11-07T17:42:29.765Z",
+        "elapsedSeconds": 420,
+        "pssKb": 283554,
+        "rssKb": 356292
+      },
+      {
+        "at": "2026-11-07T17:44:06.142Z",
+        "elapsedSeconds": 517,
+        "pssKb": 252393,
+        "rssKb": 286144
+      },
+      {
+        "at": "2026-11-07T17:44:16.334Z",
+        "elapsedSeconds": 527,
+        "pssKb": 264389,
+        "rssKb": 298956
+      },
+      {
+        "at": "2026-11-07T17:45:06.576Z",
+        "elapsedSeconds": 577,
+        "pssKb": 284773,
+        "rssKb": 359464
+      },
+      {
+        "at": "2026-11-07T17:46:43.142Z",
+        "elapsedSeconds": 674,
+        "pssKb": 256100,
+        "rssKb": 290268
+      },
+      {
+        "at": "2026-11-07T17:47:02.793Z",
+        "elapsedSeconds": 693,
+        "pssKb": 263052,
+        "rssKb": 298488
+      },
+      {
+        "at": "2026-11-07T17:47:53.566Z",
+        "elapsedSeconds": 744,
+        "pssKb": 285740,
+        "rssKb": 360928
+      },
+      {
+        "at": "2026-11-07T17:49:30.112Z",
+        "elapsedSeconds": 841,
+        "pssKb": 256567,
+        "rssKb": 291572
+      },
+      {
+        "at": "2026-11-07T17:49:39.111Z",
+        "elapsedSeconds": 850,
+        "pssKb": 265121,
+        "rssKb": 300800
+      },
+      {
+        "at": "2026-11-07T17:50:31.760Z",
+        "elapsedSeconds": 902,
+        "pssKb": 287970,
+        "rssKb": 362200
+      },
+      {
+        "at": "2026-11-07T17:52:09.990Z",
+        "elapsedSeconds": 1001,
+        "pssKb": 257829,
+        "rssKb": 293404
+      },
+      {
+        "at": "2026-11-07T17:52:20.672Z",
+        "elapsedSeconds": 1011,
+        "pssKb": 268591,
+        "rssKb": 305068
+      }
+    ],
+    "visualReview": "visual-review.json",
+    "preservation": "postflight.json"
+  },
+  "runtime": {
+    "renderer": "host",
+    "pid": "2894",
+    "sameAndroidBoot": true,
+    "newAnrObserved": false,
+    "appCrashObserved": false,
+    "priorAnrRootCauseEstablished": false
+  },
+  "toolLimitations": [
+    "One initial feed UIAutomator capture could not reach idle; fresh screenshots used instead, never cached XML",
+    "Fixed dating navigation coordinates used only for the observed unchanged 1080x2400 bottom navigation; other page assertions use fresh UI trees"
+  ],
+  "preservation": {
+    "tables": 119,
+    "appCodeAndBackendUnchanged": true,
+    "settingsKeyboardSessionAndIdentityPreserved": true,
+    "noTestRowsCreated": true,
+    "noEmailPurchasePublicationOrProductionChange": true
+  },
+  "remaining": [
+    "Full S06 workload with actual swipe cards/actions and historical ANR cause",
+    "Physical-device memory, speed, battery, low-resource and longer background scenarios",
+    "iOS and other currently named B01 boundaries"
+  ],
+  "wholeB01Accepted": false,
+  "milestoneAchieved": false
+}

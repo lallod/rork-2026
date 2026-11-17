@@ -1,0 +1,46 @@
+{
+  "at": "2026-11-09T16:02:25.440Z",
+  "taskId": "B01",
+  "status": "PASS_BOUNDED_REVIEW",
+  "hashVerifiedPortraitCaptures": 19,
+  "visuallyReviewed": [
+    "01-original-photo",
+    "02a-current-surface",
+    "03-cancelled-picker",
+    "05-albums",
+    "08-five-selected",
+    "09-six-photo-limit",
+    "12-offline-photo-error",
+    "13-offline-photo-draft-retained",
+    "14-reconnected-unsaved-draft",
+    "17-original-photo-reopened",
+    "18-last-photo-tap-noop",
+    "19-final-profile"
+  ],
+  "observations": [
+    "The original primary image remains visible before and after the draft test.",
+    "Only the five neutral fixtures were selected; six thumbnails and the disabled limit control are visible.",
+    "Offline error text is readable and photo previews remain after dismissal and reconnect.",
+    "Reopening after discard returns to one original photo with disabled removal; final profile is rendered."
+  ],
+  "harnessNotes": [
+    "First picker observation failed with a fresh UI null-root error; a new screenshot and fresh UI dump then confirmed the picker. No cached XML was accepted.",
+    "Android Albums did not list the custom directory; the five freshly added neutral fixtures were identified and selected on Photos.",
+    "The common tap helper refuses disabled controls. The explicit no-op tests used only fresh observed bounds of the two expected disabled controls; no enabled-state protection was removed from the helper."
+  ],
+  "checks": {
+    "profileRowsetsUnchanged": 5,
+    "profileStorageMetadataUnchanged": true,
+    "databaseTableControls": 119,
+    "productSourceControls": 517,
+    "sessionsAndDeviceSettingsPreserved": true,
+    "radioSettingsRestored": true
+  },
+  "limitations": [
+    "English/light/default text on Android emulator; not physical Android or iOS.",
+    "No successful new-photo upload, primary replacement, persisted removal, mid-upload failure, lost acknowledgement, account switch, or native private-cache deletion acceptance.",
+    "Five selected files contain identical neutral test bytes; distinct-content behavior is not implied."
+  ],
+  "fullB01Accepted": false,
+  "fullM1Accepted": false
+}

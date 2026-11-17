@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-15T20:41:54.000Z",
+  "taskId": "B01",
+  "package": 1,
+  "classification": "A_REPRODUCED_PRIVATE_IMAGE_RENEWAL_FAILURE",
+  "requirement": "Private profile image expiry and renewal in the native profile editor",
+  "reproduction": [
+    "Observe the existing neutral test-member photo and its signed source in the Android144 editor.",
+    "Wait for its natural 300-second expiry without clock changes.",
+    "Leave the editor through the ordinary profile route, release only neutral image targets, and evict Glide memory/disk image caches.",
+    "Reopen the editor within the same process and observe the actual native Glide request."
+  ],
+  "actual": "The original expired URL is requested again. Native onLoadFailed occurs after expiry and the original primary image is blank.",
+  "expected": "The authorized image is obtained with a fresh source when the old source can no longer load.",
+  "userImpact": "A previously loaded profile photo disappears from editing after its link expires and the image cache no longer holds it.",
+  "visualReview": {
+    "03-reopened-image.png": "Blank original primary-photo area, consistent with native load failure.",
+    "04-restored-editor.png": "Original neutral STAGING TEST A photo visible after ordinary restart."
+  },
+  "evidence": ["native-request.json", "reopened-image.json", "native-result.json", "postflight.json"],
+  "notClaimed": ["Data loss", "Cross-account access", "Backend permission defect", "Any other page or platform"],
+  "correction": "local-fix.json",
+  "nativeAftertest": "../b01-image-renewal145-2026-11-15/completion.json",
+  "statusAtRecording": "Local fix verified; native aftertest pending"
+}

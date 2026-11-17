@@ -1,0 +1,198 @@
+{
+  "at": "2026-11-09T21:12:09.405Z",
+  "taskId": "B01",
+  "status": "PASS_BOUNDED_ANDROID139_PROFILE_COLD_START_AFTERTEST",
+  "supersedesOnly": {
+    "evidence": "docs/verification/b01-profile-priority-2026-11-09/completion.json",
+    "portion": "Pending native aftertest of the profile-priority fix, for this existing account and emulator configuration. Earlier blocked observations remain preserved."
+  },
+  "runtime": {
+    "sameAvd": "B01Google36",
+    "versionCode": 139,
+    "otherVersion": 129,
+    "apkSha256": "37c1063609d6306045d26361cf5d73af378ab862d802a7913006d7001bce104c",
+    "originalHostGraphicsErrors": [
+      "ERROR        | DisplaySurfaceGlContextHelper context was preempted by others, current=0000000000000003, needed=0000000000000003, thread=00000262AC3FBEE8",
+      "ERROR        | Failed to restore previous context: 12297",
+      "ERROR        | Failed to import external memory object with error: 1281",
+      "ERROR        | Failed to import memory to ColorBufferGl:946",
+      "ERROR        | Failed to import external memory object with error: 1281",
+      "ERROR        | Failed to import memory to ColorBufferGl:1782",
+      "ERROR        | Failed to import external memory object with error: 1281",
+      "ERROR        | Failed to import memory to ColorBufferGl:1868",
+      "ERROR        | Failed to import external memory object with error: 1281",
+      "ERROR        | Failed to import memory to ColorBufferGl:2059",
+      "ERROR        | DisplaySurfaceGlContextHelper context was preempted by others, current=0000000000000003, needed=0000000000000003, thread=00000262AC3FBEE8",
+      "ERROR        | Failed to restore previous context: 12297"
+    ],
+    "rendererBefore": "host",
+    "rendererAfter": "software",
+    "rendererLines": [
+      "INFO         | Selecting Vulkan device: llvmpipe (LLVM 21.1.2, 256 bits), Version: 1.4.318",
+      "INFO         | Graphics Adapter Vendor Google (Google Inc.)",
+      "INFO         | Graphics Adapter Android Emulator OpenGL ES Translator (Google SwiftShader)",
+      "INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)",
+      "WHPX on Windows 10.0.19045 detected.",
+      "INFO         | Boot completed in 36947 ms"
+    ],
+    "fullRuntimeRestarts": 1,
+    "configurationFileUnchanged": true,
+    "appDataWiped": false,
+    "apkReinstalled": false,
+    "secondVmTemporarilyPausedInInitialRecovery": true,
+    "bothVmsRunningDuringAcceptedTests": true,
+    "bothVmsRunningAtEnd": true,
+    "initialBootAnr": [
+      "11-09 20:56:53.191 I/am_anr  (  693): [0,935,com.android.systemui,550026765,executing service com.android.systemui/.SystemUIService, waited 20278ms]"
+    ],
+    "newAnrsDuringAcceptedTests": [],
+    "oldBootDialogDismissedByNormalWaitOnce": true,
+    "anrDialogsSuppressed": false,
+    "windowsSecurityOrDriverSettingsChanged": false
+  },
+  "localEvidence": {
+    "evidence": "docs/verification/b01-profile-priority-2026-11-09/local-fix.json",
+    "previouslyPassedTests": 247,
+    "testsRerunThisTurn": false,
+    "allEightTestScriptHashesUnchanged": true,
+    "all517ProductSourceHashesUnchanged": true,
+    "reasonForReuse": "No product change since the retained local regression/typecheck/lint evidence."
+  },
+  "native": {
+    "acceptedColdStarts": 3,
+    "attempts": [
+      {
+        "index": 1,
+        "at": "2026-11-09T21:09:12.557Z",
+        "launch": {
+          "stdout": "Stopping: com.kurdlove.app\r\nStarting: Intent { cmp=com.kurdlove.app/.MainActivity }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: com.kurdlove.app/.MainActivity\r\nTotalTime: 5046\r\nWaitTime: 5071\r\nComplete",
+          "stderr": "",
+          "elapsedMs": 5708
+        },
+        "image": {
+          "file": "cold-1.png",
+          "sha256": "787e8b6ae9fe2cd421981923ceedc5bb9d46627f4301d8d8b73c85c3711a9338"
+        },
+        "elapsedUntilImageMs": 47151,
+        "newAnrs": [],
+        "uiTreeInspectionUsed": false,
+        "appRetryClicked": false,
+        "reauthenticated": false,
+        "uiPolledDuringStartup": false,
+        "requiresVisualReview": true
+      },
+      {
+        "index": 2,
+        "at": "2026-11-09T21:09:59.309Z",
+        "launch": {
+          "stdout": "Stopping: com.kurdlove.app\r\nStarting: Intent { cmp=com.kurdlove.app/.MainActivity }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: com.kurdlove.app/.MainActivity\r\nTotalTime: 5245\r\nWaitTime: 5253\r\nComplete",
+          "stderr": "",
+          "elapsedMs": 5841
+        },
+        "image": {
+          "file": "cold-2.png",
+          "sha256": "ccc2a6a981af0630cc1f44195bd2c909a4d09aeaf88f65e70d121509070c1d99"
+        },
+        "elapsedUntilImageMs": 46518,
+        "newAnrs": [],
+        "uiTreeInspectionUsed": false,
+        "appRetryClicked": false,
+        "reauthenticated": false,
+        "uiPolledDuringStartup": false,
+        "requiresVisualReview": true
+      },
+      {
+        "index": 3,
+        "at": "2026-11-09T21:10:46.110Z",
+        "launch": {
+          "stdout": "Stopping: com.kurdlove.app\r\nStarting: Intent { cmp=com.kurdlove.app/.MainActivity }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: com.kurdlove.app/.MainActivity\r\nTotalTime: 5764\r\nWaitTime: 5772\r\nComplete",
+          "stderr": "",
+          "elapsedMs": 6337
+        },
+        "image": {
+          "file": "cold-3.png",
+          "sha256": "ae1bb6bcf4dfa9e30f3807fc8fa908f95c607608ef194271c6de791a5bf8c1c9"
+        },
+        "elapsedUntilImageMs": 46635,
+        "newAnrs": [],
+        "uiTreeInspectionUsed": false,
+        "appRetryClicked": false,
+        "reauthenticated": false,
+        "uiPolledDuringStartup": false,
+        "requiresVisualReview": true
+      }
+    ],
+    "visualReview": [
+      {
+        "index": 1,
+        "imageSha256": "787e8b6ae9fe2cd421981923ceedc5bb9d46627f4301d8d8b73c85c3711a9338",
+        "profileReady": true,
+        "feedPostAndImageVisible": true,
+        "storiesVisible": true,
+        "systemDialogAbsent": true,
+        "profileErrorAbsent": true
+      },
+      {
+        "index": 2,
+        "imageSha256": "ccc2a6a981af0630cc1f44195bd2c909a4d09aeaf88f65e70d121509070c1d99",
+        "profileReady": true,
+        "feedPostAndImageVisible": true,
+        "storiesVisible": true,
+        "systemDialogAbsent": true,
+        "profileErrorAbsent": true
+      },
+      {
+        "index": 3,
+        "imageSha256": "ae1bb6bcf4dfa9e30f3807fc8fa908f95c607608ef194271c6de791a5bf8c1c9",
+        "profileReady": true,
+        "feedPostAndImageVisible": true,
+        "storiesVisible": true,
+        "systemDialogAbsent": true,
+        "profileErrorAbsent": true
+      }
+    ],
+    "androidAmReportedTotalTimeMs": [
+      5046,
+      5245,
+      5764
+    ],
+    "exactFeedReadinessMeasured": false,
+    "physicalPerformanceAccepted": false,
+    "appRetryClicked": false,
+    "reauthenticated": false
+  },
+  "controls": {
+    "evidence": "docs/verification/b01-runtime139-recovery-2026-11-09/clean-aftertest/postflight.json",
+    "tableDigestsUnchanged": 119,
+    "profileAndSessionsPreserved": true,
+    "deviceSettingsAndNetworkConfigurationPreserved": true,
+    "temporaryNetworkIdChanged": true,
+    "sourceControlsPreserved": 517,
+    "scopeLockPreserved": true
+  },
+  "procedureNotes": [
+    "An initial PowerShell standard-module preflight failed before stopping the emulator; the second VM was resumed. The standard module import was fixed in the test procedure only.",
+    "A controller was manually stopped after runtime-ready and before its first test image, following an incorrect interpretation of delayed progress output. The second VM was explicitly resumed. The already started emulator was reused without another restart or install.",
+    "The initial three software-renderer images still showed the one old System UI boot ANR dialog. They are not counted as clean passes. The events log identifies that boot event before the app aftertests.",
+    "After one normal Wait action, image saving initially lacked a directory; the capture was recovered without another click. A fresh UI-tree attempt could not reach idle, so no cached XML or repeated tree polling was used. Direct images and ANR event logs establish the final bounded result."
+  ],
+  "limits": [
+    "This is a bounded three-start result for one existing adult synthetic staging account, Android API 36, English/light/default text, with the retained software-renderer runtime. It is not a guarantee for all devices or account states.",
+    "Android am reports activity-launch times, while image capture occurred around 47 seconds later. These observations do not establish exact profile/feed latency, a paired performance gain, or physical-mobile performance acceptance.",
+    "The runtime was restarted and its renderer changed. Do not attribute the entire earlier failure or performance difference solely to the profile-priority code fix.",
+    "Earlier completed work remains delivered. Physical Android, iOS, TalkBack, the other existing B01 boundaries and the overall M1 milestone are not accepted by this result."
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "backendChanged": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

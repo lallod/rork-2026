@@ -1,0 +1,74 @@
+{
+  "at": "2026-11-01T03:32:34.761Z",
+  "taskId": "B01",
+  "screenId": "S21",
+  "result": "NOT_RUN_AWAITING_SCOPED_EXPORT_APPROVAL",
+  "nativeAcceptance": false,
+  "currentAndroidBuild": 89,
+  "appCodeChanged": false,
+  "appBuildChanged": false,
+  "sourceFilesUnchanged": 488,
+  "preparedChecks": [
+    "Selected receiver can read the authorized export",
+    "Non-truncating write-open is denied",
+    "Persistable permission is denied",
+    "An unrelated sibling URI is denied",
+    "A different unselected app UID is denied the same source URI",
+    "Selected receiver still reads the unchanged file after the unselected probe",
+    "After the receiver task finishes, reopening without a fresh grant is denied"
+  ],
+  "fixture": {
+    "packages": [
+      "com.kurdlove.qa.exportguard",
+      "com.kurdlove.qa.exportunselected"
+    ],
+    "requestedPermissions": [],
+    "networkAccess": false,
+    "backupAllowed": false,
+    "debugEnabled": false,
+    "payloadSavedByFixtures": false,
+    "source": "fixture/ReceiverActivity.java",
+    "manifest": "fixture/AndroidManifest.xml",
+    "builtAndInstalledThenRemoved": true,
+    "separateUidsVerified": true
+  },
+  "stop": {
+    "stage": "Before process creation for the export action",
+    "reason": "Safety review requires explicit consent before private account-export content can be disclosed to the two separate local receiver apps. Generic continuation was not accepted for this specific data transfer.",
+    "approvalQuestionPresented": true,
+    "approvalReceived": false,
+    "exportActionStarted": false,
+    "markerCreated": false,
+    "privatePayloadRead": false,
+    "alternateRouteAttempted": false
+  },
+  "cleanup": {
+    "evidence": "cleanup.json",
+    "receiverAppsRemoved": true,
+    "receiverDirectoriesAbsent": true,
+    "originalAppAndLoginPreserved": true,
+    "priorExportSourceCacheUntouched": true,
+    "emulatorLeftOpen": true,
+    "firstScreenReadUnavailable": true,
+    "freshScreenReadThenSucceeded": true
+  },
+  "staging": {
+    "evidence": "staging/blocked.json",
+    "newExports": 0,
+    "changedTables": [],
+    "accountsAndSessionsUnchanged": true,
+    "oneExistingAdmin": true,
+    "policiesAndFunctionsUnchanged": true
+  },
+  "methodReferences": [
+    "https://developer.android.com/training/secure-file-sharing/share-file",
+    "https://developer.android.com/reference/androidx/core/content/FileProvider"
+  ],
+  "previousDeliveryPreserved": "docs/verification/b01-native-export-visual-2026-11-01/completion.json",
+  "limitations": [
+    "This is test preparation and cleanup, not a passed native access test.",
+    "No isolated or simulated result replaces the blocked actual export test.",
+    "Natural 24-hour source-file expiry, remaining export error cases, physical phones and iOS remain open.",
+    "No email, purchase, production, release, account logout, session injection, root, security-setting or backend change."
+  ]
+}

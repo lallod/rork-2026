@@ -1,0 +1,69 @@
+{
+  "recordedAt": "2026-10-18T02:58:10.795Z",
+  "taskId": "B01",
+  "status": "LOCAL_SHARED_AI_POST_BINDINGS_PASS",
+  "passedGroups": 7,
+  "results": [
+    {
+      "name": "Canonical complete caption, visible engagement and current share are read with the same member identity",
+      "status": "PASS"
+    },
+    {
+      "name": "Ordinary, local, event, service, profile and invalid member references never read a source",
+      "status": "PASS"
+    },
+    {
+      "name": "Stale content, generic legacy title, wrong route/type/AI flag and forged projection fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "Hidden, unavailable, wrong actor and wrong canonical caption prevent share resolution",
+      "status": "PASS"
+    },
+    {
+      "name": "Account, access and cancellation changes at each RPC reject late results",
+      "status": "PASS"
+    },
+    {
+      "name": "Rendered preview matching binds route, source, full caption, member and exact PostgreSQL prefix",
+      "status": "PASS"
+    },
+    {
+      "name": "Shared source uses existing reference-only synthetic field, with ephemeral consent-bound UI and retained disclosure",
+      "status": "PASS"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "rork-2026-main/expo/lib/translation/sharedSyntheticPostSource.ts",
+      "sha256": "ef9fb9a3166ef22fef790b247689dcd5b2f32b12c20b43fd5edc9b36d08ec70d"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/syntheticPostTranslationSource.ts",
+      "sha256": "a2d3cbf8f747da5b3b47c11e85a4df08574ccd47b0b6ecec4653d65543c07ae2"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SharedSyntheticPostTranslation.tsx",
+      "sha256": "8de81be4faa73402085db5a5903468b87c6d3ac1f7939f339bf307ff0c06121c"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SharedMemberTranslation.tsx",
+      "sha256": "88fbe393cf6b85a7593e4b26f3db748dedb1d34634bbb794acf63c7badb94b6e"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/api/social.ts",
+      "sha256": "82f7d3347090870c15606fd4f2dcb8f1b86b0a4f7b4572be0553cfe2d9d1fdbb"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/sharedPostPreview.sql",
+      "sha256": "5aa58df7a33b49955d78695be90dd1ff79a07bbb1d8f938e01cac09a65a1f462"
+    }
+  ],
+  "testSha256": "5ed9ed73502da3eb27d4a4ac72cb6530b753f1f3171b2974d298dd64a66bf6bb",
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "limits": [
+    "Actual canonical and shared source readers with synthetic account/RPC ports. Hosted/native acceptance remains pending."
+  ]
+}

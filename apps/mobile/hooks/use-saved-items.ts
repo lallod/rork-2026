@@ -1,5 +1,6 @@
 import { isBlockedSavedEntry } from "@/lib/blocked-content";
 import { useQuery } from "@tanstack/react-query";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { resolveSavedEntry } from "@/lib/entity-resolution";
 import { fetchSavedItems } from "@/services/mock-api";
 import { useAppStore } from "@/store/app-store";
@@ -15,14 +16,14 @@ export function useSavedItems() {
     queryFn: fetchSavedItems
   });
 
-  const mergedItems: SavedEntry[] = [...savedEntries, ...((query.data ?? []) as SavedEntry[])];
+  const mergedItems: SavedEntry[] = [...(ALLOW_LOCAL_DATA_FALLBACK ? savedEntries : []), ...((query.data ?? []) as SavedEntry[])];
   const seen = new Set<string>();
 
   return {
     ...query,
     data: mergedItems.filter((item) => {
       const key = `${item.entityType}:${item.entityId}`;
-        if (hiddenSavedEntryKeys.includes(key)) {
+        if (ALLOW_LOCAL_DATA_FALLBACK && hiddenSavedEntryKeys.includes(key)) {
           return false;
         }
         if (seen.has(key)) {

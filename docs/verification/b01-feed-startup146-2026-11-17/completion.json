@@ -1,0 +1,77 @@
+{
+  "date": "2026-11-17",
+  "taskIds": ["B01", "B06"],
+  "status": "PASS_SCOPED_FEED_READ_SCHEDULING_FIX_AND_NATIVE_STARTUP",
+  "accepted": true,
+  "acceptanceScope": "The reproduced five-stage feed-read waterfall is fixed locally. Signed Android 146 starts, restores the existing ordinary staging profile, displays feed content and navigates back to the original profile. No general speed, resource, physical-device or package completion is claimed.",
+  "localEvidence": "local-fix.json",
+  "candidateEvidence": "../b01-feed-startup146-build-2026-11-17/candidate.json",
+  "buildEvidence": "../b01-feed-startup146-build-2026-11-17/build-02.json",
+  "bundleEvidence": "../b01-feed-startup146-build-2026-11-17/bundle-audit.json",
+  "signatureEvidence": "../b01-feed-startup146-build-2026-11-17/signing.json",
+  "baselineEvidence": "../b01-startup-timing145-2026-11-17/resolution.json",
+  "candidate": {
+    "versionCode": 146,
+    "package": "com.kurdlove.app",
+    "apk": "tmp/b01-feed-startup146-20261117.apk",
+    "sha256": "e96117120626265d50ad69bcc938b1dc9a976299323dd98577520b485429fc09",
+    "priorVersionCode": 145,
+    "changedControlledProductFiles": ["lib/api/social.ts"],
+    "controlledFiles": 517,
+    "matchedBundledSourceFiles": 412,
+    "existingSigningIdentity": true,
+    "privateSigningFileRemoved": true,
+    "permissionsUnchanged": true,
+    "backupGuardsPreserved": true,
+    "noDebuggableBuild": true,
+    "noCloudBuildOrSentryUpload": true
+  },
+  "native": {
+    "device": "emulator-5570 / B01Google36 / API 36",
+    "sampleCount": 1,
+    "launchState": "COLD",
+    "androidActivityTotalTimeMs": 3115,
+    "hostLaunchReturnedMs": 3554.5499,
+    "firstFeedPostAndPhotoCapture": "frame-15.png",
+    "firstFeedPostAndPhotoCaptureStartedMs": 15000.4377,
+    "feedObservedByMsIncludingCapture": 16975.8716,
+    "allSixFramesVisuallyReviewed": true,
+    "frameObservations": {
+      "frame-05.png": "Session-checking gate",
+      "frame-10.png": "Current-profile loading gate and navigation",
+      "frame-15.png": "Loaded post text/photo, stories, composer and navigation; author avatar transition still visible",
+      "frame-20.png": "Loaded feed and author avatar",
+      "frame-30.png": "Loaded feed remains visible",
+      "frame-45.png": "Loaded feed remains visible; no error overlay"
+    },
+    "before": "before-upgrade.json",
+    "install": "installed.json",
+    "timing": "measurement.json",
+    "after": "postflight.json",
+    "sameOrdinaryTestProfileVisible": true,
+    "profileImage": "08-returned-profile.png",
+    "dataIdentityAndDeviceControlsPreserved": true,
+    "driverReadDatabaseOrSessionSecrets": false,
+    "newLoginOrLogout": false,
+    "appDataOrCacheCleared": false,
+    "emulatorLeftRunningOnProfile": true,
+    "rawMetadataClarification": "firstLaunchAfterUpgrade in the raw measurement means the first explicitly measured launcher start after this in-place update. An old process existed before am start -S; this is not proof that no process ran automatically after installation."
+  },
+  "comparison": {
+    "baselineFeedObservedByMs": 22338.8378,
+    "newFeedObservedByMs": 16975.8716,
+    "meaning": "One conservative observation per candidate, not exact readiness times, an isolated causal speed benchmark, or a defined performance threshold. Network, device load and cache state were not controlled equivalently."
+  },
+  "stopsAndCorrections": [
+    "Build attempt 01 could not spawn Java under the process sandbox; no app build completed in that attempt. Reviewed elevated attempt 02 completed locally.",
+    "The APK audit first hit the same Java process restriction, then completed under reviewed elevated execution. No security setting or provider gate was bypassed.",
+    "The test-fixture-only predicate correction is recorded in local-fix.json."
+  ],
+  "notClaimed": [
+    "Root cause of all session/startup waiting", "Physical Android or iOS acceptance",
+    "Long-run memory, battery or network profile", "All database rows or tokens unchanged",
+    "New registration, account switching, export or payment acceptance", "Package 1, B01, B06 or M1 complete"
+  ],
+  "unchangedBoundaries": ["Production", "Store/OTA publication", "Email sending", "Purchases", "Provider MFA", "Single admin", "Locked scope"],
+  "nextWithinExistingPlan": "Retain this completed scoped fix and measurement. Do not repeat it without a relevant change. Remaining resource/long-run and physical T20 criteria stay open; C01 and parked account/export tests retain their documented prerequisites."
+}

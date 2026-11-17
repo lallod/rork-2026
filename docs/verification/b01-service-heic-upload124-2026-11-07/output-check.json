@@ -1,0 +1,122 @@
+{
+  "at": "2026-11-07T14:43:39.709Z",
+  "status": "PASS_THREE_NATIVE_HEIC_UPLOADS_SANITIZED",
+  "outputs": [
+    {
+      "assetId": "892bab58-e6ed-44cb-afe6-267d5fb15948",
+      "source": "grid-12mp-512px-tiles.heic",
+      "file": "output/grid-12mp-512px-tiles.jpg",
+      "sha256": "15b24db1031a04f9333accddc71faab5228e80a60b084286c803917e2f168d17",
+      "bytes": 321990,
+      "width": 2048,
+      "height": 1536,
+      "format": "jpeg",
+      "exif": false,
+      "xmp": false,
+      "iptc": false,
+      "orientationTag": false,
+      "comparisons": [
+        {
+          "source": "grid-12mp-512px-tiles.heic",
+          "error": 3.881564670138889
+        },
+        {
+          "source": "exif-gps-date.heic",
+          "error": 16.49164496527778
+        },
+        {
+          "source": "orientation-6.heic",
+          "error": 59.061740451388886
+        }
+      ],
+      "orientation": []
+    },
+    {
+      "assetId": "af5fa506-af13-46af-9c00-99b18c7a6b7c",
+      "source": "orientation-6.heic",
+      "file": "output/orientation-6.jpg",
+      "sha256": "2934f4da572c9086a60d5ed4d6b14d1dd9523dbd30339137f200da4ab6512417",
+      "bytes": 58435,
+      "width": 1200,
+      "height": 800,
+      "format": "jpeg",
+      "exif": false,
+      "xmp": false,
+      "iptc": false,
+      "orientationTag": false,
+      "comparisons": [
+        {
+          "source": "orientation-6.heic",
+          "error": 2.1363389756944446
+        },
+        {
+          "source": "exif-gps-date.heic",
+          "error": 50.337076822916664
+        },
+        {
+          "source": "grid-12mp-512px-tiles.heic",
+          "error": 58.544921875
+        }
+      ],
+      "orientation": [
+        {
+          "angle": 0,
+          "flip": false,
+          "error": 2.1363389756944446
+        },
+        {
+          "angle": 90,
+          "flip": false,
+          "error": 38.056477864583336
+        },
+        {
+          "angle": 180,
+          "flip": false,
+          "error": 38.035915798611114
+        },
+        {
+          "angle": 270,
+          "flip": false,
+          "error": 38.026041666666664
+        },
+        {
+          "angle": 0,
+          "flip": true,
+          "error": 34.41270616319444
+        }
+      ]
+    },
+    {
+      "assetId": "d92e4c55-13d6-4b42-bd65-bbb296f2a194",
+      "source": "exif-gps-date.heic",
+      "file": "output/exif-gps-date.jpg",
+      "sha256": "897acd72026c795cc1fe5ca920deec42708e0638a06974b6a5f7872529e65802",
+      "bytes": 198371,
+      "width": 1600,
+      "height": 1200,
+      "format": "jpeg",
+      "exif": false,
+      "xmp": false,
+      "iptc": false,
+      "orientationTag": false,
+      "comparisons": [
+        {
+          "source": "exif-gps-date.heic",
+          "error": 2.7018229166666665
+        },
+        {
+          "source": "grid-12mp-512px-tiles.heic",
+          "error": 16.430501302083332
+        },
+        {
+          "source": "orientation-6.heic",
+          "error": 50.659396701388886
+        }
+      ],
+      "orientation": []
+    }
+  ],
+  "sourceEmbeddedMetadataPresent": true,
+  "realGpsDataUsed": false,
+  "inspection": "Read only exact three neutral staging outputs with existing protected service credential. Not member/admin access-boundary acceptance."
+}

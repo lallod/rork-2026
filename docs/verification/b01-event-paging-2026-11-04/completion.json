@@ -1,0 +1,109 @@
+{
+  "at": "2026-11-04T11:08:57.004Z",
+  "taskId": "B01",
+  "screenId": "S14",
+  "status": "PASS_SCOPED_EVENT_PAGING",
+  "delivered": "Real native multi-page discovery, exact full-page termination, detail return and explicit next-page failure recovery; corrected retry placement at the list tail.",
+  "affectedEarlierEvidence": [
+    "docs/verification/b01-event-discovery-2026-10-31/completion.json"
+  ],
+  "supersessionScope": "Only the previously untested real multi-page native remainder and the reproduced offscreen next-page error/retry. Earlier first-page, RSVP, host, update and service deliveries remain accepted.",
+  "androidVersion": 106,
+  "priorVersion": 105,
+  "apkSha256": "af50f65627aea7521d066343ee1b1818aa71f47c49d5c82bdfd87e3a2eb70ae5",
+  "sourceControls": 512,
+  "compiledSourceBindings": 407,
+  "codeChecks": [
+    {
+      "name": "recovery",
+      "cases": 26
+    },
+    {
+      "name": "live-event-regression",
+      "cases": 55
+    },
+    {
+      "name": "public-event-reads",
+      "cases": 153
+    }
+  ],
+  "codeCheckCount": 234,
+  "typecheck": true,
+  "native": {
+    "ordinaryMember": true,
+    "temporaryFixtures": 45,
+    "pageSizes": [
+      20,
+      20,
+      5
+    ],
+    "firstAppearanceOrderVerified": true,
+    "exactFullPage": 20,
+    "terminalEmptyRead": true,
+    "lastDetailAndReturnPosition": true,
+    "preservedOnNetworkFailure": 20,
+    "explicitRetryRecoversAll45": true,
+    "footerRetryAt48Dp": true,
+    "languageChecks": [
+      "en at normal text",
+      "ckb at 130 percent text"
+    ],
+    "automaticRetryAfterNetworkReturn": false,
+    "duplicateOrMissingObservedRows": false,
+    "twoNativeClients": false
+  },
+  "correction": {
+    "reproduction": "docs/verification/b01-event-paging-2026-11-04/offline.json",
+    "beforeScreenshot": "docs/verification/b01-event-paging-2026-11-04/screenshots/15-offline-bottom.png",
+    "source": "rork-2026-main/expo/app/events.tsx",
+    "description": "Use the existing error, translated Retry and guarded retry handler at the footer instead of asking to keep scrolling after a next-page failure.",
+    "newUserVocabulary": false,
+    "apiChanged": false,
+    "backendChanged": false,
+    "additionalEffectsOrWrites": false
+  },
+  "evidence": {
+    "ordinaryPaging": "docs/verification/b01-event-paging-2026-11-04/03-all-pages.json",
+    "exactPage": "docs/verification/b01-event-paging-2026-11-04/10-culture-exact-page.json",
+    "beforeRecovery": "docs/verification/b01-event-paging-2026-11-04/offline.json",
+    "nativeEnglish": "docs/verification/b01-event-paging-2026-11-04/native106/en.json",
+    "nativeSorani": "docs/verification/b01-event-paging-2026-11-04/native106/ckb.json",
+    "cleanup": "docs/verification/b01-event-paging-2026-11-04/cleanup.json",
+    "buildAudit": "docs/verification/b01-event-paging-2026-11-04/native106/bundle-audit.json",
+    "visual": "docs/verification/b01-event-paging-2026-11-04/visual-review.json",
+    "inventory": "docs/verification/b01-event-paging-2026-11-04/inventory-review.json",
+    "finalChecks": "docs/verification/b01-event-paging-2026-11-04/postflight.json"
+  },
+  "bindings": [
+    {
+      "file": "rork-2026-main/expo/app/events.tsx",
+      "sha256": "eab4c823a83bb042032e5f39f1a300d2fb9ef04854da1899f4df3ab217ae01e3"
+    },
+    {
+      "file": "scripts/event-discovery-recovery-check.cjs",
+      "sha256": "d521e2ada063ed22fc57291d4fe87f46391e94ba61e6291a9d789f9c1c425b10"
+    }
+  ],
+  "cleanup": "All 45 exact marker/owner/ID fixtures removed; zero test RSVPs or notifications. Exact staging data/control hashes, one administrator, existing accounts, network and device settings preserved.",
+  "testProcedureCorrections": [
+    "Fresh UI idle dump failed once after Feed navigation; a new screenshot confirmed navigation before continuing.",
+    "Legacy Community fixture category was absent from the first page and master categories; replaced this attempted filter with a new exact description search, without changing the app.",
+    "A fixed 1.5-second helper wait observed Loading events; fresh bounded completion waits now gate network disconnection.",
+    "Initial signing invocation lacked its required attempt number and stopped before key access; the numbered local signing attempt passed.",
+    "After the Sorani test passed, Android font restoration recreated the activity and superseded the first welcome route. A fresh settled route exposed the existing toggle; English and exact original settings were then verified."
+  ],
+  "initialLanguageCheck": "Stopped on expected source-inventory drift from the new footer occurrence. No vocabulary was removed; final reviewed inventory and checks are recorded separately.",
+  "limitations": [
+    "Only one emulator and ordinary member were operated; fixture organizer used controlled staging setup, not native host/admin acceptance.",
+    "No physical Android, iPhone, screen-reader or professional Sorani acceptance.",
+    "No new approval of unrelated app-wide, payment, provider or publication readiness."
+  ],
+  "nextConcreteRemainder": "B01/S14: two concurrent native clients and only other uncovered event chains. Paging and Android 98-106 delivered portions are no longer active repeats. Service purchase/renewal remains B01/H07-blocked without a new provider basis.",
+  "productionChanged": false,
+  "emailSent": false,
+  "pushSent": false,
+  "purchase": false,
+  "published": false,
+  "scopeLockUnchanged": true,
+  "milestoneAchieved": false
+}

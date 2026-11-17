@@ -1,0 +1,74 @@
+{
+  "taskId": "C05",
+  "date": "2026-10-20",
+  "status": "LOCAL_CHAIN_PROBE_PREPARED_PUBLIC_DSN_READ_PENDING",
+  "scopeChanged": false,
+  "milestoneAchieved": false,
+  "authorization": "Owner continued the explicitly described single controlled staging chain test. The browser's action control separately rejected the project keys page because the earlier Sentry private-read approval explicitly excluded keys. No alternate lookup or indirect retrieval was used after that rejection.",
+  "browserBoundary": {
+    "rejectedUrl": "https://kurdlove.sentry.io/settings/projects/kurdlove-admin/keys/",
+    "reason": "Prior private-read approval excluded keys.",
+    "pendingQuestion": "Read only the existing public DSN for kurdlove-admin and use it for the one agreed synthetic event; no private API key read, creation or change.",
+    "approvalReceived": false,
+    "dsnRetrieved": false,
+    "privateKeyRead": false,
+    "workaroundAttempted": false
+  },
+  "localVerification": {
+    "checksPassed": 27,
+    "evidence": "host-probe-local-checks.json",
+    "normalHostEvaluatorDispatcherUnchanged": true,
+    "typecheck": {
+      "runtime": "Deno 1.46.3",
+      "command": "deno check --no-config --no-lock tmp/c05-hosted-chain-local-20261020/index.ts",
+      "exitCode": 0
+    },
+    "runtimeSmoke": {
+      "command": "deno run --no-config --no-lock --no-check --cached-only scripts/c05-operational-alert-host-probe-deno.mjs",
+      "exitCode": 0,
+      "simulatedProviderCalls": 1,
+      "simulatedResolutionCalls": 1,
+      "duplicateHeld": true,
+      "networkPermissions": false,
+      "realNetworkCalls": 0
+    },
+    "localPackageSha256": "e14346f4b8ebb21ae9e0daf2643ddc7b251dacd5721d3bb6e12345ad9ad77fc3",
+    "packageHasOnlyFakeDsnAndVerifier": true,
+    "packageDeployable": false,
+    "initialLocalFixtureCorrection": "The first local test used a 33-character synthetic event ID and was correctly held by the unchanged dispatcher. Corrected to a valid 32-character fixture; all 27 checks then passed."
+  },
+  "liveReadback": {
+    "evidence": "host-probe-preflight.json",
+    "preservedTables": 116,
+    "ledgerUnchanged": true,
+    "hostUnchangedVersion": 2,
+    "preservedOtherFunctions": 24,
+    "preservedSecretNames": 7,
+    "dispatchEnabled": false,
+    "changes": 0,
+    "initialRestrictedCliAttempt": "Read-only CLI spawning was blocked; approved scoped execution completed. No deployment or sending was attempted."
+  },
+  "candidateGuards": [
+    "Maximum ten-minute server window, fixed synthetic marker header, existing service credential binding and platform JWT required.",
+    "Read actual aggregate status first; unexpected real failures, queued work or active schedule block the synthetic test.",
+    "Only the in-memory observation becomes heartbeat_missing; real worker, queue, heartbeat and schedule are not modified.",
+    "The unchanged dispatcher reserves durably before sending and resolves only the same event ID.",
+    "Provider payload is checked against exact fixed fields and marked as a synthetic fixture with a separate issue fingerprint.",
+    "At most one send in a host instance; cross-instance prevention depends on the existing atomic ledger and a verified unused staging/heartbeat_missing slot before deployment.",
+    "No automatic retry for uncertain sending or lost resolution. Restoring exact observe-only source is required after the one hosted attempt."
+  ],
+  "providerCalls": 0,
+  "emailReceiptConfirmed": false,
+  "remaining": [
+    "Explicit scoped public DSN read approval, then the existing public ingest address only.",
+    "Fresh staging preflight and unused ledger-slot check; bounded exact test package, typecheck and temporary deployment.",
+    "One controlled hosted delivery attempt, durable receipt reconciliation and source-verified restoration to observe-only.",
+    "Provider issue/rule readback and actual email receipt; KURDLOVE-ADMIN-4 remains unconfirmed.",
+    "Existing C05/H08 Windows protection, restore, backup custody, retention and operational ownership remainder is unchanged."
+  ],
+  "limits": [
+    "No Sentry settings, key, rule or event was changed; no message was sent and Gmail was not opened.",
+    "No staging write/deployment, production change, mobile build, OTA, schedule or purchase.",
+    "Local simulated acceptance does not replace the pending hosted chain test or email receipt."
+  ]
+}

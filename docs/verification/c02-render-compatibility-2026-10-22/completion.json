@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C02",
+  "date": "2026-10-22",
+  "status": "RENDER_COMPATIBILITY_REVIEW_COMPLETE_CREDENTIALLED_DEPLOYMENT_NOT_ACCEPTED",
+  "purpose": "Resolve the documented free-host candidate under the existing C02 remainder. This is a compatibility decision and evidence boundary, not another plan or a new product architecture.",
+  "contract": "supabase/candidates/c02-language-release/API_RUNTIME_OPERATIONS.md",
+  "priorEvidence": "docs/verification/c02-host-inspection-2026-10-22/completion.json",
+  "decision": {
+    "unchangedPackageDeployment": "NOT_COMPATIBLE_WITH_DOCUMENTED_PUBLIC_INGRESS",
+    "liveProducerKeyOrMemberTraffic": "NOT_ACCEPTED",
+    "secretFreePlatformProbe": "CONDITIONAL_ON_SPECIFIC_ACCOUNT_AND_TERMS_APPROVAL",
+    "productionUse": "NOT_ACCEPTED_FOR_RENDER_FREE",
+    "explanation": "Render can run Node/Docker, but its public listener, secret delivery and rollout model do not directly implement the reviewed runtime contract. Unknown infrastructure controls remain unknown, not failed tests. A bounded credential-free probe can establish some of them without modifying the accepted package.",
+    "currentBlocker": "No authenticated Render session is available in the selected browser. The registration page requires acceptance of new provider terms. A specific approval request has been sent; no response is recorded in this evidence.",
+    "noUniversalFreeHostClaim": true
+  },
+  "observations": [
+    {
+      "id": "ingress",
+      "state": "ADAPTER_REQUIRED",
+      "requirement": "Keep the accepted API on loopback with exact Host and bounded streaming; do not widen its listener.",
+      "finding": "Render requires an HTTP listener on 0.0.0.0, normally PORT 10000. A separate reviewed front process would be required.",
+      "source": "https://render.com/docs/web-services",
+      "acceptance": "A future proxy must prove exact Host/path/method, Authorization/Origin handling, stream limits, no body logging, cache, retry or tracing. No proxy was built."
+    },
+    {
+      "id": "tls",
+      "state": "INTERNAL_HOP_NOT_ACCEPTED",
+      "requirement": "Account for each transport hop before any real key or member request.",
+      "finding": "Render documents TLS termination at its load balancer and HTTP forwarding to the service.",
+      "source": "https://render.com/docs/web-services",
+      "acceptance": "Public certificate support is not evidence of TLS on the internal hop. Underlying transport/isolation must be verified or explicitly reviewed; no claim of unencrypted physical traffic or permission to weaken the current boundary."
+    },
+    {
+      "id": "secret-delivery",
+      "state": "SUPERVISOR_AND_STORE_REVIEW_REQUIRED",
+      "requirement": "Exactly 32 binary bytes through a private stdin pipe; never environment, argv, committed config or logs.",
+      "finding": "Render exposes plaintext secret files at /etc/secrets/<filename>. Docker runtime readers may need group 1000. This is not the accepted binary pipe.",
+      "sources": [
+        "https://render.com/docs/configure-environment-variables",
+        "https://render.com/docs/docker-secrets"
+      ],
+      "acceptance": "A separate least-privilege reader would need reviewed ownership/modes, binary decoding rules if used, clean child environment and buffer cleanup. No secret file, key or reader was created."
+    },
+    {
+      "id": "build-secret-isolation",
+      "state": "GIT_BACKED_SECRET_BUILD_PATH_NOT_ACCEPTED",
+      "requirement": "No producer key in build steps, layers, caches or private source uploads.",
+      "finding": "Render documents secret files as build secrets and copies them into the Docker build context. Environment variables are also supplied as build arguments.",
+      "source": "https://render.com/docs/docker-secrets",
+      "acceptance": "A future prebuilt-image route avoids a provider-side app build, but still needs a reviewed immutable image, registry permission and secret runtime policy. No registry was connected and no image was uploaded."
+    },
+    {
+      "id": "private-artifact",
+      "state": "NOT_TRANSFERRED",
+      "requirement": "No public disclosure of private app source or runtime material.",
+      "finding": "Render supports prebuilt private images, including GitHub Container Registry, with an explicit pull credential.",
+      "source": "https://render.com/docs/deploying-an-image",
+      "acceptance": "Do not link the whole repository, create a registry token, or upload private code under the proposed account-only/secret-free approval. A real package transfer remains a separate named boundary."
+    },
+    {
+      "id": "memory-and-process",
+      "state": "UNVERIFIED_NOT_ASSUMED",
+      "requirement": "Enforced OS/container memory cap, no swap/core/heap dumps, unprivileged identity and immutable runtime/config.",
+      "finding": "The reviewed Render documentation does not establish these exact controls for a service that has not been created. General container support and a published plan limit are not direct observations.",
+      "sources": [
+        "https://render.com/docs/docker",
+        "https://render.com/docs/shared-responsibility-model"
+      ],
+      "acceptance": "A no-secret probe may inspect effective UID/groups, cgroup bounds, swap allowance and core limits without changing host policy. Unknown or unsupported output must stop credential provisioning. No platform test was run."
+    },
+    {
+      "id": "egress",
+      "state": "UNVERIFIED_NOT_ASSUMED",
+      "requirement": "Restrict service egress to the accepted staging Auth/PostgREST destinations.",
+      "finding": "Render's outbound IP documentation identifies the source address ranges. Source IP allocation is not a destination allowlist.",
+      "source": "https://render.com/docs/outbound-ip-addresses",
+      "acceptance": "No documented destination-filter control was established in this review. Do not equate fixed application URLs or static outbound IPs with enforced host isolation; an approved concrete control is still needed."
+    },
+    {
+      "id": "logs",
+      "state": "PARTLY_DOCUMENTED_NOT_ACCEPTED",
+      "requirement": "No request bodies, bearer credentials, producer keys or native crash material in provider/supervisor logs.",
+      "finding": "The dashboard exposes runtime/deploy logs. HTTP request logs are a Pro feature; Hobby retention is seven days.",
+      "source": "https://render.com/docs/logging",
+      "acceptance": "Absence of a free-plan request-log feature does not prove absence of provider telemetry. Inspect a synthetic marker and applicable provider policy before accepting real traffic. No settings or logs were altered."
+    },
+    {
+      "id": "rollout",
+      "state": "ADMISSION_DRAIN_REQUIRED",
+      "requirement": "Preserve the single admitted-operation model and controlled stop before replacement.",
+      "finding": "Render's zero-downtime rollout starts a new instance while the previous one remains active; SIGTERM to the old process follows the traffic switch. The default subsequent shutdown allowance is 30 seconds.",
+      "source": "https://render.com/docs/deploys",
+      "acceptance": "A free service's single steady-state instance does not prove single-process behavior during deployment. Close admission and verify draining before replacement; retain existing request-ID reconciliation. No concurrency bug or duplicate commit was reproduced."
+    },
+    {
+      "id": "free-service",
+      "state": "TEST_ONLY_WITH_AVAILABILITY_LIMITS",
+      "requirement": "No payment card, paid plan or billing; do not promise uninterrupted production service.",
+      "finding": "Free web services idle after 15 minutes and can take about a minute to resume. They may restart or suspend at free quotas. Without a payment method, documented bandwidth/build overages suspend services or builds. Render advises against production use.",
+      "source": "https://render.com/docs/free",
+      "acceptance": "No keep-alive billing workaround, new database or paid add-on. A future test must report cold-start behavior; current account eligibility and card-free enrollment are not yet established."
+    }
+  ],
+  "browser": {
+    "method": "Supported browser UI; read-only navigation to the provider login and registration pages.",
+    "urls": [
+      "https://dashboard.render.com/login",
+      "https://dashboard.render.com/register"
+    ],
+    "authenticatedSessionAvailable": false,
+    "accountExistenceDetermined": false,
+    "registrationTermsVisible": true,
+    "termsUrl": "https://render.com/terms",
+    "privacyUrl": "https://render.com/privacy",
+    "fieldsEntered": 0,
+    "oauthButtonsClicked": 0,
+    "accountCreated": false,
+    "termsAccepted": false,
+    "specificApprovalRequested": true,
+    "requestedScope": "Existing allowed Google identity kurdish.designer@gmail.com for Render account/name/email/avatar only and a free credential-free platform probe. No card, purchase, GitHub connection, private app code, member data, key, app activation or production change.",
+    "approvalReceived": false
+  },
+  "probeBoundary": {
+    "purpose": "Observe the actual host contract before selecting it for credentialled C02 deployment; not a miniature language installation.",
+    "allowedAfterSpecificApproval": "One Free service using an official public, version-bound runtime image and non-sensitive diagnostic instructions; no project or member material.",
+    "forbidden": [
+      "Private repository connection or private app source upload",
+      "Producer, Supabase, database or service credentials",
+      "Staging database calls or migrations",
+      "Changing app delivery, authentication, logging or network security gates",
+      "Payment card, purchase, paid instance, trial upgrade or production publication"
+    ],
+    "outputs": "Only fixed control names, effective limits and pass/fail/unknown outcomes. Do not dump environment values, files, tokens, account pages or request bodies.",
+    "stopConditions": [
+      "Card, payment, paid-plan or new unapproved agreement required",
+      "Unsafe exposure or permission expansion required",
+      "Required control cannot be demonstrated without weakening the accepted boundary"
+    ],
+    "limitation": "A no-secret probe cannot certify provider confidentiality, a real secret channel, app throughput, database maintenance logging or hosted release acceptance."
+  },
+  "preserved": {
+    "planBeforeSha256": "cc18d688ccd213836588abf7efc400873b06997baa27a4cc7331f7bc5de6e604",
+    "completedCapacityEvidence": "docs/verification/c02-api-capacity-2026-10-22/attempt-8.json",
+    "completedCapacitySha256": "40ccdf9c192a6927b3774c153d6274100f3792141870df87004b2dfd4c44fe03",
+    "sourceBindingsRevalidation": "Recorded in validation.json; the accepted package is not edited.",
+    "noCompletedTaskReopened": true,
+    "noNewTaskId": true,
+    "noScopeOrHashRefresh": true
+  },
+  "outcome": {
+    "reviewComplete": true,
+    "hostSelectedForLiveKey": false,
+    "installationComplete": false,
+    "C02Complete": false,
+    "milestoneAchieved": false,
+    "nextWithinC02": "Wait for the named Render account/test confirmation, then establish whether the actual free platform can meet the existing controls without real secrets. If not, record the concrete unsupported control and stop that hosting route. Do not repeat generic provider research or unchanged local capacity tests.",
+    "stillOpen": [
+      "Verified host/process/proxy/secret/log controls",
+      "Database-maintenance TLS/log safeguards and reversible staging installation",
+      "Existing Excel/import/app-retrieval and human Sorani/font acceptance"
+    ]
+  },
+  "noChanges": {
+    "productCode": true,
+    "app": true,
+    "existingAdmin": true,
+    "providerMfa": true,
+    "stagingDatabase": true,
+    "cloudflareWorker": true,
+    "keys": true,
+    "accounts": true,
+    "billing": true,
+    "publication": true
+  }
+}

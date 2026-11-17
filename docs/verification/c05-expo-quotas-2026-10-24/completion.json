@@ -1,0 +1,102 @@
+{
+  "taskId": "C05",
+  "relatedTaskIds": [
+    "H08",
+    "H09"
+  ],
+  "checkedAtUtc": "2026-10-24T04:21:34Z",
+  "status": "PASS_AUTHENTICATED_EXPO_QUOTA_FACTS",
+  "reasonForNewMethod": "The prior browser check reached login. The installed official EAS CLI exposes account:usage and can use the existing authorized CLI session without browser injection or secret extraction. This is the first successful account-specific quota read, not a repeated login attempt.",
+  "method": {
+    "tool": "eas-cli",
+    "version": "24.12.1",
+    "command": "eas account:usage lallo --json --non-interactive",
+    "auth": "Existing authorized CLI session, exact account argument",
+    "exitCode": 0,
+    "timeoutMs": 90000,
+    "analyticsDisabled": true,
+    "debugOutputDisabled": true,
+    "queriesOnly": true,
+    "initialAttempt": {
+      "result": "EPERM before the CLI child process could start",
+      "providerRequestOccurred": false
+    },
+    "successfulAttempt": "Same read-only command after approved process/network execution escalation",
+    "sourceSha256": [
+      {
+        "file": "build/commands/account/usage.js",
+        "sha256": "6a3732680bdcd1268b5325036602f76de7b5fd4796d9f34b314a788cfbe5dbc8"
+      },
+      {
+        "file": "build/graphql/queries/AccountQuery.js",
+        "sha256": "9aefeff3cc98743a242e4889be2d7e76e5d9f3d8af16a6e0a1719554484b45e3"
+      }
+    ]
+  },
+  "evidence": "usage.json",
+  "derivedFacts": {
+    "account": "lallo",
+    "plan": "Free",
+    "billingPeriodStart": "2026-10-01T00:00:00.000Z",
+    "billingPeriodEndExclusive": "2026-11-01T00:00:00.000Z",
+    "androidCloudBuilds": {
+      "used": 15,
+      "limit": 15,
+      "remaining": 0
+    },
+    "iosCloudBuilds": {
+      "used": 0,
+      "limit": 15,
+      "remaining": 15
+    },
+    "combinedCloudBuilds": {
+      "used": 15,
+      "limit": 30,
+      "remaining": 15,
+      "remainingIsNotAdditionalAndroidAllowance": true
+    },
+    "updates": {
+      "uniqueUpdatersUsed": 0,
+      "uniqueUpdatersLimit": 1000,
+      "bandwidthUsedBytes": 0,
+      "bandwidthLimitBytes": 107374182400
+    },
+    "buildOverages": {
+      "count": 0,
+      "costCents": 0
+    },
+    "estimatedBillCents": 0,
+    "addonsCount": 0
+  },
+  "officialDocumentation": {
+    "checkedOn": "2026-10-24",
+    "url": "https://docs.expo.dev/billing/faq/",
+    "finding": "Free accounts do not incur overage charges. Exhausted free build quota prevents new cloud builds until the next calendar-month reset. Local builds are a documented alternative, not permission or reason to rebuild an unchanged candidate."
+  },
+  "priorEvidenceSupersededOnlyForExpoQuota": "docs/verification/c05-provider-quotas-2026-10-24/completion.json",
+  "candidatePreservation": {
+    "android36": "Existing locally signed/installed candidate remains the test artifact. No new build, upload, installation, emulator action or OTA was performed.",
+    "noInference": "Available iOS build count does not establish Apple developer membership, signing, Mac/Xcode availability or an accepted iOS binary."
+  },
+  "preserved": {
+    "providerPlanOrSettingsChanged": false,
+    "newCredentialOrRoleRequested": false,
+    "passwordEntered": false,
+    "secretExtractedOrPrinted": false,
+    "emailOrSupportSent": false,
+    "purchaseOrCardAdded": false,
+    "buildStarted": false,
+    "updatePublished": false,
+    "appBackendOrTestDataChanged": false,
+    "browserSessionInjected": false
+  },
+  "limits": [
+    "Closes Expo actual plan, current build/update allowances and cost facts only. Do not repeat unchanged billing/login probes.",
+    "Billing output is an estimate, not a final invoice. Payment method presence, notification destinations/delivery and session expiration are not established.",
+    "Account concurrency values are retained exactly as returned in usage.json, not treated as build-queue availability or a guaranteed SLA.",
+    "All figures are account-wide for the reported period. EAS Update unique updaters are not KurdLove member/profile counts.",
+    "The CLI runtime emitted a punycode deprecation warning but returned exit code 0 and complete usage JSON; no dependency upgrade was made for that warning.",
+    "Native screen/input, recovery handoff, iOS/store prerequisites, quota-alert delivery, private restore/host protection, rollback and M1 remain open."
+  ],
+  "milestoneAchieved": false
+}

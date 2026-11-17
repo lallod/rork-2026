@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "file": "rork-2026-main/expo/lib/notifications/pushRegistrationStorage.ts",
+      "surface": "mobile-runtime",
+      "reason": "C02 dictionary remainder readback, 2026-10-07: three retained translated notification-status messages are defined here and consumed by the existing native/web push modules and settings screens. This file was absent from both historical inventories. Source evidence only, not runtime or language approval."
+    },
+    {
+      "file": "rork-2026-main/expo/lib/events/privateEventCoverBackup.ios.ts",
+      "surface": "mobile-runtime",
+      "reason": "C02 dictionary remainder readback, 2026-10-08: the existing translated Could not save cover message also originates in the iOS-only private event-cover backup guard. This platform source was absent from both historical inventories. Preserve its distinct occurrence without counting a newly translated entry, Android/web execution or language approval."
+    },
+    {
+      "file": "rork-2026-main/expo/lib/profile/profileDisplay.ts",
+      "surface": "mobile-runtime",
+      "reason": "C02 profile display correction, 2026-10-09: the 19 existing visitor-profile choice labels moved unchanged into a shared display module used by both profile screens. Track this exact source move, not new translations, wider inventory scanning, runtime activation or human approval."
+    },
+    {
+      "file": "rork-2026-main/expo/components/NativeReleaseNotice.tsx",
+      "surface": "mobile-components",
+      "reason": "C05/H08 startup adapter, 2026-10-11: localized native update notice with nine new Sorani dictionary entries and the existing Continue label. Register this bounded UI addition for source review and Excel export; the release configuration remains disabled. No full inventory refresh or human language approval."
+    },
+    {
+      "file": "rork-2026-main/expo/lib/onboarding/cityLookup.ts",
+      "surface": "mobile-runtime",
+      "reason": "C02 source delta, 2026-10-15: two already translated location failure messages added after the accepted October 8 reconciliation lack literal source locations. Register their existing module plus its already linked permission message for admin/Excel provenance. No text, location behavior, runtime activation or human language approval changes."
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "at": "2026-10-21T18:32:47.347Z",
+  "taskIds": [
+    "B01",
+    "H04"
+  ],
+  "milestone": "M1",
+  "milestoneAchieved": false,
+  "result": "PASS_PUBLISHED_WEB_AUTOMATIC_CHAT_IMAGE_RENEWAL_AND_UNMATCH_TRANSITION",
+  "scope": "Existing published staging beta, ordinary adult member B, the same approved two neutral attachments and existing A/B test match.",
+  "approval": "Owner replied Fortsett to the exact rendered staging-test question, under the established next-as-approval rule.",
+  "authentication": {
+    "ordinaryGooglePkce": true,
+    "existingApprovedAccount": "B",
+    "newProviderGrant": false,
+    "adminUsed": false,
+    "sessionInjection": false
+  },
+  "automaticRenewal": {
+    "sameAttachmentPaths": true,
+    "observedAttachments": 2,
+    "changedDomUrlFingerprints": 2,
+    "elapsedBetweenStablePathObservationsSeconds": 18.854,
+    "manualReloadOrRenewal": false,
+    "loadedNaturalDimensions": [
+      900,
+      1100
+    ],
+    "renderedDimensions": [
+      206,
+      152
+    ],
+    "originalUnshortenedProductTimers": true,
+    "rawSignedUrlsSaved": false,
+    "imageByteEqualityNotMeasuredInThisRun": true
+  },
+  "unmatch": {
+    "actualProductConfirmationClicked": true,
+    "navigatedToMessages": true,
+    "databaseMatchEnded": true,
+    "formerChatImageDomNodes": 0,
+    "formerComposerAndAttachmentButtons": 0,
+    "formerVisibleTestMessage": 0,
+    "oldRouteShowsMatchEnded": true,
+    "oldRouteVisibleButtons": [
+      "Open Messages"
+    ],
+    "noForcedNavigationBetweenConfirmationAndObservedMessagesDestination": true
+  },
+  "viewport": {
+    "height": 720,
+    "scrollWidth": 1280,
+    "width": 1280,
+    "mobileWidthAccepted": false,
+    "nativeOrPhysicalAccepted": false
+  },
+  "cleanup": {
+    "all117PublicStorageTablesExactlyRestored": true,
+    "originalMatchRestored": true,
+    "onlyTwoNewTestNotificationsRemoved": true,
+    "externalPushQueuedOrAttempted": false,
+    "publicFunctionsAndPoliciesUnchanged": true,
+    "oneAdministratorAndItsSessionPreserved": true,
+    "memberASessions": 0,
+    "memberBSessions": 0,
+    "ordinaryAppLogoutObserved": true,
+    "temporaryTabClosed": true,
+    "fixtureControllerExitedSuccessfully": true
+  },
+  "publishedAssets": [
+    {
+      "path": "/_expo/static/js/web/__expo-metro-runtime-9f1a7b6acd20011e290bc79f0164ae37.js",
+      "bytes": 10287,
+      "sha256": "ab281cdc4dafdddf126c5077c531ed5cd237332b5c523779e61258fdf84bfc6c"
+    },
+    {
+      "path": "/_expo/static/js/web/__common-5df202c441226e96f24fb959528477bc.js",
+      "bytes": 1802,
+      "sha256": "3e17165d9615f7c123ccc27313fa142295c59db08b291fb3721415c61b09c9e3"
+    },
+    {
+      "path": "/_expo/static/js/web/entry-8b557f8b0eca2d22bbb1e7ef38fcd5c4.js",
+      "bytes": 10185620,
+      "sha256": "cd9ad5427ca1e26a9c5d40c0298d3767499bbbcd5ddaad491d0ef8ccd33529a9"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "before-unmatch.png",
+      "sha256": "7fed15bc9fe011601c39c9425c65e97ec0dc16fd14b2f3ddd0f8104f99b45256"
+    },
+    {
+      "file": "after-unmatch.png",
+      "sha256": "46e8bcfc0205cc86f50b49228b670d508e5799a19c34ce0a174c7ef4e2aca1d6"
+    }
+  ],
+  "sourceEvidence": [
+    "before.json",
+    "opened.json",
+    "readback-2.json",
+    "restored.json",
+    "final.json",
+    "browser-observations.json",
+    "browser-cleanup.json"
+  ],
+  "productCodeChanged": false,
+  "securitySettingsChanged": false,
+  "newPublication": false,
+  "newBuild": false,
+  "testObservationLimits": [
+    "After Unmatch the app navigated to Messages, so the initial same-route ended-label wait had no match. The observed destination was the correct empty inbox, not a product error.",
+    "An isVisible sample for No conversations yet returned false during a query refresh. The preceding accessibility snapshot showed the empty state; the label is not used as a stable acceptance assertion.",
+    "Existing published web only, no claim of current Android 35 source parity, browser viewport stayed 1280x720."
+  ],
+  "remaining": [
+    "Actual 320/390 viewport, native Android 35, iOS and physical-device acceptance are not provided by a 1280x720 browser with a narrow app shell.",
+    "DOM removal does not prove downloaded bytes or browser/native disk caches were erased.",
+    "This confirms periodic URL renewal while access is valid, not a cold-cache or network-interruption Retry workflow.",
+    "Only the existing published beta is exercised. Final-candidate parity and other locked B01/H04 remainders remain separate."
+  ],
+  "preservation": "The full 3600-second URL expiry test and earlier source/HTTP/ended-chat evidence remain delivered and were not repeated."
+}

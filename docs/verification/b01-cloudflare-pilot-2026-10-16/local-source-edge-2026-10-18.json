@@ -1,0 +1,589 @@
+{
+  "taskId": "B01",
+  "recordedAt": "2026-10-18T14:07:12.103Z",
+  "status": "LOCAL_EDGE_SOURCE_PASS",
+  "image": "supabase/edge-runtime@sha256:ad45164b7548bf5820ed7be714789c17ac2865edce79a09cfb4c3756c3d365a8",
+  "imageTag": "v1.77.4",
+  "runtimeVersion": "edge-runtime 0.1.0\ndeno 2.1.4 (release, x86_64-unknown-linux-gnu)",
+  "imageBytes": 392460328,
+  "sourcePackageSha256": "c9b104818d6a42e5789dbadeb4d6f8618a30974e8042a7990fe122c7c18c5e6f",
+  "sourceEvidence": "docs/verification/b01-cloudflare-pilot-2026-10-16/local-known-names-2026-10-18.json",
+  "isolation": {
+    "network": "none",
+    "nonRoot": true,
+    "rootReadOnly": true,
+    "capabilities": [
+      "ALL"
+    ],
+    "noNewPrivileges": true,
+    "containerMemoryBytes": 536870912,
+    "additionalSwapBytes": 0,
+    "hostBindMounts": 0,
+    "publishedPorts": 0,
+    "privateBackupData": false,
+    "runtimeCredentials": false
+  },
+  "result": {
+    "status": "LOCAL_EDGE_SOURCE_PASS",
+    "startedAt": "2026-10-18T14:07:03.128Z",
+    "completedAt": "2026-10-18T14:07:09.429Z",
+    "results": [
+      {
+        "name": "Source package cold start in a restricted Edge user worker",
+        "status": "PASS",
+        "data": {
+          "before": "idle",
+          "state": "ready",
+          "invocations": 1,
+          "initializationMs": 505.934067,
+          "predictions": [
+            {
+              "expected": "en",
+              "actual": "en",
+              "ms": 9.23979399999996
+            },
+            {
+              "expected": "nb",
+              "actual": "nb",
+              "ms": 1.7764779999999973
+            },
+            {
+              "expected": "ckb",
+              "actual": "ckb",
+              "ms": 5.323614999999904
+            }
+          ],
+          "networkCalls": 0,
+          "memories": 1,
+          "wasmMemoryBytes": 16777216,
+          "wasmMemoryCeilingBytes": 67108864,
+          "deno": {
+            "deno": "supabase-edge-runtime-1.77.4 (compatible with Deno v2.1.4)",
+            "v8": "11.6.189.12",
+            "typescript": "5.1.6"
+          },
+          "workerApi": "undefined"
+        }
+      },
+      {
+        "name": "Same Edge worker reuses one initialized detector",
+        "status": "PASS",
+        "data": {
+          "before": "ready",
+          "state": "ready",
+          "invocations": 2,
+          "initializationMs": 0.043737999999962085,
+          "predictions": [
+            {
+              "expected": "en",
+              "actual": "en",
+              "ms": 2.2107979999999543
+            },
+            {
+              "expected": "nb",
+              "actual": "nb",
+              "ms": 1.0950990000000047
+            },
+            {
+              "expected": "ckb",
+              "actual": "ckb",
+              "ms": 2.9986719999999423
+            }
+          ],
+          "networkCalls": 0,
+          "memories": 1,
+          "wasmMemoryBytes": 16777216,
+          "wasmMemoryCeilingBytes": 67108864,
+          "deno": {
+            "deno": "supabase-edge-runtime-1.77.4 (compatible with Deno v2.1.4)",
+            "v8": "11.6.189.12",
+            "typescript": "5.1.6"
+          },
+          "workerApi": "undefined"
+        }
+      },
+      {
+        "name": "cpu worker supervisor interruption",
+        "status": "PASS",
+        "data": {
+          "mode": "cpu",
+          "errorName": "WorkerRequestCancelled",
+          "responseStatus": 503,
+          "elapsedMs": 3006.835539,
+          "configuredWallMs": 150000
+        }
+      },
+      {
+        "name": "memory worker supervisor interruption",
+        "status": "PASS",
+        "data": {
+          "mode": "memory",
+          "errorName": "WorkerRequestCancelled",
+          "responseStatus": 503,
+          "elapsedMs": 289.51903300000004,
+          "configuredWallMs": 150000
+        }
+      },
+      {
+        "name": "wall worker supervisor interruption",
+        "status": "PASS",
+        "data": {
+          "mode": "wall",
+          "errorName": "WorkerRequestCancelled",
+          "responseStatus": 503,
+          "elapsedMs": 1501.8367830000002,
+          "configuredWallMs": 1500
+        }
+      },
+      {
+        "name": "Fresh source worker remains usable after resource-limit interruptions",
+        "status": "PASS",
+        "data": {
+          "before": "idle",
+          "state": "ready",
+          "invocations": 1,
+          "initializationMs": 368.12996,
+          "predictions": [
+            {
+              "expected": "en",
+              "actual": "en",
+              "ms": 5.794443000000001
+            },
+            {
+              "expected": "nb",
+              "actual": "nb",
+              "ms": 1.6579240000000368
+            },
+            {
+              "expected": "ckb",
+              "actual": "ckb",
+              "ms": 4.378298000000029
+            }
+          ],
+          "networkCalls": 0,
+          "memories": 1,
+          "wasmMemoryBytes": 16777216,
+          "wasmMemoryCeilingBytes": 67108864,
+          "deno": {
+            "deno": "supabase-edge-runtime-1.77.4 (compatible with Deno v2.1.4)",
+            "v8": "11.6.189.12",
+            "typescript": "5.1.6"
+          },
+          "workerApi": "undefined"
+        }
+      }
+    ],
+    "limits": {
+      "memoryLimitMb": 256,
+      "workerTimeoutMs": 150000,
+      "cpuTimeSoftLimitMs": 1000,
+      "cpuTimeHardLimitMs": 2000
+    },
+    "memoryStats": {
+      "49178957-5992-476b-899b-48fac9b59ad0": {
+        "servicePath": "/tmp/b01/source",
+        "stats": {
+          "totalHeapSize": 17510400,
+          "totalHeapSizeExecutable": 524288,
+          "totalPhysicalSize": 17379328,
+          "totalAvailableSize": 255431912,
+          "totalGlobalHandlesSize": 24576,
+          "usedGlobalHandlesSize": 21728,
+          "usedHeapSize": 14537664,
+          "mallocedMemory": 286824,
+          "externalMemory": 24373295,
+          "peakMallocedMemory": 6424896
+        }
+      }
+    },
+    "mainDeno": {
+      "deno": "supabase-edge-runtime-1.77.4 (compatible with Deno v2.1.4)",
+      "v8": "11.6.189.12",
+      "typescript": "5.1.6"
+    },
+    "metrics": {
+      "mainWorkerHeapStats": {
+        "totalHeapSize": 10133504,
+        "totalHeapSizeExecutable": 524288,
+        "totalPhysicalSize": 9744384,
+        "totalAvailableSize": 1511165504,
+        "totalGlobalHandlesSize": 24576,
+        "usedGlobalHandlesSize": 20608,
+        "usedHeapSize": 8212520,
+        "mallocedMemory": 303232,
+        "externalMemory": 3098961,
+        "peakMallocedMemory": 2983360
+      },
+      "eventWorkerHeapStats": {
+        "totalHeapSize": 9871360,
+        "totalHeapSizeExecutable": 262144,
+        "totalPhysicalSize": 9224192,
+        "totalAvailableSize": 1511662760,
+        "totalGlobalHandlesSize": 24576,
+        "usedGlobalHandlesSize": 20672,
+        "usedHeapSize": 7715280,
+        "mallocedMemory": 303232,
+        "externalMemory": 3097333,
+        "peakMallocedMemory": 2983360
+      },
+      "activeUserWorkersCount": 2,
+      "retiredUserWorkersCount": 3,
+      "receivedRequestsCount": 6,
+      "handledRequestsCount": 6
+    }
+  },
+  "events": [
+    {
+      "timestamp": "2026-10-18T14:07:03.206Z",
+      "event_type": "Boot",
+      "event": {
+        "boot_time": 76
+      },
+      "metadata": {
+        "service_path": "/tmp/b01/source",
+        "execution_id": "49178957-5992-476b-899b-48fac9b59ad0",
+        "otel_attributes": {
+          "edge_runtime.worker.kind": "user"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-18T14:07:03.785Z",
+      "event_type": "Boot",
+      "event": {
+        "boot_time": 24
+      },
+      "metadata": {
+        "service_path": "/tmp/b01/limit-cpu",
+        "execution_id": "3a4c1f42-1023-4959-a0d5-f367b4ed1353",
+        "otel_attributes": {
+          "edge_runtime.worker.kind": "user"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-18T14:07:06.794Z",
+      "event_type": "Shutdown",
+      "event": {
+        "reason": "CPUTime",
+        "cpu_time_used": 3006,
+        "memory_used": {
+          "total": 10520404,
+          "heap": 7488568,
+          "external": 3031836,
+          "mem_check_captured": {
+            "current": {
+              "totalHeapSize": 9609216,
+              "totalHeapSizeExecutable": 262144,
+              "totalPhysicalSize": 8105984,
+              "totalAvailableSize": 261637960,
+              "totalGlobalHandlesSize": 24576,
+              "usedGlobalHandlesSize": 20800,
+              "usedHeapSize": 7489032,
+              "mallocedMemory": 295024,
+              "externalMemory": 3031836,
+              "peakMallocedMemory": 2983360
+            },
+            "exceeded": false
+          }
+        }
+      },
+      "metadata": {
+        "service_path": "/tmp/b01/limit-cpu",
+        "execution_id": "3a4c1f42-1023-4959-a0d5-f367b4ed1353",
+        "otel_attributes": {
+          "edge_runtime.worker.kind": "user"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-18T14:07:06.872Z",
+      "event_type": "Boot",
+      "event": {
+        "boot_time": 79
+      },
+      "metadata": {
+        "service_path": "/tmp/b01/limit-memory",
+        "execution_id": "02fb820d-6911-410f-8dbd-e48b7d17f2c4",
+        "otel_attributes": {
+          "edge_runtime.worker.kind": "user"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-18T14:07:07.165Z",
+      "event_type": "Shutdown",
+      "event": {
+        "reason": "Memory",
+        "cpu_time_used": 107,
+        "memory_used": {
+          "total": 270607035,
+          "heap": 7528384,
+          "external": 263078651,
+          "mem_check_captured": {
+            "current": {
+              "totalHeapSize": 10657792,
+              "totalHeapSizeExecutable": 262144,
+              "totalPhysicalSize": 9494528,
+              "totalAvailableSize": 260899960,
+              "totalGlobalHandlesSize": 24576,
+              "usedGlobalHandlesSize": 20640,
+              "usedHeapSize": 7528384,
+              "mallocedMemory": 286824,
+              "externalMemory": 263078651,
+              "peakMallocedMemory": 2983360
+            },
+            "exceeded": true
+          }
+        }
+      },
+      "metadata": {
+        "service_path": "/tmp/b01/limit-memory",
+        "execution_id": "02fb820d-6911-410f-8dbd-e48b7d17f2c4",
+        "otel_attributes": {
+          "edge_runtime.worker.kind": "user"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-18T14:07:07.186Z",
+      "event_type": "Boot",
+      "event": {
+        "boot_time": 23
+      },
+      "metadata": {
+        "service_path": "/tmp/b01/limit-wall",
+        "execution_id": "a3c82bbc-58b1-4f64-a03f-216cead53a37",
+        "otel_attributes": {
+          "edge_runtime.worker.kind": "user"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-18T14:07:08.688Z",
+      "event_type": "Shutdown",
+      "event": {
+        "reason": "WallClockTime",
+        "cpu_time_used": 11,
+        "memory_used": {
+          "total": 10525879,
+          "heap": 7494072,
+          "external": 3031807,
+          "mem_check_captured": {
+            "current": {
+              "totalHeapSize": 9609216,
+              "totalHeapSizeExecutable": 262144,
+              "totalPhysicalSize": 8134656,
+              "totalAvailableSize": 261741512,
+              "totalGlobalHandlesSize": 24576,
+              "usedGlobalHandlesSize": 20608,
+              "usedHeapSize": 7494072,
+              "mallocedMemory": 286824,
+              "externalMemory": 3031807,
+              "peakMallocedMemory": 2983360
+            },
+            "exceeded": false
+          }
+        }
+      },
+      "metadata": {
+        "service_path": "/tmp/b01/limit-wall",
+        "execution_id": "a3c82bbc-58b1-4f64-a03f-216cead53a37",
+        "otel_attributes": {
+          "edge_runtime.worker.kind": "user"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-18T14:07:08.730Z",
+      "event_type": "Boot",
+      "event": {
+        "boot_time": 42
+      },
+      "metadata": {
+        "service_path": "/tmp/b01/source",
+        "execution_id": "2ecb209f-5421-45db-84bf-2a6be3500256",
+        "otel_attributes": {
+          "edge_runtime.worker.kind": "user"
+        }
+      }
+    }
+  ],
+  "supervisorEvidence": {
+    "cpu": {
+      "timestamp": "2026-10-18T14:07:06.794Z",
+      "event_type": "Shutdown",
+      "event": {
+        "reason": "CPUTime",
+        "cpu_time_used": 3006,
+        "memory_used": {
+          "total": 10520404,
+          "heap": 7488568,
+          "external": 3031836,
+          "mem_check_captured": {
+            "current": {
+              "totalHeapSize": 9609216,
+              "totalHeapSizeExecutable": 262144,
+              "totalPhysicalSize": 8105984,
+              "totalAvailableSize": 261637960,
+              "totalGlobalHandlesSize": 24576,
+              "usedGlobalHandlesSize": 20800,
+              "usedHeapSize": 7489032,
+              "mallocedMemory": 295024,
+              "externalMemory": 3031836,
+              "peakMallocedMemory": 2983360
+            },
+            "exceeded": false
+          }
+        }
+      },
+      "metadata": {
+        "service_path": "/tmp/b01/limit-cpu",
+        "execution_id": "3a4c1f42-1023-4959-a0d5-f367b4ed1353",
+        "otel_attributes": {
+          "edge_runtime.worker.kind": "user"
+        }
+      }
+    },
+    "memory": {
+      "timestamp": "2026-10-18T14:07:07.165Z",
+      "event_type": "Shutdown",
+      "event": {
+        "reason": "Memory",
+        "cpu_time_used": 107,
+        "memory_used": {
+          "total": 270607035,
+          "heap": 7528384,
+          "external": 263078651,
+          "mem_check_captured": {
+            "current": {
+              "totalHeapSize": 10657792,
+              "totalHeapSizeExecutable": 262144,
+              "totalPhysicalSize": 9494528,
+              "totalAvailableSize": 260899960,
+              "totalGlobalHandlesSize": 24576,
+              "usedGlobalHandlesSize": 20640,
+              "usedHeapSize": 7528384,
+              "mallocedMemory": 286824,
+              "externalMemory": 263078651,
+              "peakMallocedMemory": 2983360
+            },
+            "exceeded": true
+          }
+        }
+      },
+      "metadata": {
+        "service_path": "/tmp/b01/limit-memory",
+        "execution_id": "02fb820d-6911-410f-8dbd-e48b7d17f2c4",
+        "otel_attributes": {
+          "edge_runtime.worker.kind": "user"
+        }
+      }
+    },
+    "wall": {
+      "timestamp": "2026-10-18T14:07:08.688Z",
+      "event_type": "Shutdown",
+      "event": {
+        "reason": "WallClockTime",
+        "cpu_time_used": 11,
+        "memory_used": {
+          "total": 10525879,
+          "heap": 7494072,
+          "external": 3031807,
+          "mem_check_captured": {
+            "current": {
+              "totalHeapSize": 9609216,
+              "totalHeapSizeExecutable": 262144,
+              "totalPhysicalSize": 8134656,
+              "totalAvailableSize": 261741512,
+              "totalGlobalHandlesSize": 24576,
+              "usedGlobalHandlesSize": 20608,
+              "usedHeapSize": 7494072,
+              "mallocedMemory": 286824,
+              "externalMemory": 3031807,
+              "peakMallocedMemory": 2983360
+            },
+            "exceeded": false
+          }
+        }
+      },
+      "metadata": {
+        "service_path": "/tmp/b01/limit-wall",
+        "execution_id": "a3c82bbc-58b1-4f64-a03f-216cead53a37",
+        "otel_attributes": {
+          "edge_runtime.worker.kind": "user"
+        }
+      }
+    }
+  },
+  "workerPolicy": "per_worker",
+  "containerOomKilled": false,
+  "containerRemoved": true,
+  "sourceFiles": [
+    {
+      "path": "scripts/member-translation-source-edge-check.cjs",
+      "sha256": "6d0f2beb3e9cbf04732b302f216cb153cc64ce8ba727a3ac26c24cacd5a935fd"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-edge-main.mjs",
+      "sha256": "77c0677f993f1e9d16530f9afac003166f7ba40a663e789e83cbcefbba459d2c"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-edge-source.mjs",
+      "sha256": "ec24bbfcf3796d69db91626506a7f7c6a3f6c336b7c81206830d13cae90f6879"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-edge-limit.mjs",
+      "sha256": "15fe13fe4f0223c59e54256af33644267f18187f25bef58461394d019ba2616f"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-edge-events.mjs",
+      "sha256": "b9e244c7a08ecb6850e2dccef0940308b6c7cdb46ab68d01e6f6855f0d7933da"
+    }
+  ],
+  "limits": [
+    "Local official Edge Runtime container, not a deployed Supabase project or hosted SLA.",
+    "Synthetic source-language identification only; no translation provider calls or member data.",
+    "Wall-clock interruption uses a shortened 1500 ms fixture budget, not a 150-second soak test.",
+    "The tested per_worker supervisor policy is explicit; hosted policy and request deadlines require hosted acceptance.",
+    "Per-worker synchronous CPU interruption includes the soft-timer interval; configured hard=2000 does not prove a 2000 ms wall/CPU cutoff.",
+    "Worker heap/external-memory statistics do not measure whole-process RSS or deployed-host memory.",
+    "Source package unchanged; both app translation switches remain off. No SQL, endpoint or app deployment."
+  ],
+  "hostedSupabaseAcceptance": false,
+  "deployment": false,
+  "activation": false,
+  "providerInferenceCalls": 0,
+  "documentation": [
+    "https://github.com/supabase/edge-runtime/releases/tag/v1.77.4",
+    "https://supabase.com/docs/guides/functions/limits",
+    "https://raw.githubusercontent.com/supabase/edge-runtime/v1.77.4/types/global.d.ts",
+    "https://raw.githubusercontent.com/supabase/edge-runtime/v1.77.4/crates/base/src/worker/supervisor/strategy_per_request.rs",
+    "https://raw.githubusercontent.com/supabase/edge-runtime/v1.77.4/crates/base/src/worker/supervisor/strategy_per_worker.rs"
+  ],
+  "harnessCorrections": [
+    "The first build pin referred to the earlier source-host evidence. The guard stopped before container creation. The newer delivered known-names evidence is used; no candidate source was reverted or modified.",
+    "Binary Docker stdin transfer returned EOF; the finite fixture archive now uses base64 transport. A constructed Request lacked Edge's runtime tag; the harness now uses a real container-loopback HTTP request.",
+    "The pinned runtime returns serialized worker memory statistics, not the Map suggested by its TypeScript declaration. The harness preserves the actual structured result.",
+    "The initial CPU log-text assertion did not match 'CPU time hard limit reached'. Acceptance now requires a real CPUTime supervisor event, a cancelled HTTP request, bounded elapsed time, and no container OOM."
+  ],
+  "precedingPerRequestProbe": {
+    "status": "LOCAL_EDGE_SOURCE_NOT_ACCEPTED",
+    "deadlineMs": 60000,
+    "containerRemoved": true,
+    "observed": "CPU and memory cancelled their workers. The pending wall-clock request was not cancelled before the 60-second harness deadline. The harness then stopped and removed its isolated container.",
+    "sourceExplanation": "The pinned per_request supervisor resets the worker wall timer while requests are in flight. This is configuration-specific, not evidence of a deployed Supabase defect.",
+    "diagnostic": "B01_EDGE_EVENT {\"timestamp\":\"2026-10-18T14:03:31.407Z\",\"event_type\":\"Boot\",\"event\":{\"boot_time\":81},\"metadata\":{\"service_path\":\"/tmp/b01/source\",\"execution_id\":\"056d46c5-0b0b-4a4f-97a4-de27da602056\",\"otel_attributes\":{\"edge_runtime.worker.kind\":\"user\"}}}\nB01_EDGE_EVENT {\"timestamp\":\"2026-10-18T14:03:31.978Z\",\"event_type\":\"Boot\",\"event\":{\"boot_time\":24},\"metadata\":{\"service_path\":\"/tmp/b01/limit\",\"execution_id\":\"c20eadf4-9644-40cd-8c7a-ab6a1e1f3f3f\",\"otel_attributes\":{\"edge_runtime.worker.kind\":\"user\"}}}\nCPU time limit reached: isolate: c20eadf4-9644-40cd-8c7a-ab6a1e1f3f3f\nfailed to send request to user worker: request has been cancelled by supervisor\nuser worker failed to respond: request has been cancelled by supervisor\nruntime has escaped from the event loop unexpectedly: event loop error: Uncaught null\nB01_EDGE_EVENT {\"timestamp\":\"2026-10-18T14:03:34.033Z\",\"event_type\":\"UncaughtException\",\"event\":{\"exception\":\"event loop error: Uncaught null\",\"cpu_time_used\":2012},\"metadata\":{\"service_path\":\"/tmp/b01/limit\",\"execution_id\":\"c20eadf4-9644-40cd-8c7a-ab6a1e1f3f3f\",\"otel_attributes\":{\"edge_runtime.worker.kind\":\"user\"}}}\nB01_EDGE_EVENT {\"timestamp\":\"2026-10-18T14:03:34.054Z\",\"event_type\":\"Boot\",\"event\":{\"boot_time\":71},\"metadata\":{\"service_path\":\"/tmp/b01/limit\",\"execution_id\":\"35b2b92f-3c8f-4414-ba4d-5b19f2913957\",\"otel_attributes\":{\"edge_runtime.worker.kind\":\"user\"}}}\nmemory limit reached for the worker: isolate: 35b2b92f-3c8f-4414-ba4d-5b19f2913957\nfailed to send request to user worker: request has been cancelled by supervisor\nuser worker failed to respond: request has been cancelled by supervisor\nB01_EDGE_EVENT {\"timestamp\":\"2026-10-18T14:03:34.367Z\",\"event_type\":\"Shutdown\",\"event\":{\"reason\":\"Memory\",\"cpu_time_used\":124,\"memory_used\":{\"total\":270607027,\"heap\":7528376,\"external\":263078651,\"mem_check_captured\":{\"current\":{\"totalHeapSize\":10657792,\"totalHeapSizeExecutable\":262144,\"totalPhysicalSize\":9494528,\"totalAvailableSize\":260899984,\"totalGlobalHandlesSize\":24576,\"usedGlobalHandlesSize\":20640,\"usedHeapSize\":7528376,\"mallocedMemory\":286824,\"externalMemory\":263078651,\"peakMallocedMemory\":2983360},\"exceeded\":true}}},\"metadata\":{\"service_path\":\"/tmp/b01/limit\",\"execution_id\":\"35b2b92f-3c8f-4414-ba4d-5b19f2913957\",\"otel_attributes\":{\"edge_runtime.worker.kind\":\"user\"}}}\nB01_EDGE_EVENT {\"timestamp\":\"2026-10-18T14:03:34.385Z\",\"event_type\":\"Boot\",\"event\":{\"boot_time\":28},\"metadata\":{\"service_path\":\"/tmp/b01/limit\",\"execution_id\":\"031ab5b9-94e2-4a3b-9d0f-d9ec44512ab0\",\"otel_attributes\":{\"edge_runtime.worker.kind\":\"user\"}}}\n"
+  },
+  "cleanup": {
+    "allLabeledProbeContainersAbsent": true,
+    "downloadedEdgeImageRemoved": true,
+    "startedDockerDaemonStopped": true,
+    "recoveryDistroStopped": true,
+    "runningWslDistributions": 0,
+    "backupArchivesOpened": false,
+    "credentialStoresOpened": false
+  },
+  "passedGroups": 6,
+  "totalGroups": 6
+}

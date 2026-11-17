@@ -43,6 +43,27 @@ export type DemoStore = {
   profileConnections: DemoProfileConnection[];
 };
 
+function getFutureEventDate(daysFromNow: number, hour: number) {
+  const date = new Date();
+  date.setDate(date.getDate() + daysFromNow);
+  date.setHours(hour, 0, 0, 0);
+  return date;
+}
+
+function getRecentISOString(daysAgo: number, hour: number, minute = 0) {
+  const date = new Date();
+  date.setDate(date.getDate() - daysAgo);
+  date.setHours(hour, minute, 0, 0);
+  return date.toISOString();
+}
+
+function getEventDateLabel(date: Date) {
+  return date.toLocaleDateString("en-GB", { day: "2-digit", month: "long" });
+}
+
+const summerFestivalStartsAt = getFutureEventDate(14, 17);
+const foundersNightStartsAt = getFutureEventDate(21, 18);
+
 export const initialProfiles: Profile[] = [
   {
     id: "u1",
@@ -120,11 +141,11 @@ export const initialFeedPosts: FeedPost[] = [
   {
     id: "p1",
     authorId: "u2",
-    caption: "Organizing a Newroz celebration in Stockholm this March. Everyone is welcome. Bring your families.\n\n#Newroz #Kurdistan #Stockholm #Community",
+    caption: "Sharing plans for our next Newroz celebration in Stockholm. Everyone is welcome. Bring your families.\n\n#Newroz #Kurdistan #Stockholm #Community",
     mediaUrl: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=80",
     likes: 128,
     comments: 32,
-    createdAt: "2026-03-29T18:40:00.000Z",
+    createdAt: getRecentISOString(2, 18, 40),
     type: "image",
     city: "Stockholm",
     country: "Sweden",
@@ -136,7 +157,7 @@ export const initialFeedPosts: FeedPost[] = [
     caption: "Language night this Friday: Sorani conversation tables and a short Kurdish film screening.\n\n#KurdishLanguage #Sorani #Film #Stockholm",
     likes: 84,
     comments: 14,
-    createdAt: "2026-03-30T09:20:00.000Z",
+    createdAt: getRecentISOString(1, 9, 20),
     type: "status",
     city: "Stockholm",
     country: "Sweden",
@@ -151,7 +172,7 @@ export const initialPostComments: PostComment[] = [
     authorId: "u1",
     body: "This looks beautiful. Please share the final program when it is ready.",
     likes: 16,
-    createdAt: "2026-03-29T19:10:00.000Z",
+    createdAt: getRecentISOString(2, 19, 10),
     status: "published"
   },
   {
@@ -160,7 +181,7 @@ export const initialPostComments: PostComment[] = [
     authorId: "u3",
     body: "We can help spread this through our cultural calendar as well.",
     likes: 9,
-    createdAt: "2026-03-29T19:22:00.000Z",
+    createdAt: getRecentISOString(2, 19, 22),
     status: "published"
   },
   {
@@ -169,7 +190,7 @@ export const initialPostComments: PostComment[] = [
     authorId: "u2",
     body: "Love this format. Language nights always bring in a good mix of new and familiar faces.",
     likes: 7,
-    createdAt: "2026-03-30T10:00:00.000Z",
+    createdAt: getRecentISOString(1, 10),
     status: "published"
   }
 ];
@@ -180,7 +201,7 @@ export const initialMessages: Message[] = [
     senderId: "u4",
     recipientId: "u1",
     text: "Hey! I saw you like architecture too.",
-    createdAt: "2026-03-31T10:24:00.000Z",
+    createdAt: getRecentISOString(0, 10, 24),
     read: true,
     type: "text"
   },
@@ -189,7 +210,7 @@ export const initialMessages: Message[] = [
     senderId: "u1",
     recipientId: "u4",
     text: "Yes, the blend of Kurdish patterns and modern materials is beautiful.",
-    createdAt: "2026-03-31T10:26:00.000Z",
+    createdAt: getRecentISOString(0, 10, 26),
     read: true,
     type: "text"
   }
@@ -203,7 +224,7 @@ export const initialMessageRequests: MessageRequest[] = [
     name: "Rezan Khalid",
     avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face",
     message: "Hi, I saw your post about Newroz. Would love to connect.",
-    createdAt: "2026-05-10T00:40:00.000Z",
+    createdAt: getRecentISOString(0, 0, 40),
     status: "pending"
   },
   {
@@ -213,7 +234,7 @@ export const initialMessageRequests: MessageRequest[] = [
     name: "Karwan Soran",
     avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face",
     message: "Your culture photos are beautiful. Can I ask where they were taken?",
-    createdAt: "2026-05-09T23:58:00.000Z",
+    createdAt: getRecentISOString(1, 23, 58),
     status: "pending"
   }
 ];
@@ -236,7 +257,7 @@ export const initialUserPreferences: UserPreference[] = [
     },
     hiddenProfileIds: [],
     blockedProfileIds: [],
-    updatedAt: "2026-03-31T10:00:00.000Z"
+    updatedAt: getRecentISOString(0, 10)
   }
 ];
 
@@ -251,7 +272,7 @@ export const initialQuestions: Question[] = [
     country: "Norway",
     language: "english",
     answersCount: 18,
-    createdAt: "2026-03-31T09:20:00.000Z",
+    createdAt: getRecentISOString(0, 9, 20),
     status: "published"
   },
   {
@@ -264,7 +285,7 @@ export const initialQuestions: Question[] = [
     country: "Sweden",
     language: "english",
     answersCount: 9,
-    createdAt: "2026-03-31T08:00:00.000Z",
+    createdAt: getRecentISOString(0, 8),
     status: "published"
   }
 ];
@@ -276,7 +297,7 @@ export const initialAnswers: Answer[] = [
     authorId: "u2",
     body: "Check the Kurdish spots around Gronland first. The smaller family-run places there usually have the best rice dishes and stews.",
     likes: 22,
-    createdAt: "2026-03-31T10:40:00.000Z",
+    createdAt: getRecentISOString(0, 10, 40),
     isBestAnswer: true,
     status: "published"
   },
@@ -286,7 +307,7 @@ export const initialAnswers: Answer[] = [
     authorId: "u3",
     body: "If you want something more social, try a place that also hosts community dinners. Those often have the warmest atmosphere for newcomers.",
     likes: 11,
-    createdAt: "2026-03-31T11:05:00.000Z",
+    createdAt: getRecentISOString(0, 11, 5),
     status: "published"
   },
   {
@@ -295,7 +316,7 @@ export const initialAnswers: Answer[] = [
     authorId: "u1",
     body: "A breakfast format is a strong idea. If you set the date early, I think you will get a good mix of freelancers and founders.",
     likes: 8,
-    createdAt: "2026-03-31T09:30:00.000Z",
+    createdAt: getRecentISOString(0, 9, 30),
     status: "published"
   }
 ];
@@ -861,14 +882,14 @@ export const initialEvents: Event[] = [
   {
     id: "e1",
     organizerId: "u3",
-    title: "Kurdish Summer Festival 2026",
+    title: "Kurdish Summer Festival",
     description: "A full evening of music, dance, family activities, and Kurdish food stands.",
     category: "Cultural",
     city: "Oslo",
     country: "Norway",
     language: "norwegian",
-    dateLabel: "21 June",
-    startsAt: "2026-06-21T17:00:00.000Z",
+    dateLabel: getEventDateLabel(summerFestivalStartsAt),
+    startsAt: summerFestivalStartsAt.toISOString(),
     attendees: 342,
     coverImage: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1200&q=80",
     status: "published"
@@ -882,8 +903,8 @@ export const initialEvents: Event[] = [
     city: "Stockholm",
     country: "Sweden",
     language: "english",
-    dateLabel: "05 June",
-    startsAt: "2026-06-05T18:00:00.000Z",
+    dateLabel: getEventDateLabel(foundersNightStartsAt),
+    startsAt: foundersNightStartsAt.toISOString(),
     attendees: 56,
     coverImage: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80",
     status: "published"
@@ -897,7 +918,7 @@ export const initialServiceReviews: ServiceReview[] = [
     authorId: "u1",
     rating: 5,
     body: "Clear communication and fast document translation.",
-    createdAt: "2026-03-31T12:10:00.000Z",
+    createdAt: getRecentISOString(1, 12, 10),
     status: "published"
   },
   {
@@ -906,7 +927,7 @@ export const initialServiceReviews: ServiceReview[] = [
     authorId: "u2",
     rating: 5,
     body: "Clean cut and easy to arrange through chat.",
-    createdAt: "2026-03-31T12:40:00.000Z",
+    createdAt: getRecentISOString(1, 12, 40),
     status: "published"
   }
 ];
@@ -917,14 +938,14 @@ export const initialMemberships: Membership[] = [
     userId: "u1",
     plan: "free",
     status: "inactive",
-    createdAt: "2026-03-31T10:00:00.000Z",
-    updatedAt: "2026-03-31T10:00:00.000Z"
+    createdAt: getRecentISOString(0, 10),
+    updatedAt: getRecentISOString(0, 10)
   }
 ];
 
 export const initialSavedItems: SavedItem[] = [
-  { id: "save-1", userId: "u1", entityType: "event", entityId: "e1", createdAt: "2026-03-31T10:00:00.000Z" },
-  { id: "save-2", userId: "u1", entityType: "service", entityId: "s1", createdAt: "2026-03-31T10:10:00.000Z" }
+  { id: "save-1", userId: "u1", entityType: "event", entityId: "e1", createdAt: getRecentISOString(1, 10) },
+  { id: "save-2", userId: "u1", entityType: "service", entityId: "s1", createdAt: getRecentISOString(1, 10, 10) }
 ];
 
 export const initialNotifications: NotificationItem[] = [
@@ -936,7 +957,7 @@ export const initialNotifications: NotificationItem[] = [
     entityId: "q1",
     title: "Sara answered your question",
     body: "A new answer was added to your Oslo restaurant question.",
-    createdAt: "2026-03-31T11:20:00.000Z",
+    createdAt: getRecentISOString(0, 11, 20),
     read: false
   },
   {
@@ -947,7 +968,7 @@ export const initialNotifications: NotificationItem[] = [
     entityId: "e1",
     title: "Kurdish Summer Festival is trending near you",
     body: "The Oslo community is saving this event quickly.",
-    createdAt: "2026-03-31T13:00:00.000Z",
+    createdAt: getRecentISOString(0, 13),
     read: true
   }
 ];

@@ -1,0 +1,45 @@
+Local language-identification candidate
+
+Engine: fastText, Facebook Research / Meta, MIT license.
+WASM distribution: @echogarden/fasttext-wasm 0.1.0, MIT license.
+https://github.com/facebookresearch/fastText
+https://github.com/echogarden-project/echogarden
+
+Model: unchanged lid.176.ftz (938013 bytes), distributed by fastText.
+https://fasttext.cc/docs/en/language-identification.html
+https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.ftz
+Model license: Creative Commons Attribution-ShareAlike 3.0 Unported.
+https://creativecommons.org/licenses/by-sa/3.0/
+Model SHA-256: 8f3472cfe8738a7b6099e8e999c3cbfae0dcd15696aac7d7738a8039db603e83
+The model bundled by the WASM package matches the upstream model bytes.
+The engine's MIT license does not replace the model's separate license.
+
+References requested by the model authors:
+Joulin, Grave, Bojanowski, Mikolov. Bag of Tricks for Efficient Text
+Classification (2016). https://arxiv.org/abs/1607.01759
+Joulin, Grave, Bojanowski, Douze, Jegou, Mikolov. FastText.zip:
+Compressing text classification models (2016). https://arxiv.org/abs/1612.03651
+
+This candidate does not contact a detector service or send text off-device.
+The hosting runtime must bundle the pinned model/WASM and retain attribution.
+Language scores are statistical estimates, not proof of language or meaning.
+Uncertain, short, mixed, unsupported or invalid input keeps its original text.
+No model training, modification, app activation or production deployment here.
+
+Private server packaging candidate (18 October 2026)
+The generated source-host.mjs embeds the unchanged model and WASM bytes.
+Keep this notice, LICENSE.fasttext.txt and LICENSE.wasm-package.txt with it.
+The latter is the unchanged MIT notice from the pinned distribution package.
+Upstream fastText MIT notice source:
+https://raw.githubusercontent.com/facebookresearch/fastText/v0.9.2/LICENSE
+
+The detector has a 64 MiB WASM linear-memory ceiling and one startup per host.
+Startup budget: 1500 ms. A late result is rejected and late startup disposed.
+Resolve budget: 100 ms; a late result is rejected and the detector closed.
+Clock checks cannot preempt synchronous WASM. Hosting must enforce its own
+CPU and total-memory limits; the WASM ceiling is not the process-memory limit.
+Supabase documents 256 MB memory, 2 seconds CPU, and no Web Worker/Node vm API.
+No worker-thread dependency or runtime download is added by this package.
+Local Deno tests are not Supabase Edge or real-member authorization acceptance.
+https://supabase.com/docs/guides/functions/limits
+https://supabase.com/docs/guides/functions/wasm

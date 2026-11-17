@@ -1,0 +1,76 @@
+{
+  "date": "2026-10-21",
+  "taskIds": ["B01", "H04"],
+  "result": "PASS_PUBLISHED_MEMBER_A_ENDED_CHAT_AND_LOGOUT_BOUNDARY",
+  "milestone": "M1",
+  "milestoneAchieved": false,
+  "origin": "https://kurdlove-beta.pages.dev",
+  "scope": "Close only the explicitly remaining published ended-chat acceptance for ordinary member A. Preserve the earlier B acceptance and all native/device remainders.",
+  "approval": "Owner replied fortsett/neste to the scoped request to log out B, use the existing approved A Google connection, inspect the ended chat and log out A afterward, under the owner's explicit next-as-approval rule.",
+  "authentication": {
+    "initialVisibleMember": "STAGING TEST B",
+    "initialBLogoutThroughAppConfirmation": true,
+    "normalGoogleAccountChooser": true,
+    "selectedMember": "A",
+    "visibleProfile": "Lallo D / STAGING TEST A",
+    "newGoogleGrant": false,
+    "sessionInjectionOrAuthBypass": false,
+    "adminLoginOrChange": false
+  },
+  "observations": [
+    "Ordinary A login returned to the published member feed; Profile showed the existing labelled STAGING TEST A profile.",
+    "Messages finished loading with zero matches, Requests (0) and No conversations yet.",
+    "The correct existing peer route /messages/chat?userId=<member-B> showed Match ended and This conversation is no longer available.",
+    "The screenshot was visually reviewed. No message bodies, private images, composer, attachment tools or call controls were visible.",
+    "Visibility-filtered DOM locators found zero visible inputs and only the Open Messages button on the ended-chat screen.",
+    "A full reload of the correct old peer route preserved the same ended state.",
+    "Open Messages returned to /messages with zero matches, Requests (0) and No conversations yet.",
+    "Ordinary Profile > Settings > Log Out > confirmation returned to /welcome.",
+    "Opening the same correct peer route after logout returned to /welcome, without member navigation or composer."
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1280,
+    "temporaryOverrideAttempted": false,
+    "mobileWidthOrNativeAcceptance": false
+  },
+  "readbacks": ["before.json", "signed-in.json", "route.json", "final.json"],
+  "preservation": {
+    "allDatabaseProbeTransactionsReadOnlyAndRolledBack": true,
+    "threeProfileDigestsUnchanged": true,
+    "messages": 6,
+    "attachments": 2,
+    "messageAndAttachmentRowDigestsUnchanged": true,
+    "requestsAndBlocksUnchanged": true,
+    "matchRemainsEnded": true,
+    "publicFunctionsAndPublicStoragePoliciesUnchanged": true,
+    "administratorCount": 1,
+    "adminSessionCountUnchanged": 1,
+    "finalMemberASessions": 0,
+    "finalMemberBSessions": 0
+  },
+  "testToolCorrections": [
+    "The initial helper incorrectly printed /chat/<conversation-id>. That nonexistent route returned 404 and is not counted as ended-chat evidence. The helper was corrected from the repository's buildChatRoute definition and the existing member-B identity before the accepted route test.",
+    "Raw DOM input counts included the hidden previous Messages navigation screen. Visibility-filtered supported locators correctly showed zero visible inputs. An unsupported read-only checkVisibility call made no changes and was replaced by the documented visible locator filter.",
+    "The readback's session assertion was scoped to preserve the admin session and require B=0, reflecting the expressly approved normal B logout. No data or security assertion was weakened."
+  ],
+  "cleanup": {
+    "testTabClosed": true,
+    "memberSessionsEndedThroughOrdinaryAppLogout": true,
+    "newServerStarted": false,
+    "newFixtureDataCreated": false,
+    "secretsOrSignedMediaUrlsSaved": false
+  },
+  "productCodeChanged": false,
+  "backendConfigurationChanged": false,
+  "published": false,
+  "scopeExpanded": false,
+  "limitations": [
+    "This closes the published member-A functional boundary only. It is not mobile-width, Android, iOS or physical-device acceptance.",
+    "No new match/unmatch, pre-issued attachment URL, cache expiry, transport interruption or Retry test occurred.",
+    "The existing beta was tested without rebuilding or changing it. This is not an assertion that it contains every source in Android 35 or the future final candidate.",
+    "Password recovery completion is not claimed. Normal approved logout left no member-A recovery or other Auth session open; a fresh owner handoff is required for that separate remainder.",
+    "Earlier member-B acceptance remains delivered and was not rerun. Other locked-plan remainders are unchanged."
+  ]
+}

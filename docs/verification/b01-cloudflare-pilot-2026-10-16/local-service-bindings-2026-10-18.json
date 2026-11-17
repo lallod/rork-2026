@@ -1,0 +1,100 @@
+{
+  "recordedAt": "2026-10-17T23:22:48.693Z",
+  "taskId": "B01",
+  "status": "LOCAL_SERVICE_BINDINGS_PASS",
+  "results": [
+    {
+      "name": "The actual mapper preserves provider bio and provenance without translating brands/prices",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual offering mapping uses offering.id, not provider.id or linked service_id",
+      "status": "PASS"
+    },
+    {
+      "name": "Only an absent offering list uses service.title and its own service ID",
+      "status": "PASS"
+    },
+    {
+      "name": "Pending provider or offering rows have no translation provenance, including owner views",
+      "status": "PASS"
+    },
+    {
+      "name": "Synthetic provider mapping does not invent ordinary translation provenance",
+      "status": "PASS"
+    },
+    {
+      "name": "New route kinds accept only exact visible fields with UUID owner/provider parents",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual route eligibility requires live approved active ordinary provider and matching provenance",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual route access rejects account switches, stale/failed detail reads and blocked owners",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual route fallback is guarded by the source query, not a successful unrelated detail read",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual service JSX reads original bio and exact offering source; it does not expose services.description",
+      "status": "PASS"
+    },
+    {
+      "name": "Ask, request, share, pricing and brand handlers still use unmodified source values",
+      "status": "PASS"
+    }
+  ],
+  "passedGroups": 11,
+  "bindings": [
+    {
+      "kind": "\"service-provider\"",
+      "id": "{provider.id}",
+      "parentId": "{provider.ownerId}",
+      "field": "\"bio\"",
+      "original": "{provider.bio}"
+    },
+    {
+      "kind": "{service.translationSource?.kind ?? \"service-offering\"}",
+      "id": "{service.translationSource?.id ?? \"\"}",
+      "parentId": "{provider.id}",
+      "field": "{service.translationSource?.field ?? \"name\"}",
+      "original": "{service.name}",
+      "eligible": "{serviceTranslation.eligible && service.translationSource?.providerId === provider.id}"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "rork-2026-main/expo/lib/api/services.ts",
+      "sha256": "37fa7b2dabca5deb8e884f9509dff1986549cb763b1f7117cf39324c93a67555"
+    },
+    {
+      "path": "rork-2026-main/expo/app/service-profile.tsx",
+      "sha256": "048f08f47f6ab4a1112d1e796493e4e44f403dd9957e6062064c4d4fcb58c2c1"
+    },
+    {
+      "path": "rork-2026-main/expo/types/domain.ts",
+      "sha256": "b3a04291c252e40513f5fe5f0ee73f4a12827be31456900626d2e3eb1c3c5c44"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "579ec97d7c35babb722b1d8a945c4e738dac5c9210fd99f57b24f1c51989f460"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "82edac612e44a6d03fdbb390d951a2c72b8ca3bad6ad669c2763d8684dcdc1ef"
+    }
+  ],
+  "testSha256": "295ae4c41410f2b0c59eea5916b49915617ae7e21d7622f6fff9be74f1d9ff42",
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "limits": [
+    "Actual mapper with synthetic database port, actual route access expressions and JSX binding checks; not hosted or full mounted route acceptance.",
+    "Provider bio, offering name and fallback service title only. Brands/prices remain original; descriptions not rendered by this route are not added.",
+    "Request selection chips, previews, reviews, tags, durations and other remaining surfaces are not covered by these translation consumers."
+  ]
+}

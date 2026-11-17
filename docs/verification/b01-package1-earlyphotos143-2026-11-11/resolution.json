@@ -1,0 +1,136 @@
+{
+  "at": "2026-11-11T02:03:42.158Z",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "A03",
+    "A04"
+  ],
+  "package": 1,
+  "status": "PASS_BOUNDED_EARLY_PHOTO_UNAVAILABLE_RETRY",
+  "androidBuild": 143,
+  "scope": "First of two new profile photos: lost insertion acknowledgement plus unavailable authoritative readback; retain the existing draft, restore normal network, one explicit retry without reupload, save both fields and reopen.",
+  "reproduced": {
+    "source": "Actual legacy upload/replacement functions in isolated fixtures",
+    "firstPhotoFailureUploadsBeforeFix": 3,
+    "secondPhotoFailureUploadsBeforeFix": 4,
+    "selectedNewPhotos": 2,
+    "evidence": "docs/verification/b01-package1-earlyphotos-unavailable-2026-11-11/local-before.json",
+    "nativeBeforeFixRepeated": false
+  },
+  "fix": {
+    "changedProductFiles": [
+      {
+        "file": "app/edit-profile.tsx",
+        "before": "f6d1a8feee24c25b3ecb478954947e54d8ee7fd96c81c085d23ab61e82293728",
+        "after": "b44922565dccd60a595a6ced54782aa2d3cd6f1d47020e92806a3eb93717a1fe"
+      },
+      {
+        "file": "app/onboarding-profile.tsx",
+        "before": "1ea2ad912cdddbbdd5cb823df220fa88f0a9d78337d30145b0c63f87e3a7e15e",
+        "after": "f9ad6e7b9bc3ec14fc61bc283a29c34930b3b4bf368b8426dce2999ff66764f2"
+      },
+      {
+        "file": "lib/supabase/profilePhotos.ts",
+        "before": "e2c1ca2224f0d041fd6b064b6a834ec4513c9a00a4030f1f9d6b60abb62d8776",
+        "after": "a35664a513afa6645c2a96f116736b34e295020d24a927112768bbf1d6b10a27"
+      }
+    ],
+    "description": "Per-open-screen owner-bound retry state retains uploaded asset/path and stable photo ID. Retry repeats only the uncertain insertion/reconciliation, never claims success without confirmation, and clears state after successful final commit.",
+    "persistedToDisk": false,
+    "globalMutableState": false,
+    "backendChanged": false
+  },
+  "local": {
+    "passed": 185,
+    "uploadAckTests": 24,
+    "relatedTests": [
+      {
+        "name": "profile-photo-commit-recovery-check",
+        "passed": 33
+      },
+      {
+        "name": "profile-photo-account-io-check",
+        "passed": 17
+      },
+      {
+        "name": "profile-primary-photo-check",
+        "passed": 14
+      }
+    ],
+    "formTests": [
+      {
+        "name": "edit-profile-safety-check",
+        "passed": 52
+      },
+      {
+        "name": "profile-form-image-ownership-check",
+        "passed": 45
+      }
+    ],
+    "typecheck": true,
+    "lint": true,
+    "evidence": "docs/verification/b01-package1-earlyphotos-unavailable-2026-11-11/local-verified/local-fix.json"
+  },
+  "stimulus": {
+    "firstPhotoRowsAtCut": 1,
+    "objectsAtCut": 1,
+    "encryptedResponseBytesWithheld": 372,
+    "rejectedRecoveryConnections": 5,
+    "tlsTerminated": false,
+    "payloadsRecorded": false
+  },
+  "native": {
+    "errorDisplayed": true,
+    "noFalseSuccess": true,
+    "twoTextFieldsPreserved": true,
+    "threePhotoDraftPreserved": true,
+    "explicitRetryCount": 1,
+    "firstPhotoAssetObjectReused": true,
+    "finalNewPhotos": 2,
+    "finalNewAssets": 2,
+    "finalNewObjects": 2,
+    "bothTextFieldsPersisted": true,
+    "reopened": true,
+    "evidence": "docs/verification/b01-package1-earlyphotos143-2026-11-11/completion.json"
+  },
+  "cleanup": {
+    "originalProfileAndMediaRestored": true,
+    "neutralPhotosSoftDeleted": 2,
+    "ordinaryRetentionDays": 14,
+    "localFixtureCopiesRemoved": true,
+    "proxyAndReverseRemoved": true,
+    "existingSessionsPreserved": true,
+    "evidence": "docs/verification/b01-package1-earlyphotos143-2026-11-11/postflight.json"
+  },
+  "harness": {
+    "bodyOnlyHeaderSearchCorrected": true,
+    "failedNavigationDidNotTapSave": true,
+    "initialSubprocessSandboxRestrictionPreserved": true,
+    "missingFixtureGlobalUpdated": true,
+    "noAppChangesForHarnessFailures": true,
+    "evidence": "docs/verification/b01-package1-earlyphotos143-2026-11-11/retry-navigation-preflight.json"
+  },
+  "preservedPriorEvidence": [
+    "docs/verification/b01-package1-freshphotos140-2026-11-11/resolution.json",
+    "docs/verification/b01-package1-earlyphotos142-2026-11-11/resolution.json",
+    "docs/verification/b01-package1-partialupload142-2026-11-11/resolution.json",
+    "docs/verification/b01-package1-export-lifetime139-2026-11-10/completion.json"
+  ],
+  "limitations": [
+    "Native acceptance is this first-photo failure on Android A, English, light/default text. Second-photo uncertainty, reordering, signing failure and account guards have isolated code tests here, not new native acceptance.",
+    "No process-death, other multi-table failure, account-switch, v2, iOS or physical acceptance.",
+    "No new export acceptance. Protected system-sharing limitation is not retried or bypassed.",
+    "Removed neutral media is queued under the existing retention rule; actual physical purge is not claimed."
+  ],
+  "boundaries": {
+    "productionChanged": false,
+    "backendSchemaChanged": false,
+    "securityChanged": false,
+    "emailSent": false,
+    "payment": false,
+    "published": false,
+    "commitOrPush": false,
+    "package1Accepted": false,
+    "package2Started": false
+  }
+}

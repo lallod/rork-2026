@@ -1,21 +1,21 @@
-import type { Event } from "@/mocks/events";
-import type { LocalEventAdminState } from "@/lib/events/localEventAdminState";
+import type { Event } from "@/types/domain";
+import type { LocalEventVisibilityState } from "@/lib/events/localEventVisibilityState";
 
 export function isPublicEventStatus(status?: Event["status"]) {
-  return !status || status === "published";
+  return status === undefined || status === "published";
 }
 
-export function applyLocalEventAdminState(events: Event[], adminState?: LocalEventAdminState) {
-  if (!adminState) {
+export function applyLocalEventVisibilityState(events: Event[], visibilityState?: LocalEventVisibilityState) {
+  if (!visibilityState) {
     return events;
   }
 
   return events.map((event) => {
-    const localStatus = adminState[event.id]?.status;
+    const localStatus = Object.hasOwn(visibilityState, event.id) ? visibilityState[event.id]?.status : undefined;
     return localStatus ? { ...event, status: localStatus } : event;
   });
 }
 
-export function getPublicEvents(events: Event[], adminState?: LocalEventAdminState) {
-  return applyLocalEventAdminState(events, adminState).filter((event) => isPublicEventStatus(event.status));
+export function getPublicEvents(events: Event[], visibilityState?: LocalEventVisibilityState) {
+  return applyLocalEventVisibilityState(events, visibilityState).filter((event) => isPublicEventStatus(event.status));
 }

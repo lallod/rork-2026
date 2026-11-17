@@ -1,10 +1,18 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { Post } from "@/mocks/posts";
-import type { Story } from "@/mocks/stories";
+import { createLocalFeedStore } from "@/lib/feed/localFeedStorage";
+import type { Post, Story } from "@/types/domain";
+import { isSameLiveUserId } from "@/lib/api/userIds";
 import { isLocalQaArtifactText } from "@/lib/dev/localQaArtifacts";
 
 const LOCAL_FEED_POSTS_STORAGE_KEY = "kurdlove_local_feed_posts";
 const LOCAL_STORIES_STORAGE_KEY = "kurdlove_local_stories";
+
+function validId(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value.trim() === value;
+}
+
+function isCount(value: unknown): value is number {
+  return Number.isSafeInteger(value) && (value as number) >= 0;
+}
 
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
@@ -16,7 +24,7 @@ function isReaction(value: unknown): value is Post["reactions"][number] {
   }
 
   const reaction = value as Partial<Post["reactions"][number]>;
-  return typeof reaction.type === "string" && typeof reaction.count === "number";
+  return validId(reaction.type) && isCount(reaction.count);
 }
 
 function isLocalPost(value: unknown): value is Post {
@@ -25,18 +33,19 @@ function isLocalPost(value: unknown): value is Post {
   }
 
   const post = value as Partial<Post>;
-  return typeof post.id === "string"
-    && typeof post.userId === "string"
+  return validId(post.id)
+    && validId(post.userId)
     && typeof post.userName === "string"
     && typeof post.userAvatar === "string"
     && typeof post.userVerified === "boolean"
     && typeof post.userPremium === "boolean"
     && typeof post.content === "string"
     && (typeof post.media === "undefined" || typeof post.media === "string")
+    && (typeof post.mediaUrls === "undefined" || isStringArray(post.mediaUrls))
     && isStringArray(post.hashtags)
-    && typeof post.likes === "number"
-    && typeof post.comments === "number"
-    && typeof post.shares === "number"
+    && isCount(post.likes)
+    && isCount(post.comments)
+    && isCount(post.shares)
     && Array.isArray(post.reactions)
     && post.reactions.every(isReaction)
     && typeof post.timeAgo === "string"
@@ -44,12 +53,16 @@ function isLocalPost(value: unknown): value is Post {
     && typeof post.liked === "boolean";
 }
 
+function getPostMedia(post: Post) {
+  return post.mediaUrls?.length ? post.mediaUrls : post.media ? [post.media] : [];
+}
+
 function getLocalPostDedupeKey(post: Post) {
-  return [
+  return JSON.stringify([
     post.userId,
     post.content.trim().replace(/\s+/g, " ").toLowerCase(),
-    post.media?.trim().toLowerCase() ?? "",
-  ].join("|");
+    getPostMedia(post).map((uri) => uri.trim().toLowerCase()),
+  ]);
 }
 
 function dedupeLocalFeedPosts(posts: Post[]) {
@@ -69,11 +82,11 @@ function normalizeDedupeText(value?: string) {
 }
 
 function getLocalStoryDedupeKey(story: Story) {
-  return [
+  return JSON.stringify([
     story.userId,
     normalizeDedupeText(story.caption),
     normalizeDedupeText(story.imageUrl),
-  ].join("|");
+  ]);
 }
 
 function dedupeLocalStories(stories: Story[]) {
@@ -94,8 +107,8 @@ function isLocalStory(value: unknown): value is Story {
   }
 
   const story = value as Partial<Story>;
-  return typeof story.id === "string"
-    && typeof story.userId === "string"
+  return validId(story.id)
+    && validId(story.userId)
     && typeof story.userName === "string"
     && typeof story.userAvatar === "string"
     && typeof story.seen === "boolean"
@@ -105,27 +118,19 @@ function isLocalStory(value: unknown): value is Story {
     && (typeof story.caption === "undefined" || typeof story.caption === "string");
 }
 
-async function readLocalFeedPosts(): Promise<Post[]> {
-  const rawValue = await AsyncStorage.getItem(LOCAL_FEED_POSTS_STORAGE_KEY);
-  if (!rawValue) {
-    return [];
-  }
-
-  try {
-    const parsed = JSON.parse(rawValue) as unknown;
-    if (Array.isArray(parsed) && parsed.every(isLocalPost)) {
-      return parsed;
-    }
-  } catch {
-    return [];
-  }
-
-  return [];
+function assertCollection<T extends { id: string }>(value: unknown, valid: (item: unknown) => item is T): asserts value is T[] {
+  if (!Array.isArray(value) || !value.every(valid)) throw new Error("LOCAL_FEED_COLLECTION_INVALID");
+  if (new Set(value.map(item => item.id)).size !== value.length) throw new Error("LOCAL_FEED_DUPLICATE_ID");
 }
 
+function assertPosts(value: unknown): asserts value is Post[] { assertCollection(value, isLocalPost); }
+function assertStories(value: unknown): asserts value is Story[] { assertCollection(value, isLocalStory); }
+
+const postsStore = createLocalFeedStore(LOCAL_FEED_POSTS_STORAGE_KEY, assertPosts);
+const storiesStore = createLocalFeedStore(LOCAL_STORIES_STORAGE_KEY, assertStories);
+
 export async function fetchLocalFeedPosts(): Promise<Post[]> {
-  const posts = await readLocalFeedPosts();
-  return dedupeLocalFeedPosts(posts.filter((post) => !isLocalQaArtifactText(post.id, post.content, post.hashtags.join(" "))));
+  return postsStore.run(posts => dedupeLocalFeedPosts(posts.filter((post) => !isLocalQaArtifactText(post.id, post.content, post.hashtags.join(" ")))));
 }
 
 export async function fetchLocalFeedPost(postId: string): Promise<Post | null> {
@@ -133,50 +138,47 @@ export async function fetchLocalFeedPost(postId: string): Promise<Post | null> {
     return null;
   }
 
-  const posts = await readLocalFeedPosts();
-  return posts.find((post) => post.id === postId) ?? null;
+  return postsStore.run(posts => posts.find((post) => post.id === postId) ?? null);
 }
 
 export async function saveLocalFeedPosts(posts: Post[]) {
-  await AsyncStorage.setItem(LOCAL_FEED_POSTS_STORAGE_KEY, JSON.stringify(posts));
+  const snapshot = postsStore.snapshot(posts);
+  await postsStore.run((_rows, save) => save(snapshot));
 }
 
 export async function prependLocalFeedPost(post: Post) {
-  const postDedupeKey = getLocalPostDedupeKey(post);
-  const currentPosts = (await readLocalFeedPosts()).filter((item) => (
-    !isLocalQaArtifactText(item.id, item.content, item.hashtags.join(" "))
-    && item.id !== post.id
-    && getLocalPostDedupeKey(item) !== postDedupeKey
-  ));
-  const nextPosts = [
-    post,
-    ...currentPosts,
-  ];
-  await saveLocalFeedPosts(nextPosts);
-  return nextPosts;
+  const [snapshot] = postsStore.snapshot([post]);
+  return postsStore.run(async (posts, save) => {
+    const existing = posts.find(item => item.id === snapshot.id);
+    if (existing) {
+      if (existing.userId !== snapshot.userId || existing.content !== snapshot.content || existing.media !== snapshot.media
+        || JSON.stringify(getPostMedia(existing)) !== JSON.stringify(getPostMedia(snapshot))) {
+        throw new Error("LOCAL_POST_ID_CONFLICT");
+      }
+      return posts;
+    }
+    const nextPosts = [snapshot, ...posts];
+    await save(nextPosts);
+    return nextPosts;
+  });
 }
 
-async function readLocalStories(): Promise<Story[]> {
-  const rawValue = await AsyncStorage.getItem(LOCAL_STORIES_STORAGE_KEY);
-  if (!rawValue) {
-    return [];
-  }
-
-  try {
-    const parsed = JSON.parse(rawValue) as unknown;
-    if (Array.isArray(parsed) && parsed.every(isLocalStory)) {
-      return parsed;
+export async function removeLocalFeedPost(postId: string, ownerId?: string) {
+  if (!validId(postId) || !validId(ownerId)) throw new Error("LOCAL_POST_DELETE_INVALID");
+  return postsStore.run(async (posts, save) => {
+    const existing = posts.find(item => item.id === postId);
+    if (!existing) return posts;
+    if (!isSameLiveUserId(existing.userId, ownerId)) {
+      throw new Error("LOCAL_POST_OWNER_MISMATCH");
     }
-  } catch {
-    return [];
-  }
-
-  return [];
+    const nextPosts = posts.filter(item => item.id !== postId);
+    await save(nextPosts);
+    return nextPosts;
+  });
 }
 
 export async function fetchLocalStories(): Promise<Story[]> {
-  const stories = await readLocalStories();
-  return dedupeLocalStories(stories.filter((story) => !isLocalQaArtifactText(story.id, story.caption)));
+  return storiesStore.run(stories => dedupeLocalStories(stories.filter((story) => !isLocalQaArtifactText(story.id, story.caption))));
 }
 
 export async function fetchLocalStory(storyId: string): Promise<Story | null> {
@@ -184,25 +186,40 @@ export async function fetchLocalStory(storyId: string): Promise<Story | null> {
     return null;
   }
 
-  const stories = await readLocalStories();
-  return stories.find((story) => story.id === storyId) ?? null;
+  return storiesStore.run(stories => stories.find((story) => story.id === storyId) ?? null);
 }
 
 export async function saveLocalStories(stories: Story[]) {
-  await AsyncStorage.setItem(LOCAL_STORIES_STORAGE_KEY, JSON.stringify(stories));
+  const snapshot = storiesStore.snapshot(stories);
+  await storiesStore.run((_rows, save) => save(snapshot));
 }
 
 export async function prependLocalStory(story: Story) {
-  const storyDedupeKey = getLocalStoryDedupeKey(story);
-  const currentStories = (await readLocalStories()).filter((item) => (
-    !isLocalQaArtifactText(item.id, item.caption)
-    && item.id !== story.id
-    && getLocalStoryDedupeKey(item) !== storyDedupeKey
-  ));
-  const nextStories = [
-    story,
-    ...currentStories,
-  ].slice(0, 5);
-  await saveLocalStories(nextStories);
-  return nextStories;
+  const [snapshot] = storiesStore.snapshot([story]);
+  return storiesStore.run(async (stories, save) => {
+    const existing = stories.find(item => item.id === snapshot.id);
+    if (existing) {
+      if (existing.userId !== snapshot.userId || existing.caption !== snapshot.caption || existing.imageUrl !== snapshot.imageUrl) {
+        throw new Error("LOCAL_STORY_ID_CONFLICT");
+      }
+      return stories;
+    }
+    const nextStories = [snapshot, ...stories];
+    await save(nextStories);
+    return nextStories;
+  });
+}
+
+export async function removeLocalStory(storyId: string, ownerId?: string) {
+  if (!validId(storyId) || !validId(ownerId)) throw new Error("LOCAL_STORY_DELETE_INVALID");
+  return storiesStore.run(async (stories, save) => {
+    const existing = stories.find(item => item.id === storyId);
+    if (!existing) return stories;
+    if (!isSameLiveUserId(existing.userId, ownerId)) {
+      throw new Error("LOCAL_STORY_OWNER_MISMATCH");
+    }
+    const nextStories = stories.filter(item => item.id !== storyId);
+    await save(nextStories);
+    return nextStories;
+  });
 }

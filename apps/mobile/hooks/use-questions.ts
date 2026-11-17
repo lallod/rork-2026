@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { isBlockedQuestion } from "@/lib/blocked-content";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { fetchQuestions } from "@/services/mock-api";
 import { useAppStore } from "@/store/app-store";
 
@@ -16,7 +17,7 @@ export function useQuestions() {
 
   return {
     ...query,
-    data: [...draftedQuestions, ...(query.data ?? [])].filter((question, index, questions) => {
+    data: [...(ALLOW_LOCAL_DATA_FALLBACK ? draftedQuestions : []), ...(query.data ?? [])].filter((question, index, questions) => {
       const firstIndex = questions.findIndex((item) => item.id === question.id);
       return firstIndex === index && !isBlockedQuestion(blockedUserIds, question);
     })

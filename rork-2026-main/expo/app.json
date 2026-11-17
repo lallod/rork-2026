@@ -1,31 +1,43 @@
 {
   "expo": {
     "name": "KurdLove",
-    "slug": "kurdlove-rork-preview",
+    "slug": "kurdlove",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "kurdlove-rork-preview",
+    "scheme": "kurdlove",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/images/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.kurdlove.rorkpreview"
+      "usesAppleSignIn": true,
+      "bundleIdentifier": "com.kurdlove.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "RCTAsyncStorageExcludeFromBackup": true
+      }
     },
     "android": {
+      "allowBackup": false,
+      "softwareKeyboardLayoutMode": "resize",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.kurdlove.rorkpreview"
+      "package": "com.kurdlove.app",
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ]
     },
     "web": {
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "output": "single",
+      "lang": "en",
+      "description": "KurdLove closed beta",
+      "themeColor": "#8f1738"
     },
     "plugins": [
       "expo-router",
@@ -33,11 +45,20 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow KurdLove to access your photos so you can choose profile, post, event and service images."
+          "photosPermission": "Allow KurdLove to access your photos so you can choose profile, post, event and service images.",
+          "cameraPermission": "Allow KurdLove to use your camera so you can take profile, post, event and service photos."
         }
       ],
       "expo-notifications",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow KurdLove to use your location to show your city, country, and distance-based matches."
+        }
+      ],
       "expo-web-browser",
+      "expo-apple-authentication",
+      "./plugins/withGoogleNativeSignIn.cjs",
       [
         "expo-audio",
         {
@@ -45,10 +66,33 @@
         }
       ],
       "expo-asset",
-      "expo-secure-store"
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff"
+        }
+      ],
+      "@sentry/react-native",
+      "./plugins/withPrivateDeviceBackup.cjs",
+      "./plugins/withPrivateTaskPreview.cjs"
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "d0416f74-338a-46dc-a15d-b5488aee30a3"
+      }
+    },
+    "owner": "lallo"
   }
 }

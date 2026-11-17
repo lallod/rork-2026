@@ -1,0 +1,136 @@
+{
+  "recordedAt": "2026-10-17T21:50:13.649Z",
+  "taskId": "B01",
+  "boundaryVersion": "b01-member-boundary-v2-field",
+  "scope": "Inactive server orchestration with synthetic auth/access/consent/quota adapters and fake provider HTTP responses",
+  "sourceSha256": {
+    "supabase/candidates/b01-member-translation/memberBoundary.ts": "e94523e1284e72fcde3afe0f7a8cb3e506caec1a9d99abb182a62e41d4f16be8",
+    "supabase/candidates/b01-member-translation/contentFields.ts": "3138e55307e43c168b6bf693e6d83b9e904e0ac07a9d513e91e41de6a5e412f6",
+    "supabase/candidates/b01-member-translation/pilotTransport.ts": "1fa8ab0e241e6ee3aafe89228fa9f28e2e87531325108bc9f5411bc4467f2d9c",
+    "supabase/candidates/b01-member-translation/pilotContract.ts": "f93352a1bf5dd243d3a61e61d27e5527b5f3992093e2b7b1332b3b7228807426",
+    "scripts/member-translation-boundary-check.cjs": "66380ce0368a02cf66d7b1a4fba8548a51230e2016a02f24cd094d18b7e57f5d"
+  },
+  "tests": [
+    {
+      "name": "Client input accepts only a content reference and supported target; it cannot supply identity, text, consent or budget",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing server dependencies fail closed before policy, auth or provider calls",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid provider configuration does not debit a member budget before the transport rejects it",
+      "status": "PASS"
+    },
+    {
+      "name": "Enabled, privacy and language approvals plus the exact model/provider/version are all mandatory server facts",
+      "status": "PASS"
+    },
+    {
+      "name": "Unauthenticated, suspended, deleted, unverified-adult and malformed identities cannot read member content",
+      "status": "PASS"
+    },
+    {
+      "name": "Legacy autoTranslate, another member receipt, revoked or stale consent never authorizes external processing",
+      "status": "PASS"
+    },
+    {
+      "name": "Inaccessible, wrong-owner/reference, invalid, empty and oversized content share one non-disclosing denial",
+      "status": "PASS"
+    },
+    {
+      "name": "Approved server facts produce exactly one quota debit and one protected transport call; text still requires review",
+      "status": "PASS"
+    },
+    {
+      "name": "All nine fields require the same independent member, content and field binding",
+      "status": "PASS"
+    },
+    {
+      "name": "Quota denial, non-boolean success and failed durable storage never fall back to an unmetered call",
+      "status": "PASS"
+    },
+    {
+      "name": "Three concurrent requests obey one atomic adapter debit; this is not a real database concurrency test",
+      "status": "PASS"
+    },
+    {
+      "name": "Session expiry, account switching or inactive status during quota work prevents dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "Revocation or a replaced consent receipt after quota work prevents dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "Content edits, deletion or loss of read access during quota work prevent dispatch, even with an unchanged revision",
+      "status": "PASS"
+    },
+    {
+      "name": "Disabled processing or a changed accepted policy after quota work prevents dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "Revoked access or edited content while the provider is responding withholds translated text after one charged attempt",
+      "status": "PASS"
+    },
+    {
+      "name": "Request and server credential options are snapshotted before asynchronous authorization",
+      "status": "PASS"
+    },
+    {
+      "name": "Provider transport cannot be replaced by editing the configuration object during authorization",
+      "status": "PASS"
+    },
+    {
+      "name": "Protected literal arrays are copied; mutating server content while waiting cannot alter accepted input",
+      "status": "PASS"
+    },
+    {
+      "name": "A pre-cancelled request performs no policy, member, quota or provider operation",
+      "status": "PASS"
+    },
+    {
+      "name": "Cancellation during each pre-dispatch await cannot start a later provider request",
+      "status": "PASS"
+    },
+    {
+      "name": "Cancellation during a dispatched provider request preserves the attempt and quota facts and never retries",
+      "status": "PASS"
+    },
+    {
+      "name": "Auth, consent, read and policy exceptions are sanitized and cannot trigger provider work",
+      "status": "PASS"
+    },
+    {
+      "name": "Post-dispatch authorization errors withhold output without claiming the provider request or quota was undone",
+      "status": "PASS"
+    },
+    {
+      "name": "Quota-limited and structurally rejected provider replies retain the existing transport checks and cannot become success",
+      "status": "PASS"
+    },
+    {
+      "name": "Two member contexts remain isolated; the boundary stores no global identity, quota or translated content",
+      "status": "PASS"
+    },
+    {
+      "name": "App activation remains false; this candidate installs no HTTP route, credential loader, consent store or quota fallback",
+      "status": "PASS"
+    }
+  ],
+  "passedGroups": 27,
+  "externalRequests": 0,
+  "realMemberData": false,
+  "appActivation": false,
+  "deployment": false,
+  "databaseChanges": false,
+  "limitations": [
+    "No installed auth/RLS/consent/durable atomic per-member or provider-wide quota adapter; live tests remain required.",
+    "Dependency operations must use bounded, cancellable database/auth clients; these local tests do not prove their deadlines.",
+    "Pre-dispatch and post-response checks cannot recall content already processed or guarantee atomicity with a remote provider.",
+    "No legal, privacy or Sorani language acceptance; all structurally valid outputs remain review-required.",
+    "The changed pilot contract has not been retested live and the old provider API token cleanup is unverified."
+  ]
+}

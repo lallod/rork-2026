@@ -1,0 +1,51 @@
+{
+  "taskId": "C05",
+  "checkedOn": "2026-10-21",
+  "status": "PASS_HOSTED_SYNTHETIC_ALERT_EMAIL_RECEIVED",
+  "approval": "Owner's fortsett/neste approves the immediately preceding request to search only for KURDLOVE-ADMIN-5 / C05_HOSTED_CHAIN_SYNTHETIC_20261020 in the existing project Gmail account and read the matching message.",
+  "source": "Authenticated Gmail browser UI. Visible account identity matched the approved project account; only the exact target message was opened.",
+  "observation": {
+    "subject": "KURDLOVE-ADMIN-5 - C05_HOSTED_CHAIN_SYNTHETIC_20261020: synthetic fixture only; no real worker failure",
+    "sender": "noreply@md.getsentry.com",
+    "gmailLocation": "Inbox",
+    "gmailDisplayedMessageDateTime": "2026-10-20 13:26",
+    "displayTimezone": "Europe/Oslo",
+    "issueId": "KURDLOVE-ADMIN-5",
+    "issueUrl": "https://kurdlove.sentry.io/issues/154870249/",
+    "eventId": "cb6c844c55734d8e87f8938993d215ca",
+    "eventTimestampUtc": "2026-10-20T11:24:18Z",
+    "project": "kurdlove-admin",
+    "environment": "staging",
+    "level": "warning",
+    "ruleName": "C05 staging operations",
+    "ruleId": "1395253",
+    "tags": {
+      "alert_code": "heartbeat_missing",
+      "operation": "account_deletion_worker",
+      "scope": "c05-operations",
+      "synthetic": "true"
+    }
+  },
+  "reconciliation": {
+    "executionEvidence": "host-chain-completion.json",
+    "providerEvidence": "host-chain-browser.json",
+    "eventAndIssueAndRuleMatch": true,
+    "emailReceiptConfirmed": true,
+    "supersedesOnly": "Historical pending email receipt for this exact hosted synthetic event; original execution observations are preserved."
+  },
+  "preservation": {
+    "otherMessagesOpened": 0,
+    "messagesSent": 0,
+    "syntheticEventsResent": 0,
+    "providerRulesOrSettingsChanged": false,
+    "credentialsOrPermissionsChanged": false,
+    "productOrDatabaseChanged": false,
+    "temporaryMailTabClosed": true
+  },
+  "limits": [
+    "Only this existing synthetic event's mailbox delivery is accepted, not all notifications or automatic operational coverage.",
+    "Gmail search also displayed other result snippets; those messages were not opened and their delivery acceptance was not changed.",
+    "No delivery-latency SLA, current worker schedule, real failure, iOS, physical mobile or launch acceptance is established.",
+    "C05/H08 restore, backup custody, retention, scheduling and other operational requirements remain open."
+  ]
+}

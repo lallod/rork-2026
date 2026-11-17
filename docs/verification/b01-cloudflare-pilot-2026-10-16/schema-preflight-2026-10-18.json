@@ -1,0 +1,595 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-18T04:53:14.204Z",
+  "mode": "staging-read-only-schema-preflight",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "sources": [
+    {
+      "file": "scripts/member-translation-schema-preflight.cjs",
+      "sha256": "b8e140a5e910a5bf832712a6ffab6a3c5172d676471f02a70a5b2ae76ef25965"
+    },
+    {
+      "file": "supabase/candidates/b01-member-translation/memberCommentSource.sql",
+      "sha256": "e0db61be2e6093666c5a5e9a521d98afc7bc7d160ad540901a0743a0f6f6fbda"
+    },
+    {
+      "file": "supabase/candidates/b01-member-translation/memberReviewSource.sql",
+      "sha256": "510ef4097f2388285afb6af65b5f0667bcd023bdb91dc73bef0e6368910374bf"
+    },
+    {
+      "file": "supabase/candidates/b01-member-translation/questionSources.sql",
+      "sha256": "925fc96af9e3c4fcbdf47c9c3e3b05cdd9cf37430f2b4f3b893d88b0e6c6c640"
+    },
+    {
+      "file": "supabase/candidates/b01-member-translation/sharedPostPreview.sql",
+      "sha256": "5aa58df7a33b49955d78695be90dd1ff79a07bbb1d8f938e01cac09a65a1f462"
+    },
+    {
+      "file": "supabase/candidates/b01-member-translation/persistence.sql",
+      "sha256": "921b558959f96cbdc41342d0145a79ba9b61db52561dda8746ea71b9b27f48aa"
+    }
+  ],
+  "results": [
+    {
+      "name": "Verified staging, read-only transaction and candidate absent",
+      "status": "PASS"
+    },
+    {
+      "name": "Client roles cannot bypass RLS",
+      "status": "PASS"
+    },
+    {
+      "name": "All referenced relations exist and have RLS",
+      "status": "PASS",
+      "tables": [
+        {
+          "name": "public.answers",
+          "rls": true
+        },
+        {
+          "name": "public.beta_synthetic_activities",
+          "rls": true
+        },
+        {
+          "name": "public.beta_synthetic_activity_interactions",
+          "rls": true
+        },
+        {
+          "name": "public.beta_synthetic_activity_settings",
+          "rls": true
+        },
+        {
+          "name": "public.beta_synthetic_post_comments",
+          "rls": true
+        },
+        {
+          "name": "public.beta_synthetic_profile_interactions",
+          "rls": true
+        },
+        {
+          "name": "public.beta_synthetic_profiles",
+          "rls": true
+        },
+        {
+          "name": "public.beta_synthetic_question_answers",
+          "rls": true
+        },
+        {
+          "name": "public.beta_synthetic_service_reviews",
+          "rls": true
+        },
+        {
+          "name": "public.events",
+          "rls": true
+        },
+        {
+          "name": "public.media_assets",
+          "rls": true
+        },
+        {
+          "name": "public.post_media",
+          "rls": true
+        },
+        {
+          "name": "public.posts",
+          "rls": true
+        },
+        {
+          "name": "public.profile_photo_privacy_settings",
+          "rls": true
+        },
+        {
+          "name": "public.profile_photos",
+          "rls": true
+        },
+        {
+          "name": "public.profiles",
+          "rls": true
+        },
+        {
+          "name": "public.questions",
+          "rls": true
+        },
+        {
+          "name": "public.service_providers",
+          "rls": true
+        },
+        {
+          "name": "public.synthetic_photo_pool",
+          "rls": true
+        }
+      ]
+    },
+    {
+      "name": "Eligibility and identity dependencies exist",
+      "status": "PASS",
+      "dependencies": [
+        {
+          "name": "public.has_current_legal_consents(uuid)",
+          "available": true
+        },
+        {
+          "name": "auth.uid()",
+          "available": true
+        },
+        {
+          "name": "auth.jwt()",
+          "available": true
+        }
+      ]
+    },
+    {
+      "name": "Eligibility profile columns resolve without reading profiles",
+      "status": "PASS",
+      "fields": [
+        {
+          "name": "user_id",
+          "oid": 2950
+        },
+        {
+          "name": "status",
+          "oid": 18434
+        },
+        {
+          "name": "birthday",
+          "oid": 1082
+        },
+        {
+          "name": "deleted_at",
+          "oid": 1184
+        },
+        {
+          "name": "suspended_at",
+          "oid": 1184
+        },
+        {
+          "name": "is_synthetic_user",
+          "oid": 16
+        }
+      ]
+    },
+    {
+      "name": "1: public.member_translation_ai_post_comment return-query",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/memberCommentSource.sql",
+      "querySha256": "7894b5f2fbab7e816a80420fe23c7408a7ea7576f234b43df75c9b5aa9fc5041",
+      "fields": [
+        {
+          "name": "id",
+          "oid": 2950
+        },
+        {
+          "name": "body",
+          "oid": 25
+        },
+        {
+          "name": "author_id",
+          "oid": 2950
+        },
+        {
+          "name": "post_activity_id",
+          "oid": 2950
+        },
+        {
+          "name": "created_at",
+          "oid": 1184
+        },
+        {
+          "name": "actor_profile_id",
+          "oid": 2950
+        },
+        {
+          "name": "occurred_at",
+          "oid": 1184
+        },
+        {
+          "name": "disclosure",
+          "oid": 25
+        }
+      ],
+      "expectedTypes": [
+        2950,
+        25,
+        2950,
+        2950,
+        1184,
+        2950,
+        1184,
+        25
+      ]
+    },
+    {
+      "name": "2: public.member_translation_ai_service_review return-query",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/memberReviewSource.sql",
+      "querySha256": "b58848a5e39c3653fd086522b44eaecdadd84b31b32e87859252de1d1dff7ab8",
+      "fields": [
+        {
+          "name": "id",
+          "oid": 2950
+        },
+        {
+          "name": "body",
+          "oid": 25
+        },
+        {
+          "name": "reviewer_id",
+          "oid": 2950
+        },
+        {
+          "name": "service_activity_id",
+          "oid": 2950
+        },
+        {
+          "name": "created_at",
+          "oid": 1184
+        },
+        {
+          "name": "actor_profile_id",
+          "oid": 2950
+        },
+        {
+          "name": "occurred_at",
+          "oid": 1184
+        },
+        {
+          "name": "disclosure",
+          "oid": 25
+        }
+      ],
+      "expectedTypes": [
+        2950,
+        25,
+        2950,
+        2950,
+        1184,
+        2950,
+        1184,
+        25
+      ]
+    },
+    {
+      "name": "3: public.member_translation_question return-query",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/questionSources.sql",
+      "querySha256": "21f9457e7df1b58bd072c14b0ab0289f4632bbdd6c7cf06628bb899bb739d0ed",
+      "fields": [
+        {
+          "name": "id",
+          "oid": 2950
+        },
+        {
+          "name": "title",
+          "oid": 25
+        },
+        {
+          "name": "body",
+          "oid": 25
+        },
+        {
+          "name": "author_id",
+          "oid": 2950
+        },
+        {
+          "name": "coalesce",
+          "oid": 16
+        },
+        {
+          "name": "created_at",
+          "oid": 1184
+        }
+      ],
+      "expectedTypes": [
+        2950,
+        25,
+        25,
+        2950,
+        16,
+        1184
+      ]
+    },
+    {
+      "name": "4: public.member_translation_answer return-query",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/questionSources.sql",
+      "querySha256": "7f8913232743c7b2631ac9d0b068c5cef6c6fae5e01a48bcddbde827277a0b40",
+      "fields": [
+        {
+          "name": "id",
+          "oid": 2950
+        },
+        {
+          "name": "body",
+          "oid": 25
+        },
+        {
+          "name": "author_id",
+          "oid": 2950
+        },
+        {
+          "name": "question_id",
+          "oid": 2950
+        },
+        {
+          "name": "created_at",
+          "oid": 1184
+        },
+        {
+          "name": "author_id",
+          "oid": 2950
+        },
+        {
+          "name": "coalesce",
+          "oid": 16
+        },
+        {
+          "name": "created_at",
+          "oid": 1184
+        }
+      ],
+      "expectedTypes": [
+        2950,
+        25,
+        2950,
+        2950,
+        1184,
+        2950,
+        16,
+        1184
+      ]
+    },
+    {
+      "name": "5: public.member_translation_ai_question_answer return-query",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/questionSources.sql",
+      "querySha256": "765bff2df985e093029da7d11406092f2ad35a9ab7bab151215098940a31bf6d",
+      "fields": [
+        {
+          "name": "id",
+          "oid": 2950
+        },
+        {
+          "name": "body",
+          "oid": 25
+        },
+        {
+          "name": "author_id",
+          "oid": 2950
+        },
+        {
+          "name": "question_activity_id",
+          "oid": 2950
+        },
+        {
+          "name": "created_at",
+          "oid": 1184
+        },
+        {
+          "name": "actor_profile_id",
+          "oid": 2950
+        },
+        {
+          "name": "occurred_at",
+          "oid": 1184
+        },
+        {
+          "name": "disclosure",
+          "oid": 25
+        }
+      ],
+      "expectedTypes": [
+        2950,
+        25,
+        2950,
+        2950,
+        1184,
+        2950,
+        1184,
+        25
+      ]
+    },
+    {
+      "name": "6: public.resolve_beta_message_share share-selector",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/sharedPostPreview.sql",
+      "querySha256": "effe9449acdafb5813bcebfc1cbf793bd56a7cd7bdc3e095856454aac72f46a8",
+      "fields": [
+        {
+          "name": "user_id",
+          "oid": 2950
+        },
+        {
+          "name": "display_name",
+          "oid": 25
+        }
+      ],
+      "expectedTypes": null
+    },
+    {
+      "name": "7: public.resolve_beta_message_share share-selector",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/sharedPostPreview.sql",
+      "querySha256": "78e46c2ab8a69a14e6fa5a139fb343857a85a09b85e12127538b5b150906d0ab",
+      "fields": [
+        {
+          "name": "external_url",
+          "oid": 25
+        },
+        {
+          "name": "storage_path",
+          "oid": 25
+        }
+      ],
+      "expectedTypes": null
+    },
+    {
+      "name": "8: public.resolve_beta_message_share share-selector",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/sharedPostPreview.sql",
+      "querySha256": "36759f1032d8f0fb3a95dfdce5594fb13352328b019dfcf689bacf8d9a786e04",
+      "fields": [
+        {
+          "name": "id",
+          "oid": 2950
+        },
+        {
+          "name": "display_name",
+          "oid": 25
+        }
+      ],
+      "expectedTypes": null
+    },
+    {
+      "name": "9: public.resolve_beta_message_share share-selector",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/sharedPostPreview.sql",
+      "querySha256": "6d8bcd418704f33be93ab3a7fc101968191477c07f23903d6a8b6e784b1cfa76",
+      "fields": [
+        {
+          "name": "external_url",
+          "oid": 25
+        }
+      ],
+      "expectedTypes": null
+    },
+    {
+      "name": "10: public.resolve_beta_message_share share-selector",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/sharedPostPreview.sql",
+      "querySha256": "f29844d098d62020ba8d8082c3e60b5ed4e39c3b4f219c462a4c3ec4cc30d89d",
+      "fields": [
+        {
+          "name": "organizer_id",
+          "oid": 2950
+        },
+        {
+          "name": "title",
+          "oid": 25
+        },
+        {
+          "name": "cover_media_asset_id",
+          "oid": 2950
+        },
+        {
+          "name": "cover_image_url",
+          "oid": 25
+        }
+      ],
+      "expectedTypes": null
+    },
+    {
+      "name": "11: public.resolve_beta_message_share share-selector",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/sharedPostPreview.sql",
+      "querySha256": "0faa04fed7faff64e2ca767f3be24fa837529714ac5167578225fcb308a41faf",
+      "fields": [
+        {
+          "name": "author_id",
+          "oid": 2950
+        },
+        {
+          "name": "left",
+          "oid": 25
+        }
+      ],
+      "expectedTypes": null
+    },
+    {
+      "name": "12: public.resolve_beta_message_share share-selector",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/sharedPostPreview.sql",
+      "querySha256": "c7632415325ab253989d0b1c90151be54312e44fd364bf8016211afca83a64e3",
+      "fields": [
+        {
+          "name": "media_asset_id",
+          "oid": 2950
+        },
+        {
+          "name": "media_url",
+          "oid": 25
+        }
+      ],
+      "expectedTypes": null
+    },
+    {
+      "name": "13: public.resolve_beta_message_share share-selector",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/sharedPostPreview.sql",
+      "querySha256": "5991c24461b21fcf3b2c022341b26de1f5413e9f16776cb4569677f0039c4f30",
+      "fields": [
+        {
+          "name": "owner_id",
+          "oid": 2950
+        },
+        {
+          "name": "coalesce",
+          "oid": 25
+        },
+        {
+          "name": "coalesce",
+          "oid": 2950
+        }
+      ],
+      "expectedTypes": null
+    },
+    {
+      "name": "14: public.resolve_beta_message_share share-selector",
+      "status": "PASS",
+      "source": "supabase/candidates/b01-member-translation/sharedPostPreview.sql",
+      "querySha256": "7224b1dd7d02aa6966643fa28b4a47cc21e9a75413056dd22abaa4d5703125b5",
+      "fields": [
+        {
+          "name": "actor_profile_id",
+          "oid": 2950
+        },
+        {
+          "name": "payload",
+          "oid": 3802
+        }
+      ],
+      "expectedTypes": null
+    },
+    {
+      "name": "Read-only boundary and absent candidate preserved",
+      "status": "PASS"
+    }
+  ],
+  "rowCount": 0,
+  "schemaInstalled": false,
+  "memberContentRead": false,
+  "providerCalls": 0,
+  "limitations": [
+    "No candidate installation or RLS/runtime authorization acceptance",
+    "No real Auth, session revocation, consent, concurrent hosted budgets or provider inference",
+    "Return queries and share SELECTs are resolved; other PL/pgSQL branches are not executed"
+  ],
+  "identity": {
+    "read_only": "on",
+    "version": "17.6",
+    "candidate_absent": true,
+    "roles_restricted": true
+  },
+  "transactionRolledBack": true,
+  "connectionClosed": true,
+  "ok": true
+}

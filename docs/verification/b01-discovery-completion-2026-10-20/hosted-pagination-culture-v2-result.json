@@ -1,0 +1,68 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-20T17:32:27.267Z",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "status": "PASS_HOSTED_PAGINATION_CULTURE_ROLLBACK",
+  "previousAttempt": "hosted-pagination-culture-result.json",
+  "fixtureCorrection": "Explicit cast from CASE text to existing public.dating_action_type; no product change.",
+  "checks": [
+    {
+      "name": "All 46 transaction-only profiles pass installed full eligibility helpers",
+      "status": "PASS"
+    },
+    {
+      "name": "Installed RPC plus actual app parser yields pages 20/20/5, no gaps or duplicates",
+      "status": "PASS"
+    },
+    {
+      "name": "Equal timestamps are ordered by UUID across page boundaries",
+      "status": "PASS"
+    },
+    {
+      "name": "Cursor after final row yields an empty terminal page",
+      "status": "PASS"
+    },
+    {
+      "name": "An updated head and withdrawn later row do not shift or repeat the cursor page",
+      "status": "PASS"
+    },
+    {
+      "name": "Both stored dialects survive installed SQL projection and match actual app filter code",
+      "status": "PASS"
+    },
+    {
+      "name": "Private culture fields remain blank while public languages remain available",
+      "status": "PASS"
+    },
+    {
+      "name": "Empty dialect array retains legacy singular fallback on installed function",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing dialect remains missing instead of a fabricated match",
+      "status": "PASS"
+    }
+  ],
+  "pageSizes": [
+    20,
+    20,
+    5
+  ],
+  "failure": null,
+  "rolledBack": true,
+  "committed": false,
+  "unchanged": true,
+  "tablesCompared": 117,
+  "beforeSha256": "12d3e8b65cfc5116439a3fb420d77097da2f5ff9cf1f9b75e46f48be503a2ec8",
+  "afterSha256": "12d3e8b65cfc5116439a3fb420d77097da2f5ff9cf1f9b75e46f48be503a2ec8",
+  "scriptSha256": "f4c993fd6b295a0ba1157e8a84f387e140fd272b9baf176dc72935e28de5dbbf",
+  "definitionsSha256": "f7a6904b647110ba0af636d1390526b9c2ec96a13860df91cceae709a3dd7358",
+  "triggersSha256": "afb28ded6a64667c20a18c36bc8180f68a4840d38a26c25db1e27e04fd5736ac",
+  "actualAuthSessions": false,
+  "limitations": [
+    "SQL role/subject simulation, not browser or native acceptance.",
+    "46 temporary fixture identities had no passwords, provider identities or sessions and were never committed.",
+    "No real member, existing admin, MFA, redirect, storage object, notification or publication change.",
+    "Real authenticated dating-action writes, visible card interactions and physical mobile acceptance remain open."
+  ]
+}

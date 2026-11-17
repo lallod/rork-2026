@@ -1,0 +1,95 @@
+{
+  "at": "2026-11-11T00:01:49.265Z",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "A03",
+    "A04"
+  ],
+  "localFix": {
+    "changedProductSources": [
+      {
+        "file": "app/edit-profile.tsx",
+        "before": "f990b4a136191cc96839af711d7d625473592d353ac8a352840ba7c5651073ef",
+        "after": "f6d1a8feee24c25b3ecb478954947e54d8ee7fd96c81c085d23ab61e82293728"
+      },
+      {
+        "file": "app/onboarding-profile.tsx",
+        "before": "850c696825da50e6ec1f9bf20c8e2c07b82fb4b9504caf075c1406fdd9a25d8c",
+        "after": "1ea2ad912cdddbbdd5cb823df220fa88f0a9d78337d30145b0c63f87e3a7e15e"
+      },
+      {
+        "file": "lib/supabase/profilePhotos.ts",
+        "before": "4d825bbe1d82136bf97b4ae1b12c83ed192ca42d250631f76386aab5a21e666d",
+        "after": "2718e48740d572b0df4bafc491acb1daf4a9497b9a3e685f9686e36b8f48c32b"
+      }
+    ],
+    "passedTests": 330,
+    "suites": [
+      {
+        "name": "regression-after",
+        "passed": 33
+      },
+      {
+        "name": "form-ownership-after",
+        "passed": 43
+      },
+      {
+        "name": "profile-photo-account-io-check",
+        "passed": 17
+      },
+      {
+        "name": "profile-primary-photo-check",
+        "passed": 14
+      },
+      {
+        "name": "edit-profile-safety-check",
+        "passed": 52
+      },
+      {
+        "name": "auth-mutation-safety-check",
+        "passed": 76
+      },
+      {
+        "name": "onboarding-draft-safety-check",
+        "passed": 45
+      },
+      {
+        "name": "onboarding-draft-repair-check",
+        "passed": 50
+      }
+    ],
+    "typecheck": true,
+    "focusedLint": true,
+    "regressionBefore": {
+      "passed": 30,
+      "failed": 3
+    },
+    "nativeAfterTestPassed": false,
+    "integrityCheck": {
+      "passed": false,
+      "unrelatedUnchangedFiles": [
+        {
+          "file": "app/create-event.tsx",
+          "unchangedFromAndroid139": true,
+          "sha256": "afcad4ec7ba99dd948db24bfbd102e903c135ec9247cf06e9a33960c32d8bcad"
+        },
+        {
+          "file": "app/my-services.tsx",
+          "unchangedFromAndroid139": true,
+          "sha256": "e7ede45b4167307794473e58716d7c74ad964b6fdc8366c97c4d596762ccdd78"
+        }
+      ],
+      "detail": "Implementation integrity check failed.\nrork-2026-main\\expo\\app\\create-event.tsx:1 required implementation guard: Rork create-event must use controlled date/time picker fields instead of free-text date and time inputs.\nrork-2026-main\\expo\\app\\create-event.tsx:1 required implementation guard: Rork live event cover uploads must use account-bound resumable Supabase media on the Supabase-native launch path.\nrork-2026-main\\expo\\app\\my-services.tsx:1 required implementation guard: Rork live service profile removal must ask for confirmation before deleting from Supabase.",
+      "classification": "Existing source-pattern guard failures in unchanged files, not new reproduced runtime defects; not altered within this fix."
+    },
+    "reactReview": {
+      "accountGuardedStateUpdates": true,
+      "noGlobalMutableCache": true,
+      "existingImageLeasePreserved": true,
+      "noNewEffectOrLayout": true
+    },
+    "scope": "Retain uploaded photo references only after uncertain final commit/signing, both callers account-guarded. Preserve errors, early-upload compensation and explicit retry. No backend change."
+  },
+  "nativeReproduction": "completion.json",
+  "appAcceptance": false
+}

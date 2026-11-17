@@ -1,0 +1,81 @@
+{
+  "taskId": "B01",
+  "package": 1,
+  "androidBuild": 144,
+  "classification": "C_native_instrumentation_startup_blocker_B_acceptance_open",
+  "accepted": false,
+  "newlyAcceptedUserFlows": [],
+  "nativeAttemptsThisTurn": 1,
+  "noAutomaticRetry": true,
+  "changedTestSetup": [
+    "No UIAutomator startup polling; normal direct editor route retained from the earlier working source observation.",
+    "Sampling starts only after explicit arming, with a separate initial-observation deadline.",
+    "Main-thread reads are bounded to 2.5 seconds.",
+    "Intended acceptance requires actual Glide REMOTE dataSource and a newer signed source, not only a visible drawable."
+  ],
+  "observed": {
+    "instrumentationResult": "Process crashed",
+    "probeReadyReceived": false,
+    "imageSampleReceived": false,
+    "imageCacheEvictionReached": false,
+    "systemExitInfo": {
+      "timestampDevice": "2026-11-15 19:06:59.889",
+      "pid": 19993,
+      "uid": 10217,
+      "process": "com.kurdlove.app",
+      "reason": "6 (ANR)",
+      "description": "bg anr: Process failed to complete startup",
+      "state": "empty"
+    },
+    "rootCauseProven": false,
+    "productBugProven": false,
+    "priorAnrCauseProven": false
+  },
+  "restore": {
+    "temporaryProbeRemoved": true,
+    "firstPostRemovalScreenshot": "04-restored-editor.png",
+    "firstScreenshotDisposition": "Session-check loading screen; not proof of restored profile.",
+    "settledScreenshot": "05-restored-editor-settled.png",
+    "settledScreenshotVisuallyReviewed": true,
+    "originalNeutralPhotoAndEditorVisible": true,
+    "existingMemberLoginPreserved": true,
+    "freshPostflight": "postflight.json",
+    "all119TablesUnchanged": true,
+    "all517SourcesUnchanged": true,
+    "profileMediaSessionsSettingsAndLockUnchanged": true
+  },
+  "setupCorrectionsBeforeNativeAttempt": [
+    "The helper loader initially replaced a nested entry-point literal. It failed before baseline or device mutation; the replacement was restricted to the top-level entry point.",
+    "The Java build was denied by the process sandbox, then succeeded with the scoped approved SDK invocation.",
+    "Inherited build metadata says metadataOnly; this is only a compiler-template label. The intended probe could release neutral image targets and clear Glide cache. Runtime evidence confirms none of those actions were reached."
+  ],
+  "missingPrerequisite": "An instrumentation startup that completes on this preserved native installation, or another bounded way to observe the actual image source/request without root, product/security changes or treating cached display as renewal.",
+  "exportContinuation": {
+    "priorGate": "docs/verification/b01-storage-export-gates144-2026-11-15/completion.json",
+    "newIsolatedRecoverableInstallationEstablished": false,
+    "nativeLoginSourceChecked": [
+      "rork-2026-main/expo/app/auth.tsx",
+      "rork-2026-main/expo/lib/supabase/auth.ts"
+    ],
+    "ordinaryMagicLinkHandlerFoundInCheckedEntryPoints": false,
+    "recoveryHandlerIsNotOrdinaryLoginProof": true,
+    "recoveryLinkGenerated": false,
+    "serviceCredentialUsedToCreateSession": false,
+    "accountPasswordChanged": false,
+    "sessionCopiedOrInjected": false,
+    "newExportCreated": false,
+    "existingExportCasesRepeated": false,
+    "remainingRequirement": "Actual native partial-write/low-storage behavior in an isolated recoverable setup, plus the already documented recipient/account/lifetime boundaries."
+  },
+  "scope": {
+    "newTaskIds": false,
+    "appCodeChanged": false,
+    "newAppBuild": false,
+    "backendChanged": false,
+    "emailSent": false,
+    "published": false,
+    "securityChanged": false,
+    "fullPackage1Accepted": false,
+    "package2Started": false
+  }
+}

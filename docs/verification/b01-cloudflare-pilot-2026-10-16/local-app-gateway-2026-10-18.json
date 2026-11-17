@@ -1,0 +1,296 @@
+{
+  "recordedAt": "2026-10-17T22:40:30.116Z",
+  "taskId": "B01",
+  "status": "LOCAL_APP_GATEWAY_PASS",
+  "passedGroups": 56,
+  "totalGroups": 56,
+  "results": [
+    {
+      "name": "Shipping provider is mounted but default off, with no auth subscription, session read or network",
+      "status": "PASS"
+    },
+    {
+      "name": "Session restore cannot send consent or inference before explicit review",
+      "status": "PASS"
+    },
+    {
+      "name": "Full client/RPC/gateway/Auth/content/quota/provider path remains review-only",
+      "status": "PASS"
+    },
+    {
+      "name": "Pending request is discarded after account",
+      "status": "PASS"
+    },
+    {
+      "name": "Pending request is discarded after sign-out",
+      "status": "PASS"
+    },
+    {
+      "name": "Pending request is discarded after recovery",
+      "status": "PASS"
+    },
+    {
+      "name": "Pending request is discarded after background",
+      "status": "PASS"
+    },
+    {
+      "name": "Pending request is discarded after environment",
+      "status": "PASS"
+    },
+    {
+      "name": "Pending request is discarded after verified-access",
+      "status": "PASS"
+    },
+    {
+      "name": "Pending request is discarded after content",
+      "status": "PASS"
+    },
+    {
+      "name": "Pending request is discarded after dispose",
+      "status": "PASS"
+    },
+    {
+      "name": "Pending request is discarded after refresh-token",
+      "status": "PASS"
+    },
+    {
+      "name": "Failed withdrawal stays latched through token rotation, background and temporary access failure",
+      "status": "PASS"
+    },
+    {
+      "name": "Same-account SIGNED_IN notification does not erase an uncertain withdrawal",
+      "status": "PASS"
+    },
+    {
+      "name": "A stale bootstrap result cannot replace a newer auth event",
+      "status": "PASS"
+    },
+    {
+      "name": "An unresolved or failed foreground session read cannot reuse the previous token",
+      "status": "PASS"
+    },
+    {
+      "name": "Temporary expired credential cannot erase an uncertain withdrawal for the same member",
+      "status": "PASS"
+    },
+    {
+      "name": "Observed project/environment change stays invalid even if settings change back",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid missing identity cannot perform a request",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid expired identity cannot perform a request",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid malformed identity cannot perform a request",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid wrong-member identity cannot perform a request",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid wrong-project identity cannot perform a request",
+      "status": "PASS"
+    },
+    {
+      "name": "Content invalidation revokes old field leases; re-bound fields use the current original",
+      "status": "PASS"
+    },
+    {
+      "name": "Dispose removes subscriptions once and a later auth event cannot revive the runtime",
+      "status": "PASS"
+    },
+    {
+      "name": "Transport rejects redirect responses without exposing diagnostics or retrying",
+      "status": "PASS"
+    },
+    {
+      "name": "Transport rejects html responses without exposing diagnostics or retrying",
+      "status": "PASS"
+    },
+    {
+      "name": "Transport rejects large-header responses without exposing diagnostics or retrying",
+      "status": "PASS"
+    },
+    {
+      "name": "Transport rejects large-body responses without exposing diagnostics or retrying",
+      "status": "PASS"
+    },
+    {
+      "name": "Transport rejects bad-json responses without exposing diagnostics or retrying",
+      "status": "PASS"
+    },
+    {
+      "name": "Transport rejects error responses without exposing diagnostics or retrying",
+      "status": "PASS"
+    },
+    {
+      "name": "Transport rejects foreign-url responses without exposing diagnostics or retrying",
+      "status": "PASS"
+    },
+    {
+      "name": "Default-off gateway does not call Auth, database or provider",
+      "status": "PASS"
+    },
+    {
+      "name": "Gateway rejects method without a provider request",
+      "status": "PASS"
+    },
+    {
+      "name": "Gateway rejects origin without a provider request",
+      "status": "PASS"
+    },
+    {
+      "name": "Gateway rejects null-origin without a provider request",
+      "status": "PASS"
+    },
+    {
+      "name": "Gateway rejects token without a provider request",
+      "status": "PASS"
+    },
+    {
+      "name": "Gateway rejects key without a provider request",
+      "status": "PASS"
+    },
+    {
+      "name": "Gateway rejects mime without a provider request",
+      "status": "PASS"
+    },
+    {
+      "name": "Gateway rejects encoding without a provider request",
+      "status": "PASS"
+    },
+    {
+      "name": "Gateway rejects oversized-header without a provider request",
+      "status": "PASS"
+    },
+    {
+      "name": "Gateway rejects oversized-body without a provider request",
+      "status": "PASS"
+    },
+    {
+      "name": "Gateway rejects extra-fields without a provider request",
+      "status": "PASS"
+    },
+    {
+      "name": "Gateway rejects private-field without a provider request",
+      "status": "PASS"
+    },
+    {
+      "name": "Only exact approved web origin and POST preflight are accepted; native bearer calls need no Origin",
+      "status": "PASS"
+    },
+    {
+      "name": "Gateway rejects an altered endpoint: ?redirect=https://evil.example",
+      "status": "PASS"
+    },
+    {
+      "name": "Gateway rejects an altered endpoint: /extra",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid UTF-8 and JSON bodies do not reach Auth or the provider",
+      "status": "PASS"
+    },
+    {
+      "name": "Configured wildcard or insecure origins fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "Server auth rejection is generic, uncacheable and non-retrying",
+      "status": "PASS"
+    },
+    {
+      "name": "Server hidden rejection is generic, uncacheable and non-retrying",
+      "status": "PASS"
+    },
+    {
+      "name": "Server quota rejection is generic, uncacheable and non-retrying",
+      "status": "PASS"
+    },
+    {
+      "name": "Review-required payload never contains original text, translation, token or provider diagnostics",
+      "status": "PASS"
+    },
+    {
+      "name": "Cancellation of a stalled incoming body finishes without auth/database/provider activity",
+      "status": "PASS"
+    },
+    {
+      "name": "Gateway total deadline also bounds an abort-ignoring stalled request body",
+      "status": "PASS"
+    },
+    {
+      "name": "Real loopback HTTP connects mobile status, consent and reference to the actual closed gateway",
+      "status": "PASS"
+    }
+  ],
+  "loopbackRequests": 6,
+  "sources": [
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationSession.ts",
+      "sha256": "7c721ca113bcbe97d88b48bcc733734cbba55fea8164c0e7e8b9e5f0ff4db52a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "ba7f5c24b4c7cd684f930dc4ebc438131e87c4aeb1baa80225aedcbcf0fbd116"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationTransport.ts",
+      "sha256": "8aa65a2ea0a652858199802678e2b747a3728584b4c8f12539235f422e0fefa2"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationRuntime.ts",
+      "sha256": "76245f300545b980417cded4933350049ea3128ab5f63eb46ca0f8c260d12cd6"
+    },
+    {
+      "path": "rork-2026-main/expo/contexts/MemberTranslationContext.tsx",
+      "sha256": "09aecef37da044f4af8fca8bbc3540dd84f01a0abae60cabc902fa8eee410d85"
+    },
+    {
+      "path": "rork-2026-main/expo/app/_layout.tsx",
+      "sha256": "0898c76656a7868627b37d00860c63644d8d0249df23938fe94b1627e6292c30"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/gateway.ts",
+      "sha256": "17ac62035990501eadb5bb8adfd05e8dbf7a1946138bb0e1664eb648c00c57bf"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/supabaseAccess.ts",
+      "sha256": "ece4b8872b5923a1c6b92a223edee0982255366df702338a1a551cfd626399e5"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/memberBoundary.ts",
+      "sha256": "e94523e1284e72fcde3afe0f7a8cb3e506caec1a9d99abb182a62e41d4f16be8"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/pilotTransport.ts",
+      "sha256": "1fa8ab0e241e6ee3aafe89228fa9f28e2e87531325108bc9f5411bc4467f2d9c"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/pilotContract.ts",
+      "sha256": "f93352a1bf5dd243d3a61e61d27e5527b5f3992093e2b7b1332b3b7228807426"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/persistence.sql",
+      "sha256": "921b558959f96cbdc41342d0145a79ba9b61db52561dda8746ea71b9b27f48aa"
+    }
+  ],
+  "testSha256": "87225166355d4e8b9d1617b27869f9bc42c601e1dc9bd6cabbe383a4a21dbbe3",
+  "liveRequests": 0,
+  "realMemberData": false,
+  "activation": false,
+  "deployment": false,
+  "limits": [
+    "Synthetic Auth/REST/quota/provider fixtures; previous SQL/RLS evidence is not replaced by these tests.",
+    "Provider is mounted default-off. Content consumers and final localized disclosure are not mounted; no automatic translations.",
+    "Gateway is an undeployed candidate and intentionally returns no review-required text. Member-display approval remains unimplemented.",
+    "Native transport checks size after response.text when streaming is unavailable; physical memory/timeout behavior requires device acceptance.",
+    "Hosted Auth/revocation, independent DB concurrency, resource hosting and human language/privacy acceptance remain open."
+  ]
+}

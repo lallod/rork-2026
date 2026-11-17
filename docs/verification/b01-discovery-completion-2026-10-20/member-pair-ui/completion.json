@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "taskId": "B01",
+  "date": "2026-10-20",
+  "status": "BOUNDED_TWO_MEMBER_WEB_FLOW_VERIFIED_AND_RESTORED",
+  "scope": "Actual browser interactions between the two existing, explicitly approved fictional adult staging members. This closes only the listed web flows, not all of B01.",
+  "surfaces": {
+    "recipientA": "http://localhost:8091/incoming-likes",
+    "senderB": "https://kurdlove-beta.pages.dev/swipe",
+    "authentication": "Both members signed in through the normal Google flow. No injected session or SQL role emulation was used for product actions.",
+    "actualViewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "mobileOverride": "A requested 390x844 override did not change the measured viewport. The override was reset. This is not mobile viewport or native acceptance.",
+    "candidateBoundary": "A local app surface and the existing published beta were used. The Metro bundle was not rebuilt or source-attested for the latest local profile-save catch fix."
+  },
+  "authenticationCleanup": {
+    "memberA": "Normal Google login completed and the intended STAGING TEST A profile was verified.",
+    "memberB": "Previously approved member session retained and used for real UI writes.",
+    "temporaryRedirect": "http://localhost:8091/auth\\?provider=google&mode=login&oauth_attempt=*",
+    "temporaryRedirectRemoved": true,
+    "originalRedirectCountRestored": 12,
+    "siteUrlPreserved": "https://kurdlove-beta.pages.dev",
+    "noNewAccountOrAdmin": true,
+    "providerMfaUnchanged": true,
+    "memberSessionsKeptForNextStep": true
+  },
+  "verifiedFlows": [
+    {
+      "flow": "Ordinary like",
+      "observedUi": "B saw A's card, selected Like and received Like sent. A reloaded incoming likes and saw B with Liked you.",
+      "databaseEvidence": "like-visible.json"
+    },
+    {
+      "flow": "Withdrawal while unblocked",
+      "observedUi": "B selected Undo last swipe and received Last swipe undone. A reloaded and saw No new likes yet.",
+      "databaseEvidence": "like-withdrawn.json"
+    },
+    {
+      "flow": "Super Like and profile navigation",
+      "observedUi": "B selected Super Like. A saw Super liked you, opened the card and reached B's correct profile with its fictional staging label.",
+      "databaseEvidence": "superlike-visible.json"
+    },
+    {
+      "flow": "Hide and unhide",
+      "observedUi": "A hid B, and B disappeared from incoming likes. A showed the profile again, and the existing Super Like returned after reload.",
+      "databaseEvidence": [
+        "recipient-hidden.json",
+        "recipient-unhidden.json"
+      ]
+    },
+    {
+      "flow": "Block and unblock",
+      "observedUi": "A blocked B. Like, Super Like and Message were disabled on B's profile and incoming likes became empty. Unblocking re-enabled the actions and restored the pending Super Like.",
+      "databaseEvidence": [
+        "recipient-blocked.json",
+        "recipient-unblocked.json"
+      ]
+    },
+    {
+      "flow": "New like from a stale card while blocked",
+      "observedUi": "After the old Super Like was withdrawn while unblocked, A blocked B again. B tried Like on the already open A card and received Could not sync like. Try again. No action was stored. Reloading B's deck showed no matching profiles.",
+      "databaseEvidence": "blocked-new-like-rejected.json"
+    },
+    {
+      "flow": "Pass from the recipient profile",
+      "observedUi": "After unblocking, B sent another ordinary Like. A saw Liked you, selected Pass on B's profile and returned to No new likes yet.",
+      "databaseEvidence": "recipient-pass.json"
+    }
+  ],
+  "observedBoundary": {
+    "flow": "Undo while blocked",
+    "result": "B's attempt to undo the pending Super Like while A's block was active was rejected with Could not undo saved swipe. The existing Super Like remained stored. Undo succeeded after A unblocked B.",
+    "evidence": "blocked-undo-rejected.json",
+    "claimLimit": "Do not report successful withdrawal while blocked. This records the existing guard behavior, not a verified change or a new task."
+  },
+  "fixture": {
+    "harness": "scripts/b01-member-pair-fixture.cjs",
+    "baseline": "baseline.json",
+    "preparation": "prepared.json",
+    "beforeRestore": "before-restore.json",
+    "restoration": "restored.json",
+    "temporaryChange": "Only the two prior handled test likes were removed before the UI exercise. Product writes were then made through the real member UIs.",
+    "restored": "Original pair action, block and hide rows, including timestamps and the prior unmatched history, restored exactly.",
+    "protectedTablesCompared": 117,
+    "onlyChangedTable": "public.dating_action_events",
+    "realTestAuditEventsRetained": 6,
+    "adminSessionsSchemaAndSchedulesPreserved": true,
+    "profilesSettingsMessagesAndMatchHistoryPreserved": true
+  },
+  "remainingWithinB01": [
+    "Integrated positive filter and paginated page flows in the actual app UI, without replaying already delivered unchanged SQL, filter-save and Reset evidence.",
+    "Include and verify the local profile-save failure fix in the next approved test candidate.",
+    "Native and physical mobile acceptance remain separate from this desktop-browser functional test.",
+    "All other specifically named B01 remainder in PLAN.md is retained, including the separate translation-provider and language/privacy acceptance boundaries."
+  ],
+  "noProductionChangeOrPublication": true,
+  "evidenceRecheck": {
+    "status": "PASS",
+    "phaseEvidenceGroups": 10,
+    "checks": "Expected actions, active blocks and hides, unchanged match history and non-pair events, both real sessions; independent comparison of all 117 protected table snapshots and admin/schema/schedule/session guards.",
+    "unchangedTables": 116,
+    "expectedAuditTableChange": true
+  },
+  "notOverallReadinessApproval": true
+}

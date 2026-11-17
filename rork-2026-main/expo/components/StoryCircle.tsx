@@ -1,35 +1,40 @@
 import React, { useEffect, useRef } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Animated, Platform } from "react-native";
-import { Image } from "expo-image";
+import { View, StyleSheet, Animated, Platform } from "react-native";
+import { LocalizedTouchableOpacity as TouchableOpacity , LocalizedText as Text } from "@/components/LocalizedText";
 import { Plus } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/contexts/ThemeContext";
-import { Story } from "@/mocks/stories";
+import type { Story } from "@/types/domain";
+import Avatar from "@/components/Avatar";
+import { useReducedMotion } from "@/contexts/MotionPreferenceContext";
 
 interface StoryCircleProps {
   story: Story;
   onPress: () => void;
+  busy?: boolean;
 }
 
-export default React.memo(function StoryCircle({ story, onPress }: StoryCircleProps) {
+export default React.memo(function StoryCircle({ story, onPress, busy = false }: StoryCircleProps) {
   const { colors } = useTheme();
   const pulseAnim = useRef(new Animated.Value(1)).current;
+  const reducedMotion = useReducedMotion();
 
   const hasUnseenStory = !story.seen && (story.hasNew || !story.isOwn);
   const showAddButton = story.isOwn && !story.hasNew;
 
   useEffect(() => {
+    if (reducedMotion || !hasUnseenStory) { pulseAnim.setValue(1); return; }
     if (hasUnseenStory) {
       const anim = Animated.loop(
         Animated.sequence([
-          Animated.timing(pulseAnim, { toValue: 1.06, duration: 1800, useNativeDriver: Platform.OS !== "web" }),
-          Animated.timing(pulseAnim, { toValue: 1, duration: 1800, useNativeDriver: Platform.OS !== "web" }),
+          Animated.timing(pulseAnim, { toValue: 1.06, duration: 1800, useNativeDriver: Platform.OS !== "web", isInteraction: false }),
+          Animated.timing(pulseAnim, { toValue: 1, duration: 1800, useNativeDriver: Platform.OS !== "web", isInteraction: false }),
         ])
       );
       anim.start();
       return () => anim.stop();
     }
-  }, [hasUnseenStory, pulseAnim]);
+  }, [hasUnseenStory, pulseAnim, reducedMotion]);
 
   const ringContent = hasUnseenStory ? (
     <LinearGradient
@@ -39,20 +44,20 @@ export default React.memo(function StoryCircle({ story, onPress }: StoryCirclePr
       style={styles.gradientRing}
     >
       <View style={[styles.innerRing, { backgroundColor: colors.background }]}>
-        <Image
-          source={{ uri: story.userAvatar }}
+        <Avatar
+          uri={story.userAvatar}
+          name={story.userName}
           style={[styles.avatar, { backgroundColor: colors.card }]}
-          contentFit="cover"
           transition={Platform.OS === "web" ? 0 : 200}
         />
       </View>
     </LinearGradient>
   ) : (
     <View style={[styles.ring, { borderColor: story.isOwn ? colors.border : colors.border }]}>
-      <Image
-        source={{ uri: story.userAvatar }}
+      <Avatar
+        uri={story.userAvatar}
+        name={story.userName}
         style={[styles.avatar, { backgroundColor: colors.card }]}
-        contentFit="cover"
         transition={Platform.OS === "web" ? 0 : 200}
       />
     </View>
@@ -62,10 +67,12 @@ export default React.memo(function StoryCircle({ story, onPress }: StoryCirclePr
     <TouchableOpacity
       style={styles.container}
       onPress={onPress}
+      disabled={busy}
+      accessibilityState={{ busy, disabled: busy }}
       activeOpacity={0.7}
       testID={`story-${story.id}`}
       accessibilityRole="button"
-      accessibilityLabel={story.isOwn ? "Open your story" : `Open ${story.userName} story`}
+      accessibilityLabel={showAddButton ? "Create story" : story.isOwn ? "Open your story" : `Open ${story.userName} story`}
     >
       <Animated.View style={hasUnseenStory ? { transform: [{ scale: pulseAnim }] } : undefined}>
         {ringContent}
@@ -76,6 +83,7 @@ export default React.memo(function StoryCircle({ story, onPress }: StoryCirclePr
         )}
       </Animated.View>
       <Text
+        translate={Boolean(story.isOwn)}
         style={[
           styles.name,
           { color: colors.mutedForeground },
@@ -83,7 +91,7 @@ export default React.memo(function StoryCircle({ story, onPress }: StoryCirclePr
         ]}
         numberOfLines={1}
       >
-        {story.userName}
+        {story.isOwn ? "Your Story" : story.userName}
       </Text>
     </TouchableOpacity>
   );

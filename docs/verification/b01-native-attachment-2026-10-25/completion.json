@@ -1,0 +1,420 @@
+{
+  "at": "2026-10-25T21:44:02.963Z",
+  "taskId": "B01",
+  "result": "PASS_NATIVE_IMAGE_INTERRUPTION_AND_OUTBOX_RECOVERY",
+  "wholeTaskComplete": false,
+  "environment": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "native": "Android emulator API 36",
+    "versionCode": 44,
+    "physicalDevice": false
+  },
+  "defects": [
+    {
+      "before": "Android 42",
+      "evidence": "image-metadata-loss.json",
+      "defect": "Committed private upload and metadata lost their acknowledgement before a message identity was durably retained; image was not recoverable from the outbox."
+    },
+    {
+      "before": "Android 43",
+      "evidence": "after43/image-metadata-loss.json",
+      "defect": "On picker return, outbox recovery could hold the send lock before the newly selected image was prepared.",
+      "reproducedAndFixed": "r2/picker-race-replay.json"
+    }
+  ],
+  "correction": {
+    "files": [
+      "rork-2026-main/expo/app/(tabs)/messages/chat.tsx",
+      "rork-2026-main/expo/lib/api/social.ts",
+      "rork-2026-main/expo/lib/supabase/messageMedia.ts"
+    ],
+    "behavior": [
+      "Persist image and stable private upload identity in the existing encrypted outbox before upload",
+      "Reuse the same object, metadata and message ID after uncertain acknowledgement",
+      "Serialize picker lifetime against automatic outbox recovery; preserve account and foreground guards"
+    ],
+    "dependenciesChanged": false,
+    "backendChanged": false,
+    "newMemberVocabulary": false
+  },
+  "nativeChecks": {
+    "metadataInterrupted": "after44/image-metadata-loss.json",
+    "metadataRecovered": "after44/observation-1.json",
+    "metadataRecoveryMode": "Completed after reconnect with the same object and asset, without a second picker/send action; a separate metadata retry request was not instrumented",
+    "sendLost": "after44/image-send-loss.json",
+    "sendRecovered": "after44/image-send-return-recovery.json",
+    "sendRecoveryMode": "Observed a second native send_message_idempotent request on re-entering the same conversation; all IDs and counts remained unchanged",
+    "historyOnlyRetry": {
+      "evidence": "after44/image-send-recovery.json",
+      "acceptedAsOutboxProof": false,
+      "explanation": "The history Retry control reloads messages; it did not dispatch the outbox. Normal conversation re-entry provided the actual retry proof."
+    },
+    "duplicateMessages": 0,
+    "duplicateUploadObjects": 0,
+    "completedImageAttempts": 2
+  },
+  "validation": {
+    "evidence": "r2/local-validation.json",
+    "groups": [
+      {
+        "name": "message-image-upload-recovery",
+        "exitCode": 0,
+        "passed": 47,
+        "checks": 47
+      },
+      {
+        "name": "chat-image-account-safety",
+        "exitCode": 0,
+        "passed": 61,
+        "checks": 61
+      },
+      {
+        "name": "native-media-lifecycle",
+        "exitCode": 0,
+        "passed": 75,
+        "checks": 75
+      },
+      {
+        "name": "chat-voice-text-safety",
+        "exitCode": 0,
+        "passed": 43,
+        "checks": 43
+      },
+      {
+        "name": "message-send-acknowledgement",
+        "exitCode": 0,
+        "passed": 157,
+        "checks": 157
+      },
+      {
+        "name": "message-send-foreground",
+        "exitCode": 0,
+        "passed": 46,
+        "checks": 46
+      },
+      {
+        "name": "chat-send-finalization",
+        "exitCode": 0,
+        "passed": 29,
+        "checks": 29
+      },
+      {
+        "name": "chat-outbox-draft-recovery",
+        "exitCode": 0,
+        "passed": 36,
+        "checks": 36
+      },
+      {
+        "name": "chat-share-context-recovery",
+        "exitCode": 0,
+        "passed": 36,
+        "checks": 36
+      },
+      {
+        "name": "chat-access-recovery",
+        "exitCode": 0,
+        "passed": 17
+      },
+      {
+        "name": "message-outbox-recovery",
+        "exitCode": 0
+      },
+      {
+        "name": "composer-image-upload-recovery",
+        "exitCode": 0,
+        "passed": 55,
+        "checks": 55
+      },
+      {
+        "name": "implementation-integrity",
+        "exitCode": 0
+      },
+      {
+        "name": "types",
+        "exitCode": 0
+      },
+      {
+        "name": "lint",
+        "exitCode": 0
+      }
+    ],
+    "sourceCount": 476,
+    "bundleAudit": "r2/fix/bundle-audit.json",
+    "signedApk": {
+      "task": "B01",
+      "at": "2026-10-25T21:32:03.339Z",
+      "localBuildAttempt": "01",
+      "apk": "tmp/b01-attachment44-20261025.apk",
+      "sha256": "585aae63b266a0692d295ce49a956489ea2cdb4f5a78807e46d0ff15925e7b0e",
+      "bytes": 100882205,
+      "versionCode": 44,
+      "package": "com.kurdlove.app",
+      "architectures": [
+        "x86_64",
+        "arm64-v8a"
+      ],
+      "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+      "existingIdentityPreserved": true,
+      "providerMutation": false,
+      "cloudBuildStarted": false,
+      "privateKeyTemporarilyRead": true,
+      "privateFileAclVerified": true,
+      "privateFileRemoved": true,
+      "sixteenKbZipAlignment": true,
+      "installed": false,
+      "physicalAcceptance": false,
+      "permissionsUnchanged": true,
+      "permissionCount": 38,
+      "backupGuardsPreserved": true,
+      "debuggable": false
+    },
+    "installation": "r2/fix/install/installed.json"
+  },
+  "cleanup": {
+    "evidence": "after44/final.json",
+    "unchangedTables": 117,
+    "removed": {
+      "at": "2026-10-25T21:43:07.484Z",
+      "messagesRemoved": 2,
+      "assetsRemoved": 2,
+      "objectsRemoved": 2,
+      "notificationsRemoved": 4,
+      "externalPushQueuedOrAttempted": false
+    },
+    "profilesAndSecurityPreserved": true,
+    "administratorUnchanged": true,
+    "peerRemainsSignedOut": true,
+    "noProductionChanges": true,
+    "noEmail": true,
+    "noExternalPush": true,
+    "noPublication": true
+  },
+  "screenshots": [
+    {
+      "path": "screenshots/android43-attachment-menu.png",
+      "bytes": 245076,
+      "sha256": "647bef07f1f07ca8e443ed1a914d619ec995f0f9b6797142d3a9772f5efd69a3"
+    },
+    {
+      "path": "screenshots/android43-chat-ready.png",
+      "bytes": 255892,
+      "sha256": "a21314b8831267ae90e98d5df079c2e92f42568f65020530abf5f63612a830bc"
+    },
+    {
+      "path": "screenshots/android43-chat.png",
+      "bytes": 102418,
+      "sha256": "8e5775db03596ca3d37c72d1a701ec4672983b88b6ed0ecee1098f1079640513"
+    },
+    {
+      "path": "screenshots/android43-leave-before-restore.png",
+      "bytes": 147879,
+      "sha256": "a6089b99ab16e7ad56e817c95fa85249cf3a0e5e09e41231e55995c8e8b81e1a"
+    },
+    {
+      "path": "screenshots/android43-messages-ready.png",
+      "bytes": 147712,
+      "sha256": "81e842a822504bcadb94697a89a795756f8b61042286363dbd3b1d835d2d405f"
+    },
+    {
+      "path": "screenshots/android43-messages.png",
+      "bytes": 129458,
+      "sha256": "8fee0074c1e8e8c9e41750e44de634b0b3bfb71ff5b96851e4224dcc80ccd347"
+    },
+    {
+      "path": "screenshots/android43-metadata-first-attempt.png",
+      "bytes": 256328,
+      "sha256": "8de7ba421dcccec98c4d6a07d65f342026e521b9d6ece69615c9b82db4dd2eba"
+    },
+    {
+      "path": "screenshots/android43-photo-picker.png",
+      "bytes": 255787,
+      "sha256": "7f715a74314f8d3faceed5144526e57bb31ab12518cb8c82ce923ac595911f4f"
+    },
+    {
+      "path": "screenshots/android43-picker-ready.png",
+      "bytes": 661833,
+      "sha256": "ec5ee6227ae3934b503dfe6be6fa28e83beaa34c65f1ec8ecf078c4b4561fa3c"
+    },
+    {
+      "path": "screenshots/android43-ready.png",
+      "bytes": 1130863,
+      "sha256": "65a2945b14142ab3ac10a98c95cedb13995ae76f8562314b25abc666c01b869e"
+    },
+    {
+      "path": "screenshots/android43-start.png",
+      "bytes": 37939,
+      "sha256": "34d6c8c18dc4d6ce8bca5dc159570d5fcf1034dcc87e16f7f374a042dcd95cd3"
+    },
+    {
+      "path": "screenshots/android44-after-metadata-loss.png",
+      "bytes": 244866,
+      "sha256": "f2a636e4e459262638ec127bda78e9bd1b008750c1f82fe21ef7b20c308c4c46"
+    },
+    {
+      "path": "screenshots/android44-after-send-loss.png",
+      "bytes": 130321,
+      "sha256": "6dd80cde6a17e561aea09d8520eaf524907cb753aa98c46e28ec4384c5bfa261"
+    },
+    {
+      "path": "screenshots/android44-chat-loaded.png",
+      "bytes": 256658,
+      "sha256": "0b21aacef421cf7af9f312259f005f1146a98d686b07755f7f73b4ba6c5aae22"
+    },
+    {
+      "path": "screenshots/android44-chat.png",
+      "bytes": 90361,
+      "sha256": "7d6c4d7ac8a51e6b93dcbb6ea9f1ad5f0641a1cebbd33c2bd3b7ae9c206b624d"
+    },
+    {
+      "path": "screenshots/android44-feed-ready.png",
+      "bytes": 119793,
+      "sha256": "83c5cf0b0e57b7e4fae25c3ded0dedb322e82bb5b323d26e7fab6d0ce86e4ad0"
+    },
+    {
+      "path": "screenshots/android44-final-feed.png",
+      "bytes": 1135307,
+      "sha256": "96bbfe85b5b4134088346b109fa50ff03cf97d31b3eaee10c9ec5caf63233f87"
+    },
+    {
+      "path": "screenshots/android44-leave-tested-chat.png",
+      "bytes": 145047,
+      "sha256": "c4888b4f026ff4fa3605e94964b8fd5f820c19340a6793307a25e67d729b5fbe"
+    },
+    {
+      "path": "screenshots/android44-messages-loaded.png",
+      "bytes": 152344,
+      "sha256": "e35c0e4507806872ef63580d31b9c3c793d047ed4fb9faccedd11c80c0c66f48"
+    },
+    {
+      "path": "screenshots/android44-messages.png",
+      "bytes": 136565,
+      "sha256": "11abfb860bef0ca2029c6607bf14167d30497903371986585f9a0764db2b5344"
+    },
+    {
+      "path": "screenshots/android44-open.png",
+      "bytes": 46420,
+      "sha256": "d896627ebcdb5132769c9a147de6baa4f921bfc3c4fc7177f2d414991bcb60d1"
+    },
+    {
+      "path": "screenshots/android44-outbox-return-list.png",
+      "bytes": 143797,
+      "sha256": "484e51a5613a09a2faa719a22cfb67feab7b6f47e6609488f15927c61b9d0348"
+    },
+    {
+      "path": "screenshots/android44-picker-first.png",
+      "bytes": 108660,
+      "sha256": "553ef3478b42c7096f3734acdf2ef4e000815b8b4789b44901b81de0f58ea1b7"
+    },
+    {
+      "path": "screenshots/android44-picker-loaded.png",
+      "bytes": 662394,
+      "sha256": "a99711ce20def2387fd4f7413310b76f793abf636211b4ce82137cdf571f1829"
+    },
+    {
+      "path": "screenshots/android44-picker-second-loaded.png",
+      "bytes": 652114,
+      "sha256": "ece5bf230ac813edea8db1cf5bc6cdb3063aa70a066ed1c66d96154124eb8bc6"
+    },
+    {
+      "path": "screenshots/android44-picker-second.png",
+      "bytes": 98467,
+      "sha256": "c1eaedf5a6e10bd145753ba63462d5c20d4ea08782f857956551386853e66b6a"
+    },
+    {
+      "path": "screenshots/android44-recovery-complete.png",
+      "bytes": 259437,
+      "sha256": "ce0b99c412723d1c25eb821751f6021010a20aa7d1a7fd0252ee741f87c15945"
+    },
+    {
+      "path": "screenshots/android44-retried-history.png",
+      "bytes": 254943,
+      "sha256": "c193d18db1205aaf9ebf217c0c954eaad7f4fe2a509193de9457ba370fbdc090"
+    },
+    {
+      "path": "screenshots/android44-tools-first.png",
+      "bytes": 245853,
+      "sha256": "0b4f26ed971a6bda12c6a18a9064e9d69dce7fadcedafbac94bb173b20de4590"
+    },
+    {
+      "path": "screenshots/android44-tools-second.png",
+      "bytes": 245216,
+      "sha256": "5df791d55fa918adf74a8ed4b96d8b1ce4ed06d8b6916453b260432d5a7f6f56"
+    },
+    {
+      "path": "screenshots/before-fix-chat-left.png",
+      "bytes": 152690,
+      "sha256": "2c24ded10d39e8c974f6f224b30da529ee3bba372b86bd3b1373549a50aeb19f"
+    },
+    {
+      "path": "screenshots/image-metadata-loss-result.png",
+      "bytes": 256743,
+      "sha256": "908fe5ddfc725242e14cc9f18f072b0f13bbbe941f3d6ea41356031f0825da3b"
+    },
+    {
+      "path": "screenshots/image-offline-result.png",
+      "bytes": 90767,
+      "sha256": "30b0606ca4b1946925be765840184d237154cb8b2018cc478122da5d9c362fdf"
+    },
+    {
+      "path": "screenshots/metadata-access-retry.png",
+      "bytes": 252664,
+      "sha256": "7f75a7b98739a1248e22af0e87b36cb614c99b4e3bf5bda9bee94a5011c121de"
+    },
+    {
+      "path": "screenshots/metadata-picker-ready.png",
+      "bytes": 662071,
+      "sha256": "45ddd3d146903a9fb6eba05a264c91330d4ef060065f4b4ba93db6262e10a1f3"
+    },
+    {
+      "path": "screenshots/metadata-picker.png",
+      "bytes": 108032,
+      "sha256": "70fbf829597bd89a3430bc85e40b67eae77d02bcf08734b357b317e6d8f79166"
+    },
+    {
+      "path": "screenshots/metadata-return-online.png",
+      "bytes": 109067,
+      "sha256": "e9a9943cf767862f6e6cace874c43139e3269da1062ce3a9f4d1b4c056eee83a"
+    },
+    {
+      "path": "screenshots/metadata-tools.png",
+      "bytes": 245248,
+      "sha256": "e19bf8dd289ccd95468ac7707c34b4bc83ea646561a8627a05af909e2d665725"
+    },
+    {
+      "path": "screenshots/offline-access-retry.png",
+      "bytes": 256716,
+      "sha256": "c69a18d20d7bc617c449baa531f43493f81111046d060c18dfce74a462248fb1"
+    },
+    {
+      "path": "screenshots/picker-ready.png",
+      "bytes": 590513,
+      "sha256": "5276991d62aecf1248884ad87d2ce8b6ff1cbaf8cde6e9d602b8272de9c25182"
+    },
+    {
+      "path": "screenshots/pre-upgrade43.png",
+      "bytes": 145294,
+      "sha256": "aaa48a15625869aec4d7b395c365f306ba60a371b2a72b4e31cb5e3b67ad3409"
+    },
+    {
+      "path": "after44/screenshots/image-metadata-loss-result.png",
+      "bytes": 257148,
+      "sha256": "25e8bef5805bba13b94adce745e6a7d0405e7c1f892b9438f6d1e3f3753e0394"
+    },
+    {
+      "path": "after44/screenshots/image-send-loss-result.png",
+      "bytes": 130099,
+      "sha256": "cd8e75cac57f2ff05d8aeb440261e632f721514aebd55a881235b524c7a09b90"
+    },
+    {
+      "path": "after44/screenshots/image-send-return-recovery-result.png",
+      "bytes": 259426,
+      "sha256": "01ad0ec9165bea8bde452292278053b8b29983fcc325fc4ee7330e888fc309e5"
+    }
+  ],
+  "limitations": [
+    "Not an interruption while file bytes are still in transit",
+    "Voice upload interruption remains open",
+    "No new cold-cache or physical-device/iOS acceptance",
+    "No claim of full B01 or release readiness"
+  ]
+}

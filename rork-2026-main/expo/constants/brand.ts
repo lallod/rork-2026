@@ -1,0 +1,45 @@
+export const KurdLoveBrand = {
+  canvas: "#F5F7F4",
+  canvasWarm: "#FFF8EF",
+  surface: "#FFFFFF",
+  surfaceSoft: "#F0F4F0",
+  ink: "#202720",
+  inkSoft: "#455048",
+  muted: "#5F6962",
+  line: "#DCE3DD",
+  red: "#D6473F",
+  redDeep: "#A93132",
+  redSoft: "#FCE9E4",
+  green: "#2F7D57",
+  greenDeep: "#205C40",
+  greenSoft: "#E7F2EB",
+  sun: "#F2C84B",
+  sunSoft: "#FFF4C7",
+  shadow: "#17221B",
+} as const;
+
+export const KurdLoveNight = {
+  canvas: "#101713",
+  surface: "#18211B",
+  surfaceSoft: "#202C24",
+  ink: "#F5F7F2",
+  inkSoft: "#D8DFD8",
+  muted: "#B4BDB6",
+  line: "#34453A",
+  red: "#F06A62",
+  redDeep: "#FF8B82",
+  redSoft: "#3B2421",
+  green: "#66B486",
+  greenDeep: "#83CAA0",
+  greenSoft: "#1C3527",
+  sun: "#F2CF62",
+  sunSoft: "#3B351D",
+  shadow: "#000000",
+} as const;
+
+export const KurdLoveFlag = {
+  red: KurdLoveBrand.red,
+  white: KurdLoveBrand.surface,
+  green: KurdLoveBrand.green,
+  sun: KurdLoveBrand.sun,
+} as const;

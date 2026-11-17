@@ -1,0 +1,154 @@
+{
+  "taskId": "B01",
+  "screenIds": [
+    "S13"
+  ],
+  "at": "2026-10-27T16:00:04.640Z",
+  "result": "PASS_SCOPED_NATIVE_QUESTION_INSET_AND_FIRST_LOAD",
+  "completedPortions": [
+    "Fixed safe-area padding stays outside the scroll viewport in loaded and missing-question states.",
+    "Answer loading waits for an actual visible live-question identifier; two missing identifiers are not a ready question.",
+    "An unknown first-load answer count is hidden; confirmed and cached nonempty counts remain visible.",
+    "Cold-process first answer-load failure leaves the question visible and offers explicit retry instead of an empty-success state.",
+    "Manual retry retrieves both existing answers; scrolling, empty composer keyboard and reopening retain the status-bar boundary."
+  ],
+  "native": {
+    "platform": "Android",
+    "apiLevel": 36,
+    "device": "B01Google36 emulator-5570",
+    "versionCode": 67,
+    "apkSha256": "6956c6a158d7f99bbdc5ed378b70fa87513bd7c95f4767ee2750bde9cd0edf15",
+    "existingMemberSessionRetained": true,
+    "screenshots": [
+      {
+        "at": "2026-10-27T15:49:53.319Z",
+        "screenshot": "docs/verification/b01-question-safe-area-2026-10-27/screenshots/67-error-top.png",
+        "sha256": "23426a92ec57b5770383efb49b456dbbb325395f4c23cdf88d2d92196f6619e1"
+      },
+      {
+        "at": "2026-10-27T15:50:57.154Z",
+        "screenshot": "docs/verification/b01-question-safe-area-2026-10-27/screenshots/67-error-scroll.png",
+        "sha256": "18bcc47b0c56426aec28d933a8e4341595c9e78c183122a2e4afe024d1d4cd93"
+      },
+      {
+        "at": "2026-10-27T15:51:37.922Z",
+        "screenshot": "docs/verification/b01-question-safe-area-2026-10-27/screenshots/67-before-manual-retry.png",
+        "sha256": "c901fada828f51cae2660a91b5260f36bd675b209946aa12371cc17b73b9a281"
+      },
+      {
+        "at": "2026-10-27T15:51:50.816Z",
+        "screenshot": "docs/verification/b01-question-safe-area-2026-10-27/screenshots/67-retry-success.png",
+        "sha256": "709ad09f6b3e368347ab33833140dc9be89a481ec7f09e6603aedb477f44a6cd"
+      },
+      {
+        "at": "2026-10-27T15:52:59.714Z",
+        "screenshot": "docs/verification/b01-question-safe-area-2026-10-27/screenshots/67-deep-scroll.png",
+        "sha256": "0f68573b13dd05bac01aa510831d8e227883e0438dea3cf8f66bfdc70b8a74df"
+      },
+      {
+        "at": "2026-10-27T15:53:45.711Z",
+        "screenshot": "docs/verification/b01-question-safe-area-2026-10-27/screenshots/67-keyboard.png",
+        "sha256": "3df257f32aba969af98485f08f7eba8a5d8e2a02e7136bb718200245dbb7c142"
+      },
+      {
+        "at": "2026-10-27T15:54:54.217Z",
+        "screenshot": "docs/verification/b01-question-safe-area-2026-10-27/screenshots/67-reopened.png",
+        "sha256": "63d8f0bf133040f92121b7b3169c42427d5540aeaadd66f0089e18c4b540896e"
+      },
+      {
+        "at": "2026-10-27T15:55:32.522Z",
+        "screenshot": "docs/verification/b01-question-safe-area-2026-10-27/screenshots/67-final-feed.png",
+        "sha256": "e7a283aea8de0ae76a3ce691f9cc9747ed73a8de6c0107cc2b3756e83a555c8d"
+      }
+    ],
+    "pixelEvidence": "docs/verification/b01-question-safe-area-2026-10-27/native-pixels.json",
+    "counterBefore": "62",
+    "counterAfterCut": "63",
+    "readOnlyOracle": true,
+    "tlsInterception": false,
+    "payloadLogging": false
+  },
+  "localVerification": {
+    "targetedTestsPassed": 55,
+    "counts": {
+      "count-after": 17,
+      "readiness": 9,
+      "safe-area": 14,
+      "answer-retry": 15
+    },
+    "evidence": "docs/verification/b01-question-safe-area-2026-10-27/checks67-final/results.json",
+    "typecheck": {
+      "command": "pnpm exec tsc --noEmit",
+      "cwd": "rork-2026-main/expo",
+      "exitCode": 0,
+      "verifiedBy": "exec session 85078 completed successfully after final source change"
+    },
+    "aggregateCommand": {
+      "command": "pnpm active-app:question-detail-check",
+      "exitCode": 0,
+      "verifiedBy": "exec completed 2026-10-27T15:46Z"
+    },
+    "sourceControls": 482,
+    "packagedSourceMatches": 379,
+    "onlyActiveAppFileChangedSince64": "app/question-detail.tsx"
+  },
+  "reproducedAndCorrected": [
+    {
+      "defect": "Scrolled content under Android status bar",
+      "before": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-own-ack-answer.png",
+      "after": "docs/verification/b01-question-safe-area-2026-10-27/screenshots/67-deep-scroll.png"
+    },
+    {
+      "defect": "undefined identifiers prematurely enabled answer loading",
+      "before": "docs/verification/b01-question-safe-area-2026-10-27/screenshots/65-first-answer-load-error-top.png",
+      "after": "docs/verification/b01-question-safe-area-2026-10-27/screenshots/67-error-top.png"
+    },
+    {
+      "defect": "Unknown count incorrectly displayed as zero in question footer",
+      "before": "docs/verification/b01-question-safe-area-2026-10-27/screenshots/66-error-settled-scroll.png",
+      "after": "docs/verification/b01-question-safe-area-2026-10-27/screenshots/67-error-scroll.png"
+    }
+  ],
+  "evidenceCorrections": [
+    "Readback comparison normalized driver Date objects to the saved JSON timestamp format before equality testing; all persisted values match. Initial comparison failure was a harness representation issue, not a data change."
+  ],
+  "preserved": {
+    "databaseBeforeAfterEqual": true,
+    "testAnswersWritten": 0,
+    "oldSoftDeletedTestRows": 2,
+    "activeTestAnswers": 0,
+    "memberRoles": [
+      "member",
+      "member"
+    ],
+    "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+    "appDataCleared": false,
+    "emulatorLeftOpen": true,
+    "networkRestored": true,
+    "displaySettingsUnchanged": true,
+    "previousAndroid64RetryAcceptanceRetained": true
+  },
+  "stagingMigration": {
+    "name": "202610270001_synthetic_question_answer_idempotency.sql",
+    "alreadyAppliedAndVerifiedBeforeThisPortion": true,
+    "reapplied": false,
+    "renewedApprovalRecorded": true
+  },
+  "productionChanged": false,
+  "authChanged": false,
+  "adminChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "otaPublished": false,
+  "storePublished": false,
+  "fullTaskComplete": false,
+  "fullS13Complete": false,
+  "milestoneAchieved": false,
+  "physicalDeviceAcceptance": false,
+  "iosAcceptance": false,
+  "limitations": [
+    "Native acceptance here is Android API36 portrait with the existing ordinary staging member and seeded question.",
+    "Other S13 surfaces, approved member-created questions/answers and moderation, anonymous public visibility, remaining language/accessibility checks and iOS are not closed by this evidence.",
+    "Android65 and 66 attempts remain diagnostic evidence; Android67 is the accepted candidate for these portions."
+  ]
+}

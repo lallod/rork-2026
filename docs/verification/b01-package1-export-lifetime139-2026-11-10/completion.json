@@ -1,0 +1,39 @@
+{
+  "at": "2026-11-10T23:42:15.530Z",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "A05",
+    "B05"
+  ],
+  "package": 1,
+  "status": "PASS_NATURAL_24H_SELECTED_EXPORT_LIFETIME",
+  "androidBuild": 139,
+  "originalActivityProcessesAndUriPreservedUntilAgedRead": true,
+  "naturalElapsedSeconds": 87034.69,
+  "ownAccountOnly": true,
+  "writePersistableAndSiblingAccessDenied": true,
+  "accessRevokedAfterOriginalReceiverFinished": true,
+  "sourceFileRetainedDuringPostShareGrace": true,
+  "expiredSourceFileAbsentAfterNormalAppRestart": true,
+  "metadataProbeDidNotReadWriteOrDeletePayload": true,
+  "receiverAndMetadataProbeRemoved": true,
+  "sourceCacheNotManuallyCleared": true,
+  "clockAndFileTimestampsUnmodified": true,
+  "oneExportAuditRetained": true,
+  "unchangedOtherTables": 118,
+  "priorAuditRowsPreserved": true,
+  "sessionsSettingsBuildsAnd517SourcesPreserved": true,
+  "limitations": [
+    "Android 139 and the approved networkless local receiver only; not other receivers or iOS/physical acceptance.",
+    "No session/account switch or partial-write/low-storage acceptance.",
+    "Metadata observation restarts the source process but does not launch MainActivity or run cleanup; no exact deletion timestamp is claimed.",
+    "A further full 24 hours of post-share grace in the same source process is not covered."
+  ],
+  "correctedHarnessExpectation": "The first metadata assertion wrongly expected immediate foreground deletion. The same aged file was retained during post-share grace; no app defect is claimed. A separate observation checks deletion after a normal app restart.",
+  "appCodeChanged": false,
+  "productionChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "published": false,
+  "fullPackageAccepted": false
+}

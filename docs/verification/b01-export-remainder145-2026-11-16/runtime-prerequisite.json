@@ -1,0 +1,57 @@
+{
+  "recordedAt": "2026-11-15T23:22:51.258Z",
+  "taskId": "B01",
+  "package": 1,
+  "status": "C_BROWSER_CONTROL_STILL_DISABLED_NO_APP_TEST",
+  "classification": "C: missing test prerequisite",
+  "accepted": false,
+  "observation": {
+    "tool": "cua.getState",
+    "inventoryCalls": 1,
+    "browsers": [],
+    "error": "Browsers: Error: Local browser use is disabled in Work settings"
+  },
+  "actions": {
+    "browserOpened": false,
+    "loginAttempted": false,
+    "userInterfaceInputSent": false,
+    "settingsChanged": false,
+    "securityBypassed": false,
+    "alternativeBrowserTransportUsed": false,
+    "newExports": 0,
+    "newAppTests": 0
+  },
+  "scope": "Capability inventory only. The existing ordinary-member session was not logged out, copied, invalidated or replaced.",
+  "independentPlanRemaindersRead": [
+    "C01",
+    "C02",
+    "H04",
+    "C05",
+    "H08",
+    "B02",
+    "B03",
+    "H01",
+    "H05"
+  ],
+  "independentWorkDisposition": "The reviewed remainders retain their documented provider, host, account, recovery-protection, operator-fact or human/device prerequisites. No new independent execution or scan was started.",
+  "retryTrigger": "A concrete changed prerequisite, such as browser control actually enabled and exposed by the supported runtime. A generic next/continue message is not evidence of that change.",
+  "unchangedGates": [
+    "Bounded native partial-write/low-storage fault or isolated recoverable ordinary-member installation",
+    "Existing system-sharing protection gate",
+    "No email, purchase, production change or publication",
+    "Natural removed-photo purge deadline 2026-11-23T16:20:32.389Z"
+  ],
+  "notClaimed": [
+    "Any new app acceptance",
+    "All possible B01 work proven impossible",
+    "Package 1 completion",
+    "Package 2 started"
+  ],
+  "governance": {
+    "planShaBefore": "3d7bcb98e2bd9710d6f3683b91912f70596c7ac936c2c805ad94c44bb33c28bb",
+    "scopeLockSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+    "scopeExpanded": false,
+    "newTaskId": false,
+    "completedEvidenceReopened": false
+  }
+}

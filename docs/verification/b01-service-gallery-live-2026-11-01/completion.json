@@ -1,0 +1,69 @@
+{
+  "at": "2026-11-03T19:45:51.569Z",
+  "taskId": "B01",
+  "result": "PASS_FULL_SERVICE_GALLERY_UPLOAD_AND_NATIVE_LAYOUT",
+  "androidBuild": 91,
+  "delivered": [
+    "One ordinary native submission created exactly one pending service with eight owned images, eight ordered gallery references and eight storage objects.",
+    "Reopened the same provider from My services after PC reboot and in-place update; all eight real images render in selected order.",
+    "Reproduced the nonwrapping gallery defect in Android 90. Two style entries now wrap images into two columns; native screenshot and eight pixel regions show four full rows.",
+    "Removed only the marked test provider through the app. Eight exact local gallery copies removed; server images retained as soft-deleted listing history."
+  ],
+  "codeChecks": {
+    "galleryCases": 41,
+    "oldCodeFailedCases": 20,
+    "otherTargetedSuites": "safe area, map boundary, contact notice, picker state, upload recovery, mobile TypeScript",
+    "fixedTestEntry": "service-profile-safe-area-check.cjs calls service-gallery-layout-check.cjs",
+    "results": "checks/results.json",
+    "combinedEntry": "checks/combined-layout-20261103.json"
+  },
+  "evidence": {
+    "before": "screenshots/30-gallery-before.png",
+    "after": "screenshots/34-gallery-after.png",
+    "pixels": "visual-checks.json",
+    "submitted": "database-submitted.json",
+    "reopened": "database-reopened.json",
+    "removed": "database-removed.json",
+    "cleanup": "fixture-cleanup.json",
+    "preservation": "final-state.json",
+    "installed": "native91/install.json"
+  },
+  "preservation": {
+    "unrelatedDataChecks": 16,
+    "accountProfilesAndMemberSessionCounts": true,
+    "adminSessionCounts": {
+      "before": 3,
+      "after": 4,
+      "adminLoginPerformedByThisTest": false
+    },
+    "soleAdmin": true,
+    "backendFunctions": true,
+    "accessPolicies": true,
+    "sourceFilesPreserved": 487
+  },
+  "setupNotes": [
+    "Bulk test input initially dropped characters; exact field readback was verified before the only submission.",
+    "Eight-image preparation exceeded the first fixed wait. A later settled capture showed the correct full state; no resubmission.",
+    "Owner rebooted the PC after the local build completed. The same build was audited, signed and installed without wiping data.",
+    "Pixel recognition was restricted to the observed gallery and continuous color bands to exclude JPEG edge blending; this was a test-oracle correction, not another app defect.",
+    "The root package file rejected direct patch writes. The new test is instead invoked by the existing service-profile test already present in the fixed chain."
+  ],
+  "remaining": [
+    "Camera/HEIC, interruption during service upload and lost acknowledgement are not covered by this success-path test.",
+    "Historical input-focus timeout remains unresolved, not declared fixed by successful fresh-boot operation.",
+    "TalkBack, native Sorani, iOS and physical-device acceptance remain as listed in PLAN.md."
+  ],
+  "boundaries": {
+    "newProviders": 1,
+    "serverImages": 8,
+    "newAccounts": 0,
+    "emailsSent": 0,
+    "purchases": 0,
+    "backendChanges": false,
+    "securityChanges": false,
+    "production": false,
+    "publication": false,
+    "physicalAcceptance": false,
+    "serverImagesHardDeleted": false
+  }
+}

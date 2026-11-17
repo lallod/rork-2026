@@ -1,0 +1,82 @@
+{
+  "taskIds": ["C05", "H08"],
+  "date": "2026-10-20",
+  "status": "EXISTING_ENCRYPTED_ARTIFACTS_PRESENT_PRIVATE_RESTORE_HELD",
+  "scopeChanged": false,
+  "milestoneAchieved": false,
+  "host": {
+    "report": ".local/state/c05-recovery-runtime/host-protection.json",
+    "existingReportCheckedAt": "2026-10-10T01:13:34.0607164Z",
+    "existingReportError": "CimException",
+    "existingProtectionStatus": null,
+    "existingConversionStatus": null,
+    "normalProcessReadAt": "2026-10-20T11:32:20.2982434Z",
+    "normalProcessAdministratorToken": false,
+    "approvedOutsideSandboxReadAt": "2026-10-20T11:34:07.5019507Z",
+    "outsideSandboxAdministratorToken": false,
+    "newWindowsElevationOrUacRequested": false,
+    "conditionalProtectionHelperExecuted": false,
+    "guardReadAt": "2026-10-20T11:33:47.103Z",
+    "guardAccepted": false,
+    "guardReason": "PROTECTION_QUERY_NOT_VERIFIED",
+    "freshDiskProtectionEstablished": false,
+    "interpretation": "Protection is unknown, not proven disabled. Both process contexts lack an administrator token. The existing failed report is not accepted as a fresh protection check.",
+    "previousAttemptPreserved": "docs/verification/c05-recovery-runtime-2026-10-10/host-owner-retry.json"
+  },
+  "artifactMetadata": {
+    "checkedAt": "2026-10-20T11:35:02.973Z",
+    "method": "Read existing non-secret evidence reports and lstat the two exact recorded paths. No file-content or credential read.",
+    "database": {
+      "evidence": "docs/verification/c05-encrypted-backup-2026-10-10/jajzwkfwuoxkvisvznet-dfb0d3dd-2203-45ff-b194-4c5e43a48e59.json",
+      "destination": ".local/state/c05-backups/jajzwkfwuoxkvisvznet-dfb0d3dd-2203-45ff-b194-4c5e43a48e59.kbackup",
+      "regularFile": true,
+      "encryptedBytes": 4522313,
+      "sizeMatchesRecordedEvidence": true,
+      "lastModified": "2026-10-10T00:25:45.350Z"
+    },
+    "storage": {
+      "evidence": "docs/verification/c05-encrypted-backup-2026-10-10/jajzwkfwuoxkvisvznet-storage-a02ef7fa-025d-49f1-b375-b9772ccc2d5d.json",
+      "destination": ".local/state/c05-backups/jajzwkfwuoxkvisvznet-storage-a02ef7fa-025d-49f1-b375-b9772ccc2d5d.kbackup",
+      "regularFile": true,
+      "encryptedBytes": 3823533,
+      "sizeMatchesRecordedEvidence": true,
+      "lastModified": "2026-10-10T00:38:44.595Z",
+      "recordedObjects": 6
+    },
+    "recordedPairBindingMatches": true,
+    "databaseCapturedAt": "2026-10-10T00:24:37.822Z",
+    "snapshotAgeHours": 251.17365305555555,
+    "freshIntegrityProven": false,
+    "measuredOperationalRpo": null,
+    "measuredRestoreRto": null,
+    "interpretation": "The old snapshot remains the intended recovery test input. Its age is not a measured operational RPO, and no 24-hour objective is claimed. No new export is justified by this metadata check alone."
+  },
+  "ownerQuestions": {
+    "operationalAndRecoveryResponsiblePerson": "Asked; not yet confirmed",
+    "separateEncryptedCopyDestination": "Asked; not yet selected",
+    "credentialsRequested": false
+  },
+  "preserved": {
+    "privateBackupContentsRead": false,
+    "keyRead": false,
+    "decryptionPerformed": false,
+    "restoreStarted": false,
+    "newExport": false,
+    "copyOrUpload": false,
+    "runtimeStarted": false,
+    "settingsChanged": false,
+    "providerRequests": 0,
+    "alertTestRepeated": false,
+    "emailReceiptConfirmed": false,
+    "productionOrMobileChanged": false
+  },
+  "resumeBoundary": [
+    "A real Windows administrator context runs the existing read-only host-protection helper and the five-minute validator. No unchanged UAC retry is started automatically.",
+    "Protection unknown or stale remains a stop before private backup contents or keys are opened.",
+    "Verify the remaining paging/runtime isolation controls before an actual private restore; the volume report alone is not full restore acceptance.",
+    "Use the existing database/storage pair in an isolated destination, never over staging or production, and record actual restore results and cleanup.",
+    "Record an explicit named responsible person and separately available encrypted copy/key custody; do not infer either from account ownership.",
+    "KURDLOVE-ADMIN-5 inbox receipt remains a separate pending answer; do not resend."
+  ],
+  "recoveryAcceptance": false
+}

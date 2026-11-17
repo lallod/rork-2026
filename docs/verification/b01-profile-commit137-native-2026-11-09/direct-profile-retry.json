@@ -1,0 +1,415 @@
+{
+  "at": "2026-11-09T18:58:12.575Z",
+  "passed": true,
+  "explicitRetryOnce": true,
+  "withoutProxy": true,
+  "withoutReauthentication": true,
+  "nodes": [
+    {
+      "id": "",
+      "text": "KurdLove",
+      "label": "",
+      "bounds": "[57,194][207,241]",
+      "enabled": "true"
+    },
+    {
+      "id": "feed-feed-tab",
+      "text": "",
+      "label": "Open feed",
+      "bounds": "[266,155][574,281]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Feed",
+      "label": "",
+      "bounds": "[385,196][455,239]",
+      "enabled": "true"
+    },
+    {
+      "id": "feed-services-tab",
+      "text": "",
+      "label": "Open services",
+      "bounds": "[575,155][884,281]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Services",
+      "label": "",
+      "bounds": "[667,196][791,239]",
+      "enabled": "true"
+    },
+    {
+      "id": "feed-search-button",
+      "text": "",
+      "label": "Open search",
+      "bounds": "[912,154][1038,280]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "",
+      "label": "Refresh community feed",
+      "bounds": "[0,309][1080,2143]",
+      "enabled": "true"
+    },
+    {
+      "id": "story-create-story",
+      "text": "",
+      "label": "Create story, busy",
+      "bounds": "[42,325][215,535]",
+      "enabled": "false"
+    },
+    {
+      "id": "",
+      "text": "Your Story",
+      "label": "",
+      "bounds": "[66,498][190,535]",
+      "enabled": "true"
+    },
+    {
+      "id": "story-ai:2270c2ec-3fcc-47c8-9b6d-ef2802c255c3",
+      "text": "",
+      "label": "Open Karwan · AI test story",
+      "bounds": "[247,325][420,535]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Karwan · AI test",
+      "label": "",
+      "bounds": "[247,498][420,535]",
+      "enabled": "true"
+    },
+    {
+      "id": "story-ai:401af4ac-b8c2-4c0c-8f6b-7c78d6f2ed97",
+      "text": "",
+      "label": "Open Nishtiman · AI test story",
+      "bounds": "[452,325][625,535]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Nishtiman · AI test",
+      "label": "",
+      "bounds": "[452,498][625,535]",
+      "enabled": "true"
+    },
+    {
+      "id": "story-ai:347d0cc7-79dc-471b-8c78-552bbb95f47b",
+      "text": "",
+      "label": "Open Awat · AI test story",
+      "bounds": "[656,325][830,535]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Awat · AI test",
+      "label": "",
+      "bounds": "[661,498][823,535]",
+      "enabled": "true"
+    },
+    {
+      "id": "story-ai:bbe33a0b-0559-4a30-880f-8774819fb1c0",
+      "text": "",
+      "label": "Open Shirin · AI test story",
+      "bounds": "[861,325][1034,535]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Shirin · AI test",
+      "label": "",
+      "bounds": "[862,498][1033,535]",
+      "enabled": "true"
+    },
+    {
+      "id": "story-ai:bfa90579-b709-4173-95f5-d33f60c7b6fb",
+      "text": "",
+      "label": "Open Haval · AI test story",
+      "bounds": "[1066,325][1080,535]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Haval · AI test",
+      "label": "",
+      "bounds": "[1068,498][1080,535]",
+      "enabled": "true"
+    },
+    {
+      "id": "feed-create-post-composer",
+      "text": "",
+      "label": "Create post",
+      "bounds": "[80,583][864,698]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "What's on your mind?",
+      "label": "",
+      "bounds": "[195,615][748,666]",
+      "enabled": "true"
+    },
+    {
+      "id": "feed-questions-button",
+      "text": "",
+      "label": "Open questions from composer",
+      "bounds": "[885,583][1000,698]",
+      "enabled": "true"
+    },
+    {
+      "id": "feed-trending-button",
+      "text": "",
+      "label": "Open trending hashtags",
+      "bounds": "[42,752][364,878]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Trending",
+      "label": "",
+      "bounds": "[176,794][305,836]",
+      "enabled": "true"
+    },
+    {
+      "id": "feed-events-button",
+      "text": "",
+      "label": "Open events",
+      "bounds": "[379,752][701,878]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Events",
+      "label": "",
+      "bounds": "[529,794][626,836]",
+      "enabled": "true"
+    },
+    {
+      "id": "feed-questions-quick-button",
+      "text": "",
+      "label": "Open questions hub",
+      "bounds": "[717,752][1038,878]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Q&A",
+      "label": "",
+      "bounds": "[882,794][948,836]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "",
+      "label": "Open Rojda · AI test profile",
+      "bounds": "[80,938][885,1064]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Rojda · AI test",
+      "label": "",
+      "bounds": "[211,953][445,1004]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "65d ago",
+      "label": "",
+      "bounds": "[211,1006][885,1049]",
+      "enabled": "true"
+    },
+    {
+      "id": "post-options-ai:9f6e3530-c4b3-44d1-bc82-8efff79c587b",
+      "text": "",
+      "label": "Post options for Rojda · AI test's post: AI test · A calm coffee near the old city before the d...",
+      "bounds": "[885,943][1000,1058]",
+      "enabled": "true"
+    },
+    {
+      "id": "post-open-ai:9f6e3530-c4b3-44d1-bc82-8efff79c587b",
+      "text": "",
+      "label": "Open Rojda · AI test's post: AI test · A calm coffee near the old city before the d...",
+      "bounds": "[43,1085][1037,1211]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "AI test · A calm coffee near the old city before the day begins. AI test post.",
+      "label": "",
+      "bounds": "[43,1087][1037,1193]",
+      "enabled": "true"
+    },
+    {
+      "id": "post-media-open-ai:9f6e3530-c4b3-44d1-bc82-8efff79c587b",
+      "text": "",
+      "label": "Open media for Rojda · AI test's post: AI test · A calm coffee near the old city before the d...",
+      "bounds": "[43,1211][1037,1763]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "❤️",
+      "label": "",
+      "bounds": "[80,1800][126,1851]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "❤️",
+      "label": "",
+      "bounds": "[131,1800][177,1851]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "3",
+      "label": "",
+      "bounds": "[198,1804][216,1847]",
+      "enabled": "true"
+    },
+    {
+      "id": "comment-count-ai:9f6e3530-c4b3-44d1-bc82-8efff79c587b",
+      "text": "",
+      "label": "Show comments for Rojda · AI test's post: AI test · A calm coffee near the old city before the d...",
+      "bounds": "[821,1762][1000,1888]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "2 comments",
+      "label": "",
+      "bounds": "[821,1803][1000,1846]",
+      "enabled": "true"
+    },
+    {
+      "id": "like-ai:9f6e3530-c4b3-44d1-bc82-8efff79c587b",
+      "text": "",
+      "label": "Like Rojda · AI test's post: AI test · A calm coffee near the old city before the d...",
+      "bounds": "[112,1900][253,2026]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "3",
+      "label": "",
+      "bounds": "[206,1939][226,1986]",
+      "enabled": "true"
+    },
+    {
+      "id": "comments-ai:9f6e3530-c4b3-44d1-bc82-8efff79c587b",
+      "text": "",
+      "label": "Show comments for Rojda · AI test's post: AI test · A calm coffee near the old city before the d...",
+      "bounds": "[360,1900][486,2026]",
+      "enabled": "true"
+    },
+    {
+      "id": "share-ai:9f6e3530-c4b3-44d1-bc82-8efff79c587b",
+      "text": "",
+      "label": "Share Rojda · AI test's post: AI test · A calm coffee near the old city before the d...",
+      "bounds": "[594,1900][734,2026]",
+      "enabled": "false"
+    },
+    {
+      "id": "",
+      "text": "0",
+      "label": "",
+      "bounds": "[688,1939][708,1986]",
+      "enabled": "true"
+    },
+    {
+      "id": "save-ai:9f6e3530-c4b3-44d1-bc82-8efff79c587b",
+      "text": "",
+      "label": "Save Rojda · AI test's post: AI test · A calm coffee near the old city before the d...",
+      "bounds": "[842,1900][968,2026]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "",
+      "label": "Open Baran · AI test profile",
+      "bounds": "[80,2101][885,2143]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Baran · AI test",
+      "label": "",
+      "bounds": "[211,2116][447,2143]",
+      "enabled": "true"
+    },
+    {
+      "id": "post-options-ai:2b658d1c-644d-4d0e-9540-16607f2a0fa7",
+      "text": "",
+      "label": "Post options for Baran · AI test's post: AI test · The mountain air always makes the week feel ...",
+      "bounds": "[885,2106][1000,2143]",
+      "enabled": "true"
+    },
+    {
+      "id": "bottom-nav-feed",
+      "text": "",
+      "label": "Feed",
+      "bounds": "[11,2155][222,2333]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Feed",
+      "label": "",
+      "bounds": "[11,2236][222,2320]",
+      "enabled": "true"
+    },
+    {
+      "id": "bottom-nav-dating",
+      "text": "",
+      "label": "Dating",
+      "bounds": "[222,2155][434,2333]",
+      "enabled": "true"
+    },
+    {
+      "id": "bottom-nav-chat",
+      "text": "",
+      "label": "Chat",
+      "bounds": "[434,2155][646,2333]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Chat",
+      "label": "",
+      "bounds": "[434,2236][646,2320]",
+      "enabled": "true"
+    },
+    {
+      "id": "bottom-nav-alerts",
+      "text": "",
+      "label": "Alerts",
+      "bounds": "[646,2155][858,2333]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Alerts",
+      "label": "",
+      "bounds": "[646,2236][858,2320]",
+      "enabled": "true"
+    },
+    {
+      "id": "bottom-nav-profile",
+      "text": "",
+      "label": "Profile",
+      "bounds": "[858,2155][1070,2333]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Profile",
+      "label": "",
+      "bounds": "[858,2236][1070,2320]",
+      "enabled": "true"
+    }
+  ]
+}

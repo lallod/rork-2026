@@ -1,0 +1,8 @@
+{
+  "taskId": "C05",
+  "status": "PASS",
+  "checks": 39,
+  "networkRequests": 0,
+  "scriptSha256": "878270ebbc565c9164f31538539934d17c7a29e3ceffd2b5648efebf3413300f",
+  "limits": "Mock transport only. No provider send, backend install or live durable-state acceptance."
+}

@@ -1,0 +1,245 @@
+{
+  "task": "C02",
+  "date": "2026-10-22",
+  "status": "LOCAL_FULL_ACTIVATION_CAPACITY_DELIVERED_HOSTED_ACCEPTANCE_OPEN",
+  "summary": "The unchanged inactive API candidate completes the current full-catalogue activation workload in a dedicated bounded-heap Windows Node process. No application, staging, account, key or provider setting changed.",
+  "acceptance": {
+    "checks": 8,
+    "currentCatalogueRows": 4478,
+    "reviewFiles": 2,
+    "bytesPerReviewFile": 10485760,
+    "successfulFullActivations": 8,
+    "successfulRollback": 1,
+    "bundledReversals": 6,
+    "measuredPhases": 14,
+    "actualChildProcesses": true,
+    "actualLoopbackHttp": true,
+    "actualProductProducerAndSql": true,
+    "forcedGarbageCollection": false,
+    "productCodeChanged": false
+  },
+  "evidence": {
+    "accepted": "docs/verification/c02-api-capacity-2026-10-22/attempt-8.json",
+    "priorPassing": "docs/verification/c02-api-capacity-2026-10-22/attempt-7.json",
+    "priorAttempts": [
+      "docs/verification/c02-api-capacity-2026-10-22/attempt-1.json",
+      "docs/verification/c02-api-capacity-2026-10-22/attempt-2.json",
+      "docs/verification/c02-api-capacity-2026-10-22/attempt-3.json",
+      "docs/verification/c02-api-capacity-2026-10-22/attempt-4.json",
+      "docs/verification/c02-api-capacity-2026-10-22/attempt-5.json",
+      "docs/verification/c02-api-capacity-2026-10-22/attempt-6.json"
+    ]
+  },
+  "metrics": {
+    "processLifetimeMaxRssBytes": 228052992,
+    "coldActivationMs": 1707.9576000000015,
+    "activeCatalogueReplacementMs": 7758.296099999992,
+    "rollbackMs": 3602.1765000000014,
+    "sourceTimeoutMs": 15037.854699999996,
+    "maxEventLoopDelayMs": 555.220991,
+    "largestRpcRequestBytes": 13981752,
+    "largestRpcResponseBytes": 15757426,
+    "observedRpcCalls": 50
+  },
+  "measurementBoundary": [
+    "Only the child API process is measured; the PGlite database, compiler and admin test client run in the parent.",
+    "Two 4478-row synthetic full drafts and distinct 10 MiB retained evidence files use actual draft commands, review and approval validation. These are fixture approvals, not human language approval.",
+    "Cold activation, five warm activations, active-version replacement revalidating both full sources, exact artifact rollback, a real 15-second upstream deadline and recovery are covered.",
+    "The 512 MiB V8 old-space flag is enforced by Node. The separate 512 MiB RSS and one-second event-loop thresholds are observed acceptance budgets, not OS-enforced resource limits or a hosted service SLO.",
+    "This workload uses current source texts plus synthetic markers. It is not a claim that all future catalogues, maximal per-field payload combinations or concurrent server instances have been sized.",
+    "The fixed staging origin is remapped only inside the test entrypoint to a loopback HTTP fixture. The response stream, length and AbortSignal are real; the fixture Response URL is absent. No hosted HTTPS, certificate or Auth acceptance.",
+    "PGlite executes the actual SQL functions in a separate parent process. Previous real PostgreSQL/PostgREST concurrency evidence is preserved; this is not a new database throughput or lock benchmark."
+  ],
+  "cleanup": {
+    "apiExited": true,
+    "listenerClosed": true,
+    "parentLossClosed": true,
+    "fixtureClosed": true,
+    "databaseClosed": true,
+    "syntheticKeyCleared": true
+  },
+  "priorEvidenceCheck": [
+    {
+      "file": "docs/verification/c02-api-runtime-2026-10-22/attempt-3.json",
+      "total": 22,
+      "changed": []
+    },
+    {
+      "file": "docs/verification/c02-api-runtime-2026-10-22/legacy-regression/runtime-results.json",
+      "total": 22,
+      "changed": []
+    },
+    {
+      "file": "docs/verification/c02-key-lifecycle-2026-10-22/attempt-5.json",
+      "total": 8,
+      "changed": []
+    },
+    {
+      "file": "docs/verification/c02-api-postgrest-2026-10-22/attempt-5.json",
+      "total": 17,
+      "changed": [
+        "supabase/candidates/c02-language-release/apiServer.ts"
+      ]
+    }
+  ],
+  "priorEvidencePreservation": "Runtime (21), legacy regression (20) and key lifecycle (20) bindings are unchanged and were not rerun. The older PostgreSQL evidence has only the previously documented apiServer.ts shutdown change, covered by the accepted runtime controls; no new product change.",
+  "testSetupHistory": [
+    "Before numbered attempts, the harness initially imported provider wrappers instead of the existing draft gateways; corrected without a product change.",
+    "Attempt 1: sandbox rejected esbuild process creation. No test process or database started.",
+    "Attempt 2: synthetic key-maintenance reason was not the required fixed code; corrected fixture input.",
+    "Attempts 3-4: local fetch response URL differed from the fixed origin. The fixture now wraps the real stream in an unlabelled Response, matching prior synthetic fixtures without weakening product URL checks.",
+    "Attempt 5: the fixture queried the artifact column as value; corrected test query. Attempt 6: the test asserted the state sequence outside the head projection; corrected assertion. No product defect was reproduced.",
+    "Attempt 7: all seven workload controls passed. The final harness additionally closes its child on IPC loss, and attempt 8 passes all eight controls including that cleanup."
+  ],
+  "sourceBindings": [
+    {
+      "file": "apps/web/app/admin/language-catalog.generated.json",
+      "sha256": "ecebcaa2217765d4635a8572a79a54a5b9dc618e7f93e72531687f51cc84ccb6"
+    },
+    {
+      "file": "apps/web/app/admin/language-export.generated.json",
+      "sha256": "4ca2cb04af7f2f9cc0ace5a908481ee654276e3ee0d4f352885166f9af59291e"
+    },
+    {
+      "file": "apps/web/app/admin/languageAdminClient.ts",
+      "sha256": "a178a83878a0a298190bb2edb241bddd86edbb325397d9167f8c67177b59ed58"
+    },
+    {
+      "file": "apps/web/app/admin/languageSavedDraft.ts",
+      "sha256": "2229a7542702c549c36c4ef26ea68778bc81391be4293e909a97a815418d6de1"
+    },
+    {
+      "file": "packages/shared/src/languageDraftContract.ts",
+      "sha256": "8a39047cc534a6536b526843e543f3cddf0bb0e86fd336ade3afff5360180bbb"
+    },
+    {
+      "file": "packages/shared/src/languageDraftReadContract.ts",
+      "sha256": "598d58cd5fd91656fb56fd468ffd3db81c4dea3effa531342bae3b08e2aaf8d1"
+    },
+    {
+      "file": "packages/shared/src/languagePackContract.ts",
+      "sha256": "b3fa7db80ccb9ed229e28b295c9e30745c060294180f26f1a1e314c546f7b0d1"
+    },
+    {
+      "file": "packages/shared/src/languageTemplateRules.ts",
+      "sha256": "e5d4dcf57c1d22eb1874124e68318b4b89a02fad261896ff27bdd1d67086e9f9"
+    },
+    {
+      "file": "scripts/admin-language-workflow-fixture.cjs",
+      "sha256": "122a2d019f44514d51d673366e35ee7f1d84f40a264ff83ab0d3b096cb03839a"
+    },
+    {
+      "file": "scripts/fixtures/language-api-capacity-child.cjs",
+      "sha256": "656c5e0597f5f37044ef25d7e6eee1124461010afc90bc5a319a92cf1f323a4d"
+    },
+    {
+      "file": "scripts/language-release-capacity-check.cjs",
+      "sha256": "e1cbc87cb57124796a82d2945605cb1c761de068b5de14471ea2ca154fe747b2"
+    },
+    {
+      "file": "supabase/candidates/c02-language-drafts/gateway.ts",
+      "sha256": "7b49dd88b86b563a73c7effab3d31c722febe78daa05cd93b33bed448eff0cce"
+    },
+    {
+      "file": "supabase/candidates/c02-language-drafts/read.sql",
+      "sha256": "d2a3e725edd982509abfd8913fffcdd2b22c928f1063e264572038b9751fe82e"
+    },
+    {
+      "file": "supabase/candidates/c02-language-drafts/readGateway.ts",
+      "sha256": "d1e39601b54930cd6ebe43f09ce520d205303d092ed643492a00701aa2df10e2"
+    },
+    {
+      "file": "supabase/candidates/c02-language-drafts/schema.sql",
+      "sha256": "71d959e7fa0e2db6500c9acac3c3bf3c6a8aff8690540aee4458cc20b61d1f6b"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/apiAccess.sql",
+      "sha256": "779354d680f3caed5fb6e8aebe3ab1bd057a65015b6ccc38f48aeecdda704783"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/apiAccess.ts",
+      "sha256": "82995552adb609948e21a10131a18b326340753b6838f86cbbf133b746e61596"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/apiCommit.sql",
+      "sha256": "6da7c04af8506176e080da76357cec5f585ff388ad9b70807ef35e2349079dcb"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/apiCommit.ts",
+      "sha256": "e95d37ab966aca50686d0a7b023cf4c8822c43d122988619a3e209e164d6ee14"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/apiKeys.sql",
+      "sha256": "a84a7208efd5df6d00bf2c6dbd6ceb9a5e76fada8072f38972dfc72a9794a61e"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/apiPreparation.ts",
+      "sha256": "438f3f8237ca6edb37f08a1c0c10cb0281ea274f1fe516c71046a3b6a6084c9d"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/apiRuntime.ts",
+      "sha256": "bbb74dbc669699392f48106cbd5eea8d8306b5ff0c73a93c7a7d2946144e5d4e"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/apiServer.ts",
+      "sha256": "fd3236f570b16d3edaed76396780cd9ea5b4e098a3002684ca760572f8db10a8"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/apiTransport.ts",
+      "sha256": "cbe5fa05945f2a03f0fa7c6cadd416935f67a8b58b5602ca99ffb9e6cd15248c"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/auth.ts",
+      "sha256": "aff60ddd34d741242a535514ce302c0a93d29a92b70133adb4d88551936aae0b"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/gateway.ts",
+      "sha256": "79383f3e6c9a2fc625a1c8da8e5c865eeec237b1bbc2e9f46fcdaf49ca41e42d"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/http.ts",
+      "sha256": "bb8b6274bdfb79891404cc05e25d894a819442319efaf81a7270e12d43caa5b1"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/producer.ts",
+      "sha256": "bb6859c6cbc4536243244288dddfa06ff1417b7218fb4ad113c7d85de395d8d0"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/runtimeConfig.ts",
+      "sha256": "4b789f6ccd146b1e72b881450f59ebc0864da6b1c783d37ca82a2b373497b2ed"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/runtimeHttp.ts",
+      "sha256": "bf11d17c09fc67aa62d8de1dc85f5dbe137efd21db19e669651d47ded3b7a212"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/service.ts",
+      "sha256": "b11ad424c31beb608199bca0461914b8172e36fff6acfc4d961bffde6fa523f0"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/storage.sql",
+      "sha256": "1cef46f29042598c1607ad0b9f7324a3eafbb836f7a39b9f1182082fa2557481"
+    }
+  ],
+  "references": [
+    {
+      "url": "https://nodejs.org/download/release/v22.13.0/docs/api/process.html#processresourceusage",
+      "usedFor": "resourceUsage.maxRSS is a lifetime high-water measurement in kilobytes"
+    },
+    {
+      "url": "https://nodejs.org/download/release/v22.13.0/docs/api/perf_hooks.html#perf_hooksmonitoreventloopdelayoptions",
+      "usedFor": "Event-loop-delay instrumentation; values converted from nanoseconds"
+    }
+  ],
+  "stillOpenWithinC02": [
+    "Actual hosted process/service, OS memory and time controls, secret provisioning/storage, verified TLS and provider/proxy log controls.",
+    "One bounded reversible staging installation with gates off until explicitly accepted.",
+    "Real saved Excel download/import roundtrip, app retrieval, human Sorani and font acceptance remain open under the existing plan."
+  ],
+  "stagingChanged": false,
+  "productionChanged": false,
+  "mobileAppChanged": false,
+  "realAccountUsed": false,
+  "realSecretUsed": false,
+  "milestoneAchieved": false
+}

@@ -1,0 +1,105 @@
+{
+  "recordedAt": "2026-10-18T03:16:11.339Z",
+  "taskId": "B01",
+  "status": "LOCAL_SYNTHETIC_EVENTS_BINDINGS_PASS",
+  "passedGroups": 13,
+  "results": [
+    {
+      "name": "Display, saved and shared titles bind distinct exact projections to the same full source",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid/local/ordinary IDs, foreign fields and description previews make no source requests",
+      "status": "PASS"
+    },
+    {
+      "name": "ID, root/type, actor, disclosure, timestamp and text validation fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "Hidden, missing, duplicated and malformed engagement cannot authorize an event",
+      "status": "PASS"
+    },
+    {
+      "name": "Shared previews require the current exact route/type/title and disclosed AI projection",
+      "status": "PASS"
+    },
+    {
+      "name": "PostgreSQL code-point truncation retains full raw emoji titles in both preview modes",
+      "status": "PASS"
+    },
+    {
+      "name": "Every RPC boundary rechecks abort, current account and current route access",
+      "status": "PASS"
+    },
+    {
+      "name": "Matching binds exact text, member, owner, field, preview mode, kind and route",
+      "status": "PASS"
+    },
+    {
+      "name": "Only two synthetic-event fields with resolved actor context can enter the transport",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual list guard binds synthetic identity, exact loaded fields and visible filtered object",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual card/detail/search bindings dispatch AI records and preserve source owner and fields",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual saved guard requires focused same-account visible saved state before canonical owner checks",
+      "status": "PASS"
+    },
+    {
+      "name": "Shared event modes, consent-only sources, original actions and default-off flags remain explicit",
+      "status": "PASS"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "rork-2026-main/expo/lib/translation/syntheticEventTranslationSource.ts",
+      "sha256": "a607f1f4d8380a6b91d7410da20c9a5c97a05edf9bdf729f5ab7ac5df4435ec1"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SyntheticEventTranslation.tsx",
+      "sha256": "c25eabcd07d88206ed209feecbef0bacd50e047548843159f8f50319d7781230"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SharedMemberTranslation.tsx",
+      "sha256": "a8c213e7663bb2bb477a26be29580d292ab72336f79046cc8700753adf73289e"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "5d7d7069d264f9486a001fd741715d2dab00a29d8e3e6dc1f4480b171bc9cc1a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "568615042e7183f8b20f2b21e8e4bcfba34f6b3e389ce6f1e2a154655e080452"
+    },
+    {
+      "path": "rork-2026-main/expo/app/events.tsx",
+      "sha256": "6317064c9d4609d1a0598b6be48163487a96e9c6a8adcf7cedc6fc80c3e5f7d4"
+    },
+    {
+      "path": "rork-2026-main/expo/app/event-detail.tsx",
+      "sha256": "fdea90af2130d28536deb1b52d19eb770e6ccc7330c462973052a2014b11fe42"
+    },
+    {
+      "path": "rork-2026-main/expo/app/search.tsx",
+      "sha256": "60223c0dd9f60ca4a436784587b8bae4faa997444cd8b15921b2c745f7e92ec4"
+    },
+    {
+      "path": "rork-2026-main/expo/app/(tabs)/profile/index.tsx",
+      "sha256": "fe873af186c25fcaeb0eb2173a53a65bf068ba0c1639ca87b1dfe988fa4aeebd"
+    }
+  ],
+  "testSha256": "358ed6a027683efa36ca93cc21ebf556452fa10284b2e6a37d2d0ca42a05522f",
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "limits": [
+    "Actual readers, dispatch and route expressions with synthetic ports. Not full-route, hosted or native acceptance."
+  ]
+}

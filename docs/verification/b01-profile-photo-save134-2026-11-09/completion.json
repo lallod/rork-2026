@@ -1,0 +1,126 @@
+{
+  "at": "2026-11-09T16:22:30.683Z",
+  "taskId": "B01",
+  "status": "PASS_BOUNDED_PHOTO_SAVE_REMOVE",
+  "androidBuilds": [
+    134,
+    129
+  ],
+  "delivered": [
+    "One neutral image appended through Android picker and native Save.",
+    "Exactly one new profile photo, media asset and stored object persisted on the active legacy pipeline.",
+    "Native reopen displays both images; original stays primary.",
+    "Removing only the neutral photo and saving leaves one original active photo.",
+    "Removed photo is soft-deleted and has one pending 14-day media-deletion queue entry.",
+    "Native reopen displays the original alone and protects the last photo from removal.",
+    "Only the newly added neutral gallery copy is removed; other gallery entries are unchanged."
+  ],
+  "checks": {
+    "profileRowsetsRestoredExcludingNeutralTombstone": 5,
+    "tableControls": 119,
+    "unchangedTables": 115,
+    "controlledTestOnlyAdditions": [
+      {
+        "name": "public.media_assets",
+        "addedRows": 1,
+        "originalRowsUnchanged": true
+      },
+      {
+        "name": "public.media_deletion_queue",
+        "addedRows": 1,
+        "originalRowsUnchanged": true
+      },
+      {
+        "name": "public.profile_photos",
+        "addedRows": 1,
+        "originalRowsUnchanged": true
+      },
+      {
+        "name": "storage.objects",
+        "addedRows": 1,
+        "originalRowsUnchanged": true
+      }
+    ],
+    "sourceControls": 517,
+    "sessionsDevicesSettingsPreserved": true
+  },
+  "retainedNeutralTestArtifacts": {
+    "softDeletedPhotos": 1,
+    "mediaAssets": 1,
+    "storedObjects": 1,
+    "deletionQueueEntries": 1,
+    "retentionDays": 14,
+    "automaticDeletionExecuted": false
+  },
+  "captures": [
+    {
+      "file": "01-original.png",
+      "sha256": "b17098530bdd041c5a80897074c53e71d7a4ed1e2b965c84859f8cc51e3a3189"
+    },
+    {
+      "file": "02-picker.png",
+      "sha256": "079f1e747b9db77967898f3934d26def3e891fbe5db4453bc7d692a0bcfd52e4"
+    },
+    {
+      "file": "03-one-selected.png",
+      "sha256": "d06de422c483e36adf3ff26c269b38a172342ae2ef914bb132db8f129950ce06"
+    },
+    {
+      "file": "04-two-photo-draft.png",
+      "sha256": "a7ee82e1d9c00bf391d709a5b96f6135529478e7194577ef5f8b666c6decb17b"
+    },
+    {
+      "file": "05-upload-result.png",
+      "sha256": "7359e16d5c3f8e48cf673c998a9391def6727b798ffbe50c0c2eaad1c98f1d47"
+    },
+    {
+      "file": "05a-save-observation.png",
+      "sha256": "2410533b5eee0c70d9c88b8c0b4aec067ba429494a1fcbee78caa303f310d8a7"
+    },
+    {
+      "file": "06-upload-reopened.png",
+      "sha256": "9fd1d5c393fee05b0f49f22b645274453c96fcd047928f26620c4584e3b01a86"
+    },
+    {
+      "file": "07-removal-draft.png",
+      "sha256": "eed63f89ce6654c8141ee0c0fe94262d8689fedc95ab59f3084712f32255559f"
+    },
+    {
+      "file": "08-removal-saved.png",
+      "sha256": "dd20e204fb9786e88d811293bc29186eb82da85b1023f3703834bd991079394a"
+    },
+    {
+      "file": "09-original-reopened.png",
+      "sha256": "9fec9f0c0e261e8b2bc31c16e423aeaf36891ebba9d9092a5146a5619de0f785"
+    },
+    {
+      "file": "10-final-profile.png",
+      "sha256": "61a8e2e9f811784fb53d047bf471325498443ecb06b9bda699c17fc927e39396"
+    }
+  ],
+  "harnessNotes": [
+    "02-picker and 03-one-selected screenshots were taken before their subsequent fresh UI dumps and show an earlier state. They are not visual acceptance for selection completion. Capture order was corrected before the successful upload observation.",
+    "Save showed a long busy interval before success in this emulator run. Exact tap-to-completion timing and its cause were not instrumented, so no performance acceptance is claimed."
+  ],
+  "limitations": [
+    "English/light/default text, Android emulator only; no physical Android or iOS acceptance.",
+    "Legacy media pipeline is active; no v2 flag was enabled or v2 upload tested.",
+    "No primary-photo replacement, mid-transfer interruption, lost acknowledgement or account-switch acceptance in this round.",
+    "14-day byte deletion, removed signed-link access and private image-cache clearing are not verified here."
+  ],
+  "boundaries": {
+    "newBuild": false,
+    "productCodeChanged": false,
+    "directDatabaseWrites": false,
+    "backendSettingsChanged": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

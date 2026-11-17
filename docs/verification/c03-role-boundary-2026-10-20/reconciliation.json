@@ -1,0 +1,303 @@
+{
+  "taskId": "C03",
+  "at": "2026-10-20T03:06:39.226Z",
+  "status": "ROLE_EVIDENCE_RECONCILED_LIVE_TRANSITION_NOT_PERFORMED",
+  "target": "jajzwkfwuoxkvisvznet",
+  "readOnly": true,
+  "local": {
+    "proof": "docs/verification/c03-moderation-protocol-2026-10-09/native.json",
+    "proofSha256": "d250fc04fc0c083f282525acb3bb5ee39f89315fbbeb43ba160acabb711df299",
+    "selectedGroups": 20,
+    "results": [
+      {
+        "name": "HTTP protocol: content denies expired on actual handler",
+        "status": "PASS"
+      },
+      {
+        "name": "HTTP protocol: content denies revoked-at-rpc on actual handler",
+        "status": "PASS"
+      },
+      {
+        "name": "content: receipt replay still requires current admin access",
+        "status": "PASS"
+      },
+      {
+        "name": "HTTP protocol: report denies expired on actual handler",
+        "status": "PASS"
+      },
+      {
+        "name": "HTTP protocol: report denies revoked-at-rpc on actual handler",
+        "status": "PASS"
+      },
+      {
+        "name": "report: receipt replay still requires current admin access",
+        "status": "PASS"
+      },
+      {
+        "name": "HTTP protocol: safety denies expired on actual handler",
+        "status": "PASS"
+      },
+      {
+        "name": "HTTP protocol: safety denies revoked-at-rpc on actual handler",
+        "status": "PASS"
+      },
+      {
+        "name": "safety: receipt replay still requires current admin access",
+        "status": "PASS"
+      },
+      {
+        "name": "HTTP protocol: photo denies expired on actual handler",
+        "status": "PASS"
+      },
+      {
+        "name": "HTTP protocol: photo denies revoked-at-rpc on actual handler",
+        "status": "PASS"
+      },
+      {
+        "name": "photo: receipt replay still requires current admin access",
+        "status": "PASS"
+      },
+      {
+        "name": "admin_moderate_content_atomic: uncommitted write holds actor role lock",
+        "status": "PASS"
+      },
+      {
+        "name": "admin_moderate_content_atomic: prior concurrent role revocation rejects entire write",
+        "status": "PASS"
+      },
+      {
+        "name": "admin_moderate_report_atomic: uncommitted write holds actor role lock",
+        "status": "PASS"
+      },
+      {
+        "name": "admin_moderate_report_atomic: prior concurrent role revocation rejects entire write",
+        "status": "PASS"
+      },
+      {
+        "name": "admin_update_safety_atomic: uncommitted write holds actor role lock",
+        "status": "PASS"
+      },
+      {
+        "name": "admin_update_safety_atomic: prior concurrent role revocation rejects entire write",
+        "status": "PASS"
+      },
+      {
+        "name": "ordinary roles cannot prepare or execute commands",
+        "status": "PASS"
+      },
+      {
+        "name": "preparation itself rejects member, disabled, deleted and synthetic actors",
+        "status": "PASS"
+      }
+    ],
+    "sources": [
+      {
+        "file": "supabase/functions/_shared/supabase.ts",
+        "sha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+        "currentSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9"
+      },
+      {
+        "file": "scripts/admin-moderation-transaction-check.cjs",
+        "sha256": "e07d16614a1b0882598487164e10c159637af1df09a50c59f44b62280521b8b7",
+        "currentSha256": "e07d16614a1b0882598487164e10c159637af1df09a50c59f44b62280521b8b7"
+      },
+      {
+        "file": "supabase/candidates/c03-moderation-transactions/operations.sql",
+        "sha256": "3e124434d65240b538adc703ed0ba52ca676cb8ef8a7eac3d128a6fcaa33f503",
+        "currentSha256": "3e124434d65240b538adc703ed0ba52ca676cb8ef8a7eac3d128a6fcaa33f503"
+      },
+      {
+        "file": "supabase/functions/admin-moderate-content/index.ts",
+        "sha256": "2d949a9ed81779e634a8a0b5a034ac1388aebf6c2707ab77879ad84ee04e9cb7",
+        "currentSha256": "2d949a9ed81779e634a8a0b5a034ac1388aebf6c2707ab77879ad84ee04e9cb7"
+      },
+      {
+        "file": "supabase/functions/moderate-report/index.ts",
+        "sha256": "7a474a8ca46e849ba610d495c68fdf67ebd9db2da9263ffa94db97a2e37921d8",
+        "currentSha256": "7a474a8ca46e849ba610d495c68fdf67ebd9db2da9263ffa94db97a2e37921d8"
+      },
+      {
+        "file": "supabase/functions/admin-update-safety-data/index.ts",
+        "sha256": "65995012a4cffbc4e9055f9e314880ee9b32c7d13eb50ba6d77d467ba418b662",
+        "currentSha256": "65995012a4cffbc4e9055f9e314880ee9b32c7d13eb50ba6d77d467ba418b662"
+      },
+      {
+        "file": "supabase/functions/_shared/moderation.ts",
+        "sha256": "003c169b5ee9ff38dd0502bbf1e622394fe5958f1140a1cee86c55686c35be28",
+        "currentSha256": "003c169b5ee9ff38dd0502bbf1e622394fe5958f1140a1cee86c55686c35be28"
+      },
+      {
+        "file": "apps/web/app/admin/moderationClient.ts",
+        "sha256": "5e8f76ca90017aad16fa88a454e8b481c6f80f2c61705d5941c38c0f72083158",
+        "currentSha256": "5e8f76ca90017aad16fa88a454e8b481c6f80f2c61705d5941c38c0f72083158"
+      },
+      {
+        "file": "scripts/admin-moderation-protocol-check.cjs",
+        "sha256": "ef0faf1fa573807f475c86461d957f132de956f6d62c7e4a0c2b4b16c60e9988",
+        "currentSha256": "ef0faf1fa573807f475c86461d957f132de956f6d62c7e4a0c2b4b16c60e9988"
+      },
+      {
+        "file": "supabase/candidates/c03-moderation-transactions/replay.sql",
+        "sha256": "252b0fda50bae67c04512fdc292ece52b3cfad55df071b2bcabecbd8abe9a8aa",
+        "currentSha256": "252b0fda50bae67c04512fdc292ece52b3cfad55df071b2bcabecbd8abe9a8aa"
+      },
+      {
+        "file": "supabase/candidates/c03-moderation-transactions/photo-queue-type.sql",
+        "sha256": "42a34ca75c800a031dfba38faa6da7d11906ab5fa3f06706f3380fafb84f0064",
+        "currentSha256": "42a34ca75c800a031dfba38faa6da7d11906ab5fa3f06706f3380fafb84f0064"
+      },
+      {
+        "file": "supabase/migrations/202608190005_profile_photo_moderation_transaction.sql",
+        "sha256": "da81a0d9fab9fc53c35fe1781995294de084bbdb07d81ec51b386b9d3202bad4",
+        "currentSha256": "da81a0d9fab9fc53c35fe1781995294de084bbdb07d81ec51b386b9d3202bad4"
+      },
+      {
+        "file": "scripts/admin-moderation-replay-check.cjs",
+        "sha256": "68a26c103bc6d4a7408a956fe543880db3a34f4a937cd580adef84824a330b95",
+        "currentSha256": "68a26c103bc6d4a7408a956fe543880db3a34f4a937cd580adef84824a330b95"
+      }
+    ],
+    "previousDeploymentSourceMatch": true,
+    "expiredFixtureMeaning": "The historical expired case supplies an invalid fixture token. It proves rejection of an Auth error, not naturally expired real JWT transport."
+  },
+  "installed": [
+    {
+      "name": "c03_moderation.require_actor",
+      "signature": "c03_moderation.require_actor(uuid)",
+      "sourceSha256": "b190427b04d003a7b209a11f582b7683698989c22a667adb171e250c4e993652",
+      "definitionSha256": "770f01822ab32b3b3402332fffa3eefd03a97ce88022892b167f5ec66782463a",
+      "owner": "postgres",
+      "definer": true,
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "grants": []
+    },
+    {
+      "name": "c03_moderation.snapshot",
+      "signature": "c03_moderation.snapshot(text,jsonb)",
+      "sourceSha256": "2ac2a0245e10aeeb19868c09c6108a60069fcefd30bb29364cb0a07b771a82e7",
+      "definitionSha256": "77aafbed615636c3912cdc7cda5d09913e156decdba4f2b97864092fee987d51",
+      "owner": "postgres",
+      "definer": false,
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "grants": []
+    },
+    {
+      "name": "c03_moderation.validate_command",
+      "signature": "c03_moderation.validate_command(text,jsonb)",
+      "sourceSha256": "d136f8898a6c06122138ce62b0e15e7d6662129456db7d75a7bf28a7d43a98f8",
+      "definitionSha256": "b3cd36852b31de9499cea6663c9d4c41be6447664afa0bbb4ad858a076b28832",
+      "owner": "postgres",
+      "definer": false,
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "grants": []
+    },
+    {
+      "name": "public.admin_execute_moderation",
+      "signature": "admin_execute_moderation(uuid,text,jsonb,uuid,text)",
+      "sourceSha256": "d2a8b78487e385f287535919b562131246e02046a478e5f2beb12220375c37c5",
+      "definitionSha256": "31798540300f174834d0165b59e36f2e9cdeaecb75369f108848738a32218aa5",
+      "owner": "postgres",
+      "definer": true,
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "grants": [
+        {
+          "role": "service_role",
+          "grantable": false,
+          "privilege": "EXECUTE"
+        }
+      ]
+    },
+    {
+      "name": "public.admin_moderate_content_atomic",
+      "signature": "admin_moderate_content_atomic(uuid,jsonb)",
+      "sourceSha256": "88df9bb13d1ffd25ae5cba38e8012303a86f592343de6099c304905d16242577",
+      "definitionSha256": "38258c80c7ecd60f2818e8f5ffbb5949b1f30d08a3c66a2b3b2893aaf78ba3c3",
+      "owner": "postgres",
+      "definer": true,
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "grants": []
+    },
+    {
+      "name": "public.admin_moderate_profile_photo_media",
+      "signature": "admin_moderate_profile_photo_media(uuid,moderation_status,text,uuid)",
+      "sourceSha256": "a227799626fde321f29bc018c4898f01608998e27713d1e86c1f2328f2b41d13",
+      "definitionSha256": "c49dfb18fc51acebb1aeda6056e2db264e8d5b6b14bf55a0459f6c1968c55877",
+      "owner": "postgres",
+      "definer": true,
+      "config": [
+        "search_path=public"
+      ],
+      "grants": []
+    },
+    {
+      "name": "public.admin_moderate_report_atomic",
+      "signature": "admin_moderate_report_atomic(uuid,jsonb)",
+      "sourceSha256": "b9adce6ea807f6034b187ff2c4357f2493f41345a57537b5fd0e748129e26bed",
+      "definitionSha256": "53a27cb6065a5499bbd60c413f54a8bda42aae81e1d636a48f13f5bf0f1511b2",
+      "owner": "postgres",
+      "definer": true,
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "grants": []
+    },
+    {
+      "name": "public.admin_prepare_moderation",
+      "signature": "admin_prepare_moderation(uuid,text,jsonb)",
+      "sourceSha256": "33c668b82a0d70b0761b8ee140aa1126d2d681cf268bae873bb53b8f6b323932",
+      "definitionSha256": "563b8dd5710bb00488b15de3ff03092f70366a3c3e4b466b35f370ae7979d1a3",
+      "owner": "postgres",
+      "definer": true,
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "grants": [
+        {
+          "role": "service_role",
+          "grantable": false,
+          "privilege": "EXECUTE"
+        }
+      ]
+    },
+    {
+      "name": "public.admin_update_safety_atomic",
+      "signature": "admin_update_safety_atomic(uuid,jsonb)",
+      "sourceSha256": "535f50038156b97b10583b78b1b7d7b9d3b6d9ef7562c90ae26cae8550f1cb3a",
+      "definitionSha256": "a3ac2d0f3e353b696f4a1187125240d90db719a7e28fdcb3b74c9947a5b50d78",
+      "owner": "postgres",
+      "definer": true,
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "grants": []
+    }
+  ],
+  "counts": {
+    "admins": 1,
+    "audit": 32,
+    "receipts": 15,
+    "ownerSessions": 1
+  },
+  "decision": {
+    "isolatedRoleCriteria": "Existing role-loss, actor-lock and receipt-access tests remain delivered and source-bound. No rerun needed.",
+    "actualMemberAndRevokedSession": "Delivered by the separate 2026-10-20 member-access and revoked-session evidence; not substituted for a role transition.",
+    "remaining": "An actual formerly authorized role becoming unauthorized across real Auth/HTTP remains unobserved. Do not change the sole admin or create a privileged staging test account.",
+    "resumption": "Resume only with a suitable isolated Auth acceptance environment, or an explicit owner decision accepting the already permitted role fixtures for this separate hosted boundary."
+  },
+  "limits": [
+    "No actual role expiry, real expired JWT or real hosted role transition is claimed.",
+    "This is an evidence/source reconciliation, not 20 newly executed tests or a new full scan.",
+    "Only nine relevant installed SQL functions and four counts were read; no data, role, session, policy, MFA, deployment or production change.",
+    "The six Edge source matches refer to the preserved 9 October deployment capture, not a fresh Edge download."
+  ]
+}

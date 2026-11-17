@@ -1,0 +1,175 @@
+{
+  "taskId": "B01",
+  "checkedAt": "2026-10-18T11:09:44.160Z",
+  "status": "LOCAL_TRANSPORT_CANDIDATE_ONLY",
+  "sourcePath": "supabase/candidates/b01-member-translation/pilotTransport.ts",
+  "sourceSha256": "1fa8ab0e241e6ee3aafe89228fa9f28e2e87531325108bc9f5411bc4467f2d9c",
+  "testSha256": "a26af90ebf756b73311f912bdc1bdfa813358ee38c5e7b694b7759ad3d229893",
+  "contractSha256": "9558531ed903c893e9143f09934186c6f79061c0e7b57988984196199ab4f281",
+  "tests": [
+    {
+      "name": "Exactly one POST uses the fixed account/model endpoint without redirects, credentials or alternate provider",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid configuration cannot trigger a request or timer",
+      "status": "PASS"
+    },
+    {
+      "name": "Contract validation rejects invalid text and directions before dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "Pre-cancelled work performs no provider request",
+      "status": "PASS"
+    },
+    {
+      "name": "Unauthorized and forbidden responses expose no body, key or paid-upgrade suggestion",
+      "status": "PASS"
+    },
+    {
+      "name": "HTTP timeouts, unavailable service, redirect and other failures have bounded codes only",
+      "status": "PASS"
+    },
+    {
+      "name": "Documented 3036 daily allocation exhaustion is distinct and never upgrades or retries",
+      "status": "PASS"
+    },
+    {
+      "name": "Documented 3040 capacity and unknown throttling remain distinct without parsing diagnostic text",
+      "status": "PASS"
+    },
+    {
+      "name": "Retry-After is sanitized scheduling metadata, never an automatic retry",
+      "status": "PASS"
+    },
+    {
+      "name": "Malformed, HTML, oversized and absent quota bodies preserve generic throttling",
+      "status": "PASS"
+    },
+    {
+      "name": "Oversized declared content is rejected and unread response is cancelled",
+      "status": "PASS"
+    },
+    {
+      "name": "Stream byte limit catches absent or understated lengths including multibyte text",
+      "status": "PASS"
+    },
+    {
+      "name": "An exactly bounded valid JSON response is review-required, not display-approved",
+      "status": "PASS"
+    },
+    {
+      "name": "UTF-8 characters split across stream chunks are decoded intact",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing body, non-JSON types, invalid JSON and invalid UTF-8 cannot become translation text",
+      "status": "PASS"
+    },
+    {
+      "name": "HTTP 200 provider errors and incomplete content retain the contract rejection",
+      "status": "PASS"
+    },
+    {
+      "name": "Success returns no reasoning, raw envelope, account metadata or provider diagnostics",
+      "status": "PASS"
+    },
+    {
+      "name": "Thrown network errors are sanitized and never retried",
+      "status": "PASS"
+    },
+    {
+      "name": "Deadline resolves even when fetch ignores abort; late response is discarded and cancelled",
+      "status": "PASS"
+    },
+    {
+      "name": "Caller cancellation removes its listener and ignores late network rejection",
+      "status": "PASS"
+    },
+    {
+      "name": "Deadline covers response-body reads, including quota diagnostics",
+      "status": "PASS"
+    },
+    {
+      "name": "Cancellation during a partial body discards partial output and cancels the stream",
+      "status": "PASS"
+    },
+    {
+      "name": "Interrupted response-body reads return no partial result or thrown diagnostic",
+      "status": "PASS"
+    },
+    {
+      "name": "Caller edits after dispatch cannot change the submitted input or protected-literal checks",
+      "status": "PASS"
+    },
+    {
+      "name": "Overlapping invocations have independent cancellation and results",
+      "status": "PASS"
+    },
+    {
+      "name": "Caller configuration mutation cannot detach cleanup from the original abort signal",
+      "status": "PASS"
+    },
+    {
+      "name": "Recorded semantic error remains review-required after transport, never accepted",
+      "status": "PASS"
+    },
+    {
+      "name": "No secrets, environment loading, runtime endpoint or member feature activation are introduced",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual fetch to loopback delivers a structured review-only response",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual HTTP 429 quota response is classified without retry",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual redirect:error blocks a second HTTP destination",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual fetch with stalled headers hits the bounded deadline",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual fetch with a partial stalled body hits the same deadline",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual caller abort closes a partial HTTP response with no second attempt",
+      "status": "PASS"
+    },
+    {
+      "name": "All real HTTP probes stay on loopback, once each, with no redirected request",
+      "status": "PASS"
+    }
+  ],
+  "externalProviderCalls": 0,
+  "localHttpRequests": 6,
+  "loopbackServerClosed": true,
+  "usesOnlyInjectedFakeFetchOrLoopback": true,
+  "providerCredentialsRead": false,
+  "memberDataTransferred": false,
+  "runtimeWired": false,
+  "featureActivated": false,
+  "liveQuotaBehaviorVerified": false,
+  "revisedPromptProviderTested": true,
+  "structuredOutputProviderTested": false,
+  "semanticAcceptance": false,
+  "boundaries": [
+    "One invocation makes at most one request. A separate approved batch budget/ledger is still required for live tests.",
+    "Timeout/cancellation does not prove server cancellation or restore consumed quota.",
+    "Authentication, content authorization, consent, durable member quotas and server deployment are not supplied by this pilot module.",
+    "No cache/retention/region claim follows from HTTP cache:no-store or model store:false.",
+    "Live revised-contract trial, competent Sorani review and member-processing acceptance remain open."
+  ],
+  "sources": [
+    "https://developers.cloudflare.com/workers-ai/get-started/rest-api/",
+    "https://developers.cloudflare.com/workers-ai/platform/errors/",
+    "https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/"
+  ]
+}

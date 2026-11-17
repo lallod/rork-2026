@@ -1,0 +1,51 @@
+{
+  "at": "2026-10-16T00:28:28.092Z",
+  "taskIds": [
+    "B01",
+    "H04"
+  ],
+  "result": "SIGNED_ANDROID_25_AUTH_RETURN_FIX_DELIVERED",
+  "versionCode": 25,
+  "apk": "tmp/b01-auth-mobile-20261016.apk",
+  "apkSha256": "d4347b89f844a30a49fe35621cb2322168ede2b60feda9d18af4781e08e51b66",
+  "bytes": 100796189,
+  "sourceCount": 439,
+  "sameProductSourcesAsVerifiedWeb": true,
+  "verifiedWeb": {
+    "file": "tmp/b01-auth-return-web-test-20261016-retry2.zip",
+    "bytes": 10937174,
+    "sha256": "1d68e78137f712afc5f160663d0dd2d37b3c5682ba4d271bf43008ce49b75f4f"
+  },
+  "productChangesSinceAndroid24": [
+    "app/_layout.tsx"
+  ],
+  "matchedCompiledSources": 340,
+  "authenticationLayoutIncludedInCompiledBundle": true,
+  "architectures": [
+    "x86_64",
+    "arm64-v8a"
+  ],
+  "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+  "sameSigningIdentity": true,
+  "backupGuardsPreserved": true,
+  "permissionsUnchanged": true,
+  "googleNativeLibrariesAndApkZip16KbAligned": true,
+  "privateSigningFileRemoved": true,
+  "android24AndCorrectedWebPreserved": true,
+  "activeProductSourcesUnchanged": true,
+  "buildStartedAt": "2026-10-16T00:05:15.671Z",
+  "buildFinishedAt": "2026-10-16T00:27:42.986Z",
+  "buildDurationSeconds": 1347,
+  "installed": false,
+  "nativeAuthenticationAcceptance": false,
+  "physicalDeviceAcceptance": false,
+  "iosAcceptance": false,
+  "cloudBuildStarted": false,
+  "sentryUpload": false,
+  "backendChanged": false,
+  "adminChanged": false,
+  "published": false,
+  "productionChanged": false,
+  "b01Complete": false,
+  "m1Complete": false
+}

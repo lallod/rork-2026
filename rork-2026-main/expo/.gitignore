@@ -5,13 +5,15 @@ node_modules/
 
 # Expo
 .expo/
+.tmp/
+.eas-inspect-archive/
 dist/
 web-build/
 expo-env.d.ts
 
 # Native
-ios/
-android/
+/ios/
+/android/
 *.orig.*
 *.jks
 *.p8

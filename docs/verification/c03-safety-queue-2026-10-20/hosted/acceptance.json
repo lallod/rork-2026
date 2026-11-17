@@ -1,0 +1,75 @@
+{
+  "taskId": "C03",
+  "date": "2026-10-20",
+  "status": "PASS_SCOPED_HOSTED_SAFETY_PRESENTATION",
+  "authorization": "Owner continued the proposed staging-only publication with fortsett/neste. No production application, backend or authentication change.",
+  "deployment": {
+    "project": "kurdlove-admin-staging",
+    "id": "14f8ad44-a63f-4a0e-a562-d6704193b5d4",
+    "url": "https://kurdlove-admin-staging.pages.dev/admin/",
+    "immutableOrigin": "https://14f8ad44.kurdlove-admin-staging.pages.dev",
+    "providerStatus": "success",
+    "providerDisplayedTime": "2:29AM October 20, 2026",
+    "providerEnvironmentLabel": "Production in the staging-only Pages project; not the production app or database",
+    "archiveFiles": 74,
+    "providerAssetFiles": 73,
+    "nonAssetConfiguration": "_headers is included in the archive and processed as security configuration",
+    "archiveSha256": "ceaa0d5df9a799b0f0df59105f962256d1258401b7bffeca9e09fe6783f4c97e",
+    "source": {
+      "path": "apps/web/app/admin/page.tsx",
+      "sha256": "ea52d4de033caa0513537398a1fc210fe026b77c9d58f1929a4adc2bdf9daf54"
+    },
+    "build": "pnpm admin:web:export PASS: compilation, type/lint checks and static export",
+    "delivery": "HTML and all 14 referenced script/style files match the verified local package; CSP frame-ancestors none, DENY and nosniff confirmed",
+    "evidence": ["package.json", "delivery.json", "provider-deployment.png"]
+  },
+  "browser": {
+    "surface": "Existing owner-authenticated admin staging tab after normal reload",
+    "checks": [
+      "Safety status options are exactly All statuses, Active and Deactivated",
+      "Existing block row shows Block: Lallo D and Member: Halabjayi Peshawa, with record prefix 7cc23b79",
+      "Deactivated block shows Restore block and no Deactivate block command",
+      "Active filter shows zero rows",
+      "Deactivated plus block type filter shows exactly one row",
+      "Searching Halabjayi retains the block and returns its Safety Enforcement and Users global matches",
+      "Nonmatching search shows zero safety rows and no global matches",
+      "Keyboard clearing of search restores the row; final state is empty search, All statuses, All types, no dialog"
+    ],
+    "screenshot": "safety-published.png",
+    "confirmedMutations": 0,
+    "credentialsEntered": false,
+    "sessionCopied": false,
+    "temporaryProviderTabClosed": true,
+    "ownerAdminTabPreserved": true
+  },
+  "data": {
+    "before": "before.json",
+    "after": "after-view.json",
+    "unchangedTableFingerprints": 111,
+    "auditRows": 23,
+    "moderationReceipts": 6,
+    "administratorCount": 1,
+    "testBlockFinalStatus": "deactivated",
+    "profilesAuthMfaAndHistoryUnchanged": true
+  },
+  "closeout": {
+    "singlePlan": "PASS: locked v1.2, 32 stable tasks and 776 evidence links; milestone M1 remains open",
+    "planProjection": "9/9 checks PASS; local projection updated, not republished",
+    "inventory": "PASS: 950 files, 207106 occurrences, 71786 review contexts and 44775 exclusions; only generated plan projection changed since previous reviewed snapshot",
+    "inventoryEvidence": "inventory-review.json",
+    "publishedSourcePackageDataAndScreenshotsConsistent": true
+  },
+  "preservedEvidence": [
+    "../completion.json",
+    "../after-deactivate.json",
+    "../local-checks.json",
+    "../../c03-report-queue-2026-10-20/hosted/acceptance.json"
+  ],
+  "limits": [
+    "No repeated confirmed block or report transactions; previously delivered evidence remains valid",
+    "Profile-hide/post-hide status fixes are present in the verified package and covered by local tests, not yet by positive hosted hide operations",
+    "Report target actions, expired-role authentication and two independently authenticated admin sessions with conflict/retry remain C03 work",
+    "Not full C03, mobile, production or launch acceptance",
+    "Subsequent local plan projection updates are not an additional deployment"
+  ]
+}

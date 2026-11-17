@@ -1,0 +1,46 @@
+{
+  "taskIds": ["A01", "B01"],
+  "checkedOn": "2026-10-15",
+  "status": "INACTIVE_LANGUAGE_MAPPING_CANDIDATE_DELIVERED",
+  "source": "supabase/candidates/b01-member-translation/languages.ts",
+  "tests": "scripts/member-translation-language-check.cjs",
+  "result": "docs/verification/b01-translation-languages-2026-10-15/checks.json",
+  "providerDocumentation": "docs/verification/b01-translation-provider-2026-10-15/research.json",
+  "commands": [
+    {
+      "command": "node scripts/member-translation-language-check.cjs docs/verification/b01-translation-languages-2026-10-15/checks.json",
+      "exitCode": 0,
+      "passedGroups": 8
+    },
+    {
+      "command": "pnpm exec tsc --noEmit --strict --skipLibCheck --target ES2022 --module CommonJS --types node supabase/candidates/b01-member-translation/languages.ts",
+      "exitCode": 1,
+      "detail": "The initial check requested unavailable root Node type declarations. The pure module does not use Node APIs. No dependency was installed."
+    },
+    {
+      "command": "pnpm exec tsc --noEmit --strict --skipLibCheck --target ES2022 --module CommonJS supabase/candidates/b01-member-translation/languages.ts",
+      "exitCode": 0
+    }
+  ],
+  "boundaries": {
+    "input": "Language preferences and provider identifiers only; no member text.",
+    "output": "Supported canonical or provider language code, otherwise null; no English or Sorani fallback.",
+    "runtimeIntegration": false,
+    "consentOrAccessCheck": false,
+    "apiTransport": false,
+    "providerSelected": false,
+    "serviceActivated": false,
+    "memberContentTransferred": false,
+    "translationQualityAccepted": false,
+    "buildOrPublication": false,
+    "milestoneAchieved": false
+  },
+  "notes": [
+    "App language, translation target and Kurdish variant remain distinct.",
+    "Legacy autoTranslate values are not read as authorization and are not changed.",
+    "The existing COMMUNITY_LANGUAGE_TOOLS_AVAILABLE constant remains false.",
+    "A bounded reference search in active app and backend sources found no runtime import of the candidate.",
+    "Provider-specific response codes are decoded only within the specified provider; identical ku values represent different Kurdish variants.",
+    "This is preparatory code in the repository's inactive candidate area, not a deployed endpoint or complete translation feature."
+  ]
+}

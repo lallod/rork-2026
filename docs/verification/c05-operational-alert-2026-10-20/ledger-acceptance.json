@@ -1,0 +1,137 @@
+{
+  "taskId": "C05",
+  "at": "2026-10-20T10:26:53.671Z",
+  "status": "PASS_STAGING_DURABLE_LEDGER",
+  "finished": true,
+  "independentLock": {
+    "holder": 585843,
+    "waiter": 585867,
+    "blockers": [
+      585843
+    ]
+  },
+  "firstReservation": {
+    "code": "observation_invalid",
+    "send": true,
+    "counts": null,
+    "reason": "reserved",
+    "eventId": "92a39384738a4e65ba0447805ac1a5f0",
+    "operation": "account_deletion_worker",
+    "reservedAt": "2026-10-20T10:26:51.497468+00:00",
+    "environment": "test"
+  },
+  "blockedDuplicate": {
+    "send": false,
+    "reason": "delivery_unconfirmed"
+  },
+  "retainedQaRows": [
+    {
+      "environment": "test",
+      "operation_key": "account_deletion_worker",
+      "alert_code": "observation_invalid",
+      "event_id": "92a39384-738a-4e65-ba04-47805ac1a5f0",
+      "delivery_status": "uncertain",
+      "reserved_at": "2026-10-20T10:26:51.497Z",
+      "resolved_at": "2026-10-20T10:26:51.741Z",
+      "due_count": null,
+      "failed_count": null,
+      "stalled_count": null
+    }
+  ],
+  "freshConnectionBlocksResend": true,
+  "preservedTables": 116,
+  "preservedCatalog": [
+    {
+      "kind": "attribute",
+      "count": 2499,
+      "sha256": "f0dd5f479d1f221b9e3c00baa189f1e4bf3547319263f9f9377e4c56d7ecc205"
+    },
+    {
+      "kind": "constraint",
+      "count": 687,
+      "sha256": "27a8828bf3bbbddc11b29910e5699228c1f797e7ac0c5c288569be8bbce56af8"
+    },
+    {
+      "kind": "default",
+      "count": 654,
+      "sha256": "2a36466c374b6a989437a7451600002ccd64cb623eb35172f29a163761a10f16"
+    },
+    {
+      "kind": "default_acl",
+      "count": 27,
+      "sha256": "c660152e1ba73a861d686e47844c7936738192b9b8c3771e9b61e68f1b2245fc"
+    },
+    {
+      "kind": "enum",
+      "count": 108,
+      "sha256": "e71b8bfff4c63d5e81f0d2af2ad00e497265340e4c51e93b1d725e1e7bf20561"
+    },
+    {
+      "kind": "event_trigger",
+      "count": 6,
+      "sha256": "89b8da47a21185b21d7934dc26e41c8118e81852fefd0cbb6b45eac9ad0f7be8"
+    },
+    {
+      "kind": "extension",
+      "count": 8,
+      "sha256": "b3d856757f893d79c7443f1c5389c9deb86c6bc28b55e8f56dd2fcbb33e8936b"
+    },
+    {
+      "kind": "function",
+      "count": 1198,
+      "sha256": "683ddc2598956d83c947a0262d9236fd2c57f007f4d6ca13ad89ad8ca8b91e11"
+    },
+    {
+      "kind": "index",
+      "count": 500,
+      "sha256": "3519aede6eafd05f72b5289918db1711c3462d9a4619822ec07666a33a56ae38"
+    },
+    {
+      "kind": "namespace",
+      "count": 17,
+      "sha256": "7f698fc59141951f5a7a3abe4ae659a2540731b521c4d0ce0e902e4f4d6eedb7"
+    },
+    {
+      "kind": "policy",
+      "count": 189,
+      "sha256": "3f7ca6f9d8de35f78633db0bc81b982b9ac95cf6ccca132769603bfc73adbb05"
+    },
+    {
+      "kind": "relation",
+      "count": 689,
+      "sha256": "c3f54ec3d9f15d5b710907975dca1dc95736d725367f61a324278ac3a8af2799"
+    },
+    {
+      "kind": "rewrite",
+      "count": 9,
+      "sha256": "5125cd71790bc1473cfdc7990417d39d1c2ae2a2febdc3eff144528b87d1999d"
+    },
+    {
+      "kind": "role",
+      "count": 33,
+      "sha256": "62922043480540c7d46916a19130022abfef8217f3539430aa7139b2740b778d"
+    },
+    {
+      "kind": "role_membership",
+      "count": 26,
+      "sha256": "60a02b591066eff5ccb1e63e324951acc27a88c5f5f200f47549cfb8fbb8e933"
+    },
+    {
+      "kind": "trigger",
+      "count": 1092,
+      "sha256": "3a8a6830d42e568e2d7cf41d0f5f0b5e1fc67352a69a17793b00b9cb715ae6ee"
+    },
+    {
+      "kind": "type",
+      "count": 430,
+      "sha256": "c880647d25177aa72a7c275007da98ad057272ccc37ac7b5af72f1b1bbad4747"
+    }
+  ],
+  "providerCalls": 0,
+  "emailReceiptConfirmed": false,
+  "limits": [
+    "Exactly one retained test/observation_invalid QA row; uncertain never means sent or received.",
+    "SQL role/claim tests are not real JWT acceptance.",
+    "No schedule, worker transport, new Sentry event, production or mobile change."
+  ]
+}

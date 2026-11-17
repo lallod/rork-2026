@@ -1,0 +1,185 @@
+{
+  "at": "2026-10-31T03:36:23.082Z",
+  "localDate": "2026-10-31",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_REPORT_MEDIA",
+  "androidBuild": 79,
+  "apiLevel": 36,
+  "environment": "One existing Android emulator, ordinary adult staging member, disclosed AI event and neutral image fixture. No real misconduct reported.",
+  "changedAppFiles": [
+    "package.json"
+  ],
+  "addedAppFiles": [
+    "build-support/verify-expo-picker-lifecycle-patch.cjs",
+    "patches/expo-modules-core+57.0.17.patch"
+  ],
+  "sourceFilesVerified": 486,
+  "nativeChecks": [
+    {
+      "id": "picker-activity-recreation",
+      "result": "PASS",
+      "builds": [
+        78,
+        79
+      ],
+      "evidence": [
+        "ui/78-picker-result.json",
+        "screenshots/78-picker-result.png",
+        "ui/78-picker-font-result.json",
+        "screenshots/78-picker-font-result.png",
+        "ui/79-picker-fresh.json",
+        "screenshots/79-picker-fresh.png",
+        "ui/79-picker-large.json",
+        "screenshots/79-picker-large.png",
+        "ui/79-picker-restored.json",
+        "screenshots/79-picker-restored.png"
+      ],
+      "detail": "Build 78 succeeds in a fresh process but fails after font-scale activity recreation. Build 79 opens the native library picker at 1.0, after 1.3, and again after restoring 1.0 in the same process. No permission or authentication weakening."
+    },
+    {
+      "id": "selection-removal-cancellation",
+      "result": "PASS",
+      "builds": [
+        79
+      ],
+      "evidence": [
+        "ui/79-picker-cancelled.json",
+        "screenshots/79-picker-cancelled.png",
+        "ui/79-one-evidence-added.json",
+        "screenshots/79-one-evidence-added.png",
+        "ui/79-evidence-removed-draft-retained.json",
+        "screenshots/79-evidence-removed-draft-retained.png",
+        "ui/79-cancel-with-draft.json",
+        "screenshots/79-cancel-with-draft.png",
+        "ui/79-ready-with-evidence.json",
+        "screenshots/79-ready-with-evidence.png"
+      ],
+      "detail": "Only the visually inspected neutral PRIVATE TEST A fixture selected. One attachment preview; remove returns to zero; cancel preserves the marked text. No report/storage/media row is created before submit."
+    },
+    {
+      "id": "offline-upload-and-explicit-retry",
+      "result": "PASS",
+      "builds": [
+        79
+      ],
+      "evidence": [
+        "ui/79-offline-upload-failed.json",
+        "screenshots/79-offline-upload-failed.png",
+        "ui/79-network-returned-draft.json",
+        "screenshots/79-network-returned-draft.png",
+        "ui/79-submitted.json",
+        "screenshots/79-submitted.png",
+        "ui/79-returned-event.json",
+        "screenshots/79-returned-event.png",
+        "database-offline-upload.json",
+        "database-network-returned.json",
+        "database-submitted.json"
+      ],
+      "detail": "Offline upload fails before report creation, retains image/text and permits an explicit retry. Network restoration observed for 15 seconds without automatic submission. One explicit retry produces one pending event report with exactly one owned JPEG and a visible success state."
+    },
+    {
+      "id": "private-media-and-exact-cleanup",
+      "result": "PASS",
+      "builds": [
+        79
+      ],
+      "evidence": [
+        "privacy.json",
+        "cleanup.json",
+        "database-after-cleanup.json"
+      ],
+      "detail": "Private bucket unchanged; both anonymous public/authenticated storage routes deny access. Exact QA report removed only after dependency checks; one neutral unreferenced image is queued through the existing owner-scoped orphan cleanup RPC. Physical deletion is not claimed."
+    },
+    {
+      "id": "restoration-and-preservation",
+      "result": "PASS",
+      "builds": [
+        79
+      ],
+      "evidence": [
+        "database-after-cleanup.json",
+        "network-restored.json",
+        "native79/install/installed.json"
+      ],
+      "detail": "Original member session, installation identity, English/light/font 1.0, network, timezone, two member fingerprints, 17 unrelated content fingerprints and existing media/storage/queues preserved. Emulator left open."
+    }
+  ],
+  "localChecks": 225,
+  "localSuites": 6,
+  "typecheck": true,
+  "focusedCheckEvidence": "checks/r2/results.json",
+  "persistenceCheck": "patch-roundtrip.json",
+  "fixes": [
+    "Expo SDK 57 Android activity replacement can precede old-host destruction; detect host identity changes and publish the new host before re-registering activity-result contracts."
+  ],
+  "diagnosticBuild": {
+    "version": 78,
+    "removedFromInstalledApp": true,
+    "diagnosticCodeRemoved": true,
+    "selectedDataLogged": false
+  },
+  "relevantPriorEvidence": [
+    "docs/verification/b01-event-display-2026-10-31/completion.json",
+    "docs/verification/b01-event-actions-2026-10-31/completion.json"
+  ],
+  "earlierDeliveryPreserved": "Existing report fields, storage/ownership rules, translations and prior event actions unchanged. This is the previously open event image-attachment slice, not a new full scan.",
+  "preservation": {
+    "databaseFingerprints": 17,
+    "ordinaryMembersUnchanged": true,
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    },
+    "state": {
+      "at": "2026-10-31T03:36:21.936Z",
+      "pid": "32312",
+      "focus": [
+        "  mCurrentFocus=Window{ca80fd0 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ],
+      "airplane": "0",
+      "wifi": "1",
+      "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK"
+    },
+    "timezone": {
+      "zone": "GMT",
+      "automatic": "1"
+    },
+    "proxy": "null",
+    "reversePorts": [],
+    "realContentChanged": false
+  },
+  "cleanup": {
+    "reportRemoved": "dd9f904b-07c5-464e-a9e5-ec5c15366157",
+    "mediaQueued": "e4c40e92-f0df-4d1b-b4cc-9bac8bacb4c0",
+    "queueId": "f6caf2a1-3c8c-4147-83ec-f5a3e3912ae0",
+    "neutralBytesRemaining": 43503,
+    "physicalBytesDeleted": false
+  },
+  "harnessNotes": [
+    "An isolated roundtrip subprocess was blocked by local execution restrictions; rerun in a separate fixture completed. Installed dependency was never reversed.",
+    "Initial native navigation preceded loading; bounded readiness checks then found the existing event normally.",
+    "Android native Done text is not marked clickable by UIAutomator; its freshly observed bounds were used. No speculative taps."
+  ],
+  "limits": [
+    "One Android emulator, English/light. No physical Android, iOS, screen-reader or Sorani attachment-state acceptance.",
+    "Anonymous media denial only, not a logged-in nonowner or admin moderation workflow.",
+    "Failure was before report creation. Actual lost acknowledgement after a committed report remains unproven.",
+    "The existing deletion worker has not been run or verified here; 43503 bytes of neutral private fixture remain queued.",
+    "Other native activity-result consumers such as camera/document pickers are not accepted by this library-picker test. No fresh sign-in required or performed.",
+    "Other currently open B01/S14 criteria remain open; no whole-app or milestone completion claimed."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "newLocalBuild": true,
+  "backendChanged": false,
+  "securityChanged": false,
+  "adminChanged": false,
+  "productionChanged": false,
+  "emailsSent": 0,
+  "purchases": 0,
+  "published": false,
+  "emulatorLeftOpen": true
+}

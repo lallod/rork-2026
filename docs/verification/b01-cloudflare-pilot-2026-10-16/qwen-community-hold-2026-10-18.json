@@ -1,0 +1,51 @@
+{
+  "taskId": "B01",
+  "checkedAt": "2026-10-18T14:57:14Z",
+  "status": "PROVIDER_COMMUNITY_REPLY_BLOCKED_BY_FORUM_ACCOUNT_REVIEW",
+  "priorEvidence": "docs/verification/b01-cloudflare-pilot-2026-10-16/qwen-community-submission-2026-10-18.json",
+  "observations": {
+    "pendingPage": "https://community.cloudflare.com/u/lalo.peshawa/activity/pending",
+    "pendingPosts": 1,
+    "questionTitle": "Qwen3.8-27B: disabled thinking, strict JSON schema and a 15s client deadline",
+    "notificationMessage": "https://community.cloudflare.com/t/account-temporarily-on-hold/970186",
+    "notificationTitle": "Account temporarily on hold",
+    "messageAuthor": "system",
+    "messageTimeDisplayed": "1 hour ago",
+    "exactMessageTimestamp": null,
+    "messageSummary": "Cloudflare Community has temporarily placed the forum account on hold as a precaution. Browsing remains available; creating topics or replying is unavailable until staff review recent posts.",
+    "otherNotificationObserved": "https://community.cloudflare.com/t/greetings/970182",
+    "otherNotificationOpened": false,
+    "technicalAnswerObserved": false,
+    "publicQuestionUrl": null,
+    "source": "Authenticated browser UI: pending activity, notification menu and the automated account-hold message."
+  },
+  "interpretation": {
+    "forumRestrictionOnly": true,
+    "cloudflareHostingOrApiSuspensionEstablished": false,
+    "causeOfModerationAction": "Not established beyond the automated precautionary review notice.",
+    "providerTechnicalCause": "Still undetermined; the automated forum notice does not explain the model timeout.",
+    "sourceProbeRemainsClosed": true,
+    "allLocalOrHostedTestsRerun": false,
+    "noClaimThatEveryProviderInboxWasChecked": true
+  },
+  "scope": {
+    "newPosts": 0,
+    "repliesOrAppeals": 0,
+    "newAccounts": 0,
+    "newInferenceCalls": 0,
+    "newCredentials": 0,
+    "deployments": 0,
+    "memberDataShared": false,
+    "purchases": 0,
+    "cardAdded": false,
+    "productChanges": 0,
+    "scopeHashChanged": false
+  },
+  "continuation": {
+    "blockedPortion": "B01 provider clarification on the same pending question.",
+    "resumeCondition": "Moderation status changes or a substantive technical reply becomes available.",
+    "doNot": "Resubmit, create another forum account, bypass the restriction, recreate inference access, consume unused calls, or rerun completed checks for this unchanged blocker.",
+    "independentExistingTask": "A01/H07: explicit first-release payment scope choice was presented to the owner; no answer or scope change is assumed.",
+    "memberTranslationEnabled": false
+  }
+}

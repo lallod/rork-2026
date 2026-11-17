@@ -1,0 +1,116 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-25T23:51:16.215Z",
+  "localDate": "2026-10-26",
+  "milestone": "M1",
+  "wholeTaskComplete": false,
+  "result": "PASS_NATIVE_RECORDING_INTERRUPTION_TRANSFER_STILL_UNPROVEN",
+  "stagingProject": "jajzwkfwuoxkvisvznet",
+  "nativeRecordingCases": [
+    {
+      "name": "Android HOME while recording",
+      "active": "recording-running-home",
+      "stopped": "recording-interrupted-home",
+      "returned": "recording-return-home",
+      "observation": 1,
+      "result": "PASS",
+      "microphoneReleased": true,
+      "noMessageOrAttachmentCommitted": true,
+      "processPreserved": true
+    },
+    {
+      "name": "Android BACK out of conversation while recording",
+      "active": "recording-running-before-back",
+      "stopped": "recording-interrupted-back",
+      "returned": "chat-return-after-back",
+      "observation": 2,
+      "result": "PASS",
+      "microphoneReleased": true,
+      "noMessageOrAttachmentCommitted": true,
+      "processPreserved": true
+    }
+  ],
+  "sourceUnchanged": {
+    "files": 476,
+    "previousEvidence": "docs/verification/b01-native-voice-2026-10-25/completion.json",
+    "noNewBuild": true
+  },
+  "finalCandidate": {
+    "version": 46,
+    "apkSha256": "a67db85567ae1261ea5eab5db5f4e6517f370d5508f79774053d9bc286bf8308",
+    "sameProcessAndMemberSession": true
+  },
+  "transferAttempts": [
+    {
+      "evidence": "transfer-cut.json",
+      "result": "NOT_ACCEPTED_AS_MID_TRANSFER",
+      "reason": "Wi-Fi file and metadata committed before connectivity became offline; no message yet. Native conversation reentry subsequently sent the same file once.",
+      "txBytesAtCut": 239619,
+      "fileBytes": 217271
+    },
+    {
+      "evidence": "cellular-transfer-cut.json",
+      "result": "NOT_ACCEPTED_AS_MID_TRANSFER",
+      "reason": "90-second cellular probe never reached the transfer threshold; no controlled cutoff occurred. UID counters do not identify file payload. Normal connectivity restored and the pending native send completed once.",
+      "maxAppTxBytes": 14261
+    }
+  ],
+  "recoveredNativeMessages": [
+    {
+      "id": "4be92683-c3dc-4c7c-a8e1-239e7ae1d407",
+      "clientMessageId": "7c9b25c6-d332-4c3e-bfce-0fb8a7d9b7af",
+      "asset": "c4e13c57-8156-46cc-ad7f-4e809cb420b3"
+    },
+    {
+      "id": "60ea3f40-34f5-4c2a-8248-a6522c6794bb",
+      "clientMessageId": "74e6e27c-07f8-4462-9f0c-9850a731357f",
+      "asset": "ecec388f-bcab-4af7-99bc-9adbe7c2d6f1"
+    }
+  ],
+  "recoveryVisualEvidence": "screenshots/cellular-return-full-network.png",
+  "cleanup": {
+    "evidence": "staging/final.json",
+    "changedTables": [],
+    "unchangedTables": 117,
+    "neutralMessagesRemoved": 2,
+    "neutralAudioAssetsRemoved": 2,
+    "neutralObjectsRemoved": 2,
+    "existingAdminCount": 1,
+    "matchEndedAgain": true
+  },
+  "device": {
+    "at": "2026-10-25T23:51:14.687Z",
+    "pid": "25234",
+    "focus": [
+      "  mCurrentFocus=Window{7b1c40b u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+    ],
+    "appops": "Uid mode: RECORD_AUDIO: foreground\r\nRECORD_AUDIO: allow; time=+7m43s168ms ago; duration=+1m33s259ms",
+    "airplane": "0",
+    "wifi": "1",
+    "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+    "traffic": {
+      "uid": 10217,
+      "rxBytes": 135183719,
+      "rxPackets": 148887,
+      "txBytes": 10881730,
+      "txPackets": 88997
+    }
+  },
+  "boundaries": {
+    "productionChanged": false,
+    "providerSecurityChanged": false,
+    "appSourceChanged": false,
+    "hostMicrophoneDisabled": true,
+    "cameraDisabled": true,
+    "silentRecordingsOnly": true,
+    "emailsSent": false,
+    "published": false,
+    "emulatorLeftOpenAndSignedIn": true
+  },
+  "remaining": [
+    "Actual interruption midway through file byte transfer remains unproven.",
+    "Native lost acknowledgement after committed voice message remains unproven.",
+    "Physical recording/audio quality, iOS and remaining B01 acceptance stay open."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8"
+}

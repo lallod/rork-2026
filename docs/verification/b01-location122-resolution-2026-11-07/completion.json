@@ -1,0 +1,45 @@
+{
+  "at": "2026-11-07T12:07:19.535Z",
+  "taskId": "B01",
+  "status": "PARTIAL_NATIVE_LOCATION_AND_LOCAL_FEEDBACK_FIX",
+  "versionCode": 122,
+  "apkSha256": "e25ab43bbb2e1a60adfacfdf1e8186330570e18b837e5ffb986f49502ffcaf52",
+  "native": {
+    "simulatedGpsResolvedAndVisible": true,
+    "city": "Mountain View, United States",
+    "englishAndSoraniLocationPresentation": true,
+    "manualOsloLookup": "SERVICE_UNAVAILABLE_CAUSE_NOT_CAPTURED",
+    "profileSaved": false,
+    "physicalGpsTest": false
+  },
+  "localFix": {
+    "changedProductSources": [
+      {
+        "file": "app/onboarding-profile.tsx",
+        "before": "f6aec37dc66a116e4af0fec05c0a509c0204fb3ab2d48c4be8773d4926c760f5",
+        "after": "ca562cfbc4eb195f3ff0bbb3274e917f4b6fe71456cb9e0c36aeae0dc8f62802"
+      }
+    ],
+    "priorCandidateFilesUnchanged": 517,
+    "passedTests": 125,
+    "typecheck": true,
+    "focusedLint": true,
+    "nativeAftertest": false,
+    "installed": false
+  },
+  "cleanup": {
+    "all119TablesUnchanged": true,
+    "serverSecurityUnchanged": true,
+    "newDraftRemoved": true,
+    "gpsTestProviderRemoved": true,
+    "locationGrantsDenied": true,
+    "permissionFlagsByteEqual": false,
+    "retainedAndroidMetadata": "Only flag 524288 moved from coarse to fine following the precision choice; both grants denied. No app data or global permissions reset.",
+    "settingsTimezoneNetworkModesRestored": true,
+    "finalEnglishFeedVisuallyConfirmed": true
+  },
+  "newBuild": false,
+  "deployment": false,
+  "productionChanged": false,
+  "milestoneAchieved": false
+}

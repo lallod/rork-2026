@@ -1,0 +1,157 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-26T00:59:59.093Z",
+  "localDate": "2026-10-26",
+  "milestone": "M1",
+  "wholeTaskComplete": false,
+  "result": "PASS_NATIVE_VOICE_POST_COMMIT_ACK_LOSS_RECOVERY",
+  "newAcceptanceCriteriaClosed": 1,
+  "scope": "Android 46 native silent voice send, committed server-side while downstream TLS bytes are withheld; native conversation Retry performs an observed second idempotent send and preserves the same one message, attachment, asset and object.",
+  "interruption": {
+    "evidence": "ack-cut.json",
+    "responseSuppressionBeganAt": "2026-10-26T00:52:57.547Z",
+    "committedRowIndependentlyObservedAt": "2026-10-26T00:52:58.058Z",
+    "connectionsClosedAt": "2026-10-26T00:52:58.059Z",
+    "encryptedServerBytesWithheld": 783,
+    "forwardedServerBytesDuringSuppression": 0,
+    "existingPairLockOnly": true,
+    "initialNativeSendObservedAtGate": true,
+    "commitProof": "A separate database read observed the new row while every existing native staging tunnel suppressed downstream bytes. Device and database clocks are not compared; created_at is not used as commit proof.",
+    "originalFileAlreadyUploadedBeforeSuppression": true,
+    "errorScreenshot": "screenshots/lost-ack.png"
+  },
+  "recovery": {
+    "evidence": "ack-retry.json",
+    "actualNativeRetrySendObservedAtGate": true,
+    "sameClientMessageId": "3e621404-ecae-47e8-8b69-a2f4e94a99db",
+    "sameMessageId": "928a8260-07ac-459b-b4c0-40f64f3322e5",
+    "sameMediaAssetId": "c6d4272a-2eb3-42e7-b5d7-50bc8b3802b0",
+    "sameStorageObjectId": "863e5689-3481-4a08-a6a3-d176ac0bdca9",
+    "fileBytes": 46421,
+    "visibleDuration": "0:31",
+    "countsBeforeRetryAndAfter": {
+      "messages": 1,
+      "attachments": 1,
+      "assets": 1,
+      "objects": 1
+    },
+    "repeatedReadbackUnchanged": true,
+    "screenshot": "screenshots/recovered-chat.png"
+  },
+  "cleanup": {
+    "evidence": "staging/final.json",
+    "unchangedTables": 117,
+    "changedTables": [],
+    "neutralMessagesRemoved": 1,
+    "neutralAssetsRemoved": 1,
+    "neutralObjectsRemoved": 1,
+    "testNotificationsRemoved": 3,
+    "matchEndedAgain": true,
+    "adminCount": 1,
+    "memberAndAdminSessionsUnchanged": true
+  },
+  "network": {
+    "evidence": "relay-final.json",
+    "settings": {
+      "http_proxy": "null",
+      "global_http_proxy_host": "",
+      "global_http_proxy_port": "0",
+      "global_http_proxy_exclusion_list": "",
+      "global_proxy_pac_url": ""
+    },
+    "reverseMappingsEmpty": true,
+    "deviceNetworkRestored": true,
+    "localRelayStopped": true,
+    "setup": "The pre-existing native connection initially bypassed the new route. A bounded airplane/Wi-Fi reconnect before recording ensured native CONNECT traffic was observed. No host network settings or TLS trust stores changed."
+  },
+  "sourceUnchanged": {
+    "files": 476,
+    "installedCandidate": 46,
+    "apkSha256": "a67db85567ae1261ea5eab5db5f4e6517f370d5508f79774053d9bc286bf8308",
+    "noNewBuildOrInstallation": true
+  },
+  "device": {
+    "at": "2026-10-26T00:59:31.132Z",
+    "pid": "28691",
+    "focus": [
+      "  mCurrentFocus=Window{844204d u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+    ],
+    "appops": "Uid mode: RECORD_AUDIO: foreground\r\nRECORD_AUDIO: allow; time=+7m22s5ms ago; duration=+36s544ms",
+    "airplane": "0",
+    "wifi": "1",
+    "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+    "traffic": {
+      "uid": 10217,
+      "rxBytes": 146867375,
+      "rxPackets": 162179,
+      "txBytes": 12386185,
+      "txPackets": 97245
+    }
+  },
+  "screenshots": [
+    {
+      "path": "docs/verification/b01-native-voice-ack-2026-10-26/screenshots/chat-list.png",
+      "sha256": "85104cbf973285d4ce3886c704252d8a7432ed87b04a1c87aaaecc191ee4be5a",
+      "at": "2026-10-26T00:49:27.424Z"
+    },
+    {
+      "path": "docs/verification/b01-native-voice-ack-2026-10-26/screenshots/final-feed.png",
+      "sha256": "b9a66a4df95e19c18316bcb02d38a58a1a56cf7e41a57b8c40d9453041b82b31",
+      "at": "2026-10-26T00:55:52.376Z"
+    },
+    {
+      "path": "docs/verification/b01-native-voice-ack-2026-10-26/screenshots/initial-feed.png",
+      "sha256": "4862042cd8a178b2fd33c1ec39a891ca007d527fc9da885f1de839e172bd7a07",
+      "at": "2026-10-26T00:48:42.132Z"
+    },
+    {
+      "path": "docs/verification/b01-native-voice-ack-2026-10-26/screenshots/lost-ack.png",
+      "sha256": "1864042c6318d9bd91d694a66c5b36bfdd997f10f0e832fbb0e3d7763829223d",
+      "at": "2026-10-26T00:53:20.148Z"
+    },
+    {
+      "path": "docs/verification/b01-native-voice-ack-2026-10-26/screenshots/reconnected-chat.png",
+      "sha256": "9d13d07d6395e73f85981aaefdbe6310db76abb1243c9167f2f4156d591ed947",
+      "at": "2026-10-26T00:51:44.816Z"
+    },
+    {
+      "path": "docs/verification/b01-native-voice-ack-2026-10-26/screenshots/recording.png",
+      "sha256": "90f1ba78230a9982e97939bd94c3014146b259f35d52ee9352012e85cb938c82",
+      "at": "2026-10-26T00:52:12.114Z"
+    },
+    {
+      "path": "docs/verification/b01-native-voice-ack-2026-10-26/screenshots/recovered-chat.png",
+      "sha256": "54be21220c8b6ac05252154fc62189974a182ea6ac083c6f29f787b5fff1c544",
+      "at": "2026-10-26T00:54:18.019Z"
+    },
+    {
+      "path": "docs/verification/b01-native-voice-ack-2026-10-26/screenshots/voice-before.png",
+      "sha256": "78ffce847117413294e300b54e5d3e65bb72d9d04a1c2c188a63a86014e74184",
+      "at": "2026-10-26T00:49:54.400Z"
+    }
+  ],
+  "visualInspection": {
+    "errorReadable": true,
+    "nativeRetryVisible": true,
+    "singleRecoveredVoiceBubble": true,
+    "finalFeedLoadedAndSignedIn": true
+  },
+  "boundaries": {
+    "appSourceChanged": false,
+    "productionChanged": false,
+    "providerSecurityChanged": false,
+    "tlsDecrypted": false,
+    "credentialsOrPayloadsCaptured": false,
+    "hostMicrophoneDisabled": true,
+    "camerasDisabled": true,
+    "emailsSent": false,
+    "purchases": false,
+    "published": false,
+    "emulatorLeftOpen": true
+  },
+  "remaining": [
+    "Undelivered B01 auth/session, cold image cache, image/unmatch, Maps, iOS and physical-device criteria retain their existing status.",
+    "This silent emulator test does not accept physical audio quality or playback."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8"
+}

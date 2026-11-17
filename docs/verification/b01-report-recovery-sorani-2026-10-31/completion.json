@@ -1,0 +1,81 @@
+{
+  "at": "2026-10-31T15:45:28.257Z",
+  "result": "PASS_NATIVE_SORANI_REPORT_RECOVERY_AND_SCOPED_CLEANUP",
+  "taskIds": [
+    "B01"
+  ],
+  "screenId": "S14",
+  "wholeTaskComplete": false,
+  "checks": {
+    "reusedTotal": 409,
+    "reusedSuites": 8,
+    "source": "docs/verification/b01-report-account-boundary-2026-10-31/checks/results.json",
+    "testScriptsAnd488MobileSourcesUnchanged": true,
+    "rerun": false,
+    "typecheckReused": "PASS"
+  },
+  "native": {
+    "build": 82,
+    "api": 36,
+    "apkSha256": "406711600dc95a67a2864e749bfc2258be9e8e15fff24d3628405937509edf66",
+    "language": "ckb",
+    "theme": "midnight",
+    "fontScale": 1.3,
+    "groups": [
+      "Sorani dark 130-percent draft, localized discard Cancel, neutral image selection and scroll-accessible submit",
+      "Offline pending report, preserved text/photo and no automatic submission on network return",
+      "Cold restart preserves logged-in pending report without server writes",
+      "Android Clear cache preserves report and shows localized missing-photo guidance with visible controls after scrolling",
+      "Picker Back preserves frozen report; same neutral photo reselected without automatic submission",
+      "One explicit continuation creates one report/private image and a Sorani receipt",
+      "Empty Sorani form after Done; empty English form after preference restoration and cold restart without duplicate"
+    ],
+    "layoutControlsChecked": 7,
+    "preferencesRestored": {
+      "language": "en",
+      "theme": "kurdlove",
+      "fontScale": 1
+    },
+    "newBuild": false,
+    "screenReaderRun": false
+  },
+  "cleanup": {
+    "reportsRemoved": 1,
+    "localGalleryCopiesRemoved": 1,
+    "storageObjectsRemoved": 1,
+    "bytesRemoved": 43503,
+    "completedQueueHistoryRetained": 1,
+    "automaticWorkerEnabled": false,
+    "originMissing": true,
+    "observedOriginalUrlMissing": true,
+    "previousTestOriginalUrlNowMissing": true
+  },
+  "preservation": {
+    "allExistingRowsPreserved": true,
+    "unchangedTables": 115,
+    "totalTables": 117,
+    "accountsSessionsMfaPoliciesFlagsUnchanged": true,
+    "unchangedMobileFiles": 488,
+    "scopeLockUnchanged": true
+  },
+  "harnessNotes": [
+    "Photo-picker and Android-settings transitions temporarily lacked a readable UI; fresh UI was used without repeated mutation.",
+    "The fill helper had already dismissed the keyboard; an extra Back opened discard confirmation. Explicit localized Cancel preserved the draft; this is not a keyboard-layout acceptance.",
+    "The receipt assertion initially used Report submitted instead of the existing normalized catalogue key Report Submitted. The report had succeeded; receipt and database were read without resubmission.",
+    "Changing Android font scale recreated the screen at the event link. Settings were explicitly reopened to verify the selected original theme.",
+    "Clear cache changed displayed user-data accounting from 1.17 MB to 1.13 MB; Clear storage was never used. Session and pending report remained available."
+  ],
+  "limits": [
+    "No physical-device, iOS-runtime, actual screen-reader, linguistic-expert, landscape or Sorani-keyboard acceptance.",
+    "No full native account switch, accepted account deletion, direct private-file inspection or other image formats. Actual destructive account deletion remains last in T19.",
+    "Screen contents below the viewport required ordinary scrolling at 130 percent. Seven controls were measured fully above bottom navigation after scrolling; no whole-app layout claim.",
+    "Origin removal and URL behavior are observed from this test host only, not every CDN edge or an instant global purge."
+  ],
+  "appCodeChanged": false,
+  "backendChanged": false,
+  "adminChanged": false,
+  "productionChanged": false,
+  "published": false,
+  "emailsSent": false,
+  "purchases": false
+}

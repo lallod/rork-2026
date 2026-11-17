@@ -1,0 +1,402 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "date": "2026-10-25",
+  "recordedAt": "2026-10-24T22:31:56.406Z",
+  "result": "ANDROID37_INSTALLED_TARGETED_WELCOME_SAFE_AREA_AND_LAUNCHER_RETEST_PASS",
+  "versionCode": 37,
+  "taskStatus": "DELLEVERT",
+  "milestoneAchieved": false,
+  "finalCandidate": false,
+  "source": {
+    "sourceCount": 472,
+    "changedFrom36": [
+      "app/welcome.tsx",
+      "assets/images/adaptive-icon.png",
+      "assets/images/favicon.png",
+      "assets/images/icon.png",
+      "assets/images/splash-icon.png",
+      "public/apple-touch-icon.png",
+      "public/icon-512.png"
+    ],
+    "addedFrom36": [
+      "assets/images/ICON-LICENSE.txt"
+    ],
+    "removedFrom36": [],
+    "activeSourcesMatchFrozenCandidate": true,
+    "welcomeSha256": "201a22f60063a626479a178d6503bfbdf4e56284209bb4a6374f4b5d1c52bc5d",
+    "existingChangeEvidence": [
+      "docs/verification/b01-android36-resume-2026-10-24/sorani-welcome-navigation/completion.json",
+      "docs/verification/c04-native-brand-assets-2026-10-24/completion.json"
+    ],
+    "scope": "Package only the previously delivered welcome fixed-inset repair and six brand assets plus license. No further product code, configuration, dependencies, authentication or backend changes in this delivery.",
+    "candidateOnlyConfiguration": "android.versionCode=37; staging release identity kurdlove-welcome-test@2026-10-24"
+  },
+  "build": {
+    "startedAt": "2026-10-24T21:38:10.034Z",
+    "finishedAt": "2026-10-24T22:01:04.286Z",
+    "exitCode": 0,
+    "architectures": [
+      "x86_64",
+      "arm64-v8a"
+    ],
+    "localOnly": true,
+    "sourceFilesMatchedInBundle": 376,
+    "nativeLibrariesChecked": 58,
+    "duplicateLibraries": false,
+    "sourceMapUpload": false,
+    "prebuildNote": "The first prebuild returned no process status/output and produced no native directory. A bounded resume against the same frozen candidate completed with status 0. No specific OS cause or app defect is inferred from the first result.",
+    "receiptsArePhaseSpecific": "Earlier installed/nativeAcceptance=false fields describe the build/audit phase; install and actual visual observations below supersede those phase-local fields only."
+  },
+  "apk": {
+    "path": "tmp/b01-welcome-mobile-20261024.apk",
+    "sha256": "679e691b218a076f8640c8eba956658731e5a626b476eea9e61bbae9e8b58cd0",
+    "bytes": 100861725,
+    "package": "com.kurdlove.app",
+    "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+    "existingIdentityPreserved": true,
+    "sixteenKbZipAlignment": true,
+    "permissionCount": 38,
+    "permissionsUnchanged": true,
+    "backupGuardsPreserved": true,
+    "debuggable": false,
+    "privateSigningFileAclVerifiedAndRemoved": true,
+    "previousArtifacts": {
+      "tmp/b01-recovery-mobile-20261022.apk": "240d853c131a1549ebf4725e54c16613fb05c4635cfec02294c9b3fbdc300f6e",
+      "tmp/b01-discovery-mobile-20261020.apk": "a5436610171b9bd93f538618942bd38cee27f2d2454071dd5fdc38214f4449ef"
+    }
+  },
+  "installation": {
+    "before": {
+      "version": "36",
+      "uid": "10217",
+      "firstInstall": "2026-10-14 23:15:18",
+      "apkSha256": "240d853c131a1549ebf4725e54c16613fb05c4635cfec02294c9b3fbdc300f6e"
+    },
+    "after": {
+      "version": "37",
+      "uid": "10217",
+      "firstInstall": "2026-10-14 23:15:18",
+      "apkSha256": "679e691b218a076f8640c8eba956658731e5a626b476eea9e61bbae9e8b58cd0"
+    },
+    "method": "In-place adb install -r --no-incremental on existing emulator-5570; no wipe, uninstall or downgrade.",
+    "installedBytesMatchSignedCandidate": true,
+    "uidAndFirstInstallPreserved": true,
+    "privateAppDataRead": false,
+    "adbUiInputOrCaptureUsed": false,
+    "authenticationAutomated": false
+  },
+  "environment": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "requireAuth": true,
+    "e2eBypass": false,
+    "googleNativeEnabled": true,
+    "paymentsEnabled": false,
+    "appleSignInEnabled": false,
+    "sentryUpload": false,
+    "providerSettingsChanged": false,
+    "avd": "B01Google36",
+    "serial": "emulator-5570",
+    "windowTitle": "Android Emulator - B01Google36:5570",
+    "screenshotSize": [
+      1080,
+      2400
+    ],
+    "physicalDevice": false
+  },
+  "packagedResources": {
+    "compared": 465,
+    "brandImageVariantsChanged": 20,
+    "changedBrandPixelsMatchGeneratedResources": true,
+    "otherMediaAndFontsByteIdenticalTo36": 445,
+    "soraniFonts": [
+      {
+        "source": "assets/fonts/Rudaw-Regular.ttf",
+        "packagedPath": "res/le.ttf",
+        "sha256": "987ea6a68f06631078e893d8cbe04cdf6230982391a4ee52c9544689ce401fd4",
+        "bytes": 57316
+      },
+      {
+        "source": "assets/fonts/NotoSansArabic-Bold.ttf",
+        "packagedPath": "res/rT.ttf",
+        "sha256": "4c6cc5ba3ffc975d2c80eb545fc1b5eb2267951d3cb2c0b3ea4d61c411ce655c",
+        "bytes": 194520
+      }
+    ],
+    "privateKeyEnvironmentAndSourceMapPathsAbsent": true,
+    "nativeSplashVisualAcceptance": false
+  },
+  "nativeRetest": {
+    "method": "Actual Android window controlled with supported @oai/sky keyboard input; emulator Ctrl+S captures original PNGs. Each retained image was visually inspected. No ADB UI input or capture.",
+    "inputLimit": "Forward Tab used for the accepted focus path. Shift_L+Tab advanced focus on this host and is not evidence of reverse-tab behavior. Touch and Windows Graphics Capture are not accepted by this test.",
+    "observations": [
+      {
+        "check": "Sorani preference survives in-place update",
+        "result": "PASS",
+        "captures": [
+          "after37-sorani-launch"
+        ]
+      },
+      {
+        "check": "Sorani footer and top-return clipping stays inside fixed status/gesture safe areas",
+        "result": "PASS",
+        "captures": [
+          "after37-sorani-lower",
+          "after37-sorani-top-return"
+        ]
+      },
+      {
+        "check": "Sorani to English via existing language button",
+        "result": "PASS",
+        "captures": [
+          "after37-english-language"
+        ]
+      },
+      {
+        "check": "English footer and top-return clipping stays inside fixed status/gesture safe areas",
+        "result": "PASS",
+        "captures": [
+          "after37-english-lower",
+          "after37-english-top-return"
+        ]
+      },
+      {
+        "check": "Actual Android launcher displays the corrected sun brand rather than old black-circle asset",
+        "result": "PASS",
+        "captures": [
+          "launcher37-brand"
+        ]
+      },
+      {
+        "check": "Native splash transition",
+        "result": "NOT_OBSERVED",
+        "reason": "Packaged splash pixels verified; the actual transient launch image was not captured."
+      }
+    ],
+    "accountButtonsActivated": false,
+    "documentsActivated": false,
+    "crashObservedDuringAcceptedPublicNavigation": false
+  },
+  "carriedForwardNotRerun": {
+    "publicEnglishInformationWindows": "docs/verification/b01-android36-resume-2026-10-24/public-welcome-navigation/completion.json",
+    "publicSoraniInformationWindows": "docs/verification/b01-android36-resume-2026-10-24/sorani-welcome-navigation/completion.json",
+    "localRepairChecks": {
+      "file": "rork-2026-main/expo/app/welcome.tsx",
+      "beforeSha256": "56b9fd7bbc78a688c58f7d688be002d2f588003c085bd7053bcce38bec578ae3",
+      "afterSha256": "201a22f60063a626479a178d6503bfbdf4e56284209bb4a6374f4b5d1c52bc5d",
+      "diagnosis": "Top inset was inside scrollable content and could be scrolled away. The fixed viewport did not reserve bottom/side insets.",
+      "change": "Reserve four insets on the fixed outer View; bound the ScrollView with flex:1; preserve ordinary content top spacing of 12 and bottom spacing of 30. Modal bounds, text, assets, actions and backend remain unchanged.",
+      "sourceRegression": {
+        "beforePassed": 12,
+        "afterPassed": 17,
+        "total": 17
+      },
+      "visualRegression": {
+        "beforePassed": 2,
+        "afterPassed": 12,
+        "total": 12,
+        "externalRequests": 0,
+        "pageErrors": 0,
+        "limit": "Browser reproduces missing fixed viewport edges and one small-screen footer intrusion, not the exact Android focus-scroll implementation. Actual native header overlap is separately pictured above."
+      },
+      "otherChecks": [
+        {
+          "command": "pnpm exec tsc --noEmit",
+          "cwd": "rork-2026-main/expo",
+          "exitCode": 0
+        },
+        {
+          "command": "pnpm exec eslint app/welcome.tsx",
+          "cwd": "rork-2026-main/expo",
+          "exitCode": 0
+        },
+        {
+          "command": "node scripts/welcome-auth-locale-check.cjs",
+          "exitCode": 0,
+          "passed": 23,
+          "total": 23
+        }
+      ],
+      "installedInApk36": false,
+      "nativeAfterFixAccepted": false
+    },
+    "brandSourceChecks": "docs/verification/c04-native-brand-assets-2026-10-24/completion.json",
+    "qualification": "Earlier isolated-browser, source, translation, type and lint evidence remains its original evidence. It is not a new native iOS or physical-device result. This turn only rechecked the affected installed Android safe-area and launcher paths."
+  },
+  "supersedes": [
+    {
+      "evidence": "docs/verification/b01-android36-resume-2026-10-24/sorani-welcome-navigation/completion.json",
+      "portion": "Welcome safe-area repair awaiting packaging and the affected Android top/footer aftertest only."
+    },
+    {
+      "evidence": "docs/verification/c04-native-brand-assets-2026-10-24/completion.json",
+      "portion": "Brand resources awaiting Android packaging and actual launcher observation only; visual splash/iOS acceptance remains open."
+    }
+  ],
+  "boundaries": {
+    "newProductCodeChange": false,
+    "backendChanged": false,
+    "providerSettingsChanged": false,
+    "securitySettingsChanged": false,
+    "newAccountsOrAdmins": false,
+    "sessionInjection": false,
+    "emailSent": false,
+    "purchaseMade": false,
+    "productionChanged": false,
+    "cloudBuildStarted": false,
+    "storePublication": false,
+    "otaPublication": false,
+    "scopeLockChanged": false
+  },
+  "finalState": {
+    "emulatorLeftOpen": true,
+    "appVisible": "English welcome",
+    "focusedControl": "Language",
+    "chromeSetupLeftUnchanged": true,
+    "observationTime": "2026-10-24T22:25:06.330Z"
+  },
+  "captures": [
+    {
+      "path": "native/before36-sorani-lower.png",
+      "sourceFilename": "Screenshot_1792877998.png",
+      "sourceModifiedUtc": "2026-10-24T21:39:58.783Z",
+      "recordedAt": "2026-10-24T21:53:11.236Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 2310774,
+      "sha256": "1bca92952878a084b70003f4b7b0399fa23d5bcf88cc27b2917d04a572c7a7dd",
+      "observation": "Retained Android36 before upgrade: Sorani lower welcome cards, Safety focus and content beneath system bars. No input beyond emulator screenshot.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/launcher37-brand.png",
+      "sourceFilename": "Screenshot_1792879455.png",
+      "sourceModifiedUtc": "2026-10-24T22:04:15.491Z",
+      "recordedAt": "2026-10-24T22:04:49.777Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 410573,
+      "sha256": "8b5550ab9683a33616953562d57883dc48fa4c7e3794ee7ee34729b06b5aeac9",
+      "observation": "Android37 installed launcher: KurdLove now displays the approved red Sun on the pale yellow badge, centered and unclipped. Calendar is focused; no other app opened.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/after37-sorani-launch.png",
+      "sourceFilename": "Screenshot_1792879769.png",
+      "sourceModifiedUtc": "2026-10-24T22:09:30.100Z",
+      "recordedAt": "2026-10-24T22:09:50.162Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 2704416,
+      "sha256": "889d2fd9e06bf331e4481fd9805436716511763e7d5214ebededd960f94d8dbb",
+      "observation": "First observed welcome after in-place APK37 update: Sorani preference retained, header below Android status bar and camera cutout; bottom content clips above gesture navigation area. Splash transition not captured.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/after37-sorani-lower.png",
+      "sourceFilename": "Screenshot_1792880018.png",
+      "sourceModifiedUtc": "2026-10-24T22:13:38.678Z",
+      "recordedAt": "2026-10-24T22:14:11.766Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 1576203,
+      "sha256": "421bed79076348577145bdc3be02a6168512ede438badd87fe8c5a912fda8f16",
+      "observation": "Sorani keyboard focus reaches Terms in footer. Footer and its focus highlight are fully above Android gesture area; scrolled content clips below the status bar and camera cutout. No document activated.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/after37-sorani-top-return.png",
+      "sourceFilename": "Screenshot_1792880142.png",
+      "sourceModifiedUtc": "2026-10-24T22:15:42.346Z",
+      "recordedAt": "2026-10-24T22:16:10.365Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 2714676,
+      "sha256": "6c9463991264c7e8e7814f6293d48e36de1650cbaec1102298a81b9abd599ac9",
+      "observation": "Tab from focused Support returns to focused language button. Header and focus highlight stay below Android status bar and camera cutout, reproducing the previously failing top-scroll path without overlap in APK37.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/after37-english-language.png",
+      "sourceFilename": "Screenshot_1792880171.png",
+      "sourceModifiedUtc": "2026-10-24T22:16:11.270Z",
+      "recordedAt": "2026-10-24T22:16:55.827Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 2694648,
+      "sha256": "431c6b12c037128883684a3ae58da22e34bc2466720568dc24ba24963c1cb499",
+      "observation": "Language control changes actual APK37 welcome from Sorani to English. Focus remains on language control; header and page content remain outside Android status and gesture bars.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/after37-english-lower.png",
+      "sourceFilename": "Screenshot_1792880531.png",
+      "sourceModifiedUtc": "2026-10-24T22:22:12.075Z",
+      "recordedAt": "2026-10-24T22:22:50.764Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 1559704,
+      "sha256": "9bb4a6d327f292bbdff5aa069471ffaf349ea931960f9897c2272ea08d51710a",
+      "observation": "English keyboard focus reaches Terms in footer. All four footer links and the focus highlight are fully above Android gesture navigation; scrolled image and text remain clipped below the status bar. No document activated.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/after37-english-top-return.png",
+      "sourceFilename": "Screenshot_1792880706.png",
+      "sourceModifiedUtc": "2026-10-24T22:25:06.330Z",
+      "recordedAt": "2026-10-24T22:25:50.691Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 2692902,
+      "sha256": "fc5d13873b5c941e11249efe3d58701f1a181ae98640140ca4a00f25f1e640bb",
+      "observation": "Tab from focused Support returns to focused language control in English. Header and focus highlight stay below the Android status bar and camera cutout, and lower content clips above the gesture area. APK37 left open on this welcome screen.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    }
+  ],
+  "receiptHashes": {
+    "source-lock.json": "49043ccd56bad0813d7207d9d842f1c7dfa3c6537ccde364d9c3ebfd7a8d6abd",
+    "candidate.json": "7f41199a6395564efa27b74d61dd6eedb1594cb4d0f4b5577c61da7cacf0474e",
+    "prebuild-resume-process.json": "cf759be88b29a3f939f64c63388e0d57192405e109cbac5480910ecee7892326",
+    "build-01.json": "352923674f19d29a781147127c8e3cc31183cdd7f9b658931857480d7b3afd92",
+    "bundle-audit.json": "f6cc95fb79334ee02d1bbf5e18e339804087773036f20243004e5003a3db8afe",
+    "signing.json": "c88bed61d81b1e2d9aae0132ea86252a024b09e0f361228b68c62ad5a962a812",
+    "asset-delta.json": "0020ef5b2133f333088bf04e827120813b944becd991facf591ade65f25d496c",
+    "asset-audit.json": "8e0a97beb7dada0196f14e213f7dcc9069ab874ae7e048ad0cfdd76a23aa6bba",
+    "install/before.json": "057660ac80d307cb690d0094b7ea8bb855645de57cc7bd95bcadfe38d7caa732",
+    "install/installed.json": "6f57387d8cb554f1276dc8688636112b24119225f0f206fc1569bea57d926668",
+    "native/before36-sorani-lower.json": "f25aba0d4b3ea9ac98dc3f7afe6e769e5468bc6027eeecfc3abe4cb76affa68d",
+    "native/launcher37-brand.json": "079dfa72cb5f7dcaea927fcaa5bf5c3e19394db83b4c9dc26fb9da79cbe67308",
+    "native/after37-sorani-launch.json": "a43fa633fbb880f4e7144fa84bea02c7d9cf3d60b704ceedaa17b439e71ee378",
+    "native/after37-sorani-lower.json": "53d6b56fb66bbe18a3c4ef8aa13e013aa17917e742172f0a5fd6590fd6bb2a6c",
+    "native/after37-sorani-top-return.json": "5eabd6d0b6b33c1da8de7c3457507fe034967faac167f199b2f34a3f2d25f630",
+    "native/after37-english-language.json": "f5a9a0cbb74b2c6211432d43b1e1a5976e9d8437cb13006373416e7342476276",
+    "native/after37-english-lower.json": "99d61a0d23af9209c1f7c03b05f461cf6511994fd5436a60d0b67916e36ea18b",
+    "native/after37-english-top-return.json": "f5cc120e7db9a5234deea5cc03d8daeeea3a8c6716dcb51c8a81b1db0f6211ab"
+  },
+  "remaining": [
+    "B01 authentication, activation/recovery and real native Google/Apple acceptance remain open under the existing plan.",
+    "Interrupted network/attachments, lost acknowledgement and retry, cold/cleared image cache and member flows remain their existing unfulfilled criteria.",
+    "Native splash visual inspection, other untested native sizes/touch, iOS and physical-device acceptance are not supplied by these screenshots.",
+    "External legal document rendering still depends on the personal browser first-use setup; no repeated identical attempt or privacy/setup change was made.",
+    "C04 common final candidate, full distinct final rounds and remaining M1 gates are not closed by this scoped Android37 delivery."
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "taskIds": [
+    "B01"
+  ],
+  "screenIds": [
+    "S13"
+  ],
+  "at": "2026-10-27T14:42:36.852Z",
+  "result": "PASS_SCOPED_STAGING_AND_NATIVE_ANSWER_RETRY",
+  "supersedes": "docs/verification/b01-question-answer-idempotency-2026-10-27/completion.json",
+  "scope": "Only the approved synthetic-question-answer idempotency package and its affected Android answer/retry/delete flow.",
+  "staging": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "activation": "docs/verification/b01-question-answer-idempotency-2026-10-27/staging/activation.json",
+    "tests": "docs/verification/b01-question-answer-idempotency-2026-10-27/staging/after-test.json",
+    "testsPassed": 11,
+    "migration": "supabase/migrations/202610270001_synthetic_question_answer_idempotency.sql",
+    "migrationSha256": "881121aaa96192566a27a0a804e258ab79599848f8c5a77d532dbe01a24b1605",
+    "priorTwoArgumentFunctionPreserved": true,
+    "productionChanged": false
+  },
+  "android": {
+    "versionCode": 64,
+    "api": 36,
+    "emulator": "B01Google36",
+    "apk": "tmp/b01-answer-retry64-20261027.apk",
+    "apkSha256": "294411b2d1f8a33f667a9a7c738e8892a71ffa6411773862c773d7f2aeed4ca9",
+    "dataPreservingUpgrade": true,
+    "uid": 10217,
+    "originalOrdinaryMemberSessionRetained": true,
+    "sessionInjection": false,
+    "sourceHashesChecked": 482,
+    "compiledSourceMatches": 379,
+    "changedSourceFiles": [
+      "app/question-detail.tsx",
+      "lib/api/questions.ts"
+    ],
+    "noNewDependenciesOrPermissions": true,
+    "emulatorLeftOpen": true,
+    "finalScreen": "Feed",
+    "finalScreenEvidence": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-final-feed-stable.png"
+  },
+  "verified": [
+    "The actual member UI submitted the neutral answer through its original authenticated session.",
+    "A brief lock on only the existing test member row established the write boundary. All encrypted downstream bytes were suppressed before releasing the gate; independent readback proved one committed answer.",
+    "The app showed the failure notice and retained the complete draft after the committed write lost its acknowledgement.",
+    "Explicit retry returned exactly the same row ID and body; the actual UI cleared the draft, showed Answer posted and the visible count changed from two to three.",
+    "Own-answer delete cancellation preserved the row; confirmed deletion removed it from the UI and soft-deleted only that answer.",
+    "Airplane mode and disabled Wi-Fi produced no offline-test answer; the complete draft remained visible.",
+    "Restoring the network alone did not submit the draft; explicit retry created exactly one offline-test answer.",
+    "The second test answer was also deleted through the actual UI; no active test answers remain.",
+    "Both ordinary members and original data/function/policy fingerprints are preserved. Proxy, reverse port, network and display settings are restored."
+  ],
+  "actualLostAcknowledgement": {
+    "evidence": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/relay2/ack-cut.json",
+    "retryEvidence": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/relay2/ack-retry.json",
+    "suppressedEncryptedResponseBytes": 1025,
+    "committedAnswerId": "57a420ef-2e28-44a0-bb00-f70536f1d601",
+    "tlsTerminated": false,
+    "payloadsRecorded": false,
+    "globalTableLock": false
+  },
+  "cleanup": {
+    "activeTestAnswers": 0,
+    "softDeletedTestAnswers": 2,
+    "hardDeletion": false,
+    "noEmail": true,
+    "noPurchase": true,
+    "adminChanged": false,
+    "securitySettingsChanged": false,
+    "published": false
+  },
+  "limitations": [
+    "Not full S13/B01 approval, physical-device or iOS acceptance.",
+    "No claim of account-switch, app-process-restart or cross-device draft retry.",
+    "First answer-load failure without cache, real approved member questions, moderation and other remaining S13 criteria stay open.",
+    "A reproducible visual remainder within B01/S13: scrolled question content is visible behind Android status-bar text/icons. Evidence: native/screenshots/64-own-ack-answer.png and native/screenshots/64-own-offline-answer.png. No prior delivered visual acceptance is reset.",
+    "The initial relay was closed without submitting a test answer. The second relay checks the active native connection at the actual write gate, allowing idle connections to close normally.",
+    "The early final-feed capture still showed the previous screen. The later stable capture proves the final feed; no timing/performance acceptance is claimed."
+  ],
+  "finalPreservation": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/final-preservation.json",
+  "screenshots": [
+    {
+      "at": "2026-10-27T14:11:02.937Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/63-before-install.png",
+      "sha256": "d0880e4eaa06d12ce78243e7e1e3e5f2efde125c7dd9c8aa8c0511a59874fa33"
+    },
+    {
+      "at": "2026-10-27T14:32:41.929Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-ack-delete-cancelled.png",
+      "sha256": "3f21202ade76daebf4f3f7fbc72209d8eb92db1da487e4421d021bdd8b16f086"
+    },
+    {
+      "at": "2026-10-27T14:32:03.183Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-ack-delete-confirmation.png",
+      "sha256": "f4b5db69e532fbd2daa64c2eee47bbd390d55043f2bf2462fbc85793e8468020"
+    },
+    {
+      "at": "2026-10-27T14:32:51.577Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-ack-deleted.png",
+      "sha256": "58f07bc2c76aefdbf43e64f0cfaf57318903c305ef1abed5b8c324dc95c10788"
+    },
+    {
+      "at": "2026-10-27T14:24:30.676Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-ack-draft-complete.png",
+      "sha256": "6ffc220110c554006cc15f176524bef0dcc2f689e5c039e9cc81c7f11e1c9791"
+    },
+    {
+      "at": "2026-10-27T14:25:48.326Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-ack-draft-verified.png",
+      "sha256": "88d1b24b59a7ef373c63be6cf265476e1cb362cc31e201be792c044d096ed00f"
+    },
+    {
+      "at": "2026-10-27T14:23:29.236Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-ack-draft.png",
+      "sha256": "ffdd733139d77d0e2c6c1cdf1dbd145345104c607ada4c57df11b44270869696"
+    },
+    {
+      "at": "2026-10-27T14:30:05.452Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-ack-lost-draft-retained.png",
+      "sha256": "5c46bcf698a4da43e3abb23f8d6b44a8760ad1997321b005a8864097c75bebc5"
+    },
+    {
+      "at": "2026-10-27T14:30:52.598Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-ack-retry-success.png",
+      "sha256": "85ab5b45f5c4c211483e7ccbd5696a508ab767cfd8bfa0793dbdcc41d52cb1e1"
+    },
+    {
+      "at": "2026-10-27T14:38:30.413Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-all-test-answers-deleted.png",
+      "sha256": "a690c95b3002f1719c3bdcf3efa5ce0d622a4477dcdc9c9857d9b8e52bed9f99"
+    },
+    {
+      "at": "2026-10-27T14:15:40.033Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-feed-after-install.png",
+      "sha256": "e348fa6f3e7e34503d05487c22afa52f9ed72eccc3d3271f4c9d0c50f0577336"
+    },
+    {
+      "at": "2026-10-27T14:39:34.825Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-final-feed-stable.png",
+      "sha256": "b64717930663f4d1c3204479b216d128c6d540bcd5372f5872ef4842990c4642"
+    },
+    {
+      "at": "2026-10-27T14:38:34.644Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-final-feed.png",
+      "sha256": "a690c95b3002f1719c3bdcf3efa5ce0d622a4477dcdc9c9857d9b8e52bed9f99"
+    },
+    {
+      "at": "2026-10-27T14:37:40.205Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-offline-delete-confirmation.png",
+      "sha256": "f97693c653692100466675a74175236da03b02dc444d493ad7ed3153d6552faf"
+    },
+    {
+      "at": "2026-10-27T14:34:03.381Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-offline-draft.png",
+      "sha256": "52ac57a3e1f4eba736c7a29987c9388de2d8b2ea4553b5dee929b3401b952bc8"
+    },
+    {
+      "at": "2026-10-27T14:35:04.431Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-offline-error-draft-retained.png",
+      "sha256": "43d7530f7a75ca1e770227a73ad4d5d1336d4d8a08e1c6119d856515e7787eec"
+    },
+    {
+      "at": "2026-10-27T14:36:08.595Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-offline-retry-success.png",
+      "sha256": "dc1e39d035a50da34dbbb9c25573a810b7f7eeefd7ad5dfce8b4fe47148358f2"
+    },
+    {
+      "at": "2026-10-27T14:31:31.540Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-own-ack-answer.png",
+      "sha256": "3bd683e388a3f0665f6c1740558549d35c9c6e129115ba60d9823bc6f96c2893"
+    },
+    {
+      "at": "2026-10-27T14:36:11.566Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-own-offline-answer.png",
+      "sha256": "8c0f07eb2e0f54801894677be10577d0e156431f3d349fcb148fcbe741a7bf34"
+    },
+    {
+      "at": "2026-10-27T14:22:10.721Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-question-detail.png",
+      "sha256": "37b999fcdd3645e9364b12e3f18f06608a46b184f6e5a3d8941680c6efe4184a"
+    },
+    {
+      "at": "2026-10-27T14:22:45.338Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-question-loaded.png",
+      "sha256": "4e38002f0b57df1ece20517ee0bcd35039e63fb90042d137efabc32e3f8857ca"
+    },
+    {
+      "at": "2026-10-27T14:21:29.465Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-questions-loaded.png",
+      "sha256": "ebc42ecfa9eda22a11100cb7f7e60461f537304eb95c1685d75c682a1dd95526"
+    },
+    {
+      "at": "2026-10-27T14:20:58.714Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-questions.png",
+      "sha256": "481524044419861677bad48f8e511f4aea7d2ea0fb8ea05fbf17336ca93a827e"
+    },
+    {
+      "at": "2026-10-27T14:20:16.590Z",
+      "screenshot": "docs/verification/b01-question-answer-idempotency-2026-10-27/native/screenshots/64-startup-restored.png",
+      "sha256": "43240bcf17d3b134a282e31f14e2094cdd0b4959de2786677f90960b8ec5c989"
+    }
+  ],
+  "fullTaskComplete": false,
+  "milestoneAchieved": false
+}

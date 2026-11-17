@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "H07",
+    "A01"
+  ],
+  "date": "2026-10-19",
+  "status": "OWNER_CONTRACT_ACCEPTED_STORE_BINDINGS_AND_NATIVE_ACCEPTANCE_PENDING",
+  "purpose": "Decision record for the existing H07 product/benefit/store boundary, not another plan, new feature scope, configuration or launch approval.",
+  "existingApprovedDecision": {
+    "evidence": "docs/verification/h07-premium-2026-10-18/owner-decision.json",
+    "newSalesPlan": "premium",
+    "billingPeriods": [
+      "monthly",
+      "annual"
+    ],
+    "goldNewSales": false,
+    "historicalGoldRestorePreserved": true,
+    "localPreparationAndSandboxOnly": true
+  },
+  "ownerDecision": {
+    "benefitContractApproved": true,
+    "priceCurrency": "NOK",
+    "monthlyPrice": 69,
+    "annualPrice": 499,
+    "exactStoreIdentifiersApproved": false,
+    "questionsRequestedThisTurn": [
+      "Confirm or revise the current implemented Free/Premium benefits before selling.",
+      "Provide basis currency, monthly and annual consumer prices."
+    ],
+    "nextReplyBoundary": "The owner's latest neste explicitly accepts the immediately preceding proposal of NOK 69 monthly and NOK 499 annually for preparation only. It does not authorize sales activation, charges, publication, or infer store IDs.",
+    "benefitConfirmation": {
+      "date": "2026-10-19",
+      "reply": "neste",
+      "basis": "Owner's established neste approval convention applied to the explicit proposal in the preceding turn: use currently implemented Premium benefits first. No numeric price, currency, additional benefit or store ID inferred.",
+      "proposal": "Premium adds unlimited ordinary likes. Free has 10 ordinary likes per UTC day; both have 3 Super Likes, undo and privacy-controlled read receipts.",
+      "salesActivated": false
+    },
+    "priceConfirmation": {
+      "date": "2026-10-19",
+      "reply": "neste",
+      "basis": "The preceding response explicitly proposed Premium monthly at 69 NOK and annual at 499 NOK, and stated that neste would approve precisely those values for further preparation without sales, charges or publication.",
+      "basisCurrency": "NOK",
+      "monthlyConsumerPrice": 69,
+      "annualConsumerPrice": 499,
+      "consumerPriceScope": "Norwegian base-price targets. Actual store price-point availability and localized prices in other markets remain unverified; no conversion rates or global prices are inferred.",
+      "localPreparationAndSandboxOnly": true,
+      "salesActivated": false,
+      "storePricesConfigured": false
+    },
+    "outstandingDecision": "The base currency and both price amounts are approved. Exact Apple/Google store bindings and supported localized price points still require verification. Native purchase/restore and the accepted member entitlement chain remain open; this approval does not activate them."
+  },
+  "currentImplementation": {
+    "sourceScope": "Source-bound reconciliation, not new native/live-store acceptance.",
+    "billingBenefitDelta": "Premium adds unlimited ordinary likes; no other implemented paid-only feature is promised by this candidate.",
+    "free": {
+      "ordinaryLikesPerUtcDay": 10,
+      "superLikesPerUtcDay": 3,
+      "undo": true,
+      "readReceipts": "Subject to existing privacy and conversation access."
+    },
+    "premium": {
+      "ordinaryLikesPerUtcDay": null,
+      "unlimitedOrdinaryLikes": true,
+      "superLikesPerUtcDay": 3,
+      "undo": true,
+      "readReceipts": "Subject to existing privacy and conversation access."
+    },
+    "unavailableOnAllTiers": [
+      "See Who Likes You",
+      "Priority Boosts",
+      "Advanced Filters",
+      "Incognito Mode",
+      "Priority Discovery"
+    ],
+    "historicalGold": {
+      "newSales": false,
+      "restorePreserved": true,
+      "ordinaryLikesPerUtcDay": null,
+      "superLikesPerUtcDay": 5
+    },
+    "dailyBoundary": "UTC midnight as implemented by service_perform_dating_action; not local midnight or rolling 24 hours.",
+    "unlimitedDoesNotBypassSafety": "Existing profile availability, block, completion, membership and abuse controls remain. The ordinary server path caps recorded dating actions at 60 per minute.",
+    "undoDoesNotRefundDailyUsage": "Quota counts successful like/superlike event rows; undo is a separate removed event and does not delete prior quota history.",
+    "paidValidity": "Server membership must be active/restored, or cancelled with a future period end; expired membership does not retain Premium.",
+    "scopeLimit": "This contract describes the ordinary profile dating service. It does not infer live synthetic-profile quota parity, native execution, or provider acceptance.",
+    "featureScopePreserved": "The separate explicit owner decision on 2026-10-19 defers and hides gifts, boosts, incognito and priority discovery for the first release, and selects chat invitations only for voice/video. Other scope remains, including unavailable incoming likes/advanced filters. This does not change the approved Premium benefits or prices.",
+    "firstReleaseScopeEvidence": "docs/verification/a01-release-scope-2026-10-19/completion.json",
+    "hiddenDeferredBenefits": ["Priority Boosts", "Incognito Mode", "Priority Discovery"]
+  },
+  "catalogContract": {
+    "appIdentifiers": {
+      "iosBundleIdentifier": "com.kurdlove.app",
+      "androidPackage": "com.kurdlove.app",
+      "source": "rork-2026-main/expo/app.json"
+    },
+    "provider": "revenuecat",
+    "entitlement": "premium",
+    "historicalGoldEntitlement": "gold",
+    "configuredOfferingCandidate": "default",
+    "products": [
+      {
+        "platform": "ios",
+        "billingPeriod": "monthly",
+        "configurationKey": "EXPO_PUBLIC_REVENUECAT_IOS_PREMIUM_MONTHLY_PRODUCT_ID",
+        "exactValue": null,
+        "acceptedIsoPeriods": [
+          "P1M"
+        ]
+      },
+      {
+        "platform": "ios",
+        "billingPeriod": "annual",
+        "configurationKey": "EXPO_PUBLIC_REVENUECAT_IOS_PREMIUM_ANNUAL_PRODUCT_ID",
+        "exactValue": null,
+        "acceptedIsoPeriods": [
+          "P1Y",
+          "P12M"
+        ]
+      },
+      {
+        "platform": "android",
+        "billingPeriod": "monthly",
+        "configurationKey": "EXPO_PUBLIC_REVENUECAT_ANDROID_PREMIUM_MONTHLY_PRODUCT_ID",
+        "exactValue": null,
+        "acceptedIsoPeriods": [
+          "P1M"
+        ]
+      },
+      {
+        "platform": "android",
+        "billingPeriod": "annual",
+        "configurationKey": "EXPO_PUBLIC_REVENUECAT_ANDROID_PREMIUM_ANNUAL_PRODUCT_ID",
+        "exactValue": null,
+        "acceptedIsoPeriods": [
+          "P1Y",
+          "P12M"
+        ]
+      }
+    ],
+    "bindingRules": [
+      "Copy exact identifiers exposed by the corresponding store-backed RevenueCat native catalog; do not reuse Test Store monthly/yearly or infer another platform's value.",
+      "Both periods must exist, have distinct product IDs and package IDs, and match subscription periods/category.",
+      "Named offering must match; no fallback to another current offering or legacy tier product ID.",
+      "Display localized current store price/currency, never the Test Store or database preview price.",
+      "Revalidate offering, package, product, period, numeric amount, currency and localized price immediately before checkout.",
+      "Store customer entitlement alone does not activate membership; the matching server entitlement must confirm the current signed-in account.",
+      "Historical restore remains separate from sale availability and preserves the Gold entitlement path."
+    ],
+    "testStoreNotLaunchValues": {
+      "products": [
+        "monthly",
+        "yearly"
+      ],
+      "currency": "USD",
+      "monthlyAmount": 9.99,
+      "annualAmount": 79.99,
+      "classification": "Previously observed simulated catalog, not owner-selected launch prices or store product IDs."
+    }
+  },
+  "activationBoundary": {
+    "paymentsEnabledChanged": false,
+    "providerSettingsChanged": false,
+    "storeProductsCreated": false,
+    "existingPreviewEnabled": false,
+    "serverSecretsAdded": false,
+    "backendDeployment": false,
+    "memberAppPublicTestKeyAdded": false,
+    "paidAppOrStoreAccountCreated": false,
+    "realCharge": false,
+    "card": false,
+    "publication": false
+  },
+  "evidencePreserved": [
+    "docs/verification/h07-premium-2026-10-18/local-catalog-results.json",
+    "docs/verification/h07-benefit-claims-2026-10-19/completion.json",
+    "docs/verification/h07-provider-retry-2026-10-19/fresh-event.json",
+    "docs/verification/h07-web-lifecycle-2026-10-19/completion.json",
+    "docs/verification/h07-signed-replay-2026-10-19/live-result.json"
+  ],
+  "acceptance": {
+    "ownerFinalBenefits": true,
+    "ownerFinalPrices": true,
+    "realStoreConfiguration": false,
+    "nativeSdkRestore": false,
+    "memberPurchaseLifecycle": false,
+    "actualStaleSignedReplay": true,
+    "T17": false,
+    "sourceReconciliationOnly": false,
+    "scope": "Owner benefit and base-price decisions, plus separately completed provider replay. No configured store-price, native, live member entitlement or T17 acceptance."
+  },
+  "verification": {
+    "historicalSourceNote": "The following fingerprints and follow-ups preserve their original observation. The later owner-approved UI/scope change is recorded separately in firstReleaseScopeEvidence; the old Premium and plan-lock fingerprints are historical, not current assertions.",
+    "sourceSha256": {
+      "rork-2026-main/expo/lib/payments/config.ts": "cf399bad5279d37ae86957dfdd506c0ee68672430311516ce691113bb84fc76e",
+      "rork-2026-main/expo/lib/social/datingLimits.ts": "c99e1c52357db18b617eb35d436eccf981afef2b2924ac5da48c011f9e6a59c3",
+      "rork-2026-main/expo/lib/payments/nativePurchases.ts": "16fa1116e83e39195c05c176ec5d872c8c5f4a211fe9a6944fa4f94f87d283e5",
+      "rork-2026-main/expo/lib/api/membership.ts": "5bd05c55a897f310309e32dc1f1e49bbb67e788b0915b2c7e1ee4a3725c28b5e",
+      "rork-2026-main/expo/app/premium.tsx": "077111297f84fd2505cd62c0b4410ebca0e14ad39f36a78c7dd57e6b5386087d",
+      "rork-2026-main/expo/.env.example": "d0d8496d0a476b0cf53cdb4698c1f702069c752dc0db0e95a3859c0eed239bbe",
+      "apps/web/app/admin/providerMetadata.ts": "84f87fe03a24be5b5887edd28ba61abd0fb626261988c3419cc7b2e43dc1fe57",
+      "supabase/migrations/202607270001_dating_action_service_boundary.sql": "c7b977c00f9caa63db01045388e15b528ed1c8844fe5a187f76baaa5db94d0f2",
+      "docs/plan-lock.json": "e0e968fee29bae3ff1764271922ae835767125db7541b06869ca7cee946e5361",
+      "rork-2026-main/expo/app.json": "c9ce6410dcfd8daf076d918b7327a3fbe6c442b8ef7553b37cb33b673ab992d4"
+    },
+    "readScope": "Current Premium comparison, client quota constants, ordinary server dating-action function, native catalog/payment adapters, app identifiers, environment template and admin export. Existing relevant local test evidence is preserved, not rerun.",
+    "noProductEdits": true,
+    "noNewRegressionClaim": true,
+    "documentationChecks": {
+      "planGovernance": "PASS: one locked plan, 32 fixed tasks, 745 evidence links; generated admin snapshot matches PLAN.md v1.1.",
+      "sourceHashVerification": "PASS: all 10 scoped source fingerprints, including the plan lock, remain unchanged.",
+      "inventoryValidation": "PASS: 950 files, 206649 occurrences, 71638 translation decisions and 44700 exclusions match the reviewed fingerprint; historical CSV inputs preserved.",
+      "inventoryDelta": "Only generated admin plan status changed: 7 added/changed and 5 removed/changed occurrences; all other occurrence rows are identical to the prior accepted snapshot.",
+      "inventoryReview": "docs/verification/h07-launch-contract-2026-10-19/plan-inventory-review.json",
+      "whitespaceValidation": "PASS: scoped git diff --check.",
+      "launchReadinessApproval": false
+    },
+    "ownerDecisionFollowUp": {
+      "date": "2026-10-19",
+      "productOrBackendCodeChanged": false,
+      "storesOrFlagsChanged": false,
+      "lockedFeatureScopePreserved": true,
+      "pricesAndCurrencyRemainUnset": true,
+      "sourceFingerprintsUnchanged": 10,
+      "planGovernance": "PASS: one locked plan, 32 fixed tasks, 755 plan/evidence links and matching generated admin snapshot. Governance only, not launch readiness.",
+      "inventoryReview": "docs/verification/h07-launch-contract-2026-10-19/owner-benefit-inventory-review.json",
+      "inventoryValidation": "PASS: 950 files, 206657 occurrences, 71642 translation decisions and 44703 exclusions; reviewed fingerprints match and 10 historical CSV test inputs are unchanged.",
+      "allOtherOccurrencesIdentical": true,
+      "scopedWhitespace": "PASS",
+      "nativeOrStoreAcceptanceAdded": false,
+      "productionChanged": false
+    },
+    "ownerPriceFollowUp": {
+      "date": "2026-10-19",
+      "approvedBasePricing": {
+        "currency": "NOK",
+        "monthly": 69,
+        "annual": 499
+      },
+      "contractAssertions": "PASS: explicit owner decision, all activation-boundary flags false, four store identifiers still unset, native/member/T17 acceptance still false.",
+      "sourceFingerprintsUnchanged": 10,
+      "planGovernance": "PASS: one locked plan, 32 fixed tasks, 756 plan/evidence links and matching generated admin snapshot. Governance only, not launch readiness.",
+      "inventoryReview": "docs/verification/h07-launch-contract-2026-10-19/owner-price-inventory-review.json",
+      "inventoryValidation": "PASS: 950 files, 206659 occurrences, 71643 translation decisions and 44703 exclusions; reviewed fingerprints match and 10 historical CSV test inputs remain unchanged.",
+      "allOtherOccurrencesIdentical": true,
+      "scopedWhitespace": "PASS",
+      "productOrBackendCodeChanged": false,
+      "storesOrFlagsChanged": false,
+      "nativeOrStoreAcceptanceAdded": false,
+      "productionChanged": false
+    }
+  }
+}

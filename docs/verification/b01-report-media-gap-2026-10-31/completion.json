@@ -1,0 +1,127 @@
+{
+  "result": "PASS_NATIVE_REPORT_OBJECT_AND_METADATA_GAP_RECOVERY",
+  "at": "2026-10-31T12:16:51.846Z",
+  "taskIds": [
+    "B01"
+  ],
+  "screenId": "S14",
+  "environment": {
+    "androidBuild": 81,
+    "api": 36,
+    "language": "en",
+    "theme": "light",
+    "project": "jajzwkfwuoxkvisvznet"
+  },
+  "cases": [
+    {
+      "phase": "object",
+      "reportId": "b1d92157-4134-4159-adce-e5bc598c0ed3",
+      "assetId": "b7abf095-169d-4719-88b0-5ed3099129fa",
+      "storageId": "3c53663f-6754-428b-bf64-284ccdc5a7e2",
+      "reports": 1,
+      "images": 1,
+      "duplicates": 0,
+      "explicitContinuation": true,
+      "noAutomaticWriteObservationSeconds": 10,
+      "receipt": true,
+      "freshFormEmpty": true,
+      "privateImageQueued": true,
+      "physicalImageDeleted": false
+    },
+    {
+      "phase": "metadata",
+      "reportId": "0557b578-52e0-4375-ae18-f7892f1a10eb",
+      "assetId": "0d5b402d-f50b-4e5e-8597-c1b1bf539705",
+      "storageId": "65cf4f35-7b67-4a18-99bd-dc2417b0509e",
+      "reports": 1,
+      "images": 1,
+      "duplicates": 0,
+      "explicitContinuation": true,
+      "noAutomaticWriteObservationSeconds": 10,
+      "receipt": true,
+      "freshFormEmpty": true,
+      "privateImageQueued": true,
+      "physicalImageDeleted": false
+    }
+  ],
+  "defect": {
+    "evidence": "object/failure-diagnosis.json",
+    "affectedEvidence": "docs/verification/b01-report-upload-restart-2026-10-31/completion.json",
+    "boundary": "Previously open object-stored/metadata-unconfirmed case, not a reset of delivered mid-byte or multi-image recovery.",
+    "reproduced": "Native retry failed because the ordinary owner could upload reports-media but Storage.list could not see the owned object. No metadata or report was inserted.",
+    "fix": "supabase/migrations/202610310001_report_media_owner_recovery_listing.sql",
+    "fixScope": "One SELECT policy restricted to authenticated owner, matching owner folder, reports-media and exact object.list operation. No download, signing, update, delete or other-bucket access is granted.",
+    "nativeRetest": "The same preserved failed draft completed after the fix without app rebuild, re-login, replacement bytes or duplicate object."
+  },
+  "methods": {
+    "object": "One native submit paused at media metadata insertion using a bounded staging table gate. Existing object was independently read; app was force-stopped; only its exact waiting metadata request was canceled before release. This is deterministic fault injection, not naturally occurring network failure.",
+    "metadata": "One native submit paused before metadata commit. Opaque staging-only TLS responses were withheld before gate release; actual committed metadata and absent report independently confirmed. 787 encrypted response bytes withheld; app force-stopped while busy. Normal network restored before explicit native recovery.",
+    "hiddenAuthOrCacheRead": false,
+    "appSessionInjected": false,
+    "appDataCleared": false
+  },
+  "verification": {
+    "localAccessCases": 27,
+    "stagingRoleCases": 18,
+    "rollbackRehearsal": true,
+    "activationReadback": true,
+    "regressionCommand": "pnpm active-app:report-recovery-check",
+    "regressionChecks": 134,
+    "regressionSuites": 3,
+    "anonymousHttpReadsDenied": 4,
+    "stagingRoleBoundary": "Database-local diagnostic claims with actual policy/helper definitions, not logged-in non-owner/admin native HTTP acceptance.",
+    "sources": [
+      "https://supabase.com/docs/guides/storage/schema/helper-functions"
+    ]
+  },
+  "visualReview": {
+    "screenshots": [
+      "object/screenshots/neutral-picker-ready.png",
+      "object/screenshots/object-stored-before-process-stop.png",
+      "object/screenshots/receipt.png",
+      "metadata/screenshots/neutral-picker-ready.png",
+      "metadata/screenshots/metadata-stored-before-process-stop.png",
+      "metadata/screenshots/receipt.png"
+    ],
+    "result": "Neutral source, native busy state and success receipt inspected for both cases. Recovered details/count, explicit continuation and fresh-form reset additionally verified through fresh native accessibility observations. Not a general UI/accessibility approval."
+  },
+  "cleanup": {
+    "reportsRemoved": [
+      "b1d92157-4134-4159-adce-e5bc598c0ed3",
+      "0557b578-52e0-4375-ae18-f7892f1a10eb"
+    ],
+    "newPrivateImagesQueued": 2,
+    "newPrivateImageBytes": 87006,
+    "localCopiesRemoved": 2,
+    "previousEventReportFixtureImagesPreserved": 18,
+    "totalEventReportFixtureImagesQueued": 20,
+    "totalEventReportFixtures": 12,
+    "physicalDeletionVerified": false,
+    "emulatorLeftOpen": true,
+    "evidence": "postflight.json"
+  },
+  "reusedEvidence": {
+    "file": "docs/verification/b01-report-upload-restart-2026-10-31/completion.json",
+    "reason": "Installed APK and all 488 mobile source files unchanged. Prior typecheck and unrelated delivered checks remain evidence, not repeated full scans."
+  },
+  "harnessNotes": [
+    "First Android photo-picker accessibility read temporarily returned null; fresh observation succeeded before selection.",
+    "Policy rehearsal was rolled back on harness format errors: empty UUID identity, existing anonymous is_admin permission denial, and PostgreSQL name-array representation. Final matrix represents these states correctly.",
+    "Initial noninteractive relay exited on closed stdin and restored networking before any app traffic/test. The subsequent interactive relay supplied the accepted response-loss evidence."
+  ],
+  "limitations": [
+    "Only these two previously open S14 persistence points are closed; B01 and M1 remain partial.",
+    "Other formats/content such as HEIC, process death before journaling, other naturally unresolved server calls, positive server-image reading, native non-owner/admin viewing, moderation, physical storage/cache erasure, Sorani/screen-reader and iOS/physical-device acceptance remain where already specified in PLAN.md.",
+    "Migration activated only in staging. Production unchanged and no launch/publication acceptance."
+  ],
+  "mobileProductCodeChanged": false,
+  "stagingBackendChanged": true,
+  "existingAccessPoliciesChanged": false,
+  "newOwnerMetadataListingPolicy": 1,
+  "newBuildCreated": false,
+  "adminOrMfaChanged": false,
+  "productionChanged": false,
+  "published": false,
+  "emailSent": false,
+  "purchases": false
+}

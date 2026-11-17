@@ -1,0 +1,127 @@
+{
+  "taskId": "B01",
+  "checkedAt": "2026-10-18T11:09:18.795Z",
+  "status": "LOCAL_PILOT_CONTRACT_ONLY",
+  "contractVersion": "b01-pilot-v3",
+  "sourcePath": "supabase/candidates/b01-member-translation/pilotContract.ts",
+  "sourceSha256": "9558531ed903c893e9143f09934186c6f79061c0e7b57988984196199ab4f281",
+  "testSha256": "f7fc3d83ea2aebef21ac445257dc1f4813dd18c366eb7c5eaf65fc2e26011b48",
+  "previousApiResultsSha256": "4aea0ca6b136d8b78c592a56e7a4cee3009335387f2389a251f79c874c647a40",
+  "liveV2ResultsSha256": "8ca045c721f3a0cd404a9e4319b9847d77e1e03a84017a869e6f37a2c26a254f",
+  "providerSchemaPath": "docs/verification/b01-cloudflare-pilot-2026-10-16/model-response-format-schema-2026-10-18.json",
+  "providerSchemaSha256": "d6ef43d0bd829bc41c9847cfbd9cc6b0ac3a1a909e5af597dc50816c70b97836",
+  "tests": [
+    {
+      "name": "Original sources and six-request evidence remain unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "Request explicitly separates modality, speaker and literal preservation from untrusted text",
+      "status": "PASS"
+    },
+    {
+      "name": "Structured output matches the exact model-specific provider schema, not the generic legacy wrapper",
+      "status": "PASS"
+    },
+    {
+      "name": "Each request owns its schema and untrusted input cannot disable the fixed response format",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual v2 failures stay rejected and structural passes stay unapproved under the v3 inspector",
+      "status": "PASS"
+    },
+    {
+      "name": "Embedded instructions and JSON-looking source text cannot add roles or request options",
+      "status": "PASS"
+    },
+    {
+      "name": "Only explicit pilot directions are allowed, not ambiguous Kurdish or inherited names",
+      "status": "PASS"
+    },
+    {
+      "name": "Malformed, excessive and control-bearing inputs fail before any request is built",
+      "status": "PASS"
+    },
+    {
+      "name": "Caller text and protected literals are not mutated or silently normalized",
+      "status": "PASS"
+    },
+    {
+      "name": "HTTP/auth/quota/provider failures expose no response text",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing or multiple choices and unfinished output are never accepted",
+      "status": "PASS"
+    },
+    {
+      "name": "Reasoning-only responses are not final output, including actual baseline truncation",
+      "status": "PASS"
+    },
+    {
+      "name": "Tool calls, refusals, wrong role and non-string content are rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Only the declared JSON translation object is accepted, with no Markdown or legacy fallback",
+      "status": "PASS"
+    },
+    {
+      "name": "Empty, padded, oversized and bidi-control output is rejected without cleanup or word replacement",
+      "status": "PASS"
+    },
+    {
+      "name": "Changed, omitted, invented and localized numeric tokens are rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Numeric signs, percentages, decimal separators and repetitions are not discarded",
+      "status": "PASS"
+    },
+    {
+      "name": "Protected names, URLs, currency and placeholders retain exact occurrence counts",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual B output still fails preservation even when manually placed in the new JSON schema",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual A modality defect demonstrates the semantic limit: structural validity never grants acceptance",
+      "status": "PASS"
+    },
+    {
+      "name": "Correct-looking, wrong-language and embedded-instruction-only responses all remain review-required",
+      "status": "PASS"
+    },
+    {
+      "name": "Reasoning and provider metadata do not leak through the structural result",
+      "status": "PASS"
+    },
+    {
+      "name": "No provider calls, keys or activation occur; the existing app feature remains off",
+      "status": "PASS"
+    },
+    {
+      "name": "Legacy autoTranslate settings and caller-supplied provider flags cannot enable a request option",
+      "status": "PASS"
+    }
+  ],
+  "providerCalls": 0,
+  "memberDataTransferred": false,
+  "runtimeWired": false,
+  "featureActivated": false,
+  "revisedPromptProviderTested": true,
+  "structuredOutputProviderTested": false,
+  "semanticAcceptance": false,
+  "humanSoraniReviewComplete": false,
+  "knownSemanticDefectStillOpen": "V2 A refusal preservation is not established; B changes protected names and numbers. JSON Schema cannot prove semantic equivalence.",
+  "boundaries": [
+    "Protected names/URLs/placeholders must be explicitly inventoried by the caller; this is not entity discovery.",
+    "Numbers retain tokens and multiplicity, not semantic attachment to the correct person or event.",
+    "V2 live evidence is retained; v3 adds only structured output and has no live results. Generic JSON-mode docs do not list Gemma 4, so runtime enforcement remains unverified.",
+    "The previous six-call allowance is exhausted; this offline check grants no further live requests or access.",
+    "No automatic semantic validator or display-ready result is provided."
+  ]
+}

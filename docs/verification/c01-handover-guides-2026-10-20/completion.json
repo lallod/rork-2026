@@ -1,0 +1,138 @@
+{
+  "taskId": "C01",
+  "at": "2026-10-20T03:11:40.880Z",
+  "status": "PASS_NINE_HOSTED_ACCOUNT_GUIDES",
+  "origin": "https://kurdlove-admin-staging.pages.dev",
+  "verification": {
+    "catalogSha256": "5645e1a83765ca5dd97345183ab9deea9fd0b25c10635a9d5c4cb08abb65e7fa",
+    "rows": [
+      {
+        "id": "supabase",
+        "fieldsMatched": 4,
+        "sourceMatched": true,
+        "guidanceHref": "https://supabase.com/docs/guides/platform/project-transfer",
+        "privateCredentialInputs": 0,
+        "transferForms": 0
+      },
+      {
+        "id": "email",
+        "fieldsMatched": 4,
+        "sourceMatched": true,
+        "guidanceHref": "https://supabase.com/docs/guides/auth/auth-smtp",
+        "privateCredentialInputs": 0,
+        "transferForms": 0
+      },
+      {
+        "id": "google",
+        "fieldsMatched": 4,
+        "sourceMatched": true,
+        "guidanceHref": "https://docs.cloud.google.com/resource-manager/docs/project-migration",
+        "privateCredentialInputs": 0,
+        "transferForms": 0
+      },
+      {
+        "id": "apple",
+        "fieldsMatched": 4,
+        "sourceMatched": true,
+        "guidanceHref": "https://developer.apple.com/help/app-store-connect/transfer-an-app/overview-of-app-transfer/",
+        "privateCredentialInputs": 0,
+        "transferForms": 0
+      },
+      {
+        "id": "payments",
+        "fieldsMatched": 4,
+        "sourceMatched": true,
+        "guidanceHref": "https://www.revenuecat.com/docs/welcome/projects#transferring-ownership",
+        "privateCredentialInputs": 0,
+        "transferForms": 0
+      },
+      {
+        "id": "push",
+        "fieldsMatched": 4,
+        "sourceMatched": true,
+        "guidanceHref": "https://docs.expo.dev/push-notifications/push-notifications-setup/",
+        "privateCredentialInputs": 0,
+        "transferForms": 0
+      },
+      {
+        "id": "builds",
+        "fieldsMatched": 4,
+        "sourceMatched": true,
+        "guidanceHref": "https://docs.expo.dev/accounts/account-types/#transfer-projects-between-accounts",
+        "privateCredentialInputs": 0,
+        "transferForms": 0
+      },
+      {
+        "id": "monitoring",
+        "fieldsMatched": 4,
+        "sourceMatched": true,
+        "guidanceHref": "https://docs.sentry.io/api/organizations/update-an-organization-members-roles/",
+        "privateCredentialInputs": 0,
+        "transferForms": 0
+      },
+      {
+        "id": "hosting",
+        "fieldsMatched": 4,
+        "sourceMatched": true,
+        "guidanceHref": "https://developers.cloudflare.com/fundamentals/manage-members/",
+        "privateCredentialInputs": 0,
+        "transferForms": 0
+      }
+    ]
+  },
+  "searchResults": {
+    "count": 1,
+    "query": "SMTP",
+    "titles": [
+      "Email and recovery links"
+    ],
+    "noMatchCount": 0,
+    "restoredCount": 9
+  },
+  "unchangedTables": {
+    "c01_integration_assurance.integrations": {
+      "count": 9,
+      "sha256": "ec35b9f746df3d3304cb156c9e8f5bec5623322e6aafb6427e97a8a5bb12c1f9"
+    },
+    "c01_integration_assurance.events": {
+      "count": 2,
+      "sha256": "9cc8b0526fc2637d8b5f1169ffbcac37d7d1d7f9c7f69f947a3d5964c9e6858c"
+    },
+    "public.release_settings": {
+      "count": 1,
+      "sha256": "a3ee09d8a04688d987b9c4f8e6cfad25cc4ce5006f4c0903549ca958f6540d76"
+    },
+    "public.release_provider_settings": {
+      "count": 1,
+      "sha256": "b02fcf492745ea4ea19035abd813641b020adf2ed051e9fcdf0b070a9577919c"
+    },
+    "public.feature_flags": {
+      "count": 8,
+      "sha256": "6f72af53b0b1022632ff21cc2508a67093db06a3e091474b06fd5463ce4373c6"
+    },
+    "public.admin_actions": {
+      "count": 32,
+      "sha256": "2d8b19136eb54857093f13f451d87f21e80960b42d608eb8947c7e750798bb88"
+    },
+    "public.profiles": {
+      "count": 15,
+      "sha256": "24927f1340abd4e97792a4df6f7eb4772dacb98cbb139840157fbf2b1b60a16b"
+    }
+  },
+  "sources": [
+    {
+      "file": "apps/web/app/admin/IntegrationOverview.tsx",
+      "sha256": "704c9024a5bfe75de5d3f03e2113140d77b66680a274c331a0774febc2ecedd6"
+    },
+    {
+      "file": "apps/web/app/admin/integrationCatalog.ts",
+      "sha256": "5645e1a83765ca5dd97345183ab9deea9fd0b25c10635a9d5c4cb08abb65e7fa"
+    }
+  ],
+  "limits": [
+    "Authenticated staging UI guide expansion, content, search, empty state and official-link targets only.",
+    "Official external documentation was not opened or revalidated; this is not a provider transfer or credential rotation.",
+    "No owner names, expiry dates or provider test results were invented or saved.",
+    "No production, account, role, MFA, private credential, feature activation or deployment change."
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "scope": "Actual moderation transport/controller source with deterministic local SDK/storage fixtures; no live account or network",
+  "passed": 21,
+  "failed": 0,
+  "sources": [
+    {
+      "file": "apps/web/app/admin/moderationClient.ts",
+      "sha256": "5e8f76ca90017aad16fa88a454e8b481c6f80f2c61705d5941c38c0f72083158"
+    }
+  ],
+  "results": [
+    {
+      "name": "prepare has no saved intent; execute binds token and clears only matching receipt",
+      "status": "PASS"
+    },
+    {
+      "name": "throw retains ID across client reload and exact retry",
+      "status": "PASS"
+    },
+    {
+      "name": "hang retains ID across client reload and exact retry",
+      "status": "PASS"
+    },
+    {
+      "name": "malformed retains ID across client reload and exact retry",
+      "status": "PASS"
+    },
+    {
+      "name": "C03_DENIED retains ID across client reload and exact retry",
+      "status": "PASS"
+    },
+    {
+      "name": "C03_REPLAY_CONFLICT retains ID across client reload and exact retry",
+      "status": "PASS"
+    },
+    {
+      "name": "C03_STATE_CONFLICT rejects, releases intent, and never retries automatically",
+      "status": "PASS"
+    },
+    {
+      "name": "C03_NOT_FOUND rejects, releases intent, and never retries automatically",
+      "status": "PASS"
+    },
+    {
+      "name": "C03_INVALID rejects, releases intent, and never retries automatically",
+      "status": "PASS"
+    },
+    {
+      "name": "prepare throw never leaves a write intent",
+      "status": "PASS"
+    },
+    {
+      "name": "prepare hang never leaves a write intent",
+      "status": "PASS"
+    },
+    {
+      "name": "prepare malformed never leaves a write intent",
+      "status": "PASS"
+    },
+    {
+      "name": "prepare C03_DENIED never leaves a write intent",
+      "status": "PASS"
+    },
+    {
+      "name": "journal write/read failures block execution before transport",
+      "status": "PASS"
+    },
+    {
+      "name": "malformed saved journal fails closed, not silently dropped",
+      "status": "PASS"
+    },
+    {
+      "name": "other account/project cannot retry or remove original pending action",
+      "status": "PASS"
+    },
+    {
+      "name": "account swap before sending is denied and leaves recoverable ID",
+      "status": "PASS"
+    },
+    {
+      "name": "close during uncertain write rejects and keeps original ID",
+      "status": "PASS"
+    },
+    {
+      "name": "overlapping execution cannot allocate or send a second ID",
+      "status": "PASS"
+    },
+    {
+      "name": "body mutation after dispatch cannot change the journaled retry",
+      "status": "PASS"
+    },
+    {
+      "name": "receipt cleanup failure preserves action as unconfirmed",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "at": "2026-11-04T07:49:17.271Z",
+  "taskId": "B01",
+  "screenId": "S14",
+  "status": "PASS_SCOPED_EVENT_HOST_CHECKIN",
+  "delivered": "Private real-owner attendance list with persisted check-in and undo, authoritative counts, account-bound reads and writes, conflict detection and receipt recovery after lost acknowledgement.",
+  "affectedEarlierEvidence": [
+    "docs/verification/b01-event-host-2026-10-30/completion.json"
+  ],
+  "supersessionScope": "Only the formerly unavailable persistent check-in and unknown checked-in count. Existing RSVP, capacity, owner controls, disabled waitlist and unsent message-draft behaviour are preserved.",
+  "databaseChecks": 41,
+  "apiChecks": 43,
+  "screenChecks": 24,
+  "stagingChecksBeforeAndAfter": [
+    11,
+    11
+  ],
+  "visualCombinations": 8,
+  "hostRegressionCombinations": 8,
+  "nativeBehaviourChecks": 6,
+  "androidVersion": 103,
+  "sourceControls": 508,
+  "apkSha256": "edd8a211d97eeebba3f01c1feb4fff64c2fe4977f116781a6965a9fd6d5562e2",
+  "native": "Actual host control opened the list; native check-in was confirmed in staging, survived force-stop/reopen without resending and was undone without changing RSVP or capacity. Refresh was read-only, malformed routes hid private data, Sorani and 130 percent text were inspected. The marked event was removed through its owner app and its exact fixture graph cleaned up; unrelated state, account session and Android settings were preserved.",
+  "database": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "migration": "supabase/migrations/202611040009_event_host_checkin.sql",
+    "additiveRsvpMetadata": true,
+    "newTables": false,
+    "existingPoliciesChanged": false,
+    "migrationAftertested": true,
+    "persistenceLifecycle": "Check-in shares existing RSVP export/deletion lifecycle. Member cancellation invalidates its receipt. Member cannot forge check-in metadata; only active real event owner can use the check-in RPC."
+  },
+  "review": {
+    "effectDrivenWrites": false,
+    "synchronousDuplicateGuard": true,
+    "pinnedActorAndAccountScope": true,
+    "serverPaging": 30,
+    "minimumTouchTargetsDp": [
+      44,
+      48
+    ],
+    "lateAccountFeedbackGuard": true,
+    "existingThemeAndLocalizationUsed": true,
+    "typeAssertionsAtRpcBoundaryValidated": true
+  },
+  "evidence": {
+    "database": "docs/verification/b01-event-checkin-2026-11-04/database-local.json",
+    "api": "docs/verification/b01-event-checkin-2026-11-04/api-local.json",
+    "ui": "docs/verification/b01-event-checkin-2026-11-04/ui-local.json",
+    "activation": "docs/verification/b01-event-checkin-2026-11-04/activation.json",
+    "stagingAftertest": "docs/verification/b01-event-checkin-2026-11-04/staging-aftertest.json",
+    "native": "docs/verification/b01-event-checkin-2026-11-04/native/steps.json",
+    "nativePreservation": "docs/verification/b01-event-checkin-2026-11-04/native/final-state.json",
+    "visual": "docs/verification/b01-event-checkin-2026-11-04/visual-review.json",
+    "bundle": "docs/verification/b01-event-checkin-2026-11-04/native103/bundle-audit.json",
+    "inventory": "docs/verification/b01-event-checkin-2026-11-04/inventory-review.json",
+    "finalChecks": "docs/verification/b01-event-checkin-2026-11-04/postflight.json"
+  },
+  "sourceBindings": [
+    {
+      "file": "supabase/migrations/202611040009_event_host_checkin.sql",
+      "sha256": "27448efeb931bb8cd8a01ceca137e65ad8a93b2b100b2868c476e918e60525b8"
+    },
+    {
+      "file": "scripts/event-host-checkin-check.cjs",
+      "sha256": "6333bd46323991f86c5609719b853a3a4127b5f16df6e9e38cd8d87b61b27707"
+    },
+    {
+      "file": "scripts/event-host-checkin-api-check.cjs",
+      "sha256": "1773aa6813a61a8dc8be912898e1477528498a4fc7e4d92747d58230ae484e39"
+    },
+    {
+      "file": "scripts/event-host-checkin-ui-check.cjs",
+      "sha256": "53d511ae452cf616b51b794bff1b5a8ee4d40fcaf5f996677e7b3342589053af"
+    },
+    {
+      "file": "scripts/event-host-checkin-visual-check.cjs",
+      "sha256": "10fd463e9346a34a9528d0d971521c12ab4c1e11e77c5c7398bdf02ce0a415c0"
+    },
+    {
+      "file": "scripts/event-host-integrity-check.cjs",
+      "sha256": "0e23f457fbf13acbc194861470a7d332fdb3cee2e1aed7140e9775fdbe44c00b"
+    },
+    {
+      "file": "rork-2026-main/expo/scripts/web-route-smoke.cjs",
+      "sha256": "f004a3efe507e76f190dac52c844955b6f4c4a5dd1f100078cd9712173186c33"
+    },
+    {
+      "file": "package.json",
+      "sha256": "2005d8cfa8f429269233c57ea0be9de939ce111c0d5eb1f2e917947a8ca07b8d"
+    },
+    {
+      "file": "rork-2026-main/expo/app/event-detail.tsx",
+      "sha256": "357554e343d7208314478a4f689fe4d2ce915407017afa0541fa34911add629d"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/queryKeys.ts",
+      "sha256": "0dccdc20456697f8589b488c5cc570865b8b08a0087174e4f74fd5390469c28c"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/language-pack-build.generated.json",
+      "sha256": "ae760cdf8f66d7fa8da895590faae72fd0322058ab1bb8b9cf57c14e1b75e62a"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+      "sha256": "d96ecdd7c38c2b4ba83d210fb705f0a66e4dcf7c3c280648440d1f62ad4e3265"
+    },
+    {
+      "file": "rork-2026-main/expo/app/event-attendance.tsx",
+      "sha256": "d6b8c648c2a05e4f57cc373d68a93894ea3e62308ecdb021c8358a808da5dd4e"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/eventHosting.ts",
+      "sha256": "8fe033c2486de107f4809450bc11184f044f6bbc0b6301e39a6821afe40a2016"
+    },
+    {
+      "file": "scripts/button-integrity-check.cjs",
+      "sha256": "35397ebf4b974a6943ed2b4fe1939bcc5dc1fddc798c78320137d8352c11dd97"
+    },
+    {
+      "file": "scripts/lib/jsx-button-facts.cjs",
+      "sha256": "bb69c89e4ac6b55dd3b24c9c37bf1d657bbbff02cfde11d122e143bfd88839e7"
+    },
+    {
+      "file": "scripts/button-integrity-facts-check.cjs",
+      "sha256": "9383a2970ead7c0338ce4d455d2bf395f81e861bc6c79205b08494539bd912be"
+    }
+  ],
+  "newSoraniPhrases": 12,
+  "oldDictionaryEntriesPreserved": true,
+  "oneExistingAdminPreserved": true,
+  "preExistingDataPreserved": true,
+  "scopeLockUnchanged": true,
+  "planMilestoneAchieved": false,
+  "evidenceCorrection": "Three inherited Android 102 same-version labels corrected to version 103 / previous 102-r2; original metadata hashes retained in native103/metadata-before-correction.json. No binary or compiled source changed.",
+  "limitations": [
+    "Foreign-event denial, pagination, stale requests and lost acknowledgements were exercised in SQL/API/isolated screen tests. No foreign event existed for that optional native route test.",
+    "Native guest used one ordinary test account; second participant RSVP was prepared through its authenticated member path, not a second native handset.",
+    "Waitlist, actual attendee broadcast, remaining event sequences and actual service purchase/renewal remain open. Membership billing does not supply service-listing payments.",
+    "No physical device, iPhone, app-wide readiness, production deployment, hosted admin/app update or store publication is claimed."
+  ],
+  "nextConcreteRemainder": "B01 remaining event host work: persistent waitlist and actual attendee updates, then only uncovered event sequences. Preserve Android 98-103 deliveries. Service-specific purchase/renewal remains blocked under B01/H07 until a provider path exists.",
+  "productionChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "published": false,
+  "toolingCorrection": "docs/verification/b01-event-checkin-2026-11-04/tooling-correction.json"
+}

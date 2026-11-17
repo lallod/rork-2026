@@ -1,0 +1,705 @@
+{
+  "recordedAt": "2026-10-18T02:05:43.194Z",
+  "taskId": "B01",
+  "status": "LOCAL_STORY_COMPONENTS_PASS",
+  "passedChecks": 110,
+  "variants": 5,
+  "results": [
+    {
+      "name": "chromium-320-en-light",
+      "check": "Shipping-off leaves caption and image untouched, with zero auth/source/provider reads",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Manual ordinary translation sends four reference fields, pauses story progress and preserves image/name",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "48px independent control and bounded caption fit mobile EN/Sorani without covering reply input or header",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "AI kind uses resolved UUID, disclosure remains unchanged and marker is not sent for translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Ineligible or mismatched source stays original: live",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Ineligible or mismatched source stays original: photo",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Ineligible or mismatched source stays original: id",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Ineligible or mismatched source stays original: ownerId",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Ineligible or mismatched source stays original: captionOverride",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Ineligible or mismatched source stays original: fetching",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "review is not member-display approval",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "wrong-original is not member-display approval",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "story invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "caption invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "owner invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "access invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "background invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "focus invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "account invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "unmount invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Expiration removes a displayed translation while the story remains paused",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Source fetch aborts and ephemeral source cache is removed on departure",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Shipping-off leaves caption and image untouched, with zero auth/source/provider reads",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Manual ordinary translation sends four reference fields, pauses story progress and preserves image/name",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "48px independent control and bounded caption fit mobile EN/Sorani without covering reply input or header",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "AI kind uses resolved UUID, disclosure remains unchanged and marker is not sent for translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Ineligible or mismatched source stays original: live",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Ineligible or mismatched source stays original: photo",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Ineligible or mismatched source stays original: id",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Ineligible or mismatched source stays original: ownerId",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Ineligible or mismatched source stays original: captionOverride",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Ineligible or mismatched source stays original: fetching",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "review is not member-display approval",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "wrong-original is not member-display approval",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "story invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "caption invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "owner invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "access invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "background invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "focus invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "account invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "unmount invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Expiration removes a displayed translation while the story remains paused",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Source fetch aborts and ephemeral source cache is removed on departure",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Shipping-off leaves caption and image untouched, with zero auth/source/provider reads",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Manual ordinary translation sends four reference fields, pauses story progress and preserves image/name",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "48px independent control and bounded caption fit mobile EN/Sorani without covering reply input or header",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "AI kind uses resolved UUID, disclosure remains unchanged and marker is not sent for translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Ineligible or mismatched source stays original: live",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Ineligible or mismatched source stays original: photo",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Ineligible or mismatched source stays original: id",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Ineligible or mismatched source stays original: ownerId",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Ineligible or mismatched source stays original: captionOverride",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Ineligible or mismatched source stays original: fetching",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "review is not member-display approval",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "wrong-original is not member-display approval",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "story invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "caption invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "owner invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "access invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "background invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "focus invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "account invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "unmount invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Expiration removes a displayed translation while the story remains paused",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Source fetch aborts and ephemeral source cache is removed on departure",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Shipping-off leaves caption and image untouched, with zero auth/source/provider reads",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Manual ordinary translation sends four reference fields, pauses story progress and preserves image/name",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "48px independent control and bounded caption fit mobile EN/Sorani without covering reply input or header",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "AI kind uses resolved UUID, disclosure remains unchanged and marker is not sent for translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Ineligible or mismatched source stays original: live",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Ineligible or mismatched source stays original: photo",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Ineligible or mismatched source stays original: id",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Ineligible or mismatched source stays original: ownerId",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Ineligible or mismatched source stays original: captionOverride",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Ineligible or mismatched source stays original: fetching",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "review is not member-display approval",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "wrong-original is not member-display approval",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "story invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "caption invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "owner invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "access invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "background invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "focus invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "account invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "unmount invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Expiration removes a displayed translation while the story remains paused",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Source fetch aborts and ephemeral source cache is removed on departure",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Shipping-off leaves caption and image untouched, with zero auth/source/provider reads",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Manual ordinary translation sends four reference fields, pauses story progress and preserves image/name",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "48px independent control and bounded caption fit mobile EN/Sorani without covering reply input or header",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "AI kind uses resolved UUID, disclosure remains unchanged and marker is not sent for translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Ineligible or mismatched source stays original: live",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Ineligible or mismatched source stays original: photo",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Ineligible or mismatched source stays original: id",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Ineligible or mismatched source stays original: ownerId",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Ineligible or mismatched source stays original: captionOverride",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Ineligible or mismatched source stays original: fetching",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "review is not member-display approval",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "wrong-original is not member-display approval",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "story invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "caption invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "owner invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "access invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "background invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "focus invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "account invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "unmount invalidates pending translation and late response",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Expiration removes a displayed translation while the story remains paused",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Source fetch aborts and ephemeral source cache is removed on departure",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "sourceFiles": [
+    {
+      "path": "scripts/fixtures/member-translation-story.tsx",
+      "sha256": "1df4b1d737fe33dbf1a1d9da4ff41e3d7bc4a8a450743e9d557d9dafae46d860"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-story-ports.tsx",
+      "sha256": "a0a286b86c81ade30147906e0b39cb1027534fd15d0755e2aba127d2138fba27"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-service-secondary-ports.tsx",
+      "sha256": "3bb6d90398bc5e9815daa7630cea76734470c518ccb4b82b11f562f4335420b5"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-chat-context-ports.tsx",
+      "sha256": "e8097dc2fa92dce78ba5c37d5d39a2873eb5226c60e206e993d7877fc5a309d4"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-fields-ports.tsx",
+      "sha256": "2b343c7fcb839297a4ecd784729dc88be1c85d990bac138b67c59a753775a2e1"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-runtime-ports.tsx",
+      "sha256": "fdee46f5f6dee8ada43ea7d1e38c8502031adc13ed96a53d51fffe7f9bf2652c"
+    },
+    {
+      "path": "rork-2026-main/expo/app/story-viewer.tsx",
+      "sha256": "b65c21d77125c1864b3414f193fb5049cf51c947e97e1bddcaee6459ae1a5570"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/storyTranslationSource.ts",
+      "sha256": "84ba68357cb4e0897be2aa2d8d58196b0c358955d09e037441e1cfa025300a64"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/StoryCaptionTranslation.tsx",
+      "sha256": "dbc08eebd57e9427b4fef77a0d1d742f6112bcbf4ce4ce8d079b2f3774c3d6af"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationField.tsx",
+      "sha256": "f4806e8a1570250259ce7051333911309a6c6ad01958ea05bbfd1635fb9f50e7"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationControls.tsx",
+      "sha256": "fff17c230e3177885830f0eaf1cbd85a5dbb07bae4d7991eb24faa450a732214"
+    },
+    {
+      "path": "rork-2026-main/expo/contexts/MemberTranslationContext.tsx",
+      "sha256": "09aecef37da044f4af8fca8bbc3540dd84f01a0abae60cabc902fa8eee410d85"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "d671a28ff0db7d55d3e609fc83c16c01813d0e664bd97974bde8c0edbe30d2ee"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "5cf6761c42ecfb47eb74f2c6e0dace17828695446404496745046b8514254ce5"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationRuntime.ts",
+      "sha256": "76245f300545b980417cded4933350049ea3128ab5f63eb46ca0f8c260d12cd6"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationSession.ts",
+      "sha256": "7c721ca113bcbe97d88b48bcc733734cbba55fea8164c0e7e8b9e5f0ff4db52a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationTransport.ts",
+      "sha256": "8aa65a2ea0a652858199802678e2b747a3728584b4c8f12539235f422e0fefa2"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/settings/useSettingsAccount.ts",
+      "sha256": "2144087ee6c9bda0011fa6904de2ef2d8290942ec256626724c4e0e5fad28b81"
+    }
+  ],
+  "testSha256": "9fdb825d08055c41636b66f7b14499589ffd92d5c77d1b574a64fef8dd420f9b",
+  "screenshots": [
+    {
+      "path": "tmp/b01-story-2026-10-18/chromium-320-ckb-dark-disabled.png",
+      "sha256": "02ee09db5dd6d8f814278f36e6e2f59288fcc96d8216d066ab71f5e4d7dfa9fd"
+    },
+    {
+      "path": "tmp/b01-story-2026-10-18/chromium-320-ckb-dark-synthetic-translated.png",
+      "sha256": "ca11ef4db57f905898781c5ac828a1d8f2c974eb88c7b9962fd1230c4ce08151"
+    },
+    {
+      "path": "tmp/b01-story-2026-10-18/chromium-320-ckb-dark-translated.png",
+      "sha256": "81dc91ea750ff91c5b7423beb26df0e86a89f755c325f14b14098eb458f1ffd5"
+    },
+    {
+      "path": "tmp/b01-story-2026-10-18/chromium-320-en-light-disabled.png",
+      "sha256": "d4ef72888fad0ae193520fad7001ca7ab967174e5e036c17e9b105bd5b1d2c1b"
+    },
+    {
+      "path": "tmp/b01-story-2026-10-18/chromium-320-en-light-synthetic-translated.png",
+      "sha256": "556b6ffa96708a706334e9a9c24b9dd2859a299e20aef4229cf028eadc43cc4f"
+    },
+    {
+      "path": "tmp/b01-story-2026-10-18/chromium-320-en-light-translated.png",
+      "sha256": "94780c2d64ea2f467c1abcf81901d4b77859e5ca21c16998c3474b4240b18dee"
+    },
+    {
+      "path": "tmp/b01-story-2026-10-18/chromium-412-ckb-dark-disabled.png",
+      "sha256": "054a559afd52b25bd07d61d9264b66d403ec1239e9bb10c07d94ea0ef7c8411a"
+    },
+    {
+      "path": "tmp/b01-story-2026-10-18/chromium-412-ckb-dark-synthetic-translated.png",
+      "sha256": "f566d4eb2d044c5ee31484402b03fd9768420891562e7fadbca1d6a21306a81b"
+    },
+    {
+      "path": "tmp/b01-story-2026-10-18/chromium-412-ckb-dark-translated.png",
+      "sha256": "10d6ebd24c8875aa093b566ce25aa1ed41efc2f4fa2589ea2ce855217a9cbba6"
+    },
+    {
+      "path": "tmp/b01-story-2026-10-18/webkit-390-ckb-dark-disabled.png",
+      "sha256": "593cdd22f57a1c7127b71bf2309f9ae145a82fe314bcbfe835b6e97620ab5abe"
+    },
+    {
+      "path": "tmp/b01-story-2026-10-18/webkit-390-ckb-dark-synthetic-translated.png",
+      "sha256": "2499973e7d02eeb93e72fc80b148e15c437ab85c9124971bb07a66844a19f5e3"
+    },
+    {
+      "path": "tmp/b01-story-2026-10-18/webkit-390-ckb-dark-translated.png",
+      "sha256": "3a10e01b00bbe2ed0da8dc5b1cbda54ba119f678abfc7ea9d40924ea8172ffd5"
+    },
+    {
+      "path": "tmp/b01-story-2026-10-18/webkit-390-en-light-disabled.png",
+      "sha256": "476c1ccf57755c316124e9f57da0faa295bd942ecc2578de3429fae2bb0d3acf"
+    },
+    {
+      "path": "tmp/b01-story-2026-10-18/webkit-390-en-light-synthetic-translated.png",
+      "sha256": "fdfb9db27a8c698c4a9b0a84d20e3da0c38451cb0d543ec6f0b36b8333dc66c1"
+    },
+    {
+      "path": "tmp/b01-story-2026-10-18/webkit-390-en-light-translated.png",
+      "sha256": "2f8f400f4640ede61dbc57093666c13c5c1af334afe7782921dad8e67b07bd18"
+    }
+  ],
+  "limits": [
+    "Actual caption JSX/styles/components/source reader/runtime with synthetic identity/database/gateway ports. Not the full logged-in/native route or hosted acceptance.",
+    "Shipping flags remain off. Synthetic output is a mechanics fixture, not provider or Sorani-language acceptance."
+  ]
+}

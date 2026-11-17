@@ -1,0 +1,192 @@
+{
+  "at": "2026-10-17T01:27:14.071Z",
+  "taskIds": [
+    "B01",
+    "B02"
+  ],
+  "milestone": "M1",
+  "complete": false,
+  "completedPortion": "Controlled web packaging and targeted browser aftertest of the seven prior Sorani corrections, including one reproduced post-menu formatter follow-up.",
+  "candidate": {
+    "file": "tmp/b02-member-sorani-web-test-20261017-r3.zip",
+    "bytes": 10938804,
+    "sha256": "52ae555e8db74410d2fd96145030544cdcc89cd18c35244c0795c34da5ca90bb",
+    "files": 50,
+    "sourceCount": 440,
+    "mappedSourceCount": 335,
+    "privateMapsExcluded": true,
+    "stagingOnly": true,
+    "published": false
+  },
+  "firstAttempt": {
+    "evidence": "docs/verification/b02-member-sorani-web-2026-10-17/export.json",
+    "result": "Export failed with spawnSync EPERM before producing a package. Evidence retained; fresh r2/r3 directories used."
+  },
+  "firstBrowserCandidate": {
+    "archive": {
+      "file": "tmp/b02-member-sorani-web-test-20261017-r2.zip",
+      "bytes": 10938749,
+      "sha256": "3d56db4a6d29cb45508815c743c41217754f06bbf6c0bda57323b8c1b0b3920d"
+    },
+    "ordinaryMemberBGoogleSignIn": true,
+    "authBypass": false,
+    "screens": [
+      "language",
+      "profile settings",
+      "profile",
+      "edit-profile About and account-control labels",
+      "feed",
+      "services"
+    ],
+    "savedSoraniSurvivedReload": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "language": "ckb",
+      "direction": "rtl"
+    },
+    "mobileObservations": {
+      "viewport": [
+        390,
+        844
+      ],
+      "allSixScreensDocumentScrollWidth": 390,
+      "languageAlsoAt": [
+        320,
+        740
+      ],
+      "smallDocumentScrollWidth": 320
+    },
+    "verified": [
+      "Sorani language/variant/content-option accessible names; unavailable community translation remains disabled.",
+      "Sorani language name and structured dating-preference summary in settings.",
+      "Profile content tabs and primary navigation accessible names in Sorani; original member bio unchanged.",
+      "Combined profile-category and account-control labels in Sorani; About opens while Photos closes. No save/reset/deactivate/delete performed.",
+      "Feed loading, story and primary post-action labels in Sorani; AI names and original post text unchanged.",
+      "Five loaded service categories and filter actions in Sorani; provider names and tags preserved."
+    ],
+    "reproducedIssue": "Post menu accessible names still contained English Hide and Report prefixes. Menu opened only; no hide/report/save action submitted.",
+    "screenshots": "Inspected inline during CUA interaction; no screenshot-file archive claimed."
+  },
+  "followupCorrection": {
+    "affectedEvidence": "docs/verification/b02-member-sorani-web-2026-10-17-r2/source.json",
+    "filesChangedSinceFirstBrowserCandidate": [
+      "lib/i18n/soraniDynamic.ts"
+    ],
+    "rules": [
+      "Hide post",
+      "Report post",
+      "Remove saved post",
+      "Search hashtag from post"
+    ],
+    "beforeRegression": {
+      "passed": 68,
+      "failed": 8
+    },
+    "afterRegression": {
+      "passed": 76,
+      "failed": 0,
+      "runtimePatterns": 254
+    },
+    "namesTagsAndOriginalSnippetsPreserved": true,
+    "noPostComponentBackendOrFontChange": true
+  },
+  "finalBrowserAftertest": {
+    "candidateSha256": "52ae555e8db74410d2fd96145030544cdcc89cd18c35244c0795c34da5ca90bb",
+    "ordinaryMemberBGoogleSignIn": true,
+    "authBypass": false,
+    "soraniSavedAndReadBack": true,
+    "postMenu": [
+      {
+        "viewport": [
+          390,
+          844
+        ],
+        "scrollWidth": 390,
+        "lang": "ckb",
+        "dir": "rtl",
+        "hideAndReportAccessibleNamesCorrect": true,
+        "originalNameAndSnippetPreserved": true,
+        "screenshotReviewed": true
+      },
+      {
+        "viewport": [
+          320,
+          740
+        ],
+        "scrollWidth": 320,
+        "lang": "ckb",
+        "dir": "rtl",
+        "hideAndReportAccessibleNamesCorrect": true,
+        "originalNameAndSnippetPreserved": true,
+        "screenshotReviewed": true
+      }
+    ],
+    "otherSixSourceFixesUnchangedFromR2": true,
+    "removeSavedAndHashtagCoverage": "Runtime regression tests only, not invoked in the browser.",
+    "physicalMobileOrNativeScreenReaderAcceptance": false
+  },
+  "cleanup": {
+    "readbacks": [
+      {
+        "revision": "r2",
+        "at": "2026-10-17T01:15:49.729Z",
+        "language": "en",
+        "memberBSessions": 0,
+        "adminSessions": 0,
+        "recoverySessionA": 1,
+        "profilesMessagesSettingsDatingAndSecurityPreserved": true
+      },
+      {
+        "revision": "r3",
+        "at": "2026-10-17T01:25:07.705Z",
+        "language": "en",
+        "memberBSessions": 0,
+        "adminSessions": 0,
+        "recoverySessionA": 1,
+        "profilesMessagesSettingsDatingAndSecurityPreserved": true
+      }
+    ],
+    "normalLogoutToWelcomeBothCandidates": true,
+    "temporaryTabsClosed": true,
+    "viewportReset": true,
+    "localServersStopped": true,
+    "r2ServerStop": "Exact helper process stopped after non-TTY stdin had closed.",
+    "r3ServerStop": "stop command, exit 0",
+    "ownerRecoveryTabRetainedWithoutEntryReloadOrSubmission": true
+  },
+  "verification": {
+    "originalMemberText": {
+      "checks": 27,
+      "fields": 65
+    },
+    "typecheckExitCode": 0,
+    "scopedEslintExitCode": 0,
+    "localHttp": {
+      "perCandidateAssets": 48,
+      "perCandidateRoutes": 9,
+      "exactBytes": true
+    },
+    "fontContract": "Earlier 14-check evidence preserved; font files unchanged in this follow-up.",
+    "fullI18nAndGovernance": "Recorded separately in check-results.json after sole-plan and accepted-source update."
+  },
+  "limits": {
+    "publicBetaDeploymentUnchanged": "9325d275-8324-4a82-84e9-b831c28e07a0",
+    "protectedArtifacts": {
+      "tmp/b01-recovery-web-test-20261016.zip": "7cf64c76079727029c79da0e24a676048c23c9404d2deb630298e712063a559e",
+      "tmp/b01-account-journey-mobile-20261016.apk": "91189c38bcafde0f2e28654974c16b2ec1cb4efc0fff9f6bc1dd9d5ed78a64cc"
+    },
+    "backendChanges": false,
+    "newAdmin": false,
+    "passwordChange": false,
+    "productionChange": false,
+    "storePublication": false,
+    "nativeRebuilt": false
+  },
+  "remaining": [
+    "Controlled public-beta delivery and targeted hosted aftertest of this exact candidate; relevant native packaging/acceptance remain.",
+    "Only remaining named B02 member/error surfaces and H05 human Sorani/font-rights acceptance; no restart of completed catalog, RTL or prior screens.",
+    "Owner password handoff and other current B01/H04 work stay separate."
+  ]
+}

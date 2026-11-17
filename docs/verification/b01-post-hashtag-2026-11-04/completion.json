@@ -1,0 +1,118 @@
+{
+  "at": "2026-11-05T17:58:54.814Z",
+  "taskId": "B01",
+  "milestone": "M1",
+  "status": "PASS_SCOPED_POST_HASHTAG_NATIVE",
+  "versionCode": 114,
+  "apkSha256": "50db25655a6b26042be3d80ecd4183243f8af3cfb46cddd272571aa34f290b79",
+  "scope": "Only the reproduced selected/inline hashtag search failure, its unprefixed partial query, and the reproduced character-by-character screen replacement in that same search flow. No general text-search, whole-app, all-PC-test or launch acceptance.",
+  "closedObservation": "docs/verification/b01-post-metadata-2026-11-04/111-hashtag-search-open.json",
+  "additionallyClosedObservation": "113-input-route-open.json",
+  "delivered": {
+    "changedAppFiles": [
+      "app/search.tsx",
+      "lib/api/social.ts"
+    ],
+    "selectedAndInlineHashtags": true,
+    "caseInsensitiveExact": true,
+    "partialHashtagTab": true,
+    "filtersBeforePagination": true,
+    "stableNonoverlappingPages": true,
+    "matchesBeyond100UnrelatedPostsInIsolatedPostgres": true,
+    "nativeSelectedTagTap": true,
+    "nativeContinuousTyping": true,
+    "focusedSearchUsesSetParams": true,
+    "untrimmedInputPreserved": true,
+    "nativeResultDetailAndRestart": true,
+    "nativeSoraniAt130Percent": true,
+    "newUserFacingText": false,
+    "newDependency": false,
+    "checks": [
+      {
+        "name": "post-publication",
+        "exitCode": 0
+      },
+      {
+        "name": "publication-account",
+        "exitCode": 0
+      },
+      {
+        "name": "creation-draft",
+        "exitCode": 0
+      },
+      {
+        "name": "post-gallery",
+        "exitCode": 0
+      },
+      {
+        "name": "signed-media",
+        "exitCode": 0
+      },
+      {
+        "name": "typecheck",
+        "exitCode": 0
+      }
+    ],
+    "postPublicationAssertions": 104,
+    "newHashtagAssertions": 34,
+    "stagingRehearsalChecks": 11,
+    "stagingAftertestChecks": 10
+  },
+  "backend": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "migration": "supabase/migrations/202611040013_post_hashtag_search.sql",
+    "sha256": "a5fc6eba361affaa1fadf49c4920a15d74b64cc1bf923e76597a191c0c1f26e1",
+    "invokerOnly": true,
+    "anonymousDenied": true,
+    "serviceRoleNotGranted": true,
+    "existingRlsRetained": true,
+    "fixtureDataRolledBack": true,
+    "all119TablesRestored": true,
+    "existingAdministratorRetained": true
+  },
+  "native": {
+    "device": "emulator-5570",
+    "androidApi": 36,
+    "normalExistingMemberSession": true,
+    "dataCleared": false,
+    "credentialsInjected": false,
+    "secondNativeMemberSession": false
+  },
+  "limitations": [
+    "General Top search is not a server-side full-text search.",
+    "All-PC testing, other named B01 remainders and native administrator moderation remain open.",
+    "No iOS, physical device, screen-reader, linguistic sign-off or production acceptance."
+  ],
+  "reviewNotes": [
+    "An older media fixture lacked the new read RPC and required updating; first failures were test-adapter failures, not a bypass of a real app failure.",
+    "A restricted process run could not spawn tests; its failed evidence is retained. Both checked3 (Android113) and input114 (Android114) passed all six groups; input114 also tests mounted-route updates and raw whitespace."
+  ],
+  "preserved": {
+    "lockedScope": true,
+    "completedWork": true,
+    "noProductionChange": true,
+    "noStorePublication": true,
+    "noCloudBuild": true,
+    "noEmail": true,
+    "noPayment": true,
+    "noProviderMfaChange": true
+  },
+  "references": [
+    "visual-review-android114.json",
+    "native-sorani-driver-interruptions.json",
+    "inventory-semantic-review-android114.json",
+    "113-input-route-open.json",
+    "ui/113-typed-search-observation.json",
+    "ui/114-partial-results.json",
+    "staging-rehearsal.json",
+    "activation.json",
+    "staging-aftertest.json",
+    "native-search.json",
+    "native-sorani.json",
+    "cleanup.json",
+    "final-state.json",
+    "native114/bundle-audit.json",
+    "native114/signing.json",
+    "native114/install.json"
+  ]
+}

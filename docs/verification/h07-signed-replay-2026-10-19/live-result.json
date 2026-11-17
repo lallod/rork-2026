@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "taskId": "H07",
+  "date": "2026-10-19",
+  "status": "ACTUAL_PROVIDER_STALE_SIGNATURE_REPLAY_PASSED_CLEANUP_COMPLETE",
+  "supersedes": "Only the live stale-signature remainder and temporary integration cleanup in execution.json; earlier failed preflight and completed local evidence remain historical.",
+  "authorization": {
+    "test": "Owner approved one temporary route, one synthetic RevenueCat TEST, one unchanged replay after 306 seconds, at most 20 minutes, and four temporary staging settings. No purchase.",
+    "oldIntegrationDeletion": "Owner's direct neste approved deletion of only whintgr09ff7f5765 before the new bounded test; deletion and empty webhook list were verified.",
+    "newIntegrationDeletion": "After the successful test and server shutdown, owner answered neste to the exact irreversible deletion question for whintgrdca5ca3c23. Deleted and empty list verified at 2026-10-19T19:25Z."
+  },
+  "staging": {
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "observedFunctionVersion": 8,
+    "verifyJwt": false,
+    "bundleSha256": "70597ebf72e2f79cab173313520ab69c3fa80d2e86ea311377437aa5537577b2",
+    "deploymentPerformed": false,
+    "temporarySecretNames": [
+      "REVENUECAT_WEBHOOK_AUTHORIZATION",
+      "REVENUECAT_WEBHOOK_SIGNING_SECRET",
+      "REVENUECAT_ALLOWED_APP_IDS",
+      "REVENUECAT_ALLOWED_ENVIRONMENTS"
+    ],
+    "temporarySettingsSavedAt": "2026-10-19T06:54:25Z",
+    "removedByCliCount": 4,
+    "finalInventory": {
+      "checkedAt": "2026-10-19T07:00:57.4945826Z",
+      "count": 7,
+      "names": [
+        "SUPABASE_ANON_KEY",
+        "SUPABASE_DB_URL",
+        "SUPABASE_JWKS",
+        "SUPABASE_PUBLISHABLE_KEYS",
+        "SUPABASE_SECRET_KEYS",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "SUPABASE_URL"
+      ]
+    },
+    "openWindowUpperBoundSeconds": 393,
+    "closedProbe": {
+      "checkedAt": "2026-10-19T07:01:12.097Z",
+      "status": 503,
+      "message": "RevenueCat webhook security is not fully configured"
+    }
+  },
+  "provider": {
+    "projectId": "3906f7c9",
+    "webhookId": "whintgrdca5ca3c23",
+    "name": "H07 signed TEST replay - isolated 2026-10-19",
+    "appId": "appdaa2f89acd",
+    "appName": "Test Store",
+    "environment": "Sandbox only",
+    "eventFilter": "Specify types: Initial purchase only",
+    "hmacEnabled": true,
+    "authorizationNonemptyConfirmedBeforeCreate": true,
+    "authorizationLength": 71,
+    "testEventsSent": 1,
+    "purchases": 0,
+    "actualProviderOriginVerifiedByUi": true,
+    "uiEventIdSha256": "24086e5f6f3113d0886c29dc968cf6db1110f2c9eeee8bb2cc70026ed62f0cb3",
+    "uiEventIdMatchesCaptured": true,
+    "uiEventType": "TEST",
+    "uiEnvironment": "SANDBOX",
+    "uiResponseStatus": 200,
+    "uiResponseDate": "Mon, 19 Oct 2026 06:54:49 GMT",
+    "generalEventTable": "No Events to show; the TEST request/response is verified on its separate test page.",
+    "deleted": true,
+    "deletionVerifiedAt": "2026-10-19T19:25Z",
+    "finalWebhookListEmpty": true,
+    "customersProductsPurchaseHistoryPreserved": true
+  },
+  "probeReport": {
+    "target": "https://jajzwkfwuoxkvisvznet.supabase.co/functions/v1/payment-webhook",
+    "appId": "appdaa2f89acd",
+    "state": "COMPLETE",
+    "startedAt": 1792392780113,
+    "expiresAt": 1792393853700,
+    "outboundRequests": 2,
+    "capture": {
+      "bodySha256": "320939044bdddd54179b4f0498c319146303acf3a9497dfdc1e56735ef8a33d7",
+      "signatureSha256": "379dc3d91a634c27eb5cfe5edbcd0a89a77e06ac634b51c727014692eba96a74",
+      "bytes": 1283,
+      "eventIdSha256": "24086e5f6f3113d0886c29dc968cf6db1110f2c9eeee8bb2cc70026ed62f0cb3",
+      "signedTimestamp": 1792392888,
+      "receivedAt": 1792392886082,
+      "replayNotBefore": 1792393194000,
+      "rawBodyAndSignatureRetainedInMemoryOnly": true
+    },
+    "initial": {
+      "status": 200,
+      "at": 1792392886948
+    },
+    "replay": {
+      "at": 1792393194031,
+      "bodySha256": "320939044bdddd54179b4f0498c319146303acf3a9497dfdc1e56735ef8a33d7",
+      "signatureSha256": "379dc3d91a634c27eb5cfe5edbcd0a89a77e06ac634b51c727014692eba96a74",
+      "ageSeconds": 306,
+      "status": 401
+    },
+    "actualProviderOriginVerified": false,
+    "acceptance": {
+      "signedTestAccepted": true,
+      "identicalStalePacketRejected": true
+    }
+  },
+  "interpretation": {
+    "probeProviderFlag": "The probe cannot inspect provider UI; its false constant is preserved. Separate UI evidence above matches the real provider-generated event ID and response.",
+    "initialResponse": "Probe requires 200 with data.accepted=true, ignored=true, eventType=TEST and matching eventId.",
+    "staleResponse": "Probe requires 401 with message Invalid webhook signature; an authorization error would not pass.",
+    "rawBodyAndSignatureHashesIdentical": true,
+    "realElapsedTime": true,
+    "clockAdvanced": false,
+    "resigned": false,
+    "secondTestOrResend": false,
+    "requestsToFixedStagingTarget": 2,
+    "databaseEntitlementsWritten": false,
+    "reason": "TEST is ignored before database access; expired signature is rejected before event processing."
+  },
+  "transport": {
+    "tool": "cloudflared",
+    "version": "2026.10.1",
+    "officialAssetSha256": "4d2490e74082c5d48dbfedaf92576fa5bd1702379ab88eb7faa0cfbe8dc891b6",
+    "officialDigestMatched": true,
+    "startedAt": "2026-10-19T06:51:31Z",
+    "routeCreatedAt": "2026-10-19T06:51:36Z",
+    "separateLoopbackSetup": true,
+    "systemInstalled": false,
+    "firewallChanged": false,
+    "processStopped": true
+  },
+  "cleanup": {
+    "receiverExitedSuccessfully": true,
+    "receiverExitCode": 0,
+    "tunnelStopped": true,
+    "watchdogCancelledAfterSuccessfulSecretRemoval": true,
+    "browserKeyBindingsCleared": true,
+    "rawPacketAndSecretsNeverSavedToDisk": true,
+    "ports": {
+      "checkedAt": "2026-10-19T07:01:27.9639326Z",
+      "count": 0,
+      "ports": [
+        62735,
+        62736,
+        62785
+      ],
+      "successfulElevatedRead": true
+    },
+    "temporaryTabsClosed": true,
+    "oldAndNewTemporaryIntegrationsDeleted": true,
+    "serverWasClosedWhileAwaitingFinalProviderDeletion": true
+  },
+  "limits": {
+    "productionChanged": false,
+    "memberAppChanged": false,
+    "backendCodeChanged": false,
+    "featureFlagsChanged": false,
+    "realStorePurchase": false,
+    "nativeSdkRestore": false,
+    "memberEntitlementLifecycle": false,
+    "T17Complete": false,
+    "M1Complete": false,
+    "launchPricesAndBenefitDecisionStillPending": true
+  },
+  "verification": {
+    "previousLocalChecksPreserved": {
+      "sessionAssertions": 39,
+      "probeGroups": 17
+    },
+    "planGovernance": "PASS: one locked plan, 32 fixed tasks, 39 source mappings, 22 screen groups, 20 physical tests, 23 retired files absent, 754 plan/evidence links and matching admin snapshot. Governance only, not readiness.",
+    "sourceInventory": "PASS: 950 files, 206655 occurrences, 71641 translation decisions, 44703 exclusions. All 12 historical/previous/current fingerprints verified; 10 historical CSV test inputs unchanged.",
+    "inventoryReview": "docs/verification/h07-signed-replay-2026-10-19/live-inventory-review.json",
+    "allOtherOccurrencesIdentical": true,
+    "sourceHashes": {
+      "scripts/revenuecat-signed-replay-session.cjs": "3ce8d8a07d1af9392fa711a500313dccee9f2b56473a2377a3a99ace37cbd7cc",
+      "scripts/revenuecat-signed-replay-session-check.cjs": "136aa33813a22c23dc44e9d8d2e98701e3fb3c8e237898d06121638655c56849",
+      "supabase/functions/payment-webhook/index.ts": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+      "supabase/functions/_shared/supabase.ts": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "supabase/functions/_shared/cors.ts": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "docs/plan-lock.json": "e0e968fee29bae3ff1764271922ae835767125db7541b06869ca7cee946e5361"
+    },
+    "allSixSourceHashesUnchanged": true,
+    "recordedResultInvariants": "PASS: original probe report, matching provider event hash, unchanged raw payload/signature hashes, 306-second 401, two requests, cleanup and limits are internally consistent. No new external test.",
+    "scopedWhitespace": "PASS",
+    "planLockUnchanged": true,
+    "noNewTranslationOrNativeAcceptance": true
+  }
+}

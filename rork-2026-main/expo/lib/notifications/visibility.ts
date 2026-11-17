@@ -1,10 +1,10 @@
-import type { AppNotification } from "@/mocks/notifications";
-import type { Post } from "@/mocks/posts";
-import type { Event } from "@/mocks/events";
-import type { UserProfile } from "@/mocks/users";
+import type { AppNotification } from "@/types/domain";
+import type { Post } from "@/types/domain";
+import type { Event } from "@/types/domain";
+import type { UserProfile } from "@/types/domain";
 import { isSameLiveUserId } from "@/lib/api/userIds";
 import { isPublicEventStatus } from "@/lib/events/publicEventVisibility";
-import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
+import { canShowProfileId, isOwnProfileId, isProfileHiddenOrBlocked } from "@/lib/safety/profileVisibility";
 
 type NotificationQuestion = {
   id: string;
@@ -23,24 +23,29 @@ type NotificationVisibilityInput = {
   hiddenProfileIds?: string[];
   blockedProfileIds?: string[];
   isLiveMode: boolean;
-  isLocalEventAdminStateLoading?: boolean;
+  isLocalEventVisibilityStateLoading?: boolean;
 };
 
-function isUserHiddenOrBlocked(userId: string, hiddenProfileIds: string[], blockedProfileIds: string[]) {
-  return hiddenProfileIds.some((id) => isSameLiveUserId(id, userId))
-    || blockedProfileIds.some((id) => isSameLiveUserId(id, userId));
-}
-
-function canShowNotificationProfileId(userId: string | undefined, currentUserId: string, liveCurrentUserId: string, profiles: UserProfile[], hiddenProfileIds: string[], blockedProfileIds: string[]) {
-  if (!userId || isSameLiveUserId(userId, currentUserId) || isSameLiveUserId(userId, liveCurrentUserId)) {
+function canShowNotificationProfileId(userId: string | undefined, currentUserId: string, liveCurrentUserId: string, profiles: UserProfile[], hiddenProfileIds: string[], blockedProfileIds: string[], isLiveMode: boolean) {
+  if (!userId || isOwnProfileId(userId, currentUserId, liveCurrentUserId)) {
     return true;
   }
-  if (isUserHiddenOrBlocked(userId, hiddenProfileIds, blockedProfileIds)) {
+
+  if (isProfileHiddenOrBlocked(userId, hiddenProfileIds, blockedProfileIds)) {
     return false;
   }
 
-  const profile = profiles.find((item) => isSameLiveUserId(item.id, userId));
-  return !profile || isPublicProfile(profile);
+  if (isLiveMode) {
+    return true;
+  }
+
+  return canShowProfileId(userId, {
+    currentUserId,
+    liveCurrentUserId,
+    profiles,
+    hiddenProfileIds,
+    blockedProfileIds,
+  });
 }
 
 export function isNotificationVisible({
@@ -54,41 +59,41 @@ export function isNotificationVisible({
   hiddenProfileIds = [],
   blockedProfileIds = [],
   isLiveMode,
-  isLocalEventAdminStateLoading = false,
+  isLocalEventVisibilityStateLoading = false,
 }: NotificationVisibilityInput) {
-  if (!canShowNotificationProfileId(notification.userId, currentUserId, liveCurrentUserId, profiles, hiddenProfileIds, blockedProfileIds)) {
+  if (!canShowNotificationProfileId(notification.userId, currentUserId, liveCurrentUserId, profiles, hiddenProfileIds, blockedProfileIds, isLiveMode)) {
     return false;
   }
 
-  if (notification.entityType === "profile" && notification.entityId && !canShowNotificationProfileId(notification.entityId, currentUserId, liveCurrentUserId, profiles, hiddenProfileIds, blockedProfileIds)) {
+  if (notification.entityType === "profile" && notification.entityId && !canShowNotificationProfileId(notification.entityId, currentUserId, liveCurrentUserId, profiles, hiddenProfileIds, blockedProfileIds, isLiveMode)) {
     return false;
   }
 
   if (notification.entityType === "post" && notification.entityId) {
     const post = posts.find((item) => item.id === notification.entityId);
-    if (post && !canShowNotificationProfileId(post.userId, currentUserId, liveCurrentUserId, profiles, hiddenProfileIds, blockedProfileIds)) {
+    if (post && !canShowNotificationProfileId(post.userId, currentUserId, liveCurrentUserId, profiles, hiddenProfileIds, blockedProfileIds, isLiveMode)) {
       return false;
     }
   }
 
   if (notification.entityType === "question" && notification.entityId) {
     const question = questions.find((item) => item.id === notification.entityId);
-    const isOwnQuestion = question && isSameLiveUserId(question.authorId, currentUserId);
+    const isOwnQuestion = question && (isSameLiveUserId(question.authorId, currentUserId) || isSameLiveUserId(question.authorId, liveCurrentUserId));
     if (question && question.status !== "published" && !isOwnQuestion) {
       return false;
     }
-    if (question && !canShowNotificationProfileId(question.authorId, currentUserId, liveCurrentUserId, profiles, hiddenProfileIds, blockedProfileIds)) {
+    if (question && !canShowNotificationProfileId(question.authorId, currentUserId, liveCurrentUserId, profiles, hiddenProfileIds, blockedProfileIds, isLiveMode)) {
       return false;
     }
   }
 
-  if ((notification.type === "event" || notification.entityType === "event") && notification.entityId && !isLiveMode) {
-    if (isLocalEventAdminStateLoading) {
+  if ((notification.type === "event" || notification.entityType === "event") && !isLiveMode) {
+    if (isLocalEventVisibilityStateLoading) {
       return false;
     }
 
     const event = events.find((item) => item.id === notification.entityId);
-    if (event && !isPublicEventStatus(event.status)) {
+    if (!event || !isPublicEventStatus(event.status)) {
       return false;
     }
   }

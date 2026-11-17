@@ -1,0 +1,339 @@
+{
+  "at": "2026-11-04T21:08:07.732Z",
+  "taskId": "B01",
+  "milestone": "M1",
+  "screenIds": [
+    "S03",
+    "S04"
+  ],
+  "status": "PASS_SCOPED_POST_METADATA_NATIVE",
+  "scope": "Post metadata persistence and presentation only; search and network waiting not accepted.",
+  "versionCode": 111,
+  "apkSha256": "d50ae17dafdbc18e3b3f9effda85d42974fa3949409f66c445d43cd7b56a172e",
+  "sourceControls": 515,
+  "environment": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "device": "emulator-5570",
+    "androidApi": 36,
+    "physicalDevice": false
+  },
+  "reproducedDefect": {
+    "versionCode": 110,
+    "postId": "0201f363-e419-4164-8eb8-daa34ce9a989",
+    "moodAndLocationMissingFromStoredRow": true,
+    "selectedHashtagStoredButHidden": true,
+    "evidence": "published-readback.json"
+  },
+  "delivered": {
+    "nativePublication": {
+      "memberSubmitted": true,
+      "postId": "b30e3ab6-0ba4-4fc5-8d62-1c05ae10048d",
+      "exactBodyRetained": true,
+      "mood": "Happy",
+      "locationLabel": "Berlin, Germany",
+      "selectedHashtags": [
+        "Kurdistan"
+      ],
+      "rows": 1,
+      "feedVisible": true,
+      "detailVisible": true,
+      "survivesAppRestart": true,
+      "ordinaryOwnPostDeletion": true,
+      "databaseReadback": true
+    },
+    "presentation": {
+      "soraniMood": true,
+      "fontScale": 1.3,
+      "memberLocationNotTranslated": true,
+      "memberBodyAndHashtagUnchanged": true,
+      "inspected": [
+        "111-post-detail-after-restart",
+        "111-metadata-ckb-large"
+      ],
+      "smallWrappingMetadata": true,
+      "wholeAppVisualAcceptance": false,
+      "screenReaderSpeechTested": false
+    },
+    "localChecks": [
+      {
+        "name": "post-publication",
+        "exitCode": 0
+      },
+      {
+        "name": "publication-account",
+        "exitCode": 0
+      },
+      {
+        "name": "creation-draft",
+        "exitCode": 0
+      },
+      {
+        "name": "post-gallery",
+        "exitCode": 0
+      },
+      {
+        "name": "signed-media",
+        "exitCode": 0
+      },
+      {
+        "name": "typecheck",
+        "exitCode": 0
+      }
+    ],
+    "publicationAssertions": 61,
+    "accountAssertions": 94,
+    "codeScope": {
+      "files": [
+        "app/(tabs)/(feed)/index.tsx",
+        "app/create-post.tsx",
+        "app/post-detail.tsx",
+        "app/search.tsx",
+        "components/PostCard.tsx",
+        "lib/api/social.ts",
+        "types/domain.ts"
+      ],
+      "existingDatabaseColumnsOnly": true,
+      "schemaMigration": false,
+      "accessRulesChanged": false
+    },
+    "privacyChoiceBaseline": {
+      "nativeVersion": 110,
+      "followersAndPrivateExplicitlyRejected": true,
+      "draftRetained": true,
+      "all119TablesUnchanged": true,
+      "unavailableModesEnabled": false
+    }
+  },
+  "openObservations": [
+    {
+      "id": "B01",
+      "subject": "Post submission remains busy after network loss",
+      "evidence": "111-network-wait-open.json",
+      "networkBefore": {
+        "at": "2026-11-04T20:48:08.267Z",
+        "airplane": "1",
+        "wifi": "0",
+        "mobileData": "0",
+        "activeDefaultNetwork": "none",
+        "pid": "11993"
+      },
+      "networkRestored": {
+        "at": "2026-11-04T20:49:16.738Z",
+        "airplane": "0",
+        "wifi": "1",
+        "mobileData": "1",
+        "activeDefaultNetwork": "104",
+        "pid": "11993"
+      },
+      "stillBusyAt": "2026-11-04T20:53:26.560Z",
+      "navigationShowsPleaseWait": true,
+      "all119TablesUnchangedAtRestart": true,
+      "appRestartNeededForThisTest": true,
+      "rootCauseConfirmed": false,
+      "claim": "Android111 offline test failed; previous Android110 passing example is not sufficient to close this reproduced wait."
+    },
+    {
+      "id": "B01",
+      "subject": "Hashtag search loses selected-tag posts",
+      "evidence": "111-hashtag-search-open.json",
+      "caseSensitiveDatabaseContainsConfirmed": true,
+      "callerLowercasesTag": true,
+      "ordinaryTextSearchAlsoNotAccepted": true,
+      "claim": "Adapter unit tests pass, but actual end-to-end search does not. No search closure is claimed."
+    }
+  ],
+  "testLimitations": [
+    "The first offline test exceeded its 60-second UI wait; the network was restored in finally and the app was still busy for several minutes. This is retained as a failed native observation.",
+    "Fast character injection into the route-replacing search input did not retain the intended query. The separately captured ordinary deep link is evidence, not that typing attempt.",
+    "The initial signing invocation omitted its attempt number and stopped before credentials were accessed; sign 01 then succeeded.",
+    "The initial local validation child processes were denied; the recorded checked rerun passed."
+  ],
+  "preservation": {
+    "all119TablesRestored": true,
+    "schemaAndControlsUnchanged": true,
+    "administrators": 1,
+    "sessionRetained": true,
+    "dataCleared": false,
+    "authenticationInjected": false,
+    "emulatorLeftOpenOnEnglishFeed": true,
+    "settingsAndCameraPermissionRestored": true,
+    "sourceControlsMatchInstalledCandidate": true
+  },
+  "retainedRemainder": [
+    "Second native member and existing-admin moderation",
+    "Other already named native auth, receiver/export, map and payment boundaries",
+    "Physical iOS/Android and spoken screen-reader/language-expert acceptance"
+  ],
+  "noEmail": true,
+  "noPurchase": true,
+  "noProductionChange": true,
+  "noStorePublication": true,
+  "noCloudBuild": true,
+  "newPlanCreated": false,
+  "scopeExpanded": false,
+  "wholeTaskAccepted": false,
+  "milestoneAchieved": false,
+  "allComputerTestingComplete": false,
+  "evidence": [
+    {
+      "file": "baseline.json",
+      "sha256": "312538f532f2e54516c0bb0a59643223330d87a2b5e88ec3bb5596d784a4815d"
+    },
+    {
+      "file": "published-readback.json",
+      "sha256": "0632133187c8cdc11445e44e088ba6d92bb695ba2da1c610653abb7cd0fa815a"
+    },
+    {
+      "file": "deleted-readback.json",
+      "sha256": "b1d3356e35ded5a7e71bf4afdfaa7291fe7e5a76a135055f595914b671898ac0"
+    },
+    {
+      "file": "reproduction-cleanup.json",
+      "sha256": "a1bfa012e0e7e0347e3143d1991e616ffd90d607d1f04b2c8f29b37fb26fc883"
+    },
+    {
+      "file": "native111/source-lock.json",
+      "sha256": "22a60226633685a57409c751749b4215960eaadd43152919807a9f5b1de3b625"
+    },
+    {
+      "file": "native111/build-01.json",
+      "sha256": "464b00a1a52ee9ae44f0e21077411f8f9990fbac8fa3b484bf965bec9b19161b"
+    },
+    {
+      "file": "native111/bundle-audit.json",
+      "sha256": "75242358a49526fbbc28c1c45847b3e8fc065ab1d54408e2cc0e5cdb1a3e6000"
+    },
+    {
+      "file": "native111/signing.json",
+      "sha256": "0749170a2009e2ac20d63193012e1b0071985e14d6c996ed88cb4a060d976133"
+    },
+    {
+      "file": "native111/install.json",
+      "sha256": "d9df481b132ac51bd3f0a6238562bfbb844cbc88fbcd43ab2633f0950beef27d"
+    },
+    {
+      "file": "111-published-post.json",
+      "sha256": "e90bee01de55de3a9e3241cb153f4b76b1915ed1f0b45d6c122842467a76f703"
+    },
+    {
+      "file": "111-deleted-readback.json",
+      "sha256": "d065d9191a7ad76e41c17be2152327c2677fb21c8c09b2e6c03c247369ef12da"
+    },
+    {
+      "file": "111-cleanup.json",
+      "sha256": "154e7bbd9488113a3fde4ed6b0c74d8c406ee4f719618c52b1c628a8d1c48bdc"
+    },
+    {
+      "file": "final-state.json",
+      "sha256": "e8aef1419a19b1ad5faff1a50b8d696edc70e43945c8a5954b0c81fb03707ec6"
+    },
+    {
+      "file": "visibility-no-write.json",
+      "sha256": "356ae7902e14980d054d1cc18c6907fb6c732ca1e878eebe1f7b812808e0ac6a"
+    },
+    {
+      "file": "offline-no-auto-submit.json",
+      "sha256": "3a87805029d94db0c671fea3b608563ade722a47dd7a4886cbb3457ca7d3c2af"
+    },
+    {
+      "file": "111-network-wait-open.json",
+      "sha256": "d1380cb65643130a2b079b4ef200068e334cd54fc4eb37229b6908e93ce31365"
+    },
+    {
+      "file": "111-hashtag-search-open.json",
+      "sha256": "17d6a3bef40804a39aeb729ae0d51cfe8a428c3af711631e252ed12955131630"
+    },
+    {
+      "file": "validation/checked/post-publication.json",
+      "sha256": "6f51db4b8f744aa0a6785bb869c6efabcf475ed48fc6772f50453de2907f9ec2"
+    },
+    {
+      "file": "validation/checked/publication-account.json",
+      "sha256": "9ebfb4ae798193393bcf17f56ac58c5489847d529c89c1d8e060fae1b716d2c8"
+    },
+    {
+      "file": "validation/checked/creation-draft.json",
+      "sha256": "59c26d2691ed507da1859c36a598a2f56d108e44fd55c5e6e90c527df9ff4987"
+    },
+    {
+      "file": "validation/checked/post-gallery.json",
+      "sha256": "455288a5038acac6686ad00f90d5ea5a7a963e87f06da7574fc1db6c8b130709"
+    },
+    {
+      "file": "validation/checked/signed-media.json",
+      "sha256": "d1cf3b5dcfd0df4f57374467cabd512b03f65ddb1befa92bfbe3b24324a30631"
+    },
+    {
+      "file": "validation/checked/typecheck.json",
+      "sha256": "cea3367805defd4e7d7210fecefc908f33a41c63b4b30f8bad01e5167a6adca8"
+    },
+    {
+      "file": "screenshots/selected-draft.png",
+      "sha256": "7e820525657f3514cc66ddab549ab07ff0358f6e39d00e581892ffbdaea9a604"
+    },
+    {
+      "file": "screenshots/followers-rejected.png",
+      "sha256": "18c5cc5b0b944ab2241bce2a67c9fa7b9aec828d587eec81e5ccd46172507945"
+    },
+    {
+      "file": "screenshots/private-rejected.png",
+      "sha256": "6eca685f5781e1ab1c7ba0bb6aee6044d3e90127590a53d68314b0aea6c757b5"
+    },
+    {
+      "file": "screenshots/offline-failure.png",
+      "sha256": "e6bff0ed6f31181949cc51ad080f2e676a711b2d4a863d6928622c5172333d1b"
+    },
+    {
+      "file": "screenshots/offline-draft-preserved.png",
+      "sha256": "59693d6a707933c766fcb005adf3c89d87378890e3b78ebf3bc6c0ccc6df2eea"
+    },
+    {
+      "file": "screenshots/detail-missing-metadata.png",
+      "sha256": "b0035395270912ae44cf46b37c9fa442d07d71fce54f20fbf0289e4be8d8e145"
+    },
+    {
+      "file": "screenshots/111-selected-draft.png",
+      "sha256": "5457be777207946f9ed85c65ea60fc9b3aa83b4911eafa91a4d7bd6c44dc4e95"
+    },
+    {
+      "file": "screenshots/111-offline-still-busy.png",
+      "sha256": "8d2efd3018c56429f0faa4cd7df8410130a62ae3a4cc5cc3c545010755b301df"
+    },
+    {
+      "file": "screenshots/111-busy-navigation-attempt.png",
+      "sha256": "04c68cf5193afac594ea8913f9bf5bfd2313575644edf7ae054984bf38850af5"
+    },
+    {
+      "file": "screenshots/111-published-feed.png",
+      "sha256": "3b2bf6093999f4d25cfbe8ab6bddbdafb206803e94d3b9a0fcb3974bfc05d4e9"
+    },
+    {
+      "file": "screenshots/111-post-detail.png",
+      "sha256": "4fbe279b0231d019569d89d10e4cfe1bf0a13f01e5c3ae87ed2de9afb1122ea9"
+    },
+    {
+      "file": "screenshots/111-post-detail-after-restart.png",
+      "sha256": "40511bae5fe9338efe8c6d00f95b915f5d2ca6e70cca3359de1e98d6f4477006"
+    },
+    {
+      "file": "screenshots/111-hashtag-search-settled.png",
+      "sha256": "21e735d96d6356cfc82b733e82c35f2e85671c40b4045a6bdbe2b737edf725fd"
+    },
+    {
+      "file": "screenshots/111-search-tag-text-route.png",
+      "sha256": "4747828ec96161519af23a9625c23019910172bd85a30ebaae987992adf7a926"
+    },
+    {
+      "file": "screenshots/111-metadata-ckb-large.png",
+      "sha256": "0261a3ec89406a40de3a2bf189468d3bffdd00fb1f11ce31f8ff99cc0c723fb2"
+    },
+    {
+      "file": "screenshots/111-deleted-return.png",
+      "sha256": "f0ad5cc9b6ef603500ed9cef5b67742e1f0764644c41f1c1de35e70b3a1f8434"
+    },
+    {
+      "file": "screenshots/111-final-feed.png",
+      "sha256": "8ac60e2d0599b32b13c7c681bf39e2a235bcfc496feb4a130af75a486024292f"
+    }
+  ]
+}

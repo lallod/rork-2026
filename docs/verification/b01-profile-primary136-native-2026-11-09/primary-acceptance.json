@@ -1,0 +1,117 @@
+{
+  "at": "2026-11-09T17:34:05.511Z",
+  "taskId": "B01",
+  "status": "PASS_BOUNDED_PRIMARY_SELECTION",
+  "androidBuilds": [
+    136,
+    129
+  ],
+  "localChecks": 269,
+  "typecheck": true,
+  "focusedLint": true,
+  "changedProductFiles": [
+    {
+      "file": "app/edit-profile.tsx",
+      "before": "4826f9a2a5a2676aad22b943e7e7866f5c5b6780bb8b12f562813978c00cf251",
+      "after": "f990b4a136191cc96839af711d7d625473592d353ac8a352840ba7c5651073ef"
+    },
+    {
+      "file": "lib/i18n/soraniDynamic.ts",
+      "before": "bc76cc70bd16ef9ff62c2f3203deddb6163f021e46722a1f7bb734fc7859d2a0",
+      "after": "ccf06c9c4e5c977746695b6689f09042112d59bb9521a352a64ec94bddf8f833"
+    }
+  ],
+  "delivered": [
+    "Direct primary-photo selection retains every other image and its reference.",
+    "Neutral photo selected as primary through the native control, saved, read back and reopened.",
+    "Original photo selected again through the same native control, saved and reopened.",
+    "Both persisted switches change only is_primary and sort_order; image rows, assets, jobs and stored objects are not added, removed or rewritten.",
+    "Neutral test photo then removed using the existing native flow; original profile fully restored excluding the expected neutral tombstone.",
+    "44-point primary targets do not overlap remove targets in observed Android captures."
+  ],
+  "evidence": [
+    "primary-switch.json",
+    "primary-switch-reopened.json",
+    "primary-restored.json",
+    "primary-restored-reopened.json",
+    "removal-readback.json",
+    "postflight.json"
+  ],
+  "visuallyReviewed": [
+    "01-original",
+    "04-two-photo-draft",
+    "06-upload-reopened",
+    "11-neutral-primary-draft",
+    "11-neutral-primary-reopened",
+    "12-original-primary-reopened",
+    "09-original-reopened",
+    "10-final-profile"
+  ],
+  "hashVerifiedCaptures": 17,
+  "checks": {
+    "profileRowsetsRestoredExcludingNeutralTombstone": 5,
+    "tableControls": 119,
+    "unchangedTables": 115,
+    "controlledTestOnlyAdditions": [
+      {
+        "name": "public.media_assets",
+        "addedRows": 1,
+        "originalRowsUnchanged": true
+      },
+      {
+        "name": "public.media_deletion_queue",
+        "addedRows": 1,
+        "originalRowsUnchanged": true
+      },
+      {
+        "name": "public.profile_photos",
+        "addedRows": 1,
+        "originalRowsUnchanged": true
+      },
+      {
+        "name": "storage.objects",
+        "addedRows": 1,
+        "originalRowsUnchanged": true
+      }
+    ],
+    "sourceControls": 517,
+    "sessionsDevicesSettingsPreserved": true
+  },
+  "observedSaveUpperBoundsMs": {
+    "05-upload-result": 106561,
+    "11-neutral-primary-saved": 58255,
+    "12-original-primary-saved": 47213,
+    "08-removal-saved": 33420
+  },
+  "harnessNote": "Installation succeeded; the first post-install helper compared against an undefined in-memory profile property. The helper was corrected to read the recorded baseline and all preserved-state controls passed before UI testing. No application defect or data loss was inferred from that helper assertion.",
+  "retainedNeutralTestArtifacts": {
+    "softDeletedPhotos": 1,
+    "mediaAssets": 1,
+    "storedObjects": 1,
+    "deletionQueueEntries": 1,
+    "retentionDays": 14,
+    "automaticDeletionExecuted": false
+  },
+  "limitations": [
+    "English/light/default text, Android emulator only. Sorani accessible labels are source-tested, not native-language acceptance in this round.",
+    "No physical Android, iOS, mid-transfer interruption, lost acknowledgement, native account switch, private-cache or expired-image-link acceptance.",
+    "Observed Save bounds include UI sampling; exact latency, performance improvement and the full cause of slow emulator saving are not established.",
+    "Only the active legacy media pipeline is exercised. No v2 activation, hard purge or 14-day byte-deletion acceptance."
+  ],
+  "boundaries": {
+    "newBuild": true,
+    "productCodeChanged": true,
+    "directDatabaseWrites": false,
+    "backendSettingsChanged": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false,
+    "performanceAccepted": false
+  }
+}

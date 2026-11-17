@@ -1,0 +1,150 @@
+/* Bridge the existing admin modules and out-of-workspace dialogs to Workspace's appearance. */
+[data-admin-appearance] .admin-theme-clean-light {
+  --module-canvas: #f1f3f6;
+  --module-surface: #ffffff;
+  --module-soft: #f7f8fa;
+  --module-ink: #191c28;
+  --module-muted: #626879;
+  --module-line: #dfe3e9;
+  --module-success: #08794e;
+  --module-success-soft: #e7f3ed;
+  --module-danger: #bc3541;
+  --module-danger-soft: #fbeaec;
+  --module-warning: #966100;
+  --module-warning-soft: #fbf1d8;
+  --module-info: #2564c9;
+  --module-info-soft: #eaf1fc;
+  --admin-v3-canvas: var(--module-canvas);
+  --admin-v3-surface: var(--module-surface);
+  --admin-v3-surface-soft: var(--module-soft);
+  --admin-v3-ink: var(--module-ink);
+  --admin-v3-muted: var(--module-muted);
+  --admin-v3-line: var(--module-line);
+  --admin-v3-line-strong: var(--module-line);
+  --admin-v3-green: var(--module-success);
+  --admin-v3-green-mid: var(--module-success);
+  --admin-v3-green-soft: var(--module-success-soft);
+  --admin-v3-red: var(--module-danger);
+  --admin-v3-red-soft: var(--module-danger-soft);
+  --admin-v3-blue: var(--module-info);
+  --admin-v3-blue-soft: var(--module-info-soft);
+  --admin-v3-yellow: var(--module-warning);
+  --admin-v3-yellow-soft: var(--module-warning-soft);
+  --admin-canvas: var(--module-canvas);
+  --admin-surface: var(--module-surface);
+  --admin-surface-soft: var(--module-soft);
+  --admin-ink: var(--module-ink);
+  --admin-ink-soft: var(--module-muted);
+  --admin-muted: var(--module-muted);
+  --admin-line: var(--module-line);
+  color: var(--module-ink);
+}
+
+[data-admin-appearance="dark"] .admin-theme-clean-light {
+  --module-canvas: #101319;
+  --module-surface: #1a1e27;
+  --module-soft: #212630;
+  --module-ink: #eff2f8;
+  --module-muted: #aab4c6;
+  --module-line: #343b48;
+  --module-success: #6ad9a4;
+  --module-success-soft: #18382c;
+  --module-danger: #ff8791;
+  --module-danger-soft: #41252d;
+  --module-warning: #f5c763;
+  --module-warning-soft: #3b321e;
+  --module-info: #8cb7ff;
+  --module-info-soft: #22334c;
+  color-scheme: dark;
+}
+
+[data-admin-appearance="dark"] .admin-theme-clean-light :is(h2, h3, h4, p, strong, span, small, label, th, td, dt, dd, li, summary) {
+  color: var(--module-ink) !important;
+}
+[data-admin-appearance="dark"] .admin-theme-clean-light :is(.admin-v2-toolbar, .admin-v2-row, .admin-v2-table, .admin-v2-card, .admin-v2-detail-panel, .admin-v2-focus-panel, .admin-v2-drawer, .admin-beta-launch-head, .admin-release-checklist, .admin-release-providers, .admin-release-panel, .admin-provider-card, .admin-launch-task, .admin-launch-guide, .admin-real-tester-requirements article) {
+  background: var(--module-surface) !important;
+  border-color: var(--module-line) !important;
+  box-shadow: none !important;
+}
+[data-admin-appearance="dark"] .admin-theme-clean-light :is(input, select, textarea, button, .admin-v2-row-meta, .admin-v2-record-highlights, .admin-v2-status-summary, .admin-v2-summary-strip) {
+  color: var(--module-ink) !important;
+  background: var(--module-soft) !important;
+  border-color: var(--module-line) !important;
+  box-shadow: none !important;
+}
+[data-admin-appearance="dark"] .admin-theme-clean-light :is(input, textarea)::placeholder { color: var(--module-muted) !important; opacity: 1; }
+[data-admin-appearance="dark"] .admin-theme-clean-light :is(button, a):focus-visible { outline: 2px solid var(--module-info) !important; outline-offset: 3px !important; }
+[data-admin-appearance="dark"] .admin-theme-clean-light button:hover:not(:disabled) { border-color: var(--module-info) !important; background: #2b3442 !important; }
+[data-admin-appearance="dark"] .admin-theme-clean-light :is(a, .admin-v2-muted, .admin-v2-muted-line, .admin-v2-empty) { color: var(--module-muted) !important; }
+[data-admin-appearance="dark"] .admin-theme-clean-light a:hover { color: var(--module-info) !important; }
+[data-admin-appearance="dark"] .admin-theme-clean-light :is(.admin-v2-pill, .admin-v2-chip, .admin-v2-badge) { background: var(--module-soft) !important; color: var(--module-ink) !important; }
+[data-admin-appearance="dark"] .admin-theme-clean-light :is(.success, .active, .status-active) { color: var(--module-success) !important; }
+[data-admin-appearance="dark"] .admin-theme-clean-light :is(.danger, .error, .status-failed) { color: var(--module-danger) !important; }
+
+[data-admin-appearance="dark"] .admin-theme-clean-light :is(section, article, footer, .admin-release-hero, .admin-launch-release-rule, .admin-launch-section-head, .admin-real-tester-share, .admin-real-tester-requirements-head, .admin-v2-notice, .admin-role-summary > div, .admin-v2-readiness-grid > div) {
+  background: var(--module-surface) !important;
+  border-color: var(--module-line) !important;
+}
+[data-admin-appearance="dark"] .admin-theme-clean-light :is(.admin-v2-section-status-summary, .admin-v2-section-status-summary > span, .admin-release-stage, .admin-launch-priority, .admin-launch-control, .admin-launch-next-action, .admin-launch-evidence) {
+  background: var(--module-soft) !important;
+  border-color: var(--module-line) !important;
+}
+[data-admin-appearance="dark"] .admin-theme-clean-light .admin-v2-row > div > span,
+[data-admin-appearance="dark"] .admin-theme-clean-light button > span > small {
+  color: var(--module-muted) !important;
+}
+[data-admin-appearance="dark"] .admin-theme-clean-light :is(.priority-critical, .status-blocked, .control-blocked) { color: var(--module-danger) !important; }
+[data-admin-appearance="dark"] .admin-theme-clean-light :is(.priority-high, .status-pending) { color: var(--module-warning) !important; }
+[data-admin-appearance="dark"] .admin-theme-clean-light :is(.control-direct, .status-done) { color: var(--module-success) !important; }
+
+html[data-admin-appearance="dark"] .admin-theme-clean-light :is(.admin-launch-message, .admin-launch-task-actions a, .admin-release-alert, .admin-release-panel-head > div > span, .admin-release-language-boundary > div, .admin-provider-links a, .admin-role-alert, .admin-role-empty, .admin-real-tester-enroll, .admin-beta-launch-step, .admin-beta-launch-actions > div, .admin-v2-master-form, .admin-v2-action-summary li) {
+  background: var(--module-soft) !important;
+  border-color: var(--module-line) !important;
+}
+html[data-admin-appearance="dark"] .admin-theme-clean-light :is(b, i, article > span, button.active > span > small) {
+  color: var(--module-ink) !important;
+}
+html[data-admin-appearance="dark"] .admin-theme-clean-light :is(.admin-release-alert.danger, .admin-role-alert) {
+  background: var(--module-danger-soft) !important;
+  border-color: var(--module-danger) !important;
+}
+html[data-admin-appearance="dark"] .admin-theme-clean-light .admin-beta-launch-step.status-current {
+  background: var(--module-warning-soft) !important;
+  border-color: var(--module-warning) !important;
+}
+
+html[data-admin-appearance="dark"] .admin-theme-clean-light .admin-v2-muted-line {
+  background: transparent !important;
+}
+html[data-admin-appearance="dark"] .admin-theme-clean-light :is(.admin-v2-row-meta-line i, .admin-v2-row-pills em, .admin-v2-status-pill, .admin-v2-card-count, .admin-v2-card-head h2 > i) {
+  color: var(--module-muted) !important;
+  background: var(--module-soft) !important;
+  border-color: var(--module-line) !important;
+}
+html[data-admin-appearance="dark"] .admin-theme-clean-light .admin-v2-actions button:not(:first-child) {
+  color: var(--module-ink) !important;
+  background: var(--module-soft) !important;
+  border-color: var(--module-line) !important;
+}
+html[data-admin-appearance="dark"] .admin-theme-clean-light .admin-v2-actions button:first-child {
+  color: #10251a !important;
+  background: var(--module-success) !important;
+  border-color: var(--module-success) !important;
+}
+html[data-admin-appearance="dark"] .admin-theme-clean-light .admin-v2-status-pill:is(.ready, .active, .approved, .paid, .status-active, .status-ready) {
+  color: var(--module-success) !important;
+  background: var(--module-success-soft) !important;
+}
+html[data-admin-appearance="dark"] .admin-theme-clean-light .admin-v2-status-pill:is(.warning, .pending) {
+  color: var(--module-warning) !important;
+  background: var(--module-warning-soft) !important;
+}
+html[data-admin-appearance="dark"] .admin-theme-clean-light .admin-v2-status-pill:is(.critical, .failed, .suspended) {
+  color: var(--module-danger) !important;
+  background: var(--module-danger-soft) !important;
+}
+html[data-admin-appearance="dark"] .admin-theme-clean-light :is(.admin-v2-section-icon, .admin-v2-row-icon) {
+  color: var(--module-info) !important;
+  background: var(--module-info-soft) !important;
+  border-color: var(--module-line) !important;
+}

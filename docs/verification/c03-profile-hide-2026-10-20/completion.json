@@ -1,0 +1,72 @@
+{
+  "taskId": "C03",
+  "date": "2026-10-20",
+  "status": "CANCELLATIONS_PASSED_POSITIVE_HIDE_ACTIONS_AWAIT_SCOPED_APPROVAL",
+  "deployment": "14f8ad44-a63f-4a0e-a562-d6704193b5d4",
+  "environment": "Existing authenticated admin at kurdlove-admin-staging.pages.dev; database jajzwkfwuoxkvisvznet",
+  "delivered": {
+    "reportTargetCancellation": {
+      "reportId": "5871312a-ca5c-49b9-b138-d068259aac13",
+      "operation": "Hide reported target",
+      "observed": "Correct report ID, next status hidden, current report rejected and target active; Cancel initially focused; Cancel closes and returns focus to Hide",
+      "unchangedTables": 111,
+      "evidence": ["before.json", "report-cancel.json", "report-target-cancel.png"]
+    },
+    "profileHideFixture": {
+      "viewerId": "14b63a4f-099e-43c8-b29f-3dc3929f11f0",
+      "hiddenUserId": "c3391678-4941-4cc0-98b0-22424d409c5f",
+      "viewerLabel": "C05 Publication Test",
+      "targetLabel": "Aram",
+      "normalMemberAuth": "Existing ordinary hidden fixture used password sign-in, getUser, its own profile_hides insert and local logout; HTTP 200/200/201/204",
+      "createdRows": 1,
+      "initialStatus": "deactivated",
+      "finalStatus": "deactivated",
+      "sessionsRemaining": 0,
+      "dataBoundary": "Only one profile_hides row added. Both profiles stay active with profile_visibility none. Public tables, prior block/report data, roles and MFA unchanged; only this fixture's ordinary sign-in timestamps are excluded from stable Auth comparison.",
+      "browserObserved": "Refresh loads Profile Hide: C05 Publication Test / Member: Aram; profile_hide filter gives one deactivated row with Restore profile hide. Confirmation shows exact viewer and target IDs, inactive status and Cancel focus.",
+      "cancelled": true,
+      "cancelUnchangedTables": 111,
+      "evidence": ["create-attempt.json", "created.json", "hide-cancel.json", "restore-confirmation.png"]
+    }
+  },
+  "approvalHold": {
+    "reason": "Browser safety review rejected the Restore protection click because this exact staging mutation was not explicitly approved in trusted context",
+    "bypassAttempted": false,
+    "requestSent": "Scoped approval for restoring and then deactivating this one hidden QA profile pair, with two audit rows/two receipts and final inactive state",
+    "requestAnswered": false,
+    "dialogCancelledAfterRejection": true,
+    "confirmedMutations": 0,
+    "afterCheck": "approval-held.json",
+    "unchangedTables": 111,
+    "auditRows": 23,
+    "receipts": 6,
+    "administrators": 1,
+    "ownerTabPreserved": true
+  },
+  "postHidePreflight": {
+    "evidence": "policies and hideTriggers in before.json",
+    "observed": "post_hides has only an ALL owner policy (user_id = auth.uid()); admin page directly selects post_hides using its normal client. profile_hides explicitly permits is_admin instead. There are no live post_hides rows; the existing selected QA author's two posts are soft deleted.",
+    "assessment": "Potential admin read gap requiring a concrete positive test; not a reproduced hosted missing-row result and not a new scope item",
+    "guardPreserved": "Existing soft-deleted posts were not restored or reused as visible targets; no read policy, role or backend change"
+  },
+  "localChecks": {
+    "hiddenTargetBoundaries": "7/7 PASS",
+    "readOnlyStateChecks": ["before", "report-cancel", "hide-cancel", "approval-held"],
+    "evidenceConsistencyAndUnchangedProductSource": "PASS",
+    "singlePlan": "PASS: one locked v1.2 plan, 32 stable tasks and 778 evidence links",
+    "planProjection": "9/9 PASS",
+    "inventory": "PASS: 950 files, 207108 occurrences, 71787 review contexts, 44776 exclusions; only generated plan projection changed",
+    "inventoryEvidence": "inventory-review.json"
+  },
+  "remaining": [
+    "After scoped approval: restore and deactivate the existing inactive profile-hide fixture, then validate exactly one audit/receipt per action and preserved data",
+    "Positive reported-target moderation and post-hide acceptance, including its normal-admin read path and a suitable isolated active fixture",
+    "Expired-role authentication and two independently normally authenticated admin sessions for conflict/retry"
+  ],
+  "limits": [
+    "No positive profile-hide or reported-target moderation success is claimed",
+    "No product code, backend, schema, policy, account/role, password, provider MFA, production or deployment changes",
+    "Existing completed publication, report status, block, member role and cancellation evidence is preserved",
+    "This is not complete C03, physical mobile acceptance or launch approval"
+  ]
+}

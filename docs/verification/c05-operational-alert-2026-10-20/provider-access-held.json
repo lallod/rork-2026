@@ -1,0 +1,16 @@
+{
+  "taskId": "C05",
+  "date": "2026-10-20",
+  "status": "SENTRY_READ_ONLY_ACCESS_AWAITING_EXACT_APPROVAL",
+  "destination": "https://kurdlove.sentry.io/",
+  "attempt": "Open the existing KurdLove organization in the in-app browser for operational-alert and free-limit inspection.",
+  "result": "Rejected by browser safety before the private organization was opened. No alternative route or credential/API workaround was attempted.",
+  "reason": "Private organization access requires a specific authorization for this service and destination.",
+  "requestedApproval": "Open the existing KurdLove Sentry organization and read project, alert and free-limit settings for C05. Private operational errors may be visible. No new accounts, keys, payments, setting changes or test events.",
+  "pending": true,
+  "preserved": [
+    "Previously accepted Sentry admin, Android, fatal-crash and email evidence remains delivered.",
+    "No worker replay or new success/failure heartbeat was written.",
+    "No backend, provider setting, schedule, production or mobile-app change."
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "taskId": "C05",
+  "at": "2026-10-20T11:24:24.891Z",
+  "status": "RECONCILED_AND_OBSERVER_RESTORED",
+  "matchingProviderAndDurableReceipt": true,
+  "restoredVersion": 4,
+  "dispatchEnabled": false,
+  "sourceVerified": true,
+  "preservedTables": 116,
+  "preservedOtherFunctions": 24,
+  "preservedSecretNames": 7,
+  "existingLedgerRowsUnchanged": true,
+  "addedSyntheticDelivery": [
+    {
+      "environment": "staging",
+      "operation_key": "account_deletion_worker",
+      "alert_code": "heartbeat_missing",
+      "event_id": "cb6c844c-5573-4d8e-87f8-938993d215ca",
+      "delivery_status": "accepted",
+      "reserved_at": "2026-10-20T11:24:18.626Z",
+      "resolved_at": "2026-10-20T11:24:18.726Z",
+      "due_count": 0,
+      "failed_count": 0,
+      "stalled_count": 0
+    }
+  ],
+  "stopped": null,
+  "response": {
+    "taskId": "C05",
+    "mode": "dispatch",
+    "delivery": {
+      "status": "accepted",
+      "providerOutcome": "accepted",
+      "reason": "matching_provider_receipt",
+      "eventId": "cb6c844c55734d8e87f8938993d215ca",
+      "attempts": 1,
+      "emailReceiptConfirmed": false
+    },
+    "scheduledByThisEndpoint": false,
+    "synthetic": true,
+    "marker": "C05_HOSTED_CHAIN_SYNTHETIC_20261020",
+    "expiresAt": "2026-10-20T11:33:45.085Z"
+  },
+  "emailReceiptConfirmed": false,
+  "automaticMonitoringEnabled": false,
+  "noResend": true
+}

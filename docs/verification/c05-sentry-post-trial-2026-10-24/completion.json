@@ -1,0 +1,67 @@
+{
+  "taskId": "C05",
+  "checkedOn": "2026-10-24",
+  "status": "PASS_READ_ONLY_POST_TRIAL_PLAN_AND_RULE",
+  "reasonForNewRead": "The previously observed trial and usage period ended on October 23. This is the first actual post-trial account check, not a repeated synthetic alert test.",
+  "source": "Authenticated Sentry browser UI using the existing approved KurdLove owner account and ordinary Google sign-in.",
+  "organization": "kurdlove",
+  "billing": {
+    "url": "https://kurdlove.sentry.io/settings/billing/overview/",
+    "plan": "Developer",
+    "trialEndedNoticeVisible": true,
+    "billingDetailsOnFile": false,
+    "paymentMethodOnFile": false,
+    "usagePeriod": { "from": "2026-10-24", "through": "2026-11-23" },
+    "errors": { "used": 0, "included": 5000, "additionalSpendUsd": 0, "dropped": 0, "overQuota": 0 },
+    "cronMonitors": { "used": 0, "included": 1, "additionalSpendUsd": 0 },
+    "uptimeMonitors": { "used": 0, "included": 1, "additionalSpendUsd": 0 },
+    "attachments": { "usedBytes": 0, "displayedIncluded": "1 GB", "additionalSpendUsd": 0 },
+    "sizeAnalysisBuilds": { "used": 0, "included": 100, "additionalSpendUsd": 0 },
+    "temporaryCredit": { "feature": "Replays", "displayedValue": "+5K/mo", "endsOn": "2027-02-10" },
+    "trialGatedFeaturesNotActivated": ["Logs", "Application Metrics", "Replays", "Spans", "Continuous Profile Hours", "UI Profile Hours", "Seer"]
+  },
+  "existingOperationalRule": {
+    "url": "https://kurdlove.sentry.io/monitors/alerts/1395253/",
+    "id": "1395253",
+    "name": "C05 staging operations",
+    "enabled": true,
+    "enabledEvidence": "Disable action visible on the rule detail page; not clicked.",
+    "connectedProject": "kurdlove-admin",
+    "trigger": "An event or issue activity is captured",
+    "filterMatch": "all",
+    "filters": { "environment": "staging", "scope": "c05-operations", "operation": "account_deletion_worker", "minimumLevel": "warning" },
+    "recipient": "KurdLove Admin",
+    "throttleMinutes": 60,
+    "totalTriggers": 2,
+    "lastTriggeredUtc": "2026-10-20T11:24:00Z",
+    "retainedIssues": ["154870249", "154846119"],
+    "lastModifiedDisplayed": "4 days ago",
+    "configurationMatchesPriorEvidence": true
+  },
+  "evidence": {
+    "priorPlanRead": "docs/verification/c05-operational-alert-2026-10-20/provider-read.json",
+    "priorRule": "docs/verification/c05-operational-alert-2026-10-20/provider-rule.json",
+    "priorDeliveredEmail": "docs/verification/c05-operational-alert-2026-10-20/email-receipt-2026-10-21.json",
+    "screenshots": ["billing.png", "rule.png", "usage.png"]
+  },
+  "preserved": {
+    "settingsOrRulesChanged": false,
+    "newTrialOrUpgrade": false,
+    "billingOrPaymentAdded": false,
+    "credentialsReadOrCreated": false,
+    "newConsentOrPermission": false,
+    "supportOrEmailSent": false,
+    "syntheticEventsSent": 0,
+    "gmailOpened": false,
+    "appOrBackendChanged": false,
+    "emulatorStoppedOrRestarted": false,
+    "temporaryTabClosed": true
+  },
+  "limits": [
+    "Closes only actual post-trial plan, displayed allowance/cost state and retention of the existing operational rule.",
+    "The unchanged rule and historical email receipt do not prove a new post-trial email delivery; no new event was sent under the current send prohibition.",
+    "Zero usage is only the new period's observation, not a capacity forecast, runtime quota-exhaustion test or all-project coverage.",
+    "Trial-gated displayed allocations and temporary Replay credits are not permanent enabled product entitlements.",
+    "No private restore, separate key custody, protected-host acceptance, iOS/physical reporting, production activation or release acceptance is established."
+  ]
+}

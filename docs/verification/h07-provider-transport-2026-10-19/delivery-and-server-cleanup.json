@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "taskId": "H07",
+  "date": "2026-10-19",
+  "status": "signed-test-transport-passed-server-closed-provider-deletion-pending",
+  "authorization": {
+    "ownerReply": "neste",
+    "meaning": "Owner previously defined neste as confirmation; this reply followed the concrete temporary Sandbox/Test Store transport approval request.",
+    "scope": "Existing staging receiver, fresh temporary Authorization/HMAC secrets, dashboard TEST delivery and resend attempt, then closure; no purchase, member changes, production or store publication.",
+    "providerDeletion": "A separate action-time confirmation has been requested because RevenueCat only offers irreversible deletion, not pause. No delete action has been performed."
+  },
+  "deployment": {
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "function": "payment-webhook",
+    "versionBefore": 3,
+    "versionObservedAfter": 6,
+    "verifyJwtBefore": false,
+    "verifyJwtAfter": false,
+    "deploymentCallsSucceeded": 1,
+    "sourceChangedThisTurn": false,
+    "sharedDependenciesReviewed": true,
+    "sources": {
+      "supabase/functions/payment-webhook/index.ts": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+      "supabase/functions/_shared/supabase.ts": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "supabase/functions/_shared/cors.ts": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286"
+    },
+    "approvalReview": "Initial deployment was rejected because --no-verify-jwt was interpreted as weakening protection. Fresh authenticated inventory and existing config proved verify_jwt was already false. The same scoped command was then approved and succeeded; no workaround or gateway protection change was used.",
+    "sqlMigrationsApplied": false,
+    "otherFunctionsDeployed": false
+  },
+  "provider": {
+    "projectId": "3906f7c9",
+    "webhookId": "whintgr4d2c412232",
+    "webhookName": "H07 temporary signed TEST - staging 2026-10-19",
+    "url": "https://jajzwkfwuoxkvisvznet.supabase.co/functions/v1/payment-webhook",
+    "appId": "appdaa2f89acd",
+    "appLabel": "Test Store (Test Store)",
+    "environment": "Sandbox only",
+    "hmacEnabledObserved": true,
+    "eventFilter": "The creation form normalized an empty Specify types selection to All events. App and environment restrictions remained correct; only the dashboard TEST button was used. No purchase or SDK call was made.",
+    "eventListAfterTests": "No Events to show; dashboard TEST deliveries were not exposed in the integration event list.",
+    "deletionPending": true
+  },
+  "deliveries": [
+    {
+      "eventId": "D8F30FCD-B93E-4E56-A77F-BE79FEC27B99",
+      "eventType": "TEST",
+      "environment": "SANDBOX",
+      "appId": "appdaa2f89acd",
+      "providerGeneratedStoreLabel": "PLAY_STORE",
+      "responseAtUtc": "2026-10-19T00:31:33Z",
+      "httpStatus": 200,
+      "accepted": true,
+      "ignored": true,
+      "requestId": "01a15192-1d3e-71cd-93e4-fcefbc84aeda",
+      "executionId": "30e48d70-5a75-4953-995d-2e3c4342d9cb"
+    },
+    {
+      "eventId": "EA3F6980-1990-4968-B048-09E914F0EA4A",
+      "eventType": "TEST",
+      "environment": "SANDBOX",
+      "appId": "appdaa2f89acd",
+      "providerGeneratedStoreLabel": "APP_STORE",
+      "responseAtUtc": "2026-10-19T00:32:05Z",
+      "httpStatus": 200,
+      "accepted": true,
+      "ignored": true,
+      "requestId": "01a15192-9c06-702b-a8fd-12c028d7d2e6",
+      "executionId": "5a331310-f764-4d12-9882-5661bdbf6bcd",
+      "note": "Resend Test Event generated a NEW event ID and synthetic customer. This is a second delivery, not same-event retry or duplicate acceptance."
+    }
+  ],
+  "negativeCheck": {
+    "request": "Unauthenticated synthetic TEST POST to the pinned staging endpoint while test configuration was present.",
+    "httpStatus": 401,
+    "message": "Unauthorized"
+  },
+  "serverCleanup": {
+    "removedExactly": [
+      "REVENUECAT_WEBHOOK_AUTHORIZATION", "REVENUECAT_WEBHOOK_SIGNING_SECRET",
+      "REVENUECAT_ALLOWED_APP_IDS", "REVENUECAT_ALLOWED_ENVIRONMENTS"
+    ],
+    "remainingServerSecretCount": 7,
+    "remainingRevenueCatSecretNameCount": 0,
+    "closedEndpointHttpStatus": 503,
+    "closedEndpointMessage": "RevenueCat webhook security is not fully configured",
+    "browserSecretVariablesCleared": true,
+    "secretValuesWrittenToFilesGitOrTranscript": false,
+    "providerStillHoldsItsTemporaryConfiguration": true,
+    "receiverAcceptsProviderDelivery": false
+  },
+  "acceptanceLimits": {
+    "actualSignedTestTransport": true,
+    "hmacAndAuthorization": "Successful responses passed the deployed handler's required authorization and raw-body HMAC checks; the provider signing switch was observed enabled.",
+    "noBillingWrite": "The observed TEST ignored=true response returns before service-client construction or database RPC. No before/after database-wide count claim is made.",
+    "sameEventRetry": false,
+    "delayedRetryBeyondSignatureWindow": false,
+    "actualProviderReplayRejection": false,
+    "nativeSdkOrMemberAppAcceptance": false,
+    "realAppleGoogleStoreAcceptance": false,
+    "physicalT17": false,
+    "providerStoreLabels": "RevenueCat generated store labels inside synthetic TEST payloads. They are not real transactions, and the agent did not relabel TEST_STORE events.",
+    "priorLocalHandlerSqlConcurrencyAcceptancePreserved": true
+  },
+  "purchaseOrPayment": false,
+  "documentationVerification": {
+    "planCheck": "Passed: one locked plan, 32 tasks, 722 links; generated admin snapshot matches.",
+    "inventoryCheck": "Passed: 950 files, 206617 occurrences; only generated admin status changed, ten historical CSV inputs preserved.",
+    "scopedDiffCheck": "Passed without whitespace errors.",
+    "launchReadinessClaim": false
+  },
+  "memberDataReadOrSubmitted": false,
+  "productionChanged": false,
+  "storePublished": false,
+  "nativeToolFailureRetried": false
+}

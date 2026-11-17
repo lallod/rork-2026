@@ -1,0 +1,25 @@
+const assert = require('node:assert/strict'), crypto = require('node:crypto');
+const { validateRun, validateFixture, validateRequest, PURPOSE } = require('./b04-stage-push-http-check.cjs');
+const runId=crypto.randomUUID(),id=crypto.randomUUID();
+const env={SUPABASE_TARGET_PROJECT_REF:'jajzwkfwuoxkvisvznet',SUPABASE_TARGET_CONFIRM:'jajzwkfwuoxkvisvznet',SUPABASE_TARGET_DB_HOST:'aws-0-eu-central-1.pooler.supabase.com',SUPABASE_TARGET_DB_CA_FILE:'tmp/certificates/supabase-prod-ca-2021.crt'};
+const f={id,email:`b04-push-owner-${runId}@qa.invalid`,token:'member'};
+const s={runId,anon:'anon',service:'service',fixtures:[f],tokens:['fixture-token'],installations:[crypto.randomUUID()]};
+let passed=0;function test(fn){fn();passed++;}
+test(()=>validateRun(env,['--disposable-fixtures','--confirm-cleanup']));
+test(()=>assert.throws(()=>validateRun({...env,SUPABASE_TARGET_PROJECT_REF:'eauapgyhgzzasibwfxpp'},['--disposable-fixtures','--confirm-cleanup'])));
+test(()=>assert.throws(()=>validateRun(env,['--disposable-fixtures'])));
+const row={id,email:f.email,purpose:PURPOSE,run_id:runId,role:'member'};
+test(()=>validateFixture(row,f,runId));
+test(()=>assert.throws(()=>validateFixture({...row,role:'super_admin'},f,runId)));
+test(()=>assert.throws(()=>validateFixture({...row,run_id:crypto.randomUUID()},f,runId)));
+const valid={method:'POST',token:f.token,body:{push_token:s.tokens[0],push_installation_id:s.installations[0]}};
+test(()=>validateRequest('/rest/v1/rpc/register_push_device',valid,s));
+test(()=>assert.throws(()=>validateRequest('https://example.com/rest/v1/rpc/register_push_device',valid,s)));
+test(()=>assert.throws(()=>validateRequest('/rest/v1/rpc/register_push_device',{...valid,token:s.service},s)));
+test(()=>assert.throws(()=>validateRequest('/rest/v1/rpc/register_push_device',{...valid,body:{...valid.body,push_token:'outside-fixture'}},s)));
+test(()=>assert.throws(()=>validateRequest('/functions/v1/send-push-notification',valid,s)));
+test(()=>assert.throws(()=>validateRequest('/auth/v1/admin/users/'+id,{method:'DELETE',token:s.service},s)));
+test(()=>{f.cleanupValidated=true;validateRequest('/auth/v1/admin/users/'+id,{method:'DELETE',token:s.service},s);});
+test(()=>assert.throws(()=>validateRequest('/rest/v1/push_devices',{method:'DELETE',token:f.token},s)));
+test(()=>assert.throws(()=>validateRequest('/rest/v1/push_devices?installation_id=eq.foreign',{method:'GET',token:f.token},s)));
+console.log(`B04 HTTP probe safety: ${passed}/${passed} PASS (no network).`);

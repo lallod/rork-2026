@@ -1,0 +1,85 @@
+{
+  "at": "2026-11-03T23:52:51.130Z",
+  "localDate": "2026-11-04",
+  "taskId": "B01",
+  "status": "PASS_SCOPED_SERVICE_CUSTOMER_ACCOUNT",
+  "scope": "Customer contact, review submission and own-review deletion: caller-pinned requests, account/route generation guards, immediate double-tap locks and acknowledgement-only success.",
+  "reproduced": {
+    "beforePassed": 28,
+    "beforeTotal": 92,
+    "afterPassed": 92,
+    "afterTotal": 92,
+    "before": "docs/verification/b01-service-customer-account-2026-11-04/before.json",
+    "after": "docs/verification/b01-service-customer-account-2026-11-04/after.json"
+  },
+  "sourceHashes": {
+    "rork-2026-main/expo/lib/api/services.ts": "62f313fc9ea1d50883c470c702636b363b8135e6e8f5fb9edd214e8e2b02101f",
+    "rork-2026-main/expo/app/service-profile.tsx": "1df156ced27eee2e193fb042466fccb441c4cc617fae9cd6d0c871634633714c",
+    "rork-2026-main/expo/app/service-map.tsx": "5a2a85cdc159532cc0f8cd429a57b60ce159368ca413dcd0073b7c4aab8f3ca0",
+    "rork-2026-main/expo/app/(tabs)/(feed)/discover.tsx": "68a34ed6b681731bb97466ba9cd4735c50166ce4d19b916e5fae81dbf5ed309c"
+  },
+  "localVerification": {
+    "focusedCases": 92,
+    "affectedSuitesPassed": 16,
+    "additionalLocalReviewCasesPassed": 69,
+    "historicalCheckFailures": 3,
+    "evidence": "docs/verification/b01-service-customer-account-2026-11-04/regression-review.json",
+    "noWholeSuitePassClaim": true
+  },
+  "native": {
+    "versionCode": 95,
+    "apiLevel": 36,
+    "device": "emulator-5570",
+    "apkSha256": "07606fa922cd8cb708c1711b7097028996538606ab8ea57294ba76de9b2a7bca",
+    "inPlaceInstall": true,
+    "existingSessionPreserved": true,
+    "contactEntrypoints": [
+      "service profile",
+      "service map",
+      "discovery service card"
+    ],
+    "exactContactRowsBeforeCleanup": 3,
+    "reviewOfflineDraftRetained": true,
+    "noAutomaticRetryOrPrematureSuccess": true,
+    "explicitRetryCreatedOneRow": true,
+    "reviewVisibleAfterReopening": true,
+    "ownDeleteViaAppConfirmed": true,
+    "otherDataAndSecurityControlsUnchanged": true,
+    "networkAndDeviceSettingsRestored": true,
+    "noNewAnr": true,
+    "emulatorLeftOpen": true
+  },
+  "cleanup": {
+    "contacts": "Only the three exact observed contacts removed, with locked row equality, foreign-key and trigger checks.",
+    "review": "One neutral review soft-deleted through the app; history retained.",
+    "messagesSent": 0,
+    "evidence": "docs/verification/b01-service-customer-account-2026-11-04/native/final-state.json"
+  },
+  "limitations": [
+    "Account-switch and late-response races were verified in isolated deterministic tests of actual source, not by changing the native login.",
+    "Real approved/paid provider contact/review, provider editing and renewal remain open.",
+    "Map tiles were unavailable in this test environment; this run verifies the contact action, not map rendering.",
+    "This is Android emulator evidence, not physical Android or iOS acceptance."
+  ],
+  "observedRemainder": {
+    "taskId": "B01",
+    "description": "The selected Halabja AI service opens the actor chat, whose introduction shows Zakho and 4.5 (2), while the selected service shows Halabja and 4.7 (3). Contact rows point to the correct selected service. Preserve the native evidence and inspect selected-service context in the existing customer-chain remainder.",
+    "evidence": [
+      "docs/verification/b01-service-customer-account-2026-11-04/native/ui/03-profile95-ready.json",
+      "docs/verification/b01-service-customer-account-2026-11-04/native/ui/13-map-contact.json",
+      "docs/verification/b01-service-customer-account-2026-11-04/native/ui/18-contact-discovery.json",
+      "docs/verification/b01-service-customer-account-2026-11-04/native/database-all-contact-ingress.json"
+    ],
+    "newScope": false
+  },
+  "backendChanged": false,
+  "productionChanged": false,
+  "adminChanged": false,
+  "providerMfaChanged": false,
+  "emailSent": false,
+  "purchases": false,
+  "published": false,
+  "milestoneAchieved": false,
+  "existing32TaskStatusesPreserved": true,
+  "fullAppAcceptance": false
+}

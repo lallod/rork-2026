@@ -1,0 +1,263 @@
+{
+  "taskId": "H07",
+  "recordedAt": "2026-10-18T15:20:58Z",
+  "status": "CATALOG_PREFLIGHT_DELIVERED_PROVIDER_AND_PRODUCTS_NOT_CONFIGURED",
+  "decision": "owner-decision.json",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "scope": "Read-only configuration and billing ACL preflight in existing staging; no customer or transaction history.",
+  "observations": {
+    "tls": false,
+    "plans": [
+      {
+        "name": "Free",
+        "slug": "free",
+        "active": true,
+        "limits": {
+          "superlikes": 0,
+          "daily_likes": 10
+        },
+        "features": [
+          "Create profile",
+          "Browse feed",
+          "Basic dating filters"
+        ],
+        "sort_order": 10,
+        "description": "Core community, dating, services, and events access.",
+        "price_label": "Free"
+      },
+      {
+        "name": "Premium Preview",
+        "slug": "premium-preview",
+        "active": false,
+        "limits": {
+          "superlikes": 3,
+          "daily_likes": 50
+        },
+        "features": [
+          "More visibility",
+          "Advanced filters",
+          "Priority profile"
+        ],
+        "sort_order": 20,
+        "description": "Preview-only plan until production payments are configured.",
+        "price_label": "Preview"
+      }
+    ],
+    "tables": [
+      {
+        "rls": true,
+        "name": "payment_receipts",
+        "anon_delete": false,
+        "anon_insert": false,
+        "anon_update": false,
+        "authenticated_delete": false,
+        "authenticated_insert": false,
+        "authenticated_update": false
+      },
+      {
+        "rls": true,
+        "name": "store_products",
+        "anon_delete": false,
+        "anon_insert": false,
+        "anon_update": false,
+        "authenticated_delete": false,
+        "authenticated_insert": false,
+        "authenticated_update": false
+      },
+      {
+        "rls": true,
+        "name": "subscription_entitlements",
+        "anon_delete": false,
+        "anon_insert": false,
+        "anon_update": false,
+        "authenticated_delete": false,
+        "authenticated_insert": false,
+        "authenticated_update": false
+      }
+    ],
+    "database": "postgres",
+    "read_only": "on",
+    "plans_total": 2,
+    "store_products": [],
+    "recording_functions": [
+      {
+        "name": "service_record_revenuecat_transaction",
+        "signature": "target_user_id uuid, store_provider text, store_product_id text, store_transaction_id text, store_original_transaction_id text, transaction_status text, transaction_amount_cents integer, transaction_currency text, transaction_purchased_at timestamp with time zone, transaction_expires_at timestamp with time zone, transaction_environment text, transaction_auto_renews boolean, provider_event_id text, provider_event_type text, provider_metadata jsonb, provider_event_timestamp_ms bigint",
+        "anon_execute": false,
+        "definition_md5": "eefde832454427e61c80233c32770633",
+        "security_definer": true,
+        "service_role_execute": true,
+        "authenticated_execute": false
+      },
+      {
+        "name": "service_record_store_transaction",
+        "signature": "target_user_id uuid, store_provider text, store_product_id text, store_transaction_id text, store_original_transaction_id text, transaction_status text, transaction_amount_cents integer, transaction_currency text, transaction_purchased_at timestamp with time zone, transaction_expires_at timestamp with time zone, transaction_environment text, transaction_auto_renews boolean, provider_event_id text, provider_event_type text, provider_metadata jsonb",
+        "anon_execute": false,
+        "definition_md5": "733d89cb5e6fd6e11952518209a1bf9e",
+        "security_definer": true,
+        "service_role_execute": true,
+        "authenticated_execute": false
+      }
+    ],
+    "store_products_total": 0
+  },
+  "clientTransport": {
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "host": "aws-0-eu-central-1.pooler.supabase.com",
+    "clientTlsEncrypted": true,
+    "clientTlsAuthorized": true,
+    "clientCertificateVerificationRequired": true,
+    "databaseQueries": 0
+  },
+  "checks": [
+    {
+      "name": "Read-only staging transaction",
+      "status": "PASS"
+    },
+    {
+      "name": "Verified TLS to the configured staging pooler",
+      "status": "PASS"
+    },
+    {
+      "name": "RLS present on the three billing-ledger tables",
+      "status": "PASS"
+    },
+    {
+      "name": "Direct anonymous and authenticated table writes remain revoked",
+      "status": "PASS"
+    },
+    {
+      "name": "Both recording RPCs remain restricted to service role",
+      "status": "PASS"
+    },
+    {
+      "name": "Bounded catalog reads include all configured rows",
+      "status": "PASS"
+    }
+  ],
+  "localBuildDeclarations": {
+    "environmentPresence": {
+      "source": "rork-2026-main/expo/.env",
+      "paymentFlagDeclared": false,
+      "paymentFlagEnabled": false,
+      "provider": "unset",
+      "present": {
+        "EXPO_PUBLIC_REVENUECAT_IOS_API_KEY": false,
+        "EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY": false,
+        "EXPO_PUBLIC_REVENUECAT_OFFERING_ID": false,
+        "EXPO_PUBLIC_REVENUECAT_PREMIUM_PRODUCT_ID": false,
+        "EXPO_PUBLIC_REVENUECAT_GOLD_PRODUCT_ID": false,
+        "EXPO_PUBLIC_REVENUECAT_PREMIUM_ENTITLEMENT_ID": false,
+        "EXPO_PUBLIC_REVENUECAT_GOLD_ENTITLEMENT_ID": false
+      },
+      "rawValuesExported": false
+    },
+    "eas": {
+      "source": "rork-2026-main/expo/eas.json",
+      "previewPaymentsFlag": "not explicitly declared in this file",
+      "productionPaymentsFlag": "false"
+    },
+    "limits": "Local declarations do not prove the environment embedded in a previously built binary or remotely hosted Expo environment."
+  },
+  "appContract": {
+    "sourceFiles": [
+      "rork-2026-main/expo/lib/payments/config.ts",
+      "rork-2026-main/expo/lib/payments/nativePurchases.ts",
+      "rork-2026-main/expo/lib/api/membership.ts",
+      "rork-2026-main/expo/app/premium.tsx"
+    ],
+    "recognizedPaidPlanSlugs": [
+      "premium",
+      "gold"
+    ],
+    "legacyPreviewSlug": "premium-preview",
+    "legacyPreviewIsPurchasable": false,
+    "sdkKeySelection": "Separate EXPO_PUBLIC_REVENUECAT_IOS_API_KEY and EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY.",
+    "saleProductSelection": "EXPO_PUBLIC_REVENUECAT_PREMIUM_PRODUCT_ID and EXPO_PUBLIC_REVENUECAT_GOLD_PRODUCT_ID, shared per build. Current sale configuration requires both.",
+    "offeringSelection": "EXPO_PUBLIC_REVENUECAT_OFFERING_ID, otherwise the current RevenueCat offering.",
+    "entitlementDefaults": {
+      "premium": "premium",
+      "gold": "gold"
+    },
+    "displayedPurchasePrice": "RevenueCat package product.priceString when configured; not a price selected by this preflight.",
+    "restore": "Requires the enabled provider and native SDK key, not sale product IDs.",
+    "serverAuthority": "Verified provider events must match an active public.store_products mapping before the service RPC can activate membership.",
+    "existingDatingLimitDeclarations": {
+      "source": "rork-2026-main/expo/lib/social/datingLimits.ts",
+      "free": {
+        "likes": 10,
+        "superlikes": 3
+      },
+      "premium": {
+        "likes": null,
+        "superlikes": 3
+      },
+      "gold": {
+        "likes": null,
+        "superlikes": 5
+      }
+    },
+    "benefitBoundary": "The staging plan metadata is not the authoritative purchase contract. Its Free superlikes value differs from the current client limit declaration; the inactive legacy preview also differs from supported paid tiers. No limits were changed. Final benefit alignment remains open in A01/H07.",
+    "unimplementedBenefitBoundary": "Existing A01 evidence already leaves boosts, incognito and priority discovery unaccepted. This preflight does not reopen the source scan or approve those features."
+  },
+  "blockers": [
+    {
+      "area": "RevenueCat access",
+      "status": "UNVERIFIED",
+      "detail": "Browser remains on normal password sign-in. The owner has been asked whether an account exists; no password requested in chat, reset sent, signup performed or credentials guessed."
+    },
+    {
+      "area": "Staging storefront",
+      "status": "NOT_CONFIGURED",
+      "detail": "Free is the only active plan. The sole preview plan is inactive and its slug is not one of the paid app slugs."
+    },
+    {
+      "area": "Store mapping",
+      "status": "NOT_CONFIGURED",
+      "detail": "No Apple/Google store product rows exist in staging."
+    },
+    {
+      "area": "Native SDK configuration",
+      "status": "NOT_CONFIGURED_LOCALLY",
+      "detail": "Payment enablement, provider, SDK keys, product and offering values are absent from the active Expo .env. Only presence booleans were exported."
+    },
+    {
+      "area": "Product decisions",
+      "status": "OPEN_EXISTING_CRITERION",
+      "detail": "Premium inclusion is already selected. Gold inclusion, final prices, billing periods and verified benefits are not selected by that decision."
+    },
+    {
+      "area": "Acceptance",
+      "status": "NOT_RUN",
+      "detail": "No provider event delivery, actual sandbox checkout, restore, cancellation/pending, expiry/refund or T17 physical test is claimed."
+    }
+  ],
+  "sourceSha256": {
+    "scripts/sql/h07-store-catalog-read-only.sql": "ceb92a0f7a3aa228fa3a75435245b16d0eba9a1228727155b1b0ae348ddb7e84",
+    "scripts/supabase-target-read-query.cjs": "e72fe9bc3c03fb08709b4ef5a46a54874b94ed20186a165007f90bde579369d8",
+    "rork-2026-main/expo/lib/payments/config.ts": "cf399bad5279d37ae86957dfdd506c0ee68672430311516ce691113bb84fc76e",
+    "rork-2026-main/expo/lib/payments/nativePurchases.ts": "0bb44d40e961869aec35e1c2ec00c6c822cd5f4692114c59b64a8e945a0e3fff",
+    "rork-2026-main/expo/lib/api/membership.ts": "5afdd49bbaa1e176976a7f6a88ffc709907825128c2c675f954baa4491e682cf",
+    "rork-2026-main/expo/lib/social/datingLimits.ts": "c99e1c52357db18b617eb35d436eccf981afef2b2924ac5da48c011f9e6a59c3",
+    "rork-2026-main/expo/app/premium.tsx": "c425d7f5cbea9fd83825b40787c2744caea3314e42ffd457cf2109a39f18443a",
+    "rork-2026-main/expo/eas.json": "aaacc9b496931617ee6a63b0d64543cae2a121be32be88c41eee2dabc78cb805"
+  },
+  "execution": {
+    "runner": "scripts/supabase-target-read-query.cjs",
+    "query": "scripts/sql/h07-store-catalog-read-only.sql",
+    "target": "Pinned existing staging project and pooler; existing protected credential used only for that database.",
+    "result": "Exit 0. READ ONLY transaction rolled back and client closed by the existing runner.",
+    "earlierLocalAttempt": "The runner rejected the initial leading SQL comment before any database connection. The comment was moved after SELECT; the runner and its read-only guard were not changed.",
+    "transportNote": "The SQL pg_stat_ssl result describes the server-facing database session and was false. A separate zero-query client probe verified encrypted, certificate-authorized TLS to the pinned pooler. No end-to-end pooler-to-database TLS claim is made.",
+    "customerRowsRead": 0,
+    "providerCalls": 0,
+    "databaseWrites": 0,
+    "externalAccountChanges": 0,
+    "featureFlagsChanged": false,
+    "productionTouched": false,
+    "deployed": false,
+    "sensitiveValuesExported": false,
+    "paidProductsActivated": false,
+    "previousChecksRerun": false
+  }
+}

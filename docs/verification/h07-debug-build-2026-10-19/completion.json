@@ -1,0 +1,54 @@
+{
+  "taskId": "H07",
+  "date": "2026-10-19",
+  "result": "ISOLATED_ANDROID_DEBUG_ARTIFACT_VERIFIED_RUNTIME_PENDING",
+  "artifactEvidence": "docs/verification/h07-debug-build-2026-10-19/artifact.json",
+  "scope": "Provider-only React Native SDK probe, not the KurdLove member application or an app purchase acceptance test.",
+  "delivered": [
+    "Separate com.kurdlove.h07test APK for arm64-v8a and x86_64, Android debuggable=true verified with aapt2.",
+    "React Native Purchases 10.5.0 native bridge linked; embedded JavaScript bundle included; release variant disabled.",
+    "12 focused local guard checks and fixture TypeScript check passed.",
+    "Only test_ public SDK keys accepted; no key embedded or configured; no backend or member login.",
+    "Synthetic per-launch customer identity, concurrent-operation guard, 12-operation session cap, exact two-product catalog checks and sandbox-only premium result checks.",
+    "Diagnostic records exclude raw provider errors and customer payloads. This does not claim control over SDK-internal diagnostic logging.",
+    "Backup, cleartext traffic, external storage, overlay and vibration permissions disabled in the final artifact.",
+    "Existing member APK, purchases source, EAS configuration and plan lock hashes remain identical to the prior preflight."
+  ],
+  "build": {
+    "initialAttempt": "Stopped after 535 seconds: sandboxed native compiler detection was stalled. Only the verified build processes were stopped; its log is retained.",
+    "retry": "Scoped local build permissions; Kotlin compiler configured in-process. Successful exit 0 in 181 seconds.",
+    "tasks": { "total": 186, "executed": 46, "upToDate": 140 },
+    "warnings": "Dependency deprecation and compiler/Gradle warnings remain in build logs. No source-wide dependency upgrade was undertaken."
+  },
+  "executionBoundary": {
+    "nativeUiControlAvailableInCurrentSession": false,
+    "browserControlOnly": true,
+    "shellUiAutomationUsed": false,
+    "installed": false,
+    "launched": false,
+    "sdkConfigured": false,
+    "sdkNetworkCalls": 0,
+    "purchaseAttempts": 0,
+    "restoreAttempts": 0,
+    "screenshotsTaken": false,
+    "runtimeSdkAcceptance": false,
+    "reactNativeBridgeRuntimeAcceptance": false,
+    "physicalDeviceAcceptance": false,
+    "T17Accepted": false
+  },
+  "preserved": {
+    "providerSettings": true,
+    "sandboxAccessAndRestoreSettings": true,
+    "serverTestStoreRejection": true,
+    "existingClientMetadataHandlerSqlAcceptance": true,
+    "B02Acceptance": true,
+    "singlePlanAndLockedScope": true
+  },
+  "changesNotMade": ["Member app", "Backend", "Provider account", "Gmail", "MFA", "Feature flags", "Real purchases", "Payment cards", "Deployment", "Store publication"],
+  "remainingWithinH07": [
+    "Supported native execution surface, actual startup and visual check before configuring the existing public Test Store key.",
+    "Bounded synthetic-identity SDK catalog, cancellation, failure, test purchase, status and restore checks; deliberate sandbox transfer boundaries.",
+    "Member-app integration acceptance is separate from this provider-only probe.",
+    "Final prices, real Apple/Google products, benefits, authorized server chain and T17 remain open as recorded in PLAN.md."
+  ]
+}

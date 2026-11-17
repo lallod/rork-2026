@@ -1,0 +1,31 @@
+{
+  "at": "2026-11-12T05:17:14.316Z",
+  "taskId": "B01",
+  "package": 1,
+  "androidBuild": 144,
+  "status": "NOT_ACCEPTED_NATIVE_IMAGE_LEASE_RENEWAL",
+  "accepted": false,
+  "classification": "B: renewal acceptance remains open; no product defect established by this observation alone",
+  "observedWithoutAcceptance": "The old signed source passed its natural expiry in the same process. The neutral image remained visible after ordinary background/foreground return, but no replacement signed source was observed within the bounded 45-second return window.",
+  "closesOnly": null,
+  "limitations": [
+    "Not logout/account switching, cache clearing, server rejection of a preissued URL, all signer failures, iOS or physical device acceptance."
+  ],
+  "evidence": [
+    "baseline.json",
+    "attempt-disposition.json",
+    "instrumentation-result.json",
+    "removed.json",
+    "postflight.json"
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "backendChanged": false,
+    "newAppBuild": false,
+    "dataMutated": false,
+    "rawUrlsOrTokensRecorded": false,
+    "emailSent": false,
+    "productionChanged": false,
+    "fullPackage1Accepted": false
+  }
+}

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { router } from "expo-router";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { createEvent } from "@/services/mock-api";
 import { pickImageFromLibrary } from "@/services/media";
 import { appQueryClient } from "@/services/query-client";
@@ -56,11 +57,13 @@ export function useCreateEvent() {
         startsAt: getStartsAt()
       });
 
-      addDraftEvent({
-        ...createdEvent,
-        city: createdEvent.city || city,
-        country: createdEvent.country || country
-      });
+      if (ALLOW_LOCAL_DATA_FALLBACK) {
+        addDraftEvent({
+          ...createdEvent,
+          city: createdEvent.city || city,
+          country: createdEvent.country || country
+        });
+      }
       await Promise.all([
         appQueryClient.invalidateQueries({ queryKey: ["events"] }),
         appQueryClient.invalidateQueries({ queryKey: ["home"] }),

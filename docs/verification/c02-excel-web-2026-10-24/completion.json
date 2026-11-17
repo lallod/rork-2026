@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C02",
+  "planStep": 14,
+  "date": "2026-10-24",
+  "status": "EXCEL_WEB_ROUNDTRIP_DELIVERED_AGAINST_ORIGINAL_EXPORT_HOSTED_ACCEPTANCE_OPEN",
+  "summary": "The owner supplied the actual Excel-web-saved workbook. Its complete cell-value comparison and real product import against the separately hash-pinned original export pass. A narrowly reproduced passive OOXML metadata compatibility defect is fixed locally. Current-catalogue stale protection remains enforced.",
+  "source": {
+    "path": "C:/Users/Lallo/Downloads/kurdlove-c02-excel-web-test.xlsx",
+    "bytes": 1570646,
+    "sha256": "d13a90ed3ae1f5faf9d06037b780268fe90a65a500571163a5fc5468e574bb90",
+    "unchanged": true,
+    "notRecreated": true
+  },
+  "original": {
+    "file": "docs/verification/c02-current-export-2026-10-20/export/kurdlove-language-ckb-v3-75d1e4007592.xlsx",
+    "sha256": "bce4d23ffcc4933c679fa16d712120b9717fc6b6bfa180a56a47114b5c15de04",
+    "sourceIdentity": "75d1e40075923d35853aef4ca6968fdb46ca2c3954ffabe9a5fc8dcb2ac81e49"
+  },
+  "evidence": {
+    "prepared": "docs/verification/c02-current-export-2026-10-20/excel-web-prepared.json",
+    "clientEditAndReopen": "docs/verification/c02-current-export-2026-10-20/excel-web-observation.json",
+    "earlierClientContinuation": "docs/verification/c02-current-export-2026-10-20/continuation-2026-10-22.json",
+    "accepted": "docs/verification/c02-excel-web-2026-10-24/verification-accepted.json",
+    "importRegression": "docs/verification/c02-excel-web-2026-10-24/import-regression/import-results.json",
+    "workflowRegression": "docs/verification/c02-excel-web-2026-10-24/workflow-regression/workflow-results.json",
+    "priorAttempts": [
+      "docs/verification/c02-excel-web-2026-10-24/verification-received.json",
+      "docs/verification/c02-excel-web-2026-10-24/verification-metadata-fix.json",
+      "docs/verification/c02-excel-web-2026-10-24/verification-final.json"
+    ],
+    "inventoryReview": "docs/verification/c02-excel-web-2026-10-24/inventory-review.json"
+  },
+  "acceptance": {
+    "fileChecks": 22,
+    "importRegressionChecks": 56,
+    "workflowRegressionChecks": 18,
+    "webTypecheck": {
+      "command": "pnpm exec tsc --project apps/web/tsconfig.json --noEmit --incremental false",
+      "exitCode": 0
+    },
+    "sheets": [
+      {
+        "name": "Guide",
+        "rows": 38,
+        "columns": 2
+      },
+      {
+        "name": "Translations",
+        "rows": 4479,
+        "columns": 13
+      },
+      {
+        "name": "Contexts",
+        "rows": 4780,
+        "columns": 10
+      },
+      {
+        "name": "Dynamic review",
+        "rows": 412,
+        "columns": 11
+      },
+      {
+        "name": "Resources",
+        "rows": 68,
+        "columns": 11
+      },
+      {
+        "name": "Glossary",
+        "rows": 58,
+        "columns": 3
+      },
+      {
+        "name": "Field register",
+        "rows": 457,
+        "columns": 5
+      },
+      {
+        "name": "Validation",
+        "rows": 22,
+        "columns": 4
+      },
+      {
+        "name": "Current sources",
+        "rows": 5601,
+        "columns": 8
+      }
+    ],
+    "dictionaryRows": 4478,
+    "unchangedOtherCellValues": 158736,
+    "changes": [
+      {
+        "sheet": "Translations",
+        "row": 2,
+        "id": "runtime.0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5",
+        "field": "Translation",
+        "source": "Not Found",
+        "before": "نەدۆزرایەوە",
+        "after": "نەدۆزرایەوە (C02 WEB TEST)",
+        "reviewOnly": false
+      },
+      {
+        "sheet": "Translations",
+        "row": 2,
+        "id": "runtime.0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5",
+        "field": "Translator comment",
+        "source": "Not Found",
+        "before": "",
+        "after": "C02_EXCEL_WEB_20261020 - test only; do not publish",
+        "reviewOnly": false
+      }
+    ],
+    "proposalFingerprint": "f8a6ef14eb75676a83a5350f21684856aa777aa15d2c02560aa0fe932883a651",
+    "allSheetsProtected": true,
+    "translationInputCellsUnlocked": true,
+    "protectedSourceAndHeaderCellsLocked": true,
+    "draftReplay": {
+      "isolatedOnly": true,
+      "requests": 2,
+      "drafts": 1,
+      "revisions": 1,
+      "replayed": true,
+      "artifacts": 0,
+      "releaseSequence": 0
+    }
+  },
+  "versionBoundary": {
+    "referenceExportFixtureOnly": true,
+    "currentSourceIdentity": "f53e7c94a6500188022fe2bfd7bddac36386c0a63b4e29cc305d909792547fad",
+    "currentCatalogueImport": {
+      "valid": false,
+      "issueCount": 162,
+      "fingerprint": ""
+    },
+    "explanation": "The catalogue changed after the real-client export, including already evidenced recovery wording. The current product independently rejects the received old workbook. A test-only dependency supplies the unchanged original export as the expected workbook; received bytes and product importer stay real. No current catalogue is replaced, no runtime stale-version bypass is added and the old file must not be activated.",
+    "notClaimed": [
+      "Acceptance of this old workbook against today's catalogue",
+      "Live admin upload or persistence",
+      "Hosted installation or language activation",
+      "App language-pack download",
+      "Human Sorani quality or font-rights approval"
+    ]
+  },
+  "productFix": {
+    "file": "apps/web/app/admin/languageImport.ts",
+    "beforeSha256": "3e3a996aa03e7881815ccd058e14edffda822392ccdd95af1da771b12350cf36",
+    "afterSha256": "ffe6294ab3f54fef3877d0c5a628700d777009f33544a67907e3c221e2b59883",
+    "scope": "Allow only the exact passive Excel workbookPr and calcFeatures extension structures, namespaces and GUIDs. Enforce allowed attributes, boolean values, bounded unique feature names, depth and no unexpected content.",
+    "retainedProtections": [
+      "ZIP sizes, entry allowlist and bounded XML parsing before ExcelJS",
+      "No formulas, external relationships, links, macros, unknown parts or hidden content",
+      "Protected source identity, immutable cell values and current-catalogue binding",
+      "Worksheet extensions and unrecognized extension GUIDs remain rejected"
+    ],
+    "deployment": "LOCAL_ONLY"
+  },
+  "testSetupHistory": [
+    "Initial real-client file exposed passive Excel metadata rejected by the existing validator. The archived initial failure is retained.",
+    "After the product compatibility fix, file comparison/import/negative checks passed. The first isolated replay setup attempted to update an immutable catalogue; that test setup failed IMMUTABLE_HISTORY. The fixture now seeds the correct reference identities from creation; no immutable-history control was changed.",
+    "A later protection assertion assumed default locked cells have an explicit protection object. ExcelJS omits the default locked=true value in both original and received files. The test now verifies the OOXML default and equality with the original.",
+    "The final accepted run passes all 22 checks. The existing default workflow passes 18 checks after optional fixture inputs were added."
+  ],
+  "sourceBindings": [
+    {
+      "file": "apps/web/app/admin/languageImport.ts",
+      "sha256": "ffe6294ab3f54fef3877d0c5a628700d777009f33544a67907e3c221e2b59883"
+    },
+    {
+      "file": "scripts/admin-language-import-check.cjs",
+      "sha256": "3466314af88469528b3e8e3c6255371c5e4ef57eec835aefa96d2f6b1e785f92"
+    },
+    {
+      "file": "scripts/admin-language-excel-client-check.cjs",
+      "sha256": "388b5e1995947c924e3860ff8b80f401e4cc970ca84f9fefa3daf5436e3a82b6"
+    },
+    {
+      "file": "scripts/admin-language-workflow-fixture.cjs",
+      "sha256": "b89a6c790c3e648071f7a9912e190d7b363d7befabad7ee3fd74b28bf30f4acb"
+    }
+  ],
+  "priorCapacityBindings": {
+    "total": 32,
+    "unchanged": 31,
+    "changed": [
+      {
+        "file": "scripts/admin-language-workflow-fixture.cjs",
+        "sha256": "122a2d019f44514d51d673366e35ee7f1d84f40a264ff83ab0d3b096cb03839a",
+        "currentSha256": "b89a6c790c3e648071f7a9912e190d7b363d7befabad7ee3fd74b28bf30f4acb"
+      }
+    ]
+  },
+  "priorCapacityPreservation": "31 of 32 bound sources are byte-identical. The sole changed source is the test fixture, which adds optional initial row/catalogue/mapping inputs without changing defaults. The 18 default workflow checks pass. No capacity product/runtime source changed and the completed capacity benchmark was not repeated.",
+  "officialFormatReferences": [
+    "https://learn.microsoft.com/en-us/openspecs/office_standards/ms-xlsx/e29966e2-5baa-4fcf-84c9-082025e1be13",
+    "https://learn.microsoft.com/en-us/openspecs/office_standards/ms-xlsx/3a493a30-7710-496c-a395-9d9e9ea71b8a",
+    "https://learn.microsoft.com/en-us/openspecs/office_standards/ms-xlsx/c1a60ba0-8af1-4b09-a666-8118f1c39d69",
+    "https://learn.microsoft.com/en-us/openspecs/office_standards/ms-xlsx/d158be0b-3e69-4226-a78c-a96d3fcee017"
+  ],
+  "boundaries": {
+    "receivedFileModified": false,
+    "newClientUpload": false,
+    "liveImport": false,
+    "stagingWrite": false,
+    "hostSettingsChanged": false,
+    "accountsOrMfaChanged": false,
+    "languageActivated": false,
+    "appPublished": false,
+    "emailSent": false,
+    "purchase": false,
+    "commitOrPush": false
+  },
+  "remaining": "C02 step 15 hosted environment/access and current-source delivery/rollback, with step 16 human language/font acceptance. The local importer fix belongs in the next ordinary candidate. Render remains suspended on the last verified evidence; no repeated host test, support request or email is part of this task.",
+  "plan": {
+    "only": "PLAN.md",
+    "status": "C02 DELLEVERT; M1 not achieved",
+    "scopeLockUnchanged": true
+  },
+  "finalVerification": {
+    "planGovernance": {
+      "command": "pnpm plan:check",
+      "exitCode": 0,
+      "fixedTaskIds": 32,
+      "scopeLockChanged": false,
+      "appReadinessApproval": false
+    },
+    "inventory": {
+      "command": "node scripts/i18n-source-inventory-test.cjs",
+      "exitCode": 0,
+      "files": 960,
+      "occurrences": 208102,
+      "translationDecisions": 72100,
+      "exclusions": 45062,
+      "currentFingerprintMatched": true,
+      "historicalInputsOverwritten": false,
+      "translationQualityApproval": false
+    },
+    "scopedWhitespaceCheck": {
+      "command": "git diff --check -- PLAN.md apps/web/app/admin/languageImport.ts scripts/admin-language-excel-client-check.cjs scripts/admin-language-import-check.cjs scripts/admin-language-workflow-fixture.cjs docs/verification/c02-excel-web-2026-10-24 docs/i18n/current-inventory-acceptance.json apps/web/app/admin/launch-status.generated.json",
+      "exitCode": 0,
+      "note": "Git reports no whitespace errors for tracked changes; these paths also include pre-existing untracked files. Typecheck and executed tests cover the changed source."
+    }
+  }
+}

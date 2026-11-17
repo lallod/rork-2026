@@ -1,0 +1,17 @@
+{
+  "check": "profile-form-image-ownership",
+  "total": 2,
+  "passed": 0,
+  "results": [
+    {
+      "name": "Editor: abandoned new photo releases its private result",
+      "status": "FAIL",
+      "detail": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'blob:new-photo'\n- ]\n"
+    },
+    {
+      "name": "Onboarding: abandoned new photo releases its private result",
+      "status": "FAIL",
+      "detail": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'blob:new-photo'\n- ]\n"
+    }
+  ]
+}

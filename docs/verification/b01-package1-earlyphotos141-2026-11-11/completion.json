@@ -1,0 +1,54 @@
+{
+  "at": "2026-11-11T00:46:26.860Z",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "A03",
+    "A04"
+  ],
+  "package": 1,
+  "androidBuild": 141,
+  "status": "REPRODUCED_EARLY_PHOTO_INSERT_TRANSPORT_REPLAY",
+  "acceptancePassed": false,
+  "finding": "After encrypted first-photo response loss Android replayed the same insertion: two active rows reference the same path and asset. Second image uploaded; final photo-set save failed and text stayed unchanged.",
+  "impact": "Normal Save can fail and expose duplicate photo rows after a transport retry. Two files/assets, not duplicate Storage objects. No cross-account access observed.",
+  "cleanupPassed": true,
+  "checks": [
+    {
+      "table": "public.media_assets",
+      "neutralRows": 2,
+      "priorRowsUnchanged": true
+    },
+    {
+      "table": "public.media_deletion_queue",
+      "neutralRows": 2,
+      "priorRowsUnchanged": true
+    },
+    {
+      "table": "public.profile_photos",
+      "neutralRows": 3,
+      "priorRowsUnchanged": true
+    },
+    {
+      "table": "storage.objects",
+      "neutralRows": 2,
+      "priorRowsUnchanged": true
+    }
+  ],
+  "evidence": [
+    "ack-cut.json",
+    "05a-current-after-wait.png",
+    "unexpected-error.json",
+    "relay-final.json",
+    "cleanup.json",
+    "postflight.json"
+  ],
+  "harnessNote": "Initial state wait omitted the native alert resource ID; fresh capture identified the actual error. No second Save was submitted.",
+  "boundaries": {
+    "productionChanged": false,
+    "schemaChanged": false,
+    "emailSent": false,
+    "payment": false,
+    "published": false,
+    "fullPackage1Accepted": false
+  }
+}

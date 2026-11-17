@@ -1,0 +1,77 @@
+{
+  "at": "2026-11-09T12:43:56.125Z",
+  "taskId": "B01",
+  "relatedTaskId": "B02",
+  "status": "PASS_SHARED_ALERT_LOCALIZATION_NATIVE_ANDROID_132",
+  "defectEvidence": "../b01-profile-reset131-2026-11-09/13-ckb-reset-confirmation.png",
+  "executionNotes": ["startup-observation.json", "ui-read-observations.json", "return-target-observation.json"],
+  "priorDraftResetEvidence": "../b01-profile-reset131-2026-11-09/completion.json",
+  "fixedProductFile": "lib/ui/alerts.ts",
+  "localTestsPassed": 40,
+  "typecheck": true,
+  "focusedLint": true,
+  "delivered": [
+    "English and Sorani reset dialogs show the expected complete title, message and both button labels in installed Android 132.",
+    "Cancel preserves original text and five complete profile rowsets; Save stays available. Neither reset nor profile Save was invoked in this retest.",
+    "Existing English draft-reset/disabled-save/discard proof remains in build131 evidence; the reset callback and persistence logic are unchanged."
+  ],
+  "checks": {
+    "tables": 119,
+    "sources": 517,
+    "onlyOneProductSourceChangedFrom131": true,
+    "otherClientUnchanged": true,
+    "sessionsUnchanged": true,
+    "settingsAndNetworkRestored": true,
+    "englishRestored": true,
+    "appDataPreserved": true
+  },
+  "captures": [
+    {
+      "file": "01-installed-member-profile.png",
+      "sha256": "191400e9076bc6b03dd7fc0c94080ef3bce73d2cf66689a566989127548a6169"
+    },
+    {
+      "file": "ckb-cancelled.png",
+      "sha256": "3e54c3b617093900ed4ab6526d1023010a18473005067729ff6106b0a6bff44a"
+    },
+    {
+      "file": "ckb-confirmation.png",
+      "sha256": "e22c29bfc4b5e2e9ec690eb8032bb92ed0ed137a278119479ed61cf1fa81eab1"
+    },
+    {
+      "file": "en-cancelled.png",
+      "sha256": "3be2363ca1bf5d1306e07104567b6b240ce96d8d7aa7194a86ccb2cb38ee7023"
+    },
+    {
+      "file": "en-confirmation.png",
+      "sha256": "3c2e16d810589e1ca4a0c04a3153478ac715bcca1d99c4caaf70005c93334da8"
+    },
+    {
+      "file": "final-english-profile.png",
+      "sha256": "78bddef090b7a899e93225a1b3930bac8349563e43888ccc731586d54d5ef0ea"
+    },
+    {
+      "file": "startup-ui-read-failure.png",
+      "sha256": "f94c6ee7d2672280895a21a90b7219005767edfed0f68227ca88b4898811014b"
+    }
+  ],
+  "limitations": [
+    "The combined verification command timed out waiting for a profile return after Back from the Sorani editor. Dialog and Cancel assertions had already passed. Finally restored English and explicitly opened the profile; a separate close step passed all postflight checks. The intermediate Back target is not accepted, and no app defect is inferred from that uncaptured target.",
+    "Native acceptance is Android emulator only, not iOS or a physical phone.",
+    "No linguistic sign-off, large-text dialog check or screen-reader acceptance is claimed.",
+    "No cleared profile was rebuilt and saved. Other B01/M1 remainders remain."
+  ],
+  "boundaries": {
+    "backendChanged": false,
+    "directDatabaseWrite": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

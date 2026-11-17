@@ -1,0 +1,225 @@
+{
+  "at": "2026-11-05T19:38:33.857Z",
+  "taskId": "B01",
+  "milestone": "M1",
+  "status": "PASS_SCOPED_NATIVE_STORY_PUBLICATION_DELETE",
+  "versionCode": 116,
+  "apkSha256": "de95a01ecd25b46eee9067735a49b5648275c0590e11606021d92c984aa2ea05",
+  "scope": "S04/S05: one neutral own-story image published by the existing ordinary member; viewing, restart, cancellation, owner deletion and missing-story state. Not full story, all-PC, M1 or launch acceptance.",
+  "delivered": {
+    "publicationVersion": 114,
+    "localizedDeleteVersion": 115,
+    "stableMissingVersion": 116,
+    "emptyPublicationDisabled": true,
+    "draftDidNotWriteBackend": true,
+    "oneNativePublishedStoryAssetAndObject": true,
+    "photoWasEmulatedNeutralCamera": true,
+    "ownImageVisuallyConfirmed": true,
+    "reopenedAfterAppRestart": true,
+    "configuredLifetimeHours": 24,
+    "naturalExpiryWaited": false,
+    "cancelPreservedStory": true,
+    "nativeOwnerDeletion": true,
+    "deletedStoryUnavailableAfterRestart": true,
+    "missingStatePersistsForMoreThan12Seconds": true,
+    "explicitBackToFeed": true,
+    "nativeSoraniDialogAt130Percent": true,
+    "callbackTranslationAssertions": 11,
+    "recoveryNoticeVisualCases": 36,
+    "checks": [
+      {
+        "name": "story-delete-localization",
+        "exitCode": 0
+      },
+      {
+        "name": "local-story-comment-like-storage",
+        "exitCode": 0
+      },
+      {
+        "name": "story-account-deletion",
+        "exitCode": 0
+      },
+      {
+        "name": "story-marker-help",
+        "exitCode": 0
+      },
+      {
+        "name": "direct-story-image-ownership",
+        "exitCode": 0
+      },
+      {
+        "name": "story-reply-recovery",
+        "exitCode": 0
+      },
+      {
+        "name": "story-publication-journal",
+        "exitCode": 0
+      },
+      {
+        "name": "story-upload-recovery",
+        "exitCode": 0
+      },
+      {
+        "name": "story-recovery-visual",
+        "exitCode": 0
+      },
+      {
+        "name": "member-translation-story",
+        "exitCode": 0
+      },
+      {
+        "name": "typecheck",
+        "exitCode": 0
+      }
+    ],
+    "finalChangedExpressionChecks": [
+      "validation/checked/story-delete-localization116.json",
+      "validation/checked/member-translation-story116.json",
+      "validation/checked/typecheck116.json"
+    ],
+    "changedAppFiles": [
+      "app/story-viewer.tsx",
+      "lib/i18n/soraniManual.ts"
+    ],
+    "existingAppTextsRetained": true,
+    "newTranslation": "Delete story?",
+    "newDependency": false
+  },
+  "reproducedAndClosed": [
+    "reproduced-sorani-dialog.json",
+    "reproduced-missing-autoplay.json"
+  ],
+  "access": {
+    "evidence": "access.json",
+    "ownerAndOtherAdultReadApprovedStory": true,
+    "otherAdultCannotDelete": true,
+    "anonymousDenied": true,
+    "method": "Existing authenticated database roles and RLS; not a second native member session"
+  },
+  "cleanup": {
+    "exactNeutralStoryAndAssetRemoved": true,
+    "physicalStorageObjectRemovedAtOrigin": true,
+    "testAutoplayViewsRemoved": 14,
+    "all119TablesRestored": true,
+    "schemaAndControlsUnchanged": true,
+    "notificationsUnchanged": true,
+    "automaticCleanupWorkerActivated": false
+  },
+  "native": {
+    "device": "emulator-5570",
+    "androidApi": 36,
+    "normalExistingMemberSession": true,
+    "dataCleared": false,
+    "credentialsInjected": false,
+    "existingSignatureAnd38PermissionsPreserved": true,
+    "sourceControls": 515,
+    "compiledSourceBindings": 410,
+    "englishFontAndCameraRestored": true,
+    "emulatorLeftOpen": true
+  },
+  "limitations": [
+    "This run does not close native story likes/replies/reporting, lost upload confirmation, natural 24-hour expiry or account-switch cases beyond already delivered evidence.",
+    "Second native member client and native administrator moderation still require their existing login prerequisites; no injected session or substitute acceptance.",
+    "The Sorani reply placeholder at 130% remains clipped in the single-line story input; track under existing S05 large-text criteria. The native success alert keeps the Android system OK label. No whole-story RTL or language sign-off.",
+    "No iOS, physical device, screen-reader, whole-app, all-PC, M1 or production acceptance."
+  ],
+  "reviewNotes": [
+    "Initial UI-idle polling could not observe the 5-second animated story; neutral-image confirmation uses raw Android screenshots. AI autoplay view additions were exactly removed after verifying original rows.",
+    "Native deletion succeeded in Android115, but its missing-screen back test exposed autoplay leaving the missing state. Only that defect was reopened and fixed in116.",
+    "The recovery-notice browser fixture failed before rendering on both old114 and changed source due to missing process.env. Its isolated empty environment was corrected; 36 cases and zero network requests passed.",
+    "The first cleanup preflight correctly stopped before mutation because its full-state comparison included the expected test additions. It now verifies only the four permitted test-data table fingerprints separately while requiring all schema, account and other controls unchanged; final comparison still requires the complete original state and all119 tables.",
+    "Restricted subprocess attempts and an initial signing invocation without build attempt did not run app tests/signing; successful reviewed reruns are separately retained."
+  ],
+  "images": [
+    {
+      "file": "screenshots/01-empty-composer.png",
+      "sha256": "d1bdf61affa01b79185c1e21ef172d4e3fa5a5be9c51eee6dc42e593c143dec1"
+    },
+    {
+      "file": "screenshots/02-photo-draft.png",
+      "sha256": "3603a829b55da5d06550771b0a37e01099061bf172082bd05812ac53cb66199d"
+    },
+    {
+      "file": "screenshots/05-own-story-from-feed.png",
+      "sha256": "1c7aed901261c0ba5f29d80e64e771a7d1999db8f3d9490980455bc09f7d4d49"
+    },
+    {
+      "file": "screenshots/07-delete-confirmation.png",
+      "sha256": "f789e9c33fd4b30f6aa6ec79530e098556ad31ba7fbeb8b16dc81e92be21f35e"
+    },
+    {
+      "file": "screenshots/11-sorani-timed-1.png",
+      "sha256": "87c95ac062081d815459adf2d79858de497b51d601995bcd6e5731e8dbf94b4c"
+    },
+    {
+      "file": "screenshots/12-sorani-delete-confirmation.png",
+      "sha256": "703794eb03506287b41482eee3537a9d22a69d534267245b83cb21539790fb3e"
+    },
+    {
+      "file": "screenshots/14-own-story-warm115.png",
+      "sha256": "4c84e7e831abc16ad252778540041683bd65ed7db593b936d93517a299dbea1e"
+    },
+    {
+      "file": "screenshots/14-android115-sorani-confirmation.png",
+      "sha256": "19498ce63f6c5c88d879b048f49c4618fc23b31c4e6a503c54079f99a25aaaaa"
+    },
+    {
+      "file": "screenshots/16-android115-sorani-deleted.png",
+      "sha256": "4d47328ea3b32f376532f0e1fb28c45936fb628610bece05f0765f032b85ac4d"
+    },
+    {
+      "file": "screenshots/17-android115-deleted-story-unavailable.png",
+      "sha256": "dc943dc76cdec018f2a5896de1a2bccfe47adb9626b6bd0873c699644b38643a"
+    },
+    {
+      "file": "screenshots/17-delete-reopen-progress.png",
+      "sha256": "c9d8e77186eb50494bb4c1f900b4b0bda787a950259891ea1619938d09911f8b"
+    },
+    {
+      "file": "screenshots/20-android116-missing-initial.png",
+      "sha256": "dc943dc76cdec018f2a5896de1a2bccfe47adb9626b6bd0873c699644b38643a"
+    },
+    {
+      "file": "screenshots/21-android116-missing-after-12-seconds.png",
+      "sha256": "dc943dc76cdec018f2a5896de1a2bccfe47adb9626b6bd0873c699644b38643a"
+    },
+    {
+      "file": "screenshots/18-restored-english-feed.png",
+      "sha256": "eed89cccb3d9cb9319300b37fe8359cc1a59947c37ce3f6081214d15a696d892"
+    }
+  ],
+  "preserved": {
+    "lockedScope": true,
+    "all32TaskStatuses": true,
+    "completedWork": true,
+    "noProductionChange": true,
+    "noStorePublication": true,
+    "noCloudBuild": true,
+    "noEmail": true,
+    "noPayment": true,
+    "noProviderMfaChange": true,
+    "singleExistingAdministrator": true
+  },
+  "references": [
+    "baseline.json",
+    "published-after-interruption.json",
+    "cancel-check.json",
+    "access.json",
+    "android115-confirmation.json",
+    "native-deleted.json",
+    "native-delete-result.json",
+    "cleanup-preflight.json",
+    "storage-delete-response.json",
+    "storage-origin-absent.json",
+    "cleanup.json",
+    "restored-device.json",
+    "final-state.json",
+    "native115/bundle-audit.json",
+    "native115/signing.json",
+    "native115/install.json",
+    "native116/bundle-audit.json",
+    "native116/signing.json",
+    "native116/install.json",
+    "validation/checked/final.json"
+  ]
+}

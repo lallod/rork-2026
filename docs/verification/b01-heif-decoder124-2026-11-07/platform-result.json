@@ -1,0 +1,116 @@
+{
+  "at": "2026-11-07T15:27:44.939Z",
+  "androidApi": 36,
+  "buildFingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys",
+  "executionUid": 2000,
+  "codecs": [
+    {
+      "name": "c2.goldfish.hevc.decoder",
+      "type": "video/hevc",
+      "softwareOnly": false,
+      "profileLevels": [
+        {
+          "profile": 1,
+          "level": 524288
+        },
+        {
+          "profile": 4,
+          "level": 524288
+        }
+      ]
+    },
+    {
+      "name": "c2.android.hevc.decoder",
+      "type": "video/hevc",
+      "softwareOnly": true,
+      "profileLevels": [
+        {
+          "profile": 1,
+          "level": 524288
+        },
+        {
+          "profile": 4,
+          "level": 524288
+        }
+      ]
+    },
+    {
+      "name": "OMX.google.hevc.decoder",
+      "type": "video/hevc",
+      "softwareOnly": true,
+      "profileLevels": [
+        {
+          "profile": 1,
+          "level": 524288
+        },
+        {
+          "profile": 4,
+          "level": 524288
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "file": "multi-image-burst.heic",
+      "bytes": 173838,
+      "results": [
+        {
+          "api": "ImageDecoder/software",
+          "outcome": "DECODED",
+          "width": 1280,
+          "height": 960,
+          "config": "ARGB_8888",
+          "colourSpace": "sRGB IEC61966-2.1 (id=0, model=RGB)",
+          "elapsedMs": 1646
+        },
+        {
+          "api": "BitmapFactory",
+          "outcome": "DECODED",
+          "width": 1280,
+          "height": 960,
+          "config": "ARGB_8888",
+          "colourSpace": "sRGB IEC61966-2.1 (id=0, model=RGB)",
+          "elapsedMs": 1240
+        }
+      ]
+    },
+    {
+      "file": "broken-truncated.heic",
+      "bytes": 109836,
+      "results": [
+        {
+          "api": "ImageDecoder/software",
+          "outcome": "REJECTED",
+          "exception": "android.graphics.ImageDecoder$DecodeException",
+          "message": "Failed to create image decoder with message 'invalid input'Input contained an error.",
+          "decodeError": 3,
+          "elapsedMs": 0
+        },
+        {
+          "api": "BitmapFactory",
+          "outcome": "NULL_BITMAP",
+          "elapsedMs": 0
+        }
+      ]
+    },
+    {
+      "file": "display-p3-10bit.heic",
+      "bytes": 165698,
+      "results": [
+        {
+          "api": "ImageDecoder/software",
+          "outcome": "REJECTED",
+          "exception": "java.io.IOException",
+          "message": "getPixels failed with error invalid input",
+          "elapsedMs": 1900
+        },
+        {
+          "api": "BitmapFactory",
+          "outcome": "NULL_BITMAP",
+          "elapsedMs": 1465
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "taskId": "C05",
+  "date": "2026-10-20",
+  "status": "HOSTED_SYNTHETIC_CHAIN_ACCEPTED_OBSERVER_RESTORED_EMAIL_RECEIPT_PENDING",
+  "scopeChanged": false,
+  "milestoneAchieved": false,
+  "preflight": "host-chain-preflight.json",
+  "execution": "host-chain-reconciliation.json",
+  "providerReadback": "host-chain-browser.json",
+  "script": "scripts/c05-operational-alert-host-probe-stage.cjs",
+  "test": {
+    "temporaryVersion": 3,
+    "maximumWindowMinutes": 10,
+    "exactBundleMatchesPreviouslyTestedLocalCode": true,
+    "actualConfiguredEntryTypecheckExitCode": 0,
+    "platformJwtAndExistingServiceBindingRequired": true,
+    "unusedLedgerSlotCheckedBeforeDeploymentAndBeforeSend": true,
+    "actualAggregateReadBeforeSyntheticInMemoryFixture": true,
+    "workerHeartbeatOrScheduleChanged": false,
+    "syntheticProviderAttempts": 1,
+    "eventId": "cb6c844c55734d8e87f8938993d215ca",
+    "providerOutcome": "accepted",
+    "durableLedgerOutcome": "accepted",
+    "matchingReceipt": true,
+    "ruleTriggersForThisIssue": 1,
+    "emailReceiptConfirmed": false,
+    "resends": 0
+  },
+  "hostedChecks": {
+    "count": 7,
+    "noAuth": 401,
+    "anon": 401,
+    "missingSyntheticMarker": 409,
+    "extraInput": 400,
+    "syntheticDispatch": 200,
+    "restoredDispatchDisabled": 409,
+    "restoredReadOnlyObservation": 200
+  },
+  "restoration": {
+    "version": 4,
+    "exactSource": "Existing observe-only v2 source, not a newly modified observer",
+    "sourceEvidence": "host-chain-restored-source.json",
+    "dispatchEnabled": false,
+    "actualState": "manual_success",
+    "due": 0,
+    "failed": 0,
+    "staleProcessing": 0,
+    "scheduleExpected": false
+  },
+  "preservation": {
+    "tables": 116,
+    "otherFunctions": 24,
+    "secretNames": 7,
+    "existingAdminAndSessionCount": true,
+    "authStorageAndCatalog": true,
+    "readerAndLedgerDefinitions": true,
+    "originalUnsentUncertainQaRow": true,
+    "onlyNewDatabaseRow": "One synthetic staging/heartbeat_missing accepted delivery receipt"
+  },
+  "localCloseout": {
+    "planCheck": "PASS: one locked plan, 32 task IDs, 887 evidence links and matching generated admin snapshot",
+    "orchestrationSyntax": "PASS: node --check",
+    "scopedWhitespaceCheck": "PASS: git diff --check",
+    "inventoryEvidence": "host-chain-inventory-review.json",
+    "inventoryTest": "PASS: 950 files, 207194 occurrences; reviewed fingerprint matches and 10 historical CSV inputs unchanged",
+    "memberTextChanged": false,
+    "adminFrontendDeployed": false
+  },
+  "remaining": [
+    "Actual email receipt for KURDLOVE-ADMIN-5; a generic next message is not receipt evidence.",
+    "Existing C05/H08 Windows protection, real isolated restore, backup custody, retention and operational responsibility remainder.",
+    "Existing iOS/physical and provider operational/quota/post-trial boundaries remain unchanged."
+  ],
+  "limits": [
+    "Synthetic acceptance does not establish automatic monitoring or scheduled delivery.",
+    "No worker rerun, real failed job, new heartbeat, schedule, provider rule change, secret, new administrator or account.",
+    "No Gmail access, production deployment, mobile/OTA update, purchase or new subscription.",
+    "Earlier local-only preparation and denied DSN read remain historical evidence, superseded only by this scoped approved execution."
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "at": "2026-10-17T08:54:28.014Z",
+  "taskIds": [
+    "B01",
+    "B02"
+  ],
+  "scenario": "S16",
+  "milestoneComplete": false,
+  "result": "ACCEPTED_MAP_COUNT_CORRECTION_PUBLISHED_AND_SCOPED_MOBILE_WEB_RETEST_PASSED",
+  "deployment": {
+    "taskIds": [
+      "B01",
+      "B02"
+    ],
+    "date": "2026-10-17",
+    "cloudflareProject": "kurdlove-beta",
+    "deploymentId": "3b84f83c-64a2-495c-830b-5cf6784f8e5a",
+    "immutableUrl": "https://3b84f83c.kurdlove-beta.pages.dev",
+    "alias": "https://kurdlove-beta.pages.dev",
+    "slot": "Existing beta project's Production/main slot; compiled backend remains staging only",
+    "stagingProject": "jajzwkfwuoxkvisvznet",
+    "archive": "tmp/b02-map-location-web-test-20261017.zip",
+    "sha256": "e8e3cb062f7991bd1e0b2e776900feecb15f129e3b665f4b0222f10d40e56a07",
+    "uploadedFiles": 50,
+    "cloudflareSuccessObserved": true,
+    "predecessor": "704e2d8f-81fb-4bc7-a8ae-afb244ad3345",
+    "backendChanged": false,
+    "adminDeployed": false,
+    "nativePublished": false,
+    "purchase": false
+  },
+  "publishedAssetsChecked": 47,
+  "routesChecked": 10,
+  "productSourceCount": 440,
+  "productSourcesMatchLocalAcceptance": true,
+  "productChangedDuringDelivery": false,
+  "acceptedLocalEvidence": "docs/verification/b02-map-location-2026-10-17/completion.json",
+  "reusedCodeChecks": {
+    "mapBoundariesBefore": "24/29",
+    "mapBoundariesAfter": "29/29",
+    "runtimeLanguage": 130,
+    "originalContent": "28 groups / 68 fields",
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "responsiveMeasurements": 4,
+    "observedPlottedTotal": "6/8"
+  },
+  "browser": {
+    "ordinaryMember": "B",
+    "realGoogleSignIn": true,
+    "measurements": 4,
+    "languages": [
+      "en",
+      "ckb"
+    ],
+    "widths": [
+      320,
+      390
+    ],
+    "observedPlottedTotal": "6/8",
+    "captionFits": true,
+    "backTarget": "44x44",
+    "mapBackgroundVisuallyConfirmed": true,
+    "detailsAndProviderWorkflowRepeated": false,
+    "gpsPermissionRequested": false
+  },
+  "console": {
+    "errorsObserved": 0,
+    "warningsObserved": 15,
+    "note": "Existing multiple-GoTrueClient warnings recorded. No session mixing reproduced; not a new full authentication audit."
+  },
+  "cleanup": {
+    "at": "2026-10-17T08:53:50.575Z",
+    "testTabClosed": true,
+    "publishTabClosed": true,
+    "viewportReset": true,
+    "recoveryTabPreserved": true,
+    "betaDeliverableTabPreserved": true,
+    "mapBackgroundVisuallyConfirmed": [
+      "en-390",
+      "en-320",
+      "ckb-320",
+      "ckb-390"
+    ],
+    "gpsPermissionRequested": false,
+    "englishRestored": true,
+    "normalLogout": true,
+    "memberBSessions": 0,
+    "memberARecoverySessions": 1,
+    "adminSessions": 0,
+    "protectedDataUnchanged": true,
+    "onlyExistingAdminPreserved": true
+  },
+  "backendChanged": false,
+  "providerSettingsChanged": false,
+  "adminDeployed": false,
+  "productionDatabaseChanged": false,
+  "otaPublished": false,
+  "storePublished": false,
+  "purchases": false,
+  "fullS16Accepted": false,
+  "b01Complete": false,
+  "b02Complete": false,
+  "remaining": [
+    "Deliver the identical correction in signed Android test build 33; native acceptance remains separate.",
+    "Supported signed-in native, device location/permission and physical iOS/Android acceptance.",
+    "Online-provider live fixture absent; source boundary cases passed previously.",
+    "Owner recovery and other already named B01/B02 remainder; no new scan."
+  ],
+  "evidence": [
+    {
+      "file": "deployment.json",
+      "sha256": "47d17c9e7061d2b3cd7b82158c7896afa454f9d53a8f79c9baa92f8d24c39a2e"
+    },
+    {
+      "file": "hosted.json",
+      "sha256": "2d4be9b4c64eb2efbb6628ee8e188f9bf399f66ebf1d96298bf98ff2f4e33896"
+    },
+    {
+      "file": "ui-measurements.json",
+      "sha256": "400bc20e411b757e64cde4802f468e2e85d9bfe85c756fa1b9ad65cc09e6884d"
+    },
+    {
+      "file": "console.json",
+      "sha256": "09d4a352adc789ba3206c014a7166390c5e4fc45b99483567039dcdb8576fda3"
+    },
+    {
+      "file": "logout.json",
+      "sha256": "daa1a06940c04626298d231b6393d650281f7062c57f8c402cf1926480db71c3"
+    },
+    {
+      "file": "browser-cleanup.json",
+      "sha256": "5df215f6fdaba84d36e501e11866b5a3b89e8bfe3cd3b8d7edcf1ee7af0abfe1"
+    },
+    {
+      "file": "member/before.json",
+      "sha256": "a2b600a109a44df5495342e05cb99749ff17eea3c37429737f38f4d26284e373"
+    },
+    {
+      "file": "member/ckb.json",
+      "sha256": "6d99fb464f9135a110f9fd23431a4e22dd95de637c68d19e7154aaedb49af4ce"
+    },
+    {
+      "file": "member/final.json",
+      "sha256": "d6656e6f8e835ce399e4afc6c9e92838b54e8ce2db74243383ec0e7520c207a3"
+    },
+    {
+      "file": "ui-en-390.png",
+      "sha256": "4da6516fe92b1f6829b6512dec9d59a70f4df89c44c287dd6aff857ea7b51829"
+    },
+    {
+      "file": "ui-en-320.png",
+      "sha256": "b3b5a7549d394e3b416ff0ea696bbbcdb90a37ff93671f02a29ea3dbe1959311"
+    },
+    {
+      "file": "ui-ckb-320.png",
+      "sha256": "39614005a8731b002211ec4c4abd41793965353763f53f31f1fdd3c2f40e28f3"
+    },
+    {
+      "file": "ui-ckb-390.png",
+      "sha256": "0ad55007ea868ca0d307287ce496d14c6ec59575c5d4e6319c5b74649ca10613"
+    }
+  ]
+}

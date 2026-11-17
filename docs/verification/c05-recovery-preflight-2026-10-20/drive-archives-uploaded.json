@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "taskIds": ["C05", "H08"],
+  "date": "2026-10-20",
+  "status": "ENCRYPTED_ARCHIVES_UPLOADED_OWNER_PRIVATE_ROUND_TRIP_PENDING",
+  "authorization": {
+    "precedingQuestion": "Upload only the two existing encrypted staging archives from 10 October, database and six stored files, approximately 8.35 MB, to the verified private KurdLove encrypted backups folder on kurdish.designer@gmail.com and compare the copies. No decryption, keys, new export, sharing or payment.",
+    "userReply": "fortsett/neste",
+    "scope": "The exact two ciphertext archives and verification at the previously verified destination."
+  },
+  "destination": {
+    "provider": "Google Drive",
+    "account": "kurdish.designer@gmail.com",
+    "folderName": "KurdLove encrypted backups",
+    "folderId": "1HWU5SqIQSbgazaP80XOWbNoqdBHsnha5",
+    "url": "https://drive.google.com/drive/u/1/folders/1HWU5SqIQSbgazaP80XOWbNoqdBHsnha5",
+    "urlSource": "Actual browser address, not synthesized."
+  },
+  "sourcePreflight": {
+    "reference": "docs/verification/c05-recovery-preflight-2026-10-20/encrypted-integrity.json",
+    "exactPathsOnly": true,
+    "normalFilesWithoutReparsePoints": true,
+    "sizesMatchPriorEvidence": true,
+    "modifiedTimesMatchAtRecordedMillisecondPrecision": true,
+    "initialStop": "Full Windows sub-millisecond timestamp equality did not match the earlier JavaScript millisecond timestamps. No upload occurred during that check.",
+    "resolution": "Read-only metadata showed only precision differences. Unix millisecond comparison, file type and size checks passed for both exact files. This was not a reproduced archive change.",
+    "sourceHashesRecomputedThisUploadTurn": false
+  },
+  "upload": {
+    "fileChooserSubmissions": 1,
+    "filesSubmitted": 2,
+    "sourceBytesTotal": 8345846,
+    "completedMessage": "2 opplastinger er fullfort",
+    "completedMessageTransliteration": true,
+    "bothFilesShownComplete": true,
+    "folderRowsAfterCompletion": 2,
+    "reuploaded": false,
+    "remoteExactByteSizesVerified": false
+  },
+  "files": [
+    {
+      "kind": "database",
+      "sourcePath": ".local/state/c05-backups/jajzwkfwuoxkvisvznet-dfb0d3dd-2203-45ff-b194-4c5e43a48e59.kbackup",
+      "name": "jajzwkfwuoxkvisvznet-dfb0d3dd-2203-45ff-b194-4c5e43a48e59.kbackup",
+      "sourceBytes": 4522313,
+      "sourceSha256FromPriorEvidence": "77ea47b88e523007e3430d296a8fb8dd51ff8152066c42b9763c72620624391c",
+      "sourceLastWriteTimeUtc": "2026-10-10T00:25:45.3502332Z",
+      "driveFileId": "1Zn6DRFCHuyZJ2yC7GlAW51UvNL7PTAO_",
+      "driveDisplayedSize": "4,3 MB",
+      "fileIdSource": "Read-only DOM data-id on the row containing this exact filename.",
+      "individualShareDialogChecked": true,
+      "listedPrincipalsCount": 1,
+      "principalEmail": "kurdish.designer@gmail.com",
+      "principalRole": "Eier",
+      "generalAccess": "Begrenset",
+      "sharingChanged": false,
+      "downloadedSha256": null,
+      "roundTripVerified": false
+    },
+    {
+      "kind": "storage",
+      "sourcePath": ".local/state/c05-backups/jajzwkfwuoxkvisvznet-storage-a02ef7fa-025d-49f1-b375-b9772ccc2d5d.kbackup",
+      "name": "jajzwkfwuoxkvisvznet-storage-a02ef7fa-025d-49f1-b375-b9772ccc2d5d.kbackup",
+      "sourceBytes": 3823533,
+      "sourceSha256FromPriorEvidence": "be3c0864efebc8b28aab65bc35e5663de459c76d9fbb62b8010e685ccebbeed3",
+      "sourceLastWriteTimeUtc": "2026-10-10T00:38:44.5950848Z",
+      "driveFileId": "1ivtDXKoz7qIbo1w36fuqIj6TbTleAV7r",
+      "driveDisplayedSize": "3,6 MB",
+      "fileIdSource": "Read-only DOM data-id on the exact filename row; also observed in the browser download link.",
+      "individualShareDialogChecked": true,
+      "listedPrincipalsCount": 1,
+      "principalEmail": "kurdish.designer@gmail.com",
+      "principalRole": "Eier",
+      "generalAccess": "Begrenset",
+      "sharingChanged": false,
+      "downloadedSha256": null,
+      "roundTripVerified": false
+    }
+  ],
+  "roundTripAttempt": {
+    "database": "Documented browser download event failed with Invalid InterceptionId and returned no local artifact.",
+    "storage": "The normal Download control reached virus scanning and exposed an authenticated file link, but no local artifact was returned. A subsequent documented downloadMedia attempt timed out; the transient download frame then disappeared.",
+    "localCheck": "Only the two exact expected filenames in the standard Downloads directory were checked; neither was found there. No broad private-file search.",
+    "authenticatedDownloadUrlsRetained": false,
+    "cookiesOrTokensRead": false,
+    "nativeOrNetworkBypassUsed": false,
+    "result": "Upload and access verified, byte identity not yet verified. Rounded UI sizes and successful upload notifications are not checksum evidence."
+  },
+  "downloadFollowUp": {
+    "date": "2026-10-20",
+    "status": "SUPPORTED_DOWNLOAD_AND_CONNECTOR_PATHS_BLOCKED",
+    "sameExistingObjectsUsed": true,
+    "databaseDirectViewUrl": "https://drive.google.com/file/d/1Zn6DRFCHuyZJ2yC7GlAW51UvNL7PTAO_/view",
+    "directViewReadback": "The exact database archive name, intended signed-in account and private-only-for-me state were visible. No decrypted preview was available.",
+    "documentedBrowserAttempts": [
+      "The file-preview Download button exposed the existing database object's transient authenticated link.",
+      "A DOM-grounded downloadMedia call on that link returned without error, but provided no materialized path, file reference or checksum evidence.",
+      "The direct file page was opened and content.export reported tab_content_export unsupported in the in-app browser.",
+      "One bounded download-event wait around the direct file page's Download button timed out after 30 seconds."
+    ],
+    "localArtifactSearch": {
+      "scope": "Only the two exact known archive basenames, allowing browser duplicate suffixes, under Downloads and the current Windows temporary directory.",
+      "matchingFilesReturned": 0,
+      "qualification": "Inaccessible directories were not traversed. This is not proof that no internal browser download exists anywhere.",
+      "otherFileContentsRead": false
+    },
+    "driveConnector": {
+      "readOnlyCalls": ["get_profile", "get_profile", "fetch exact backup folder metadata"],
+      "result": "All three returned isError with Authentication for Google Drive was requested and accepted. Retry this tool call now.",
+      "actualProfileOrFolderMetadataReturned": false,
+      "rawArchiveFetchAttempted": false,
+      "additionalRetriesStopped": true,
+      "scopeOrSharingExpanded": false,
+      "browserSessionCredentialsExtracted": false
+    },
+    "metadataEndpointFollowUp": {
+      "date": "2026-10-20",
+      "reason": "The currently available Drive plugin exposes a dedicated files.get metadata endpoint, distinct from the previously attempted profile and fetch calls.",
+      "endpoint": "google_drive_get_file_metadata",
+      "targetFolderId": "1HWU5SqIQSbgazaP80XOWbNoqdBHsnha5",
+      "requestedFields": "id,name,mimeType,owners(emailAddress,me),permissions(type,role,emailAddress),webViewLink,trashed",
+      "attemptCount": 1,
+      "isError": true,
+      "result": "Authentication for Google Drive was requested and accepted. Retry this tool call now.",
+      "actualMetadataReturned": false,
+      "accountVerifiedThroughConnector": false,
+      "rawArchiveFetchAttempted": false,
+      "downloadedArtifactReturned": false,
+      "repeatedRetryPromptFollowed": false,
+      "pluginCatalogReadback": {
+        "name": "Google Drive",
+        "installed": true,
+        "status": "ENABLED",
+        "interpretation": "The plugin is already installed and enabled. This is not proof of a functioning OAuth session or of the intended connected account.",
+        "newInstallationOrPermissionChange": false
+      },
+      "writesOrPermissionChanges": false,
+      "acceptanceChanged": false,
+      "resumeCondition": "A genuinely authenticated connector result or a supported materialized browser download is still required. Endpoint availability alone did not resolve the authentication failure. Do not repeat this unchanged call."
+    },
+    "browserCleanup": "File-preview overlay closed; the original folder still lists the same two complete uploads. The folder tab was retained for the user.",
+    "acceptanceUnchanged": "Both uploaded objects remain recorded as owner-private, but their exact bytes and SHA-256 remain unverified.",
+    "resumeCondition": "A supported download must return a materialized ciphertext artifact, or the Drive connector must return a real authenticated profile/folder result rather than another retry prompt. Do not repeat identical download/auth attempts, reupload, make files public or bypass authentication."
+  },
+  "actionsNotPerformed": {
+    "decryption": true,
+    "keyReadOrUpload": true,
+    "restore": true,
+    "newExport": true,
+    "newFolderOrDuplicateUpload": true,
+    "gmailRead": true,
+    "sharingOrAccessChanges": true,
+    "paymentOrUpgrade": true,
+    "newUacAttempt": true,
+    "productionOrAppChange": true,
+    "deployment": true
+  },
+  "remaining": [
+    "Retrieve the existing two Drive objects through a functioning supported download path and compare exact size and SHA-256 with preserved original evidence. Do not upload again or infer equality from rounded UI sizes.",
+    "Complete separate key custody and actual recovery access; no keys belong in this Drive folder.",
+    "Obtain a fresh valid Windows disk-protection report before any private decryption or restore, then retain the existing paging/runtime gates.",
+    "Complete actual isolated restore and individual restored-file checks. The 10 October snapshots do not demonstrate operational RPO 24 hours; copying them does not renew their age.",
+    "Confirm actual KURDLOVE-ADMIN-5 email receipt without repeating the alert or crossing the existing Gmail access boundary."
+  ]
+}

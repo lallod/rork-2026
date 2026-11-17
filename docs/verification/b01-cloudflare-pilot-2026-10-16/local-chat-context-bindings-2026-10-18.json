@@ -1,0 +1,74 @@
+{
+  "recordedAt": "2026-10-18T01:23:36.313Z",
+  "taskId": "B01",
+  "status": "LOCAL_CHAT_CONTEXT_BINDINGS_PASS",
+  "passedGroups": 11,
+  "results": [
+    {
+      "name": "Context requires the exact signed-in ordinary member, never demo/synthetic/foreign identity",
+      "status": "PASS"
+    },
+    {
+      "name": "Current conversation, current user and successful non-fetching safety preferences are mandatory",
+      "status": "PASS"
+    },
+    {
+      "name": "Service introduction requires approved active provenance and the actual conversation owner",
+      "status": "PASS"
+    },
+    {
+      "name": "Source equality, query success and owner visibility reject stale list and detail objects",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual service choice binds offering.name or service.title with exact provider parent and original",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual unsent event binding is tied to composer context/recipient and stops on consumed/dismissed context",
+      "status": "PASS"
+    },
+    {
+      "name": "Unsent event uses exact-full-field matching; existing stored-preview consumers keep their 300-code-point contract",
+      "status": "PASS"
+    },
+    {
+      "name": "Service prompt localizes the template before interpolation, preserving business/name/price even on dictionary collisions",
+      "status": "PASS"
+    },
+    {
+      "name": "Post banner localizes only the existing attribution template, leaving names and unknown copied titles intact",
+      "status": "PASS"
+    },
+    {
+      "name": "Business and personal share banners have no member-translation controls; stored payload remains raw",
+      "status": "PASS"
+    },
+    {
+      "name": "Shipping switches remain off; no automatic draft translation or persistence is introduced",
+      "status": "PASS"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "rork-2026-main/expo/app/(tabs)/messages/chat.tsx",
+      "sha256": "6bc2fb55c91ce0af0acf785462c4947ed082e32fdf1984bf04c8cf6f7c0751a7"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SharedMemberTranslation.tsx",
+      "sha256": "e2aa4b33ed570ba4e7bbe5986b4f28639d3f5f028abc8fffe7e4f14dfb5730a1"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/sharedTranslationSource.ts",
+      "sha256": "fa57d512b13251b726cc3b092373ead0c1be50da8f30e8ce826d155f8ff7825f"
+    }
+  ],
+  "testSha256": "2d117e90d25ed61310587de534bb4eb9d776e38d95eefcf2c262159dff2a2d94",
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "limits": [
+    "Actual route expressions and helpers with synthetic identities, not hosted RLS, native or full logged-in route acceptance.",
+    "Service introduction choices and unsent event-title banners only; post attribution is UI copy. Reviews/tags/durations and synthetic/story/Q&A remain separate."
+  ]
+}

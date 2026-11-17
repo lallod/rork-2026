@@ -1,0 +1,132 @@
+{
+  "date": "2026-11-17",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "B06",
+    "T20"
+  ],
+  "package": 1,
+  "status": "PASS_SCOPED_NATIVE_STARTUP_TIMING_OBSERVATION",
+  "accepted": true,
+  "acceptanceScope": "One process-cold Android 145 launcher start with monotonic capture bounds and visually verified loaded feed. Measurement delivery only, not a speed-budget or physical-device pass.",
+  "candidate": {
+    "versionCode": 145,
+    "api": 36,
+    "device": "B01Google36 / emulator-5570",
+    "apkSha256": "fc0c5faad4d3d170c6ea2d36e2c4e3ed2e69e1c1948ea97e763c4160675f1012",
+    "locale": "en",
+    "theme": "light",
+    "fontScale": 1,
+    "member": "Existing ordinary staging test member A",
+    "dataAndCachesRetained": true
+  },
+  "attempts": {
+    "initialDriverSetup": "setup-correction.json",
+    "initialSetupAppStarts": 0,
+    "firstNativeAttempt": {
+      "launch": "launch.json",
+      "stopped": "stopped.json",
+      "androidReportedFirstDisplayMs": 5067,
+      "feedTimingAccepted": false,
+      "reason": "UIAutomator stopped returning a hierarchy. A separate non-restarting read reported ERROR: could not get idle state. The eventual loaded feed was visible in 04-stopped-current.png; this later untimed image is not startup timing acceptance.",
+      "restoredProfile": "06-navigation-settled.png"
+    },
+    "changedMethod": "Use six timestamped screencaps without UIAutomator requests during startup. Same candidate, no source or setting change.",
+    "totalAppStarts": 2,
+    "acceptedFeedTimingSamples": 1,
+    "furtherAutomaticRestart": false
+  },
+  "measurement": {
+    "evidence": "attempt-2/measurement.json",
+    "launch": "attempt-2/launch.json",
+    "androidReportedLaunchState": "COLD",
+    "androidReportedFirstDisplayMs": 3909,
+    "launchCommandReturnedMs": 4615.5206,
+    "firstObservedLoadedFeedFrame": "frame-20.png",
+    "loadedFrameCaptureStartedMs": 20003.4413,
+    "feedContentObservedWithinMs": 22338.8378,
+    "framesReviewed": 6,
+    "result": "Feed post text, post photo, story row, ordinary-member avatar and navigation are visible in the 20-second sample and retained in the 30- and 45-second samples.",
+    "interpretation": "22338.8378 ms is a conservative host-side observation upper bound including capture overhead. It is not exact tap-to-render or network latency, a cold-cache launch, a device-wide cold boot, a performance distribution, or a causal speedup over the failed first measurement."
+  },
+  "visualReview": [
+    {
+      "file": "attempt-2/frame-05.png",
+      "observed": "Loading KurdLove and session check; not a ready feed."
+    },
+    {
+      "file": "attempt-2/frame-10.png",
+      "observed": "Loading KurdLove and session check; not a ready feed."
+    },
+    {
+      "file": "attempt-2/frame-15.png",
+      "observed": "Feed header, stories and composer are appearing; post skeletons remain. Not accepted as loaded post content."
+    },
+    {
+      "file": "attempt-2/frame-20.png",
+      "observed": "AI test post text and full visible post image, story portraits and test-member avatar are loaded; no loading placeholder or error dialog visible."
+    },
+    {
+      "file": "attempt-2/frame-30.png",
+      "observed": "Loaded feed content remains visible."
+    },
+    {
+      "file": "attempt-2/frame-45.png",
+      "observed": "Loaded feed content remains visible; same navigation."
+    },
+    {
+      "file": "attempt-2/07-returned-profile.png",
+      "observed": "Original lallo.d fictional staging profile and neutral primary image visible after one ordinary Profile navigation."
+    }
+  ],
+  "postflight": {
+    "evidence": "attempt-2/postflight.json",
+    "originalTestProfileVisible": true,
+    "unchangedControls": [
+      "APK SHA256",
+      "versionCode",
+      "app ID",
+      "data-directory inode",
+      "first-install timestamp",
+      "Android API",
+      "font scale",
+      "night-mode setting",
+      "airplane-mode setting",
+      "HTTP proxy",
+      "ADB reverse mappings"
+    ],
+    "logoutOrLoginPerformed": false,
+    "sessionSecretsReadOrCopied": false,
+    "databaseReadOrWrittenByDriver": false,
+    "noDatabaseEqualityClaim": true,
+    "originalEmulatorLeftRunning": true,
+    "helperAppInstalled": false
+  },
+  "limitations": [
+    "A loaded feed and preserved visible profile are confirmed only for this emulator and candidate.",
+    "The observed delay is not approved as acceptable mobile performance; thresholds remain tied to supported-device baselines under B06/T20.",
+    "Cause of startup delay, exact ready time, resource use and long-run/device performance are not established by these frames.",
+    "No other storage/export/authentication, second-member, payment, translation or physical/iOS acceptance is implied.",
+    "Package 1, B01, B06 and M1 remain incomplete."
+  ],
+  "evidenceManifest": "hashes.json",
+  "driverFiles": [
+    "fixture/measure.ps1",
+    "fixture/measure-frames.ps1"
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "newBuild": false,
+    "settingsChanged": false,
+    "privateCredentialsRead": false,
+    "newExport": false,
+    "backendChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "payment": false,
+    "published": false,
+    "scopeChanged": false
+  },
+  "scopeLockFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "next": "Reuse this measured emulator startup observation; do not repeat identical capture as unfinished work. Remaining existing startup/resource/performance requirements and physical T20 stay open."
+}

@@ -1,0 +1,953 @@
+{
+  "recordedAt": "2026-10-18T03:27:01.845Z",
+  "taskId": "B01",
+  "status": "LOCAL_SHARED_AI_POST_COMPONENTS_PASS",
+  "passedChecks": 150,
+  "variants": 5,
+  "results": [
+    {
+      "name": "chromium-320-en-light",
+      "check": "Default-off preserves the AI preview and makes no source/auth/provider requests",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "No synthetic source reads before reviewed consent",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Consent mounts exactly the AI post path; other synthetic surfaces and member names remain excluded",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Reference-only request, localized AI disclosure and unchanged image fit narrow EN/Sorani screens with independent 48px controls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Opening a translated preview keeps the original AI route ID; original mode restores the exact short preview",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Sent-message colors and AI disclosure are retained",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Ineligible or mismatched shared source remains original: {\"stale\":true}",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Ineligible or mismatched shared source remains original: {\"ownerAllowed\":false}",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Ineligible or mismatched shared source remains original: {\"live\":false}",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Ineligible or mismatched shared source remains original: {\"synthetic\":true}",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Ineligible or mismatched shared source remains original: {\"memberId\":\"00000000-0000-4000-8000-000000000099\"}",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Ineligible or mismatched shared source remains original: {\"aiId\":\"local-id\"}",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "review output is withheld",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "wrong-original output is withheld",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "text cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "route cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "scope cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "owner cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "access cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "background cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "focus cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "account cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "unmount cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "sourceDenied removes translation without replacing the source preview",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "sourceHidden removes translation without replacing the source preview",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "shareMismatch removes translation without replacing the source preview",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "beta_synthetic_public_activities pending source read is aborted on access loss",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "beta_synthetic_activity_engagement pending source read is aborted on access loss",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "beta_message_shared_entities pending source read is aborted on access loss",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Revocation cancels the request and removes consent-bound source cache and controls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Default-off preserves the AI preview and makes no source/auth/provider requests",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "No synthetic source reads before reviewed consent",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Consent mounts exactly the AI post path; other synthetic surfaces and member names remain excluded",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Reference-only request, localized AI disclosure and unchanged image fit narrow EN/Sorani screens with independent 48px controls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Opening a translated preview keeps the original AI route ID; original mode restores the exact short preview",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Sent-message colors and AI disclosure are retained",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Ineligible or mismatched shared source remains original: {\"stale\":true}",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Ineligible or mismatched shared source remains original: {\"ownerAllowed\":false}",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Ineligible or mismatched shared source remains original: {\"live\":false}",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Ineligible or mismatched shared source remains original: {\"synthetic\":true}",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Ineligible or mismatched shared source remains original: {\"memberId\":\"00000000-0000-4000-8000-000000000099\"}",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Ineligible or mismatched shared source remains original: {\"aiId\":\"local-id\"}",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "review output is withheld",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "wrong-original output is withheld",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "text cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "route cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "scope cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "owner cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "access cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "background cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "focus cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "account cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "unmount cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "sourceDenied removes translation without replacing the source preview",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "sourceHidden removes translation without replacing the source preview",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "shareMismatch removes translation without replacing the source preview",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "beta_synthetic_public_activities pending source read is aborted on access loss",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "beta_synthetic_activity_engagement pending source read is aborted on access loss",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "beta_message_shared_entities pending source read is aborted on access loss",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Revocation cancels the request and removes consent-bound source cache and controls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Default-off preserves the AI preview and makes no source/auth/provider requests",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "No synthetic source reads before reviewed consent",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Consent mounts exactly the AI post path; other synthetic surfaces and member names remain excluded",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Reference-only request, localized AI disclosure and unchanged image fit narrow EN/Sorani screens with independent 48px controls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Opening a translated preview keeps the original AI route ID; original mode restores the exact short preview",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Sent-message colors and AI disclosure are retained",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Ineligible or mismatched shared source remains original: {\"stale\":true}",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Ineligible or mismatched shared source remains original: {\"ownerAllowed\":false}",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Ineligible or mismatched shared source remains original: {\"live\":false}",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Ineligible or mismatched shared source remains original: {\"synthetic\":true}",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Ineligible or mismatched shared source remains original: {\"memberId\":\"00000000-0000-4000-8000-000000000099\"}",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Ineligible or mismatched shared source remains original: {\"aiId\":\"local-id\"}",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "review output is withheld",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "wrong-original output is withheld",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "text cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "route cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "scope cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "owner cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "access cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "background cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "focus cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "account cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "unmount cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "sourceDenied removes translation without replacing the source preview",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "sourceHidden removes translation without replacing the source preview",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "shareMismatch removes translation without replacing the source preview",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "beta_synthetic_public_activities pending source read is aborted on access loss",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "beta_synthetic_activity_engagement pending source read is aborted on access loss",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "beta_message_shared_entities pending source read is aborted on access loss",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Revocation cancels the request and removes consent-bound source cache and controls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Default-off preserves the AI preview and makes no source/auth/provider requests",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "No synthetic source reads before reviewed consent",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Consent mounts exactly the AI post path; other synthetic surfaces and member names remain excluded",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Reference-only request, localized AI disclosure and unchanged image fit narrow EN/Sorani screens with independent 48px controls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Opening a translated preview keeps the original AI route ID; original mode restores the exact short preview",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Sent-message colors and AI disclosure are retained",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Ineligible or mismatched shared source remains original: {\"stale\":true}",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Ineligible or mismatched shared source remains original: {\"ownerAllowed\":false}",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Ineligible or mismatched shared source remains original: {\"live\":false}",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Ineligible or mismatched shared source remains original: {\"synthetic\":true}",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Ineligible or mismatched shared source remains original: {\"memberId\":\"00000000-0000-4000-8000-000000000099\"}",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Ineligible or mismatched shared source remains original: {\"aiId\":\"local-id\"}",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "review output is withheld",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "wrong-original output is withheld",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "text cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "route cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "scope cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "owner cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "access cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "background cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "focus cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "account cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "unmount cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "sourceDenied removes translation without replacing the source preview",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "sourceHidden removes translation without replacing the source preview",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "shareMismatch removes translation without replacing the source preview",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "beta_synthetic_public_activities pending source read is aborted on access loss",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "beta_synthetic_activity_engagement pending source read is aborted on access loss",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "beta_message_shared_entities pending source read is aborted on access loss",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Revocation cancels the request and removes consent-bound source cache and controls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Default-off preserves the AI preview and makes no source/auth/provider requests",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "No synthetic source reads before reviewed consent",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Consent mounts exactly the AI post path; other synthetic surfaces and member names remain excluded",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Reference-only request, localized AI disclosure and unchanged image fit narrow EN/Sorani screens with independent 48px controls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Opening a translated preview keeps the original AI route ID; original mode restores the exact short preview",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Sent-message colors and AI disclosure are retained",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Ineligible or mismatched shared source remains original: {\"stale\":true}",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Ineligible or mismatched shared source remains original: {\"ownerAllowed\":false}",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Ineligible or mismatched shared source remains original: {\"live\":false}",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Ineligible or mismatched shared source remains original: {\"synthetic\":true}",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Ineligible or mismatched shared source remains original: {\"memberId\":\"00000000-0000-4000-8000-000000000099\"}",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Ineligible or mismatched shared source remains original: {\"aiId\":\"local-id\"}",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "review output is withheld",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "wrong-original output is withheld",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "text cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "route cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "scope cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "owner cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "access cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "background cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "focus cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "account cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "unmount cancels shared translation and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "sourceDenied removes translation without replacing the source preview",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "sourceHidden removes translation without replacing the source preview",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "shareMismatch removes translation without replacing the source preview",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "beta_synthetic_public_activities pending source read is aborted on access loss",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "beta_synthetic_activity_engagement pending source read is aborted on access loss",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "beta_message_shared_entities pending source read is aborted on access loss",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Revocation cancels the request and removes consent-bound source cache and controls",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "screenshots": [
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/chromium-320-ckb-dark-disabled.png",
+      "sha256": "e85d752b33709819fcc759b73acd6ee7a0c95a20f6e885f64b78a199559f6596"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/chromium-320-ckb-dark-own-translated.png",
+      "sha256": "ffe013e4a8f428eb8e764794d8333bc389f2784375d248d1fdfc4f12f87b38e6"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/chromium-320-ckb-dark-revoked.png",
+      "sha256": "e85d752b33709819fcc759b73acd6ee7a0c95a20f6e885f64b78a199559f6596"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/chromium-320-ckb-dark-translated.png",
+      "sha256": "4908517aad632eff5a136038a009490eb2074e14d73e3085df8a52d3a0a79ba0"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/chromium-320-en-light-disabled.png",
+      "sha256": "631c8502ab0a2d0a5106ee5edd6246cad21644f486f6756f61fb5b24346eb0e4"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/chromium-320-en-light-own-translated.png",
+      "sha256": "d79e578033a5dff1a196adb7aa921dee856f297eb118639ee705724f68d78881"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/chromium-320-en-light-revoked.png",
+      "sha256": "631c8502ab0a2d0a5106ee5edd6246cad21644f486f6756f61fb5b24346eb0e4"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/chromium-320-en-light-translated.png",
+      "sha256": "eb40d2a5d3c94b057e091316346cc38eddbd43601de02b85d8ed2eb6e0266154"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/chromium-412-ckb-dark-disabled.png",
+      "sha256": "2aa32115d179a2d7cba22c46bd149f9fd75b160571252080b3144b3a3a2bc03c"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/chromium-412-ckb-dark-own-translated.png",
+      "sha256": "a3dfff76a3e5cea7dbeb350a30cf9350b3334bdfda4c28282221af0f78f6c67d"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/chromium-412-ckb-dark-revoked.png",
+      "sha256": "2aa32115d179a2d7cba22c46bd149f9fd75b160571252080b3144b3a3a2bc03c"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/chromium-412-ckb-dark-translated.png",
+      "sha256": "aa16223dc6790a0cf974e96ae3b96d3080b8ba3f6c0c6e2bce46bac6bb2497c0"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/webkit-390-ckb-dark-disabled.png",
+      "sha256": "07540ab9a683d1c37102e17b247c872e8378f7cc4a12926917abb954c29ae142"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/webkit-390-ckb-dark-own-translated.png",
+      "sha256": "1fe3430a14b8c481355faa52ac33240706b02b2b7789c3a54af51a38f94b5ff4"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/webkit-390-ckb-dark-revoked.png",
+      "sha256": "07540ab9a683d1c37102e17b247c872e8378f7cc4a12926917abb954c29ae142"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/webkit-390-ckb-dark-translated.png",
+      "sha256": "0ce38943937dcf11df3ebca472d050038facf7281781cd58fecc159bd78d8db7"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/webkit-390-en-light-disabled.png",
+      "sha256": "36f1ed77be900259e09bcde77afa516acdb112c7a9ca0976b11ded6d9c42e517"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/webkit-390-en-light-own-translated.png",
+      "sha256": "ec26f65c03ada669f0b4c3146483b6362408de564a0de6a7f4258b199548916e"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/webkit-390-en-light-revoked.png",
+      "sha256": "36f1ed77be900259e09bcde77afa516acdb112c7a9ca0976b11ded6d9c42e517"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-ai-post-regression-2026-10-18/webkit-390-en-light-translated.png",
+      "sha256": "fec68d83aacca3141ddda93cf50f45f8bba939fa3ff0c1ce020d99380d7cc530"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "scripts/fixtures/member-translation-chat-extras.tsx",
+      "sha256": "802dab7402acd94669c7c2bc074e00b58a30baa8122bd8147d8f2e79a4173aa1"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-chat-extras-ports.tsx",
+      "sha256": "e2b62edda53a812a20a2f63be3766cb526ebb35d6ee6884aa612e5c4104ae592"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SyntheticEventTranslation.tsx",
+      "sha256": "c25eabcd07d88206ed209feecbef0bacd50e047548843159f8f50319d7781230"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/syntheticEventTranslationSource.ts",
+      "sha256": "a607f1f4d8380a6b91d7410da20c9a5c97a05edf9bdf729f5ab7ac5df4435ec1"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-lists-ports.tsx",
+      "sha256": "f2e7a746eb56a513e63841c36db8f234b2794011d015b03188120fd23ede8455"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-previews-ports.tsx",
+      "sha256": "f96ce8d61c5014e797ba035da7766f97e23cbc7a67828d7e35fd7cc2c7682eb7"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-fields-ports.tsx",
+      "sha256": "2b343c7fcb839297a4ecd784729dc88be1c85d990bac138b67c59a753775a2e1"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-runtime-ports.tsx",
+      "sha256": "fdee46f5f6dee8ada43ea7d1e38c8502031adc13ed96a53d51fffe7f9bf2652c"
+    },
+    {
+      "path": "rork-2026-main/expo/app/service-profile.tsx",
+      "sha256": "8bd2913ae20851f04f126e86402c33460f41fb54edaab51bfbed38bde20d7232"
+    },
+    {
+      "path": "rork-2026-main/expo/app/(tabs)/messages/chat.tsx",
+      "sha256": "6c87e43e8dfe2d1f71df2c4224ece560b2800287e0d16845d73f08d01855a730"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SharedMemberTranslation.tsx",
+      "sha256": "a8c213e7663bb2bb477a26be29580d292ab72336f79046cc8700753adf73289e"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/sharedTranslationSource.ts",
+      "sha256": "fa57d512b13251b726cc3b092373ead0c1be50da8f30e8ce826d155f8ff7825f"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SharedSyntheticPostTranslation.tsx",
+      "sha256": "8de81be4faa73402085db5a5903468b87c6d3ac1f7939f339bf307ff0c06121c"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/sharedSyntheticPostSource.ts",
+      "sha256": "ef9fb9a3166ef22fef790b247689dcd5b2f32b12c20b43fd5edc9b36d08ec70d"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/syntheticPostTranslationSource.ts",
+      "sha256": "a2d3cbf8f747da5b3b47c11e85a4df08574ccd47b0b6ecec4653d65543c07ae2"
+    },
+    {
+      "path": "scripts/member-translation-shared-ai-posts-browser-cases.cjs",
+      "sha256": "03112103b3323d2af26c14232e3aa950d9ca0ed845213cb7a19b12504d263e1a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/messages/attachmentLabel.ts",
+      "sha256": "52ad7abba5297c4eee98626edf343eec38b2d38cf5246620c89baa6efd38b662"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationField.tsx",
+      "sha256": "f4806e8a1570250259ce7051333911309a6c6ad01958ea05bbfd1635fb9f50e7"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationControls.tsx",
+      "sha256": "fff17c230e3177885830f0eaf1cbd85a5dbb07bae4d7991eb24faa450a732214"
+    },
+    {
+      "path": "rork-2026-main/expo/contexts/MemberTranslationContext.tsx",
+      "sha256": "09aecef37da044f4af8fca8bbc3540dd84f01a0abae60cabc902fa8eee410d85"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "5d7d7069d264f9486a001fd741715d2dab00a29d8e3e6dc1f4480b171bc9cc1a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationRuntime.ts",
+      "sha256": "76245f300545b980417cded4933350049ea3128ab5f63eb46ca0f8c260d12cd6"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationSession.ts",
+      "sha256": "7c721ca113bcbe97d88b48bcc733734cbba55fea8164c0e7e8b9e5f0ff4db52a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "568615042e7183f8b20f2b21e8e4bcfba34f6b3e389ce6f1e2a154655e080452"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationTransport.ts",
+      "sha256": "8aa65a2ea0a652858199802678e2b747a3728584b4c8f12539235f422e0fefa2"
+    }
+  ],
+  "testSha256": "b4e3b7cf34f9c2b0e36e6101365c810fd5086726db198e3589145b174c3f9ef2",
+  "limits": [
+    "Actual request-choice and chat components/styles, shared-source loader and translation runtime; synthetic member database, consent, responses and action callbacks.",
+    "Not full logged-in routes, hosted RLS/provider acceptance or native physical device acceptance. Both shipping switches remain off."
+  ]
+}

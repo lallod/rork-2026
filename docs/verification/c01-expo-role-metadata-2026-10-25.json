@@ -1,0 +1,94 @@
+{
+  "format": "kurdlove.c01-h02-expo-role-metadata.v1",
+  "recordedAt": "2026-10-25T03:06:18.200Z",
+  "tasks": [
+    "C01",
+    "H02"
+  ],
+  "method": "Existing official EAS CLI SessionManager and one fixed account-role GraphQL query; no login prompt, token inventory or credential-value output.",
+  "cliVersion": "24.12.1",
+  "sourceFiles": [
+    {
+      "file": "package.json",
+      "sha256": "95bc43416fa6eb5aa752c97f87186bb726c52abef11fd507845f3eb06834bf43"
+    },
+    {
+      "file": "build/user/SessionManager.js",
+      "sha256": "d917b307a1417b25faab1db7a329f2eaf0d554b3947c0f656cb93c7393030c9a"
+    },
+    {
+      "file": "build/graphql/generated.d.ts",
+      "sha256": "58be3977f4f1d029acaf2ae2064a4c46fce384d1f16e3262240ba12a05043cc8"
+    },
+    {
+      "file": "build/commandUtils/context/contextUtils/createGraphqlClient.js",
+      "sha256": "6832d971dc20cd582734e9ba446ed5be5e433d3c7d6526fd36232799534f8f40"
+    }
+  ],
+  "actor": "lallo",
+  "authenticationType": "existing_cli_session",
+  "endpoint": "https://api.expo.dev/graphql",
+  "query": "query C01ExistingExpoRole {\n  account {\n    byName(accountName: \"lallo\") {\n      id\n      name\n      ownerUserActor {\n        id\n        username\n      }\n      viewerUserPermission {\n        permissions\n        role\n        actor {\n          id\n        }\n      }\n    }\n  }\n}",
+  "querySha256": "77d5ab96e7761edbac61854e1ab5d0561a2761e51c8b62673d1163e0980f1a57",
+  "guardChecks": 9,
+  "account": {
+    "id": "4a0ac53f-cf09-440b-b3fe-2d1a328c8d57",
+    "name": "lallo",
+    "ownerActorMatchesCurrentActor": true,
+    "ownerUsername": "lallo",
+    "currentActorRole": "CUSTOM",
+    "currentActorPermissions": []
+  },
+  "sessionExpiry": {
+    "status": "unknown",
+    "reason": "The installed official Actor/User/Account/UserPermission metadata exposes account authorization, not CLI session expiration. No expiry inferred from token absence, current validity or role."
+  },
+  "operationalResponsibility": "Not assigned by this role read; account ownership is not an operational handover.",
+  "interpretation": {
+    "accountKind": "personal_account_with_current_actor_as_owner",
+    "basis": "The installed Account schema describes ownerUserActor as the owning actor of a personal account; the provider returned the same actor as the existing CLI session.",
+    "rawRoleCaveat": "CUSTOM and an empty viewerUserPermission.permissions array are preserved literally. They are not proof of zero privileges or a restricted build identity. The deprecated role field does not override the separately returned personal-account ownership.",
+    "leastPrivilegeAcceptance": false,
+    "dangerousPermissionProbesPerformed": false,
+    "expiryCaveat": "Successful authentication confirms validity at the recorded time, not future session lifetime. Wrangler's separate cached access-token expiration is likewise not proof of its refresh-authorization lifetime.",
+    "officialReferences": [
+      "https://docs.expo.dev/accounts/account-types/",
+      "https://docs.expo.dev/accounts/programmatic-access/",
+      "https://developers.cloudflare.com/workers/wrangler/commands/general/"
+    ]
+  },
+  "attempts": [
+    {
+      "environment": "restricted_workspace_execution",
+      "result": "Existing Expo authentication was unavailable; no evidence of provider rejection or password failure. No login prompt was completed."
+    },
+    {
+      "environment": "approved_existing_user_execution",
+      "result": "Existing CLI session and fixed account-role metadata query succeeded; no new login or credential creation."
+    }
+  ],
+  "boundaries": {
+    "credentialValuesPrintedOrWritten": false,
+    "browserCredentialExtraction": false,
+    "accessTokenInventoryRepeated": false,
+    "otherMembersListed": false,
+    "newLogin": false,
+    "newCredentials": false,
+    "rolesOrMfaChanged": false,
+    "providerMutation": false,
+    "environmentSecretsRead": false,
+    "buildOrDeploymentTriggered": false,
+    "hostedAdminRecordsChanged": false,
+    "purchase": false,
+    "emailSent": false,
+    "appOrMobileAcceptanceClaimed": false
+  },
+  "nextTaskUnchanged": "B01",
+  "milestoneAchieved": false,
+  "remaining": [
+    "CLI session lifetime and renewal/revocation policy",
+    "Actual operational owner and custody",
+    "Other C01/H02 provider-specific remainder"
+  ],
+  "repeatOnlyAfterRelevantChange": true
+}

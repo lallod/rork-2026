@@ -1,0 +1,151 @@
+{
+  "at": "2026-11-07T15:20:47.758Z",
+  "taskId": "B01",
+  "screen": "S15",
+  "versionCode": 124,
+  "status": "SCOPED_BEHAVIOR_PASSED_FORMAT_SUPPORT_OPEN",
+  "source": "https://heic.fyi/heic-sample-files",
+  "behaviorResults": [
+    {
+      "id": "primary-image",
+      "outcome": "PASS",
+      "evidence": "05-multi-returned.png",
+      "detail": "Native gallery displays the marked primary image 3 of 4, visually inspected."
+    },
+    {
+      "id": "malformed-rejection",
+      "outcome": "PASS",
+      "evidence": [
+        "10-damaged-alert.json",
+        "11-damaged-preserved.json"
+      ],
+      "detail": "Controlled rejection; existing image remains and picker is enabled."
+    },
+    {
+      "id": "p3-rejection-safety",
+      "outcome": "PASS_REJECTION_ONLY",
+      "evidence": [
+        "17-p3-settled.json",
+        "19-after-p3-error.png"
+      ],
+      "detail": "No acceptance claim: this valid 10-bit RExt fixture is rejected, while the existing preview remains."
+    },
+    {
+      "id": "reselection-and-text",
+      "outcome": "PASS",
+      "evidence": [
+        "25-valid-reselection.png",
+        "26-preserved-basics.json"
+      ],
+      "detail": "Valid primary image can be selected after both errors; name, location and bio preserved."
+    },
+    {
+      "id": "discard",
+      "outcome": "PASS",
+      "evidence": [
+        "27-discard-dialog.json",
+        "29-new-empty-basics.json",
+        "30-new-empty-images.json"
+      ],
+      "detail": "Normal discard returns to feed; new draft has zero counters and no image previews. Not private cache inspection."
+    }
+  ],
+  "formatSupport": {
+    "file": "display-p3-10bit.heic",
+    "outcome": "NOT_SUPPORTED_ON_TESTED_EMULATOR",
+    "remainsOpen": true,
+    "rootCauseConfirmed": false,
+    "retryOnlyWithNewBasis": true,
+    "detail": "One HEVC RExt / Display P3 / 10-bit fixture on Android API 36 emulator. Not a conclusion about every 10-bit HEIC, physical Android or iOS."
+  },
+  "screenshots": [
+    {
+      "file": "05-multi-returned.png",
+      "sha256": "8eceba8d8f133cf2c9ee62e0c34722888eec74e1c30c85a0eb3bfa75a6e8fd18",
+      "width": 1080,
+      "height": 2400
+    },
+    {
+      "file": "10-damaged-alert.png",
+      "sha256": "8fa5d595ec56e4f8c76aaa2e2693b7a72aa8b9292c8bed003508268bc957e485",
+      "width": 1080,
+      "height": 2400
+    },
+    {
+      "file": "11-damaged-preserved.png",
+      "sha256": "d2d4d553dc83eb63c50eee480bd820bbdca0982b9ebebff59abf5cc287aeed0a",
+      "width": 1080,
+      "height": 2400
+    },
+    {
+      "file": "17-p3-settled.png",
+      "sha256": "125d7e8a950429e84ed6657d60e475c6b17de32f9ba152b58d49fc59e377e20c",
+      "width": 1080,
+      "height": 2400
+    },
+    {
+      "file": "19-after-p3-error.png",
+      "sha256": "b712ed3f4db34aa401cb5d900192eb7664c5ad8e008d3144bb291e77ed23a61a",
+      "width": 1080,
+      "height": 2400
+    },
+    {
+      "file": "25-valid-reselection.png",
+      "sha256": "2a5d4494fb9a512ce4ceb1dedff060a860f01d499b4ef4e9a82b298212434322",
+      "width": 1080,
+      "height": 2400
+    },
+    {
+      "file": "26-preserved-basics.png",
+      "sha256": "5fcec4ad9bc8b1fdd6324aa937c5c3e47a9826a38481c0da3079914084064355",
+      "width": 1080,
+      "height": 2400
+    },
+    {
+      "file": "27-discard-dialog.png",
+      "sha256": "c43063d38008a2a0be8216d40e6fd3430925215d67e4908a9ef0641271133ed6",
+      "width": 1080,
+      "height": 2400
+    },
+    {
+      "file": "28-discard-state.png",
+      "sha256": "eef7f21e73abb21f0a1f594c315399b2c476920714f8cd47f765cd5bb31ff2a5",
+      "width": 1080,
+      "height": 2400
+    },
+    {
+      "file": "29-new-empty-basics.png",
+      "sha256": "7265746e179a6d30f75668b0c68e09da1263cf9dd7b8eac76352995c3fc5795a",
+      "width": 1080,
+      "height": 2400
+    },
+    {
+      "file": "30-new-empty-images.png",
+      "sha256": "12919ca11d69608f5c4cd097e3908a799413ce2bbd7c58481f48da50df045b1f",
+      "width": 1080,
+      "height": 2400
+    },
+    {
+      "file": "31-final-member-state.png",
+      "sha256": "bf9276f865d579c06203d9fbdba913ed6c3b89c51019bc5170fef068afc23b0c",
+      "width": 1080,
+      "height": 2400
+    }
+  ],
+  "postflight": "postflight.json",
+  "fixtureCleanup": "fixture-cleanup.json",
+  "noAppCodeChanges": true,
+  "noNewBuild": true,
+  "noUploadOrSubmission": true,
+  "noProductionOrAdminChanges": true,
+  "exclusions": [
+    "camera",
+    "private cache/file boundary inspection",
+    "physical-device performance",
+    "iOS",
+    "HDR or colour-accuracy acceptance",
+    "all HEIF variants",
+    "server upload/byte validation for these three fixtures"
+  ],
+  "toolingLimitations": "Fresh UI dump sometimes failed or caught Opening during native picker transitions. Only settled screenshots/trees above support outcomes; no cached XML or timing/performance acceptance."
+}

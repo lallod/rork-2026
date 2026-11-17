@@ -1,0 +1,124 @@
+{
+  "at": "2026-10-17T06:33:15.281Z",
+  "taskIds": [
+    "B01",
+    "B02"
+  ],
+  "screenGroup": "S15",
+  "milestoneComplete": false,
+  "completedPortion": "Exact accepted S15 web delivery and targeted ordinary-member aftertest on the existing staging-bound beta.",
+  "deployment": {
+    "taskIds": [
+      "B01",
+      "B02"
+    ],
+    "date": "2026-10-17",
+    "cloudflareProject": "kurdlove-beta",
+    "deploymentId": "301253ce-bd90-4a15-80fa-799f2e4e1dab",
+    "immutableUrl": "https://301253ce.kurdlove-beta.pages.dev",
+    "alias": "https://kurdlove-beta.pages.dev",
+    "slot": "Existing beta project's Production/main slot; application remains bound to staging",
+    "stagingProject": "jajzwkfwuoxkvisvznet",
+    "archive": "tmp/b02-services-web-test-20261017-r2.zip",
+    "sha256": "73adc6550ee98a5443428b31962d1fc7b37b81c4cdac3c724162d74caa08a31e",
+    "uploadedFiles": 50,
+    "cloudflareSuccessObserved": true,
+    "predecessor": "ef127844-11e8-4158-bdc7-9cf4bab2c8d6",
+    "backendChanged": false,
+    "adminDeployed": false,
+    "nativePublished": false,
+    "purchase": false
+  },
+  "hosted": {
+    "assets": 47,
+    "routes": 10,
+    "exactBytesAndSecurityHeaders": true,
+    "productSourcesUnchanged": 440
+  },
+  "browser": {
+    "ordinaryMemberBGoogleLogin": true,
+    "sixCreationStepsAt320": true,
+    "translatedHeroImageLabels": true,
+    "translatedSubcategoryAccessibleName": true,
+    "originalPreviewFields": [
+      "Student",
+      "Private",
+      "Online"
+    ],
+    "translatedServiceAndReviewCounts": true,
+    "appOwnedMapLabelsSorani": true,
+    "fullProviderNamePreserved": true,
+    "detailsAt390And320": true,
+    "mapTilesVisuallyRendered": [
+      390,
+      320
+    ],
+    "galleryPhotosVisible": true,
+    "documentHorizontalOverflow": false,
+    "consoleErrors": 0,
+    "screenshots": [
+      {
+        "file": "map-390.png",
+        "bytes": 44782,
+        "sha256": "9823793de0663ee999b9a1705e92e6dea7758bcc0e7b3b64c8e3de3f8c705f32"
+      },
+      {
+        "file": "map-320.png",
+        "bytes": 33032,
+        "sha256": "a7e23959130eb15de1ffd5311a2c0e39f62ed8edd5e2f02e9a24a86f5f076b9d"
+      },
+      {
+        "file": "review-320.png",
+        "bytes": 24511,
+        "sha256": "77f29ec69633481da3cce74c7aa8d9a43dfb0d02c2c527b7a87042d6a9642155"
+      }
+    ]
+  },
+  "priorChecks": {
+    "evidence": "docs/verification/b02-services-ui-2026-10-17-r2/checks.json",
+    "runtimeLanguageChecks": 117,
+    "originalContentGroups": 27,
+    "typecheckAndScopedLintPassed": true,
+    "rerun": false,
+    "reason": "All 440 product source hashes remain identical to the tested local candidate."
+  },
+  "cleanup": {
+    "syntheticDraftDiscarded": true,
+    "noServiceCreated": true,
+    "languageRestored": "en",
+    "sessions": {
+      "A": 1,
+      "admin": 0,
+      "B": 0
+    },
+    "normalLogout": true,
+    "profilesMessagesCommunitySettingsAndSecurityPreserved": true,
+    "ownerRecoveryUntouched": true,
+    "viewportReset": true,
+    "temporaryCloudflareTabClosed": true
+  },
+  "boundaries": {
+    "productCodeChanged": false,
+    "backendChanged": false,
+    "productionDatabaseChanged": false,
+    "adminDeployed": false,
+    "passwordChanged": false,
+    "providerMfaChanged": false,
+    "android30Preserved": true,
+    "nativeRebuilt": false,
+    "otaPublished": false,
+    "storePublished": false,
+    "purchase": false
+  },
+  "limitations": [
+    "No real service creation, image upload, request, review, contact, report, save or payment.",
+    "No native or physical-device acceptance.",
+    "Visual review is scoped to the four accepted S15 corrections, not a new redesign or full scan.",
+    "Third-party map controls remain governed by the provider/browser locale."
+  ],
+  "remaining": [
+    "Package the four accepted S15 source changes in the next native test candidate.",
+    "Native member and physical-device acceptance remain separate from web acceptance.",
+    "Only other current named B01/B02 remainders and human/physical gates in PLAN.md."
+  ]
+}
