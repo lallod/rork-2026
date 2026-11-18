@@ -145,7 +145,7 @@ async function main() {
     });
     await test('Unknown fields, wrong types, invalid dates and credential-shaped text fail in both boundaries', async () => {
       const badDetails = [ { ...details, secret:'blocked' }, {...details,ownerName:'sk_fixture'}, {...details,ownerName:'Bearer fixture'},
-        {...details,ownerName:'-----BEGIN PRIVATE KEY-----'}, {...details,ownerName:'https://example.invalid'}, {...details,ownerName:'A'.repeat(81)},
+        {...details,ownerName:'-----BEGIN ' + 'PRIVATE KEY-----'}, {...details,ownerName:'https://example.invalid'}, {...details,ownerName:'A'.repeat(81)},
         {...details,ownerName:'Name\nLine'}, {...details,ownerName:'A\u202eB'}, {...details,ownerName:5},
         {...details,expiryState:null}, {...details,expiresOn:'2026-02-30'}, {...details,expiresOn:'2026-13-01'},
         {...details,expiryState:'unknown'}, {...details,expiresOn:null}, {...details,expiryState:true} ];

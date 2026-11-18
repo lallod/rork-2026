@@ -1,0 +1,47 @@
+{
+  "format": "kurdlove.c04-secret-test-fixture-completion.v1",
+  "date": "2026-11-18",
+  "taskIds": [
+    "C04"
+  ],
+  "result": "TARGETED_LOCAL_GATES_PASS_REMOTE_CI_PENDING",
+  "baseCommit": "56734ae05418a6d4ca0906b70023b1012c0eb510",
+  "reproduction": {
+    "runId": 44412104655,
+    "jobId": 135182704780,
+    "findings": 4,
+    "kind": "Private key block",
+    "payload": "Header only, 27 characters, no key body."
+  },
+  "change": "Construct the same four negative-test header strings at runtime, following the existing synthetic-key fixture pattern. The secret scanner and every exclusion remain unchanged.",
+  "verification": {
+    "runtimeFixtureExpressionEquivalence": {
+      "files": 4,
+      "matchingExpressionsPerFile": 1,
+      "astConstantConcatenationVerified": true
+    },
+    "secretScanPolicy": "PASS, including assembled header detection under all four existing exception combinations and no sensitive value retained",
+    "adminPagesExportChecks": 21,
+    "adminIntegrationMetadataChecks": 35,
+    "actualSecretScan": {
+      "command": "node scripts/secrets-integrity-check.cjs --active-app",
+      "exitCode": 0,
+      "files": 1776,
+      "findings": 0
+    }
+  },
+  "notRepeated": "Two unchanged database-contract suites were not rerun because their runtime test input is identical and they overwrite historical evidence by default.",
+  "boundaries": {
+    "realKeyReadOrModified": false,
+    "scannerPolicyChanged": false,
+    "newExclusion": false,
+    "runtimeCodeChanged": false,
+    "backendChanged": false,
+    "scopeHashChanged": false
+  },
+  "limits": [
+    "Pattern scan is not a guarantee that no secret can exist.",
+    "Overall remote CI still needs its next actual result.",
+    "No new mobile or human acceptance."
+  ]
+}

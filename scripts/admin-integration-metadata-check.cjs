@@ -52,7 +52,7 @@ async function main() {
     assert.deepEqual(plain(m.providerPayload({ ...row(), notes: 'Changed', updated_by: 'actor', environment: 'other', created_at: 'old' }, row())), { notes: 'Changed' });
   });
   for (const [field, value] of [
-    ['notes', '-----BEGIN PRIVATE KEY-----'], ['notes', 'sk_fixtureCredentialOnly'], ['notes', 'sb_secret_fixtureOnly'],
+    ['notes', '-----BEGIN ' + 'PRIVATE KEY-----'], ['notes', 'sk_fixtureCredentialOnly'], ['notes', 'sb_secret_fixtureOnly'],
     ['notes', 'eyJmb28.eyJiYXI.signature'], ['google_web_client_id', 'good.apps.googleusercontent.com\nBAD=true'],
     ['revenuecat_ios_public_api_key', 'sk_fixtureOnly'], ['apple_services_id', '$(command)'], ['notes', 'x'.repeat(4001)],
   ]) await check(`Reject unsafe or oversized ${field}: ${results.length}`, () => {

@@ -30,7 +30,7 @@ try {
     [jwt({ role: 'anon', ref: 'xxxxxxxxxxxxxxxxxxxx' }), 'unexpected-supabase-project'],
     ['sb_secret_' + 'x'.repeat(24), 'supabase-secret-key'],
     ['postgres://fixture:fixture@localhost/db', 'database-credential-url'],
-    ['-----BEGIN PRIVATE KEY-----', 'private-key-block'],
+    ['-----BEGIN ' + 'PRIVATE KEY-----', 'private-key-block'],
   ]) {
     assert.throws(() => verify(`const bad=${JSON.stringify(value)};`), error => error.message.includes(finding) && !error.message.includes(value)); checks++;
   }

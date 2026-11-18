@@ -109,7 +109,7 @@ async function main() {
     await test('Unknown fields, credentials, malformed emails/dates and false no-account identities fail in both boundaries', async () => {
       const bad = [ {...fixture,extra:true},{...fixture,name:''},{...fixture,accountEmail:'x\ny@example.invalid'},
         {...fixture,accountEmail:'not-an-email'}, {...fixture,loginMethod:'no_account'}, {...fixture,secretStoreRef:'ghp_fixture'},
-        {...fixture,purpose:'Bearer fixture'}, {...fixture,role:'-----BEGIN PRIVATE KEY-----'}, {...fixture,name:'A\u202eB'},
+        {...fixture,purpose:'Bearer fixture'}, {...fixture,role:'-----BEGIN ' + 'PRIVATE KEY-----'}, {...fixture,name:'A\u202eB'},
         {...fixture,verifiedOn:'2026-02-30'}, {...fixture,expiryState:'date'}, {...fixture,expiresOn:'2027-01-01'},
         {...fixture,evidencePath:'docs/verification/../private.json'}, {...fixture,links:[fixture.links[0],fixture.links[0]]},
         {...fixture,links:[null]}, {...fixture,provider:'unlisted'}, {...fixture,name:5}, {...fixture,username:'eyJhbGci.abc.def'} ];
