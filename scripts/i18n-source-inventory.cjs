@@ -143,6 +143,10 @@ const technicalPatterns = [
   /^\d+(\.\d+)?(svh|svw|vh|vw|dvh|dvw|ch|fr)$/i,
 ];
 
+function readSource(filePath) {
+  return fs.readFileSync(filePath, "utf8").replace(/\r\n?/g, "\n");
+}
+
 // Audit fingerprints must not depend on host language or ICU collation.
 function compareText(left, right) {
   return left < right ? -1 : left > right ? 1 : 0;
@@ -582,7 +586,7 @@ function memberTranslationSyntax(node, relative, sourceFile, value) {
 }
 
 function scanCode(filePath, surface) {
-  const source = fs.readFileSync(filePath, "utf8");
+  const source = readSource(filePath);
   const ext = path.extname(filePath).toLowerCase();
   const scriptKind = ext === ".tsx" ? ts.ScriptKind.TSX : ext === ".jsx" ? ts.ScriptKind.JSX : ts.ScriptKind.TS;
   const sourceFile = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true, scriptKind);
@@ -670,7 +674,7 @@ function scanCode(filePath, surface) {
 }
 
 function scanJson(filePath, surface) {
-  const source = fs.readFileSync(filePath, "utf8");
+  const source = readSource(filePath);
   let value;
   try {
     value = JSON.parse(source);
@@ -713,7 +717,7 @@ function scanJson(filePath, surface) {
 }
 
 function scanSql(filePath, surface) {
-  const source = fs.readFileSync(filePath, "utf8");
+  const source = readSource(filePath);
   const relative = path.relative(root, filePath).replace(/\\/g, "/");
   const regex = /'(?:''|[^'])*'/g;
   for (const match of source.matchAll(regex)) {
@@ -775,7 +779,7 @@ function scanSql(filePath, surface) {
 }
 
 function scanToml(filePath, surface) {
-  const source = fs.readFileSync(filePath, "utf8");
+  const source = readSource(filePath);
   const relative = path.relative(root, filePath).replace(/\\/g, "/");
   source.split(/\r?\n/).forEach((lineText, index) => {
     const match = lineText.match(/^\s*([A-Za-z0-9_.-]+)\s*=\s*["'](.*)["']\s*$/);
@@ -794,7 +798,7 @@ function scanToml(filePath, surface) {
 }
 
 function scanStyleOrHtml(filePath, surface) {
-  const source = fs.readFileSync(filePath, "utf8");
+  const source = readSource(filePath);
   const relative = path.relative(root, filePath).replace(/\\/g, "/");
   const regex = path.extname(filePath).toLowerCase() === ".css"
     ? /content\s*:\s*["']([^"']+)["']/g
@@ -828,7 +832,7 @@ function scanStyleOrHtml(filePath, surface) {
 }
 
 function scanMarkdown(filePath, surface) {
-  const source = fs.readFileSync(filePath, "utf8");
+  const source = readSource(filePath);
   const relative = path.relative(root, filePath).replace(/\\/g, "/");
   let inFence = false;
   source.split(/\r?\n/).forEach((lineText, index) => {
@@ -959,7 +963,7 @@ function collectBackendTextFields() {
   const migrationsDir = path.join(root, "supabase", "migrations");
   for (const filePath of walk(migrationsDir).filter((file) => path.extname(file).toLowerCase() === ".sql")) {
     const relative = path.relative(root, filePath).replace(/\\/g, "/");
-    const lines = fs.readFileSync(filePath, "utf8").split(/\r?\n/);
+    const lines = readSource(filePath).split("\n");
     let table = "";
     let mode = "";
     lines.forEach((lineText, index) => {

@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "C04"
+  ],
+  "date": "2026-11-18",
+  "purpose": "C04 reproduced CI portability failure: stable source-inventory ordering independent of OS language and directory enumeration. Every source occurrence and classification retained; source-catalog sets and first-occurrence metadata reconciled. Historical CSV inputs and scope lock unchanged. No runtime app change.",
+  "evidence": "docs/verification/c04-ci-portability-fix-2026-11-18/inventory-review.json",
+  "files": [
+    {
+      "name": "backend-text-field-register.csv",
+      "historicalSha256": "273ad4fb06b305142f853dd2b82d9655fd6b68ad2b83c37212ef05b3080cf115",
+      "currentSha256": "54936c83561b2c80d23f03e1a480c5a7644347a2dd19f3d0c79c94f11e822b9a"
+    },
+    {
+      "name": "translation-context-catalog-draft.csv",
+      "historicalSha256": "a52d0c41a168b83a186e91cb950ae33340dbc2d5364d7b570f4ea4c6c0e1e552",
+      "currentSha256": "e14655e7dfd417321622927accb82cb21ca4437a954308f22f2354d1fc9d9e28"
+    },
+    {
+      "name": "translation-exclusion-review.csv",
+      "historicalSha256": "2228d5017697604dc89f4b00aa483a2c8e9876b8e855709049251e98a362c4a9",
+      "currentSha256": "1f5e1013aacca99ac223f93e285235b5379cf42c3ec852c0a1e6eba68fa38828"
+    },
+    {
+      "name": "translation-review-worklist.csv",
+      "historicalSha256": "462be863ea700e738f3bd8ddb34a67f16bcd20cc5b96191f3425806d371a000d",
+      "currentSha256": "42d6877bff456fae4e43844a9a2fb7fefa345587f4c7c6427e77722e613bd8f4"
+    },
+    {
+      "name": "translation-scanned-files.csv",
+      "historicalSha256": "36d7bbff54b5a539ff9694bf38c7aa07014b27a9d6c27796e3dbbc30c3a8ceff",
+      "currentSha256": "b9cfa5bf936547e72f664074404d6856660a26d745f4532dcb993fe810a4279f"
+    },
+    {
+      "name": "translation-source-catalog-draft.csv",
+      "historicalSha256": "8a8aec874ff8a4b7c529e5f852a79ccd33c7ba95512a5d1947ed9ef5fc64a1a5",
+      "currentSha256": "41652090bb162cf3eed57b4499a6cb267ca1eaef8d3781697c98c371c91028b2"
+    },
+    {
+      "name": "translation-source-occurrences.csv",
+      "historicalSha256": "766b97abe577e5b7ee475aaa42ea6ba4050d30276d374799eaddbccdc02548b4",
+      "currentSha256": "d17926106e72075f9d84fbcba3e3071aee37b178c926c6eee1cf3179bb1a6df0"
+    },
+    {
+      "name": "translation-worklist-admin-and-public-web.csv",
+      "historicalSha256": "2066eb58d83363de79c43fb508d78dc39d958b0db64d6a3313f317af9552435c",
+      "currentSha256": "fe6979503b3078d066e51eef298d102c0d3e88c14a73cfa5e0f0e93b096f2573"
+    },
+    {
+      "name": "translation-worklist-backend-and-content.csv",
+      "historicalSha256": "0e53fb99db740e912d5f4f051576c54584cb4f1d721557e2bcdac70ca306a04b",
+      "currentSha256": "b6f96d9bbfe1bc1e8e7ac4fdf752c20e0ba03491212495151b89523794fe7755"
+    },
+    {
+      "name": "translation-worklist-legacy-review.csv",
+      "historicalSha256": "1cac93ae976f5c162da0f4ca3f60b75356063f70084d8144b2aeff2597dbc510",
+      "currentSha256": "61760240cfa855c73793707cd56eb730c9b20565194100fa87b4c8fdedfb830b"
+    },
+    {
+      "name": "translation-worklist-store-and-communications.csv",
+      "historicalSha256": "8f015a437e8a59c37b4c0a9636e10408f0afc7208ba1bd1ae46410bf064e0ef2",
+      "currentSha256": "b781ef6844843dbc3e00375a60c15bb05467c37d6cdf45909276684a4cd79547"
+    },
+    {
+      "name": "translation-worklist-user-app.csv",
+      "historicalSha256": "7806c10b6830960df73b63877e31ebdab6bc03656f93686ac5c6f00de4f7e9f2",
+      "currentSha256": "c6fdfc9a218cfd61ca6e2bb408f3a9126f33837e1217dc26762ff98a283db70d"
+    }
+  ]
+}

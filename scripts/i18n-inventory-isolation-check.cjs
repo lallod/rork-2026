@@ -223,6 +223,22 @@ check('JSON line and column positions preserve the previous scanner semantics', 
     assert.equal(rows.length, 4);
   }
 });
+check('CRLF and LF source contexts produce identical normalized fingerprints', () => {
+  const file = path.join(root, 'rork-2026-main/expo/app/line-ending-fixture.tsx');
+  const source = 'const [\n first,\n second\n] = ["First label", "Second label"];\nconst text = factory(\n "Nested label"\n).call("Another label");\n';
+  const hashes = () => {
+    inventory.run();
+    return Object.fromEntries(inventory.names().filter(name => name.endsWith('.csv')).map(name => [name, digest(inventory.read(name).replace(/\r\n/g, '\n'))]));
+  };
+  try {
+    fixtures.set(file, source);
+    const baseline = hashes();
+    fixtures.set(file, source.replace(/\n/g, '\r\n'));
+    assert.deepEqual(hashes(), baseline);
+  } finally {
+    fixtures.delete(file);
+  }
+});
 check('Reviewed syntax exclusions retain visible labels with the same words', () => {
   const examples = new Map([
     ['rork-2026-main/expo/lib/media/mediaUploadRecovery.ts', 'const message = typeof value === "object" ? value.message : null; if (message === "Draft changed while saving") retry(); const label = "object"; throw new Error("Draft changed while saving");'],

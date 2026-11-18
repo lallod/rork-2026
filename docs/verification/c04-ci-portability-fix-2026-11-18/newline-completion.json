@@ -1,0 +1,47 @@
+{
+  "format": "kurdlove.c04-newline-portability-completion.v1",
+  "date": "2026-11-18",
+  "taskIds": [
+    "C04"
+  ],
+  "result": "TARGETED_LOCAL_GATES_PASS_REMOTE_CI_PENDING",
+  "baseCommit": "3b40ef35b22021acb346f8adf6dbfb8cfcdc4f29",
+  "cause": "Windows CRLF remained in AST context strings and exclusion reason sets before context IDs were hashed; Linux checkout used LF.",
+  "changes": [
+    "Normalize source line endings in the inventory reader before parsing, without rewriting source files.",
+    "Add regression proving LF/CRLF source contexts produce identical normalized fingerprints.",
+    "Reconcile only derived IDs and duplicate normalized reasons against all 12 accepted inventory outputs."
+  ],
+  "verification": {
+    "command": "node --max-old-space-size=2048 scripts/i18n-active-app-coverage-test.cjs",
+    "exitCode": 0,
+    "isolatedChecksPassed": 20,
+    "protectedHistoricalFiles": 22,
+    "inventoryHistoricalCsvsUnchanged": 12,
+    "sourceOccurrences": 212953,
+    "contextIdsChanged": 300,
+    "activeUserVisibleSources": 3443,
+    "dynamicPatterns": 422,
+    "missingActiveSources": 0,
+    "scopedTechnicalChecks": 107,
+    "nativePrimitiveChecks": 22
+  },
+  "codeSha256NormalizedLF": {
+    "scripts/i18n-source-inventory.cjs": "71af9d2ed071b2496293e3c6d586e11a93b98b14a60b53d9722b1d28361aef6f",
+    "scripts/i18n-inventory-isolation-check.cjs": "a7ed36615380bea1977a3c9ff7951ab9a272788c8bcc23d38e7725b2fc117e0b"
+  },
+  "review": "docs/verification/c04-ci-portability-fix-2026-11-18/newline-review.json",
+  "boundaries": {
+    "runtimeAppCodeChanged": false,
+    "classifierChanged": false,
+    "historicalCsvsChanged": false,
+    "scopeHashChanged": false,
+    "productionChanged": false,
+    "published": false
+  },
+  "limits": [
+    "Remote CI result is not yet accepted by this local proof.",
+    "No new native, iOS, hosted or human language acceptance.",
+    "Candidate-bound inventory acceptance is not applied to unrelated changes in the primary workspace."
+  ]
+}
