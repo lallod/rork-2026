@@ -1,0 +1,58 @@
+{
+  "format": "kurdlove.c04-font-check-dependency.v1",
+  "date": "2026-11-18",
+  "taskIds": [
+    "C04"
+  ],
+  "result": "TARGETED_LOCAL_CHECKS_PASS_REMOTE_CI_PENDING",
+  "baseCommit": "fa522daa59ef24f3bbdec7159fecbf878e9bb18c",
+  "reproduction": {
+    "runId": 44409584865,
+    "jobId": 135173815739,
+    "failedStep": "Check active app contracts",
+    "file": "scripts/sorani-font-contract-check.cjs:127",
+    "error": "MODULE_NOT_FOUND: postcss",
+    "localDirectResolutionAlsoFailed": true
+  },
+  "change": {
+    "directDevDependency": "postcss@8.5.25",
+    "alreadyPresentInLockfile": true,
+    "rootOverrideRetained": "^8.5.18",
+    "test": "Require the declared workspace CSS parser instead of assuming a transitive admin dependency.",
+    "runtimeSourceChanged": false,
+    "packageVersionsAndIntegrityUnchanged": 1172,
+    "optionalBuildPeerEffect": "The existing PostCSS version is now supplied to the optional Webpack/minimizer peer; no package was upgraded.",
+    "unrelatedGeneratedPeerMetadataRestored": true
+  },
+  "verification": {
+    "fontChecks": {
+      "passed": 14,
+      "failed": 0
+    },
+    "followingWelcomeLocaleChecks": {
+      "passed": 24,
+      "failed": 0
+    },
+    "localTestRuntime": {
+      "react": "19.2.3",
+      "reactDom": "19.2.3",
+      "matchesCandidatePackageLock": true,
+      "source": "Existing Expo node_modules via process-only NODE_PATH; candidate-owned PostCSS was installed from frozen workspace lockfile."
+    },
+    "frozenRootInstall": {
+      "exitCode": 0,
+      "ignoreScripts": true,
+      "initialOfflineAttempt": "Missing cached tarball; normal locked install then completed with reused packages."
+    }
+  },
+  "normalizedSha256": {
+    "package.json": "87973b44aadb351ae3a47a9e223ae561b6821eaa0fecad76721c939c2f21683d",
+    "pnpm-lock.yaml": "cf748f5ef081741f8c4e4acbb5c2ff28ede78c90e3f5543af77467d47666901c",
+    "scripts/sorani-font-contract-check.cjs": "57a5dc44e97c0d4bd0aac5b21395f077e38a28d2933c0ad96627bcb4b4c899fb"
+  },
+  "limits": [
+    "Local font proof is not a fresh full CI installation or native rendering acceptance.",
+    "Inventory and language checks accepted in the preceding actual Linux run are not reopened by this check-only dependency correction.",
+    "No production, publication, paid budget or security setting changed."
+  ]
+}

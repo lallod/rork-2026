@@ -124,7 +124,9 @@ check("Expo and admin font assets match the recorded hashes", () => {
   }
 });
 check("Admin faces are local and restricted to Arabic-script glyphs", () => {
-  const postcss = require(require.resolve("postcss", { paths: [path.join(root, "apps/web")] }));
+  assert.ok(JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).devDependencies.postcss,
+    "The workspace font check must declare its CSS parser directly");
+  const postcss = require("postcss");
   const css = postcss.parse(fs.readFileSync(path.join(root, "apps/web/app/sorani-font.css"), "utf8"));
   let faces = 0;
   css.walkAtRules("font-face", face => {
