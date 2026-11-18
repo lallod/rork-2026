@@ -54,7 +54,7 @@ function ui(screen, options = {}) {
   const effects = [], calls = [], cache = new Map();
   const globals = {
     useCallback: callback => callback, useMemo: callback => callback(),
-    safetyAccount: { isCurrent: () => current }, safetyPending: { current: false }, blockPending: { current: false },
+    safetyAccount: { isCurrent: () => current }, safetyPending: { current: false }, blockPending: { current: false }, unmatchPending: { current: false },
     profile: { id: 'profile-b', isSynthetic: !options.real }, isLiveMode: !options.local,
     liveCurrentUserId: 'owner-a', liveRecipientId: 'profile-b', syntheticProfileId: 'profile-b',
     hasResolvedRecipient: true, isSyntheticConversation: !options.real, isBlocked: false, isKnownBlockedRecipient: false,
@@ -193,6 +193,24 @@ async function main() {
       const gate = deferred(), f = ui(screen, { real: true, read: () => gate.promise });
       const pending = f.run(); await tick(); const count = f.effects.length; f.stale(); gate.resolve(); await pending;
       assert.equal(f.calls.some(x => x[0] === 'write'), false); assert.equal(f.effects.length, count);
+    });
+  }
+  for (const mode of [{ name: 'live AI', real: false }, { name: 'live member', real: true }, { name: 'local member', real: true, local: true }]) {
+    for (const isBlocked of [false, true]) await test(`chat: ${mode.name} ${isBlocked ? 'unblock' : 'block'} waits for the unmatch lock to clear`, async () => {
+      const unmatchPending = { current: true };
+      const f = ui('chat', { ...mode, globals: { isBlocked, unmatchPending } });
+      await f.run();
+      assert.deepEqual(f.calls, []);
+      assert.deepEqual(f.effects, []);
+      assert.equal(unmatchPending.current, true);
+      assert.equal(f.globals.blockPending.current, false);
+      unmatchPending.current = false;
+      await f.run();
+      const writes = f.calls.filter(call => ['rpc', 'write'].includes(call[0]));
+      assert.equal(writes.length, 1);
+      assert.equal(writes[0].at(-1), 'owner-a');
+      assert.ok(f.effects.some(effect => effect[0] === 'setIsBlocked' && effect[1] === !isBlocked));
+      assert.equal(f.globals.blockPending.current, false);
     });
   }
   await test('Profile hide is confirmed independently of block', async () => {

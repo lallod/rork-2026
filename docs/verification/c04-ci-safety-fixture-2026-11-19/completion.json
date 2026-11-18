@@ -1,0 +1,62 @@
+{
+  "format": "kurdlove.c04-safety-fixture-reconciliation.v1",
+  "date": "2026-11-19",
+  "taskIds": [
+    "C04"
+  ],
+  "parent": "0cb48c4c78c3f1e78427b03e1e54180236650d6e",
+  "result": "LOCAL_SAFETY_FIXTURE_PASS_CI_PENDING",
+  "reproduction": {
+    "run": 44421166547,
+    "command": "node scripts/synthetic-profile-safety-check.cjs",
+    "exitCode": 1,
+    "error": "ReferenceError: unmatchPending is not defined in extracted handleBlockAction",
+    "reproducedIn": "isolated reviewed candidate"
+  },
+  "change": {
+    "file": "scripts/synthetic-profile-safety-check.cjs",
+    "reason": "The actual chat already binds unmatchPending and prevents block/unblock during match termination. The isolated test fixture omitted that ref.",
+    "fix": "Bind the existing ref, retain all 66 prior checks and add six live-AI/live-member/local-member block/unblock cases. Require zero writes/effects while locked, preserve the unmatch lock, then exactly one owner-bound write after unlocking.",
+    "normalizedSha256": {
+      "scripts/synthetic-profile-safety-check.cjs": "b76932bfecd8bce092de722fd0d82ca2a1fd50b637a3c03afd05d7eb2d4c472a",
+      "rork-2026-main/expo/app/(tabs)/messages/chat.tsx": "0eafa014d3e611eb3a96c0c7993ba20bad34377531e7c0ceff966baf0a6db372",
+      "rork-2026-main/expo/app/user-profile.tsx": "99b5eb4ead35e8c13aba64ddd29335d3bdaabf5fb0c4386eba81fe949694692e"
+    }
+  },
+  "checks": {
+    "positive": {
+      "command": "node scripts/synthetic-profile-safety-check.cjs",
+      "exitCode": 0,
+      "passed": 72,
+      "failed": 0
+    },
+    "negative": {
+      "technique": "Intercept only isolated-source evaluation in one Node process and remove ' || unmatchPending.current' from the extracted safety-ui callback. No on-disk source changed.",
+      "exitCode": 1,
+      "passed": 66,
+      "failed": 6,
+      "expectedFailures": [
+        "chat: live AI block waits for the unmatch lock to clear",
+        "chat: live AI unblock waits for the unmatch lock to clear",
+        "chat: live member block waits for the unmatch lock to clear",
+        "chat: live member unblock waits for the unmatch lock to clear",
+        "chat: local member block waits for the unmatch lock to clear",
+        "chat: local member unblock waits for the unmatch lock to clear"
+      ],
+      "result": "All six new guard checks detect the omitted guard; existing checks remain passing."
+    }
+  },
+  "boundaries": {
+    "appCodeChanged": false,
+    "backendChanged": false,
+    "production": false,
+    "publication": false,
+    "email": false,
+    "purchases": false,
+    "newNativeTests": false
+  },
+  "limits": [
+    "Isolated callbacks and transport only; not server authorization or new mobile/hosted acceptance.",
+    "No global rejection suppression, skipped check, security relaxation or dependency upgrade. Overall CI pending."
+  ]
+}
