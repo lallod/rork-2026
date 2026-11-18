@@ -156,7 +156,7 @@
     "beta:web:package": "node scripts/build-kurdlove-beta-pages.cjs",
     "beta:web:build": "pnpm beta:web:export && pnpm beta:web:package",
     "beta:web:deploy": "pnpm beta:web:build && pnpm dlx wrangler@latest pages deploy .tmp/kurdlove-beta-pages --project-name kurdlove-beta --branch main --commit-dirty=true",
-    "supabase:live-surface-check": "node scripts/supabase-live-surface-check.cjs",
+    "supabase:live-surface-check": "node scripts/supabase-live-surface-policy-test.cjs && node scripts/supabase-live-surface-check.cjs",
     "supabase:activity-notifications-check": "node scripts/supabase-real-activity-notification-check.cjs",
     "supabase:data-readiness-check": "node scripts/supabase-production-data-readiness-check.cjs",
     "frontend:production-env-check": "node scripts/frontend-production-env-check.cjs",

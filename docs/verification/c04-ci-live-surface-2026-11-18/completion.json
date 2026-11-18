@@ -1,0 +1,53 @@
+{
+  "format": "kurdlove.c04-live-surface-contract-reconciliation.v1",
+  "date": "2026-11-18",
+  "taskIds": [
+    "C04"
+  ],
+  "result": "TARGETED_LOCAL_GATES_PASS_REMOTE_CI_PENDING",
+  "baseCommit": "818b594705fcc901f73a5d6375b48b9cc85eb737",
+  "reproduction": {
+    "runId": 44411066572,
+    "jobId": 135179013591,
+    "check": "supabase:live-surface-check",
+    "errors": 7,
+    "affectedFunctions": [
+      "fetchLiveOwnServiceProviders",
+      "deleteLiveServiceProvider",
+      "checkoutLiveMembership"
+    ],
+    "localBaseline": "Fails with the same seven stale marker expectations before correction."
+  },
+  "change": [
+    "Bind owned service-list contract to withPublicationAccount, owner filter, current-account assertion and foreign-owner response rejection.",
+    "Follow deleteLiveServiceProvider into the actual removeSupabaseService delegate, including owner-filtered soft deletion and owned-row confirmation.",
+    "Require both Supabase auth and configured payment provider for checkout, plus native purchase and server confirmation.",
+    "Run in-memory negative regressions through the actual checker as part of the existing live-surface command."
+  ],
+  "verification": {
+    "command": "pnpm supabase:live-surface-check",
+    "exitCode": 0,
+    "checkedFunctions": 80,
+    "policyChecks": 13,
+    "rejectedUnsafeMutations": 12,
+    "packageScriptIntegrity": {
+      "exitCode": 0,
+      "scripts": 372,
+      "packages": 8
+    }
+  },
+  "boundaries": {
+    "runtimeAppCodeChanged": false,
+    "backendCodeChanged": false,
+    "rlsChanged": false,
+    "accountChanged": false,
+    "securityRequirementsRemoved": false,
+    "newScope": false,
+    "previousUserJourneyAcceptancePreserved": true
+  },
+  "limits": [
+    "Static architectural contract and negative-checker regressions, not a new behavioral or native acceptance.",
+    "No network, real data, purchases or provider changes in the local regressions.",
+    "Remote CI and downstream release gates still require an actual successful run."
+  ]
+}

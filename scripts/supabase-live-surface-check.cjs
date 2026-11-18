@@ -170,10 +170,10 @@ const contracts = [
     functions: [
       ["fetchLiveServiceCategories", ['.from("service_categories")']],
       ["fetchLiveServiceProviders", ["fetchSupabaseProviders"]],
-      ["fetchLiveOwnServiceProviders", ["supabase.auth.getUser", '.from("service_providers")', '.eq("owner_id", authData.user.id)']],
+      ["fetchLiveOwnServiceProviders", ["withPublicationAccount(userId", '.from("service_providers")', '.eq("owner_id", account.userId)', "account.assertCurrent()", "row.owner_id !== account.userId"]],
       ["fetchLiveServiceProvider", ['.from("service_providers")', 'row.status !== "approved"', "filterProviderRowsByLaunchReadyOwner", "Service profile is not available"]],
       ["createLiveServiceProfile", ['rpc("create_service_profile_with_offerings"', 'listingStatus: "pending_payment"']],
-      ["deleteLiveServiceProvider", ["supabase.auth.getUser", '.from("service_providers")', '.eq("owner_id", authData.user.id)', "deleted_at"]],
+      ["deleteLiveServiceProvider", ["removeSupabaseService(providerId, expectedUserId)"]],
       ["fetchLiveServiceReviews", ['.from("services")', '.from("service_reviews")', '.eq("status", "approved")', '.gte("completion_score", 70)']],
       ["createLiveServiceReview", ["requireContactableServiceProvider", '.from("services")', 'rpc("submit_service_review"', 'status: review.status === "pending"']],
       ["createLiveServiceContact", ["requireContactableServiceProvider", '.from("service_contacts")', '.from("services")', '.eq("status", "approved")']],
@@ -211,13 +211,24 @@ const contracts = [
     file: "rork-2026-main/expo/lib/api/membership.ts",
     functions: [
       ["fetchLiveMembership", ["requireMembershipAccount(userId)", '.from("memberships")']],
-      ["checkoutLiveMembership", ["purchaseNativeMembership", "waitForServerMembership(userId, purchase.plan)"]],
+      ["checkoutLiveMembership", ["purchaseNativeMembership", "waitForServerMembership(userId, purchase.plan)", 'throw new Error("Apple/Google purchases are not configured for this build.")'], undefined, "if (!isSupabaseAuthEnabled() || !hasConfiguredPaymentProvider())"],
       ["restoreLiveMembership", ["restoreNativeMembership", "waitForServerMembership(userId, purchase.plan)"]],
     ],
   },
 ];
 
+contracts.push({
+  file: "rork-2026-main/expo/lib/api/serviceRemoval.ts",
+  functions: [
+    ["removeSupabaseService", ['account.client.from("service_providers")', '.eq("owner_id", account.userId)', '.is("deleted_at", null)', "account.assertCurrent()", "readOwned(account, id)", ".update({ deleted_at:"], undefined, "withPublicationAccount(expectedUserId"],
+  ],
+});
+
 const sourceContracts = [
+  {
+    file: "rork-2026-main/expo/lib/api/serviceRemoval.ts",
+    markers: ["row.id !== id", "row.owner_id !== owner", "return ownedRow(data, id, account.userId)"],
+  },
   {
     file: "rork-2026-main/expo/lib/api/postReactions.ts",
     markers: ['withPublicationAccount(expectedUserId', 'account.assertCurrent()', 'requireVisiblePost(account, postId)',
