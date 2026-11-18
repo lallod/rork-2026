@@ -1,0 +1,33 @@
+{
+  "format": "kurdlove.c04-network-fixture-cwd.v1",
+  "date": "2026-11-18",
+  "taskIds": [
+    "C04"
+  ],
+  "parent": "622b2aa41accd57427dbc6238c360e26fd5907fd",
+  "result": "LOCAL_FIXTURE_CWD_PASS_CI_PENDING",
+  "changedFile": "scripts/network-integrity-check.test.cjs",
+  "cause": "Policy fixture starts network scanner from a temporary source tree. The scanner's regression test loaded repository fixtures relative to cwd, so its nested suite could not find them. The scanned fixture itself was allowed.",
+  "fix": "Only regression source reads resolve from __dirname's repository parent. The scanner still walks its caller's cwd, so isolated negative fixtures remain real scanner tests.",
+  "checks": {
+    "command": "node scripts/runtime-integrity-policy-test.cjs",
+    "beforeExitCode": 1,
+    "afterExitCode": 0,
+    "verified": [
+      "Generated outputs excluded while active sources and nested .tmp still checked",
+      "Four approved authorization adapters accepted from temporary tree",
+      "Direct fetch in each of those four adapters still rejected",
+      "All 50 network regression checks pass from each allowed fixture invocation"
+    ]
+  },
+  "boundaries": {
+    "appCodeChanged": false,
+    "scannerPolicyChanged": false,
+    "networkRequests": false,
+    "production": false,
+    "publication": false
+  },
+  "limits": [
+    "This is a test harness correction, not new application behavior or mobile acceptance."
+  ]
+}

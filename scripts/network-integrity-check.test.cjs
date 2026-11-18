@@ -1,7 +1,10 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const { inspectSource } = require('./network-integrity-check.cjs');
+// The scanner is also invoked from isolated fixture directories by policy tests.
+const readSource = file => fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
 
 const clients = [
   ['apps/web/app/admin/languageAdminClient.ts', 'createLanguageAdminClient', 'current.token'],
@@ -14,7 +17,7 @@ const clients = [
   ['rork-2026-main/expo/lib/translation/memberTranslationTransport.ts', 'createMemberTranslationTransport', 'redirect: "error"'],
 ];
 for (const [file, name, sensitiveExpression] of clients) {
-  const source = fs.readFileSync(file, 'utf8');
+  const source = readSource(file);
   test(`${name}: exact reviewed transport and CRLF/LF copies pass`, () => {
     assert.deepEqual(inspectSource(file, source), []);
     assert.deepEqual(inspectSource(file, source.replace(/\r\n/g, '\n')), []);
@@ -66,14 +69,14 @@ const contexts = [
 ];
 for (const [file, before, after] of contexts) {
   test(`${file}: guard context ${before} cannot drift outside the reviewed body`, () => {
-    const source = fs.readFileSync(file, 'utf8');
+    const source = readSource(file);
     assert.ok(source.includes(before));
     assert.ok(inspectSource(file, source.replace(before, after)).some(value => value.reason?.includes('Reviewed transport')));
   });
 }
 
 test('Two Supabase transports are checked independently, not as a whole-file fetch allowance', () => {
-  const file = 'rork-2026-main/expo/lib/supabase/client.ts', source = fs.readFileSync(file, 'utf8');
+  const file = 'rork-2026-main/expo/lib/supabase/client.ts', source = readSource(file);
   for (const name of ['createAccountSupabaseClient', 'verifySupabaseAccessToken']) {
     const changed = source.replace(`function ${name}`, `function unreviewed${name}`);
     assert.ok(inspectSource(file, changed).some(value => value.reason?.includes(`Reviewed transport ${name}`)));
@@ -83,7 +86,7 @@ test('Two Supabase transports are checked independently, not as a whole-file fet
 });
 
 test('Authorization-only data edit transport never grants a fetch exception', () => {
-  const file = 'apps/web/app/admin/dataEditClient.ts', source = fs.readFileSync(file, 'utf8');
+  const file = 'apps/web/app/admin/dataEditClient.ts', source = readSource(file);
   const changed = source.replace('const session = await', "fetch('https://unreviewed.invalid'); const session = await");
   assert.ok(inspectSource(file, changed).some(value => !value.reason));
 });
