@@ -171,16 +171,28 @@ async function main() {
   });
   await test('Successful profile save remains successful when local cleanup or refresh fails', async () => {
     for (const fail of [false, true]) {
-      const calls = [], saved = { current: false };
+      const calls = [], statuses = [], steps = [], retryPhotos = [], saved = { current: false };
+      const photoRetryState = { ownerId: owner, uploads: new Map() };
       const save = callback('saveProfile', { ...require('./lib/picked-image-owner-fixture.cjs').imageOwner(), canSave: true, isSaving: false, savePending: { current: false }, pickerPending: { current: false }, profileSaved: saved,
-        account: { isCurrent: () => true }, authUserId: owner, profile: { id: owner }, photoList: ['photo'], setIsSaving: () => {}, setStatus: s => { if (s) throw Error(s); },
-        makePayload: () => ({}), isSupabaseAuthEnabled: () => true, replaceSupabaseProfilePhotos: async () => { calls.push('photos'); return ['uploaded']; },
-        updateLiveCurrentUserProfile: async () => { calls.push('profile'); return { id: owner }; }, draftStorageAvailable: { current: true },
+        account: { isCurrent: () => true }, authUserId: owner, profile: { id: owner }, photoList: ['photo'], setIsSaving: () => {}, setStatus: s => statuses.push(s),
+        photoRetryState, joinList: items => items.join(', '), setPhotos: value => retryPhotos.push(value), setActiveStep: value => steps.push(value),
+        profilePhotoUploadMessage: error => error.message,
+        makePayload: () => ({}), isSupabaseAuthEnabled: () => true, replaceSupabaseProfilePhotos: async (id, photos, progress, retry, state) => {
+          assert.equal(id, owner); assert.deepEqual(photos, ['photo']); assert.strictEqual(state, photoRetryState);
+          calls.push('photos'); progress(1, 1); retry(['uploaded']); return ['uploaded'];
+        },
+        updateLiveCurrentUserProfile: async (payload, id, isCurrent) => {
+          assert.equal(id, owner); assert.equal(isCurrent(), true);
+          assert.deepEqual(Array.from(payload.photos), ['uploaded']); assert.equal(payload.avatar, 'uploaded');
+          calls.push('profile'); return { id: owner };
+        }, draftStorageAvailable: { current: true },
         draftSession: { retire: async () => { calls.push('retire'); if (fail) throw Error('Cleanup'); } },
         queryClient: { setQueryData: () => calls.push('cache'), invalidateQueries: async () => { throw Error('Offline refresh'); } }, queryKeys: { profiles: {} },
         router: { replace: () => calls.push('navigate') }, showAppAlert: () => calls.push('warning') });
       await save(); await save(); await flush(); assert.equal(saved.current, true);
       assert.deepEqual(calls, ['photos', 'profile', 'retire', 'cache', 'navigate', ...(fail ? ['warning'] : [])]);
+      assert.deepEqual(statuses, [null, 'Uploaded 1/1 profile photos.']);
+      assert.deepEqual(retryPhotos, ['uploaded']); assert.deepEqual(steps, []);
     }
   });
   for (const type of ['automatic', 'manual']) await test(`Late ${type} city response cannot overwrite a newer request`, async () => {

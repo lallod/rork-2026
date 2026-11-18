@@ -1,0 +1,55 @@
+{
+  "format": "kurdlove.c04-onboarding-draft-fixture-reconciliation.v1",
+  "date": "2026-11-19",
+  "taskIds": [
+    "C04"
+  ],
+  "parent": "3b0e6b8ecc2678c1f521e9f824e8cb7096488db7",
+  "result": "LOCAL_ONBOARDING_DRAFT_FIXTURE_PASS_CI_PENDING",
+  "reproduction": {
+    "run": 44422894933,
+    "command": "node scripts/onboarding-draft-safety-check.cjs",
+    "before": {
+      "passed": 44,
+      "failed": 1,
+      "error": "setActiveStep is not defined"
+    },
+    "prerequisite": "Local base64-js 1.5.1 copied into isolated candidate node_modules after verifying the candidate lockfile version; no lockfile/dependency change."
+  },
+  "change": {
+    "file": "scripts/onboarding-draft-safety-check.cjs",
+    "reason": "The existing successful-save fixture omitted photoRetryState. This entered the upload-error branch, which also lacked setActiveStep. The fixture additionally rejected every nonempty status, including legitimate upload progress.",
+    "fix": "Bind account-owned photo retry state, progress/retry callbacks and error-step setter. Assert owner and state identity, uploaded photos/avatar and progress copy. Preserve exact single-save/cleanup/cache/navigation/warning ordering under both successful and failed local cleanup and failed refetch. Require no error-step change.",
+    "normalizedSha256": {
+      "scripts/onboarding-draft-safety-check.cjs": "330277b7b0387b8940ea8dd5c577cf926a62647b308bfc98cf4b1387b74e477a",
+      "rork-2026-main/expo/app/onboarding-profile.tsx": "8be918c8065f2dea3218c160de0142c6aed7f484e35b986be9f3835ebc54652a"
+    }
+  },
+  "checks": {
+    "positive": {
+      "exitCode": 0,
+      "passed": 45,
+      "failed": 0
+    },
+    "negative": {
+      "technique": "In one isolated evaluation only, rethrow the local cleanup error instead of retaining successful save. No on-disk app edit.",
+      "exitCode": 1,
+      "passed": 44,
+      "failed": 1,
+      "expectedFailure": "Successful profile save remains successful when local cleanup or refresh fails"
+    }
+  },
+  "boundaries": {
+    "appCodeChanged": false,
+    "backendChanged": false,
+    "production": false,
+    "publication": false,
+    "email": false,
+    "purchases": false,
+    "newNativeTests": false
+  },
+  "limits": [
+    "Isolated callback/storage tests, not new native/hosted registration acceptance. Overall CI pending.",
+    "All prior checks retained; no rejected-promise suppression or security relaxation."
+  ]
+}
