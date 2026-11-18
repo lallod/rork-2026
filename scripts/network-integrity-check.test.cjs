@@ -7,6 +7,11 @@ const clients = [
   ['apps/web/app/admin/languageAdminClient.ts', 'createLanguageAdminClient', 'current.token'],
   ['apps/web/app/admin/moderationClient.ts', 'createModerationClient', 'session.data.session.access_token'],
   ['rork-2026-main/expo/lib/supabase/client.ts', 'verifySupabaseAccessToken', 'controller.signal'],
+  ['rork-2026-main/expo/lib/supabase/client.ts', 'createAccountSupabaseClient', 'accessToken: async () => accessToken'],
+  ['apps/web/app/admin/dataEditClient.ts', 'createDataEditClient', 'session.data.session?.user.id !== actor'],
+  ['rork-2026-main/expo/lib/auth/googleWebOAuth.web.ts', 'client', 'signal: controller.signal'],
+  ['rork-2026-main/expo/lib/moderation/reportRecoveryPhotos.ts', 'readReportRecoveryPhoto', 'fetch(file.uri)'],
+  ['rork-2026-main/expo/lib/translation/memberTranslationTransport.ts', 'createMemberTranslationTransport', 'redirect: "error"'],
 ];
 for (const [file, name, sensitiveExpression] of clients) {
   const source = fs.readFileSync(file, 'utf8');
@@ -49,4 +54,36 @@ test('Existing upload exception remains limited to the local URI call', () => {
   assert.ok(inspectSource(file, "fetch('https://unreviewed.invalid')").length);
   assert.ok(inspectSource(file, 'fetch(uri); fetch(otherUri)').length);
   assert.ok(inspectSource(file, "const Authorization = 'token'; fetch(uri)").length);
+});
+
+const contexts = [
+  ['apps/web/app/admin/dataEditClient.ts', '"admin-update-profile-data"', '"unreviewed-endpoint"'],
+  ['rork-2026-main/expo/lib/auth/googleWebOAuth.web.ts', 'window.sessionStorage', 'window.localStorage'],
+  ['rork-2026-main/expo/lib/moderation/reportRecoveryPhotos.ts', 'Paths.cache', 'Paths.document'],
+  ['rork-2026-main/expo/lib/moderation/reportRecoveryPhotos.ts', 'if (!UUID.test(id))', 'if (false)'],
+  ['rork-2026-main/expo/lib/supabase/client.ts', 'process.env.EXPO_PUBLIC_SUPABASE_URL?.trim()', '"https://unreviewed.invalid"'],
+  ['rork-2026-main/expo/lib/translation/memberTranslationTransport.ts', 'return /^https:', 'return /^http:'],
+];
+for (const [file, before, after] of contexts) {
+  test(`${file}: guard context ${before} cannot drift outside the reviewed body`, () => {
+    const source = fs.readFileSync(file, 'utf8');
+    assert.ok(source.includes(before));
+    assert.ok(inspectSource(file, source.replace(before, after)).some(value => value.reason?.includes('Reviewed transport')));
+  });
+}
+
+test('Two Supabase transports are checked independently, not as a whole-file fetch allowance', () => {
+  const file = 'rork-2026-main/expo/lib/supabase/client.ts', source = fs.readFileSync(file, 'utf8');
+  for (const name of ['createAccountSupabaseClient', 'verifySupabaseAccessToken']) {
+    const changed = source.replace(`function ${name}`, `function unreviewed${name}`);
+    assert.ok(inspectSource(file, changed).some(value => value.reason?.includes(`Reviewed transport ${name}`)));
+  }
+  const changed = source.replace('export const supabase =', "fetch('https://unreviewed.invalid');\nexport const supabase =");
+  assert.ok(inspectSource(file, changed).some(value => !value.reason));
+});
+
+test('Authorization-only data edit transport never grants a fetch exception', () => {
+  const file = 'apps/web/app/admin/dataEditClient.ts', source = fs.readFileSync(file, 'utf8');
+  const changed = source.replace('const session = await', "fetch('https://unreviewed.invalid'); const session = await");
+  assert.ok(inspectSource(file, changed).some(value => !value.reason));
 });

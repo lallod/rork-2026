@@ -40,32 +40,63 @@ const restrictedFetchFiles = new Map([
 // Bind reviewed transports to their exact function bodies, not whole-file exceptions.
 // A changed body requires another review; calls outside it remain prohibited.
 const reviewedClients = new Map([
-  [path.normalize("apps/web/app/admin/languageAdminClient.ts"), {
+  [path.normalize("apps/web/app/admin/languageAdminClient.ts"), [{
     name: "createLanguageAdminClient", kind: "authorization",
     sha256: "7a6a5028354c02d8a7e654e455bd77246e260bbfd512427e7b609d757ee3b815",
-  }],
-  [path.normalize("apps/web/app/admin/moderationClient.ts"), {
+  }]],
+  [path.normalize("apps/web/app/admin/moderationClient.ts"), [{
     name: "createModerationClient", kind: "authorization",
     sha256: "5584c854019432eded8bf8c1ca5d1a179bd9e0127c5b2631d17e338e0524312d",
-  }],
-  [path.normalize("rork-2026-main/expo/lib/supabase/client.ts"), {
+  }]],
+  [path.normalize("rork-2026-main/expo/lib/supabase/client.ts"), [{
     name: "verifySupabaseAccessToken", kind: "fetch",
     sha256: "a080e242fcb5e532a7d371eb6ff659cb09b3f79d5d15bd338632344a4c92de3a",
-  }],
+  }, {
+    name: "createAccountSupabaseClient", kind: "fetch",
+    sha256: "7cbee46ff935239a466314ca68b97651cf7804e581263f2921f953ea82843e65",
+    sourceSha256: "89866f0557d984863e868f1f275f7fd5f613428426e227e058c7f45ef151249e",
+  }]],
+  [path.normalize("apps/web/app/admin/dataEditClient.ts"), [{
+    name: "createDataEditClient", kind: "authorization",
+    sha256: "68f1bda0d83ecdb13c9bf3d1ad61f404d7c2e4085209e340c6d3fb09a5a88713",
+    sourceSha256: "5b89d8ce65a9fc09cb470135a818a4e26059847247b62ff3dd79efedde9b8657",
+  }]],
+  [path.normalize("rork-2026-main/expo/lib/auth/googleWebOAuth.web.ts"), [{
+    name: "client", kind: "fetch",
+    sha256: "782c37b53adb1bc94b9ebaba84db25cb63022debd5564d35ed5541b5f66486ae",
+    sourceSha256: "ce385f814889f0ece67ffe75a6d41967781a62059c04f9f9a1c3321b58ffe9d3",
+  }]],
+  [path.normalize("rork-2026-main/expo/lib/moderation/reportRecoveryPhotos.ts"), [{
+    name: "readReportRecoveryPhoto", kind: "fetch",
+    sha256: "aac629666d1846aa7ef05fb15f873fc4802513f9027b08021b329fea0a4cfad4",
+    sourceSha256: "ba08a152c57a9cdb27a679578b4d82edd0d79ca4e81f089f4ee70a030f7dc136",
+  }]],
+  [path.normalize("rork-2026-main/expo/lib/translation/memberTranslationTransport.ts"), [{
+    name: "createMemberTranslationTransport", kinds: ["fetch", "authorization"],
+    sha256: "3cef3583ecc356908c0d2de4487d4104faacd2a9b03c0329846977edeb426e4b",
+    sourceSha256: "8aa65a2ea0a652858199802678e2b747a3728584b4c8f12539235f422e0fefa2",
+  }]],
 ]);
 
-function reviewedRange(file, source, failures) {
-  const rule = reviewedClients.get(path.normalize(file));
-  if (!rule) return null;
+function reviewedRanges(file, source, failures) {
+  const rules = reviewedClients.get(path.normalize(file));
+  if (!rules) return [];
   const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
-  const functions = parsed.statements.filter(node => ts.isFunctionDeclaration(node) && node.name?.text === rule.name);
-  const node = functions.length === 1 ? functions[0] : null;
-  const hash = node && crypto.createHash("sha256").update(node.getText(parsed).replace(/\r\n/g, "\n")).digest("hex");
-  if (parsed.parseDiagnostics.length || hash !== rule.sha256) {
-    failures.push({ file, line: 1, reason: `Reviewed transport ${rule.name} changed or is missing` });
-    return null;
+  const hash = value => crypto.createHash("sha256").update(value.replace(/\r\n/g, "\n")).digest("hex");
+  const sourceHash = hash(source);
+  const ranges = [];
+  for (const rule of rules) {
+    const functions = parsed.statements.filter(node => ts.isFunctionDeclaration(node) && node.name?.text === rule.name);
+    const node = functions.length === 1 ? functions[0] : null;
+    // Context binds endpoint maps, path validators and config helpers outside the body.
+    if (parsed.parseDiagnostics.length || !node || hash(node.getText(parsed)) !== rule.sha256
+      || (rule.sourceSha256 && sourceHash !== rule.sourceSha256)) {
+      failures.push({ file, line: 1, reason: `Reviewed transport ${rule.name} changed or is missing` });
+      continue;
+    }
+    ranges.push({ start: node.getStart(parsed), end: node.end, kinds: rule.kinds ?? [rule.kind] });
   }
-  return { start: node.getStart(parsed), end: node.end, kind: rule.kind };
+  return ranges;
 }
 
 function walk(directory, files = []) {
@@ -91,8 +122,8 @@ function lineNumberForIndex(source, index) {
 function inspectSource(file, source) {
   const failures = [];
   const normalizedFile = path.normalize(file);
-  const reviewed = reviewedRange(file, source, failures);
-  const permitted = (kind, index) => reviewed?.kind === kind && index >= reviewed.start && index < reviewed.end;
+  const reviewed = reviewedRanges(file, source, failures);
+  const permitted = (kind, index) => reviewed.some(range => range.kinds.includes(kind) && index >= range.start && index < range.end);
 
   if (!allowedAuthorizationFiles.has(normalizedFile)) {
     const authorizationMatcher = /\bAuthorization\b|`Bearer\s+\$\{/g;

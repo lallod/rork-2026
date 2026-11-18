@@ -1,0 +1,134 @@
+{
+  "format": "kurdlove.c04-network-boundaries.v1",
+  "date": "2026-11-18",
+  "taskIds": [
+    "C04"
+  ],
+  "result": "LOCAL_NETWORK_GUARD_PASS_CI_PENDING",
+  "priorCandidate": "19c4b86780028d3378e63e78b872de323f5e4cb9",
+  "reproduction": {
+    "run": 44413302724,
+    "gate": "node scripts/network-integrity-check.cjs --active-app",
+    "findings": 8,
+    "uniqueModules": 5
+  },
+  "review": [
+    {
+      "file": "apps/web/app/admin/dataEditClient.ts",
+      "function": "createDataEditClient",
+      "kind": "authorization",
+      "sourceSha256": "5b89d8ce65a9fc09cb470135a818a4e26059847247b62ff3dd79efedde9b8657",
+      "controls": [
+        "Three fixed admin function names, never a caller-supplied URL",
+        "Checks initiating actor before pinning its access token",
+        "Abort/deadline and closed-client checks; only opaque receipts persist"
+      ],
+      "existingTests": "scripts/admin-data-edit-client-check.cjs",
+      "evidence": "docs/verification/c03-data-edit-stage-2026-10-22/completion.json"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/auth/googleWebOAuth.web.ts",
+      "function": "client",
+      "kind": "fetch",
+      "sourceSha256": "ce385f814889f0ece67ffe75a6d41967781a62059c04f9f9a1c3321b58ffe9d3",
+      "controls": [
+        "SDK-owned transport for configured Supabase project",
+        "Separate tab-scoped PKCE client, 15-second abort",
+        "Same-origin callback, exact authorize endpoint and signed-out/current-account guards are preserved"
+      ],
+      "existingTests": "scripts/google-web-oauth-check.cjs",
+      "evidence": "docs/verification/b01-auth-browser-2026-10-16/completion.json"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/moderation/reportRecoveryPhotos.ts",
+      "function": "readReportRecoveryPhoto",
+      "kind": "fetch",
+      "sourceSha256": "ba08a152c57a9cdb27a679578b4d82edd0d79ca4e81f089f4ee70a030f7dc136",
+      "controls": [
+        "Reads app-private cache File.uri, not a network endpoint",
+        "Namespace and UUID validators construct path; stored URI is not trusted",
+        "JPEG size/signature/hash and current-account checks remain required"
+      ],
+      "existingTests": "scripts/report-upload-recovery-check.cjs",
+      "evidence": "docs/verification/b01-report-preparation-crash-2026-10-31/completion.json"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/supabase/client.ts",
+      "function": "createAccountSupabaseClient",
+      "kind": "fetch",
+      "sourceSha256": "89866f0557d984863e868f1f275f7fd5f613428426e227e058c7f45ef151249e",
+      "controls": [
+        "Uses configured Supabase SDK client with pinned initiating token",
+        "No persistent or refreshed session",
+        "Composes operation/request cancellation and removes listeners",
+        "Existing separate verifySupabaseAccessToken body hash unchanged"
+      ],
+      "existingTests": "scripts/post-publication-deadline-check.cjs",
+      "evidence": "docs/verification/b01-profile-attempt-cancellation-2026-11-09/local-run03/post-publication-deadline-check.json"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/translation/memberTranslationTransport.ts",
+      "function": "createMemberTranslationTransport",
+      "kinds": [
+        "fetch",
+        "authorization"
+      ],
+      "sourceSha256": "8aa65a2ea0a652858199802678e2b747a3728584b4c8f12539235f422e0fefa2",
+      "controls": [
+        "Exact HTTPS project pattern and three fixed first-party paths",
+        "Captured member token and project/account/current-scope checks",
+        "Redirects rejected, cookies omitted, no-store, timeout and response limits",
+        "No direct provider call, activation or consent change"
+      ],
+      "existingTests": "scripts/member-translation-runtime-check.cjs",
+      "evidence": "docs/verification/b01-cloudflare-pilot-2026-10-16/local-synthetic-services-regression-2026-10-18.json"
+    }
+  ],
+  "change": {
+    "files": [
+      "scripts/network-integrity-check.cjs",
+      "scripts/network-integrity-check.test.cjs"
+    ],
+    "functionRangeBinding": true,
+    "kindSpecific": true,
+    "fullSourceContextFingerprintForNewRules": true,
+    "wholeFileAllowlistExpanded": false,
+    "oldFingerprintsPreserved": true,
+    "scopeHashChanged": false
+  },
+  "checks": {
+    "command": "node scripts/network-integrity-check.cjs --active-app",
+    "exitCode": 0,
+    "passed": 50,
+    "failed": 0,
+    "newChecks": 33,
+    "coverage": [
+      "Reviewed LF/CRLF sources",
+      "Credential/cancellation mutations",
+      "Missing/renamed/duplicate/malformed functions",
+      "Calls and headers outside reviewed ranges",
+      "Unapproved file and quoted lookalike",
+      "Changed endpoint/config/path-validator helpers",
+      "Multiple independent transports in same file",
+      "Authorization-only rule does not permit fetch"
+    ],
+    "firstAttempt": "Static check passed; nested test runner could not spawn under restricted host execution (EPERM). Same command succeeded with local child-process permission. No app/network failure.",
+    "runtimeTestSuitesRerun": false,
+    "rootAndCandidateFiveReviewedSourcesMatchAfterCRLFNormalization": true
+  },
+  "limits": [
+    "This is static boundary reconciliation and guard regression, not new runtime or mobile acceptance.",
+    "Historical application tests are references, not freshly executed tests.",
+    "Overall C04, CI and M1 remain incomplete until required gates actually pass."
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "backendChanged": false,
+    "externalRequestsByTests": false,
+    "accountsAccessed": false,
+    "productionChanged": false,
+    "publication": false,
+    "email": false,
+    "purchases": false
+  }
+}
