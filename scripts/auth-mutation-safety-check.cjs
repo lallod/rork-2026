@@ -343,16 +343,24 @@ async function main() {
   });
   for (const phase of ['photos', 'profile', 'draft', 'success']) await test(`Onboarding save ignores stale ${phase} and double submit`, async () => {
     let current = true; const calls = [], gate = deferred();
+    const photoRetryState = { ownerId: 'a', uploads: new Map() };
     const globals = { ...require('./lib/picked-image-owner-fixture.cjs').imageOwner(), canSave: true, isSaving: false, savePending: { current: false }, pickerPending: { current: false }, profileSaved: { current: false }, draftStorageAvailable: { current: true }, account: { isCurrent: () => current }, authUserId: 'a', profile: { id: 'a', avatar: '' }, photoList: ['photo'],
+      photoRetryState, joinList: items => items.join(','), setPhotos: value => calls.push(['retry-photos', value]),
       setIsSaving: value => calls.push(['busy', value]), setStatus: value => calls.push(['status', value]), setActiveStep: () => calls.push(['step']),
       makePayload: () => ({ bio: 'new' }), isSupabaseAuthEnabled: () => true,
-      async replaceSupabaseProfilePhotos() { calls.push(['photos']); await gate.promise; if (phase === 'photos') current = false; return ['uploaded']; },
+      async replaceSupabaseProfilePhotos(id, photos, progress, retry, state) {
+        assert.equal(id, 'a'); assert.deepEqual(photos, ['photo']); assert.strictEqual(state, photoRetryState);
+        calls.push(['photos']); await gate.promise; if (phase === 'photos') current = false;
+        progress(1, 1); retry(['uploaded']); return ['uploaded'];
+      },
       async updateLiveCurrentUserProfile(payload, id, isCurrent) { assert.equal(id, 'a'); assert.equal(isCurrent(), true); calls.push(['profile']); if (phase === 'profile') current = false; return { ...payload, id: 'a' }; },
       queryClient: { setQueryData: () => calls.push(['cache']), invalidateQueries: async () => {} }, queryKeys: { profiles: { currentUser: ['current'], live: ['profiles'] } },
       draftSession: { async retire() { calls.push(['draft']); if (phase === 'draft') current = false; } }, router: { replace: () => calls.push(['navigate']) },
     };
     const save = callback('app/onboarding-profile.tsx', 'saveProfile', globals); const first = save(); await save(); gate.resolve(); await first;
     assert.equal(calls.filter(c => c[0] === 'photos').length, 1);
+    assert.deepEqual(calls.filter(c => c[0] === 'status' && c[1] !== null).map(c => c[1]), phase === 'photos' ? [] : ['Uploaded 1/1 profile photos.']);
+    assert.equal(calls.some(c => c[0] === 'retry-photos'), phase !== 'photos');
     assert.equal(calls.some(c => c[0] === 'profile'), phase !== 'photos');
     assert.equal(calls.some(c => c[0] === 'cache'), phase === 'success');
     assert.equal(calls.some(c => c[0] === 'navigate'), phase === 'success');

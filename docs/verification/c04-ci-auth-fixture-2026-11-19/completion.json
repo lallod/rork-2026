@@ -1,0 +1,45 @@
+{
+  "format": "kurdlove.c04-auth-fixture-reconciliation.v1",
+  "date": "2026-11-19",
+  "taskIds": [
+    "C04"
+  ],
+  "parent": "1dca8c8fba8b8bf93b2078eb47244b02f9bc86b2",
+  "result": "LOCAL_AUTH_FIXTURE_PASS_CI_PENDING",
+  "reproduction": {
+    "run": 44416408109,
+    "command": "node scripts/auth-mutation-safety-check.cjs",
+    "checks": 76,
+    "failed": [
+      "Onboarding save ignores stale photos and double submit",
+      "Onboarding save ignores stale profile and double submit",
+      "Onboarding save ignores stale draft and double submit",
+      "Onboarding save ignores stale success and double submit"
+    ]
+  },
+  "change": {
+    "file": "scripts/auth-mutation-safety-check.cjs",
+    "reason": "The existing onboarding callback now takes account-bound photo retry state and progress/retry callbacks. Its isolated fixture omitted that binding, causing ReferenceError before upload dispatch, caught by the actual callback.",
+    "fix": "Provide account-a retry state and verify exact owner, photos and state identity in the mocked upload. Exercise both callbacks and require their suppression after account change. Keep all four stale/duplicate-submit cases; no assertions removed.",
+    "appSource": "rork-2026-main/expo/app/onboarding-profile.tsx",
+    "unchangedNormalizedSourceSha256": "8be918c8065f2dea3218c160de0142c6aed7f484e35b986be9f3835ebc54652a"
+  },
+  "checks": {
+    "exitCode": 0,
+    "total": 76,
+    "passed": 76,
+    "failed": 0,
+    "scope": "Actual extracted callbacks and isolated auth dependencies, no account or network"
+  },
+  "boundaries": {
+    "appCodeChanged": false,
+    "backendChanged": false,
+    "production": false,
+    "publication": false,
+    "email": false,
+    "purchases": false
+  },
+  "limits": [
+    "Local regression fixture correction is not new native/hosted onboarding acceptance. Overall CI pending."
+  ]
+}
