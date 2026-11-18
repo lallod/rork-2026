@@ -1,0 +1,43 @@
+{
+  "format": "kurdlove.c04-story-identity-fixture-reconciliation.v1",
+  "date": "2026-11-19",
+  "taskIds": [
+    "C04"
+  ],
+  "parent": "d709f502ffe0aa2c35a5a357481f0cf4856bc335",
+  "result": "LOCAL_STORY_IDENTITY_FIXTURE_PASS_CI_PENDING",
+  "reproduction": {
+    "run": 44419856105,
+    "command": "node scripts/publication-account-recovery-check.cjs",
+    "before": {
+      "passed": 93,
+      "failed": 1,
+      "error": "Undefined third payload clientActionId after replacement photo was correctly rejected"
+    }
+  },
+  "change": {
+    "file": "scripts/publication-account-recovery-check.cjs",
+    "reason": "Delivered directStory.ts rejects URI changes for an unresolved original attempt. The test assumed a replacement would create a new request and dereferenced a nonexistent payload.",
+    "fix": "Require two original attempts, no extra upload/write/navigation for a replacement photo, then a third original-photo retry with the exact nonempty original request and media asset IDs. Preserve the separate event frozen-draft and question editable-draft expectations.",
+    "appCodeChanged": false,
+    "existingAcceptedEvidence": "scripts/direct-story-recovery-check.cjs: Composer cannot replace an uncertain attempt with another photo"
+  },
+  "checks": {
+    "command": "node scripts/publication-account-recovery-check.cjs",
+    "exitCode": 0,
+    "passed": 94,
+    "failed": 0
+  },
+  "boundaries": {
+    "appCodeChanged": false,
+    "backendChanged": false,
+    "production": false,
+    "publication": false,
+    "email": false,
+    "purchases": false,
+    "newNativeTests": false
+  },
+  "limits": [
+    "Local source-callback evidence, not new device or hosted acceptance. Overall CI pending."
+  ]
+}

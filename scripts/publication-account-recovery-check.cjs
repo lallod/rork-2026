@@ -199,23 +199,35 @@ async function main() {
       f.state.hook = async (phase, query) => { if (phase === 'after-query' && query.operation === 'select') f.state.switchUser(B); };
       await assert.rejects(f.create()); assert.equal(f.state.calls.length, 2); assert.equal(f.listeners.size, 0);
     });
-    await test(`${kind}: form retries retain original ID even after editing and reverting draft`, async () => {
+    await test(kind === 'story' ? 'story: retries retain the original ID and block a replacement photo while uncertain' : `${kind}: form retries retain original ID even after editing and reverting draft`, async () => {
       const f = formFixture(kind); const payloads = [];
       f.globals[kinds[kind][1]] = async payload => { payloads.push(payload); throw new Error('response lost'); };
       if (kind === 'event') f.globals.retryLiveEventPublication = f.globals[kinds[kind][1]];
       await f.save(); await f.save();
       assert.equal(payloads.length, 2); assert.equal(payloads[0].clientActionId, payloads[1].clientActionId);
       assert.equal(payloads[0].userId, 'a');
+      const uploadsBeforeEdit = f.calls.filter(call => call === 'upload').length;
       if (kind === 'story') f.globals.mediaAttachments = ['file:///different.jpg']; else f.globals.title += ' changed';
       if (kind === 'story') f.globals.uploadSupabaseStoryImage = async () => ({ id: 'asset-b', url: 'https://example.test/b.jpg' });
       await f.save();
-      if (kind === 'event') {
+      if (kind === 'story') {
+        // An uncertain story keeps its photo and identity until the attempt is resolved.
+        assert.equal(typeof payloads[0].clientActionId, 'string');
+        assert.equal(typeof payloads[0].mediaAssetId, 'string');
+        assert.ok(payloads[0].clientActionId && payloads[0].mediaAssetId);
+        assert.equal(payloads.length, 2);
+        assert.equal(f.calls.filter(call => call === 'upload').length, uploadsBeforeEdit);
+        assert.equal(f.effects.some(item => ['navigate', 'allowExit'].includes(item[0])), false);
+      } else if (kind === 'event') {
         // Delivered event recovery freezes the submitted draft, not just its identity.
         assert.equal(payloads[2].clientActionId, payloads[0].clientActionId);
         assert.equal(payloads[2].title, payloads[0].title);
       } else assert.notEqual(payloads[2].clientActionId, payloads[0].clientActionId);
       if (kind === 'story') f.globals.mediaAttachments = ['file:///photo.jpg']; else f.globals.title = 'My unsent title';
-      await f.save(); assert.equal(payloads[3].clientActionId, payloads[0].clientActionId);
+      await f.save();
+      assert.equal(payloads.length, kind === 'story' ? 3 : 4);
+      assert.equal(payloads.at(-1).clientActionId, payloads[0].clientActionId);
+      if (kind === 'story') assert.equal(payloads.at(-1).mediaAssetId, payloads[0].mediaAssetId);
       const otherForm = formFixture(kind); assert.notEqual(f.globals.publicationAttempts.current, otherForm.globals.publicationAttempts.current);
     });
   }
