@@ -4,8 +4,8 @@
     "C04"
   ],
   "date": "2026-11-18",
-  "purpose": "C04 actual CI failure: bounded-memory CSV reader, exact five upload-cache expectations, one Sorani photo-retry error and scoped technical AbortError. Explicit reconciliation against verified Nov 5 snapshots; historical CSV inputs and scope lock preserved. Candidate fingerprint only, not native or human language acceptance.",
-  "evidence": "docs/verification/c04-ci-memory-fix-2026-11-18/inventory-review.json",
+  "purpose": "C04 reproduced CI portability failure: stable source-inventory ordering independent of OS language and directory enumeration. Every source occurrence and classification retained; source-catalog sets and first-occurrence metadata reconciled. Historical CSV inputs and scope lock unchanged. No runtime app change.",
+  "evidence": "docs/verification/c04-ci-portability-fix-2026-11-18/inventory-review.json",
   "files": [
     {
       "name": "backend-text-field-register.csv",
@@ -15,17 +15,17 @@
     {
       "name": "translation-context-catalog-draft.csv",
       "historicalSha256": "a52d0c41a168b83a186e91cb950ae33340dbc2d5364d7b570f4ea4c6c0e1e552",
-      "currentSha256": "2562e7bd672d20f08021047b6e518655fa48395f1f72b8ff4266fcbaedb437c4"
+      "currentSha256": "e14655e7dfd417321622927accb82cb21ca4437a954308f22f2354d1fc9d9e28"
     },
     {
       "name": "translation-exclusion-review.csv",
       "historicalSha256": "2228d5017697604dc89f4b00aa483a2c8e9876b8e855709049251e98a362c4a9",
-      "currentSha256": "cad2a38cfb342c577ae03cc31e73b2ccc606a388992752bf0a28884e051b058e"
+      "currentSha256": "1f5e1013aacca99ac223f93e285235b5379cf42c3ec852c0a1e6eba68fa38828"
     },
     {
       "name": "translation-review-worklist.csv",
       "historicalSha256": "462be863ea700e738f3bd8ddb34a67f16bcd20cc5b96191f3425806d371a000d",
-      "currentSha256": "0b5df1b80aae76ee815d70f38135f3765922629b8918251f36eb08335ab133cd"
+      "currentSha256": "42d6877bff456fae4e43844a9a2fb7fefa345587f4c7c6427e77722e613bd8f4"
     },
     {
       "name": "translation-scanned-files.csv",
@@ -35,27 +35,27 @@
     {
       "name": "translation-source-catalog-draft.csv",
       "historicalSha256": "8a8aec874ff8a4b7c529e5f852a79ccd33c7ba95512a5d1947ed9ef5fc64a1a5",
-      "currentSha256": "f348a708330e295798fa8a244a310a42bcb156915841bedcc955bb4b934736d4"
+      "currentSha256": "41652090bb162cf3eed57b4499a6cb267ca1eaef8d3781697c98c371c91028b2"
     },
     {
       "name": "translation-source-occurrences.csv",
       "historicalSha256": "766b97abe577e5b7ee475aaa42ea6ba4050d30276d374799eaddbccdc02548b4",
-      "currentSha256": "4fef11c74ac5e76e287ec416b43c040d09ae01b29562ed929584a3d91a174055"
+      "currentSha256": "d17926106e72075f9d84fbcba3e3071aee37b178c926c6eee1cf3179bb1a6df0"
     },
     {
       "name": "translation-worklist-admin-and-public-web.csv",
       "historicalSha256": "2066eb58d83363de79c43fb508d78dc39d958b0db64d6a3313f317af9552435c",
-      "currentSha256": "cbcfc786b4973eab205eae74c96533b5abdf8bb780d987df3322a3cc97fe130f"
+      "currentSha256": "fe6979503b3078d066e51eef298d102c0d3e88c14a73cfa5e0f0e93b096f2573"
     },
     {
       "name": "translation-worklist-backend-and-content.csv",
       "historicalSha256": "0e53fb99db740e912d5f4f051576c54584cb4f1d721557e2bcdac70ca306a04b",
-      "currentSha256": "fa256eaa39bd2c4869ec7ac1d5bf8736acc34883fe1923daf35f66fc4b33096b"
+      "currentSha256": "b6f96d9bbfe1bc1e8e7ac4fdf752c20e0ba03491212495151b89523794fe7755"
     },
     {
       "name": "translation-worklist-legacy-review.csv",
       "historicalSha256": "1cac93ae976f5c162da0f4ca3f60b75356063f70084d8144b2aeff2597dbc510",
-      "currentSha256": "a3a40f86c34360fd204c969fd5f394ec478822f5199b179ecc85f5166ddeb6d2"
+      "currentSha256": "61760240cfa855c73793707cd56eb730c9b20565194100fa87b4c8fdedfb830b"
     },
     {
       "name": "translation-worklist-store-and-communications.csv",
@@ -65,7 +65,7 @@
     {
       "name": "translation-worklist-user-app.csv",
       "historicalSha256": "7806c10b6830960df73b63877e31ebdab6bc03656f93686ac5c6f00de4f7e9f2",
-      "currentSha256": "2cca88ff7e708b67f5ce641eb0479bf713f84d5367f9eb434bb5727c847cc273"
+      "currentSha256": "c6fdfc9a218cfd61ca6e2bb408f3a9126f33837e1217dc26762ff98a283db70d"
     }
   ]
 }

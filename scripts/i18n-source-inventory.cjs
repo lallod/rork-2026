@@ -143,10 +143,15 @@ const technicalPatterns = [
   /^\d+(\.\d+)?(svh|svw|vh|vw|dvh|dvw|ch|fr)$/i,
 ];
 
+// Audit fingerprints must not depend on host language or ICU collation.
+function compareText(left, right) {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 function walk(dir) {
   if (!fs.existsSync(dir)) return [];
   const files = [];
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => compareText(a.name, b.name))) {
     if (ignoredParts.has(entry.name)) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) files.push(...walk(full));
@@ -898,7 +903,7 @@ for (const file of walk(path.join(root, "scripts"))) {
   scannedFiles.push(relative);
 }
 
-rows.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.column - b.column);
+rows.sort((a, b) => compareText(a.file, b.file) || a.line - b.line || a.column - b.column);
 
 function csvCell(value) {
   const text = String(value ?? "").replace(/\r\n?/g, "\n");
@@ -1000,7 +1005,7 @@ function collectBackendTextFields() {
       }
     });
   }
-  return [...fields.values()].sort((a, b) => a.table.localeCompare(b.table) || a.column.localeCompare(b.column));
+  return [...fields.values()].sort((a, b) => compareText(a.table, b.table) || compareText(a.column, b.column));
 }
 
 const grouped = new Map();
@@ -1050,8 +1055,8 @@ const catalog = [...grouped.values()]
   .sort((a, b) => {
     const rank = { translate: 0, review: 1, exclude: 2 };
     return rank[a.final_disposition] - rank[b.final_disposition]
-      || a.namespace.localeCompare(b.namespace)
-      || a.source_text.localeCompare(b.source_text);
+      || compareText(a.namespace, b.namespace)
+      || compareText(a.source_text, b.source_text);
   });
 
 const contextualGrouped = new Map();
@@ -1106,10 +1111,10 @@ const contextCatalog = [...contextualGrouped.values()]
   .sort((a, b) => {
     const rank = { translate: 0, review: 1, exclude: 2 };
     return rank[a.final_disposition] - rank[b.final_disposition]
-      || a.surface.localeCompare(b.surface)
-      || a.file.localeCompare(b.file)
+      || compareText(a.surface, b.surface)
+      || compareText(a.file, b.file)
       || Number(a.lines.split(" | ")[0]) - Number(b.lines.split(" | ")[0])
-      || a.source_text.localeCompare(b.source_text);
+      || compareText(a.source_text, b.source_text);
   });
 
 fs.mkdirSync(outDir, { recursive: true });
@@ -1208,19 +1213,19 @@ const markdown = [
   "",
   "| Surface | Occurrences |",
   "| --- | ---: |",
-  ...Object.entries(surfaceCounts).sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => `| ${name} | ${count} |`),
+  ...Object.entries(surfaceCounts).sort(([a], [b]) => compareText(a, b)).map(([name, count]) => `| ${name} | ${count} |`),
   "",
   "## By suggested namespace",
   "",
   "| Namespace | Occurrences |",
   "| --- | ---: |",
-  ...Object.entries(namespaceCounts).sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => `| ${name} | ${count} |`),
+  ...Object.entries(namespaceCounts).sort(([a], [b]) => compareText(a, b)).map(([name, count]) => `| ${name} | ${count} |`),
   "",
   "## Backend text fields by disposition",
   "",
   "| Disposition | Fields |",
   "| --- | ---: |",
-  ...Object.entries(backendFieldCounts).sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => `| ${name} | ${count} |`),
+  ...Object.entries(backendFieldCounts).sort(([a], [b]) => compareText(a, b)).map(([name, count]) => `| ${name} | ${count} |`),
   "",
   "## Required human pass",
   "",

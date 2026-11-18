@@ -1,0 +1,127 @@
+{
+  "format": "kurdlove.c04-inventory-portability-review.v1",
+  "date": "2026-11-18",
+  "taskIds": [
+    "C04"
+  ],
+  "result": "ORDER_ONLY_DELTA_VERIFIED_NO_TEXT_OR_CLASSIFICATION_REMOVED",
+  "candidateBase": "314ca480ece4faa75e491ff6bc6e8de9f085b4cf",
+  "previousEvidence": "docs/verification/c04-ci-memory-fix-2026-11-18/inventory-review.json",
+  "rationale": "Host-default localeCompare produced different fingerprints for nb-NO and English. Technical source inventory now uses UTF-16 lexical ordering and ordered directory enumeration.",
+  "regression": {
+    "before": "FAIL: Host locale en",
+    "after": "PASS: 19 isolated checks including en/nb/tr and reversed directory enumeration",
+    "fixtureFiles": 20,
+    "protectedFiles": 22
+  },
+  "sourceOccurrences": 212953,
+  "sourceOccurrenceMultisetIdentical": true,
+  "derivation": "Source-catalog set-valued metadata is compared as sets. Its first_location and suggested_key are verified against the first actual occurrence in the new stable ordering. All other CSV rows compare exactly apart from row order.",
+  "historicalCsvInputsPreserved": true,
+  "runtimeCodeChanged": false,
+  "classifierChanged": false,
+  "scopeHashChanged": false,
+  "files": [
+    {
+      "name": "backend-text-field-register.csv",
+      "rows": 457,
+      "semanticRowsUnchanged": true,
+      "previousSha256": "54936c83561b2c80d23f03e1a480c5a7644347a2dd19f3d0c79c94f11e822b9a",
+      "currentSha256": "54936c83561b2c80d23f03e1a480c5a7644347a2dd19f3d0c79c94f11e822b9a",
+      "changedOrder": false
+    },
+    {
+      "name": "translation-context-catalog-draft.csv",
+      "rows": 120715,
+      "semanticRowsUnchanged": true,
+      "previousSha256": "2562e7bd672d20f08021047b6e518655fa48395f1f72b8ff4266fcbaedb437c4",
+      "currentSha256": "e14655e7dfd417321622927accb82cb21ca4437a954308f22f2354d1fc9d9e28",
+      "changedOrder": true
+    },
+    {
+      "name": "translation-exclusion-review.csv",
+      "rows": 46501,
+      "semanticRowsUnchanged": true,
+      "previousSha256": "cad2a38cfb342c577ae03cc31e73b2ccc606a388992752bf0a28884e051b058e",
+      "currentSha256": "1f5e1013aacca99ac223f93e285235b5379cf42c3ec852c0a1e6eba68fa38828",
+      "changedOrder": true
+    },
+    {
+      "name": "translation-review-worklist.csv",
+      "rows": 74214,
+      "semanticRowsUnchanged": true,
+      "previousSha256": "0b5df1b80aae76ee815d70f38135f3765922629b8918251f36eb08335ab133cd",
+      "currentSha256": "42d6877bff456fae4e43844a9a2fb7fefa345587f4c7c6427e77722e613bd8f4",
+      "changedOrder": true
+    },
+    {
+      "name": "translation-scanned-files.csv",
+      "rows": 1015,
+      "semanticRowsUnchanged": true,
+      "previousSha256": "b9cfa5bf936547e72f664074404d6856660a26d745f4532dcb993fe810a4279f",
+      "currentSha256": "b9cfa5bf936547e72f664074404d6856660a26d745f4532dcb993fe810a4279f",
+      "changedOrder": false
+    },
+    {
+      "name": "translation-source-catalog-draft.csv",
+      "rows": 52935,
+      "semanticRowsUnchanged": true,
+      "previousSha256": "f348a708330e295798fa8a244a310a42bcb156915841bedcc955bb4b934736d4",
+      "currentSha256": "41652090bb162cf3eed57b4499a6cb267ca1eaef8d3781697c98c371c91028b2",
+      "changedOrder": true
+    },
+    {
+      "name": "translation-source-occurrences.csv",
+      "rows": 212953,
+      "semanticRowsUnchanged": true,
+      "previousSha256": "4fef11c74ac5e76e287ec416b43c040d09ae01b29562ed929584a3d91a174055",
+      "currentSha256": "d17926106e72075f9d84fbcba3e3071aee37b178c926c6eee1cf3179bb1a6df0",
+      "changedOrder": true
+    },
+    {
+      "name": "translation-worklist-admin-and-public-web.csv",
+      "rows": 34259,
+      "semanticRowsUnchanged": true,
+      "previousSha256": "cbcfc786b4973eab205eae74c96533b5abdf8bb780d987df3322a3cc97fe130f",
+      "currentSha256": "fe6979503b3078d066e51eef298d102c0d3e88c14a73cfa5e0f0e93b096f2573",
+      "changedOrder": true
+    },
+    {
+      "name": "translation-worklist-backend-and-content.csv",
+      "rows": 6875,
+      "semanticRowsUnchanged": true,
+      "previousSha256": "fa256eaa39bd2c4869ec7ac1d5bf8736acc34883fe1923daf35f66fc4b33096b",
+      "currentSha256": "b6f96d9bbfe1bc1e8e7ac4fdf752c20e0ba03491212495151b89523794fe7755",
+      "changedOrder": true
+    },
+    {
+      "name": "translation-worklist-legacy-review.csv",
+      "rows": 5822,
+      "semanticRowsUnchanged": true,
+      "previousSha256": "a3a40f86c34360fd204c969fd5f394ec478822f5199b179ecc85f5166ddeb6d2",
+      "currentSha256": "61760240cfa855c73793707cd56eb730c9b20565194100fa87b4c8fdedfb830b",
+      "changedOrder": true
+    },
+    {
+      "name": "translation-worklist-store-and-communications.csv",
+      "rows": 424,
+      "semanticRowsUnchanged": true,
+      "previousSha256": "b781ef6844843dbc3e00375a60c15bb05467c37d6cdf45909276684a4cd79547",
+      "currentSha256": "b781ef6844843dbc3e00375a60c15bb05467c37d6cdf45909276684a4cd79547",
+      "changedOrder": false
+    },
+    {
+      "name": "translation-worklist-user-app.csv",
+      "rows": 26834,
+      "semanticRowsUnchanged": true,
+      "previousSha256": "2cca88ff7e708b67f5ce641eb0479bf713f84d5367f9eb434bb5727c847cc273",
+      "currentSha256": "c6fdfc9a218cfd61ca6e2bb408f3a9126f33837e1217dc26762ff98a283db70d",
+      "changedOrder": true
+    }
+  ],
+  "limits": [
+    "Not native or human translation acceptance.",
+    "Not a passed remote CI run.",
+    "Fingerprint applies only to this frozen candidate, not unrelated primary-workspace changes."
+  ]
+}

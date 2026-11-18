@@ -1,0 +1,76 @@
+{
+  "format": "kurdlove.c04-ci-portability-fix.v1",
+  "date": "2026-11-18",
+  "taskIds": [
+    "C04"
+  ],
+  "result": "LOCAL_REGRESSION_AND_FULL_AFFECTED_CHECK_PASS",
+  "trigger": {
+    "run": 44405149661,
+    "url": "https://github.com/lallod/rork-2026/actions/runs/44405149661",
+    "commit": "314ca480ece4faa75e491ff6bc6e8de9f085b4cf",
+    "exitCode": 1,
+    "reason": "Host-dependent inventory fingerprint; memory exhaustion did not recur"
+  },
+  "reproduction": {
+    "localNode": "22.13.0",
+    "localIcu": "76.1",
+    "localLocale": "nb-NO",
+    "sameFixtureFailsWhenComparisonUses": "en",
+    "unchangedRetries": 0
+  },
+  "changes": {
+    "runtimeAppChanged": false,
+    "classifierChanged": false,
+    "dependenciesChanged": false,
+    "inventoryOrdering": "UTF-16 lexical comparison plus sorted directory enumeration",
+    "files": [
+      {
+        "file": "scripts/i18n-source-inventory.cjs",
+        "normalizedSha256": "9c02b0afd8d739f1f4384d184f17fb6d225f997224b5f2de20d3d8c9fabfc749"
+      },
+      {
+        "file": "scripts/i18n-inventory-isolation-check.cjs",
+        "normalizedSha256": "58d80216e7b9e9420b9648ac87afbaed21f6740049a5ad2fbf2c7cff5b9716cc"
+      }
+    ],
+    "primaryMatchesCandidate": true,
+    "primaryInventoryAcceptanceUpdated": false
+  },
+  "review": {
+    "path": "docs/verification/c04-ci-portability-fix-2026-11-18/inventory-review.json",
+    "sourceOccurrencesUnchanged": 212953,
+    "filesCompared": 12,
+    "filesWithDifferentOrder": 9,
+    "historicalCsvInputsUnchanged": true,
+    "sourceCatalogMetadataValidatedAgainstNewFirstOccurrences": true
+  },
+  "tests": {
+    "command": "node --max-old-space-size=2048 scripts/i18n-active-app-coverage-test.cjs",
+    "exitCode": 0,
+    "isolationChecks": 19,
+    "localeCases": [
+      "en",
+      "nb",
+      "tr"
+    ],
+    "reversedDirectoryEnumeration": true,
+    "protectedFiles": 22,
+    "activeVisibleSources": 3443,
+    "dynamicPatterns": 422,
+    "missingSources": 0,
+    "catalogScopedContextChecks": 107,
+    "nativePrimitiveChecks": 22
+  },
+  "boundaries": {
+    "scopeHashChanged": false,
+    "requirementsDropped": false,
+    "nativeTestsRepeated": false,
+    "newUserJourneysAccepted": [],
+    "emailSent": false,
+    "purchase": false,
+    "productionOrPublication": false,
+    "remotePass": false
+  },
+  "next": "Actual private staging CI on the exact committed fix; no unchanged rerun. Later skipped steps remain unaccepted until executed."
+}

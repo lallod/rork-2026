@@ -257,7 +257,7 @@ check('Reviewed syntax exclusions retain visible labels with the same words', ()
 });
 
 // Supply tiny generator programs to exercise output/import boundaries directly.
-function withGenerator(source) {
+function withGenerator(source, fixtureFs = sourceFs) {
   const module = { exports: {} };
   const imports = {
     'node:fs': { readFileSync: () => source },
@@ -267,8 +267,34 @@ function withGenerator(source) {
     module, Buffer, console,
     require: name => { assert.ok(Object.hasOwn(imports, name)); return imports[name]; },
   });
-  return module.exports.createInMemoryInventory({ root, sourceFs, log() {} });
+  return module.exports.createInMemoryInventory({ root, sourceFs: fixtureFs, log() {} });
 }
+check('Inventory fingerprints do not depend on host language or directory order', () => {
+  const generator = fs.readFileSync(path.join(__dirname, 'i18n-source-inventory.cjs'), 'utf8');
+  const added = [
+    ['rork-2026-main/expo/app/Zeta.tsx', 'const labels = ["Same label", "a", "aa", "z", "\\u00e4", "\\u00e5", "\\u0626"];'],
+    ['rork-2026-main/expo/app/alpha.tsx', 'const label = "Same label";'],
+    ['supabase/migrations/200001010001_a.sql', 'create table public.locale_fixture (\n  label text\n);'],
+    ['supabase/migrations/200001010002_b.sql', 'create table public.locale_fixture (\n  label text\n);'],
+  ];
+  for (const [file, source] of added) fixtures.set(path.join(root, file), source);
+  const fingerprints = item => {
+    item.run();
+    return Object.fromEntries(item.names().filter(name => name.endsWith('.csv')).map(name => [name, digest(item.read(name))]));
+  };
+  try {
+    const baseline = fingerprints(withGenerator(generator));
+    for (const locale of ['en', 'nb', 'tr']) {
+      const prefix = `const hostCompare = String.prototype.localeCompare; String.prototype.localeCompare = function (other) { return hostCompare.call(this, other, ${JSON.stringify(locale)}); };\n`;
+      assert.deepEqual(fingerprints(withGenerator(prefix + generator)), baseline, `Host locale ${locale}`);
+    }
+    assert.deepEqual(fingerprints(withGenerator(generator, {
+      ...sourceFs, readdirSync: (...args) => sourceFs.readdirSync(...args).reverse(),
+    })), baseline, 'Reversed directory enumeration');
+  } finally {
+    for (const [file] of added) fixtures.delete(path.join(root, file));
+  }
+});
 check('Writes and directory creation outside output scope are rejected', () => {
   for (const statement of ["fs.writeFileSync(path.join(__dirname, '../outside.txt'), 'bad', 'utf8')", "fs.mkdirSync(path.join(__dirname, '../outside'))"]) {
     const item = withGenerator(`const fs=require('node:fs'), path=require('node:path'); ${statement};`);
