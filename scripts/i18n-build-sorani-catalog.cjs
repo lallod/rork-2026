@@ -129,6 +129,7 @@ const TEST_ID_PREFIXES = [
 ];
 
 const REVIEWED_TECHNICAL_CONTEXTS = [
+  ["AbortError", "rork-2026-main/expo/lib/api/profiles.ts", "name"],
   ["incoming-likes", "rork-2026-main/expo/app/_layout.tsx", "name"],
   ["privacyPreferences", "rork-2026-main/expo/app/(tabs)/swipe/index.tsx", "RESETTABLE_DATING_FILTERS"],
   ["dialect", "rork-2026-main/expo/app/swipe-filters.tsx", "options"],

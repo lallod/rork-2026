@@ -1370,6 +1370,7 @@ export const soraniManualTranslations: Record<string, string> = {
   "Profile match": "هاوتای پرۆفایل",
   "Profile not available": "پرۆفایل بەردەست نییە",
   "Profile photo privacy": "تایبەتمەندی وێنەی پرۆفایل",
+  "Profile photo retry belongs to another account.": "هەوڵدانەوەی بارکردنی وێنەی پرۆفایلەکە سەر بە هەژمارێکی ترە.",
   "Profile setup, premium, verification, location changes, and account deletion are handled from Settings.": "دروستکردنی پرۆفایل، پریمیۆم، پشتڕاستکردنەوە، گۆڕینی شوێن و سڕینەوەی هەژمار لە ڕێکخستنەکان بەڕێوەدەبرێن.",
   "Profile unavailable": "پرۆفایل بەردەست نییە",
   "Profile visibility": "دیاربوونی پرۆفایل",

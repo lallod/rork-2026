@@ -1,0 +1,275 @@
+{
+  "format": "kurdlove.c04-inventory-reconciliation.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "date": "2026-11-18",
+  "candidateBase": "66a8fe67e5dec480d6da10bdccef09c9888d6e6f",
+  "result": "REVIEWED_CANDIDATE_INVENTORY_ONLY",
+  "previousAcceptance": "docs/verification/b01-story-interactions-2026-11-05/inventory-review.json",
+  "previousSnapshotHashesVerified": 12,
+  "historicalCsvInputsPreserved": true,
+  "generatorChanged": false,
+  "previousOccurrences": 212188,
+  "currentOccurrences": 212953,
+  "semanticAdditions": 1345,
+  "semanticRemovals": 1051,
+  "mobileVisibleAdded": [
+    {
+      "file": "rork-2026-main/expo/app.json",
+      "source": "expo-asset",
+      "context": "0",
+      "reason": "metadata-or-native-copy"
+    },
+    {
+      "file": "rork-2026-main/expo/app/auth.tsx",
+      "source": "height",
+      "context": "behavior",
+      "reason": "visible-jsx-expression-text"
+    },
+    {
+      "file": "rork-2026-main/expo/app/edit-profile.tsx",
+      "source": "Profile photo {idx + 1}, primary",
+      "context": "accessibilityLabel",
+      "reason": "visible-jsx-expression-text"
+    },
+    {
+      "file": "rork-2026-main/expo/app/edit-profile.tsx",
+      "source": "Make profile photo {idx + 1} primary",
+      "context": "accessibilityLabel",
+      "reason": "visible-jsx-expression-text"
+    },
+    {
+      "file": "rork-2026-main/expo/app/onboarding-profile.tsx",
+      "source": "Your location was found, but the city lookup could not finish. Try again in a moment.",
+      "context": "setLocationStatus",
+      "reason": "active-app-human-copy"
+    },
+    {
+      "file": "rork-2026-main/expo/app/onboarding-profile.tsx",
+      "source": "Enter both city and country, for example Oslo, Norway.",
+      "context": "setLocationStatus",
+      "reason": "active-app-human-copy"
+    },
+    {
+      "file": "rork-2026-main/expo/app/onboarding-profile.tsx",
+      "source": "Could not find that city and country. Check the spelling and try again.",
+      "context": "setLocationStatus",
+      "reason": "active-app-human-copy"
+    },
+    {
+      "file": "rork-2026-main/expo/app/onboarding-profile.tsx",
+      "source": "Current city and country",
+      "context": "",
+      "reason": "visible-jsx-text"
+    },
+    {
+      "file": "rork-2026-main/expo/app/onboarding-profile.tsx",
+      "source": "Current city and country",
+      "context": "",
+      "reason": "visible-jsx-expression-text"
+    },
+    {
+      "file": "rork-2026-main/expo/app/onboarding-profile.tsx",
+      "source": "Location needs attention",
+      "context": "",
+      "reason": "visible-jsx-expression-text"
+    },
+    {
+      "file": "rork-2026-main/expo/components/ProfileChoiceControls.tsx",
+      "source": "Clear",
+      "context": "",
+      "reason": "visible-jsx-text"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/profiles.ts",
+      "source": "Could not load profile",
+      "context": "Object.assign",
+      "reason": "user-facing-error-message"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/profiles.ts",
+      "source": "AbortError",
+      "context": "name",
+      "reason": "ui-attribute:name"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/supabase/profilePhotos.ts",
+      "source": "Profile photo retry belongs to another account.",
+      "context": "",
+      "reason": "user-facing-error-message"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/supabase/profilePhotos.ts",
+      "source": "Profile photo retry belongs to another account.",
+      "context": "",
+      "reason": "user-facing-error-message"
+    }
+  ],
+  "mobileVisibleRemoved": [
+    {
+      "file": "rork-2026-main/expo/app.json",
+      "source": "expo-asset",
+      "context": "9",
+      "reason": "metadata-or-native-copy"
+    },
+    {
+      "file": "rork-2026-main/expo/app/edit-profile.tsx",
+      "source": "cover",
+      "context": "contentFit",
+      "reason": "visible-jsx-expression-text"
+    },
+    {
+      "file": "rork-2026-main/expo/app/onboarding-profile.tsx",
+      "source": "Your location was found, but the city lookup could not finish. Try again in a moment.",
+      "context": "setStatus",
+      "reason": "user-message-call:setStatus"
+    },
+    {
+      "file": "rork-2026-main/expo/app/onboarding-profile.tsx",
+      "source": "Enter both city and country, for example Oslo, Norway.",
+      "context": "setStatus",
+      "reason": "user-message-call:setStatus"
+    },
+    {
+      "file": "rork-2026-main/expo/app/onboarding-profile.tsx",
+      "source": "Could not find that city and country. Check the spelling and try again.",
+      "context": "setStatus",
+      "reason": "user-message-call:setStatus"
+    },
+    {
+      "file": "rork-2026-main/expo/app/onboarding-profile.tsx",
+      "source": "Location needs attention",
+      "context": "",
+      "reason": "visible-jsx-text"
+    }
+  ],
+  "otherVisibleAddedByFile": {
+    "apps/web/app/admin/IntegrationAccounts.tsx": 105,
+    "apps/web/app/admin/integrationAccountsEditor.ts": 1,
+    "apps/web/app/admin/language-export.generated.json": 2,
+    "apps/web/app/admin/launch-status.generated.json": 229
+  },
+  "otherVisibleRemovedByFile": {
+    "apps/api/data/kurdlove-demo-store.json": 176,
+    "apps/web/app/admin/launch-status.generated.json": 8
+  },
+  "decisions": [
+    "expo-asset changed array index; native plugin metadata, not new visible copy.",
+    "height is KeyboardAvoidingView behavior and cover is image contentFit; existing technical classifiers retained.",
+    "Primary-profile-photo accessibility labels are covered by existing dynamic Sorani patterns.",
+    "Onboarding location error texts moved from setStatus to setLocationStatus; existing translations retained.",
+    "Current city and country, Location needs attention, Clear and Could not load profile use existing catalog entries.",
+    "AbortError is an Error.name only in profiles.ts. Exact file/property classification added with negative visible-context regression.",
+    "The account-bound photo retry error occurs twice and now has one Sorani entry. H05 human review remains separate.",
+    "Integration account and generated admin status/export copy stays in the admin inventory; no claim of admin translation completion.",
+    "Removed demo-store text belongs to the legacy API demo data source, not removed production member content or a new deletion."
+  ],
+  "coverage": {
+    "legacyCatalogEntries": 1577,
+    "legacyUniqueEnglishSourcesWithSorani": 1577,
+    "manualSoraniSources": 3048,
+    "activeUniqueSources": 3567,
+    "activeSourcesReused": 243,
+    "activeSourcesTranslatedManually": 2778,
+    "activeSourcesTranslatedDynamically": 422,
+    "activeSourcesExcludedTechnical": 118,
+    "activeSourcesProtectedContent": 5,
+    "activeSourcesProtectedUserContent": 1,
+    "activeSourcesMissing": 0,
+    "activeUserVisibleSources": 3443,
+    "activeCoveragePercent": 100
+  },
+  "limits": [
+    "Not a new full app audit.",
+    "Not human Sorani quality approval.",
+    "Not native device, hosted staging or remote CI acceptance.",
+    "Fingerprint applies only to the isolated candidate source, not the dirty primary workspace."
+  ],
+  "files": [
+    {
+      "name": "backend-text-field-register.csv",
+      "historicalSha256": "273ad4fb06b305142f853dd2b82d9655fd6b68ad2b83c37212ef05b3080cf115",
+      "previousAcceptedSha256": "54936c83561b2c80d23f03e1a480c5a7644347a2dd19f3d0c79c94f11e822b9a",
+      "currentSha256": "54936c83561b2c80d23f03e1a480c5a7644347a2dd19f3d0c79c94f11e822b9a",
+      "changedSinceAcceptance": false
+    },
+    {
+      "name": "translation-context-catalog-draft.csv",
+      "historicalSha256": "a52d0c41a168b83a186e91cb950ae33340dbc2d5364d7b570f4ea4c6c0e1e552",
+      "previousAcceptedSha256": "c46c6bd0d8cb4e27de21fd718629239b7dd330f56cb2162e1d4aded921f0a307",
+      "currentSha256": "2562e7bd672d20f08021047b6e518655fa48395f1f72b8ff4266fcbaedb437c4",
+      "changedSinceAcceptance": true
+    },
+    {
+      "name": "translation-exclusion-review.csv",
+      "historicalSha256": "2228d5017697604dc89f4b00aa483a2c8e9876b8e855709049251e98a362c4a9",
+      "previousAcceptedSha256": "a9e72bd951cdb25a43d05204ab8dac03f4cc7819736022382ea3d37ac9144237",
+      "currentSha256": "cad2a38cfb342c577ae03cc31e73b2ccc606a388992752bf0a28884e051b058e",
+      "changedSinceAcceptance": true
+    },
+    {
+      "name": "translation-review-worklist.csv",
+      "historicalSha256": "462be863ea700e738f3bd8ddb34a67f16bcd20cc5b96191f3425806d371a000d",
+      "previousAcceptedSha256": "023b3860a37915529985c3678d8d8cf164e8f8b3392d61e391ea51937bfad348",
+      "currentSha256": "0b5df1b80aae76ee815d70f38135f3765922629b8918251f36eb08335ab133cd",
+      "changedSinceAcceptance": true
+    },
+    {
+      "name": "translation-scanned-files.csv",
+      "historicalSha256": "36d7bbff54b5a539ff9694bf38c7aa07014b27a9d6c27796e3dbbc30c3a8ceff",
+      "previousAcceptedSha256": "1e01edb56e82ed4a098b56bae49b6a50ab52ff9cd815d51b15cfc4cd49197af7",
+      "currentSha256": "b9cfa5bf936547e72f664074404d6856660a26d745f4532dcb993fe810a4279f",
+      "changedSinceAcceptance": true
+    },
+    {
+      "name": "translation-source-catalog-draft.csv",
+      "historicalSha256": "8a8aec874ff8a4b7c529e5f852a79ccd33c7ba95512a5d1947ed9ef5fc64a1a5",
+      "previousAcceptedSha256": "836a605155fe42b7e0255e023b50148cb542f96eebec22b70577968d7c62e2f3",
+      "currentSha256": "f348a708330e295798fa8a244a310a42bcb156915841bedcc955bb4b934736d4",
+      "changedSinceAcceptance": true
+    },
+    {
+      "name": "translation-source-occurrences.csv",
+      "historicalSha256": "766b97abe577e5b7ee475aaa42ea6ba4050d30276d374799eaddbccdc02548b4",
+      "previousAcceptedSha256": "ff09387451669359f13e6029c3013e93ff0b25a788344fe2bdf0cc1231123342",
+      "currentSha256": "4fef11c74ac5e76e287ec416b43c040d09ae01b29562ed929584a3d91a174055",
+      "changedSinceAcceptance": true
+    },
+    {
+      "name": "translation-worklist-admin-and-public-web.csv",
+      "historicalSha256": "2066eb58d83363de79c43fb508d78dc39d958b0db64d6a3313f317af9552435c",
+      "previousAcceptedSha256": "5d7ca6a5e5d221dbfbb8272b80c7710522a9374c3e8fa8498aead1d841c9c484",
+      "currentSha256": "cbcfc786b4973eab205eae74c96533b5abdf8bb780d987df3322a3cc97fe130f",
+      "changedSinceAcceptance": true
+    },
+    {
+      "name": "translation-worklist-backend-and-content.csv",
+      "historicalSha256": "0e53fb99db740e912d5f4f051576c54584cb4f1d721557e2bcdac70ca306a04b",
+      "previousAcceptedSha256": "459b3890f81dc28c66866cbb696a07df479c71dc65a6db139398444281b81604",
+      "currentSha256": "fa256eaa39bd2c4869ec7ac1d5bf8736acc34883fe1923daf35f66fc4b33096b",
+      "changedSinceAcceptance": true
+    },
+    {
+      "name": "translation-worklist-legacy-review.csv",
+      "historicalSha256": "1cac93ae976f5c162da0f4ca3f60b75356063f70084d8144b2aeff2597dbc510",
+      "previousAcceptedSha256": "8e7c413a57183538507ee85542e0b70f0371c0af158c2b3c826e19d41f608a79",
+      "currentSha256": "a3a40f86c34360fd204c969fd5f394ec478822f5199b179ecc85f5166ddeb6d2",
+      "changedSinceAcceptance": true
+    },
+    {
+      "name": "translation-worklist-store-and-communications.csv",
+      "historicalSha256": "8f015a437e8a59c37b4c0a9636e10408f0afc7208ba1bd1ae46410bf064e0ef2",
+      "previousAcceptedSha256": "b781ef6844843dbc3e00375a60c15bb05467c37d6cdf45909276684a4cd79547",
+      "currentSha256": "b781ef6844843dbc3e00375a60c15bb05467c37d6cdf45909276684a4cd79547",
+      "changedSinceAcceptance": false
+    },
+    {
+      "name": "translation-worklist-user-app.csv",
+      "historicalSha256": "7806c10b6830960df73b63877e31ebdab6bc03656f93686ac5c6f00de4f7e9f2",
+      "previousAcceptedSha256": "97e44fd70479670e6ce9d27c9cda58f549035bb5777f164df22f5916427442c5",
+      "currentSha256": "2cca88ff7e708b67f5ce641eb0479bf713f84d5367f9eb434bb5727c847cc273",
+      "changedSinceAcceptance": true
+    }
+  ]
+}

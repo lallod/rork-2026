@@ -95,46 +95,37 @@ function runInventory() {
 }
 
 function parseCsv(source) {
-  const records = [];
-  let row = [];
-  let value = "";
-  let quoted = false;
-
-  for (let index = 0; index < source.length; index += 1) {
-    const char = source[index];
-    if (quoted) {
-      if (char === '"' && source[index + 1] === '"') {
-        value += '"';
-        index += 1;
-      } else if (char === '"') {
-        quoted = false;
-      } else {
-        value += char;
+  const { parse } = require('csv-parse/sync');
+  let headers = null;
+  // Parse one record at a time instead of retaining per-character string chains.
+  return parse(source, {
+    record_delimiter: ['\r\n', '\n'],
+    relax_column_count: true,
+    skip_empty_lines: true,
+    on_record(row) {
+      if (headers === null) {
+        headers = row;
+        return null;
       }
-      continue;
-    }
-    if (char === '"') quoted = true;
-    else if (char === ",") {
-      row.push(value);
-      value = "";
-    } else if (char === "\n") {
-      row.push(value.replace(/\r$/, ""));
-      records.push(row);
-      row = [];
-      value = "";
-    } else {
-      value += char;
-    }
-  }
-  if (value || row.length) {
-    row.push(value);
-    records.push(row);
-  }
-  const [headers = [], ...data] = records;
-  return data
-    .filter((record) => record.some(Boolean))
-    .map((record) => Object.fromEntries(headers.map((header, index) => [header, record[index] ?? ""])));
+      return row.some(Boolean)
+        ? Object.fromEntries(headers.map((header, index) => [header, row[index] ?? '']))
+        : null;
+    },
+  });
 }
+
+assert.deepEqual(parseCsv(''), []);
+assert.deepEqual(parseCsv('a,b\r\n\r\n,\r\n1,2\r\n3,\r\n'), [
+  { a: '1', b: '2' }, { a: '3', b: '' },
+]);
+assert.deepEqual(parseCsv('a,b\n"line 1\nline 2","quote "" and, comma"'), [
+  { a: 'line 1\nline 2', b: 'quote " and, comma' },
+]);
+assert.deepEqual(parseCsv('a,b\nonly\nextra,field,ignored\nlast,'), [
+  { a: 'only', b: '' }, { a: 'extra', b: 'field' }, { a: 'last', b: '' },
+]);
+assert.deepEqual(parseCsv('a,a\nfirst,second\n'), [{ a: 'second' }]);
+assert.deepEqual(parseCsv('a\n"\u0633\u06b5\u0627\u0648\r\ntext"'), [{ a: '\u0633\u06b5\u0627\u0648\r\ntext' }]);
 
 function readCsv(name) {
   return parseCsv(inventory.read(name));
@@ -259,7 +250,16 @@ if (phaseComparisons.length !== 2 || phaseComparisons.some(row => row.dispositio
 
 const uploadCacheRows = occurrenceRows.filter(row => /\/app\/create-/.test(row.file)
   && /^(?:cover|gallery|logo|post|story):\{/.test(row.source_text));
-if (uploadCacheRows.length !== 6 || uploadCacheRows.some(row => row.disposition !== "exclude" || row.reason !== "internal-draft-upload-cache-key")) {
+const expectedUploadCacheKeys = {
+  'create-event.tsx': ['cover:{uploadUri}'],
+  'create-post.tsx': ['post:{uri}'],
+  'create-service-profile.tsx': ['logo:{normalizedProfileImageUrl}', 'cover:{normalizedCoverImageUrl}', 'gallery:{uri}'],
+};
+const actualUploadCacheKeys = uploadCacheRows.map(row => `${path.basename(row.file)}:${row.source_text}`).sort();
+const expectedUploadCacheEntries = Object.entries(expectedUploadCacheKeys)
+  .flatMap(([file, keys]) => keys.map(key => `${file}:${key}`)).sort();
+if (JSON.stringify(actualUploadCacheKeys) !== JSON.stringify(expectedUploadCacheEntries)
+  || uploadCacheRows.some(row => row.disposition !== "exclude" || row.reason !== "internal-draft-upload-cache-key")) {
   fail("Draft upload cache keys must remain audited technical arguments, not translated UI.");
 }
 const publicationMessages = occurrenceRows.filter(row => row.source_text.includes("may have been saved")

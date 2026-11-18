@@ -1,0 +1,104 @@
+{
+  "format": "kurdlove.c04-ci-memory-fix.v1",
+  "date": "2026-11-18",
+  "taskIds": [
+    "C04"
+  ],
+  "result": "LOCAL_TARGETED_FIX_VERIFIED_REMOTE_CI_RETRY_PENDING",
+  "trigger": {
+    "runId": 44399153639,
+    "url": "https://github.com/lallod/rork-2026/actions/runs/44399153639",
+    "failedCandidate": "66a8fe67e5dec480d6da10bdccef09c9888d6e6f",
+    "failedStep": "Check active app contracts",
+    "exitCode": 134,
+    "reason": "JavaScript heap out of memory near 2 GiB in source-inventory CSV parsing"
+  },
+  "source": {
+    "isolatedCopy": "tmp/c04-ci-memory-source-20261118/source",
+    "baseCommit": "66a8fe67e5dec480d6da10bdccef09c9888d6e6f",
+    "originalFrozenCopyUnmodified": true,
+    "trackedContentChanges": 5,
+    "primaryWorkspaceUnrelatedWorkPreserved": true,
+    "primaryWorkspaceInventoryAcceptanceUpdated": false,
+    "normalizedHashesMatchPrimaryWorkspaceForAllFourCodeFiles": true,
+    "files": [
+      {
+        "path": "scripts/i18n-source-inventory-test.cjs",
+        "sha256": "1e5e5d229fd53e4c104e93e84eaee73b16b97ca3707194aa6680855b76c0a80c",
+        "change": "Use existing pinned csv-parse for compact records; six focused CSV cases; exact five actual upload cache keys instead of stale count six."
+      },
+      {
+        "path": "scripts/i18n-build-sorani-catalog.cjs",
+        "sha256": "003c05417ae79ca1ddf14c0ab31cea0b93ee858c4f26ad99814e9138b5f210bd",
+        "change": "Exclude AbortError only at reviewed profiles.ts Error.name context."
+      },
+      {
+        "path": "scripts/i18n-catalog-portability-test.cjs",
+        "sha256": "bbbc4dd02ed055d1c577926ce7c5b59d68daf632884bece459afe92aadc36e45",
+        "change": "Positive scoped classification plus negative visible-context regression."
+      },
+      {
+        "path": "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+        "sha256": "733be852fe888781e39bd45b042532bda264a410344d405239dac7be32ce4fcf",
+        "change": "One translation for existing cross-account profile-photo retry error; no runtime logic changed."
+      }
+    ]
+  },
+  "verification": {
+    "command": "node --max-old-space-size=2048 scripts/i18n-active-app-coverage-test.cjs",
+    "exitCode": 0,
+    "nodeVersion": "22.13.0",
+    "platform": "Windows",
+    "heapLimitMiB": 2048,
+    "wholeProcessPeakMemoryMeasured": false,
+    "sourceFiles": 1015,
+    "occurrences": 212953,
+    "translationDecisions": 74214,
+    "exclusions": 46501,
+    "determinismRuns": 2,
+    "historicalCsvsUnchanged": 12,
+    "isolationChecksPassed": 18,
+    "protectedFilesUnchanged": 22,
+    "csvCompatibilityCases": 6,
+    "portability": {
+      "malformedQuotedInputCases": 7,
+      "scopedInternalContextChecks": 107,
+      "exactDynamicLabelChecks": 4
+    },
+    "nativePrimitiveChecksPassed": 22,
+    "activeVisibleTextSources": 3443,
+    "dynamicPatterns": 422,
+    "missingActiveSources": 0,
+    "gitDiffCheckExitCode": 0
+  },
+  "reconciliation": {
+    "previousEvidence": "docs/verification/b01-story-interactions-2026-11-05/inventory-review.json",
+    "review": "docs/verification/c04-ci-memory-fix-2026-11-18/inventory-review.json",
+    "previousSnapshotHashesVerified": 12,
+    "changedFingerprints": 10,
+    "activeMobileAddedOccurrences": 15,
+    "activeMobileRemovedOccurrences": 6,
+    "newSoraniEntries": 1,
+    "humanSoraniQualityApproved": false,
+    "scopeHashChanged": false
+  },
+  "boundaries": {
+    "dependencyVersionChanged": false,
+    "ciMemoryRaised": false,
+    "testsBypassed": false,
+    "activeRequirementsRemoved": false,
+    "backendChanged": false,
+    "productionChanged": false,
+    "providerMfaChanged": false,
+    "emailSent": false,
+    "purchase": false,
+    "newRemoteRun": false,
+    "newNativeArtifact": false,
+    "newUserJourneysAccepted": []
+  },
+  "remaining": [
+    "Bind only these reviewed changes to a new immutable candidate and perform a non-skipped actual CI run; prior failed run is not green.",
+    "One added runtime translation means old Android148/web cannot be presented as containing this local fix; retain old accepted evidence without repeating unrelated tests.",
+    "Native/hosted/iOS and other named C04/PLAN acceptance gates remain open as documented."
+  ]
+}
