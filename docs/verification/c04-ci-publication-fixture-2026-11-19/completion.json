@@ -1,0 +1,70 @@
+{
+  "format": "kurdlove.c04-publication-fixture-reconciliation.v1",
+  "date": "2026-11-19",
+  "taskIds": [
+    "C04"
+  ],
+  "parent": "b2cfae78ee5595d9023fe70882d5fc4a579dc0f9",
+  "result": "LOCAL_PUBLICATION_FIXTURE_PASS_CI_PENDING",
+  "reproduction": {
+    "run": 44417792121,
+    "command": "node scripts/publication-confirmation-check.cjs",
+    "exitCode": 1,
+    "error": "Error: late failure at scripts/publication-confirmation-check.cjs:70",
+    "reproducedIn": "isolated reviewed candidate",
+    "prerequisite": "Installed local uuid 11.1.1 copied into candidate node_modules only after equality with candidate lockfile version; no dependency or lockfile change."
+  },
+  "change": {
+    "file": "scripts/publication-confirmation-check.cjs",
+    "reason": "Live posts already return to the feed immediately after acknowledged creation, without hydration/cancellation. The old fixture rejected a deferred read that was never consumed, causing an unhandled rejection. Its post navigation expectation also predated the accepted behavior. The simplified story fixture omitted the notice body.",
+    "fixes": [
+      "Exercise stale live-post rejection at actual creation boundary. Create the deferred promise only when that boundary is entered, require boundary entry and no premature navigation, then reject after account departure and require no new effects. Retain all ten stale live/local cases.",
+      "Match confirmed live-post feed return and require exact call trace ['create']; retain detail/ID assertions for the other branches.",
+      "Use existing real useDirectStory hook fixture for uncertain live-story writes. Require one write, no navigation/allow-exit/cache success, no false failure alert, translated uncertainty/Retry/Not now prompt, retained photo and released busy state. No fake copy added."
+    ],
+    "unchangedAppSources": [
+      "rork-2026-main/expo/app/create-post.tsx",
+      "rork-2026-main/expo/lib/stories/useDirectStory.ts"
+    ],
+    "normalizedSha256": {
+      "rork-2026-main/expo/app/create-post.tsx": "787c1d675ce7f8a22ce0dd69e76e274ae7f5568b818516610ef8bb7d79e0a508",
+      "rork-2026-main/expo/lib/stories/useDirectStory.ts": "a9670d809001d06cff028d5b3fbbc0eef57890399708b9b088ccf3d05b2e9846",
+      "scripts/publication-confirmation-check.cjs": "8441c8e7b7e754b03e6197c17725dae41d1b41259ea0cc4c07e0c40bee93fe89",
+      "scripts/creation-draft-safety-check.cjs": "ae13d92f738c533ff635ee1d2544d06f03319423ddc84517ba403e927eb287e5",
+      "scripts/direct-story-recovery-check.cjs": "2a793f0062ac820e511b208bf18547d63d51d0297c8d820a75a61e031ac692b8"
+    }
+  },
+  "checks": [
+    {
+      "command": "node scripts/publication-confirmation-check.cjs",
+      "exitCode": 0,
+      "passed": 62,
+      "failed": 0
+    },
+    {
+      "command": "node scripts/creation-draft-safety-check.cjs",
+      "exitCode": 0,
+      "passed": 67,
+      "failed": 0
+    },
+    {
+      "command": "node scripts/direct-story-recovery-check.cjs",
+      "exitCode": 0,
+      "passed": 53,
+      "failed": 0
+    }
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "backendChanged": false,
+    "production": false,
+    "publication": false,
+    "email": false,
+    "purchases": false,
+    "newNativeTests": false
+  },
+  "limits": [
+    "Source-callback tests with isolated dependencies are not hosted/member/mobile acceptance. Overall CI is pending.",
+    "No unhandled rejection suppression, skipped check, or app behavior change."
+  ]
+}

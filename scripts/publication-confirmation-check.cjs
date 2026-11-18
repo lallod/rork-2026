@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { fixture, expression } = require('./creation-draft-safety-check.cjs');
+const { hookFixture: storyHookFixture } = require('./direct-story-recovery-check.cjs');
 const { loadSource, evaluate, ts, variableInitializer } = require('./lib/isolated-source-test.cjs');
 const root = 'rork-2026-main/expo/';
 const results = [];
@@ -19,9 +20,13 @@ async function test(name, run) {
 function assertSaved(f, kind, local) {
   const navigation = f.effects.filter(item => item[0] === 'navigate');
   assert.equal(navigation.length, 1);
-  assert.equal(navigation[0][1].pathname, shapes[kind][0]);
-  const id = navigation[0][1].params[shapes[kind][1]];
-  if (local) assert.match(id, /^local-/); else assert.equal(id, 'created-a');
+  if (kind === 'post' && !local) {
+    assert.equal(navigation[0][1], '/');
+  } else {
+    assert.equal(navigation[0][1].pathname, shapes[kind][0]);
+    const id = navigation[0][1].params[shapes[kind][1]];
+    if (local) assert.match(id, /^local-/); else assert.equal(id, 'created-a');
+  }
   assert.equal(f.calls.filter(item => item === 'create').length, 1);
   assert.equal(f.effects.filter(item => item[0] === 'allowExit').length, 1);
   assert.equal(f.effects.some(item => item[0] === 'alert'), false);
@@ -45,8 +50,13 @@ function eventApi(globals) {
 async function main() {
   for (const kind of Object.keys(shapes)) {
     const phase = ['post', 'story'].includes(kind) ? 'read' : 'cancel';
-    await test(`${kind}: acknowledged creation survives failed ${phase}`, async () => {
+    await test(kind === 'post' ? 'post: acknowledged creation returns to the feed without hydration' : `${kind}: acknowledged creation survives failed ${phase}`, async () => {
       const f = fixture(kind, { [phase]: fail }); await f.save(); assertSaved(f, kind, false);
+      if (kind === 'post') {
+        assert.deepEqual(f.calls, ['create']);
+      } else {
+        assert.ok(f.calls.includes(phase), `The failed ${phase} must actually be exercised`);
+      }
     });
     await test(`${kind}: local persistence survives failed read`, async () => {
       const f = fixture(kind, { local: true, read: fail }); await f.save(); assertSaved(f, kind, true);
@@ -56,19 +66,41 @@ async function main() {
       await f.save(); assertSaved(f, kind, local);
     });
     for (const local of [false, true]) await test(`${kind}: ${local ? 'local' : 'live'} unknown write preserves draft without false failure claims`, async () => {
+      if (kind === 'story' && !local) {
+        const f = storyHookFixture({ beforeNavigate: () => f.effects.push(['allowExit']) });
+        f.state.hook = async name => { if (name === 'create') await fail(); };
+        const ui = f.render();
+        await ui.publishSelectedStory('file:///photo.jpg');
+        assert.equal(f.effects.some(item => ['navigate', 'allowExit', 'cache'].includes(item[0])), false);
+        assert.equal(f.calls.filter(item => item === 'create').length, 1);
+        assert.equal(f.created.size, 1);
+        assert.equal(f.alerts.length, 0);
+        assert.equal(f.prompts.length, 1);
+        assert.equal(f.prompts[0][0], 'translated:Could not confirm publication');
+        assert.match(f.prompts[0][1], /may have been saved/);
+        assert.equal(f.prompts[0][2], 'translated:Retry');
+        assert.equal(f.prompts[0][4], 'translated:Not now');
+        assert.equal(f.releasedImages.includes('file:///photo.jpg'), false);
+        assert.equal(ui.isBusy(), false);
+        return;
+      }
       const f = fixture(kind, { local, create: fail }); await f.save();
       assert.equal(f.effects.some(item => ['navigate', 'allowExit', 'cache'].includes(item[0])), false);
       const alert = f.effects.find(item => item[0] === 'alert');
       assert.equal(alert[1][0], 'Could not confirm publication'); assert.match(alert[1][1], /may have been saved/);
       assert.equal(f.globals.submitPending.current, false);
     });
-    for (const local of [false, true]) await test(`${kind}: stale ${local ? 'local read' : phase} rejection never navigates`, async () => {
-      let reject;
-      const gate = new Promise((_, no) => { reject = no; });
-      const f = fixture(kind, { local, [local ? 'read' : phase]: () => gate });
-      const pending = f.save(); await tick(); const before = f.effects.length;
-      f.stale(); reject(new Error('late failure')); await pending; assert.equal(f.effects.length, before);
-    });
+    for (const local of [false, true]) {
+      const stalePhase = local ? 'read' : kind === 'post' ? 'create' : phase;
+      await test(`${kind}: stale ${local ? 'local ' : 'live '}${stalePhase} rejection never navigates`, async () => {
+        let reject;
+        const f = fixture(kind, { local, [stalePhase]: () => new Promise((_, no) => { reject = no; }) });
+        const pending = f.save(); await tick(); const before = f.effects.length;
+        assert.equal(typeof reject, 'function', `The delayed ${stalePhase} must actually be exercised`);
+        assert.equal(f.effects.some(item => item[0] === 'navigate'), false);
+        f.stale(); reject(new Error('late failure')); await pending; assert.equal(f.effects.length, before);
+      });
+    }
   }
   for (const kind of ['post', 'story', 'service']) await test(`${kind}: retry reuses acknowledged assets and preserves original local URIs`, async () => {
     const f = fixture(kind, { media: true, create: fail });
