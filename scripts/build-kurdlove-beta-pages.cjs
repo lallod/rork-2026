@@ -6,6 +6,8 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const sourceDir = path.join(root, "rork-2026-main", "expo", "dist");
 const outputDir = path.join(root, ".tmp", "kurdlove-beta-pages");
+const noticeSource = path.join(root, "rork-2026-main", "expo", "assets", "legal", "third_party_notices.json");
+const noticePath = "legal/third-party-notices.json";
 const textExtensions = new Set([".css", ".html", ".js", ".json", ".map", ".txt"]);
 const sourceAssetSegment = "/node_modules/";
 const hostedAssetSegment = "/vendor_modules/";
@@ -45,6 +47,22 @@ if (!fs.existsSync(path.join(sourceDir, "index.html"))) {
   process.exit(1);
 }
 
+let noticeBytes;
+try {
+  noticeBytes = fs.readFileSync(noticeSource);
+  const notice = JSON.parse(noticeBytes.toString("utf8"));
+  if (notice.format !== "kurdlove.third-party-notices.v1" || !Array.isArray(notice.components) || !notice.components.length || !Array.isArray(notice.documents) || !notice.documents.length) {
+    throw new Error("Invalid third-party notice payload");
+  }
+  const exportedNotice = path.join(sourceDir, ...noticePath.split("/"));
+  if (fs.existsSync(exportedNotice) && !fs.readFileSync(exportedNotice).equals(noticeBytes)) {
+    throw new Error("The exported third-party notice payload differs from the source payload");
+  }
+} catch {
+  console.error("KurdLove third-party notices are missing, invalid or stale. Existing output was not replaced.");
+  process.exit(1);
+}
+
 fs.rmSync(outputDir, { recursive: true, force: true });
 fs.mkdirSync(outputDir, { recursive: true });
 
@@ -72,11 +90,21 @@ for (const sourceFile of sourceFiles) {
   if (hostedRelativePath !== relativePath) relocatedFiles += 1;
 }
 
+// Native asset plugins do not copy resources into Expo web exports.
+// Preserve legal text bytes instead of applying vendor asset path rewrites.
+const noticeDestination = path.join(outputDir, ...noticePath.split("/"));
+fs.mkdirSync(path.dirname(noticeDestination), { recursive: true });
+fs.writeFileSync(noticeDestination, noticeBytes);
+
 const outputFiles = listFiles(outputDir);
 const failures = [];
 
-if (outputFiles.length !== sourceFiles.length) {
-  failures.push(`File count changed during packaging (${sourceFiles.length} source, ${outputFiles.length} packaged).`);
+const expectedFileCount = sourceFiles.length + (sourceFiles.some((file) => normalizePath(path.relative(sourceDir, file)) === noticePath) ? 0 : 1);
+if (outputFiles.length !== expectedFileCount) {
+  failures.push(`File count changed during packaging (${expectedFileCount} expected, ${outputFiles.length} packaged).`);
+}
+if (!fs.readFileSync(noticeDestination).equals(noticeBytes)) {
+  failures.push("Third-party notice bytes changed during packaging.");
 }
 
 for (const outputFile of outputFiles) {
@@ -84,7 +112,7 @@ for (const outputFile of outputFiles) {
   if (relativePath.split("/").includes("node_modules")) {
     failures.push(`Cloudflare-ignored path remains: ${relativePath}`);
   }
-  if (isTextFile(outputFile)) {
+  if (isTextFile(outputFile) && relativePath !== noticePath) {
     const contents = fs.readFileSync(outputFile, "utf8");
     if (contents.includes(sourceAssetSegment) || contents.includes("\\\\node_modules\\\\")) {
       failures.push(`Unrewritten node_modules asset reference remains: ${relativePath}`);
@@ -96,6 +124,7 @@ const requiredFiles = [
   "index.html",
   "_headers",
   "_redirects",
+  noticePath,
 ];
 
 // Workspace exports can prefix vendor paths; only fonts actually bundled are required.
