@@ -1,0 +1,77 @@
+{
+  "format": "kurdlove.c04-implementation-contract-reconciliation.v1",
+  "date": "2026-11-19",
+  "taskIds": [
+    "C04"
+  ],
+  "parent": "83a6719547d0226c4dbceceb104a15962ae3ebec",
+  "result": "LOCAL_IMPLEMENTATION_CONTRACT_PASS_CI_PENDING",
+  "reproduction": {
+    "run": 44424297412,
+    "command": "node scripts/implementation-integrity-check.cjs",
+    "remoteFailure": "ENOENT .replit at scripts/implementation-integrity-check.cjs:2727",
+    "afterRestoringFile": [
+      "Obsolete PickerField signature omitted dateValue.",
+      "Obsolete event upload expected normalizedCoverImageUrl instead of durable uploadUri.",
+      "Obsolete my-services assertion expected inline confirmation now implemented in useServiceRemoval."
+    ]
+  },
+  "sourceSelection": {
+    "file": ".replit",
+    "reason": "The bounded candidate root-file allowlist omitted this existing tracked input; the implementation guard and referenced shell scripts were retained.",
+    "historicalEvidence": "docs/verification/c05-native-upgrade-2026-10-11/source-archive.json",
+    "historicalBytes": 2045,
+    "historicalAndCurrentRawSha256": "0366aa98be2b5ac41e597b25d266d82088b38b4bb9d34fa09ed25b17d62807ad",
+    "normalizedRestoredSha256": "309839d4b7b7eda60df2a91a630fc43f87dadb020297c54ffec69fcdba637c61",
+    "review": {
+      "entireFileRead": true,
+      "artifactSecretFindings": [],
+      "sourceSecretFindings": [],
+      "manualDisposition": "Existing public historical Replit and Supabase origins, port numbers, workflow paths and nonsecret booleans only. No credential, password, email address or member data. These origins are not the active preview target.",
+      "runtimeBoundary": "GitHub workflow binds the existing EAS preview environment through staging-candidate-env.cjs; it does not run Replit workflows or source .replit. No Replit activation, deployment, environment rewrite or start script execution."
+    }
+  },
+  "change": {
+    "file": "scripts/implementation-integrity-check.cjs",
+    "normalizedSha256": "1d238dba1b362ecce80c754bea8a49cea8256672af3cecc08b3ff8c1cfef80cf",
+    "description": "Rebind three existing requirements to unchanged delivered source: dateValue-aware controlled picker, prepared event image upload with account predicate, and screen-to-controller service removal plus controller confirmation. No guard deleted; service confirmation now checks both wiring and prompt."
+  },
+  "checks": {
+    "positive": {
+      "exitCode": 0,
+      "result": "Implementation integrity check passed"
+    },
+    "negative": {
+      "technique": "Evaluate the actual checker in isolated VM contexts. Intercept only named source reads in memory. No app file edits, execution of app modules, network or backend calls.",
+      "cases": [
+        "Remove controlled PickerField signature",
+        "Remove account predicate from prepared event upload",
+        "Remove screen-to-controller service deletion wiring",
+        "Remove service deletion confirmation prompt",
+        "Replace both historical Replit API entry occurrences"
+      ],
+      "passed": 5,
+      "expectedExitCode": 1,
+      "expectedFailedGuardsPerCase": 1
+    }
+  },
+  "unchangedAppNormalizedSha256": {
+    "rork-2026-main/expo/app/create-event.tsx": "afcad4ec7ba99dd948db24bfbd102e903c135ec9247cf06e9a33960c32d8bcad",
+    "rork-2026-main/expo/app/my-services.tsx": "e7ede45b4167307794473e58716d7c74ad964b6fdc8366c97c4d596762ccdd78",
+    "rork-2026-main/expo/lib/services/useServiceRemoval.ts": "c42896dc1e0384a141ee9164504bf2f09e91a75746f9096e8ca3229283d512de"
+  },
+  "boundaries": {
+    "appCodeChanged": false,
+    "backendChanged": false,
+    "production": false,
+    "publication": false,
+    "email": false,
+    "purchases": false,
+    "newNativeTests": false,
+    "completedUserJourneysReopened": false
+  },
+  "limits": [
+    "Static implementation-contract reconciliation, not a new user-flow or mobile acceptance test.",
+    "Remote CI and later release gates still require actual results. Legacy Replit settings are preserved as a source contract, not certified for use or reactivated."
+  ]
+}

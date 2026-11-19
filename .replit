@@ -1,0 +1,90 @@
+modules = ["nodejs-20", "web", "bash"]
+[agent]
+expertMode = true
+stack = "BEST_EFFORT_FALLBACK"
+
+[nix]
+channel = "stable-25_05"
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Start application"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Expo Web"
+
+[[workflows.workflow]]
+name = "Start application"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "console"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash /home/runner/workspace/scripts/replit-api-start.sh"
+waitForPort = 8000
+
+[[workflows.workflow]]
+name = "Expo Web"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash /home/runner/workspace/scripts/replit-expo-start.sh"
+waitForPort = 5000
+
+[[ports]]
+localPort = 4000
+externalPort = 80
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[[ports]]
+localPort = 8000
+externalPort = 8000
+
+[[ports]]
+localPort = 8081
+externalPort = 8081
+
+[[ports]]
+localPort = 8082
+externalPort = 3000
+
+[deployment]
+deploymentTarget = "autoscale"
+run = ["bash", "/home/runner/workspace/scripts/replit-api-start.sh"]
+
+[userenv]
+
+[userenv.shared]
+PORT = "8000"
+CORS_ORIGIN = "https://f654b4a2-4d52-4668-8cdd-1feff1fa04a2-00-2kfvrfcy8jl20.janeway.replit.dev"
+MEDIA_STORAGE_PROVIDER = "supabase"
+ALLOW_PREVIEW_MEMBERSHIP_CHECKOUT = "false"
+ALLOW_PRODUCTION_DEMO_SEED = "false"
+SUPABASE_URL = "https://cfkcbwbhsydujpakewep.supabase.co"
+SUPABASE_STORAGE_BUCKET = "media"
+EXPO_PUSH_DELIVERY_ENABLED = "false"
+EXPO_PUBLIC_API_URL = "https://f654b4a2-4d52-4668-8cdd-1feff1fa04a2-00-2kfvrfcy8jl20.janeway.replit.dev:8000"
+EXPO_PUBLIC_RORK_API_BASE_URL = "https://f654b4a2-4d52-4668-8cdd-1feff1fa04a2-00-2kfvrfcy8jl20.janeway.replit.dev:8000"
+EXPO_PUBLIC_REQUIRE_AUTH = "true"
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 180000

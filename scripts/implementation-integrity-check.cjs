@@ -785,7 +785,7 @@ requireSourceIncludes(
 );
 requireSourceIncludes(
   path.join("rork-2026-main", "expo", "app", "create-event.tsx"),
-  "function PickerField({ label, value, onChangeText, placeholder, mode, testID, disabled = false }",
+  "function PickerField({ label, value, onChangeText, placeholder, mode, dateValue, testID, disabled = false }",
   "Rork create-event must use controlled date/time picker fields instead of free-text date and time inputs.",
 );
 requireSourceIncludes(
@@ -1310,7 +1310,7 @@ requireSourceIncludes(
 );
 requireSourceIncludes(
   path.join("rork-2026-main", "expo", "app", "create-event.tsx"),
-  'uri: normalizedCoverImageUrl, bucket: "event-media", isCurrent: account.isCurrent',
+  'uri: uploadUri, bucket: "event-media", isCurrent: account.isCurrent',
   "Rork live event cover uploads must use account-bound resumable Supabase media on the Supabase-native launch path.",
 );
 requireSourceIncludes(
@@ -1895,7 +1895,12 @@ requireSourceIncludes(
 );
 requireSourceIncludes(
   path.join("rork-2026-main", "expo", "app", "my-services.tsx"),
-  'confirmAppAction(\n      "Remove service profile?",',
+  'serviceRemoval.request(provider,',
+  "Rork own-service removal must use the guarded confirmation controller.",
+);
+requireSourceIncludes(
+  path.join("rork-2026-main", "expo", "lib", "services", "useServiceRemoval.ts"),
+  'confirmAppAction("Remove service profile?",',
   "Rork live service profile removal must ask for confirmation before deleting from Supabase.",
 );
 requireSourceIncludes(
