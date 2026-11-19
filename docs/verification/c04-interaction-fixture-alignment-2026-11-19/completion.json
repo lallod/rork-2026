@@ -1,0 +1,201 @@
+{
+  "format": "kurdlove.c04-interaction-fixture-alignment.v1",
+  "date": "2026-11-19",
+  "taskIds": [
+    "C04"
+  ],
+  "parent": "54c6b5cbd0332e0862465387f3be5d2e128a0b1f",
+  "result": "33_AFFECTED_SCENARIOS_PASS_LOCALLY_11_OTHER_CI_FAILURES_REMAIN",
+  "priorEvidence": "docs/verification/c04-onboarding-browser-fixture-2026-11-19/remote-ci-execution.json",
+  "source": "rork-2026-main/expo/scripts/web-interaction-smoke.cjs",
+  "normalizedSha256": "41d1f4c716462e5e043c19c84a80a0cfd7cfd0ef791988f2a095b25970dda4bd",
+  "changes": [
+    {
+      "cause": "The report-success safety fixture persisted a block of profile 2 in the same browser context used by later profile/chat tests.",
+      "reproduction": "The unchanged chat-draft scenario passed alone. Running report-success followed by that scenario produced one pass and one failure: chat-message-input absent.",
+      "fix": "Run only the destructive report-success scenario in a fresh seeded browser context and close it in finally. Preserve all hide/block, localization and page/console error assertions. App safety behavior is unchanged."
+    },
+    {
+      "cause": "Draft-library and deletion fixture scopes still used four address parts while the implemented project-bound storage contract requires five. The app correctly treated these records as unlinked.",
+      "technicalEvidence": [
+        "lib/messages/chatDraft.ts scopeOwner requires parts.length === 5 and the configured project.",
+        "lib/messages/chatDraftRoute.ts rejects noncanonical/non-five-part addresses.",
+        "The targeted intermediate run reached these failures after the blocking-fixture contamination was removed."
+      ],
+      "fix": "Derive the project from the actual current draft's canonical address for owned, unknown-context, foreign-owner and deletion-marker fixtures. Assert the current address has the expected project binding. Foreign-owner/privacy checks and application read/write/deletion guards remain unchanged."
+    },
+    {
+      "cause": "Test selection normalized requested names to lowercase but compared them against original-case executed names, producing a false missing-test error for RSVP.",
+      "fix": "Normalize only executed-name comparison to lowercase. Skipped or genuinely absent requested cases still fail."
+    }
+  ],
+  "checks": {
+    "isolatedChatBeforeFix": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 153
+    },
+    "contaminationReproduction": {
+      "passed": 1,
+      "failed": 1,
+      "skipped": 152,
+      "expectedFailure": "chat draft persistence and storage feedback"
+    },
+    "reportIsolationFocused": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 150
+    },
+    "intermediateRemainingSelection": {
+      "selectedScenarios": 44,
+      "passed": 19,
+      "failedScenarios": 25,
+      "additionalDiagnosticFailures": 2,
+      "additionalDiagnostics": [
+        "Case-mismatched test selection",
+        "Browser evaluation errors from leftover malformed fixture records"
+      ],
+      "note": "This intermediate result is not release acceptance. It exposed the stale draft-address fixtures; its remaining failures were not dismissed."
+    },
+    "draftScopeFocused": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 145
+    },
+    "finalAffectedBatch": {
+      "passed": 33,
+      "failed": 0,
+      "skipped": 121,
+      "scenarios": [
+        "report success offers hide and block safety actions",
+        "safety profile edits preserve other local accounts",
+        "user profile first meet plan opens chat",
+        "chat draft persistence and storage feedback",
+        "chat local send survives reload",
+        "chat sent draft clear failure retains attempt",
+        "chat drafts resume across routes",
+        "chat draft route failure preserves current text",
+        "chat account draft library navigation",
+        "chat account draft library changed source",
+        "chat account draft library read retry",
+        "chat private recovery file export",
+        "chat private recovery file changed source",
+        "chat unreadable copy disposal",
+        "chat unreadable copy changed disposal target",
+        "chat unreadable copy deletion retry",
+        "chat unreadable draft route access",
+        "chat orphan recovery copy route access",
+        "chat changed recovery route stays put",
+        "chat corrupt draft repair",
+        "chat repair backup failure",
+        "chat conflicting draft repair",
+        "chat recovery copy export and delete",
+        "chat recovery copy deletion failure",
+        "chat recovery copy changed management target",
+        "chat recovery copies restore",
+        "chat recovery copies long text",
+        "chat recovery copies changed source",
+        "chat legacy saved message recovery",
+        "chat legacy unreadable recovery",
+        "chat identical new text survives failed cleanup",
+        "chat shared context stays consumed after reload",
+        "chat draft deletion recovery"
+      ]
+    },
+    "selectionChecks": {
+      "passed": 3,
+      "failed": 0,
+      "cases": [
+        "Failed mixed-case RSVP case counts as executed, not passed.",
+        "Skipped requested case remains missing.",
+        "Unknown requested case remains missing."
+      ],
+      "method": "Execute the runner's extracted selection-comparison block in a bounded VM with synthetic check records."
+    },
+    "syntax": "PASS",
+    "diffWhitespace": "PASS with existing CRLF-aware whitespace rule"
+  },
+  "remainingCiScenarios": [
+    {
+      "name": "local RSVP lost acknowledgements across list and detail",
+      "classification": "B",
+      "status": "REPRODUCED_TEST_FAILURE_NOT_YET_CLASSIFIED_AS_APPLICATION_DEFECT",
+      "symptom": "expect(locator).toHaveText(expected) failed  Locator:  getByTestId('event-rsvp') Expected: \"RSVP\" Received: \"Retry\" Timeout:  5000ms"
+    },
+    {
+      "name": "event card opens detail",
+      "classification": "B",
+      "status": "REPRODUCED_TEST_FAILURE_NOT_YET_CLASSIFIED_AS_APPLICATION_DEFECT",
+      "symptom": "locator.click: Timeout 10000ms exceeded. Call log:   - waiting for getByTestId('event-featured-open-e1')     - locator resolved to <button role=\"button\" type=\"button\" data-testid=\"event-featured-open-e1\" aria-label=\"Open event Kurdish Summer Festival\" class=\"css-g5y9jx r-1i6wzkk r-lrvibr r-1loqt21 r-1otgn73 r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af\">…</button>   - attempting click action     2 × waiting for element to be visible, enabled and stable"
+    },
+    {
+      "name": "event host tools",
+      "classification": "B",
+      "status": "REPRODUCED_TEST_FAILURE_NOT_YET_CLASSIFIED_AS_APPLICATION_DEFECT",
+      "symptom": "expect(locator).toHaveText(expected) failed  Locator: getByTestId('event-host-check-in-count') Expected: \"--\" Timeout: 5000ms Error: element(s) not found"
+    },
+    {
+      "name": "direct story feed publishes photo and owner deletes it",
+      "classification": "B",
+      "status": "REPRODUCED_TEST_FAILURE_NOT_YET_CLASSIFIED_AS_APPLICATION_DEFECT",
+      "symptom": "expect(received).toBe(expected) // Object.is equality  Expected: true Received: false  Call Log:"
+    },
+    {
+      "name": "direct story profile publishes photo and owner deletes it",
+      "classification": "B",
+      "status": "REPRODUCED_TEST_FAILURE_NOT_YET_CLASSIFIED_AS_APPLICATION_DEFECT",
+      "symptom": "expect(received).toBe(expected) // Object.is equality  Expected: true Received: false  Call Log:"
+    },
+    {
+      "name": "composer story composer publishes photo and owner deletes it",
+      "classification": "B",
+      "status": "REPRODUCED_TEST_FAILURE_NOT_YET_CLASSIFIED_AS_APPLICATION_DEFECT",
+      "symptom": "expect(received).toBe(expected) // Object.is equality  Expected: true Received: false  Call Log:"
+    },
+    {
+      "name": "swipe filters apply/reset/upgrade",
+      "classification": "B",
+      "status": "REPRODUCED_TEST_FAILURE_NOT_YET_CLASSIFIED_AS_APPLICATION_DEFECT",
+      "symptom": "locator.click: Timeout 10000ms exceeded. Call log:   - waiting for getByTestId('swipe-filters-upgrade') "
+    },
+    {
+      "name": "user profile options menu actions",
+      "classification": "B",
+      "status": "REPRODUCED_TEST_FAILURE_NOT_YET_CLASSIFIED_AS_APPLICATION_DEFECT",
+      "symptom": "locator.click: Timeout 10000ms exceeded. Call log:   - waiting for getByTestId('user-profile-report') "
+    },
+    {
+      "name": "settings push unavailable remains off and retryable",
+      "classification": "B",
+      "status": "REPRODUCED_TEST_FAILURE_NOT_YET_CLASSIFIED_AS_APPLICATION_DEFECT",
+      "symptom": "expect(received).toBe(expected) // Object.is equality  Expected: \"unavailable\" Received: undefined  Call Log:"
+    },
+    {
+      "name": "settings detail editable options and toggles save",
+      "classification": "B",
+      "status": "REPRODUCED_TEST_FAILURE_NOT_YET_CLASSIFIED_AS_APPLICATION_DEFECT",
+      "symptom": "locator.click: Timeout 10000ms exceeded. Call log:   - waiting for getByTestId('settings-detail-option-content-language-norwegian')     - locator resolved to <div role=\"radio\" tabindex=\"-1\" aria-checked=\"false\" aria-disabled=\"true\" aria-label=\"Content language: Norwegian\" data-testid=\"settings-detail-option-content-language-norwegian\" class=\"css-g5y9jx r-1i6wzkk r-lrvibr r-16uyjmq r-1777fci r-peo1c r-ytbthy r-gu64tb r-12vffkv\">…</div>   - attempting click action     2 × waiting for element to be visible, enabled and stable"
+    },
+    {
+      "name": "local message history inbox preserves unreadable storage",
+      "classification": "B",
+      "status": "REPRODUCED_TEST_FAILURE_NOT_YET_CLASSIFIED_AS_APPLICATION_DEFECT",
+      "symptom": "Cannot read properties of null (reading 'width')"
+    }
+  ],
+  "limits": {
+    "normalAppCodeChanged": false,
+    "backendChanged": false,
+    "realAccountUsed": false,
+    "hostedAcceptance": false,
+    "nativeAcceptance": false,
+    "fullCiAfterThisFix": "NOT_RUN: 11 known other scenario failures remain; no unchanged remote rerun.",
+    "publication": false,
+    "production": false,
+    "purchases": false,
+    "email": false,
+    "newAdmins": false,
+    "localEnvironment": "Existing local fixture bundle with synthetic public key; not an environment-identical GitHub CI result.",
+    "milestoneAchieved": false
+  }
+}

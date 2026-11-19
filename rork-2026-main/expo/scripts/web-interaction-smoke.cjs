@@ -3049,6 +3049,15 @@ function createLiveApiServer() {
   });
 
   await run("report success offers hide and block safety actions", async () => {
+    // This safety scenario must not block the peer used by later chat fixtures.
+    const page = await browser.newPage({ viewport: { width: viewportWidth, height: viewportHeight }, reducedMotion: process.env.RORK_INTERACTION_SMOKE_REDUCED_MOTION === "true" ? "reduce" : "no-preference" });
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("console", message => {
+      if (message.type() === "error" && blockedConsolePatterns.some(pattern => pattern.test(message.text()))) errors.push(message.text());
+    });
+    try {
+    await seedSmokeSession(page);
     await goto(page, "/report?targetType=profile&targetId=2");
     await page.getByTestId("report-reason-harassment").click({ timeout: 10_000 });
     await page.getByTestId("report-details").fill("Safety action smoke report for profile controls.", { timeout: 10_000 });
@@ -3059,6 +3068,11 @@ function createLiveApiServer() {
     await assertText(page, /Profile hidden from your view/i);
     await page.getByTestId("report-block-profile").click({ timeout: 10_000 });
     await assertText(page, /Profile blocked/i);
+    await assertLocalizedPage(page);
+    expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
   });
 
   for (const field of ["reason", "details", "evidence"]) {
@@ -4327,11 +4341,12 @@ function createLiveApiServer() {
       const root = "kurdlove:chat-draft:v1:";
       const currentKey = Object.keys(localStorage).find(key => key.startsWith(root) && JSON.parse(localStorage.getItem(key)).text === "Current smoke library draft.");
       const original = JSON.parse(localStorage.getItem(currentKey)), address = JSON.parse(original.scope);
-      const otherScope = JSON.stringify([address[0], address[1], "u2", JSON.stringify([null, "1", null, null, null, null, null, "smoke-library-other"])]);
+      if (address.length !== 5 || typeof address[4] !== "string" || !address[4]) throw new Error("Expected a project-bound current draft fixture");
+      const otherScope = JSON.stringify([address[0], address[1], "u2", JSON.stringify([null, "1", null, null, null, null, null, "smoke-library-other"]), address[4]]);
       const otherKey = root + otherScope;
       const otherRaw = JSON.stringify({ version: 1, scope: otherScope, text: "Other conversation smoke draft.", generation: "smoke-library-generation" });
-      const unknownKey = root + JSON.stringify([address[0], address[1], "u3", "unknown-smoke-context"]);
-      const foreignScope = JSON.stringify([address[0], "foreign-smoke-owner", "u3", address[3]]), foreignKey = root + foreignScope;
+      const unknownKey = root + JSON.stringify([address[0], address[1], "u3", "unknown-smoke-context", address[4]]);
+      const foreignScope = JSON.stringify([address[0], "foreign-smoke-owner", "u3", address[3], address[4]]), foreignKey = root + foreignScope;
       localStorage.setItem(otherKey, otherRaw); localStorage.setItem(unknownKey, "{private smoke broken data");
       localStorage.setItem(foreignKey, JSON.stringify({ version: 1, scope: foreignScope, text: "Foreign smoke secret.", generation: "smoke-foreign" }));
       return { currentKey, currentRaw: localStorage.getItem(currentKey), otherKey, otherRaw, unknownKey, foreignKey, threads: localStorage.getItem(localMessageKeys.threads) };
@@ -4984,9 +4999,13 @@ function createLiveApiServer() {
     await page.waitForFunction(() => Object.keys(localStorage).some(key => key.startsWith("kurdlove:chat-draft:v1:") && JSON.parse(localStorage.getItem(key)).text === "Local draft stays private and available."));
     const fixture = await page.evaluate(() => {
       const root = "kurdlove:chat-draft:v1:";
-      const scope = JSON.stringify(["live", "deleted-browser-fixture", "peer", "plain"]);
-      const otherScope = JSON.stringify(["live", "other-browser-fixture", "peer", "plain"]);
-      const marker = "kurdlove:chat-draft-deletion:v1:" + JSON.stringify(["live", "deleted-browser-fixture"]);
+      const currentKey = Object.keys(localStorage).find(key => key.startsWith(root) && JSON.parse(localStorage.getItem(key)).text === "Local draft stays private and available.");
+      const address = JSON.parse(JSON.parse(localStorage.getItem(currentKey)).scope);
+      if (address.length !== 5 || typeof address[4] !== "string" || !address[4]) throw new Error("Expected a project-bound current draft fixture");
+      const project = address[4];
+      const scope = JSON.stringify(["live", "deleted-browser-fixture", "peer", "plain", project]);
+      const otherScope = JSON.stringify(["live", "other-browser-fixture", "peer", "plain", project]);
+      const marker = "kurdlove:chat-draft-deletion:v1:" + JSON.stringify(["live", "deleted-browser-fixture", project]);
       const key = root + scope, other = root + otherScope;
       localStorage.setItem(key, "{broken owned draft");
       localStorage.setItem(other, JSON.stringify({ version: 1, scope: otherScope, text: "Other owner draft" }));
@@ -5266,7 +5285,7 @@ function createLiveApiServer() {
 
   const failures = checks.filter((check) => check.status === "failed");
   if (interactionSmokeNames.length > 0 && interactionSmokeShardTotal === 1) {
-    const executed = new Set(checks.filter(check => check.status !== "skipped").map(check => check.name));
+    const executed = new Set(checks.filter(check => check.status !== "skipped").map(check => check.name.toLowerCase()));
     const missing = interactionSmokeNames.filter(name => !executed.has(name));
     if (missing.length) failures.push({ name: "test selection", status: "failed", error: `Selected tests did not run: ${missing.join("; ")}. Use exact names separated with || and the required access mode.` });
   }
