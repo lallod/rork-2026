@@ -1,0 +1,109 @@
+{
+  "format": "kurdlove.c04-interaction-remainder.v1",
+  "date": "2026-11-19",
+  "taskIds": [
+    "C04"
+  ],
+  "parent": "e6e8e16637ec766979b4d74a726c6bafd5de316e",
+  "result": "ELEVEN_PREVIOUS_CI_SCENARIO_FAILURES_PASS_LOCALLY",
+  "priorEvidence": "docs/verification/c04-interaction-fixture-alignment-2026-11-19/completion.json",
+  "source": "rork-2026-main/expo/scripts/web-interaction-smoke.cjs",
+  "normalizedSha256": "60effa07a0f1de99f9ede8283b08546d3b56a8c5ff5556859111d141748f43cf",
+  "changes": [
+    {
+      "scenario": "local RSVP lost acknowledgements across list and detail",
+      "cause": "The current detail button deliberately shows Retry after an uncertain write; the fixture expected its prior RSVP/Going label.",
+      "fix": "Assert the actual localized Retry label, retaining exact single-row intent, explicit retry and list/detail consistency checks."
+    },
+    {
+      "scenario": "event card opens detail",
+      "cause": "The featured image link's center is covered by separate text links to the same event.",
+      "fix": "Click the exposed image at 24,24 without force; retain destination and detail assertions."
+    },
+    {
+      "scenario": "event host tools",
+      "cause": "The fixture expected a removed fake count and navigation from a deliberately disabled local-mode action.",
+      "fix": "Assert the host panel, absence of the removed count and disabled local check-in/waitlist/update controls. Existing real staging/native host evidence is not rerun or replaced."
+    },
+    {
+      "scenario": "three photo story creation/deletion entries",
+      "cause": "Own stories intentionally have no reply input. Waiting to focus it waited until five-second automatic advancement displayed another user's story.",
+      "reproduction": "A read-only diagnostic observed the created blob URL in the saved own story but another story's stock image after the reply-input wait. The current viewer renders story-reply-unavailable for own stories.",
+      "fix": "Assert own-story delete control, no reply input and unavailable reply text immediately. Retain exact created image source/load, one saved owned story, URL-only ID, screenshots, confirmed owner deletion and storage removal."
+    },
+    {
+      "scenario": "swipe filters apply/reset/upgrade",
+      "cause": "The upgrade control was removed; advanced filter controls are available in the current app.",
+      "fix": "Assert no obsolete upgrade control and presence of advanced filters; preserve reset/apply/navigation checks."
+    },
+    {
+      "scenario": "user profile options menu actions",
+      "cause": "Local Save Profile leaves the menu open, so the test's unconditional second More click closed it before Report.",
+      "fix": "Open only if closed; require visible menu and retain report destination checks."
+    },
+    {
+      "scenario": "settings push unavailable remains off and retryable",
+      "cause": "The test read an obsolete unscoped registration key instead of the current environment/account-scoped v3 key.",
+      "fix": "Use a fresh seeded browser context, require exactly one hashed v3 registration key with unavailable status and no token, remove only that observed key for retry, retain off/retry/reload/44px-thumb/overflow and error checks, then close the context."
+    },
+    {
+      "scenario": "settings detail editable options and toggles save",
+      "cause": "Community translation controls are intentionally disabled pending provider readiness.",
+      "fix": "Assert the unavailable notice, disabled controls and auto-translate remaining off; preserve interface-language selection and location/dating/notification/display save checks. No feature gate changes."
+    },
+    {
+      "scenario": "local message history inbox preserves unreadable storage",
+      "cause": "The refetching empty state remounts between locator resolution and separate geometry measurement; an intermediate scroll action likewise observed a detached element.",
+      "fix": "Poll an atomic DOM lookup and rectangle measurement. Preserve the 44px minimum, unreadable data unchanged after Retry, restored fixture display, metadata preservation and chat draft checks."
+    }
+  ],
+  "checks": {
+    "initialTargetedBatch": {
+      "passed": 10,
+      "failed": 1,
+      "skipped": 143,
+      "remainingFailure": "Inbox measurement: element detached while scrolling after refetch."
+    },
+    "finalChangedMeasurement": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 152,
+      "scenarios": [
+        "local message history inbox preserves unreadable storage",
+        "local message history chat preserves unreadable storage"
+      ]
+    },
+    "coveredPreviousFailures": [
+      "local RSVP lost acknowledgements across list and detail",
+      "event card opens detail",
+      "event host tools",
+      "direct story feed publishes photo and owner deletes it",
+      "direct story profile publishes photo and owner deletes it",
+      "composer story composer publishes photo and owner deletes it",
+      "swipe filters apply/reset/upgrade",
+      "user profile options menu actions",
+      "settings push unavailable remains off and retryable",
+      "settings detail editable options and toggles save",
+      "local message history inbox preserves unreadable storage"
+    ],
+    "rootAndCandidateScriptMatch": true,
+    "syntax": "PASS",
+    "diffWhitespace": "PASS with existing CRLF-aware whitespace rule",
+    "interpretation": "Ten unchanged test fixes passed in the first targeted batch; the final changed measurement passed for inbox and chat. This is cumulative targeted evidence, not a second full-suite result."
+  },
+  "limits": {
+    "appSourceChanged": false,
+    "backendChanged": false,
+    "realAccountUsed": false,
+    "hostedAcceptance": false,
+    "nativeAcceptance": false,
+    "fullCiAfterFix": "PENDING",
+    "localEnvironment": "Existing isolated English 390x844 browser fixture bundle; no new app export and no live credentials.",
+    "publication": false,
+    "production": false,
+    "purchases": false,
+    "email": false,
+    "newAdmins": false,
+    "milestoneAchieved": false
+  }
+}

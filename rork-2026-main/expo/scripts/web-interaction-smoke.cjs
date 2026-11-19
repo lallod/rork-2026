@@ -2298,10 +2298,9 @@ function createLiveApiServer() {
           await retry.click(); await expect(button).toBeEnabled(); await expect(page.getByTestId("local-rsvp-error")).toHaveCount(0);
         } else {
           for (const going of [true, false]) {
-            const previousText = (await button.textContent()).trim();
             await loseAck(); await button.click();
             await expect(page.getByTestId("local-rsvp-error").first()).toBeVisible();
-            await expect(button).toHaveText(previousText); await expect(button).toBeEnabled();
+            await expect(button).toHaveText(interactionSmokeLanguage === "ckb" ? "دووبارە هەوڵبدەرەوە" : "Retry"); await expect(button).toBeEnabled();
             const stored = await page.evaluate(id => JSON.parse(localStorage.getItem("kurdlove_local_event_rsvps")).filter(row => row.eventId === id), eventId);
             expect(stored).toHaveLength(1); expect(stored[0].isGoing).toBe(going);
             await restoreWrite(); await button.click(); await expect(page.getByTestId("local-rsvp-error")).toHaveCount(0);
@@ -2316,7 +2315,7 @@ function createLiveApiServer() {
         await page.evaluate(() => localStorage.setItem("kurdlove_local_event_rsvps", "[]")); await goto(page, "/events");
         const listButton = page.getByTestId("event-featured-rsvp-e1"); await expect(listButton).toBeEnabled(); const before = (await listButton.textContent()).trim();
         await listButton.click(); await expect(listButton).not.toHaveText(before);
-        await page.getByTestId("event-featured-open-e1").click(); await expect(page.getByTestId("event-rsvp")).not.toHaveText(before);
+        await page.getByTestId("event-featured-open-e1").click({ position: { x: 24, y: 24 } }); await expect(page.getByTestId("event-rsvp")).not.toHaveText(before);
         await page.getByTestId("event-rsvp").click(); await expect(page.getByTestId("event-rsvp")).toHaveText(before);
         await page.goBack(); await expect(listButton).toHaveText(before);
       }
@@ -2907,7 +2906,10 @@ function createLiveApiServer() {
 
   await run("event card opens detail", async () => {
     await goto(page, "/events");
-    await clickAndAssertUrl(page, "event-featured-open-e1", /\/event-detail\?eventId=e1/, /Kurdish Summer Festival|About this event/i);
+    // The image and overlaid text are separate links to the same event.
+    await page.getByTestId("event-featured-open-e1").click({ position: { x: 24, y: 24 } });
+    await expectUrl(page, /\/event-detail\?eventId=e1/, "featured event image");
+    await assertText(page, /Kurdish Summer Festival|About this event/i);
   });
 
   await run("event detail actions", async () => {
@@ -2920,10 +2922,12 @@ function createLiveApiServer() {
   await run("event host tools", async () => {
     await goto(page, "/event-detail?eventId=e4");
     await assertText(page, /Host tools|Checked in|Open spots/i);
-    await expect(page.getByTestId("event-host-check-in-count")).toHaveText("--");
+    await expect(page.getByTestId("event-host-tools")).toBeVisible();
+    await expect(page.getByTestId("event-host-check-in-count")).toHaveCount(0);
     await expect(page.getByTestId("event-host-check-in")).toHaveAttribute("aria-disabled", "true");
     await expect(page.getByTestId("event-host-waitlist")).toHaveAttribute("aria-disabled", "true");
-    await clickAndAssertUrl(page, "event-host-send-update", /\/(?:chat-detail|messages\/chat)\?/, /Organizer update|Kurdish Music Jam Session/i);
+    await expect(page.getByTestId("event-host-send-update")).toHaveAttribute("aria-disabled", "true");
+    await expectUrl(page, /\/event-detail\?eventId=e4/, "local host tools remain local");
   });
 
   await run("questions create and detail", async () => {
@@ -3359,7 +3363,10 @@ function createLiveApiServer() {
       const storyUrl = new URL(page.url());
       expect([...storyUrl.searchParams.keys()]).toEqual(["storyId"]);
       const storyId = storyUrl.searchParams.get("storyId");
-      await page.getByTestId("story-reply-input").focus();
+      // Own stories have no reply input; waiting for one advances to another story.
+      await expect(page.getByTestId("story-delete-button")).toBeVisible();
+      await expect(page.getByTestId("story-reply-input")).toHaveCount(0);
+      await expect(page.getByTestId("story-reply-unavailable")).toBeVisible();
       const created = await page.evaluate(id => JSON.parse(localStorage.getItem("kurdlove_local_stories") ?? "[]").filter(row => row.id === id), storyId);
       expect(created).toHaveLength(1);
       expect(created[0].isOwn).toBe(true);
@@ -3408,7 +3415,8 @@ function createLiveApiServer() {
     await goto(page, "/swipe-filters");
     await clickAndAssertUrl(page, "swipe-filters-reset", /\/swipe(?:\?|$)/, /Filters saved|Discover|Daily|Swipe|Dating/i);
     await goto(page, "/swipe-filters");
-    await clickAndAssertUrl(page, "swipe-filters-upgrade", /\/premium(?:\?|$)/, /Premium|KurdLove/i);
+    await expect(page.getByTestId("swipe-filters-upgrade")).toHaveCount(0);
+    await expect(page.getByTestId("swipe-filters-advanced")).toBeVisible();
     await goto(page, "/swipe-filters");
     await clickAndAssertUrl(page, "swipe-filters-apply", /\/swipe(?:\?|$)/, /Discover|Daily|Swipe|Dating/i);
   });
@@ -3758,7 +3766,8 @@ function createLiveApiServer() {
     await page.getByTestId("user-profile-save").click({ timeout: 10_000 });
     await page.waitForTimeout(900);
     await assertText(page, /Profile saved|Profile removed from saved|Saved|Dara|Azad/i);
-    await page.getByTestId("user-profile-hero-options-button").click({ timeout: 10_000 });
+    if (!await page.getByTestId("user-profile-options-menu").isVisible()) await page.getByTestId("user-profile-hero-options-button").click({ timeout: 10_000 });
+    await expect(page.getByTestId("user-profile-options-menu")).toBeVisible();
     await clickAndAssertUrl(page, "user-profile-report", /\/report\?targetType=profile&targetId=1|\/report\?targetId=1&targetType=profile/i, /Report profile|Reports are sent|Choose a reason/i);
   });
 
@@ -3840,10 +3849,16 @@ function createLiveApiServer() {
 
   await run("settings push unavailable remains off and retryable", async () => {
     if (interactionSmokeAccessMode !== "local") throw new Error("Push settings check requires isolated local fixtures");
+    const page = await browser.newPage({ viewport: { width: viewportWidth, height: viewportHeight }, reducedMotion: process.env.RORK_INTERACTION_SMOKE_REDUCED_MOTION === "true" ? "reduce" : "no-preference" });
     const errors = [];
+    let registrationKey;
     const recordError = error => errors.push(error.message);
     page.on("pageerror", recordError);
+    page.on("console", message => {
+      if (message.type() === "error" && blockedConsolePatterns.some(pattern => pattern.test(message.text()))) errors.push(message.text());
+    });
     try {
+      await seedSmokeSession(page);
       for (const [route, testId] of [
         ["/profile/settings", "settings-row-push-notifications"],
         ["/settings-detail?section=notifications", "settings-detail-toggle-push-notifications"],
@@ -3852,9 +3867,14 @@ function createLiveApiServer() {
         const toggle = page.getByTestId(testId);
         await expect(toggle).toHaveAttribute("aria-checked", "false");
         for (let attempt = 0; attempt < 2; attempt += 1) {
-          await page.evaluate(() => localStorage.removeItem("kurdlove_push_registration:u1"));
+          if (registrationKey) await page.evaluate(key => localStorage.removeItem(key), registrationKey);
           await toggle.click();
-          await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("kurdlove_push_registration:u1") || "null")?.status)).toBe("unavailable");
+          await expect.poll(() => page.evaluate(() => {
+            const keys = Object.keys(localStorage).filter(key => /^kurdlove\.push\.v3\.[a-f0-9]{64}\.registration$/.test(key));
+            return keys.length === 1 ? JSON.parse(localStorage.getItem(keys[0]))?.status : null;
+          })).toBe("unavailable");
+          registrationKey = await page.evaluate(() => Object.keys(localStorage).find(key => /^kurdlove\.push\.v3\.[a-f0-9]{64}\.registration$/.test(key)));
+          expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).token, registrationKey)).toBeUndefined();
           await expect(toggle).toHaveAttribute("aria-checked", "false");
           await expect(toggle).not.toHaveAttribute("aria-disabled", "true");
         }
@@ -3878,11 +3898,12 @@ function createLiveApiServer() {
       const evidenceDir = join(__dirname, "..", "..", "..", "tmp", "push-settings-browser", `${viewportWidth}x${viewportHeight}-${interactionSmokeLanguage || "en"}`);
       mkdirSync(evidenceDir, { recursive: true });
       await page.screenshot({ path: join(evidenceDir, "settings.png"), fullPage: true });
+      await assertLocalizedPage(page);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
       expect(errors).toEqual([]);
     } finally {
       page.off("pageerror", recordError);
-      await page.evaluate(() => localStorage.removeItem("kurdlove_push_registration:u1"));
+      await page.close();
     }
   });
 
@@ -3892,12 +3913,11 @@ function createLiveApiServer() {
     await expect(activeAppLanguage).toBeVisible({ timeout: 10_000 });
     await expect(activeAppLanguage).toHaveAttribute("aria-checked", "true", { timeout: 10_000 });
     await expect(page.getByTestId("settings-detail-language-pack")).toBeVisible({ timeout: 10_000 });
-    await page.getByTestId("settings-detail-option-content-language-norwegian").click({ timeout: 10_000 });
-    await assertText(page, /Language preferences saved|Norwegian/i);
-    await page.getByTestId("settings-detail-option-kurdish-variant-kurmanji").click({ timeout: 10_000 });
-    await assertText(page, /Language preferences saved|Kurmanji/i);
-    await page.getByTestId("settings-detail-toggle-auto-translate").click({ timeout: 10_000 });
-    await assertText(page, /Language preferences saved|Auto-translate/i);
+    await expect(page.getByTestId("settings-community-language-unavailable")).toBeVisible();
+    await expect(page.getByTestId("settings-detail-option-content-language-norwegian")).toHaveAttribute("aria-disabled", "true");
+    await expect(page.getByTestId("settings-detail-option-kurdish-variant-kurmanji")).toHaveAttribute("aria-disabled", "true");
+    await expect(page.getByTestId("settings-detail-toggle-auto-translate")).toHaveAttribute("aria-disabled", "true");
+    await expect(page.getByTestId("settings-detail-toggle-auto-translate")).toHaveAttribute("aria-checked", "false");
 
     await goto(page, "/settings-detail?section=location");
     const discoveryCityInput = page.getByTestId("settings-detail-discovery-city-input");
@@ -3965,8 +3985,11 @@ function createLiveApiServer() {
         }
         await assertLocalizedPage(page);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-        const buttonBox = await retry.boundingBox();
-        expect(buttonBox.width).toBeGreaterThanOrEqual(44); expect(buttonBox.height).toBeGreaterThanOrEqual(44);
+        // Refetch remounts the empty state; locate and measure in one browser turn.
+        await expect.poll(() => page.evaluate(testId => {
+          const buttonBox = document.querySelector(`[data-testid="${testId}"]`)?.getBoundingClientRect();
+          return Boolean(buttonBox && buttonBox.width >= 44 && buttonBox.height >= 44);
+        }, surface === 'inbox' ? 'messages-retry' : 'chat-history-retry')).toBe(true);
         await page.screenshot({ path: join(directory, `${surface}-${kind}.png`) });
         // The test restores a readable fixture; Retry itself must never repair/delete stored data.
         await page.evaluate(({ key, thread }) => localStorage.setItem(key, JSON.stringify([thread])), { key, thread });
