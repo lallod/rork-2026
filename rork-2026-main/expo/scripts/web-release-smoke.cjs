@@ -18,6 +18,8 @@ function run(scriptName, extraEnv = {}) {
   }
 }
 
+run("web-onboarding-fixture-check.cjs");
+
 run("web-route-smoke.cjs", {
   RORK_ROUTE_SMOKE_ACCESS: "local",
 });

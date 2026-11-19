@@ -1,0 +1,92 @@
+{
+  "format": "kurdlove.c04-onboarding-browser-fixture.v1",
+  "date": "2026-11-19",
+  "taskIds": [
+    "C04"
+  ],
+  "parent": "974d435d8a846430c22bfd674bf73e44b736b28a",
+  "result": "TARGETED_LOCAL_REGISTRATION_FIXTURES_PASS_REMOTE_CI_PENDING",
+  "reproduction": {
+    "run": 44427651418,
+    "route": "/onboarding-profile",
+    "priorEvidence": "docs/verification/c04-ci-implementation-contract-2026-11-19/route-failure-diagnosis.json",
+    "cause": "The local member fixture seeded presentation access only. The registration screen independently loads an account-bound current profile before restoring its draft. The old generic text check observed a loading spinner, or could incorrectly accept a later profile-load error."
+  },
+  "changes": {
+    "appCodeChanged": false,
+    "backendChanged": false,
+    "description": "Provide a dedicated fresh browser context with an unsigned synthetic Supabase SDK session and explicit read-only profile responses for this one route. Other local fixtures retain their original page/session. Require actual registration controls and successful owned-profile read, not a fixed delay or a visible error message. Use the same isolated fixture for the existing onboarding interaction scenario. Run the fixture policy tests in the existing release-smoke command."
+  },
+  "isolation": {
+    "realAccount": false,
+    "syntheticUser": "10000000-0000-4000-8000-000000000004",
+    "email": "onboarding-fixture@example.invalid",
+    "role": "member, never admin",
+    "localTestServerOnly": true,
+    "externalTraffic": "All nonlocal HTTP traffic is intercepted. Only named read-only Supabase profile/session responses are fulfilled; writes, unknown endpoints, foreign accounts and unexpected origins are aborted and fail readiness. WebSockets are closed; service workers are blocked.",
+    "sessionCleanup": "Every fixture creates its own browser context through browser.newPage and closes it after the single test. No existing browser profile or account storage is touched.",
+    "credentialReview": "No real password, access token or refresh token is used. The deliberately unsigned session is synthesized only inside the runner and is never sent to a provider. Existing source/artifact secret-pattern checks returned no findings on the two new scripts; no scanner exception was added."
+  },
+  "checks": {
+    "fixturePolicy": {
+      "passed": 9,
+      "failed": 0,
+      "cases": [
+        "Localhost restriction",
+        "Fresh synthetic non-admin session and cleanup",
+        "Only local read assets can continue",
+        "Wrong bearer and foreign profile denied",
+        "Unknown RPC and writes denied",
+        "Same-account empty profile and control readiness",
+        "Missing form/unread profile denied",
+        "Network/page/socket violations denied",
+        "Unavailable profile remains failure"
+      ]
+    },
+    "route": {
+      "command": "RORK_ROUTE_SMOKE_ACCESS=local RORK_ROUTE_SMOKE_ROUTES=/onboarding-profile node scripts/web-route-smoke.cjs",
+      "status": "ok",
+      "buttons": 14,
+      "inputs": 3,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pageErrors": 0,
+      "blockingConsoleErrors": 0,
+      "horizontalOverflow": false
+    },
+    "interaction": {
+      "name": "onboarding profile required controls and photo-only rule",
+      "passed": 1,
+      "failed": 0,
+      "unrelatedScenariosSkipped": 153,
+      "scope": "Existing field/choice/location/photo-only assertions retained. Readiness, page errors and network boundaries checked before and after the scenario."
+    },
+    "negativeBrowser": {
+      "technique": "In-memory wrapper supplies profileError:true to the same fixture. The actual page receives a synthetic 503 current-profile response; no source file is edited.",
+      "exitCode": 1,
+      "expectedFailure": "Visible onboarding-gender-female never appears within 10000ms; the visible load-error page is not accepted."
+    }
+  },
+  "normalizedSha256": {
+    "web-route-smoke.cjs": "17495e9ebc665c2e4c7cf961bd84f2389835856f9d22903f06489a6ab8d5028b",
+    "web-interaction-smoke.cjs": "cd5cf5d20502bb97e20941e43be628a2396fc58ef4ce5a90446fa19b42099cef",
+    "web-release-smoke.cjs": "e62817e2b54a43a6708a960051e0929cd741601af060a4034f4c08d72414f515",
+    "web-onboarding-fixture.cjs": "8d9f854fdd556f50216a4599b6528a9da1edf46aa60938b6e70bf6295bb49735",
+    "web-onboarding-fixture-check.cjs": "861fb2ebea070dd1a23045248d61a23105986a4bbd81ec3e6e0c65ff7777e14b"
+  },
+  "localBuild": {
+    "dotenv": false,
+    "authProvider": "supabase",
+    "supabaseProject": "jajzwkfwuoxkvisvznet",
+    "publicKey": "c04-fixture-only-not-a-credential; not a provider credential",
+    "e2eAuth": true,
+    "publication": false,
+    "note": "Deliberately local fixture export, not a normal release artifact or environment-identical CI build. CI retains its reviewed preview binding."
+  },
+  "limits": [
+    "This proves deterministic registration rendering/controls in a synthetic browser fixture, not real registration, OAuth, profile saving, native device acceptance or hosted database access.",
+    "No app/source scope expansion, production change, purchase, email, admin account, MFA change or publication. Existing mobile evidence remains closed."
+  ]
+}

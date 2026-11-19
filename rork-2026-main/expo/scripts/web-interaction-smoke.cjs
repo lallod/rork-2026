@@ -1,4 +1,5 @@
 const { chromium, expect } = require("@playwright/test");
+const { createOnboardingFixturePage } = require("./web-onboarding-fixture.cjs");
 const { spawnSync } = require("node:child_process");
 const { createReadStream, existsSync, mkdirSync, readFileSync, statSync } = require("node:fs");
 const { createServer } = require("node:http");
@@ -1730,7 +1731,13 @@ function createLiveApiServer() {
   });
 
   await run("onboarding profile required controls and photo-only rule", async () => {
+    const fixture = await createOnboardingFixturePage(browser, baseUrl, {
+      viewport: { width: viewportWidth, height: viewportHeight }, language: interactionSmokeLanguage,
+    });
+    const page = fixture.page;
+    try {
     await goto(page, "/onboarding-profile");
+    await fixture.ready();
     await assertText(page, /Complete your dating profile|About|Kurdish|Dating|Photos/i);
 
     await expect(page.getByText("Use your current city and country.")).toHaveCount(0);
@@ -1772,6 +1779,11 @@ function createLiveApiServer() {
     await expect(page.getByTestId("onboarding-next")).toBeDisabled({ timeout: 10_000 });
 
     await expect(page.getByTestId("onboarding-step-finish")).toBeVisible({ timeout: 10_000 });
+    await fixture.ready();
+    await assertLocalizedPage(page);
+    } finally {
+      await fixture.close();
+    }
   });
 
   await run("feed quick questions", async () => {

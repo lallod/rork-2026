@@ -4,6 +4,7 @@ const { createReadStream, existsSync, readFileSync, statSync } = require("node:f
 const { createServer } = require("node:http");
 const { extname, join, normalize } = require("node:path");
 const { inspectAuthBoundary } = require("./web-auth-boundary.cjs");
+const { createOnboardingFixturePage } = require("./web-onboarding-fixture.cjs");
 
 let baseUrl = process.env.RORK_ROUTE_SMOKE_BASE_URL ?? "http://127.0.0.1:8095";
 let parsedBaseUrl = new URL(baseUrl);
@@ -485,12 +486,17 @@ function createLiveApiServer() {
     }
   }
   const browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage({ viewport: { width: viewportWidth, height: viewportHeight } });
-  await seedSmokeSession(page);
+  const defaultPage = await browser.newPage({ viewport: { width: viewportWidth, height: viewportHeight } });
+  await seedSmokeSession(defaultPage);
   const failures = [];
   const results = [];
 
   for (const route of routesToCheck) {
+    const onboarding = routeSmokeAccessMode === "local" && route === "/onboarding-profile"
+      ? await createOnboardingFixturePage(browser, baseUrl, {
+        viewport: { width: viewportWidth, height: viewportHeight }, language: routeSmokeLanguage,
+      }) : null;
+    const page = onboarding?.page || defaultPage;
     const url = new URL(route, baseUrl).toString();
     const consoleErrors = [];
     const pageErrors = [];
@@ -507,7 +513,8 @@ function createLiveApiServer() {
 
     try {
       await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30_000 });
-      await page.waitForTimeout(700);
+      if (onboarding) await onboarding.ready();
+      else await page.waitForTimeout(700);
       const health = await readPageHealth(page);
       const blockingErrors = [...consoleErrors, ...pageErrors].filter((message) => blockedConsolePatterns.some((pattern) => pattern.test(message)));
       const isBlank = health.htmlLength < 1_000 || health.text.length < 20;
@@ -573,6 +580,7 @@ function createLiveApiServer() {
     } finally {
       page.off("console", onConsole);
       page.off("pageerror", onPageError);
+      if (onboarding) await onboarding.close();
     }
   }
 
