@@ -1,0 +1,56 @@
+{
+  "format": "kurdlove.c04-chat-report-fixture.v1",
+  "date": "2026-11-19",
+  "taskIds": [
+    "C04"
+  ],
+  "parent": "78a25edf3b9d61879b8288ba06af05f51206c461",
+  "result": "LOCAL_REPORT_TARGET_FIXTURE_PASS",
+  "source": "rork-2026-main/expo/scripts/web-interaction-smoke.cjs",
+  "normalizedSha256": "d066825740f42359e9f82c4553601c73f0cba2d890f46941539478880d3eb00f",
+  "priorRun": 44441327807,
+  "priorResult": {
+    "passed": 153,
+    "failed": 1,
+    "skipped": 0
+  },
+  "cause": "The local fixture has no server conversation. With Supabase configured, chat-action-report correctly falls back to profile 2. The former expectation allowed only conversation/moderation text, whereas current local profile reports show a demo-only notice.",
+  "diagnosis": "A destination-control wait alone did not fix the reproduced failure. Expanded synthetic-page text confirmed Report profile and the demo notice. Existing chat source explicitly chooses profile when activeConversationId is absent.",
+  "fix": "Wait for the existing harassment reason control, require the exact profile-2 or legacy local conversation-u2 pair for local configurations, and keep conversation type/nonempty ID required outside local fixtures. Require matching report title and enabled submit after selecting harassment.",
+  "checks": {
+    "targetedBrowser": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 153
+    },
+    "extractedTargetAssertions": {
+      "passed": 8,
+      "failed": 0,
+      "accepted": 3,
+      "rejected": 5,
+      "rejections": [
+        "Wrong profile recipient",
+        "Wrong conversation recipient",
+        "Wrong type",
+        "Missing target",
+        "Profile fallback in non-local conversation mode"
+      ]
+    },
+    "syntax": "PASS",
+    "diffWhitespace": "PASS",
+    "rootAndCandidateMatch": true
+  },
+  "limits": {
+    "appCodeChanged": false,
+    "backendChanged": false,
+    "reportSubmitted": false,
+    "realAccountUsed": false,
+    "serverConversationAcceptance": false,
+    "nativeAcceptance": false,
+    "publication": false,
+    "production": false,
+    "email": false,
+    "purchases": false,
+    "milestoneAchieved": false
+  }
+}

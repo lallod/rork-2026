@@ -5073,7 +5073,17 @@ function createLiveApiServer() {
     await expect(page.getByTestId("chat-actions-menu")).toBeVisible({ timeout: 10_000 });
     await page.getByTestId("chat-action-report").click({ timeout: 10_000 });
     await expectUrl(page, /\/report\?/, "chat report");
-    await assertText(page, /Report conversation|Reports are sent/i);
+    await expect(page.getByTestId("report-reason-harassment")).toBeVisible({ timeout: 10_000 });
+    const reportParams = new URL(page.url()).searchParams;
+    const reportTarget = { type: reportParams.get("targetType"), id: reportParams.get("targetId") };
+    if (interactionSmokeAccessMode === "local") {
+      // Supabase-configured local fixtures have no server conversation to report.
+      expect([{ type: "profile", id: "2" }, { type: "conversation", id: "u2" }]).toContainEqual(reportTarget);
+    } else {
+      expect(reportTarget.type).toBe("conversation");
+      expect(reportTarget.id).toBeTruthy();
+    }
+    await assertText(page, reportTarget.type === "profile" ? /Report profile/i : /Report conversation/i);
     await page.getByTestId("report-reason-harassment").click({ timeout: 10_000 });
     await expect(page.getByTestId("report-submit")).toBeEnabled({ timeout: 10_000 });
   });
